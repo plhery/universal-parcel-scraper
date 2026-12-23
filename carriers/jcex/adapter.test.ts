@@ -223,6 +223,8 @@ describe('JCEX HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'Delivered_Other',
       description: 'Received and ready for processing, your parcel has arrived at Exampleville depot' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'Delivered_Other', description: 'Teleported' })).toEqual({ kind: 'unknown' });
+    // The driver has it on board, under the code for movement.
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'InTransit_Other', description: 'Onboard for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     // A row with only the label before a row's Chinese names nothing.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: null, description: '(中文:)' })).toMatchObject({ kind: 'intentional_gap' });
   });

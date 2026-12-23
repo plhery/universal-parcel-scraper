@@ -164,7 +164,9 @@ describe('DHLink HTTP adapter', () => {
     const pickup = row('2026-03-03 10:00:00', 'Package picked up by last-mile carrier', 'TQ001');
     const pending = row('2026-03-05 09:00:00', 'Out for delivery', 'DE002');
     // Straight after the pickup, it can come days before the partner's first hub scan.
-    expect(read(pending, pickup)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Out for delivery' });
+    expect(read(pending, pickup)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Pending delivery' });
+    // Shown by the node's name, with DHLink's words beside it, and in DHLink's words once it is the round.
+    expect(read(pending, pickup).events![0]).toMatchObject({ description: 'Pending delivery', original_description: 'Out for delivery' });
     // Beside the partner's scans between its hubs, after DHLink's own trucking, and at the partner's local facility, it
     // comes before the round.
     for (const before of [row('2026-03-05 08:00:00', 'In Transit to Next Facility'),
@@ -174,6 +176,8 @@ describe('DHLink HTTP adapter', () => {
     }
     // The round came first: no step back.
     const round = row('2026-03-05 08:00:00', 'Out for Delivery');
+    expect(read(pending, round, pickup).events![0]).toMatchObject({ description: 'Out for delivery' });
+    expect(read(pending, round, pickup).events![0]).not.toHaveProperty('original_description');
     expect(read(pending, round, pickup)).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
     expect(timeline(read(pending, round, pickup).events).slice(0, 2).map((entry) => entry[2])).toEqual(['out_for_delivery', 'out_for_delivery']);
   });
@@ -449,10 +453,16 @@ describe('DHLink HTTP adapter', () => {
     expect(gofoTimes(spaced)).toEqual([['2026-03-10T22:47:13-04:00', 'Detroit, MI, US'], ['2026-03-10T22:30:02-04:00', null],
       ['2026-03-10T10:56:40-05:00', 'Melrose Park, IL, US'], ['2026-03-10T10:20:00+08:00', null]]);
     // That feed words GOFO's truck to the next hub as the round, which starts at the delivery station.
-    expect(timeline(relayed([row('2026-03-10 07:40:00', '2026-03-11 14:00:00', 'Sampleville, GA,US', 'Out for delivery'),
+    const trucks = relayed([row('2026-03-10 07:40:00', '2026-03-11 14:00:00', 'Sampleville, GA,US', 'Out for delivery'),
       row('2026-03-10 07:10:00', '2026-03-11 14:00:00', 'Sampleville, GA,US', 'Arrived at GOFO Delivery Station'),
       row('2026-03-10 04:20:00', '2026-03-11 14:00:00', 'Sampleville, GA,US', 'Out for delivery'),
-      row('2026-03-09 21:30:00', '2026-03-11 14:00:00', 'Sampletown, GA,US', 'Departed GOFO Regional Hub')], 'US', 'GFUS99000000000001').events)
+      row('2026-03-09 21:30:00', '2026-03-11 14:00:00', 'Sampletown, GA,US', 'Departed GOFO Regional Hub')], 'US', 'GFUS99000000000001').events!;
+    expect([trucks[0], trucks[2]]).toMatchObject([{ description: 'Out for delivery' },
+      { description: 'In Transit to Next Facility', original_description: 'Out for delivery' }]);
+    const truck = { providerCode: '', stage: 'in_transit', description: 'Out for delivery', location: trucks[2]!.location! };
+    expect(sameInstantIdentityPolicy.matches!({ ...truck, description: trucks[2]!.description! }, truck)).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!({ ...truck, description: trucks[2]!.description! }, { ...truck, location: 'Sampletown, GA, US' })).toBe(false);
+    expect(timeline(trucks)
       .map(([time, , stage]) => [time, stage])).toEqual([['2026-03-10T07:40:00-04:00', 'out_for_delivery'], ['2026-03-10T07:10:00-04:00', 'in_transit'],
       ['2026-03-10T04:20:00-04:00', 'in_transit'], ['2026-03-09T21:30:00-04:00', 'in_transit']]);
     // One scan from both feeds is one row, and the rows are in the order of their instants. DHLink's pending delivery

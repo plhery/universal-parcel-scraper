@@ -7,7 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { forzaPieceGuide } from './number.js';
-import { forzaStage } from './status.js';
+import { forzaStage, forzaTakenIn } from './status.js';
 
 export const PROVIDER = 'Forza Delivery';
 // A long history is a few kilobytes.
@@ -26,6 +26,8 @@ const MAX_ROWS = 500;
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden|Request Rejected)|_cf_chl_opt|cf-turnstile|AwsWafIntegration|awswaf\.com|g-recaptcha|hcaptcha/i;
 // Who took or signed for the parcel, and anything after it.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\b|recibe\s*:)[\s\S]*$/iu;
+// Who handed a parcel in at an Express Center: the sender, whose name is not kept.
+const HANDED_IN = /\s*[,;:.\-–]?\s*\brecibid[oa] de\s[\s\S]*$/iu;
 // The name in that clause, up to the punctuation or the phone number after it.
 const SIGNER = /\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\s|recibe\s*:)\s*([^,;:.\d]+)/iu;
 
@@ -58,13 +60,18 @@ function codeOf(value: unknown): string {
 
 /**
  * A scan's wording as the page shows it: the title, then the description
- * when it says more, after an incident's classification.
+ * when it says more, after an incident's classification. A description can
+ * open with the title again, once or twice.
  */
 export function forzaWording(title: string, description = '', classification = ''): string {
   const tidy = (value: string) => clean(value.replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
   const label = tidy(title);
-  const detail = [tidy(classification), tidy(description)].filter(Boolean).join(' - ');
-  if (!detail || normalizeStatusWording(detail) === normalizeStatusWording(label)) return label;
+  const repeated = normalizeStatusWording(label);
+  const parts = tidy(description).split(/,\s*/);
+  while (parts.length && repeated && normalizeStatusWording(parts[0]!) === repeated) parts.shift();
+  const detail = [tidy(classification), parts.join(', ')].filter(Boolean).join(' - ');
+  // A validated incident's title ends with the reason its description gives.
+  if (!detail || normalizeStatusWording(detail) === repeated || repeated.endsWith(` - ${normalizeStatusWording(detail)}`)) return label;
   return label ? `${label}: ${detail}` : detail;
 }
 
@@ -93,7 +100,7 @@ function scanOf(row: unknown): { event: CarrierEvent; signer: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Forza returned an invalid scan');
   const code = codeOf(row.stageId);
   const title = text(row, 'title');
-  const detail = text(row, 'description');
+  const detail = text(row, 'description').replace(HANDED_IN, '');
   const classification = code === INCIDENT ? text(row, 'clasification') : '';
   const description = forzaWording(title, detail, classification);
   if (!description) throw new SchemaError(PROVIDER, 'Forza returned a scan without wording');
@@ -164,6 +171,12 @@ export function parseForza(payload: unknown, rawNumber: string): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; an oldest-first reply is turned round.
   if (events[0]!.local_time! < events.at(-1)!.local_time!) events.reverse();
+
+  const codes = events.map((event) => event.provider_code ?? '');
+  events.forEach((event, index) => {
+    const stage = forzaTakenIn(codes[index]!, codes.slice(index + 1));
+    if (stage) Object.assign(event, { stage, stage_source: 'carrier_map' });
+  });
 
   const latest = events[0]!;
   const current = events.find((event) => event.stage);

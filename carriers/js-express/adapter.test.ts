@@ -1310,25 +1310,24 @@ describe('JS Express tracking adapter', () => {
     expect(delivered.current_stage).toBe('delivered');
   });
 
-  it("dates the rows JS Express adds itself without a place at the offset they state, hours after a real scan", () => {
+  it("leaves out the steps JS Express adds for the destination courier every 72 hours, and dates its other rows at the offset they state", () => {
     // Synthetic history shaped like JS Express's: the hand-over at the airport on Budapest's clock, then the steps JS
     // Express adds for the destination courier (`is_add`), placeless at China's offset, each 72 hours after the last.
     const at = (date: string, address: string, status: string, timeZone: string) => ({ ...row(date, address, status), timeZone, code: 'OIT' });
     const added = (date: string, status: string) => ({ ...at(date, '', status, '+08:00'), is_add: 1, standardEventId: 436 });
-    const rows = [
+    const steps = [
       added('2026-12-05 23:45:00', 'Local courier in transshipment'),
       added('2026-12-02 23:45:00', 'Sorting completed, awaiting transshipment'),
       added('2026-11-29 23:45:00', 'Being processed at local sorting center'),
       added('2026-11-26 23:45:00', 'Local courier has received the parcel'),
-      at('2026-11-23 16:45:00', 'BUD', 'Delivery to local courier', '+01:00'),
     ];
-    const result = parseJsExpress(waybill(rows, { country: 'Poland' }), DELIVERED);
-    expect(result.events?.slice(0, 4).map((event) => event.time)).toEqual([
+    const handedOver = at('2026-11-23 16:45:00', 'BUD', 'Delivery to local courier', '+01:00');
+    const result = parseJsExpress(waybill([...steps, handedOver], { country: 'Poland' }), DELIVERED);
+    expect(result.events?.map((event) => event.description)).toEqual(['Delivery to local courier']);
+    expect(result).toMatchObject({ last_status_text: 'Delivery to local courier', current_stage: 'in_transit' });
+    // Nothing else is known of the parcel: they stay, each 72 hours after the last.
+    expect(parseJsExpress(waybill(steps, { country: 'Poland' }), DELIVERED).events?.map((event) => event.time)).toEqual([
       '2026-12-05T23:45:00+08:00', '2026-12-02T23:45:00+08:00', '2026-11-29T23:45:00+08:00', '2026-11-26T23:45:00+08:00']);
-    // The airport's hand-over takes Budapest's clock later, from the code's place.
-    const instants = [...result.events!.slice(0, 4).map((event) => Date.parse(event.time!)), Date.parse('2026-11-23T16:45:00+01:00')];
-    expect(instants.slice(0, 4).map((instant, index) => (instant - instants[index + 1]!) / 3_600_000)).toEqual([72, 72, 72, 72]);
-    expect(result).toMatchObject({ last_update: '2026-12-05T23:45:00+08:00', current_stage: 'in_transit' });
     // The customs agent's queue it adds 48 hours after a notice of arrival at Chicago's airport, on a parcel to a country
     // of several clocks, is not on Chicago's clock.
     const chicago = parseJsExpress(waybill([

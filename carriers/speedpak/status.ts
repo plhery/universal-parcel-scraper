@@ -114,18 +114,25 @@ export const speedpakEnglish = (wording: string): string | undefined => (Object.
  */
 export const HANDOFF = /^(?:LM Carrier|尾程供应商)\s*[:：]\s*\[([^\]]+)\]\s*,\s*(?:LM tracking No[.．]?|尾程跟踪号)\s*[:：]\s*\[([A-Z0-9]{4,40})\]$/;
 
-/** The hand-off line as shown: the carrier alone, since the result gives the reference as the hand-off. */
-const HANDOFF_SHOWN = /^(?:LM Carrier|尾程供应商)\s*[:：]\s*\[[^\]]+\]$/;
+/** The hand-off line without its reference, which the result gives as the hand-off, and as shown. */
+const HANDOFF_BARE = /^(?:LM Carrier|尾程供应商)\s*[:：]\s*\[([^\]]+)\]$/;
+const HANDOFF_SHOWN = /^Delivery carrier: \S.*$/;
 const REFERENCE = /\s*,\s*(?:LM tracking No[.．]?|尾程跟踪号)\s*[:：]\s*\[[A-Z0-9]{4,40}\]$/;
 
 /** A hand-off line without its reference; any other wording as it is. */
 export const withoutHandoffReference = (wording: string): string => (HANDOFF.test(wording) ? wording.replace(REFERENCE, '') : wording);
 
+/** A hand-off line in plain words, the carrier it names after them; any other wording as it is. */
+export const shownHandoff = (wording: string): string => {
+  const name = HANDOFF_BARE.exec(withoutHandoffReference(wording))?.[1]?.trim();
+  return name ? `Delivery carrier: ${name}` : wording;
+};
+
 /** SpeedPAK's label for its record of the last-mile carrier. */
 const NOTICE_LABEL = '同步尾程供应商';
 
 /** Whether a scan is SpeedPAK's record of the last-mile carrier: a notice that keeps the stage of the scan before it. */
-export const speedpakNotice = (wording: string, label = ''): boolean => HANDOFF.test(wording) || HANDOFF_SHOWN.test(wording) || label === NOTICE_LABEL;
+export const speedpakNotice = (wording: string, label = ''): boolean => HANDOFF.test(wording) || HANDOFF_BARE.test(wording) || HANDOFF_SHOWN.test(wording) || label === NOTICE_LABEL;
 
 export function speedpakStatus(wording: string): ClassifiedStatus | null {
   if (DELIVERED.test(wording)) return { status: 'delivered', stage: 'delivered' };
@@ -141,7 +148,7 @@ export function speedpakScanStatus(wording: string, label: string): ClassifiedSt
 
 const STAGE_BY_WORDING = new Map<string, Stage>(Object.entries(MAP).map(([wording, { stage }]) => [normalizeStatusWording(wording), stage]));
 const DELIVERED_WORDING = new RegExp(DELIVERED.source, 'i');
-const HANDOFF_WORDING = new RegExp(`${HANDOFF.source}|${HANDOFF_SHOWN.source}`, 'i');
+const HANDOFF_WORDING = new RegExp(`${HANDOFF.source}|${HANDOFF_BARE.source}|${HANDOFF_SHOWN.source}`, 'i');
 
 /**
  * What the map says about one scan by its English wording, the only key a scan

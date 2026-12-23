@@ -75,9 +75,10 @@ const TAKEN_BY = /\b(?:(?:recebid[oa]|retirad[oa]|assinad[oa]) por\s*:\s*([^[\]]
 const LAST_NAMED = /\s*\[([^\]]*)\]\s*$/;
 
 function tidy(text: string): string {
-  // A line whose template left its place empty ("está a caminho .") ends on a spaced stop, or has "de" before nothing
-  // ("seguirá de para o entregador").
-  return clean(text, 500).replace(/[\s,;:]+$/, '').replace(/\s+\.$/, '.').replace(/\bseguirá de para o\b/i, 'seguirá para o');
+  // A line whose template left its place empty ("está a caminho .") ends on a spaced stop or on "em" ("liberado para
+  // separação em"), or has "de" before nothing ("seguirá de para o entregador").
+  return clean(text, 500).replace(/[\s,;:]+$/, '').replace(/\s+\.$/, '.').replace(/\bseguirá de para o\b/i, 'seguirá para o')
+    .replace(/\s+em$/i, '');
 }
 
 /** A scan's wording; a partner carrier's delivery that names no one loses its dangling "a". */

@@ -143,12 +143,14 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   states, an incident with its reason behind the label included. The newest row's instant, when it
   has one, is the last update, and a dated delivery's is the delivery time.
 - JS Express adds rows of its own between real scans, marked `is_add`: "Domestic allocation has
-  begun" 48 hours after the outbound sorting in China, the customs agent's queue 48 hours after a
-  notice of arrival, and the destination courier's steps ("Local courier has received the parcel",
-  "Being processed at local sorting center" and the rest) every 72 hours after the hand-over to that
-  courier. Without a place, such a row is dated at the offset it states, China's: it then comes a
-  whole number of hours after its real scan. On the destination's clock it would come seven hours late
-  in Poland or Hungary in winter, and fourteen on Chicago's, after a notice at O'Hare.
+  begun" 48 hours after the outbound sorting in China and the customs agent's queue 48 hours after a
+  notice of arrival. Without a place, such a row is dated at the offset it states, China's: it then
+  comes a whole number of hours after its real scan. On the destination's clock it would come seven
+  hours late in Poland or Hungary in winter, and fourteen on Chicago's, after a notice at O'Hare.
+- It adds the destination courier's steps too ("Local courier has received the parcel", "Being
+  processed at local sorting center" and the rest), every 72 hours after the hand-over, whether that
+  courier has the parcel or not: its first scan can come days later. These rows are left out unless
+  the history holds nothing else.
 - Its sea and rail line to the US writes its own notes in Chinese: the order, the warehouses in
   Shanghai and Yiwu, the loading, the export declaration, the sailing, the arrival and unloading at
   the US port, the clearance, the container's pick-up, the rail leg inland and the delivery to the

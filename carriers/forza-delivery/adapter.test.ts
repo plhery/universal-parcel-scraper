@@ -116,6 +116,35 @@ describe('Forza Delivery tracking adapter', () => {
     expect(other.events![0]!.description).toBe('En Inventario');
   });
 
+  it('reads the first scan in Forza’s hands as the acceptance and the later ones as movement, and a payment as nothing', () => {
+    const history = (...rows: [number, string, string?][]) => parseForza(edited('in-transit', (answer) => {
+      answer.ObjectValue.order.milestones = rows.map(([stageId, title, description = title], index) =>
+        ({ stageId, title, description, date: `2026-05-0${7 - Math.floor(index / 4)} 1${5 - (index % 4)}:00:00Z` }));
+    }), IN_TRANSIT);
+    const stages = (result: ReturnType<typeof history>) => result.events!.map((event) => [event.provider_code, event.description, event.stage]);
+    // Handed in at a counter, whose scan repeats its title and names the sender, then collected from it.
+    const counter = history([25, 'COD pagado'], [5, 'Entregado'], [4, 'En ruta'], [11, 'Arribó a las instalaciones'], [2, 'Recolectado'],
+      [10, 'En Inventario'], [21, 'Recibido En Express Center', 'Recibido En Express Center, Recibido de SAMPLE SENDER'], [1, 'Solicitado']);
+    expect(stages(counter)).toEqual([['25', 'COD pagado', undefined], ['5', 'Entregado', 'delivered'], ['4', 'En ruta', 'out_for_delivery'],
+      ['11', 'Arribó a las instalaciones', 'in_transit'], ['2', 'Recolectado', 'in_transit'], ['10', 'En Inventario', 'in_transit'],
+      ['21', 'Recibido En Express Center', 'accepted'], ['1', 'Solicitado', 'registered']]);
+    expect(counter).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'COD pagado' });
+    expect(JSON.stringify(counter)).not.toContain('SAMPLE SENDER');
+    // Left in the drop box, and moved to a counter after the round. A drop box after a move is no delivery.
+    const box = history([51, 'Depositado en buzón'], [21, 'Recibido En Express Center'], [20, 'Traslado a Express Center'], [4, 'En ruta'],
+      [51, 'Depositado en buzón', 'Depositado en buzón, Depositado en buzón'], [21, 'Recibido En Express Center'], [15, 'Generado']);
+    expect(stages(box)).toEqual([['51', 'Depositado en buzón', undefined], ['21', 'Recibido En Express Center', 'in_transit'],
+      ['20', 'Traslado a Express Center', 'in_transit'], ['4', 'En ruta', 'out_for_delivery'], ['51', 'Depositado en buzón', 'accepted'],
+      ['21', 'Recibido En Express Center', 'accepted'], ['15', 'Generado', 'registered']]);
+    expect(box).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    for (const code of ['21', '51', '25']) {
+      expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: code, description: 'Depositado en buzón' }), code).toMatchObject({ kind: 'intentional_gap' });
+    }
+    // A validated incident's reason is in its title already.
+    const reason = 'Datos de dirección de entrega incorrectos';
+    expect(forzaWording(`Incidencia Validada - ${reason}`, reason)).toBe(`Incidencia Validada - ${reason}`);
+  });
+
   it('reads who took the parcel from the delivery’s description', () => {
     const signer = (description: string) => parseForza(edited('delivered', (answer) => {
       answer.ObjectValue.order.milestones[0]!.description = description;
@@ -321,6 +350,12 @@ describe('Forza Delivery numbers', () => {
 describe('Forza Delivery status vocabulary', () => {
   it('maps every stage id it recorded to the stage recorded for it', () => {
     for (const entry of statuses.entries) {
+      // Staged by the scans before it, or by nothing.
+      if (entry.stage === null) {
+        expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: entry.code, description: entry.wording }), entry.code).toMatchObject({ kind: 'intentional_gap' });
+        expect(forzaStage(entry.code, entry.wording), entry.code).toBeNull();
+        continue;
+      }
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.code).toBe(entry.stage);
       expect(forzaStage(entry.code, entry.wording), entry.code).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'forza-delivery', providerCode: entry.code, description: entry.wording }), entry.code)

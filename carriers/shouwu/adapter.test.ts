@@ -313,6 +313,9 @@ describe('Shouwu International HTTP adapter', () => {
     expect(staged('TRACE_STATUS_ON_THE_WAY', [trace(1776353952 + 2 * 86_400, 'Carrier received the shipment'), trace(1776353952, 'Shipment information received')]))
       .toMatchObject({ status: 'in_transit', current_stage: 'accepted', current_stage_source: 'carrier_map',
         events: [{ stage: 'accepted', stage_source: 'carrier_map' }, { stage: 'registered', stage_source: 'carrier_map' }] });
+    // So it is in capitals, as some parcels carry both.
+    expect(staged('TRACE_STATUS_ON_THE_WAY', [trace(1776353952 + 2 * 86_400, 'CARRIER RECEIVED THE SHIPMENT'), trace(1776353952, 'SHIPMENT INFORMATION RECEIVED')]))
+      .toMatchObject({ status: 'in_transit', current_stage: 'accepted', events: [{ stage: 'accepted' }, { stage: 'registered' }] });
     // Without a receipt that moved it, the first arrival at a carrier facility is the acceptance; the next is on the way.
     const facility = (at: number) => trace(at, 'Shipment arrived at a carrier facility');
     const received = [trace(1776361152, 'Carrier received the shipment'), trace(1776353952, 'Shipment information received')];

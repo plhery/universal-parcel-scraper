@@ -8,6 +8,7 @@
     {"code": "InfoReceived", "wording": "货物电子信息已经收到", "stage": "registered", "language": "zh", "confirmedBy": "live", "template": "shipment_info_received"},
     {"code": "InfoReceived", "wording": "COURIER DISPATCH INFORMATION RECEIVED（收到提货通知）", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Written after the flight lands, when the trucking company is told to collect it, under the order data's code."},
     {"code": "InTransit_Other", "wording": "Arrive at the delivery point", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "JCEX's warehouse in China receives the parcel; the shared rules would read a delivery point as the parcel waiting for the recipient."},
+    {"code": "InTransit_Other", "wording": "Onboard for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The round of the delivery carrier in Australia, relayed under the code for movement: the driver has the parcel on board."},
     {"code": "InTransit_Other", "wording": "Item outbound in sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "InTransit_Other", "wording": "Departed from origin facility to airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "InTransit_Other", "wording": "InTransit_Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The Hong Kong hub's arrival, worded as the platform's sub-status."},

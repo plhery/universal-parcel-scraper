@@ -48,6 +48,13 @@ export const withoutLastmile = (wording: string): string => wording.replace(LAST
 /** The delivery carrier's number a scan's wording ends with, in capitals, or undefined. */
 export const lastmileNumber = (wording: string): string | undefined => LASTMILE.exec(wording)?.[1]?.toUpperCase();
 
+// TopYou's words for its hand-over to the delivery carrier, whose round can come days later.
+const HANDED_OVER = /^shipment is out for delivery\.?$/i;
+export const HANDOVER_WORDS = 'Handed over to the delivery carrier';
+
+/** A scan's wording as shown: TopYou's hand-over, which it words as the delivery round, says what it is. */
+export const shownWording = (wording: string): string => (HANDED_OVER.test(wording.trim()) ? HANDOVER_WORDS : wording);
+
 /** Whether TopYou relays the scan from iMile: iMile's step label and a sentence iMile's map knows. */
 export const isImileRelay = (wording: string): boolean => imileRelayStage(wording) !== undefined;
 

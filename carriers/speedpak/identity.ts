@@ -1,7 +1,7 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
 import { translatedScanPolicy } from '../../core/status/english.js';
-import { speedpakEnglish, withoutHandoffReference } from './status.js';
+import { shownHandoff, speedpakEnglish } from './status.js';
 import { speedpakPlace, withoutRoutingPrefix } from './wording.js';
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
@@ -16,10 +16,10 @@ function trimmedRouting(incoming: SameInstantScan, stored: SameInstantScan): boo
     && normalized(incoming.location) === normalized(stored.location);
 }
 
-// A hand-off line stored with its reference takes the line without it, the carrier alone, in place.
-function withoutReference(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+// A hand-off line stored in SpeedPAK's words, with its reference or without, takes the line as shown, in place.
+function reworded(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const wording = normalized(incoming.description);
-  const shown = withoutHandoffReference(withoutRoutingPrefix(stored.description));
+  const shown = shownHandoff(withoutRoutingPrefix(stored.description));
   return wording !== '' && shown !== withoutRoutingPrefix(stored.description) && wording === normalized(shown)
     && normalized(incoming.location) === normalized(stored.location);
 }
@@ -37,7 +37,7 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'speedpak', storedSources: ['speedpak'], requireProviderCode: false,
   // A partner's scan once read at its wall clock as UTC takes over its row on its country's clock.
   matchEachScan: true, relabelledFrom: 'UTC',
-  matches: (incoming, stored) => trimmedRouting(incoming, stored) || withoutReference(incoming, stored)
+  matches: (incoming, stored) => trimmedRouting(incoming, stored) || reworded(incoming, stored)
     || matchesRereadLocation(incoming, stored, reread)
     || translated.matches!(incoming, stored),
 };

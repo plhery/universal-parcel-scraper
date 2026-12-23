@@ -1337,6 +1337,10 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(190384, 'IT', [row('2026-11-09', '09:19:09', 'Your package is being prepared by the sender and will be handed over to us soon', ''),
       row('2026-11-05', '08:50:45', 'The electronic information of the goods has been received', '')]), number).events
       ?.map((event) => [event.time, event.time_zone])).toEqual([['2026-11-09T08:19:09.000Z', 'Europe/Rome'], ['2026-11-05T00:50:45.000Z', undefined]]);
+    // And its "Loaded on Vehicle", which it does not place: on Beijing's clock it came before the arrival at the hub the truck leaves.
+    expect(parse17TrackResponse(reply(190384, 'US', [row('2026-11-09', '16:47:52', 'Loaded on Vehicle', ''),
+      row('2026-11-09', '09:24:40', 'Arrived at GOFO Regional Hub', 'Melrose Park')]), number).events?.map((event) => event.local_time ?? event.time))
+      .toEqual(['2026-11-09T16:47:52', '2026-11-09T15:24:40.000Z']);
     // A hand-over to a warehouse is no delivery: a row of Juxi's own, as labeled.
     expect(parse17TrackResponse(reply(190384, 'CH', [row('2026-11-09', '10:39:40', 'Delivered to warehouse', '')]), number).events?.[0]?.time)
       .toBe('2026-11-09T02:39:40.000Z');

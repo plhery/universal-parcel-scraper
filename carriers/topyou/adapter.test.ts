@@ -4,6 +4,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { trackingLanguageStage } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
@@ -220,6 +221,14 @@ describe('TopYou HTTP adapter', () => {
       // TopYou's own hand-over to GOFO is on the same UTC wall clock.
       ['2026-04-17T18:00:00Z', '20', 'in_transit'],
     ]);
+    // It is shown as the hand-over it is, and takes over a row stored in TopYou's words.
+    const handedOver = parseTopyou(relayed, IN_TRANSIT).events![7]!;
+    expect(handedOver).toMatchObject({ description: 'Handed over to the delivery carrier', original_description: 'Shipment is out for delivery' });
+    const incoming = { providerCode: '20', stage: 'in_transit', description: handedOver.description!, location: '' };
+    const policy = sameInstantIdentityPolicy('topyou', { supportsScanMatching: true });
+    expect(policy?.matches?.(incoming, { ...incoming, description: 'Shipment is out for delivery' })).toBe(true);
+    expect(policy?.matches?.(incoming, { ...incoming, description: 'The driver is out for delivery' })).toBe(false);
+    expect(trackingLanguageStage(handedOver.description!)).toBe('in_transit');
     // TopYou's own sorting scans at the first mile are not GOFO's.
     expect(['Arrived at the first mile sorting center', 'Departed from the first mile sorting center', 'Inbound in sorting center',
       'Outbound in sorting center', 'Shipment is out for delivery', 'Arrived at the local depot today'].some(isGofoRelay)).toBe(false);

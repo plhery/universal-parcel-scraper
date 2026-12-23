@@ -1,6 +1,7 @@
 import type { SameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
-import { spxBrHubPlace, spxBrHubWording, spxBrPlacedText, spxBrPostedText, spxBrStageWording, spxBrUnreasoned } from './parser.js';
+import { spxBrHubPlace, spxBrHubWording, spxBrPlacedText, spxBrPostedText, spxBrStageWording, spxBrUnreasoned, spxBrWording } from './parser.js';
 
+// A row's wording is compared as it is shown now, without what an empty place leaves at its end.
 // A scan stored with its centre, origin or port in its wording reads the same
 // wording without it, at the same instant, with that place or the reply's own.
 // A posting stored with its drop-off point's town in its wording reads it as its place.
@@ -13,7 +14,7 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   matchEachScan: true,
   matches: (incoming, row) => {
     if (incoming.description === '' || incoming.providerCode !== row.providerCode) return false;
-    const stored = { ...row, description: spxBrHubWording(row.description), location: spxBrHubPlace(row.location) };
+    const stored = { ...row, description: spxBrWording(spxBrHubWording(row.description)), location: spxBrHubPlace(row.location) };
     const samePlace = incoming.location === stored.location || stored.location === '';
     if (incoming.description === stored.description) return samePlace;
     if (samePlace && spxBrPostedText(stored.description).description === incoming.description) return true;

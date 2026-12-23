@@ -7,7 +7,7 @@ import { countryCode, countryTimeZone, epochMillisTime, zonedTime } from '../../
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { brandCarrierForNumber } from '../../providers/shared/hints.js';
-import { HANDOFF, speedpakEnglish, speedpakNotice, speedpakScanStatus, withoutHandoffReference } from './status.js';
+import { HANDOFF, shownHandoff, speedpakEnglish, speedpakNotice, speedpakScanStatus, withoutHandoffReference } from './status.js';
 import { speedpakPlace, withoutRoutingPrefix } from './wording.js';
 
 const PROVIDER = 'SpeedPAK';
@@ -81,7 +81,9 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
     // That country is where the parcel goes, not where it was.
     const location = DEPARTURE_TO_DESTINATION.test(description) && place === clean(row.oprCountry) ? '' : place;
     const time = scanTime(row, location, utc);
-    const event: CarrierEvent = { description: speedpakEnglish(description) ?? withoutHandoffReference(description), ...(time ?? { provider_time_text: clean(row.oprTime) || undefined }),
+    const shown = shownHandoff(description);
+    const event: CarrierEvent = { description: speedpakEnglish(description) ?? shown,
+      ...(shown !== description ? { original_description: withoutHandoffReference(description) } : {}), ...(time ?? { provider_time_text: clean(row.oprTime) || undefined }),
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' } : {}) };
     if (!events.some(previous => JSON.stringify(previous) === JSON.stringify(event))) events.push(event);
   }
@@ -101,7 +103,7 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
     ? (staged ? { status: languageStageStatus(staged.stage as Stage), stage: staged.stage as Stage } : null)
     : speedpakScanStatus(wording, clean(shipment.lastStatusCn));
   const latest = events[0]!;
-  const output: CarrierResult = { status: mapped?.status ?? 'unknown', last_status_text: withoutHandoffReference(wording), last_update: latest.time ?? null,
+  const output: CarrierResult = { status: mapped?.status ?? 'unknown', last_status_text: shownHandoff(wording), last_update: latest.time ?? null,
     ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
     ...(mapped?.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     events: events.slice(0, 100) };

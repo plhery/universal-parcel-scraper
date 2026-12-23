@@ -13,7 +13,8 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { DHLINK_RECORD_ZONE as RECORD_ZONE, usClockReadings } from './clock.js';
-import { CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, PENDING_DELIVERY, withoutPostcodes } from './status.js';
+import { CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, NEXT_HUB_WORDS, PENDING_DELIVERY,
+  PENDING_SHOWN, withoutPostcodes } from './status.js';
 
 export const PROVIDER = 'DHLink';
 // A long history is a few dozen kilobytes.
@@ -692,9 +693,15 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   // delivery station, not at a hub's departure.
   events.forEach((event, index) => {
     if (!event.provider_code && PENDING_WORDS.test(event.description ?? '') && HUB_DEPARTURE.test(events[index + 1]?.description ?? '')) {
-      Object.assign(event, { stage: 'in_transit', stage_source: 'carrier_map' });
+      Object.assign(event, { description: NEXT_HUB_WORDS, original_description: event.description, stage: 'in_transit', stage_source: 'carrier_map' });
     }
   });
+  // A pending delivery that is not the round shows DHLink's name of the node, not the round's words.
+  for (const event of events) {
+    if (event.provider_code === PENDING_DELIVERY && event.stage === 'in_transit' && PENDING_WORDS.test(event.description ?? '')) {
+      Object.assign(event, { description: PENDING_SHOWN, original_description: event.description });
+    }
+  }
   // Without that row, the scans around a delivery's node can show that it was none.
   for (const { event, stage } of events.map((event, index) => ({ event, stage: worded.has(event) || partnerRows.get(kept[index]!.scan.stamp)?.event.stage === 'delivered'
     ? null : earlyDelivery(events, index) }))) {

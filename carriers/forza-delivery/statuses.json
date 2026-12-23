@@ -7,6 +7,10 @@
     {"code": "11", "wording": "Arribó a las instalaciones", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "Arrival at a Forza facility, repeated at each one."},
     {"code": "10", "wording": "En Inventario", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "Counted in a facility's stock between arrivals."},
     {"code": "19", "wording": "En Tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "20", "wording": "Traslado a Express Center", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "Moved to one of Forza's counters, seen after a round. It does not say that the parcel waits there."},
+    {"code": "21", "wording": "Recibido En Express Center", "stage": null, "language": "es", "confirmedBy": "live", "note": "Taken in at one of Forza's counters, from the sender when it opens the history: accepted before any other scan in Forza's hands, else in transit."},
+    {"code": "51", "wording": "Depositado en buzón", "stage": null, "language": "es", "confirmedBy": "live", "note": "Left in Forza's drop box by the sender: accepted before the parcel moves, else no step. Never a delivery."},
+    {"code": "25", "wording": "COD pagado", "stage": null, "language": "es", "confirmedBy": "live", "note": "The cash on delivery, paid out to the sender after the delivery."},
     {"code": "4", "wording": "En ruta", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "note": "On the courier's round; the delivery followed it the same day."},
     {"code": "5", "wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live"},
     {"code": "50", "wording": "Incidencia Validada - Datos de dirección de entrega incorrectos", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "A validated incident, hours after the round went out: the delivery address's data is wrong, the reason given again as the description. The parcel waits until the address is put right. Other reasons of the code stay unread."}

@@ -162,7 +162,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "The line naming the last-mile carrier and its reference, also written in Chinese. SpeedPAK files it under its label 同步尾程供应商, its record of the carrier chosen, made at the second of a scan in the origin country days before the hand-over: a notice that keeps the stage of the scan before it. It is shown without the reference, which the hand-off carries."
+      "note": "The line naming the last-mile carrier and its reference, also written in Chinese. SpeedPAK files it under its label 同步尾程供应商, its record of the carrier chosen, made at the second of a scan in the origin country days before the hand-over: a notice that keeps the stage of the scan before it. It is shown as \"Delivery carrier: <carrier>\", without the reference, which the hand-off carries."
     },
     {
       "wording": "订单接受",

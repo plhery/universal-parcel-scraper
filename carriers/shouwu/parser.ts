@@ -76,8 +76,9 @@ const MAX_EVENTS = 100;
 const FAILURE_EVIDENCE: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'returned', 'exception']);
 // Shouwu writes its receipt on schedule, two hours after the order data; one written a day or more after it is the
 // handover itself, which the first movement follows within a day.
-const ORDER_DATA = 'Shipment information received';
-const RECEIPT = 'Carrier received the shipment';
+// Some parcels carry both in capitals.
+const ORDER_DATA = 'shipment information received';
+const RECEIPT = 'carrier received the shipment';
 const LATE_RECEIPT_S = 86_400;
 const FIRST_FACILITY = 'Shipment arrived at a carrier facility';
 // FedEx's collection at Shouwu's depot abroad, or the line's own from the sender when nothing moved the parcel before.
@@ -368,9 +369,9 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   // Newest first; equal instants keep the reply's order, which lists the newest first.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   scans.sort((left, right) => right.timestamp - left.timestamp);
-  const ordered = [...scans].reverse().find(({ event }) => event.description === ORDER_DATA)?.timestamp;
+  const ordered = [...scans].reverse().find(({ event }) => event.description?.toLowerCase() === ORDER_DATA)?.timestamp;
   for (const { event, timestamp } of scans) {
-    if (ordered !== undefined && event.description === RECEIPT && event.stage === 'registered' && timestamp - ordered >= LATE_RECEIPT_S) {
+    if (ordered !== undefined && event.description?.toLowerCase() === RECEIPT && event.stage === 'registered' && timestamp - ordered >= LATE_RECEIPT_S) {
       Object.assign(event, { stage: 'accepted', stage_source: 'carrier_map' });
     }
   }

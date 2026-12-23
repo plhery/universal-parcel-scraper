@@ -268,6 +268,8 @@ function destinationInstant(local: string, offset: string, country: string | nul
   return offset === '+00:00' && neverUtc ? stated.toISO({ suppressMilliseconds: true }) : null;
 }
 
+// The steps of the courier abroad that JS Express adds 72, 144, … hours after the hand-over (`is_add`), scanned or not.
+const COURIER_STEPS = /^(?:local courier (?:has received the parcel|in transshipment)|being processed at local sorting center|sorting completed, awaiting transshipment|arrived at local delivery point|en route to delivery point)\.?$/i;
 // An airport's code as a row's whole place.
 const AIRPORT = /^[A-Z]{3}$/;
 // The clocks of the contiguous United States, where the couriers JS Express hands US parcels to work.
@@ -308,7 +310,7 @@ function ownInstant(row: { local: string; offset: string; country: string | null
  * Germany's own tracker gives the same scan, to the second, shown on Berlin's clock. Neither that wall clock nor
  * that offset is Germany's; read as Berlin's wall clock, its scans would come two hours early. A row JS Express adds
  * itself (`is_add`) without a place is at the offset it states too: China's, a whole number of hours after a real
- * scan, as its steps for the destination courier every 72 hours after the hand-over. Its notes on its sea line are on
+ * scan, as the customs agent's queue 48 hours after a notice of arrival. Its notes on its sea line are on
  * Beijing's clock whatever offset they state (`jsExpressSeaNoteClock`).
  */
 function statedInstant(local: string, offset: string, description: string, added: boolean): string | undefined {
@@ -447,8 +449,11 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     listed.push({ local, label: clean(label, 120), description, whole, location, offset: optional(row, 'timeZone'),
       country: countryCode(optional(row, 'country')), state: optional(row, 'province'), code: CODE.test(code) ? code : null, added });
   }
+  // The steps JS Express writes for the courier abroad on its own clock, which that courier's first scan can follow by days.
+  const kept = listed.filter((scan) => !(scan.added && (!scan.location || scan.location.toUpperCase() === country) && COURIER_STEPS.test(scan.description)));
+  const known = kept.length ? kept : listed;
   // A flight can be listed twice at the same second, at the airport's code and at the country's name alone: the airport's row stays.
-  const scans = listed.filter((scan) => !countryCode(scan.location) || !listed.some((other) => other.local === scan.local
+  const scans = known.filter((scan) => !countryCode(scan.location) || !known.some((other) => other.local === scan.local
     && other.whole === scan.whole && AIRPORT.test(other.location)));
 
   const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));

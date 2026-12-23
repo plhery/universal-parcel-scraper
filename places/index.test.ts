@@ -286,6 +286,10 @@ describe('locatePlace', () => {
     expect(locatePlace('JAMAICA', { carriers: ['ontrac'] })).toMatchObject({ precision: 'city', country: 'US', name: 'Jamaica', site: expect.stringContaining('Kennedy') });
     expect(locatePlace('JAMAICA', { carriers: ['fedex'] })).toMatchObject({ precision: 'country', country: 'JM' });
     expect(locatePlace('JAMAICA', { carriers: ['ontrac'], countries: ['JM'] })).toMatchObject({ precision: 'country', country: 'JM' });
+    // GOFO's hub in Vernon, by Los Angeles, whose scans write the town without its state, and the lines that relay them.
+    for (const carrier of ['gofo', 'juxi-express', 'js-express', 'aliexpress', 'cainiao']) {
+      expect(locatePlace('Vernon, US', { carriers: [carrier] }), carrier).toMatchObject({ country: 'US', name: 'Vernon', latitude: 34.004 });
+    }
     expect(place('JAMAICA KINGSTON')).toMatchObject({ country: 'JM', name: 'Kingston' });
     expect(place('KINGSTON, JAMAICA')).toMatchObject({ country: 'JM', name: 'Kingston' });
   });

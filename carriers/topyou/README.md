@@ -67,7 +67,7 @@ returned (40) code settles it next, then the shared wording rules, then the code
 the delivery carrier's scans up to the delivery, out for delivery included, so it says only that
 the parcel moves, and USPS's acceptance after the flight is no first acceptance. "Shipment is out
 for delivery" is the hand-over to GOFO, at GOFO's first sorting-centre scan days before its
-delivery round, so it is transit. iMile's scans, in Germany, come as iMile's label for the step,
+delivery round, so it is transit and shown as "Handed over to the delivery carrier". iMile's scans, in Germany, come as iMile's label for the step,
 a comma and iMile's sentence ("Delivery, Our delivery associate is out for delivery."), and iMile's
 own map stages the sentence. DPD's scans in Austria come in DPD Austria's English wording, up to
 its notice that a parcel left at a Pickup parcelshop was not collected, a problem before DPD sends

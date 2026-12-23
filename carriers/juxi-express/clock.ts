@@ -7,8 +7,8 @@ const HOME = new Set(['CN', 'HK', 'MO']);
 const WORDING_KEY = (value: string) => value.trim().replace(/\s+/g, ' ').replace(/[.!]$/, '').toLowerCase();
 // Juxi names its own places abroad by two codes, the region's and the country's.
 const OWN_PLACE = /^[A-Z]{2}, [A-Z]{2}$/;
-// The delivering carrier's announcement of the parcel, as GOFO words it: it has no place.
-const ANNOUNCEMENT = 'your package is being prepared by the sender and will be handed over to us soon';
+// GOFO's rows without a place: its announcement of the parcel and the loading of the truck that leaves its hub.
+const GOFO_PLACELESS = new Set(['your package is being prepared by the sender and will be handed over to us soon', 'loaded on vehicle']);
 // Juxi's own milestones at the destination's airport and customs. It places them by the country's code alone ("US"),
 // and writes them on Beijing's clock, as the same arrival at Amsterdam's airport: read on New York's, two flights
 // from Shanghai landed 28 hours after their take-off; on Beijing's, 15.
@@ -58,7 +58,8 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
  * delivering carrier's too, as Juxi delivers nothing abroad, and takes the destination's clock: on
  * Beijing's, Swiss Post's delivery came seven hours before its arrival at the delivery point.
  * So is its announcement of the parcel, "will be handed over to us soon": GOFO's own tracker dates
- * it seven hours after Beijing's reading of the copy, at the same wall clock in Italy.
+ * it seven hours after Beijing's reading of the copy, at the same wall clock in Italy. So is its
+ * "Loaded on Vehicle": on Beijing's clock the truck was loaded before the parcel came to the hub.
  * Undefined for Juxi's own rows: in China, with no place, with a place that only repeats the wording
  * ("Customs clearance in progress"), with a place Juxi names by a region's and a country's codes, at
  * the destination's airport or customs with the country's code alone (`OWN_MILESTONES`), a flight's
@@ -71,7 +72,7 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
 export function juxiExpressAbroadZone(location: string, wording: string, destination: string | null): string | null | undefined {
   const bound = countryCode(destination);
   if (!location.trim() && bound && !HOME.has(bound)
-    && (trackingLanguageStage(wording) === 'delivered' || WORDING_KEY(wording) === ANNOUNCEMENT)) return countryTimeZone(bound);
+    && (trackingLanguageStage(wording) === 'delivered' || GOFO_PLACELESS.has(WORDING_KEY(wording)))) return countryTimeZone(bound);
   if (!location.trim() || SCHEDULE.test(wording.trim()) || WORDING_KEY(location) === WORDING_KEY(wording) || OWN_PLACE.test(location.trim())
     || (/^[A-Z]{2}$/.test(location.trim()) && OWN_MILESTONES.has(WORDING_KEY(wording)))) return undefined;
   const found = locatePlace(location, { countries: bound ? [bound] : [], carriers: ['juxi-express'] });

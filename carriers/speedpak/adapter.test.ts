@@ -242,7 +242,7 @@ describe('SpeedPAK response projection', () => {
     expect(result.events?.map(event => event.stage)).toEqual([
       'ready_for_pickup', 'failed_attempt', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered',
     ]);
-    expect(result.events?.[7]?.description).toBe('LM Carrier: [DHL]');
+    expect(result.events?.[7]).toMatchObject({ description: 'Delivery carrier: DHL', original_description: 'LM Carrier: [DHL]' });
     expect(normalizeSpeedpakNumber(number.toLowerCase())).toBe(number);
     expect(() => normalizeSpeedpakNumber(`EM${number.slice(2)}`)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
@@ -294,7 +294,7 @@ describe('SpeedPAK retrieval', () => {
 describe('SpeedPAK hand-off wording', () => {
   const routed = 'LM Carrier: [DHL eCommerce] , LM tracking No.: [420000009214490000000000000003]';
   const trimmed = 'LM Carrier: [DHL eCommerce] , LM tracking No.: [9214490000000000000003]';
-  const shown = 'LM Carrier: [DHL eCommerce]';
+  const shown = 'Delivery carrier: DHL eCommerce';
 
   it('drops the ZIP code a USPS routing barcode opens with', () => {
     const payload = fixture();
@@ -343,7 +343,7 @@ describe('SpeedPAK hand-off wording', () => {
     expect(policy?.matches?.({ ...incoming, description: trimmed.replace('0003]', '0004]') }, stored)).toBe(false);
   });
 
-  it('shows the hand-off line without the reference the hand-off carries, and lets a row stored with it take that line', () => {
+  it('shows the hand-off line as the delivery carrier it names, without the reference the hand-off carries, and lets a row stored in its words take that line', () => {
     const payload = fixture();
     payload.result.waybills[0].traces[2] = { eventDesc: trimmed, eventDescCn: '尾程供应商信息', oprTimestamp: 1767362400000 };
     const result = parseSpeedpak(payload, NUMBER);
@@ -352,17 +352,19 @@ describe('SpeedPAK hand-off wording', () => {
     expect(JSON.stringify(result.events)).not.toContain('9214490000000000000003');
     // In Chinese too; a line without a reference stays as written.
     payload.result.waybills[0].traces[2] = { eventDesc: '尾程供应商:[Uni Uni] , 尾程跟踪号：[UUS00T0000000000000]', oprTimestamp: 1767362400000 };
-    expect(parseSpeedpak(payload, NUMBER).events?.[2]).toMatchObject({ description: '尾程供应商:[Uni Uni]', stage: 'accepted' });
+    expect(parseSpeedpak(payload, NUMBER).events?.[2]).toMatchObject({ description: 'Delivery carrier: Uni Uni', original_description: '尾程供应商:[Uni Uni]', stage: 'accepted' });
     expect(withoutHandoffReference('LM Carrier: [Uni Uni] , LM tracking No.: []')).toBe('LM Carrier: [Uni Uni] , LM tracking No.: []');
     expect(withoutHandoffReference('Package Received')).toBe('Package Received');
     // The map leaves the line as shown to the stage before it, on purpose.
     expect(statusMap.stage(null, normalizeStatusWording(shown))).toBeUndefined();
-    expect(statusGapNote(statusMap, null, normalizeStatusWording(shown))).toMatch(/keeps the stage/);
+    for (const line of [shown, 'LM Carrier: [DHL eCommerce]', trimmed]) {
+      expect(statusGapNote(statusMap, null, normalizeStatusWording(line)), line).toMatch(/keeps the stage/);
+    }
     const policy = sameInstantIdentityPolicy('speedpak', { supportsScanMatching: true });
     const incoming = { stage: 'in_transit', description: shown, location: '', providerCode: '' };
-    for (const description of [trimmed, routed]) expect(policy?.matches?.(incoming, { ...incoming, description })).toBe(true);
+    for (const description of [trimmed, routed, 'LM Carrier: [DHL eCommerce]', '尾程供应商:[DHL eCommerce]']) expect(policy?.matches?.(incoming, { ...incoming, description })).toBe(true);
     // Not another carrier's line, another place, or a line that had no reference.
-    expect(policy?.matches?.({ ...incoming, description: 'LM Carrier: [USPS]' }, { ...incoming, description: trimmed })).toBe(false);
+    expect(policy?.matches?.({ ...incoming, description: 'Delivery carrier: USPS' }, { ...incoming, description: trimmed })).toBe(false);
     expect(policy?.matches?.(incoming, { ...incoming, description: trimmed, location: 'Example Hub, US' })).toBe(false);
     expect(policy?.matches?.(incoming, incoming)).toBe(false);
   });

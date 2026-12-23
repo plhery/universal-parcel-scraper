@@ -199,6 +199,15 @@ describe('SPX Express Brazil HTTP adapter', () => {
       .toEqual([['F100', 'accepted'], ['F001', 'accepted'], ['F098', 'accepted'], ['F000', 'registered']]);
   });
 
+  it('ends a line whose template left its place empty before the "em" that led to it', () => {
+    const unplaced = 'Pedido foi conferido e liberado para separação em';
+    expect(spxBrWording(unplaced)).toBe('Pedido foi conferido e liberado para separação');
+    expect(spxBrWording(`${unplaced} Cidade Exemplo - SP`)).toBe(`${unplaced} Cidade Exemplo - SP`);
+    // A row stored with it is the same scan.
+    const stored = { providerCode: 'F510', stage: 'in_transit', description: unplaced, location: 'Cidade Exemplo - SP' };
+    expect(sameInstantIdentityPolicy('spx-br', { supportsScanMatching: true })?.matches?.({ ...stored, description: spxBrWording(unplaced) }, stored)).toBe(true);
+  });
+
   it('reads the way back of a return the page hides, before the return it shows', () => {
     const hidden = (code: string, time: number, description: string) =>
       ({ tracking_code: code, tracking_name: 'Hidden', description, actual_time: time, display_flag: 0 });

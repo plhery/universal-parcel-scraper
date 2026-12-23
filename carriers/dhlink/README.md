@@ -84,7 +84,8 @@ page makes.
   warehouse on a US line it has stood for days with nothing after it. Only the round itself
   is out for delivery; a `DE002` after it keeps that stage, and one after the scan at the partner's last
   depot (DHL's delivery base, GOFO's regional facility in Europe) is the round, as those partners' own
-  trackers date it. The status map leaves it to the adapter, since a row does not keep the scans before it.
+  trackers date it. One that is transit shows DHLink's name of the node, "Pending delivery". The status map
+  leaves it to the adapter, since a row does not keep the scans before it.
 - `DE001` ("Shipment has delivered") is not always a delivery either: DHLink writes it by the partner's
   code, and it has stood for GOFO's arrival at its delivery station, DHL's shop where the parcel waited
   for days, a CTT Express scan before the round and a scan in China before the flight. When a node
@@ -118,7 +119,7 @@ page makes.
   digits. DHLink records the Beijing feed within hours, before the town's clock strikes the same
   digits, so when it recorded no such row that early, they are all on their towns' clocks. That feed also words
   GOFO's truck from one hub to the next as "Out for delivery"; straight after a hub's departure it is
-  transit. DHLink's node rows at such a town follow the same rule. So do the rows of the landing, which name the airport's town: read on Beijing time, a
+  transit, shown in GOFO's own words, "In Transit to Next Facility". DHLink's node rows at such a town follow the same rule. So do the rows of the landing, which name the airport's town: read on Beijing time, a
   flight from Shanghai would reach Chicago in ten minutes. GOFO's label is on Pacific time, and a scan without a place
   after the first station row on the clock of the station row nearest it. A town whose clock neither
   its state nor GOFO's stations tell keeps its wall clock. One scan from both feeds is one row; where DHLink's

@@ -384,6 +384,10 @@ export function dhlinkStage(code: string, name: string, wording: string): Classi
  * the round itself says the parcel is out for delivery.
  */
 export const PENDING_DELIVERY = 'DE002';
+/** DHLink's name for that node, shown for one that is not the round. */
+export const PENDING_SHOWN = 'Pending delivery';
+/** GOFO's own words for its truck to the next hub, shown for the one DHLink words "Out for delivery". */
+export const NEXT_HUB_WORDS = 'In Transit to Next Facility';
 
 /**
  * The rail's "Delivered" (`DE001`). DHLink writes it by the last-mile partner's code, and not only for a delivery: the

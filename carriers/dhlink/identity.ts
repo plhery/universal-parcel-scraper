@@ -1,7 +1,7 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { countryCode } from '../../core/time/index.js';
 import { dhlinkPlace, dhlinkTown, dhlinkWithoutTown } from './parser.js';
-import { dhlinkEnglish, dhlinkWording } from './status.js';
+import { dhlinkEnglish, dhlinkWording, NEXT_HUB_WORDS } from './status.js';
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -19,6 +19,9 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
 /** DHLink's nodes a partner's own row of the scan can word instead: the round's and the delivery's. */
 const PARTNER_NODES = new Set(['DE001', 'DE002']);
 
+/** The round's words, as DHLink gives them to GOFO's truck between two hubs too. */
+const ROUND_WORDS = /^out for delivery\.?$/i;
+
 /** The row's own clock at the end of a node's wording ("Shipment has delivered at 2026-01-02 03:04:05"). */
 const STATED_CLOCK = / at \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 
@@ -31,7 +34,8 @@ const STATED_CLOCK = / at \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // once shown with the town alone. A partner's scan stored with its place's
 // town and state before its wording keeps its row once worded without them, and
 // one stored without its postcodes or contact and signature details once shown with them.
-// A node of the round or the delivery keeps its row once shown in the partner's own words.
+// A node of the round or the delivery keeps its row once shown in the partner's own words, and
+// GOFO's truck between two hubs, stored as the round, once shown as the truck it is.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'dhlink', storedSources: ['dhlink'], requireProviderCode: false,
   matchEachScan: true,
@@ -39,6 +43,7 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
     const [incoming, stored] = [bare(read), bare(kept)];
     return sameScan(incoming, stored)
       || (!!incoming.providerCode && PARTNER_NODES.has(incoming.providerCode) && incoming.providerCode === stored.providerCode)
+      || (incoming.description === NEXT_HUB_WORDS && ROUND_WORDS.test(stored.description) && sameScan(incoming, { ...stored, description: NEXT_HUB_WORDS }))
       || (STATED_CLOCK.test(wording(stored)) && sameScan(incoming, { ...stored, description: wording(stored).replace(STATED_CLOCK, '') }))
       || sameScan(incoming, { ...stored, description: dhlinkEnglish(stored.description) ?? '' })
       || sameScan(incoming, { ...stored, description: dhlinkWithoutTown(stored.description, stored.location) })
