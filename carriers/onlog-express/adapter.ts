@@ -2,6 +2,7 @@ import { recognizeFromBrowserLookup, type AdapterEnvironment, type AdapterFactor
 import { isOnlogExpressReference } from '../../core/detection/onlogExpress.js';
 import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { runSteps } from '../../core/runner/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
@@ -26,8 +27,9 @@ export class OnlogExpressTracker {
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
     const number = normalizeOnlogExpressNumber(raw), url = onlogExpressUrl(number);
+    const rest = new PageRest('onlog-express', this.environment.trawl);
     return runSteps({ carrier: 'onlog-express', recorder: this.environment.recorder, signal: context.signal,
-      budgetMs: context.budgetMs ?? SERVICE_MS + TRAWL_TRANSPORT_ALLOWANCE_MS }, [{ id: 'trawl', run: async ({ signal, remainingMs }) => {
+      budgetMs: context.budgetMs ?? SERVICE_MS + TRAWL_TRANSPORT_ALLOWANCE_MS }, [{ id: 'trawl', run: ({ signal, remainingMs }) => rest.read(PROVIDER, async () => {
       const trawl = this.environment.trawl;
       if (!trawl) throw new ChallengeError(PROVIDER, 'Onlog Express needs the browser tracking service');
       const allowance = Math.min(TRAWL_TRANSPORT_ALLOWANCE_MS, Math.max(1000, Math.floor(remainingMs / 10)));
@@ -78,7 +80,7 @@ export class OnlogExpressTracker {
         if (error instanceof UpstreamNetworkError) throw new UpstreamNetworkError(error.provider, error.cause);
         throw error;
       }
-    } }]);
+    }) }]);
   }
 }
 export const adapter: AdapterFactory = environment => {

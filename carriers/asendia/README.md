@@ -46,7 +46,9 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
      200), the answer is `summary_only`, with no invented scan or update clock.
    - A successful A1 result stands. A global not-found cannot erase an A1 failure.
    - Default lookup budget with a browser service is 65 seconds; HTTP gets at most 25 seconds,
-     and browser cleanup has reserved time.
+     and browser cleanup has reserved time. Once the portal's check refuses the browser, the next
+     lookups wait 20 seconds for it, and after three refusals in a row they leave the portal for
+     half an hour ([PageRest](../../core/runner/pageRest.ts)). A1 is still asked.
 
 ## Notes
 

@@ -16,9 +16,10 @@ Budget: 45 s by default (max 60 s), including the TRAWL transport allowance.
 
 ## Notes
 
-- A page that sends no tracking call failed its Turnstile check, which is a challenge. On the
-  capture, 401/403 is a challenge, 429 is rate limited (honours `Retry-After`) and other errors
-  are upstream failures.
+- A page that sends no tracking call failed its Turnstile check, which is a challenge. The next
+  lookup waits half as long for the call, and after three refusals in a row lookups leave the
+  page for half an hour ([PageRest](../../core/runner/pageRest.ts)). On the capture, 401/403 is a
+  challenge, 429 is rate limited (honours `Retry-After`) and other errors are upstream failures.
 - `404 "Not found."` answers both an item the tracker does not hold and a call whose Turnstile
   token it refused, so it is `no_history` with no reason. An item with no scans is `no_history`
   with `portal_not_found`. Neither confirms an absence.

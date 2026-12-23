@@ -14,7 +14,9 @@ Tracked through the page its tracker renders for one number, in the browser serv
    scans, newest first under a heading for each day. The parser drops the templates first.
 
 - Cloudflare checks every request to the site, the API's included, so there is no direct step;
-  without the browser service a lookup is a challenge and sends nothing.
+  without the browser service a lookup is a challenge and sends nothing. After three refusals of
+  the browser in a row, lookups leave the page for half an hour
+  ([PageRest](../../core/runner/pageRest.ts)).
 - A number the tracker holds nothing for sends the browser to its search page with
   `status=not_found` and the number in the fragment. The page shows its notice and clears the
   fragment; since the browser asked for that number alone, the notice shown at the bare address

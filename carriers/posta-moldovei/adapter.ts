@@ -3,6 +3,7 @@ import {
   BudgetExceededError, ChallengeError, NoHistoryError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError,
 } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, TrawlClient } from '../../core/transport/index.js';
@@ -12,6 +13,9 @@ import { retryAfterMs } from '../../core/transport/retryAfter.js';
 export { normalizePostaMoldoveiNumber, parsePostaMoldovei } from './parser.js';
 
 const MAX_REPLY_BYTES = 1_000_000;
+const SETTLE_MS = 20_000;
+/** What the page's request gets while its check refuses the browser: an open page sends it within ten seconds of the start. */
+const REFUSED_SETTLE_MS = 10_000;
 
 export function postaMoldoveiTrackingUrl(raw: string): string {
   return `https://posta.md/en/track-trace/mailing/${encodeURIComponent(normalizePostaMoldoveiNumber(raw))}`;
@@ -40,12 +44,13 @@ export class PostaMoldoveiTracker {
     if (budgetMs <= TRAWL_TRANSPORT_ALLOWANCE_MS) throw new BudgetExceededError(PROVIDER, budgetMs);
     const trawl = this.options.trawl;
     if (!trawl) throw new ChallengeError(PROVIDER, 'Poșta Moldovei requires the browser tracking service');
+    const rest = new PageRest('posta-moldovei', trawl);
     return runSteps({ carrier: 'posta-moldovei', budgetMs, signal: context.signal, recorder: this.options.recorder }, [{
-      id: 'trawl', run: async ({ signal, remainingMs }) => {
+      id: 'trawl', run: ({ signal, remainingMs }) => rest.read(PROVIDER, async () => {
         const timeoutMs = Math.floor(remainingMs - TRAWL_TRANSPORT_ALLOWANCE_MS);
         if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, budgetMs);
         const page = await trawl.scrape({ url: postaMoldoveiTrackingUrl(number), skipHttp: true, maxTier: 3, maxTimeout: timeoutMs,
-          captureResponses: [postaMoldoveiApiUrl(number)], settleTimeout: Math.min(timeoutMs, 20_000),
+          captureResponses: [postaMoldoveiApiUrl(number)], settleTimeout: Math.min(timeoutMs, rest.refusing ? REFUSED_SETTLE_MS : SETTLE_MS),
         }, { provider: 'TRAWL while fetching Poșta Moldovei', timeoutMs, signal, maxBytes: 6_000_000, requireSolved: false });
         signal.throwIfAborted();
         if (![2, 3].includes(page.tier) || page.statusCode !== 200) throw new TransportError(PROVIDER, 'The browser service did not load Poșta Moldovei tracking');
@@ -69,7 +74,7 @@ export class PostaMoldoveiTracker {
         let payload: unknown;
         try { payload = JSON.parse(capture.body); } catch { throw new SchemaError(PROVIDER, 'Poșta Moldovei returned invalid tracking JSON'); }
         return parsePostaMoldovei(payload, number);
-      },
+      }),
     }]);
   }
 }

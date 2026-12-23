@@ -14,7 +14,9 @@ The page owns Turnstile and its tracking request. Its asynchronous script can lo
 its initialization callback exists, leaving an empty widget. The helper invokes the existing
 callback once in the page context when that happens, then permits bounded native checkbox
 interaction. It waits for the tracking reply after submitting, including delayed native XHR,
-and reserves time to close its fresh context. Refused verification keeps provider fallback.
+and reserves time to close its fresh context. Refused verification keeps provider fallback;
+after three refusals in a row, lookups leave the page for half an hour
+([PageRest](../../core/runner/pageRest.ts)).
 
 The reply must name the whole reference beside its dated history. Only the explicit native
 negative is not-found; generic errors, missing captures, blocked HTML and incomplete replies

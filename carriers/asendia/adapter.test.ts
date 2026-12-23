@@ -639,6 +639,18 @@ describe('Asendia lookup', () => {
     expect(scrape).toHaveBeenCalledTimes(1);
   });
 
+  it('gives a portal that refused the browser less time and leaves it for a while after three refusals in a row', async () => {
+    const scrape = vi.fn(async (_request: { maxTimeout: number }) => ({ capturedResponses: [] }));
+    const trawl = { scrape, endpoint: new URL('https://browser.example.test/asendia-refused') } as unknown as TrawlClient;
+    for (let lookup = 0; lookup < 5; lookup += 1) {
+      const { fetcher } = upstream(a1Unknown());
+      await expect(adapter({ ...environment(fetcher), trawl }).track({ number: OTHER_NUMBER })).rejects.toMatchObject({ kind: 'challenge' });
+    }
+    const [first, ...later] = scrape.mock.calls.map(([request]) => request.maxTimeout);
+    expect(first).toBeGreaterThan(40_000);
+    expect(later).toEqual([20_000, 20_000]);
+  });
+
   it('reports an A1 failure', async () => {
     const { fetcher } = upstream({ 'main.js': [script()], Customer: [jsonReply(CUSTOMER)], Tracking: [new Response('', { status: 503 })] });
     await expect(adapter(environment(fetcher)).track({ number: OTHER_NUMBER })).rejects.toMatchObject({ name: 'UpstreamHttpError', status: 503 });

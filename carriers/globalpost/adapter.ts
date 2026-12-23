@@ -1,10 +1,11 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { trawlPageStep } from '../../core/transport/trawlPage.js';
-import type { TrawlClient } from '../../core/transport/trawl.js';
+import { challengeWhenBlocked, type TrawlClient } from '../../core/transport/trawl.js';
 import { GLOBALPOST_MAX_BYTES, normalizeGlobalpostNumber, parseGlobalpost, PROVIDER, readGlobalpostRedirect } from './parser.js';
 
 /** The page the tracking form on goglobalpost.com opens for the number typed in, which it reads after `#`. */
@@ -27,10 +28,12 @@ export class GlobalpostTracker {
       // The card once the API answers, or the search page's notice it sends an unknown number to.
       contentWaitForSelector: GLOBALPOST_READY,
       parseRedirect: (redirected, html) => readGlobalpostRedirect(redirected, number, html), parse: html => parseGlobalpost(html, number) });
+    const rest = new PageRest('globalpost', this.options.trawl);
     return runSteps({ carrier: 'globalpost', budgetMs: context.budgetMs ?? 60_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ ...page, enabled: true, run: (step) => {
       if (!this.options.trawl) throw new ChallengeError(PROVIDER, 'GlobalPost requires the browser tracking service');
-      return page.run(step);
+      return rest.read(PROVIDER, () => page.run(step)
+        .catch(challengeWhenBlocked(PROVIDER, 'GlobalPost refused the browser service at its Cloudflare check')));
     } }]);
   }
 }

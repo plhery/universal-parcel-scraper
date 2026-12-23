@@ -51,6 +51,7 @@ import { uspsScanZone } from '../usps/clock.js';
 import { uspsStage } from '../usps/status.js';
 import { classifyAsendiaA1Event, comparableText, type ClassifiedAsendiaStatus } from './status.js';
 import { asendiaBrowser } from './browser.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -60,6 +61,8 @@ const SCRIPT_URL = `${PAGE_URL}js/main.js`;
 const API_HOST_SUFFIXES = ['asendiaprod.com', 'asendia.io', 'asendia.com', 'asendiausa.com'];
 const GUID = /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/gi;
 const DEFAULT_BUDGET_MS = 25_000;
+/** What the global portal's page gets while its check refuses the browser: an open page answers within eight seconds. */
+const REFUSED_PORTAL_MS = 22_000;
 const MAX_REQUEST_MS = 10_000;
 /** The longest delay a timer holds; a longer one fires at once. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -575,6 +578,7 @@ export const adapter: AdapterFactory = (environment) => {
     track: (input, context) => {
       const number = normalizeAsendiaA1TrackingNumber(input.number);
       const browserEligible = !!environment.trawl && /^[A-Z0-9]{8,40}$/.test(number) && /\d/.test(number);
+      const rest = new PageRest('asendia', environment.trawl);
       return runSteps({ carrier: 'asendia', signal: context?.signal,
         budgetMs: context?.budgetMs ?? (browserEligible ? 65_000 : DEFAULT_BUDGET_MS), recorder: environment.recorder }, [
       { id: 'direct', run: ({ signal, remainingMs }) => a1.fetch(number,
@@ -582,7 +586,10 @@ export const adapter: AdapterFactory = (environment) => {
       { id: 'trawl', enabled: browserEligible,
         recovers: error => error instanceof NotFoundError || recoverableByDefault(error),
         run: async ({ signal, remainingMs, previousError }) => {
-          try { return await asendiaBrowser(environment.trawl!, number, signal, remainingMs, input.postcode?.trim() || null); }
+          try {
+            return await rest.read(PROVIDER, () => asendiaBrowser(environment.trawl!, number, signal,
+              rest.refusing ? Math.min(REFUSED_PORTAL_MS, remainingMs) : remainingMs, input.postcode?.trim() || null));
+          }
           catch (error) {
             // The global portal cannot erase a failure from A1.
             if (error instanceof NotFoundError && !(previousError instanceof NotFoundError)) throw previousError;

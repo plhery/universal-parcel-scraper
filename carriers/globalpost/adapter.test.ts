@@ -47,16 +47,18 @@ const CHECK = '<html><head><title>Just a moment...</title></head><script>window.
 /**
  * A browser service that renders the page it is asked for, at the address `render` gives, and a site
  * that Cloudflare checks without a browser. The browser step sends its requests through the adapter's
- * fetcher.
+ * fetcher. Each has an address of its own: what one refuses doesn't rest the page for another.
  */
+let services = 0;
 const browser = (render: (url: string) => { url?: string; html: string }) => {
+  const service = `${SERVICE}/${services += 1}`;
   const fetcher = vi.fn<typeof fetch>(async (url, init) => {
     if (!String(url).startsWith(`${SERVICE}/`)) return new Response(CHECK, { status: 403, headers: { 'cf-mitigated': 'challenge' } });
     const { url: address } = JSON.parse(String(init!.body)) as { url: string };
     const page = render(address);
     return Response.json({ tier: 2, statusCode: 200, url: page.url ?? address, html: page.html });
   });
-  return { fetcher, trawl: new TrawlClient(SERVICE, fetcher) };
+  return { fetcher, service, trawl: new TrawlClient(service, fetcher) };
 };
 const carrier = (fetcher: typeof fetch, trawl: TrawlClient | null = null) =>
   adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl, browserExecutablePath: null });
@@ -71,13 +73,13 @@ const partner = (name: string, href: string, number: string) => changed('in-tran
 
 describe('GlobalPost adapter', () => {
   it('opens the tracking page for the whole number once, in the browser service, through the supplied transport', async () => {
-    const { fetcher, trawl } = browser(() => ({ html: fixture('in-transit') }));
+    const { fetcher, service, trawl } = browser(() => ({ html: fixture('in-transit') }));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new GlobalpostTracker({ fetcher, recorder, trawl }).fetch(' gppizz 9900-000025 us '))
       .resolves.toMatchObject({ current_stage: 'in_transit' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(`${SERVICE}/scrape`);
+    expect(String(url)).toBe(`${service}/scrape`);
     expect(JSON.parse(String(init!.body))).toMatchObject({ url: `https://www.goglobalpost.com/track-detail/#t=${IN_TRANSIT}`, skipHttp: true,
       contentWaitForSelector: '.single-tracking-container, .trackingErrorSectionShow' });
     expect(globalpostTrackingUrl(' gppizz 9900-000025 us ')).toBe(`https://www.goglobalpost.com/track-detail/#t=${IN_TRANSIT}`);
@@ -485,6 +487,14 @@ describe('GlobalPost adapter', () => {
     await expect(lookup(CHECK)).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup('<html><body><div class="cf-turnstile" data-sitekey="synthetic"></div></body></html>')).rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup('<html><title>GlobalPost</title></html>')).rejects.toMatchObject({ kind: 'schema' });
+  });
+
+  it('calls Cloudflare\'s wall a challenge and leaves the page for a while after three in a row', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ error: 'Max tier reached without success',
+      timings: [{ tier: 3, status: 'blocked', reason: 'challenge-persisted (Cloudflare access wall remained)' }] }, { status: 500 }));
+    const trawl = new TrawlClient(`${SERVICE}/globalpost-refused`, fetcher);
+    for (let lookup = 0; lookup < 5; lookup += 1) await expect(carrier(fetcher, trawl).track({ number: IN_TRANSIT })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
   it('needs the browser service, and sends nothing to the site Cloudflare checks without one', async () => {

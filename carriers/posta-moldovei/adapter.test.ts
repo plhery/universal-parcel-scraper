@@ -136,6 +136,13 @@ describe('Poșta Moldovei browser adapter', () => {
     expect(postaMoldoveiTrackingUrl(` ${DOMESTIC.toLowerCase()} `)).toBe(`https://posta.md/en/track-trace/mailing/${DOMESTIC}`);
   });
 
+  it('waits less for a page that refused the browser and leaves it for a while after three refusals in a row', async () => {
+    const scrape = vi.fn().mockResolvedValue(response([]));
+    const trawl = { scrape, endpoint: new URL('https://browser.example.test/posta-moldovei-refused') } as unknown as TrawlClient;
+    for (let lookup = 0; lookup < 5; lookup += 1) await expect(new PostaMoldoveiTracker({ trawl }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(scrape.mock.calls.map(([request]) => (request as { settleTimeout: number }).settleTimeout)).toEqual([20_000, 10_000, 10_000]);
+  });
+
   it('takes no other item\'s reply, and a page that sent no call failed its check', async () => {
     for (const url of [api.replace(NUMBER, 'RB123456794DE'), `${api}?lang=en`, `${api}#x`, api.replace('trimiteri-api.posta.md', 'example.invalid'),
       api.replace('https:', 'http:'), api.replace('public/track', 'public/tracks'), 'not a url']) {

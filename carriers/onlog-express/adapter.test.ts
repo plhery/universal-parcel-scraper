@@ -14,11 +14,14 @@ const body = { sucesso: true, html: `<h3>${NUMBER}</h3><div class="rastreio-wrap
 <div class="rastreio-item active"><div class="texto-rastreio"><span class="position-relative">OBJETO ENTREGUE AO DESTINATÁRIO</span>04/04/2026 14:13</div></div></div>` };
 const capture = (data: unknown = body, extra: Record<string, unknown> = {}) => ({ url: ONLOG_EXPRESS_API, status: 200,
   trackingNumberSubmitted: NUMBER, body: JSON.stringify(data), headers: {}, ...extra });
+let services = 0;
+/** Each harness has a browser service of its own: refusals of one don't rest the page for another. */
 function harness(rows = [capture()], extra: Record<string, unknown> = {}) {
+  const service = `https://trawl-${services += 1}.invalid`;
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({ url: onlogExpressUrl(NUMBER),
     html: '', tier: 3, statusCode: 200, cookies: [], capturedResponses: rows, ...extra }), { headers: { 'content-type': 'application/json' } }));
-  const environment = { fetcher, recorder: { ...NOOP_RECORDER, step: vi.fn() }, env: {}, browserExecutablePath: null, trawl: new TrawlClient(SERVICE) };
-  return { fetcher, environment, tracker: new OnlogExpressTracker(environment) };
+  const environment = { fetcher, recorder: { ...NOOP_RECORDER, step: vi.fn() }, env: {}, browserExecutablePath: null, trawl: new TrawlClient(service) };
+  return { fetcher, environment, service, tracker: new OnlogExpressTracker(environment) };
 }
 describe('Onlog guest browser adapter', () => {
   it('leaves a bounded browser attempt inside the consumer recognition budget', async () => {
@@ -31,7 +34,7 @@ describe('Onlog guest browser adapter', () => {
     const h = harness(); const r = await h.tracker.fetch(NUMBER);
     expect(r).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2026-04-04T14:13' });
     expect(r.events).toHaveLength(3); expect(h.fetcher).toHaveBeenCalledTimes(1);
-    const [url, init] = h.fetcher.mock.calls[0]!; expect(String(url)).toBe(`${SERVICE}/scrape`);
+    const [url, init] = h.fetcher.mock.calls[0]!; expect(String(url)).toBe(`${h.service}/scrape`);
     expect(init!.signal).toBeInstanceOf(AbortSignal);
     expect(JSON.parse(String(init!.body))).toMatchObject({ url: onlogExpressUrl(NUMBER), skipHttp: true, maxTier: 3,
       captureResponses: [ONLOG_EXPRESS_API] });
@@ -64,6 +67,11 @@ describe('Onlog guest browser adapter', () => {
     [{ status: 500 }, 'indeterminate'],
   ])('keeps captured failures distinct', async (extra, kind) => {
     await expect(harness([capture(body, extra)]).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind });
+  });
+  it('leaves the page for a while after its check refused the browser three times in a row', async () => {
+    const h = harness([]);
+    for (let lookup = 0; lookup < 5; lookup += 1) await expect(h.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(h.fetcher).toHaveBeenCalledTimes(3);
   });
   it('does no I/O for invalid input, cancellation, inadequate budget or a missing browser', async () => {
     const h = harness(); await expect(h.tracker.fetch('AB1029384756')).rejects.toMatchObject({ kind: 'invalid_input' });
