@@ -76,7 +76,22 @@ describe('STO trace parser', () => {
     expect(normalizeCarrierResult(parseSto(value, NUMBER)).pickup_point).toBe('示例驿站\n示例路1号');
     value.data[1].memo = '您的包裹已存放至【示例驿站】，取件地址：【示例路1号，2栋】，如有取件码问题，请联系：站点【示例网点】';
     expect(parseSto(value, NUMBER).pickup_point).toBe('示例驿站\n示例路1号，2栋');
-    value.data[1].memo = '快件已到达示例驿站';
+    for (const [memo, point] of [
+      ['[驿站]您的包裹已存放至【示例驿站】，记得来【示例镇示例路1号】取它回家！如有问题请联系：示例驿站', '示例驿站\n示例镇示例路1号'],
+      ['您的包裹已放入示例超市，请您尽快前往示例村示例超市领取您的包裹，如有疑问请联系：13000000000', '示例超市\n示例村示例超市'],
+      ['快件已由示例驿站代收，请及时取件', '示例驿站'],
+      ['快件已由邻居代收，请及时取件', undefined],
+    ] as const) {
+      value.data[1].memo = memo;
+      expect(parseSto(value, NUMBER).pickup_point, memo).toBe(point);
+    }
+    // A locker's memo gives no address: the scan's employee field names where it stands.
+    const locker = { ...value.data[1], scanType: '柜机代收', memo: '【自提柜】您的包裹已存放至【 示例智能柜 】，如有取件码问题或找不到包裹等问题，请联系：快递员【示例快递员】' };
+    value.data[1] = { ...locker, bizEmpName: '示例市示例花园门卫室旁示例柜' };
+    expect(parseSto(value, NUMBER).pickup_point).toBe('示例智能柜\n示例市示例花园门卫室旁示例柜');
+    value.data[1] = { ...locker, bizEmpName: '示例快递员' };
+    expect(parseSto(value, NUMBER).pickup_point).toBe('示例智能柜');
+    value.data[1] = { ...fixture().data[1], memo: '快件已到达示例驿站' };
     expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');
     value.data = fixture().data.slice(2);
     expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');

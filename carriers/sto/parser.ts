@@ -40,14 +40,26 @@ function scanWeight(value: unknown): number | undefined {
 
 // A station or locker scan's memo gives the code that releases the parcel: "取件码：0-0-0000".
 const PICKUP_CODE = /取件码\s*[：:]\s*([0-9A-Za-z][0-9A-Za-z-]{0,31})/;
-// The same memo names the station or locker and its address: "快件已到达<station>，地址：<address>，取件码：…",
-// or "您的包裹已存放至【<station>】，取件地址：【<address>】，…".
-const PICKUP_POINT = /已(?:到达|存放至)\s*【?([^，,。；;：:【】]{2,80})】?[，,]\s*(?:取件)?地址\s*[：:]\s*(?:【([^【】]{2,160})】|([^，,。；;【】]{2,160}))/u;
+// The same memo names the station or locker, and mostly its address: "快件已到达<station>，地址：<address>，取件码：…",
+// "您的包裹已存放至【<station>】，取件地址：【<address>】，…", "已存放至【<station>】，记得来【<address>】取它回家",
+// "已放入<station>，请您尽快前往<address>领取您的包裹", "已由<station>代收".
+const POINT_AND_ADDRESS = [
+  /已(?:到达|存放至)\s*【?([^，,。；;：:【】]{2,80})】?[，,]\s*(?:取件)?地址\s*[：:]\s*(?:【([^【】]{2,160})】|([^，,。；;【】]{2,160}))/u,
+  /已存放至\s*【([^【】]{2,80})】[，,]\s*记得来\s*【([^【】]{2,160})】\s*取/u,
+  /已放入\s*([^，,。；;：:【】]{2,80})[，,]\s*请您?尽快前往\s*([^，,。；;【】]{2,160}?)\s*领取/u,
+];
+const POINT_ALONE = [/已存放至\s*【([^【】]{2,80})】/u, /已由\s*([^，,。；;：:【】]{2,80}(?:站|店|柜|点|超市))\s*代收/u];
 
-/** The station or locker a memo names, then its address. */
-function pickupPoint(memo: string): string {
-  const match = PICKUP_POINT.exec(memo);
-  return match ? `${match[1]!.trim()}\n${(match[2] ?? match[3])!.trim()}` : '';
+/** The station or locker a memo names, then its address. A locker's memo without one leaves it to the scan's `bizEmpName`, a courier's in other scans. */
+function pickupPoint(memo: string, scan: Record<string, unknown>): string {
+  for (const pattern of POINT_AND_ADDRESS) {
+    const match = pattern.exec(memo);
+    if (match) return `${match[1]!.trim()}\n${(match[2] ?? match[3])!.trim()}`;
+  }
+  const name = POINT_ALONE.map(pattern => pattern.exec(memo)?.[1]?.trim()).find(Boolean);
+  if (!name) return '';
+  const locker = scan.scanType === '柜机代收' ? clean(scan.bizEmpName, 160) : '';
+  return locker.endsWith('柜') && locker !== name ? `${name}\n${locker}` : name;
 }
 
 /** A memo as STO words it, without the pickup code, which `pickup_code` gives while the parcel waits. */
@@ -106,7 +118,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     const memo = clean(scan.memo, 500), sentence = memoSentence(memo);
     if (stage === 'ready_for_pickup') {
       code = PICKUP_CODE.exec(memo)?.[1] ?? '';
-      point = pickupPoint(memo);
+      point = pickupPoint(memo, scan);
     }
     // The scan type picks the wording; the memo, STO's own sentence, is kept beside it. A round
     // out for delivery names its courier and their phone.
