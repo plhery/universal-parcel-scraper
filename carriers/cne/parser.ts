@@ -116,6 +116,10 @@ const BEIJING = 'Asia/Shanghai';
 const INPOST_UK_SITE = /^[A-Z][A-Z .'-]{1,40} (?:TERMINAL|SERVICE CENTRE|HOME DELIVERY)$/;
 const INPOST_UK_CLOCK = 'UTC+1';
 
+// iMile's rows on the line to Germany open with its centre's name in 【】 and are on Beijing's clock: on Germany's, each
+// came seven hours after iMile's own scan of it.
+const IMILE_ROW = /^\s*【[^】]+】/;
+
 export function normalizeCneNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^[A-Z0-9]{6,40}$/.test(number)) throw new InvalidInputError(PROVIDER, 'CNE requires an alphanumeric parcel reference');
@@ -131,9 +135,9 @@ function scanTime(value: string) {
 
 // CNE's clocks name no zone, and its legs cross zones: a valid one stays a
 // wall clock in `local_time`, never placed in a zone, unless its label is one
-// CNE writes on Beijing time or a relayed CTT Express status, or its place an
-// InPost site in Britain.
-function scanClock(value: string, description: string, location: string, portugal: boolean): { time?: string; local_time?: string; provider_time_text?: string } {
+// CNE writes on Beijing time or a relayed CTT Express status, its row iMile's, or
+// its place an InPost site in Britain.
+function scanClock(value: string, description: string, location: string, portugal: boolean, imile: boolean): { time?: string; local_time?: string; provider_time_text?: string } {
   const instant = scanTime(value);
   if (instant) return { time: instant.iso };
   const wall = DateTime.fromFormat(value, 'yyyy-MM-dd HH:mm:ss', { zone: 'UTC' });
@@ -141,7 +145,7 @@ function scanClock(value: string, description: string, location: string, portuga
   if (wall.isValid && wall.toFormat('yyyy-MM-dd HH:mm:ss') === value) {
     const local = wall.toISO({ includeOffset: false, suppressMilliseconds: true });
     // China keeps one offset all year: every valid wall clock is an instant there.
-    if (BEIJING_LABELS.has(labelOf(description).toLowerCase())) return { time: isoTime(local, BEIJING)!.iso };
+    if (BEIJING_LABELS.has(labelOf(description).toLowerCase()) || imile && IMILE_ROW.test(description)) return { time: isoTime(local, BEIJING)!.iso };
     const relayed = description.includes(',') ? cttExpressRelayZone(commaLabelOf(description), portugal) : null;
     if (relayed) return { time: isoTime(local, relayed)!.iso };
     if (INPOST_UK_SITE.test(location)) return { time: isoTime(local, INPOST_UK_CLOCK)!.iso };
@@ -174,12 +178,12 @@ export function cneScanStage(description: string, code: string): { stage: Stage;
   return CODES[code] ? { stage: CODES[code], source: 'carrier_map' } : undefined;
 }
 
-function scan(raw: unknown, portugal: boolean): CarrierEvent {
+function scan(raw: unknown, portugal: boolean, imile: boolean): CarrierEvent {
   if (!isRecord(raw) || !clean(raw.details, 1000)) throw new SchemaError(PROVIDER, 'CNE returned an invalid movement');
   const description = clean(raw.details, 1000), clock = clean(raw.date, 64);
   const location = clean(raw.place, 200), code = cleanScalar(raw.state);
   const mapped = cneScanStage(description, code);
-  return { description, ...(location ? { location } : {}), ...scanClock(clock, description, location, portugal),
+  return { description, ...(location ? { location } : {}), ...scanClock(clock, description, location, portugal, imile),
     ...(mapped ? { stage: mapped.stage, stage_source: mapped.source } : {}),
     ...(code ? { provider_code: code } : {}) };
 }
@@ -226,7 +230,8 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   // The official client reverses the oldest-first array. Preserve that order
   // even when its unqualified cross-border clocks cannot resolve to instants.
   const country = clean(identity.Destination, 64).toUpperCase();
-  const listed = payload.trackingEventList.map((movement) => scan(movement, country === 'PT')).reverse();
+  const imile = payload.trackingEventList.some((movement) => isRecord(movement) && imileRelayedStage(clean(movement.details, 1000)) !== undefined);
+  const listed = payload.trackingEventList.map((movement) => scan(movement, country === 'PT', imile)).reverse();
   // CNE lists a partner's scan twice: the partner's copy under its own code with its offset, and CNE's under its
   // shipping code on the same wall clock, with a place of its own. The wall-clock copy is left out.
   const twin = (clock: string, description: string) => JSON.stringify([clock.slice(0, 19), description.toLowerCase()]);

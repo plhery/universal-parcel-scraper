@@ -233,6 +233,20 @@ describe('CNE response projection', () => {
     expect(rows.get('In transit')).toEqual([undefined, '2026-12-17T21:10:00', 'in_transit']);
   });
 
+  it("reads iMile's rows, which open with its centre's name in 【】, on Beijing's clock", () => {
+    const rows = (...details: string[]) => {
+      const payload = handoffFixture();
+      payload.trackingEventList.push(...details.map((words, index) => ({ date: `2026-12-18 1${index}:20:30`, place: '', details: words, state: '2' })));
+      return new Map(parseCne(payload, HANDOFF_NUMBER).events?.map((event) => [event.description, event.time ?? event.local_time]));
+    };
+    const relayed = rows('【iMile Exampletown DC Center】Received.', '【C1234】Arrived.', 'Arrived at parcel shop');
+    expect(relayed.get('【iMile Exampletown DC Center】Received.')).toBe('2026-12-18T10:20:30+08:00');
+    expect(relayed.get('【C1234】Arrived.')).toBe('2026-12-18T11:20:30+08:00');
+    expect(relayed.get('Arrived at parcel shop')).toBe('2026-12-18T12:20:30');
+    // A name in 【】 alone is not iMile's.
+    expect(rows('【Exampletown】Sample words').get('【Exampletown】Sample words')).toBe('2026-12-18T10:20:30');
+  });
+
   it('names a supplier only with the transfer number it tracks', () => {
     const payload = handoffFixture(); payload.Response_Info.Number_t = HANDOFF_NUMBER; delete payload.Response_Info.transNbr;
     const result = parseCne(payload, HANDOFF_NUMBER);
