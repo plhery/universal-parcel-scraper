@@ -136,6 +136,19 @@ describe('late registrations', () => {
     expect(readLateRegistrations(result(before, { status: 'pending', current_stage: 'registered' }))).toMatchObject({ current_stage: 'in_transit' });
   });
 
+  it.each(['delivered', 'returned'])('leaves a registration dated after the parcel was %s as it is, and the result at that step', (last) => {
+    // A shop's preparation notice filed the day after the door scan.
+    const events = [scan('2030-01-12T10:00:00Z', 'Sender preparing parcel', 'registered'), scan('2030-01-11T10:00:00Z', 'Synthetic last scan', last),
+      scan('2030-01-10T10:00:00Z', 'Picked up', 'accepted')];
+    const answer = readLateRegistrations(result(events, { status: 'pending', current_stage: 'registered' }));
+    expect(answer.events).toEqual(events);
+    expect(answer).toMatchObject({ current_stage: last, current_stage_source: 'carrier_map' });
+    expect(readLateRegistrations(answer)).toEqual(answer);
+    // Between the acceptance and that step it is still in transit.
+    const between = [events[1]!, scan('2030-01-10T18:00:00Z', 'Sender preparing parcel', 'registered'), events[2]!];
+    expect(stages(readLateRegistrations(result(between))).map(([, stage]) => stage)).toEqual([last, 'in_transit', 'accepted']);
+  });
+
   it('gives a notice that kept registered from a late registration the stage the parcel had', () => {
     const events = [
       scan('2026-12-18T03:38:00Z', 'Estimated departure is December 20th', 'registered', 'none'),

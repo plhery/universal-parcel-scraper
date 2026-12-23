@@ -179,7 +179,7 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "The same notice for a parcel. Written over a minute after a shop accepted the parcel, it is in transit, as every registration dated after the parcel moved.",
+      "note": "The same notice for a parcel. Written over a minute after a shop accepted the parcel, it is in transit, as every registration dated between the first movement and the delivery; after the delivery it stays registered.",
       "template": "sender_preparing"
     },
     {

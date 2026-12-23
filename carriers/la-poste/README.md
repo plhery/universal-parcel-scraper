@@ -147,6 +147,9 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   other return wording are an exception, as the shared rules read a return under way, and only
   `DI2` (groups `DESLREXP` and `DESMDREXP`) or wording that has the sender receive it is returned.
   Apps treat a returned parcel as finished.
+- `DESCFM` ("La réception de votre envoi a bien été confirmée") comes days after the delivery under
+  its code, `DI1`: a notice that keeps the delivery and its day, not a second one. Without a
+  delivery before it, it is the delivery.
 - The scans after `RE1` are the parcel's way back once one of them shows it: a parcel sent from France is
   there again, or on its way (`ACHORI`), after a return decided abroad, or its sender receives it. An
   import that passed through France before a wrong country does not count as back. Movements and

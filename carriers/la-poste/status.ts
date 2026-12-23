@@ -98,6 +98,11 @@ const BACK_WITH_SENDER_GROUPS = new Set(['DESLREXP', 'DESMDREXP']);
 /** Duties paid at the door: the scan follows the delivery under its own group. */
 const PAID_AT_DELIVERY_GROUP = 'DESPAY';
 /**
+ * "La réception de votre envoi a bien été confirmée": the recipient's receipt, confirmed days after the delivery under
+ * the delivery's own code `DI1`. After a delivery it is a notice on it; without one it is the delivery.
+ */
+export const RECEIPT_CONFIRMED_GROUP = 'DESCFM';
+/**
  * Duties paid online: the release (`DO2` under `AARTAXDOU`) came first and asked for them, so the
  * parcel is on its way to delivery, not back in customs, though the sentence names customs duties.
  */

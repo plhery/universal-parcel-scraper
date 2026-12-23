@@ -1103,6 +1103,33 @@ describe('La Poste response normalization', () => {
     expect(history([...delivered, 'FR'], [...round, 'FR'], [...decided, 'FR'], [...sorted, 'FR']).stages).toEqual(['delivered', 'out_for_delivery', 'exception', 'in_transit']);
   });
 
+  it('reads the receipt confirmed after the delivery as a notice on it, and alone as the delivery', () => {
+    const history = (...rows: Array<[group: string, code: string, label: string]>) => {
+      const data = deliveredFixture();
+      Object.assign(data[0]!.shipment, { event: rows.map(([group, code, label], index) => (
+        { group, code, label, country: 'FR', order: rows.length - index, date: `2026-01-${20 - index}T10:00:00+01:00` })) });
+      return parseLaPosteTrackingResponse(data, TRACKING_NUMBER);
+    };
+    const confirmed = ['DESCFM', 'DI1', 'La réception de votre envoi a bien été confirmée.'] as const;
+    const delivered = ['DESLIVD', 'DI1', 'Votre colis est livré.'] as const;
+    const round = ['DISTOU', 'MD1', 'Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.'] as const;
+    const after = history([...confirmed], [...delivered], [...round]);
+    expect(after.events!.map((event) => [event.stage, event.stage_source ?? null]))
+      .toEqual([['delivered', 'none'], ['delivered', null], ['out_for_delivery', null]]);
+    expect(after).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Votre colis est livré.',
+      delivered_at: '2026-01-19T10:00:00+01:00' });
+    const alone = history([...confirmed], [...round]);
+    expect(alone.events![0]).toMatchObject({ stage: 'delivered', provider_code: 'DESCFM/DI1' });
+    expect(alone.events![0]!.stage_source).toBeUndefined();
+    expect(alone).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-20T10:00:00+01:00' });
+    // The sender's receipt of a returned parcel keeps it returned.
+    const returned = history([...confirmed], ['DESLREXP', 'DI2', 'Votre envoi a été distribué à son expéditeur suite à un retour.'],
+      ['AARIREXP', 'RE1', "Votre colis n'a pas pu être livré, il va être retourné à l'expéditeur."]);
+    expect(returned.events!.map((event) => event.stage)).toEqual(['returned', 'returned', 'exception']);
+    expect(returned).toMatchObject({ current_stage: 'returned' });
+    expect(returned.delivered_at).toBeUndefined();
+  });
+
   it('reads the slot La Poste gives beside its day, whose hours come under another date', () => {
     const waiting = deliveredFixture();
     const shipment = waiting[0]!.shipment;

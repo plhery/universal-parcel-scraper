@@ -6,6 +6,7 @@ import { STAGES, type Stage } from '#catalog';
 import { classifyWording, languageStageStatus } from '../status/index.js';
 import { explicitOffsetTime } from '../time/index.js';
 import { isRecord } from '../types.js';
+import { isFinalStage } from './final.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 
 const stages = new Set<string>(STAGES);
@@ -55,7 +56,9 @@ const keptRegistered = (event: unknown): boolean => isRecord(event) && event.sta
  * partner registration once the first movement's minute has passed. A late registration that repeats one from
  * before the movement word for word, under the same code, is that registration told again: a notice on the stage
  * the parcel had, with no source of its own. So is a notice a carrier's map leaves without a stage of its own
- * (`stage_source` none) that kept `registered` from such a late registration before it.
+ * (`stage_source` none) that kept `registered` from such a late registration before it. One dated after the
+ * delivery, or after the return to the sender, moves nothing any more: it stays registered, and the result keeps
+ * that last step.
  */
 export function readLateRegistrations(result: CarrierResult): CarrierResult {
   const events: unknown[] = Array.isArray(result.events) ? result.events : [];
@@ -89,7 +92,7 @@ export function readLateRegistrations(result: CarrierResult): CarrierResult {
       late.add(index);
       if (at[index]! - movedAt <= SAME_MOMENT_MS) continue;
       if (registered.has(key(events[index]))) echoes.set(index, state);
-      else settled.add(index);
+      else if (!isFinalStage(state)) settled.add(index);
     }
     const movement = together.find(index => MOVED.has(read[index] as Stage));
     if (movement !== undefined) movedAt ??= at[movement]!;

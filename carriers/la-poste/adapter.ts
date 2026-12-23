@@ -5,6 +5,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { s10CheckDigit } from '../../core/detection/s10CheckDigit.js';
 import { CarrierError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
+import { isFinalStage } from '../../core/result/final.js';
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
@@ -16,7 +17,7 @@ import { clean, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '..
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { EXPORTED_LETTER, LA_POSTE_COUNTRIES, partnerClock } from './clock.js';
 import { LA_POSTE_LANGUAGES, laPosteWorded } from './language.js';
-import { eventStage, eventStatus, GROUP_STATUSES } from './status.js';
+import { eventStage, eventStatus, GROUP_STATUSES, RECEIPT_CONFIRMED_GROUP } from './status.js';
 
 // Protocol provenance:
 // - `suivi-unifie` is the keyless feed the public tracking page calls: one
@@ -463,6 +464,12 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   }
   const goingBack = returnScans(events);
   for (const event of events.slice(0, goingBack)) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
+  // The receipt confirmed after the delivery, or after the sender has the parcel back, repeats that step days later.
+  const confirms = (event: CarrierEvent) => event.provider_code?.split('/')[0] === RECEIPT_CONFIRMED_GROUP;
+  events.forEach((event, index) => {
+    const handedOver = confirms(event) ? events.slice(index + 1).find((older) => isFinalStage(older.stage) && !confirms(older)) : undefined;
+    if (handedOver) Object.assign(event, { stage: handedOver.stage, stage_source: 'none' });
+  });
 
   const timeline = records(shipment.timeline)
     .filter((step) => step.status === true)
@@ -472,7 +479,7 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   // back to registered.
   const finished = shipment.isFinal === true
     || GROUP_STATUSES.get(clean(timeline[0]?.code, 40).toLocaleUpperCase('en-US')) === 'delivered';
-  const current = finished ? Math.max(0, events.findIndex((event) => event.stage !== 'registered')) : 0;
+  const current = Math.max(0, events.findIndex((event) => event.stage_source !== 'none' && (!finished || event.stage !== 'registered')));
   const latestRaw = (current > 0 ? kept[current] : rawEvents[0]) ?? {};
   const latest = events[current];
   const currentState = isRecord(shipment.currentState) ? shipment.currentState : {};

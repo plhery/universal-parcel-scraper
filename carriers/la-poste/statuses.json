@@ -454,6 +454,15 @@
       "template": "delivered"
     },
     {
+      "code": "DESCFM/DI1",
+      "wording": "La réception de votre envoi a bien été confirmée.",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The receipt, confirmed days after the delivery: a notice without a stage of its own then, and the delivery when no other scan tells it."
+    },
+    {
       "code": "DESBAL/DI1",
       "wording": "Votre colis est livré dans votre boite aux lettres.",
       "language": "fr",
