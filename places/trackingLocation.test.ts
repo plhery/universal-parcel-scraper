@@ -30,7 +30,7 @@ describe('tracking places', () => {
 
   it.each([
     ['France', 'FR'], ['DE', 'DE'], ['CH ', 'CH'], ['THE NETHERLANDS', 'NL'], ['Czech Republic', 'CZ'], ['Hong Kong', 'HK'],
-    ['DHL Netherlands', 'NL'], ['КИТАЙ', 'CN'], ['Україна', 'UA'], ['日本', 'JP'], ['美國', 'US'], ['China VR', 'CN'], ['VR China', 'CN'],
+    ['DHL Netherlands', 'NL'], ['КИТАЙ', 'CN'], ['Україна', 'UA'], ['Россия', 'RU'], ['日本', 'JP'], ['美國', 'US'], ['China VR', 'CN'], ['VR China', 'CN'],
     ['Großbritannien', 'GB'], ['Korea Süd', 'KR'], ['Russische Föderation', 'RU'], ['Slowakische Republik', 'SK'], ['Tschechische Republik', 'CZ'],
     // Between empty fields, and a partner's depot abroad by its number.
     [',,,DE', 'DE'], ['FR,', 'FR'], ['SPAIN (12)', 'ES'], ['Republic of Moldova', 'MD'], ['Kingdom of the Netherlands', 'NL'],

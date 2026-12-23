@@ -371,6 +371,16 @@ describe('locatePlace', () => {
     expect(place('LANGLEY', ['GB'])).toMatchObject({ country: 'GB', latitude: 51.497 });
     expect(place('LANGLEY BC')).toMatchObject({ country: 'CA', name: 'Langley' });
     expect(place('KINGS LANGLEY', ['GB'])).toMatchObject({ country: 'GB', name: 'Kings Langley', latitude: 51.714 });
+    // Sites in small towns, on parcels of any country, and those a carrier names by its own code for a town.
+    for (const [location, carrier, country, name] of [['Compans', 'aliexpress', 'FR', 'Compans'], ['GRÂCE-HOLLOGNE', 'js-express', 'BE', 'Grâce-Hollogne'],
+      ['Longwan District', 'aliexpress', 'CN', 'Longwan District'], ['HUB BUH', 'fan-courier', 'RO', 'București'], ['Shopee YW', 'spx-br', 'CN', 'Shopee YW'],
+      ['DGM', 'mailamericas', 'CN', 'Dongguan'], ['BRØNDBY TERMINAL', 'postnord', 'DK', 'Brøndby']] as const) {
+      expect(locatePlace(location, { carriers: [carrier] }), location).toMatchObject({ precision: 'city', country, name });
+    }
+    for (const code of ['HUB BUH', 'DGM']) expect(place(code), code).toBeNull();
+    // Two letters that are the carrier's own for a city.
+    expect(placesForEvents(['QZ', 'NN'], { carriers: ['spx-br'], destinationCountry: 'BR' }).map((found) => found?.name)).toEqual(['Quanzhou', 'Nanning']);
+    expect(placesForEvents(['QZ'], { carriers: ['shouwu'], destinationCountry: 'BR' })).toEqual([null]);
     // Mondial Relay's agency in Terrasson-Lavilledieu, under the town's short name.
     expect(place('TERRASSON', ['FR'])).toEqual({ precision: 'city', country: 'FR', name: 'Terrasson-Lavilledieu', latitude: 45.129, longitude: 1.32 });
     expect(place('Agence de Terrasson')).toMatchObject({ country: 'FR', latitude: 45.129, longitude: 1.32 });
@@ -501,8 +511,12 @@ describe('locatePlace', () => {
     expect(at(['CAN'], { carriers: ['four-px'], destinationCountry: 'DZ' })).toEqual(['Guangzhou Baiyun International Airport, CN']);
     // Off the way, or with nothing around it, the code places nothing.
     expect(at(['Milano', 'SAT', 'Roma'])[1]).toBeNull();
-    expect(at(['EZE'])).toEqual([null]);
-    expect(at(['CDG'])).toEqual([null]);
+    expect(at(['SAT'])).toEqual([null]);
+    // A great cargo airport's is its own with nothing around it, or on the way through Asia to Europe, but not among a country's own scans.
+    expect(at(['EZE'])).toEqual(['Ezeiza International Airport - Ministro Pistarini, AR']);
+    expect(at(['DOH', 'AMS'], { destinationCountry: 'DE' })).toEqual(['Hamad International Airport, QA', 'Amsterdam Airport Schiphol, NL']);
+    expect(at(['Shenzhen', 'SIN', 'AMS', 'Berlin'])[1]).toBe('Singapore Changi Airport, SG');
+    expect(at(['Culiacán', 'SIN', 'Mazatlán'], { destinationCountry: 'MX' })[1]).toBeNull();
     // A country's code where the parcel is, and a town of 100,000 people, keep their meaning.
     expect(at(['Toronto', 'CAN', 'Ottawa'], { destinationCountry: 'CA' })[1]).toBe('Canada, CA');
     expect(at(['São Paulo', 'POA'], { destinationCountry: 'BR' })[1]).toBe('Poá, BR');

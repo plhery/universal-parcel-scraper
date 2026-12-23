@@ -108,8 +108,8 @@ function namedCountry(name: string, display: boolean): string | null {
     // Post writes the United Kingdom, mainland China, Korea and Australia in names of its own.
     countryNames = new Map([['usa', 'US'], ['uk', 'GB'], ['中国台湾', 'TW'], ['中國台灣', 'TW'], ['中國臺灣', 'TW'], ['臺灣', 'TW'],
       ['英國及北愛爾蘭', 'GB'], ['大陸地區', 'CN'], ['韓國', 'KR'], ['大韓民國', 'KR'], ['澳大利亞', 'AU']]);
-    // Ukrposhta names countries in Ukrainian ("КИТАЙ", "Україна"), Chinese posts in Chinese ("日本").
-    for (const language of ['en', 'de', 'fr', 'it', 'es', 'pt', 'pl', 'uk', 'zh', 'zh-Hant', 'ja']) {
+    // Ukrposhta names countries in Ukrainian ("КИТАЙ", "Україна"), Russian carriers in Russian ("Россия"), Chinese posts in Chinese ("日本").
+    for (const language of ['en', 'de', 'fr', 'it', 'es', 'pt', 'pl', 'uk', 'ru', 'zh', 'zh-Hant', 'ja']) {
       const names = new Intl.DisplayNames([language], { type: 'region' });
       for (const code of regionCodes) {
         const name = names.of(code) ?? code;

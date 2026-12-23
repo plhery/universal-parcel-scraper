@@ -141,6 +141,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
 - A forwarder based in China or Hong Kong writes some of its cities by two letters that are also
   a country's code: on its parcels "SH" alone or "SH, CN" is Shanghai, not Saint Helena, and "SZ"
   Shenzhen, not Eswatini (also "BJ", "TJ", "CD" and "SY"), unless the parcel goes to that country.
+  A few carriers' own letters for a city are read on their parcels alone ("QZ", Quanzhou on SPX's
+  Brazilian line).
 - Two letters after the town are a country when a town of that name is there ("MONTE CARLO
   MC"), or when the parcel is. Otherwise they may be a province or an office: "PINEROLO
   (TO)" is in the province of Turin, not Tonga, and Royal Mail's "Norwich MC" is a mail
@@ -374,12 +376,14 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   Skroutz's Greek "SLM HUB" is not at Salamanca.
 - An airport's code between its country's and the word gateway ("US ORD gateway"), as GLS's line
   from the United States names where it leaves, is that airport on any parcel.
-- A bare code ("CDG") places nothing alone: three letters are too often something else.
+- A bare code ("ZRH") places nothing alone: three letters are too often something else.
   Among a parcel's scans it is the airport when the way bears it out: the airport is in a
   country of the parcel or of the scans around it, within 300 km of one of them, or no more
   than 3,000 km off the way between them, or between the scan before and the destination (a
   hub such as Doha between China and Europe). A town of 100,000 people keeps its letters
-  ("POA" is Poá). Otherwise the code is no town nothing else confirms ("CAN" is no Çan in
+  ("POA" is Poá). The code of one of the great cargo airports the module lists ("AMS", "DOH")
+  is its airport with nothing around it too, and up to 7,000 km off the way (Singapore, between
+  China and Europe). Otherwise the code is no town nothing else confirms ("CAN" is no Çan in
   Turkey).
 - An air cargo tracker, an airline's or its sales agent's, names each station by its airport
   code, and its scans are the legs of the waybill's flights. Where every scan of such a carrier

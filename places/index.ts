@@ -190,6 +190,10 @@ const BRACKETED_MAX_KM = 100;
 // An airport only its bare code names is on the parcel's way when it takes it no further off than this:
 // a hub such as Doha between China and Europe.
 const AIRPORT_DETOUR_KM = 3000;
+// The cargo airports forwarders' lines from China fly to or change planes at, whose letters are the airport's on any
+// parcel: with nothing around to weigh the way by, and on a longer way too, as China to Europe through Singapore is.
+const CARGO_AIRPORTS = new Set('AMS BRU BUD CDG DFW DOH EZE HKG ICN JFK LAX LGG LHR LUX MAD MIA ORD SIN TPE'.split(' '));
+const CARGO_AIRPORT_DETOUR_KM = 7000;
 
 // Swiss Post's former tracker, and relays, end a scan in the site's six-digit number: "Zürich Briefzentrum 801050".
 const FACILITIES = new Map(facilityList.map((facility) => [`${facility.country}:${facility.code}`, facility]));
@@ -1952,6 +1956,10 @@ function carrierHomes(carrier: string): string[] {
 const CHINESE_CITY_CODES: Readonly<Record<string, string>> = {
   SH: 'Shanghai', SZ: 'Shenzhen', BJ: 'Beijing', TJ: 'Tianjin', CD: 'Chengdu', SY: 'Shenyang',
 };
+// Further codes a carrier's own wording or its next scan reads: SPX's Brazilian line at Quanzhou, "QZ", and THHY at Guangzhou.
+const CARRIER_CITY_CODES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'spx-br': { QZ: 'Quanzhou', NN: 'Nanning' }, thhy: { GZ: 'Guangzhou' },
+};
 const CHINA = new Set(['CN', 'HK']);
 
 /** Whether a carrier is based in China or Hong Kong: its first country, or its catalog clock. */
@@ -1963,15 +1971,16 @@ function chinaBased(carrier: string): boolean {
 
 /**
  * A scan's place as written, or, for a parcel a carrier based in China handles, the Chinese city its
- * bare two-letter code names ("SH", "SH, CN"), unless the parcel goes to the country of that code.
+ * bare two-letter code names ("SH", "SH, CN"), or its own code for one, unless the parcel goes to the country of that code.
  */
 function chineseCityCodes(locations: readonly (string | null | undefined)[], carriers: readonly string[],
   destinationCountry: string | null | undefined): readonly (string | null | undefined)[] {
+  const codes = Object.assign({}, carriers.some(chinaBased) ? CHINESE_CITY_CODES : {}, ...carriers.map((carrier) => CARRIER_CITY_CODES[carrier])) as Record<string, string>;
   const city = (location: string | null | undefined) => {
     const [, code, china] = /^([A-Z]{2})(,\s*CN)?$/.exec(location?.trim() ?? '') ?? [];
-    return code && (china || code !== destinationCountry) ? CHINESE_CITY_CODES[code] : undefined;
+    return code && (china || code !== destinationCountry) ? codes[code] : undefined;
   };
-  if (!locations.some(city) || !carriers.some(chinaBased)) return locations;
+  if (!locations.some(city)) return locations;
   return locations.map((location) => city(location) ?? location);
 }
 
@@ -2057,8 +2066,8 @@ export function placesForEvents(
   };
   // A bare airport code ("HKG") is the airport where the parcel's way bears it out: in a country the
   // parcel or the scans around it are in, within 300 km of one of those scans, or on the way between
-  // them or on to the destination. Otherwise it is no town nothing confirms either ("CAN" is no Çan in
-  // Turkey). A town of 100,000 people keeps its name ("POA" is Poá), and a code that is also a country's,
+  // them or on to the destination. A great cargo airport's code needs less. Otherwise it is no town nothing
+  // confirms either ("CAN" is no Çan in Turkey). A town of 100,000 people keeps its name ("POA" is Poá), and a code that is also a country's,
   // where the parcel is ("CAN" on a parcel to Canada), may mean that country.
   const data = gazetteer();
   const holds = (found: Located | null, at: number) => found !== null && !airportCode(data, locations[at]?.trim() ?? '')
@@ -2101,7 +2110,9 @@ export function placesForEvents(
       : before && destinationCountry
         ? reach(before, at) + countryDistanceKm(destinationCountry, at.latitude, at.longitude) - countryDistanceKm(destinationCountry, before.latitude, before.longitude)
         : Infinity;
-    if (at && (countries.includes(airport.country) || around.some((other) => reach(other, at) <= AWAY_DETOUR_KM) || onWay <= AIRPORT_DETOUR_KM)) {
+    const cargo = CARGO_AIRPORTS.has(airport.code);
+    if (at && (countries.includes(airport.country) || around.some((other) => reach(other, at) <= AWAY_DETOUR_KM)
+      || onWay <= (cargo ? CARGO_AIRPORT_DETOUR_KM : AIRPORT_DETOUR_KM) || (cargo && onWay === Infinity))) {
       airports.set(index, found);
     } else if (!anchored(town ?? null)) airports.set(index, null);
   });
