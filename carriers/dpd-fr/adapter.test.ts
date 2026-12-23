@@ -868,6 +868,82 @@ describe('DPD France transport tiers', () => {
   });
 });
 
+describe('DPD France behind a challenge its browser service does not pass', () => {
+  const blocked = () => new Response('<title>Just a moment...</title>', { status: 403, headers: { 'CF-Mitigated': 'challenge' } });
+  /** The page, refused, then the group service's session and its reply. */
+  function refusedPage(details: Record<string, unknown> | null, page = blocked()) {
+    const template = JSON.parse(readFileSync(new URL('../dpd/fixtures/delivered-unverified.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+    return vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(page)
+      .mockResolvedValueOnce(Response.json({ fid: 'unit-test-fid', authToken: { token: 'installation-token', expiresIn: '604800s' } }))
+      .mockResolvedValueOnce(Response.json({ entries: { basic_dpd_token: 'dW5pdDp0ZXN0' } }))
+      .mockResolvedValueOnce(Response.json({ access_token: 'unit-test-access-token', expires_in: 3600 }))
+      .mockResolvedValueOnce(details ? Response.json({ ...template, parcelNumber: DEPOT_NUMBER, shipmentId: DEPOT_NUMBER, shipmentBUCode: '038', ...details })
+        : new Response('', { status: 404 }));
+  }
+  const milestones = (...rows: Array<[string, string]>) => ({
+    status: { description: rows[0]![0], countryCode: 'FR', eventDateAndTime: rows[0]![1], eventDateAndTimeZoneId: 'Europe/Paris' },
+    parcelHistory: rows.map(([description, eventDateAndTime]) => ({ description, eventDateAndTime, eventDateAndTimeZoneId: 'Europe/Paris' })),
+    parcelEvents: [],
+  });
+  const track = (language?: string, number = DEPOT_NUMBER) => {
+    const { recorder, steps } = recordingRecorder();
+    return { steps, answer: adapter({ trawl: null, browserExecutablePath: null, recorder, env: {} })
+      .track({ number, ...(language ? { language } : {}) }, { budgetMs: 30_000 }) };
+  };
+
+  it('gives the newest milestone of DPD\'s group service alone, in the page\'s words and at its minute', async () => {
+    const fetcher = refusedPage(milestones(['AT_DELIVERY_CENTER', '2026-12-18T07:05:05'], ['IN_TRANSIT', '2026-12-16T12:30:50'], ['PARCEL_HANDED', '2026-12-15T18:46:31']));
+    const { steps, answer } = track('fr');
+    await expect(answer).resolves.toMatchObject({
+      status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Votre colis est en transit dans notre réseau',
+      last_update: '2026-12-18T07:05:00+01:00', summary_only: true, events: [], tracking_url: dpdFranceTrackingUrl(DEPOT_NUMBER),
+    });
+    expect(steps.map((step) => [step.step, step.outcome])).toEqual([['direct', 'challenge'], ['group', 'ok']]);
+    // Belgium's unit asks the group's service, as recognition does.
+    expect(String(fetcher.mock.calls[4]![0])).toContain('businessUnit=DPD-BE');
+  });
+
+  it('gives a reader of English DPD\'s own label, and a delivery its minute', async () => {
+    refusedPage(milestones(['DELIVERED', '2026-12-22T15:18:24'], ['PARCEL_OUT_FOR_DELIVERY', '2026-12-22T06:56:09']));
+    await expect(track('en').answer).resolves.toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
+      last_update: '2026-12-22T15:18:00+01:00', delivered_at: '2026-12-22T15:18:00+01:00', expected_delivery: null });
+  });
+
+  it('keeps DPD\'s label and stage for a parcel ready for collection, which the page words by its place', async () => {
+    refusedPage(milestones(['AVAILABLE_FOR_COLLECTION', '2026-12-18T11:15:38']));
+    await expect(track('fr').answer).resolves.toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Ready for collection' });
+  });
+
+  it('leaves the page\'s failure when the group service does not hold the parcel, or the number is none of its own', async () => {
+    refusedPage(null);
+    const missing = track('fr');
+    await expect(missing.answer).rejects.toBeInstanceOf(DPDFranceChallengeError);
+    expect(missing.steps.map((step) => step.step)).toEqual(['direct', 'group']);
+    vi.restoreAllMocks();
+    const fetcher = refusedPage(null);
+    const other = track('fr', TEST_TRACKING_NUMBER);
+    await expect(other.answer).rejects.toBeInstanceOf(DPDFranceChallengeError);
+    expect(other.steps.map((step) => step.step)).toEqual(['direct']);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks nothing more once the page answers that it does not know the parcel', async () => {
+    const fetcher = refusedPage(null, new Response('<p>Nous ne sommes pas en mesure de retrouver le numéro de colis recherché.</p>'));
+    await expect(track('fr').answer).rejects.toBeInstanceOf(DPDFranceTrackingError);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the group service its time out of the browser service\'s', async () => {
+    const fetcher = refusedPage(milestones(['IN_TRANSIT', '2026-12-16T12:30:50']),
+      new Response(JSON.stringify({ tier: 3, statusCode: 200, html: '<title>Just a moment...</title>', cookies: [] }), { headers: { 'Content-Type': 'application/json' } }));
+    const { recorder, steps } = recordingRecorder();
+    const instance = adapter({ trawl: new TrawlClient('http://trawl.internal:8191/v1'), browserExecutablePath: null, recorder, env: {} });
+    await expect(instance.track({ number: DEPOT_NUMBER }, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'in_transit', summary_only: true });
+    expect(JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).maxTimeout).toBeLessThanOrEqual(28_000);
+    expect(steps.map((step) => [step.step, step.outcome])).toEqual([['trawl', 'challenge'], ['group', 'ok']]);
+  });
+});
+
 describe('DPD France adapter factory', () => {
   it('declares both tiers and tracks through the direct page', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(trackingFixture()));
@@ -875,7 +951,7 @@ describe('DPD France adapter factory', () => {
     const instance = adapter({ trawl: null, browserExecutablePath: null, recorder, env: {} });
 
     expect(instance.id).toBe('dpd-fr');
-    expect(instance.steps).toEqual(['direct', 'retry', 'trawl']);
+    expect(instance.steps).toEqual(['direct', 'retry', 'trawl', 'group']);
     await expect(instance.track({ number: TEST_TRACKING_NUMBER }))
       .resolves.toMatchObject({ status: 'exception' });
   });

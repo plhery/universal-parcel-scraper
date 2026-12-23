@@ -15,8 +15,11 @@ in [`dpd`](../dpd/README.md).
 3. `retry`: that GET once more after a network failure or timeout. Until
    then `direct` gets at most half of the time left, so a GET that hangs
    leaves time for it.
+4. `group`: when the page does not answer (a challenge the browser service does not
+   pass, a network failure), DPD's group guest service, which no challenge guards,
+   gives the current state of a fourteen-digit number. See "The group's stand-in".
 
-Both tiers return HTML for the same parser. "Numéro de colis inconnu" (or "pas
+The first three return HTML for the same parser. "Numéro de colis inconnu" (or "pas
 en mesure de retrouver") with no parcel number on the page is not-found. Other
 non-2xx statuses are indeterminate.
 
@@ -29,6 +32,19 @@ language keeps the French. The status map and the identity policy read a worded
 row as its French, so a row read in two languages keeps one row. A sentence the
 page writes twice in one row is shown once, and the word "Date", which its template
 leaves in place of the planned day, is left out.
+
+### The group's stand-in
+
+The group service gives each milestone once, with its newest date and without a place,
+where the page lists every scan with its depot. Its milestones carry the page's own
+scans to the second: the page shows a row of the same step in the same minute. Given
+beside the page's rows, they would double or replace them, so the adapter gives the
+newest one alone, `summary_only`, dated to the page's minute, and universal providers
+are still asked for the history. It is worded as the page words that row, or for a
+reader of English with DPD's label; a parcel ready for collection, a missed round and
+a return keep DPD's label, since the page words each in several ways. A parcel the
+group service does not hold leaves the page's failure: the page can hold it. Browser
+recognition reads the page alone.
 
 ## Notes
 
@@ -162,7 +178,8 @@ leaves in place of the planned day, is left out.
   `POST https://www.dpdgroup.com/concept/webservice/v10/parcels/details/{number}`
   with a `businessUnit`. The app lists `DPD-FR` among its business units but
   sends French parcels to the website, and Cloudflare blocks the call for that
-  unit. Without a postcode the service also returns less than the trace page.
+  unit. Under another unit it answers for French parcels, but without a postcode it
+  returns less than the trace page, so it only stands in for it.
 
 ## Limitations
 

@@ -14,6 +14,7 @@ import type { StepRecorder } from '../../core/telemetry/index.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
 import { DPDTracker } from '../dpd/adapter.js';
+import { dpdFranceGroupState } from './group.js';
 import { isDeliveryStatusCell } from './identity.js';
 import { DPD_FRANCE_LANGUAGES, dpdFranceWorded, dpdFranceWording } from './language.js';
 import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, isScheduleNotice, isSentBack, isSentOn, isTriedAgainNextWorkingDay, startsReturn, statusMap } from './status.js';
@@ -29,12 +30,17 @@ import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isR
 // - Cloudflare challenges every anonymous direct request, so the page is
 //   fetched through the private browser service's native scrape API when one
 //   is configured, and directly only without one.
+// - DPD's group guest service holds DPD France's fourteen-digit numbers behind no
+//   challenge, each milestone once and without a place: it gives the parcel's state
+//   while the page does not answer.
 const TRACKING_BASE = 'https://trace.dpd.fr/fr/trace';
 const TIMEZONE = 'Europe/Paris';
 /** DPD France's own numbers, which browser recognition reads on the trace page (its catalog `browserRecognition` pattern). */
 const OWN_LAYOUTS = /^(?:10\d{12}|250\d{13})$/;
 /** The ex-Exapaq depots' fourteen digits, which DPD's group service holds too. */
 const DEPOT_NUMBERS = /^10\d{12}$/;
+/** The numbers DPD's group service reads: fourteen digits, a depot of any unit first. */
+const GROUP_NUMBERS = /^[01]\d{13}$/;
 /**
  * DPD France as DPD's group guest service names its country and, as `shipmentBUCode`, the business
  * unit that sent a parcel: Germany's own parcels carry `001`, the Netherlands' `010`, Belgium's
@@ -43,6 +49,8 @@ const DEPOT_NUMBERS = /^10\d{12}$/;
 export const DPD_FRANCE_UNIT = { country: 'FR', name: 'DPD France', carrier: 'dpd-fr', zone: TIMEZONE, sender: '038' };
 const DEFAULT_TIMEOUT_MS = 90_000;
 const DIRECT_TIMEOUT_MS = 20_000;
+/** Left to DPD's group service when the browser service does not get the page. */
+const GROUP_RESERVE_MS = 12_000;
 /** The browser service keeps its own transport allowance on top of this budget. */
 const SOLVER_ALLOWANCE_MS = 15_000;
 const MAX_RESPONSE_BYTES = 2_000_000;
@@ -383,7 +391,12 @@ export interface DPDFranceTrackerOptions {
   fetcher?: typeof fetch;
   trawl?: TrawlClient | null;
   recorder?: StepRecorder;
+  /** DPD's group guest service, asked about a fourteen-digit number when the page does not answer. */
+  group?: DPDFranceGroupLookup;
 }
+
+/** A lookup of a DPD parcel number in DPD's group-wide guest service. */
+export type DPDFranceGroupLookup = (number: string, context: TrackingContext) => Promise<CarrierResult>;
 
 export class DPDFranceTracker {
   readonly timeoutMs: number;
@@ -392,6 +405,7 @@ export class DPDFranceTracker {
   private readonly fetcher?: typeof fetch;
   private readonly trawl: TrawlClient | null;
   private readonly recorder?: StepRecorder;
+  private readonly group?: DPDFranceGroupLookup;
 
   constructor(options: DPDFranceTrackerOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -404,10 +418,14 @@ export class DPDFranceTracker {
     this.fetcher = options.fetcher;
     this.trawl = options.trawl ?? null;
     this.recorder = options.recorder;
+    this.group = options.group;
   }
 
-  /** `aliases` takes another DPD unit's number for the parcel; recognition, which claims the number, does not. */
-  async fetch(rawTrackingNumber: string, context: TrackingContext = {}, aliases = false): Promise<CarrierResult> {
+  /**
+   * `aliases` takes another DPD unit's number for the parcel; recognition, which claims the number, does not.
+   * `english` gives the group service's stand-in in DPD's own labels rather than in the page's French.
+   */
+  async fetch(rawTrackingNumber: string, context: TrackingContext = {}, { aliases = false, english = false } = {}): Promise<CarrierResult> {
     const number = normalizeDPDFranceTrackingNumber(rawTrackingNumber);
     const url = dpdFranceTrackingUrl(number);
     const trawl = this.trawl;
@@ -423,21 +441,26 @@ export class DPDFranceTracker {
         );
       }
     };
-    const html = await runSteps<string>({
+    const page = (html: string): CarrierResult => ({
+      ...parseDPDFranceTrackingHtml(html, number, { aliases }), tracking_url: url, tracking_source: 'rendered-page',
+    });
+    const group = GROUP_NUMBERS.test(number) ? this.group : undefined;
+    return runSteps<CarrierResult>({
       carrier: 'dpd-fr', budgetMs: context.budgetMs ?? this.budgetMs, signal: context.signal, recorder: this.recorder,
     }, [
       // Cloudflare challenges every plain GET, so a browser service, when
       // there is one, is asked at once. Without one, a GET that fails to
       // reach DPD, or hangs, is sent once more: the first gets at most half
       // of what is left, so the second fits in the rest.
-      { id: 'direct', enabled: trawl === null, run: ({ remainingMs, signal }) => direct(firstAttemptMs(remainingMs), signal) },
-      { ...networkRetryStep(({ remainingMs, signal }) => direct(remainingMs, signal)), enabled: trawl === null },
+      { id: 'direct', enabled: trawl === null, run: async ({ remainingMs, signal }) => page(await direct(firstAttemptMs(remainingMs), signal)) },
+      { ...networkRetryStep(async ({ remainingMs, signal }) => page(await direct(remainingMs, signal))), enabled: trawl === null },
       {
         id: 'trawl',
         enabled: trawl !== null,
         run: async ({ remainingMs, signal }) => {
-          const timeoutMs = capped(this.timeoutMs, remainingMs);
-          return (await trawl!.scrape({
+          // The group service, when it can stand in, keeps its time, half of a short budget at most.
+          const timeoutMs = capped(this.timeoutMs, group ? Math.max(remainingMs - GROUP_RESERVE_MS, remainingMs / 2) : remainingMs);
+          return page((await trawl!.scrape({
             url,
             skipHttp: true,
             maxTier: 3,
@@ -448,14 +471,23 @@ export class DPDFranceTracker {
             maxBytes: MAX_RESPONSE_BYTES,
             fetcher: this.fetcher,
             signal,
-          })).html;
+          })).html);
+        },
+      },
+      {
+        id: 'group',
+        enabled: group !== undefined,
+        // A parcel the group does not hold, or its own failure, leaves the page's: the page can hold the parcel.
+        run: async ({ remainingMs, signal, previousError }) => {
+          const answer = await group!(number, { signal, budgetMs: remainingMs }).catch(() => {
+            context.signal?.throwIfAborted();
+            return null;
+          });
+          if (!answer) throw previousError;
+          return { ...dpdFranceGroupState(answer, english), timezone: TIMEZONE, tracking_url: url, tracking_source: 'structured-web-response' };
         },
       },
     ]);
-    const result = parseDPDFranceTrackingHtml(html, number, { aliases });
-    result.tracking_url = url;
-    result.tracking_source = 'rendered-page';
-    return result;
   }
 
   private async directGet(url: string, timeoutMs: number, signal: AbortSignal): Promise<string> {
@@ -486,19 +518,21 @@ export class DPDFranceTracker {
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new DPDFranceTracker({
-    fetcher: environment.fetcher,
-    trawl: environment.trawl,
-    recorder: environment.recorder,
-  });
   // DPD's guest service answers for the whole group; Belgium's unit asks it alone.
   const group = new DPDTracker({ country: 'BE', fetcher: environment.fetcher, userAgent: environment.userAgent });
+  const options = { fetcher: environment.fetcher, trawl: environment.trawl, recorder: environment.recorder };
+  const tracker = new DPDFranceTracker({ ...options, group: (number, context) => group.guest(number, context) });
+  // Only the page's own rows confirm a number.
+  const pages = new DPDFranceTracker(options);
   return {
     id: 'dpd-fr',
-    // The browser service's native scrape API, or a direct HTML GET without one.
-    steps: ['direct', 'retry', 'trawl'],
+    // The browser service's native scrape API, or a direct HTML GET without one, then DPD's group service.
+    steps: ['direct', 'retry', 'trawl', 'group'],
     // Read on the French page, which the map reads; each row is worded for an English reader from DPD France's own sentences (`dpdFranceWorded`).
-    track: async (input, context) => dpdFranceWorded(await tracker.fetch(input.number, context, true), readerLanguage(input, DPD_FRANCE_LANGUAGES)),
+    track: async (input, context) => {
+      const language = readerLanguage(input, DPD_FRANCE_LANGUAGES);
+      return dpdFranceWorded(await tracker.fetch(input.number, context, { aliases: true, english: language === 'en' }), language);
+    },
     // DPD's group service, which no challenge guards, names DPD France as the unit that sent a
     // parcel, or places another unit's parcel at a French delivery depot. It holds the ex-Exapaq
     // depots' numbers, but a miss there leaves them to the trace page; the sixteen-digit labels are
@@ -514,6 +548,6 @@ export const adapter: AdapterFactory = (environment) => {
     // Cloudflare challenges every plain GET, so only the browser phase can ask DPD France. The trace page
     // shows only the requested parcel, on Paris time: its dated rows confirm the number.
     recognizeWithBrowser: (number, context) => (accepted(() => normalizeDPDFranceTrackingNumber(number))
-      ? recognizeFromBrowserLookup(() => tracker.fetch(number, context)) : Promise.resolve({ known: false, lastActivityAt: null })),
+      ? recognizeFromBrowserLookup(() => pages.fetch(number, context)) : Promise.resolve({ known: false, lastActivityAt: null })),
   };
 };

@@ -19,7 +19,8 @@
     "adapter": "dpd-fr",
     "steps": [
       "direct",
-      "trawl"
+      "trawl",
+      "group"
     ],
     "recognition": {
       "rank": 693,
