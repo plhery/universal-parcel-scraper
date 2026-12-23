@@ -38,6 +38,9 @@ itself, or hands some to Correios. Tracked through the API its tracking page rea
   bundles. Waiting at a distribution centre to be measured reads as on the way; a shelf address and
   other bookkeeping move nothing. `EM ROTA` puts the parcel on a delivery round at the delivery
   base; `PROCESSO DE ENTREGA` follows when the driver takes it.
+- A return the customer books has its own number and starts with 161, `AGUARDANDO COLETA REVERSA`.
+  After it, 25, `DEVOLUÇÃO EM ANDAMENTO AO CD`, is the parcel on its way to the distribution
+  centre; on any other parcel it is one held there after failed deliveries.
 - The page lists each milestone's scans newest first. The adapter sorts all scans by clock, puts
   a later milestone's scan first at the same second, and keeps a repeated scan once.
 - The merchant the reply names is the sender. The delivery estimate is a calendar day, kept until

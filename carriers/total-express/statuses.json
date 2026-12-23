@@ -17,7 +17,7 @@
     {"code": "22", "wording": "MERCADORIA ENVIADA PARA SALVADOS", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "23", "wording": "EXTRAVIO DE MERCADORIA EM TRANSITO", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "24", "wording": "ACAREAÇÃO SEM SUCESSO – MERCADORIA EXTRAVIADA", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
-    {"code": "25", "wording": "DEVOLUÇÃO EM ANDAMENTO AO CD (CUSTÓDIA)", "language": "pt", "stage": "exception", "confirmedBy": "bundle", "note": "Back at the distribution centre after failed deliveries, held there; a return to the merchant is a separate status."},
+    {"code": "25", "wording": "DEVOLUÇÃO EM ANDAMENTO AO CD (CUSTÓDIA)", "language": "pt", "stage": "exception", "confirmedBy": "bundle", "note": "Back at the distribution centre after failed deliveries, held there; a return to the merchant is a separate status. After 161, on a return the customer booked, the parser reads it as in transit."},
     {"code": "26", "wording": "DEVOLUÇÃO RECEBIDA NO CD", "language": "pt", "stage": "exception", "confirmedBy": "bundle", "note": "Back at the distribution centre after failed deliveries, held there; a return to the merchant is a separate status."},
     {"code": "27", "wording": "ROUBO DE CARGA", "language": "pt", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "28", "wording": "SITUAÇÃO DE RISCO / EM PROCESSO DE INVESTIGAÇÃO", "language": "pt", "stage": "exception", "confirmedBy": "bundle", "note": "Held for an investigation."},

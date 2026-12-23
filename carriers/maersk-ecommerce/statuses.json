@@ -124,6 +124,15 @@
       "note": "The last-mile carrier's note that the parcel goes to another address or a pickup point, before the round that takes it there."
     },
     {
+      "code": "77503",
+      "wording": "Attempted Delivery: Address is unknown/Wrong",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The last-mile carrier's missed delivery at an address it could not find, as 77512."
+    },
+    {
       "code": "77512",
       "wording": "Attempted Delivery: No Access",
       "language": "en",

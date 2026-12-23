@@ -14,12 +14,16 @@ const SCANS: Readonly<Record<string, Stage>> = {
   WBK: 'registered',
   HCR: 'registered',
   HCP: 'registered',
+  // On the manifest of a pickup still to come.
+  IIM: 'registered',
   BOK: 'accepted',
   HCM: 'accepted',
   HCA: 'accepted',
   TRN: 'in_transit',
   TTM: 'in_transit',
   HLP: 'in_transit',
+  // Handed to the logistics operator that delivers for the branch, before its round.
+  OTN: 'in_transit',
   HTC: 'out_for_delivery',
   // Back from the round (entrega a domicilio, EAD) without a delivery, its reason left out; it goes out again.
   HDR: 'failed_attempt',
@@ -34,6 +38,7 @@ const LABELS: Readonly<Record<string, string>> = {
   WBK: 'Documentación En Línea',
   HCR: 'Solicitud De Rad',
   HCP: 'Recolección Planeada',
+  IIM: 'Incluida En Manifiesto',
   BOK: 'Documentada',
   HCM: 'Recolección Realizada',
   HCA: 'Confirmación De Recolección En Almacen',
@@ -42,6 +47,7 @@ const LABELS: Readonly<Record<string, string>> = {
   TTM: 'Transbordo De Remolque',
   WHU: 'Recibida En Sucursal',
   HLP: 'Planeado Para Entrega A Domicilio',
+  OTN: 'Entrega A Operador Logístico',
   HTC: 'En Ruta De Entrega A Domicilio',
   HDR: 'Devolución Ead',
   HDC: 'Mercancía Entregada A Domicilio',

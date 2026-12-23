@@ -139,8 +139,9 @@ export function parseSuhu(payload: unknown, raw: string): CarrierResult {
   const partner = handoff(order, number);
   if (!scans.length) {
     if (cleanScalar(order.errorMsg)) throw new IndeterminateError(PROVIDER, 'Suhu Express answered the order with an error');
+    // Suhu holds the order, with its line and destination, before the first scan.
     throw new NoHistoryError(PROVIDER, undefined, {
-      deliveryCarrier: partner.delivery_carrier, deliveryTrackingNumber: partner.delivery_tracking_number,
+      reason: 'listed', deliveryCarrier: partner.delivery_carrier, deliveryTrackingNumber: partner.delivery_tracking_number,
     });
   }
   // The carrier lists scans newest first, including across local clock changes.

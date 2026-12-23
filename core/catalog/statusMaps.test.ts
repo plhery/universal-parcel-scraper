@@ -2918,7 +2918,7 @@ describe('declared status maps', () => {
       ['huahan', 'Export released', 'in_transit'], ['huahan', 'Flight arrived', 'in_transit'], ['huahan', 'Under clearance', 'customs'],
       ['huahan', 'Item was released by customs and is now with Canada Post for processing', 'in_transit'], ['huahan', 'Item departed', 'in_transit'],
       ['longmao-international', '订单信息已收到', 'registered'], ['longmao-international', 'TRACKING NUMBER ALLOCATED TO PARCEL', 'registered'],
-      ['longmao-international', '进入分拨中心', 'accepted'], ['longmao-international', '到达收货点', 'accepted'],
+      ['longmao-international', '进入分拨中心', 'accepted'], ['longmao-international', '到达收货点', 'in_transit'],
       ['longmao-international', 'Arrived at origin facility', 'in_transit'], ['longmao-international', 'EXPORT CUSTOMS CLEARED', 'in_transit'],
       ['longmao-international', 'ARRIVED AT DESTINATION AIRPORT', 'in_transit'],
     ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));

@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
 import { straightshipMappedStage } from '../straightship/status.js';
-import { isYsdPostNotice, ysdPostStage } from './status.js';
+import { isYsdPostNotice, ysdPostStage, ysdPostWording } from './status.js';
 
 export const PROVIDER = 'YSD Post';
 export const YSD_POST_ORIGIN = 'http://106.55.233.167:8082';
@@ -53,12 +53,15 @@ export function ysdPostClock(row: HualeiRow, rows: readonly HualeiRow[] = []): '
  * YSD Post's own tenant of the Hualei platform. The tracker finds a record by YSD's own number, and
  * once the delivery network's number has taken the tracking number, a record can name YSD's number
  * nowhere: a lone record then answers it, and its tracking number is the delivery network's. On the
- * line to the United States that is USPS's number, which USPS's own rule claims whole, so the result
- * names USPS with it.
+ * line to the United States that is a USPS or SpeedX number, which that carrier's own rule claims whole,
+ * so the result names the carrier with it. On the line to Germany it is iMile's thirteen digits, a
+ * layout other carriers share: a row in iMile's words names iMile.
  */
 export const YSD_POST: HualeiTenant = {
   carrier: 'ysd-post', provider: PROVIDER, origin: YSD_POST_ORIGIN, stage: ysdPostStage, notice: isYsdPostNotice,
-  ownNumber: /^YSD\d{9}YQ$/, unlabelledPartners: ['usps'], clock: ysdPostClock,
+  split: (content, location) => ({ content: ysdPostWording(content), location }),
+  ownNumber: /^YSD\d{9}YQ$/, unlabelledPartners: ['usps', 'speedx'],
+  copiedPartner: { carrier: 'imile', copies: (row) => IMILE_ROW.test(row.content.trim()) }, clock: ysdPostClock,
 };
 
 /** The track interface's reply, or null when it holds no row for the number. */

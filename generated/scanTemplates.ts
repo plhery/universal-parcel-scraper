@@ -2815,7 +2815,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "longmao-international": {
     wordings: {
-      "到达收货点": ["received_by_carrier","zh"],
+      "到达收货点": ["arrived_facility","zh"],
       "离开分拨中心": ["departed_facility","zh"],
       "订单信息已收到": ["shipment_info_received","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
@@ -3876,6 +3876,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "spx-sg": {
     wordings: {
       "[spx express] parcel is out for delivery": ["out_for_delivery","en"],
+      "sorry, we will re-attempt the delivery tomorrow. our driver was not able to complete your delivery due to insufficient time": ["delivery_failed_retry","en"],
     },
     patterns: {
       "\\[.+\\] parcel has arrived at sorting facility": ["arrived_sorting_center","en"],
@@ -6113,6 +6114,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "signed for": ["delivered","en"],
   "sikeresen kézbesítve": ["delivered","hu"],
   "sms notification": ["recipient_notified","en"],
+  "sorry, we will re-attempt the delivery tomorrow. our driver was not able to complete your delivery due to insufficient time": ["delivery_failed_retry","en"],
   "sorted at delivery location": ["processed_sorting_center","en"],
   "sortierzentrum in zielland/-region wurde verlassen": ["departed_sorting_center","de"],
   "sortierzentrum wurde verlassen": ["departed_sorting_center","de"],
@@ -6525,7 +6527,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "到达寄达地": ["arrived_destination_country","zh"],
   "到达寄达地处理中心": ["arrived_sorting_center","zh"],
   "到达待取": ["ready_for_pickup","zh"],
-  "到达收货点": ["received_by_carrier","zh"],
   "到达收货点(包裹已入库)": ["received_by_carrier","zh"],
   "到達出口互換局": ["arrived_facility","zh-Hant"],
   "到達寄達國投遞局": ["arrived_delivery_depot","zh-Hant"],

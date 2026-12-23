@@ -30,18 +30,22 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['3002', 'in_transit'], // The package left sorting center: the last mile's sorting centre sending the parcel on.
   ['3009', 'out_for_delivery'], // The last mile's round.
   ['3010', 'delivered'], // Delivered by the last mile's postman, after its round.
+  ['3016', 'in_transit'], // Received at the last mile's local depot, before its round.
+  ['3017', 'failed_attempt'], // The last mile's delivery attempt, after its round.
 ]);
 
 /**
  * Rows without a scan code, by their `normalizeStatusWording` wording: a partner line's order data, then its
  * collection of the parcel after Suhu's sorting centre sent it out, the line's allocation before its export,
- * and the destination airport's handling agent announcing the flight's arrival.
+ * the destination airport's handling agent announcing the flight's arrival, and the last mile's receipt after
+ * its hub processed the parcel.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Electronic notification of order creation received.', 'registered'],
   ['Item has been collected', 'in_transit'],
   ['Domestic allocation has begun', 'in_transit'],
   ['NOA-Notification of arrival from GHA', 'in_transit'],
+  ['SHIPMENT RECEIVED', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /** The stage Suhu's map gives a scan's code, or a row without one by its wording. */

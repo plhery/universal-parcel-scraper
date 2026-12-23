@@ -114,6 +114,12 @@ describe('Maersk eCommerce HTTP adapter', () => {
       .toMatchObject({ delivery_carrier: 'ontrac', delivery_tracking_number: '1LS000000000001' });
     expect(parseMaersk(changed((whole) => { whole.trackingNumber = SPEEDX_NUMBER; whole.lastMileCarrier = 'SpeedX'; }), PARCEL))
       .toMatchObject({ delivery_carrier: 'speedx', delivery_tracking_number: SPEEDX_NUMBER });
+    // Each under the name Maersk's tracker gives it; Deutsche Post's numbers are DHL's in the catalog.
+    for (const [name, number, partner] of [['USPS', '9400100000000000000009', 'usps'], ['DeutschePost', 'LX000000005DE', 'dhl'],
+      ['Paack', 'PK000000000000000001', 'paack']] as const) {
+      expect(parseMaersk(changed((whole) => { whole.trackingNumber = number; whole.lastMileCarrier = name; }), PARCEL), name)
+        .toMatchObject({ delivery_carrier: partner, delivery_tracking_number: number });
+    }
   });
 
   it('proposes Colis Privé under its barcode, which ends with the postcode its page needs', () => {

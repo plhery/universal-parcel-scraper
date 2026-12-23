@@ -127,6 +127,13 @@ describe('OnTrac direct tracking', () => {
     ['NFRP', 'Order has been transferred to another carrier', 'in_transit', 'in_transit'],
     // A delay the code list files as an exception with the status in transit: the parcel moves on with a new date.
     ['LODK', 'Delivery Delay', 'in_transit', 'in_transit'],
+    ['OE', 'Shipping information transmitted', 'pending', 'registered'],
+    ['SD', 'Out for delivery soon', 'in_transit', 'in_transit'],
+    ['FWDG', 'Forwarded', 'in_transit', 'in_transit'],
+    ['HP', 'Held for pickup at the local facility', 'out_for_delivery', 'ready_for_pickup'],
+    ['CO', 'Business closed. Please provide hours', 'exception', 'failed_attempt'],
+    ['EMOH', 'Returned. Contact sender', 'exception', 'returned'],
+    ['CCLP', 'Delivery cancelled by sender', 'exception', 'exception'],
   ])('interprets %s from its actual milestone rather than the portal presentation type', (code, description, status, stage) => {
     const value = payload();
     Object.assign(value.Packages[0].Events[0], { EventCode: code, EventShortDescription: description });
@@ -150,7 +157,7 @@ describe('OnTrac direct tracking', () => {
     expect(result.events?.[0]).toMatchObject({ provider_code: 'NDMI', stage: 'failed_attempt' });
     expect(result).not.toHaveProperty('delivered_at');
   });
-  it.each(['DSPD', 'RRDV', 'CTRF', 'PUKT', 'PURU'])('leaves generic or requested milestone %s unmapped', (code) => {
+  it.each(['DSPD', 'RRDV', 'CTRF', 'PUKT', 'PURU', 'RTNG', 'UM'])('leaves generic, requested or contradictory milestone %s unmapped', (code) => {
     const value = payload();
     Object.assign(value.Packages[0].Events[0], { EventCode: code, EventShortDescription: 'Provider request wording' });
     const result = parseOntrac(value, NUMBER);
@@ -158,6 +165,18 @@ describe('OnTrac direct tracking', () => {
     expect(result).not.toHaveProperty('current_stage');
     expect(result.events?.[0]).not.toHaveProperty('stage');
     expect(result.last_status_text).toBe('Provider request wording');
+  });
+  it('drops the expected day of a parcel OnTrac could not find or deliver', () => {
+    for (const code of ['LOST', 'LC']) {
+      const value = payload();
+      Object.assign(value.Packages[0].Events[0], { EventCode: code, EventShortDescription: 'Unable to Locate' });
+      expect(parseOntrac(value, NUMBER), code).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    }
+    // Found again, it has its day back.
+    const value = payload();
+    Object.assign(value.Packages[0].Events[1], { EventCode: 'LOST', EventShortDescription: 'Unable to Locate' });
+    Object.assign(value.Packages[0].Events[0], { EventCode: 'SFCT', EventShortDescription: 'Arrived at Final Servicing Facility' });
+    expect(parseOntrac(value, NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-03T20:00:00-08:00' });
   });
   it('drops duplicate rows and keeps the recipient, the signer and the scan postcode, without references or images', () => {
     const value = payload(); value.Packages[0].Events.push(value.Packages[0].Events[0]);

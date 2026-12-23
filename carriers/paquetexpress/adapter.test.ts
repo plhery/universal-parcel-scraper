@@ -10,6 +10,7 @@ import { createTracker } from '../../facade/index.js';
 import {
   adapter, PAQUETEXPRESS_ENDPOINT, paquetexpressBranchUrl, paquetexpressLatestUrl, PaquetexpressTracker, paquetexpressTrackingUrl,
 } from './adapter.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { normalizePaquetexpressNumber, parsePaquetexpress } from './parser.js';
 import { paquetexpressQuiet, paquetexpressScanStage, paquetexpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -187,6 +188,9 @@ describe('Paquetexpress tracking adapter', () => {
       [{ eventoId: 'bdl', status: 'Entregada En Sucursal, recibió -' }, 'Entregada En Sucursal', 'delivered'],
       [{ eventoId: 'BOK', status: 'Documentada POR Tienda Sintetica' }, 'Documentada', 'accepted'],
       [{ eventoId: 'HCM', status: '' }, 'Recolección Realizada', 'accepted'],
+      [{ eventoId: 'IIM', status: 'Incluida En Manifiesto' }, 'Incluida En Manifiesto', 'registered'],
+      // The operator is no one's name: the wording stays whole.
+      [{ eventoId: 'OTN', status: 'Entrega A Operador Logístico' }, 'Entrega A Operador Logístico', 'in_transit'],
       [{ eventoId: 'TRN', status: 'MercancÃ³a En Tránsito' }, 'Mercancóa En Tránsito', 'in_transit'],
     ];
     for (const [fields, description, stage] of cases) {
@@ -362,6 +366,19 @@ describe('Paquetexpress tracking adapter', () => {
     expect(answer).toMatchObject({ carrier: 'paquetexpress', source: 'paquetexpress', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.every(([url]) => String(url) === paquetexpressTrackingUrl(DELIVERED))).toBe(true);
     expect(JSON.stringify(answer.result)).not.toMatch(PRIVATE);
+  });
+});
+
+describe('Paquetexpress stored scans', () => {
+  it('lets a scan whose code the map has learned take over the row stored with its wording cut short', () => {
+    const matches = sameInstantIdentityPolicy.matches!;
+    const stored = { providerCode: 'OTN', stage: 'unknown', description: 'Entrega', location: 'Ciudad Prueba, Ciudad De Mexico, Mexico' };
+    const incoming = { ...stored, stage: 'in_transit', description: 'Entrega A Operador Logístico' };
+    // The app compares only scans of one instant and one code.
+    expect(sameInstantIdentityPolicy).toMatchObject({ storedSources: ['paquetexpress'], requireProviderCode: true, matchEachScan: true });
+    expect(matches(incoming, stored)).toBe(true);
+    expect(matches(incoming, { ...stored, location: 'Puerto Ejemplo, Sonora, Mexico' })).toBe(false);
+    expect(matches({ ...incoming, location: 'Puerto Ejemplo, Sonora, Mexico' }, incoming)).toBe(true);
   });
 });
 

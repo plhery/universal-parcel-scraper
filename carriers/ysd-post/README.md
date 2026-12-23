@@ -1,9 +1,9 @@
 # YSD Post
 
 Tracks shipments of YSD Post (优时达, 深圳市优时达供应链有限公司), a Shenzhen forwarder whose
-site is ysdpost.com, on its lines to the United States and Canada. Parcels fly from Hong Kong; at
-the destination USPS, or a Canadian delivery network, takes them over, and the tracker copies their
-scans into its own record. The client is shared with [GZYL](../gzyl/README.md), whose README
+site is ysdpost.com, on its lines to the United States, Canada and Germany. Parcels fly from Hong
+Kong; at the destination a delivery network takes them over, and the tracker copies its scans into
+its own record. The client is shared with [GZYL](../gzyl/README.md), whose README
 describes the Hualei (华磊) platform.
 
 ## How it works
@@ -36,8 +36,14 @@ reads as [GZYL's README](../gzyl/README.md) describes. The site's own tracking b
   number. Once the delivery network's number has taken over, the tracker can still find a record
   by YSD's number without naming it anywhere: a lone record then answers it, unless its tracking
   number is another YSD number.
-- On the line to the United States the tracking number is USPS's, which USPS's own rule claims
-  whole, so the result names USPS with it. The Canadian network is not named.
+- On the line to the United States the tracking number is USPS's or SpeedX's, which that carrier's
+  own rule claims whole, so the result names the carrier with it. On the line to Germany it is
+  iMile's, in a layout other carriers share, so the result names iMile only on a record with one of
+  iMile's rows. The Canadian network is not named.
+- YanWen, iMile and SpeedX write the last-mile number after their own site and telephone. Such a
+  row reads "Last mile, tracking number …", as the line's own does, and keeps the stage of the
+  scan before it. [identity.ts](identity.ts) matches it to a row stored with the site and
+  telephone.
 - [status.ts](status.ts) maps the line's own English rows and the Canadian network's, such as
   "Out of Delivery". Straightship's rows, town and province in brackets included, go through
   [Straightship's map](../straightship/status.ts), except its record of the shipper's data and

@@ -33,7 +33,11 @@ failed probe.
 The endpoint's newest-first order is preserved, including scans without offsets. Valid
 offset-less clocks remain local wall times; invalid dates retain their text on an undated event. Incomplete
 scan rows fail the lookup so older progress cannot appear current. Each
-scan uses its own regional status code; unfamiliar codes keep their wording for review.
+scan uses its own regional status code, staged by the words of the
+[code list](https://www.ontrac.com/wp-content/themes/ontrac/assets/data/statusCodes.json) the
+website loads. A code whose words name no milestone or contradict each other, such as RTNG,
+"Scheduled for return to sender" and "was returned", has no stage; unfamiliar codes keep their
+wording for review. A lost parcel has no expected delivery, though the reply still gives the past day.
 The parser reads short scan descriptions with their city, state and ZIP code, the weight and the
 parcel's sides in OnTrac's unit, the recipient's name, address and country, the destination, and the
 proof-of-delivery text as the signer of a delivered parcel. Most replies give the city, state and ZIP

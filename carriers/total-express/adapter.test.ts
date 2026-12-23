@@ -145,6 +145,18 @@ describe('Total Express HTTP adapter', () => {
     expect(arrived.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'exception']);
   });
 
+  it('reads 25 on a return the customer booked as the way to the distribution centre', () => {
+    const latest = (...rows: [number, string, string][]) => parseTotalExpress(changed('in-transit', (_shipment, milestones) => {
+      const list = milestones[2]!.listaStatus;
+      for (const [statid, statusDescricao, hora] of rows) list.unshift({ ...list[0]!, statid, statusDescricao, hora });
+    }), IN_TRANSIT);
+    const held = [25, 'DEVOLUÇÃO EM ANDAMENTO AO CD (CUSTÓDIA)', '09:30:00'] as [number, string, string];
+    expect(latest([161, 'AGUARDANDO COLETA REVERSA', '09:00:00'], held)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    // Without a booking before it, the parcel is held after failed deliveries.
+    expect(latest(held)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(latest(held, [161, 'AGUARDANDO COLETA REVERSA', '10:00:00']).events!.map((event) => event.stage).slice(0, 2)).toEqual(['registered', 'exception']);
+  });
+
   it('tidies the separators around a base’s code', () => {
     expect(totalExpressWording('RECEBIDO CD DE: -  SGE')).toBe('RECEBIDO CD DE: SGE');
     expect(totalExpressWording('RECEBIDO CD DE: - : HUB/MATRIZ')).toBe('RECEBIDO CD DE: HUB/MATRIZ');

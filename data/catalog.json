@@ -15343,7 +15343,7 @@
       "US"
     ],
     "selectable": true,
-    "timezone": "America/New_York",
+    "timezone": "UTC",
     "tracking": {
       "mode": "automatic",
       "adapter": "apc-postal-logistics",

@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, YsdPostTracker } from './adapter.js';
 import carrier from './carrier.json' with { type: 'json' };
+import { sameInstantIdentityPolicy } from './identity.js';
 import { parseYsdPostPage, parseYsdPostTrack, YSD_POST, YSD_POST_ORIGIN, ysdPostClock } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -101,6 +102,60 @@ describe('YSD Post tracking adapter', () => {
     const result = parseYsdPostTrack(payload, NUMBER, READ_AT)!;
     expect(result.delivery_carrier).toBeUndefined();
     expect(result.delivery_tracking_number).toBe('EM000000000000CA');
+  });
+
+  it('names SpeedX by its number, and iMile by its number on a record with one of its rows', () => {
+    const payload = fixture('track');
+    Object.assign(payload[0].data[0], { trackingNumber: 'SPXABC000000000001' });
+    expect(parseYsdPostTrack(payload, NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'speedx', delivery_tracking_number: 'SPXABC000000000001' });
+    Object.assign(payload[0].data[0], { trackingNumber: '3000000000001', consigneeCountry: 'DE' });
+    expect(parseYsdPostTrack(payload, NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
+    const rows = payload[0].data[0].trackDetails;
+    rows.unshift({ ...rows[0], track_location: '', track_content: 'Dear customer, your order has arrived at 【Example Center】' });
+    expect(parseYsdPostTrack(payload, NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'imile', delivery_tracking_number: '3000000000001' });
+  });
+
+  it('shows a partner’s record of the last-mile number in the line’s own words, without its site and telephone', () => {
+    const records = [['YWE/ WWW.YANWENEXPRESS.COM , TEL:+1 (000) 000-0000 / LAST MILE TRACKING NUMBER:YWE000000001', 'YWE000000001'],
+      ['IMILE/ HTTPS://WWW.IMILE.COM/CN-ZH/EXAMPLE/TRACKING , TEL:+00 000000000 / LAST MILE TRACKING NUMBER:3000000000001', '3000000000001'],
+      ['SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:+0-000-000-0000 / LAST MILE TRACKING NUMBER:SPXABC000000000001', 'SPXABC000000000001']] as const;
+    for (const [content, number] of records) {
+      const payload = fixture('track');
+      const record = payload[0].data[0];
+      const [newest] = record.trackDetails;
+      // Written days after its clock, after the round and before the delivery.
+      record.trackDetails.splice(1, 0, { ...newest, track_location: '', track_status: '', track_signdate: '', track_signperson: '',
+        track_date: '2026-06-17 09:30:00', track_createdate: '2026-06-20 10:16:00', track_content: content });
+      const event = parseYsdPostTrack(payload, NUMBER, READ_AT)!.events![1]!;
+      expect(event).toMatchObject({ description: `Last mile, tracking number ${number}`, stage: 'out_for_delivery', stage_source: 'none' });
+      expect(event).not.toHaveProperty('original_description');
+      expect(event).not.toHaveProperty('location');
+      expect(event).not.toHaveProperty('provider_code');
+      // iMile's record still puts the row on Beijing's clock.
+      expect(event, content).toMatchObject(content.startsWith('IMILE') ? { time: '2026-06-17T09:30:00+08:00' } : { local_time: '2026-06-17T09:30:00' });
+    }
+    // iMile's record names iMile for the number, though it is shown without its name.
+    const payload = fixture('track');
+    Object.assign(payload[0].data[0], { trackingNumber: '3000000000001', consigneeCountry: 'DE' });
+    const rows = payload[0].data[0].trackDetails;
+    rows.unshift({ ...rows[0], track_location: '', track_content: records[1][0] });
+    expect(parseYsdPostTrack(payload, NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'imile', delivery_tracking_number: '3000000000001' });
+  });
+
+  it('keeps the row stored with the partner’s site and telephone', () => {
+    const { matches } = sameInstantIdentityPolicy;
+    const incoming = { stage: 'in_transit', description: 'Last mile, tracking number SPXABC000000000001', location: '', providerCode: '' };
+    const stored = { ...incoming, description: 'SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:+0-000-000-/ LAST MILE TRACKING NUMBER:SPXABC000000000001' };
+    expect(matches!(incoming, stored)).toBe(true);
+    expect(matches!({ ...incoming, description: 'Last mile, tracking number SPXABC000000000002' }, stored)).toBe(false);
+    expect(matches!(incoming, { ...stored, location: 'HK' })).toBe(false);
+    expect(matches!({ ...incoming, providerCode: 'AB' }, { ...stored, providerCode: 'CD' })).toBe(false);
+    // Any other row as without a policy: its words, or its place and code, at the same stage.
+    const scan = { stage: 'in_transit', description: 'Arrived at facility', location: 'Sampleton, IL', providerCode: 'AB' };
+    expect(matches!(scan, { ...scan, location: 'IL' })).toBe(true);
+    expect(matches!(scan, { ...scan, description: 'At facility' })).toBe(true);
+    expect(matches!({ ...scan, providerCode: '' }, { ...scan, description: 'At facility', providerCode: '' })).toBe(false);
+    expect(matches!(scan, { ...scan, location: 'IL', stage: 'customs' })).toBe(false);
   });
 
   it('finds the parcel by the shipper’s reference too', () => {

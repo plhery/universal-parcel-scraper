@@ -76,6 +76,8 @@ describe('Longmao International', () => {
     expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).toMatchObject({ last_update: '2026-03-03T02:48:44+13:00' });
     expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).not.toHaveProperty('last_update_local');
     expect(parseKingtransRecord(record(ROWS, 'AUSTRALIA'), UNKNOWN, TENANT).events!.some((event) => event.time)).toBe(false);
+    // The receiving point comes after the transit centre's exit: the parcel was accepted at that centre's entry.
+    expect(longmaoStage('到达收货点')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // The partner's arrival at the airport the parcel flies from, and the export declaration started before it.
     expect(longmaoStage('Arrived at the origin international airport')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(longmaoStage('The country of origin commences customs declaration.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });

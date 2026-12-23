@@ -22,8 +22,11 @@ const OFFSET = /^[+-](?:0\d|1[0-4]):[0-5]\d$/;
 const PARTNERS: Readonly<Record<string, string | Readonly<Record<string, string>>>> = {
   AMAZON: 'amazon-logistics',
   'COLIS PRIVE': 'colis-prive',
+  DEUTSCHEPOST: 'dhl',
   ONTRAC: 'ontrac',
+  PAACK: 'paack',
   SPEEDX: 'speedx',
+  USPS: 'usps',
   DPD: { AT: 'dpd-at' },
 };
 

@@ -153,6 +153,9 @@ export function parseTotalExpress(payload: unknown, raw: string): CarrierResult 
 
   const newestFirst = scans(payload.data.layouts);
   if (!newestFirst.length) throw new NoHistoryError(PROVIDER);
+  // On a return the customer books (161), 25 is the collected parcel on its way to the distribution centre, not one held there after failed deliveries.
+  const booked = newestFirst.findIndex((event) => event.provider_code === '161');
+  for (const event of newestFirst.slice(0, Math.max(booked, 0))) if (event.provider_code === '25') event.stage = 'in_transit';
   // The scans after a return's first are its way back, and a delivery there is the sender's.
   readReturnLeg(newestFirst, (event) => event.return_state === 'under_way');
 

@@ -138,7 +138,7 @@ describe('Suhu Express HTTP adapter', () => {
     expect(() => parseSuhu({ success: false, data: { message: '错误信息：系统繁忙' } }, UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Suhu Express did not complete the lookup' }));
     expect(() => parseSuhu(changed((order) => { order.trackResponses = []; }), IN_TRANSIT))
-      .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' }));
     expect(() => parseSuhu(changed((order) => { order.trackResponses = []; order.errorMsg = '订单异常'; }), IN_TRANSIT))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Suhu Express answered the order with an error' }));
   });

@@ -219,6 +219,31 @@
       "stage": "in_transit",
       "confirmedBy": "portal"
     },
-    {"code": "CUDA", "wording": "Seller updated delivery address", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The shop corrected the address after a failed round."}
+    {"code": "CUDA", "wording": "Seller updated delivery address", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The shop corrected the address after a failed round."},
+    {"code": "OE", "wording": "Shipping information transmitted", "language": "en", "stage": "registered", "confirmedBy": "portal"},
+    {"code": "CUPT", "wording": "Package Not Yet Received", "language": "en", "stage": "registered", "confirmedBy": "portal"},
+    {"code": "RMOH", "wording": "Package received at destination facility", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "RD", "wording": "Package received at the facility", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "PS", "wording": "Package scanned at delivery facility", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "SD", "wording": "Out for delivery soon", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "FWDG", "wording": "Forwarded", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Forwarded to another carrier, which the reply does not name."},
+    {"code": "CA", "wording": "Delivery address updated by sender", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "The sender's new address: the parcel is re-routed."},
+    {"code": "MC", "wording": "Wrong ZIP Code. Corrected; re-shipped", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "HP", "wording": "Held for pickup at the local facility", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "portal"},
+    {"code": "AFPR", "wording": "Held for pickup at the local facility", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "portal"},
+    {"code": "CO", "wording": "Business closed. Please provide hours", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal"},
+    {"code": "HO", "wording": "Attempted; recipient closed for holiday", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal"},
+    {"code": "UG", "wording": "Need access. Please contact us", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal"},
+    {"code": "EMAR", "wording": "Returned. Contact sender", "language": "en", "stage": "returned", "confirmedBy": "portal"},
+    {"code": "EMOH", "wording": "Returned. Contact sender", "language": "en", "stage": "returned", "confirmedBy": "portal"},
+    {"code": "LC", "wording": "Cannot deliver. Contact sender", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "The words of LOST: the parcel could not be delivered."},
+    {"code": "DC", "wording": "Damaged. Contact sender", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "DMRT", "wording": "Damaged. Contact sender", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "DWDD", "wording": "Damaged. Contact sender", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "HW", "wording": "Details needed. Please contact us", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "AI", "wording": "Details needed. Please contact us", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "CCLP", "wording": "Delivery cancelled by sender", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "EMAD", "wording": "Cannot deliver. Contact sender", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "The sender asked OnTrac to discard the parcel."},
+    {"code": "EMOD", "wording": "Cannot deliver. Contact sender", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "The sender asked OnTrac to discard the parcel."}
   ]
 }

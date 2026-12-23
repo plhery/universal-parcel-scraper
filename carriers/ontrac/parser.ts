@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { classifyOntracStatus } from './status.js';
+import { classifyOntracStatus, ONTRAC_LOST } from './status.js';
 
 const TRACKING_NUMBER = /^(?:[CD]\d{14}|L[AIEHNX]\d{8}|1LS[A-Z0-9]{12,14})$/;
 
@@ -92,7 +92,7 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
   return {
     status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
-    expected_delivery: mapped?.status === 'delivered' ? null : estimate?.iso ?? null,
+    expected_delivery: mapped?.status === 'delivered' || ONTRAC_LOST.has(latest.provider_code ?? '') ? null : estimate?.iso ?? null,
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(weightKg !== null ? { weight_kg: weightKg } : {}), ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
