@@ -706,7 +706,7 @@ function knownClock(name: unknown, status: string, destination: string | null, o
  * came four hours after its digits in summer and five in winter. Its rows
  * under "Dragonfly Shipping Canada" are those instants.
  */
-const OVERSEAS_COLLECTION = /\bcollected by the overseas postal service\b/i;
+const OVERSEAS_SCAN = /\b(?:collected by the overseas postal service|arrived at an overseas depot)\b/i;
 const HOME_CLOCKS: Readonly<Record<string, string>> = {
   italypost: 'Europe/Rome', landmarkglobal: 'America/Chicago', newzealandpost: 'Pacific/Auckland', singaporepost: 'Asia/Singapore',
   sunyousytrack: 'Asia/Shanghai', royalmail: 'Europe/London', parcelforce: 'Europe/London', parcelforceworldwide: 'Europe/London',
@@ -2178,9 +2178,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // hours after Russian Post's row of it.
   const russianOffice = key === 'cainiao' ? cainiaoRussianOfficeZone(scanLocation(name, state.location)) : undefined;
   if (russianOffice) return russianOffice;
-  // New Zealand Post's row of the origin post's collection has the digits of that post's clock: the minute Correios Brazil
-  // and Australia Post give for the posting. Read on Auckland's, it came up to sixteen hours before the posting.
-  if (key === 'newzealandpost' && OVERSEAS_COLLECTION.test(status)) {
+  // New Zealand Post's rows of the origin post's collection and outbound depot have the digits of that post's clock: the
+  // minutes Correios Brazil and Australia Post give for the same scans. Read on Auckland's, they came up to sixteen hours early.
+  if (key === 'newzealandpost' && OVERSEAS_SCAN.test(status)) {
     const origin = replyOrigin(payload, number);
     const zone = origin === 'BR' ? CORREIOS_BRAZIL_CLOCK : origin && !hasSeveralClocks(origin) ? countryTimeZone(origin) : null;
     if (zone) return zone;
