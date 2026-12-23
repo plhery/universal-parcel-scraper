@@ -35,7 +35,9 @@ for the last mile. This folder covers the journey up to that handoff.
   carrier named beside it (`carrierName`, `carrierWebsite`) is reported only when the catalog knows
   it, its detection offers the reference and it serves the destination (`dstCountry`). For postal
   items SunYou names the post it exports through, such as China Post for a parcel to Japan, so no
-  carrier is named for a postal number issued in another country than the destination; the
+  carrier is named for a postal number issued in another country than the destination. A name the
+  catalog cannot place at the destination ("GOFO" with its American network's site, "correos" with
+  Chile's) leaves it to the reference, when one carrier's rules claim it at high confidence; the
   hand-off then goes by the destination's national post where the catalog has one, else by the
   number's issuer.
 - The departure's wording ends with that reference ("Carrier Tracking Number: …"). It is left

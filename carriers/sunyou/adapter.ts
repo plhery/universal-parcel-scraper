@@ -204,16 +204,22 @@ export function parseSunYouTrackingResponse(value: unknown, trackingNumber: stri
  * reference. For postal items SunYou names the post it exports through, such
  * as China Post for a parcel to Japan: a carrier is named only when it serves
  * the destination, and never for a postal number issued in another country.
+ * A name the catalog cannot place there, "GOFO" with the site of its network in the
+ * United States or "correos" with Chile's, leaves it to the reference when one
+ * carrier's rules claim it at high confidence.
  * The hand-off then goes by the destination's national post where the catalog
  * has one, else by the number's issuer.
  */
 function lastMile(item: JsonObject, reference: string, destination: string): string | undefined {
   if (!destination) return undefined;
   if (isValidS10TrackingNumber(reference) && reference.slice(-2) !== destination) return undefined;
-  const carrier = carrierIdFromPartner(cleanScalar(item.carrierName, 80), cleanScalar(item.carrierWebsite, 200));
-  if (!carrier || carrier === 'sunyou' || !(detectCarrierMatch(reference).candidates as string[]).includes(carrier)) return undefined;
-  const countries: readonly string[] = CARRIER_DEFINITIONS[carrier as CarrierId]?.countries ?? [];
-  return countries.includes(destination) ? carrier : undefined;
+  const name = cleanScalar(item.carrierName, 80);
+  const carrier = carrierIdFromPartner(name, cleanScalar(item.carrierWebsite, 200));
+  if (carrier === 'sunyou') return undefined;
+  const serves = (id: string): boolean => CARRIER_DEFINITIONS[id as CarrierId]?.countries?.includes(destination) ?? false;
+  const match = detectCarrierMatch(reference);
+  if (carrier && serves(carrier)) return (match.candidates as string[]).includes(carrier) ? carrier : undefined;
+  return name && match.confidence === 'high' && !['unknown', 'sunyou'].includes(match.carrier) && serves(match.carrier) ? match.carrier : undefined;
 }
 
 /**

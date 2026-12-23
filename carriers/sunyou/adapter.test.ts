@@ -392,6 +392,16 @@ describe('SunYou scan codes and last-mile handoff', () => {
     expect(unknown.delivery_carrier).toBeUndefined();
   });
 
+  it('leaves a name the catalog cannot place at the destination to the reference', () => {
+    const last = (item: Record<string, unknown>) => parseSunYouTrackingResponse(withItem(item), 'SYGB000000001').delivery_carrier;
+    const gofo = { dstCountry: 'US', carrierName: 'GOFO', carrierWebsite: 'https://www.gofoexpress.us', trackingNumber: 'GFUS00000000000001' };
+    expect(last(gofo)).toBe('gofo');
+    expect(last({ dstCountry: 'CL', carrierName: 'correos', carrierWebsite: 'http://www.correos.cl/', trackingNumber: 'RX000000005CL' })).toBe('correos-chile');
+    // Without a name, or for a country the network does not serve, nothing is said.
+    expect(last({ ...gofo, carrierName: '' })).toBeUndefined();
+    expect(last({ ...gofo, dstCountry: 'JP' })).toBeUndefined();
+  });
+
   it('keeps the reference but names no carrier whose detection does not offer it', () => {
     const result = parseSunYouTrackingResponse(withItem({ trackingNumber: 'AB12' }), 'SYGB000000001');
     expect(result.delivery_tracking_number).toBe('AB12');
