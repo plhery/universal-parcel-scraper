@@ -129,8 +129,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Opened capture of Bussgods' tracker shows this ten-digit fraktsedel with a single return scan in Sundsvall."

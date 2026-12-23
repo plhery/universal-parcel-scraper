@@ -29,8 +29,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The signed chain-of-custody form lists Blue Streak Couriers and gives this value in the shipper's tracking-number field. Lookup blocked by verification. Blue Streak Quick Track requires the order's access key."

@@ -33,8 +33,7 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki",
-          "gls-es"
+          "geniki-taxydromiki"
         ]
       },
       "note": "A search engine indexed this lookup on Elite's own tracker. The tracker answers that no shipment has this reference, which can mean an expired record."
@@ -65,8 +64,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A search engine indexed this sign-in redirect back to a lookup on Elite's own tracker, with the number as both airwaybill and reference. Elite's tracker knows it: a delivered parcel."

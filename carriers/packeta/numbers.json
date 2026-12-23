@@ -385,8 +385,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."

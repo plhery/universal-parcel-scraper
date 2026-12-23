@@ -29,8 +29,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on Mahabali's own tracker shows this AWB number with the status booked on 21 May 2022."

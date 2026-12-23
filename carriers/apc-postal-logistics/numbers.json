@@ -296,8 +296,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "TrackingMore's APC Postal Logistics page lists it as an APC tracking number example."

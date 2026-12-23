@@ -29,8 +29,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A search engine indexed Seino Super Express's own tracker address for it; the tracker shows its receipt and its latest scan at a branch. Seino Transportation's tracker does not know it."

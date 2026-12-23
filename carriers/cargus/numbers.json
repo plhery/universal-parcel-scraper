@@ -29,8 +29,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Looked up on Cargus's own tracker, as an archived address shows; the capture was not opened."
@@ -69,8 +68,7 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki",
-          "gls-es"
+          "geniki-taxydromiki"
         ]
       },
       "note": "Looked up on Cargus's own tracker, as an archived address shows; the capture was not opened."
@@ -103,8 +101,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Looked up on Cargus's own tracker, as an archived address shows. Cargus's tracker shows the parcel as delivered."
@@ -137,8 +134,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Looked up on the English version of Cargus's own tracker, as an archived address shows. Cargus's tracker shows the parcel as delivered."

@@ -154,8 +154,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."
@@ -183,8 +182,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."
@@ -212,8 +210,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."
@@ -241,8 +238,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."
@@ -270,8 +266,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."
@@ -299,8 +294,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."
@@ -328,8 +322,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."
@@ -363,8 +356,7 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki",
-          "gls-es"
+          "geniki-taxydromiki"
         ]
       },
       "note": "The customer explicitly separates carrier tracking numbers from order and invoice references for eight parcels. This is one parcel, not an alias. Numeric detection remains ambiguous."

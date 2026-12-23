@@ -33,8 +33,7 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki",
-          "gls-es"
+          "geniki-taxydromiki"
         ]
       }
     },
@@ -64,8 +63,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       }
     }

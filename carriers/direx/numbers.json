@@ -61,8 +61,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Direx's tracking page lists it in an HTML comment. Direx's tracker answers it as a parcel for the United States that USPS delivered."
@@ -224,8 +223,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Direx's own API documentation gives this item number, sent from Bulgaria to the United States, in its tracking example with a full Direx history."

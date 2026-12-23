@@ -34,8 +34,7 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki",
-          "gls-es"
+          "geniki-taxydromiki"
         ]
       },
       "note": "TrackShip's Moran Transportation page gives it as a tracking code example. Moran Transportation's tracker answers it with a delivered history."

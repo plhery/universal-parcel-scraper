@@ -171,8 +171,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "An archived lookup on GHTK's own tracker, i.ghtk.vn; the opened capture shows GHTK's page for this order with its route map, though not the event list."

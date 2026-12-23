@@ -63,10 +63,13 @@ digits starting `1`, nine digits on older shipments. Labels also carry a 14-digi
 starting `61`, the sender's seven-digit prefix and its own count, and an 18-digit parcel
 barcode built on it, and the sender's reference works too. None has a check digit, and these
 lengths are shared with several carriers. Low rules suggest GLS Spain for ten digits starting
-`1`, for fourteen starting `61`, as in the web service's
+`12` to `15`, for fourteen starting `61`, as in the web service's
 [example replies](https://github.com/Comunitea/python-asm/tree/master/doc), and for eighteen,
-which GLS Spain's tracker has answered for a parcel barcode the app tracked. The user picks
-it, since recognition cannot ask without the postcode. A sender can track its own barcodes,
+which GLS Spain's tracker has answered for a parcel barcode the app tracked. The ten digits are a
+counter that rises by ten to fifteen million a month, so the rule takes only the run of current
+shipments: numbers below it are too old to be tracked, and the postcode of a parcel of another
+carrier is not asked for in vain. The rule has to take `16` before the counter gets there. The user
+picks GLS Spain, since recognition cannot ask without the postcode. A sender can track its own barcodes,
 as [4PX](../four-px/README.md) does. The same counter numbers GLS Portugal's shipments. A
 universal provider that names GLS Spain for any fourteen digits names it, and so does one that
 names it for two letters and eight digits, a sender's reference shaped like GLS Italy's

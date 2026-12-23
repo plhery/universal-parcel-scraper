@@ -93,8 +93,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Archived lookup on TMM Express's own tracker, an English lookup; the history shows a shipment from Shenzhen delivered in Kyiv."

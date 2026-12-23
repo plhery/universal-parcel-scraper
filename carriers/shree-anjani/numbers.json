@@ -29,8 +29,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The Recent Comments list on the courier's consumercomplaints.in page quotes it as the AWB number of a complaint titled Bad service by Anjani Courier; the complaint body masks it. Shree Anjani's tracker still knows it as a delivered parcel."
@@ -97,8 +96,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A complaint against Shree Anjani Courier on its consumercomplaints.in page gives it as the courier docket number."
@@ -165,8 +163,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The Recent Comments list on the courier's consumercomplaints.in page quotes it as the tracking number of a parcel shown delivered but not received; the complaint body masks it. Shree Anjani's tracker still knows it as a delivered parcel."
@@ -200,7 +197,6 @@
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
-          "gls-es",
           "gls-sk"
         ]
       },
@@ -235,7 +231,6 @@
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
-          "gls-es",
           "gls-sk"
         ]
       },
@@ -270,7 +265,6 @@
           "dhl-freight",
           "dpd-ie",
           "dpd-uk",
-          "gls-es",
           "gls-sk"
         ]
       },

@@ -366,8 +366,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "ParcelsApp's CDEK page gives it as an example of a ten-digit CDEK tracking number; it is not described as a live shipment."

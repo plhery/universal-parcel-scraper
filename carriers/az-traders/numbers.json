@@ -29,8 +29,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The sample receiving slip on AZ Traders' tracking page (https://www.azbusinesssolution.com/track-your-shipment/) marks this as the tracking number to enter; the tracker answers it with an air shipment from Guangzhou to its Islamabad warehouse."

@@ -144,8 +144,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The example in vntracuu.com's Nhat Tin Logistics tracking page. Nhat Tin Logistics' tracker answers it as a bill from Hanoi delivered in Đắk Lắk."

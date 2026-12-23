@@ -99,8 +99,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Reviewer attributes this ten-digit number to Hermes Germany, whose tracking does not know it."

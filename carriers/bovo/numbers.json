@@ -67,8 +67,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A customer quoted it in a Şikayetvar complaint about a parcel Bovo handed to Aras Kargo. Bovo's tracker answers it with a return to the shop, and links Aras's tracking under Bovo's customer account."
@@ -205,8 +204,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A customer quoted it in a Şikayetvar complaint about a parcel Bovo returned to the shop. Not looked up."

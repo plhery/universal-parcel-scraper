@@ -35,8 +35,7 @@
           "dpd-ie",
           "dpd-uk",
           "fukuyama",
-          "geniki-taxydromiki",
-          "gls-es"
+          "geniki-taxydromiki"
         ]
       },
       "note": "An archived link to Ryder Last Mile's DispatchTrack tracker, with the delivery ZIP code after the order. The tracker answers the order without the ZIP code: a delivered order whose widget gives this number as its reference and DispatchTrack's own order number beside it."

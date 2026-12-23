@@ -99,8 +99,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A complaint about Rivigo gives this number for a parcel booked and not received."
@@ -133,8 +132,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A complaint about Rivigo gives this consignment number for a motorbike shipped from Bangalore that reached the nearest hub."
@@ -199,8 +197,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "A complaint about Rivigo gives this as the Rivigo ID of a consignment dispatched in July 2020."

@@ -24,8 +24,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Publicly reported short tracking code. Estafeta's tracker pairs it with the reported full guide and with another guide, so the short code alone stays inconclusive.",

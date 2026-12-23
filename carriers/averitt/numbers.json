@@ -153,8 +153,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "Ship24's Averitt tracking-number page gives it as an example of a ten-digit LTL number."

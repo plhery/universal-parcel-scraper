@@ -81,8 +81,7 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "dpd-uk",
-          "gls-es"
+          "dpd-uk"
         ]
       },
       "note": "The archived address of accuFRATE's proof of delivery for an Estes shipment, named by Estes' PRO; the file was not opened. accuFRATE's tracker finds the shipment and names Estes as its carrier."

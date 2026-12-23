@@ -59100,7 +59100,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^1\\d{9}$",
+        "pattern": "^1[2-5]\\d{8}$",
         "confidence": "low"
       },
       {

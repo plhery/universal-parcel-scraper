@@ -799,6 +799,18 @@ describe('wave seven courier rules', () => {
     }
   });
 
+  it('suggests GLS Spain for ten digits in the run its counter is in, and leaves the others to the carriers that share the length', () => {
+    for (const number of ['1200000000', '1363341326', '1500000000']) {
+      expect(detectCarrierMatch(number).candidates, number).toContain('gls-es');
+      expect(recognitionAskedCarriers(number), number).not.toContain('gls-es');
+    }
+    for (const number of ['1107000005', '1648000003', '1900000000']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('gls-es');
+      expect(detectCarrierMatch(number).candidates, number).toEqual(expect.arrayContaining(['cargus', 'packeta', 'dhl-ecommerce-es']));
+      expect(recognitionAskedCarriers(number), number).toContain('packeta');
+    }
+  });
+
   it('names Tgroup for 3010TGR and fourteen digits', () => {
     expect(detectCarrierMatch('3010TGR00000000000001')).toMatchObject({ carrier: 't-group', confidence: 'high', candidates: ['t-group'] });
     for (const number of ['3010TGR0000000000001', '3011TGR00000000000001']) {

@@ -2002,6 +2002,12 @@
     "reason": "Eleven digits are GLS's international parcel numbers, which other GLS networks track too, and GLS Czech Republic's national numbers written with a leading zero; neither names GLS Czech Republic."
   },
   {
+    "carrier": "gls-es",
+    "pattern": "^1[01]\\d{8}$",
+    "kind": "by_design",
+    "reason": "GLS Spain's ten digits are a rising counter: these numbers are of past years, and the rule takes only the run its current shipments are in."
+  },
+  {
     "carrier": "gls-hu",
     "pattern": "^\\d{11}$",
     "kind": "by_design",
