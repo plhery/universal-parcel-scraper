@@ -1,9 +1,10 @@
 import type { Stage } from '../../core/status/index.js';
-import { statusWordings } from '../../core/status/english.js';
+import { englishHalf, englishHalves, statusWordings } from '../../core/status/english.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-const WORDINGS = statusWordings(statuses.entries);
+// A row in Chinese then in English is shown in English, so its half is listed too.
+const WORDINGS = statusWordings([...englishHalves(statuses.entries), ...statuses.entries]);
 
 // Rows the line copies from abroad name the airport or warehouse, and the flight row its landing day, in half-width or
 // full-width brackets, each listed apart.
@@ -26,8 +27,9 @@ const FACILITY = /^(arrived at sort facility|departed facility in) [a-z][a-z .-]
 const USPS_SENTENCE = /^([^>]{1,80}?) -> your (?:item|package)\b.*$/;
 
 // GOFO's delivery in France, then its note of the PIN and the door number used and its contact line: "Delivered by
-// Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（…）". The note is listed as "…".
-const GOFO_DELIVERY = /^(delivered by [a-z][a-z ]{1,40}, pin: ).+$/;
+// Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（…）". The note is listed as "…", and
+// results show the row without either, "Delivered by Mailbox.".
+const GOFO_DELIVERY = /^(delivered by [a-z][a-z ]{1,40})(?:, pin: .+|\.)$/;
 
 // The bilingual rows of the line through Hong Kong name the days of its plan, "2026-11-29" or "12-2":
 // "已到港，安排航司提货中，预计配载航班：12-2；Arrived HK，flight schedule:12-2".
@@ -42,7 +44,7 @@ export const fsqhKey = (wording: string): string => {
   const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2')
     .replace(FLIGHT, (_row, flight: string, halfWidth?: string) => (halfWidth ? `${flight}(…)` : `${flight}（…）`)).replace(FLIGHT_DAY, '$1 …')
     .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2').replace(PLANNED, '预计安排… 航班').replace(FACILITY, '$1 …').replace(TOWN, '[…]').replace(USPS_SENTENCE, '$1')
-    .replace(GOFO_DELIVERY, '$1…');
+    .replace(GOFO_DELIVERY, '$1, pin: …');
   if (listed(key)) return key;
   const planned = key.replace(PLAN_DAY, '…');
   return planned !== key && listed(planned) ? planned : key;
@@ -53,13 +55,13 @@ export function fsqhStage(_code: string | null, wording: string): Stage | undefi
   return WORDINGS.stage(fsqhKey(wording));
 }
 
-/** The English the adapter shows for a row the line words only in Chinese, the flight rows with their day. */
-export function fsqhEnglish(_code: string | null, wording: string): string | undefined {
+/** The English the adapter shows for a row in Chinese, the flight rows with their day, or in both languages, its own half as written (`shown`). */
+export function fsqhEnglish(_code: string | null, wording: string, shown: string = wording): string | undefined {
   const flight = FLIGHT.exec(wording);
   const day = flight?.[2] ?? flight?.[3];
   if (day) return `Flight departed, expected to land on ${day}`;
   const planned = PLANNED.exec(wording)?.[1];
-  return planned ? `Booked on the flight of ${planned}` : WORDINGS.english(fsqhKey(wording));
+  return planned ? `Booked on the flight of ${planned}` : WORDINGS.english(fsqhKey(wording)) ?? englishHalf(shown);
 }
 
 /**

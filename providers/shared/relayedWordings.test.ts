@@ -27,6 +27,8 @@ describe('whole sentences providers relay', () => {
     ['Куриерът ще достави пратката скоро. Ще намерите допълнителни детайли в приложението.', 'out_for_delivery'],
     ['5 days left to pick up the parcel from the Pudo', 'ready_for_pickup'],
     ['您的快件已送达至', 'delivered'],
+    ['您的快件已离开', 'in_transit'],
+    ['正在长途运输中，距离下一站123KM。', 'in_transit'],
     ['Пратката е доставена успешно.', 'delivered'],
     ['In giacenza', 'exception'],
     ['Collection Request Succesfully booked for item', 'registered'],

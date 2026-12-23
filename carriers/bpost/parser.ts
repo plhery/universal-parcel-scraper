@@ -97,16 +97,18 @@ function brusselsTime(local: string): string {
 
 /**
  * Names bpost's feed gives as a scan's location that are no place: "LCI" on its receipt of the shipper's
- * data, and the sorting line "PSM IN PARCELS". bpost's own tracker shows no place for any scan.
+ * data, and the sorting lines "PSM IN PARCELS" and "PSM AX BEUMER". bpost's own tracker shows no place for any scan.
  */
-const NOT_PLACES: ReadonlySet<string> = new Set(['LCI', 'PSM IN PARCELS']);
+const NOT_PLACES: ReadonlySet<string> = new Set(['LCI', 'PSM IN PARCELS', 'PSM AX BEUMER']);
+/** A sorting centre's machine after its town: "Example Town X Parcel Sorter", "EXAMPLE TOWN X Sector sorting". */
+const SORTER = / X (?:(?:Parcel|MANU) Sorter|Sector sorting)$/i;
 /** The announcement of a parcel, Landmark Global's among them. */
 const ANNOUNCEMENT = /^item is announced\b/i;
 /** bpost's line for a return label's parcel, sorted on its way to the shop. */
 const RETURN_SORTED = 'The return item has been sorted and will be made available for the sender';
 
-/** A location name bpost's feed gives, or nothing when it is no place. */
-export const bpostPlaceName = (name: string): string => (NOT_PLACES.has(name.replace(/\s+/g, ' ').trim().toUpperCase()) ? '' : name);
+/** A location name bpost's feed gives, a sorting machine's as its town, or nothing when it is no place. */
+export const bpostPlaceName = (name: string): string => (NOT_PLACES.has(name.replace(/\s+/g, ' ').trim().toUpperCase()) ? '' : name.trim().replace(SORTER, ''));
 
 // A postal partner's scan that bpost relays names the partner's office: its code, then its country's name and
 // code, in fixed-width columns ("PTLISL  Portugal  PT").
@@ -128,10 +130,10 @@ export function bpostPlace(name: string, country: string): string {
   return EXCHANGE_OFFICE.test(code) && code.startsWith(country) ? `${code}, ${countryName}` : countryName;
 }
 
-/** A place an earlier release stored with a partner's office and its code ("PTLISL Portugal PT, PT"), as written now. */
+/** A place an earlier release stored with a partner's office and its code ("PTLISL Portugal PT, PT") or with a sorting machine, as written now. */
 export function bpostStoredPlace(location: string): string {
   const stored = /^(\S.*), ([A-Z]{2})$/.exec(location.trim());
-  return stored ? bpostPlace(stored[1]!, stored[2]!) : location;
+  return stored ? bpostPlace(bpostPlaceName(stored[1]!), stored[2]!) : bpostPlaceName(location);
 }
 
 export function parseBpost(payload: unknown, number: string): CarrierResult {

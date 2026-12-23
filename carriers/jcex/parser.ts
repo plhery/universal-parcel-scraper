@@ -15,8 +15,8 @@ import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { jcexPlace, OFFSET_PLACE, shownPlace } from './place.js';
-import { isJcexGap, jcexStage } from './status.js';
-import { subStatusWords } from './wording.js';
+import { isJcexGap, jcexEnglish, jcexStage } from './status.js';
+import { subStatusWords, withoutPartnerMark } from './wording.js';
 
 export const PROVIDER = 'JCEX';
 // A long history is a few dozen kilobytes.
@@ -173,12 +173,12 @@ function signerOf(raw: string): string {
 }
 
 /**
- * A row's wording without the partner's field after it, nor GOFO's support line, which GOFO's own page leaves out:
+ * A row's wording without the partner's field or mark after it, nor GOFO's support line, which GOFO's own page leaves out:
  * "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at … -track_signperson:OK" is
  * "Delivered, Door/Yard.". A wording of nothing else keeps it. A sub-status in place of a wording reads as its words.
  */
 function wordingOf(raw: string): string {
-  return subStatusWords(withoutGofoSupportLine(raw.replace(SIGNER_FIELD, '') || raw));
+  return subStatusWords(withoutPartnerMark(withoutGofoSupportLine(raw.replace(SIGNER_FIELD, '') || raw)));
 }
 
 function rowOf(row: unknown, index: number): Row | null {
@@ -365,7 +365,7 @@ function projectRow(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<
   const staged = stageOf(row.code, row.description);
   const event: CarrierEvent = {
     ...clock,
-    description: row.description,
+    description: jcexEnglish(row.description) ?? row.description,
     // A state's code alone is shown with its country: "CO" also names Colombia.
     ...(row.shown ? { location: row.country === 'US' && /^[A-Z]{2}$/.test(row.shown) && usStateTimeZone(row.shown) ? `${row.shown}, US` : row.shown } : {}),
     ...(row.code ? { provider_code: row.code } : {}),
@@ -415,22 +415,32 @@ function shipmentFor(data: unknown, number: string): Record<string, unknown> {
 }
 
 /**
- * A partner's scan JCEX lists again to the minute, at the same place with or without its postcode or its country and in
- * the same label, whatever sentence follows it ("USPS Awaiting Item, Shipping Label Created" is that label's as well):
- * the row to the second stays.
+ * A partner's scan JCEX lists again to the minute with the offset of its place written after it: the row to the second,
+ * the same words at the same place, takes that offset, as its own can be China's.
+ */
+function withWrittenOffsets(rows: readonly Row[]): Row[] {
+  const key = (row: Row) => JSON.stringify([row.local.slice(0, 16), row.code, row.description, row.location]);
+  const written = new Map(rows.filter((row) => row.written && row.local.endsWith(':00')).map((row) => [key(row), row.written]));
+  return rows.map((row) => (row.written || row.country !== 'US' ? row : { ...row, written: written.get(key(row)) ?? null }));
+}
+
+/**
+ * A partner's scan JCEX lists again to the minute, by its digits or its instant, at the same place with or without its
+ * postcode or its country and in the same label, whatever sentence follows it ("USPS Awaiting Item, Shipping Label
+ * Created" is that label's as well): the row to the second stays.
  */
 function withoutMinuteCopies<T extends { row: Row; event: CarrierEvent }>(scans: readonly T[]): T[] {
   const label = ({ row, event }: T) => (uspsLabelled(row.description, row.location)?.description ?? event.description!)
     .replace(/^USPS Awaiting Item, /i, '').trim().toLowerCase();
   const place = ({ row }: T) => row.location.replace(/(?:, ?US|,? ?\d{5}(?:-\d{4})?)+$/, '').toLowerCase();
-  const key = (scan: T) => JSON.stringify([scan.row.local.slice(0, 16), label(scan), place(scan)]);
-  const exact = new Set(scans.filter(({ row }) => !row.local.endsWith(':00')).map(key));
-  const listed = new Set<string>();
+  const keys = (scan: T) => [scan.row.local.slice(0, 16), ...(scan.event.time ? [Math.floor(Date.parse(scan.event.time) / 60_000)] : [])]
+    .map((clock) => JSON.stringify([clock, label(scan), place(scan)]));
+  const listed = new Set(scans.filter(({ row }) => !row.local.endsWith(':00')).flatMap(keys));
   return scans.filter((scan) => {
     if (!scan.row.local.endsWith(':00')) return true;
-    const read = key(scan);
-    if (exact.has(read) || listed.has(read)) return false;
-    listed.add(read);
+    const read = keys(scan);
+    if (read.some((key) => listed.has(key))) return false;
+    read.forEach((key) => listed.add(key));
     return true;
   });
 }
@@ -474,7 +484,7 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   // "The order information has been sent"): one notice, of which the first listed stays.
   const notices = new Set<string>();
   const destination = text(shipment, 'recipientCountryCode', 8).toUpperCase();
-  const filed = rows.map(rowOf).filter((row): row is Row => {
+  const filed = withWrittenOffsets(rows.map(rowOf).filter((row): row is Row => {
     const key = row && JSON.stringify([row.local, row.label, row.code, row.description, row.location, row.written?.offset]);
     if (!key || seen.has(key)) return false;
     seen.add(key);
@@ -483,7 +493,7 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
     if (notices.has(notice)) return false;
     notices.add(notice);
     return true;
-  });
+  }));
   // Read before `inTheUs` files a row of another country in the US, but for a row it files there from a country
   // whose clock China's offset is not, as Canada's for California's code: that offset is Beijing's as well.
   const listed = inTheUs(filed, destination);

@@ -67,11 +67,12 @@ Tracked through the lookup its tracking page makes.
   and in the United States its state's when the place names one, as USPS writes it or as JCEX
   writes the delivering partner's scans: the state and the country alone ("ST, US"), or the town,
   state and postcode with the offset of the place's clock after them ("TOWN;ST;POSTCODE;-05:00").
-  JCEX lists such a scan again to the minute in the second form, and the offset written there
-  dates the copy where the state keeps it then, on its main clock or another of its own (East
-  Tennessee's Eastern time), whatever offset the row carries, so a partner's label created after
-  JCEX's receipt in China is not read on China's clock. That place reads as its town, its state,
-  its postcode and the US ("TOWN, ST, POSTCODE, US"), without the offset: a state alone such as
+  JCEX lists such a scan again to the minute in the second form, at times with the mark ";WC;" after
+  its words, which is left out. The offset written there dates the scan where the state keeps it then,
+  on its main clock or another of its own (East Tennessee's Eastern time), whatever offset the row
+  carries, so a partner's label created after JCEX's receipt in China is not read on China's clock.
+  That place reads as its town, its state, its postcode and the US ("TOWN, ST, POSTCODE, US"),
+  without the offset: a state alone such as
   `IL` would name a country, so a row filed under the United States at one is shown as `IL, US`
   too. A postcode in any other place is a part of it too ("TOWN, ST,
   POSTCODE"). A row whose place is a bare country code keeps that country's
@@ -113,6 +114,8 @@ Tracked through the lookup its tracking page makes.
   unless it only says "OK". The shipment's reference and the delivery estimate are never read.
 - Common scans JCEX words in Chinese, such as the collection, the export and import releases and
   the flight's departure, carry scan templates, so readers outside China get them in their language.
+  A row in Chinese and in English is shown in English, in its own words or, where those say something
+  else than the Chinese ("Customs held（清关中）"), in the `english` of its entry in `statuses.json`.
 
 ## Limitations
 

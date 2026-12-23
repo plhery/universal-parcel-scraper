@@ -344,6 +344,20 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...stored, description: 'Package left operation hub' }, { ...stored, description: `${own}(${own})` })).toBe(false);
   });
 
+  it("lets a universal copy of a MailAmericas scan with its leg take over the row stored from a copy without it", () => {
+    const matches = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true })!.matches!;
+    const stored = { stage: 'in_transit', description: 'Flight', location: '', providerCode: '' };
+    const incoming = { ...stored, description: 'In transit to destination country. Flight' };
+    expect(matches(incoming, stored)).toBe(true);
+    expect(matches({ ...incoming, stage: 'accepted', description: 'Origin warehouse. Received at Origin Warehouse', location: 'HKM' },
+      { ...stored, description: 'Received at origin warehouse' })).toBe(true);
+    for (const other of [{ ...stored, description: 'Transshipment - Transfer' }, { ...stored, location: 'Sampleville' }, { ...stored, description: '' }]) {
+      expect(matches(incoming, other), JSON.stringify(other)).toBe(false);
+    }
+    // Two sentences of one scan are no leg and line.
+    expect(matches({ ...incoming, description: 'Arrived at the hub. Flight' }, stored)).toBe(false);
+  });
+
   it('lets a PostNet event read once take over its row stored with its name repeated in brackets', () => {
     const policy = sameInstantIdentityPolicy('postnet-za', { supportsScanMatching: true });
     const stored = { stage: 'out_for_delivery', description: 'Out For Delivery (Out For Delivery)', location: 'Example Town', providerCode: '' };
@@ -462,6 +476,14 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...incoming, location: 'OTHER INT BAG' }, { ...shipped, location: '' })).toBe(false);
   });
 
+  it('lets a universal copy of a Cainiao step at its town take over the row stored with the town ahead of the step', () => {
+    const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: '[Example Town] Departed from sorting center', location: '', providerCode: '' };
+    const incoming = { ...stored, description: 'Departed from sorting center', location: 'Example Town' };
+    expect(policy?.matches?.(incoming, stored)).toBe(true);
+    expect(policy?.matches?.({ ...incoming, location: 'Other Town' }, stored)).toBe(false);
+  });
+
   it('lets a universal delivery in the carrier\'s own words take over the row stored as a bare "Delivered"', () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
     const stored = { stage: 'delivered', description: 'Delivered', location: '', providerCode: 'Delivered_Other' };
@@ -526,6 +548,13 @@ describe('same-instant identity policies', () => {
     const hub = { stage: 'in_transit', description: 'Package picked up by last-mile carrier', location: 'Example State, United States, United States', providerCode: '' };
     expect(policy?.matches?.({ ...hub, location: 'Example State, United States' }, hub)).toBe(true);
     expect(policy?.matches?.({ ...hub, location: 'Other State, United States' }, hub)).toBe(false);
+  });
+
+  it('lets a universal copy that lost its own place after four dashes take over its stored row', () => {
+    const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: 'Departed from facility----SAMPLE TOWN, SAMPLE TOWN, GB', location: 'SAMPLE TOWN, GB', providerCode: '' };
+    expect(policy?.matches?.({ ...stored, description: 'Departed from facility' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, description: 'Arrived at facility' }, stored)).toBe(false);
   });
 
   it('lets a universal copy that lost a "Country" label take over its stored row', () => {
@@ -1414,6 +1443,17 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...page, stage: 'delivered', description: 'Delivered' }, page)).toBe(false);
   });
 
+  it('lets a scan in the town of an office of exchange take over the row stored with the office\'s code, whichever carrier it is', () => {
+    for (const source of ['korea-post', 'four-px', 'uniuni', 'unknown']) {
+      const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true })!;
+      const stored = { stage: 'in_transit', description: 'Departed from the office of exchange', location: 'DEFRAA', providerCode: 'A1' };
+      const incoming = { ...stored, location: 'Frankfurt am Main, DE' };
+      expect(policy.matches!(incoming, stored), source).toBe(true);
+      expect(policy.matches!({ ...incoming, description: 'Arrived', providerCode: 'B2' }, stored), source).toBe(false);
+      expect(policy.matches!({ ...incoming, description: 'Arrived', location: 'Paris, FR', providerCode: 'B2' }, stored), source).toBe(false);
+    }
+  });
+
   it('lets a USPS scan whose delivery window or transit forecast USPS rewrote take over its row, and a place-less one by wall clock', () => {
     expect(sameInstantIdentityPolicy('usps')).toBeUndefined();
     const policy = sameInstantIdentityPolicy('usps', { supportsScanMatching: true });
@@ -1454,6 +1494,15 @@ describe('same-instant identity policies', () => {
   it('keeps UPS disabled for apps that cannot check scan evidence', () => {
     expect(sameInstantIdentityPolicy('ups')).toBeUndefined();
     expect(sameInstantIdentityPolicy('ups', { supportsScanMatching: false })).toBeUndefined();
+  });
+
+  it("matches Chronopost's preparation scan a provider's copy was stored with the sender as its place", () => {
+    const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
+    const stored = { stage: 'registered', description: "Colis en cours de préparation chez l'expéditeur", location: 'EXAMPLE SHOP SARL', providerCode: '' };
+    expect(policy?.matches?.({ ...stored, location: '' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'Example Town' }, stored)).toBe(false);
+    const sorted = { ...stored, stage: 'accepted', description: "Tri effectué dans l'agence de départ" };
+    expect(policy?.matches?.({ ...sorted, location: '' }, sorted)).toBe(false);
   });
 
   it.each([

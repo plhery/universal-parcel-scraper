@@ -876,6 +876,25 @@ export function restoreLostLetters(result: CarrierResult): CarrierResult {
   };
 }
 
+/**
+ * The result with a scan placed at a UPU office of exchange's code alone, "DEFRAA", placed at the office's town as a
+ * reader knows it, "Frankfurt am Main, DE" (`officePlace`). A town of six letters and a code whose location no list
+ * holds stay as they are.
+ */
+export function nameExchangeOffices(result: CarrierResult): CarrierResult {
+  const names = new Map<string, string>();
+  for (const { location } of result.events ?? []) {
+    if (!location || !/^[A-Z]{5}[A-Z0-9]$/.test(location) || names.has(location)) continue;
+    const data = gazetteer();
+    const office = data.keys.has(nameKey(location)) ? null : officePlace(data, location, [], [])?.place;
+    if (office) names.set(location, `${office.name}, ${office.country}`);
+  }
+  return names.size ? { ...result, events: result.events!.map((event) => {
+    const name = names.get(event.location ?? '');
+    return name ? { ...event, location: name } : event;
+  }) } : result;
+}
+
 /** Whether a text opens with a region of a country and its administrative word: "Guangdong Province …". */
 function namesRegionOf(data: Gazetteer, text: string, country: string): boolean {
   const words = tokens(text);
@@ -1470,7 +1489,8 @@ function writtenState(index: number, locations: readonly (string | null | undefi
  * whose states the parcel's other scans write ("Vernon, CA" beside "ATLANTA, GA"): the town of
  * that name in that state, or the state where it has none. A town of 100,000 people keeps its
  * country ("TORONTO, CA"), as does a town on a parcel another scan places in that country
- * ("KELOWNA, BC").
+ * ("KELOWNA, BC"), and one the state has none of on a parcel whose scans also write countries after
+ * their towns: "HÜCKELHOVEN, DE" beside "EAST RUTHERFORD, NJ" and "PARIS, FR" is in Germany.
  */
 function stateNamesake(index: number, locations: readonly (string | null | undefined)[], found: readonly (Located | null)[], base: readonly string[], carriers: readonly string[]): Located | null {
   const code = commaCode(locations[index]);
@@ -1483,6 +1503,7 @@ function stateNamesake(index: number, locations: readonly (string | null | undef
   if (owners.size !== 1 || owner === code || !ADMIN_CODES[owner!]?.[code]) return null;
   if (others.some(({ other }) => other.place.country === code)) return null;
   const named = cachedPlace(`${text}, ${owner}`, base, carriers);
+  if (named?.place.precision === 'country' && others.some(({ other, at }) => other.place.country === commaCode(locations[at]))) return null;
   return named && named.place.country === owner && named.place.region === code ? named : null;
 }
 
@@ -1746,6 +1767,11 @@ function atAirport(airport: Airport, carriers: readonly string[]): Located | nul
 const OFFICE_LOCATIONS = new Map([
   ['FRROI', 'Roissy-en-France'], ['DEROU', 'Rodgau'], ['GBLAL', 'Langley'], ['PTRDM', 'Rio de Mouro'],
   ['JEJER', 'Saint Helier'], ['USCHI', 'Chicago'], ['USNYC', 'New York'], ['BRSAO', 'São Paulo'], ['RUMOW', 'Moscow'],
+  ['ARBUE', 'Buenos Aires'], ['CAYTO', 'Toronto'], ['CNBJS', 'Beijing'], ['JPOSA', 'Osaka'], ['KRSEL', 'Seoul'], ['NLHAG', 'The Hague'],
+  ['NLHFD', 'Hoofddorp'], ['UAIEV', 'Kyiv'], ['USJEC', 'Jersey City'],
+  // The city of an airport that lies in another town.
+  ['AREZE', 'Buenos Aires'], ['BELGG', 'Liège'], ['CNPVG', 'Shanghai'], ['CNSHA', 'Shanghai'], ['GRATH', 'Athens'], ['ITLIN', 'Milan'],
+  ['ITMXP', 'Milan'], ['MYKUL', 'Kuala Lumpur'], ['PKISB', 'Islamabad'], ['ROOTP', 'Bucharest'], ['TWTPE', 'Taipei'], ['VNHAN', 'Hanoi'],
 ]);
 
 /**
@@ -1762,8 +1788,8 @@ function officePlace(data: Gazetteer, text: string, context: readonly string[], 
   if (!country || (named && nameKey(named) !== nameKey(data.countries.get(country)?.name ?? ''))) return null;
   const airport = airportCode(data, code ?? '');
   const location = OFFICE_LOCATIONS.get(`${country}${code}`);
-  const town = (airport && airport.country === country ? airportTown(airport, carriers) : null)
-    ?? (location ? locate(location, { countries: [country], carriers }, false) : null);
+  const town = (location ? locate(location, { countries: [country], carriers }, false) : null)
+    ?? (airport && airport.country === country ? airportTown(airport, carriers) : null);
   if (town) return town.place.country === country ? { ...town, text: true } : null;
   return context.includes(country) && !data.keys.has(nameKey(text)) ? countryPlace(data, country, true) : null;
 }

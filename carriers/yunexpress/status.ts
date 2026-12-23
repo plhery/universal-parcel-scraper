@@ -439,10 +439,12 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['The item has been received by the courier and will be out for delivery soon.', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's status between its facilities.
   ['In Transit, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
-  // Budbee's status tokens in Finland, relayed as they are: its terminal's sort, then the parcel put in a locker for the
+  // Budbee's status tokens in Finland, relayed as they are and as results show them: its terminal's sort, then the parcel put in a locker for the
   // recipient to collect, not delivered yet, as Budbee's webhook documentation reads them.
   ['SORTED_AT_TERMINAL', { status: 'in_transit', stage: 'in_transit' }],
+  ['Sorted at the terminal', { status: 'in_transit', stage: 'in_transit' }],
   ['DELIVERED_TO_LOCKER', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['Delivered to the parcel locker', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // A destination post's rows in its English: the item sorted on to its delivery base before the round, as Austrian
   // Post's relayed rows show, and a round that found no one, after which the recipient is notified.
   ['Item distributed', { status: 'in_transit', stage: 'in_transit' }],
@@ -636,6 +638,7 @@ const NOTICES = new Map(([
   ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],
   ['ETA of delivery', "Evri's delivery estimate after its courier has the parcel, not a movement: the parcel keeps the stage it had."],
   ['LOCKER_CHANGED', "Posti's record of the parcel locker the recipient chose, between its terminal's sorts: not a movement, so the parcel keeps the stage it had."],
+  ['Parcel locker changed', "The same record in the words results show for it: not a movement, so the parcel keeps the stage it had."],
   ['Delivery instructions are provided by the recipient.',
     "The Norwegian last mile's record of the recipient's delivery instructions, written while the parcel is still in China: not a movement, so the parcel keeps the stage it had."],
   ['The changed delivery option has been saved in the GLS system and will be implemented as requested.',

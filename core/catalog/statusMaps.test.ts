@@ -2958,7 +2958,7 @@ describe('declared status maps', () => {
     expect(answer('yunexpress', null, 'Shipment has been returned to sender.')).toEqual(mapped('exception'));
     expect(answer('jetspeed', null, 'Example Town,Example County,UNITED KINGDOM,AA1 1AA,Delivered 1 Example Road')).toEqual(mapped('delivered'));
     expect(answer('jetspeed', null, 'Consignment received at the local warehouse in,USA,EX.')).toEqual(mapped('accepted'));
-    expect(answer('bfe-express', null, 'AR, El paquete está en el centro de distribución a la espera de ser recogido.')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('bfe-express', null, 'AR, El paquete está en el centro de distribución a la espera de ser recogido.')).toEqual(mapped('in_transit'));
   });
 
   it("answers UBI Smart Parcel's and NZ Post's lines as ParcelsApp relays them, a Chinese seller's order rows and Huaya Express's USPS label", () => {

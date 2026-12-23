@@ -732,6 +732,7 @@ describe('shared provider result', () => {
 
   it("leaves out DPD Portugal's note of an expected delivery day it set, as its own adapter does", () => {
     expect(event('2026-01-07T18:16:00Z', 'DATA PREVISTA DE ENTREGA')).toBeNull();
+    expect(event('2026-01-07T18:16:00Z', 'ESTIMATED DELIVERY DATE')).toBeNull();
     expect(event('2026-01-07T18:16:00Z', 'Data prevista de entrega alterada pelo destinatário')).not.toBeNull();
   });
 
@@ -883,6 +884,22 @@ describe('shared provider result', () => {
     expect(result([office('Example Town, Custom Clearance in process - Import')], 'ParcelsApp').events![0]!.description)
       .toBe('Example Town, Custom Clearance in process - Import');
   });
+
+  it("takes the town ahead of Cainiao's step at a sorting centre as the scan's place", () => {
+    const { events } = result([
+      localEvent('2026-11-05T06:00:00', '[Example Town] Processing at sorting center')!,
+      localEvent('2026-11-05T05:00:00', '[Example Town] Package not accepted by sorting center')!,
+      localEvent('2026-11-05T04:00:00', '[Currently passing through the port]过港中')!,
+      localEvent('2026-11-05T03:00:00', '[XXX-ExampleShop.pdv] Departed from sorting center')!,
+    ], 'Ship24', true);
+    expect(events!.map((scan) => [scan.description, scan.location ?? null, scan.stage])).toEqual([
+      ['Processing at sorting center', 'Example Town', 'in_transit'],
+      ['Package not accepted by sorting center', 'Example Town', 'exception'],
+      ['[Currently passing through the port]过港中', null, expect.any(String)],
+      ['[XXX-ExampleShop.pdv] Departed from sorting center', null, expect.any(String)],
+    ]);
+  });
+
   it("reads Russian Post's steps on mail from abroad, as 17TRACK and ParcelsApp relay them", () => {
     const stages: ReadonlyArray<readonly [string, string]> = [
       ['Prepared for shipping', 'registered'],

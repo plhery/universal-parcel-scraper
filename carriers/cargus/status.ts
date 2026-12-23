@@ -26,8 +26,8 @@ const FAMILIES: readonly [RegExp, Stage][] = [
   // "Received in warehouse", followed by the warehouse's town and "[Depozit]".
   [/^received in warehouse\b/, 'in_transit'],
   // The parcel sent on elsewhere, unnamed after a round that found nobody home, else to the pickup point named,
-  // where it then waits.
-  [/^redirected to\b/, 'in_transit'],
+  // where it then waits. "Redirected to" is shown without its last word.
+  [/^redirected(?: to\b|$)/, 'in_transit'],
   // Waiting at the pickup point named for the recipient to collect it.
   [/^awaiting consignee collection from\b/, 'ready_for_pickup'],
   // On its way back to the sender, followed by the reason, such as the recipient's request.

@@ -253,6 +253,14 @@
       "note": "CTT Express's incident on its round relayed with its explanation after a comma, coded 9 (Exception): the courier could not reach the recipient, an hour after the round started."
     },
     {
+      "wording": "Incidencia en el reparto. Lo sentimos. No hemos podido realizar la entrega de tu envío. No pudimos contactar contigo",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-21",
+      "note": "The same row as results show it, a full stop after its title."
+    },
+    {
       "wording": "Entregado",
       "language": "es",
       "stage": "delivered",

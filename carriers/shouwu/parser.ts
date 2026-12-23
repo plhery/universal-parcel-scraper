@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { shownPlace as namedPlace } from '../../core/result/noPlace.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -9,13 +10,14 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { countryZones, otherRegionZones } from '../../places/zones.js';
+import { countryZones, mainZone, otherRegionZones } from '../../places/zones.js';
 import { readDhlRoundLoading } from '../dhl/loading.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
 import {
-  offsetPlace, readPlace, withoutOwnPlace, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutZipCode, withRelayedPostcode, zipCodeApart,
+  offsetPlace, placeBefore, readPlace, wholeWording, withoutOwnPlace, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutZipCode,
+  withRelayedPostcode, zipCodeApart,
 } from './place.js';
 
 export const PROVIDER = 'Shouwu International';
@@ -53,6 +55,9 @@ const HANDED_TO_LAST_MILE = 'Shipment is out for delivery';
 const FLIGHT_OUT = /\bflight (?:departure|departed|has departed)\b|\bdeparted from (?:export )?airport\b/i;
 const FLIGHT_IN = /\bflight (?:arrival|arrived|has arrived)\b|\barrived (?:at airport of destination|at destination airport|in the destination country)\b/i;
 const SHORTEST_FLIGHT_S = 9 * 3600;
+// The parcel's landing in the United States at "York": the line drops the first word of New York, and no York has an airport
+// a flight from China lands at.
+const LANDING = /^package arrived at destination country$/i;
 // How far from Beijing's clock a country lies for that flight to reach it.
 const FAR_MINUTES = 5 * 60;
 // Two rows of an agent's timer in words other lines use too, and the export clearance it sets before them, under a place
@@ -285,6 +290,15 @@ function clockPlace(named: string): string {
 /** The place a scan shows: its own, with its postcode as a part of its own, and none for one without a letter. */
 const shownPlace = (named: string, wording: string): string => withRelayedPostcode(/\p{L}/u.test(named) ? zipCodeApart(named) : '', wording);
 
+/**
+ * Whether one copy of a scan says more of where it was than another: a place beside none, or beside its country's code
+ * alone, and another country beside the destination's, which Shouwu can file an announcement under.
+ */
+function placesBetter(place: string, than: string, destination: string): boolean {
+  if (!namedPlace(place)) return false;
+  return !than || COUNTRY.test(than) && place !== than && (!COUNTRY.test(place) || than === destination);
+}
+
 interface Parcel {
   status: string;
   country: string;
@@ -310,23 +324,26 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   const read = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shouwu returned an invalid scan');
     // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's, and USPS's and other
-    // last miles' with their own place: the place is the scan's own field, with that postcode. A wording said twice is
-    // kept once, and without the recipient's e-mail address.
+    // last miles' with their own place: the place is the scan's own field, with that postcode, or the town the wording
+    // names when that field is a code. A wording said twice is kept once, and without the recipient's e-mail address.
     const place = text(row, 'traceLocation', 120);
     const named = readPlace(place);
-    const wording = withoutOwnPlace(text(row, 'traceDesc'), named);
-    return { row, place, clock: scanClock(row), location: shownPlace(named, wording), clockPlace: clockPlace(named),
-      description: withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(wording)))) };
+    const own = withoutRelayedLabel(withoutOwnPlace(wholeWording(text(row, 'traceDesc')), named));
+    const before = placeBefore(own, named);
+    const wording = before?.description ?? own;
+    const shown = shownPlace(before?.location ?? named, wording);
+    return { row, place, clock: scanClock(row), location: shown === 'York' && destination === 'US' && LANDING.test(wording) ? 'New York, NY' : shown, clockPlace: clockPlace(named),
+      description: withoutEmail(withoutRepeat(withoutRelayedPlace(wording))) };
   });
-  // The reply can list one scan twice, with its place and without: the copy without a place is left out.
-  const placed = new Set(read.filter(({ clock, location }) => clock && location)
-    .map(({ clock, description }) => JSON.stringify([clock!.seconds, description])));
+  // The reply can list one scan twice, a second apart at most: the copy that says less of where it was is left out.
+  const told = new Map<string, { seconds: number; location: string }[]>();
+  for (const { clock, description, location } of read) if (clock) told.set(description, [...told.get(description) ?? [], { seconds: clock.seconds, location }]);
   const landed = landingOnWall(read, destination);
   const timer = timerRows(read);
   for (const { row, place, clock, description, location, clockPlace } of read) {
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
-    if (!location && placed.has(JSON.stringify([clock.seconds, description]))) continue;
+    if (told.get(description)!.some((copy) => Math.abs(copy.seconds - clock.seconds) <= 1 && placesBetter(copy.location, location, destination))) continue;
     const key = JSON.stringify([clock.seconds, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -381,6 +398,12 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       Object.assign(event, onBackOffice(scan.timestamp));
       bound = scan.timestamp;
     }
+  }
+  // The last mile of a country with several clocks, filed under its code, names its town in the wording alone: nothing
+  // says the row is on the town's clock, so it stays on the country's, as its rows without a town are.
+  for (const { event, clockPlace: filed } of scans) {
+    const zone = !event.time && COUNTRY_CODE.test(filed) && event.location?.endsWith(`, ${filed}`) && countryZones(filed).length > 1 ? mainZone(filed) : null;
+    if (zone) Object.assign(event, { time: firstOccurrence(DateTime.fromISO(event.local_time!, { zone })).toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: 'place' });
   }
   // DHL's copied loading of the round's vehicle, told from a trunk run's by the scan before it.
   readDhlRoundLoading(scans.map(({ event }) => event));

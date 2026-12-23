@@ -201,6 +201,10 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "on: the package stays at the warehouse meanwhile.",
   },
   {
+    carrier: 'alibaba-com-logistics', wording: 'shipping paid online', stage: 'in_transit',
+    note: 'The same payment in the words results show for its key.',
+  },
+  {
     carrier: 'alibaba-com-logistics', wording: 'leave warehouse', stage: 'in_transit',
     note: "The line's warehouse sending the package on, hours after the payment.",
   },
@@ -213,6 +217,10 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     carrier: 'alibaba-com-logistics', wording: 'center_charge_confirm_success', stage: 'in_transit',
     note: "The consolidation centre holding the package with its charge confirmed, as ParcelsApp relays Alibaba.com's key: "
       + 'the package waits there to be sent on.',
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'shipping charge confirmed', stage: 'in_transit',
+    note: 'The same confirmed charge in the words results show for its key.',
   },
   {
     carrier: 'alibaba-com-logistics', wording: 'line_deliver_mainline_success', stage: 'in_transit',

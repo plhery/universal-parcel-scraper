@@ -29,8 +29,10 @@ export function sxwStage(_code: string | null, wording: string): Stage | undefin
 const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^your parcel is with one of our drivers for delivery \(due between \d{1,2}:\d{2} ?- ?\d{1,2}:\d{2}\)$/,
     'your parcel is with one of our drivers for delivery (due between … - …)'],
-  [/^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b/,
+  [/^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/,
     'delivered, …. for delivery issues & tracking support, contact gofo at …'],
+  // InPost's delivery without its farewell, and with its locker's code.
+  [/^delivered\.(?: locker【[^【】]{1,40}】)?$/, 'delivered'],
   // Aramex New Zealand's delivery with the courier's depot, USPS's round with the hour it is expected to end by, and a
   // last mile's delivery with where it left the parcel.
   [/^your parcel has been delivered by your local courier driver based at [a-z][a-z .'-]{0,40} depot\. any questions\? please contact us\.?$/,
@@ -57,6 +59,8 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
     'your parcel has been delivered.if you have any questions,please call customer service:…. we look forward to serving you again.'],
   // PostNord's parcel box in Denmark, by its name: "The parcel has arrived at Pakkeboks Example.".
   [/^the parcel has arrived at pakkeboks \S.{0,80}$/, 'the parcel has arrived at pakkeboks ….'],
+  // Bring's shop in Denmark, by its name: "The parcel has arrived at Example Shop.". A terminal or depot has an article.
+  [/^the parcel has arrived at (?!(?:the|a|an|our|your)\b|.*\b(?:airport|cent(?:er|re)|depot|facility|hub|terminal|warehouse)\b)\S.{0,80}\.$/, 'the parcel has arrived at ….'],
   // Early Bird's terminal in Sweden taking the parcel in, by its name: "Your package has arrived at the terminal in Early Bird Example.".
   [/^your package has arrived at the terminal in .{1,80}?\.?$/, 'your package has arrived at the terminal in ….'],
 ];

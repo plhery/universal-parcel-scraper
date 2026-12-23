@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { countryCode, firstOccurrence, usStateTimeZone, usZipState } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, firstOccurrence, usStateTimeZone, usZipState } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isHiddenKazpostCode, kazpostStage, kazpostUndone, kazpostWording } from './status.js';
@@ -31,6 +31,8 @@ const FOREIGN_POST = /^VPS$/i;
 // The destination's delivery office, in the receiver's area: the parcel's arrival there, the round, a failed
 // attempt, the wait for collection and the delivery.
 const DELIVERY_OFFICE = new Set(['EMG', 'EDG', 'EMH', 'EDF', 'EDH', 'EMI']);
+// The sending post's: the acceptance, the arrival at its office of exchange and the dispatch.
+const SENDING_POST = new Set(['EMA', 'EMB', 'EMC']);
 const DATE = /^\d{2}\.\d{2}\.\d{4}$/;
 const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
 
@@ -267,14 +269,15 @@ export function parseKazpost(summaryReply: unknown, historyReply: unknown, rawNu
   }
 
   // Abroad, the delivery office's scans are on the receiver's clock rather than the destination's main one: a
-  // delivery in Illinois is on Chicago's clock, not New York's.
+  // delivery in Illinois is on Chicago's clock, not New York's. The sending post's scans of an item to Kazakhstan are on
+  // that post's clock: DHL's tracker gives a German item's acceptance and dispatch at the same wall clock in Berlin.
+  const origin = number.endsWith('KZ') ? null : countryTimeZone(number.slice(-2));
   const events = shown.map((scan) => {
     const event = eventOf(scan);
-    if (!summary.zone || event.location || !DELIVERY_OFFICE.has(scan.code)) return event;
-    const time = firstOccurrence(DateTime.fromISO(scan.local, { zone: summary.zone }));
-    return time.isValid
-      ? { ...event, time: time.toISO({ suppressMilliseconds: true }), time_zone: summary.zone, time_zone_basis: 'destination' }
-      : event;
+    const [zone, basis] = event.location ? [] : DELIVERY_OFFICE.has(scan.code) ? [summary.zone, 'destination'] as const
+      : SENDING_POST.has(scan.code) ? [origin, 'carrier'] as const : [];
+    const time = zone ? firstOccurrence(DateTime.fromISO(scan.local, { zone })) : null;
+    return zone && time?.isValid ? { ...event, time: time.toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: basis } : event;
   });
   const latest = events[0]!;
   // A code the map does not know has no stage; the newest scan with one sets the item's.

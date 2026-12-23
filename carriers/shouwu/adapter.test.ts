@@ -978,6 +978,97 @@ describe('Shouwu International stored scans', () => {
     expect(policy?.matches?.(scan, { ...scan, description: 'Sampleville, The package left sorting center' })).toBe(false);
   });
 
+  it('reads the town a wording opens with as the place of a row filed under a code, and lets the rows stored with it keep their identity', () => {
+    const relayed = changed((traces, order) => {
+      order.countryCodeTwo = 'MX';
+      traces.splice(0, traces.length,
+        trace(1_776_028_800, '签收,Tijuana,Your shipment has been delivered successfully', 'MX'),
+        trace(1_776_025_200, 'Tijuana,Your shipment has arrived at last mile station', 'MX'),
+        trace(1_776_021_600, 'SAMPLE CITY MI DISTRIBUTION CENTER, Accepted at USPS Facility', 'us'),
+        trace(1_776_018_000, 'HKG, Flight departure', 'HKG'),
+        trace(1_776_014_400, 'Shenzhen, China, Export customs declaration completed', 'HKG'),
+        trace(1_776_010_800, 'China-Shenzhen, parcel arrived at facility', 'SZ'),
+        trace(1_776_007_200, 'SZX, Shipment arrived at facility', 'SZ'),
+        trace(1_776_003_600, 'Mainland China, CN, Arrived at origin facility', 'YIWU'),
+        // Another place than the row's own stays in the wording.
+        trace(1_776_000_000, 'PVG, Flight departure', 'HKG'),
+        trace(1_775_996_400, 'Sampleville,Your shipment has arrived at sorting center', 'Otherville'));
+    });
+    const events = parseShouwu(relayed, DELIVERED).events!;
+    expect(events.map((event) => [event.description, event.location, event.stage])).toEqual([
+      ['Your shipment has been delivered successfully', 'Tijuana, MX', 'delivered'],
+      ['Your shipment has arrived at last mile station', 'Tijuana, MX', 'in_transit'],
+      ['Accepted at USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER', 'in_transit'],
+      ['Flight departure', 'HKG', 'in_transit'],
+      ['Export customs declaration completed', 'Shenzhen, China', 'in_transit'],
+      ['parcel arrived at facility', 'Shenzhen, China', 'in_transit'],
+      ['Shipment arrived at facility', 'SZ', 'accepted'],
+      ['Arrived at origin facility', 'YIWU', 'in_transit'],
+      ['PVG, Flight departure', 'HKG', 'in_transit'],
+      ['Sampleville,Your shipment has arrived at sorting center', 'Otherville', 'in_transit'],
+    ]);
+    // Filed under Mexico, on its main clock, not Tijuana's.
+    expect(events[0]).toMatchObject({ time_zone: 'America/Mexico_City', time: expect.stringMatching(/-06:00$/) });
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const scan = { stage: 'in_transit', description: 'Your shipment has arrived at sorting center', location: 'Sampleville, MX', providerCode: '' };
+    expect(policy?.matches?.(scan, { ...scan, description: 'Sampleville,Your shipment has arrived at sorting center', location: 'MX' })).toBe(true);
+    expect(policy?.matches?.(scan, { ...scan, description: 'Otherville,Your shipment has arrived at sorting center', location: 'MX' })).toBe(false);
+    expect(policy?.matches?.(scan, { ...scan, description: 'Sampleville,Your shipment is out for delivery', location: 'MX' })).toBe(false);
+  });
+
+  it('keeps of one scan told twice within a second the copy that names its place', () => {
+    const places = (...rows: [seconds: number, place: string | null][]) => parseShouwu(changed((traces, order) => {
+      order.countryCodeTwo = 'US';
+      traces.splice(0, traces.length, ...rows.map(([seconds, place]) => trace(1_776_000_000 + seconds, 'Shipment information received', place)));
+    }), DELIVERED).events!.map(({ location }) => location);
+    expect(places([1, 'CN'], [0, 'SAMPLEVILLE'])).toEqual(['SAMPLEVILLE']);
+    expect(places([0, 'SAMPLEVILLE'], [0, 'CN'])).toEqual(['SAMPLEVILLE']);
+    expect(places([1, 'CN'], [0, null])).toEqual(['CN']);
+    expect(places([1, 'US'], [0, 'CN'])).toEqual(['CN']);
+    // Two seconds apart, or at two towns, they are two scans, and a word for no place says no more than the country.
+    expect(places([2, 'CN'], [0, 'SAMPLEVILLE'])).toHaveLength(2);
+    expect(places([0, 'EXAMPLETON'], [0, 'SAMPLEVILLE'])).toHaveLength(2);
+    expect(places([0, 'CN'], [0, 'UNKNOWN'])).toContain('CN');
+  });
+
+  it('gives New York its first word back where a parcel to the United States lands at "York"', () => {
+    const landed = (country: string) => parseShouwu(changed((traces, order) => {
+      order.countryCodeTwo = country;
+      traces.splice(0, traces.length, trace(1_776_025_200, 'Arrived at sorting center', 'York'), trace(1_776_018_000, 'Package arrived at destination country', 'York'));
+    }), DELIVERED).events!.map(({ location }) => location);
+    expect(landed('US')).toEqual(['York', 'New York, NY']);
+    expect(landed('GB')).toEqual(['York', 'York']);
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const scan = { stage: 'in_transit', description: 'Package arrived at destination country', location: 'New York, NY', providerCode: '' };
+    expect(policy?.matches?.(scan, { ...scan, location: 'York' })).toBe(true);
+    expect(policy?.matches?.(scan, { ...scan, location: 'Yorktown' })).toBe(false);
+  });
+
+  it('shows a cut sentence whole and the French last mile\'s sentence alone, and lets the rows stored otherwise keep their identity', () => {
+    const relayed = changed((traces) => {
+      traces.splice(0, traces.length,
+        trace(1_776_025_200, '签收,FR, Votre colis est livré dans votre boite aux lettres.', 'FR'),
+        trace(1_776_021_600, 'FR, Votre colis est en transit sur nos plateformes logistiques.', 'FR'),
+        trace(1_776_018_000, '到达【地区 城市】', 'Paris'),
+        trace(1_775_923_200, 'ms and is en route to the airport', 'CN'));
+    });
+    expect(parseShouwu(relayed, DELIVERED).events!.map((event) => [event.description, event.location, event.stage, event.stage_source])).toEqual([
+      ['Votre colis est livré dans votre boite aux lettres.', 'FR', 'delivered', 'carrier_map'],
+      ['Votre colis est en transit sur nos plateformes logistiques.', 'FR', 'in_transit', 'carrier_map'],
+      ['到达', 'Paris', 'in_transit', 'carrier_map'],
+      ['The shipment has cleared customs and is en route to the airport', 'CN', 'in_transit', 'carrier_map']]);
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const row = (description: string, location: string) => ({ stage: 'in_transit', description, location, providerCode: '' });
+    for (const [shown, stored, location] of [
+      ['The shipment has cleared customs and is en route to the airport', 'ms and is en route to the airport', 'CN'],
+      ['Votre colis est en transit sur nos plateformes logistiques.', 'FR, Votre colis est en transit sur nos plateformes logistiques.', 'FR'],
+      ['到达', '到达【地区 城市】', 'Paris'],
+    ] as const) {
+      expect(policy?.matches?.(row(shown, location), row(stored, location)), stored).toBe(true);
+      expect(policy?.matches?.(row('Flight departure', location), row(stored, location)), stored).toBe(false);
+    }
+  });
+
   it("reads a US last mile's place written with its offset, dates the row under it, and lets a row stored with it keep its identity", () => {
     const relayed = changed((traces, order) => {
       order.countryCodeTwo = 'US';

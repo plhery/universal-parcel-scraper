@@ -29,12 +29,13 @@ describe('recipient actions', () => {
       'DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
       "Declare the item and pay Posti's handling fee within 20 days of arrival.",
       "Remember to clear customs and pay Posti's processing fee. If some of the customs information is still missing from Customs, customs clearance will only be possible after it is completed. The shipment will be released from the warehouse once customs clearance has been completed.",
-      'PaymentRequired', 'פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
+      'PaymentRequired', 'Customs payment required', 'פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
       'Envoi mis à disposition (Envois mis à disposition, prévoir règlement taxes douanières)',
       'The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',
       'Request for payment sent out', 'Duty &/or Tax fees requested', 'Import Charge sent to recipient.',
       'Cause of problem【Delayed payment of tax by customer】', '境外进口海关留存待验(等待缴费)',
       'Echec de tentative de livraison (Inb). Raison : Paiement des fraisMesure : Envoi gardé, le destinataire a été avisé',
+      'Echec de tentative de livraison (Inb). Raison : Paiement des frais. Mesure : Envoi gardé, le destinataire a été avisé',
     ]) expect(recipientAction(wording), wording).toBe('duties');
     expect(recipientAction('Necessidade de apresentar documentação ou complementar informação')).toBe('documents');
     for (const wording of [
@@ -99,7 +100,7 @@ describe('recipient actions', () => {
       'dpd-uk duties: The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',
       'epost-global duties: Duty &/or tax fees requested',
       'israel-post duties: פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
-      'kazpost duties: PaymentRequired',
+      'kazpost duties: Customs payment required',
       'landmark-global duties: Retained at distribution office : awaiting payment - addressee contacted',
       'mailamericas duties: Proceso demorado: Retenido hasta pago de impuestos',
       'maltapost duties: Item held at inbound mail sorting centre. Awaiting payment of charges. Unsuccessful attempt-Recipient notified',

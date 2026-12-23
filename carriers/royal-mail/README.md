@@ -102,8 +102,11 @@ errors and confirmed answers. An unavailable browser fails fast.
 - An estimate whose start and end clocks fall on its day becomes that window;
   otherwise it is the day.
 - The postcode Royal Mail appends to a Post Office branch in brackets is a part of the
-  scan's place of its own. A partner abroad can place a scan by its postcode alone, which is
-  then followed by the destination country.
+  scan's place of its own. A partner abroad can place a scan by its postcode alone, or by the
+  first half of a Canadian one, which is then followed by the destination country.
+- The arrival of mail from abroad can be told twice within seconds, as the centre's own receipt
+  (`EVDAV`) and as the destination post's (`EVJOE`), under two names of one site. It is shown once,
+  as the centre's.
 - A scan abroad names its country as, or after, the place. A European partner's
   scans carry a clock twice the UK's offset ahead of UTC under the UK's offset,
   whatever the country's own clock: Central European time in summer and UTC in

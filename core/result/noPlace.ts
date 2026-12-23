@@ -1,16 +1,79 @@
+import { alpha3Country } from '../../places/alpha3.js';
+import { countryCode } from '../time/index.js';
+
 // What a carrier's system writes where a scan has no place, in the wording four-px, Shouwu and Takesend relay, and
-// the data centers of UniUni and Neighbour Express, where a shipper's notice is booked.
-const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb) data center)$/i;
+// the data centers of UniUni and Neighbour Express, where a shipper's notice is booked, and an empty field's zero.
+const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb) data center|0+)$/i;
 // Labels lines put where a town belongs, alone or beside a town or a country: the delivery SwiftX's rows are filed at
 // ("US, Example Town, Delivery Location"), whoever moves a parcel between airports ("IT, Linehaul Agent"), the platform's
-// user ("US, SYSTEM"), InPost's name for one of its lockers, and what a tracker shows a visitor who is not signed in.
-const LABEL = /^(?:null|undefined|unknown|n\/a|system|delivery location|linehaul agent|inpost|available after logging in)$/i;
+// user ("US, SYSTEM"), InPost's name for one of its lockers, what a tracker shows a visitor who is not signed in, a line's
+// name for the country it delivers in, Poste Italiane's kind of office without its town, YTO's own name, and "the carrier"
+// ahead of the country it is in.
+const LABEL = new RegExp('^(?:null|undefined|unknown|n/a|system|delivery location|linehaul agent|inpost|available after logging in'
+  + '|destination country|centro operativo postale|yto global|the carrier)$', 'i');
+// SwiftX's code for one of its sites, alone, beside its town or ahead of it without a comma: "LA_IRV Warehouse",
+// "EWR_BOS Warehouse, Example Town". An airport's code ("CVG Warehouse") says where the site is and stays.
+const SITE = /^(?:[A-Z]{2,3}_[A-Z]{2,3}[ _]|(?:ORDC|MIADC) )Warehouse(?:\s+\d{5}(?:-\d{4})?$|\s+(?=\p{L})|$)/u;
+// The country Ship24 writes in brackets after an American town: "Example Town, NJ, 00000, [US]".
+const BRACKETED_COUNTRY = /(?<=[^\s,])\s*,\s*\[[A-Z]{2}\]$/;
+// CNE's country ahead of its site: "CN.Example Airport - China".
+const CNE_COUNTRY = /^CN\.(?=\p{L})/u;
+// "from the operating site of" in Poste Italiane's sentence, taken for a part of the town: "dalla sede operativa di RHO (MI),IT".
+const POSTE_SITE = /^dalla sede operativa di\s+(\S.*?)(?:\s*,\s*([A-Z]{2}))?$/i;
+// The United States twice after a town, "Example Town IL USA US", and Canada ahead of one, "Canada/ON/Example Town".
+const AMERICAN = /^(\S.*?)(?:\s+([A-Z]{2}))?\s+USA US$/;
+const CANADIAN = /^Canada\/([A-Z]{2})\/(?=\S)(.+)$/;
+// Paris's region, whose capital the line writes as an "l" or leaves small.
+const ILE_DE_FRANCE = /^[lî]le-de-france\b/i;
 // The same delivery ahead of its town without a comma: "Delivery Location Example Town".
 const LEADING_LABEL = /^delivery location\s+(?=\S)/i;
 // A dash left where the place's second part is missing: "Example Airport -".
 const TRAILING_DASH = /\s+[-–]\s*$/;
 // A state and postcode a line writes twice: "Example Town, NJ 00000 NJ 00000".
 const TWICE = /\b([A-Z]{2} \d{5}(?:-\d{4})?) \1$/;
+
+// ISO's remainder after a country's name, "Netherlands (Kingdom of the)", which the US post's rows give ahead of a town:
+// "United States of America (the), EXAMPLE TOWN".
+const COUNTRY_AHEAD = /^([^,()]+ \(the\)), (?=\p{L})(.+)$/u;
+const COUNTRY_REMAINDER = / \((?:the|Kingdom of the)\)(?=$|[\s,])/g;
+// China Post's offices of exchange, 国际互换局, by the first letters of their city's Chinese name, its province's ahead of it
+// for some: "GZSGJHHJ", "AS-CDSGJHHJ", "China HZSGJHHJ (HZSGJHHJ)". ZSS is 长沙市, whose 长 can also be read "zhang".
+const EXCHANGE_OFFICE = /^(?:[^,()]{0,12}[\s,-]\s*)?([A-Z]{2,6})GJHHJ(?:\s*\(\1GJHHJ\))?$/iu;
+const EXCHANGE_CITIES = new Map([['BJ', 'Beijing'], ['CDS', 'Chengdu'], ['FZS', 'Fuzhou'], ['GDSSZS', 'Shenzhen'], ['GZS', 'Guangzhou'],
+  ['HZS', 'Hangzhou'], ['NBS', 'Ningbo'], ['QDS', 'Qingdao'], ['SDSYTS', 'Yantai'], ['SHS', 'Shanghai'], ['ZSS', 'Changsha']]);
+// The code of a post office in Brazil, "BRSC000", whose letters say no more than the country, and China Post's code for
+// one of its handling sites.
+const BRAZIL_OFFICE = /^BR[A-Z]{2}\d{3}$/;
+const HANDLING_SITE = /^DFHW$/;
+
+/** A place written as a post's office code: the city it stands for, the country, '' where it tells neither, or undefined for any other place. */
+function officePlace(location: string): string | undefined {
+  const place = location.trim(), exchange = EXCHANGE_OFFICE.exec(place)?.[1];
+  if (exchange) return EXCHANGE_CITIES.get(exchange.toUpperCase()) ?? '';
+  return BRAZIL_OFFICE.test(place) ? 'Brazil' : HANDLING_SITE.test(place) ? '' : undefined;
+}
+
+// A partner post's facility ahead of its town, which FedEx International Connect's column cuts:
+// "JERSEY POST LIMITED FACILITY, JERSEY F", "CANADA POST CORPORATION FACILITY, TORONTO-A".
+const PARTNER_FACILITY = /^(?:JERSEY POST LIMITED|CANADA POST CORPORATION) FACILITY, ([A-Z][A-Z .]*?)(?: F|-A)?$/;
+// Guangzhou's EMS centre, which NZ Post's column cuts.
+const CUT_EMS = /^(GUANGZHOU) EM$/;
+// Royal Mail's processing centre as a line copies it, "gb,psc example town".
+const BRITISH_CENTRE = /^gb,\s*psc\s+([a-z][a-z ]*)$/i;
+const capitalized = (town: string): string => town.toLowerCase().replace(/(?<![\p{L}'])\p{L}/gu, (letter) => letter.toUpperCase());
+
+// Countries with a town of the same name: "Singapore, SG" is the town, which the map finds with its country.
+const NAMED_AS_TOWN = new Set(['AD', 'DJ', 'GI', 'GT', 'HK', 'KW', 'LU', 'MC', 'MO', 'MX', 'PA', 'SG', 'SM', 'VA']);
+const country = (text: string): string | null => countryCode(text) ?? alpha3Country(text);
+
+/** A place that names one country twice ("Germany,DEU", "CN,China", "US, US") named once, by its name where it has one. */
+function countryOnce(place: string): string {
+  const [first, last, ...rest] = place.split(/[,，]/).map(part => part.trim());
+  const code = first && last && !rest.length ? country(first) : null;
+  if (!code || code !== country(last!)) return place;
+  const named = [first!, last!].find(part => !/^[A-Z]{2,3}$/i.test(part));
+  return named && named === first && /^[A-Z]{2}$/i.test(last!) && NAMED_AS_TOWN.has(code) ? place : named ?? first!;
+}
 
 /** Whether a scan's place is a placeholder for none: a word such as "null", or only dashes or dots. */
 export function namesNoPlace(location: string): boolean {
@@ -20,11 +83,18 @@ export function namesNoPlace(location: string): boolean {
 
 /**
  * A scan's place as it is shown, or undefined when it names none: joined from parts, it keeps the parts it has (",,,CA" is
- * "CA") without the labels that name no place.
+ * "CA") without the labels and site codes that name no place, and a country once.
  */
 export function shownPlace(location: string): string | undefined {
-  const parts = location.split(','), named = parts.filter((part) => part.trim() && !LABEL.test(part.trim()));
-  const place = (named.length === parts.length ? location : named.join(',').trim())
-    .replace(LEADING_LABEL, '').replace(TRAILING_DASH, '').replace(TWICE, '$1');
-  return namesNoPlace(place) ? undefined : place;
+  const whole = (officePlace(location) ?? location).replace(PARTNER_FACILITY, '$1').replace(CUT_EMS, '$1')
+    .replace(BRITISH_CENTRE, (_, town: string) => `${capitalized(town)}, GB`).replace(COUNTRY_AHEAD, '$2, $1')
+    .replace(COUNTRY_REMAINDER, '').replace(BRACKETED_COUNTRY, '').replace(CNE_COUNTRY, '')
+    .replace(POSTE_SITE, (_, town: string, code?: string) => (code ? `${town}, ${code}` : town));
+  const parts = whole.split(/[,，]/), read = parts.map(part => part.trim().replace(SITE, ''));
+  const named = parts.flatMap((part, index) => !read[index] || LABEL.test(read[index]!) ? [] : [read[index] === part.trim() ? part : read[index]!]);
+  const place = (named.length === parts.length && named.every((part, index) => part === parts[index]) ? whole : named.join(',').trim())
+    .replace(LEADING_LABEL, '').replace(TRAILING_DASH, '').replace(TWICE, '$1')
+    .replace(AMERICAN, (_, town: string, state?: string) => `${town}, ${state ? `${state}, ` : ''}US`)
+    .replace(CANADIAN, '$2, $1').replace(ILE_DE_FRANCE, 'Île-de-France');
+  return namesNoPlace(place) ? undefined : countryOnce(place);
 }

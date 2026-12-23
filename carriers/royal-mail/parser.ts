@@ -21,6 +21,8 @@ const MAX_EVENTS_TO_INSPECT = 500;
 const MAX_EVENTS_TO_RETURN = 100;
 // A parcel hub's or a mail centre's receipt, without an acceptance before it.
 const FIRST_RECEIPTS = new Set(['EVBAH', 'EVDAC', 'EVDAV']);
+// How far apart the two tellings of one arrival from abroad can be.
+const TOLD_TWICE_MS = 60_000;
 // Stages a scan reaches only once the item has moved.
 const MOVED = new Set<string>(['in_transit', 'customs', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
 // A Customer Service Point's collection, which can be the recipient's or the delivery office's.
@@ -117,13 +119,16 @@ function placeName(value: unknown): string {
 }
 
 const DIGITS_ONLY = /^[\d-]+$/;
+// The first half of a Canadian postcode, which Canada Post's scans can be placed by: "A1A".
+const CANADIAN_AREA = /^[A-Z]\d[A-Z]$/;
 
 /**
  * A scan's place with its postcode as a part of its own: "Example Post Office, ZZ9 9ZZ". A postcode that stands alone
- * in digits is an overseas partner's, so the country the item goes to follows it.
+ * in digits, or the half of a Canadian one, is an overseas partner's, so the country the item goes to follows it.
  */
 function scanPlace(value: unknown, destination: string | null): string {
   const text = cleanScalar(value, 250).replace(/\s*\[([^\]]*)\]$/, (bracket, inner: string) => POSTCODE.test(inner.trim()) ? `, ${inner.trim()}` : bracket);
+  if (CANADIAN_AREA.test(text) && destination === 'CA') return `${text}, ${destination}`;
   return POSTCODE.test(text) && DIGITS_ONLY.test(text) && destination && !ROYAL_MAIL_HOME.has(destination) ? `${text}, ${destination}` : text;
 }
 
@@ -335,6 +340,14 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   for (const event of listsNewestFirst(events) === false ? events : [...events].reverse()) {
     if (moved && event.stage === 'accepted' && !event.stage_source) event.stage = 'in_transit';
     else if (event.stage && MOVED.has(event.stage)) moved = true;
+  }
+  // Mail from abroad reaches Royal Mail's own centre once and is told twice, seconds apart: as the centre's receipt
+  // ("Heathrow International LC") and as the destination post's ("LANGLEY HWDC, United Kingdom"). The centre's stays.
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const { time, provider_code: code, description, location } = events[index]!;
+    if (code === 'EVJOE' && time && ROYAL_MAIL_HOME.has(placeCountry(location ?? '') ?? '') && events.some(other => other.provider_code === 'EVDAV'
+      && other.time && other.location && other.description === description
+      && Math.abs(Date.parse(other.time) - Date.parse(time)) < TOLD_TWICE_MS)) events.splice(index, 1);
   }
   const trimmed = events.slice(0, MAX_EVENTS_TO_RETURN);
   const summaryCategory = cleanScalar(summary.statusCategory);

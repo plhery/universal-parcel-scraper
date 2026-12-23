@@ -299,6 +299,12 @@ describe('JS Express tracking adapter', () => {
     expect(policy?.matches?.(delivered, { ...delivered, description: '【Sample DS】Delivered, Receiver Type:【Self or family】.' })).toBe(true);
     expect(policy?.matches?.(delivered, { ...delivered, description: '【Other DS】Delivered, Receiver Type:【Self or family】.' })).toBe(false);
     expect(policy?.matches?.(delivered, { ...delivered, description: '【Sample DS】Delivered.', location: 'Other DS' })).toBe(false);
+    // A row the tracker first listed under a code of its own is the same row under the line's.
+    const flight = { stage: 'in_transit', description: 'Item Flight departure', location: 'Sample Town', providerCode: 'OIT' };
+    expect(policy?.matches?.(flight, { ...flight, providerCode: 'InTransit_Departure' })).toBe(true);
+    for (const other of [{ location: 'Other Town' }, { description: 'Item departed from origin.' }, { stage: 'customs' }]) {
+      expect(policy?.matches?.(flight, { ...flight, providerCode: 'InTransit_Departure', ...other })).toBe(false);
+    }
     // A delivery stored without the clause is taken over by the row that now keeps it.
     expect(policy?.matches?.({ ...delivered, description: '【Sample DS】Delivered, Receiver Type:【Self or family】.' }, delivered)).toBe(true);
     const courier = { stage: 'delivered', description: 'Delivered, signed by A SAMPLE PERSON', location: 'Sample Town, ON', providerCode: '' };

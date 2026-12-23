@@ -55,7 +55,7 @@ describe('Chronopost direct tracking', () => {
       written_ahead: ['2026-06-28T17:00:00+02:00'] });
     expect(result.events?.map((event) => event.provider_code)).toEqual(['TS', 'EC']);
     expect(result.planned_events).toEqual([{ time: '2026-06-28T17:00:00+02:00', description: "Colis en cours de préparation chez l'expéditeur",
-      location: expect.any(String), stage: 'registered' }]);
+      stage: 'registered' }]);
     // A few minutes past the read is the clocks' drift, not a step written ahead.
     expect(parseChronopostTrackingXml(history(sorted, moving), number, Date.parse('2026-06-26T16:05:00+02:00')).events).toHaveLength(2);
     expect(() => parseChronopostTrackingXml(history(announced), number, readAt)).toThrow(NoHistoryError);
@@ -112,6 +112,21 @@ describe('Chronopost direct tracking', () => {
     expect(statusMap.stage('N', normalizeStatusWording('Colis non livré : colis refusé'))).toBeUndefined();
   });
 
+  it("shows a scan filed under a depot's own name and the network's once, at the depot's own", () => {
+    const row = (code: string, date: string, office: string, place = '') => scan(code, date, 'Colis en transit', place ? { Lieu: place } : {})
+      .replace('EXAMPLE HUB', office);
+    const places = (...rows: string[]) => parseChronopostTrackingXml(history(...rows), number).events!.map(event => event.location);
+    const own = row('TS', '2026-07-21T10:00:00+02:00', 'EXAMPLETOWN INTER CHRONOPOST');
+    const network = row('TS', '2026-07-21T10:00:00+02:00', 'EXAMPLETOWN', 'Exampletown - Paris - FR');
+    expect(places(own, network)).toEqual(['EXAMPLETOWN INTER CHRONOPOST']);
+    expect(places(network, own)).toEqual(['EXAMPLETOWN INTER CHRONOPOST']);
+    expect(places(network)).toEqual(['Exampletown - Paris - FR']);
+    // Another code, second or town is another scan.
+    expect(places(own, row('O', '2026-07-21T10:00:00+02:00', 'EXAMPLETOWN', 'Exampletown - Paris - FR'))).toHaveLength(2);
+    expect(places(own, row('TS', '2026-07-21T10:00:01+02:00', 'EXAMPLETOWN', 'Exampletown - Paris - FR'))).toHaveLength(2);
+    expect(places(own, row('TS', '2026-07-21T10:00:00+02:00', 'SAMPLEVILLE', 'Sampleville - FR'))).toHaveLength(2);
+  });
+
   it("dates a partner depot's scan on its town's clock when Chronopost gives it Paris's offset", () => {
     const depot = (date: string, place: string) => scan('TS', date, "Colis en cours d'acheminement", { Lieu: place });
     const result = parseChronopostTrackingXml(history(
@@ -134,12 +149,12 @@ describe('Chronopost direct tracking', () => {
     }
   });
 
-  it('drops office labels that name a service, and the stored scan that had one keeps its row', () => {
+  it('drops office labels that name a service or the sender, and the stored scan that had one keeps its row', () => {
     const office = (code: string, at: string, label: string, officeLabel: string) => `<events><code>${code}</code>`
       + `<eventDate>${at}</eventDate><eventLabel>${label}</eventLabel><officeLabel>${officeLabel}</officeLabel></events>`;
     const notice = 'Destinataire informé par SMS ou mail';
     const result = parseChronopostTrackingXml(history(
-      office('DC', '2026-01-01T11:51:21+01:00', "Colis en cours de préparation chez l'expéditeur", 'Web Services'),
+      office('DC', '2026-01-01T11:51:21+01:00', "Colis en cours de préparation chez l'expéditeur", 'EXAMPLE SHOP SARL'),
       office('TS', '2026-01-03T15:01:15+01:00', "Colis en cours d'acheminement", 'EXAMPLE HUB CHRONOPOST'),
       office('TP', '2026-01-04T18:09:18+01:00', "Colis en cours d'acheminement", 'CHRONOPOST NETWORKS'),
       office('SM', '2026-01-04T18:09:18+01:00', notice, "Service d'avisage"),
@@ -150,7 +165,7 @@ describe('Chronopost direct tracking', () => {
       ['SM', ''], ['TP', ''], ['TS', 'EXAMPLE HUB CHRONOPOST'], ['DC', ''],
     ]);
     // The rows an earlier release stored with the label; the hub's scan keeps its identity and is not asked.
-    const labels: Record<string, string> = { SM: "Service d'avisage", TP: 'CHRONOPOST NETWORKS', DC: 'Web Services' };
+    const labels: Record<string, string> = { SM: "Service d'avisage", TP: 'CHRONOPOST NETWORKS', DC: 'EXAMPLE SHOP SARL' };
     const stored = scans.filter(scan => labels[scan.providerCode]).map(scan => ({ ...scan, location: labels[scan.providerCode]! }));
     const policy = sameInstantIdentityPolicy('chronopost', { supportsScanMatching: true })!;
     // As the app matches: one row at the scan's instant, and that row matching no other scan of the batch.
@@ -159,7 +174,11 @@ describe('Chronopost direct tracking', () => {
       const others = scans.filter(other => other.time === scan.time && rows[0] && policy.matches!(other, rows[0]));
       return rows.length === 1 && others.length === 1 ? rows[0]!.location : null;
     });
-    expect(takenOver).toEqual(["Service d'avisage", 'CHRONOPOST NETWORKS', 'Web Services']);
+    expect(takenOver).toEqual(["Service d'avisage", 'CHRONOPOST NETWORKS', 'EXAMPLE SHOP SARL']);
+    // A preparation scan at one of Chronopost's agencies keeps it.
+    const agency = parseChronopostTrackingXml(history(
+      office('DC', '2026-01-01T11:51:21+01:00', "Colis en cours de préparation chez l'expéditeur", 'EXAMPLE TOWN CHRONOPOST')), number);
+    expect(agency.events).toMatchObject([{ location: 'EXAMPLE TOWN CHRONOPOST' }]);
   });
 
   it("lets a scan take over the row an earlier release stored from La Poste's feed, less than a minute away", () => {

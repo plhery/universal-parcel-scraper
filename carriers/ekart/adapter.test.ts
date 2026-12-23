@@ -85,6 +85,10 @@ describe('Ekart parser', () => {
     expect(statusMap.stage(null, 'Unsuccessful Unable to attempt delivery due to operational issues')).toBe('failed_attempt');
     expect(statusMap.stage(null, 'Unsuccessful Undelivered. (Rescheduled to: 2026-01-04)')).toBe('failed_attempt');
     expect(statusMap.stage(null, 'Unsuccessful pickup attempt')).toBe('registered');
+    // As results show them, without the label.
+    for (const shown of ['Unable to attempt delivery due to operational issues', 'Not delivered. (Rescheduled to: 2026-01-04)', 'Delivery attempt failed(No response from customer)']) {
+      expect(statusMap.stage(null, shown), shown).toBe('failed_attempt');
+    }
     // After the pickup request, the failed pickup run is no failed delivery attempt.
     const value = fixture();
     value[NUMBER].shipmentTrackingDetails.splice(1, 2, { date: 1767232800000, city: 'Example origin', statusDetails: 'Unsuccessful pickup attempt' });
@@ -94,7 +98,9 @@ describe('Ekart parser', () => {
   });
   it('reads "Marked RTO" and its reason in prose as the start of the return to the seller', () => {
     expect(ekartScan('Marked RTO: ORDER_REJECT')).toEqual({ stage: 'exception', returning: true });
-    expect(statusMapAnswer({ carrier: 'ekart', description: 'Marked RTO: ORDER_REJECT' })).toEqual({ kind: 'mapped', stage: 'exception' });
+    for (const description of ['Marked RTO: ORDER_REJECT', 'Return to the seller: order refused']) {
+      expect(statusMapAnswer({ carrier: 'ekart', description }), description).toEqual({ kind: 'mapped', stage: 'exception' });
+    }
     const value = fixture();
     value[NUMBER].shipmentTrackingDetails.splice(2, 1,
       { date: 1767434400000, city: 'Example hub', statusDetails: 'Marked RTO: ORDER_REJECT' },

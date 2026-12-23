@@ -44,7 +44,10 @@ numbers `shouwu-1` offers.
   the warehouse's intake and processing as accepted, and the shared rules stage the rest.
   A last mile's sentence that Shouwu relays between the country's code and its own Chinese label,
   or "null", as "FR, Votre envoi a été distribué.,签收成功", is shown and staged as the sentence
-  alone; the code is the scan's place.
+  alone; the code is the scan's place. So is one with either, or with Shouwu's delivery label 签收
+  before it. A sentence one line cuts at its start, "ms and is en route to the airport", is shown
+  whole, as other lines give it, and a depot whose name is the template's own placeholder,
+  "到达【地区 城市】", is left out.
   Colis Privé's relayed notices that its partner has the parcel, or carries it there, come beside
   that intake, before the parcel leaves the warehouse, and are accepted too. They name Colis Privé
   as the carrier that delivers (`delivery_carrier`), but not its number, and Colis Privé's page needs
@@ -133,6 +136,9 @@ numbers `shouwu-1` offers.
   code after its town and state (`SAMPLE TOWN, MI 00000`) becomes a part of its own
   (`SAMPLE TOWN, MI, 00000`), and an address stays as it is. A scan's clock is judged by a place
   without a digit alone.
+- One scan can come twice within a second in the same words: the copy without a place, or with
+  its country's code alone beside a named place, is left out, and so is the copy filed under the
+  destination beside one under another country.
 - FedEx's rows in the United States open their wording with the town, state, country and
   postcode (`SAMPLE TOWN, CA, US, 00000, Arrived at FedEx location`), a delivery's the
   recipient's. The wording is read without them: the place is `traceLocation` with that
@@ -143,6 +149,16 @@ numbers `shouwu-1` offers.
   its town, which Shouwu can add to a row it first gave without (`Sampleville, Arrived at sorting
   center`). The wording is read without it, and a row stored with it keeps its identity. USPS's
   acceptance comes after the flight and the import clearance, so it is in transit.
+- Rows filed under a code name their town in the wording alone: the last mile in Mexico's
+  ("Sampleville,Your shipment has arrived at sorting center" under MX), an agent's in China
+  ("China-Sampleville, parcel arrived at facility" under SZ) and USPS's facility under "us". The
+  wording is read without it and the town is the scan's place, "Sampleville, MX". The Mexican rows
+  stay on their country's main clock: nothing says they are on their town's, where Tijuana's or
+  Cancún's differs. A code or a country before a wording ("HKG, Flight departure",
+  "Mainland China, CN, Arrived at origin facility") is left out. A row stored with its place in its
+  wording keeps its identity.
+- A line writes "York" for New York: the landing it places there ("Package arrived at destination
+  country") on a parcel to the United States is shown at "New York, NY".
 - A US last mile's place can come with the offset of the row's wall clock after its state or its
   country (`SAMPLE TOWN;NY;-05:00`, `US-05:00`). The row is dated under that offset when the state or
   the country keeps it then, and its place is shown without it: a state's letters alone can be

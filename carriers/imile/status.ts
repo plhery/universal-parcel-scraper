@@ -94,8 +94,9 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['shipment out for delivery', 'out_for_delivery'],
   ['delivery attempt finished,return to local logistics company warehouse', 'failed_attempt'],
   ['delivery attempt failure,return to local logistics company warehouse', 'failed_attempt'],
-  // The same return to the delivery station, as relayed to WanbExpress's tracker.
+  // The same return to the delivery station, as relayed to WanbExpress's tracker and as results show it.
   ['back to ds', 'failed_attempt'],
+  ['back at the delivery station', 'failed_attempt'],
   // Drivers' reasons, each followed by the attempt's end and the return to the centre.
   ['switch off', 'failed_attempt'],
   // The number the recipient left reaches no one, after the round out for delivery.
@@ -282,8 +283,9 @@ export function imileReturnStart(code: string, wording: string): boolean {
   return RETURN_START.test(phrase.slice(HEADING.exec(phrase)?.[0].length ?? 0));
 }
 
-// iMile's parcel back at its delivery station after a run, "【Erkelenz01】 Back To DS.", as lines relay it.
-const BACK_TO_STATION = /\bback to ds\.?$/i;
+// iMile's parcel back at its delivery station after a run, "【Erkelenz01】 Back To DS.", as lines relay it and results
+// put it in words.
+const BACK_TO_STATION = /\bback (?:to ds|at the delivery station)\.?$/i;
 
 /**
  * The parcel back at the station ends the run before it, in a history newest first: after the

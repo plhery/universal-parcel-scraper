@@ -18,6 +18,8 @@ const SCANS: Readonly<Record<string, Stage>> = {
   'Transit from HUB': 'in_transit',
   'Arrival-departure from HUB': 'in_transit',
   'Arrival to': 'in_transit',
+  // The same wording as shown, without the branch it leaves out.
+  'Arrival': 'in_transit',
   'On delivery': 'out_for_delivery',
   // The fourth milestone of the shortened history, on the morning of the round.
   'With the courier': 'out_for_delivery',

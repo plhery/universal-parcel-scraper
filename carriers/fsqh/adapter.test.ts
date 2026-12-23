@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -240,6 +241,19 @@ describe('Foshan Qianhe tracking adapter', () => {
     Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
     const result = parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!;
     expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual(rows.map(() => ['in_transit', 'carrier_map']));
+    // Each is shown in its English, which the map answers as the whole row.
+    expect(result.events?.slice(0, 5).map((event) => event.description)).toEqual(['The flight has Arrived', 'Flight departure, estimated landing time:5-24',
+      'Arrived HK, flight schedule:5-24', 'Customs clearance, estimated arrival time: 5-23', 'Already arranged to HK (Plan: 5-24)']);
+    for (const event of result.events!) expect(fsqhStage(null, normalizeStatusWording(event.description!)), event.description!).toBe('in_transit');
+    // Each takes over its row stored in both languages.
+    const policy = sameInstantIdentityPolicy('fsqh', { supportsScanMatching: true });
+    for (const [index, event] of result.events!.slice(0, 5).entries()) {
+      const incoming = { stage: 'in_transit', description: event.description!, location: '', providerCode: '' };
+      expect(policy?.matches?.(incoming, { ...incoming, description: rows[index]![1] }), event.description!).toBe(true);
+      expect(policy?.matches?.(incoming, { ...incoming, description: rows[(index + 1) % 5]![1] })).toBe(false);
+    }
+    // An English half that says something else than the Chinese is worded again.
+    expect(fsqhEnglish(null, normalizeStatusWording('货物已交仓，留意扫描； Pay attention to scanning'))).toBe('Handed to the warehouse, awaiting its scan');
     // The line collecting the parcel from the warehouse, after the warehouse's own receipt.
     expect(fsqhStage(null, 'item has been collected')).toBe('in_transit');
     expect(fsqhStage(null, '通关放行，预计到港时间：11-30；customs clearance, estimated arrival time：11-30')).toBe('in_transit');
@@ -327,7 +341,7 @@ describe('Foshan Qianhe tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     // GOFO's delivery to the letterbox, whatever its note of the PIN and door number used and its contact line say.
     for (const description of ['Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）',
-      'Delivered by Mailbox, PIN: 0000, Door NO: 00. If you have any questions, please contact Example.']) {
+      'Delivered by Mailbox, PIN: 0000, Door NO: 00. If you have any questions, please contact Example.', 'Delivered by Mailbox.']) {
       expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'delivered' });
     }
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });

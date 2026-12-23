@@ -747,13 +747,16 @@ const CTT_EXPRESS_CLOCK = 'Europe/Madrid';
  * pickup point's readiness included: read on SunYou's Chinese clock, they came
  * eleven hours before SunYou's own instants. Those scans take the destination's
  * single clock, or in a destination of several the clock of the town they name
- * there, as Castro's in Chile, or else only a guess.
+ * there, as Castro's in Chile, or else only a guess. In Russia they are on
+ * Moscow's: read as UTC, a clearance and the hand-over to Russian Post came
+ * three hours after Russian Post's own rows of them.
  */
 const SUNYOU_DESTINATION_LEG = /^(?:arrived at destination country airport|customs clearance\b|hand over to last mile|arrived at the processing center of the last mile provider|arrived at the delivery office|ready for pickup|out for delivery|delivery in progress|delivery failed|delivered\b)/i;
 function sunyouDestinationZone(location: string, destination: string | null): string | undefined {
   const single = countryTimeZone(destination);
   if (single) return single;
   const country = countryCode(destination);
+  if (country === 'RU') return 'Europe/Moscow';
   const town = country && location.trim() ? locatePlace(location, { countries: [country] }) : null;
   return town?.country === country && town.precision === 'city' ? placeTimeZone(town) ?? undefined : undefined;
 }
@@ -3368,6 +3371,19 @@ function relayCopies<T extends { name: unknown; date: unknown; wording: string; 
 }
 
 /**
+ * Cainiao relays MailAmericas's scans of a parcel from China without the leg MailAmericas's page heads each with, at
+ * the same digits or some seconds later: "Flight" for "In transit to destination country. Flight". MailAmericas's own
+ * row says where on the way the step is and can name its place, so Cainiao's copy is not read as a scan.
+ */
+function mailamericasCopies<T extends { name: unknown; date: unknown; wording: string }>(entries: readonly T[]): Set<T> {
+  const digits = (entry: T) => Date.parse(`${mislabeledWallTime(entry.date) ?? ''}Z`);
+  const words = (entry: T) => entry.wording.trim().toLowerCase();
+  const own = entries.filter(({ name }) => nameKey(name) === 'mailamericas');
+  return new Set(own.length ? entries.filter((copy) => nameKey(copy.name) === 'cainiao' && words(copy)
+    && own.some((row) => words(row).endsWith(`. ${words(copy)}`) && Math.abs(digits(row) - digits(copy)) < 60_000)) : []);
+}
+
+/**
  * Another network's copy of a scan dated by its day alone (`datedOnly`, `dayOnlyNetworks`): the
  * same words at 00:00:00 that day, as read (any delivery's are its stage, `copyWording`), with no place.
  * Cainiao relayed Czech Post's delivery so, beside Czech Post's own with its day and office.
@@ -3589,7 +3605,7 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
   yunExpressOriginZones(entries, zones, origin).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
   uspsLabelZones(entries.map((entry, index) => ({ name: entry.name, status: relayedLabel(entry.raw.status), date: entry.date, zone: zones[index]!.zone })),
     readAt).forEach((zone, index) => { if (!zone && zones[index]!.zone) zones[index] = { zone: null, step: 'labeled' }; });
-  const relayed = relayCopies(entries);
+  const relayed = new Set([...relayCopies(entries), ...mailamericasCopies(entries)]);
   const dayOnly = dayOnlyNetworks(entries);
   const midnight = midnightCopies(entries, dayOnly);
   const dialed = twelveHourCopies(entries, zones);

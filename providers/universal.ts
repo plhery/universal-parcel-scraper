@@ -26,8 +26,10 @@ import { BudgetExceededError, IndeterminateError, InvalidInputError, NoHistoryEr
 import type { CarrierResult } from '../core/result/index.js';
 import { namesOneOf, parcelOwners } from '../core/result/partial.js';
 import { readLateRegistrations } from '../core/result/registration.js';
+import { nameExchangeOffices } from '../places/index.js';
 import { readPartnerPreAdvice } from '../places/preAdvice.js';
 import { readLateAcceptances } from './shared/acceptance.js';
+import { withVintedGoDrop } from './shared/hubDrop.js';
 import { withoutMinuteCopies, withoutPlacelessCopies, withoutRepeatedScans } from '../core/result/repeats.js';
 import { readBookedDay } from '../core/result/booked.js';
 import { readRoundHours, readUspsRounds } from '../core/result/round.js';
@@ -238,9 +240,9 @@ export class UniversalTracker {
     }
     const history = readBookedDay(readRoundHours(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(
       withUspsLabels(withScopedWording(withOneWording(withPlainWords(result), source), source)), source)))));
-    return withReturnStates(withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
+    return nameExchangeOffices(withReturnStates(withVintedGoDrop(withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
       readLateRegistrations(withoutPlacelessCopies(withoutRepeatedScans(history, { distinguishCodes: true }),
-        { distinguishCodes: true })))), carrier)));
+        { distinguishCodes: true })))), carrier)), carrier)));
   }
 
   /** One provider adapter, built from this tracker's environment. */

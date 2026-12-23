@@ -110,21 +110,21 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^arrived at [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
   // A last mile's delivery to the letterbox, followed by its delivery note and its contact details.
   [/^delivered by mailbox(?:, |$)/, 'delivered'],
-  // GOFO's delivery with where it left the parcel, followed by its support line and phone number:
-  // "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at …".
-  [/^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b/, 'delivered'],
+  // GOFO's delivery with where it left the parcel, followed by its support line and phone number, which a reader is not
+  // shown: "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at …".
+  [/^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/, 'delivered'],
   // A last mile's delivery with where it left the parcel in brackets, and its receipt naming its depot's code.
   [/^parcel has been delivered\.\s*\([^)]{1,60}\)$/, 'delivered'],
-  [/^parcel received by in [a-z0-9]{2,12}$/, 'in_transit'],
-  // iMile's depot receiving the parcel after the flight, its name before iMile's step and again in 【】 before iMile's
+  [/^parcel received (?:by )?in [a-z0-9]{2,12}$/, 'in_transit'],
+  // iMile's depot receiving the parcel after the flight, its name before iMile's step, or not, and again in 【】 before iMile's
   // sentence: "Example DC Center,Received,【Example DC Center】Your order has been received.".
-  [/^[^,【】]{1,60},received,【[^【】]{1,60}】your order has been received\.?$/, 'in_transit'],
+  [/^(?:[^,【】]{1,60},)?received,【[^【】]{1,60}】your order has been received\.?$/, 'in_transit'],
   // The line into Mexico's depots in the same shape with a Chinese sentence, after the clearance: one receiving the parcel
   // ("HQ-MEX.DS,【HQ-MEX.DS】已收到货物。"), a centre's arrival ("Mexico Center,【Mexico Center】已到达。") and its
   // dispatch to the hub it names ("Mexico Center,【Mexico Center】包裹已发往【Example.HUB】。").
   [/^[^,【】]{1,60},【[^【】]{1,60}】(?:已收到货物|已到达|包裹已发往【[^【】]{1,60}】)。?$/, 'in_transit'],
-  // The last mile's bare arrival at a depot and departure from it ("到达【Example】", "离开【Example】").
-  [/^(?:到达|离开)【[^【】]{1,60}】。?$/, 'in_transit'],
+  // The last mile's bare arrival at a depot and departure from it ("到达【Example】", "离开【Example】"), named or not.
+  [/^(?:到达|离开)(?:【[^【】]{1,60}】)?。?$/, 'in_transit'],
   // Then its last mile at the depot: the delivery task given to a courier, which only books the round, the round at
   // the same minute ("包裹正在派送中") and the signed delivery with how the goods were paid for ("签收成功 货款支付方式<预付>").
   [/^[^,【】]{1,60},【[^【】]{1,60}】派送任务已分配给派件员。?$/, 'in_transit'],

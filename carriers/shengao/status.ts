@@ -36,8 +36,8 @@ const FACILITY = /^(arrived at sort facility |departed facility in )[^,;:…]{1,
 const LOADED_FLIGHT = /^(已配载航班预计)\d{1,2}(号起飞)$/;
 // The line's warehouse in the United States, by its state and city: "Your item arrived at US XX Example warehouse".
 const US_WAREHOUSE = /^(your item arrived at us )[a-z]{2} [^,;:…]{1,80}( warehouse)$/;
-// GOFO's delivery with where it left the parcel and its support number, which the line cuts short and repeats after 中文.
-const GOFO_DELIVERED = /^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b.*$/;
+// GOFO's delivery with where it left the parcel and its support number, which the line cuts short and repeats after 中文; a reader is shown it without them.
+const GOFO_DELIVERED = /^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/;
 // The clearance agent's receipt after the destination airport's code: "XXX, Customs clearance agent received the shipment …".
 const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
 

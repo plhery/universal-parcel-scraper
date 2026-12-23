@@ -43,6 +43,9 @@ const AGENTS: ReadonlySet<string> = new Set(['first-line', 'land-logistics', 'wa
 
 // A place whose end the ERP writes twice: "BUD BUD", "Example City, NJ 00000 NJ 00000".
 const REPEATED_END = /^(.*?)(\S(?:.*\S)?)\s+\2$/;
+// An origin airport's city by its pinyin initials: "NJ international airport" is Nanjing's.
+const CHINESE_AIRPORT = /^(NJ|EZ)(?= international airport$)/i;
+const CHINESE_CITIES: Readonly<Record<string, string>> = { NJ: 'Nanjing', EZ: 'Ezhou' };
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' ? String(value) : '');
 const first = (max: number, ...values: unknown[]) => values.map((value) => text(value, max)).find(Boolean) ?? '';
@@ -133,7 +136,8 @@ export function parseThreePeReply(body: string, raw: string): CarrierResult {
     if (!description) continue;
     const clock = readClock(scan.trackTime ?? scan.tracktime ?? scan.time ?? scan.scanTime ?? scan.date, ROUND_FAILED.test(description) ? null : scan.timezone);
     if (!clock) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
-    const location = first(160, scan.locationEn, scan.englishLocation, scan.location, scan.localtion, scan.address, scan.site, scan.city).replace(REPEATED_END, '$1$2');
+    const location = first(160, scan.locationEn, scan.englishLocation, scan.location, scan.localtion, scan.address, scan.site, scan.city).replace(REPEATED_END, '$1$2')
+      .replace(CHINESE_AIRPORT, (code) => CHINESE_CITIES[code.toUpperCase()]!);
     const key = JSON.stringify([clock.when, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);

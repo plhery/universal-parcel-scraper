@@ -149,6 +149,7 @@ describe('Cargus app history', () => {
     expect(statusMap.stage('1', 'delivered')).toBeUndefined();
     expect(statusMap.stage(null, 'received in warehouse cluj [depozit]')).toBe('in_transit');
     expect(cargusScanStage('Redirected to')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(cargusScanStage('Redirected')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // A pickup point's name or a return's reason ends the wording; the expiry there is no round.
     expect(cargusScanStage('Awaiting consignee collection from Example Locker 2')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
     expect(statusMap.stage(null, 'return to consignor: example reason')).toBe('exception');

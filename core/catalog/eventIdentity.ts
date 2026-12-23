@@ -36,6 +36,7 @@ import { sameInstantIdentityPolicy as edPost } from '../../carriers/ed-post/iden
 import { sameInstantIdentityPolicy as farInternational } from '../../carriers/far-international/identity.js';
 import { sameInstantIdentityPolicy as fedex } from '../../carriers/fedex/identity.js';
 import { sameInstantIdentityPolicy as firstLine } from '../../carriers/first-line/identity.js';
+import { sameInstantIdentityPolicy as fsqh } from '../../carriers/fsqh/identity.js';
 import { sameInstantIdentityPolicy as gofoFrance } from '../../carriers/gofo-fr/identity.js';
 import { glsIdentityPolicy } from '../../carriers/gls-ch/identity.js';
 import { sameInstantIdentityPolicy as glsItaly } from '../../carriers/gls-it/identity.js';
@@ -119,7 +120,8 @@ import { sameInstantIdentityPolicy as universal } from '../../providers/shared/a
 import { namesEmail, withoutEmail } from '../result/email.js';
 import { plainWords } from '../result/plainWords.js';
 import { shownPlace } from '../result/noPlace.js';
-import { sameUspsRound } from '../result/round.js';
+import { sameImileSentence } from '../result/repeats.js';
+import { sameUspsRound, sameUspsTransit } from '../result/round.js';
 import { uspsLabelled } from '../result/uspsSentence.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import type { CarrierDefinition } from './types.js';
@@ -176,7 +178,7 @@ export interface SameInstantIdentityPolicy {
 }
 
 const policies: ReadonlyMap<string, SameInstantIdentityPolicy> = new Map(
-  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeedIdentityPolicy('jetspeed'), jetspeedIdentityPolicy('horche-global'), jetspeedIdentityPolicy('quick-fort', quickFortRow), jrt, jsExpress, landmarkGlobal, laPoste, lbcExpress, lietuvosPastas, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, novaGlobal, novaPoshta, nzPost, paack, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, pwb, qlgj, relaytech, royalMail, russianPost, sfExpress, shengao, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
+  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, fsqh, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeedIdentityPolicy('jetspeed'), jetspeedIdentityPolicy('horche-global'), jetspeedIdentityPolicy('quick-fort', quickFortRow), jrt, jsExpress, landmarkGlobal, laPoste, lbcExpress, lietuvosPastas, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, novaGlobal, novaPoshta, nzPost, paack, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, pwb, qlgj, relaytech, royalMail, russianPost, sfExpress, shengao, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
 );
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -236,11 +238,19 @@ function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
   return description === scan.description && location === scan.location ? undefined : { ...scan, description, location };
 }
 
+/** Whether a scan names the town of the UPU office of exchange a stored row was placed at by its code alone: "Frankfurt am Main, DE" and "DEFRAA". */
+function namesOffice(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const country = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]$/.exec(stored.location)?.[1];
+  return country !== undefined && incoming.location.endsWith(`, ${country}`) && sameScan({ ...incoming, location: stored.location }, stored);
+}
+
 /**
  * Results drop the HTML and the e-mail addresses scan words and places hold, a place such as "null", and the sentence
  * after a copied USPS scan's label. A scan takes over the row an earlier release stored with one when it
  * has the row's wording and place without it, or as its source's policy would match the row without it. A copied
- * USPS round takes over the row stored with another delivery promised, or with none.
+ * USPS round takes over the row stored with another delivery promised, or with none, and a copied USPS transit step the
+ * row stored with another forecast, or with none. A copy of iMile's sentence takes over the row stored under another heading,
+ * and a scan in an office of exchange's town the row stored with the office's code.
  */
 function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   const matches = policy?.matches;
@@ -248,9 +258,11 @@ function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstan
   return {
     ...policy,
     matches: (incoming, stored) => {
-      if (matches(incoming, stored) || sameUspsRound(incoming, stored)) return true;
+      const sameStep = (row: SameInstantScan) => sameUspsRound(incoming, row) || sameUspsTransit(incoming, row)
+        || sameImileSentence(incoming, row) || namesOffice(incoming, row);
+      if (matches(incoming, stored) || sameStep(stored)) return true;
       const read = asResultsRead(stored);
-      return read !== undefined && (sameScan(incoming, read) || sameUspsRound(incoming, read) || matches(incoming, read));
+      return read !== undefined && (sameScan(incoming, read) || sameStep(read) || matches(incoming, read));
     },
   };
 }

@@ -1,5 +1,6 @@
 /**
- * A courier's round as feeds that relay its scans word it: the delivery it promises, and one USPS round read once.
+ * A courier's round as feeds that relay its scans word it: the delivery it promises, and one USPS round, or one USPS
+ * transit step, read once.
  */
 import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from './index.js';
@@ -44,15 +45,45 @@ export function sameUspsRound(left: Scan, right: Scan): boolean {
     && (!town(left) || !town(right) || town(left) === town(right));
 }
 
+// The step between two facilities with USPS's forecast, "In Transit, Arriving On Time" or "In Transit to Next Facility,
+// Arriving Late", which the parcel's newest scan has, or without, as USPS rewrites it once a later scan comes.
+const FORECAST = /^in transit(?: to next facility)?, arriving (?:on time|late)[,.]?$/i;
+const STEP_ALONE = /^in transit to next facility[,.]?$/i;
+
+/** Whether two scans of one instant are one USPS transit step: one with a forecast, the other with another forecast or none, in one town. */
+export function sameUspsTransit(left: Scan, right: Scan): boolean {
+  const [first, second] = [words(left), words(right)];
+  return (FORECAST.test(first) ? FORECAST.test(second) || STEP_ALONE.test(second) : STEP_ALONE.test(first) && FORECAST.test(second))
+    && (!town(left) || !town(right) || town(left) === town(right));
+}
+
+/**
+ * The transit steps a line lists twice at one instant, having asked USPS before and after a later scan came, once: the
+ * newest scan with its forecast, an earlier one without.
+ */
+function readUspsTransit(result: CarrierResult): CarrierResult {
+  const listed = result.events ?? [];
+  if (!listed.some((event) => FORECAST.test(words(event)))) return result;
+  const at = clocks(listed);
+  const newest = Math.max(...at.map((clock) => clock ?? -Infinity));
+  const events = listed.filter((event, index) => {
+    if (at[index] === null) return true;
+    const step = listed.filter((other, place) => place === index || (at[place] === at[index] && sameUspsTransit(event, other)));
+    return step.length === 1 || event === (step.find((other) => FORECAST.test(words(other)) === (at[index] === newest)) ?? step[0]);
+  });
+  return events.length === listed.length ? result : { ...result, events };
+}
+
 // A wall clock's own day, or an instant's at an offset the United States keep: another offset is not the round's own clock.
 const AMERICAN = /^\d{4}-\d{2}-\d{2}T.*-(?:0[4-9]|10):00$/;
 
 /**
- * An answer with each USPS round once and, when the parcel is still on it, the delivery it promises. A line that asked
- * USPS several times lists the round with each promise it had and without any, at one minute: the first listed with a
- * promise stays. An answer that gives its own estimate keeps it.
+ * An answer with each USPS transit step and round once and, when the parcel is still on the round, the delivery it
+ * promises. A line that asked USPS several times lists the round with each promise it had and without any, at one minute:
+ * the first listed with a promise stays. An answer that gives its own estimate keeps it.
  */
-export function readUspsRounds(result: CarrierResult): CarrierResult {
+export function readUspsRounds(answer: CarrierResult): CarrierResult {
+  const result = readUspsTransit(answer);
   if (!result.events?.some((event) => PROMISED.test(words(event)))) return result;
   const listed = result.events;
   const at = clocks(listed);

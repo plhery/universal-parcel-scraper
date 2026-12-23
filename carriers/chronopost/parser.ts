@@ -13,7 +13,7 @@ import { calendarDay, countryCode, countryTimeZone, explicitOffsetTime, firstOcc
 import { clean } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
 import { CHRONOPOST_DEPOT } from './clock.js';
-import { isChronopostService } from './identity.js';
+import { isChronopostSender, isChronopostService } from './identity.js';
 import { chronopostStage, isChronopostNotification, isOtherPickupPoint, isPickupDropOff, isReturnToSender } from './status.js';
 
 export const CHRONOPOST_MAX_BYTES = 2_000_000;
@@ -171,6 +171,8 @@ function nextMonday(code: string, description: string, event: CarrierEvent): str
 const ONGOING = new Set<Stage>(['pending', 'registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery']);
 /** How soon a scan written again is the same scan. */
 const REPEAT_MS = 2 * 60_000;
+// A depot as the network abroad names it, "Roissy - Paris - FR", which Chronopost names as its own, "ROISSY INTER CHRONOPOST".
+const NETWORK_DEPOT = /^([\p{L}\p{M}][\p{L}\p{M} .'’-]*?) - (?:.+ - )?FR$/u;
 // A failed attempt told again for the same round comes within minutes of the first.
 const SAME_ATTEMPT_MS = 30 * 60_000;
 /** How far past the read a row's clock may run before it is a step written ahead rather than a scan. */
@@ -252,7 +254,8 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
         if (country) destinations.add(country);
       }
     }
-    const at = location(scalar(scan, 'officeLabel'), place);
+    const named = location(scalar(scan, 'officeLabel'), place);
+    const at = isChronopostSender(description, named) ? '' : named;
     const event: CarrierEvent = {
       ...depotClock(scalar(scan, 'eventDate'), at),
       description,
@@ -349,7 +352,16 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
   // Chronopost can write a scan twice, under one code or two, seconds to a minute apart: the
   // arrival at the pickup point, a sort at the depot, a notice. In the same words at the same
   // place, it is one scan.
+  // It can also file one scan at one of its depots under the network's name for it, at the same second and code: the row under
+  // its own name stays.
+  const ownName = ({ event }: typeof projected[number]) => {
+    const town = NETWORK_DEPOT.exec(event.location ?? '')?.[1]?.toLocaleUpperCase('fr-FR');
+    return Boolean(town && event.time && event.provider_code) && projected.some(({ event: own }) => own.time === event.time
+      && own.provider_code === event.provider_code && own.description === event.description
+      && own.location?.startsWith(`${town} `) && own.location.endsWith(' CHRONOPOST'));
+  };
   const shown = projected.filter((scan, index) => {
+    if (ownName(scan)) return false;
     const before = projected[index - 1];
     if (!before) return true;
     const [earlier, later] = [explicitOffsetTime(before.event.time), explicitOffsetTime(scan.event.time)];

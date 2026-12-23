@@ -85,10 +85,13 @@ describe('3PE Express', () => {
     expect(parseThreePeReply(withRow({ detail: { guoJia: 'nowhere' } }), '3PE0100000000017')).not.toHaveProperty('destination_country');
   });
 
-  it('writes a place’s end once', () => {
+  it('writes a place’s end once, and an origin airport by its city', () => {
     const place = (location: string) => parseThreePeReply(withRow({ trackDetailList: [{ trackTime: '2026-03-06 16:05:00', description: 'Import Scan', location }] }), '3PE0100000000017').events![0]!.location;
     expect(['BUD BUD', 'Example City, NJ 00000 NJ 00000', 'EXAMPLE CITY,TX,US EXAMPLE CITY,TX,US', 'JAMAICA United States ', 'New York NY 00000'].map(place))
       .toEqual(['BUD', 'Example City, NJ 00000', 'EXAMPLE CITY,TX,US', 'JAMAICA United States', 'New York NY 00000']);
+    // An airport named by its city's pinyin initials.
+    expect(['NJ international airport', 'EZ international airport', 'Example international airport'].map(place))
+      .toEqual(['Nanjing international airport', 'Ezhou international airport', 'Example international airport']);
   });
 
   it('names the last mile by its number when the row names 3PE’s group or an agent', () => {

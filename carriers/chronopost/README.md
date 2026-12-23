@@ -89,8 +89,9 @@ check: La Poste's feed relays Chronopost's scans and would take the parcel over.
 
 A scan's location is its office, or the depot Chronopost names for a partner's
 scan abroad. Office labels that name a service rather than a place give none:
-"Web Services" on the shipper's preparation, "Service d'avisage" on
-notifications and "CHRONOPOST NETWORKS" abroad. The app's scan-identity policy
+"Service d'avisage" on notifications and "CHRONOPOST NETWORKS" abroad. The
+shipper's preparation (`DC`) has a place only at an agency: any other label is
+the shipper, or where it booked ("Web Services"). The app's scan-identity policy
 lets a scan stored with one of them keep its row once it loses it, provided its
 instant, wording and known stage agree. Earlier releases read Chronopost's scans
 from La Poste's feed, to the minute, under La Poste's codes and without an
@@ -128,7 +129,8 @@ attempt for each reason the map holds; a reason not seen yet waits for review, s
 refusal or a damaged parcel would be no attempt. Chronopost can write
 a scan twice, such as the arrival at a pickup point under two of its codes or a depot's
 sort under one: in the same words at the same place, less than two minutes apart, it is
-shown once. A failed attempt listed bare and with its reason after " : " at the same second
+shown once. So is a scan filed at one second under a depot's own name ("ROISSY INTER CHRONOPOST")
+and under the network's ("Roissy - Paris - FR"), at the depot's own. A failed attempt listed bare and with its reason after " : " at the same second
 and place is shown once, with its reason. Another failed attempt within 30 minutes, with no
 round between, often past the recipient's instruction, is that attempt told again: a notice.
 

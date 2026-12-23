@@ -46,7 +46,8 @@ describe('BFE Express tracking', () => {
       ['En espera para salir a reparto en Oficina Ejemplo', 'Oficina Ejemplo', 'in_transit'],
       // The place it goes to is not where it is.
       ['Tu paquete está en viaje a Oficina Ejemplo', undefined, 'in_transit'],
-      ['Tu paquete fue recibido por en: Centro Ejemplo', 'Centro Ejemplo', 'in_transit'],
+      // Written "recibido por en:", with nobody after "por".
+      ['Tu paquete fue recibido en: Centro Ejemplo', 'Centro Ejemplo', 'in_transit'],
       ['Turned over to last mile facility', 'Example City', 'in_transit'],
       ['Customs declaration completed', 'Example City', 'in_transit'],
       ['Transport to next facility', 'Example City', 'in_transit'],
@@ -154,6 +155,9 @@ describe('BFE Express tracking', () => {
       ['shipment received', 'in_transit'],
       ['tu paquete está en viaje a', undefined],
       ['example city, arrived at airport', undefined],
+      // The courier picks the parcel up there, an hour into the round: no recipient was asked to come.
+      ['ar, el paquete está en el centro de distribución a la espera de ser recogido.', 'in_transit'],
+      ['el paquete está en el centro de distribución a la espera de ser recogido.', 'in_transit'],
     ] as const) expect(statusMap.stage(null, wording), wording).toBe(stage);
     // BFE's Spanish rows in Argentina start with the country, which becomes the location.
     expect(bfeWording('AR, En tránsito')).toEqual({ description: 'En tránsito', location: 'AR', original_description: 'AR, En tránsito' });

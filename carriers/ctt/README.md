@@ -91,9 +91,10 @@ carrier.
   `matchWallClock` lets a scan read on another zone take over the row showing its wall clock.
 - Event `Local` mixes depot codes and point names. It is kept as a coarse location and never
   refined into an address. The number and kind CTT writes before a site's name
-  (`009999 - (PL) `, `9999999 - (CO) `) go, in providers' copies too; an office of exchange
-  keeps its code. A bare number, such as the Spanish post office code on the acceptance CTT
-  relays from Correos, is no place and is dropped.
+  (`009999 - (PL) `, `9999999 - (CO) `) go, in providers' copies too, and so does the UPU code
+  before an office of exchange's (`PTLISA - (OUTRO) `), which clocks read first. A bare
+  number, such as the Spanish post office code on the acceptance CTT relays from Correos, is no
+  place and is dropped.
 - The recipient's name (`Recipient`) and address (`RecipientAddress`, else the town of
   `RecipientPostalCodeAndTown`) are read, and on a delivered parcel who received it
   (`ReceptorName`, on the delivery's scan). A Portuguese postcode and town after the

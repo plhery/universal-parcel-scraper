@@ -180,7 +180,11 @@ describe('bpost direct history', () => {
     expect(events.slice(3).some((event) => event.location)).toBe(false);
     expect(events[2]).toMatchObject({ local_time: '2026-01-03T10:00:00', location: 'Example hub' });
     expect(bpostPlaceName('PSM IN PARCELS')).toBe('');
+    expect(bpostPlaceName('PSM AX BEUMER')).toBe('');
     expect(bpostPlaceName('PSM Example')).toBe('PSM Example');
+    // A sorting machine named after its town gives the town.
+    expect(['EXAMPLE TOWN X Sector sorting', 'Example Town X Parcel Sorter', 'Example Town X MANU SORTER', 'NEW EXAMPLE TOWN X'].map(bpostPlaceName))
+      .toEqual(['EXAMPLE TOWN', 'Example Town', 'Example Town', 'NEW EXAMPLE TOWN X']);
     const national = payload();
     national.items[0].countryOfDepurture = 'BE';
     for (const event of national.items[0].events) event.location = { locationName: 'Example sorting centre' };
@@ -200,6 +204,9 @@ describe('bpost direct history', () => {
     expect(takenOver).toEqual([null, null, null, 'PSM IN PARCELS', 'LCI']);
     // A row stored at a readable place is not taken over by a scan that names none.
     expect(policy.matches!(incoming[3]!, { ...stored[3]!, location: 'Example sorting centre' })).toBe(false);
+    for (const suffix of ['', ', BE']) {
+      expect(policy.matches!({ ...incoming[3]!, location: `EXAMPLE TOWN${suffix}` }, { ...stored[3]!, location: `EXAMPLE TOWN X Sector sorting${suffix}` })).toBe(true);
+    }
   });
 
   it("lets a scan stored at a partner's office with its country code added keep its row", () => {

@@ -411,6 +411,7 @@
       "carrierHomeZone",
       "dateLocalClocks",
       "locatePlace",
+      "nameExchangeOffices",
       "placeTimeZone",
       "placesForEvents",
       "preloadPlaces",

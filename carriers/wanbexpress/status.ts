@@ -170,6 +170,7 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // in the second of its pending receipt, then its transit branch, the journey going on.
   ['recepción provisional', 'in_transit'],
   ['delegación de tránsito,te entregaremos tu envío lo antes posible.', 'in_transit'],
+  ['delegación de tránsito. te entregaremos tu envío lo antes posible.', 'in_transit'],
   // DPD Poland's record of the parcel's data, then Evri's pre-advice, before either has the parcel.
   ['registered parcel data, parcel not dispatched yet', 'registered'],
   ['we’re expecting a parcel for you. you’ll be notified when we have delivery information.', 'registered'],

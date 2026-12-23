@@ -44,17 +44,57 @@ export const uspsPlaceBefore = (description: string): string | undefined => USPS
 
 // A country's or an airport's code, which can stand before a wording for more than its place.
 const PLACE_CODE = /^[A-Z]{2,3}$/;
+const COUNTRY_CODE = /^[A-Z]{2}$/;
 
 /**
  * A scan's wording without the place it opens with, when that is the scan's own place as the reply gives it: USPS's,
  * or a last mile's town, which Shouwu can put before a wording it first gave without, "SAMPLEVILLE, Arrived at sorting
- * center". A country's or an airport's code stays, and so does the town of a relayed FedEx row, whose state and
- * postcode go with it (`withoutRelayedPlace`).
+ * center". A country's or an airport's code is `placeBefore`'s, and the town of a relayed FedEx row stays, as its state
+ * and postcode go with it (`withoutRelayedPlace`).
  */
 export function withoutOwnPlace(description: string, location: string): string {
   if (!location || PLACE_CODE.test(location) || !description.startsWith(`${location},`) || RELAYED_PLACE.test(description)) return description;
   const rest = description.slice(location.length + 1).trim();
   return /^\p{L}/u.test(rest) ? rest : description;
+}
+
+// The label Shouwu writes for a delivery before a last mile's own words: "签收,FR, Votre colis est livré …".
+const DELIVERY_LABEL = /^签收, ?(?=\p{Script=Latin})/u;
+// The sentence of the export release, whose start an agent's line loses.
+const CUT_RELEASE = /^ms (?=and is en route to the airport$)/;
+// An arrival or a departure whose template kept its placeholders, "region city", where the depot's name goes.
+const EMPTY_DEPOT = /^(到达|离开)【地区 城市】$/;
+
+/** A scan's wording without the delivery label before it, a depot's empty name or a sentence's lost start. */
+export const wholeWording = (description: string): string => description.trim().replace(DELIVERY_LABEL, '')
+  .replace(CUT_RELEASE, 'The shipment has cleared customs ').replace(EMPTY_DEPOT, '$1');
+
+// The place a row's words open with, where the row is filed under a country, "Example,Your shipment has arrived at sorting
+// center" under MX, or under a city's or an airport's code, "China-Example, parcel arrived at facility" under SZ.
+const LAST_MILE_TOWN = /^(\p{Lu}[\p{L}\p{M} .'’-]{0,59}),(?=Your shipment (?:has|is)\b)/u;
+const CHINESE_TOWN = /^(?:China-([A-Z][a-z]+)|([A-Z][a-z]+), China), (?=\p{L})/u;
+const CHINA = /^Mainland China,? CN,? (?=\p{L})/u;
+const CODE = /^([A-Z]{2,3}), (?=\p{L})/u;
+const FILED_UNDER = /^(?:[A-Z]{2,3}|us)?$/;
+
+/**
+ * A row whose wording opens with its place, as it is read: the wording alone, under the town the wording names when the
+ * row is filed under a code or under nothing. Null for a row without one, or with another place than its own.
+ */
+export function placeBefore(description: string, location: string): { description: string; location: string } | null {
+  const filed = FILED_UNDER.test(location);
+  const read = (before: RegExpExecArray, place: string) => ({ description: description.slice(before[0].length), location: place });
+  const usps = filed ? uspsPlaceBefore(description) : undefined;
+  if (usps) return { description: description.slice(usps.length + 2), location: zipCodeApart(usps) };
+  const town = COUNTRY_CODE.test(location) ? LAST_MILE_TOWN.exec(description) : null;
+  if (town) return read(town, `${town[1]!}, ${location}`);
+  const chinese = CHINESE_TOWN.exec(description);
+  if (chinese && filed) return read(chinese, `${(chinese[1] ?? chinese[2])!}, China`);
+  const china = CHINA.exec(description);
+  if (china) return read(china, location || 'China');
+  const code = CODE.exec(description);
+  // An airport's code can begin with the city's the row is filed under: SZX under SZ.
+  return code && filed && location && code[1]!.startsWith(location) ? read(code, location) : null;
 }
 
 // A place with the offset of its scan's wall clock after it: a US last mile's town, state and postcode, the town or

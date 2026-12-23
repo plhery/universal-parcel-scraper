@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { finishAdapterAnswer } from '../adapter/run.js';
 import { sameInstantIdentityPolicy } from '../catalog/eventIdentity.js';
-import { sameUspsRound, uspsRoundDelivery } from './round.js';
+import { sameUspsRound, sameUspsTransit, uspsRoundDelivery } from './round.js';
 
 const scan = (time: string, description: string, location = 'EXAMPLE CITY, NY 10001', more = {}) =>
   ({ time, description, location, stage: /^out/i.test(description) ? 'out_for_delivery' : /^delivered/i.test(description) ? 'delivered' : 'in_transit', ...more });
@@ -9,6 +9,39 @@ const answer = (events: unknown[], more = {}) => finishAdapterAnswer('jcex', { s
 const ROUND = '2026-12-10T06:10:00-05:00';
 const BY = 'Out for Delivery, Expected Delivery by 9:00pm';
 const BETWEEN = 'Out for Delivery, Expected Delivery Between 8:30am and 12:30pm';
+
+describe('a USPS transit step a line copies', () => {
+  const [ON_TIME, LATE, ALONE] = ['In Transit to Next Facility, Arriving On Time', 'In Transit, Arriving Late', 'In Transit to Next Facility'];
+  const LATER = '2026-12-10T18:00:00-05:00';
+  const shown = (events: unknown[]) => answer(events, { stage: 'in_transit' }).events?.map(({ description }) => description);
+
+  it('is listed once: the newest scan with its forecast, an earlier one without', () => {
+    expect(shown([scan(ROUND, ALONE, ''), scan(ROUND, ON_TIME, ''), scan(ROUND, LATE, '')])).toEqual([ON_TIME]);
+    expect(shown([scan(LATER, 'Arrived at USPS Regional Facility'), scan(ROUND, ON_TIME, ''), scan(ROUND, ALONE, ''), scan(ROUND, LATE, '')]))
+      .toEqual(['Arrived at USPS Regional Facility', ALONE]);
+    // Two forecasts of an earlier step, and one with USPS's sentence after it.
+    expect(shown([scan(LATER, 'Arrived at USPS Regional Facility'), scan(ROUND, LATE, ''), scan(ROUND, ON_TIME, '')])).toHaveLength(2);
+    expect(shown([scan(ROUND, `${LATE} -> Your package is moving within the USPS network and will arrive later than expected.`, ''), scan(ROUND, ALONE, '')])).toEqual([LATE]);
+  });
+
+  it('keeps steps of two instants or two towns, and other scans of the instant', () => {
+    expect(shown([scan(LATER, ON_TIME, ''), scan(ROUND, ALONE, '')])).toHaveLength(2);
+    expect(shown([scan(ROUND, ON_TIME), scan(ROUND, ALONE, 'OTHER CITY, NY 10002')])).toHaveLength(2);
+    expect(shown([scan(ROUND, ON_TIME, ''), scan(ROUND, 'Departed USPS Facility', '')])).toHaveLength(2);
+    expect(sameUspsTransit({ description: ALONE }, { description: ALONE })).toBe(false);
+    expect(sameUspsTransit({ description: ON_TIME }, { description: 'In Transit' })).toBe(false);
+  });
+
+  it('takes over the row stored with another forecast, or with none, whichever carrier lists it', () => {
+    const row = (description: string, location = '') => ({ stage: 'in_transit', description, location, providerCode: '' });
+    for (const carrier of ['yanwen', 'ydh', 'huahan']) {
+      const matches = sameInstantIdentityPolicy(carrier, { supportsScanMatching: true })?.matches;
+      expect(matches?.(row(ALONE), row(ON_TIME)), carrier).toBe(true);
+      expect(matches?.(row(LATE), row(`${ON_TIME} -> Your package is moving within the USPS network.`)), carrier).toBe(true);
+      expect(matches?.(row(ALONE), row('Departed USPS Facility')), carrier).toBe(false);
+    }
+  });
+});
 
 describe('a USPS round a line copies', () => {
   it('promises its scan\'s day, or the slot it names on that day', () => {

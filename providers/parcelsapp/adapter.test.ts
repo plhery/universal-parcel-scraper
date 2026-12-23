@@ -144,6 +144,12 @@ it('keeps scan locations from the API while excluding a delivery-service label a
     'International Postal System', '目的国', 'Aramex Update', 'PostNord', 'Web Services', 'CHRONOPOST NETWORKS']) {
     expect(parse(location), location).not.toHaveProperty('location');
   }
+  // The sender Chronopost files its preparation scan under is no place either.
+  const prepared = parseParcelsAppResponse({ carriers: ['Chronopost'], states: [
+    { date: '2026-07-12T10:15:00Z', status: "Colis en cours de préparation chez l'expéditeur", carrier: 0, location: 'EXAMPLE SHOP SARL' },
+  ] }, number, identity()).events?.[0];
+  expect(prepared).toMatchObject({ stage: 'registered' });
+  expect(prepared).not.toHaveProperty('location');
   // Singapore Post's status titles, given where the place belongs with the country they concern.
   for (const location of ['Despatched to overseas (Country code: AM)', 'Arrival at Destination Post (Country: AM)',
     'Arrival at Processing Center (Country code: AM)']) {
@@ -159,6 +165,13 @@ it('keeps scan locations from the API while excluding a delivery-service label a
   expect(parse('Country, International Treatment Unit')?.location).toBe('International Treatment Unit');
   expect(parse('País - EXAMPLELAND')?.location).toBe('EXAMPLELAND');
   expect(parse('Country Club Road, Example City')?.location).toBe('Country Club Road, Example City');
+  // Correios Brazil's sentence for a step gives the unit it left; its own system names no place.
+  expect(parse('de Agência dos Correios, EXAMPLE TOWN - SP para Unidade de Tratamento, SAMPLEVILLE - SP')?.location).toBe('Agência dos Correios, EXAMPLE TOWN - SP');
+  expect(parse('de CHINA')?.location).toBe('CHINA');
+  expect(parse('de INTERFACE DO SISTEMA, BR')).not.toHaveProperty('location');
+  expect(parse('DE SOTO, IL')?.location).toBe('DE SOTO, IL');
+  // Chronopost's pickup point as the place: its town, without its street.
+  expect(parse('Point de retrait : EXAMPLE SHOP - 1 EXAMPLE STREET - 00000 - EXAMPLE TOWN - FR')?.location).toBe('EXAMPLE TOWN - FR');
   for (const location of ['Example System Park, US', 'Centro Di Smistamento Example Town', 'Example Data Center Road, Example City']) {
     expect(parse(location)?.location).toBe(location);
   }
@@ -3506,12 +3519,19 @@ describe('ParcelsApp result parsing', () => {
       { date: '2026-07-02T17:06:00Z', status: 'Order created. Label generated', carrier: 1 },
     ];
     const own = 'LA123456785AE';
-    expect(parseParcelsAppResponse({ carriers: ['Emirates Post', 'MailAmericas', 'Cainiao'], originCode: 'AE', destinationCode: 'DZ',
-      states }, own,
-      identity(own)).events?.map((scan) => scan.time)).toEqual([
-      '2026-07-12T13:00:00.000Z', '2026-07-12T13:00:00.000Z', '2026-07-11T07:26:49.000Z', '2026-07-08T14:30:00.000Z',
-      '2026-07-08T14:30:00.000Z', '2026-07-07T03:00:00.000Z', '2026-07-06T04:12:02.000Z', '2026-07-06T04:12:00.000Z',
-      '2026-07-04T09:05:09.000Z', '2026-07-04T09:05:00.000Z', '2026-07-02T09:06:00.000Z',
+    const read = (rows: typeof states) => parseParcelsAppResponse({ carriers: ['Emirates Post', 'MailAmericas', 'Cainiao'], originCode: 'AE',
+      destinationCode: 'DZ', states: rows }, own, identity(own)).events?.map((scan) => `${scan.time} ${scan.description}`);
+    // Cainiao's copy of a MailAmericas row, without its leg, is not read beside it, at its second or some seconds later.
+    expect(read(states)).toEqual([
+      '2026-07-12T13:00:00.000Z In transit to destination country. Flight', '2026-07-11T07:26:49.000Z Arrived At Hub',
+      '2026-07-08T14:30:00.000Z In transit to destination country. Transshipment - Transfer', '2026-07-07T03:00:00.000Z Flight',
+      '2026-07-06T04:12:00.000Z In transit to destination country. In transit to the airport',
+      '2026-07-04T09:05:00.000Z Origin warehouse. Received at Origin Warehouse', '2026-07-02T09:06:00.000Z Order created. Label generated',
+    ]);
+    // Alone, the copies are read, on the same clocks.
+    expect(read(states.filter(({ carrier }) => carrier === 2))).toEqual([
+      '2026-07-12T13:00:00.000Z Flight', '2026-07-08T14:30:00.000Z Transshipment - Transfer', '2026-07-07T03:00:00.000Z Flight',
+      '2026-07-06T04:12:02.000Z In transit to the airport', '2026-07-04T09:05:09.000Z Received at Origin Warehouse',
     ]);
   });
 
@@ -4523,6 +4543,13 @@ describe('ParcelsApp result parsing', () => {
     ] }, number, identity()).events?.[0]?.time;
     expect(chile('CASTRO')).toBe('2026-12-10T14:15:00.000Z');
     expect(chile('Example Hub')).toBe('2026-12-10T11:15:00.000Z');
+    // In Russia that leg is on Moscow's clock, whatever the place.
+    const russia = parseParcelsAppResponse({ carriers: ['SunYou - Sytrack', 'Russian Post'], destinationCode: 'RU', states: [
+      { date: '2026-12-07T11:15:00Z', status: 'Arrived At The Delivery Office', carrier: 0 },
+      { date: '2026-12-03T22:30:00Z', status: 'Customs Clearance Completed Successfully', carrier: 0 },
+      { date: '2026-11-25T10:00:00Z', status: 'Pre-Shipment Info Sent To Russian Federation', carrier: 0 },
+    ] }, number, identity());
+    expect(russia.events?.map((scan) => scan.time)).toEqual(['2026-12-07T08:15:00.000Z', '2026-12-03T19:30:00.000Z', '2026-11-25T02:00:00.000Z']);
   });
 
   it('reads Speedaf\'s scans on China time up to the departing flight, then on the destination\'s', () => {

@@ -390,7 +390,9 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   scans are listed by that location's name ("FRROIC" is at Roissy-en-France), as are those
   named by a city's code rather than an airport's ("USCHIA" is Chicago's). A code no list
   holds, or whose letters another country's airport has, is in its country when the parcel is
-  known to be there and no town has its letters for a name.
+  known to be there and no town has its letters for a name. A result shows the town instead of
+  the code (`nameExchangeOffices`), "Frankfurt am Main, DE", once its clocks are dated; a code no
+  list holds stays, since other words of six letters start with a country's two ("INPOST").
 - A station named by an airport's code and a number, as iMile names its Italian ones ("BLQ
   01"), is in that airport's town, when the parcel is in the airport's country. Elsewhere the
   code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan).

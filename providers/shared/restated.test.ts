@@ -28,6 +28,11 @@ describe('withOneWording', () => {
       ['CENTER_ARRIVED', 'Center has arrived', 'in_transit'],
       ['CENTER_CHECK_WEIGHT', 'Center check weight', 'in_transit'],
       ['LINE_DELIVER_MAINLINE_SUCCESS', 'Line delivery main line success', 'in_transit'],
+      ['HEAD_WAIT_PICKUP', 'Waiting for pickup from the supplier', 'registered'], ['HEAD_PICKUP', 'Picked up from the supplier', 'accepted'],
+      ['HEAD_SIGN', 'Received at the warehouse', 'in_transit'], ['PAY_ONLINE', 'Shipping paid online', 'in_transit'],
+      ['CENTER_CHARGE_CONFIRM_SUCCESS', 'Shipping charge confirmed', 'in_transit'], ['CENTER_OUTBOUND_SUCCESS', 'Sent out from the center', 'in_transit'],
+      ['CENTER_DISPATCH', 'Dispatched from the center', 'in_transit'], ['LINE_RECEIVE_SUCCESS', 'Received by the shipping line', 'in_transit'],
+      ['CARRIER_PICKUP', 'Handed to the carrier', 'in_transit'],
       ['航班起飞', 'Flight departure', 'in_transit'], ['Flight take off', 'Flight departure', 'in_transit'],
       ['航班到达', 'Flight arrival', 'in_transit'],
       ['航班已起飞', 'Flight has taken off', 'in_transit'], ['航班已到达', 'The flight has arrived', 'in_transit'],
@@ -60,7 +65,7 @@ describe('withOneWording', () => {
   it("keeps two steps apart, a stage 17TRACK's own code gives, and other carriers' words", () => {
     // "Center dispatch" comes hours before the key CENTER_DISPATCH, and a key can share its minute with another step.
     const steps = answer([scan('2026-03-04T12:22:00.000Z', 'CENTER_DISPATCH'), scan('2026-03-04T09:46:00.000Z', 'Center dispatch')]);
-    expect(withOneWording(steps, 'ParcelsApp')).toBe(steps);
+    expect(withOneWording(steps, 'ParcelsApp').events?.map((event) => event.description)).toEqual(['Dispatched from the center', 'Center dispatch']);
     const released = answer([{ ...generic('2026-03-05T08:40:00.000Z', '目的地清关完成'), stage: 'in_transit', provider_code: 'InTransit_CustomsReleased' }]);
     expect(withOneWording(released, '17TRACK').events).toMatchObject([{ description: 'Customs clearance at the destination is complete.',
       stage: 'in_transit', stage_source: 'carrier_map' }]);

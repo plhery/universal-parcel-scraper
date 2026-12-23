@@ -1,4 +1,5 @@
 import { classifyWording, type Stage } from '../../core/status/index.js';
+import { englishHalf } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
 import { chinaPostLabel } from '../china-post/status.js';
@@ -14,10 +15,19 @@ const AIRLINE_HANDLING = /^(?:airline dismantling process, expected to take|carg
 // The flight planned for the cargo, by its month and day: "Estimated 12-8 flights". The cargo waits for it, on its way.
 const PLANNED_FLIGHT = /^(estimated )\d{1,2}-\d{1,2}( flights?)$/;
 
+const ENGLISH = new Map(statuses.entries.flatMap((entry) =>
+  ('english' in entry && entry.english ? [[normalizeStatusWording(entry.wording), entry.english] as const] : [])));
+
+/** The English shown for a row in Chinese and in English: its own half, or the map's where that half says something else than the Chinese. */
+export const jcexEnglish = (wording: string): string | undefined => ENGLISH.get(normalizeStatusWording(wording)) ?? englishHalf(wording);
+
 const key = (code: string | null, wording: string) => JSON.stringify([code, wording]);
-// The rows seen, by their code and `normalizeStatusWording` wording.
-const ROWS = new Map<string, Stage>(statuses.entries.filter((entry) => entry.stage)
-  .map((entry) => [key('code' in entry ? entry.code ?? null : null, normalizeStatusWording(entry.wording)), entry.stage as Stage]));
+const rowsBy = (wordingOf: (wording: string) => string | undefined) => statuses.entries.flatMap((entry): [string, Stage][] => {
+  const wording = entry.stage ? wordingOf(entry.wording) : undefined;
+  return wording ? [[key('code' in entry ? entry.code ?? null : null, normalizeStatusWording(wording)), entry.stage as Stage]] : [];
+});
+// The rows seen, by their code and `normalizeStatusWording` wording, and by the English shown for them.
+const ROWS = new Map<string, Stage>([...rowsBy(jcexEnglish), ...rowsBy((wording) => wording)]);
 // The rows the map lists without a stage, by their code when they have one: a row with only the label JCEX puts before a
 // row's Chinese, which names nothing, or the ship's schedule, which moves nothing.
 const GAPS = statuses.entries.flatMap((entry): { code?: string; wording: string; note: string }[] => (entry.stage ? []

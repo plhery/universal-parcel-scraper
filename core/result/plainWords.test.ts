@@ -5,6 +5,8 @@ import { normalizeCarrierResult } from './index.js';
 import { plainWords } from './plainWords.js';
 
 const ARRIVED = 'The shipment has arrived in the destination country/destination area.';
+const FAREWELL = 'The journey of the parcel from the Sender to the Recipient has ended, but it does not have to mean the end of our acquaintance:) '
+  + 'If you like InPost, visit our fanpage on Facebook. Thank you!';
 
 describe('plainWords', () => {
   it.each([
@@ -18,6 +20,16 @@ describe('plainWords', () => {
     ['&lt;b&gt;Held&lt;/b&gt;', 'Held'],
     ['Departed USPS Facility -&gt; Your item departed', 'Departed USPS Facility -> Your item departed'],
     ['J&amp;T courier', 'J&T courier'],
+    ['Export cleared & released. 2026-11-08 14:34:00', 'Export cleared & released.'],
+    ['Arrived at customs clearance. 2026-11-16 23:23:00', 'Arrived at customs clearance.'],
+    ['Shipment is out for Delivery 2026-12-01 09:50:55', 'Shipment is out for Delivery'],
+    ['Pick up done on 2026-12-01 09:50:55', 'Pick up done'],
+    ['On its way between SAMPLE (EX) and SAMPLE (EX)', 'On its way within SAMPLE (EX)'],
+    ['Manifestado,Ya tenemos todos los detalles de tu envío.', 'Manifestado. Ya tenemos todos los detalles de tu envío.'],
+    ['Reparto fallido,Lo sentimos.No hemos podido realizar la entrega de tu envío.', 'Reparto fallido. Lo sentimos. No hemos podido realizar la entrega de tu envío.'],
+    ['Pendiente de recepción en CTT Express,Ya tenemos todos los detalles de tu envío.Te lo entregaremos muy pronto.',
+      'Pendiente de recepción en CTT Express. Ya tenemos todos los detalles de tu envío. Te lo entregaremos muy pronto.'],
+    ['The item is in sorting,Items are usually sorted 1–2 times.', 'The item is in sorting. Items are usually sorted 1–2 times.'],
     ['We&#39;re sorry, it&#x2019;s late&nbsp;today', "We're sorry, it’s late today"],
     ['En tr&aacute;nsito a Logro&ntilde;o, &Aacute;rea 2', 'En tránsito a Logroño, Área 2'],
     [`${ARRIVED} (homepage / online shipment tracking: <a href='https://post.example/?id=1' class='arrowlink' target='_blank'><span class='arrow'>https://post.example/?id=1</span></a>)`, ARRIVED],
@@ -43,6 +55,86 @@ describe('plainWords', () => {
     // A character lost after the month.
     ['Flight ETD Dec? 10.', 'Flight ETD Dec 10.'],
     ['The flight has departed Dec? 3.', 'The flight has departed Dec 3.'],
+    // GOFO's support line, whole, cut short or without its telephone.
+    ['Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000 or support@example.com', 'Delivered, Door/Yard.'],
+    ['Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-', 'Delivered, Door/Yard.'],
+    ['Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at + - ', 'Delivered, Door/Yard.'],
+    ['Delivery Exception, Business Closed. For Delivery Issues & Tracking Support, Contact GOFO', 'Delivery Exception, Business Closed.'],
+    // Its line in Europe, with its site.
+    ['Delivered by Mailbox. If you have any questions, please contact GOFO FR（www.gofo.com/fr）', 'Delivered by Mailbox.'],
+    ['Delivered at the delivery address. If you have any questions, please contact GOFO（www.gofo.com/nl).', 'Delivered at the delivery address.'],
+    // InPost's farewell.
+    [`Delivered., ${FAREWELL}`, 'Delivered.'],
+    [`Delivered. ${FAREWELL} Locker【XXX01M】`, 'Delivered. Locker【XXX01M】'],
+    // The number of a list ahead of a center.
+    ['Su paquete ha llegado a 1) Example Center', 'Su paquete ha llegado a Example Center'],
+    ['【1) Example Center】Parcel shipped to【SAMPLE 4】.', '【Example Center】Parcel shipped to【SAMPLE 4】.'],
+    // Sentences whose office is missing.
+    ['Due to be delivered today by', 'Due to be delivered today'],
+    ['Delivered by', 'Delivered'],
+    ['Accepted at', 'Accepted'],
+    ['Delivered on', 'Delivered'],
+    ['Arrival to', 'Arrival'],
+    ['In Transit - Shipment is forwarded to', 'In Transit - Shipment is forwarded'],
+    ['Parcel received by in XXX01.', 'Parcel received in XXX01.'],
+    ['Tu paquete fue recibido por en: SAMPLE CENTRE', 'Tu paquete fue recibido en: SAMPLE CENTRE'],
+    // China Post's labels with their English where the place stands.
+    ['邮件到达处理中心【GB Arriyal at Processin】', '邮件到达处理中心【GB】'], ['邮件离开处理中心【GB Departure from Proc】', '邮件离开处理中心【GB】'],
+    ['邮件到达处理中心【Arrival at Processing Center】', '邮件到达处理中心'], ['目的国清关完成【Import Customs Clearance Completed】', '目的国清关完成'],
+    ['出口清关完成【Customs Clearance Completed【深圳】】', '出口清关完成【深圳】'],
+    // iMile's delivery station, and NZ Post's event codes, in the lines that copy them.
+    ['【Sample 01】 back to ds.', '【Sample 01】 Back at the delivery station.'],
+    ['Back To DS.', 'Back at the delivery station.'],
+    ['Hldfr8 item has been held in the depot. please contact your local branch', 'Item has been held in the depot. please contact your local branch'],
+    ['Redel Item has been sent for redelivery', 'Item has been sent for redelivery'],
+    // A wording given twice, sentences without a space between, and marks of the page.
+    ['In transit. In transit', 'In transit'], ['Delivered, DELIVERED', 'Delivered'],
+    ['Departed from pro carrier hub. Departed from hub', 'Departed from pro carrier hub'],
+    ['Echec de tentative de livraison (Inb). Raison : Paiement des fraisMesure : Envoi gardé, le destinataire a été avisé',
+      'Echec de tentative de livraison (Inb). Raison : Paiement des frais. Mesure : Envoi gardé, le destinataire a été avisé'],
+    ['EN PROCESO DE IMPORTACIÓN (*)', 'EN PROCESO DE IMPORTACIÓN'], ['Flight arrival[Local time]', 'Flight arrival'],
+    ['begin cleance', 'Customs clearance started'],
+    // Ekart's label ahead of a round's outcome, and its mark of a return.
+    ['Unsuccessful Undelivered. (Rescheduled to: 2026-01-04)', 'Not delivered. (Rescheduled to: 2026-01-04)'],
+    ['Unsuccessful Unable to attempt delivery due to operational issues', 'Unable to attempt delivery due to operational issues'],
+    ['Unsuccessful Delivery attempt failed(No response from customer)', 'Delivery attempt failed(No response from customer)'],
+    ['Marked RTO: ORDER_REJECT', 'Return to the seller: order refused'],
+    // What an empty field leaves at the end.
+    ['Arrived at the designated destination,', 'Arrived at the designated destination'],
+    ['Delivered .', 'Delivered.'],
+    ['Die Sendung ist im HUB eingetroffen.,', 'Die Sendung ist im HUB eingetroffen.'],
+    ['Your parcel is out for delivery. , .', 'Your parcel is out for delivery.'],
+    ['The shipment is in the office of Example Town . .', 'The shipment is in the office of Example Town.'],
+    // A page the words announce without its address.
+    ['A letter with your customs information is on its way to you. For further information on customs clearance, please go to .',
+      'A letter with your customs information is on its way to you.'],
+    // GOFO's German sentences about its hotline, without the number.
+    ['Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Haustür】 . Bei Problemen oder Beschwerden wenden Sie sich bitte an unsere Kundenservice-Hotline unter .',
+      'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Haustür.'],
+    ['Die Sendung von 【C.XXX000】 in 【Example Town】 ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an',
+      'Die Sendung von 【C.XXX000】 in 【Example Town】 ist unterwegs zur Zustellung.'],
+    // Letters wrong or cut off.
+    ['Cleanrance agency picked', 'Clearance agency picked'],
+    ['ustoms Clearance in Progress', 'Customs clearance in progress'],
+    // JD's sentences without the places ParcelsApp cuts, and its masked telephones.
+    ['您的快件已离开的路上', '您的快件已离开'],
+    ['您的生鲜快件已离开的路上', '您的生鲜快件已离开'],
+    ['您的快件已送达至', '您的快件已送达'],
+    ['您的快件已由揽收完成', '您的快件已揽收完成'],
+    ['正在长途运输中，当前位于123KM。', '正在长途运输中，距离下一站123KM。'],
+    ['京东快递已收取件，以守护之名，奔赴每一份信任！如有疑问请随时拨打', '京东快递已收取件，以守护之名，奔赴每一份信任！'],
+    ['您的快件已到达，电话：***********', '您的快件已到达'],
+    ['您的快件已到达，电话：*********** 联系电话：***********。', '您的快件已到达。'],
+    ['您的快件正在派送中，请您准备签收（快递员：示例，联系电话：***********，营业部电话：***********）。（我将尽全力为您解决！）您也可以随时拨打',
+      '您的快件正在派送中，请您准备签收（快递员：示例）。（我将尽全力为您解决！）'],
+    ['您的快件已送达，快递件：示例，联系电话：*********** ，发医药用京东', '您的快件已送达，快递件：示例，发医药用京东'],
+    ['待再次派送，快递员电话：***********，营业部电话：***********如果您有任何建议', '待再次派送，如果您有任何建议'],
+    // North Macedonia's post in its seven-bit letters.
+    ['Pratkata se prima od Ispra}a~', 'Pratkata se prima od Ispraḱač'],
+    ['Pristignata vo Naizmeni!na po{ta (Izlez)', 'Pristignata vo Naizmenična pošta (Izlez)'],
+    ['Pratkata e stavena vo vre}a(Izlez)', 'Pratkata e stavena vo vreḱa(Izlez)'],
+    ['Za isporaka na {alter', 'Za isporaka na šalter'],
+    ['Ispora~ana', 'Isporačana'],
     // The address a recipient corrected is theirs.
     ['Client Correct the Information：{City: Example Town}>>{City: Sample Town}', 'Client Correct the Information'],
   ])('reads %j', (text, expected) => {
@@ -51,11 +143,19 @@ describe('plainWords', () => {
   });
 
   it.each([
+    'Export cleared & released.', 'Arrived at EU border, queuing for entry; estimated entry on: 2026-12-01 12:00:00', 'Vessel departed. 2026-12-01 12:00:00',
+    'En reparto, tu envío llega hoy', '邮件到达处理中心【GB Example Town】', '邮件到达处理中心【深圳市】', 'Handed back to DS Example', 'Redelivery item has been booked', 'Unsuccessful delivery attempt', 'Unsuccessful pickup attempt', 'In transit. In transit to the hub', 'Example Town, Example Town', 'Delivered [at 10:00, local time]', 'Entregado,00000', 'SAMPLEVILLE,Item arrived', 'On its way between EXAMPLE and SAMPLE', 'Pick up is scheduled on 2026-12-01 09:50:55',
     '<wrong address>', '<Route Diversion>', '<User refused>', '<A wrong address>', '【<BOG>】 AirPlane clearance finish', 'ETA【<BR>】<<2026-12-01 17:55:54>',
     '<DEL> <TR> <B>', 'Weight < 5 kg > 2 kg', 'Handed to J&T, H&M  and B&Q;', 'AT&T; &lt without its end', 'Scan&unknown;', '&#0; &#133; &#xD800; &#9999999;',
     'Example Shop\n1 Example Street\n00000 Example Town', 'You can check the delivery status here:', 'Held (tracking: https://post.example/?a=1&b=2)',
     'Please find more information here.', 'Discount of 20% on 5% of parcels', '(中文:派送中)', 'Delivered by Mailbox, PIN: Yes, Door NO: 12.', 'Delivered, Receiver Type:【Neighbour】.',
     '¡Envío entregado! La persona que recibió el envío【Sample Recipient】.', 'Flight ETD Dec 10.', 'Did you order in Dec? 10 parcels are left',
+    'For Delivery Issues & Tracking Support, Contact GOFO', 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000. Held at the station.',
+    FAREWELL, 'Delivered by Example Office', 'Due to be delivered today by Example DO', 'Example(N0.6) Distribution Center', 'Options: 1) a neighbour, 2) the shop',
+    '您的快件已离开【示例站】，正在发往下一站的路上', '您的快件已送达至【示例站】', '正在长途运输中，当前位于【示例市】，距离下一站【示例转运场】123KM。',
+    '您的快件已到达【示例站】，电话：13800000000', '如有疑问请随时拨打', '包裹已在发往下一站的路上',
+    'Parcel received by local facility.', 'Undelivered by', 'Delivered to', 'Processing...', 'Processing ...', 'Processing…', 'Example Shop Inc.', 'Submitted to Example..', 'v. 2.',
+    'Die Sendung ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an 0000000', '计划当地12/10送仓~', '[{facilityCode=XX-0}] Arrived at local delivery center',
     'The parcel has been delivered to 【Example Shop】. Please collect your parcel promptly at 【1 Example Street】 using your pickup code.',
   ])('leaves %j as it is', (text) => {
     expect(plainWords(text)).toBe(text);
@@ -100,5 +200,30 @@ describe('an answer whose words hold HTML', () => {
     expect(policy?.matches?.(incoming, { ...incoming,
       description: `${ARRIVED} (homepage / online shipment tracking: <a href='https://post.example/?id=1'><span class='arrow'>https://post.example/?id=1</span></a>)` })).toBe(true);
     expect(policy?.matches?.(incoming, { ...incoming, description: 'Held &amp; checked' })).toBe(false);
+  });
+
+  it.each([
+    ['wanbexpress', 'delivered', 'Entregado,Ya hemos entregado tu envío.', 'Entregado. Ya hemos entregado tu envío.'],
+    ['cne', 'out_for_delivery', 'En reparto,Tu envío está en reparto, se entregará en el día de hoy.', 'En reparto. Tu envío está en reparto, se entregará en el día de hoy.'],
+    ['bfe-express', 'in_transit', 'Tu paquete fue recibido por en: SAMPLE CENTRE', 'Tu paquete fue recibido en: SAMPLE CENTRE'],
+    ['17feia', 'in_transit', 'Export cleared & released. 2026-12-01 14:34:00', 'Export cleared & released.'],
+    ['dtdc', 'in_transit', 'On its way between SAMPLE and SAMPLE', 'On its way within SAMPLE'],
+    ['yunexpress', 'ready_for_pickup', 'DELIVERED_TO_LOCKER', 'Delivered to the parcel locker'],
+    ['unknown', 'in_transit', 'HEAD_SIGN', 'Received at the warehouse'],
+    ['unknown', 'in_transit', '邮件到达处理中心【GB Arriyal at Processin】', '邮件到达处理中心【GB】'],
+    ['js-express', 'failed_attempt', '【Sample 01】 Back To DS.', '【Sample 01】 Back at the delivery station.'],
+    ['ekart', 'exception', 'Marked RTO: ORDER_REJECT', 'Return to the seller: order refused'],
+    ['unknown', 'in_transit', 'In transit. In transit', 'In transit'],
+    ['correo-argentino', 'customs', 'EN PROCESO DE IMPORTACIÓN (*)', 'EN PROCESO DE IMPORTACIÓN'],
+    ['yanwen', 'customs', 'begin cleance', 'Customs clearance started'],
+    ['four-px', 'in_transit', 'Redel item has been sent for redelivery', 'Item has been sent for redelivery'],
+  ])('lets a %s scan take over its row stored as "%s, %s"', (source, stage, written, shown) => {
+    const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });
+    for (const location of ['', 'Example Town']) {
+      const incoming = { stage, description: shown, location, providerCode: '' };
+      expect(plainWords(written)).toBe(shown);
+      expect(policy?.matches?.(incoming, { ...incoming, description: written }), location).toBe(true);
+      expect(policy?.matches?.(incoming, { ...incoming, description: `${written} again` }), location).toBe(false);
+    }
   });
 });

@@ -224,7 +224,7 @@ describe('DTDC tracking page', () => {
       + remark('Aug 26, 2026 8:21AM', 'Received at SAMPLE Processing Centre') + remark('Aug 25, 2026 7:16PM', 'On its way between EXAMPLE and SAMPLE')
       + scan('Booked', 'Aug 25, 2026 9:19AM', 'Received at Origin Processing Center')), NUMBER);
     expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted']);
-    for (const wording of ['Received at SAMPLE Processing Centre', 'Received at SAMPLE Delivery Centre', 'On its way between EXAMPLE and SAMPLE', 'Arrived at SAMPLE']) {
+    for (const wording of ['Received at SAMPLE Processing Centre', 'Received at SAMPLE Delivery Centre', 'On its way between EXAMPLE and SAMPLE', 'On its way within SAMPLE', 'Arrived at SAMPLE']) {
       expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
     }
     expect(statusMap.stage(null, normalizeStatusWording('Received at Origin Processing Center'))).toBe('accepted');

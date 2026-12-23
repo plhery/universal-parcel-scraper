@@ -139,6 +139,20 @@ describe('Kazpost tracking adapter', () => {
       time: '2026-12-16T13:49:00-05:00', time_zone: 'America/New_York' });
   });
 
+  it('dates the sending post\'s scans of an item to Kazakhstan on that post\'s clock', () => {
+    const times = (number: string) => {
+      const [summary] = replies('in-transit');
+      const days = history(number, [
+        { date: '03.12.2026', activity: [scan('10:09:00', 'PRC')] },
+        { date: '06.11.2026', activity: [scan('03:01:00', 'EMC', 'VPS', 'VPS'), scan('03:00:00', 'EMB', 'VPS', 'VPS')] },
+        { date: '05.11.2026', activity: [scan('10:33:00', 'EMA', 'VPS', 'VPS')] },
+      ]);
+      return dateLocalClocks('kazpost', parseKazpost({ ...summary, trackid: number }, days, number)).events!.map(event => event.time);
+    };
+    expect(times('ZZ000000028DE')).toEqual(['2026-12-03T10:09:00+05:00', '2026-11-06T03:01:00+01:00', '2026-11-06T03:00:00+01:00', '2026-11-05T10:33:00+01:00']);
+    expect(times(INBOUND).at(-1)).toBe('2026-11-05T10:33:00+08:00');
+  });
+
   it('cancels a corrected scan, keeps a scan listed twice once, and keeps a code nothing words for review', async () => {
     const result = await carrier(serve('in-transit')).track({ number: IN_TRANSIT });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Прибыло в центр сортировки',

@@ -14,7 +14,7 @@ import { runSteps } from '../runner/index.js';
 import { withReturnStates } from '../status/returnState.js';
 import type { StepRecorder } from '../telemetry/index.js';
 import { carrierHomeZone, dateLocalClocks } from '../../places/clocks.js';
-import { restoreLostLetters } from '../../places/index.js';
+import { nameExchangeOffices, restoreLostLetters } from '../../places/index.js';
 import { readPartnerPreAdvice } from '../../places/preAdvice.js';
 import type { CarrierAdapter, KnownEstimate, TrackingInput } from './index.js';
 
@@ -33,14 +33,14 @@ export interface AdapterLookup {
 
 /**
  * An adapter answer as it leaves the package: normalized, scans copied from USPS worded as its labels,
- * scans the carrier plans held back until they are due, lost letters restored, local clocks dated, repeats and USPS's reworded rounds read once, the hours a courier's round names or the day it books in a scan's words as the expected delivery, late registrations
+ * scans the carrier plans held back until they are due, lost letters restored, local clocks dated, offices of exchange named by their town, repeats and USPS's reworded rounds and transit steps read once, the hours a courier's round names or the day it books in a scan's words as the expected delivery, late registrations
  * and an unstaged newest scan read as no step back, a USPS partner's rows written ahead of the
  * parcel read as its pre-advice, and the scans of a return under way marked.
  */
 export function finishAdapterAnswer(carrier: string, result: unknown, plannedScans = false): CarrierResult {
   const answer = withUspsLabels(normalizeCarrierResult(result));
-  return withReturnStates(readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutPlacelessCopies(withoutRepeatedScans(readBookedDay(readRoundHours(readUspsRounds(dateLocalClocks(carrier,
-    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now()))))))))));
+  return withReturnStates(readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutPlacelessCopies(withoutRepeatedScans(readBookedDay(readRoundHours(readUspsRounds(nameExchangeOffices(dateLocalClocks(carrier,
+    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now())))))))))));
 }
 
 /**

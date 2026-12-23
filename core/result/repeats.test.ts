@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../catalog/eventIdentity.js';
 import type { AdapterRegistry } from '../adapter/index.js';
 import { trackCarrier } from '../adapter/track.js';
 import { UniversalTracker } from '../../providers/universal.js';
@@ -72,6 +73,37 @@ describe('withoutRepeatedScans', () => {
       scan('2030-01-07T07:00:10Z', '.'), scan('2030-01-07T07:00:10Z', '...'),
     ];
     expect(withoutRepeatedScans(result(events)).events).toEqual([events[0], events[2], events[4], events[5], events[6], events[7]]);
+  });
+
+  it("reads iMile's sentence under two headings once, and takes over the row stored under another", () => {
+    const row = (heading: string, station = 'Sample Center', at = '2026-01-02T10:00:00Z') =>
+      ({ time: at, stage: 'in_transit', description: `${heading}, Your order has been shipped from 【${station}】.` });
+    expect(withoutRepeatedScans({ events: [row('Delivery'), row('In Transit')] } as CarrierResult).events).toHaveLength(1);
+    expect(withoutRepeatedScans({ events: [row('Delivery'), row('In Transit', 'Other Center')] } as CarrierResult).events).toHaveLength(2);
+    const scan = (description: string) => ({ stage: 'in_transit', description, location: '', providerCode: '' });
+    for (const carrier of ['jrt', 'topyou', 'unknown']) {
+      const matches = sameInstantIdentityPolicy(carrier, { supportsScanMatching: true })?.matches;
+      expect(matches?.(scan(row('Delivery').description), scan(row('In Transit').description)), carrier).toBe(true);
+      expect(matches?.(scan(row('Delivery').description), scan(row('In Transit', 'Other Center').description)), carrier).toBe(false);
+      expect(matches?.(scan(row('Delivery').description), scan('Delivery, Your order has arrived at 【Sample Center】')), carrier).toBe(false);
+    }
+  });
+
+  it("reads Hermes's sort at a hub, recorded in two sentences at one second, once", () => {
+    const at = '2030-01-10T02:30:10Z', place = { location: 'LC, Sampleville, DE' };
+    const pair = [scan(at, 'SHIPMENT PROCESSED', 'in_transit', place), scan(at, 'PROCESSED AT HUB', 'in_transit', { ...place, provider_code: 'HUB' })];
+    const received = scan('2030-01-10T02:30:50Z', 'SHIPMENT RECEIVED', 'in_transit', place);
+    for (const events of [pair, [...pair].reverse()]) {
+      expect(withoutRepeatedScans(result(events), { distinguishCodes: true })).toMatchObject({ last_status_text: 'PROCESSED AT HUB',
+        events: [{ description: 'PROCESSED AT HUB', provider_code: 'HUB' }] });
+      expect(withoutRepeatedScans(result([received, ...events]))).toMatchObject({ last_status_text: 'SHIPMENT RECEIVED',
+        events: [{ description: 'SHIPMENT RECEIVED' }, { description: 'PROCESSED AT HUB' }] });
+    }
+    // Another hub, another time, or the second sentence alone is a scan of its own.
+    for (const other of [scan(at, 'Shipment processed', 'in_transit', { location: 'LC, Example Town, DE' }), scan('2030-01-10T02:40:10Z', 'Shipment processed', 'in_transit', place)]) {
+      expect(withoutRepeatedScans(result([other, pair[1]!])).events).toHaveLength(2);
+    }
+    expect(withoutRepeatedScans(result([pair[0]!, received])).events).toHaveLength(2);
   });
 
   it("reads every adapter's and provider's answer so", async () => {

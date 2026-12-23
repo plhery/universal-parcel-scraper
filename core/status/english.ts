@@ -26,6 +26,35 @@ export interface StatusWordings {
   readonly unstaged: (wording: string) => boolean;
 }
 
+// A row in Chinese then in English, after a space, a slash, a comma or another stop, or in brackets: "航班落地，拆板中 Flight
+// landing, dismantling board in progress", "航班已起飞（The flight has taken off）", in 【】 only a sentence with its full stop, as
+// those name places; or in English then in Chinese, after a slash or in brackets: "Flight dispatched（航班已飞）".
+const CHINESE_FIRST = /^[^a-z]*\p{Script=Han}[^a-z]*?(?:\s*[/,，;；。！]\s*|\s*)(?:(?<![【（(［[“"])([a-z][^\p{Script=Han}]*)|（([a-z][^\p{Script=Han}]*?)）?|【([a-z][^\p{Script=Han}【】]*\.)】)$/iu;
+const ENGLISH_FIRST = /^([a-z][^\p{Script=Han}/]*?)\s*(?:\/\s*[^a-z]*\p{Script=Han}[^a-z]*|[(（][^a-z]*\p{Script=Han}[^a-z]*[)）])$/iu;
+const THREE_WORDS = /^[a-z]+(?:[^a-z]+[a-z]+){2}/i;
+const TWO_WORDS = /^[a-z]+[^a-z]+[a-z]+/i;
+// A town and its country after a Chinese row: "深圳集散中心 已收货, Sample Town, CN".
+const PLACE_END = /, ?[a-z]{2}$/i;
+const latinStops = (half: string): string => half.replace(/\s*，\s*/g, ', ').replace(/\s*：\s*/g, ': ').replace(/\s*（/g, ' (').replace(/）/g, ')');
+
+/**
+ * The English half of a row a line words in Chinese and in English, with Latin stops for its Chinese ones; undefined for
+ * any other. After Chinese it has three words at least, so a Chinese row naming a company ("货件信息已发送给 FedEx") stays
+ * whole.
+ */
+export function englishHalf(wording: string): string | undefined {
+  const trimmed = wording.trim();
+  const after = CHINESE_FIRST.exec(trimmed);
+  const half = (after?.[1] ?? after?.[2] ?? after?.[3] ?? ENGLISH_FIRST.exec(trimmed)?.[1])?.trim();
+  return half && (after ? THREE_WORDS : TWO_WORDS).test(half) && !PLACE_END.test(half) ? latinStops(half) : undefined;
+}
+
+/** The entries in both languages again, each under its English half with its stage, for a map to answer the half its adapter shows. */
+export const englishHalves = (entries: readonly WordedStatus[]): WordedStatus[] => entries.flatMap(({ wording, stage }) => {
+  const half = englishHalf(wording);
+  return half ? [{ wording: half, stage }] : [];
+});
+
 // One full stop at the end, not the last of an ellipsis.
 const CLOSING_STOP = /(?<!\.)\.$/;
 

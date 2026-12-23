@@ -244,6 +244,7 @@ describe('WanbExpress', () => {
     ]);
     // The app reviews stored wordings by the same map.
     expect(statusMap.stage(null, '【sample ds】 back to ds.')).toBe('failed_attempt');
+    expect(statusMap.stage(null, '【sample ds】 back at the delivery station.')).toBe('failed_attempt');
     expect(statusMap.stage('LastMileDeliveryReady', '【sample ds】shipment out for delivery.')).toBe('out_for_delivery');
     // Lines from before the run filed under the run's code stay in transit: iMile naming the delivery associate, and
     // Relay's route booked for the parcel, as Relay's own map reads its code `scheduled`.

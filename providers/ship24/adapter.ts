@@ -43,7 +43,7 @@ import { trackingPlace } from '../../places/trackingLocation.js';
 import { keepsZone } from '../../places/zones.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { brandCarrierForNumber, courierClocks, courierZone, universalCarrierHints } from '../shared/hints.js';
-import { localEvent, numberOf, place, result, type UniversalSource } from '../shared/result.js';
+import { localEvent, numberOf, place, result, type UniversalSource, withoutOwnPlace } from '../shared/result.js';
 import { ship24CourierCode } from './couriers.js';
 import { Ship24HttpClient } from './http.js';
 
@@ -828,7 +828,10 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const feed = feedOf(raw);
     const relayed = swissPostRelayZone(raw, journey);
     const clock = relayed && typeof raw.timestamp === 'string' ? raw.timestamp.replace(EXPLICIT_OFFSET_PATTERN, '') : feedClock(utcClock(raw), feed, raw);
-    const parsed = localEvent(clock, raw.status, raw.dispatch_code_id === 7 ? 'Delivered' : undefined);
+    // Some couriers' rows hold their own place after four dashes, which no wording rule reads.
+    const status = typeof raw.status === 'string' && raw.status.includes('----') && typeof raw.location === 'string'
+      ? withoutOwnPlace(raw.status, raw.location) : raw.status;
+    const parsed = localEvent(clock, status, raw.dispatch_code_id === 7 ? 'Delivered' : undefined);
     if (!parsed || planned(raw, parsed, now)) continue;
     const location = place(raw.location);
     if (location) parsed.location = location;

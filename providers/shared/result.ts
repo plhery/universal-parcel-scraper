@@ -22,7 +22,7 @@ import { PROGRESS } from '../../core/result/partial.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { isPostiAbroadLabel } from '../../carriers/posti/identity.js';
 import { isPostnordPlacelessName } from '../../carriers/postnord/identity.js';
-import { isChronopostService } from '../../carriers/chronopost/identity.js';
+import { isChronopostSender, isChronopostService } from '../../carriers/chronopost/identity.js';
 import { withoutSiteNumber as withoutCttSiteNumber } from '../../carriers/ctt/place.js';
 import { anPostWordingStage } from '../../carriers/an-post/status.js';
 import { relayedWordingStage } from './relayedWordings.js';
@@ -91,7 +91,7 @@ const NUMBER_TYPO = /^(?:you made a typo when entering|there is a mistake in) th
 // delivery photo, not a step. Nor does ParcelsApp's check of the number's length, returned as a row (`NUMBER_TYPO`).
 // Nor does Spring GDS's note that it emailed the recipient, "INFORMATION. INFORMED BY EMAIL", as ParcelsApp relays it.
 export function isNotice(description: string): boolean {
-  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|^photo available[.!]?$|^information\. informed by (?:e-?mail|sms)[.!]?$/i.test(description)
+  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^(?:data prevista de entrega|estimated delivery date)[.!]?$|^photo available[.!]?$|^information\. informed by (?:e-?mail|sms)[.!]?$/i.test(description)
     || DHL_BOOKED_OPTION.test(description) || NUMBER_TYPO.test(description);
 }
 
@@ -122,6 +122,13 @@ const DEPOT_PREFIX = /^(?:dalla sede operativa di|from the operational headquart
 const BRACKETED_POSTCODE = /\s*\[\s*([A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})\s*\]$/i;
 // China Post follows a town with its office's eight-digit code ("示例市 99999999"), which providers copy.
 const OFFICE_CODE = /(?<=\p{Script=Han})\s+\d{8}$/u;
+// Correios Brazil's sentence for where a step was made, "de Agência dos Correios, EXAMPLE TOWN - SP para Unidade de
+// Tratamento, …", which Ship24 gives as the place: the unit it left. "INTERFACE DO SISTEMA" books a label.
+const CORREIOS_UNIT = /^de ((?:Agência|Unidade) d(?:e|os) .+?|CHINA)(?: para .+)?$/;
+const CORREIOS_SYSTEM = /^de INTERFACE DO SISTEMA\b.*$/;
+// Chronopost's pickup point, given alone as a place with its street: "Point de retrait : EXAMPLE SHOP - 1 EXAMPLE STREET -
+// 00000 - EXAMPLE TOWN - FR", of which its town and country stay.
+const CHRONOPOST_POINT = /^Point de retrait : .+ - \d[\d -]{2,8}\d - ([^\d]+ - [A-Z]{2})$/;
 // Correios Brazil labels a unit abroad with "País", which providers translate: "Country, CHILE".
 const COUNTRY_LABEL = /^(?:country|pa[ií]s)\s*[,:-]\s*/i;
 // China Post's feed, which providers relay, can give a scan's status where its place belongs,
@@ -236,7 +243,7 @@ function offsetPlace(location: string): string | undefined {
 
 /**
  * The place a provider reports for a scan, without the words before a depot's
- * town, the number and kind CTT writes before a site's name, a "Country" label or a status given before the place, unless it is a
+ * town or a Correios unit, the number and kind CTT writes before a site's name, a "Country" label or a status given before the place, unless it is a
  * label or placeholder ("--") that names no place, a status title ending with
  * the country it concerns (`COUNTRY_TITLE`) or Posti's "abroad" label. A
  * postcode given alone is the country its code names, if any, and one given
@@ -247,7 +254,8 @@ function offsetPlace(location: string): string | undefined {
  * and a country a feed added goes (`withoutAddedCountry`).
  */
 export function place(value: unknown): string {
-  const read = withoutRepeatedParts(withoutCttSiteNumber(text(value).slice(0, 200)).replace(DEPOT_PREFIX, '').replace(BRACKETED_POSTCODE, ', $1').replace(OFFICE_CODE, '').replace(COUNTRY_LABEL, ''));
+  const read = withoutRepeatedParts(withoutCttSiteNumber(text(value).slice(0, 200)).replace(DEPOT_PREFIX, '').replace(BRACKETED_POSTCODE, ', $1').replace(OFFICE_CODE, '').replace(COUNTRY_LABEL, '')
+    .replace(CORREIOS_UNIT, '$1').replace(CORREIOS_SYSTEM, '').replace(CHRONOPOST_POINT, '$1'));
   const location = statusPlace(read) ?? offsetPlace(read) ?? usFacilityPlace(read) ?? postcodeCountry(read)
     ?? withoutAddedCountry(withoutPostcodeAfterCountry(read));
   return /[\p{L}\p{N}]/u.test(location) && !NOT_PLACES.test(location) && !COUNTRY_TITLE.test(location) && !isPostiAbroadLabel(location)
@@ -276,13 +284,21 @@ export function trailingPlace(description: string): { wording: string; place: st
   return match && named ? { wording: match[1]!, place: named } : undefined;
 }
 
+const namedWords = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
 /**
  * A wording that repeats its own location after a comma, as ParcelsApp's copies of USPS's scans do
- * ("Departed USPS Facility, EXAMPLE CITY, KY 12345" at "EXAMPLE CITY, KY 12345"): the wording before
+ * ("Departed USPS Facility, EXAMPLE CITY, KY 12345" at "EXAMPLE CITY, KY 12345"), or after four dashes, as Ship24's
+ * copies of GLS's in Poland do ("The parcel has been delivered.----Poland Sample Town"): the wording before
  * it, or the description as given.
  */
 export function withoutOwnPlace(description: string, location: string): string {
   const wording = description.replace(/\s+/g, ' ').trim();
+  const dashed = /^(.*?\S) ?-{4} ?([^-].*)$/.exec(wording);
+  if (dashed) {
+    const placed = new Set(namedWords(location));
+    return namedWords(dashed[2]!).every((word) => placed.has(word)) ? dashed[1]! : description;
+  }
   const tail = `, ${location.replace(/\s+/g, ' ').trim()}`;
   if (tail.length < 3 || wording.length <= tail.length || wording.slice(-tail.length).toLowerCase() !== tail.toLowerCase()) return description;
   return wording.slice(0, -tail.length).trim() || description;
@@ -662,12 +678,12 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^received information about a package intended to be sent[.!]?$/i.test(value)) return 'registered';
   if (/^(?:(?:[^,]{0,60})?,\s*-\s*)?the item has been received for shipping[.!]?$/i.test(value)) return 'accepted';
   if (/^(?:[^,]{0,60})?,\s*-\s*the item has been shipped[.!]?$/i.test(value)) return 'in_transit';
-  // A Chinese consolidator's steps, as ParcelsApp relays its codes or their English: the first mile waiting for its
+  // A Chinese consolidator's steps, as ParcelsApp relays its codes, results show them (`ALIBABA_KEYS`) or its English says them: the first mile waiting for its
   // collection, collected, and signed for at the consolidator's centre; the centre weighing the parcel and sending it
   // out to the line, which takes it in and moves it on its main line.
-  if (/^head_wait_pickup$/i.test(value)) return 'registered';
+  if (/^(?:head_wait_pickup|waiting for pickup from the supplier)$/i.test(value)) return 'registered';
   if (/^head_pickup$/i.test(value)) return 'accepted';
-  if (/^(?:head_sign|center_dispatch|center dispatch|center check weight|operation center weighing|center_outbound_success|line_receive_success|line delivery main line success)$/i.test(value)) return 'in_transit';
+  if (/^(?:head_sign|center_dispatch|center dispatch|center check weight|operation center weighing|center_outbound_success|sent out from the center|line_receive_success|received by the shipping line|line delivery main line success)$/i.test(value)) return 'in_transit';
   // A line's customs clearance begun and its flight landed, in its Chinese, as ParcelsApp relays them beside its English.
   if (/^清关开始$/u.test(value)) return 'customs';
   if (/^航班到达$/u.test(value)) return 'in_transit';
@@ -1555,16 +1571,20 @@ const WORDING_KEY = (value: string) => value.trim().replace(/\s+/g, ' ').replace
 // that recorded the step, in capitals, or nothing, then ", - " and the step ("TOKYO INT BAG, - the item has been shipped").
 const OFFICE_AHEAD = /^([A-Z0-9][A-Z0-9 .()/&'-]{0,59})?\s*,\s*-\s+(?=\S)/;
 
-/** Israel Post's step and the office ahead of it, empty where it leaves none, in a relayed wording; undefined for any other. */
+// Cainiao's steps at a sorting centre in China, as Ship24 and Postal Ninja relay them, with the centre's town in brackets
+// ahead: "[Example Town] Departed from sorting center". Cainiao's own adapter reads the town as the place.
+const TOWN_AHEAD = /^\[(\p{Lu}[\p{L} '’]{1,59})\]\s*(?=(?:(?:Processing|Inbound processing|Processing delay|Arrived) (?:at|in)|Departed from|Package not accepted by) (?:the )?sorting cent(?:er|re)[.!]?$)/u;
+
+/** The office or town ahead of a relayed step, Israel Post's or Cainiao's, empty where it leaves none, and the step; undefined for any other wording. */
 export function officeAhead(description: string): { office: string; step: string } | undefined {
-  const ahead = OFFICE_AHEAD.exec(description);
+  const ahead = OFFICE_AHEAD.exec(description) ?? TOWN_AHEAD.exec(description);
   if (!ahead) return undefined;
   const step = description.slice(ahead[0].length);
   return { office: ahead[1]?.trim() ?? '', step: step.charAt(0).toUpperCase() + step.slice(1) };
 }
 
 /**
- * Israel Post's office ahead of its step, or the empty place it leaves there, out of the wording: the office becomes the
+ * The office or town ahead of a step (`officeAhead`), or the empty place left there, out of the wording: it becomes the
  * location of a scan that has none, and the wording as it came stays beside it. The stage was read with it.
  */
 function withoutOfficeAhead(value: CarrierEvent): CarrierEvent {
@@ -1575,11 +1595,14 @@ function withoutOfficeAhead(value: CarrierEvent): CarrierEvent {
     ...(ahead.office && !value.location ? { location: ahead.office } : {}) };
 }
 
-/** A location that only repeats the scan's wording, as 17TRACK relays a customs step of Juxi Express's, names no place. */
+/**
+ * A location that only repeats the scan's wording, as 17TRACK relays a customs step of Juxi Express's, names no place, nor
+ * does the sender Chronopost's preparation scan is filed under.
+ */
 function withoutWordingAsPlace(value: CarrierEvent): CarrierEvent {
   if (!value.location) return value;
-  const location = WORDING_KEY(value.location);
-  if (![value.description, value.original_description].some((wording) => wording && WORDING_KEY(wording) === location)) return value;
+  const { location } = value;
+  if (![value.description, value.original_description].some((wording) => wording && (WORDING_KEY(wording) === WORDING_KEY(location) || isChronopostSender(wording, location)))) return value;
   const unplaced = { ...value };
   delete unplaced.location;
   return unplaced;

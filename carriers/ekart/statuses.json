@@ -171,12 +171,28 @@
       "note": "Prose at the end of a day out for delivery; another round followed the next morning. Any 'Unsuccessful' line but a pickup's reads so."
     },
     {
+      "wording": "Unable to attempt delivery due to operational issues",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-10",
+      "note": "The same row as results show it."
+    },
+    {
       "wording": "Unsuccessful Undelivered. (Rescheduled to: 2026-11-11)",
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
       "note": "Prose after a round out for delivery, with the next day's date."
+    },
+    {
+      "wording": "Not delivered. (Rescheduled to: 2026-11-11)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-10",
+      "note": "The same row as results show it."
     },
     {
       "code": "ShipmentUndeliveredAttempted",
@@ -217,6 +233,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-11",
       "note": "Prose after rounds that did not deliver, with the reason after the colon: the parcel is marked to return to the seller, as ShipmentRtoConfirmed, and later scans are on the return leg."
+    },
+    {
+      "wording": "Return to the seller: order refused",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-11",
+      "note": "The same row as results show it."
     },
     {
       "code": "RtoExpected",

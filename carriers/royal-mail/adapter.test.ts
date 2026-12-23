@@ -583,6 +583,15 @@ describe('Royal Mail structured response', () => {
     ]);
   });
 
+  it("follows the half of a Canadian postcode with the country, on an item bound for Canada alone", () => {
+    const place = (destinationCountryCode: string) => parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory: 'In Transit', statusDescription: '**In Transit**', destinationCountryCode },
+      events: [{ eventCode: 'EVGID', eventName: '**Arrived at Delivery Office**', eventDateTime: '2026-01-09T12:59:00+00:00', locationName: 'A1A' }],
+    } }, DELIVERED_NUMBER).events?.[0]?.location;
+    expect([place('CA'), place('US')]).toEqual(['A1A, CA', 'A1A']);
+  });
+
   it('keeps scans of one instant in the carrier\'s order when it lists them oldest first', () => {
     const result = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER, summary: { statusDescription: 'In transit' },
       events: [
@@ -899,6 +908,21 @@ describe('Royal Mail structured response', () => {
       events: [{ eventCode: 'EVOAC', eventName: 'Item received at', eventDateTime: '2026-10-07T19:41:00+00:00', locationName: 'United States of America' }],
     } }, IN_TRANSIT_NUMBER);
     expect(summer.events?.[0]?.local_time).toBe('2026-10-07T14:41:00');
+  });
+
+  it("tells the arrival of mail from abroad once, as the centre's own receipt", () => {
+    const history = (...arrivals: [code: string, at: string, place: string][]) => parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'In transit', statusDescription: 'In transit', destinationCountryCode: 'GB' },
+      events: arrivals.map(([eventCode, eventDateTime, locationName]) => ({ eventCode, eventName: 'Item Received', eventDateTime, locationName })),
+    } }, IN_TRANSIT_NUMBER).events?.map(event => [event.provider_code, event.location, event.stage]);
+    expect(history(['EVDAV', '2026-11-02T12:00:06+00:00', 'Example International LC'], ['EVJOE', '2026-11-02T12:00:00+00:00', 'SAMPLE HWDC, United Kingdom']))
+      .toEqual([['EVDAV', 'Example International LC', 'in_transit']]);
+    expect(history(['EVJOE', '2026-11-02T12:00:02+00:00', 'SAMPLE HWDC, United Kingdom'], ['EVDAV', '2026-11-02T12:00:00+00:00', 'Example International LC']))
+      .toHaveLength(1);
+    // An hour apart, or abroad, they are two scans.
+    expect(history(['EVDAV', '2026-11-02T13:00:00+00:00', 'Example International LC'], ['EVJOE', '2026-11-02T12:00:00+00:00', 'SAMPLE HWDC, United Kingdom']))
+      .toHaveLength(2);
+    expect(history(['EVDAV', '2026-11-02T12:00:06+00:00', 'Example MC'], ['EVJOE', '2026-11-02T12:00:00+00:00', 'EXAMPLE EMS, South Africa'])).toHaveLength(2);
   });
 
   it('reads a receipt worded as an acceptance after the item moved as transit', () => {

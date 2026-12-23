@@ -60,6 +60,7 @@
     {"wording": "Arrived at GOFO Regional Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO, the last mile, taking the parcel in at its regional facility in the destination country."},
     {"wording": "Courier is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO's courier on the round."},
     {"wording": "Delivered by Hand to Recipient, PIN: No, Door NO: -. If you have any questions, please contact GOFO IT（www.gofo.com/it）", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO Italy's delivery by hand, with its note that no PIN or door number was used and its contact line."},
+    {"wording": "Delivered by Hand to Recipient.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The same row as results show it, without GOFO's note and contact line."},
     {"wording": "Preparing for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO's depot preparing the parcel before the courier's round."}
   ]
 }

@@ -111,6 +111,11 @@ describe('Boxtal HTTP adapter', () => {
   it('takes the name of a Chronopost service for no place', () => {
     const located = (localization: string) => parseBoxtal(line((row) => { row.localization = localization; }), REFERENCE).events![0]!.location;
     expect([located('Web Services'), located('CHRONOPOST NETWORKS'), located('Relais Exemple')]).toEqual([undefined, undefined, 'Relais Exemple']);
+    // Nor is the sender Chronopost files its preparation scan under.
+    const preparation = parseBoxtal(line((row) => {
+      row.message = "Colis en cours de préparation chez l'expéditeur"; row.description = null; row.localization = 'EXAMPLE SHOP SARL';
+    }), REFERENCE).events![0]!;
+    expect(preparation).not.toHaveProperty('location');
   });
 
   it('hands off only one parcel whose carrier link names its number', () => {

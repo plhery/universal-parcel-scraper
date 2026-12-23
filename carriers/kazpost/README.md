@@ -34,7 +34,9 @@ Tracks Kazpost items through the tracking API its page on post.kz reads.
 - A scan's date and time are the office's wall clock, with no zone, so the clocks stay
   `local_time`.
 - Abroad, a scan names the foreign post, "VPS", as its office and town, so it has no place. Its
-  clock is the foreign office's, the time that post gives the same scan. A scan of or in the destination
+  clock is the foreign office's, the time that post gives the same scan. The acceptance, the arrival at the
+  office of exchange and the dispatch of an item to Kazakhstan are on the clock of the country that numbered it,
+  as the last two letters of its number say. A scan of or in the destination
   country ("…страны назначения") is read on the destination's clock, and the scans after it too. In the
   United States the delivery office's scans (the parcel's arrival there, the round, a failed attempt, the wait
   for collection and the delivery) are on the clock of the state the receiver's ZIP code gives.

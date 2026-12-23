@@ -16,8 +16,43 @@ const text = (value: unknown): string => typeof value === 'string' ? value.trim(
 export const comparablePlace = (value: unknown): string =>
   text(value).normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** A wording as two copies of one scan are compared: case, spacing and a closing full stop aside. */
-const sentence = (value: unknown): string => text(value).replace(/[\s.。]+$/, '');
+// The step a line writes before iMile's sentence, and writes anew as the parcel moves on: "In Transit, Your order has been
+// shipped from 【…】." reads "Delivery, Your order has been shipped from 【…】." once the station has the parcel.
+const IMILE_HEADING = /^\s*(?:received|in transit|delivery|delivered)\s*,\s*(?=(?:【[^】]*】\s*)?your order has\b)/i;
+
+/** A wording as two copies of one scan are compared: case, spacing, a closing full stop and the heading of iMile's sentence aside. */
+const sentence = (value: unknown): string => text(value).replace(IMILE_HEADING, '').replace(/[\s.。]+$/, '');
+
+/** Whether two scans are iMile's one sentence at one place, each under a heading. */
+export function sameImileSentence(left: Pick<CarrierEvent, 'description' | 'location'>, right: Pick<CarrierEvent, 'description' | 'location'>): boolean {
+  return [left, right].every((scan) => IMILE_HEADING.test(scan.description ?? ''))
+    && sentence(left.description) === sentence(right.description) && comparablePlace(left.location) === comparablePlace(right.location);
+}
+
+// Hermes in Germany records a hub's sort in two sentences at one second, as the lines that relay it list them. Its own
+// tracking has one scan of it.
+const AT_HUB = 'processed at hub', AT_HUB_AGAIN = 'shipment processed';
+const AT_HUB_MS = 1000;
+
+/** An answer that reads Hermes's sort at a hub once, in the sentence that names the hub. */
+function withoutHubRepeats(result: CarrierResult): CarrierResult {
+  const events: unknown[] = Array.isArray(result.events) ? result.events : [];
+  const scans = events.map((event, index) => ({ index, wording: isRecord(event) ? sentence(event.description) : '' }));
+  const hubs = scans.filter(({ wording }) => wording === AT_HUB), again = scans.filter(({ wording }) => wording === AT_HUB_AGAIN);
+  if (!hubs.length || !again.length) return result;
+  const at = clocks(events), listed = events as CarrierEvent[];
+  const twin = new Map(again.flatMap(({ index }) => {
+    const hub = hubs.find((scan) => at[index] !== null && at[scan.index] !== null && Math.abs(at[scan.index]! - at[index]!) <= AT_HUB_MS
+      && comparablePlace(listed[scan.index]!.location) === comparablePlace(listed[index]!.location));
+    return hub ? [[index, hub.index] as const] : [];
+  }));
+  if (!twin.size) return result;
+  const kept = listed.filter((_, index) => !twin.has(index));
+  // The headline's words are still a scan's.
+  const headline = kept.some(({ description }) => description === result.last_status_text) ? undefined
+    : [...twin].find(([index]) => listed[index]!.description === result.last_status_text)?.[1];
+  return { ...result, ...(headline === undefined ? {} : { last_status_text: listed[headline]!.description! }), events: kept };
+}
 
 /**
  * A scan with an earlier scan's wording, place and stage, at most ten minutes after it, is left
@@ -25,9 +60,10 @@ const sentence = (value: unknown): string => text(value).replace(/[\s.。]+$/, '
  * each of a carrier's systems, one of them with a closing full stop, is one step. A scan of
  * another stage between them keeps the repeat, as a second round after a failed attempt.
  * Provider results distinguish milestone codes, while a direct carrier can record a single step
- * under several internal codes.
+ * under several internal codes. Hermes's two sentences for a hub's sort are one scan too.
  */
-export function withoutRepeatedScans(result: CarrierResult, { distinguishCodes = false } = {}): CarrierResult {
+export function withoutRepeatedScans(answer: CarrierResult, { distinguishCodes = false } = {}): CarrierResult {
+  const result = withoutHubRepeats(answer);
   const events: unknown[] = Array.isArray(result.events) ? result.events : [];
   if (events.length < 2) return result;
   const at = clocks(events);

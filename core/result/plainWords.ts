@@ -1,5 +1,6 @@
 /** A carrier's words as plain text: some feeds hand on the HTML their web page shows, tags and entities included. */
 import { isRecord } from '../types.js';
+import { statusKeyWords } from './statusKeys.js';
 
 const NAMED: Readonly<Record<string, string>> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
@@ -30,7 +31,8 @@ const CUT_LINK = /<a\s+[a-z][\w:-]*\s*=\s*(?:"[^"]*|'[^']*)$/i;
 // Links the words announce and the page shows elsewhere, as DHL writes them and other carriers copy them: the destination
 // post's tracker in brackets, and the delivering partner's, which its feed gives in a field of its own.
 const DHL_TRACKER = /\s*\(homepage \/ online shipment tracking:[^()]*\)/gi;
-const ANNOUNCED = /(?<=\S)(?:\s+You can check the delivery status here:|(?:\s+\.(?=Please))?\s*Please find more information here\.?)\s*$/i;
+const ANNOUNCED = new RegExp(String.raw`(?<=\S)(?:\s+You can check the delivery status here:|(?:\s+\.(?=Please))?\s*Please find more information here\.?`
+  + String.raw`|\s+For further information on customs clearance, please go to\s*\.?)\s*$`, 'i');
 // The marks DHL's template leaves around a flight's number: "departed on flight %LH1348%".
 const TEMPLATE_FLIGHT = /%([A-Z\d]{2}\d{1,4})%/g;
 
@@ -48,15 +50,80 @@ const EMPTY_RECIPIENT = /\s*La persona que recibió el envío\s*【\s*】\s*\.?(
 const LOST_CHARACTER = /(\b(?:flight et[ad]|the flight has departed) [a-z]{3,9})[?？] ?(?=\d{1,2}\b)/gi;
 // BUFFALO's record of a corrected delivery address, the old and the new one in braces.
 const CORRECTED = /^(Client Correct the Information)\s*[:：].*$/is;
+// The support line GOFO appends to a scan and its own page removes, in English or Spanish, or with its site in Europe.
+// Copies cut its telephone short or lose it with the email address.
+const CONTACT = String.raw`(?:\+?\(?\d[\d ().-]*\d|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)`;
+export const GOFO_SUPPORT_LINE = new RegExp(String.raw`(?<=\S)\s*(?:For delivery issues (?:&|and) tracking support, contact GOFO(?: at)?|`
+  + String.raw`Para problemas de entrega y soporte de seguimiento, comun[ií]quese con GOFO(?: al)?|`
+  + String.raw`If you have any questions, please contact GOFO(?: [A-Z]{2})? ?[（(]www\.gofo\.com/[a-z]{2}[)）])(?: ${CONTACT}(?:,? (?:or|and|o|y) ${CONTACT})*)?[\s+().-]*$`, 'iu');
+// GOFO's German sentence about its hotline, without the number: the way it was delivered comes before it in brackets.
+const GERMAN_HOTLINE = /(?<=\S)\s*Bei Problemen oder Beschwerden (?:wenden Sie sich bitte an unsere Kundenservice-Hotline unter|rufen Sie bitte unsere Hotline an)\s*\.?\s*$/i;
+const GERMAN_METHOD = /\b(Die Zustellart ist) 【([^【】]{1,60})】\s*\./i;
+// InPost's farewell after "Delivered.", which copies can follow with the locker.
+const FAREWELL = /(?<=[^\s.,])[.,]*\s*The journey of the parcel from the Sender to the Recipient has ended,.*?(?=$|\s\S+【)/is;
+// The number of a list iMile leaves ahead of a center's name: "【1) Example Center】Arrived.".
+const LIST_NUMBER = /(?<=^|[【\s])\d{1,2}\) (?=\p{Lu}[\p{L} .'-]{0,40} Center(?:$|[】.,]))/giu;
+// Sentences whose office, day or carrier is missing, as Royal Mail's in the lines that copy them, and an American
+// hub's and a Uruguayan depot's receipts without who gave it.
+const CUT_ENDING = /(?<=^(?:Due to be delivered today|Delivered|Accepted)) (?:by|at|on)$|(?<=^(?:Arrival|Redirected|In Transit - Shipment is forwarded)) to$/;
+const NO_GIVER = /(?<=^Parcel received )by (?=in [A-Z]{3}\d{2}\b)|(?<=^Tu paquete fue recibido )por (?=en: \S)/;
+// 17FEIA's and DTDC's rows with their own clock written again after the words, and DTDC's way between a hub and itself.
+const OWN_CLOCK = /(?:(?<=^(?:Export cleared & released|Arrived at customs clearance)\.|^Shipment is out for Delivery)|(?<=^Pick up done) on) \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+const ONE_HUB = /^(On its way) between (\S.*) and \2$/;
+// A wording given twice, as ParcelsApp joins a status and its scan: "In transit. In transit", "Delivered, DELIVERED".
+const SAID_TWICE = /^(\p{L}[^.,]{3,60})\. \1$|^(delivered), \2$/iu;
+// The mark of a footnote on the carrier's page, and 17TRACK's of the clock a flight is on, at the end of the words.
+const PAGE_MARK = /(?<=\S)\s*(?:\(\*\)|\[Local time\])$/i;
+// CTT Express's titles, and Posti's, glued to the sentence after them in the lines that copy them, and CTT Express's own
+// sentences without a space between: "Reparto fallido,Lo sentimos.No hemos podido…".
+const GLUED_TITLE = /^(Manifestado|Delegación de tránsito|En reparto|Pendiente de recepción en CTT Express|Enviado|Entregado|Reparto fallido|Incidencia en el reparto|The item is in (?:sorting|transport)),(?=[A-Z])/;
+const GLUED_SENTENCE = /(?<=\bLo sentimos|\btu envío)\.(?=(?:No|Te) )/g;
+// China Post's labels as Track123 gives them, with their English in the brackets of the place, at times cut short, after the
+// country abroad or ahead of the town: "邮件到达处理中心【GB Arriyal at Processin】", "出口清关完成【Customs Clearance Completed【深圳】】".
+const ENGLISH_ECHO = /^(邮件(?:到达|离开)处理中心|(?:出口|目的国)清关完成)【(?:([A-Z]{2}) )?(?:Arri[vy]al at Processin(?:g Center)?|Departure from Proc|(?:(?:Export|Import) )?Customs Clearance Completed)(【[^【】]+】)?】$/;
+// JD's sentences as ParcelsApp gives them, cut from the first 【 to the last 】: the site left and the next one, the place of
+// the delivery, the one who collected, and on the long haul the town passed and the stop the distance is to, as the whole
+// sentence of other copies shows ("当前位于【…】，距离下一站【…】123KM"). The telephone is cut or masked with its label left.
+const JD_PARCEL = '您的(?:生鲜|医药冷链)?快件已';
+const JD_CUT: ReadonlyArray<readonly [RegExp, string]> = [
+  [new RegExp(`^(${JD_PARCEL}离开)的路上$`, 'u'), '$1'],
+  [new RegExp(`^(${JD_PARCEL}送达)至$`, 'u'), '$1'],
+  [new RegExp(`^(${JD_PARCEL})由(?=揽收完成$)`, 'u'), '$1'],
+  [/^(正在长途运输中，)当前位于(?=\d+KM。?$)/u, '$1距离下一站'],
+  [/^(京东快递已收取件.*！)如有疑问请随时拨打$/su, '$1'],
+  [/(?<=！）)您也可以随时拨打$/u, ''],
+];
+const MASKED_PHONE = /(?:[，,]?\s*(?:联系|快递员|营业部)?电话[：:]\s*\*{6,}\s*)+(?=([\p{L}\d])?)/gu;
+// The notes of North Macedonia's post, which its service writes in seven-bit letters: a symbol stands for each č, š and ḱ.
+const SEVEN_BIT_NOTE = /^(?:Pratkata (?:se prima|e stavena) .*|Pristignata vo Naizmeni.*|Za isporaka na \{alter|Ispora~ana)$/i;
+const SEVEN_BIT_LETTERS: Readonly<Record<string, string>> = { '~': 'č', '!': 'č', '{': 'š', '}': 'ḱ' };
+// What an empty field leaves at the end of a sentence: a comma, or a full stop apart from its word. An ellipsis stays.
+const BAD_ENDING = /(?<=[^\s.,])(?!\s*\.{3,}$)(?:[\s,.]*,[\s,.]*|\.?\s+\.[\s.]*)$/;
+// Lines' wordings with a letter wrong or cut off, or with a shorthand: iMile's delivery station, NZ Post's event code
+// left ahead of its sentence, and Ekart's label ahead of a round's outcome and its mark of a return.
+const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^Cleanrance agency picked$/, 'Clearance agency picked'],
+  [/^ustoms Clearance in Progress$/, 'Customs clearance in progress'],
+  [/^begin cleance$/, 'Customs clearance started'],
+  [/(?<=^(?:【[^【】]{1,60}】 ?)?)back to ds(?=\.?$)/i, 'Back at the delivery station'],
+  [/^(?:Hldfr8|Redel) item(?= has been )/i, 'Item'],
+  [/^Unsuccessful Undelivered(?=\. \(Rescheduled to: )/, 'Not delivered'],
+  [/^Unsuccessful (?=Unable to attempt delivery\b|Delivery attempt failed\b)/, ''],
+  [/^Marked RTO: ORDER_REJECT$/, 'Return to the seller: order refused'],
+  [/^(Departed from pro carrier hub)\. Departed from hub$/, '$1'],
+  [/(?<=\bRaison : \S[^.:]*\p{Ll})(?=Mesure : \S)/u, '. '],
+];
 
 /**
  * A carrier's words without HTML: entities read once, the tags that dress text taken out and a break read as a space.
  * Anything else in angle brackets is the carrier's own ("<Route Diversion>", or a country as "<BR>"), and so is an "&"
  * that opens no entity. A link the words only announce goes with its announcement, and so do a copy of the words, a clause
- * with nothing in it and the address a correction names.
+ * with nothing in it, a masked telephone, the address a correction names and what a line adds for its own sake: a support
+ * line, a farewell. A sentence cut in its middle keeps what it says, and ends with its last word or one full stop. A
+ * status key two systems send for words is read in words.
  */
 export function plainWords(text: string): string {
-  let words = text;
+  let words = statusKeyWords(text) ?? text;
   if (/[<&]/.test(text)) {
     const decoded = text.replace(ENTITY, character);
     const read = decoded.replace(TAG, (tag, closing: string, name: string, breaking?: string, attributes?: string, closed?: string) =>
@@ -65,9 +132,19 @@ export function plainWords(text: string): string {
     // A pickup point's lines stay lines.
     if (read !== text) words = read.replace(/[^\S\n]+/g, ' ').trim();
   }
-  return words.replace(DHL_TRACKER, '').replace(ANNOUNCED, '').replace(TEMPLATE_FLIGHT, '$1').replace(LOST_CHARACTER, '$1 ')
+  words = words.replace(DHL_TRACKER, '').replace(ANNOUNCED, '').replace(TEMPLATE_FLIGHT, '$1').replace(LOST_CHARACTER, '$1 ')
     .replace(COPY, '').replace(EMPTY_CLAUSE, '').replace(EMPTY_PICKUP, '$1 $2')
-    .replace(EMPTY_RECIPIENT, (_, next?: string) => (next ? ` ${next}` : '')).replace(CORRECTED, '$1');
+    .replace(EMPTY_RECIPIENT, (_, next?: string) => (next ? ` ${next}` : '')).replace(CORRECTED, '$1')
+    .replace(GOFO_SUPPORT_LINE, '').replace(GERMAN_HOTLINE, '').replace(GERMAN_METHOD, '$1 $2.')
+    .replace(FAREWELL, '.').replace(LIST_NUMBER, '').replace(CUT_ENDING, '').replace(NO_GIVER, '').replace(OWN_CLOCK, '')
+    .replace(ONE_HUB, '$1 within $2').replace(SAID_TWICE, '$1$2').replace(PAGE_MARK, '')
+    .replace(GLUED_TITLE, '$1. ').replace(GLUED_SENTENCE, '. ')
+    .replace(ENGLISH_ECHO, (_, label: string, country?: string, town?: string) => label + (town ?? (country ? `【${country}】` : '')));
+  words = JD_CUT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), words)
+    .replace(MASKED_PHONE, (_, next?: string) => (next ? '，' : ''));
+  if (SEVEN_BIT_NOTE.test(words)) words = words.replace(/[~!{}]/g, (symbol) => SEVEN_BIT_LETTERS[symbol]!);
+  words = words.replace(BAD_ENDING, (ending) => (ending.includes('.') ? '.' : ''));
+  return MISSPELT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), words);
 }
 
 const RESULT_WORDS = ['last_status_text', 'sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point', 'service_name'];

@@ -34,10 +34,11 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   // taken over by the row without it. So is one stored at the tracker's "Array", whatever stage
   // the map has given its wording since, a delivery stored without the clause naming who took it
   // or with it, and China Post's scan from the feed that keeps minutes, less than a minute from
-  // the other's.
+  // the other's. So is one stored under another code: the tracker can list a row under a code of
+  // its own first ("InTransit_Departure") and under the line's ("OIT") later.
   matches: (incoming, stored) => translated.matches!(incoming, stored)
     || matchesDroppedLocation(incoming, stored, (location) => !/\p{L}/u.test(location))
-    || listPlace(incoming, stored) || receiverCut(incoming, stored) || officeCoded(incoming, stored),
+    || listPlace(incoming, stored) || receiverCut(incoming, stored) || officeCoded(incoming, stored) || recoded(incoming, stored),
   matchWithinMinute: true,
 };
 
@@ -61,6 +62,12 @@ function officeCoded(incoming: SameInstantScan, stored: SameInstantScan): boolea
   return (sameWording(incoming.description, stored.description) || (scan !== undefined && scan === postScan(stored.description))
     || (!(chinese(incoming.description) && chinese(stored.description)) && sameWording(shown(incoming.description), shown(stored.description))))
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
+}
+
+function recoded(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  return Boolean(incoming.providerCode && stored.providerCode) && incoming.providerCode !== stored.providerCode
+    && incoming.stage === stored.stage && sameWording(incoming.description, stored.description)
+    && normalized(incoming.location) === normalized(stored.location);
 }
 
 function listPlace(incoming: SameInstantScan, stored: SameInstantScan): boolean {

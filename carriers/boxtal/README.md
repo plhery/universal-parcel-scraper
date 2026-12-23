@@ -28,7 +28,8 @@ deliver them under their own numbers. Its booking reference is tracked through i
   that stage, in the result and in the status map alike. Boxtal files Mondial Relay's choice of
   a substitute relay under C but its forcing under D, exception; the parcel goes on to that relay,
   as Mondial Relay's own tracking has it, so both read as in transit. The name of a Chronopost
-  service in place of a site ("Web Services", "CHRONOPOST NETWORKS") is no place.
+  service in place of a site ("Web Services", "CHRONOPOST NETWORKS") is no place, nor is the
+  sender on its preparation scan.
 - Letter R, returned, also marks the start of a return ("Colis en retour expéditeur"), which reads as an
   exception. In a booking of one parcel, the scans after a return's are the way back: a delivery there is
   the parcel returned to its sender.

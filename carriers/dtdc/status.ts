@@ -34,7 +34,7 @@ const STATUS_BY_WORDING = new Map([...STATUS].map(([label, status]) => [normaliz
 // The page names the hub a parcel reaches or leaves: "Arrived at DELHI", "Dispatched from MATHURA". Its remarks, lines
 // without a label, name a centre receiving the parcel on its way, "Received at DELHI Processing Centre" or "… Delivery
 // Centre", and the way between two hubs.
-const HUB_MOVEMENT = /^(?:arrived at|dispatched from) \S|^received at (?!origin\b)\S.* (?:processing|delivery) cent(?:re|er)$|^on its way between \S.* and \S/;
+const HUB_MOVEMENT = /^(?:arrived at|dispatched from) \S|^received at (?!origin\b)\S.* (?:processing|delivery) cent(?:re|er)$|^on its way (?:between \S.* and|within) \S/;
 
 // DTDC has the parcel at its first centre, under the label "Booked" when no collection was scanned before.
 const AT_ORIGIN = /^received at origin processing cent(?:re|er)$/;

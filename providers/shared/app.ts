@@ -1,5 +1,6 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
-import { matchesLocationEnrichment, matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
+import { matchesDroppedLocation, matchesLocationEnrichment, matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
+import { isChronopostSender } from '../../carriers/chronopost/identity.js';
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
 import { paackScan } from '../../carriers/paack/status.js';
 import { withoutYtoContacts, ytoRelayedWording } from '../../carriers/yto/wording.js';
@@ -38,7 +39,7 @@ function matchesTrailingPlace(incoming: SameInstantScan, stored: SameInstantScan
 }
 
 /**
- * A scan stored with its location repeated after its wording, before ParcelsApp's copy
+ * A scan stored with its location repeated after its wording, before ParcelsApp's or Ship24's copy
  * left it out there (`withoutOwnPlace`): the same wording at the same location.
  */
 function matchesOwnPlace(incoming: SameInstantScan, stored: SameInstantScan): boolean {
@@ -86,8 +87,8 @@ function matchesChronopostOffice(incoming: SameInstantScan, stored: SameInstantS
 }
 
 /**
- * An Israel Post line stored with its office, or the empty place it leaves, ahead of its step, before the providers'
- * copies took the office out (`officeAhead`): the same step at the location stored, or at that office where none was,
+ * An Israel Post line stored with its office, or the empty place it leaves, ahead of its step, or a Cainiao step stored
+ * with its town there, before the providers' copies took it out (`officeAhead`): the same step at the location stored, or at that office where none was,
  * with provider codes that agree.
  */
 function matchesOfficeAhead(incoming: SameInstantScan, stored: SameInstantScan): boolean {
@@ -134,11 +135,26 @@ function matchesPaackLabel(incoming: SameInstantScan, stored: SameInstantScan): 
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
+// The legs MailAmericas's page heads its scans with, as ParcelsApp writes them before the scan's own line.
+const MAILAMERICAS_LEG = /^(?:order created|origin warehouse|hub transit warehouse|in transit to destination country|arrived at destination country|destination customs|delivery (?:branch|office))\. (?=\S)/i;
+
+/**
+ * A MailAmericas scan stored from Cainiao's copy of it, without its leg ("Flight"), before the provider listed MailAmericas's
+ * own row ("In transit to destination country. Flight"): the same line after the leg, at the location stored or where none was.
+ */
+function matchesMailamericasLeg(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const line = incoming.description.trim().replace(MAILAMERICAS_LEG, '');
+  return line !== incoming.description.trim() && normalized(line) === normalized(stored.description)
+    && (!stored.location.trim() || normalized(incoming.location) === normalized(stored.location))
+    && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
+}
+
 const matchesCopy = (incoming: SameInstantScan, stored: SameInstantScan): boolean => matchesLocationEnrichment(incoming, stored)
-  || matchesRereadLocation(incoming, stored, place) || matchesChinaPostEnglish(incoming, stored)
+  || matchesRereadLocation(incoming, stored, place) || matchesDroppedLocation(incoming, stored, (label) => isChronopostSender(stored.description, label))
+  || matchesChinaPostEnglish(incoming, stored)
   || matchesTrailingPlace(incoming, stored) || matchesOwnPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
   || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored)
-  || matchesEcho(incoming, stored) || matchesPaackLabel(incoming, stored);
+  || matchesEcho(incoming, stored) || matchesPaackLabel(incoming, stored) || matchesMailamericasLeg(incoming, stored);
 
 /**
  * A scan stored without the courier's mobile number its words give, which the providers' copies once left out
@@ -158,8 +174,8 @@ function matchesWithoutMobiles(incoming: SameInstantScan, stored: SameInstantSca
 // depot's town, show a China Post label in English, take the place from after
 // its wording or drop the location it repeated there, give the courier's mobile
 // number a row was stored without, or leave out a YTO courier's contact, a Cainiao carrier's note or
-// the office ahead of an Israel Post line, or read once a row stored with
-// itself in brackets after it, or give a Paack label the wording of Paack's adapter.
+// the office ahead of an Israel Post line or a Cainiao step, or read once a row stored with
+// itself in brackets after it, or give a Paack label the wording of Paack's adapter, or head a MailAmericas scan with its leg.
 // A delivery stored as a bare "Delivered" takes the carrier's own words.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'unknown', storedSources: ['unknown'], requireProviderCode: false,

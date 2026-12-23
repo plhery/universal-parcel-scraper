@@ -196,6 +196,19 @@ describe('JCEX HTTP adapter', () => {
     expect(delivered('-track_signperson:OK').events![0]!.description).toBe('-track_signperson:OK');
   });
 
+  it('shows a row in Chinese and in English in English', () => {
+    const shown = (wording: string) => parseJcex(changed('delivered', (content) => {
+      content.trackDetails[0]!.eventDetailEn = wording;
+    }), NUMBER, READ).events![0]!.description;
+    expect(shown('货物已清关完成/Import customs clearance complete')).toBe('Import customs clearance complete');
+    expect(shown('通关放行，预计到港时间：4-23；Customs clearance, estimated arrival time：4-23')).toBe('Customs clearance, estimated arrival time: 4-23');
+    expect(shown('Flight arrived（航班已落地）')).toBe('Flight arrived');
+    expect(shown('Card transferring(卡转中)')).toBe('Transfer by truck');
+    // A place in brackets is no English half, and a row in Chinese alone stays.
+    expect(shown('邮件到达处理中心【Example International Mail Centre】')).toBe('邮件到达处理中心【Example International Mail Centre】');
+    expect(shown('站点收到货')).toBe('站点收到货');
+  });
+
   it('counts a delivered code only with wording that reads as a delivery, and other wording by what it reads', () => {
     const handover = parseJcex(changed('handed-over', (content) => {
       content.trackDetails.splice(1, 3);
@@ -289,19 +302,11 @@ describe('JCEX HTTP adapter', () => {
     // "TOWN;ST;POSTCODE;OFFSET": Illinois keeps -05:00 in April, hours after the receipt in China.
     const parsed = parseJcex(withLabel({ eventTime: '2026-04-10 15:30:47', timeZone: '+08:00', location: 'IL,US' },
       { eventTime: '2026-04-10 15:30:00', timeZone: '+08:00', location: ';IL;;-05:00' }), NUMBER, READ);
-    expect(labels(parsed.events!)).toEqual([
-      // A label that is not the state's keeps the wall clock, ordered on the state's clock after the receipt.
-      [null, '2026-04-10T15:30:47', null, 'IL, US'],
-      // The copy's place reads as a place: its state and the US.
-      ['2026-04-10T15:30:00-05:00', null, null, 'IL, US'],
-    ]);
+    // One scan: the row to the second stays, on the offset the copy writes and without the mark after its words.
+    expect(labels(parsed.events!)).toEqual([['2026-04-10T15:30:47-05:00', null, null, 'IL, US']]);
     const receipt = parsed.events!.findIndex((event) => event.description === 'Arrive at the delivery point');
-    expect(parsed.events!.findIndex((event) => event.description === 'Synthetic order created.;WC;')).toBeLessThan(receipt);
-    // Both rows are one moment on Illinois' clock, not the copy on Beijing's, which the receipt in China would lend it.
-    expect(labels(dateLocalClocks('jcex', parsed, READ).events!)).toEqual([
-      ['2026-04-10T15:30:47-05:00', '2026-04-10T15:30:47', 'place', 'IL, US'],
-      ['2026-04-10T15:30:00-05:00', null, null, 'IL, US'],
-    ]);
+    expect(parsed.events!.findIndex((event) => event.description === 'Synthetic order created.')).toBeLessThan(receipt);
+    expect(labels(dateLocalClocks('jcex', parsed, READ).events!)).toEqual([['2026-04-10T15:30:47-05:00', null, null, 'IL, US']]);
     // A state named before its country settles the label's offset too.
     expect(labels(parseJcex(withLabel({ eventTime: '2026-04-10 15:30:47', timeZone: '-05:00', location: 'IL,US' },
       { eventTime: '2026-04-10 15:30:00', timeZone: '-05:00', location: 'Example Town;IL;00000;-05:00' }), NUMBER, READ).events!)).toEqual([
@@ -309,20 +314,25 @@ describe('JCEX HTTP adapter', () => {
       ['2026-04-10T15:30:00-05:00', null, null, 'Example Town, IL, 00000, US'],
     ]);
     // An offset the state does not keep then, or a region no state is, dates nothing.
-    for (const [location, place] of [[';IL;;-06:00', 'IL, US'], [';IL;;+08:00', 'IL, US'], [';ZZ;;-05:00', 'ZZ, US']]) {
+    for (const [location, local, place] of [[';IL;;-06:00', '2026-04-10T15:30:47', 'IL, US'], [';IL;;+08:00', '2026-04-10T15:30:47', 'IL, US'],
+      [';ZZ;;-05:00', '2026-04-10T15:30:00', 'ZZ, US']]) {
       expect(labels(parseJcex(withLabel({ eventTime: '2026-04-10 15:30:47', timeZone: '+08:00', location: 'IL,US' },
         { eventTime: '2026-04-10 15:30:00', timeZone: '+08:00', location: location! }), NUMBER, READ).events!).at(-1), location)
-        .toEqual([null, '2026-04-10T15:30:00', null, place]);
+        .toEqual([null, local, null, place]);
     }
-    // In a state of two clocks, an offset either keeps dates the copy: East Tennessee's Eastern time, northwest Indiana's
+    // Listed again on Beijing's clock, the scan is still one, by its instant.
+    const instants = parseJcex(withLabel({ eventTime: '2026-04-11 04:30:00', timeZone: '+08:00', location: 'IL,US', platformEventCode: 'InTransit_Other' },
+      { eventTime: '2026-04-10 15:30:00', timeZone: '-05:00', location: ';IL;;-05:00', platformEventCode: 'InTransit_Other' }), NUMBER, READ);
+    expect(labels(instants.events!)).toHaveLength(1);
+    // In a state of two clocks, an offset either keeps dates the scan: East Tennessee's Eastern time, northwest Indiana's
     // Central, as well as each state's main clock. Mountain time is neither's.
-    for (const [location, time] of [[';TN;;-04:00', '2026-04-10T15:30:00-04:00'], ['Example Town;TN;;-04:00', '2026-04-10T15:30:00-04:00'],
-      [';TN;;-05:00', '2026-04-10T15:30:00-05:00'], [';IN;;-05:00', '2026-04-10T15:30:00-05:00'], [';IN;;-04:00', '2026-04-10T15:30:00-04:00'],
+    for (const [location, time] of [[';TN;;-04:00', '2026-04-10T15:30:47-04:00'], ['Example Town;TN;;-04:00', '2026-04-10T15:30:00-04:00'],
+      [';TN;;-05:00', '2026-04-10T15:30:47-05:00'], [';IN;;-05:00', '2026-04-10T15:30:47-05:00'], [';IN;;-04:00', '2026-04-10T15:30:47-04:00'],
       [';TN;;-06:00', null]]) {
       const state = location!.split(';')[1];
       const copy = parseJcex(withLabel({ eventTime: '2026-04-10 15:30:47', timeZone: '+08:00', location: `${state},US` },
         { eventTime: '2026-04-10 15:30:00', timeZone: '+08:00', location: location! }), NUMBER, READ).events!
-        .find((event) => event.description === 'Synthetic order created.;WC;');
+        .filter((event) => event.description === 'Synthetic order created.').at(-1);
       expect(copy?.time ?? null, location!).toBe(time);
     }
   });
@@ -688,6 +698,13 @@ describe('JCEX HTTP adapter', () => {
     expect(policy?.matches?.(partner, { ...partner, location: ';IL;;-06:00' })).toBe(true);
     expect(policy?.matches?.({ ...partner, location: 'Example Town, IL, US' }, { ...partner, location: 'Example Town;IL;;-05:00' })).toBe(true);
     expect(policy?.matches?.(partner, { ...partner, location: 'IL' })).toBe(true);
+    // So is one stored with the partner's mark after its words.
+    expect(policy?.matches?.(partner, { ...partner, description: 'Out for Delivery;WC;', location: ';IL;;-06:00' })).toBe(true);
+    // A row stored in both languages is the scan shown in English.
+    const flight = { stage: 'in_transit', description: 'Package in transit to destination country', location: 'CN', providerCode: 'InTransit_Other' };
+    expect(policy?.matches?.(flight, { ...flight, description: '航班已启运/Package in transit to destination country' })).toBe(true);
+    expect(policy?.matches?.({ ...flight, description: 'Customs clearance in progress' }, { ...flight, description: 'Customs held（清关中）' })).toBe(true);
+    expect(policy?.matches?.(flight, { ...flight, description: '航班已落地/Package arrived at destination country' })).toBe(false);
     // A row stored without its postcode takes the scan that shows it.
     expect(policy?.matches?.({ ...partner, location: 'EXAMPLE TOWN, IL, 00000' }, { ...partner, location: 'EXAMPLE TOWN, IL' })).toBe(true);
     expect(policy?.matches?.(partner, { ...partner, location: ';TN;;-06:00' })).toBe(false);
@@ -975,6 +992,11 @@ describe('JCEX status vocabulary', () => {
       expect(statusMap.stage(code, normalizeStatusWording(entry.wording))).toBe(entry.stage ?? undefined);
       expect(statusMapAnswer({ carrier: 'jcex', providerCode: code ?? '', description: entry.wording }))
         .toMatchObject(entry.stage ? { kind: 'mapped', stage: entry.stage } : { kind: 'intentional_gap' });
+    }
+    // The English shown for a row in both languages reads as the whole row.
+    for (const [providerCode, description, stage] of [['InfoReceived', 'COURIER DISPATCH INFORMATION RECEIVED', 'in_transit'], ['', 'Transfer by truck', 'in_transit'],
+      ['Delivered_Other', 'Delivered to warehouse, waiting to be scanned', 'in_transit'], ['', 'Under destuffing, waiting for pickup instructions.', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'jcex', providerCode, description }), description).toEqual({ kind: 'mapped', stage });
     }
     // The code decides, whatever the wording.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'InTransit_Other', description: 'Synthetic note' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

@@ -42,7 +42,7 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   when its own rule claims the number whole.
 - The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)"),
   and the line to Britain's booking row the flight's day ("预计安排2026-12-11 航班"); the adapter
-  shows each in English with its day.
+  shows each in English with its day. A row in Chinese and in English is shown in English.
 - On the line to Britain an air agent's English rows follow the warehouse's. Its pickup from the
   warehouse is in transit, since the warehouse has already received the parcel, and China's export
   clearance ("Domestic customs clearance") holds nothing. Its rows naming the booked flight's departure

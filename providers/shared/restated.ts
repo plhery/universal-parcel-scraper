@@ -1,5 +1,6 @@
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { ALIBABA_KEYS } from '../../core/result/statusKeys.js';
 import { languageStageStatus } from '../../core/status/language.js';
 import type { Stage } from '../../generated/catalog.js';
 import { yieldsToWording } from '../seventeentrack/status.js';
@@ -9,18 +10,13 @@ import { classifyEvent } from './result.js';
  * One step of Alibaba.com's feed under the words it comes in: its Chinese or its status key, and the English ParcelsApp
  * gives for it. ParcelsApp answers with one or the other from one lookup to the next, sometimes with both, and 17TRACK
  * relays the Chinese and the keys. An ellipsis in the Chinese is a value the English repeats in the same order.
- * CENTER_DISPATCH is not here: "Center dispatch" comes hours before it, for another step.
  */
 const ALIBABA_STEPS: readonly (readonly [relayed: string, english: string])[] = [
   ['下单成功，等待包裹全部到仓', 'Order successful, waiting for all packages to arrive at the warehouse'],
   ['揽收异常：经客户同意,更改收派时间', 'Pickup exception: the delivery time has been changed with customer approval.'],
   ['服务商回传面单', 'Carrier has returned the waybill'],
   ['包裹已出库，国际快递单号 …', 'The package has been dispatched from the warehouse, international express waybill number …'],
-  ['ARRIVAL_WAREHOUSE', 'Arrival Warehouse'],
-  ['LEAVE_WAREHOUSE', 'Leave warehouse'],
-  ['CENTER_ARRIVED', 'Center has arrived'],
-  ['CENTER_CHECK_WEIGHT', 'Center check weight'],
-  ['LINE_DELIVER_MAINLINE_SUCCESS', 'Line delivery main line success'],
+  ...Object.entries(ALIBABA_KEYS),
   ['航班起飞', 'Flight departure'],
   ['Flight take off', 'Flight departure'],
   ['航班到达', 'Flight arrival'],

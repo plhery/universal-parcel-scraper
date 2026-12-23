@@ -29,12 +29,16 @@ export const SHENGAO: HualeiTenant = {
   clock: shengaoClock, notice: (_code, wording) => isShengaoNotice(wording), ownNumber: /^SA\d{10}GJ$/,
 };
 
-/** The line drops a word of JFK's city: "Arrived at US NY York John F. Kennedy International Airport", at "York". */
-const placed = (result: CarrierResult): CarrierResult => ({
-  ...result,
-  ...(result.events ? { events: result.events.map((event) => (event.location === 'York' && /\bNY York\b/.test(event.description ?? '')
-    ? { ...event, location: 'New York, NY' } : event)) } : {}),
-});
+/**
+ * The line drops a word of JFK's city: "Arrived at US NY York John F. Kennedy International Airport", at "York", as are the
+ * parcel's rows after it, its clearance there.
+ */
+function placed(result: CarrierResult): CarrierResult {
+  const events = result.events ?? [];
+  // Newest first.
+  const landed = events.findIndex((event) => event.location === 'York' && /\bNY York\b/.test(event.description ?? ''));
+  return landed < 0 ? result : { ...result, events: events.map((event, index) => (index <= landed && event.location === 'York' ? { ...event, location: 'New York, NY' } : event)) };
+}
 
 /** What SHENGAO's rows need once read: GOFO's dated on its stations' clocks, and JFK's city. */
 export const shengaoRows = (result: CarrierResult): CarrierResult => placed(dateHualeiGofoRows(result));

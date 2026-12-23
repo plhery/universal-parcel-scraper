@@ -132,6 +132,17 @@ describe('Ship24 result parsing', () => {
     expect(result.events?.[1]?.location).toBe('EXAMPLE AIRPORT');
   });
 
+  it("leaves the scan's own place out of the words it follows after four dashes", () => {
+    const scan = (hour: number, status: string, location?: string) => ({ timestamp: `2026-01-13T1${hour}:00:00+01:00`, status, location });
+    const result = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'GLS' } }],
+      events: [scan(4, 'Arrived at sort facility----Sample City', 'Example Town'), scan(3, 'Arrived at sort facility----Sample City'),
+        scan(2, 'Departed from facility----SAMPLE TOWN, SAMPLE TOWN, GB', 'SAMPLE TOWN, GB'),
+        scan(1, 'The parcel is expected to be delivered during the day.----Poland Sample Town', 'Poland Sample Town')] } }, number);
+    expect(result.events?.map(({ description }) => description)).toEqual(['Arrived at sort facility----Sample City', 'Arrived at sort facility----Sample City',
+      'Departed from facility', 'The parcel is expected to be delivered during the day.']);
+    expect(result.events?.[3]).toMatchObject({ stage: 'out_for_delivery', location: 'Poland Sample Town' });
+  });
+
   it('gives a scan no location when the provider names no place there', () => {
     const result = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'GLS Italy' } }],
       events: [{ timestamp: '2026-01-13T18:00:00+01:00', status: 'Shipment in transit.', location: 'Centro Di Smistamento - Hub' },
@@ -399,7 +410,7 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       ['2026-12-02T07:46:08+08:00', '[Example Town] Departed from sorting center']])).toEqual([
       ['Departed from customs', '2026-12-05T17:05:00.000Z', undefined, undefined],
       ['Carrier update', '2026-12-01T23:46:46.000Z', 'Etc/GMT-8', 'neighbour'],
-      ['[Example Town] Departed from sorting center', '2026-12-01T23:46:08.000Z', undefined, undefined]]);
+      ['Departed from sorting center', '2026-12-01T23:46:08.000Z', undefined, undefined]]);
     // Before every scan with an offset, it takes the first one's.
     expect(read([['2026-12-02T07:46:08+08:00', 'Departed from sorting center'], ['2026-12-01T09:00:00', 'Carrier update']])[1]!.slice(1))
       .toEqual(['2026-12-01T01:00:00.000Z', 'Etc/GMT-8', 'neighbour']);

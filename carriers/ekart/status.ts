@@ -26,11 +26,12 @@ const STAGES = new Map<string, Stage>(Object.entries({
 const key = (text: string) => text.toLowerCase().replace(/[^a-z]/g, '');
 
 // A delivery round's outcome in prose ("Unsuccessful Undelivered. (Rescheduled to: …)"). A pickup run's leaves the
-// parcel with the seller: registered, as the pickup request before it.
-const UNSUCCESSFUL = /^unsuccessful\s+(?!.*\bpick ?up\b)\S/i;
+// parcel with the seller: registered, as the pickup request before it. Results show the outcome without its label.
+const UNSUCCESSFUL = /^unsuccessful\s+(?!.*\bpick ?up\b)\S|^not delivered\. \(rescheduled to: |^unable to attempt delivery\b|^delivery attempt failed\b/i;
 const UNSUCCESSFUL_PICKUP = /^unsuccessful\s+.*\bpick ?up\b/i;
-// "Marked RTO" and its reason in prose ("Marked RTO: ORDER_REJECT"): the return to the seller starts, as ShipmentRtoConfirmed.
-const MARKED_RTO = /^marked rto\b/i;
+// "Marked RTO" and its reason in prose ("Marked RTO: ORDER_REJECT"), or the words results show for it: the return to the
+// seller starts, as ShipmentRtoConfirmed.
+const MARKED_RTO = /^marked rto\b|^return to the seller: /i;
 
 /** The code of a code-shaped scan, its mapped stage, and whether it starts or continues a return. */
 export function ekartScan(description: string): { code?: string; stage?: Stage; returning: boolean } {

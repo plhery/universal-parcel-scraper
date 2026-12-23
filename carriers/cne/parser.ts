@@ -75,6 +75,7 @@ const WORDING: Readonly<Record<string, Stage>> = {
   // CTT Express's incident on its round, read whole as its explanation says which: the recipient could not be reached.
   // Its label alone is left to the shared rules, as other explanations give other incidents.
   'Incidencia en el reparto,Lo sentimos.No hemos podido realizar la entrega de tu envío.No pudimos contactar contigo': 'failed_attempt',
+  'Incidencia en el reparto. Lo sentimos. No hemos podido realizar la entrega de tu envío. No pudimos contactar contigo': 'failed_attempt',
 };
 // CNE capitalises the same labels differently ("Arrived At" and "Arrived at").
 const WORDING_ANY_CASE: ReadonlyMap<string, Stage> = new Map(Object.entries(WORDING).map(([wording, stage]) => [wording.toLowerCase(), stage]));
@@ -137,9 +138,9 @@ function scanClock(value: string, description: string, location: string, portuga
   return value ? { provider_time_text: value } : {};
 }
 
-// Last-mile partners write "label；explanation", and CTT Express "label,explanation".
+// Last-mile partners write "label；explanation", and CTT Express "label,explanation", shown as "label. explanation".
 const labelOf = (description: string) => description.split('；')[0]!.trim() || description;
-const commaLabelOf = (description: string) => description.split(',')[0]!.trim();
+const commaLabelOf = (description: string) => description.split(/,|\. (?=(?:Ya|Te|Tu|Lo) )/i)[0]!.trim();
 
 export function cneScanStage(description: string, code: string): { stage: Stage; source: string } | undefined {
   // The explanation can announce a later step ("It will be out for delivery"), so only the label is read.

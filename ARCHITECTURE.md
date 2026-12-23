@@ -449,7 +449,14 @@ nothing and stay out, and a result has no field for a photo or a signature image
 A result's words are plain text ([plainWords.ts](core/result/plainWords.ts)): where a feed hands on
 its web page's HTML, the tags go and the entities are read, while a carrier's own angle brackets
 ("<Route Diversion>") stay. DHL's bracketed link to the destination post's tracker goes too, and so
-does the sentence that announces a link the feed gives apart, whichever carrier copies them.
+does the sentence that announces a link the feed gives apart, whichever carrier copies them. What a
+line adds for its own sake goes with them, such as GOFO's support line and InPost's farewell, and a
+sentence whose place, name or telephone the feed leaves empty or masked keeps the rest ("Delivered by"
+is "Delivered"). A status key several systems send for words ("HEAD_SIGN") is read in words
+([statusKeys.ts](core/result/statusKeys.ts)). A place is a town or a site with its country named once
+([noPlace.ts](core/result/noPlace.ts)): a line's own site code ahead of the town, a label or a
+company's name goes, or the scan has no place. These rules know wordings, not carriers, so that every
+line and provider that copies one reads the same, and a scan takes over the row stored before a rule.
 Result normalization drops an e-mail address from scan words, places and `last_status_text`,
 with the "to" or brackets around it: it says nothing about the parcel, and a scan's words go
 wherever the history is shown. It also gives a USPS scan that a line or a provider copies with the
@@ -458,7 +465,10 @@ on … at …") as its label, at the place the sentence names when the scan has 
 repeats the scan's place and clock. A sentence that says more, such as where a parcel waits, stays.
 A USPS round that such a copy lists with each delivery USPS promised and without any ("Out for
 Delivery, Expected Delivery by 9:00pm") is one scan, with the first promise listed, and gives
-the estimate while the parcel is still on it ([round.ts](core/result/round.ts)).
+the estimate while the parcel is still on it ([round.ts](core/result/round.ts)). A copied transit
+step with its forecast and without ("In Transit to Next Facility, Arriving Late") is one scan too, and
+so are iMile's sentence under two headings and the two sentences Hermes records for a hub's sort at one
+second ([repeats.ts](core/result/repeats.ts)).
 
 A result's `pickup_point` is the point the parcel waits at for collection: its name, then its
 address on the following lines. On a delivered parcel it is the point the recipient collected
@@ -482,11 +492,11 @@ carrier lookup and leaves scheduling and provider choice to the caller. It runs 
 `createTracker()` runs its direct lookup and a delivery partner's
 ([run.ts](core/adapter/run.ts)): a single-step adapter runs in `runSteps`, which records the
 lookup, and the answer is normalized, then its planned scans are held back until due, lost
-letters restored, local clocks dated, repeats read once, late registrations and an
-unstaged newest scan read as no step back, and a USPS partner's rows written ahead of the
-parcel read as its pre-advice ([preAdvice.ts](places/preAdvice.ts)), as in universal providers'
-answers. It and `UniversalTracker` hand adapters and
-providers the normalized number, as `createTracker()` does: a number stored as typed, with a
+letters restored, local clocks dated, a UPU office of exchange's code ("DEFRAA") shown as its
+town, repeats read once, late registrations and an unstaged newest scan read as no step back, and a
+USPS partner's rows written ahead of the parcel read as its pre-advice
+([preAdvice.ts](places/preAdvice.ts)), as in universal providers' answers. It and
+`UniversalTracker` hand adapters and providers the normalized number, as `createTracker()` does: a number stored as typed, with a
 letter O for a zero in an S10 serial, reaches them corrected. A caller that holds a delivery
 estimate can pass it as `knownEstimate` with the `last_update` it came with: an adapter whose
 estimate costs a request of its own, as

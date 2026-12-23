@@ -385,6 +385,10 @@ Node alone is enough. The browser step exists for future protocol changes.
   GOFO's. It still lends its zone to 4PX's own scans in the reply. A second of :00 can be a
   minute-only clock's, so it matches nothing. A 4PX site code the adapter knows, the country
   and the city's code ("USHOUA", its Houston operation point), places its scan in that town.
+- Cainiao relays MailAmericas's scans of a parcel from China without the leg MailAmericas's page heads
+  each with: "Flight" for "In transit to destination country. Flight". Such a copy, at the digits of
+  MailAmericas's own row or less than a minute from them, is not read as a scan. MailAmericas's row keeps its
+  leg, as [its own adapter](../../carriers/mailamericas/README.md) shows it: the line alone can say too little.
 - The postal feeds, UPU's and EMS's, and the post they relay can each give the same UPU event at
   an office of exchange or import customs, in their own words and with their own place: on a
   parcel from Mexico to Colombia each such scan came two or three times at one minute. Rows of
@@ -671,7 +675,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   from "Arrived At Destination Country Airport" to the delivery, the delivery office's arrival
   and the pickup point's readiness included, on the destination's clock ("+02:00" for Spain,
   where EcoScooting's own instants agree), so those scans take the destination's single clock,
-  or in a destination of several the clock of the town they name there, or else only a guess. "iMile" has the digits of iMile's
+  or in a destination of several the clock of the town they name there, or else only a guess; in
+  Russia, Moscow's, as Russian Post's own rows show. "iMile" has the digits of iMile's
   page, which writes every scan on the recipient country's clock, wherever it was: they
   take the clock iMile's own lookup reads them on, the destination's single one or Sydney's
   for Australia, or else keep their wall clock. A Chinese forwarder's copies of them under the same name, the centre in

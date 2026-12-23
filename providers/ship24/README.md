@@ -76,6 +76,9 @@ No account, cookie, fingerprint or issued token is used.
 - Times come from `timestamp`, which carries the real offset. `datetime` can end in `Z`
   while holding the carrier's local time. Some legs (Chronopost, national posts, UPU
   feeds) have no offset in `timestamp`: that is the scanning office's wall clock.
+- A courier's words can end with the scan's own place after four dashes ("The parcel has been
+  delivered.----Poland …"). It is left out, since the location says it and no wording rule reads
+  the words with it.
 - Some feeds relabel the carrier's wall clock with an offset it never had. By
   `courier.crawler_code`, checked against each carrier's own data (2026-10-10):
   - `canada-post-tracking` says `-05:00` on every scan; Canada Post says `-04:00` for

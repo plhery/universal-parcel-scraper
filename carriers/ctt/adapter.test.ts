@@ -268,8 +268,10 @@ describe('CTT response parsing', () => {
       expect(places('9999999 - (CDP) 9999 - Example 9999')).toBe('9999 - Example 9999');
       expect(places('9999999 - (PC) Ponto CTT Example (Example) 9999')).toBe('Ponto CTT Example (Example) 9999');
       expect(places('009999 - (OFC ) EXAMPLE .P 01')).toBe('EXAMPLE .P 01');
-      // An office of exchange keeps its code, and a kind CTT has not been seen to use keeps the number.
-      expect(places('PTEXAA - (OUTRO) EXAMPLE')).toBe('PTEXAA - (OUTRO) EXAMPLE');
+      // An office of exchange, by its UPU code, is its name too. A kind CTT has not been seen to use keeps the number.
+      expect(places('PTEXAA - (OUTRO) EXAMPLE EMS')).toBe('EXAMPLE EMS');
+      expect(places('PTEXAP - (CO) C.O. EXAMPLE (OEX)')).toBe('C.O. EXAMPLE (OEX)');
+      expect(places('PTEXAA - (CDP) 0000 EXAMPLE')).toBe('0000 EXAMPLE');
       expect(places('9999999 - (XX) EXAMPLE')).toBe('9999999 - (XX) EXAMPLE');
     });
 
@@ -293,7 +295,7 @@ describe('CTT response parsing', () => {
       expect(result.events?.map((event) => [event.description, event.location, event.time])).toEqual([
         // An Azores postcode still sets the clock.
         ['Arrived', '', '2026-10-25T10:00:00-01:00'],
-        ['Forwarded', 'ESEXAA - (OUTRO) EXAMPLE AP', '2026-10-24T03:46:00+02:00'],
+        ['Forwarded', 'EXAMPLE AP', '2026-10-24T03:46:00+02:00'],
         ['Accepted', '', '2026-10-23T18:22:00+02:00'],
       ]);
     });

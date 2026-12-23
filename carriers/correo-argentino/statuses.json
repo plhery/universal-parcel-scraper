@@ -8,6 +8,7 @@
     {"wording": "LLEGADA AL CENTRO DE PROCESAMIENTO", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
     {"wording": "LLEGADA DEL PAÍS", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "An item from abroad reached the international processing centre."},
     {"wording": "EN PROCESO DE IMPORTACIÓN (*)", "stage": "customs", "language": "es", "confirmedBy": "live", "note": "The tracker's footnote: the addressee is notified, declares the item to AFIP and pays its fees, then customs authorises the delivery."},
+    {"wording": "EN PROCESO DE IMPORTACIÓN", "stage": "customs", "language": "es", "confirmedBy": "live", "note": "The same row as results show it, without the mark of the footnote."},
     {"wording": "SALIDA DEL PAÍS", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The item left Argentina; the destination post tracks it from there. After an item from abroad was left unclaimed, it is its return."},
     {"wording": "EN PODER DEL CARTERO", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "With the postman for delivery."},
     {"wording": "EN PODER DEL DISTRIBUIDOR", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "A shop's parcel with the driver for delivery."},

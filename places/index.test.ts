@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { locatePlace, placesForEvents, placeTimeZone, restoreLostLetters } from './index.js';
+import { locatePlace, nameExchangeOffices, placesForEvents, placeTimeZone, restoreLostLetters } from './index.js';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -152,6 +152,10 @@ describe('locatePlace', () => {
     expect(at(['DENVER, CO', 'MOOSE JAW, CA'])).toEqual([['US', 'Denver'], ['US', 'CA']]);
     expect(at(['DENVER, CO, 80202', 'VERNON, CA, 90058'])).toEqual([['US', 'Denver'], ['US', 'Vernon']]);
     expect(at(['KELOWNA, BC, V1Y 0A1', 'MOOSE JAW, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Moose Jaw']]);
+    // A town the state has none of keeps its country where other scans write countries after their towns.
+    expect(at(['EAST RUTHERFORD, NJ', 'PARIS, FR', 'AMSTERDAM, NL', 'HÜCKELHOVEN, DE'], ['apc-postal-logistics']))
+      .toEqual([['US', 'East Rutherford'], ['FR', 'Paris'], ['NL', 'Amsterdam'], ['DE', 'Hückelhoven']]);
+    expect(at(['DOVER, DE', 'EAST RUTHERFORD, NJ', 'PARIS, FR'], ['apc-postal-logistics'])).toEqual([['US', 'Dover'], ['US', 'East Rutherford'], ['FR', 'Paris']]);
     // Not on a parcel another scan places in Canada, nor for a town of 100,000 people.
     expect(at(['KELOWNA, BC', 'MOOSE JAW, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Moose Jaw']]);
     expect(at(['DENVER, CO', 'TORONTO, CA'])).toEqual([['US', 'Denver'], ['CA', 'Toronto']]);
@@ -1199,6 +1203,25 @@ describe('placesForEvents', () => {
     // Without a time that says so, nothing is away.
     expect(scans([['Leipzig, Germany', 'in_transit', '2026-01-05T20:00:00'], ['Mexico City, Mexico', 'in_transit', '2026-01-05T22:00:00'],
       ['Leipzig, Germany', 'in_transit', '2026-01-06T01:00:00']], 'MX')).toEqual(['Leipzig, DE', 'Mexico City, MX', 'Leipzig, DE']);
+  });
+});
+
+describe('nameExchangeOffices', () => {
+  const named = (location: string) => nameExchangeOffices({ status: 'in_transit', last_status_text: 'Departed', last_update: null, expected_delivery: null,
+    events: [{ time: '2026-10-24T11:00:00Z', location, description: 'Departed' }] }).events?.[0]?.location;
+
+  it('shows the town a UPU office of exchange is in, not its code', () => {
+    for (const [code, town] of [['DEFRAA', 'Frankfurt am Main, DE'], ['USJFKA', 'New York, US'], ['RUMOWV', 'Moscow, RU'], ['MXMEX4', 'Mexico City, MX'],
+      ['CNSHAD', 'Shanghai, CN'], ['CNBJSA', 'Beijing, CN'], ['CAYTOA', 'Toronto, CA'], ['KRSELB', 'Seoul, KR'], ['JPOSAA', 'Osaka, JP'], ['UAIEVD', 'Kyiv, UA'],
+      ['NLHAGA', 'The Hague, NL'], ['NLHFDW', 'Hoofddorp, NL'], ['ARBUEA', 'Buenos Aires, AR'], ['USJECS', 'Jersey City, US']] as const) {
+      expect(named(code), code).toBe(town);
+    }
+  });
+
+  it('leaves towns, other words, codes no list holds and offices named with their country', () => {
+    for (const place of ['INDORE', 'LUGANO', 'BERGEN', 'FRANCE', 'CANADA', 'INPOST', 'BOTANY', 'SYSTEM', 'AUMXBT', 'BEBRUH, BE', 'Office - FRA', 'defraa', 'NL350']) {
+      expect(named(place), place).toBe(place);
+    }
   });
 });
 

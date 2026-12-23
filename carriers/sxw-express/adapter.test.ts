@@ -120,6 +120,16 @@ it("reads Early Bird's hand-over and its terminal, whatever terminal it names, a
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Your package has arrived at the terminal' })).toEqual({ kind: 'unknown' });
 });
 
+it("reads Packeta's branch and Bring's shop that have the parcel as ready to collect, and a terminal or depot as transit or unread", () => {
+  for (const description of ['Packet has arrived at the final destination.', 'The parcel has arrived at Example Shop, Sample Street.',
+    'The parcel has arrived at Pakkeboks Example.']) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+  }
+  for (const description of ['The parcel has arrived at the pickup terminal.', 'The parcel has arrived at Example Terminal.', 'The parcel has arrived at Example Sorting Center.']) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'unknown' });
+  }
+});
+
 it("reads Hermes's note that the parcel is on its way to it as transit, and keeps Australia Post's data row registered", () => {
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null,
     description: 'Die Sendung wird an Hermes weitergeleitet. Weitere Informationen folgen, sobald uns die Sendung erreicht hat.' }))

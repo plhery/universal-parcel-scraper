@@ -210,6 +210,51 @@ describe('places', () => {
       ['Example Town InPost', 'Example Town InPost'], ['Example Town - North', 'Example Town - North'], ['Delivery Locations Ltd', 'Delivery Locations Ltd'],
     ] as const) expect(shown(location), location).toBe(place);
   });
+
+  it.each([
+    // SwiftX's site codes, without or with the town they stand in, and the country Ship24 brackets.
+    ['LA_IRV Warehouse', null], ['EWR_CT_Warehouse', null], ['ORDC Warehouse', null], ['LA_POT Warehouse 00000', null], ['LA_COI Warehouse, US', 'US'],
+    ['EWR_BK Warehouse, EXAMPLE TOWN, NY, 00000, [US]', 'EXAMPLE TOWN, NY, 00000'], ['US, EXAMPLE TOWN, LA_LAS Warehouse', 'US, EXAMPLE TOWN'],
+    ['EWR_BOS Warehouse EXAMPLE TOWN 00000', 'EXAMPLE TOWN 00000'], ['LAX HUB, EXAMPLE TOWN, CA, 00000, [US]', 'LAX HUB, EXAMPLE TOWN, CA, 00000'],
+    // Lists, countries and prefixes a line writes ahead of the place.
+    ['1) Example Center', 'Example Center'], ['CN.CNE Example Sort Facility', 'CNE Example Sort Facility'], ['CN.Example Airport - China', 'Example Airport - China'],
+    ['dalla sede operativa di EXAMPLE (MI),IT', 'EXAMPLE (MI), IT'], ['dalla sede operativa di EXAMPLE (MI)', 'EXAMPLE (MI)'],
+    ['dalla sede operativa di Centro Operativo Postale', null], ['Centro Operativo Postale,IT', 'IT'], ['Destination Country', null], ['YTO GLOBAL', null],
+    ['，China', 'China'], ['Canada/ON/Example Town', 'Example Town, ON'], ['lle-de-France, France', 'Île-de-France, France'],
+    // One country named twice.
+    ['Germany,DEU', 'Germany'], ['Czech republic,CZE', 'Czech republic'], ['CN,China', 'China'], ['BELGIUM, BE', 'BELGIUM'], ['US, US', 'US'],
+    ['Example Town USA US', 'Example Town, US'], ['Example Town IL USA US', 'Example Town, IL, US'],
+  ])('reads %s as %s', (location, place) => {
+    const shown = (text: string) => normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'In transport', location: text }] }).events![0]!.location ?? null;
+    expect(shown(location)).toBe(place);
+    if (place) expect(shown(place)).toBe(place);
+  });
+
+  it.each([
+    // China Post's offices of exchange, by their city; one no city is known for has no place.
+    ['GZSGJHHJ', 'Guangzhou'], ['AS-CDSGJHHJ', 'Chengdu'], ['Office - NBSGJHHJ', 'Ningbo'], ['China HZSGJHHJ (HZSGJHHJ)', 'Hangzhou'],
+    ['China, Hzsgjhhj', 'Hangzhou'], ['Китай GDSSZSGJHHJ (GDSSZSGJHHJ)', 'Shenzhen'], ['AS-SDSYTSGJHHJ', 'Yantai'], ['ZSSGJHHJ', 'Changsha'], ['XXSGJHHJ', null],
+    // A Brazilian post office's code and China Post's handling site.
+    ['BRSC000', 'Brazil'], ['DFHW', null],
+    // A partner's facility, a processing centre and names a column cuts give their town.
+    ['JERSEY POST LIMITED FACILITY, JERSEY F', 'JERSEY'], ['CANADA POST CORPORATION FACILITY, TORONTO-A', 'TORONTO'], ['CANADA POST CORPORATION FACILITY, MONTREAL', 'MONTREAL'],
+    ['GUANGZHOU EM', 'GUANGZHOU'], ['GUANGZHOU EMS', 'GUANGZHOU EMS'], ['gb,psc example town', 'Example Town, GB'],
+    ['The carrier, United States', 'United States'], ['0', null], ['00', null], ['0 Example Street', '0 Example Street'],
+    // The remainder of a country's name.
+    ['Netherlands (Kingdom of the)', 'Netherlands'], ['Netherlands (Kingdom of the) Example Town', 'Netherlands Example Town'],
+    ['United States of America (the), EXAMPLE TOWN', 'EXAMPLE TOWN, United States of America'], ['Russian Federation (the) - EXAMPLE PCI', 'Russian Federation - EXAMPLE PCI'],
+    ['Moldova (the Republic of) - EXAMPLE PEA', 'Moldova (the Republic of) - EXAMPLE PEA'],
+  ])('reads the post\'s code or country %s as %s', (location, place) => {
+    const shown = (text: string) => normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'In transport', location: text }] }).events![0]!.location ?? null;
+    expect(shown(location)).toBe(place);
+    if (place) expect(shown(place)).toBe(place);
+  });
+
+  it.each(['CVG Warehouse', 'CMH Warehouse, EXAMPLE TOWN, OH', 'Example Warehouse', 'LAX HUB', 'IC.EXAMPLEDONG', 'PT.EXAMPLE', 'Singapore, SG', 'Hong Kong, HK',
+    'Luxembourg, LU', 'China, TX', 'CA, US', 'Example Town USA', 'Example Town, US', 'Canada', 'Example(N0.6) Distribution Center', 'Example Town，IN，00000'])(
+    'keeps %s as it is', (location) => {
+      expect(normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'In transport', location }] }).events![0]!.location).toBe(location);
+    });
 });
 
 describe('recipient actions', () => {

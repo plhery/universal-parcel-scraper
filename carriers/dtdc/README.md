@@ -44,7 +44,8 @@ app's review (`statusMap`) stages a scan only when its wording is such a label o
 the parser reads without one, and gives a delivery no stage there, since it is not asked
 by the leg. The page's remarks, lines without a label, repeat a scan's line a minute
 later: a centre receiving the parcel on its way or the way between two hubs, read
-`in_transit`. A booking's "Received at Origin Processing Center" comes with its label.
+`in_transit`. The way between a hub and itself is shown as the way within it, and a line that
+ends with its own clock without it. A booking's "Received at Origin Processing Center" comes with its label.
 
 ## Limitations
 
