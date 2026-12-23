@@ -43,6 +43,22 @@ describe('FAN Courier events', () => {
     expect(result).not.toHaveProperty('signed_by');
   });
 
+  it('reads a parcel too big for the FANbox as a failed attempt on the round, and on its way at the depot', () => {
+    const boxed = (before: string) => {
+      const value = fixture();
+      const row = (id: string, minute: number) => ({ id, name: id === 'S55' ? 'Box size exceeded' : 'Shipment taken over for delivery',
+        location: 'Sample Town', date: `2026-01-07 10:0${minute}:00` });
+      value.events.splice(9, value.events.length, row(before, 0), row('S55', 1), row('S55', 2));
+      return parseFanCourier(value, NUMBER);
+    };
+    for (const code of ['C1', 'S1']) {
+      const result = boxed(code);
+      expect(result, code).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Box size exceeded' });
+      expect(result.events?.slice(0, 2).map(event => event.stage), code).toEqual(['failed_attempt', 'failed_attempt']);
+    }
+    expect(boxed('H17')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it('leaves a code the map does not know without a stage', () => {
     const value = fixture();
     value.events.splice(9, 0, { id: 'S49', name: 'Activity suspended', location: 'Sample Town', date: '2026-01-07 10:00:00' });

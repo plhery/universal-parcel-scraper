@@ -47,7 +47,8 @@ any other shape without a request.
   the event list in FAN Courier's API documentation; S56 (handed in at a FANbox or collect
   point) and S65 (held for the next transport abroad) are named only by the tracking page's
   own code. S46, handed over on a delivery point, waits for collection: the documentation names
-  FANbox lockers, PayPoints and offices delivery points. Codes whose meaning no source settles,
+  FANbox lockers, PayPoints and offices delivery points. S55, too big for the FANbox, leaves the
+  parcel on its way at the depot's sorting, and ends the courier's round as a failed attempt. Codes whose meaning no source settles,
   such as S49, keep no stage.
 - A refusal or a return is an exception, not a return to the sender: the return travels under
   an AWB of its own, which the page shows and the adapter does not follow.

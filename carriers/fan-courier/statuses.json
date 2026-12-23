@@ -480,7 +480,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "Too big for the FANbox the parcel was bound for, scanned at the depot's sorting minutes before it went on to the destination warehouse: the parcel keeps moving."
+      "note": "Too big for the FANbox the parcel was bound for, scanned at the depot's sorting minutes before it went on to the destination warehouse: the parcel keeps moving. During a courier's round it is the round's failure, and the adapter reads failed_attempt."
     },
     {
       "code": "S56",

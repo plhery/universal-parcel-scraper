@@ -19,7 +19,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // between delivery rounds.
   ...each(['H0', 'H1', 'H2', 'H3', 'H4', 'H10', 'H11', 'H12', 'H13', 'H15', 'H17'], 'in_transit'),
   // Too big for the FANbox it was bound for, at the depot's sorting, minutes before it went on to the destination
-  // warehouse: the parcel keeps moving.
+  // warehouse: the parcel keeps moving. During a round it is the round's failure (see the parser).
   ['S55', 'in_transit'],
   // The courier on the round found the locker full, half an hour before a place came free in it.
   ['S54', 'failed_attempt'],

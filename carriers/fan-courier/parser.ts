@@ -4,7 +4,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { fanCourierStage } from './status.js';
@@ -33,6 +33,16 @@ function clock(raw: unknown): { local_time?: string; provider_time_text?: string
     ? DateTime.fromFormat(text, 'yyyy-MM-dd HH:mm:ss', { zone: 'UTC' }) : null;
   return parsed?.isValid ? { local_time: parsed.toISO({ includeOffset: false, suppressMilliseconds: true }) }
     : text ? { provider_time_text: text } : {};
+}
+
+/**
+ * Whether a scan of the box size (S55) ends a round: the courier, out with the parcel, finds it too
+ * big for the FANbox. At the depot's sorting the same code leaves the parcel on its way.
+ */
+function sizeRefused(newestFirst: readonly { code: string }[], index: number): boolean {
+  if (newestFirst[index]!.code !== 'S55') return false;
+  const before = newestFirst.slice(index + 1).find(scan => scan.code !== 'S55')?.code;
+  return before === 'C1' || before === 'S1';
 }
 
 /**
@@ -78,8 +88,9 @@ export function parseFanCourier(payload: unknown, raw: string): CarrierResult {
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   // Newest first; equal clocks keep the reply's order.
-  for (const scan of kept.reverse()) {
-    const stage = fanCourierStage(scan.code);
+  kept.reverse();
+  for (const [index, scan] of kept.entries()) {
+    const stage = sizeRefused(kept, index) ? 'failed_attempt' : fanCourierStage(scan.code);
     const event: CarrierEvent = { description: scan.description, provider_code: scan.code, ...scan.time,
       ...(scan.location ? { location: scan.location } : {}), ...(stage ? { stage } : {}),
       // Its word, "Return", is also what couriers call a parcel brought back to the depot.
@@ -88,7 +99,7 @@ export function parseFanCourier(payload: unknown, raw: string): CarrierResult {
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   const latest = events[0]!;
-  const stage = fanCourierStage(latest.provider_code!);
+  const stage = latest.stage as Stage | undefined;
   const signedBy = delivered !== -1 && isRecord(payload.confirmation) ? clean(payload.confirmation.name, 160) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description ?? null, last_update: null, last_update_local: latest.local_time ?? null,
