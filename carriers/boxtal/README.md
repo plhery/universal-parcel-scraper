@@ -50,6 +50,9 @@ A Boxtal reference is ten digits that start with the booking's date, the carrier
 code, four letters or digits and a country's two letters, such as FR within France or NO for a parcel
 sent to Norway. Detection takes those with a valid date.
 
+The tracker also answers a carrier's own number, such as Mondial Relay's eight digits. The adapter
+refuses those: eight digits alone don't identify a parcel, and the reply can be about an older one.
+
 ## Links
 
 A link to the tracking page with the reference in its `reference` parameter opens one booking.
