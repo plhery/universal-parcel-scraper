@@ -3,6 +3,7 @@
  * Every adapter's and provider's result goes through it before it leaves the package.
  */
 import type { Stage } from '../../generated/catalog.js';
+import { countryCode } from '../time/index.js';
 import { isRecord } from '../types.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { clocks, reading } from './registration.js';
@@ -144,13 +145,30 @@ export function withoutMinuteCopies(result: CarrierResult): CarrierResult {
   }) };
 }
 
+/** The parts of a place, each as `comparablePlace` reads it: "Example City,CA,00000,US". */
+const placeParts = (value: unknown): string[] => text(value).split(',').map(comparablePlace).filter(Boolean);
+
 /**
- * One scan an answer lists twice in one minute, once with its place and once without (Chronopost's
- * delivery, to the second at the depot and again to the minute). The copy without the place is left
- * out. Both need the same stage and the same wording apart from case, spacing and a remark in
- * brackets after the placed one's ("Livraison effectuée (Colis remis contre signature)"), and a
- * match unique both ways: a line without a place beside two offices' scans could be either's, and
- * stays. A scan at a place is never left out, nor is one dated by day. `distinguishCodes` is as in
+ * Whether a place is only the region or the country of another: "CA, US" beside "Example City,CA,00000,US",
+ * or "CN" beside "Hangzhou".
+ */
+function widerPlace(wide: unknown, full: unknown): boolean {
+  const [outer, inner] = [placeParts(wide), placeParts(full)];
+  if (!outer.length || !inner.length) return false;
+  if (outer.length < inner.length && outer.at(-1) === inner.at(-1) && outer.every((part) => inner.includes(part))) return true;
+  const country = outer.length === 1 ? countryCode(outer[0]) : null;
+  return country !== null && countryCode(inner.join(' ')) === null && [null, country].includes(inner.length > 1 ? countryCode(inner.at(-1)) : null);
+}
+
+/**
+ * One scan an answer lists twice, once with its place and once without in the same minute
+ * (Chronopost's delivery, to the second at the depot and again to the minute), or at the same
+ * instant once at a town and once at only that town's region or country (CJ Packet's American
+ * carrier). The copy that says less of the place is left out. Both need the same stage and the
+ * same wording apart from case, spacing and a remark in brackets after the placed one's
+ * ("Livraison effectuée (Colis remis contre signature)"), and a match unique both ways: a line
+ * without a place beside two offices' scans could be either's, and stays. Two towns are two
+ * scans, and a scan dated by day is never left out. `distinguishCodes` is as in
  * `withoutRepeatedScans`: a carrier can write one delivery under two codes (Omniva).
  */
 export function withoutPlacelessCopies(result: CarrierResult, { distinguishCodes = false } = {}): CarrierResult {
@@ -159,11 +177,12 @@ export function withoutPlacelessCopies(result: CarrierResult, { distinguishCodes
   const at = clocks(events);
   const scans = events.map((event, index) => {
     const record = isRecord(event) ? event : {};
-    return { index, minute: at[index] === null ? null : Math.floor(at[index]! / MINUTE_MS), wording: text(record.description),
-      stage: text(record.stage), placed: comparablePlace(record.location) !== '',
+    return { index, at: at[index], minute: at[index] === null ? null : Math.floor(at[index]! / MINUTE_MS), wording: text(record.description),
+      stage: text(record.stage), place: record.location, placed: comparablePlace(record.location) !== '',
       code: typeof record.provider_code === 'string' ? record.provider_code : '' };
   }).filter((scan) => scan.minute !== null && scan.wording);
-  const copies = (bare: typeof scans[number], full: typeof scans[number]) => !bare.placed && full.placed && bare.minute === full.minute
+  const copies = (bare: typeof scans[number], full: typeof scans[number]) => full.placed
+    && (bare.placed ? bare.at === full.at && widerPlace(bare.place, full.place) : bare.minute === full.minute)
     && (bare.wording === full.wording || full.wording.startsWith(`${bare.wording} (`)) && bare.stage === full.stage
     && (!distinguishCodes || !bare.code || !full.code || bare.code === full.code);
   const merged = new Map<number, number>();

@@ -820,7 +820,8 @@ after it, as a gateway that scans one departure several times writes, unless a s
 stage came between them ([repeats.ts](core/result/repeats.ts)). The first record stays, so a
 stored scan keeps its identity as the carrier adds copies. A scan listed twice in one minute,
 with its place and without, then keeps the one with the place (`withoutPlacelessCopies`), when
-the match is unique both ways. Before all that, a universal provider's
+the match is unique both ways; so does one listed twice at one instant, at a town and at only that
+town's region or country. Before all that, a universal provider's
 answer that lists one scan twice in one minute, from two of the networks it reads, once to the
 minute and once to the second, keeps the copy to the second (`withoutMinuteCopies`): the same
 wording apart from case and spacing, the same stage, places that agree or one left out, and a

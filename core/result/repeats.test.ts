@@ -168,6 +168,25 @@ describe('withoutMinuteCopies', () => {
 });
 
 describe('withoutPlacelessCopies', () => {
+  it.each([
+    ['CA, US', 'EXAMPLE CITY,CA,00000,US'],
+    ['TX, US', 'SAMPLEVILLE,TX,US'],
+    ['CN', 'Hangzhou'],
+    ['China', 'Example Town, China'],
+  ])('leaves out the copy at one instant that names only the region or country: %s beside %s', (wide, full) => {
+    const [near, far] = [full, wide].map((location) => scan('2030-01-10T10:00:12Z', 'Parcel received by Transit Facility.', 'in_transit', { location }));
+    expect(withoutPlacelessCopies(result([near!, far!])).events).toEqual([near]);
+    expect(withoutPlacelessCopies(result([far!, near!])).events).toEqual([near]);
+    const later = result([{ ...far!, time: '2030-01-10T10:00:13Z' }, near!]);
+    expect(withoutPlacelessCopies(later)).toBe(later);
+  });
+
+  it.each([['CA, US', 'SAMPLEVILLE,TX,US'], ['CN', 'DE'], ['DE', 'Example Town, FR'], ['First Town', 'Second Town']])(
+    'keeps scans at one instant at places neither of which holds the other: %s and %s', (one, other) => {
+      const both = result([one, other].map((location) => scan('2030-01-10T10:00:12Z', 'In transit', 'in_transit', { location })));
+      expect(withoutPlacelessCopies(both)).toBe(both);
+    });
+
   const placed = scan('2030-01-10T10:05:30Z', 'Livraison effectuée', 'delivered', { location: 'EXAMPLE DEPOT', provider_code: 'D' });
   const bare = scan('2030-01-10T10:05:00Z', 'Livraison effectuée', 'delivered', { provider_code: 'D' });
 
