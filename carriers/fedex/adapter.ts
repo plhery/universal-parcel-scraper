@@ -7,6 +7,7 @@ import { DateTime } from 'luxon';
 import { recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { fillPartialAnswer } from '../../core/result/partial.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { fedexGroundEconomyUspsNumber, fedexTrackedNumber } from '../../core/detection/fedex.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import {
@@ -382,6 +383,14 @@ function uspsHandoff(scans: readonly FedExScan[], number: string): string | null
   return fedexGroundEconomyUspsNumber(number);
 }
 
+/** The partner the page names for the last leg, with the number it tracks the parcel under, when the catalog has it. */
+function namedPartner(value: unknown): FedExShipment['partner'] {
+  if (!isRecord(value)) return undefined;
+  const carrier = carrierIdFromName(clean(value.partnerName));
+  const number = cleanScalar(value.partnerTrackingNumber).replace(/[\s.-]/g, '').toLocaleUpperCase('en-US');
+  return carrier && carrier !== 'fedex' && /^(?=.*\d)[A-Z0-9]{8,40}$/.test(number) ? { carrier, number } : undefined;
+}
+
 function errorCode(error: unknown): string {
   return isRecord(error) ? cleanScalar(error.code).toLocaleUpperCase('en-US') : '';
 }
@@ -481,6 +490,8 @@ interface FedExShipment {
   receiverAddress: string;
   destination: string | null;
   signedBy: string;
+  /** The carrier FedEx names for the last leg, with its number. */
+  partner?: { carrier: string; number: string } | undefined;
 }
 
 const GENERIC_TRANSIT = 'On the way';
@@ -631,7 +642,8 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     ...(shipment.receiverAddress ? { receiver_address: shipment.receiverAddress } : {}),
     ...(shipment.destination ? { destination_country: shipment.destination } : {}),
     ...(delivered && shipment.signedBy ? { signed_by: shipment.signedBy } : {}),
-    ...(postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
+    ...(shipment.partner ? { delivery_carrier: shipment.partner.carrier, delivery_tracking_number: shipment.partner.number }
+      : postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
     ...(trimmed.length === 0 ? { summary_only: true } : {}),
     events: trimmed,
   };
@@ -692,6 +704,7 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
     receiverAddress: recipientAddress(shipment.recipientAddress, shipment.recipientCity),
     destination: countryCode(shipment.recipientCntryCD) ?? countryCode(isRecord(shipment.recipientAddress) ? shipment.recipientAddress.countryCode : null),
     signedBy: clean(shipment.receivedByNm, 160),
+    partner: namedPartner(shipment.lastMileOptimizationInformation),
   }, number);
 }
 

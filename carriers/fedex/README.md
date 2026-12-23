@@ -175,6 +175,10 @@ fallback')`.
   or 15-digit number, or a 20-digit one whose check fails, gets a partner only when a scan
   names the USPS number. Most Ground Economy parcels say instead that FedEx Ground delivers
   them, and name no partner.
+- The page names the partner that delivers other parcels in `lastMileOptimizationInformation`,
+  with the number it tracks them under, as InPost's for a parcel into the United Kingdom. A
+  partner the catalog has becomes `delivery_carrier` and `delivery_tracking_number`. FedEx's
+  estimate stays its own service's day, which the partner can beat.
 - Delivered scans keep FedEx's line, which names the signatory. The signatory comes from
   `receivedByNm` on the page and `deliveryDetails` in the API. The recipient's name and
   address come from `recipientName` and `recipientAddress` on the page, which often gives

@@ -644,6 +644,22 @@ describe('FedEx structured response', () => {
       .not.toHaveProperty('delivery_carrier');
   });
 
+  it('names the partner FedEx gives the last leg to, with its number', () => {
+    const handedOver = (partner: Record<string, unknown>) => {
+      const payload = inTransitFixture();
+      (payload.output as { packages: Record<string, unknown>[] }).packages[0]!.lastMileOptimizationInformation = partner;
+      return parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER);
+    };
+    expect(handedOver({ partnerName: 'InPost', partnerTrackingNumber: 'JJD0000000000000000', partnerUrl: 'https://inpost.co.uk/tracking/result' }))
+      .toMatchObject({ delivery_carrier: 'inpost', delivery_tracking_number: 'JJD0000000000000000' });
+    // The page sends the block empty beside other parcels, and a name the catalog lacks gives no carrier to ask.
+    for (const partner of [{ partnerName: '', partnerTrackingNumber: '' }, { partnerName: 'InPost', partnerTrackingNumber: '' },
+      { partnerName: 'Example Local Courier', partnerTrackingNumber: 'JJD0000000000000000' }]) {
+      expect(handedOver(partner)).not.toHaveProperty('delivery_carrier');
+      expect(handedOver(partner)).not.toHaveProperty('delivery_tracking_number');
+    }
+  });
+
   it('names no partner while delivery stays with FedEx Ground', () => {
     const result = parseFedExTrackingResponse(groundEconomyFixture([
       ['2026-06-08', 'OD', 'On FedEx vehicle for delivery', ''],
