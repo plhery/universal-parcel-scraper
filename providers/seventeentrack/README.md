@@ -116,7 +116,8 @@ carrier.
   at its US hubs, and to a Chinese parcel kept at a station or locker for collection, such
   as J&T China's "快件已由…快递员…送达菜鸟驿站暂存", which reads as waiting for pickup under
   `Delivered_Other` too, and to a Chinese attempt that ended the round, such as China Post's
-  "收件人详细地址待确认，待…与收件人再次联系", a failed attempt. `Delivered_Other` also yields to such a leg and to the delivering office's
+  "收件人详细地址待确认，待…与收件人再次联系", or Israel Post's in Hebrew ("התבצע נסיון מסירה"), a failed
+  attempt. `Delivered_Other` also yields to such a leg and to the delivering office's
   arrival, as HuaHan files its copies of USPS's "Arrived at USPS Facility" and "Arrived at Post
   Office" before the round, and to a drop at a pickup point, as GLS's "delivered at the
   ParcelShop", which waits for pickup. USPS's "delivered to a parcel locker" stays the delivery:

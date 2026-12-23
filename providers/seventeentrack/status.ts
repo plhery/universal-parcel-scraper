@@ -88,12 +88,18 @@ export function roundCodeOnLineHaul(code: string, description = ''): boolean {
   return SUB_STAGES[code] === 'out_for_delivery' && LINE_HAUL.test(description.trim());
 }
 
+// Israel Post's attempt ("התבצע נסיון מסירה .", a delivery attempt was made) and the notice it leaves, after the
+// postmen's department's name ("… - הושארה הודעה והפריט יועבר למסירה ביחידת הדואר": the item goes to the post's unit).
+const HEBREW_ATTEMPT = /^(?:התבצע|בוצע) ני?סיון מסירה ?\.?$|(?:^| - )הושארה הודעה(?=[ /]).{0,80}יועבר למסירה ביחידת הדואר ?\.?$/;
+
 /**
  * Whether a scan filed under the delivery round's code is worded in Chinese as the attempt that ended it, as China Post's
- * "收件人详细地址待确认，待…与收件人再次联系": the courier found no full address and will ask the recipient again.
+ * "收件人详细地址待确认，待…与收件人再次联系": the courier found no full address and will ask the recipient again. Israel Post's
+ * missed round in Hebrew comes under the same code.
  */
 export function roundCodeOnFailedAttempt(code: string, description = ''): boolean {
-  return SUB_STAGES[code] === 'out_for_delivery' && chineseFinalStage(description.trim()) === 'failed_attempt';
+  const wording = description.trim();
+  return SUB_STAGES[code] === 'out_for_delivery' && (chineseFinalStage(wording) === 'failed_attempt' || HEBREW_ATTEMPT.test(wording));
 }
 
 // The delivering office's arrival, before the round, as USPS words it.

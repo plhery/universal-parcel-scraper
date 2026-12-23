@@ -147,6 +147,18 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'out_for_delivery' });
   });
 
+  it("reads Israel Post's missed round in Hebrew, filed under the round's code, as the failed attempt", () => {
+    for (const description of ['התבצע נסיון מסירה .', 'מחלקת דוורים לדוגמה, לדוגמה - הושארה הודעה והפריט יועבר למסירה ביחידת הדואר',
+      'מחלקת דוורים לדוגמה, לדוגמה - הושארה הודעה/נשלח מסרון לנמען והפריט יועבר למסירה ביחידת הדואר']) {
+      expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
+        .toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:language' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
+    // The courier with the item is the round.
+    expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', 'קו עסקים מוקד שליחים לדוגמה, הועבר לשליח')]), number).events?.[0])
+      .toMatchObject({ stage: 'out_for_delivery' });
+  });
+
   it("reads legs between offices filed under the delivery round's code by their wording", () => {
     for (const description of ['In transport', 'Arrival at inward office of exchange (Poland)', 'Send it to the next stop']) {
       expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
