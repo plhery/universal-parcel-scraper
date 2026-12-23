@@ -415,13 +415,13 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
   const ahead: { written_ahead: string[]; planned_events: PlannedEvent[] } | null = timed.length
     ? { written_ahead: [...new Set(timed.map((event) => event.time!))], planned_events: plannedEvents(timed.map(plannedEvent)) } : null;
   const coded = code && !ahead ? shouwuStatusStage(code) : undefined;
-  // Undelivered speaks of a failed round: with no round, failure, pickup, return or problem among the scans, as for a
-  // parcel still moving between USPS facilities days before its delivery, it says more than they do, and they decide.
-  const summary = coded === 'failed_attempt' && events.length && !events.some((event) => FAILURE_EVIDENCE.has(event.stage!))
-    ? undefined : coded;
   // A record of the booking logged after the parcel moved is no step back.
   const scanned = events.find((event) => event.stage && event.stage_source !== 'none' && event.stage !== 'registered')
     ?? events.find((event) => event.stage && event.stage_source !== 'none');
+  // Undelivered speaks of a failed round, and Shouwu keeps it while the parcel moves on. With another newest scan than a
+  // round, failure, pickup, return or problem, as a parcel leaving the depot days after the failure or one still between
+  // USPS facilities before its first round, the scans decide.
+  const summary = coded === 'failed_attempt' && events.length && !FAILURE_EVIDENCE.has(scanned?.stage ?? '') ? undefined : coded;
   // The tracker's status decides, as on the page; a scan refines it within what the status covers, and
   // a status the map does not know leaves the newest staged scan.
   // In Transit on the order data alone rests on the row Shouwu writes two hours after it, before
