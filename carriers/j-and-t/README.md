@@ -63,8 +63,12 @@ approval.
 - The Indonesian website's tracker, `query/findTrack` on `jet.co.id/index/router/index.html`,
   asks for the recipient's phone digits, so only the app's router is read.
 - The Philippine router answers code `500` and the Malaysian one `490`; Thailand and
-  Vietnam need an account, and the websites ask for CAPTCHA or phone digits. Thailand's website
-  wants the last four digits of the sender's or recipient's phone before it says whether it holds a
+  Vietnam need an account, and the websites ask for CAPTCHA or phone digits.
+- Thailand's website, `jtexpress.co.th/service/track`, reads a waybill with
+  `POST /api/v2/track/orderTrack` on `websiteapi.jtexpress.co.th/jts-tha-website-api`. Each
+  request's `sign` header is the MD5 of its body and a constant in the page's script. That read
+  wants a Tencent CAPTCHA ticket (code `20005` without one) and the last four digits of the sender's
+  or recipient's phone, and `trackQueryVerify` wants the digits before it says whether J&T holds the
   waybill, so the adapter answers a `JTTH` waybill as inconclusive without a request.
 - The website's portal link stays on the Philippine tracking page.
 
