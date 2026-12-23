@@ -275,6 +275,23 @@ describe('HuaHan guest tracking', () => {
     expect(several.events!.filter(event => event.time).map(event => event.provider_code)).toEqual(['LD']);
   });
 
+  it("keeps a parcel delivered when the British partner's record of its data comes after the delivery", () => {
+    const relayed = fixture();
+    Object.assign(relayed.data[0]!, { Status: 'Delivered', Local_Carrier: '', Local_Number: '', Country_code: 'GB' });
+    relayed.data[0]!.Detail = [
+      { Occur_date: '2026-11-12 22:00:00', Status: '', Comment: 'Shipment Data Processed', track_area: 'GB' },
+      { Occur_date: '2026-11-12 19:00:00', Status: 'CC', Comment: 'Delivered', track_area: 'GB' },
+      { Occur_date: '2026-11-12 12:00:00', Status: '', Comment: 'Out for Delivery', track_area: 'GB' },
+      { Occur_date: '2026-11-11 06:22:06', Status: 'IA', Comment: 'Shipment Received in Depot', track_area: 'Sample Depot' },
+    ];
+    const result = parseHuahan(relayed, NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events!.map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
+      ['delivered', 'none'], ['delivered', 'carrier_map'], ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Shipment Data Processed' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+  });
+
   it('reads Landmark Global\'s relay on US Central time, its record of the sender\'s data and everything after the hand-off', () => {
     const relayed = fixture();
     Object.assign(relayed.data[0]!, { Status: 'Out for delivery', Local_Carrier: '', Local_Number: '', Country_code: 'BE' });

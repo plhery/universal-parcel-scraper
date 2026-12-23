@@ -90,7 +90,7 @@ describe('Yuanpeng tracking adapter', () => {
       ['2026-11-19T08:50:18+00:00', 'Europe/London', 'Sampleton EX40 DO', 'Due for delivery today', 'out_for_delivery'],
       ['2026-11-18T14:53:56+00:00', 'Europe/London', 'Sampleton MC', 'Accepted at', 'in_transit'],
       ['2026-11-18T06:22:08+00:00', 'Europe/London', undefined, 'Shipment Data Processed', 'in_transit'],
-      ['2026-11-18T06:22:06+00:00', 'Europe/London', 'National Parcel Hub', 'Accepted at', 'accepted'],
+      ['2026-11-18T06:22:06+00:00', 'Europe/London', 'National Parcel Hub', 'Accepted at', 'in_transit'],
       ['2026-11-12T20:45:31+08:00', undefined, undefined, 'Last Mile Tracking Number QP000000005GB', undefined],
     ]);
     expect(read('NZ', [

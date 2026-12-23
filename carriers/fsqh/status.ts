@@ -63,12 +63,13 @@ export function fsqhEnglish(_code: string | null, wording: string): string | und
 }
 
 /**
- * Whether a row, by its `normalizeStatusWording` wording, is the booked flight's departure or arrival day,
- * which the map lists without a stage: a forecast, not a movement, so it keeps the stage of the scan before it.
+ * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: the booked flight's
+ * departure or arrival day, a forecast, or the last mile's record of the parcel's data. Neither is a movement, so it
+ * keeps the stage of the scan before it.
  */
 export const isFsqhNotice = (wording: string): boolean => WORDINGS.unstaged(fsqhKey(wording));
 
-const NOTICE_NOTE = 'A forecast of the booked flight: the parcel keeps the stage of the scan before it.';
+const NOTICE_NOTE = 'A forecast of the booked flight, or a record of the parcel\'s data: the parcel keeps the stage of the scan before it.';
 
 export const statusMap: CarrierStatusMap = { stage: fsqhStage, gaps: [],
   gapNote: (_code, wording) => (isFsqhNotice(wording) ? NOTICE_NOTE : undefined) };

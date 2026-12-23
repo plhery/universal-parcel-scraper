@@ -304,6 +304,8 @@ describe('Foshan Qianhe tracking adapter', () => {
   it('maps every row it has written, and the app reads the map', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Flight ETA May 24.' })).toMatchObject({ kind: 'intentional_gap' });
+    // Royal Mail's record of the parcel's data, which it writes again after the round.
+    expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Shipment Data Processed' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'The flight has departed May 23.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Arrived at US CA Los Angeles International Airport' }))

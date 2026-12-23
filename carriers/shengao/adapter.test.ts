@@ -52,7 +52,7 @@ describe('SHENGAO tracking adapter', () => {
   it('keeps the rows on Beijing time, a partner’s it copies outside the United States too, and shows the platform’s Chinese rows in English', () => {
     const result = parseShengaoTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
-      status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Shipment Data Processed',
+      status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment Data Processed',
       last_update: '2026-03-09T15:20:11+08:00', service_name: 'Europe and US Small Parcel-P', destination_country: 'GB',
     });
     expect(result.events!.map(({ time, description, location, provider_code, stage }) => [time, description, location, provider_code, stage])).toEqual([
@@ -71,6 +71,8 @@ describe('SHENGAO tracking adapter', () => {
       ['2026-03-03T22:05:37+08:00', 'Parcel received at Shenzhen Sorting Centre.', 'Shenzhen', undefined, 'in_transit'],
       ['2026-03-03T10:48:19+08:00', 'Arrived at the receiving point', '深圳', 'ARRIVAL', 'accepted'],
     ]);
+    // Royal Mail's record of the parcel's data moves nothing.
+    expect(result.events!.slice(0, 2).map(({ stage_source }) => stage_source)).toEqual(['none', 'carrier_map']);
     // Rows written after their clock are scans: nothing is held back as written ahead.
     expect(result.written_ahead ?? []).toEqual([]);
     expect(result.canonical_tracking_number ?? result.delivery_carrier ?? result.delivery_tracking_number).toBeUndefined();
@@ -213,6 +215,26 @@ describe('SHENGAO tracking adapter', () => {
     for (const description of ['Flight ETD Mar? 8.', 'Flight ETA Apr 23.']) {
       expect(statusMapAnswer({ carrier: 'shengao', description }), description).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
     }
+  });
+
+  it("keeps a parcel delivered when Royal Mail's record of its data comes after the delivery", () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string]> = [
+      ['2026-03-10 22:00:00', 'Shipment Data Processed'],
+      ['2026-03-10 19:00:00', 'Delivered'],
+      ['2026-03-10 16:30:00', 'Shipment Data Processed'],
+      ['2026-03-10 12:00:00', 'Out for Delivery'],
+    ];
+    record.trackDetails = rows.map(([date, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: '', track_location: 'GB' }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: 'GB' });
+    const result = parseShengaoTrack(payload, NUMBER, Date.parse('2026-03-11T00:00:00Z'))!;
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events!.map(({ stage }) => stage)).toEqual(['delivered', 'delivered', 'out_for_delivery', 'out_for_delivery']);
+    expect(statusMapAnswer({ carrier: 'shengao', description: 'Shipment Data Processed' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/data, which moves nothing/) });
   });
 
   it('gives JFK its city back, which the line writes without its first word', () => {

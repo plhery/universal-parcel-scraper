@@ -105,9 +105,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment is in transit to next facility', 'in_transit'],
   ['out for delivery (on the way)', 'out_for_delivery'],
   ['delivery attempt (delivery not possible)', 'failed_attempt'],
-  // The British line's partner before Royal Mail's own scans: its record of the data, then its depot
-  // taking the parcel in, under IA, and its round, relayed without a code.
-  ['shipment data processed', 'in_transit'],
+  // The British line's partner before Royal Mail's own scans: its depot taking the parcel in, under IA, and its round,
+  // relayed without a code.
   ['shipment received in depot', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],
   // HuaHan's transfer warehouse in Chinese, and an American partner's scans it relays, written
@@ -318,6 +317,9 @@ const GAPS = [{
 }, {
   wording: 'processed',
   note: "Landmark Global's processing of the sender's data at the minute of its upload, relayed without a code before HuaHan's receipt in China: it moves nothing, so it keeps the stage of the scan before it and names no place.",
+}, {
+  wording: 'shipment data processed',
+  note: "The British line's partner recording the parcel's data, after the import clearance and again after the round, relayed without a code: it moves nothing, so it keeps the stage of the scan before it.",
 }];
 const GAP_WORDINGS = new Set(GAPS.map((gap) => gap.wording));
 // The number the parcel was transferred under, given alone: it moves nothing.

@@ -667,10 +667,10 @@
     {
       "wording": "Shipment Data Processed",
       "language": "en",
-      "stage": "in_transit",
+      "stage": null,
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "The last-mile partner's record of the parcel's data, without a code, at the minute of its depot's receipt: the journey goes on."
+      "note": "The last-mile partner's record of the parcel's data, without a code, at the minute of its depot's receipt and again after the round: it moves nothing, so the parcel keeps the stage of the scan before it."
     },
     {
       "wording": "Shipment Data Uploaded",
