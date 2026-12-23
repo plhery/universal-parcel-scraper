@@ -99,7 +99,7 @@ export const isImileRelay = (wording: string): boolean => imileRelayStage(wordin
 const GOFO_RELAY = new RegExp(`^(?:${[
   'arrived at gofo\\b.*', 'arrived at sorting center', '(?:the package left|package departed from|departed from the) sorting center',
   '(?:arrived at|departed from) the local depot', 'arrived in your region', 'preparing for delivery', 'the driver is out for delivery',
-  'courier is out for delivery', 'delivery failed, type: .*',
+  'courier is out for delivery', 'delivery failed, type: .*', 'your package has been back to the sorting center, type: .*',
 ].join('|')})$`, 'i');
 
 /** Whether TopYou relays the scan from GOFO, by GOFO's English wording. */

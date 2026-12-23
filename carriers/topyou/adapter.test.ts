@@ -266,7 +266,7 @@ describe('TopYou HTTP adapter', () => {
     expect(['Arrived at the first mile sorting center', 'Departed from the first mile sorting center', 'Inbound in sorting center',
       'Outbound in sorting center', 'Shipment is out for delivery', 'Arrived at the local depot today'].some(isGofoRelay)).toBe(false);
     expect(['Arrived at sorting center', 'Package departed from sorting center', 'The package left sorting center', ' preparing for delivery ',
-      'ARRIVED IN YOUR REGION'].every(isGofoRelay)).toBe(true);
+      'ARRIVED IN YOUR REGION', 'Your package has been back to the sorting center, type: Incorrect address. Please check the email sent by GOFO'].every(isGofoRelay)).toBe(true);
   });
 
   it('reads the scans it relays from DHL, La Poste, GOFO Italy and Landmark Global stated +08:00 on UTC wall clocks', () => {
