@@ -1,3 +1,4 @@
+import type { CarrierEvent } from '../../core/result/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -125,8 +126,27 @@ const bracketedStage = (normalized: string): Stage | undefined => {
 };
 
 // Its return to a hub after the parcel left it for the delivering depot names the hub in square brackets:
-// "Ihre Sendung ist zu [Beispiel HUB] zurückgekehrt.".
-const RETURNED_TO = /^(ihre sendung ist zu )\[[^\]]*\]( zurückgekehrt\.?)$/;
+// "Ihre Sendung ist zu [Beispiel HUB] zurückgekehrt.". At a depot, named by its code ("[C.BAW000]"), the same words
+// are the parcel at the depot that delivers it, before its first round or back from one: it goes out again.
+const RETURNED_TO = /^(ihre sendung ist zu )\[([^\]]*)\]( zurückgekehrt\.?)$/;
+const DEPOT_CODE = /^(?:c\.)?[a-z]{3}\d{3}$/;
+const returnedTo = (_: string, opening: string, site: string, end: string): string => `${opening}[${DEPOT_CODE.test(site) ? 'c.baw000' : ''}]${end}`;
+
+/**
+ * J&T Express Germany's parcel at its delivering depot ("Ihre Sendung ist zu [C.BAW000] zurückgekehrt.") read by the
+ * scan before it, in a history newest first: back from a round it is the missed round, after a missed round or a
+ * problem that scan told again, a notice, and in transit otherwise.
+ */
+export function readJsExpressDepotReturns(events: readonly CarrierEvent[]): void {
+  let previous: string | undefined;
+  for (const event of [...events].reverse()) {
+    if (DEPOT_CODE.test(RETURNED_TO.exec(normalizeStatusWording(event.description ?? ''))?.[2] ?? '')) {
+      if (previous === 'out_for_delivery') event.stage = 'failed_attempt';
+      else if (previous === 'failed_attempt' || previous === 'exception') Object.assign(event, { stage: previous, stage_source: 'none' });
+    }
+    if (event.stage && event.stage !== 'pending') previous = event.stage;
+  }
+}
 
 // JS Express's notice that the destination courier could not deliver the parcel and holds it until the recipient
 // contacts it, with that courier's phone and email: "交货异常，投递失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地，
@@ -158,7 +178,7 @@ const ORIGIN_PORT = /^origin port warehouse receive\s*[,，]\s*flight schedule e
 // Post's labels for the destination leg, in Chinese, take its reading too.
 const mappedStage = (normalized: string): Stage | undefined =>
   WORDINGS.stage(normalized.replace(WAYBILL_REFERENCE, '$1').replace(CARRIER_REFERENCE, '$1').replace(SENT_TO, '$1 …')
-    .replace(RETURNED_TO, '$1[]$2').replace(SORTING_CENTRE, '$1 … sorting centre.').replace(FACILITY_RECEIPT, '$1 ….')) ?? bracketedStage(normalized)
+    .replace(RETURNED_TO, returnedTo).replace(SORTING_CENTRE, '$1 … sorting centre.').replace(FACILITY_RECEIPT, '$1 ….')) ?? bracketedStage(normalized)
     ?? (ORIGIN_PORT.test(normalized) || SEA_LINE.test(normalized) ? 'in_transit' : undefined)
     ?? (ORDER_PLACED.test(normalized) ? 'registered' : undefined)
     ?? (FORWARDED.test(normalized) ? 'in_transit' : undefined)

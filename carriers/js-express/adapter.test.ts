@@ -838,8 +838,33 @@ describe('JS Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DRS', description: 'Ihre Sendung ist zu [Other HUB] zurückgekehrt.' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(jsExpressMappedStage('Ihre Sendung ist zu Sample HUB zurückgekehrt.')).toBeUndefined();
+    // The same words at a delivering depot, named by its code, are the parcel there, about to go out.
+    for (const site of ['C.BAW000', 'NRW000']) {
+      expect(jsExpressStage(`Ihre Sendung ist zu [${site}] zurückgekehrt.`, 'DRS'), site).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
     // Its record of the return at a site, whose names in 【】 follow the opening words.
     expect(jsExpressStage('Die Rücksendung wurde bei 【Sample District】【Sample HUB】 erfasst.', 'DRS')).toEqual({ stage: 'exception', source: 'carrier_map' });
+  });
+
+  it("reads J&T Express Germany's parcel at its delivering depot by the scan before it", () => {
+    const scan = (date: string, address: string, status: string, code = 'OIT') => ({ ...row(date, address, status), code });
+    const round = 'Die Sendung von 【Sample GmbH】 in 【Sample District】 ist unterwegs zur Zustellung.';
+    const depot = 'Ihre Sendung ist zu [C.BAW000] zurückgekehrt.';
+    const history = [
+      scan('2026-11-09 13:30:00', 'Sample HUB', 'Ihre Sendung ist zu [Sample HUB] zurückgekehrt.', 'DRS'),
+      scan('2026-11-07 14:10:00', 'C.BAW000', depot, 'DRS'),
+      scan('2026-11-07 13:40:00', 'C.BAW000', depot, 'DRS'),
+      scan('2026-11-07 07:58:24', 'C.BAW000', round, 'DIG'),
+      scan('2026-11-06 05:10:00', 'C.BAW000', depot, 'DRS'),
+      scan('2026-11-05 07:53:00', 'Sample HUB', '【Sample District】Die Sendung ist bei【Sample HUB】 angekommen.'),
+    ];
+    const stages = (rows: Row[]) => parseJsExpress(withList(rows), DELIVERED).events!.map((event) => [event.stage, event.stage_source]);
+    expect(stages(history)).toEqual([
+      ['exception', 'carrier_map'], ['failed_attempt', 'none'], ['failed_attempt', 'carrier_map'], ['out_for_delivery', 'carrier_map'],
+      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'],
+    ]);
+    expect(parseJsExpress(withList(history.slice(1)), DELIVERED).current_stage).toBe('failed_attempt');
+    expect(parseJsExpress(withList(history.slice(4)), DELIVERED).current_stage).toBe('in_transit');
   });
 
   it("dates J&T Express Germany's rows by the offset they state, on Berlin's clock, and other rows as before", () => {

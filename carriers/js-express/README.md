@@ -184,6 +184,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   they give the instant J&T Express Germany's own tracker gives each scan, to the second, and the
   order's data then comes as JS Express's sorting centre takes the parcel in. That instant is shown on
   Berlin's clock, its sites' own; read as Berlin's wall clock, they would come two hours early.
+  Its return code covers the parcel at its delivering depot too, named by a code ("[C.BAW000]"), from
+  where it goes out: that is in transit, or the missed round when it follows one. At a hub it is the way back.
 - J&T UK's scans, in English, name the district and sites in 【】 the same way and take their entry
   once emptied of them. Its pickup also names the courier and the network's phone, which its entry
   reads as ellipses: it takes the parcel from the line's hand-over, so it is in transit too.
