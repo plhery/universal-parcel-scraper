@@ -1,4 +1,6 @@
 {
   "carrier": "danniao",
-  "entries": []
+  "entries": [
+    {"code": "TMS_DELIVERING", "wording": "应客户要求，包裹已发起拦截，正在全力拦截中", "stage": "exception", "language": "zh", "english": "The parcel is being stopped as its customer asked", "confirmedBy": "live", "note": "Filed under the courier's round; the parcel goes back to its sender from there."}
+  ]
 }

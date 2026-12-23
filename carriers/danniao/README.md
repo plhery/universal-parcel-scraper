@@ -32,13 +32,14 @@ that fails to reach the tracker or hangs gets one more try.
 
 - Scan sentences are Cainiao's and STO's, which name the courier with a mobile, the trunk line's driver and
   the station with its phone. The adapter shows them without their thanks, with the reader ZTO's relayed
-  sentences use. A delivery gives who signed (`签收人` or `签收地`, such as family or a neighbour) as
-  `signed_by`, and a station keeping the parcel is its `pickup_point`.
+  sentences use. A delivery gives who signed (`签收人` or `签收地`, such as family or a neighbour, but not
+  `送货上门`, to the door) as `signed_by`, and a station keeping the parcel is its `pickup_point`.
 - Actions stage the scans. A shop's warehouse steps before Danniao collects the parcel (`CREATE`,
   `FCS_SEND_STORE`, `WMS_*`, `CONSIGN`) are registered; Danniao's collection (`DANNIAO_ACCEPT`) is accepted;
   its sites' arrivals and departures, loading and the trunk line's steps (`TMS_AC_*`, `TMS_SITE_*`,
   `DIS_VEHICLE`, `TRUNK_*`) are in transit. A parcel sent back as asked (`TMS_CANCEL_SUCCESSED`, then
-  `INVERSE_*`) is an exception on its way back, whatever scan it gets, and returned once the sender signs. The courier's round (`TMS_DELIVERING`) is out for delivery and its delivery signed for
+  `INVERSE_*`) is an exception on its way back, whatever scan it gets, and returned once the sender signs. The courier's round (`TMS_DELIVERING`) is out for delivery, or an
+  exception when its sentence says the parcel is being stopped (`包裹已发起拦截`), and its delivery signed for
   (`TMS_SIGN`) delivered. A Cainiao station taking the parcel in for collection (`STA_INBOUND`) is ready for
   pickup and the recipient collecting it there (`STA_SIGN`) delivered. The shared wording rules stage other actions. The
   parcel's `SIGN` status sets it delivered.

@@ -56,8 +56,12 @@ const ACTIONS = new Map<string, Stage>([
   ['STA_INBOUND', 'ready_for_pickup'],
   ['STA_SIGN', 'delivered'],
 ]);
-// Who a delivery was signed for by: "您的包裹已送达签收，签收地:家人/朋友".
-const SIGNED_BY = /签收地\s*[:：]\s*([^，,。；;！!【】]{1,40})/u;
+// Who a delivery was signed for by: "您的包裹已送达签收，签收地:家人/朋友". "送货上门", to the door, names nobody.
+const SIGNED_BY = /签收地\s*[:：]\s*(?!送货上门)([^，,。；;！!【】]{1,40})/u;
+// The parcel being stopped as its customer asked, which Danniao files as the courier's round.
+const INTERCEPTED = /包裹已发起拦截/u;
+// The delivery's sentence, which can come without its action.
+const SIGNED = /包裹已送达签收/u;
 // The trunk line's driver, named after its collection, which the bare step leaves out.
 const DRIVER = /[:：]?\s*干线司机【[^【】]*】/u;
 // The actions of the way back to the sender.
@@ -65,8 +69,11 @@ const RETURN = /^(?:TMS_CANCEL_SUCCESSED|INVERSE_)/;
 // The parcel's own status, where it settles the stage: signed for.
 const PARCEL_STAGES = new Map<string, Stage>([['SIGN', 'delivered']]);
 
-/** What the map says about one scan: the stage of its action. */
-export const statusMap: CarrierStatusMap = { stage: (code) => (code ? ACTIONS.get(code) : undefined), gaps: [] };
+/** What the map says about one scan: the stage of its action, unless its sentence tells of an interception, or of a delivery without one. */
+export const statusMap: CarrierStatusMap = {
+  stage: (code, wording) => (wording && INTERCEPTED.test(wording) ? 'exception' : code ? ACTIONS.get(code) : wording && SIGNED.test(wording) ? 'delivered' : undefined),
+  gaps: [],
+};
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 
@@ -116,10 +123,11 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([parsed.iso, description, location, action]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const mapped = action ? ACTIONS.get(action) : undefined;
+    const mapped = statusMap.stage(action || null, sentence);
     const worded = mapped ? undefined : classifyWording(relayedZtoText(sentence.replace(DRIVER, '')).description, 'in_transit');
-    if (mapped === 'delivered') signer ??= signedBy ?? SIGNED_BY.exec(sentence)?.[1]!.trim();
-    if (mapped === 'ready_for_pickup') point ??= pickupPoint;
+    const stage = mapped ?? worded?.stage;
+    if (stage === 'delivered') signer ??= signedBy ?? SIGNED_BY.exec(sentence)?.[1]!.trim();
+    if (stage === 'ready_for_pickup') point ??= pickupPoint;
     events.push({ time: parsed.iso, description, ...(location ? { location } : {}), ...(action ? { provider_code: action } : {}),
       ...(mapped ? { stage: mapped, stage_source: 'carrier_map' } : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }

@@ -77,6 +77,18 @@ describe('Danniao Express', () => {
     expect(result.events!.map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source]))
       .toEqual(scans.map(([, action, stage]) => [action, stage, 'carrier_map']));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-10T23:00:00+08:00', signed_by: '家人/朋友' });
+    // Danniao can leave the action out; "to the door" is nobody.
+    const signed = (desc: string, action?: string) => parseDanniaoReply(withRow({ logisticsStatus: 'SIGN',
+      fullTraceDetail: [{ desc, city: '样例市', time: '2026-03-10 23:00:00', ...(action ? { action } : {}) }] }), 'DN2026030200001');
+    expect(signed('您的包裹已送达签收，签收地:家人/朋友')).toMatchObject({ current_stage: 'delivered', signed_by: '家人/朋友' });
+    expect(signed('您的包裹已送达签收，签收地:送货上门', 'TMS_SIGN')).not.toHaveProperty('signed_by');
+  });
+
+  it("reads an interception the customer asked for as an exception, though it is filed as the courier's round", () => {
+    const scans = [{ desc: '应客户要求，包裹已发起拦截，正在全力拦截中', action: 'TMS_DELIVERING', time: '2026-03-11 14:00:00' },
+      { desc: '快递员正为您派送', action: 'TMS_DELIVERING', time: '2026-03-10 09:00:00' }];
+    expect(parseDanniaoReply(withRow({ logisticsStatus: 'DELIVERING', fullTraceDetail: scans }), 'DN2026030200001'))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', events: [{ stage: 'exception', stage_source: 'carrier_map' }, { stage: 'out_for_delivery' }] });
   });
 
   it('reads a parcel sent back as asked as an exception on its way and returned once the sender signs', () => {
