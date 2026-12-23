@@ -294,6 +294,34 @@ describe('Shouwu International HTTP adapter', () => {
     expect(result.events!.map((event) => event.description)).toEqual(['Delivered', 'Out for Delivery', 'Arrived at Sorting Facility']);
   });
 
+  it('dates Poste Italiane’s notice of the order data on Italy’s clock, on the line to Italy alone', () => {
+    const NOTICE = "Order information received. We're expecting your parcel to arrive with us.";
+    const events = (country: string, seconds: number) => parseShouwu(changed((traces, order) => {
+      order.countryCodeTwo = country;
+      traces.splice(0, traces.length, trace(seconds, NOTICE), trace(seconds + 25_200, 'Shipment information received', 'CN'));
+    }), DELIVERED).events!;
+    // 11:20:30 in Beijing's reading, seven hours behind Beijing in winter and six in summer.
+    const winter = Date.parse('2026-01-15T11:20:30+08:00') / 1000, summer = Date.parse('2026-07-15T11:20:30+08:00') / 1000;
+    expect(events('IT', winter).find((event) => event.description === NOTICE)).toMatchObject({
+      time: '2026-01-15T11:20:30+01:00', local_time: '2026-01-15T11:20:30', time_zone: 'Europe/Rome', time_zone_basis: 'carrier', stage: 'registered' });
+    expect(events('IT', summer).find((event) => event.description === NOTICE)).toMatchObject({ time: '2026-07-15T11:20:30+02:00' });
+    expect(events('MT', winter).find((event) => event.description === NOTICE)).not.toHaveProperty('time_zone', 'Europe/Rome');
+  });
+
+  it('leaves out the round Shouwu adds two hours before the last mile’s delivery', () => {
+    const wordings = (round: number) => parseShouwu(changed((traces) => {
+      traces.splice(0, traces.length, trace(1776361152, 'Votre envoi a été distribué dans la boîte à lettres.', 'FR'), trace(round, 'Shipment is out for delivery', 'FR'),
+        trace(1776290728, 'Votre envoi est en cours de traitement sur le site de tri local.', 'FR'));
+    }), DELIVERED).events!.map((event) => event.stage);
+    expect(wordings(1776361152 - 7200)).toEqual(['delivered', 'in_transit']);
+    // At any other time it is a scan.
+    expect(wordings(1776361152 - 7201)).toEqual(['delivered', 'out_for_delivery', 'in_transit']);
+    // So it is without the delivery.
+    expect(parseShouwu(changed((traces) => {
+      traces.splice(0, traces.length, trace(1776361152, 'Shipment is out for delivery', 'FR'));
+    }), DELIVERED).events!.map((event) => event.stage)).toEqual(['out_for_delivery']);
+  });
+
   it('lets the tracker’s status decide, refined by the newest staged scan within what the status covers', () => {
     const staged = (status: unknown, traces: Row[]) => parseShouwu(changed((rows, order) => {
       order.traceStatus = status;

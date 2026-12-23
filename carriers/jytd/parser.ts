@@ -1,7 +1,8 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { airportTimeZone } from '../../places/index.js';
 import { countryZones } from '../../places/zones.js';
-import { hualeiLostToGbk, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
+import { hualeiLostToGbk, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
+import { isPosteOrderNotice, POSTE_ITALIANE_ZONE } from '../poste-italiane/relay.js';
 import { isJytdNotice, jytdStage } from './status.js';
 
 export const PROVIDER = 'Jieyi Tongda';
@@ -38,8 +39,10 @@ function home(place: string): boolean {
  * and departure rows at China's and Hong Kong's places are on the platform's Beijing clock, which is
  * Hong Kong's too. A row placed abroad, as Israel Post's copies and the landing at Tel Aviv, keeps
  * its wall clock: on Beijing's clock the postman units would receive the parcel before dawn in Israel.
+ * Poste Italiane's notice of the order's data, placed nowhere too, is on Poste's clock.
  */
-export function jytdClock(row: HualeiRow): 'platform' | 'wall' {
+export function jytdClock(row: HualeiRow, destination = ''): 'platform' | 'wall' | HualeiZoneClock {
+  if (destination === 'IT' && isPosteOrderNotice(row.content)) return { zone: POSTE_ITALIANE_ZONE, basis: 'carrier' };
   const place = row.location.trim();
   return row.code || !place || home(place) ? 'platform' : 'wall';
 }
@@ -52,7 +55,8 @@ export function jytdClock(row: HualeiRow): 'platform' | 'wall' {
  * the order by the waybill without showing it.
  */
 export const JYTD: HualeiTenant = {
-  carrier: 'jytd', provider: PROVIDER, origin: JYTD_ORIGIN, stage: jytdStage, split: splitJytdRow, clock: jytdClock,
+  carrier: 'jytd', provider: PROVIDER, origin: JYTD_ORIGIN, stage: jytdStage, split: splitJytdRow,
+  clock: (row, _rows, destination) => jytdClock(row, destination),
   notice: (_code, wording) => isJytdNotice(wording), ownNumber: /^JYD[A-Z]{2}\d{10}YQ$/,
 };
 

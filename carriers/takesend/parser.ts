@@ -10,6 +10,7 @@ import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js'
 import { clean } from '../../core/transport/text.js';
 import { airportTimeZone, locatePlace } from '../../places/index.js';
 import { chinaClock } from '../china-post/parser.js';
+import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
 import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace } from '../china-post/status.js';
 import { takesendStage, takesendStatusStage } from './status.js';
 
@@ -149,7 +150,8 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
     const staged = takesendStage(description);
     const local = clock(attribute(item, 'sdate', 32));
     const deliverer = !place && landed !== undefined && local > landed && !/\p{Script=Han}/u.test(description);
-    const dated = !place && postAbroad.has(index) ? destinationPostClock(local, description, country)
+    const notice = country === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(local) : null;
+    const dated = notice ? { local_time: local, ...notice } : !place && postAbroad.has(index) ? destinationPostClock(local, description, country)
       : deliverer ? { local_time: local } : scanClock(local, place);
     return { ...dated, description,
       ...(place && !OWN_NAME.test(place) ? { location: place } : {}),

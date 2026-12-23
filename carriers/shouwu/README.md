@@ -76,6 +76,9 @@ numbers `shouwu-1` offers.
   part of the registration, and In Transit on registration rows alone stays registered. Written a
   day or more after the order data, the same row is the handover itself, an acceptance, which the
   first movement follows within a day.
+- Once the last mile has delivered, Shouwu adds its own "Shipment is out for delivery" two hours
+  before the delivery, to the second, also for a parcel collected at a pickup point or loaded on
+  the van later than that. It is no scan and is left out.
 - Without such a receipt, the first "Shipment arrived at a carrier facility" right after the
   registration is the acceptance; later ones are on the way.
 - One of Shouwu's agents sets every step after its warehouse's intake to a timer: the export
@@ -110,7 +113,8 @@ numbers `shouwu-1` offers.
   delivering partners' rows are wall clocks: a flight from Shanghai to Amsterdam would otherwise
   last five hours, and La Poste's and DHL's rounds would start at night. DHL's notice of the
   sender's data and its other rows before the flight name the recipient's town on most parcels and
-  no place on some; they are on Germany's clock either way.
+  no place on some; they are on Germany's clock either way. Poste Italiane's notice of the same data
+  is on Italy's: read so, it falls on the minute of Shouwu's receipt of the order data.
 - Another agent's flight, clearance and hand-over rows, under an airport's code or without a place,
   are wall clocks that go into the back office like the airline's, and it writes them a day later.
   Its flight gives it away: read at the epochs, it leaves Guangzhou at 03:23 and lands at Amsterdam

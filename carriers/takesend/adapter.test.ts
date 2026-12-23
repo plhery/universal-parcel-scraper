@@ -126,6 +126,14 @@ describe('Take Send HTTP adapter', () => {
     expect(read('UNITED STATES')[1]).toEqual(['2026-12-09T12:05:00+08:00', 'carrier', 'in_transit']);
   });
 
+  it('dates Poste Italiane’s notice of the order data, on a parcel to Italy, on Italy’s clock', () => {
+    const notice = (country: string) => parseTakesend(fixture('in-transit').replace(/country="[^"]*"/, `country="${country}"`)
+      .replace(/(<trackitem index="trackitem_0_0")[^>]*\/>/, '$1 sdate="2026-01-15 11:20:30" place="" intro="Order information received. We’re expecting your parcel to arrive with us." statusname="" statusnameus="" />'), NUMBER)
+      .events!.find((event) => event.description!.startsWith('Order information received'));
+    expect(notice('IT')).toMatchObject({ time: '2026-01-15T11:20:30+01:00', local_time: '2026-01-15T11:20:30', time_zone: 'Europe/Rome', time_zone_basis: 'carrier' });
+    expect(notice('CA')).not.toHaveProperty('time_zone', 'Europe/Rome');
+  });
+
   it('has its rows in the United States dated on the destination’s clock', () => {
     const abroad = fixture('in-transit').replace(/(<trackitem index="trackitem_0_0")[^>]*\/>/, '$1 sdate="2026-09-08 12:40:00" place="US" intro="Arrived at destination airport" statusname="" statusnameus="" />'
       + '<trackitem index="trackitem_0_b" sdate="2026-09-07 08:30:00" place="HK" intro="Next stop destination airport" statusname="" statusnameus="" />');

@@ -151,6 +151,10 @@ describe('Jieyi Tongda tracking adapter', () => {
       row('2026-07-17 15:31:51', 'The package leaves the operation center', 'SHENZHEN', 'SHIPMENT'),
       row('2026-07-15 13:21:23', 'The electronic information of the package has been received')].map((each) => jytdClock(each)))
       .toEqual(['wall', 'wall', 'platform', 'platform', 'platform', 'platform']);
+    // Poste Italiane's notice of the order's data, on the line to Italy, is on Poste's clock.
+    const notice = row('2026-01-15 11:20:30', "Order information received. We're expecting your parcel to arrive with us.");
+    expect(jytdClock(notice, 'IT')).toEqual({ zone: 'Europe/Rome', basis: 'carrier' });
+    expect(jytdClock(notice, 'FR')).toBe('platform');
   });
 
   it('answers a waybill to France by the page’s lone shipment, whose number is the delivery carrier’s', async () => {

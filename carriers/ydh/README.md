@@ -32,7 +32,8 @@ parcel abroad gives it its own number, which the tracker shows beside YDH's.
   in German once it has the parcel, are an hour behind UTC, as for [PRD](../prd/README.md): that
   gives the instant J&T Express Germany's own tracker gives the same scan, to the second, where
   Berlin's clock would put them two hours early. The neighbour
-  their delivery names is `signed_by`.
+  their delivery names is `signed_by`. Poste Italiane's notice of the sender's data is on Italy's
+  clock: read so, it falls on the minute of YDH's receipt of the same data.
 - YDH files its milestones and its partner's with a code, whatever the wording: YDH's own in
   Chinese or English, the partner's relayed in its language. A scan is staged by its code,
   else by the wording recorded in [statuses.json](statuses.json), then the shared rules. DD

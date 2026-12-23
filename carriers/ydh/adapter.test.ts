@@ -227,6 +227,19 @@ describe('YDH status vocabulary', () => {
     expect(copied.signed_by).toBe('Sample Neighbour');
   });
 
+  it("dates Poste Italiane's notice of the order data on Italy's clock when the parcel goes to Italy or under Poste's number", () => {
+    const notice = (country: string, channel: string) => parseYdh(changed((item) => {
+      Object.assign(item, { destination_country: country, channel_hawbcode: channel, details: [
+        scan('2026-01-15 18:20:30', 'Shipment information received'),
+        scan('2026-01-15 11:20:30', "Order information received. We're expecting your parcel to arrive with us.")] });
+    }), DELIVERED).events!.at(-1);
+    const rome = { time: '2026-01-15T11:20:30+01:00', local_time: '2026-01-15T11:20:30', time_zone: 'Europe/Rome', time_zone_basis: 'carrier' };
+    expect(notice('IT', '')).toMatchObject(rome);
+    expect(notice('', '3UW1A00000000')).toMatchObject(rome);
+    expect(notice('CA', '')).not.toHaveProperty('time');
+    expect(notice('', '')).not.toHaveProperty('time');
+  });
+
   it("reads a German partner's round and the missed delivery after it, its places in brackets", () => {
     for (const [wording, code, stage] of [
       ['Die Sendung von 【Sample Town】 in 【Example Town】 ist unterwegs zur Zustellung.Bei Fragen oder Problemen wenden Sie sich bitte an <0>', '', 'out_for_delivery'],

@@ -86,7 +86,9 @@ it is its receipt from that post and reads as transit.
   from abroad names the country it came from there, which gives no destination.
 - Poste's own scans are instants. Its catalog clock is Rome's for the providers: Ship24 relays
   SDA's distribution-center scans as wall clocks without an offset, and they read on that clock
-  as the same moments Poste's own copies give.
+  as the same moments Poste's own copies give. So does its notice of the sender's data, "Order
+  information received. We're expecting your parcel to arrive with us.", which lines from China
+  copy without a zone while the parcel is still there ([relay.ts](relay.ts)).
 - [SDA's site](https://www.sda.it/) says its courier services moved to Poste Italiane, so a
   link on sda.it names Poste, and its old shipment links carry the waybill as
   `tracing.letteraVettura`. DHL's country page names SDA as its partner in Italy, but

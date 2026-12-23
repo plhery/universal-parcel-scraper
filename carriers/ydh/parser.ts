@@ -1,9 +1,10 @@
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { jAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
+import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { readLateAcceptances } from '../../providers/shared/acceptance.js';
 import { ydhStage } from './status.js';
@@ -39,14 +40,17 @@ export function parseYdh(payload: unknown, raw: string): CarrierResult {
   // after the parcel has moved: a hand-over on the way, in transit. Only a first acceptance takes the parcel in.
   // J&T Express Germany's rows, copied in German once it has the parcel, keep their wall clock on the offset those
   // copies keep, an hour behind UTC: on Berlin's clock they would come two hours before J&T Express Germany's own.
-  const scans = rtb56Scans(rows, PROVIDER, ydhStage, { offsets: false, codes: true }).map(jAndTGermanyCopyClock);
+  // Poste Italiane's notice of the order's data keeps Poste's clock.
+  const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
+  const channel = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
+  const toPoste = country === 'IT' || (!country && detectCarrierMatch(channel).carrier === 'poste-italiane');
+  const scans = rtb56Scans(rows, PROVIDER, ydhStage, { offsets: false, codes: true }).map(jAndTGermanyCopyClock)
+    .map((event) => (toPoste && event.local_time && isPosteOrderNotice(event.description ?? '') ? { ...event, ...posteOrderNoticeTime(event.local_time) } : event));
   const events = readLateAcceptances({ status: 'unknown', events: scans }).events ?? scans;
   const newest = events[0]!;
   // A label or electronic information recorded after the parcel moved is no step back.
   const staged = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
-  const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
-  const channel = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),

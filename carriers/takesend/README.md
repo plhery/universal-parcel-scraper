@@ -34,7 +34,9 @@ network's, and the same scans with their offset have the same digits. On a line 
 the tracker relays China Post's scans in Chinese, which China Post's map stages, and China Post copies
 the destination post's own at that post's wall clock: Spain's arrival came seven hours before China
 Post's own copy of it on Beijing's. The country such a scan names dates it, else the record's; China
-Post writes the United States' on Beijing's clock. The airline's
+Post writes the United States' on Beijing's clock. Poste Italiane's notice of the sender's data is on
+Italy's clock, though the parcel is still in China: Poste's own tracker gives it at the same digits.
+The airline's
 "Shipment Ready for Pick-up" is its cargo ready for the line's agent at the destination airport,
 before customs: the parcel is still in transit. The tracker can list a flight's arrival before the
 flight lands. A row dated after the read is no scan: it is kept as a planned step and its clock

@@ -30,6 +30,7 @@ is needed.
   departure rows placed in China or at Hong Kong's airport are on the platform's Beijing clock, which
   is Hong Kong's too. Rows placed abroad, Israel Post's copies and the landing at Tel Aviv, keep their
   wall clock: on Beijing's clock the postman units would receive the parcel before dawn in Israel.
+  Poste Italiane's notice of the sender's data, placed nowhere as well, is on Italy's clock.
 - The interface replies in GBK, which cannot hold Hebrew: a row Israel Post words in Hebrew arrives
   as question marks alone. The adapter then reads the tracking page, which is UTF-8, and takes those
   rows' wording from it ([GZYL's README](../gzyl/README.md)). The page also shows the recipient's

@@ -13,6 +13,7 @@ import { isRecord } from '../../core/types.js';
 import { countryZones, mainZone, otherRegionZones } from '../../places/zones.js';
 import { readDhlRoundLoading } from '../dhl/loading.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
 import {
@@ -68,6 +69,9 @@ const TIMER_ORIGIN = 'sz';
 // The timer's job runs every ten minutes, so it writes a row within that of its clock.
 const TIMER_SLACK_S = 900;
 const MAX_ENTRIES = 20;
+// The round Shouwu adds once its last mile has delivered, two hours before the delivery to the second.
+const ADDED_ROUND = 'shipment is out for delivery';
+const ADDED_ROUND_S = 2 * 3600;
 // How far a write time may stray from the clocks it is compared with.
 const CLOCK_SLACK_S = 600;
 const MAX_ROWS = 500;
@@ -343,9 +347,11 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   for (const { clock, description, location } of read) if (clock) told.set(description, [...told.get(description) ?? [], { seconds: clock.seconds, location }]);
   const landed = landingOnWall(read, destination);
   const timer = timerRows(read);
+  const delivered = new Set(read.flatMap(({ clock, description }) => (clock && shouwuStage(description)?.stage === 'delivered' ? [clock.seconds] : [])));
   for (const { row, place, clock, description, location, clockPlace } of read) {
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
+    if (description.toLowerCase() === ADDED_ROUND && delivered.has(clock.seconds + ADDED_ROUND_S)) continue;
     if (told.get(description)!.some((copy) => Math.abs(copy.seconds - clock.seconds) <= 1 && placesBetter(copy.location, location, destination))) continue;
     const key = JSON.stringify([clock.seconds, description, location]);
     if (seen.has(key)) continue;
@@ -355,10 +361,11 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       timed.push({ timestamp: clock.seconds, event: { ...onBackOffice(clock.seconds), ...(location ? { location } : {}), description, ...(stage ? { stage } : {}) } });
       continue;
     }
+    const notice = destination === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(clock.wall) : null;
     const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
-    scans.push({ timestamp: clock.seconds, clockPlace, event: {
+    scans.push({ timestamp: notice ? Date.parse(notice.time!) / 1000 : clock.seconds, clockPlace, event: {
       local_time: clock.wall,
-      ...(onOffset(place, clock.wall) ?? onDhlPaket(row, clock, description, location, destination) ?? (onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
+      ...(notice ?? onOffset(place, clock.wall) ?? onDhlPaket(row, clock, description, location, destination) ?? (onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
         : (onEpoch(row, description, clockPlace) && !(clock.seconds >= landed && isAgents(description) && !writtenBeforeWallClock(row, clock, '', destination)))
           || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {})),
       ...(location ? { location } : {}),
