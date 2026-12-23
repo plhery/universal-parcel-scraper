@@ -221,11 +221,13 @@ describe('CNE response projection', () => {
     const payload = handoffFixture();
     payload.trackingEventList.push(
       { date: '2026-12-18 07:12:31', place: 'EXAMPLETOWN HOME DELIVERY', details: 'Out for delivery', state: '2' },
+      { date: '2026-12-18 07:11:40', place: 'EXAMPLETOWN HOME DELIVERY', details: 'Driver enroute', state: '2' },
       { date: '2026-12-17 23:41:05', place: 'EXAMPLE-ON-SEA TERMINAL', details: 'Sort - loaded to trailer', state: '2' },
       { date: '2026-12-17 21:10:00', place: 'EXAMPLE', details: 'In transit', state: '2' },
     );
     const rows = new Map(parseCne(payload, HANDOFF_NUMBER).events?.map(event => [event.description, [event.time, event.local_time, event.stage]]));
     expect(rows.get('Out for delivery')).toEqual(['2026-12-18T07:12:31+01:00', undefined, 'out_for_delivery']);
+    expect(rows.get('Driver enroute')?.[2]).toBe('out_for_delivery');
     expect(rows.get('Sort - loaded to trailer')).toEqual(['2026-12-17T23:41:05+01:00', undefined, 'in_transit']);
     // A place that names no such site says nothing of its clock.
     expect(rows.get('In transit')).toEqual([undefined, '2026-12-17T21:10:00', 'in_transit']);

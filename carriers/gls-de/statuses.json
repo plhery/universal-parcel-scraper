@@ -85,6 +85,7 @@
     { "wording": "The changed delivery option has been saved in the GLS system and will be implemented as requested.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement, so the parcel keeps the stage it had." },
     { "wording": "The order for the same day delivery has been received.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement, so the parcel keeps the stage it had." },
     { "wording": "Same day delivery is not possible for the indicated zip code.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement, so the parcel keeps the stage it had." },
-    { "wording": "The claim has been settled.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement, so the parcel keeps the stage it had." }
+    { "wording": "The claim has been settled.", "language": "en", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Not a movement, so the parcel keeps the stage it had." },
+    { "wording": "A signature was obtained for the parcel.", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GLS's row in the minute before the delivery's own: the parcel keeps the stage it had." }
   ]
 }

@@ -34,11 +34,21 @@ describe('whole sentences providers relay', () => {
     ['Collection Request Succesfully booked for item', 'registered'],
     ['Order received from the sender----GB', 'in_transit'],
     ["Pick up at shipper's warehouse----CL", 'accepted'],
-    ['NOA received----London, England, GB', 'in_transit'],
     ['Scheduled for delivery', 'in_transit'],
+    ['Parcel was scanned by courier before going out of terminal for delivery to consignee.----At the courier', 'out_for_delivery'],
+    ['CUSTOMER FAILED TO PICK UP PACKAGE', 'exception'],
+    ['Carrier received the shipment ,last mile number 6100000000000', 'registered'],
   ])('reads %s as %s', (wording, stage) => {
     expect(classifyEvent(wording)).toEqual({ stage, stage_source: 'wording:provider' });
     expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording })).toMatchObject({ stage });
+  });
+
+  it('reads a wording as itself when Ship24 adds the place after four dashes', () => {
+    for (const wording of ['The parcel is expected to be delivered during the day.', 'The parcel has reached the parcel center.', 'NOA received']) {
+      expect(classifyEvent(`${wording}----Poland Example`), wording).toEqual(classifyEvent(wording));
+      expect(classifyEvent(wording).stage).not.toBe('pending');
+    }
+    expect(classifyEvent('----Poland Example')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
 
   it('matches a sentence whole, so a longer one is left to the other rules', () => {
@@ -48,6 +58,7 @@ describe('whole sentences providers relay', () => {
   });
 
   it.each([
+    'Delivery may take longer because of bad weather',
     'Mail notification', '受异常天气影响，快件时限可能有所延长，请您耐心等待。', 'Last Mile Tracking Number: AB123456789',
     'Пратката беше пренасочена. Тя ще бъде обработена според заявката, веднага щом бъде предадена на куриера.',
     'Delivery notice(Last mile courier=Sample. Tracking No.: AB123456789 Tel: 000)', 'Hora estimada de salida 12/18 18:55',

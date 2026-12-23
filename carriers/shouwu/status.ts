@@ -47,10 +47,10 @@ export const isShouwuFlightBooked = (wording: string): boolean => FLIGHT_BOOKED.
 
 /**
  * The flight's planned departure or landing, naming the day with the ordinal Shouwu gives every day: "Scheduled
- * departure time of the flight: December 12st", "Estimated time of arrival of the flight December 14st". A forecast, not a movement, so it keeps the stage of
- * the scan before it.
+ * departure time of the flight: December 12st", "Estimated time of arrival of the flight December 14st", or as a date, "Estimated
+ * departure time 2026-12-11". A forecast, not a movement, so it keeps the stage of the scan before it.
  */
-const ARRIVAL_FORECAST = /^(?:estimated time of arrival|scheduled departure time) of the flight:? (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)$/;
+const ARRIVAL_FORECAST = /^(?:(?:estimated time of arrival|scheduled departure time) of the flight:? (?:[a-z]{3,9} \d{1,2}(?:st|nd|rd|th)?|…)|estimated departure time (?:\d{4}-\d{2}-\d{2}|…))$/;
 
 /**
  * The ship a sea line books for the parcel, with its planned departure and arrival, written before the export clearance:

@@ -64,13 +64,17 @@ const WORDING: Readonly<Record<string, Stage>> = {
   // operator and its hand-over there.
   'Terminal Notification of Arrival': 'in_transit', 'Customs clearance completed': 'in_transit', 'In transit to last mile operator': 'in_transit',
   'Delivery to last mile operator': 'in_transit',
+  // A US partner's hub after the import clearance, which it calls the origin of its own leg.
+  'Arrived at Origin Hub': 'in_transit', 'Departed Origin Hub': 'in_transit',
   // CTT Express's statuses in Spain as CNE relays them, "label,explanation": its pre-advice, registered as
   // CTT Express and the other forwarders read it, the despatch, the delivery round and the delivery.
   'Pendiente de recepción en CTT Express': 'registered', Enviado: 'in_transit', 'En reparto': 'out_for_delivery',
   Entregado: 'delivered',
-  // The French last mile's delivery.
-  'Votre colis a été livré': 'delivered',
+  // The French last mile's round and delivery, under CNE's shipping code.
+  'Votre colis est en cours de distribution par le livreur': 'out_for_delivery', 'Votre colis a été livré': 'delivered',
   // InPost's steps in Britain: its depot, the sort onto a trailer, the round and the parcel left where the recipient allowed.
+  // Its driver sets out at the second InPost's own history gives the round.
+  'Driver enroute': 'out_for_delivery',
   'Arrived at depot': 'in_transit', 'In transit': 'in_transit', 'Sort - loaded to trailer': 'in_transit',
   'Out for delivery': 'out_for_delivery', 'Delivered - left as authorised': 'delivered',
   // CTT Express's incident on its round, read whole as its explanation says which: the recipient could not be reached.

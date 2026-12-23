@@ -82,9 +82,10 @@ const ATTEMPT_MAIL = /^(?:the )?consignee was informed by (?:e-?)?mail about the
 const ATTEMPT_MAIL_GAP = "GLS's email to the recipient about a delivery or pickup attempt, beside the row of that attempt: not a movement, so the parcel keeps the stage it had.";
 
 // GLS's own paperwork about a parcel, in its published list: a delivery option saved, an evening or same-day delivery
-// ordered or not offered at the address, a claim opened or settled. None moves the parcel.
-const PAPERWORK = /^(?:the changed delivery option has been saved\b|the order for (?:the )?(?:same day|evening) delivery\b|(?:same day|evening) delivery is not possible for the indicated zip code\b|a claim\b.{0,40}\bhas been opened for this parcel\b|the claim has been settled\b)/i;
-const PAPERWORK_GAP = 'A delivery option or a claim GLS recorded: not a movement, so the parcel keeps the stage it had.';
+// ordered or not offered at the address, a claim opened or settled. None moves the parcel, nor does the signature GLS
+// records in the minute before the delivery's own row.
+const PAPERWORK = /^(?:a signature was obtained for the parcel\b|the changed delivery option has been saved\b|the order for (?:the )?(?:same day|evening) delivery\b|(?:same day|evening) delivery is not possible for the indicated zip code\b|a claim\b.{0,40}\bhas been opened for this parcel\b|the claim has been settled\b)/i;
+const PAPERWORK_GAP = 'A delivery option, a claim or a signature GLS recorded: not a movement, so the parcel keeps the stage it had.';
 
 /** Why a sentence that moves nothing has no stage of its own; undefined for any other sentence. */
 export function noticeNote(wording: string): string | undefined {

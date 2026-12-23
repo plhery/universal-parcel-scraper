@@ -1241,7 +1241,7 @@ describe('Shouwu International status vocabulary', () => {
     for (const [description, stage] of [['Hub sorted', 'in_transit'], ['Despatched from Sorting Facility', 'in_transit'], ['Arrival TS Hub', 'in_transit'],
       ['Delivered, In/At Mailbox', 'delivered'], ['Out for Delivery, Expected Delivery Between 9:00am and 1:00pm', 'out_for_delivery'],
       ['Out for Delivery, Expected Delivery Between 11:30am and 3:45pm', 'out_for_delivery'], ['Devolución', 'exception'],
-      ['Delivery failed - Returned to overseas warehouse', 'returned'], ['Shipped, awaiting scanning.warehouse', 'in_transit'],
+      ['Delivery failed - Returned to overseas warehouse', 'returned'], ['Shipped, awaiting scanning.warehouse', 'in_transit'], ['Shipped', 'in_transit'],
       ['Your shipment has arrived at sorting center', 'in_transit'], ['Package at pick-up location', 'ready_for_pickup']] as const) {
       expect(shouwuStage(description), description).toEqual({ stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });

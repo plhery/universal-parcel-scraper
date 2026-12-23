@@ -585,11 +585,12 @@ describe('GLS Switzerland response normalization', () => {
     ] as const) expect(statusMap.stage(null, wording), wording).toBe(stage);
     // Paperwork keeps the stage of the scan before it.
     const result = parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: {}, history: [
+      { date: '2026-06-19', time: '12:01:00', evtDscr: 'A signature was obtained for the parcel.' },
       { date: '2026-06-19', time: '12:00:00', evtDscr: 'A claim has been opened for this parcel.' },
       { date: '2026-06-19', time: '09:14:16', evtDscr: 'The changed delivery option has been saved in the GLS system and will be implemented as requested.' },
       { date: '2026-06-19', time: '06:14:16', evtDscr: 'The parcel is expected to be delivered during the day.' },
     ] }, OFFICIAL_TEST_PARCEL_NUMBER);
-    expect(result.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'out_for_delivery']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'out_for_delivery', 'out_for_delivery']);
   });
 
   it('carries a flagged return back to its sender in its scans too', () => {

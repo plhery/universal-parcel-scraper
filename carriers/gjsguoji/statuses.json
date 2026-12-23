@@ -133,6 +133,46 @@
       "language": "zh",
       "confirmedBy": "live",
       "note": "ZTO's closing row from the branch in brackets; the signer and the courtesy after it are left out."
+    },
+    {
+      "wording": "日本光捷速运 快件门店已经揽收",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "GJS Express's own first scan of a parcel from Japan: its shop took the parcel in. ZTO International's receipt follows a minute later."
+    },
+    {
+      "wording": "日本东京仓 快件仓库已经揽收",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "GJS Express's warehouse in Tokyo taking the parcel in, a second after the shop's row."
+    },
+    {
+      "wording": "[…]进行处理：订单已操作入库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "ZTO International's warehouse taking the parcel in, under the site's code or name in brackets."
+    },
+    {
+      "wording": "首段清关 货物到达成田机场保税仓库准备清关 【派送单号：…】",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The export leg: the goods in the bonded warehouse at Narita airport, before Japan's customs. The delivery number after it is left out of the key."
+    },
+    {
+      "wording": "首段运输 日本海关【清关完成】您的包裹已获得放行，等待装载起飞",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Japan's customs released the parcel, which waits for its flight."
     }
   ]
 }

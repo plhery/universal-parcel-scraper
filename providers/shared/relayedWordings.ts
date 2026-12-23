@@ -50,6 +50,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // Customs abroad: the item at the place customs names, its import approved but still to be cleared at another office, and
   // Cainiao's supervised warehouse in Brazil, before the release.
   ['customs', /^(?:到达海关指定机构|境外海关批准进口[，,]但需转关清关|regulatory warehouse inbound)$/u],
+  // DPD's courier in the Baltics and Finland scanning the parcel on the way out of the terminal, as YunExpress's map reads it.
+  ['out_for_delivery', /^parcel was scanned by courier before going out of terminal for delivery to consignee$/],
   // The round: InPost's driver in the UK, the parcel entered into the courier's scanner, DPD Portugal's "Em distribuição"
   // and Sameday's courier in Bulgarian.
   ['out_for_delivery', /^(?:your parcel is with one of our drivers for delivery|entered into handheld device of the courier|in distribution|куриерът ще достави пратката скоро(?:\. .*)?)$/u],
@@ -58,6 +60,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['ready_for_pickup', /^(?:waiting for collection from parcelshop|\d{1,2} days? left to pick up the parcel from the pudo)$/],
   // JD's delivery with the place cut, and Sameday's.
   ['delivered', /^(?:您的快件已送达至|пратката е доставена успешно)$/u],
+  // A pickup point's wait over, as SkyPostal's own map reads it: the parcel starts back.
+  ['exception', /^customer failed to pick up package$/],
   // Held at an Italian depot for the sender's instructions, Ciblex's wait for the rest of the address, and Veho's delivery
   // issue before its adapter worded it.
   ['exception', /^(?:in giacenza|complement adresse|packagehaddeliveryissue)$/],

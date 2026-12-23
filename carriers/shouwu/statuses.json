@@ -1863,6 +1863,15 @@
     {"wording": "离开【Example】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last mile's departure from the depot the brackets name."},
     {"wording": "Available for pickup at local facility", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DHL's retail outlet keeping the parcel for its recipient, two hours after a round that found nobody."},
     {"wording": "【<station>】Received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
-    {"wording": "airline loading and balancing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The airline loading the parcel for its flight, hours before the departure."}
+    {"wording": "airline loading and balancing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The airline loading the parcel for its flight, hours before the departure."},
+    {"wording": "Order Created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Order Printed", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The label printed, minutes after the order and hours before the warehouse sends the parcel on."},
+    {"wording": "Package departed from warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
+    {"wording": "Export customs clearance in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The clearance out of China, the day before the flight."},
+    {"wording": "Import customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Import customs release", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "customs_cleared"},
+    {"wording": "Arrived at destination depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The last mile's depot in Sweden, before the round."},
+    {"wording": "Information that the parcel is delivered successfully - Letter Box", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "The last mile's delivery into the letterbox in Sweden."},
+    {"wording": "Shipped", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A Dutch last mile's row after it received and processed the parcel."}
   ]
 }

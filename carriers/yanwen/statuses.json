@@ -1908,6 +1908,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
+      "template": "ready_at_shop",
       "note": "Colis Privé's driver leaving the parcel at the relay point after the round, minutes before \"Votre colis vous attend au relais\"."
     },
     {

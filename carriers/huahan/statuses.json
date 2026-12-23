@@ -204,6 +204,7 @@
     {"wording": "Központi raktárat elhagyta(HU - …)", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Hungarian last mile, relayed: the parcel leaving that warehouse for the depot."},
     {"wording": "Depóba érkezett(HU - …)", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The Hungarian last mile, relayed: the depot the round leaves from."},
     {"wording": "Kiadva futárnak", "language": "hu", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "The Hungarian last mile, relayed: handed to the courier for the round."},
-    {"wording": "A preferred location was designated as a reception option for this shipment.", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Left without a stage: DHL's record of the recipient's choice of a safe place. It moves nothing."}
+    {"wording": "A preferred location was designated as a reception option for this shipment.", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Left without a stage: DHL's record of the recipient's choice of a safe place. It moves nothing."},
+    {"code": "IA", "wording": "Shipment arrived to the sorting centre / in the sorting centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_sorting_center", "note": "The delivering partner in Hungary, relayed: its sorting centre taking the parcel in."}
   ]
 }

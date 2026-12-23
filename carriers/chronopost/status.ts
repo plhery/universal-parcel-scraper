@@ -115,6 +115,8 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['S', 'Retard probable', 'in_transit'],
   // The parcel delayed, between transit scans and without a hold: it moves on by itself.
   ['S', 'Colis retardé', 'in_transit'],
+  // A difficulty Chronopost does not name, at its airport hub: the next transit scan follows within hours.
+  ['S', 'Difficulté rencontrée', 'in_transit'],
   // A partner's airport screening on the way abroad: the parcel waits, then moves on by itself.
   ['S', 'Colis retardé : contrôle rayon X', 'in_transit'],
   // The two together, with the delay expected: the missed connection after the hub's transit scans.

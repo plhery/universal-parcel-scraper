@@ -824,6 +824,15 @@
       "note": "The delivering partner's X-ray screening abroad, on one or two days before customs releases the parcel: it moves on by itself.",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "S",
+      "wording": "Difficulté rencontrée",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A difficulty Chronopost does not name, at its airport hub between two transit scans of a parcel going abroad: it moves on by itself hours later."
     }
   ]
 }

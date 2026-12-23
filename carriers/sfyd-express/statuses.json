@@ -75,6 +75,7 @@
     {"wording": "The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "DHL's row, copied by the line: the round."},
     {"wording": "Delivery not possible. Forwarding in postal retail outlet", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DHL's row, copied by the line: the round that could not deliver, the parcel going to a post office."},
     {"code": "AP", "wording": "The shipment is available for pick-up from the retail outlet as of now.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DHL's row, copied by the line: the post office that keeps it for the recipient."},
-    {"wording": "The package is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Belgian partner's scan at its hub."}
+    {"wording": "The package is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Belgian partner's scan at its hub."},
+    {"wording": "The recipient has picked up the shipment from the retail outlet", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "collected_by_recipient", "note": "DHL's row, copied by the line: the recipient took the parcel from the outlet it waited at."}
   ]
 }

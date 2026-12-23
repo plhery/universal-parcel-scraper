@@ -73,6 +73,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['change of delivery address', 'in_transit'],
   ['the parcel is in the central warehouse waiting to be processed.', 'in_transit'],
   ['in transit, shipment arrived to sorting centre / shipment in the sorting centre', 'in_transit'],
+  ['shipment arrived to the sorting centre / in the sorting centre', 'in_transit'],
   ['in transit', 'in_transit'],
   ['the parcel is on the way to the local warehouse.', 'in_transit'],
   ['in transit, shipment remained at sorting hub', 'in_transit'],

@@ -531,6 +531,44 @@
       "firstSeen": "2026-12-22",
       "template": "delivered",
       "note": "The British last mile's delivery, left where the recipient allowed."
+    },
+    {
+      "code": "2",
+      "wording": "Arrived at Origin Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The last mile's first hub, in the destination country after the flight and the clearance: the origin of its own leg, not of the parcel."
+    },
+    {
+      "code": "2",
+      "wording": "Departed Origin Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The last mile's first hub, in the destination country after the flight and the clearance: the origin of its own leg, not of the parcel."
+    },
+    {
+      "code": "2",
+      "wording": "Votre colis est en cours de distribution par le livreur",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery",
+      "note": "The French last mile's round, under CNE's shipping code."
+    },
+    {
+      "code": "2",
+      "wording": "Driver enroute",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery",
+      "note": "InPost in Britain, relayed under CNE's shipping code: the driver sets out on the round."
     }
   ]
 }

@@ -919,7 +919,7 @@ function providerWordingStage(description: string): Stage | undefined {
   // "Carrier received the shipment" is TopYou's and Chukou1's first scan in their hands, and a line Shouwu writes two hours
   // after the order data, before it has the parcel: a relay that names no carrier is read as the registration none of
   // them is behind, and as transit once a scan has moved the parcel.
-  if (/^carrier received the shipment[.!]?$/i.test(value)) return 'registered';
+  if (/^carrier received the shipment(?: ?, ?last mile number [a-z\d#]{1,40})?[.!]?$/i.test(value)) return 'registered';
   // Landmark Global's hand-over to the destination's postal operator for the last mile, as Landmark's own map reads it.
   if (/^item deposited to local postal operator[.!]?$/i.test(value)) return 'in_transit';
   // Landmark Global's pallet for the crossing, whatever crossing and number it names, as Landmark's own map reads it:
@@ -1397,6 +1397,10 @@ const CHINA_POST_TOWN = /^\p{Script=Han}{2,12}\s?(?:\d{6}(?:\d{2})?|#)\s?[,，]\
 // code as one.
 const US_PLACE_AHEAD = /^[a-z][a-z .'-]{1,40},\s?[a-z]{2},\s?(?:\d{5}(?:-\d{4})?|#),\s?(?=\S)/i;
 
+// Ship24 writes a line's place after the wording and four dashes, "The parcel has reached the parcel center.----Poland
+// Example", beside its location. It is the scan's place, not its words.
+const PLACE_BEHIND = /^(.*[^\s-])\s?-{4}(?!-).{1,60}$/su;
+
 /** Retain the decision before delivery wording is redacted or a stage is projected. */
 export function classifyEvent(description: string, declared?: Stage): { stage: Stage; stage_source: string } {
   // A China Post scan after its town and postcode reads as its wording does.
@@ -1404,6 +1408,8 @@ export function classifyEvent(description: string, declared?: Stage): { stage: S
   if (town) return classifyEvent(description.slice(town[0].length), declared);
   const usPlace = US_PLACE_AHEAD.exec(description);
   if (usPlace) return classifyEvent(description.slice(usPlace[0].length), declared);
+  const placed = PLACE_BEHIND.exec(description);
+  if (placed) return classifyEvent(placed[1]!, declared);
   if (isMessageRow(description)) return { stage: 'pending', stage_source: 'none' };
   const specific = sourceEventStage(description, false);
   if (specific) return { stage: specific, stage_source: 'wording:provider' };

@@ -63,6 +63,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
     "FedEx's notice that the delivery day moved, with no scan of its own, as a provider relays it: FedEx's own map leaves it out too."],
   ['scheduled delivery updated, we have worked with the shipper to schedule your delivery',
     "FedEx's notice that the delivery day moved, its dash relayed as a comma: no scan of its own, and FedEx's own map leaves it out too."],
+  ['delivery may take longer because of bad weather', "China Post's notice that the weather may delay the item, translated by 17TRACK: not a scan."],
   ['delivery instructions added', "A note that the recipient left delivery instructions, as Apple Express logs it and ParcelsApp relays it: not a scan."],
   ['delivery instructions are provided by the recipient.', "The delivering carrier's record that the recipient gave delivery instructions, as ParcelsApp relays it: not a scan."],
   ['we have received the authority to leave your parcel without a signature.',
