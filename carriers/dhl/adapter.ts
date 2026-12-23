@@ -445,8 +445,14 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     if (Object.values(missing).some((flag) => flag === true)) return noData();
     throw new SchemaError(PROVIDER, 'DHL returned no usable tracking status');
   }
+  // DHL can leave its status, and the day it dates it, behind the scans it goes on listing: "In Zustellung" still headed a
+  // parcel DHL had since sent abroad again. The newest scan that is no notice is where the parcel is then.
+  const dated = date(timeline.datumAktuellerStatus);
+  const movedOn = kept.findIndex((scan) => !keepsStage(scan.description));
+  const outdated = Boolean(dated) && details.istZugestellt !== true && movedOn >= 0 && millis(kept[movedOn]!.time) > millis(dated);
   // Nor is a pre-advice DHL gives as its summary once a scan moved the parcel: the newest scan is.
-  const currentText = (preAdvice(summary) && Number.isFinite(firstMove) ? '' : summary) || events[0]?.description || 'Delivered';
+  const currentText = (outdated ? events[movedOn]!.description : preAdvice(summary) && Number.isFinite(firstMove) ? '' : summary)
+    || events[0]?.description || 'Delivered';
   const fallback = Number(timeline.fortschritt) <= 1 ? 'registered' : String(events[0]?.stage || 'in_transit');
   // DHL flags as delivered an import it handed over to customs, with a letter telling the recipient how to clear it: its
   // own leg ends there, and the parcel waits at customs for its recipient, unless a later scan delivered it.
@@ -455,7 +461,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     && !events.some((event) => event.stage === 'delivered');
   const reported = details.istZugestellt === true && !atCustoms
     ? details.ruecksendung === true ? 'returned' : 'delivered'
-    : keepsStage(currentText) || announcesRound(currentText) ? fallback : stageForText(currentText, fallback);
+    : outdated ? events[0]!.stage! : keepsStage(currentText) || announcesRound(currentText) ? fallback : stageForText(currentText, fallback);
   // DHL heads a round that ends in the return with "Delivery not possible": the newest scan says the parcel goes back.
   // A move on the way back, which DHL sums up as the move itself, keeps the return, without a delivery date, as does
   // the round to the sender of a shipment DHL flags as sent back ("In Zustellung").
@@ -468,8 +474,6 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const finished = ['delivered', 'returned'].includes(stage);
   const windowed = finished ? {} : deliveryWindow(delivery);
   const window = finished || windowed.expected_delivery || booked ? windowed : scannedDelivery(events);
-  // DHL can leave its status, and the day it dates it, behind the scans it goes on listing, as on a return.
-  const dated = date(timeline.datumAktuellerStatus);
   const stated = kept[0]?.time && millis(kept[0].time) > millis(dated) ? '' : dated;
   const newest = events[0];
   // A round DHL missed for its own reasons, or a parcel it left for the next one, as the newest scan puts the delivery

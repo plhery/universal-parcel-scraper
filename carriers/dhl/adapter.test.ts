@@ -146,11 +146,32 @@ describe('DHL public tracking normalization', () => {
     const scan = 'Die Auslandssendung wurde an DHL übergeben und wird für den Weitertransport in das Zielland vorbereitet.';
     const status = 'Auslands-Sendung an DHL übergeben.';
     const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
-    const payload = shipment({ sendungsverlauf: { ...timeline, status } });
+    const payload = shipment({ sendungsverlauf: { ...timeline, status, datumAktuellerStatus: '2026-08-10T19:00:00+02:00' } });
     payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push({ datum: '2026-08-10T19:00:00+02:00', status: scan });
     const result = parseDHLTrackingResponse(payload, NUMBER);
     expect(result.events?.[0]).toMatchObject({ description: scan, stage: 'in_transit' });
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: status });
+  });
+
+  it('reads the newest scan when DHL left its status behind', () => {
+    // Live shape: DHL's status stays at the round it last dated, while its scans take the parcel abroad again.
+    const abroad = 'The shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.';
+    const read = (status: string, dated: string, ...scans: { datum: string; status: string }[]) => {
+      const { events, ...timeline } = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
+      return parseDHLTrackingResponse(shipment({ sendungsverlauf: { ...timeline, status, datumAktuellerStatus: dated, events: [...events, ...scans] } }), NUMBER);
+    };
+    const round = { datum: '2026-08-12T08:02:08+02:00', status: 'The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.' };
+    const sorted = { datum: '2026-08-15T18:40:00+02:00', status: 'Die Sendung wurde im Briefzentrum bearbeitet.' };
+    const sent = { datum: '2026-08-25T06:47:10+02:00', status: abroad };
+    expect(read('In Zustellung', round.datum, round)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'In Zustellung' });
+    expect(read('In Zustellung', round.datum, round, sorted, sent)).toMatchObject({
+      status: 'in_transit', current_stage: 'in_transit', last_status_text: abroad, last_update: sent.datum });
+    const refused = { datum: '2026-08-12T16:16:47+02:00', status: 'The shipment cannot be delivered in the destination country /region .' };
+    expect(read(refused.status, refused.datum, refused).current_stage).toBe('failed_attempt');
+    expect(read(refused.status, refused.datum, refused, sent)).toMatchObject({ current_stage: 'in_transit', last_status_text: abroad });
+    // A notice after the status it dates moves nothing: the status stands.
+    const notice = { datum: '2026-08-12T09:00:00+02:00', status: 'Sendung auf dem Weg zur Packstation.' };
+    expect(read('In Zustellung', round.datum, round, notice)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'In Zustellung' });
   });
 
   it('reads a redirect DHL refused as a notice that keeps the stage before it, not a delivery attempt', () => {
@@ -167,7 +188,7 @@ describe('DHL public tracking normalization', () => {
     const packstation = 'Sendung auf dem Weg zur Packstation.';
     const read = (before: string) => {
       const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
-      const payload = shipment({ sendungsverlauf: { ...timeline, status: packstation } });
+      const payload = shipment({ sendungsverlauf: { ...timeline, status: packstation, datumAktuellerStatus: '2026-08-11T06:30:00+02:00' } });
       payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push({ datum: '2026-08-11T06:29:59+02:00', status: before },
         { datum: '2026-08-11T06:30:00+02:00', status: packstation });
       return parseDHLTrackingResponse(payload, NUMBER);
@@ -231,7 +252,7 @@ describe('DHL public tracking normalization', () => {
 
   it('reads a failed round that starts the return as the return, under the headline "Delivery not possible"', () => {
     const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
-    const payload = shipment({ sendungsverlauf: { ...timeline, status: 'Delivery not possible' } });
+    const payload = shipment({ sendungsverlauf: { ...timeline, status: 'Delivery not possible', datumAktuellerStatus: '2026-08-11T15:04:26+02:00' } });
     payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push(
       { datum: '2026-08-11T15:04:25+02:00', status: 'The recipient could not be found at the address on the shipment.' },
       { datum: '2026-08-11T15:04:26+02:00', status: 'Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.' });
