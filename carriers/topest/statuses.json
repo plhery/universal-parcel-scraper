@@ -10,7 +10,7 @@
     {"code": null, "wording": "The item is ready for shipment", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": null, "wording": "shipment in transit to HK airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": null, "wording": "Parcel departure in Transit Facility, Parcel Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": null, "wording": "Flight dispatched（航班已飞）", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": null, "wording": "Flight dispatched（航班已飞）", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "flight_departed"},
     {"code": null, "wording": "Parcel is leaving Airport, Parcel Leaving Port", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": null, "wording": "Flight arrived（航班已落地）", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": null, "wording": "Custom clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Import clearance, done."},

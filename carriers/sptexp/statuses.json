@@ -6,7 +6,7 @@
     {"wording": "Arrived at export center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Departed from export center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaving the export center after its arrival there."},
     {"wording": "Item is ready for departure.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Waiting for its flight, as the lines that write the same row read it."},
-    {"wording": "国内清关完成 / Customs export clearance completed", "language": "mul", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China, written in Chinese and English in one row; the destination's customs come later."},
+    {"wording": "国内清关完成 / Customs export clearance completed", "language": "mul", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China, written in Chinese and English in one row; the destination's customs come later.", "template": "export_customs_cleared"},
     {"wording": "Arrived at Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Customs released from origin port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export customs at the origin port releasing the parcel; the destination's customs come later."},
     {"wording": "The flight has taken off from the origin", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

@@ -349,7 +349,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-17"
+      "firstSeen": "2026-10-17",
+      "template": "flight_departed"
     },
     {
       "wording": "航班落地，拆板中 Flight landing, dismantling board in progress",
@@ -364,7 +365,8 @@
       "language": "zh",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-17"
+      "firstSeen": "2026-10-17",
+      "template": "in_customs"
     },
     {
       "wording": "已提货，清关中 The goods have been picked up and are currently undergoing customs clearance",
@@ -387,7 +389,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-17"
+      "firstSeen": "2026-10-17",
+      "template": "customs_cleared"
     },
     {
       "wording": "已交服务商 Delivered to service provider",
@@ -820,7 +823,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-28",
-      "note": "At the airport, waiting for a flight to be booked."
+      "note": "At the airport, waiting for a flight to be booked.",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "预计…航班/Flight scheduled for …",
@@ -943,7 +947,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "The flight left."
+      "note": "The flight left.",
+      "template": "to_destination_country"
     },
     {
       "wording": "航班已落地，拆板中/Package arrived at destination country",
@@ -951,7 +956,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-30",
-      "note": "The flight landed and its pallets are being broken down, before customs."
+      "note": "The flight landed and its pallets are being broken down, before customs.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "航班已飞",
@@ -1468,7 +1474,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-13"
+      "firstSeen": "2026-11-13",
+      "template": "flight_departed"
     },
     {
       "wording": "Delivery option requested, hold request received - check back later for shipment status",
@@ -1705,7 +1712,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "Landed on the line into Europe: the pallets are broken down while import clearance is under way."
+      "note": "Landed on the line into Europe: the pallets are broken down while import clearance is under way.",
+      "template": "in_customs"
     },
     {
       "wording": "国外拆板延误，正在提回清关中",

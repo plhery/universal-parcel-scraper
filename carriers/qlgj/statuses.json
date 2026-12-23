@@ -366,7 +366,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The destination country's import clearance under way, with its English after the Chinese in brackets."
+      "note": "The destination country's import clearance under way, with its English after the Chinese in brackets.",
+      "template": "in_customs"
     },
     {
       "wording": "目的国清关完成 (Customs clearance in the destination country has been completed ）",
@@ -374,7 +375,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "That clearance completed the day after, in the same two languages: the parcel goes on."
+      "note": "That clearance completed the day after, in the same two languages: the parcel goes on.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Arrived processing center",
@@ -651,7 +653,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "Sent to the airport with China's export declaration under way: before the flight."
+      "note": "Sent to the airport with China's export declaration under way: before the flight.",
+      "template": "departed_facility"
     },
     {
       "wording": "出口报关完成(Export customs clearance completed)",
@@ -667,7 +670,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "At the airport its flight leaves from, with the flight's day: its pattern covers any day."
+      "note": "At the airport its flight leaves from, with the flight's day: its pattern covers any day.",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "航班起飞（Flight departure）",
@@ -795,7 +799,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "The flight landing in the destination country."
+      "note": "The flight landing in the destination country.",
+      "template": "flight_landed"
     },
     {
       "wording": "已落地待清关（Landed and awaiting customs clearance）",
@@ -803,7 +808,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "The parcel landed and waiting for the destination's import clearance."
+      "note": "The parcel landed and waiting for the destination's import clearance.",
+      "template": "in_customs"
     },
     {
       "wording": "清关中（Customs clearance is underway）",
@@ -811,7 +817,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "The destination's import clearance under way."
+      "note": "The destination's import clearance under way.",
+      "template": "in_customs"
     },
     {
       "wording": "清关完成（Customs clearance has been completed）",

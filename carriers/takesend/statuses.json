@@ -338,7 +338,7 @@
     {"wording": "Shipment delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "Shipment out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "shipment in transit to HK airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "An air line on its way to the airport, days after the distribution centre sent the parcel on; read whatever airport code it names."},
-    {"wording": "Flight dispatched（航班已飞）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same line's flight leaving with the parcel."},
+    {"wording": "Flight dispatched（航班已飞）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same line's flight leaving with the parcel.", "template": "flight_departed"},
     {"wording": "shipment arrived in LHR（航班已落地）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight landed at the airport it names by its code, before the last mile's depot; read whatever airport code it names."},
     {"wording": "shipment received in depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The last mile's depot or mail centre taking the parcel in, after the landing and again between two rounds."},
     {"wording": "out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same last mile's round."},

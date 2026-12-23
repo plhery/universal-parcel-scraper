@@ -1,11 +1,11 @@
 {
   "carrier": "dingxin-yuntong",
   "entries": [
-    {"wording": "Shipment information received(中文:快件电子信息已经收到)", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The order's data, with the Chinese for it in brackets; the adapter shows the English."},
+    {"wording": "Shipment information received(中文:快件电子信息已经收到)", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The order's data, with the Chinese for it in brackets; the adapter shows the English.", "template": "shipment_info_received"},
     {"wording": "The instruction data for this shipment have been provided by the sender to DHL electronically", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from DHL: the label announced, before Dingxin Yuntong's first scan."},
     {"wording": "到达PT收货点", "language": "zh", "english": "Arrived at the PT receiving point", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The forwarder's PT receiving point takes the parcel in, its first scan of it."},
     {"wording": "货物离开PT操作中心", "language": "zh", "english": "Goods leave the PT operation center", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel leaves the forwarder's PT operation centre for the line."},
-    {"wording": "Shipment arrived at facility(中文:快件到达作业中心)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line's warehouse in China, after the forwarder's own."},
+    {"wording": "Shipment arrived at facility(中文:快件到达作业中心)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line's warehouse in China, after the forwarder's own.", "template": "arrived_facility"},
     {"wording": "Shipment departed from facility(中文:快件操作完成)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Handled at the line's warehouse and sent on to the airport."},
     {"wording": "The shipment is in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from DHL before the flight: on its way to DHL."},
     {"wording": "Shipment departed from airport(中文:货物离开起运港)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The flight leaves China."},

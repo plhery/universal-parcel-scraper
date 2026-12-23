@@ -10,6 +10,6 @@
     {"wording": "货物已抵 … 中转，换乘二程，预计 … 起飞，续飞 …；漏接自动改配 Arrived … transit, connecting, est. dep … to …; auto-rebook if missed.", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel at the transit airport, with the second flight's estimated departure and its destination airport, read as ellipses."},
     {"wording": "二程已起飞，续飞 … Second leg has departed, continuing to …", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The second flight's departure to the destination airport."},
     {"wording": "包裹已落地澳大利亚，正在目的地机场等待分货 Parcel arrived in Australia, awaiting sorting at destination airport.", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The landing in Australia, before the import clearance."},
-    {"wording": "正在进行澳洲进口清关 Undergoing Australian import customs clearance", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Australia's import clearance under way."}
+    {"wording": "正在进行澳洲进口清关 Undergoing Australian import customs clearance", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Australia's import clearance under way.", "template": "in_customs"}
   ]
 }
