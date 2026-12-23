@@ -1064,7 +1064,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     ? atAirport(gateway, carriers) : null;
   if (atHub) return atHub;
   // "US ORD gateway": GLS's line from the United States leaves from O'Hare, not from Ord, Nebraska.
-  const [, gatewayCountry, gatewayCode = ''] = (split && AIRPORT_GATEWAY.exec(text)) || [];
+  const serviceCentre = split ? USPS_SERVICE_CENTRE.exec(text)?.[1] : undefined;
+  const [, gatewayCountry, gatewayCode = ''] = serviceCentre ? [text, 'US', serviceCentre] : (split && AIRPORT_GATEWAY.exec(text)) || [];
   const leaving = airportCode(data, gatewayCode);
   const atGateway = leaving && leaving.country === gatewayCountry ? atAirport(leaving, carriers) : null;
   if (atGateway) return atGateway;
@@ -1153,7 +1154,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // "KARANG ANYAR, JAWA TENGAH" is Karanganyar: a name the carrier parts in two is the one town of the joined name where
   // the text or the parcel is.
   const [parted, partedRest, ...others] = fieldTokens[0] ?? [];
-  if (parted && partedRest && !others.length && namesMore(parted) && namesMore(partedRest) && !data.keys.has(`${parted.key} ${partedRest.key}`)) {
+  if (parted && partedRest && others.every((token) => FACILITY_WORDS.has(token.key)) && namesMore(parted) && namesMore(partedRest) && !data.keys.has(`${parted.key} ${partedRest.key}`)) {
     const key = `${parted.key}${partedRest.key}`;
     const joined = candidates(data, key, []);
     if (countries.some((code) => joined.filter((place) => place.country === code).length === 1)) {
@@ -1166,6 +1167,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // The longest region name wins where two overlap: "Morona-Santiago Province" is not Santiago Province.
   const outer = regions.filter((region) => !regions.some((other) => other.field === region.field
     && other.start < region.end && other.end > region.start && other.end - other.start > region.end - region.start));
+  // One written with the word itself, "Guangdong Province", holds the town beside it.
+  const provinces = outer.filter((region) => /^\s+province\b/i.test(fields[region.field]!.slice(region.end)));
 
   // "South China Transit Center" is in China, not in a town named China in Maine or East China in Michigan,
   // unless a state is written after it ("East China, MI").
@@ -1251,6 +1254,10 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         if (within.length && !inside(within) && !namesake(within)) continue;
         if (named.length && !inside(named) && !(fieldIndex === 0 && namesake(named))
           && !(unbacked && place.thousands >= NAMESAKE_THOUSANDS)) continue;
+        // Nor is a town outside the province the text states: SF Express's "CN Guangdong Province Shengli Industrial
+        // Park" is not in Shengli, in Shandong.
+        const provincial = provinces.filter((region) => region.country === place.country);
+        if (provincial.length && !place.hub && !inside(provincial) && !namesake(provincial)) continue;
         // Nor does a region's name name a small town of its country outside it: "Mid Wales MC"
         // is no village called Wales in England.
         const home = own.filter((region) => region.country === place.country);
@@ -1292,6 +1299,10 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           && !((inCountry || hint >= 0) && place.thousands >= NAMESAKE_THOUSANDS)) continue;
         // A saint's title begins a longer name: "SAN FDO. DE H." is San Fernando de Henares, not San in Mali.
         if (SAINT_TITLES.has(phrase.key) && fieldTokens[fieldIndex]!.some((token) => token.start >= phrase.end && namesMore(token))) continue;
+        // "Anna Nagar" is a quarter of a town in India, not the small town of Nagar, nor is "Krishna Nagar" in Krishna.
+        if (place.country === 'IN' && !place.hub && (place.alternate || place.thousands < NAMESAKE_THOUSANDS) && (phrase.key === 'nagar'
+          ? fieldTokens[fieldIndex]!.some((token) => token.end <= phrase.start && namesMore(token))
+          : fieldTokens[fieldIndex]!.find((token) => token.start >= phrase.end)?.key === 'nagar')) continue;
         // A name a division's word follows is that division's, not a town GeoNames counts no
         // people in: "Houjie District" is no town of Houjie.
         if (place.thousands === 0 && !place.hub && DIVISION_WORDS.has(fieldTokens[fieldIndex]!.find((token) => token.start >= phrase.end)?.key ?? '')) continue;
@@ -1746,6 +1757,8 @@ const STATION = /^([A-Z]{3})[\s_-]?\d{1,2}$/;
 // gateway after it, "US ORD gateway", "US LAX gateway west".
 const AIRPORT_HUB = /^([A-Z]{3})[\s_-]+(?:HUB|Hub)$/;
 const AIRPORT_GATEWAY = /^([A-Z]{2}) ([A-Z]{3}) [Gg]ateway(?: \p{L}+)?$/u;
+// "ORD USPS ISC": USPS's international service centre at the airport its code names.
+const USPS_SERVICE_CENTRE = /^([A-Z]{3}) USPS ISC$/;
 
 /**
  * The town of a station a carrier names by an airport's code and a number, as iMile names its

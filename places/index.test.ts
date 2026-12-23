@@ -440,6 +440,9 @@ describe('locatePlace', () => {
     expect(place('US ORD gateway')).toMatchObject({ country: 'US', name: 'Chicago', site: "Chicago O'Hare International Airport" });
     expect(place('US LAX gateway west', ['IT'])).toMatchObject({ country: 'US', site: 'Los Angeles International Airport' });
     expect(place('US FRA gateway')?.site).toBeUndefined();
+    // USPS's international service centre there.
+    expect(place('ORD USPS ISC')).toMatchObject({ country: 'US', name: 'Chicago', site: "Chicago O'Hare International Airport" });
+    expect(place('JFK USPS ISC', ['FR'])).toMatchObject({ country: 'US', site: 'John F. Kennedy International Airport' });
   });
 
   it('puts a code with an airport word, or with its country or state, at that airport', () => {
@@ -1171,6 +1174,32 @@ describe('placesForEvents', () => {
     // Reggio Emilia's province and Yukon.
     expect(route(['CORREGGIO RE'], { destinationCountry: 'IT' })).toEqual(['Correggio, IT']);
     expect(route(['WHITEHORSE, YT'], { destinationCountry: 'CA' })).toEqual(['Whitehorse, CA']);
+  });
+
+  it('keeps a town in the province its text writes', () => {
+    const sf = { destinationCountry: 'US', carriers: ['sf-express'] };
+    // Shengli and Kaiyuan are towns of Shandong and Liaoning.
+    expect(placesForEvents(['CN Guangdong Province Shengli Industrial Park Distribution Center', 'CN Henan Province Kaiyuan Service Station'], sf)
+      .map((found) => [found?.precision, found?.country])).toEqual([['country', 'CN'], ['country', 'CN']]);
+    expect(route(['CN Guangdong Province Hualong Distribution Center', 'CN chekiang Province Jinhua Jindong Distribution Center'], sf))
+      .toEqual(['Hualong, CN', 'Jinhua, CN']);
+    // Hutang is a town of Zhejiang, and a larger one of Jiangsu.
+    expect(placesForEvents(['CN chekiang Province Hutang Service Station'], sf)[0]).toMatchObject({ name: 'Hutang', latitude: 30.075 });
+    expect(route(['Santo Domingo Province, Santo Domingo'], { destinationCountry: 'DO' })).toEqual(['Santo Domingo, DO']);
+  });
+
+  it('reads an Indian quarter named with Nagar as no town of Nagar', () => {
+    const india = { destinationCountry: 'IN', carriers: ['blue-dart'] };
+    expect(route(['Anna Nagar', 'Laxman Nagar Hub', 'Krishna Nagar HO'], india)).toEqual([null, null, null]);
+    expect(route(['Nagar', 'Kanpur Nagar', 'Ulhas Nagar', 'Ulhas Nagar Hub', 'Rudrapur Udham Singh Nagar'], india))
+      .toEqual(['Nagar, IN', 'Kanpur, IN', 'Ulhasnagar, IN', 'Ulhasnagar, IN', 'Rudrapur, IN']);
+  });
+
+  it("places 4PX's Nancheng in Dongguan and San Andrés by Buenos Aires on a parcel to Argentina", () => {
+    expect(route(['Nancheng'], { destinationCountry: 'FR', carriers: ['four-px'] })).toEqual(['Dongguan, CN']);
+    expect(route(['Nancheng'], { destinationCountry: 'CN' })).toEqual(['Nancheng, CN']);
+    expect(placesForEvents(['SAN ANDRES', 'Buenos Aires, Buenos Aires'], { destinationCountry: 'AR', carriers: ['mailamericas'] })[0])
+      .toMatchObject({ country: 'AR', name: 'San Andrés' });
   });
 
   it("places a carrier's own site by its whole name on that carrier's parcels", () => {

@@ -61,10 +61,11 @@ const TOWNSHIPS = { CN: ['30', '02'] };
 // The words Chinese and Japanese close a division's name with: "蘆竹區" is Luzhu.
 const CJK_DIVISION = /[省市区县縣區镇鎮乡鄉]$/u;
 // Names carriers still print that GeoNames gives in English or as renamed: Mexico City was
-// the Distrito Federal until 2016, and Brasília's is the Distrito Federal of Brazil.
+// the Distrito Federal until 2016, and Brasília's is the Distrito Federal of Brazil. SF Express
+// writes Zhejiang the old way, Chekiang.
 // Indonesian carriers name the province in Indonesian ("GROBOGAN, JAWA TENGAH").
 const REGION_ALIASES = {
-  'MX.09': ['distrito federal'], 'BR.07': ['distrito federal'],
+  'MX.09': ['distrito federal'], 'BR.07': ['distrito federal'], 'CN.02': ['chekiang'],
   'ID.01': ['nanggroe aceh darussalam'], 'ID.04': ['dki jakarta'], 'ID.07': ['jawa tengah'], 'ID.08': ['jawa timur'],
   'ID.10': ['daerah istimewa yogyakarta', 'di yogyakarta'], 'ID.11': ['kalimantan barat'], 'ID.12': ['kalimantan selatan'],
   'ID.13': ['kalimantan tengah'], 'ID.14': ['kalimantan timur'], 'ID.17': ['nusa tenggara barat'], 'ID.18': ['nusa tenggara timur'],

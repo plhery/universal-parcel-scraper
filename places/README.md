@@ -441,6 +441,9 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   that carrier's parcels: Mondial Relay's "MR Pays Bas" is its Dutch network.
   A hub with a state (`admin1`) counts where the text writes that state, or no other town has the
   name: "Vernon, CA" is by Los Angeles, "Vernon, TX" the town in Texas.
+- A province written with the word ("Guangdong Province") holds the town beside it: a town of the name
+  in another province is not the place.
+- "Nagar" ends the name of a quarter in India: "Anna Nagar" is not in the town of Nagar.
 - An Australian state's three letters after a town ("PINKENBA QLD"), before its postcode at most, are that
   state on a parcel in Australia: a town the gazetteer doesn't have there is in the state, not in a
   town of its name in another one.
