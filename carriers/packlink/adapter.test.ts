@@ -151,6 +151,8 @@ describe('Packlink HTTP adapter', () => {
       .toEqual(['returned', 'exception', 'out_for_delivery']);
     expect(scans(['CONSEGNATA', 'PARTITA', 'RESO MITTENTE', 'RITIRATA'], 'DELIVERED').events!.map((event) => event.stage))
       .toEqual(['returned', 'exception', 'exception', 'accepted']);
+    expect(scans(['ARRIVATA IN FILIALE', 'IN CONSEGNA', 'RITIRATA']).events!.map((event) => event.stage))
+      .toEqual(['in_transit', 'out_for_delivery', 'accepted']);
     expect(statusMap.stage('IN_TRANSIT', labels[0]!.toLowerCase())).toBe('exception');
   });
 
