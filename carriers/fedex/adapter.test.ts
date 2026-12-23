@@ -336,6 +336,21 @@ describe('FedEx structured response', () => {
     ]);
   });
 
+  it('keeps a parcel delivered when an option is asked for after its delivery', () => {
+    const payload = inTransitFixture();
+    const shipment = (payload.output as { packages: Record<string, unknown>[] }).packages[0]!;
+    const scan = (time: string, status: string, statusCD: string) =>
+      ({ date: '2026-10-28', time, gmtOffset: '+01:00', scanLocation: 'EXAMPLE CITY FR', status, statusCD, scanDetails: '' });
+    shipment.scanEventList = [
+      scan('13:04:00', 'Delivery option requested', 'RR'), scan('12:02:00', 'Delivered', 'DL'),
+      scan('10:56:00', 'On FedEx vehicle for delivery', 'OD'), scan('09:00:00', 'Delivery option requested', 'RR'),
+    ];
+    const result = parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER);
+    expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['delivered', 'none'], ['delivered', undefined], ['out_for_delivery', undefined], ['in_transit', undefined],
+    ]);
+  });
+
   it('drops a generic "On the way" beside a specific scan at its instant and place', () => {
     const payload = inTransitFixture();
     const shipment = (payload.output as { packages: Record<string, unknown>[] }).packages[0]!;

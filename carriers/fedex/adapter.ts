@@ -504,7 +504,9 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   const seen = new Set<string>();
   for (const [index, scan] of shipment.scans.entries()) {
     if (!scan.description) continue;
-    const stage = fedexScanStage(scan.code, scan.wording);
+    // An option asked for once the parcel is delivered moves nothing.
+    const afterDelivery = scan.code === 'RR' && shipment.scans.slice(index + 1).some(({ code }) => code === 'DL');
+    const stage = afterDelivery ? 'delivered' : fedexScanStage(scan.code, scan.wording);
     const { clock } = scan;
     const event: CarrierEvent = {
       ...clock,
@@ -512,6 +514,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
       description: scan.description,
       ...(scan.code ? { provider_code: scan.code } : {}),
       ...(stage ? { stage } : {}),
+      ...(afterDelivery ? { stage_source: 'none' } : {}),
     };
     const identity = JSON.stringify([clock.time ?? clock.local_time ?? '', event.location ?? '', event.description]);
     if (seen.has(identity)) continue;

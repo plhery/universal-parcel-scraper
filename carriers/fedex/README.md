@@ -153,7 +153,7 @@ fallback')`.
   transit at most.
 - Hold at location: `HL` and `HP` (FedEx's "Ready for pickup (Hold at Location)") are
   `ready_for_pickup`; `RR` (delivery option requested) and `HA` (hold accepted) stay in
-  transit. A hold for a problem, such as clearance or a wrong address, carries another code
+  transit, and an `RR` after the delivery moves nothing. A hold for a problem, such as clearance or a wrong address, carries another code
   and stays an exception. An `OD` scan of a parcel on its way to the hold location stays out
   for delivery, although the page labels it "Heading to pickup location".
 - While the parcel is ready for pickup, `pickup_point` is `halCmpnyName` on the first line,
