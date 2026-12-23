@@ -52,7 +52,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   "East London MC" on a British parcel is in London. A town within 50 km of the longer name
   may still be the one meant ("NEW DELHI"). Elsewhere, a town nothing but a country confirms
   is no word of a longer name some town has, unless it is a city of 100,000 people where the
-  text or the parcel is: "Mill Hill Post Office" is not in Hill.
+  text or the parcel is: "Mill Hill Post Office" is not in Hill. Nor is a word among others the
+  town abroad it matches, in a country no other scan, the destination or the carriers put the
+  parcel in, below 500,000 people: "Forest Road Post Office" is not in Forest, Belgium.
 - A country after the last dash is taken off, as DHL Express prints it ("BENIN CITY -
   NIGERIA", "AMSTERDAM - NETHERLANDS, THE"). Georgia stays: it is also a US state. After a comma it
   is the state on a parcel in the United States and not in Georgia ("Norcross, Georgia").
@@ -124,7 +126,11 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   So is a smaller Canadian town's name there ("VERNON, CA" beside "DENVER, CO"), at its namesake
   in California where the reader knows one, unless another scan places the parcel in Canada.
   "ONTARIO, CA" is the city in California on a parcel in the US and not in Canada, or beside another
-  town of California.
+  town of California. The other way round, "RICHMOND,CA" on a parcel to Canada whose other scans write
+  "VANCOUVER,CA" is in British Columbia, unless one of them is in the United States.
+- A state's code before its town is read on a parcel to the United States: "MO, Saint Louis" is not
+  in Macao. A ZIP code in 006, 007 or 009 after "PR" is Puerto Rico's and one in 008 after "VI" the
+  Virgin Islands', whatever countries have a town of that name.
 - A state or province written alone by its code ("WA", "VIC, AU", "SA AUSTRALIA") is in the
   first country the parcel is likely in that has it, before the country, town or airport its
   letters also name (Saudi Arabia, Vic in Spain, Tashkent). The place is that country's and `region` holds the

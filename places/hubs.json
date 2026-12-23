@@ -126,5 +126,13 @@
   { "country": "SE", "carriers": ["postnord"], "names": ["Härryda Paketterminal"], "town": "Härryda", "latitude": 57.691, "longitude": 12.311, "source": "https://www.openstreetmap.org/node/2235762107" },
   { "country": "SE", "carriers": ["postnord"], "names": ["Arlanda Brevterminal"], "town": "Stockholm", "airport": "ARN" },
   { "country": "KZ", "carriers": ["kazpost"], "names": ["Казцик"], "town": "Kaztsik", "latitude": 43.381, "longitude": 76.856, "source": "https://www.openstreetmap.org/way/1119394579" },
-  { "country": "KZ", "carriers": ["kazpost"], "names": ["Шемонаиха"], "town": "Shemonaikha", "latitude": 50.627, "longitude": 81.909, "source": "https://www.openstreetmap.org/relation/10956368" }
+  { "country": "KZ", "carriers": ["kazpost"], "names": ["Шемонаиха"], "town": "Shemonaikha", "latitude": 50.627, "longitude": 81.909, "source": "https://www.openstreetmap.org/relation/10956368" },
+  { "country": "UY", "carriers": ["correo-uruguayo"], "names": ["Planta Logistica Postal"], "town": "Pando", "site": "Planta Logística Postal", "latitude": -34.721, "longitude": -55.959, "source": "https://www.gub.uy/presidencia/comunicacion/noticias/avanzan-obras-nueva-planta-logistica-del-correo-uruguayo-se-inaugurara-2019" },
+  { "country": "UY", "carriers": ["correo-uruguayo"], "names": ["Chuy"], "town": "Chuy", "latitude": -33.694, "longitude": -53.456, "source": "https://www.openstreetmap.org/relation/2608352" },
+  { "country": "SG", "carriers": ["spx-sg"], "names": ["Pandan"], "town": "Singapore", "latitude": 1.309, "longitude": 103.755, "source": "https://www.openstreetmap.org/way/465236882" },
+  { "country": "KR", "carriers": ["korea-post"], "names": ["Paltan"], "town": "Paltan", "latitude": 37.15, "longitude": 126.886, "source": "https://www.openstreetmap.org/node/415156190" },
+  { "country": "CH", "carriers": ["swiss-post"], "names": ["Marin-Centre"], "town": "Marin-Epagnier", "latitude": 47.012, "longitude": 7.008, "source": "https://www.openstreetmap.org/way/86127459" },
+  { "country": "SE", "carriers": ["postnord", "sxw-express"], "names": ["Malm Brevterminal", "Malmö Brevterminal"], "town": "Malmö", "latitude": 55.605, "longitude": 13, "source": "https://www.openstreetmap.org/relation/10663667" },
+  { "country": "ES", "carriers": ["mondial-relay"], "names": ["Palau - solità i Plegamans"], "town": "Palau-solità i Plegamans", "latitude": 41.588, "longitude": 2.179, "source": "https://www.openstreetmap.org/relation/341789" },
+  { "country": "US", "carriers": ["jetspeed"], "names": ["360 Livingston St, Norwood"], "town": "Norwood", "latitude": 40.998, "longitude": -73.962, "source": "https://www.openstreetmap.org/relation/170657" }
 ]

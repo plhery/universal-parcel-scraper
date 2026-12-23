@@ -9,10 +9,12 @@ const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb)
 // user ("US, SYSTEM"), InPost's name for one of its lockers, what a tracker shows a visitor who is not signed in, a line's
 // name for the country it delivers in, Poste Italiane's kind of office without its town, the names YTO, PostNord and DHL
 // in Poland give themselves, DPD France's kind of point, the systems that book Aramex's, Chronopost's and Latvijas
-// Pasts's notices, Lietuvos pastas's counter without a clerk, and "the carrier" ahead of the country it is in.
+// Pasts's notices, Lietuvos pastas's counter without a clerk, "the carrier" ahead of the country it is in, JS Express's
+// conveyors, and JCEX's steps of customs in Pinyin ("clearance abroad finished").
 const LABEL = new RegExp('^(?:null|undefined|unknown|n/a|system|delivery location|linehaul agent|inpost|available after logging in'
   + '|destination country|centro operativo postale|yto global|dhl parcel service|postnord|relais pickup|aramex update'
-  + '|www\\.chronopost\\.fr(?: small)?|data import from mans pasts|self-service|the carrier)$', 'i');
+  + '|www\\.chronopost\\.fr(?: small)?|data import from mans pasts|self-service|the carrier'
+  + '|(?:[a-z]\\.)?bay\\d{3}|(?:deng dai chu kou qing guan|(?:mu de guo|chu kou) qing guan wan cheng))$', 'i');
 // SwiftX's code for one of its sites, alone, beside its town or ahead of it without a comma: "LA_IRV Warehouse",
 // "EWR_BOS Warehouse, Example Town". An airport's code ("CVG Warehouse") says where the site is and stays.
 const SITE = /^(?:[A-Z]{2,3}_[A-Z]{2,3}[ _]|(?:ORDC|MIADC) )Warehouse(?:\s+\d{5}(?:-\d{4})?$|\s+(?=\p{L})|$)/u;

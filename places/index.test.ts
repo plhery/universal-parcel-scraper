@@ -373,7 +373,7 @@ describe('locatePlace', () => {
     expect(place('KINGS LANGLEY', ['GB'])).toMatchObject({ country: 'GB', name: 'Kings Langley', latitude: 51.714 });
     // Sites in small towns, on parcels of any country, and those a carrier names by its own code for a town.
     for (const [location, carrier, country, name] of [['Compans', 'aliexpress', 'FR', 'Compans'], ['GRÂCE-HOLLOGNE', 'js-express', 'BE', 'Grâce-Hollogne'],
-      ['Longwan District', 'aliexpress', 'CN', 'Longwan District'], ['HUB BUH', 'fan-courier', 'RO', 'București'], ['Shopee YW', 'spx-br', 'CN', 'Shopee YW'],
+      ['Longwan District', 'aliexpress', 'CN', 'Longwan District'], ['HUB BUH', 'fan-courier', 'RO', 'București'], ['Shopee YW', 'spx-br', 'CN', 'Yiwu'],
       ['DGM', 'mailamericas', 'CN', 'Dongguan'], ['BRØNDBY TERMINAL', 'postnord', 'DK', 'Brøndby']] as const) {
       expect(locatePlace(location, { carriers: [carrier] }), location).toMatchObject({ precision: 'city', country, name });
     }
@@ -1131,6 +1131,35 @@ describe('placesForEvents', () => {
 
   const route = (locations: string[], options?: Parameters<typeof placesForEvents>[1]) =>
     placesForEvents(locations, options).map((found) => found && `${found.name}, ${found.country}`);
+
+  it('places a word of a longer name nothing confirms in no country of its own', () => {
+    // Royal Mail's post office on Forest Road is not in Forest, in Belgium.
+    expect(route(['Forest Road Post Office', 'Heathrow'], { carriers: ['royal-mail'] })).toEqual([null, 'Heathrow, GB']);
+    // The name alone, a large city's and a town another scan's country confirms stay.
+    expect(route(['Forest', 'Liège'], { carriers: ['royal-mail'] })).toEqual(['Forest, BE', 'Liège, BE']);
+    expect(route(['International Helsinki Main', 'Shenzhen'])).toEqual(['Helsinki, FI', 'Shenzhen, CN']);
+  });
+
+  it("reads Puerto Rico's and the Virgin Islands' ZIP codes, and a state ahead of its town", () => {
+    const usps = { destinationCountry: 'US', carriers: ['usps'] };
+    expect(route(['CEIBA, PR 00735', 'CHRISTIANSTED, VI 00820'], usps)).toEqual(['Ceiba, PR', 'Christiansted, VI']);
+    expect(route(['MO, Saint Louis'], { destinationCountry: 'US', carriers: ['jcex'] })).toEqual(['Saint Louis, US']);
+    // Macao stays Macao on a parcel that is not bound for the United States.
+    expect(route(['MO, Example Site'], { destinationCountry: 'PT', carriers: ['jcex'] })).toEqual(['Macao, MO']);
+  });
+
+  it("takes a code after a town for the country the parcel's other scans write so, not for a state", () => {
+    const line = { destinationCountry: 'CA', carriers: ['4px'] };
+    expect(route(['Shenzhen', 'VANCOUVER,CA', 'RICHMOND,CA'], line)).toEqual(['Shenzhen, CN', 'Vancouver, CA', 'Richmond, CA']);
+    // A code that is no state of the town's country leaves the town where it is.
+    expect(route(['EINDHOVEN,NL', 'grâce-hollogne,NL'], { destinationCountry: 'NL' })).toEqual(['Eindhoven, NL', 'Grâce-Hollogne, BE']);
+  });
+
+  it("places a carrier's own site by its whole name on that carrier's parcels", () => {
+    expect(route(['Planta Logistica Postal', 'Chuy'], { destinationCountry: 'UY', carriers: ['correo-uruguayo'] })).toEqual(['Pando, UY', 'Chuy, UY']);
+    expect(route(['Palau - solità i Plegamans'], { carriers: ['mondial-relay'] })).toEqual(['Palau-solità i Plegamans, ES']);
+    expect(route(['Malmö Brevterminal'], { carriers: ['postnord'] })).toEqual(['Malmö, SE']);
+  });
 
   it("takes a carrier's countries and hubs from the catalog", () => {
     expect(route(['Dintikon'], { carriers: ['swiss-post'] })).toEqual(['Dintikon, CH']);

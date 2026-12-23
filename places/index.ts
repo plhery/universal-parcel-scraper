@@ -160,6 +160,8 @@ const DETOUR_MAX_KM = 6000;
 const LEAP_MAX_KM = 3000;
 // There, a city of this many thousand people is known wherever it is written.
 const WORLD_CITY_THOUSANDS = 1000;
+// A city of this many thousand people is meant by its name among other words, abroad too: "International Helsinki Main".
+const LARGE_CITY_THOUSANDS = 500;
 /** The city a region is named after ("Santo Domingo Province") has at least this many thousand people. */
 const NAMESAKE_THOUSANDS = 100;
 // A town this near a longer place name that contains its name may be the one that name means.
@@ -787,6 +789,8 @@ interface Located {
   place: EventPlace; text: boolean; thousands?: number; shared?: boolean;
   /** Towns of the same name in the same country, far apart, that the text tells apart from `place` no better. */
   twins?: readonly EventPlace[];
+  /** Nothing confirms the town, and the text has other words of a name beside it: "Forest Road Post Office" and Forest in Belgium. */
+  partOf?: boolean;
 }
 
 /**
@@ -824,6 +828,10 @@ function locateGlossed(location: string | null | undefined, hints: PlaceHints): 
   }
   return locate(gloss, hints);
 }
+
+// "CEIBA, PR 00735": ZIP codes in 006, 007 and 009 are Puerto Rico's, in 008 the Virgin Islands'.
+const ISLAND_ZIP = /^(\p{L}[^,]*?),?\s+(?:(PR)\s+00[679]\d{2}|(VI)\s+008\d{2})(?:-\d{4})?$/u;
+const STATE_FIRST = /^([A-Z]{2}),\s*(\p{L}[^,]*)$/u;
 
 const LOST = '\uFFFD';
 
@@ -956,6 +964,19 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const zip = zipCodePlace(text, hints.countries ?? []);
   if (zip) return { place: zip, text: true };
   const data = gazetteer();
+  // USPS's Puerto Rico and Virgin Islands by their ZIP codes: "CEIBA, PR 00735" is not in Paraná, nor La Ceiba in Honduras.
+  const [, islandTown, puertoRico, virginIslands] = ISLAND_ZIP.exec(text) ?? [];
+  const island = puertoRico ?? virginIslands;
+  if (islandTown && island) {
+    const town = locate(islandTown, { ...hints, countries: [island] }, false);
+    return town?.place.country === island ? { ...town, text: true } : countryPlace(data, island, true);
+  }
+  // A US state before its town, on a parcel to the United States: JCEX's "MO, Saint Louis" is in Missouri, not Macao.
+  const [, stateFirst, townAfter] = split && hints.countries?.includes('US') ? STATE_FIRST.exec(text) ?? [] : [];
+  if (stateFirst && data.countries.has(stateFirst) && data.regionNames.has(`US.${stateFirst}`)) {
+    const town = locate(`${townAfter}, ${stateFirst}`, hints);
+    if (town?.place.precision === 'city' && town.place.country === 'US') return town;
+  }
   const explicit = split ? trackingPlace(text) : { country: null, place: text };
   // A state's official name no country is read from ("Paris, French Republic") names a state, not the
   // town that shares one of its words ("Republic", Missouri): the place is what comes before it.
@@ -998,6 +1019,14 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // A carrier's site named after the country it serves ("MR Pays Bas", Mondial Relay's Dutch network): that country.
   const site = HUBS.get(nameKey(text))?.find((hub) => !hub.town && hub.carriers?.some((carrier) => carriers.includes(carrier)));
   if (site) return countryPlace(data, site.country, true);
+  // A carrier's own site by its whole name, whatever its words name elsewhere: Mondial Relay's "Palau - solità i
+  // Plegamans" is not in Palau.
+  const ownSite = HUBS.get(nameKey(text))?.find((hub) => hub.town && hub.latitude !== undefined && hub.longitude !== undefined
+    && hub.carriers?.some((carrier) => carriers.includes(carrier)));
+  if (ownSite) {
+    return { text: true, place: { latitude: round(ownSite.latitude!), longitude: round(ownSite.longitude!), precision: 'city',
+      country: ownSite.country, name: ownSite.town!, ...(ownSite.site ? { site: ownSite.site } : {}) } };
+  }
   // A carrier's hub it names alone by a country's name, on a parcel nothing puts in that country:
   // USPS's "JAMAICA" is its international service centre at JFK, in Jamaica, New York. A carrier
   // that delivers only in the hub's country names the same hub: it does not go to the other.
@@ -1138,7 +1167,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const inChina = PART_OF_CHINA.test(nameKey(rest));
   // "ITA" alone is Italy's code more often than Itá: a town of a country's three letters needs confirming.
   const countryCoded = COUNTRY_CODES.has(text);
-  let best: { place: Candidate; score: number; text: string; key: string; field: number; start: number; end: number; backed: boolean; shared: boolean } | null = null;
+  let best: { place: Candidate; score: number; text: string; key: string; field: number; start: number; end: number; backed: boolean; shared: boolean; partOf: boolean } | null = null;
   const scored: { place: Candidate; score: number; key: string; text: string; field: number; start: number; end: number }[] = [];
   // Whether the text names a town at all, even one nothing confirms.
   let namesTown = false;
@@ -1273,7 +1302,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           - phrase.rank * .3 - fieldIndex * .5;
         scored.push({ place, score, key: phrase.key, text: phrase.text, field: fieldIndex, start: phrase.start, end: phrase.end });
         if (!best || score > best.score) {
-          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), shared: towns.length > 1 && !pairMatch };
+          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), shared: towns.length > 1 && !pairMatch,
+            partOf: !confirmed && !place.hub && fieldTokens[fieldIndex]!.some((token) => token.key.length > 3 && namesMore(token)
+              && (token.end <= phrase.start || token.start >= phrase.end) && trackingPlace(fields[fieldIndex]!.slice(token.start, token.end)).country !== place.country) };
         }
       }
     }
@@ -1326,6 +1357,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
       text: best.backed,
       thousands: place.thousands,
       shared: best.shared,
+      ...(best.partOf ? { partOf: true } : {}),
       place: {
         latitude: round(airport?.latitude ?? place.latitude),
         longitude: round(airport?.longitude ?? place.longitude),
@@ -1540,6 +1572,22 @@ function stateNamesake(index: number, locations: readonly (string | null | undef
   const named = cachedPlace(`${text}, ${owner}`, base, carriers);
   if (named?.place.precision === 'country' && others.some(({ other, at }) => other.place.country === commaCode(locations[at]))) return null;
   return named && named.place.country === owner && named.place.region === code ? named : null;
+}
+
+/**
+ * A town read in a state whose code is also that of a country the parcel is in, on a parcel whose other scans write that
+ * country after their towns and none in the state's: 4PX's "RICHMOND,CA" beside "VANCOUVER,CA" is in British Columbia.
+ */
+function countryNamesake(index: number, locations: readonly (string | null | undefined)[], found: readonly (Located | null)[], base: readonly string[], carriers: readonly string[]): Located | null {
+  const code = writtenCountry(locations[index]);
+  const own = found[index];
+  const text = locations[index]?.trim();
+  if (!code || !text || !base.includes(code) || own?.place.precision !== 'city' || own.place.country === code || !ADMIN_CODES[own.place.country]?.[code]) return null;
+  const others = found.flatMap((other, at) => (other && locations[at]?.trim() !== text ? [{ other, written: writtenCountry(locations[at]) }] : []));
+  if (!others.some(({ other, written }) => written === code && other.place.precision === 'city' && other.place.country === code)
+    || others.some(({ other }) => other.place.country === own.place.country)) return null;
+  const town = cachedPlace(text.slice(0, -2).replace(/[\s,]+$/u, ''), [code], carriers);
+  return town?.place.country === code ? { ...town, text: true } : countryPlace(gazetteer(), code, true);
 }
 
 /**
@@ -2040,7 +2088,7 @@ export function placesForEvents(
     ? codedPlaces.map((found, index) => writtenState(index, locations, codedPlaces, base, carriers)
       ?? stateNamesake(index, locations, codedPlaces, base, carriers) ?? found) : codedPlaces;
   const looked = written.map((found, index) => stateAlone(index, locations, written, base, destinationCountry)
-    ?? sameTown(index, locations, written) ?? found);
+    ?? countryNamesake(index, locations, written, base, carriers) ?? sameTown(index, locations, written) ?? found);
   // One that writes its towns' countries after them ("DUIVEN NL") writes them all so: an unknown town
   // "EXAMPLE TOWN LV" beside it is in Latvia, whatever countries the parcel is known to be in.
   if (!statesWritten && looked.some((found, index) => found?.place.precision === 'city' && writtenCountry(locations[index]) === found.place.country)) {
@@ -2217,6 +2265,12 @@ export function placesForEvents(
       place: { latitude: round(town.latitude), longitude: round(town.longitude), precision: 'city' as const, country: town.country, name } };
   });
   const dropped = namesakes(clocked);
+  // Nor is a word of a longer name the town abroad it matches, in a country nothing else puts the parcel in, unless a
+  // large city: Royal Mail's "Forest Road Post Office" is not in Forest, in Belgium.
+  clocked.forEach((found, index) => {
+    if (found?.partOf && !base.includes(found.place.country) && (found.thousands ?? 0) < LARGE_CITY_THOUSANDS
+      && !clocked.some((other, at) => other?.place.country === found.place.country && !other.partOf && !dropped.has(at))) dropped.add(index);
+  });
   const places = locations.map((location, index) => {
     const found = clocked[index];
     if (!found || !location || dropped.has(index)) return null;
