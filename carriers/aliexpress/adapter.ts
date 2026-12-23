@@ -31,7 +31,7 @@ import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, Sc
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paused } from '../../core/runner/pause.js';
-import { countryTimeZone, explicitOffsetTime, zonedTime } from '../../core/time/index.js';
+import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -45,6 +45,7 @@ import {
   cainiaoActionStage,
   cainiaoStageByStatus,
 } from './status.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { chineseCountryCode } from '../linhan/countries.js';
 import { CAINIAO_LANGUAGES, cainiaoWorded } from './language.js';
 import { placedWording, placeName } from './place.js';
@@ -167,41 +168,40 @@ const FLIGHT_CODES = new Set(['LH_HO_AIRLINE', 'LH_DEPART']);
 const UTC_LABEL = /^(?:GMT|UTC)\s*(?:[+-]?0{1,2}(?::?00)?)?$/i;
 
 /**
- * The delivering carrier's scan (`GTMS_…`) on the destination's clock, which Cainiao can label
- * "GMT+0" whatever that clock keeps: so read, a Spanish and an Italian carrier's acceptance and a
- * Spanish round came after the read that returned them, and another Spanish acceptance two hours
- * after the customs clearance whose second it shared, in summer time. Its customs scans keep such
- * a label, minutes before a clearance labelled with the country's offset, unless one comes within a
- * minute of the clock of a delivering carrier's scan so labelled (`localClocks`): into Ukraine, the
- * import clearance starts seconds after the local carrier's acceptance and ends seconds before its
- * sorting centre's arrival, on both parcels seen, so it shares their clock. Null for any other scan,
- * or a destination of several clocks.
+ * The destinations whose delivering carrier's scans Cainiao can label "GMT+0" though their digits are
+ * the local wall clock, with the clock of a scan that names no town. Into Spain and Italy some came,
+ * read as labelled, after the read that returned them; into Canada the delivering carrier's own
+ * tracker states them five hours later than the label does. Elsewhere the label stands: into Ukraine
+ * the delivering carrier's tracker, and into Saudi Arabia a scan of the same step labelled with that
+ * country's offset, state the labelled instant.
+ */
+const LOCAL_DIGITS: Readonly<Record<string, string>> = {
+  CA: 'America/Toronto', ES: 'Europe/Madrid', GB: 'Europe/London', IT: 'Europe/Rome', PT: 'Europe/Lisbon',
+};
+
+/**
+ * The delivering carrier's scan (`GTMS_…`) labelled "GMT+0" on the wall clock of its own town, else of
+ * its country's main clock, where Cainiao's label is known to be wrong (`LOCAL_DIGITS`). In the Canary
+ * Islands that clock is the label's own in winter, as the delivering carrier's tracker confirms. Null
+ * for any other scan, whose label stands: customs scans come minutes before a clearance labelled with
+ * the country's offset.
  */
 function destinationClock(
   scan: JsonObject,
-  zone: string | null,
-  localClocks: readonly number[],
+  country: string | null,
+  town: string,
 ): { time: string; time_zone: string; time_zone_basis: 'destination' } | null {
-  if (!zone || !UTC_LABEL.test(text(scan.timeZone).trim())) return null;
-  const code = cainiaoActionCode(scan.actionCode);
-  const wall = text(scan.timeStr).trim();
-  const customs = !code.startsWith('GTMS_');
-  if (customs && !(code.startsWith('CC_IM_') && localClocks.some((clock) => Math.abs(clock - wallClock(wall)) <= 60_000))) return null;
-  const placed = zonedTime(wall, 'yyyy-MM-dd HH:mm:ss', zone);
-  // A customs scan the destination's clock reads at UTC's offset keeps its label, so its stored time stays the same text.
-  if (!placed || (customs && placed.timestamp === wallClock(wall))) return null;
-  return { time: placed.iso, time_zone: zone, time_zone_basis: 'destination' };
+  const main = country && Object.hasOwn(LOCAL_DIGITS, country) ? LOCAL_DIGITS[country] : undefined;
+  if (!country || !main || !UTC_LABEL.test(text(scan.timeZone).trim()) || !cainiaoActionCode(scan.actionCode).startsWith('GTMS_')) return null;
+  const place = town ? locatePlace(town, { countries: [country] }) : null;
+  const zone = (place?.country === country ? placeTimeZone(place) : null) ?? main;
+  const placed = zonedTime(text(scan.timeStr).trim(), 'yyyy-MM-dd HH:mm:ss', zone);
+  return placed ? { time: placed.iso, time_zone: zone, time_zone_basis: 'destination' } : null;
 }
 
 /** A `timeStr`'s digits as milliseconds, to compare two scans' clocks; NaN for anything else. */
 function wallClock(wall: string): number {
   return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(wall) ? Date.parse(`${wall.replace(' ', 'T')}Z`) : Number.NaN;
-}
-
-/** The clocks of the delivering carrier's scans labelled as UTC's, which read on the destination's clock. */
-function deliveringCarrierClocks(scans: readonly JsonObject[]): number[] {
-  return scans.filter((scan) => cainiaoActionCode(scan.actionCode).startsWith('GTMS_') && UTC_LABEL.test(text(scan.timeZone).trim()))
-    .map((scan) => wallClock(text(scan.timeStr).trim())).filter(Number.isFinite);
 }
 
 // A label of Beijing's offset.
@@ -212,7 +212,7 @@ const ONE_STEP_MS = 5_000;
 /**
  * Cainiao can file one step of the delivering carrier under two actions, the same second or seconds
  * apart, and label the clock of one of them Beijing's: into Spain, an arrival at the sorting centre
- * "GMT+8" and the acceptance "GMT+1", both at 05:44:56. Such a scan takes the other's label, seven
+ * "GMT+8" and the acceptance "GMT+1", both at one second. Such a scan takes the other's label, seven
  * hours later than its own.
  */
 function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObject {
@@ -233,10 +233,10 @@ function flightDay(scan: JsonObject): string | undefined {
     ? /^(\d{4}-\d{2}-\d{2}) 00:00:00$/.exec(text(scan.timeStr).trim())?.[1] : undefined;
 }
 
-/** A scan's clock, or a flight's day alone. */
-function scanClock(scan: JsonObject, destinationZone: string | null = null, localClocks: readonly number[] = []): { time: string } | { local_time: string } {
+/** A scan's clock, or a flight's day alone. `town` is the one the scan names, if any. */
+function scanClock(scan: JsonObject, destinationCountry: string | null, town: string): { time: string } | { local_time: string } {
   const day = flightDay(scan);
-  return day ? { local_time: day } : destinationClock(scan, destinationZone, localClocks) ?? { time: scanTime(scan) };
+  return day ? { local_time: day } : destinationClock(scan, destinationCountry, town) ?? { time: scanTime(scan) };
 }
 
 /** The carriers a module names, which a bracket can name too without being a place. */
@@ -419,16 +419,15 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const destinationCountry = chineseCountryCode(destination);
   const receiver = text(trackingModule.receiverName).trim().slice(0, 160);
   const address = text(trackingModule.receiverAddress).trim().slice(0, 300) || town.filter(Boolean).join(', ');
-  const destinationZone = destination ? countryTimeZone(destinationCountry) : null;
-  const localClocks = destinationZone ? deliveringCarrierClocks([latest, ...details]) : [];
+  // Cainiao Express's tracker states a town or a country code in `location`; the first feed, in its wording.
+  const townOf = (scan: JsonObject): string => placedWording(shownWording(scan), carriers).location || placeName(text(scan.location), carriers);
   const rows = details.slice(0, MAX_EVENTS_TO_RETURN).map((event): CarrierEvent => {
     const code = cainiaoActionCode(event.actionCode);
     const stage = cainiaoActionStage(code);
     const placed = placedWording(shownWording(event), carriers);
     return {
-      ...scanClock(event, destinationZone, localClocks),
-      // Cainiao Express's tracker states a town or a country code in `location`.
-      location: placed.location || placeName(text(event.location), carriers),
+      ...scanClock(event, destinationCountry, townOf(event)),
+      location: townOf(event),
       description: placed.description,
       ...(placed.original ? { original_description: placed.original } : {}),
       // The code keys the app's review of a scan the map does not stage.
@@ -455,9 +454,9 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const handoff = cainiaoHandoffNumber(trackingModule);
   const partner = handoff && comparableIdentifier(handoff) !== requested && !cainiaoOwnNumber(handoff) ? handoff : '';
   const deliverer = partner ? undefined : namedDeliverer(trackingModule, trackingNumber, destination);
-  const standingClock = scanClock(standing, destinationZone, localClocks);
+  const standingClock = scanClock(standing, destinationCountry, townOf(standing));
   const deliveredAt = status === 'delivered' ? ('time' in standingClock ? standingClock.time : scanTime(standing)) || null : null;
-  const latestClock = scanClock(latest, destinationZone, localClocks);
+  const latestClock = scanClock(latest, destinationCountry, townOf(latest));
   return {
     status,
     ...(currentStage ? { current_stage: currentStage } : {}),

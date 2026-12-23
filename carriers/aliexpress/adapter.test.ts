@@ -570,68 +570,55 @@ describe('Cainiao projection', () => {
     expect(scan(undefined)).toBe('2026-06-10 07:40:00');
   });
 
-  it("reads the delivering carrier's scans labelled GMT+0 on the destination's clock, its customs scans as labelled", () => {
-    const scan = (actionCode: string, timeStr: string, timeZone: string) => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc: 'Carrier update' });
-    const read = (destCountry: string) => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', destCountry,
-      latestTrace: scan('GTMS_DO_DEPART', '2026-11-20 10:19:00', 'GMT+0'),
+  it("reads the delivering carrier's scans labelled GMT+0 on the local clock where that label is wrong, its customs scans as labelled", () => {
+    const scan = (actionCode: string, timeStr: string, timeZone: string, standerdDesc = 'Carrier update') => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc });
+    const read = (destCountry: string, town = '') => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', destCountry,
+      latestTrace: scan('GTMS_DO_DEPART', '2024-11-12 09:27:35', 'GMT+0', `${town}Out for delivery`),
       detailList: [
-        scan('GTMS_DO_DEPART', '2026-11-20 10:19:00', 'GMT+0'),
-        scan('GTMS_ACCEPT', '2026-07-19 22:11:00', 'GMT+0'),
-        scan('CC_IM_SUCCESS', '2026-07-16 14:24:24', 'GMT+2'),
-        scan('CC_IM_START', '2026-07-16 12:19:41', 'GMT+0'),
+        scan('GTMS_DO_DEPART', '2024-11-12 09:27:35', 'GMT+0', `${town}Out for delivery`),
+        scan('GTMS_ACCEPT', '2024-07-16 21:43:20', 'GMT+0'),
+        scan('CC_IM_SUCCESS', '2024-07-15 13:36:50', 'GMT+2'),
+        scan('CC_IM_START', '2024-07-15 11:08:10', 'GMT+0'),
       ] }] }, 'LP00000000000001');
-    const spain = read('Spain,Sampletown');
-    expect(spain.events?.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
-      ['2026-11-20T10:19:00+01:00', 'Europe/Madrid', 'destination'],
-      ['2026-07-19T22:11:00+02:00', 'Europe/Madrid', 'destination'],
-      ['2026-07-16T14:24:24+02:00', undefined, undefined],
-      ['2026-07-16T12:19:41Z', undefined, undefined],
+    const clocks = (...query: Parameters<typeof read>) => read(...query).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]);
+    expect(clocks('Spain,Sampletown')).toEqual([
+      ['2024-11-12T09:27:35+01:00', 'Europe/Madrid', 'destination'],
+      ['2024-07-16T21:43:20+02:00', 'Europe/Madrid', 'destination'],
+      ['2024-07-15T13:36:50+02:00', undefined, undefined],
+      ['2024-07-15T11:08:10Z', undefined, undefined],
     ]);
-    expect(spain.last_update).toBe('2026-11-20T10:19:00+01:00');
-    // A destination of several clocks keeps the label.
-    expect(read('USA').events?.[0]?.time).toBe('2026-11-20T10:19:00Z');
+    expect(read('Spain,Sampletown').last_update).toBe('2024-11-12T09:27:35+01:00');
+    // A town of the Canary Islands keeps their clock.
+    expect(clocks('Spain', '[Las Palmas] ')?.slice(0, 2)).toEqual([
+      ['2024-11-12T09:27:35+00:00', 'Atlantic/Canary', 'destination'],
+      ['2024-07-16T21:43:20+02:00', 'Europe/Madrid', 'destination'],
+    ]);
+    expect(read('Spain', '[Las Palmas] ').last_update).toBe('2024-11-12T09:27:35+00:00');
+    expect(clocks('Italy')?.[0]).toEqual(['2024-11-12T09:27:35+01:00', 'Europe/Rome', 'destination']);
+    // Canada keeps several clocks: a scan without a town is on Eastern time.
+    expect(clocks('Canada')?.slice(0, 2)).toEqual([
+      ['2024-11-12T09:27:35-05:00', 'America/Toronto', 'destination'], ['2024-07-16T21:43:20-04:00', 'America/Toronto', 'destination'],
+    ]);
+    // Elsewhere the label is the instant.
+    for (const country of ['Ukraine', 'Saudi Arabia', 'USA', 'France']) {
+      expect(clocks(country)?.slice(0, 2)).toEqual([['2024-11-12T09:27:35Z', undefined, undefined], ['2024-07-16T21:43:20Z', undefined, undefined]]);
+    }
   });
 
   it("reads the delivering carrier's scan labelled GMT+8 on the clock another action of its step states", () => {
     const scan = (actionCode: string, timeStr: string, timeZone: string) => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc: 'Carrier update' });
-    const latest = scan('GTMS_DELIVERING', '2026-12-19 09:14:03', 'GMT+8');
+    const latest = scan('GTMS_DELIVERING', '2024-12-17 10:26:17', 'GMT+8');
     const read = (...rest: ReturnType<typeof scan>[]) => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', latestTrace: latest,
       detailList: [latest, ...rest] }] }, 'LP00000000000001');
-    const spain = read(scan('GTMS_DO_DEPART', '2026-12-19 09:14:03', 'GMT+1'), scan('GTMS_SC_ARRIVE', '2026-12-19 05:44:56', 'GMT+8'),
-      scan('GTMS_ACCEPT', '2026-12-19 05:44:58', 'GMT+1'), scan('LH_HO_IN_SUCCESS', '2026-12-10 05:44:56', 'GMT+8'));
-    expect(spain.events?.map((event) => event.time)).toEqual(['2026-12-19T09:14:03+01:00', '2026-12-19T09:14:03+01:00', '2026-12-19T05:44:56+01:00',
-      '2026-12-19T05:44:58+01:00', '2026-12-10T05:44:56+08:00']);
-    expect(spain.last_update).toBe('2026-12-19T09:14:03+01:00');
+    const spain = read(scan('GTMS_DO_DEPART', '2024-12-17 10:26:17', 'GMT+1'), scan('GTMS_SC_ARRIVE', '2024-12-17 06:31:40', 'GMT+8'),
+      scan('GTMS_ACCEPT', '2024-12-17 06:31:42', 'GMT+1'), scan('LH_HO_IN_SUCCESS', '2024-12-09 06:31:40', 'GMT+8'));
+    expect(spain.events?.map((event) => event.time)).toEqual(['2024-12-17T10:26:17+01:00', '2024-12-17T10:26:17+01:00', '2024-12-17T06:31:40+01:00',
+      '2024-12-17T06:31:42+01:00', '2024-12-09T06:31:40+08:00']);
+    expect(spain.last_update).toBe('2024-12-17T10:26:17+01:00');
     // On its own, or beside two other clocks, it keeps its label.
-    expect(read().events?.[0]?.time).toBe('2026-12-19T09:14:03+08:00');
-    expect(read(scan('GTMS_DO_DEPART', '2026-12-19 09:14:03', 'GMT+1'), scan('GTMS_DO_ARRIVE', '2026-12-19 09:14:04', 'GMT+2')).events?.[0]?.time)
-      .toBe('2026-12-19T09:14:03+08:00');
-  });
-
-  it("reads a customs scan labelled GMT+0 on the destination's clock within a minute of the delivering carrier's scan so labelled", () => {
-    const scan = (actionCode: string, timeStr: string) => ({ actionCode, timeStr, timeZone: 'GMT+0', desc: '', standerdDesc: 'Carrier update' });
-    const latest = scan('GTMS_DO_ARRIVE', '2026-11-03 09:40:30');
-    const read = (destCountry: string) => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', destCountry, latestTrace: latest,
-      detailList: [
-        latest,
-        scan('GTMS_SC_ARRIVE', '2026-11-03 09:15:15'),
-        scan('CC_IM_SUCCESS', '2026-11-03 09:15:02'),
-        scan('CC_IM_START', '2026-11-03 06:40:09'),
-        scan('GTMS_ACCEPT', '2026-11-03 06:40:00'),
-      ] }] }, 'LP00000000000001').events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]);
-    // Read as labelled, the clearance would end after the parcel reached the local sorting centre.
-    expect(read('Ukraine')).toEqual([
-      ['2026-11-03T09:40:30+02:00', 'Europe/Kyiv', 'destination'],
-      ['2026-11-03T09:15:15+02:00', 'Europe/Kyiv', 'destination'],
-      ['2026-11-03T09:15:02+02:00', 'Europe/Kyiv', 'destination'],
-      ['2026-11-03T06:40:09+02:00', 'Europe/Kyiv', 'destination'],
-      ['2026-11-03T06:40:00+02:00', 'Europe/Kyiv', 'destination'],
-    ]);
-    // On a clock at UTC's offset, the customs scans keep their label, as stored before.
-    expect(read('United Kingdom')?.slice(2, 4)).toEqual([
-      ['2026-11-03T09:15:02Z', undefined, undefined],
-      ['2026-11-03T06:40:09Z', undefined, undefined],
-    ]);
+    expect(read().events?.[0]?.time).toBe('2024-12-17T10:26:17+08:00');
+    expect(read(scan('GTMS_DO_DEPART', '2024-12-17 10:26:17', 'GMT+1'), scan('GTMS_DO_ARRIVE', '2024-12-17 10:26:18', 'GMT+2')).events?.[0]?.time)
+      .toBe('2024-12-17T10:26:17+08:00');
   });
 
   it('reads a zone-less notice that Cainiao recorded itself on the Beijing clock', () => {

@@ -152,15 +152,15 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 - Scan time is `timeStr` (local wall clock) plus `timeZone` (`GMT+2`, `GMT+8`…). `timeStr` alone
   would be read as UTC, the catalog timezone. The epoch `time` field is not the instant: it treats
   `timeStr` as Beijing time even for European scans.
-- The delivering carrier's scans (`GTMS_…`) are on the destination's wall clock, and Cainiao can
-  label them `GMT+0` whatever that clock keeps: so read, some came after the read that returned
-  them. Such a scan is read on the destination country's clock when it keeps one, with
-  `time_zone_basis: destination`. Customs scans labelled `GMT+0` keep the label: they come minutes
-  before a clearance labelled with the country's offset. One within a minute of the clock of a
-  delivering carrier's scan so labelled shares that clock instead: into Ukraine, the import
-  clearance starts seconds after the local carrier's acceptance and ends seconds before its
-  sorting centre's arrival. Where that clock keeps UTC's offset, the customs scan keeps its label,
-  so a time stored before does not come back as another scan.
+- Cainiao can label a delivering carrier's scans (`GTMS_…`) `GMT+0` whatever clock their digits are
+  on. Into Spain and Italy the digits are local: read as labelled, some scans came after the read
+  that returned them. Into Canada they are Eastern time, five hours before the instants Dragonfly's
+  own tracker states. Such a scan is read on the clock of the town it names, else on its country's
+  main one, with `time_zone_basis: destination`; Ecoscooting's tracker confirms the Canary Islands'
+  own clock. The United Kingdom and Portugal are read the same way. Everywhere else the label
+  stands: into Ukraine, Nova Global's tracker gives customs and local scans at the labelled
+  instants, and into Saudi Arabia Cainiao labels another scan of the same step `GMT+3`, at the same
+  instant. Customs scans always keep their label.
 - Cainiao can file one step of the delivering carrier under two actions seconds apart and label one
   of them `GMT+8`: into Spain, the arrival at the sorting centre `GMT+8` beside the acceptance
   `GMT+1` of the same second. The scan labelled `GMT+8` takes the other's label.
