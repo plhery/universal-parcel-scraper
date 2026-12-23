@@ -862,7 +862,10 @@ function speedafZone(payload: Record<string, unknown>, date: unknown, destinatio
  * digits under the hub's town and state, and so is the warehouse beside it,
  * in Bensenville. Its DFW hub and warehouses, under
  * towns around Dallas and Fort Worth and in Austin, send out deliveries in
- * Texas, all on Central time. A delivery or
+ * Texas, all on Central time. Its HOU hub in Houston is on it too: read on
+ * Pacific time, its scans came two hours after JS Express's own rows of them.
+ * A hub's code leads its warehouses' ("EWR_JFK Warehouse"), so the code gives
+ * the zone; the Eastern airports' are read as EWR's. A delivery or
  * failed delivery names the recipient's town and no site ("US, EXAMPLE TOWN"),
  * or the ZIP code alone: SwiftX's tracker gives it the offset of the warehouse that sent the parcel
  * out, so it takes the zone of the newest listed site scanned before it.
@@ -870,10 +873,11 @@ function speedafZone(payload: Record<string, unknown>, date: unknown, destinatio
  * Created", at "US, SYSTEM, SYSTEM") carry GMT-07:00 in every season in its
  * own tracker, and keep that clock wherever they are.
  */
-const SWIFTX_SITES: ReadonlyMap<string, string> = new Map([
-  ['EWR HUB', 'America/New_York'], ['EWR_NJ WAREHOUSE', 'America/New_York'], ['ORD HUB', 'America/Chicago'], ['ORDC WAREHOUSE', 'America/Chicago'],
-  ['DFW HUB', 'America/Chicago'], ['DFW_DC WAREHOUSE', 'America/Chicago'], ['DFW_AUS WAREHOUSE', 'America/Chicago'],
-]);
+const SWIFTX_SITE = /^([A-Z]{3})C?(?:_[A-Z]{2,3})? (?:HUB|WAREHOUSE)$/;
+const SWIFTX_SITES: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(['EWR', 'ATL', 'CVG', 'IND', 'MIA', 'TPA'].map((airport) => [airport, 'America/New_York'])),
+  ...Object.fromEntries(['ORD', 'DFW', 'HOU'].map((airport) => [airport, 'America/Chicago'])),
+};
 const SWIFTX_LABEL = /^shipping label created$/i;
 const SWIFTX_LABEL_CLOCK = 'UTC-7';
 /** Turkish Cargo's booking record (`BKD`), as ParcelsApp writes it: "Shipment Booked. 1 Pieces/…". */
@@ -881,7 +885,8 @@ const TURKISH_CARGO_BOOKING = /^shipment booked\b/i;
 // A site can come with its ZIP code after it, alone: "EWR HUB 07008".
 function swiftxListedZone(location: string): string | null {
   const site = location.split(',').at(-1)?.trim().replace(/\s+/g, ' ').replace(/ \d{5}$/, '').toUpperCase();
-  return (site && SWIFTX_SITES.get(site)) || null;
+  const airport = site && SWIFTX_SITE.exec(site)?.[1];
+  return airport && Object.hasOwn(SWIFTX_SITES, airport) ? SWIFTX_SITES[airport]! : null;
 }
 function swiftxSiteZone(payload: Record<string, unknown>, state: Record<string, unknown>, location: string): string | null {
   const listed = swiftxListedZone(location);

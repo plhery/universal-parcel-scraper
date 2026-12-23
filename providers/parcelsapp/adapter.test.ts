@@ -4271,6 +4271,12 @@ describe('ParcelsApp result parsing', () => {
       { date: '2026-12-22T08:03:00Z', status: 'Delivery failed', carrier: 0, location: '60000' },
       { date: '2026-12-19T20:02:57Z', status: 'Out for Delivery', carrier: 0, location: 'US, BENSENVILLE, ORDC Warehouse' },
     ])?.map(([time]) => time)).toEqual(['2026-12-22T14:03:00.000Z', '2026-12-20T02:02:57.000Z']);
+    // Its HOU hub in Houston is on Central time, and an Eastern airport's hub or warehouse on Eastern.
+    expect(times([
+      { date: '2026-12-06T22:16:10Z', status: 'Arrived at Destination Hub', carrier: 0, location: 'US, HOUSTON, HOU HUB' },
+      { date: '2026-12-05T04:20:00Z', status: 'Arrived At Warehouse', carrier: 0, location: 'US, EXAMPLE TOWN, EWR_JFK Warehouse' },
+      { date: '2026-12-04T04:20:00Z', status: 'Arrived at Destination Hub', carrier: 0, location: 'US, EXAMPLE TOWN, ATL HUB' },
+    ])?.map(([time]) => time)).toEqual(['2026-12-07T04:16:10.000Z', '2026-12-05T09:20:00.000Z', '2026-12-04T09:20:00.000Z']);
     // A delivery with no listed site before it keeps SwiftX's Pacific time.
     expect(times([
       { date: '2026-10-23T11:12:29Z', status: 'Delivered', carrier: 0, location: 'US, Example Village' },
