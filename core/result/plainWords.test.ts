@@ -130,6 +130,11 @@ describe('plainWords', () => {
       'Echec de tentative de livraison (Inb). Raison : Paiement des frais. Mesure : Envoi gardé, le destinataire a été avisé'],
     ['EN PROCESO DE IMPORTACIÓN (*)', 'EN PROCESO DE IMPORTACIÓN'], ['Flight arrival[Local time]', 'Flight arrival'],
     ['begin cleance', 'Customs clearance started'],
+    // ePost Global's hand-over names the partner, not the lane.
+    ['In transit to RM48 DDP tracking #: XX000000005GB', 'In transit to Royal Mail, tracking number XX000000005GB'],
+    ['In transit to DPD EU Normal tracking#: 09990000000001', 'In transit to DPD, tracking number 09990000000001'],
+    ['In transit via Post NL PACKTRACKED DIRECT tracking #:  LX000000005NL', 'In transit via PostNL, tracking number LX000000005NL'],
+    ['In transit to USPS tracking #: 0000', 'In transit to USPS, tracking number 0000'], ['In transit to Italy tracking #:', 'In transit to Italy tracking #:'],
     ['Parcel received by ABC01.', 'Parcel received by Transit Facility.'],
     ['Parcel received by in ABC01.', 'Parcel received in ABC01.'],
     // Ekart's label ahead of a round's outcome, and its mark of a return.

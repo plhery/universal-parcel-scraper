@@ -494,6 +494,8 @@ describe('ePost Global status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '41', description: 'In transit via Post NL PACKTRACKED DIRECT tracking #:  LX000000005NL' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '41', description: 'In transit via PostNL, tracking number LX000000005NL' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // USPS's despatch readied at its international service center, relayed under its code.
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: 'DD', description: 'INTERNATIONAL DISPATCH READY' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

@@ -132,6 +132,12 @@ const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
   [/ \(Otb\)$/, ' (outbound)'],
   [/ \(Inb\)$/, ' (inbound)'],
 ];
+// ePost Global's hand-over, which names the partner by the lane it bought: "In transit to RM48 DDP tracking #: …".
+const LANE = /^(In transit (?:to|via)) (\S[^#:]{0,60}?) tracking ?#: *(?=\S+$)/;
+const LANE_PARTNERS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^GLS ?EU\b/, 'GLS'], [/^DPD EU\b/, 'DPD'], [/^(?:RM ?\d{2}|ROYAL ?MAIL)\b/, 'Royal Mail'], [/^Post ?NL\b/i, 'PostNL'], [/^MAERSK\b/, 'Maersk'],
+  [/^MAIL ?AMERICAS\b/, 'MailAmericas'], [/^ARAMEX\b/, 'Aramex'],
+];
 // The day of a flight as agents write it: "the 21th", "December 3th", "November 9st".
 const ORDINAL = /\b(\d?)(\d)(?:st|nd|rd|th)\b/g;
 // Sagawa's arrow ahead of each step ("⇒配達完了"), a quote doubled for a database ("l''expéditeur") and a mark for a note
@@ -170,6 +176,8 @@ export function plainWords(text: string): string {
   words = JD_CUT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), words)
     .replace(MASKED_PHONE, (_, next?: string) => (next ? '，' : ''));
   if (SEVEN_BIT_NOTE.test(words)) words = words.replace(/[~!{}]/g, (symbol) => SEVEN_BIT_LETTERS[symbol]!);
+  words = words.replace(LANE, (_, leg: string, lane: string) =>
+    `${leg} ${LANE_PARTNERS.find(([pattern]) => pattern.test(lane))?.[1] ?? lane}, tracking number `);
   words = words.replace(STEP_ARROW, '').replace(DOUBLED_QUOTE, "'").replace(FOOTNOTE, '$1');
   words = words.replace(BAD_ENDING, (ending) => (ending.includes('.') ? '.' : ''))
     .replace(ORDINAL, (_, tens: string, digit: string) => tens + digit + ((tens === '1' ? undefined : ORDINAL_ENDING[digit]) ?? 'th'));

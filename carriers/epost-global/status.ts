@@ -178,8 +178,8 @@ export function epostGlobalScansBeforeReturn(wordings: readonly string[]): numbe
   return wordings.length;
 }
 
-// The handover a minute after shipping: "In transit to {service} tracking #: {number}".
-const HANDED_OVER = /^in transit (?:to|via) \S.* tracking ?#:/;
+// The handover a minute after shipping: "In transit to {service} tracking #: {number}", or in the plain words results show.
+const HANDED_OVER = /^in transit (?:to|via) \S.*(?: tracking ?#:|, tracking number )/;
 // A row relayed from OSM Worldwide, under its code.
 const OSM_CODE = /^OSM\d{2}$/;
 // A row relayed from MailAmericas, under its code: the leg's family and a number.
