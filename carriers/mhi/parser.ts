@@ -21,6 +21,8 @@ const POSTCODE = /^[A-Z0-9](?:[A-Z0-9 -]{0,8}[A-Z0-9])?$/i;
 const UNKNOWN = /^No details found for Tracking Code, or Tracking Code not recognised\b/;
 // "24 Oct 2026" and "08:36": the event's day and minute.
 const CLOCK_FORMAT = 'd MMM yyyy HH:mm';
+/** What the page writes for a scan without a place: "not available", which would otherwise read as Namibia's code. */
+const NO_PLACE = /^N\/?A$/i;
 const MINUTE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 // The page writes every scan on British time, a courier's abroad included: GLS dates its own scans of the
 // same parcel an hour later on the clock of Poland and of the Netherlands.
@@ -140,7 +142,8 @@ export function parseMhi(html: string, raw: string): CarrierResult {
     const description = cell('.itemstatusinfo .itemkey');
     if (!description) throw new SchemaError(PROVIDER, 'MHI returned an event without a text');
     if (UNKNOWN.test(description)) throw new SchemaError(PROVIDER, 'MHI returned an unexpected page');
-    const location = cell('.itemlocationinfo');
+    const place = cell('.itemlocationinfo');
+    const location = NO_PLACE.test(place) ? '' : place;
     const category = cell('.itemstatusinfo .itemdetail');
     const staged = mhiStage(description, category);
     const event: CarrierEvent = {

@@ -68,6 +68,14 @@ describe('MHI HTTP adapter', () => {
     expect(parseMhi(newest((row) => late(row) + unplaced(row)), PARCEL).events).toHaveLength(19);
   });
 
+  it('reads a place written NA as none, not as Namibia', () => {
+    for (const written of ['NA', 'N/A']) {
+      const [event] = parseMhi(newest((row) => row.replace(/(<div class="itemlocationinfo">)[^<]*/, `$1${written}`)), PARCEL).events!;
+      expect(event).toMatchObject({ time: '2026-04-07T08:36:00+01:00', description: 'Successfully delivered' });
+      expect(event, written).not.toHaveProperty('location');
+    }
+  });
+
   it('dates every scan on British time, a courier’s abroad included, newest first, and the courier its link names without the link', () => {
     const result = parseMhi(text('delivered.html'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

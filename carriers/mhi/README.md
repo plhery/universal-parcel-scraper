@@ -26,6 +26,7 @@ through its tracking page.
   the page files a delivery attempt under Delivery and a pick-up point under Out for delivery.
 - Every scan is on British time, to the minute, a courier's abroad included: GLS dates its own scans
   of the same parcel in the Netherlands, Poland and Denmark an hour later on those countries' clocks.
+- A place written `NA` is a scan without one, not Namibia.
 - The page can list a courier's scan twice, the second copy an hour after the first, in the same
   text and category, at the same place or none. The first copy agrees to the minute with MHI's
   own export scan; the second is on the Continent's clock and is left out.
