@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { PostiTracker, adapter, normalizePostiTrackingNumber, parse } from './adapter.js';
 import { postiPlace, sameInstantIdentityPolicy } from './identity.js';
@@ -143,9 +144,9 @@ describe('Posti projection', () => {
     const received = { eventDescription: 'Item received for transport', city: 'SYNTHETICTOWN', timestamp: '2026-01-14T09:00:00Z' };
     const inbound = waiting('WAITING', [received, sent, sorted, advice]);
     expect(inbound).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
-    expect(inbound.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'pending']);
+    expect(inbound.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'registered']);
     // Its receipt before any movement stays the acceptance.
-    expect(waiting('WAITING', [received, advice]).events?.map(event => event.stage)).toEqual(['accepted', 'pending']);
+    expect(waiting('WAITING', [received, advice]).events?.map(event => event.stage)).toEqual(['accepted', 'registered']);
     // Posti's main status says received for that receipt too: the parcel is on its way, as its newest scan reads.
     expect(waiting('RECEIVED', [received, sent, sorted, advice])).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_status: 'RECEIVED' });
     expect(waiting('RECEIVED', [notice, received, sorted])).toMatchObject({ current_stage: 'in_transit' });
@@ -296,6 +297,44 @@ describe('Posti projection', () => {
     expect(postiEventStage('We sent the recipient an email about the item.')).toBe('pending');
     expect(postiEventStage("Remember to clear customs and pay Posti's processing fee. If some of the customs information is still missing, wait.")).toBe('customs');
     expect(statusMap.stage('', "Remember to clear customs and pay Posti's processing fee. Customs clearance will only be possible later.")).toBe('customs');
+  });
+
+  it('reads the labels of Posti\'s published event list, and its notices as no movement', () => {
+    const stages = (...labels: string[]) => labels.map((label) => postiEventStage(label));
+    // At a pickup point, a terminal or in part, not with the recipient.
+    expect(stages('Item delivered to an outlet for pickup.', 'Shelved in pickup point', 'Destination, Takeover by access point')).toEqual(Array(3).fill('ready_for_pickup'));
+    expect(stages('The item has been delivered to the Åland Islands terminal.', 'The shipment has been partially delivered.', 'Delivered partially')).toEqual(Array(3).fill('in_transit'));
+    expect(stages('Delivered to mailbox', 'Handed over to customer', 'Leaving parcel at the door', 'Collected from pickup point', 'Delivered. Picked up before return')).toEqual(Array(5).fill('delivered'));
+    // The notice of arrival missed the recipient, the item waits all the same.
+    expect(stages('The notice of arrival was not delivered to the recipient because the recipient could not be reached by telephone. The item can be picked up using the item ID or from a parcel locker using the locker code.'))
+      .toEqual(['ready_for_pickup']);
+    expect(stages('Delivery attempt made.', 'Unsuccessful delivery', 'Destination, Unsuccesful handover to parcelshop')).toEqual(Array(3).fill('failed_attempt'));
+    expect(stages('The item has been damaged and cannot be delivered.', 'The item could not be delivered to the recipient or returned to the sender', 'The item is no longer in Posti’s possession.', 'Delivery of the item has been interrupted.'))
+      .toEqual(Array(4).fill('exception'));
+    expect(stages('The item has been directed to customs.', 'Item held by export customs/security')).toEqual(['customs', 'customs']);
+    expect(stages('Out for delivery', 'Loaded for delivery')).toEqual(['out_for_delivery', 'out_for_delivery']);
+    // Posti could not collect it from the sender.
+    expect(stages('Pickup of the item failed.', 'Dropped off at sending point')).toEqual(['registered', 'accepted']);
+    const answer = (description: string) => statusMapAnswer({ carrier: 'posti', providerCode: '', description });
+    expect(answer('Delivery attempt made. The recipient could not be reached.')).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(answer('Delivery may be delayed by one day. Traffic.')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('Delivery may be delayed by one day. The packaging or cover has been damaged during Posti’s processing.')).toEqual({ kind: 'mapped', stage: 'exception' });
+    for (const notice of ['A notice of arrival has been sent to the recipient by email.', 'Locker reservation extended', 'Customer service – Case Opened', 'The recipient’s phone number is not in service']) {
+      expect(postiEventStage(notice)).toBe('pending');
+      expect(answer(notice).kind).toBe('intentional_gap');
+    }
+  });
+
+  it('starts the way back at a label that sends the item back, not at an earlier hold', () => {
+    const data = fixture();
+    hit(data).status = { main: 'RETURN_IN_TRANSPORT', subStatus: [] };
+    hit(data).events = [
+      { eventDescription: 'Shipment held', city: 'EXAMPLE CITY', timestamp: '2026-01-09T09:00:00Z' },
+      { eventDescription: 'Item is ready for a pick up.', city: 'EXAMPLE CITY', timestamp: '2026-01-10T09:00:00Z' },
+      { eventDescription: 'Item has not been collected.Returned to sender', city: 'EXAMPLE CITY', timestamp: '2026-01-18T09:00:00Z' },
+      { eventDescription: 'The item is in sorting.', city: 'VANTAA', timestamp: '2026-01-19T09:00:00Z' },
+    ];
+    expect(parse(data, NUMBER).events?.map((event) => event.stage)).toEqual(['exception', 'exception', 'ready_for_pickup', 'exception']);
   });
 
   it.each([

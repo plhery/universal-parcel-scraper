@@ -70,7 +70,8 @@ export function parseNovaPoshta(payload: unknown, raw: string): CarrierResult {
   if (code === '3') throw new NotFoundError(PROVIDER);
   const stage = STAGES[code];
   const status: CarrierStatus = stage === 'delivered' ? 'delivered' : stage === 'out_for_delivery' ? 'out_for_delivery'
-    : stage === 'exception' ? 'exception' : stage === 'registered' ? 'pending' : stage ? 'in_transit' : 'unknown';
+    : stage === 'exception' || stage === 'failed_attempt' ? 'exception'
+      : stage === 'registered' ? 'pending' : stage ? 'in_transit' : 'unknown';
   // DateCreated is booking, TrackingUpdateDate is metadata refresh. Neither is
   // an instant for the current status. RecipientDateTime explicitly records receipt.
   const delivered = stage === 'delivered' ? receiptTime(item.RecipientDateTime) : undefined;

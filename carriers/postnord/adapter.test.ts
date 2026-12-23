@@ -351,6 +351,7 @@ describe('PostNord direct tracking', () => {
   it.each([
     ['AVAILABLE_FOR_DELIVERY', 'The shipment item has been delivered to a service point.', 'in_transit', 'ready_for_pickup'],
     ['DELIVERY_IMPOSSIBLE', 'Delivery was not possible.', 'exception', 'failed_attempt'],
+    ['DELIVERY_REFUSED', 'The recipient refused the shipment item.', 'exception', 'exception'],
     ['RETURNED', 'The shipment item is being returned to the sender', 'exception', 'exception'],
     ['CUSTOMS_STOPPED_VAT', 'Stopped', 'exception', 'customs'],
     ['EN_ROUTE', 'The delivery of the shipment item is in progress.', 'out_for_delivery', 'out_for_delivery'],

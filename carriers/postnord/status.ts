@@ -10,7 +10,8 @@ const codes: Record<string, ClassifiedStatus> = {
   AVAILABLE_FOR_DELIVERY: { status: 'in_transit', stage: 'ready_for_pickup' },
   DELIVERED: { status: 'delivered', stage: 'delivered' },
   DELIVERY_IMPOSSIBLE: { status: 'exception', stage: 'failed_attempt' },
-  DELIVERY_REFUSED: { status: 'exception', stage: 'failed_attempt' },
+  // The recipient would not take it: no round to come.
+  DELIVERY_REFUSED: { status: 'exception', stage: 'exception' },
   // "The shipment item will be returned", then "is being returned to the sender": on its way back, not back yet.
   RETURNED: { status: 'exception', stage: 'exception' },
   DELAYED: { status: 'exception', stage: 'exception' },

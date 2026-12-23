@@ -10,7 +10,7 @@ import { cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/t
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { pickupDeadline } from './deadline.js';
 import {
-  classifyScan, classifyStatus, closesHandover, headlineStatus, isHandover, isRequestNotice, milestoneNumberStatus, readHandovers, readWayBack, scanSite,
+  classifyScan, classifyStatus, closesHandover, headlineStatus, isHandover, isNotice, milestoneNumberStatus, readHandovers, readWayBack, scanSite,
   scanWording,
 } from './status.js';
 
@@ -141,8 +141,8 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
       if (seen.has(identity)) continue;
       seen.add(identity);
       const classified = classifyScan(description, time.timestamp, outForDelivery);
-      // The receipt of a request about the parcel moves nothing.
-      const stage = isRequestNotice(description) ? {} : { stage: classified.stage };
+      // A notice about the parcel moves nothing.
+      const stage = isNotice(description) ? {} : { stage: classified.stage };
       parsed.push({ event: { time: time.iso, location: scanSite(description), description, ...stage }, classified, timestamp: time.timestamp });
     }
   }

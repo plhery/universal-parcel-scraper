@@ -149,6 +149,11 @@ shipment → `SchemaError`.
 - The history can list the receipt of a request about the parcel ("Nous avons bien pris en charge
   de votre demande, …") and its closing ("votre demande a été clôturée …"). Both are about the
   request, not the parcel: the rows have no stage and leave the status to the scans.
+- Mondial Relay's published list of events, "Codes Tracing" in its
+  [technical toolbox](https://www.mondialrelay.fr/solutionspro/documentation-technique/boites-a-outils/)
+  ([archived copy](https://web.archive.org/web/20240531210008/https://www.mondialrelay.fr/media/52590/events-codes-03-2024.xlsx)),
+  settles the French labels no sample shows. Its Spanish and Portuguese are not the website's and are
+  left out. A delivery "à confirmer", an inventory and a notification that failed move nothing.
 - The headline "Votre colis a été livré à l'enseigne." is the merchant receiving the parcel. A
   return has its own number, addressed to the merchant, and there it is the delivery. On a parcel
   whose own scans started a return ("retour à l'expéditeur") it is the parcel back with its

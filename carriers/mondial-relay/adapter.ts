@@ -21,7 +21,7 @@ import { inpostSpainTrackingUrl, isInpostSpainNumber, readInpostSpain } from './
 import { MONDIAL_RELAY_LANGUAGES, mondialRelayWorded } from './language.js';
 import { mayHaveInpostLastMile, readInpostHub, withInpostLastMile } from './lastMile.js';
 import {
-  classifyScan, classifyStatus, closesHandover, headlineStatus, isHandover, isRequestNotice, milestoneNumberStatus, readHandovers, readWayBack, scanSite,
+  classifyScan, classifyStatus, closesHandover, headlineStatus, isHandover, isNotice, milestoneNumberStatus, readHandovers, readWayBack, scanSite,
   scanWording,
 } from './status.js';
 
@@ -291,8 +291,8 @@ function parseEvents(expedition: JsonObject): ParsedEvent[] {
         time: time.iso,
         location: scanSite(description),
         description,
-        // The receipt of a request about the parcel moves nothing.
-        ...(isRequestNotice(description) ? {} : { stage: classified.stage }),
+        // A notice about the parcel moves nothing.
+        ...(isNotice(description) ? {} : { stage: classified.stage }),
       },
       classified,
       timestamp: time.timestamp,

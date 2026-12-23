@@ -64,8 +64,12 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
 - Pickup availability is not delivery. Transport back to the sender reads as an exception, as do
   the scans after "The item has been returned to the sender", which Posti writes as the item
   leaves for its sender, while the item's status says it is a return; `RETURN_DELIVERED` is the
-  completed return. Notification and pre-advice rows prove no movement, but the request to declare the
+  completed return. Notifications prove no movement and pre-advice only registers the item, but the request to declare the
   item and the reminder to clear customs read as customs: the item waits on them.
+- Posti publishes its [events with their labels and reasons](https://api.posti.fi/tracking/7/events.json).
+  The list settles the labels no sample shows: an item handed to an outlet waits there for the recipient, one
+  handed to a terminal or delivered in part is still on its way, and one that could not be collected from its
+  sender is only registered. Messages, chosen pickup locations and customer service cases have no stage.
 - `reasonDescription` follows the event's label as a sentence of its own and is never used to
   classify. A scan stored with the two run together keeps its row. The parcel app's review
   (`statusMap`) reads the label at the start of a stored wording, never the reason.

@@ -239,6 +239,76 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "Collected at the sender's door, right after the registration and before the first depot, under the code of the movements on the way."
+    },
+    {
+      "code": "2",
+      "wording": "Видалено",
+      "language": "uk",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference: the waybill was deleted."
+    },
+    {
+      "code": "12",
+      "wording": "Нова Пошта комплектує ваше відправлення",
+      "language": "uk",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference: its warehouse puts the parcel together."
+    },
+    {
+      "code": "41",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference: at the town, for a delivery inside it."
+    },
+    {
+      "code": "102",
+      "wording": "Відмова від отримання (Відправником створено замовлення на повернення)",
+      "language": "uk",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference: refused, and the sender ordered the return."
+    },
+    {
+      "code": "103",
+      "wording": "Відмова одержувача (отримувач відмовився від відправлення)",
+      "language": "uk",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference."
+    },
+    {
+      "code": "105",
+      "wording": "Припинено зберігання",
+      "language": "uk",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference: the storage ended."
+    },
+    {
+      "code": "106",
+      "wording": "Одержано і створено ЄН зворотньої доставки",
+      "language": "uk",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference: received, with a waybill for what goes back to the sender."
+    },
+    {
+      "code": "111",
+      "wording": "Невдала спроба доставки через відсутність Одержувача на адресі або зв'язку з ним",
+      "language": "uk",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Nova Poshta's API reference: nobody at the address or no contact."
     }
   ]
 }

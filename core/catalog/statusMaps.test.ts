@@ -778,17 +778,17 @@ describe('status map answers', () => {
     expect(answer('paack', null, 'Shipment update')).toEqual(unknown);
   });
 
-  it("answers Posti by its scan labels, and leaves notifications, which it reads as pending, open", () => {
+  it("answers Posti by its scan labels, and gives notifications no stage", () => {
     expect(answer('posti', null, 'The item has been delivered')).toEqual(mapped('delivered'));
     expect(answer('posti', null, 'Item is ready for a pick up')).toEqual(mapped('ready_for_pickup'));
     expect(answer('posti', null, 'Item accepted from transport')).toEqual(mapped('in_transit'));
-    expect(answer('posti', null, 'We sent the recipient an email about the item.')).toEqual(unknown);
+    expect(answer('posti', null, 'We sent the recipient an email about the item.')).toEqual(gap);
   });
 
   it('answers Posti by the label a scan was stored with before its reason, never by the reason', () => {
     expect(answer('posti', null, 'Item is ready for a pick up. Synthetic reason for the change.')).toEqual(mapped('ready_for_pickup'));
     expect(answer('posti', null, 'The item has been delivered. Synthetic reason')).toEqual(mapped('delivered'));
-    expect(answer('posti', null, 'We sent the recipient an email about the item. The item has been delivered.')).toEqual(unknown);
+    expect(answer('posti', null, 'We sent the recipient an email about the item. The item has been delivered.')).toEqual(gap);
   });
 
   it("answers DHL Express's wait for collection, missed delivery and return", () => {

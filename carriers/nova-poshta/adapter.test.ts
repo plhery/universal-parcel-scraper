@@ -27,6 +27,16 @@ describe('Nova Poshta summary parser', () => {
     expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ status: 'in_transit', last_update: null, events: [] });
     expect(parseNovaPoshta(value, NUMBER).delivered_at).toBeUndefined();
   });
+  it('reads the statuses of the API reference that no parcel has shown', () => {
+    const read = (StatusCode: string, Status: string) => {
+      const value = fixture(); Object.assign(value.data[0], { StatusCode, Status });
+      return parseNovaPoshta(value, NUMBER);
+    };
+    expect(read('111', "Невдала спроба доставки через відсутність Одержувача на адресі або зв'язку з ним"))
+      .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    expect(read('112', 'Дата доставки перенесена Одержувачем')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(read('12', 'Нова Пошта комплектує ваше відправлення')).toMatchObject({ status: 'pending', current_stage: 'registered' });
+  });
   it('preserves unknown codes and invalid receipt clocks', () => {
     const value = fixture(); value.data[0].StatusCode = 'NEW';
     const result = parseNovaPoshta(value, NUMBER); expect(result.status).toBe('unknown'); expect(result.current_stage).toBeUndefined();

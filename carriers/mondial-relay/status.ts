@@ -32,7 +32,11 @@ export function comparableText(value: string): string {
 }
 
 /** The parcel starts back to its sender, who has it only once the merchant receives it. */
-const RETURN_START = ['retour a l expediteur', 'retourne a l expediteur', 'retour expediteur', 'retour vers l expediteur', 'retour en cours'] as const;
+const RETURN_START = [
+  'retour a l expediteur', 'retourne a l expediteur', 'retour expediteur', 'retour vers l expediteur', 'retour en cours',
+  // The relay's wait ended or the sender called the parcel back.
+  'mise en retour du colis',
+] as const;
 
 /** Ordered rules; the first phrase that appears in the folded label wins. */
 export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; classified: ClassifiedStatus }[] = [
@@ -41,10 +45,31 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
     classified: { status: 'exception', stage: 'exception' },
   },
   {
+    // The sender took the parcel back, before or after its trip.
+    phrases: ['repris par l expediteur', 'rendu a l exp'],
+    classified: { status: 'exception', stage: 'returned' },
+  },
+  {
+    // "Mise en instance" holds the parcel at its depot: after a round nobody answered, or until the
+    // agreed day or the next departure, which are no problem. Any other reason is one, below.
+    phrases: ['mise en instance client absent', 'presentation client absent'],
+    classified: { status: 'exception', stage: 'failed_attempt' },
+  },
+  {
+    phrases: ['mise en instance rdv pris', 'mise en instance reste a quai'],
+    classified: { status: 'in_transit', stage: 'in_transit' },
+  },
+  {
     // Carrier-reported problems that are neither a missed attempt nor a return.
     phrases: [
       'anomalie', 'incident', 'adresse incorrecte', 'colis endommage',
       'colis refuse', 'colis perdu',
+      'mise en instance', 'avarie', 'refus du colis par le client', 'colis hors norme', 'egare mondial relay', 'egare sur agence',
+      // Not where a relay, a locker or an inventory should have it.
+      'absent du casier', 'declare absent par le relais', 'absent lors de l inventaire',
+      // Called off by its sender.
+      'annulation du colis', 'annulation par l expediteur', 'annulation d une demande de prise en charge',
+      'sollicitation pour choix d un relais', 'attente reouverture du point relais',
       // The relay could not take the parcel, which waits for the customer to choose another one.
       'sollicitation client pour replace',
       // Mondial Relay looks for the parcel.
@@ -73,6 +98,8 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
       'vous attend au point relais', 'vous attend dans le locker', 'pret a etre retire',
       // The locker countdown: "5 jours restants pour retirer le colis en Locker".
       'restants pour retirer', 'restant pour retirer',
+      // The messages to the recipient: "Email / Colis disponible au relais", "… au relais de substitution".
+      'disponible au relais', 'disponible a l accueil du point relais', 'disponible pour le consommateur',
     ],
     classified: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   },
@@ -87,13 +114,18 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
     phrases: [
       'information transmise par l expediteur', 'en cours de preparation par l expediteur',
       'en preparation chez l expediteur', 'etiquette creee', 'colis enregistre',
+      // The label's order, and the merchant's own scan as the parcel leaves its warehouse.
+      'demande de prise en charge', 'entrepot du client',
     ],
     classified: { status: 'pending', stage: 'registered' },
   },
   {
     // Each logistics site the parcel passes logs its own "prise en charge":
     // movement between hubs, after the hand-in at a relay or locker.
-    phrases: ['prise en charge de votre colis sur notre site'],
+    phrases: [
+      'prise en charge de votre colis sur notre site', 'pris en charge sur le site',
+      'prise en charge en agence', 'prise en charge par agence', 're etiquetage colis',
+    ],
     classified: { status: 'in_transit', stage: 'in_transit' },
   },
   {
@@ -109,34 +141,72 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
       'expedie depuis', 'en cours de traitement sur le site', 'en route vers le point de livraison',
       // The other relay the customer chose: the parcel goes on to it.
       'relais de substitution',
+      // On its way to the relay or locker, between depots, or on the way back from a wrong one.
+      'en route vers le point de retrait', 'en tournee de livraison au relais', 'mise en tournee distribution', 'mise en traction',
+      'vers la mauvaise agence', 'devoye de tournee',
+      // Mondial Relay lists it among its deliveries, but a partner's driver has the parcel.
+      'remis au chauffeur partenaire',
     ],
     classified: { status: 'in_transit', stage: 'in_transit' },
   },
 ];
 
-/**
- * Mondial Relay's receipt of a request about the parcel, listed among its scans: "Nous avons bien pris
- * en charge de votre demande, une réponse vous sera apportée prochainement sur votre suivi/ici." It
- * takes up the request, not the parcel, and moves nothing. So does the answer that closes the request: "Suite à
- * analyse de votre dossier, … votre demande a été clôturée et n'a pas pu être acceptée."
- */
-const REQUEST_NOTICES = ['pris en charge de votre demande', 'votre demande a ete cloturee'];
-export function isRequestNotice(description: string): boolean {
+/** Lines listed among the scans that move nothing: the parcel keeps the stage of the scan before them. */
+const NOTICES: readonly { phrases: readonly string[]; about: string }[] = [
+  {
+    // "Nous avons bien pris en charge de votre demande, une réponse vous sera apportée prochainement sur votre
+    // suivi/ici." takes up the request, not the parcel. "Suite à analyse de votre dossier, … votre demande a été
+    // clôturée et n'a pas pu être acceptée." closes it.
+    phrases: ['pris en charge de votre demande', 'votre demande a ete cloturee', 'demande sav', 'reponse sav'],
+    about: 'The receipt or the closing of a request about the parcel: it is about the request, not the parcel',
+  },
+  {
+    phrases: ['echec de notification', 'notification sur application', 'enquete de satisfaction', 'consigne supplementaire'],
+    about: 'A message or an instruction about the parcel, not a scan of it',
+  },
+  {
+    phrases: ['colis a ne pas rembourser'],
+    about: 'A warning to the merchant about the refund',
+  },
+  {
+    // "Déclaré livré par le Point relais, à confirmer", "Déclaré livré (sans signature), à confirmer".
+    phrases: ['declare livre'],
+    about: 'A delivery someone declared, which Mondial Relay has still to confirm',
+  },
+  {
+    phrases: ['lu lors de l inventaire'],
+    about: 'An inventory found the parcel where it already was',
+  },
+];
+const noticeOf = (description: string) => {
   const value = comparableText(description);
-  return REQUEST_NOTICES.some((phrase) => value.includes(phrase));
-}
+  return NOTICES.find(({ phrases }) => phrases.some((phrase) => value.includes(phrase)));
+};
+export const isNotice = (description: string): boolean => Boolean(noticeOf(description));
 
 /**
- * The app's headline for a delivered parcel, the one word "Livré". It can come an hour before the delivery scan is
- * listed, and stays over the scans a parcel gets after its delivery. Matched whole: "n'a pas pu être livré" holds it.
+ * A delivery that does not say who received the parcel, as the app's headline for a delivered one, the one word
+ * "Livré". It can come an hour before the delivery scan is listed, and stays over the scans a parcel gets after its
+ * delivery. Matched whole: "n'a pas pu être livré" holds it.
  */
-const DELIVERED_HEADLINE = 'livre';
+const BARE_DELIVERY: ReadonlySet<string> = new Set(['livre', 'colis livre']);
+
+/** Labels matched whole, since longer sentences that hold them can say the contrary. */
+const WHOLE_LABELS: ReadonlyMap<string, ClassifiedStatus> = new Map<string, ClassifiedStatus>([
+  ...[
+    ...BARE_DELIVERY, 'livraison au destinataire', 'livraison au destinataire avec code pin', 'livraison au destinataire sans code pin',
+    'livraison a un tiers voisin gardien', 'livraison chez de gardien', 'colis avec contre remboursement livre en attente d encaissement',
+  ].map((label) => [label, { status: 'delivered', stage: 'delivered' }] as const),
+  // Stolen.
+  ['vol', { status: 'exception', stage: 'exception' }],
+]);
 
 /** The status and stage a Mondial Relay label denotes. */
 export function classifyStatus(description: string): ClassifiedStatus {
   const value = comparableText(description);
-  if (isRequestNotice(description)) return { status: 'unknown', stage: 'in_transit' };
-  if (value === DELIVERED_HEADLINE) return { status: 'delivered', stage: 'delivered' };
+  if (isNotice(description)) return { status: 'unknown', stage: 'in_transit' };
+  const whole = WHOLE_LABELS.get(value);
+  if (whole) return whole;
   for (const rule of MONDIAL_RELAY_WORDING) {
     if (rule.phrases.some((phrase) => value.includes(phrase))) return rule.classified;
   }
@@ -189,7 +259,7 @@ export function readWayBack(scans: readonly { event: CarrierEvent; classified: C
 export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[], back: boolean): ClassifiedStatus {
   const classified = classifyStatus(headline);
   if (closesHandover(headline, scans)) return scans[0]!;
-  const unnamed = comparableText(headline) === DELIVERED_HEADLINE;
+  const unnamed = BARE_DELIVERY.has(comparableText(headline));
   if (back && classified.stage === 'delivered' && (isMerchantDelivery(headline) || unnamed)) {
     return { status: 'exception', stage: 'returned' };
   }
@@ -237,7 +307,7 @@ export const isHandover = (classified: ClassifiedStatus): boolean => classified 
  * delivery. Another one that reads the parcel delivered, as collected by its recipient, says more and stands.
  */
 export const closesHandover = (headline: string, scans: readonly ClassifiedStatus[]): boolean => scans.some(isHandover)
-  && [DELIVERED_HEADLINE, DELIVERY].includes(comparableText(headline)) && !scans.some((scan) => scan.stage === 'delivered' || scan.stage === 'returned');
+  && (BARE_DELIVERY.has(comparableText(headline)) || comparableText(headline) === DELIVERY) && !scans.some((scan) => scan.stage === 'delivered' || scan.stage === 'returned');
 const LAST_LEG_NOTE = 'Out for delivery when the out-for-delivery milestone is dated at it, as on a home delivery, else movement: the stored scan does not keep the milestone.';
 const OUT_FOR_DELIVERY: ClassifiedStatus = { status: 'out_for_delivery', stage: 'out_for_delivery' };
 
@@ -354,7 +424,7 @@ export const statusMap: CarrierStatusMap = {
     if (code) return undefined;
     const french = mondialRelayFrench(wording) ?? wording;
     if (comparableText(french) === LAST_LEG) return LAST_LEG_NOTE;
-    return isRequestNotice(french)
-      ? 'The receipt or the closing of a request about the parcel: it is about the request, not the parcel, so the parcel keeps the stage of the scan before it.' : undefined;
+    const notice = noticeOf(french);
+    return notice && `${notice.about}, so the parcel keeps the stage of the scan before it.`;
   },
 };

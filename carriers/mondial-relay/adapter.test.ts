@@ -406,6 +406,57 @@ describe('Mondial Relay response normalization', () => {
     expect(statusGapNote(statusMap, null, normalizeStatusWording(closed.Libelle))).toMatch(/request/);
   });
 
+  it('reads the labels of its published event list, a delivery only where the recipient or a neighbour has the parcel', () => {
+    const stages = (labels: string[]) => labels.map((label) => statusMap.stage(null, normalizeStatusWording(label)));
+    for (const [stage, labels] of Object.entries({
+      delivered: ['Livraison au Destinataire', 'Livraison au destinataire sans code PIN', 'Livraison à un Tiers (Voisin, Gardien, ....)', 'Colis Livré'],
+      // A partner's driver has it, a depot sent it the wrong way, or it waits for the day agreed.
+      in_transit: ['Remis au chauffeur partenaire', 'Colis en route vers le point de retrait', 'Colis routé vers la mauvaise agence',
+        'Mise en instance / Rdv pris', 'Colis pris en charge sur le site'],
+      ready_for_pickup: ['Colis disponible pour le consommateur dans un relais', 'SMS / Colis disponible au relais',
+        'Email / Colis disponible au relais de substitution'],
+      failed_attempt: ['Mise en instance / Client absent à la livraison', 'Présentation client absent'],
+      exception: ['Mise en instance / Adresse non exploitable', 'Mise en Instance / Replace Relais', 'Colis placé en Avarie', 'Vol', 'Egaré Mondial Relay',
+        'Refus du colis par le client final lors de la présentation', 'Colis hors norme nécessitant une replace',
+        "Annulation du colis à la demande de l'expéditeur", "Annulation d'une demande de prise en charge", "Avarie d'une expédition non Prise en Charge",
+        "Inventaire / Colis déclaré absent par le relais lors d'un inventaire, à confirmer"],
+      returned: ["Colis repris par l'expéditeur", "Colis rendu à l'exp/prestation annulée"],
+      registered: ['Demande de prise en charge', 'Départ entrepôt du client'],
+    })) expect(stages(labels), stage).toEqual(labels.map(() => stage));
+  });
+
+  it('gives no stage to a message, an inventory or a delivery still to be confirmed', () => {
+    for (const label of ['Déclaré livré par le Point relais, à confirmer', 'Déclaré livré (sans signature), à confirmer', 'Echec de Notification SMS',
+      'Suspiçion de fraude: colis à ne pas rembourser avant réception', "Inventaire / Colis lu lors de l'inventaire", 'Réponse SAV']) {
+      const fixture = syntheticSuccessFixture();
+      const expedition = fixture.Expedition as Record<string, unknown>;
+      expedition.SuiviContextuel = '';
+      expedition.Evenements = [
+        { Date: '2026-09-02T15:18:17', Libelle: label },
+        { Date: '2026-09-01T09:00:00', Libelle: '5 jours restants pour retirer le colis en Point Relais' },
+      ];
+      const result = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+      expect(result, label).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(result.events![0], label).not.toHaveProperty('stage');
+      expect(statusGapNote(statusMap, null, normalizeStatusWording(label)), label).toMatch(/keeps the stage of the scan before it/);
+    }
+  });
+
+  it('starts the way back where the relay or the sender ends the wait', () => {
+    const fixture = syntheticSuccessFixture();
+    const expedition = fixture.Expedition as Record<string, unknown>;
+    expedition.SuiviContextuel = '';
+    expedition.Evenements = [
+      { Date: '2026-09-12T09:00:00', Libelle: 'Colis en cours de traitement sur le site EXAMPLE TOWN' },
+      { Date: '2026-09-11T09:00:00', Libelle: "Mise en retour du colis (fin de garde ou à un rappel de l'expéditeur)" },
+      { Date: '2026-09-01T09:00:00', Libelle: '5 jours restants pour retirer le colis en Point Relais' },
+    ];
+    const result = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(result.events!.map((event) => [event.stage, event.return_state])).toEqual([
+      ['exception', 'under_way'], ['exception', 'under_way'], ['ready_for_pickup', undefined]]);
+  });
+
   it("reads a delivery the minute the parcel leaves its hub as the hand-over to the network that delivers it", () => {
     const fixture = syntheticSuccessFixture();
     const expedition = fixture.Expedition as Record<string, unknown>;

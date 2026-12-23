@@ -15,7 +15,7 @@ import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { postiPlace } from './identity.js';
-import { postiEventStage, postiStatus } from './status.js';
+import { postiEventStage, postiStartsReturn, postiStatus } from './status.js';
 
 const TOKEN_URL = 'https://auth-service.posti.fi/api/v1/anonymous_token';
 const GRAPHQL_URL = 'https://graphql.posti.fi/graphql';
@@ -102,7 +102,7 @@ const UNMOVED = new Set(['pending', 'registered', 'accepted', 'exception']);
  */
 function currentStatus(main: ClassifiedStatus | undefined, code: string, events: readonly CarrierEvent[]): ClassifiedStatus | undefined {
   if (!main || (!BEFORE_ARRIVAL.has(code) && code !== 'RECEIVED')) return main;
-  const moved = events.find((event) => event.stage && event.stage !== 'pending')?.stage;
+  const moved = events.find((event) => event.stage && event.stage !== 'pending' && event.stage !== 'registered')?.stage;
   if (code === 'RECEIVED') return moved === 'in_transit' ? { status: 'in_transit', stage: 'in_transit' } : main;
   return moved && MOVING.has(moved) ? { status: 'in_transit', stage: moved as Stage } : main;
 }
@@ -196,6 +196,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   if (packages.some((item) => !isRecord(item) || clean(item.trackingNumber, 64).toUpperCase() !== requested)) {
     throw new SchemaError('Posti', 'Posti returned a multi-parcel overview');
   }
+  const leavesForSender = new Set<CarrierEvent>();
   const scans: CarrierEvent[] = hit.events.map((event): CarrierEvent => {
     if (!isRecord(event) || typeof event.eventDescription !== 'string') throw new SchemaError('Posti');
     const description = clean(event.eventDescription);
@@ -203,13 +204,15 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const location = postiPlace(clean(event.city, 160));
     // The explanation can repeat the status.
     const explained = reason && reason.replace(/\.$/, '').toLowerCase() !== description.replace(/\.$/, '').toLowerCase();
-    return {
+    const scan: CarrierEvent = {
       // The status and its explanation are separate sentences, and the status often has no stop.
       description: explained && description ? `${/[.!?]$/.test(description) ? description : `${description}.`} ${reason}` : description || reason,
       time: originPostTime(explicitOffsetTime(event.timestamp)?.iso ?? '', description, location, requested),
       location,
       stage: postiEventStage(description),
     };
+    if (postiStartsReturn(description)) leavesForSender.add(scan);
+    return scan;
   });
   if (listsNewestFirst(scans) === false) scans.reverse();
   const events = scans.sort((left, right) => (Date.parse(right.time || '') || 0) - (Date.parse(left.time || '') || 0)).slice(0, 100);
@@ -222,7 +225,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   }
   // The item's label for its return comes as it leaves for its sender: what follows is the way back, while Posti still
   // has the item as a return.
-  if (hit.status.main.startsWith('RETURN_')) readReturnLeg(events, (event) => event.stage === 'exception');
+  if (hit.status.main.startsWith('RETURN_')) readReturnLeg(events, (event) => leavesForSender.has(event));
   const current = currentStatus(postiStatus(hit.status.main, hit.status.subStatus), hit.status.main, events);
   // Not once the parcel waits at a point, is delivered or goes back.
   const awaited = AWAITED.has(current?.stage ?? '') && !hit.status.main.startsWith('RETURN_');

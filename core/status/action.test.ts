@@ -108,6 +108,8 @@ describe('recipient actions', () => {
       'omniva duties: Shipment customs payment req reminder',
       'omniva duties: A notification of additional payment for customs declaration has been sent',
       'omniva duties: Reminder of additional payment for a customs declaration',
+      "posti duties: Declare the item and pay Posti's handling fee within 20 days of arrival.",
+      "posti duties: Remember to clear customs and pay Posti's processing fee. If some of the customs information is still missing from Customs, customs clearance will only be possible after it is completed. The shipment will be released from the warehouse once customs clearance has been completed.",
       'postnord duties: Import Charge sent to recipient.',
       'runbail duties: Liberado sem tributação. Aguardando pagamento do despacho postal',
       'runbail duties: Aguardando pagamento do despacho postal',
