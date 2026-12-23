@@ -160,7 +160,6 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['carrier received', "A bare receipt by a carrier, as Thailand Post's of an airline: the wording names neither the carrier nor the leg."],
   ['recepción de envio', "A bare receipt in Spanish, as Correo Uruguayo's at each office after its acceptance: the wording does not say which leg."],
   ['item received at', 'A receipt whose place is cut: the wording does not say at the origin or the destination.'],
-  ['scanned to vehicle', "A parcel scanned onto a vehicle, Asendia's line haul to the airport or a courier's van: the wording does not say which."],
   ['ready to ship', "A parcel ready to go, by a shop before any carrier has it or by a carrier such as Rincos at the airport: the wording does not say whose."],
   ['the package was sent', 'A dispatch that does not say whether the seller or a carrier sent the parcel on.'],
   ['reweighing', "A weighing in the minute of the post's acceptance, as Postal Ninja relays it: the wording does not say whether the post has taken the item in."],

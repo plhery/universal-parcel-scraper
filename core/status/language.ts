@@ -1213,7 +1213,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // on to a centre it may leave unnamed, and arrived; then a failed round and a refusal in angle brackets.
   if (/^【[^【】]{1,60}】(?:已收到货物|已到达|包裹已派出|包裹已发往【[^【】]{0,60}】)。?$/.test(text)) return 'in_transit';
   if (/^<(?:派件失败|客户拒收)>$/.test(text)) return 'failed_attempt';
-  // The order placed, before any scan: "已成功下单", and YTO's with the site that will collect it ("您已下单成功，由【…】为您服务").
+  // The order placed, before any scan: "已成功下单", and YTO's or JD's with the site that will collect it ("您已下单成功，由【…】为您服务").
   if (/^已成功下单[。.]?$|^[您你]已下单成功[，,] ?由【[^【】]{1,60}】[为為][您你]服[务務]/.test(text)) return 'registered';
   // A sea line's container: handed out empty to the shipper, then taken in at the port it sails from.
   if (/^empty container release to shipper$/.test(text)) return 'registered';

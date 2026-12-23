@@ -16,8 +16,6 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['registered', /^the shipment will be forwarded to hermes\. more information will follow as soon as we receive the shipment$/],
   // Royal Mail's collection booked for an item, spelt as Royal Mail writes it.
   ['registered', /^collection request succ?ess?fully booked for item$/],
-  // JD's order placed, with the station that will serve it in 【】.
-  ['registered', /^您已下单成功[，,]\s*由【[^【】]{1,40}】为您服务$/u],
   // Joom Logistics' warehouse in China checking an order in, then receiving it, as Joom's own map reads both.
   ['accepted', /^order\(s\) \S{1,60} updated to status ['‘](?:checkin|received)['’]$/],
   // A courier's collection from the sender, whoever the courier, with the hotline JD's partner adds; Israel Post's and

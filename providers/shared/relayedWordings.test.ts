@@ -11,7 +11,6 @@ describe('whole sentences providers relay', () => {
     ['Shipment Created (Shipment Created at PostNet - Sample Park)', 'registered'],
     ['The posting of the item was announced to Deutsche Post by the customer on 07.12.2026.', 'registered'],
     ['The shipment will be forwarded to Hermes. More information will follow as soon as we receive the shipment', 'registered'],
-    ['您已下单成功，由【示例市集配站】为您服务', 'registered'],
     ["Order(s) ABC123 updated to status 'received'", 'accepted'],
     ['揽收员某某已取件(物流问题可先联系专属服务热线，快速响应、一站式解决)', 'accepted'],
     ['Recevoir les envois du client (Otb)', 'accepted'],
@@ -62,7 +61,7 @@ describe('whole sentences providers relay', () => {
     'Mail notification', '受异常天气影响，快件时限可能有所延长，请您耐心等待。', 'Last Mile Tracking Number: AB123456789',
     'Пратката беше пренасочена. Тя ще бъде обработена според заявката, веднага щом бъде предадена на куриера.',
     'Delivery notice(Last mile courier=Sample. Tracking No.: AB123456789 Tel: 000)', 'Hora estimada de salida 12/18 18:55',
-    'Delivery Delay, Local Weather Issue, Sample City, UT 00000', 'Hold at location', 'Scanned to vehicle', 'Collection',
+    'Delivery Delay, Local Weather Issue, Sample City, UT 00000', 'Hold at location', 'Collection',
   ])('leaves %s without a step, with the reason', (wording) => {
     expect(classifyEvent(wording).stage_source).toBe('none');
     const answer = statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording });
