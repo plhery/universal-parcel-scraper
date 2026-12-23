@@ -123,13 +123,37 @@ describe('dateLocalClocks', () => {
   it('keeps a scan on the clock of the leg it was on, whatever scans follow', () => {
     const scans: CarrierEvent[] = [
       { local_time: '2026-10-21T09:00:00', description: 'Arrived at facility', location: 'Dallas TX' },
-      { local_time: '2026-10-20T02:41:00', description: 'In Transit, Arriving On Time' },
-      { local_time: '2026-10-19T08:40:00', description: 'In Transit to Next Facility' },
+      { local_time: '2026-10-20T02:41:00', description: 'Processed' },
+      { local_time: '2026-10-19T08:40:00', description: 'Loaded' },
       { local_time: '2026-10-19T03:00:00', description: 'Departed facility', location: 'Fresno, CA' },
     ];
     const zones = (events: CarrierEvent[]) => dateLocalClocks('usps', { status: 'in_transit', events }).events!.map((event) => event.time_zone);
     expect(zones(scans)).toEqual(['America/Chicago', 'America/Los_Angeles', 'America/Los_Angeles', 'America/Los_Angeles']);
     expect(zones(scans.slice(1))).toEqual(['America/Los_Angeles', 'America/Los_Angeles', 'America/Los_Angeles']);
+  });
+
+  it("dates USPS's step to its next facility on that facility's clock once it is known", () => {
+    const step = (local_time: string, description = 'In Transit to Next Facility'): CarrierEvent => ({ local_time, description });
+    const left: CarrierEvent = { time: '2026-10-19T03:00:00-07:00', description: 'Departed USPS Facility', location: 'LOS ANGELES CA DISTRIBUTION CENTER' };
+    const reached: CarrierEvent = { time: '2026-10-21T09:00:00-05:00', description: 'Arrived at USPS Facility', location: 'DALLAS TX DISTRIBUTION CENTER' };
+    const events = (list: CarrierEvent[], carrier = 'usps') => dateLocalClocks(carrier, { status: 'in_transit', events: list }).events!;
+    const latest = step('2026-10-20T02:41:00', 'In Transit, Arriving On Time');
+    // While no later scan names it, the facility the item left is the only clock there is.
+    const first = events([latest, step('2026-10-19T08:40:00'), left]);
+    expect(first.slice(0, 2).map(dated)).toEqual([
+      ['2026-10-20T02:41:00-07:00', 'America/Los_Angeles', 'neighbour'], ['2026-10-19T08:40:00-07:00', 'America/Los_Angeles', 'neighbour'],
+    ]);
+    const then = events([reached, step('2026-10-20T02:41:00'), step('2026-10-19T08:40:00'), left]);
+    expect(then.slice(1, 3).map(dated)).toEqual([
+      ['2026-10-20T02:41:00-05:00', 'America/Chicago', 'neighbour'], ['2026-10-19T08:40:00-05:00', 'America/Chicago', 'neighbour'],
+    ]);
+    // A step an hour after the item left would come before it on Chicago's clock: it was bound for a facility on the way.
+    const near = events([reached, step('2026-10-20T02:41:00'), step('2026-10-19T04:10:00'), left]);
+    expect(near.slice(1, 3).map((event) => event.time_zone)).toEqual(['America/Los_Angeles', 'America/Los_Angeles']);
+    // So with a line's copy of the step, and not with a scan abroad on either side.
+    expect(events([reached, step('2026-10-19T08:40:00'), left], 'js-express')[1]!.time_zone).toBe('America/Chicago');
+    const abroad: CarrierEvent = { time: '2026-10-21T09:00:00-04:00', description: 'Arrived', location: 'Toronto, Canada' };
+    expect(events([abroad, step('2026-10-19T08:40:00'), left])[1]!.time_zone).toBe('America/Los_Angeles');
   });
 
   it('dates a place-less scan out for delivery on the clock of the next scan with a zone, not the start of its leg', () => {

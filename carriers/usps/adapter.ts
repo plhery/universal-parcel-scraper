@@ -15,7 +15,7 @@ import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
 import { DailyShare } from '../../core/transport/dailyShare.js';
 import { clean, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { readUspsPage, USPS_OUTAGE_URL } from './browser.js';
-import { STATE_PATTERN, uspsRowZone, uspsScanZone } from './clock.js';
+import { STATE_PATTERN, uspsPartnerZone, uspsRowZone, uspsScanZone } from './clock.js';
 import { uspsPostOffice } from './postOffice.js';
 import { isUspsRedeliveryReminder, uspsStage, uspsStatus } from './status.js';
 
@@ -232,12 +232,12 @@ const TIME_PATTERN = /\d{1,2}:\d{2}(?::\d{2})?\s*[ap]\.?m\.?/i;
 // the item arrives, so it cannot stand for the item's status while a scan is dated.
 const ORIGIN_POST_NOTICE = /^origin post is preparing shipment\b/i;
 
-function eventTime(dateText: string, timeText: string, location: string, description: string, readAt: number): { iso: string; timestamp: number } | null {
+function eventTime(partnerZone: (description: string) => string | null, dateText: string, timeText: string, location: string, description: string, readAt: number): { iso: string; timestamp: number } | null {
   const dateMatch = DATE_PATTERN.exec(dateText);
   const timeMatch = TIME_PATTERN.exec(timeText);
   if (!dateMatch || !timeMatch) return null;
-  // Facility-local wall time lives in the event's own state.
-  const zone = uspsScanZone(location);
+  // Facility-local wall time lives in the event's own state, UPS's step on a Ground Saver parcel on Eastern time.
+  const zone = partnerZone(description) ?? uspsScanZone(location);
   if (!zone) return null;
   const date = firstOccurrence(DateTime.fromFormat(dateMatch[0], 'MMMM d, yyyy', { locale: 'en-US', zone }));
   const clock = timeMatch[0].replace(/\./g, '').toLowerCase();
@@ -335,7 +335,7 @@ interface ParsedRow {
 
 /** One history row, read by content pattern: a US date, a clock time, a
  * city/state location, and the longest remaining cell as the description. */
-function parseRow(cells: string[], index: number, readAt: number): ParsedRow | null {
+function parseRow(partnerZone: (description: string) => string | null, cells: string[], index: number, readAt: number): ParsedRow | null {
   const texts = cells.map((cell) => clean(cell, 500)).filter(Boolean);
   if (texts.length < 2) return null;
   const dateText = texts.find((text) => DATE_PATTERN.test(text)) ?? '';
@@ -349,7 +349,7 @@ function parseRow(cells: string[], index: number, readAt: number): ParsedRow | n
     .filter((text) => text !== dateText && text !== timeText && text !== location)
     .sort((left, right) => right.length - left.length)[0] ?? '';
   if (!description) return null;
-  const at = eventTime(dateText, timeText, location, description, readAt);
+  const at = eventTime(partnerZone, dateText, timeText, location, description, readAt);
   const stage = uspsStage(description) ?? undefined;
   const rawTime = clean(dateText === timeText ? dateText : `${dateText} ${timeText}`, 64);
   return {
@@ -375,10 +375,10 @@ function reminderStages(events: CarrierEvent[]): CarrierEvent[] {
 
 /** Current USPS markup includes collapsed scans in the DOM, without a table.
  * Undated progress steps and the history-expansion control are not scans. */
-function parseTimelineRow(description: string, dateText: string, location: string, readAt: number): CarrierEvent | null {
+function parseTimelineRow(partnerZone: (description: string) => string | null, description: string, dateText: string, location: string, readAt: number): CarrierEvent | null {
   if (!description || !DATE_PATTERN.test(dateText)) return null;
   const stage = uspsStage(description) ?? undefined;
-  const at = eventTime(dateText, dateText, location, description, readAt);
+  const at = eventTime(partnerZone, dateText, dateText, location, description, readAt);
   const date = DATE_PATTERN.exec(dateText)?.[0];
   const time = TIME_PATTERN.exec(dateText)?.[0];
   // UTC is only a parsing frame here. An unresolved location gets an offset-free
@@ -488,12 +488,17 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   // Without the current step's detail, an estimate is read from the wrapper's own words, not its
   // timeline: a scan's date is no estimate.
   const estimateArea = detail || clean(wrapper.clone().find('.tb-step').remove().end().text(), 5_000);
+  // The scans' wordings: the timeline's, or the older page's table.
+  const wordings = $('.current-tracking-status-wrapper .tb-step .tb-status-detail, .tracking_history_container td')
+    .map((_, cell) => clean($(cell).text(), 500)).get();
+  const partnerZone = (description: string) => uspsPartnerZone(number, description, wordings);
   const timeline: CarrierEvent[] = [];
   let pickup: string | undefined;
   $('.current-tracking-status-wrapper .tb-step').each((_, row) => {
     const place = clean($(row).find('.tb-location').first().text(), 250);
     const office = uspsPostOffice(place);
     const parsed = parseTimelineRow(
+      partnerZone,
       clean($(row).find('.tb-status-detail').first().text(), 500),
       clean($(row).find('.tb-date').first().text(), 100),
       office?.location ?? place,
@@ -506,7 +511,7 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   $('.tracking_history_container tr').each((index, row) => {
     const cells = $(row).find('td').map((_, cell) => $(cell).text()).get();
     if (cells.length === 0) return;
-    const parsed = parseRow(cells, index, readAt);
+    const parsed = parseRow(partnerZone, cells, index, readAt);
     if (parsed) rows.push(parsed);
   });
   rows.sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);

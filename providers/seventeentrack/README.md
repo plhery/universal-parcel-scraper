@@ -162,7 +162,8 @@ carrier.
   without a zone, 17TRACK puts an offset it guesses from the scan's state: right in Arizona, but
   `-05:00` in Indiana, which keeps Eastern time, an hour late against USPS's own page. A row
   whose place names its state or gives a ZIP code is read in that state's zone, as the
-  [USPS adapter](../../carriers/usps/README.md) reads it. A row with no place, or with the
+  [USPS adapter](../../carriers/usps/README.md) reads it, and UPS's facility scan of a Ground
+  Saver parcel in that feed on Eastern time. A row with no place, or with the
   country alone, gives no state: it keeps USPS's wall clock as `local_time`, as the USPS
   adapter gives it, so a consumer dates both copies alike. A row placed abroad, such as an
   origin post's acceptance in "CHINA", is read on that country's clock, or its town's, as the

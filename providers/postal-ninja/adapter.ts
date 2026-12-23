@@ -19,7 +19,8 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
-import { dateLocalClocks } from '../../places/clocks.js';
+import { dateLocalClocks, onwardClock, onwardStep } from '../../places/clocks.js';
+import { keepsZone } from '../../places/zones.js';
 import type { TrawlClient, TrawlScrapeResponse } from '../../core/transport/index.js';
 import { scrapeUniversalPage, type UniversalBrowserOptions } from '../../core/transport/browser.js';
 import { isRecord } from '../../core/types.js';
@@ -117,6 +118,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
     return carrier ? relayedWordingStage(carrier, description) : undefined;
   };
   const journey = { number, destination, fallback: timezone ?? carrierHomeZone(carrier), services,
+    ...(payload.track.events !== undefined ? { wordings: (rawEvents as unknown[]).map((raw) => isRecord(raw) ? text(raw.dsc) : '') } : {}),
     alone: payload.track.events !== undefined && services.size === 1
       && (!isValidS10TrackingNumber(number) || number.slice(-2) === destination) };
   // A scan's leg, among its service's: its origin's clock, the destination's, or neither established.
@@ -174,7 +176,8 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
   }
   // A scan whose service's clock is unknown here borrows a zone: that of the
   // nearest earlier scan of the same service with an established one, else of
-  // the nearest later one, else the carrier's, unless a USPS scan would borrow
+  // the nearest later one, and USPS's step to its next facility that of the later one first (`onwardClock`),
+  // else the carrier's, unless a USPS scan would borrow
   // a zone outside the US (borrowsRoutingZone), else, in a history the service
   // reports alone, the one its name gives. This is a guess, which keeps a reply
   // dated when its newest scan names no place. A scan whose hour is unknown
@@ -188,8 +191,16 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
     const established = (other: typeof scans[number]) => other.service === service && other.leg === leg
       && other.zone ? other.zone.zone : null;
     const borrowed = (zone: string): Zoned => ({ zone, basis: 'neighbour' });
-    for (let earlier = index - 1; earlier >= 0; earlier -= 1) { const zone = established(scans[earlier]!); if (zone) return borrowed(zone); }
-    for (let later = index + 1; later < scans.length; later += 1) { const zone = established(scans[later]!); if (zone) return borrowed(zone); }
+    const earlier = scans.slice(0, index).reverse().find((scan) => established(scan));
+    const later = scans.slice(index + 1).find((scan) => established(scan));
+    const [left, reached] = [earlier, later].map((scan) => (scan ? established(scan) : null));
+    const step = (scan: typeof scans[number]) => scan.service === service && onwardStep(text(scan.event.description), scan.location);
+    if (earlier && later && left && reached && keepsZone('US', left) && keepsZone('US', reached) && step(scans[index]!)) {
+      const instant = (scan: typeof scans[number], zone: string) => firstOccurrence(DateTime.fromISO(scan.wall!, { zone })).toMillis();
+      const steps = scans.slice(scans.indexOf(earlier) + 1, scans.indexOf(later)).filter((scan) => scan.wall && step(scan)).map((scan) => scan.wall!);
+      if (onwardClock(steps, reached, instant(earlier, left), instant(later, reached))) return borrowed(reached);
+    }
+    if (left ?? reached) return borrowed((left ?? reached)!);
     if (timezone) return borrowsRoutingZone(service, timezone, leg === 'origin' ? null : destination) ? { zone: timezone, basis: 'carrier' } : null;
     const home = journey.alone ? courierZone(service, number, wall) : null;
     return home ? { zone: home, basis: 'carrier' } : null;

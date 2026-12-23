@@ -33,9 +33,13 @@ const NO_PLACE = /^(?:not available|n\/a|-*)$/i;
 const BLOCKED = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied)|g-recaptcha|h-captcha/i;
 const HOSTS = new Set(['www.goglobalpost.com', 'goglobalpost.com']);
 const FACILITY_SCAN = /^(?:Arrived at|Departed) GlobalPost Facility$/;
+// A scan at a facility of GlobalPost's or a partner's. Asendia's intake comes as both.
+const ANY_FACILITY_SCAN = /^(?:Arrived at|Departed) (?:GlobalPost|Partner) Facility$/;
 // A GlobalPost facility as ePost Global's processing centers name it, by town and
-// state ("Itasca IL"); the facilities Asendia runs come as "Town, ST".
+// state ("Itasca IL"); others come as "Town, ST".
 const CENTER = /^[A-Za-z][A-Za-z .'-]{0,60} ([A-Z]{2})$/;
+// The facilities Asendia runs, as its own feed names them (carriers/asendia).
+const ASENDIA_FACILITIES: ReadonlySet<string> = new Set(['bell, ca', 'des plaines, il', 'folcroft, pa']);
 // A town as USPS writes it, "TOWN,ST".
 const USPS_TOWN = /^([A-Z][A-Z .'-]*),([A-Z]{2})$/;
 // USPS names a facility by its town, its state and its kind, "TOWN ST DISTRIBUTION
@@ -297,7 +301,8 @@ function instant(local: string, zone: string): string | null {
  * shows the same scans. USPS's scans are on their facility's clock: a scan at
  * a facility USPS names, anywhere on the way out, and one at a town written as
  * USPS writes it, before GlobalPost has the parcel, since posts abroad write
- * their towns the same way. The registration, Asendia's facilities, the
+ * their towns the same way. A scan at a facility Asendia runs has the digits
+ * of Asendia's own feed, which are UTC (carriers/asendia). The registration, the
  * delivery abroad, a return and every other scan keep their wall clocks.
  */
 function dated(events: CarrierEvent[], fromUnitedStates: boolean): CarrierEvent[] {
@@ -309,7 +314,7 @@ function dated(events: CarrierEvent[], fromUnitedStates: boolean): CarrierEvent[
   const received = facility >= 0 ? facility : Math.max(out, oldest(events, (event) => event.stage === 'customs'));
   return events.map(({ local_time, ...event }, index): CarrierEvent => {
     const place = index > out && event.stage !== 'registered' ? event.location ?? '' : '';
-    const zone = !place ? null : FACILITY_SCAN.test(event.description!) ? centerZone(place)
+    const zone = !place ? null : ASENDIA_FACILITIES.has(place.toLowerCase()) && ANY_FACILITY_SCAN.test(event.description!) ? 'UTC' : FACILITY_SCAN.test(event.description!) ? centerZone(place)
       : uspsZone(uspsFacility(place) ?? (index > received ? uspsTown(place) : undefined));
     const time = zone ? instant(String(local_time), zone) : null;
     return time ? { time, ...event } : { local_time, ...event };

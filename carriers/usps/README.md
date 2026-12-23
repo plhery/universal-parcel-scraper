@@ -172,8 +172,25 @@ Parsing, in order:
   order is kept rather than re-sorted. USPS writes its international service centre at JFK as
   "JAMAICA" alone; the [place reader](../../places/README.md) puts it in Jamaica, New York,
   unless the parcel goes to Jamaica. A scan abroad names its country, the United Kingdom by
-  its official name, and is read on that country's clock. A step USPS dates by its day
+  its official name, and is read on that country's clock. One placed in "CANADA" alone is on
+  Eastern time wherever Canada Post made it: an acceptance in Alberta or British Columbia, and
+  customs at Richmond, come at Canada Post's own minutes on that clock. A step USPS dates by its day
   alone, as it does pre-shipment info, keeps that day as `local_time`.
+- UPS dates the one facility scan it sends USPS for a Ground Saver parcel ("Departed Shipping
+  Partner Facility") on Eastern time wherever it happens: its own tracker has a parcel's scan
+  in Texas an hour, and one in California three hours, before their digits on the town's
+  clock. The row names no partner, so the number says that it is UPS: a `1Z`, or the 26 digits
+  starting `926129` that UPS prints on parcels it hands to USPS. UPS's Mail Innovations parcels
+  have the same 26 digits, but their facility scans are on the place's clock: on Eastern time,
+  those in Washington and Utah would stay hidden for hours after they happen, where those in
+  Eastern towns show within one. Their history has an "Arrived Shipping Partner Facility",
+  which a Ground Saver parcel's never has. Another partner's scans are on their place's clock.
+- "In Transit to Next Facility" and "In Transit, Arriving On Time" name no place and are on
+  the clock of the facility the item is bound for, as copies that state an offset have them.
+  The page doesn't name that facility, so the newest step is read on the clock of the one the
+  item left until a later scan names the next; the step then moves to that one's clock and
+  keeps its wall clock ([places](../../places/README.md), `dateLocalClocks`). A step the next
+  clock would date before the item left stays on the first one.
 - USPS enters some departures at their scheduled time, before they happen. A scan dated more
   than five minutes after the lookup is held back until it is due (`plannedScans`).
 - A label row, such as "Shipping Label Created", "Shipping Label Created, USPS Awaiting Item"
@@ -195,8 +212,9 @@ Parsing, in order:
   Facility" once a later step comes. The identity policy lets such a scan take over the row
   stored in its earlier wording at its instant and place, a delivery's sentence the row that
   says "Delivered" alone, a place with its ZIP the one without, and a place-less scan the row
-  showing its wall clock under another deduced zone. A step reworded and re-zoned between
-  two reads matches neither way.
+  showing its wall clock under another deduced zone. The newest place-less step is reworded and
+  moved to another clock at once, when a later scan names the next facility: a host matches it
+  by both, the wall clock and the policy's `matches`.
 - ePost Global relays USPS's airline acceptance and departure in the event codes' words, at
   the minute USPS shows "Arrived" and "Departed" in the same city. For a parcel ePost Global
   handed over, USPS's scan takes over ePost's row and ePost's copy is left out.
@@ -215,7 +233,8 @@ Parsing, in order:
   `in_transit`, as is the parcel's stage; only an acceptance before any transit stays one.
   The partner's own scans are `accepted` for its pickup and `in_transit` for its facilities'
   arrivals and departures, also when USPS adds ", USPS Awaiting Item": that only says USPS has
-  not received the item yet, so they are no label, and their clock is the place's.
+  not received the item yet, so they are no label, and their clock is the place's, or Eastern
+  time for UPS's on a Ground Saver parcel.
 - A partner bringing a line's parcels from abroad writes its pickup, arrival and departure as
   the line books the parcel, at set intervals, while the parcel is still at its origin; its real
   arrival at the same town's facility follows the flight. Those rows are `registered` pre-advice

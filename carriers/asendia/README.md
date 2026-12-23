@@ -88,6 +88,10 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   parcel under a new number (Broadreach's `B39`) leaves the first one as the vendor reference,
   which the partner then no longer knows; only the link and that scan name the new one.
 - A1 weight is converted from pounds; `destination_country` comes from the summary.
+- USPS's relayed scans (`USPS TrackV2 API`) carry the facility's wall clock labelled UTC: a scan in
+  Los Angeles came at the minute of USPS's own row of it, eight hours early. They are read on the
+  clock of the state they name; one abroad or without a place keeps a `local_time`. USPS's label rows
+  there are Asendia's own data and stay on UTC.
 - An A1 scan without an explicit offset is dropped.
 - `AS` + 9 digits + `US` needs no S10 checksum: a real A1 number fails it. The generic postal
   rule excludes this shape.
@@ -132,11 +136,12 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   delivers carry no recipient record there, and no postcode opens them.
 - No delivery estimate.
 - A1 dates other partners' scans in true UTC: a Swiss Post scan at 18:20 `+02:00` is A1's 16:20
-  `+00:00`, and a German delivery round UPU shows at 09:07 local is A1's 07:07. USPS scans were
-  not checked against USPS, and one `A1 Processed Data` scan looked like a California wall
-  clock labelled UTC: 22:04 `+00:00`, seven hours before its 05:04 check-in, at the minute UPU
-  dates the posting at a California office. Offsets are kept as sent. USPS pre-shipment scans
-  are date-only and arrive as midnight UTC.
+  `+00:00`, and a German delivery round UPU shows at 09:07 local is A1's 07:07. Asendia's own scans
+  at its facilities (`A1 Processed Data`, `A1 Sorted Data`, `A1 Manifested Data`) are in true UTC
+  too: A1 has listed scans in California hours before they would have happened on California's
+  clock. The check-in `FullTrack API` relays from there takes the first one's digits for local time
+  and comes seven or eight hours after it, and UPU's posting has the same digits as a local time.
+  Offsets are kept as sent. USPS pre-shipment scans are date-only and arrive as midnight UTC.
 - A structural change to `main.js` fails as schema drift.
 
 ## Testing

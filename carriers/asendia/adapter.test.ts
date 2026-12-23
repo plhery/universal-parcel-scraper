@@ -267,6 +267,28 @@ describe('Asendia A1 reply projection', () => {
     expect(result.events?.at(-1)).toMatchObject({ provider_code: 'MA', time: '2026-03-27T00:00:00Z' });
   });
 
+  it("reads USPS's relayed clocks as the facility's local time, and its label rows and Asendia's own scans as labelled", () => {
+    const result = parseAsendiaA1TrackingResponse(delivered('a1-usps-leg.json'), 'AHOY1X39DP45');
+    expect(result).toMatchObject({ last_update: null, last_update_local: '2026-04-13T13:07:00' });
+    expect(result.events?.map((event) => [event.provider_code, event.time ?? `local ${String(event.local_time)}`])).toEqual([
+      // Canada keeps several clocks, and the round names no town.
+      ['I0', 'local 2026-04-13T13:07:00'],
+      ['DG', 'local 2026-04-13T09:30:00'],
+      ['G0', 'local 2026-04-13T05:51:00'],
+      ['MF', 'local 2026-04-07T18:20:00'],
+      ['E0', 'local 2026-04-07T17:59:00'],
+      ['10', '2026-04-04T05:42:00-04:00'],
+      ['B1', '2026-04-03T20:48:00-04:00'],
+      ['2.2', '2026-04-03T17:36:57.844Z'],
+      ['2.1', '2026-04-03T12:43:56.607Z'],
+      ['2', '2026-04-03T03:58:28.239Z'],
+      ['OA', 'local 2026-03-31T04:07:00'],
+      ['1', '2026-03-28T00:35:48.943Z'],
+      ['GX', '2026-03-28T00:35:00Z'],
+      ['MA', '2026-03-27T00:00:00Z'],
+    ]);
+  });
+
   it("reads DAI Post's relayed clocks as the scan's local time and Asendia's own as labelled", () => {
     const result = parseAsendiaA1TrackingResponse(delivered('a1-dai-leg.json'), 'SYNTHETICORDER000002');
     expect(result).toMatchObject({

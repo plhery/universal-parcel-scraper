@@ -10,6 +10,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { dateLocalClocks } from '../../places/index.js';
 import { adapter, normalizeUSPSNumber, parseUSPSTrackingHtml, USPSTracker, uspsTrackingUrl } from './adapter.js';
+import { uspsPartnerZone } from './clock.js';
 import { uspsStage, uspsStatus } from './status.js';
 
 // 9400111899223397910421 and 9400111899223397910438 are made-up numbers in
@@ -318,6 +319,30 @@ describe('USPS rendered page', () => {
     }
     const unnamed = parseUSPSTrackingHtml(TIMELINE_PAGE.replace('EXAMPLE CITY, NY 00000', 'EXAMPLE DISTRIBUTION CENTER'), DELIVERED_NUMBER);
     expect(unnamed.events?.[0]).toMatchObject({ local_time: '2025-03-14T12:17:00' });
+  });
+
+  it("reads UPS's facility scan of a Ground Saver parcel on Eastern time, and another partner's on its place's clock", () => {
+    // 92612900000000000000000007 is made up, in the format of the barcode UPS prints on parcels it hands to USPS.
+    const at = (number: string, description: string, place: string) => parseUSPSTrackingHtml(TIMELINE_PAGE.replaceAll(DELIVERED_NUMBER, number)
+      .replace(/(<p class="tb-status-detail">)[^<]*/, `$1${description}`).replace('EXAMPLE CITY, NY 00000', place), number).events?.[0];
+    const departed = 'Departed Shipping Partner Facility, USPS Awaiting Item';
+    for (const place of ['EXAMPLE CITY, CA 90001', 'EXAMPLE CITY, TX 75001', 'EXAMPLE CITY, NY 10001']) {
+      expect(at('92612900000000000000000007', departed, place), place)
+        .toMatchObject({ location: place, stage: 'in_transit', time: '2025-03-14T12:17:00-04:00' });
+    }
+    // USPS's own scans of the parcel are on the place's clock, as is the facility scan of a partner that is not UPS.
+    expect(at('92612900000000000000000007', 'Arrived at USPS Regional Facility', 'EXAMPLE CITY, CA 90001')?.time).toBe('2025-03-14T12:17:00-07:00');
+    expect(at(DELIVERED_NUMBER, departed, 'EXAMPLE CITY, CA 90001')?.time).toBe('2025-03-14T12:17:00-07:00');
+    // A Mail Innovations parcel has the same number, and its arrival at a facility in the history: its scans are on the place's clock.
+    const arrived = at('92612900000000000000000007', 'Arrived Shipping Partner Facility, USPS Awaiting Item', 'EXAMPLE CITY, CA 90001');
+    expect(arrived?.time).toBe('2025-03-14T12:17:00-07:00');
+    expect(uspsPartnerZone('92612900000000000000000007', departed, [departed, 'Out for Delivery'])).toBe('America/New_York');
+    expect(uspsPartnerZone('92612900000000000000000007', departed, [departed, 'Arrived Shipping Partner Facility'])).toBeNull();
+  });
+
+  it("reads Canada Post's scans placed in Canada alone on Eastern time", () => {
+    const page = TIMELINE_PAGE.replace('EXAMPLE CITY, NY 00000', 'CANADA').replace(/(<p class="tb-status-detail">)[^<]*/, '$1Acceptance');
+    expect(parseUSPSTrackingHtml(page, DELIVERED_NUMBER).events?.[0]).toMatchObject({ location: 'CANADA', time: '2025-03-14T12:17:00-04:00' });
   });
 
   it('reads a town of Florida\'s Panhandle on Central time, and the rest of the state on Eastern', () => {

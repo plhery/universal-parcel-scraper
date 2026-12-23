@@ -52,7 +52,7 @@ import { placedInIndia } from '../../carriers/shiprocket/clock.js';
 import { koreanLeg, officeCountry } from '../../carriers/korea-post/clock.js';
 import { POSTNL_CUSTOMS_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
-import { uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
+import { uspsPartnerZone, uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
 import { ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { brandCarrierForNumber, universalCarrierHints } from '../shared/hints.js';
 import { capturedBodies, captureFailure, loadCapture, type CaptureSpec } from '../shared/capture.js';
@@ -403,7 +403,7 @@ function uspsPlaceZone(location: string, destination: string | null): string | n
   const found = location ? locatePlace(location, { countries: [destination ?? 'US'], carriers: ['usps'] }) : null;
   if (!found) return undefined;
   if (found.country === 'US') return found.precision === 'city' || found.region ? placeTimeZone(found) ?? undefined : undefined;
-  return found.precision === 'country' ? countryTimeZone(found.country) : placeTimeZone(found);
+  return found.precision === 'country' ? uspsScanZone(location) ?? countryTimeZone(found.country) : placeTimeZone(found);
 }
 /** 17TRACK's carrier 11051, ePOST: Korea Post's leg. */
 const KOREA_POST = 11051;
@@ -523,7 +523,7 @@ function mexicoPostClock(raw: Record<string, unknown>, colombianRoute: boolean):
   const shown = typeof raw.time_utc === 'string' && isRecord(raw.time_raw) && raw.time_raw.timezone === null
     ? UTC_DIGITS.exec(raw.time_utc)?.[1] : undefined;
   if (!shown) return undefined;
-  return correosDeMexicoClock(text(raw.location), shown, colombianRoute) ?? { wall: shown, zone: null };
+  return correosDeMexicoClock(text(raw.location), shown, text(raw.description), colombianRoute) ?? { wall: shown, zone: null };
 }
 
 /**
@@ -1186,6 +1186,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const quickRabbit = reported.key === QUICK_RABBIT;
     const usps = reported.key === USPS;
     const uspsBound = usps ? recipientCountry(shipment) : null;
+    const uspsWordings = usps ? provider.events.map((raw: unknown) => (isRecord(raw) ? text(raw.description) : '')) : [];
     const brt = reported.key === BRT;
     const fedex = reported.key === FEDEX;
     const chile = reported.key === CORREOS_CHILE;
@@ -1247,8 +1248,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const posted = office && !LA_POSTE_COUNTRIES.has(office) && typeof raw.time_iso === 'string' && explicitOffsetTime(raw.time_iso)
         ? partnerWall(raw.time_iso, IMPORT, false) : null;
       // A USPS facility's clock in its state's zone, where its place names one, on USPS's leg or on Rongding's copy of it.
+      // UPS's facility scan of a Ground Saver parcel in USPS's feed is on Eastern time.
       const uspsCountry = usps ? locationCountry(raw.location) : null;
-      const facility = usps && (!uspsCountry || uspsCountry === 'US') ? uspsScanZone(text(raw.location))
+      const uspsPartner = usps ? uspsPartnerZone(number, text(raw.description), uspsWordings) : null;
+      const facility = usps && (!uspsCountry || uspsCountry === 'US') ? uspsPartner ?? uspsScanZone(text(raw.location))
         : rongding ? rongdingUspsZone(text(raw.location)) : null;
       // A USPS row on the clock of the town the gazetteer finds, abroad that country's, or its wall clock alone where the country keeps several.
       const located = usps && !facility ? uspsPlaceZone(text(raw.location), uspsBound) : undefined;
@@ -1319,7 +1322,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const at = (zone: string | null, basis: ZoneBasis): Placed | null => zone ? { zone, basis } : null;
       const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : jsZone ? at(jsZone, 'carrier') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
-        : scanned ? at(scanned, 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
+        : scanned ? at(scanned, uspsPartner ? 'carrier' : 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
         : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
         : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place') : dhlAbroad !== undefined ? at(dhlAbroad, 'place')

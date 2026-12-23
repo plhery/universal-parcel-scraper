@@ -1502,6 +1502,18 @@ describe('ParcelsApp result parsing', () => {
     expect(times).toEqual(['2026-12-10T08:15:00.000Z', '2026-12-01T03:02:00.000Z']);
   });
 
+  it("reads DTDC's rows as the UTC instants they are", () => {
+    const rows = parseParcelsAppResponse({
+      carriers: ['DTDC'], originCode: 'IN', destinationCode: 'IN',
+      states: [
+        { date: '2026-12-10T05:12:41Z', status: 'Out for Delivery', location: 'DELHI', carrier: 0 },
+        { date: '2026-12-09T13:36:08Z', status: 'Booked', location: 'MUMBAI', carrier: 0 },
+      ],
+    }, number, identity()).events?.map((scan) => scan.time ?? `local ${scan.local_time}`);
+    // DTDC's own tracker has the round at 10:42 in India.
+    expect(rows).toEqual(['2026-12-10T05:12:41.000Z', '2026-12-09T13:36:08.000Z']);
+  });
+
   it("reads Turkish Cargo's booking as the UTC instant it is", () => {
     const rows = parseParcelsAppResponse({
       carriers: ['Turkish Cargo'], originCode: 'CA', destinationCode: 'IN',
@@ -2959,13 +2971,56 @@ describe('ParcelsApp result parsing', () => {
     const at = (states: Record<string, unknown>[], readAt: string) => parseParcelsAppResponse({ carriers: ['USPS', 'GlobalEco'], states },
       number, identity(), null, Date.parse(readAt)).events?.map((scan) => [scan.time, scan.description]);
     expect(at([
-      { date: '2026-11-06T07:55:00Z', status: 'Departed Shipping Partner Facility, EXAMPLE CITY, NV 12345', carrier: 0, location: 'EXAMPLE CITY, NV 12345' },
-      { date: '2026-11-06T06:22:00Z', status: 'Arrived Shipping Partner Facility, EXAMPLE CITY, NV 12345', carrier: 0, location: 'EXAMPLE CITY, NV 12345' },
-      { date: '2026-10-31T18:12:00Z', status: 'Picked up by Shipping Partner, EXAMPLE CITY, WA 12345', carrier: 0, location: 'EXAMPLE CITY, WA 12345' },
+      { date: '2026-11-05T08:35:00Z', status: 'Departed Shipping Partner Facility, EXAMPLE CITY, NV 12345', carrier: 0, location: 'EXAMPLE CITY, NV 12345' },
+      { date: '2026-11-05T05:15:00Z', status: 'Arrived Shipping Partner Facility, EXAMPLE CITY, NV 12345', carrier: 0, location: 'EXAMPLE CITY, NV 12345' },
+      { date: '2026-10-30T19:20:00Z', status: 'Picked up by Shipping Partner, EXAMPLE CITY, WA 12345', carrier: 0, location: 'EXAMPLE CITY, WA 12345' },
     ], '2026-11-06T18:00:00Z')).toEqual([
-      ['2026-11-06T15:55:00.000Z', 'Departed Shipping Partner Facility'],
-      ['2026-11-06T14:22:00.000Z', 'Arrived Shipping Partner Facility'],
-      ['2026-11-01T01:12:00.000Z', 'Picked up by Shipping Partner'],
+      ['2026-11-05T16:35:00.000Z', 'Departed Shipping Partner Facility'],
+      ['2026-11-05T13:15:00.000Z', 'Arrived Shipping Partner Facility'],
+      ['2026-10-31T02:20:00.000Z', 'Picked up by Shipping Partner'],
+    ]);
+  });
+
+  it("dates USPS's step to its next facility on that facility's clock once a scan names it, as USPS's adapter does", () => {
+    const states = [
+      { date: '2026-11-04T10:20:00Z', status: 'Arrived at USPS Facility', carrier: 0, location: 'EXAMPLE CITY TX DISTRIBUTION CENTER' },
+      { date: '2026-11-03T06:10:00Z', status: 'In Transit to Next Facility', carrier: 0 },
+      { date: '2026-11-02T16:45:00Z', status: 'Departed USPS Facility', carrier: 0, location: 'EXAMPLE CITY CA DISTRIBUTION CENTER' },
+    ];
+    const step = (rows: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['USPS'], states: rows }, number, identity(), null,
+      Date.parse('2026-11-08T18:00:00Z')).events!.find((scan) => /next facility/i.test(scan.description!));
+    expect(step(states.slice(1))).toMatchObject({ time: '2026-11-03T14:10:00.000Z', time_zone: 'America/Los_Angeles', time_zone_basis: 'neighbour' });
+    expect(step(states)).toMatchObject({ time: '2026-11-03T12:10:00.000Z', time_zone: 'America/Chicago', time_zone_basis: 'neighbour' });
+    expect(step([states[0]!, { ...states[1], date: '2026-11-02T17:45:00Z' }, states[2]!])).toMatchObject({ time_zone: 'America/Los_Angeles' });
+  });
+
+  it("reads UPS's facility scan of a Ground Saver parcel filed under USPS on Eastern time, as USPS's adapter does", () => {
+    const upsNumber = '92612900000000000000000007';
+    const place = 'EXAMPLE CITY, NV 12345';
+    expect(parseParcelsAppResponse({ carriers: ['USPS'], states: [
+      { date: '2026-11-05T17:05:00Z', status: `Arrived at USPS Facility, ${place}`, carrier: 0, location: place },
+      { date: '2026-11-05T08:35:00Z', status: `Departed Shipping Partner Facility, ${place}`, carrier: 0, location: place },
+    ] }, upsNumber, identity(upsNumber), null, Date.parse('2026-11-08T18:00:00Z')).events?.map((scan) => [scan.time, scan.time_zone, scan.time_zone_basis])).toEqual([
+      ['2026-11-06T01:05:00.000Z', 'America/Los_Angeles', 'place'],
+      ['2026-11-05T13:35:00.000Z', 'America/New_York', 'carrier'],
+    ]);
+    // A Mail Innovations parcel's history has its arrival at a facility: its scans are on the place's clock.
+    expect(parseParcelsAppResponse({ carriers: ['USPS'], states: [
+      { date: '2026-11-05T08:35:00Z', status: `Departed Shipping Partner Facility, ${place}`, carrier: 0, location: place },
+      { date: '2026-11-05T03:10:00Z', status: `Arrived Shipping Partner Facility, ${place}`, carrier: 0, location: place },
+    ] }, upsNumber, identity(upsNumber), null, Date.parse('2026-11-08T18:00:00Z')).events?.map((scan) => [scan.time, scan.time_zone, scan.time_zone_basis])).toEqual([
+      ['2026-11-05T16:35:00.000Z', 'America/Los_Angeles', 'place'],
+      ['2026-11-05T11:10:00.000Z', 'America/Los_Angeles', 'place'],
+    ]);
+  });
+
+  it("reads Canada Post's scans filed under USPS in Canada alone on Eastern time, as USPS's adapter does", () => {
+    const status = 'Customs Clearance Processing Complete, CANADA';
+    expect(parseParcelsAppResponse({ carriers: ['USPS'], states: [
+      { date: '2026-11-06T17:40:00Z', status, carrier: 0, location: 'CANADA' },
+      { date: '2026-11-04T09:30:00Z', status: 'Arrived at USPS Facility', carrier: 0, location: 'EXAMPLE CITY CA DISTRIBUTION CENTER' },
+    ] }, number, identity(), null, Date.parse('2026-11-08T18:00:00Z')).events?.map((scan) => [scan.time, scan.time_zone])).toEqual([
+      ['2026-11-06T22:40:00.000Z', 'America/Toronto'], ['2026-11-04T17:30:00.000Z', 'America/Los_Angeles'],
     ]);
   });
 
@@ -4874,6 +4929,32 @@ describe('ParcelsApp result parsing', () => {
       ['Arrived at sorting center in destination country', '2026-11-14T01:10:00.000Z', 'America/Bogota'],
       ['Arrival at Mexico Exchange Zone, awaiting entry into customs', '2026-11-14T01:10:00.000Z', 'America/Bogota'],
       ['Piece deposited in a bag and sent to the destination country office.', '2026-10-23T14:36:00.000Z', 'America/Mexico_City'],
+    ]);
+  });
+
+  it("gives Correos de México's copies of USPS's scans at an office of exchange their six hours back, as local times", () => {
+    // Correos de México shows USPS's wall clock there as UTC on Mexico City's clock, and the delivery's as it is.
+    // It names the country alone, which has several clocks.
+    const read = (states: unknown[]) => parseParcelsAppResponse({ carriers: ['Mexico Post', 'USPS'], originCode: 'US', destinationCode: 'MX', states },
+      number, identity()).events?.map(({ time, local_time }) => time ?? `local ${String(local_time)}`);
+    const at = (date: string, status: string) => ({ date, status, carrier: 0, location: 'United States of America' });
+    expect(read([at('2026-11-13T03:20:00Z', 'In the international exchange area towards the destination country')])).toEqual(['local 2026-11-13T09:20:00.000']);
+    expect(read([at('2026-11-13T03:20:00Z', 'International Delivery')])).not.toContain('local 2026-11-13T09:20:00.000');
+  });
+
+  it("reads USPS's scans in Asendia USA's feed on their facility's clock, and Asendia's own as UTC", () => {
+    const scan = (date: string, status: string, location?: string) => ({ date, status, carrier: 0, ...(location ? { location } : {}) });
+    const events = parseParcelsAppResponse({ carriers: ['Asendia United States'], originCode: 'US', destinationCode: 'FR', states: [
+      scan('2026-11-13T07:20:00Z', 'Processed Through USPS Regional Facility', 'CHICAGO IL INTERNATIONAL DISTRIBUTION CENTER, IL, United States'),
+      scan('2026-11-13T07:20:00Z', 'Arrived at USPS Regional Facility'),
+      scan('2026-11-11T16:05:12Z', 'Dispatched by Asendia', 'EXAMPLE CITY, IL, United States'),
+      scan('2026-11-11T00:00:00Z', 'Pre-Shipment, USPS Awaiting Item'),
+    ] }, number, identity()).events?.map(({ description, time, local_time }) => [description, time ?? `local ${String(local_time)}`]);
+    expect(events).toEqual([
+      ['Processed Through USPS Regional Facility', '2026-11-13T13:20:00.000Z'],
+      ['Arrived at USPS Regional Facility', 'local 2026-11-13T07:20:00.000'],
+      ['Dispatched by Asendia', '2026-11-11T16:05:12.000Z'],
+      ['Pre-Shipment, USPS Awaiting Item', '2026-11-11T00:00:00.000Z'],
     ]);
   });
 

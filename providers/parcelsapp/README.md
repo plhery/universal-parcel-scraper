@@ -417,7 +417,9 @@ Node alone is enough. The browser step exists for future protocol changes.
      and its own tracker gives them GMT+08:00, the clock YFH's are read on;
   3. a borrowed clock, a guess: the zone of the scan of the same network just before it by
      wall clock that steps 1 or 2 place, else of the one just after it; for a scan known
-     to be in the destination (Known clocks below), only of one placed there;
+     to be in the destination (Known clocks below), only of one placed there; for USPS's "In
+     Transit to Next Facility", of the one just after it once there is one, as
+     [`dateLocalClocks`](../../places/README.md) dates USPS's own;
   4. the known clock of its network and wording, or for a scan in the destination, that
      country's single clock (Known clocks below);
   5. the zone routing passes for the parcel (step 5 above), a guess. It is the zone of the
@@ -435,8 +437,7 @@ Node alone is enough. The browser step exists for future protocol changes.
   the Chicago hub's, an hour off USPS's. SpeedPAK's four took the right one, and a Chinese
   system event the US one, 14 hours off. On 2026-10-11, with the known clocks below, all
   26 scans of a 4PX parcel took 4PX's own offsets, and 27 of another's 30; the other three
-  are an hour off, where the parcel or 4PX's clock changed zones around them. No source
-  gives the clock of USPS's "In Transit to Next Facility", which borrows its neighbours'.
+  are an hour off, where the parcel or 4PX's clock changed zones around them.
   Routing passes no zone for a carrier on UTC in the catalog, as these are, so step 5
   rarely applies. Step 6 is reached by Cainiao's last mile in the UK, which is on GMT, by
   Cainiao scans of unlisted wording or in a reply that names no destination, and by EMS
@@ -683,7 +684,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   epoch Shouwu stores, in UTC and without a place: Shouwu's own tracker dates its rows in China
   and Hong Kong at the same instants, eight hours after China's clock would. BUFFALO's rows have UTC instants in
   China and South Africa alike: Yanwen's own rows date the hand-over to BUFFALO two minutes before its intake on that
-  reading, and on South Africa's clock each came two hours early. "Turkish Cargo" has UTC instants
+  reading, and on South Africa's clock each came two hours early. DTDC's rows are UTC instants too: its own
+  tracker has each of them at the same minute on India's clock. "Turkish Cargo" has UTC instants
   on its feed's rows ("Shipment Accepted. 1 Pieces/…"): Turkish Cargo's own tracker dates a booking at the same
   second on its Istanbul clock, and an acceptance or departure at the same minute on its airport's. Its bookings
   go once a row of the freight's own is there, as Turkish Cargo's own adapter leaves them out. "MailAmericas" customs scans in the destination ("Customs at
@@ -851,7 +853,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   clock read as UTC on Paris's clock, as 17TRACK has it, so the digits go back to the wall
   clock first. Correos de México does the same on Mexico City's clock for 4-72's scans in
   Colombia ([its clocks](../../carriers/correos-de-mexico/clock.ts)): read as given, they came
-  six hours before UPU's copies of them, which carry 4-72's digits.
+  six hours before UPU's copies of them, which carry 4-72's digits. So it does for USPS's scans
+  at an office of exchange, which stay wall times.
   Correios Brazil names it after "Country, ", in Portuguese: read on Brasília's clock, China Post's posting
   came eleven hours after China Post's own row of it. There a name a Brazilian town shares ("FRANCA") is the country. Albania Post's relays under the foreign post's country ("Finland") keep their wall clock, as
   its own tracker leaves them: they run hours ahead of the foreign post's own scans.
@@ -901,7 +904,10 @@ Node alone is enough. The browser step exists for future protocol changes.
 - So do scans named "Asendia United States" or "Asendia USA", wherever they happened.
   Their dates are the UTC instants of Asendia's A1 feed, and Swiss Post's own scans of
   the same item agree (the Asendia USA references in
-  [numbers.json](../../carriers/asendia/numbers.json)). The same A1 scans filed under
+  [numbers.json](../../carriers/asendia/numbers.json)). USPS's scans in that feed, known by
+  their wording or their facility, are its wall clocks labelled UTC
+  ([Asendia](../../carriers/asendia/README.md)): they are read on the clock of the state
+  they name, or stay wall times. The same A1 scans filed under
   another name are not UTC: an eBay shipment's, under "EasyShip", carry local clocks
   (Ship24's instants and Swiss Post's own scan agree once they are read that way), so
   they go through the steps like any other scan, US ones included (below). Those that
@@ -962,7 +968,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   line's arrival at its facility and the scan that measured the parcel there to the minute; read
   on UTC they came five or six hours before them. A shipping partner's steps ("Arrived Shipping Partner Facility, EXAMPLE CITY, NV
   12345") and USPS's own scans can repeat their place too; USPS's tracker dates them five or
-  eight hours after ParcelsApp's digits, on their place's clock, which they keep. Read as an
+  eight hours after ParcelsApp's digits, on their place's clock, which they keep, or on Eastern
+  time for UPS's facility scan of a Ground Saver parcel, as the USPS adapter reads them. Read as an
   instant, a partner's departure came before its arrival at the same facility.
 - ParcelsApp gives a USPS scan it has just picked up its instant, and the place's wall clock
   once it reads USPS again: two scans it returned within three hours came hours after the

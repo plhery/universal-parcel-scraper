@@ -199,8 +199,9 @@ export function firstSequence(scans: readonly CorreosDeMexicoScan[]): number {
 
 /** When the scan happened: on the clock `correosDeMexicoClock` chooses, else as a local wall clock. */
 function clockOf(scan: CorreosDeMexicoScan, colombianRoute: boolean): Pick<CarrierEvent, 'time'> & { local_time?: string } {
-  const clock = correosDeMexicoClock(scan.location, scan.wall, colombianRoute);
-  const placed = clock ? zonedTime(clock.wall, "yyyy-MM-dd'T'HH:mm:ss", clock.zone) : null;
+  const clock = correosDeMexicoClock(scan.location, scan.wall, scan.description, colombianRoute);
+  const placed = clock?.zone ? zonedTime(clock.wall, "yyyy-MM-dd'T'HH:mm:ss", clock.zone) : null;
+  if (clock && !clock.zone) return { local_time: clock.wall };
   return clock && placed?.iso.startsWith(clock.wall) ? { time: placed.iso } : { local_time: scan.wall };
 }
 

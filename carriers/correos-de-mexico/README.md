@@ -44,8 +44,11 @@ Offices in other states, in states with several clocks, without a state, such as
 exchange, and abroad, where foreign posts' scans come through with their own clocks, are kept as
 local times. 4-72's data gives its offices' wall clocks as UTC times, which the tracker shows on
 Mexico City's clock, six hours before UPU's copies of the same scans, so a scan the tracker places
-in Colombia, by country name or a confirmed exchange office, is read back onto Bogotá's clock ([clock.ts](clock.ts)). Rows are ordered by their clocks, as the event numbers sometimes put a scan before one
-made minutes earlier.
+in Colombia, by country name or a confirmed exchange office, is read back onto Bogotá's clock
+([clock.ts](clock.ts)). USPS's scans at an office of exchange come the same way: an arrival in the
+United States gets its six hours back and, without a state, stays a local time. USPS's delivery has
+USPS's own wall clock. Rows are ordered by their clocks, as the event numbers sometimes put a scan
+before one made minutes earlier.
 
 Foreign posts' events use the same names, so an arrival abroad is worded as an arrival in Mexico.
 The map reads these names; the shared wording rules read most of them as no milestone. Wording the

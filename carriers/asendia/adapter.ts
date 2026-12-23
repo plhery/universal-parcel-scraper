@@ -47,6 +47,8 @@ import { explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type Parse
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { daiPostScanZone } from '../dai-post/clock.js';
+import { uspsScanZone } from '../usps/clock.js';
+import { uspsStage } from '../usps/status.js';
 import { classifyAsendiaA1Event, comparableText, type ClassifiedAsendiaStatus } from './status.js';
 import { asendiaBrowser } from './browser.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
@@ -72,6 +74,8 @@ const MAX_EVENTS_TO_RETURN = 100;
 const POUNDS_TO_KG = 0.453_592_37;
 /** DAI Post's relayed scans, compared with `comparableText`. */
 const DAI_SOURCE = 'dai api';
+/** USPS's relayed scans, compared likewise. */
+const USPS_SOURCE = 'usps trackv2 api';
 
 export interface AsendiaA1PublicConfig {
   /** The API origin, e.g. https://a1reportapi.asendiaprod.com. */
@@ -222,16 +226,19 @@ interface ParsedEvent {
 }
 
 /**
- * The clock of one event, as A1 labels it, unless DAI Post relayed it: its
- * scans carry the wall clock DAI Post's own tracker shows, the scan's local
- * time, labelled UTC. They are read as DAI Post's adapter reads them, in the
- * scan country's zone or kept local.
+ * The clock of one event, as A1 labels it, unless DAI Post or USPS relayed it:
+ * their scans carry the wall clock their own trackers show, the scan's local
+ * time, labelled UTC. DAI Post's are read as its adapter reads them, in the
+ * scan country's zone or kept local, and USPS's on the clock of the state they
+ * name, or kept local. USPS's label rows are Asendia's own data, on UTC.
  */
-function eventClock(raw: JsonObject, labelled: ParsedTime, source: string, code: string): (Pick<CarrierEvent, 'time'> & { local_time?: string }) | null {
-  if (comparableText(source) !== DAI_SOURCE || !labelled.iso.endsWith('Z')) return { time: labelled.iso };
+function eventClock(raw: JsonObject, labelled: ParsedTime, source: string, code: string, registered: boolean): (Pick<CarrierEvent, 'time'> & { local_time?: string }) | null {
+  const feed = comparableText(source);
+  if (!(feed === DAI_SOURCE || (feed === USPS_SOURCE && !registered)) || !labelled.iso.endsWith('Z')) return { time: labelled.iso };
   const details = record(raw.eventLocationDetails);
   const country = clean(details.countryIso2, 2).toUpperCase();
-  const zone = daiPostScanZone(code, /^[A-Z]{2}$/.test(country) ? country : '', eventTown(details));
+  const zone = feed === USPS_SOURCE ? (country === 'US' ? uspsScanZone(eventTown(details)) : null)
+    : daiPostScanZone(code, /^[A-Z]{2}$/.test(country) ? country : '', eventTown(details));
   const zoned = zone ? mislabeledLocalTime(raw.eventOn, zone) : null;
   if (zoned) return { time: zoned.iso };
   const wall = mislabeledWallTime(raw.eventOn)?.replace(/\.\d+$/, '');
@@ -249,22 +256,23 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
     if (!labelled || !description) return;
     const source = clean(raw.eventSource, 80);
     const code = eventCode(raw.eventCode);
-    const clock = eventClock(raw, labelled, source, code);
+    // Codes are only meaningful per source: USPS and other partners reuse
+    // short codes such as "10" or "B1" for unrelated scans.
+    const classified = classifyAsendiaA1Event(source, code, description);
+    const clock = eventClock(raw, labelled, source, code,
+      (classified?.stage ?? uspsStage(description)) === 'registered');
     if (!clock) return;
     const location = eventLocation(raw.eventLocationDetails);
     const identity = JSON.stringify([clock.time ?? clock.local_time, code, description, location]);
     if (seen.has(identity)) return;
     seen.add(identity);
-    // Codes are only meaningful per source: USPS and other partners reuse
-    // short codes such as "10" or "B1" for unrelated scans.
-    const classified = classifyAsendiaA1Event(source, code, description);
     parsed.push({
       sourceIndex,
       classified,
       address: classified?.stage === 'delivered' ? deliveryAddress(raw.eventLocationDetails) : '',
-      // Events sort on A1's labels, as A1 orders them, so a relayed local
-      // clock keeps its place.
-      timestamp: labelled.timestamp,
+      // Events sort on their instants, and on A1's labels, as A1 orders them,
+      // where a relayed clock stays local or is DAI Post's.
+      timestamp: comparableText(source) === USPS_SOURCE && clock.time ? Date.parse(clock.time) : labelled.timestamp,
       event: {
         ...clock,
         location,

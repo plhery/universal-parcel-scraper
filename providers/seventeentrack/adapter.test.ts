@@ -1552,6 +1552,17 @@ describe('17TRACK result parsing', () => {
       number).events?.[0]).toMatchObject({ time: '2026-11-11T14:29:00.000Z', time_zone: 'America/Chicago', time_zone_basis: 'place' });
     expect(parsed.events?.[1]).toMatchObject({ provider_time_iso: '2026-05-07T20:16:00-05:00', time_provenance: 'provider_inferred' });
     expect(parsed.undated_event_count).toBeUndefined();
+    // UPS's facility scan of a Ground Saver parcel in USPS's feed is on Eastern time, which its number says; a Mail Innovations parcel's,
+    // whose history has an arrival at a facility, and another partner's are on their place's clock.
+    const partner = row('2026-05-04', '06:20:00', '-07:00', 'EXAMPLE CITY, AZ 00000', 'Departed Shipping Partner Facility, USPS Awaiting Item');
+    const upsNumber = '92612900000000000000000007';
+    expect(parse17TrackResponse({ ...reply(21051, [partner]), shipments: [{ ...(reply(21051, [partner]).shipments)[0],
+      number: upsNumber }] }, upsNumber).events?.[0]).toMatchObject({ time: '2026-05-04T10:20:00.000Z', time_zone: 'America/New_York', time_zone_basis: 'carrier' });
+    expect(parse17TrackResponse(reply(21051, [partner]), number).events?.[0])
+      .toMatchObject({ time: '2026-05-04T13:20:00.000Z', time_zone: 'America/Phoenix', time_zone_basis: 'place' });
+    const arrival = row('2026-05-04', '01:35:00', '-07:00', 'EXAMPLE CITY, AZ 00000', 'Arrived Shipping Partner Facility, USPS Awaiting Item');
+    expect(parse17TrackResponse({ ...reply(21051, [partner, arrival]), shipments: [{ ...(reply(21051, [partner, arrival]).shipments)[0],
+      number: upsNumber }] }, upsNumber).events?.map((scan) => scan.time)).toEqual(['2026-05-04T13:20:00.000Z', '2026-05-04T08:35:00.000Z']);
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, [indiana]), number).events?.[0]?.time).toBe('2026-05-08T01:16:00.000Z');
     // A row to the second that names USPS's zone keeps it, wherever the place is.
@@ -1570,6 +1581,8 @@ describe('17TRACK result parsing', () => {
     for (const [place, wording, instant] of [
       ['Perth, WA, AUSTRALIA', 'Processed Through Facility', '04:00'],
       ['CHINA', 'Shipping Label Created', '04:00'],
+      // Canada Post's scans, in the country alone, are on Eastern time.
+      ['CANADA', 'Customs Clearance Processing Complete', '17:00'],
     ] as const) {
       const scan = row('2026-11-03', '12:00:00', '-05:00', place, wording);
       expect(parse17TrackResponse(reply(21051, [scan]), number).events?.[0]?.time).toBe(`2026-11-03T${instant}:00.000Z`);
@@ -1578,9 +1591,9 @@ describe('17TRACK result parsing', () => {
     const unplaced = parse17TrackResponse(reply(21051, [row('2026-11-03', '12:00:00', '-05:00', '', 'Shipping Label Created')]), number).events?.[0];
     expect(unplaced).toMatchObject({ local_time: '2026-11-03T12:00:00' });
     expect(unplaced?.time).toBeUndefined();
-    const canada = parse17TrackResponse(reply(21051, [row('2026-11-02', '19:04:00', '-05:00', 'CANADA', 'Acceptance')]), number).events?.[0];
-    expect(canada).toMatchObject({ local_time: '2026-11-02T19:04:00' });
-    expect(canada?.time).toBeUndefined();
+    const australia = parse17TrackResponse(reply(21051, [row('2026-11-02', '19:04:00', '-05:00', 'AUSTRALIA', 'Acceptance')]), number).events?.[0];
+    expect(australia).toMatchObject({ local_time: '2026-11-02T19:04:00' });
+    expect(australia?.time).toBeUndefined();
     // A place that gives only its ZIP code is read in that ZIP code's state.
     expect(parse17TrackResponse(reply(21051, [row('2026-05-06', '14:03:00', '-05:00', '94000')]), number).events?.[0]?.time)
       .toBe('2026-05-06T21:03:00.000Z');

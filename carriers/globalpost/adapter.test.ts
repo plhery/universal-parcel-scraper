@@ -168,7 +168,7 @@ describe('GlobalPost adapter', () => {
       ['2026-06-03T05:00:00', 'Arrived at Partner Facility', 'SAMPLE IL INTERNATI', 'in_transit'],
       ['2026-06-02T06:49:00', 'Arrived at Partner Facility', 'ISC SAMPLE IL (USPS', 'in_transit'],
       ['2026-06-02T06:49:00', 'In Customs', null, 'customs'],
-      // A facility's place loses the cut-off ZIP code after it; written as Asendia's are, it keeps its wall clock.
+      // A facility's place loses the cut-off ZIP code after it; written with a comma, it keeps its wall clock.
       ['2026-06-01T10:56:00', 'Arrived at GlobalPost Facility', 'Sampleburg, IL', 'in_transit'],
       ['2026-05-31T21:22:00', 'In-Transit', null, 'in_transit'],
       ['2026-05-30T10:39:00', 'In Transit', 'SAMPLE STREAM,IL', 'in_transit'],
@@ -214,6 +214,14 @@ describe('GlobalPost adapter', () => {
     const unscanned = parseGlobalpost(illinois().replace('SAMPLEVILLE', 'SAMPLEVILLE,CA').replace(/(?:Arrived at|Departed) GlobalPost Facility/g, 'Synthetic Note'), IN_TRANSIT);
     expect(unscanned.events!.filter((event) => event.time).map((event) => event.location)).toEqual([
       'CHICAGO IL INTERNATI', 'CHICAGO IL INTERNATI', 'ISC CHICAGO IL (USPS', 'CAROL STREAM,IL', 'CHICAGO IL DISTRIBUT', 'CHICAGO,IL']);
+  });
+
+  it("reads the scans at a facility Asendia runs as UTC, as its own feed has them", () => {
+    const at = (place: string) => parseGlobalpost(illinois().replace(/Sampleburg, IL(?: \d+)?/g, place), IN_TRANSIT).events!
+      .find((event) => event.description === 'Arrived at GlobalPost Facility');
+    expect(at('Des Plaines, IL')).toMatchObject({ time: '2026-06-01T10:56:00Z', location: 'Des Plaines, IL' });
+    expect(at('Bell, CA')).toMatchObject({ time: '2026-06-01T10:56:00Z' });
+    expect(at('Sampleburg, IL')).toMatchObject({ local_time: '2026-06-01T10:56:00' });
   });
 
   it('follows the newest scan\'s instant with the last update, and keeps the wall clock of one without', () => {

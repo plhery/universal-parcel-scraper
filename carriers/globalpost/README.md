@@ -33,7 +33,9 @@ Tracked through the page its tracker renders for one number, in the browser serv
   page's order stands. On a parcel sent from the United States, the scans on its way out whose
   place settles that clock get its state's zone. GlobalPost's facility scans at ePost Global's
   processing centers, written "Town ST", are ePost Global's own to the minute, on the center's
-  clock; the facilities Asendia runs, written "Town, ST", keep their wall clocks. USPS's scans
+  clock. Those at a facility Asendia runs ("Bell, CA") have the digits of Asendia's own feed,
+  which are UTC: read on the town's clock, the arrival came eight hours after Asendia's row of it.
+  Another facility written "Town, ST" keeps its wall clock. USPS's scans
   match Canada Post's and Japan Post's times for USPS's exchange offices. A scan at a facility
   USPS names counts anywhere on the way out, and one at a town written "TOWN,ST" only before
   GlobalPost has the parcel, since posts abroad write their towns the same way.

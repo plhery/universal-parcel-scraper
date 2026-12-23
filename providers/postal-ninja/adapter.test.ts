@@ -599,6 +599,40 @@ describe('Postal Ninja result parsing', () => {
       .find((scan) => scan.description === 'Inbound into customs')).toMatchObject({ time: '2026-11-02T11:00:29.000Z', time_zone: 'America/Los_Angeles' });
   });
 
+  it("dates USPS's step to its next facility on that facility's clock once a scan names it, as USPS's adapter does", () => {
+    const scans = [
+      { ds: 'USPS', dt: '2026-11-02T16:45:00', dsc: 'Departed USPS Facility', loc: 'EXAMPLE CITY, CA 90001' },
+      { ds: 'USPS', dt: '2026-11-03T06:10:00', dsc: 'In Transit to Next Facility' },
+      { ds: 'USPS', dt: '2026-11-04T10:20:00', dsc: 'Arrived at USPS Facility', loc: 'EXAMPLE CITY, TX 75001' },
+    ];
+    const step = (events: unknown[]) => parsePostalNinjaResponse(withEvents(events), number).events!.find((scan) => /next facility/i.test(scan.description!));
+    expect(step(scans.slice(0, 2))).toMatchObject({ time: '2026-11-03T14:10:00.000Z', time_zone: 'America/Los_Angeles', time_zone_basis: 'neighbour' });
+    expect(step(scans)).toMatchObject({ time: '2026-11-03T12:10:00.000Z', time_zone: 'America/Chicago', time_zone_basis: 'neighbour' });
+    // An hour after the item left, that clock would date it before: it was bound for a nearer facility.
+    expect(step([scans[0], { ...scans[1], dt: '2026-11-02T17:45:00' }, scans[2]])).toMatchObject({ time_zone: 'America/Los_Angeles' });
+  });
+
+  it("reads UPS's facility scan of a Ground Saver parcel in USPS's feed on Eastern time, as USPS's adapter does", () => {
+    const upsNumber = '92612900000000000000000007';
+    const reply = withEvents([
+      { ds: 'USPS', dt: '2026-11-02T06:20:00', dsc: 'Departed Shipping Partner Facility, USPS Awaiting Item', loc: 'EXAMPLE CITY, CA 90001' },
+      { ds: 'USPS', dt: '2026-11-02T16:45:00', dsc: 'Arrived at USPS Facility', loc: 'EXAMPLE CITY, CA 90001' },
+    ]);
+    const clocks = (of: string) => parsePostalNinjaResponse({ ...reply, track: { ...reply.track, tc: of } }, of).events!
+      .map((scan) => [scan.time, scan.time_zone, scan.time_zone_basis]);
+    expect(clocks(upsNumber)).toEqual([
+      ['2026-11-03T00:45:00.000Z', 'America/Los_Angeles', 'place'], ['2026-11-02T11:20:00.000Z', 'America/New_York', 'carrier'],
+    ]);
+    expect(clocks(number)[1]).toEqual(['2026-11-02T14:20:00.000Z', 'America/Los_Angeles', 'place']);
+    // The arrival at a facility says Mail Innovations, whose scans are on the place's clock.
+    const innovations = withEvents([
+      { ds: 'USPS', dt: '2026-11-02T01:35:00', dsc: 'Arrived Shipping Partner Facility, USPS Awaiting Item', loc: 'EXAMPLE CITY, CA 90001' },
+      { ds: 'USPS', dt: '2026-11-02T06:20:00', dsc: 'Departed Shipping Partner Facility, USPS Awaiting Item', loc: 'EXAMPLE CITY, CA 90001' },
+    ]);
+    expect(parsePostalNinjaResponse({ ...innovations, track: { ...innovations.track, tc: upsNumber } }, upsNumber).events!.map((scan) => scan.time))
+      .toEqual(['2026-11-02T14:20:00.000Z', '2026-11-02T09:35:00.000Z']);
+  });
+
   it('dates Kerry eCommerce\'s scans by their places, as KEC\'s adapter does, not on its home clock', () => {
     const kerry = (dt: string, dsc: string, loc?: string) => ({ ds: 'Kerry eCommerce', dt, dsc, ...(loc ? { loc } : {}) });
     const parsed = parsePostalNinjaResponse(withEvents([

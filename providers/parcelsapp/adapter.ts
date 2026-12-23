@@ -31,7 +31,7 @@ import {
 } from '../../core/time/index.js';
 import type { Egress, TrawlClient } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { carrierHomeZone } from '../../places/clocks.js';
+import { carrierHomeZone, onwardClock, onwardStep } from '../../places/clocks.js';
 import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
 import { countryName, militaryPostOffice } from '../../places/trackingLocation.js';
 import { countryZones, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
@@ -70,7 +70,7 @@ import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js'
 import {
   destinationRelay, europeanAbroad, ROYAL_MAIL_HOME, royalMailFacility, royalMailPartnerCountry, royalMailPartnerWall, royalMailRelayClock,
 } from '../../carriers/royal-mail/clock.js';
-import { USPS_FACILITY_KIND, uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
+import { USPS_FACILITY_KIND, uspsPartnerZone, uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
 import { uspsStage } from '../../carriers/usps/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, yunExpressOriginLeg } from '../../carriers/yunexpress/clock.js';
 import { facilityZone, LatestScan, relaysFacilityClock } from '../shared/facilityClock.js';
@@ -132,7 +132,8 @@ function parseResponse(payload: unknown, trackingNumber: string, html: string, t
  * international scans stay as labeled too: tnt.com gives them offsets, and
  * ParcelsApp's UTC matches them. So do Asendia USA's, wherever they happened:
  * their dates are the UTC instants of Asendia's A1 feed, and Swiss Post's own
- * scans of the same item agree (checked 2026-09-30). So do Paack's: its
+ * scans of the same item agree (checked 2026-09-30), but for USPS's scans in
+ * that feed (`asendiaUspsScan`). So do Paack's: its
  * timeline gives instants, and Paack's own lookup has ParcelsApp's UTC scan
  * for scan (checked 2026-10-07). So do Vinted Go's: its own instants, in the
  * Netherlands and Spain, have ParcelsApp's UTC digits to the second. So do
@@ -177,6 +178,16 @@ function slugNamedCarriers(payload: unknown, number: string): unknown {
 
 // The names ParcelsApp gives Asendia USA's scans.
 const ASENDIA_USA = /^asendia\s+(?:usa|united\s+states)$/i;
+const USPS_FACILITY = new RegExp(`${USPS_FACILITY_KIND}(?:,|$)`);
+
+/**
+ * USPS's scan in Asendia's A1 feed, by its wording or its facility: its wall clock labelled UTC, where Asendia's own scans
+ * are UTC (carriers/asendia). USPS's label rows there are Asendia's data, on UTC.
+ */
+function asendiaUspsScan(name: unknown, status: string, location: string): boolean {
+  return typeof name === 'string' && ASENDIA_USA.test(name.trim()) && (/\busps\b/i.test(status) || USPS_FACILITY.test(location))
+    && uspsStage(status) !== 'registered';
+}
 /**
  * A carrier name as the tables below key it: "GoFo Express" is "gofoexpress". ParcelsApp files ePost Global's
  * feed under "EasyShip" or under ePost Global's own name, with the same rows and digits, so both key as "easyship":
@@ -436,7 +447,8 @@ const WALL_CLOCKS = new Set(['usps', 'canadapost', 'gofoexpress', 'speedpak', 'e
  * USPS's own row of the label, a line's arrival at its facility and the scan that measured the
  * parcel there to the minute, and read on UTC came five or six hours before them. A shipping
  * partner's steps ("Arrived Shipping Partner Facility, EXAMPLE CITY, NV 12345") and USPS's own
- * scans that repeat their place keep its clock too, as USPS's own tracker dates them.
+ * scans that repeat their place keep its clock too, as USPS's own tracker dates them, but UPS's
+ * step on a Ground Saver parcel, on Eastern time (`uspsPartnerZone`).
  */
 function uspsLabelZones(rows: readonly { name: unknown; status: string; date: unknown; zone: string | null }[], readAt: number): (string | null)[] {
   const usps = rows.map(({ name }) => nameKey(name) === 'usps');
@@ -1585,12 +1597,12 @@ function laPosteLetterRelay(name: unknown, date: unknown, location: string, numb
 /**
  * Correos de México's copy of a foreign post's scan that it shows from that post's wall clock read
  * as UTC, on Mexico City's clock (carriers/correos-de-mexico/clock.ts): its digits go back to the
- * wall clock before that post's clock reads them.
+ * wall clock before that post's clock reads them, or stay local in a country of several clocks.
  */
-function correosDeMexicoRelay(name: unknown, date: unknown, location: string, origin: string | null, destination: string | null): { zone: string; date: string } | null {
+function correosDeMexicoRelay(name: unknown, date: unknown, location: string, status: string, origin: string | null, destination: string | null): { zone: string | null; date: string } | null {
   if (typeof name !== 'string' || carrierIdFromName(name) !== 'correos-de-mexico') return null;
   if (origin === 'MX' && destination === 'MX') return null;
-  const foreign = correosDeMexicoForeignClock(location, date, origin === 'CO' || destination === 'CO');
+  const foreign = correosDeMexicoForeignClock(location, date, status, origin === 'CO' || destination === 'CO');
   return foreign ? { zone: foreign.zone, date: `${foreign.wall}Z` } : null;
 }
 
@@ -1949,6 +1961,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (carrier === 'tnt' && /^\d{9}$/.test(number)) return null;
   const dpdPage = dpdGermanyPageZone(name, number);
   if (dpdPage) return dpdPage;
+  // UPS's facility scan of a Ground Saver parcel in USPS's feed, and Canada Post's scans placed in "CANADA" alone, on Eastern time wherever they happen (carriers/usps/clock.ts).
+  const site = key === 'usps' ? scanLocation(name, state.location) : '';
+  const partner = key === 'usps' ? uspsPartnerZone(number, status, stateStatuses(payload)) ?? (countryCode(site) === 'CA' ? uspsScanZone(site) : null) : null;
+  if (partner) return partner;
   // Swiss Post's office of exchange rows, which ParcelsApp relays under no carrier on a Cainiao parcel to Switzerland, are
   // on Swiss Post's clock: Cainiao's own rows of the same receipt and sorting, stated +01:00, have their digits. Read as
   // UTC, they came an hour after Cainiao's.
@@ -1959,7 +1975,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // PostNL's customs stamps, whose own feed states a real UTC instant to the fraction of a second (carriers/spring-gds):
   // read on Dutch time, the clearance came an hour before Cainiao's copy of it, stated +01:00.
   if (postnlStampCopy(payload, name, state.date, status)) return null;
-  if (typeof name === 'string' && ASENDIA_USA.test(name.trim())) return null;
+  if (typeof name === 'string' && ASENDIA_USA.test(name.trim())) {
+    const place = scanLocation(name, state.location);
+    return asendiaUspsScan(name, status, place) ? uspsScanZone(place) : null;
+  }
   // ePost Global's feed, which ParcelsApp files under EasyShip, as ePost Global's own tracker reads it.
   const epost = key === 'easyship' ? epostGlobalCopyZone(status, feedWordings(payload)) : undefined;
   if (epost !== undefined) return epost;
@@ -1984,6 +2003,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // BUFFALO's rows are UTC instants, in China and South Africa alike: Yanwen's own rows date the same parcel's hand-over
   // and BUFFALO's intake two minutes apart on that reading. Read on South Africa's clock, each came two hours early.
   if (carrier === 'buffalo-ex') return null;
+  // DTDC's rows are UTC instants too: DTDC's own tracker has each of them five and a half hours later on its clock in India,
+  // to the minute. Read on that clock, a delivery round came at night.
+  if (carrier === 'dtdc') return null;
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's
   // abroad; ParcelsApp keeps the digits alone, so its copies keep their wall clock.
   if (carrier === 'far-international') return null;
@@ -2502,13 +2524,14 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const stamp = postnlStampCopy(payload, name, raw.date, status);
   const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !stamp;
   const partner = royalMailPartnerRelay(payload, name, raw.date, raw.location);
+  const mexican = correosDeMexicoRelay(name, raw.date, location, status, origin, destination);
   const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteLetterRelay(name, raw.date, location, number)
-    ?? correosDeMexicoRelay(name, raw.date, location, origin, destination) ?? partner;
+    ?? mexican ?? partner;
   const pitneyBowes = relay ? undefined : pitneyBowesClock(payload, raw, status, destination);
   // ePost Global's record of the shipper's data and its label are on the shipper's clock (`epostGlobalShipperClock`).
   const shipper = epostGlobalShipperClock(payload, name, status, origin);
   // A Royal Mail partner's row that nothing places keeps its wall clock, not Royal Mail's home clock.
-  const own = shipper ?? (partner !== null && relay === partner ? partner.zone
+  const own = shipper ?? (partner !== null && relay === partner ? partner.zone : mexican !== null && relay === mexican ? mexican.zone
     : relay?.zone ?? (pitneyBowes ? pitneyBowes.zone : carrierClock(payload, raw, number, status, destination)));
   // iMile's page writes every scan on the recipient country's clock, wherever it happened, and
   // ParcelsApp has its digits; read on iMile's catalog zone they came out early. A destination
@@ -2523,6 +2546,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // a partner's scan APC relays or a FedEx International Connect scan without a place.
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
+    || (mexican !== null && relay === mexican) || asendiaUspsScan(name, status, location)
     || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
       'sxw-express', 'sfc', 'yanwen', 'huahan', 'ubi-smart-parcel', 'xs-express', 'dsv',
       'fedex-international-connect', 'dai-post'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
@@ -2544,7 +2568,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const country = countryCode(lastPlace(location));
   const nationwide = placed === undefined && zone === null && LOCAL_CLOCK_CARRIERS.has(nameKey(name)) && (country === 'US' || country === 'CA');
   return { name, date: relay?.date ?? labeled?.date ?? raw.date, zone, placed: placed ?? null, sited: sited ?? null, guessed: placed === undefined && !wallClock,
-    offset, location, wallClock, nationwide, office, borrows: !jsFeed,
+    offset, location, wallClock, nationwide, office, borrows: !jsFeed, onward: wallClock && onwardStep(status, location),
     // How the zone was chosen (`zoneBasis`), and whether the date is an instant the carrier stated.
     basis: shipper ? 'neighbour' as const : partner !== null && relay === partner ? partner.basis : own === undefined && sited !== undefined
       ? 'place' as const : 'carrier' as const,
@@ -2584,7 +2608,9 @@ function zoneBasis(entry: { basis: 'place' | 'carrier' | 'neighbour'; instant: b
  *    which it copies (`copy`);
  * 3. as a guess, that of the scan of its network just before it by wall
  *    clock that steps 1 and 2 place, else of the one just after it; for a
- *    scan in the destination, only of one placed there;
+ *    scan in the destination, only of one placed there; for USPS's step to
+ *    its next facility, of the one just after it once there is one
+ *    (`onwardClock`);
  * 4. its known clock (`KNOWN_CLOCKS`): a fixed one, for a scan that skips
  *    step 3, or the destination's single clock;
  * 5. the zone routing passes for the parcel, which is another network's for
@@ -2597,8 +2623,7 @@ function zoneBasis(entry: { basis: 'place' | 'carrier' | 'neighbour'; instant: b
  * own clocks: Canada Post's first scan and one in Chicago took the right
  * zone, and its last two, in Montana, the Chicago hub's, an hour off USPS's.
  * SpeedPAK's four took the right one, and a Chinese system event the US one,
- * 14 hours off. USPS's "In Transit to Next Facility" was not checked: no
- * source gives its clock. 4PX's scans between the departing flight and the
+ * 14 hours off. 4PX's scans between the departing flight and the
  * first US scan took China's until they were known to be in the destination
  * (2026-10-11); its US scans with no state take the right zone, or one an
  * hour off when the parcel changed zones around them.
@@ -2621,12 +2646,14 @@ function zoneBasis(entry: { basis: 'place' | 'carrier' | 'neighbour'; instant: b
 function wallClockZones(entries: readonly {
   name: unknown; date: unknown; location: string; zone: string | null; placed: string | null; copy: string | undefined;
   wallClock: boolean; nationwide: boolean; office: string | null; fallback: string | null; known: string | null; arrival: string | null;
-  borrows: boolean;
+  borrows: boolean; onward: boolean;
 }[]): { zone: string | null; step: ZoneStep }[] {
   const found = entries.map((entry): { zone: string | null; step: ZoneStep } | null => !entry.wallClock
     ? entry.zone || !(entry.nationwide || entry.office) ? { zone: entry.zone, step: 'carrier' } : null
     : entry.zone ? { zone: entry.zone, step: 'place' } : entry.copy ? { zone: entry.copy, step: 'copy' } : null);
   const walls = entries.map((entry) => mislabeledWallTime(entry.date) ?? '');
+  const inUS = (zone: string) => (timeZoneCountry(zone) ?? STATE_ZONES.get(zone)) === 'US';
+  const instant = ({ wall, zone }: { wall: string; zone: string }) => firstOccurrence(DateTime.fromISO(wall, { zone })).toMillis();
   return entries.map((entry, index) => {
     const own = found[index];
     if (own) return own;
@@ -2645,7 +2672,11 @@ function wallClockZones(entries: readonly {
         } else if (!after || near.wall < after.wall) after = near;
       });
     }
-    const borrowed = (before ?? after)?.zone;
+    const [left, reached] = [before, after];
+    const onward = entry.onward && left && reached && inUS(left.zone) && inUS(reached.zone) && onwardClock(entries.flatMap((other, at) =>
+      (other.onward && nameKey(other.name) === key && walls[at]! >= left.wall && walls[at]! <= reached.wall ? [walls[at]!] : [])),
+    reached.zone, instant(left), instant(reached));
+    const borrowed = (onward ? after : before ?? after)?.zone;
     const known = fitsPlace(entry.known, entry.location);
     return borrowed ? { zone: borrowed, step: 'borrowed' } : known ? { zone: known, step: 'known' }
       : entry.office ? { zone: entry.office, step: 'place' }

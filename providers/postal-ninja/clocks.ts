@@ -12,7 +12,7 @@ import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_ZONE, CAINIAO_HUB_EUROPE, ca
 import { royalMailLabelsPartners, royalMailPartnerWall } from '../../carriers/royal-mail/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
-import { uspsScanZone } from '../../carriers/usps/clock.js';
+import { uspsPartnerZone, uspsScanZone } from '../../carriers/usps/clock.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
@@ -324,6 +324,8 @@ export interface Journey {
   fallback: string | null;
   /** The services that reported the reply's scans. */
   services?: ReadonlySet<string>;
+  /** The wordings of the reply's scans, when it lists the full history. */
+  wordings?: readonly string[];
 }
 
 /**
@@ -446,7 +448,7 @@ export function destinationLeg(scan: Pick<Scan, 'service' | 'description' | 'sta
  * office's for DHL Germany's copies that name one, a UTC
  * post's or the origin's that an S10 suffix names for its copies, its fixed
  * or network clock in any history (Beijing's for DHLink's beside GOFO's), China's for Cainiao's steps in China, the
- * facility's for USPS's scans that name its state, the destination's for Cainiao's steps there when it keeps one clock, else
+ * facility's for USPS's scans that name its state, Eastern time for UPS's scans among them, the destination's for Cainiao's steps there when it keeps one clock, else
  * in a history it reports alone its location's clock, or a local clock's
  * country: the destination's, else the service's (`courierZone`) or the
  * carrier's. A destination on another clock than the service's may be a
@@ -485,7 +487,7 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   const arrived = destinationLeg(scan) && journey.destination ? at(countryTimeZone(journey.destination), 'destination') : null;
   if (arrived) return arrived;
   if (service === FOUR_PX && locationCountry(locationParts(location)) === 'CN') return at('UTC', 'carrier');
-  if (isUsps(service)) return at(uspsScanZone(location) ?? locationZone(location), 'place');
+  if (isUsps(service)) return at(journey.wordings ? uspsPartnerZone(journey.number, description, journey.wordings) : null, 'carrier') ?? at(uspsScanZone(location) ?? locationZone(location), 'place');
   if (!journey.alone) return null;
   if (LOCATED_CLOCKS.has(service)) return at(locationZone(location), 'place');
   if (!LOCAL_CLOCKS.has(service)) return null;

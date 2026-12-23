@@ -181,7 +181,8 @@ describe('Correos de México tracking adapter', () => {
     expect(result.delivered_at).toBeUndefined();
     expect(rows(result)).toEqual([
       ['local 2026-02-20T16:45:00', 'Entrega Internacional', 'Estados Unidos de América', 'delivered'],
-      ['local 2026-02-17T13:22:00', 'Arribo a Zona Intercambio México, en espera de ingreso a la Aduana', 'Estados Unidos de América', 'customs'],
+      // USPS's arrival, six hours early on the tracker, unlike its delivery.
+      ['local 2026-02-17T19:22:00', 'Arribo a Zona Intercambio México, en espera de ingreso a la Aduana', 'Estados Unidos de América', 'customs'],
       ['2026-02-14T12:16:00-06:00', 'Pieza depositada en valija y enviada a oficina del País destino', 'COM Sintético Int. D.F.', 'in_transit'],
       ['local 2026-02-12T10:31:00', 'En zona de intercambio int. hacia el país destino, previo Aduana', 'Oficina de Cambio México', 'in_transit'],
       ['2026-02-12T10:29:00-06:00', 'Recepción en Oficina de Correos', 'Oficina Operativa Sintética EXP, CDMX', 'in_transit'],
@@ -223,7 +224,9 @@ describe('Correos de México tracking adapter', () => {
     expect(clock('COBOGC', '2026-11-13T14:15:00')).toBe('2026-11-13T20:15:00-05:00');
     expect(clock('CO', '2026-11-13T22:30:00')).toBe('2026-11-14T04:30:00-05:00');
     // Other posts' scans, and a Mexican place of an office code's shape, keep their wall clocks.
-    for (const location of ['PERU', 'PEEXAM', 'Estados Unidos de América', 'COLIMA', 'COCULA', 'COFAKE']) expect(clock(location), location).toBe('local 2026-11-13T14:10:00');
+    for (const location of ['PERU', 'PEEXAM', 'COLIMA', 'COCULA', 'COFAKE']) expect(clock(location), location).toBe('local 2026-11-13T14:10:00');
+    // USPS's at an office of exchange come the same way, and the United States names no single clock.
+    expect(clock('Estados Unidos de América')).toBe('local 2026-11-13T20:10:00');
   });
 
   it('names the counter an item waits at, and the counter it was collected from', () => {
