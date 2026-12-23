@@ -45,6 +45,17 @@ export function wordingWithoutNames(wording: string): string | undefined {
   return bare !== sharedWording(wording) && (bare.match(/\p{Script=Han}/gu)?.length ?? 0) >= 4 ? bare : undefined;
 }
 
+/**
+ * A sentence with the sites it names in 【】 left empty, which the lines that copy iMile's and J&T's scans fill in: "【Example Hub】Arrived."
+ * is that scan at any of them. First with the site it opens with alone, so a "Receiver Type:【Mail box】" after it still counts, then with
+ * all of them. Empty for a wording that names none, and for a Chinese one, which `wordingWithoutNames` reads.
+ */
+export function wordingsAtSites(wording: string): string[] {
+  if (!wording.includes('【') || /\p{Script=Han}/u.test(wording)) return [];
+  const emptied = (sites: RegExp) => sharedWording(wording.replace(sites, '【】').replace(/\s*(【[^【】]*】)\s*/gu, '$1'));
+  return [...new Set([emptied(/^(?:\s*【[^【】]*】)+/u), emptied(/【[^【】]*】(?:\s*【[^【】]*】)*/gu)])];
+}
+
 const patterns = new Map<string, RegExp>();
 
 function matches(source: string, wording: string): boolean {
@@ -64,11 +75,12 @@ export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate
   const code = scan.providerCode ? String(scan.providerCode) : '';
   const wording = normalizeStatusWording(scan.description);
   const shared = sharedWording(scan.description);
-  const unnamed = wordingWithoutNames(scan.description);
+  const unnamed = [wordingWithoutNames(scan.description), ...wordingsAtSites(scan.description)]
+    .find((key) => key && Object.hasOwn(SHARED_SCAN_TEMPLATES, key));
   const found = (code && keys?.codes && Object.hasOwn(keys.codes, code) ? keys.codes[code] : undefined)
     ?? (wording && keys?.wordings && Object.hasOwn(keys.wordings, wording) ? keys.wordings[wording] : undefined)
     ?? Object.entries(keys?.patterns ?? {}).find(([source]) => matches(source, wording))?.[1]
     ?? (shared && Object.hasOwn(SHARED_SCAN_TEMPLATES, shared) ? SHARED_SCAN_TEMPLATES[shared] : undefined)
-    ?? (unnamed && Object.hasOwn(SHARED_SCAN_TEMPLATES, unnamed) ? SHARED_SCAN_TEMPLATES[unnamed] : undefined);
+    ?? (unnamed ? SHARED_SCAN_TEMPLATES[unnamed] : undefined);
   return found ? { id: found[0], language: found[1] } : undefined;
 }

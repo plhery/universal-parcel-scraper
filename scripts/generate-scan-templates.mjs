@@ -16,7 +16,8 @@
  * its language or the stage, stays with the carriers that name one, unless two name the same template and
  * nine carriers in ten give its stage. So does a single word only one carrier's entry templates.
  *
- * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them.
+ * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them, and a sentence in another language
+ * that names its sites so, "【…】Arrived.", with the brackets left empty.
  *
  * Results show a wording without what scanWords takes out of it, such as the sentence that announces a link or the Chinese
  * beside its English, so a wording is keyed as the carrier gives it and as results show it.
@@ -47,8 +48,13 @@ const patternOf = (wording) => normalize(wording).split(placeholder)
 const shared = (wording) => normalize(wording).replace(/[\s.!。]+$/u, '');
 
 const han = /\p{Script=Han}/u;
-/** The same as `wordingWithoutNames` in core/status/templates.ts, of an entry whose only placeholders are the offices it names. */
+/** The same as `wordingWithoutNames` and `wordingsAtSites` in core/status/templates.ts, of an entry whose only placeholders are the offices it names. */
 const withoutNames = (wording) => {
+  if (!han.test(wording)) {
+    if (!/【\s*(?:<[^<>]+>|…)?\s*】/u.test(wording)) return undefined;
+    const emptied = shared(wording.replace(/【\s*(?:<[^<>]+>|…)?\s*】(?:\s*【\s*(?:<[^<>]+>|…)?\s*】)*/gu, '【】').replace(/\s*(【[^【】]*】)\s*/gu, '$1'));
+    return placeholder.test(emptied) || !/\p{L}{4}/u.test(emptied) ? undefined : emptied;
+  }
   const bare = shared(wording.replace(/【\s*(?:<[^<>]+>|…)\s*】|…/gu, ''));
   return !placeholder.test(bare) && (bare.match(/\p{Script=Han}/gu)?.length ?? 0) >= 4 ? bare : undefined;
 };
@@ -100,7 +106,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   const { entries } = read(file);
   entries.forEach((entry, at) => {
     for (const [wording, language] of [[entry.wording, entry.language], [entry.english, 'en']]) {
-      const bare = wording && placeholder.test(wording) ? withoutNames(wording) : undefined;
+      const bare = wording && (placeholder.test(wording) || wording.includes('【】')) ? withoutNames(wording) : undefined;
       if (!wording || (placeholder.test(wording) && !bare)) continue;
       for (const [key, spoken] of bare ? [[bare, language]] : new Map(given(wording, language, entry.stage).map(([words, spoken]) => [shared(words), spoken]))) {
         const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };

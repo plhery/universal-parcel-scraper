@@ -115,6 +115,19 @@ describe('scan templates', () => {
     ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language });
   });
 
+  it('reads a sentence that names its site in 【】 at any site and with any line that copies it, and says how it was received where it can', () => {
+    for (const [carrier, description, id, language] of [
+      ['four-px', '【Example Hub】Arrived.', 'arrived_facility', 'en'],
+      ['whatsship', '【Example DS】 Dispatch task assigned to DA.', 'driver_assigned', 'en'],
+      ['techlink', '【Example Hub】Parcel shipped to【Example DS】.', 'to_next_facility', 'en'],
+      ['bestfulfill', '【Example City】【Example DS】Tu envío ha llegado a【Example Hub】', 'arrived_facility', 'es'],
+      ['wanbexpress', '【Beispielstadt】Die Sendung ist bei【Example Hub】 angekommen.', 'arrived_facility', 'de'],
+      ['techlink', '【Example DS】Delivered, Receiver Type:【Self or family】.', 'delivered', 'en'],
+    ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language });
+    expect(scanTemplate('js-express', { description: '【Example DS】 Back To DS.' })).toBeUndefined();
+    expect(scanTemplate('speedaf', { description: 'Issue Parcel Reason【No Answer】' })).toBeUndefined();
+  });
+
   it('reads a notice to the recipient, which has no stage of its own', () => {
     expect(scanTemplate('dpd-fr', { description: "Le destinataire est informé par SMS de l'étape actuelle de sa livraison" }))
       .toEqual({ id: 'recipient_notified', language: 'fr' });
