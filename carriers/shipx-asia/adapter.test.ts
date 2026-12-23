@@ -49,6 +49,13 @@ describe('ShipX replies', () => {
     expect(result).not.toHaveProperty('destination_country');
   });
 
+  it('reads a shipment back from abroad as an exception until its sender has it', () => {
+    const back = [row('SHIPMENT_RETUNRED_FROM_OVERSEAS', '2026-04-20T09:46:00'), row('SHIPMENT_DELIVERY_UNSUCCESSFUL', '2026-04-18T09:46:00')];
+    expect(parseShipxReply(answer(...back), NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception',
+      events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'failed_attempt' }] });
+    expect(parseShipxReply(answer(row('SHIPMERNT_RETURNED_TO_SENDER', '2026-04-22T09:46:00'), ...back), NUMBER)).toMatchObject({ current_stage: 'returned' });
+  });
+
   it('reads only the route’s 404 error as not found, other errors and failures as inconclusive', () => {
     expect(() => parseShipxReply(missing, NUMBER, 404)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     for (const [body, status] of [[missing, 200], [missing, 500], [JSON.stringify({ errors: ['Something went wrong.'] }), 404],

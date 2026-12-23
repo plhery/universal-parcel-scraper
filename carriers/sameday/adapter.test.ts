@@ -112,6 +112,10 @@ describe('Sameday history', () => {
     expect(samedayStage('5', '46', false, 'Synthetic', '')).toEqual({ stage: 'returned', source: 'carrier_map' });
     expect(samedayStage('6', '74', false, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(samedayStage('10', '1', true, 'Synthetic', '')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    // A return that was asked for, filed under the completed return's state before the return leg.
+    expect(samedayStage('8', '35', false, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(samedayStage('8', '16', false, 'Synthetic', '')).toEqual({ stage: 'returned', source: 'carrier_map' });
+    expect(statusMap.stage('8/35', 'synthetic')).toBe('exception');
     // The sender's drop-off at a pickup point, under the order's state, is Sameday holding the parcel.
     expect(samedayStage('1', '147', false, 'Synthetic', '')).toEqual({ stage: 'accepted', source: 'carrier_map' });
     expect(samedayStage('1', '147', true, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });

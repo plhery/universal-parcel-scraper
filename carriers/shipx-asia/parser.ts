@@ -28,6 +28,9 @@ const NOT_FOUND = 'Failed to fetch tracking information.';
 // The country the page reads from a row's location.
 const COUNTRY = /\(\s*Country(?:\s*code)?\s*:\s*([A-Za-z]{2,3})\s*\)/i;
 
+/** Back from abroad and on its way to its sender, whose receipt has a code of its own. The service's own spelling. */
+const FROM_OVERSEAS = 'SHIPMENT_RETUNRED_FROM_OVERSEAS';
+
 /** The page's name for each status code, with the stage it gives. */
 export const SHIPX_CODES: ReadonlyMap<string, { label: string; stage: Stage }> = new Map([
   ['SHIPMENT_GENERATED', { label: 'The shipment has been generated.', stage: 'registered' }],
@@ -45,7 +48,7 @@ export const SHIPX_CODES: ReadonlyMap<string, { label: string; stage: Stage }> =
   ['SHIPMENT_OUT_FOR_DELIVERY', { label: 'The shipment is out for delivery.', stage: 'out_for_delivery' }],
   ['SHIPMENT_DELIVERED', { label: 'The shipment has been delivered.', stage: 'delivered' }],
   ['SHIPMENT_DELIVERY_UNSUCCESSFUL', { label: 'Delivery was unsuccessful.', stage: 'failed_attempt' }],
-  ['SHIPMENT_RETUNRED_FROM_OVERSEAS', { label: 'The shipment has been returned from overseas.', stage: 'returned' }],
+  [FROM_OVERSEAS, { label: 'The shipment has been returned from overseas.', stage: 'exception' }],
   ['SHIPMENT_HOLD_AT_POINT_OF_DELIVERY', { label: 'The shipment is on hold at point of delivery.', stage: 'exception' }],
   ['SHIPMERNT_RETURNED_TO_SENDER', { label: 'The shipment has been returned to sender.', stage: 'returned' }],
   ['SHIPMENT_DAMAGED', { label: 'The shipment was damaged.', stage: 'exception' }],
@@ -133,6 +136,7 @@ export function parseShipxReply(body: string, raw: string, status = 200): Carrie
     const worded = known ? undefined : classifyWording(description, 'in_transit');
     kept.push({ wall, index: kept.length, event: { ...clock, description, ...(country ? { location: country } : {}),
       ...(code ? { provider_code: code } : {}),
+      ...(code === FROM_OVERSEAS ? { return_state: 'under_way' as const } : {}),
       ...(known ? { stage: known.stage, stage_source: 'carrier_map' } : worded!.source === 'none' ? {} : { stage: worded!.stage, stage_source: worded!.source }) } });
   }
   if (!kept.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });

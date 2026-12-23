@@ -49,6 +49,20 @@ describe('Transcorp HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
+  it('reads the way back as an exception until the shipper has the shipment', () => {
+    const later = (...types: string[]) => parse(editShipment(fixture('in-transit'), ({ events }) => {
+      types.forEach((type, index) => events!.unshift({ ...events![0], id: `later-${index}`, type, timestamp: `2026-02-0${4 + index}T09:00:00.000Z` }));
+    }), IN_TRANSIT);
+    const states = (result: ReturnType<typeof later>, count: number) => result.events!.slice(0, count).map((event) => [event.stage, event.return_state]);
+    const moving = later('RETURN_REQUESTED', 'RETURN_PICKED_UP', 'ARRIVED_AT_FACILITY', 'OUT_FOR_RETURN_DELIVERY');
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // A return somebody asked for has not started.
+    expect(states(moving, 4)).toEqual([['exception', 'under_way'], ['exception', 'under_way'], ['exception', 'under_way'], ['exception', undefined]]);
+    const arrived = later('RETURN_INITIATED', 'RETURN_DELIVERED');
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(states(arrived, 2)).toEqual([['returned', undefined], ['exception', 'under_way']]);
+  });
+
   it("reads a delivered history newest first, as instants", () => {
     const result = parse(fixture('delivered'), DELIVERED);
     const event = (time: string, code: string, description: string, stage?: string, location?: string) => ({

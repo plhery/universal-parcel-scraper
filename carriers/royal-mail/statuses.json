@@ -406,10 +406,18 @@
       "code": "EVKAI",
       "wording": "Incorrectly addressed. Returned to sender.",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "A post abroad's round could not deliver to the address it was given and sends the item back to its sender, as the summary's Returned to Sender later says."
+      "note": "A post abroad's round could not deliver to the address it was given and sends the item back to its sender, as the summary's Returned to Sender later says. The item can still go out again."
+    },
+    {
+      "code": "EVKGA",
+      "wording": "Recipient not at address. Returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "A round found the recipient not known at the address. The item can go out again, so its sender does not have it yet."
     },
     {
       "code": "EVNDN",

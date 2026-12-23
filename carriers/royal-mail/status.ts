@@ -10,7 +10,9 @@ import type { CarrierStatus } from '../../core/result/index.js';
 import { trackingLanguageStage, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
-const RETURNED_TERMS = ['return to sender', 'returned to sender', 'returning to sender'];
+/** On its way back: the sender has it once it is "returned to sender". */
+const RETURNING_TERMS = ['return to sender', 'returning to sender', 'being returned to sender'];
+const RETURNED_TERMS = ['returned to sender'];
 const FAILED_ATTEMPT_TERMS = [
   'delivery attempted', 'delivery attempt', 'delivery was attempted', 'no answer',
   'not delivered', 'unable to deliver', 'business closed', 'refused',
@@ -70,6 +72,8 @@ const EVENT_STAGES = new Map<string, Stage>([
   // The round could not deliver to the address it was given ("incorrect address"); the next morning
   // the item waits at the Customer Service Point under EVNDA.
   ['EVKAI', 'failed_attempt'],
+  // The same with a recipient not known there.
+  ['EVKGA', 'failed_attempt'],
   ['EVNDA', 'ready_for_pickup'],
   ['EVNAE', 'ready_for_pickup'],
   // The delivery office readies the item for its next round, after a missed round or a paid customs fee; the
@@ -126,12 +130,12 @@ const UNSTAGED_EVENTS: ReadonlyMap<string, string> = new Map([
 
 /**
  * A scan's stage by its code, else by its wording, unless the code leaves it without one on purpose.
- * A round that could not deliver whose wording sends the item back to its sender is the return:
- * a post abroad files "Incorrectly addressed. Returned to sender." under the incorrect address's code.
+ * A round that could not deliver whose wording sends the item back to its sender ("Incorrectly addressed. Returned
+ * to sender.") starts the way back, an exception: the item can go out again, and the summary names the return later.
  */
 export function royalMailScanStage(code: string, description: string): Stage | undefined {
   const coded = royalMailEventStage(code);
-  if (coded === 'failed_attempt' && royalMailStage(description) === 'returned') return 'returned';
+  if (coded === 'failed_attempt' && royalMailStage(description) === 'returned') return 'exception';
   return coded ?? (UNSTAGED_EVENTS.has(code) ? undefined : royalMailStage(description) ?? undefined);
 }
 
@@ -157,6 +161,12 @@ export function royalMailSummaryStage(category: string, description: string): St
   return SUMMARY_STAGES.get(category.trim().toLocaleLowerCase('en-US')) ?? royalMailStage(description);
 }
 
+/** Whether words say that the item goes back to its sender, who does not have it yet. */
+export function royalMailReturning(text: string): boolean {
+  const value = text.toLocaleLowerCase('en-US');
+  return RETURNING_TERMS.some((term) => value.includes(term));
+}
+
 /**
  * Classify Royal Mail status prose. Returns null when nothing matches, so
  * callers leave an event unstaged rather than invent a stage.
@@ -164,6 +174,7 @@ export function royalMailSummaryStage(category: string, description: string): St
 export function royalMailStage(text: string): Stage | null {
   const value = text.toLocaleLowerCase('en-US');
   if (!value) return null;
+  if (royalMailReturning(value)) return 'exception';
   if (RETURNED_TERMS.some((term) => value.includes(term))) return 'returned';
   if (FAILED_ATTEMPT_TERMS.some((term) => value.includes(term))) return 'failed_attempt';
   if (/^(?:delivered\b|(?:your )?item (?:was |has been )?delivered\b)/.test(value)) return 'delivered';

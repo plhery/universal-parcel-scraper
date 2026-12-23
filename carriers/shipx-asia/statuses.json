@@ -15,7 +15,7 @@
     {"code": "SHIPMENT_OUT_FOR_DELIVERY", "wording": "The shipment is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "SHIPMENT_DELIVERED", "wording": "The shipment has been delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "SHIPMENT_DELIVERY_UNSUCCESSFUL", "wording": "Delivery was unsuccessful.", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a hold."},
-    {"code": "SHIPMENT_RETUNRED_FROM_OVERSEAS", "wording": "The shipment has been returned from overseas.", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The code is spelled so."},
+    {"code": "SHIPMENT_RETUNRED_FROM_OVERSEAS", "wording": "The shipment has been returned from overseas.", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The code is spelled so. On its way back: the sender's receipt has a code of its own."},
     {"code": "SHIPMENT_HOLD_AT_POINT_OF_DELIVERY", "wording": "The shipment is on hold at point of delivery.", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a hold."},
     {"code": "SHIPMERNT_RETURNED_TO_SENDER", "wording": "The shipment has been returned to sender.", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The code is spelled so."},
     {"code": "SHIPMENT_DAMAGED", "wording": "The shipment was damaged.", "stage": "exception", "language": "en", "confirmedBy": "bundle"},

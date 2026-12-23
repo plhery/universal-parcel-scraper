@@ -4,7 +4,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
-import { yalidineStage } from './status.js';
+import { yalidineScanStage, yalidineStage } from './status.js';
 
 export const PROVIDER = 'Yalidine';
 export const YALIDINE_MAX_BYTES = 1_000_000;
@@ -94,9 +94,7 @@ export function parseYalidine(html: string, raw: string): CarrierResult {
     const key = JSON.stringify([date, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = yalidineStage(description);
-    events.push({ provider_time_text: date, description, ...(location ? { location } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    events.push({ provider_time_text: date, description, ...(location ? { location } : {}), ...yalidineScanStage(description) });
   }
   if (currentBadges !== 1) throw new SchemaError(PROVIDER, 'Yalidine returned no unique current scan');
   // The table is newest first. Sorting a yearless calendar can invert New Year.

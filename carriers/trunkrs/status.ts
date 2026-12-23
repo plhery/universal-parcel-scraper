@@ -22,12 +22,13 @@ const STATES: ReadonlyMap<string, Stage> = new Map([
   ['SHIPMENT_DELIVERED', 'delivered'],
   ['SHIPMENT_DELIVERED_TO_NEIGHBOR', 'delivered'],
   ['SHIPMENT_NOT_DELIVERED', 'failed_attempt'],
-  ['RETURN_SHIPMENT_TO_SENDER', 'returned'],
-  ['RETURN_ASSIGNED_TO_LINEHAUL', 'returned'],
-  ['RETURN_ACCEPTED_BY_DRIVER', 'returned'],
-  ['RETURN_ACCEPTED_BY_TRUNKRS', 'returned'],
-  ['RETURN_ASSIGNED_TO_PICKUP', 'returned'],
-  ['RETURN_ACCEPTED_BY_PICKUP_DRIVER', 'returned'],
+  // The way back to the shop, an exception until the shop has the parcel.
+  ['RETURN_SHIPMENT_TO_SENDER', 'exception'],
+  ['RETURN_ASSIGNED_TO_LINEHAUL', 'exception'],
+  ['RETURN_ACCEPTED_BY_DRIVER', 'exception'],
+  ['RETURN_ACCEPTED_BY_TRUNKRS', 'exception'],
+  ['RETURN_ASSIGNED_TO_PICKUP', 'exception'],
+  ['RETURN_ACCEPTED_BY_PICKUP_DRIVER', 'exception'],
   ['RETURN_ACCEPTED_BY_SENDER', 'returned'],
   ['EXCEPTION_PICKUP_REFUSED_BY_DRIVER', 'exception'],
   ['EXCEPTION_PICKUP_NOT_PICKED_UP', 'exception'],
@@ -115,6 +116,9 @@ export const trunkrsCode = (state: string, reason: string): string => (reason &&
 
 /** Whether a round meant to deliver the parcel and did not, with a visit to the address or without. */
 export const isMissedRound = (code: string | undefined): boolean => /^(?:SHIPMENT_NOT_DELIVERED(?::|$)|SHIPMENT_DELAYED_AFTER_SORTED|EXCEPTION_SHIPMENT_MISS_SORTED$)/.test(code ?? '');
+
+/** Whether a scan's state is a step of the way back to the shop, a hand-over there that failed included. */
+export const isWayBack = (code: string): boolean => /^(?:EXCEPTION_)?RETURN_/.test(code) && code !== 'RETURN_ACCEPTED_BY_SENDER';
 
 /** The words for a scan: the page's for its state, else the code's own, with the reason in brackets. */
 export function trunkrsWords(code: string): string {

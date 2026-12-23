@@ -89,9 +89,10 @@ errors and confirmed answers. An unavailable browser fails fast.
   collection the system marks as failed (`EVFNA`) get no stage: they came before Royal Mail's
   first "Item Received", days before the recipient's delivery. Nor does a collection the courier
   could not make because the parcel was not ready (`EVCNA`).
-- A round that could not deliver to the address it was given (`EVKAI`) is a failed attempt,
-  unless its wording sends the item back to its sender, as a post abroad's "Incorrectly
-  addressed. Returned to sender." does: that scan is the return. The summary can file that
+- A round that could not deliver to the address it was given (`EVKAI`) or to its recipient (`EVKGA`) is
+  a failed attempt, unless its wording sends the item back to its sender, as "Incorrectly
+  addressed. Returned to sender." does: that scan starts the way back, an exception, and the item can
+  still go out again. The summary's later "Returned to sender" is the return. The summary can file that
   round as returned to sender while its words name no return ("Sorry, we couldn't deliver your
   parcel"), and the item then went out on a round again: so repeating that scan, it reads as
   the failed attempt.

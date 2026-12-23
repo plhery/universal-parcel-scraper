@@ -144,7 +144,10 @@ describe('DHL eCommerce Netherlands parser', () => {
       last_status_text: 'Ready to send to the sorting center' });
     expect(back.events!.slice(0, 6).map((event) => [event.stage, event.provider_leg])).toEqual([
       ...uncollected.map(() => ['exception', 'return']), ['ready_for_pickup', undefined]]);
-    expect(at(...uncollected, 'PARCEL_SCANNED_AT_RETURN_HUB')).toMatchObject({ current_stage: 'returned' });
+    // The hub the returns pass through is not the sender yet.
+    expect(at(...uncollected, 'PARCEL_SCANNED_AT_RETURN_HUB')).toMatchObject({ current_stage: 'exception' });
+    expect(at('PARCEL_SCANNED_AT_RETURN_HUB').events![0]).toMatchObject({ stage: 'exception', provider_leg: 'return' });
+    expect(at(...uncollected, 'PARCEL_SCANNED_AT_RETURN_HUB', 'RETURN_DELIVERED_AT_SHIPPER_CALCULATED')).toMatchObject({ current_stage: 'returned' });
     // Collected at the last moment, it is with its recipient after all.
     expect(at('STORAGE_PERIOD_ENDED_AT_PARCELSHOP', 'COLLECTED_AT_PARCELSHOP')).toMatchObject({ current_stage: 'delivered' });
     // The courier bringing back an undelivered parcel or one a sender dropped off has not turned it round.

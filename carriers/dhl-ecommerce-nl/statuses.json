@@ -242,7 +242,7 @@
     {"code": "PARCEL_RELABELED_FOR_RETURN_TO_SHIPPER", "wording": "Relabeled for return to sender", "language": "en", "stage": "exception", "confirmedBy": "live"},
     {"code": "PARCEL_RESORTED_AT_HUB", "wording": "Resorted at the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "PARCEL_RETURNED_FROM_ROUTE", "wording": "Returned from the route of the courier", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"code": "PARCEL_SCANNED_AT_RETURN_HUB", "wording": "Returned to sender", "language": "en", "stage": "returned", "confirmedBy": "live"},
+    {"code": "PARCEL_SCANNED_AT_RETURN_HUB", "wording": "Returned to sender", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "At the hub the returns pass through: the sender's receipt has codes of its own."},
     {"code": "PARCEL_SCANNED_FOR_COLLECTION_AT_ACCESSPOINT_BY_COURIER", "wording": "Picked up at DHL ServicePoint by the courier", "language": "en", "stage": "registered", "confirmedBy": "bundle"},
     {"code": "PARCEL_SCANNED_FOR_COLLECTION_AT_PARCELSHOP_BY_COURIER", "wording": "Pickup order scanned at DHL ServicePoint by the courier", "language": "en", "stage": "registered", "confirmedBy": "bundle"},
     {"code": "PARCEL_SCANNED_FOR_COLLECTION_AT_PARCELSTATION_BY_COURIER", "wording": "Pickup order scanned at DHL Locker by the courier", "language": "en", "stage": "registered", "confirmedBy": "bundle"},

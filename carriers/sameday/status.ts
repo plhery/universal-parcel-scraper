@@ -14,7 +14,7 @@ const STATES: Readonly<Record<string, Stage>> = {
   '5': 'delivered', // PARCELS_DELIVERED
   '6': 'exception', // EXPIRED_CANCELLED: storage expired, or refused
   '7': 'in_transit', // TRANSIT
-  '8': 'returned', // SUCCESSFULLY_RETURNED
+  '8': 'returned', // SUCCESSFULLY_RETURNED, but for ANNOUNCED_STATUS
   '10': 'failed_attempt', // DELIVERY_FAILED
   '11': 'exception', // SENDER_CANCELLED
   '13': 'exception', // PICKED_UP_RETURN, from the recipient
@@ -49,6 +49,8 @@ export const POSTPONED = '12';
 // refusal by the recipient.
 const RETURNED_STATUS = '46';
 const REFUSED_STATUS = '74';
+// "The parcel will be returned as requested", filed under the completed return's state (8) before the return leg starts.
+const ANNOUNCED_STATUS = '35';
 // The sender's parcel handed in at a pickup point for a courier to take to the
 // warehouse: filed under the order's state (1), but Sameday holds the parcel.
 const HANDED_IN_STATUS = '147';
@@ -64,7 +66,7 @@ const HANDED_IN_STATUS = '147';
  */
 export function samedayStage(state: string, status: string, inReturn: boolean, wording: string, stateWording: string): ClassifiedWording | null {
   if (status === RETURNED_STATUS) return { stage: 'returned', source: 'carrier_map' };
-  if (status === REFUSED_STATUS) return { stage: 'exception', source: 'carrier_map' };
+  if (status === REFUSED_STATUS || (state === '8' && status === ANNOUNCED_STATUS)) return { stage: 'exception', source: 'carrier_map' };
   if (status === HANDED_IN_STATUS) return { stage: inReturn ? 'exception' : 'accepted', source: 'carrier_map' };
   if (INSTRUCTIONS.has(state)) return null;
   const mapped = Object.hasOwn(STATES, state) ? STATES[state]! : undefined;
@@ -92,7 +94,7 @@ export const statusMap: CarrierStatusMap = {
     if (!match) return undefined;
     const [, state, status] = match;
     if (status === RETURNED_STATUS) return 'returned';
-    if (status === REFUSED_STATUS) return 'exception';
+    if (status === REFUSED_STATUS || (state === '8' && status === ANNOUNCED_STATUS)) return 'exception';
     if (status === HANDED_IN_STATUS) return undefined;
     const mapped = Object.hasOwn(STATES, state!) ? STATES[state!] : undefined;
     return mapped && returnLegStage(mapped) === mapped ? mapped : undefined;

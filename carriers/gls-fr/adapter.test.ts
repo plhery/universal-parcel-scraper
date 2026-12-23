@@ -15,6 +15,7 @@ import {
   normalizeGLSFranceTrackingNumber,
   parseGLSFranceTrackingResponse,
 } from './adapter.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { glsFranceStatus } from './status.js';
 
 const TRACKING_NUMBER = '00AB12CD';
@@ -309,6 +310,18 @@ describe('GLS France response normalization', () => {
     expect(result.events!.filter((event) => event.provider_code !== 'CON').map((event) => [event.provider_code, event.stage])).toEqual([
       ['REC', 'in_transit'], ['TRV', 'out_for_delivery'], ['REC', 'in_transit'], ['EXP', 'in_transit'], ['REC', 'accepted'],
     ]);
+  });
+
+  it('reads a parcel going back as an exception until its sender has it', () => {
+    const back = (code: string) => {
+      const fixture = deliveredFixture();
+      fixture.colis.statutColis = code;
+      fixture.evenements = [fixture.evenements[0]!, ...['RET', code].map((statutEvenement, index) => (
+        { datereference: `2026-08-${29 + index} 08:00:00.0`, statutEvenement, typeEvenement: statutEvenement, codelieuEvenement: DEPOT_CODE }))];
+      return withReturnStates(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER));
+    };
+    expect(back('RET')).toMatchObject({ status: 'exception', events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'exception', return_state: 'under_way' }, {}] });
+    expect(back('LIR')).toMatchObject({ status: 'exception', events: [{ stage: 'returned' }, { stage: 'exception', return_state: 'under_way' }, {}] });
   });
 
   it('keeps scans of one instant in the carrier\'s order', () => {

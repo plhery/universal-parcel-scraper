@@ -32,6 +32,7 @@ lookup Elite's tracking page makes while it renders.
 - "Picked Up" accepts the parcel only when nothing moved it before. A parcel from abroad is
   picked up again from customs and between hubs, which is in transit. "Returned To Facility"
   comes between delivery runs that did not deliver, so it is in transit too.
+- From "Return Initiated" on, what moves is the way back, an exception until "Return Delivered".
 - An event's location is its region and country. A region given as a subdivision code, the
   area within it and the coordinates are not kept.
 - The destination names the recipient's area and region, which become `receiver_address`, and the

@@ -51,6 +51,16 @@ describe('Yalidine guest history parser', () => {
     expect(parseYalidine(html, NUMBER).events?.[1]?.stage).toBe('out_for_delivery');
   });
 
+  it('reads the way back as an exception until the seller has the parcel', () => {
+    const newest = (status: string) => parseYalidine(modify($ => { $('tbody tr').first().children('td').eq(1).html(`${status} <span>Actuel</span>`); }), NUMBER);
+    for (const status of ['Retour vers centre', 'Retourné au centre', 'Retour transfert', 'Retour groupé', 'Retour à retirer', 'Retour vers vendeur']) {
+      expect(newest(status), status).toMatchObject({ status: 'exception', current_stage: 'exception' });
+      expect(newest(status).events![0], status).toMatchObject({ stage: 'exception', stage_source: 'carrier_map', return_state: 'under_way' });
+    }
+    expect(newest('Retourné au vendeur')).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    for (const status of ['Retourné au vendeur', 'Bloqué']) expect(newest(status).events![0], status).not.toHaveProperty('return_state');
+  });
+
   it('deduplicates exact scans while retaining distinct wording at the same yearless clock', () => {
     const html = modify($ => { const row = $('tbody tr').eq(2); row.after(row.clone()); row.after(row.clone().find('td').eq(1).text('Centre').end().end()); });
     const result = parseYalidine(html, NUMBER);

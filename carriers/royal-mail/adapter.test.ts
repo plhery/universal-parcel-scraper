@@ -17,6 +17,7 @@ import { fetchRoyalMailInBrowser } from './browser.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { royalMailScanStage, royalMailStage, royalMailStatus, statusMap } from './status.js';
 import { classifyEvent } from '../../providers/shared/result.js';
 
@@ -359,10 +360,21 @@ describe('Royal Mail structured response', () => {
     } }, IN_TRANSIT_NUMBER);
     // The item went out on a round again the next working day.
     expect(undelivered('Sorry, we couldn\'t deliver your parcel')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
-    // A summary or a scan that says the item goes back to its sender is the return.
-    expect(undelivered('Sorry, your parcel is being returned to sender')).toMatchObject({ current_stage: 'returned' });
-    expect(undelivered('Sorry, we couldn\'t deliver your parcel', 'Incorrectly addressed. Returned to sender.'))
-      .toMatchObject({ current_stage: 'returned' });
+    // A summary or a scan that sends the item back to its sender is the return under way, not the sender's yet.
+    const sentBack = undelivered('Sorry, we couldn\'t deliver your parcel', 'Incorrectly addressed. Returned to sender.');
+    expect(sentBack).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(sentBack.events![0]).toMatchObject({ stage: 'exception', stage_source: 'carrier_map' });
+    for (const result of [sentBack, undelivered('Sorry, your parcel is being returned to sender')]) {
+      expect(result).toMatchObject({ current_stage: 'exception' });
+      expect(withReturnStates(result).events![0]).toMatchObject({ return_state: 'under_way' });
+    }
+    // The summary's own later word is the return.
+    const back = parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'Returned to sender', statusDescription: 'Returned to sender', lastEventDateTime: '2026-01-20T12:26:00Z' },
+      events: [{ eventCode: 'EVKAI', eventName: 'Incorrectly addressed. Returned to sender.', eventDateTime: '2026-01-14T12:26:00Z', locationName: 'Example DO' }],
+    } }, IN_TRANSIT_NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
   });
 
   it('places a customs release and the redelivery after a missed delivery by their codes', () => {
@@ -402,8 +414,11 @@ describe('Royal Mail structured response', () => {
     expect(royalMailScanStage('EVNSR', 'Item Prepared for Redelivery')).toBe('in_transit');
     // A round that could not deliver to the address it was given, before the item waits for collection.
     expect(statusMap.stage('EVKAI', 'couldn\'t deliver your parcel due to incorrect address')).toBe('failed_attempt');
-    // A post abroad returning the item under that code.
-    expect(statusMap.stage('EVKAI', 'incorrectly addressed. returned to sender.')).toBe('returned');
+    // The same round sending the item back, as for a recipient not known there.
+    expect(statusMap.stage('EVKAI', 'incorrectly addressed. returned to sender.')).toBe('exception');
+    expect(statusMap.stage('EVKGA', 'recipient not at address. returned to sender.')).toBe('exception');
+    expect(royalMailStage('Item returning to sender')).toBe('exception');
+    expect(royalMailStage('Item returned to sender')).toBe('returned');
   });
 
   it('reads a Customer Service Point’s collection as the delivery when the summary calls the item collected on it', () => {

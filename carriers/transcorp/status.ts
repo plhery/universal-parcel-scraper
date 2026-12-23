@@ -114,13 +114,14 @@ const TYPES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['CONSIGNEE_ADDRESS_INVALID', 'failed_attempt'],
   ['CONSIGNEE_CONTACT_INVALID', 'failed_attempt'],
   ['DELIVERY_RESCHEDULE_REQUESTED', 'failed_attempt'],
-  ['RETURN_REQUESTED', 'returned'],
-  ['RETURN_INITIATED', 'returned'],
-  ['EN_ROUTE_TO_RETURN_PICKUP_LOCATION', 'returned'],
-  ['RETURN_PICKED_UP', 'returned'],
-  ['RETURN_DELIVERY_SCHEDULED', 'returned'],
-  ['OUT_FOR_RETURN_DELIVERY', 'returned'],
-  ['PARTIAL_RETURN_DELIVERED', 'returned'],
+  ['RETURN_REQUESTED', 'exception'], // Asked for: nothing goes back yet.
+  // The way back, an exception until the shipper has the shipment.
+  ['RETURN_INITIATED', 'exception'],
+  ['EN_ROUTE_TO_RETURN_PICKUP_LOCATION', 'exception'],
+  ['RETURN_PICKED_UP', 'exception'],
+  ['RETURN_DELIVERY_SCHEDULED', 'exception'],
+  ['OUT_FOR_RETURN_DELIVERY', 'exception'],
+  ['PARTIAL_RETURN_DELIVERED', 'exception'], // Some pieces are back with the shipper.
   ['RETURN_DELIVERED', 'returned'], // The return reached the shipper.
   ['ON_HOLD', 'exception'],
   ['DELAYED', 'exception'],
@@ -131,6 +132,10 @@ const TYPES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['PICKUP_CANCELED', 'exception'],
   ['CANCELED', 'exception'],
 ]);
+
+/** The event types of the way back to the shipper: what moves after the first of them moves back. */
+export const WAY_BACK: ReadonlySet<string> = new Set(['RETURN_INITIATED', 'EN_ROUTE_TO_RETURN_PICKUP_LOCATION', 'RETURN_PICKED_UP',
+  'RETURN_DELIVERY_SCHEDULED', 'OUT_FOR_RETURN_DELIVERY', 'PARTIAL_RETURN_DELIVERED']);
 
 /** A courier collected the parcel: its first acceptance, or a later leg. */
 export const PICKED_UP = 'PICKED_UP';

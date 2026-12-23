@@ -107,7 +107,7 @@
       "language": "en",
       "stage": "returned",
       "confirmedBy": "bundle",
-      "note": "State SUCCESSFULLY_RETURNED in the official app. Status 46, a completed return, is returned under any state."
+      "note": "State SUCCESSFULLY_RETURNED in the official app. Status 46, a completed return, is returned under any state; status 35 only announces the return, an exception."
     },
     {
       "code": "9",

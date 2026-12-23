@@ -178,6 +178,19 @@ describe('Trunkrs shipments', () => {
     }
   });
 
+  it('reads the way back as an exception until the shop has the parcel', () => {
+    for (const state of ['RETURN_SHIPMENT_TO_SENDER', 'RETURN_ASSIGNED_TO_LINEHAUL', 'RETURN_ACCEPTED_BY_PICKUP_DRIVER', 'EXCEPTION_RETURN_NOT_ACCEPTED_BY_SENDER']) {
+      const back = later(state);
+      expect(back, state).toMatchObject({ status: 'exception', current_stage: 'exception' });
+      expect(back.events![0], state).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+      expect(back.events![1], state).not.toHaveProperty('return_state');
+    }
+    const arrived = later('RETURN_ACCEPTED_BY_SENDER');
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events![0]).not.toHaveProperty('return_state');
+    expect(later('EXCEPTION_SHIPMENT_LOST').events![0]).not.toHaveProperty('return_state');
+  });
+
   it('stages a parcel that was not delivered by its reason', () => {
     expect(later('SHIPMENT_NOT_DELIVERED', 'BUSINESS_CLOSED')).toMatchObject({ current_stage: 'failed_attempt',
       last_status_text: 'Shipment was not delivered (the business address was closed)' });

@@ -29,7 +29,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['COMPLETE', 'delivered'],
   ['PARTIALLY', 'delivered'], // Partly delivered: the recipient kept part of the order.
   ['CANCELED', 'exception'], // Not delivered: cancelled, or to go back to the sender.
-  ['RETURNING', 'returned'], // On its way back to the sender.
+  ['RETURNING', 'exception'], // To go back to the sender, who has it once it is RETURNED.
   ['RETURNED', 'returned'],
   ['LOST', 'exception'],
 ]);

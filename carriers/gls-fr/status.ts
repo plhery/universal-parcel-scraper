@@ -52,7 +52,7 @@ export const GLS_FRANCE_STATUSES = new Map<string, GLSFranceStatusMetadata>([
   ['NLI', { status: 'exception', stage: 'failed_attempt', description: 'Delivery attempt unsuccessful' }],
   ['NLK', { status: 'exception', stage: 'failed_attempt', description: 'Locker delivery unsuccessful' }],
   ['NLP', { status: 'exception', stage: 'failed_attempt', description: 'ParcelShop delivery unsuccessful' }],
-  ['RET', { status: 'exception', stage: 'returned', description: 'Returning to sender' }],
+  ['RET', { status: 'exception', stage: 'exception', description: 'Returning to sender' }], // Returned once the sender has it: LIR.
   ['PBA', { status: 'exception', stage: 'failed_attempt', description: 'Parcel delivery issue' }],
   ['SIN', { status: 'exception', stage: 'exception', description: 'Shipment incident' }],
   ['LIP', { status: 'out_for_delivery', stage: 'ready_for_pickup', description: 'Ready for pickup at GLS ParcelShop' }],

@@ -27,12 +27,12 @@
     {"wording": "Tentative échouée", "stage": "failed_attempt", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
     {"wording": "Livré", "stage": "delivered", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
     {"wording": "Echèc livraison", "stage": "failed_attempt", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub. Delivery failed for good; return statuses follow. The accent is Yalidine's."},
-    {"wording": "Retour vers centre", "stage": "returned", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
-    {"wording": "Retourné au centre", "stage": "returned", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
-    {"wording": "Retour transfert", "stage": "returned", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
-    {"wording": "Retour groupé", "stage": "returned", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
-    {"wording": "Retour à retirer", "stage": "returned", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub. The return waits for the sender to collect it."},
-    {"wording": "Retour vers vendeur", "stage": "returned", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
+    {"wording": "Retour vers centre", "stage": "exception", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
+    {"wording": "Retourné au centre", "stage": "exception", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
+    {"wording": "Retour transfert", "stage": "exception", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
+    {"wording": "Retour groupé", "stage": "exception", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
+    {"wording": "Retour à retirer", "stage": "exception", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub. The return waits for the sender to collect it."},
+    {"wording": "Retour vers vendeur", "stage": "exception", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
     {"wording": "Retourné au vendeur", "stage": "returned", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub."},
     {"wording": "Echange échoué", "stage": "exception", "language": "fr", "confirmedBy": "source", "note": "Status value listed in Yalidine's API documentation, as copied to GitHub. An exchange delivery failed."}
   ]

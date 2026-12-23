@@ -81,7 +81,10 @@ describe('Exline tracking adapter', () => {
   it('takes the order’s current status over the scans, and the newest staged scan when the status moves nothing', () => {
     // An operator's correction can leave the current status behind a later scan.
     const corrected = parseExline(edited('delivered', (order) => { order.status = { code: 'RETURNING', name: null, title: 'Планируется возврат' }; }), DELIVERED);
-    expect(corrected).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Доставлен' });
+    expect(corrected).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'Доставлен' });
+    // The sender has it once it is returned.
+    expect(parseExline(edited('delivered', (order) => { order.status = { code: 'RETURNED', name: null, title: 'Возвращен' }; }), DELIVERED))
+      .toMatchObject({ status: 'exception', current_stage: 'returned' });
     const counted = parseExline(edited('in-transit', (order) => { order.status = { code: 'INVENTORY', name: null, title: 'Инвентаризация' }; }), IN_TRANSIT);
     expect(counted).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
     // A status without wording shows its code, as the page does; one with a name shows that.

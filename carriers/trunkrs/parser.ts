@@ -8,7 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isMissedRound, trunkrsCode, trunkrsStage, trunkrsWords } from './status.js';
+import { isMissedRound, isWayBack, trunkrsCode, trunkrsStage, trunkrsWords } from './status.js';
 
 export const PROVIDER = 'Trunkrs';
 // A shipment out for delivery, with its driver's route, is a few kilobytes.
@@ -143,7 +143,7 @@ export function parseTrunkrs(payload: unknown, raw: string): CarrierResult {
     // Where the neighbour who took the parcel lives, which the page shows with their name.
     const where = scan.code === 'SHIPMENT_DELIVERED_TO_NEIGHBOR' && nextDoor ? ` (${nextDoor})` : '';
     return { time: scan.iso, description: `${trunkrsWords(scan.code)}${where}`, provider_code: scan.code,
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}), ...(isWayBack(scan.code) ? { return_state: 'under_way' as const } : {}) };
   });
   // The page goes by the current state; one that only changes the delivery leaves the parcel where its last scan put it.
   const shown = events[current ? scans.indexOf(current) : 0]!;

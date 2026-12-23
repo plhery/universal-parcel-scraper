@@ -4,10 +4,11 @@ import {
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { transcorpLabel, transcorpStage } from './status.js';
+import { transcorpLabel, transcorpStage, WAY_BACK } from './status.js';
 
 export const PROVIDER = 'Transcorp';
 // A delivered parcel's reply is under 50 kilobytes.
@@ -167,9 +168,15 @@ function history(rows: unknown[]): CarrierEvent[] {
   const oldestFirst = rows.map((row, index) => projectScan(row, index))
     .sort((left, right) => left.at - right.at || right.index - left.index);
   let moved = false;
+  let back = false;
   for (const scan of oldestFirst) {
     const staged = transcorpStage(scan.code, moved);
     if (staged) Object.assign(scan.event, { stage: staged.stage, stage_source: staged.source });
+    // What moves after the way back started moves back. A delivery keeps its stage: the return's has a type of its own.
+    if (WAY_BACK.has(scan.code)) {
+      back = true;
+      scan.event.return_state = 'under_way';
+    } else if (back && staged && staged.stage !== 'delivered') Object.assign(scan.event, onReturnLeg(staged.stage));
     if (staged && staged.stage !== 'registered' && staged.stage !== 'pending') moved = true;
   }
   return oldestFirst.reverse().map((scan) => scan.event);

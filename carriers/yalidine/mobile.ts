@@ -6,7 +6,7 @@ import { languageStageStatus } from '../../core/status/index.js';
 import { decodeText, fetchBounded } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { normalizeYalidineNumber, PROVIDER, YALIDINE_MAX_BYTES, yalidineRequestNumber } from './parser.js';
-import { yalidineStage } from './status.js';
+import { yalidineScanStage, yalidineStage } from './status.js';
 
 export const YALIDINE_MOBILE = 'https://yalidine.app/app/api/parcel-statut.php';
 const matches = (value: unknown, number: string) => typeof value === 'string' && value.length <= 64 && normalizeTrackingNumber(value) === number;
@@ -31,10 +31,9 @@ export function parseYalidineMobile(payload: unknown, raw: string): CarrierResul
     if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(timestamp)) throw new SchemaError(PROVIDER, 'Yalidine returned an invalid mobile scan clock');
     const parsed = DateTime.fromFormat(timestamp, 'yyyy-MM-dd HH:mm:ss', { zone: 'UTC' });
     if (!parsed.isValid || parsed.toFormat('yyyy-MM-dd HH:mm:ss') !== timestamp) throw new SchemaError(PROVIDER, 'Yalidine returned an invalid mobile scan clock');
-    const description = text(row.status, true), staged = yalidineStage(description);
+    const description = text(row.status, true);
     const location = [...new Set([text(row.centre), text(row.commune), text(row.wilaya)].filter(Boolean))].join(', ');
-    return { local_time: timestamp.replace(' ', 'T'), description, ...(location ? { location } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    return { local_time: timestamp.replace(' ', 'T'), description, ...(location ? { location } : {}), ...yalidineScanStage(description) };
   });
   // The native app keeps the server's newest-first sequence.
   const latest = events[0]!, current = yalidineStage(latest.description);
