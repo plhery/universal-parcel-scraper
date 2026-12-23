@@ -54,7 +54,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   clocks, as [JRT's](../jrt/README.md) tracker does: a station GOFO dates on its zone takes that
   zone and the label Pacific time ([GOFO](../gofo/README.md)). A row at another US town and state
   keeps its wall clock, which the state dates. Read on Beijing time, an Illinois hub scan came 14
-  hours early.
+  hours early. On a record whose rows name GOFO, its scan at a station without the state takes the
+  station's zone, and one without a place the zone of the GOFO scan the tracker wrote in the same second.
 - Nor are the rows of the couriers in Europe: GOFO France's data row ("Your package is being prepared by
   the sender …") and its scans at a French town are on Paris time, and DPD's rows from its hand-over on
   the destination's clock. Royal Mail's scans under `GB` and La Poste's sentences are on theirs

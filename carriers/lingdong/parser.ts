@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { dateHualeiGofoRows, isHualeiUpsRow, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
+import { dateHualeiGofoRows, hualeiGofoStationClock, isHualeiUpsRow, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import { dateHualeiDpdRows, hualeiBritishClock, hualeiColissimoClock, hualeiGofoFranceClock, isHualeiDpdScan } from '../gzyl/europe-rows.js';
 import { HUALEI_ZONE, hualeiDpdRow, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { uspsScanZone } from '../usps/clock.js';
@@ -85,7 +85,7 @@ export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER,
   english: (_code, _wording, shown) => lingdongShown(shown), repeats: repeatsLingdongRow, ownNumber: /^SZLD\d{10}$/,
   rowBrand: hualeiDpdRow,
   clock: (row, rows) => hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())
-    && (isHualeiUsPartnerRow(row.content, row.location) || isHualeiUpsRow(row.content) || UPS_TOWN.test(row.location.trim()))) ? 'wall' : 'platform'),
+    && (isHualeiUsPartnerRow(row.content, row.location) || isHualeiUpsRow(row.content) || UPS_TOWN.test(row.location.trim()))) ? 'wall' : hualeiGofoStationClock(row, rows) ?? 'platform'),
   notice: (_code, wording) => isLingdongFlightBooked(wording) || isLingdongArrivalForecast(wording) };
 
 /** The track interface's reply, or null when it holds no row for the number. */

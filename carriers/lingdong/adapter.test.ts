@@ -205,6 +205,29 @@ describe('Lingdong International tracking adapter', () => {
     expect(result.last_update).toBe('2026-03-06T05:12:40-06:00');
   });
 
+  it('reads GOFO’s scans at a station without its state, or without a place, on the station’s clock', () => {
+    const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, place: string, clock: string, written: string) =>
+      ({ ...details[0]!, track_content: content, track_kind: '', track_location: place, track_date: clock, track_createdate: written });
+    const plain = details[0]!;
+    const read = (...rows: Array<Record<string, string>>) => {
+      details.splice(0, details.length, ...rows, plain);
+      return parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-09T00:00:00Z'))!.events!.slice(0, rows.length).map(({ time, time_zone }) => [time, time_zone]);
+    };
+    expect(read(
+      row('In Transit to Next Facility', 'Vernon', '2026-03-07 08:03:56', '2026-03-08 21:57:14'),
+      row('Departed GOFO Regional Hub', 'Melrose Park', '2026-03-06 10:23:47', '2026-03-08 21:57:14'),
+      row('Loaded on Vehicle', '', '2026-03-06 10:18:46', '2026-03-08 21:57:14'))).toEqual([
+      ['2026-03-07T08:03:56-08:00', 'America/Los_Angeles'], ['2026-03-06T10:23:47-06:00', 'America/Chicago'], ['2026-03-06T10:18:46-06:00', 'America/Chicago']]);
+    // USPS writes some of the same words, on Beijing time: a record that never names GOFO stays on it.
+    expect(read(row('In Transit to Next Facility', 'Vernon', '2026-03-07 08:03:56', '2026-03-08 21:57:14'))).toEqual([['2026-03-07T08:03:56+08:00', undefined]]);
+    // Written with no other scan of GOFO's, a row without a place says nothing of its clock.
+    expect(read(
+      row('Loaded on Vehicle', '', '2026-03-07 10:18:46', '2026-03-08 22:57:14'),
+      row('Departed GOFO Regional Hub', 'Melrose Park', '2026-03-06 10:23:47', '2026-03-08 21:57:14'))[0]).toEqual(['2026-03-07T10:18:46+08:00', undefined]);
+  });
+
   it('reads GOFO France’s, DPD’s, Royal Mail’s and La Poste’s rows on their clocks', () => {
     const read = (country: string, ...rows: [string, string, string][]) => {
       const payload = structuredClone(fixture('track')) as Array<{ data: Array<Record<string, unknown> & { trackDetails: Array<Record<string, string>> }> }>;

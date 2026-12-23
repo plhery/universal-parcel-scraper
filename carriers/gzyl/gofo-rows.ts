@@ -36,6 +36,22 @@ export function hualeiGofoClock({ clock, content, location, written }: HualeiRow
   return zone ? { zone, basis: 'carrier' } : null;
 }
 
+// A record one of whose rows names GOFO is on GOFO's line: USPS writes some of the same words.
+const NAMES_GOFO = /\bGOFO\b/i;
+
+/**
+ * GOFO's clock for a row a tracker copies from it at a station without its state, or without a place, on a record
+ * whose rows name GOFO: the station's, or that of GOFO's scan nearest in time that the tracker wrote in the same second.
+ */
+export function hualeiGofoStationClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
+  if (!rows.some(({ content }) => NAMES_GOFO.test(content))) return null;
+  if (row.location.trim() || !row.written || !GOFO_WORDING.test(row.content.trim())) return hualeiGofoClock(row);
+  const apart = (other: HualeiRow) => Math.abs(digits(other.clock) - digits(row.clock));
+  const [beside] = rows.filter((other) => other.written === row.written && other.location.trim() && hualeiGofoClock(other))
+    .sort((left, right) => apart(left) - apart(right));
+  return beside ? hualeiGofoClock({ ...beside, clock: row.clock }) : null;
+}
+
 // The platform's stamps, on Beijing's clock, and a row's clock, as the track interface writes them.
 const HUALEI_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 const digits = (clock: string | undefined): number => {
