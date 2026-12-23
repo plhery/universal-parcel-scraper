@@ -152,7 +152,7 @@ describe('iMile HTTP adapter', () => {
       shipment.trackInfos[3]!.trackStage = null;
     }), IN_TRANSIT);
     expect(received.events![3]).toMatchObject({ description: 'Origin port warehouse receive', stage: 'in_transit' });
-    // The last-mile number names no courier, so there is no hand-off.
+    // This last-mile number has no carrier's shape, so there is no hand-off.
     expect(JSON.stringify(result)).not.toMatch(/SAMPLELM|delivery_tracking_number|Sample Origin Center"?,"dispatch/);
   });
 
@@ -363,6 +363,17 @@ describe('iMile HTTP adapter', () => {
     expect(handed('KW9999999999901BR', 'Sample Vendor')).not.toHaveProperty('delivery_carrier');
     // A centre named apart from the scan's place heads the stored wording.
     expect(statusMap.stage('2060', 'CDC-RJ: Loading completed.LM vendor:安骏快递')).toBe('in_transit');
+  });
+
+  it('hands the parcel to the one carrier its last-mile number belongs to', () => {
+    const onward = (lmWaybillNo: unknown) => parseImile(changed('in-transit', (shipment) => { (shipment as Row).lmWaybillNo = lmWaybillNo; }), IN_TRANSIT);
+    expect(detectCarrierMatch('00340434509999999994').confidence).toBe('high');
+    expect(onward('00340434509999999994')).toMatchObject({ delivery_carrier: 'dhl', delivery_tracking_number: '00340434509999999994' });
+    // A shape several carriers share, iMile's own waybill or no number hands nothing on.
+    for (const number of ['123456789012', IN_TRANSIT, '', null]) {
+      expect(onward(number), String(number)).not.toHaveProperty('delivery_carrier');
+      expect(onward(number), String(number)).not.toHaveProperty('delivery_tracking_number');
+    }
   });
 
   it('keeps the wall clocks of a country with several zones or none named', () => {

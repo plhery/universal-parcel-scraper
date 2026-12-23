@@ -206,14 +206,19 @@ function markReturnLeg(events: CarrierEvent[], starts: ReadonlySet<CarrierEvent>
 
 /**
  * The carrier iMile handed the parcel to for the last mile, as its hand-over scan names it, with the number asked when
- * it is one of that carrier's own: a Brazilian parcel's partner reference is iMile's and Anjun Express's alike.
+ * it is one of that carrier's own: a Brazilian parcel's partner reference is iMile's and Anjun Express's alike. Without
+ * such a scan, the last-mile number (`onward`) names its carrier when its shape is that carrier's alone.
  */
-function lastMile(events: readonly CarrierEvent[], number: string): { delivery_carrier?: string; delivery_tracking_number?: string } {
+function lastMile(events: readonly CarrierEvent[], number: string, onward: string): { delivery_carrier?: string; delivery_tracking_number?: string } {
   const vendor = events.map(({ description }) => imileVendor(description ?? '')).find(Boolean);
   const carrier = vendor ? carrierIdFromPartner(vendor) : null;
-  if (!carrier || carrier === 'imile') return {};
-  return { delivery_carrier: carrier,
-    ...((detectCarrierMatch(number).candidates as string[]).includes(carrier) ? { delivery_tracking_number: number } : {}) };
+  if (carrier && carrier !== 'imile') {
+    return { delivery_carrier: carrier,
+      ...((detectCarrierMatch(number).candidates as string[]).includes(carrier) ? { delivery_tracking_number: number } : {}) };
+  }
+  const match = vendor || !onward ? null : detectCarrierMatch(onward);
+  return match?.confidence === 'high' && match.carrier !== 'unknown' && match.carrier !== 'imile'
+    ? { delivery_carrier: match.carrier, delivery_tracking_number: onward } : {};
 }
 
 /**
@@ -279,7 +284,7 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
     ...summary,
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(resolved ? { canonical_tracking_number: answered } : {}),
-    ...lastMile(newestFirst, number),
+    ...lastMile(newestFirst, number, normalizeTrackingNumber(text(shipment, 'lmWaybillNo', 64)).toUpperCase()),
     expected_delivery: summary.current_stage === 'delivered' || summary.current_stage === 'returned' ? null : scheduledDay(placed),
     ...(country ? { destination_country: country } : {}),
     events: placed.slice(0, MAX_EVENTS),
