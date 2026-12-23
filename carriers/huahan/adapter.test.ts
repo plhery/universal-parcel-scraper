@@ -399,6 +399,40 @@ describe('HuaHan guest tracking', () => {
     expect(events[3]).toMatchObject({ stage: 'registered' });
   });
 
+  it.each([['CA', 'Electronic information submitted by shipper', '-05:00', 'America/Toronto'],
+    ['PL', 'Electronic item data received', '+01:00', 'Europe/Warsaw']])(
+    "reads the %s post's record of the sender's data on the post's clock", (country, notice, offset, zone) => {
+      const relayed = fixture();
+      Object.assign(relayed.data[0]!, { Status: 'Departed from origin facility', Local_Carrier: '', Local_Number: '', Country_code: country });
+      relayed.data[0]!.Detail = [
+        { Occur_date: '2026-01-04 11:20:00', Status: 'DF', Comment: 'Departed from origin facility', track_area: 'SHENZHEN' },
+        { Occur_date: '2026-01-03 08:14:00', Status: '', Comment: notice, track_area: '' },
+        { Occur_date: '2026-01-03 14:05:30', Status: 'AF', Comment: 'Arrived at origin facility', track_area: 'SHENZHEN' },
+      ];
+      const events = parseHuahan(relayed, NUMBER).events!;
+      expect(events.map((event) => event.time ?? null)).toEqual([null, `2026-01-03T08:14:00${offset}`, null]);
+      expect(events[1]).toMatchObject({ local_time: '2026-01-03T08:14:00', time_zone: zone, time_zone_basis: 'carrier', stage: 'registered' });
+    });
+
+  it("reads Posta Romana's arrival from abroad, which Landmark Global takes for UTC, at the post's own digits", () => {
+    const relayed = fixture();
+    Object.assign(relayed.data[0]!, { Status: 'In transit', Local_Carrier: '', Local_Number: '', Country_code: 'RO' });
+    relayed.data[0]!.Detail = [
+      { Occur_date: '2026-01-09 05:10:00', Status: '', Comment: 'Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days.', track_area: '' },
+      { Occur_date: '2026-01-07 14:20:00', Status: '', Comment: 'Arrival from abroad', track_area: 'Romania' },
+      { Occur_date: '2026-01-05 09:30:00', Status: 'IA', Comment: 'Departure to country of destination', track_area: 'Belgium' },
+      { Occur_date: '2026-01-04 21:15:00', Status: 'CB', Comment: 'Outgoing scan at facility', track_area: 'Sample Depot' },
+      { Occur_date: '2026-01-04 18:25:38', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
+    ];
+    const times = (country: string) => {
+      relayed.data[0]!.Country_code = country;
+      return parseHuahan(relayed, NUMBER).events!.slice(0, 3).map((event) => event.time);
+    };
+    // 14:20 in Chicago is 20:20 UTC, Posta Romana's 20:20 in Bucharest. The rows around it are at the post's instants.
+    expect(times('RO')).toEqual(['2026-01-09T05:10:00-06:00', '2026-01-07T20:20:00+02:00', '2026-01-05T09:30:00-06:00']);
+    expect(times('BE')[1]).toBe('2026-01-07T14:20:00-06:00');
+  });
+
   it('reads the flight, clearance and destination milestones by their codes', () => {
     const journey = fixture();
     journey.data[0]!.Detail = [

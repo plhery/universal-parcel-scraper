@@ -9,7 +9,7 @@ import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { withoutOwnPlace } from '../../providers/shared/result.js';
-import { HUAHAN_ZONE, huahanBeijingArrival, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest } from './clock.js';
+import { HUAHAN_ZONE, huahanBeijingArrival, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, landmarkManifest, landmarkRomanianArrival } from './clock.js';
 import { huahanNotice, huahanStage } from './status.js';
 
 export const PROVIDER = 'HuaHan Logistics';
@@ -197,6 +197,11 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
       return time ? { local_time, time, ...event, time_zone: partner, time_zone_basis: 'carrier' } : { local_time, ...event };
     }
     const zone = zones[index];
+    const arrival = landmark && zone && local_time ? landmarkRomanianArrival(event.description!, local_time, country ?? null) : null;
+    if (arrival) {
+      const time = isoTime(arrival, 'Europe/Bucharest')?.iso;
+      return { local_time: arrival, ...(time ? { time } : {}), ...event, time_zone: 'Europe/Bucharest', time_zone_basis: 'carrier' };
+    }
     const time = zone ? isoTime(local_time, zone)?.iso : undefined;
     if (!time) return { local_time, ...event };
     return landmark ? { local_time, time, ...event, time_zone: zone!, time_zone_basis: 'carrier' } : { time, ...event };

@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { countryCode, countryTimeZone } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 
@@ -15,6 +15,16 @@ const LANDMARK_ZONE = 'America/Chicago';
 const LANDMARK_OWN = new Set(['shipment data uploaded', 'incoming scan at facility', 'outgoing scan at facility']);
 /** Its record of the sender's data and its processing, relayed without a code before the hand-off. */
 const LANDMARK_MANIFEST = new Set(['shipment data uploaded', 'processed']);
+/**
+ * The wall clock of Posta Romana's arrival of a parcel from abroad in a Landmark relay, `local` being the relay's clock.
+ * Landmark takes the post's digits for UTC before it writes them in Central time, where its other rows are at the post's
+ * instants: read as those, the arrival came two hours after Posta Romana's own. Null for any other row.
+ */
+export function landmarkRomanianArrival(description: string, local: string, destination: string | null): string | null {
+  if (destination !== 'RO' || description.trim().toLowerCase() !== 'arrival from abroad') return null;
+  const read = isoTime(local, LANDMARK_ZONE);
+  return read ? DateTime.fromMillis(read.timestamp, { zone: 'utc' }).toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
+}
 /** The hand-off to the carrier delivering the parcel: code JY, or its wording in a copy without codes. */
 const HANDED_OVER = /^has been given to local carrier$/i;
 
@@ -117,6 +127,15 @@ export const huahanUspsRow = (description: string): boolean => USPS_LABEL.test(d
  */
 const CTT_NOTICE = 'pendiente de recepción en ctt express';
 /**
+ * The delivering post's record of the sender's data, relayed before the hand-off with no place, at the minute the post
+ * gives on its own clock: Canada Post's on Ottawa's and Poczta Polska's on Poland's, where Beijing's put them thirteen and
+ * seven hours early.
+ */
+const POST_NOTICES: Readonly<Record<string, string>> = {
+  'electronic information submitted by shipper': 'America/Toronto',
+  'electronic item data received': 'Europe/Warsaw',
+};
+/**
  * Evri's rows on the line to Britain, relayed without their apostrophes, keep Britain's clock: its notice that it expects
  * the parcel, its gateway's acceptance and its collection. Read on Beijing time, the gateway's acceptance and the
  * collection came eight hours before Evri's own rows of the same steps, which state their offset.
@@ -124,4 +143,4 @@ const CTT_NOTICE = 'pendiente de recepción en ctt express';
 const EVRI_ROW = /^(?:we[’']?re expecting your parcel to arrive with us soon\b|parcel accepted by evri gateway$|we[’']?ve collected your parcel$)/i;
 export const huahanPartnerZone = (description: string): string | null =>
   description.toLowerCase() === CTT_NOTICE ? 'Europe/Madrid' : DHL_PAKET_ROW.test(description) ? DHL_PAKET_ZONE
-    : EVRI_ROW.test(description.trim()) ? 'Europe/London' : null;
+    : EVRI_ROW.test(description.trim()) ? 'Europe/London' : POST_NOTICES[description.trim().toLowerCase()] ?? null;

@@ -46,7 +46,8 @@ to the destination carrier's scans.
   HuaHan relays it so: when the reply holds Landmark's own words (`Shipment Data Uploaded`,
   its depot's incoming and outgoing scans), the scans after the hand-off and Landmark's
   uncoded record of the sender's data and its processing are read on Chicago's clock. Read
-  so, they fall at the instants bpost and Posta Romana give the same steps. Both name
+  so, they fall at the instants bpost and Posta Romana give the same steps, but for Posta Romana's
+  `Arrival from abroad`, whose digits Landmark takes for UTC first. The record and the processing name
   Landmark's office, not a place the parcel has been, so they keep no place, and the
   processing is a notice on the stage of the record before it. HuaHan's own scans stay
   local times, but for its record of the flight's arrival (`LD`, `Arrived at destination
@@ -61,7 +62,9 @@ to the destination carrier's scans.
   CNE and JS Express relay CTT Express's statuses on, two hours after its instant all year, would
   put it an hour before the arrival in winter. DHL Paket's rows relayed before the hand-off, which
   name no place, are on Germany's clock: on the Chinese warehouse's they came seven hours before
-  DHL's own rows of the same steps.
+  DHL's own rows of the same steps. Canada Post's and Poczta Polska's records of the sender's data
+  (`Electronic information submitted by shipper`, `Electronic item data received`) are on Ottawa's
+  and Poland's.
 - The reply can list a destination carrier's scan twice at the same minute: in that carrier's
   words at its place, and in HuaHan's generic words without one. The placed line stays, with
   the generic line's code when it came without one, so it keeps the code's stage.
