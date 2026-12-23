@@ -2025,6 +2025,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"j-and-t-eg":{"trackingSearchUrl":"https://www.jtexpress-eg.com/trajectoryQuery"}',
   '"j-and-t-middle-east":{"trackingSearchUrl":"https://www.jtexpress.me/KSA/trackOrder","helpUrl":"https://www.jtexpress.me/KSA/contact-us"}',
   '"j-and-t-mx":{"trackingSearchUrl":"https://www.jtexpress.mx/trajectoryQuery","helpUrl":"https://www.jtexpress.mx/aboutNew?flag=6"}',
+  '"j-and-t-pe":{"trackingSearchUrl":"https://www.jtexpress.pe/tracking","helpUrl":"https://www.jtexpress.pe/contact"}',
   '"j-and-t-sg":{"trackingSearchUrl":"https://www.jtexpress.sg/trackmyparcel","helpUrl":"https://www.jtexpress.sg/contact-us"}',
   '"j-and-t-uk":{"trackingSearchUrl":"https://www.jtexpress.uk/tracking","helpUrl":"https://www.jtexpress.uk/contact"}',
   '"ja-frate":{"trackingSearchUrl":"https://tracking.carrierlogistics.com/scripts/jaf.pol/facts.htm"}',

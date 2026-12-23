@@ -36,10 +36,25 @@ export interface JAndTNetwork {
   readonly layout: string;
   /** The network's own cleaning of a scan's sentence, before the shared one. */
   readonly wording?: (sentence: string) => string;
-  readonly stage: (wording: string) => ClassifiedWording | null;
+  /** The network's own reading of a scan, in place of `readScan`: null for one that says nothing. */
+  readonly scan?: (row: Record<string, unknown>) => JAndTScan | null;
+  readonly stage: (wording: string, label?: string) => ClassifiedWording | null;
   /** Whether a scan's sentence starts the parcel's way back to its sender. */
   readonly startsReturn?: (wording: string) => boolean;
 }
+
+/** What one scan says: the words a reader sees, those that stage it, whom it names, its place and the label it is listed under. */
+export interface JAndTScan {
+  readonly description: string;
+  readonly wording: string;
+  readonly receiver: string;
+  readonly recipient: string;
+  readonly location?: string;
+  readonly label?: string;
+}
+
+/** What a waybill of a network is, and the name its errors carry. */
+export type JAndTWaybills = Pick<JAndTNetwork, 'provider' | 'number' | 'layout'>;
 
 /** The app id and signing key the sites' scripts give every visitor; the pages send the key along as a header too. */
 export const J_AND_T_APP_ID = '2BZWAROTK578H7MG9YPWT057NN6IN8T1'; // gitleaks:allow
@@ -66,8 +81,8 @@ const MAX_EVENTS = 100;
  * The page's signature of a request: MD5, in capitals, of the app id, the
  * timestamp, the nonce, the JSON body with its keys sorted and the key.
  */
-export function jAndTSignature(timestamp: string, nonce: string, sortedBody: string): string {
-  return createHash('md5').update(`${J_AND_T_APP_ID}${timestamp}${nonce}${sortedBody}${J_AND_T_SIGNING_KEY}`).digest('hex').toUpperCase();
+export function jAndTSignature(timestamp: string, nonce: string, sortedBody: string, key = J_AND_T_SIGNING_KEY): string {
+  return createHash('md5').update(`${J_AND_T_APP_ID}${timestamp}${nonce}${sortedBody}${key}`).digest('hex').toUpperCase();
 }
 
 /** The page's request for one waybill: its body, and its headers signed over the same fields with their keys sorted. */
@@ -85,14 +100,14 @@ export function jAndTRequest(network: JAndTNetwork, number: string): { body: str
 }
 
 /** A waybill for the network's tracker, in upper case as it prints them; anything else is not one it issues. */
-export function normalizeJAndTNumber(network: JAndTNetwork, raw: string): string {
+export function normalizeJAndTNumber(network: JAndTWaybills, raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
   if (!network.number.test(number)) throw new InvalidInputError(network.provider, network.layout);
   return number;
 }
 
 /** Any waybill a record names must be the one asked. */
-function checkIdentity(network: JAndTNetwork, record: Record<string, unknown>, number: string): void {
+export function checkJAndTIdentity(network: JAndTWaybills, record: Record<string, unknown>, number: string): void {
   for (const key of IDENTITY) {
     const value = record[key];
     if (value === null || value === undefined || value === '') continue;
@@ -116,34 +131,40 @@ function scanTime(network: JAndTNetwork, row: Record<string, unknown>): string {
   return parsed.toISO({ suppressMilliseconds: true });
 }
 
+/** A scan as its sentence (`customerTracking`) tells it, and who the sentence says took the parcel and is its recipient. */
+function readScan(network: JAndTNetwork, row: Record<string, unknown>): JAndTScan | null {
+  if (typeof row.customerTracking !== 'string' || !clean(row.customerTracking)) return null;
+  const sentence = clean(row.customerTracking, 1000);
+  const prepared = network.wording ? network.wording(sentence) : sentence;
+  return { description: jAndTShown(prepared), wording: jAndTWording(prepared).slice(0, 300),
+    receiver: jAndTReceiver(prepared), recipient: jAndTRecipient(prepared) };
+}
+
 /**
- * One scan: its instant and its sentence, and who the sentence says took the
- * parcel and is its recipient. The scan is staged by its sentence without the
- * people and phones it names. A sentence that is only a phone number is no scan.
+ * One scan: its instant and what it says. It is staged by its words without the
+ * people and phones they name. A sentence that is only a phone number is no scan.
  */
 function projectRow(network: JAndTNetwork, row: Record<string, unknown>, number: string):
 { key: string; event: CarrierEvent; receiver: string; recipient: string; back: boolean } | null {
-  checkIdentity(network, row, number);
-  if (typeof row.customerTracking !== 'string' || !clean(row.customerTracking)) {
-    throw new SchemaError(network.provider, `${network.provider} returned a scan without wording`);
-  }
+  checkJAndTIdentity(network, row, number);
+  const scan = network.scan ? network.scan(row) : readScan(network, row);
+  if (!scan) throw new SchemaError(network.provider, `${network.provider} returned a scan without wording`);
   const time = scanTime(network, row);
-  const sentence = clean(row.customerTracking, 1000);
-  const prepared = network.wording ? network.wording(sentence) : sentence;
-  const description = jAndTShown(prepared), words = jAndTWording(prepared).slice(0, 300);
+  const { description, wording, receiver, recipient, location, label } = scan;
   if (!/\p{L}/u.test(description)) return null;
-  const receiver = jAndTReceiver(prepared);
-  const staged = words ? network.stage(words) : null;
+  const staged = wording || label ? network.stage(wording, label) : null;
   const event: CarrierEvent = {
     time,
     description,
+    ...(location ? { location } : {}),
+    ...(label ? { provider_code: label } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([time, description]), event, receiver, recipient: jAndTRecipient(prepared), back: network.startsReturn?.(words) ?? false };
+  return { key: JSON.stringify([time, description]), event, receiver, recipient, back: network.startsReturn?.(wording) ?? false };
 }
 
 /** The refusal or failure a reply that is not an answer stands for. */
-function failure(network: JAndTNetwork, payload: Record<string, unknown>): Error {
+export function jAndTFailure(network: JAndTWaybills, payload: Record<string, unknown>): Error {
   const message = clean(payload.msg, 200);
   if (THROTTLED.test(message)) return new RateLimitedError(network.provider, undefined, `${network.provider} refused more lookups for now`);
   if (typeof payload.code === 'number' && REFUSED_REQUEST.has(payload.code)) {
@@ -162,18 +183,24 @@ export function parseJAndT(network: JAndTNetwork, payload: unknown, raw: string)
   const { provider } = network;
   const number = normalizeJAndTNumber(network, raw);
   if (!isRecord(payload) || typeof payload.code !== 'number') throw new SchemaError(provider, `${provider} returned an invalid envelope`);
-  if (payload.code !== ANSWERED) throw failure(network, payload);
+  if (payload.code !== ANSWERED) throw jAndTFailure(network, payload);
   const answers = payload.data;
   if (!Array.isArray(answers)) throw new SchemaError(provider, `${provider} returned invalid answers`);
   for (const answer of answers) {
     if (!isRecord(answer) || typeof answer.keyword !== 'string' || !answer.keyword) {
       throw new SchemaError(provider, `${provider} did not name the waybill it answered for`);
     }
-    checkIdentity(network, answer, number);
+    checkJAndTIdentity(network, answer, number);
   }
   if (answers.length > 1) throw new SchemaError(provider, `${provider} returned more than one answer for the waybill`);
   const answer = answers[0] as Record<string, unknown> | undefined;
   if (!answer) throw new NotFoundError(provider);
+  return jAndTHistory(network, answer, number);
+}
+
+/** The scans an answer for one waybill lists in `details`, as a result. */
+export function jAndTHistory(network: JAndTNetwork, answer: Record<string, unknown>, number: string): CarrierResult {
+  const { provider } = network;
   const rows = answer.details ?? [];
   if (!Array.isArray(rows)) throw new SchemaError(provider, `${provider} returned invalid scans`);
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
@@ -223,7 +250,8 @@ export function parseJAndT(network: JAndTNetwork, payload: unknown, raw: string)
   };
 }
 
-function json(network: JAndTNetwork, body: string): unknown {
+/** The reply's JSON; a page or a bot check in its place is a challenge. */
+export function readJAndTJson(network: JAndTWaybills, body: string): unknown {
   try {
     return JSON.parse(body);
   } catch (cause) {
@@ -235,33 +263,45 @@ function json(network: JAndTNetwork, body: string): unknown {
   }
 }
 
+/** A request to a network's lookup, signed for one try. */
+export interface JAndTLookupRequest { readonly url: string; readonly method: 'GET' | 'POST'; readonly headers: Record<string, string>; readonly body?: string }
+export interface JAndTOptions { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string }
+
+/** One lookup on a network's host, tried once more when it does not reach the site or hangs. */
+export function jAndTLookup(network: Pick<JAndTNetwork, 'id' | 'provider' | 'number' | 'layout'>, request: () => JAndTLookupRequest,
+  parse: (payload: unknown) => CarrierResult, options: JAndTOptions, context: TrackingContext): Promise<CarrierResult> {
+  const { provider } = network;
+  const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+    // Signed afresh for each try, as the page signs each request.
+    const { url, method, headers, body } = request();
+    const { response, bytes } = await fetchBounded(url, { method, signal, headers: {
+      Accept: 'application/json, text/plain, */*', 'User-Agent': userAgentOf(options.userAgent), ...headers,
+    }, ...(body === undefined ? {} : { body }) }, { provider, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: J_AND_T_MAX_BYTES,
+      redirect: 'manual', fetcher: options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
+    if (REDIRECTS.includes(response.status)) throw new TransportError(provider, `${provider} redirected its tracking lookup`);
+    // The lookup answers every waybill with HTTP 200; a 404 is a moved route, not an unknown parcel.
+    if (response.status === 404 || response.status === 410) throw new TransportError(provider, `${provider} tracking lookup is unavailable`);
+    return parse(readJAndTJson(network, decodeText(bytes)));
+  };
+  // A request that fails to reach the site, or hangs, gets one more try: the
+  // first gets half of the budget, so the retry fits in the rest.
+  return runSteps({ carrier: network.id, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
+    recorder: options.recorder ?? NOOP_RECORDER }, [
+    { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+    networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+  ]);
+}
+
 export class JAndTTracker {
-  constructor(private readonly network: JAndTNetwork,
-    private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  constructor(private readonly network: JAndTNetwork, private readonly options: JAndTOptions = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const { network } = this;
     const number = normalizeJAndTNumber(network, raw);
-    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
-      // Signed afresh for each try, as the page signs each request.
+    return jAndTLookup(network, () => {
       const { body, headers } = jAndTRequest(network, number);
-      const { response, bytes } = await fetchBounded(network.api, { method: 'POST', signal, headers: {
-        Accept: 'application/json, text/plain, */*', 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
-        ...headers,
-      }, body }, { provider: network.provider, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: J_AND_T_MAX_BYTES,
-        redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
-      if (REDIRECTS.includes(response.status)) throw new TransportError(network.provider, `${network.provider} redirected its tracking lookup`);
-      // The lookup answers every waybill with HTTP 200; a 404 is a moved route, not an unknown parcel.
-      if (response.status === 404 || response.status === 410) throw new TransportError(network.provider, `${network.provider} tracking lookup is unavailable`);
-      return parseJAndT(network, json(network, decodeText(bytes)), number);
-    };
-    // A request that fails to reach the site, or hangs, gets one more try: the
-    // first gets half of the budget, so the retry fits in the rest.
-    return runSteps({ carrier: network.id, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
-      recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
-    ]);
+      return { url: network.api, method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body };
+    }, (payload) => parseJAndT(network, payload, number), this.options, context);
   }
 }
 

@@ -1,0 +1,124 @@
+{
+  "carrier": "j-and-t-pe",
+  "entries": [
+    {
+      "wording": "Recolectado",
+      "language": "es",
+      "stage": "accepted",
+      "confirmedBy": "prior-art",
+      "note": "The courier's collection from the sender. J&T Express Mexico's label on the same platform.",
+      "template": "picked_up"
+    },
+    {
+      "wording": "En tránsito",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "A move between J&T's facilities. J&T Express Mexico's label on the same platform."
+    },
+    {
+      "wording": "En ruta de entrega",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "prior-art",
+      "note": "The delivering branch's round. J&T Express Mexico's label on the same platform."
+    },
+    {
+      "wording": "Entregado",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "prior-art",
+      "note": "The delivery to the recipient. J&T Express Mexico's label on the same platform."
+    },
+    {
+      "wording": "Paquete con problema",
+      "language": "es",
+      "stage": "exception",
+      "confirmedBy": "prior-art",
+      "note": "J&T's problem-parcel scan, with no reason given: the parcel is held until the problem is settled. J&T Express Mexico's label on the same platform."
+    },
+    {
+      "wording": "El paquete ha sido recogido, en preparación para el transporte",
+      "language": "es",
+      "stage": "accepted",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform.",
+      "template": "picked_up"
+    },
+    {
+      "wording": "El paquete ha llegado al centro de tránsito y se prepara para la siguiente etapa",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "wording": "El paquete ha salido del centro de tránsito hacia la siguiente parada",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform.",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "El paquete está cargado, procederemos a la entrega",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform.",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Entrega fallida: dirección no encontrada",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform."
+    },
+    {
+      "wording": "Entrega fallida: rechazado por el destinatario",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform."
+    },
+    {
+      "wording": "La devolución del paquete ha comenzado",
+      "language": "es",
+      "stage": "exception",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform.",
+      "template": "returning_to_sender"
+    },
+    {
+      "wording": "La devolución del paquete se ha completado",
+      "language": "es",
+      "stage": "returned",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform."
+    },
+    {
+      "wording": "El paquete se ha depositado en el punto de recogida indicado; consulte el correo de aviso de recogida",
+      "language": "es",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform."
+    },
+    {
+      "wording": "El paquete ha sido recogido en el punto por el destinatario",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform."
+    },
+    {
+      "wording": "¡Envío entregado!",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "prior-art",
+      "note": "J&T Express Germany's Spanish sentence on the same platform.",
+      "template": "delivered"
+    }
+  ]
+}

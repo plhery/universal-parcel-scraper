@@ -1184,6 +1184,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "saída da encomenda expressa \\[.+\\] enviada para \\[.+\\]": ["departed_facility","pt"],
     },
   },
+  "j-and-t-co": {
+    wordings: {
+      "¡envío entregado!": ["delivered","es"],
+      "el paquete está cargado, procederemos a la entrega": ["out_for_delivery","es"],
+      "el paquete ha llegado al centro de tránsito y se prepara para la siguiente etapa": ["arrived_sorting_center","es"],
+      "el paquete ha salido del centro de tránsito hacia la siguiente parada": ["departed_facility","es"],
+      "el paquete ha sido recogido, en preparación para el transporte": ["picked_up","es"],
+      "la devolución del paquete ha comenzado": ["returning_to_sender","es"],
+      "recolectado": ["picked_up","es"],
+    },
+  },
   "j-and-t-de": {
     wordings: {
       "¡envío entregado!": ["delivered","es"],
@@ -1232,6 +1243,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "j-and-t-mx": {
     wordings: {
+      "recolectado": ["picked_up","es"],
+    },
+  },
+  "j-and-t-pe": {
+    wordings: {
+      "¡envío entregado!": ["delivered","es"],
+      "el paquete está cargado, procederemos a la entrega": ["out_for_delivery","es"],
+      "el paquete ha llegado al centro de tránsito y se prepara para la siguiente etapa": ["arrived_sorting_center","es"],
+      "el paquete ha salido del centro de tránsito hacia la siguiente parada": ["departed_facility","es"],
+      "el paquete ha sido recogido, en preparación para el transporte": ["picked_up","es"],
+      "la devolución del paquete ha comenzado": ["returning_to_sender","es"],
       "recolectado": ["picked_up","es"],
     },
   },
@@ -3126,6 +3148,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "recibido por la empresa local de reparto": ["handed_to_local_carrier","es"],
   "recipient absent": ["recipient_absent","en"],
   "recogido en el remitente": ["picked_up","es"],
+  "recolectado": ["picked_up","es"],
   "reçu par la société de livraison locale": ["handed_to_local_carrier","fr"],
   "reçu par la société de logistique": ["received_by_carrier","fr"],
   "registered and being prepared": ["sender_preparing","en"],

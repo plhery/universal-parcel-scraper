@@ -18,18 +18,60 @@
   "timezone": "America/Bogota",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "j-and-t-co",
+    "requirements": [
+      {
+        "field": "phoneDigits",
+        "validator": "phoneLastFour",
+        "optional": true,
+        "showsMore": true,
+        "label": "Last 4 digits of the phone number",
+        "type": "text",
+        "help": "J&T Express Colombia shows a parcel only with the last four digits of the recipient's or sender's phone. Without them, other sources are asked.",
+        "pattern": "^[0-9]{4}$",
+        "maxLength": 4,
+        "inputMode": "numeric",
+        "autoComplete": "off"
+      }
+    ],
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "delivered_at",
+    "offset_timestamps"
+  ],
   "portal": {
+    "url": "https://www.jtexpress.co/tracking?q={trackingNumber}",
     "searchUrl": "https://www.jtexpress.co/tracking",
     "helpUrl": "https://www.jtexpress.co/contact",
     "canaryUrl": "https://www.jtexpress.co/tracking",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "event_details",
+      "driver_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "offset_timestamps",
+      "driver_name",
+      "event_details",
+      "signatory"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {
@@ -43,5 +85,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "j-and-t-co-1",
+      "pattern": "^JTC\\d{12}$",
+      "confidence": "high"
+    }
+  ]
 }

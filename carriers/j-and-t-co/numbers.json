@@ -1,5 +1,18 @@
 {
   "carrier": "j-and-t-co",
   "gap": "No public page shows a J&T Express Colombia waybill.",
-  "records": []
+  "records": [
+    {
+      "number": "JTC999999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-23",
+      "expect": {
+        "carrier": "j-and-t-co",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout the lookup of J&T Express Colombia's tracking page takes, and refuses for other networks' waybills. No public page shows a whole one."
+    }
+  ]
 }

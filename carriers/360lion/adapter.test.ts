@@ -24,13 +24,14 @@ describe('360Lion numbers', () => {
     }
   });
 
-  it('suggests 360Lion for JTC and twelve digits and asks its tracker, and only for that whole shape', () => {
+  it('is an origin of J&T Colombia’s waybills, which its parcels to Colombia carry for the last mile', () => {
     for (const number of ['JTC999999999901', 'jtc 999999999901']) {
-      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['360lion'] });
-      for (const countryHint of [undefined, 'CO', 'CN']) expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).toContain('360lion');
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'j-and-t-co', confidence: 'high', origins: ['360lion'] });
     }
+    expect(deliveryHandoff('360lion', 'JTC999999999901', { destination_country: 'CO' })).toEqual({ carrier: 'j-and-t-co', number: 'JTC999999999901', basis: 'reference' });
     for (const other of ['JTC99999999990', 'JTC9999999999012', 'JTE999999999901', 'JTCO999999999901', 'XJTC999999999901']) {
-      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('360lion');
+      const { candidates = [], origins = [] } = detectCarrierMatch(other);
+      expect([...candidates, ...origins], other).not.toContain('360lion');
     }
   });
 

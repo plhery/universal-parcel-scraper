@@ -1,0 +1,96 @@
+{
+  "id": "j-and-t-pe",
+  "displayName": "J&T Express Peru",
+  "aliases": [
+    "J&T Express Perú",
+    "J&T Express (PE)",
+    "J&T Express PE",
+    "J&T Peru"
+  ],
+  "region": {
+    "countries": [
+      "PE"
+    ]
+  },
+  "brand": {
+    "color": "#e60000"
+  },
+  "selectable": true,
+  "timezone": "America/Lima",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "j-and-t-pe",
+    "requirements": [
+      {
+        "field": "phoneDigits",
+        "validator": "phoneLastFour",
+        "optional": true,
+        "showsMore": true,
+        "label": "Last 4 digits of the phone number",
+        "type": "text",
+        "help": "J&T Express Peru shows a parcel only with the last four digits of the recipient's or sender's phone. Without them, other sources are asked.",
+        "pattern": "^[0-9]{4}$",
+        "maxLength": 4,
+        "inputMode": "numeric",
+        "autoComplete": "off"
+      }
+    ],
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivered_at",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://www.jtexpress.pe/tracking?q={trackingNumber}",
+    "searchUrl": "https://www.jtexpress.pe/tracking",
+    "helpUrl": "https://www.jtexpress.pe/contact",
+    "canaryUrl": "https://www.jtexpress.pe/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "event_details",
+      "driver_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "offset_timestamps",
+      "driver_name",
+      "event_details",
+      "signatory"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.jtexpress.pe",
+        "jtexpress.pe"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "j-and-t-pe-1",
+      "pattern": "^JPE\\d{12}$",
+      "confidence": "high"
+    }
+  ]
+}

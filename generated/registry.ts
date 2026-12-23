@@ -1422,10 +1422,12 @@ import { adapter as jAndTAu } from '../carriers/j-and-t-au/adapter.js';
 import { adapter as jAndTBr } from '../carriers/j-and-t-br/adapter.js';
 import { adapter as jAndTCargo } from '../carriers/j-and-t-cargo/adapter.js';
 import { adapter as jAndTCn } from '../carriers/j-and-t-cn/adapter.js';
+import { adapter as jAndTCo } from '../carriers/j-and-t-co/adapter.js';
 import { adapter as jAndTDe } from '../carriers/j-and-t-de/adapter.js';
 import { adapter as jAndTEg } from '../carriers/j-and-t-eg/adapter.js';
 import { adapter as jAndTMiddleEast } from '../carriers/j-and-t-middle-east/adapter.js';
 import { adapter as jAndTMx } from '../carriers/j-and-t-mx/adapter.js';
+import { adapter as jAndTPe } from '../carriers/j-and-t-pe/adapter.js';
 import { adapter as jAndTUk } from '../carriers/j-and-t-uk/adapter.js';
 import { adapter as jaFrate } from '../carriers/ja-frate/adapter.js';
 import { adapter as jadlog } from '../carriers/jadlog/adapter.js';
@@ -4757,10 +4759,12 @@ export const REGISTRY: RegistryDefinition = {
     "j-and-t-br": jAndTBr,
     "j-and-t-cargo": jAndTCargo,
     "j-and-t-cn": jAndTCn,
+    "j-and-t-co": jAndTCo,
     "j-and-t-de": jAndTDe,
     "j-and-t-eg": jAndTEg,
     "j-and-t-middle-east": jAndTMiddleEast,
     "j-and-t-mx": jAndTMx,
+    "j-and-t-pe": jAndTPe,
     "j-and-t-uk": jAndTUk,
     "ja-frate": jaFrate,
     "jadlog": jadlog,
@@ -9002,13 +9006,14 @@ export const REGISTRY: RegistryDefinition = {
     "j-and-t-cargo-br": "universal",
     "j-and-t-cargo-my": "universal",
     "j-and-t-cn": "j-and-t-cn",
-    "j-and-t-co": "universal",
+    "j-and-t-co": "j-and-t-co",
     "j-and-t-de": "j-and-t-de",
     "j-and-t-eg": "j-and-t-eg",
     "j-and-t-international": "universal",
     "j-and-t-la": "universal",
     "j-and-t-middle-east": "j-and-t-middle-east",
     "j-and-t-mx": "j-and-t-mx",
+    "j-and-t-pe": "j-and-t-pe",
     "j-and-t-sg": "universal",
     "j-and-t-uk": "j-and-t-uk",
     "j-plus-global-express": "universal",

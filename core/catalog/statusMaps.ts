@@ -614,6 +614,8 @@ import { statusMap as istoreIsend } from '../../carriers/istore-isend/status.js'
 import { statusMap as jAndT } from '../../carriers/j-and-t/status.js';
 import { statusMap as jAndTAu } from '../../carriers/j-and-t-au/status.js';
 import { statusMap as jAndTDe } from '../../carriers/j-and-t-de/status.js';
+import { statusMap as jAndTCo } from '../../carriers/j-and-t-co/status.js';
+import { statusMap as jAndTPe } from '../../carriers/j-and-t-pe/status.js';
 import { statusMap as jAndTUk } from '../../carriers/j-and-t-uk/status.js';
 import { statusMap as jntCargo } from '../../carriers/j-and-t-cargo/status.js';
 import { statusMap as jAndTEg } from '../../carriers/j-and-t-eg/status.js';
@@ -2053,7 +2055,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   horoz, 'hound-express': houndExpress, 'houng-ah-loun': houngAhLoun, hovership, 'hr-parcel': hrParcel, 'hrvatska-posta': hrvatskaPosta, huahan, 'huanyi-international': huanyiInternational, 'huaqi-express': huaqiExpress, 'huaya-express': huayaExpress, huiyu, 'hunter-express': hunterExpress, hytd, hywl,
   'icc-worldwide': iccWorldwide, 'ics-courier': icsCourier, idexpress: idExpress, 'ids-logistik': idsLogistik, iflow, 'ilyang-logis': ilyangLogis, imile,
   'indah-logistik': indahLogistik, 'india-post': indiaPost, inpost, instabox, instapack, 'integral-pack': integralPack, 'intel-valley': intelValley, intelcom, 'internet-express': internetExpress, interrapidisimo,
-  'intex-paketdienst': intexPaketdienst, 'islandwide-express': islandwideExpress, 'israel-post': israelPost, 'j-and-t': jAndT, 'j-and-t-au': jAndTAu, 'j-and-t-de': jAndTDe, 'j-and-t-uk': jAndTUk, 'j-and-t-cargo': jntCargo,
+  'intex-paketdienst': intexPaketdienst, 'islandwide-express': islandwideExpress, 'israel-post': israelPost, 'j-and-t': jAndT, 'j-and-t-au': jAndTAu, 'j-and-t-de': jAndTDe, 'j-and-t-uk': jAndTUk, 'j-and-t-co': jAndTCo, 'j-and-t-pe': jAndTPe, 'j-and-t-cargo': jntCargo,
   'j-and-t-eg': jAndTEg, 'j-and-t-middle-east': jAndTMiddleEast, 'j-and-t-mx': jAndTMx, 'j-and-t-cn': jAndTCn, jadlog, janio, 'japan-post': japanPost, jcex, jch, 'jd-logistics': jdLogistics, jeebly, 'jersey-post': jerseyPost, 'jet-logistic': jetLogistic, 'jetline-couriers': jetlineCouriers, jetizz, jetspeed,
   jgex, jhgj, jiayang, jiayou, jifan, 'jingguang-logistics': jingguangLogistics, jitsu, jne, 'joom-logistics': joomLogistics, 'jordan-post': jordanPost, jthq, 'jrs-express': jrsExpress, jrt, 'js-express': jsExpress, jumppoint, 'jumppoint-international': jumppointInternational, 'just-ship-sg': justShipSg, 'flash-courier': flashCourier, 'kanga-services': kangaServices, kazpost, 'kec-ecommerce': kecEcommerce, kex, 'kex-express-hk': kexExpressHk,
   'kit-tk': kitTk, 'komon-express': komonExpress, 'korea-post': koreaPost, 'kolay-gelsin': kolayGelsin, 'kuayuan-express': kuayuanExpress, 'kuehne-nagel': kuehneNagel, 'kuwait-post': kuwaitPost, 'kun-express': kunExpress, kunyoung, kyoungdong, 'kyrgyz-post': kyrgyzPost, 'l-post': lPost, 'la-poste': laPoste,

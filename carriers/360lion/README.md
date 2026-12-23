@@ -56,9 +56,8 @@ a destination country's two letters and ten digits. Detection offers 360Lion for
 digits, the layout its parcels to Argentina carry, with a low rule that Aramex's two letters and
 ten digits share, and recognition asks the tracker. Other countries' letters stay unclaimed.
 
-Parcels to Colombia also carry JTC and twelve digits. The tracker answers some of them with its
-own scans and files others as not found, so a low rule offers 360Lion for the shape and
-recognition asks the tracker.
+Parcels to Colombia can carry J&T Express Colombia's `JTC` waybill. The tracker answers some of them with its own scans
+and files others as not found. J&T Colombia's rule claims the number, so 360Lion is listed among its `origins`.
 
 Parcels to Mexico can carry J&T Express Mexico's `JMX` waybill, which 360Lion's scans name as
 the last-mile number, and the tracker answers it with its own scans. J&T Mexico's rule claims
