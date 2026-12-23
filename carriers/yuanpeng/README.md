@@ -2,7 +2,7 @@
 
 Tracks shipments of Yuanpeng Supply Chain (远朋, 深圳市远朋跨境供应链有限公司), a Shenzhen
 forwarder whose site is yuanpeng56.com, on its own tenant of the Hualei (华磊) forwarder platform.
-Its lines fly parcels from Shenzhen to the United States, the United Kingdom and New Zealand,
+Its lines fly parcels from Shenzhen to the United States, Canada, the United Kingdom and New Zealand,
 where the national post delivers them, and the tracker copies the post's scans into its own record. The client is shared with [GZYL](../gzyl/README.md),
 whose README describes the platform.
 
@@ -31,9 +31,12 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   second, on the post's own clock, which NZ Post's tracking of the same parcel confirms: they are
   dated in London and Auckland, not Beijing. NZ Post's note that the shipment's data was submitted
   keeps the stage of the scan before it, as the parcel has not landed yet.
-- A row names the USPS number as `Last Mile Tracking Number …`; the result gives it with USPS as
-  the delivery carrier, as USPS's own rule claims it. The row itself moves nothing and keeps the
-  stage of the scan before it.
+- The line to Canada copies Canada Post's rows, the town before the wording. Canada Post's own
+  tracking dates the same scans to the second on the town's clock, but for its pickup, which it
+  gives in UTC; its receipt of the shipper's data, which names no place, is on Ontario's.
+- A row names the last mile's number as `Last Mile Tracking Number …`; the result gives it with USPS
+  as the delivery carrier when USPS's own rule claims it, and with Canada Post when a row names
+  Canada Post. The row itself moves nothing and keeps the stage of the scan before it.
 - The record's product name is the service name. The tracker also finds a parcel by the
   shipper's reference, and then names the YP number.
 

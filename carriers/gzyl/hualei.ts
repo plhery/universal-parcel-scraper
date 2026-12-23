@@ -99,10 +99,11 @@ export interface HualeiTenant {
    */
   readonly productPartners?: readonly (readonly [RegExp, CarrierId])[];
   /**
-   * The brand a row's wording hands the parcel to, as Lingdong's "Parcel handed to DPD": the delivery
-   * carrier's number, which no rule claims whole, is that brand's when one of its networks fits the
-   * number, alone or by a preferred rule such as DPD Switzerland's depot range, and serves the
-   * destination, unless the channel names another carrier.
+   * The brand a row's wording hands the parcel to, as Lingdong's "Parcel handed to DPD", or the one
+   * carrier it names, as "Shipment picked up by Canada Post": the delivery carrier's number, which no
+   * rule claims whole, is that brand's when one of its networks fits the number, alone or by a
+   * preferred rule such as DPD Switzerland's depot range, and serves the destination, unless the
+   * channel names another carrier.
    */
   readonly rowBrand?: (content: string) => string | undefined;
   /**
@@ -842,14 +843,16 @@ const HANDED_TO_DPD = /^(?:order information has been transmitted to|parcel hand
 /** DPD, for a row that sends it the order's data or hands it the parcel, as a tenant's `rowBrand`. */
 export const hualeiDpdRow = (content: string): string | undefined => (HANDED_TO_DPD.test(content.trim()) ? 'DPD' : undefined);
 
-/** The partner a row names by its brand (`rowBrand`), for the first of the numbers one of the brand's networks takes. */
+/** The partner a row names, by its brand or its own name (`rowBrand`), for the first of the numbers it or one of the brand's networks takes. */
 function rowPartner(numbers: readonly string[], rows: readonly HualeiRow[], destination: string, tenant: HualeiTenant): Facts['partner'] {
   const brand = tenant.rowBrand && rows.map((row) => tenant.rowBrand!(row.content)).find(Boolean);
   if (!brand) return undefined;
+  const networks = brandCarrierIds(brand);
+  const named = networks.length ? networks : namedCarriers(brand);
   for (const number of numbers) {
     if (!number) continue;
     const detected = detectCarrierMatch(number);
-    const fits = brandCarrierIds(brand).filter((id): id is CarrierId => (detected.candidates as string[]).includes(id));
+    const fits = named.filter((id): id is CarrierId => (detected.candidates as string[]).includes(id));
     const [carrier, ...others] = fits.length > 1 ? fits.filter((id) => detected.preferred.includes(id)) : fits;
     if (carrier && !others.length && takes(carrier, number, destination)) return { carrier, number };
   }

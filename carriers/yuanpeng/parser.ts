@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../../core/result/index.js';
-import { usStateTimeZone } from '../../core/time/index.js';
+import { canadaProvinceTimeZone, usStateTimeZone } from '../../core/time/index.js';
 import { writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
+import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { kunExpressClock, repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
 import { isYuanpengNotice, yuanpengStage } from './status.js';
 
@@ -18,6 +18,36 @@ const ROYAL_MAIL_OFFICE = /^(?:[A-Z][A-Za-z' .-]{0,40}(?: [A-Z]{1,2}\d[A-Z\d]?)?
 const ROYAL_MAIL_DATA = /^Shipment Data Processed$/i;
 // NZ Post's titles on the New Zealand line, each with its explanation after a comma.
 const NZ_POST_ROW = /(?:^|, )(?:Tracking number allocated to parcel, The sender|Shipment data submitted, The shipment|International arrival, Your item|Cleared for import, Your item|In transit to local depot, Your item|Delivered, Your parcel|(?:Processed at|At local\/regional|Ready for|With) [a-z ]{4,30}, Your (?:item|parcel))\b/;
+
+// Canada Post's scans on the line to Canada: at a town and its province ("SAMPLE TOWN,ON"), the town before the wording too.
+const CANADA_TOWN = /^([^,]+),\s*([A-Z]{2})$/;
+// Its receipt of the shipper's data, which names no place.
+const CANADA_POST_DATA = /^Electronic information submitted by shipper$/i;
+const CANADA_POST_PICKUP = /^(?:[^,]*,\s*)?Shipment picked up by Canada Post$/i;
+
+/** The town of a row copied from Canada Post, as its wording starts, and its zone; null for another row. */
+function canadaPostTown({ content, location }: Pick<HualeiRow, 'content' | 'location'>): { readonly town: string; readonly zone: string } | null {
+  const [, town, province] = CANADA_TOWN.exec(location.trim()) ?? [];
+  const zone = canadaProvinceTimeZone(province);
+  return town && zone && content.trim().toLowerCase().startsWith(`${town.toLowerCase()},`) ? { town, zone } : null;
+}
+
+/**
+ * The clock of a row copied from Canada Post, whose own tracking dates the same scans to the second: the town's, but
+ * for the pickup, which it gives in UTC, and the shipper's data, which it gives on Ontario's clock.
+ */
+function canadaPostClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | HualeiOffsetClock | null {
+  const town = canadaPostTown(row);
+  if (town && CANADA_POST_PICKUP.test(row.content.trim())) return { offset: '+00:00' };
+  if (town) return { zone: town.zone, basis: 'carrier' };
+  return CANADA_POST_DATA.test(row.content.trim()) && rows.some(canadaPostTown) ? { zone: 'America/Toronto', basis: 'carrier' } : null;
+}
+
+/** A row's wording and place: as Kun Express's rows, and a scan of Canada Post's without the town its place names. */
+function splitYuanpengRow(content: string, location: string): { content: string; location: string } {
+  const copied = canadaPostTown({ content, location });
+  return splitKunExpressRow(copied ? content.trim().slice(copied.town.length + 1) : content, location);
+}
 
 /**
  * The clock of a row copied from the post delivering the parcel: Royal Mail's on the UK's and NZ Post's on New
@@ -52,8 +82,10 @@ function yuanpengUsClock(row: HualeiRow): ReturnType<typeof kunExpressClock> {
 export const YUANPENG: HualeiTenant = {
   carrier: 'yuanpeng', provider: PROVIDER, origin: YUANPENG_ORIGIN, stage: yuanpengStage,
   notice: (_code, wording) => isYuanpengNotice(wording),
-  split: splitKunExpressRow, clock: (row, rows) => yuanpengPostClock(row, rows) ?? yuanpengUsClock(row), repeats: repeatsKunExpressRow,
+  split: splitYuanpengRow, repeats: repeatsKunExpressRow,
+  clock: (row, rows) => yuanpengPostClock(row, rows) ?? canadaPostClock(row, rows) ?? yuanpengUsClock(row),
   handOff: (content) => HAND_OFF.exec(content)?.[1], unlabelledPartners: ['usps'],
+  rowBrand: (content) => (/\bCanada Post\b/i.test(content) ? 'Canada Post' : undefined),
 };
 
 /** The track interface's reply, or null when it holds no row for the number. */

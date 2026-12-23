@@ -121,6 +121,33 @@ describe('Yuanpeng tracking adapter', () => {
     expect(speedx('2026-11-18 09:30:00')).toEqual(['2026-11-18T09:10:11+08:00', null, 'Example Town, IL, 00000', 'out_for_delivery']);
   });
 
+  it('reads the rows it copies from Canada Post on their town’s clock and names Canada Post', () => {
+    const reply = fixture('track');
+    const record = reply[0].data[0];
+    const model = record.trackDetails.at(-1);
+    record.consigneeCountry = 'CA';
+    record.business_seqinvoicecode = '';
+    const row = (date: string, place: string, content: string) => ({ ...model, track_kind: '', track_date: date, track_createdate: '2026-11-19 22:51:02', track_location: place, track_content: content });
+    record.trackDetails = [
+      row('2026-11-19 07:19:47', 'SAMPLETON,ON', 'SAMPLETON,Item departed'),
+      row('2026-11-18 14:22:00', 'SAMPLETON,ON', 'SAMPLETON,Item was released by Customs and is now with Canada Post for processing'),
+      row('2026-11-16 09:42:50', '', 'International flight has departed'),
+      row('2026-11-15 20:00:35', 'SAMPLETON,ON', 'SAMPLETON,Shipment picked up by Canada Post'),
+      row('2026-11-15 09:49:32', '', 'Electronic information submitted by shipper'),
+      row('2026-11-13 20:42:50', '', 'Last Mile Tracking Number 1234567890123452'),
+    ];
+    const result = parseYuanpengTrack(reply, NUMBER, READ_AT)!;
+    expect(result.events!.map(({ time, time_zone, location, description, stage }) => [time, time_zone, location, description, stage])).toEqual([
+      ['2026-11-19T07:19:47-05:00', 'America/Toronto', 'SAMPLETON, ON', 'Item departed', 'in_transit'],
+      ['2026-11-18T14:22:00-05:00', 'America/Toronto', 'SAMPLETON, ON', 'Item was released by Customs and is now with Canada Post for processing', 'in_transit'],
+      ['2026-11-16T09:42:50+08:00', undefined, undefined, 'International flight has departed', 'in_transit'],
+      ['2026-11-15T20:00:35Z', undefined, 'SAMPLETON, ON', 'Shipment picked up by Canada Post', 'in_transit'],
+      ['2026-11-15T09:49:32-05:00', 'America/Toronto', undefined, 'Electronic information submitted by shipper', 'registered'],
+      ['2026-11-13T20:42:50+08:00', undefined, undefined, 'Last Mile Tracking Number 1234567890123452', undefined],
+    ]);
+    expect(result).toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: '1234567890123452' });
+  });
+
   it('finds the parcel by the shipper’s reference and names its own number', () => {
     expect(parseYuanpengTrack(fixture('track'), REFERENCE, READ_AT)?.canonical_tracking_number).toBe(NUMBER);
   });
