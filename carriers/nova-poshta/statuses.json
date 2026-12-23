@@ -230,6 +230,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "in_customs"
+    },
+    {
+      "code": "5",
+      "wording": "The courier picked up the parcel",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Collected at the sender's door, right after the registration and before the first depot, under the code of the movements on the way."
     }
   ]
 }

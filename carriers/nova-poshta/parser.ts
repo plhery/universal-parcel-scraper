@@ -123,7 +123,7 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     if (!description || !code) throw new SchemaError(PROVIDER, 'Nova Poshta returned an empty movement');
     const timeText = clean(row.date, 64), time = movementTime(timeText);
     const name = clean(row.event, 64);
-    const mapped = EVENT_STAGES[name] ?? movementStage(code);
+    const mapped = EVENT_STAGES[name] ?? movementStage(code, description);
     const stage = returning && mapped && TRIP.has(mapped) ? 'returned' : mapped;
     const location = clean(row.settlement_name, 200);
     const clock = time ? { time } : timeText ? { provider_time_text: timeText } : {};

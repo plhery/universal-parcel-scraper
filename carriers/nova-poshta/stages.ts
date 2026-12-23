@@ -1,4 +1,5 @@
 import type { Stage } from '../../core/status/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 
 /** The stage of a tracking reply's status code. */
 export const STAGES: Readonly<Record<string, Stage>> = {
@@ -13,7 +14,10 @@ const MOVEMENT_STAGES: Readonly<Record<string, Stage>> = {
   '112': 'in_transit', '115': 'customs', '119': 'customs', '120': 'in_transit', '121': 'in_transit', '122': 'in_transit',
   '197': 'customs', '199': 'customs',
 };
-/** A movement code's stage, unless its event names a return. */
-export function movementStage(code: string): Stage | undefined {
+/** Code 5 covers every departure and arrival on the way, and this wording: the courier collected the parcel at the sender's door, before its first depot. */
+const COLLECTED = 'the courier picked up the parcel';
+/** The stage of a movement's code and wording, unless its event names a return. */
+export function movementStage(code: string, wording: string): Stage | undefined {
+  if (code === '5' && normalizeStatusWording(wording) === COLLECTED) return 'accepted';
   return Object.hasOwn(MOVEMENT_STAGES, code) ? MOVEMENT_STAGES[code] : undefined;
 }

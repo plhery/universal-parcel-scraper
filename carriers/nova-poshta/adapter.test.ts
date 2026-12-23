@@ -4,6 +4,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, NovaPoshtaTracker } from './adapter.js';
 import { parseNovaPoshta, parseNovaPoshtaHistory } from './parser.js';
+import { statusMap } from './status.js';
 const NUMBER = '59099999999980';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 const history = () => JSON.parse(readFileSync(new URL('./fixtures/history-delivered.json', import.meta.url), 'utf8'));
@@ -95,6 +96,14 @@ describe('Nova Poshta movement parser', () => {
     // Customs working on the papers at its terminal, by its code.
     value.tracking[0] = { ...value.tracking[0], code: '197', event: 'SyntheticEvent', event_name: 'Processing customs documents' };
     expect(parseNovaPoshtaHistory(value, NUMBER).events![2]).toMatchObject({ stage: 'customs', stage_source: 'carrier_map', provider_code: '197' });
+  });
+  it('reads the collection at the sender\'s door as the acceptance, under the code of the movements on the way', () => {
+    const value = history();
+    value.tracking[0] = { ...value.tracking[0], code: '5', event: 'SyntheticEvent', event_name: 'The courier picked up the parcel' };
+    value.tracking[1] = { ...value.tracking[1], code: '5', event: 'SyntheticEvent', event_name: 'Arrived at the depot' };
+    expect(parseNovaPoshtaHistory(value, NUMBER).events!.map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'accepted']);
+    expect(statusMap.stage('5', 'the courier picked up the parcel')).toBe('accepted');
+    expect(statusMap.stage('5', 'left the depot')).toBe('in_transit');
   });
   it('reads one parcel\'s size, the destination country and a partner abroad', () => {
     const value = history();
