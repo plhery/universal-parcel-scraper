@@ -65,6 +65,8 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // Logged without a code the day after the order, days before iMile's first centre receives the parcel: on its way there.
   ['the shipment is in transit to imile', 'in_transit'],
   ['your order has been received', 'in_transit'],
+  // The same with the centre after it, as a line relays iMile's scans in Mexico.
+  ['your order has been received at', 'in_transit'],
   ['received', 'in_transit'],
   ['your order has arrived at', 'in_transit'],
   ['arrived in warehouse', 'in_transit'],

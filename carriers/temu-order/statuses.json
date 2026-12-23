@@ -12,6 +12,10 @@
     {"code": "In Transit", "wording": "Picked up by customs clearance company", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The broker collects the parcel from the airport for its import clearance."},
     {"code": "In Transit", "wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "Being handed over by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Follows the completed clearance."},
-    {"code": "In Delivery", "wording": "Issue Parcel Reason【Recipient'S Phone Cannot Be Reached】", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The delivery carrier's problem scan, its reason in brackets; a reason that is not about reaching the recipient reads as an exception."}
+    {"code": "In Delivery", "wording": "Issue Parcel Reason【Recipient'S Phone Cannot Be Reached】", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The delivery carrier's problem scan, its reason in brackets; a reason that is not about reaching the recipient reads as an exception."},
+    {"code": "In Transit", "wording": "Being checked at customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "in_customs"},
+    {"code": "In Transit", "wording": "Checked and approved by US Customs and Border Protection", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "The release, in the minute of the completed clearance."},
+    {"code": "In Transit", "wording": "Cargo terminal deliver to customs clearance company", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airport's terminal hands the parcel to the customs agent."},
+    {"code": "In Transit", "wording": "Notify the customs clearance company to pick-up", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The customs agent is told to collect the parcel at the airport."}
   ]
 }

@@ -632,6 +632,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "A partner feed's words for the return's start."
+    },
+    {
+      "code": "324",
+      "wording": "In the queue for acceptance at the international sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "At the sorting centre abroad, not booked in yet."
     }
   ]
 }

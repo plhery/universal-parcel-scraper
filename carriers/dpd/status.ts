@@ -145,6 +145,7 @@ const SCAN_STAGES: Readonly<Record<string, Stage>> = {
   LHI: 'in_transit', // "Your parcel is on its way", between the hub and the delivery depot
   DLI: 'in_transit', // "Destination depot - Inbound", twin AT_DELIVERY_CENTER
   DLS: 'in_transit', // "Your parcel has been sorted and is ready for delivery"
+  DLX: 'in_transit', // "Your parcel is being temporarily held at our hub due to force majeure, it will soon be on its way"
   DLQ: 'in_transit', // "Your parcel is at our delivery depot, it will soon be on its way"
   DLO: 'out_for_delivery', // "Destination depot - Out for delivery", twin PARCEL_OUT_FOR_DELIVERY
   DEX: 'failed_attempt', // "We couldn't deliver your parcel, it will soon be available at a retrieval point"
@@ -199,7 +200,7 @@ export const PROOF_OF_DELIVERY_SCAN = 'DEYY';
  * the parcel is available at a pickup point, as waiting there, though it comes
  * between the sender's hand-in at the point and the driver's collection too,
  * DOMSDLY, that notice sent, minutes after DODEI and worded as it, as waiting there too,
- * and the others as in transit to an app that takes such a scan as news that the parcel moves. ENA, ENV and ENZ are a data
+ * and the others as in transit to an app that takes such a scan as news that the parcel moves. ENA, ENV, ENZ and DLE are a data
  * exchange inside DPD's systems, worded alike; SPE a delivery estimate or a changed delivery day; MSDLO
  * the notice DPD emailed for the delivery round and MSDLA the recipient's receipt of those delivery details, minutes
  * later; MSO a notification DPD sent the
@@ -207,7 +208,7 @@ export const PROOF_OF_DELIVERY_SCAN = 'DEYY';
  * receipt, which can come while DPD has only the label; OTHER the guest API's
  * catch-all. Each keeps the stage of the scan before it.
  */
-export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'DOMSDLX', 'DOMSDLY', 'ENA', 'ENV', 'ENZ', 'SPE', 'MSDLO', 'MSDLA', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
+export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'DOMSDLX', 'DOMSDLY', 'ENA', 'ENV', 'ENZ', 'DLE', 'SPE', 'MSDLO', 'MSDLA', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
 
 const MOVES_WITHOUT_MILESTONE = "DPD's map leaves it unmapped on purpose: it moves the parcel in transit without a milestone of its own.";
 
@@ -254,6 +255,7 @@ export const statusMap: CarrierStatusMap = {
     { code: 'ENA', note: "A data exchange inside DPD's systems before the parcel reaches the origin depot, not a scan: the parcel keeps the stage it had." },
     { code: 'ENV', note: "ENA's data exchange inside DPD's systems under another code, worded alike, not a scan: the parcel keeps the stage it had." },
     { code: 'ENZ', note: "ENA's data exchange inside DPD's systems under a third code, worded alike, not a scan: the parcel keeps the stage it had." },
+    { code: 'DLE', note: "ENA's data exchange inside DPD's systems under a fourth code, worded alike, not a scan: the parcel keeps the stage it had." },
     { code: 'DEYY', note: 'The proof of delivery, paperwork after the delivery scan: dropped beside it, delivered alone only when the enumeration says so.' },
     { code: 'DODEYY', note: 'The proof of delivery after a collection from a pickup point, read like DEYY.' },
   ],

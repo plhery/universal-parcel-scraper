@@ -23,6 +23,8 @@
     {"wording": "【…】Departed【…】Shipped for【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "J&T Express Brazil's departure from a centre for the next, copied."},
     {"wording": "【…】Arrival【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "J&T Express Brazil's arrival at a centre or at the delivering branch, copied."},
     {"wording": "【…】【…】J&T courier … Delivering，If there is any excption or complaint, please contact the network: …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "J&T Express Brazil's round, copied, with the courier's name glued to the words around it."},
-    {"wording": "【…】Recceived！Recceived by【…】，In case of doubt, please contact：…，If there is any excption or complaint, please contact the network：…", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "J&T Express Brazil's delivery, copied, naming in brackets who took the parcel."}
+    {"wording": "【…】Recceived！Recceived by【…】，In case of doubt, please contact：…，If there is any excption or complaint, please contact the network：…", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "J&T Express Brazil's delivery, copied, naming in brackets who took the parcel."},
+    {"code": "SHIPMENT", "wording": "CHUKU-The goods have left the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line's departure, its Chinese name (出库) in front."},
+    {"code": "ARRIVAL", "wording": "SHOUHUO-Arrive at the receiving point", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line's first scan of the parcel, its Chinese name (收货) in front."}
   ]
 }

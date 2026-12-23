@@ -500,7 +500,9 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
   const read = rows.map((row) => {
     const parts = tenant.split?.(row.content, row.location) ?? row;
     const place = hualeiPlace(parts.location, tenant);
-    const wording = hualeiWording(parts.content, parts.location, tenant);
+    // A line's row can hold a lone digit or full stop: no words, as an empty one. Question marks stand for words GBK lost.
+    const written = hualeiWording(parts.content, parts.location, tenant);
+    const wording = /^[\d\s.,;:。-]*$/.test(written) ? '' : written;
     const description = wording || place;
     const notice = description !== '' && tenant.notice?.(row.code || null, normalizeStatusWording(description)) === true;
     const shownPlace = hualeiShownPlace(parts.location, tenant);

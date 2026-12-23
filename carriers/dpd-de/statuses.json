@@ -755,6 +755,15 @@
       "firstSeen": "2026-12-22",
       "note": "The French, for a reader of French.",
       "template": "ready_for_transport"
+    },
+    {
+      "code": "DLX",
+      "wording": "Your parcel is being temporarily held at our hub due to force majeure, it will soon be on its way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A stop at a hub, which ends by itself: the parcel leaves with the next line haul."
     }
   ]
 }

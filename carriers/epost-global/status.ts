@@ -124,6 +124,13 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['parcel in-transit', 'in_transit'],
   ['attempted delivery: not at home', 'failed_attempt'],
   ['successfully delivered', 'delivered'],
+  // A last mile of the same network in the United States: its facility (77104), the round put off to another day (77561),
+  // in the minute of a round or of a failed attempt, and the parcel sent to a pickup point instead (77505, 77573),
+  // which does not have it yet.
+  ['processed at facility', 'in_transit'],
+  ['delivery re-scheduled', 'in_transit'],
+  ['lastmile notice: change to self pick up', 'in_transit'],
+  ['redirected to pick up point', 'in_transit'],
   // Maersk's notice, after its label and before the flight, that it waits for the parcel to reach its network (77099):
   // the last mile's pre-advice, not a scan.
   ['waiting for parcel to enter network', 'registered'],
@@ -135,7 +142,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['shipment has been assigned to an upcoming transit route', 'in_transit'],
   ['shipment has been received at the destination airport facility', 'in_transit'],
   ['shipment is available for pickup at the local facility', 'in_transit'],
-  // DPD's European network, its scan codes 02 to 20: the first depot, the line haul, the hub and the destination depot,
+  // DPD's European network, its scan codes 02 to 20 and its delivery (13): the first depot, the line haul, the hub and the destination depot,
   // where a parcel can wait for the next day's round, then the round, and the parcel sent back, not yet with its sender.
   ['inbound / first scan when the parcel arrives at sending/first depot.', 'in_transit'],
   ['parcel loaded for transport between depots.', 'in_transit'],
@@ -143,6 +150,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['inbound parcel / first scan at destination depot.', 'in_transit'],
   ['parcels not dispatched for delivery on the day they arrive at the destination depot are stored and scheduled for delivery the next day.', 'in_transit'],
   ['driver’s departure from the destination depot for the delivery of the parcel.', 'out_for_delivery'],
+  ['parcel is delivered successfully or that the parcel is collected successfully from a dpd parcel shop.', 'delivered'],
   ['parcel returned due to an exception (e.g. an invalid address).', 'exception'],
   // PostNL's sorting, then its item's data with customs and the release.
   ['parcel is processed in sorting center', 'in_transit'],

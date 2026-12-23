@@ -51,6 +51,7 @@
     {"wording": "Shipment created", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The shipment recorded, without a place, between the forecast and the Shenzhen warehouse's first scan."},
     {"wording": "A-Scan: shipment in international transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivering partner's notice of the parcel in international transit, written before the Shenzhen warehouse's first scan: on its way, not its acceptance, as on other lines that relay it."},
     {"wording": "Transit to delivery centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "On the way to the delivery centre."},
-    {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last mile's first hub, in the destination country after the flight and the clearance: the origin of its own leg, not of the parcel."}
+    {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last mile's first hub, in the destination country after the flight and the clearance: the origin of its own leg, not of the parcel."},
+    {"wording": "Shipment processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A sorting step in the destination country, between two facilities."}
   ]
 }

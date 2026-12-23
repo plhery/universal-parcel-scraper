@@ -64,6 +64,11 @@
       "confirmedBy": "live",
       "note": "Evri's label, relayed when DpdEx books a parcel for the United Kingdom."
     },
-    {"wording": "Manifestado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The Portuguese line's label data, before the receipt."}
+    {"wording": "Manifestado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The Portuguese line's label data, before the receipt."},
+    {"code": "HBDD", "wording": "Flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "flight_landed"},
+    {"wording": "The sender has provided electronic shipment information", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "DHL's label in Germany, relayed."},
+    {"code": "DC", "wording": "NOA received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airline's notice that the cargo has arrived and can be collected."},
+    {"code": "RC", "wording": "presented to customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "in_customs"},
+    {"code": "QG", "wording": "Released from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "customs_cleared"}
   ]
 }

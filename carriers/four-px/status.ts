@@ -4,6 +4,7 @@ import { DPD_DE_DAY_ANNOUNCEMENT } from '../dpd-de/status.js';
 
 const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_S_OK', { status: 'delivered', stage: 'delivered' }],
+  ['FPX_S_OKSC', { status: 'delivered', stage: 'delivered' }], // Against a signature.
   ['FPX_D_SD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // Yunda's courier setting out with the parcel, on 4PX's line into China.
   ['FPX_D_OFD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
@@ -13,6 +14,7 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_D_DDRH', { status: 'exception', stage: 'failed_attempt' }], // The recipient was not in; a notice was left.
   // The partner could not deliver to the address given and is checking it, before 4PX's "Delivery failed".
   ['FPX_D_FDIA', { status: 'exception', stage: 'failed_attempt' }],
+  ['FPX_D_DDIA', { status: 'exception', stage: 'failed_attempt' }], // The address is unknown or incorrect.
   ['FPX_D_BH', { status: 'exception', stage: 'failed_attempt' }], // Outside the recipient's business hours.
   // The partner's delivery failed, the recipient unavailable, after its round started: the parcel goes on the next day.
   ['FPX_D_FDNC', { status: 'exception', stage: 'failed_attempt' }],

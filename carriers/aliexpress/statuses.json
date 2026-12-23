@@ -2694,6 +2694,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "arrived_facility"
+    },
+    {
+      "code": "LAST_MILE_EXCEPTION_RETURN_CALLBACK",
+      "wording": "Returned due to reasons such as (misplaced to the wrong site, damaged, undeliverable, etc.)",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The last mile sends the parcel back up its own line, before the sender has it."
     }
   ]
 }

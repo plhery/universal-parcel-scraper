@@ -201,6 +201,9 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['PICKUP_ORDER_CLOSED_NOTIFY', 'exception'],
   // "Shipment cancelled" from the sorting centre (`SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK`): its order for the
   // parcel withdrawn before the parcel arrived, the order's only trace. A cancellation like the closed pickup order.
+  // The last mile sending a missorted, damaged or undeliverable parcel back up its own line: a problem, and the sender
+  // does not have it.
+  ['LAST_MILE_EXCEPTION_RETURN_CALLBACK', 'exception'],
   ['SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK', 'exception'],
   ['EXCEPTION', 'exception'],
 ]);

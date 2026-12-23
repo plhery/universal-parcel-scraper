@@ -2366,6 +2366,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The line's warehouse abroad working through late parcels, after the landing."
+    },
+    {
+      "wording": "Pre clearance completed. Airport cargo terminal delivery delayed, waiting",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Cleared before the landing; the airport's cargo terminal has yet to hand the parcel over."
+    },
+    {
+      "wording": "俄罗斯库尔干州",
+      "language": "zh",
+      "english": "Kurgan region, Russia",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "On JRT's road line to Europe: the region of Russia the parcel has reached."
     }
   ]
 }

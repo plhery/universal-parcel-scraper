@@ -18,6 +18,9 @@ const CODES: Readonly<Record<string, Stage>> = {
   '-B': 'in_transit',
   // On its way to the Balíkovna pickup point that will hold it.
   '-K': 'in_transit',
+  // An item sent abroad on its way to the office of exchange, then at the destination post's sorting centre.
+  '-E': 'in_transit',
+  'I2': 'in_transit',
   '75': 'in_transit',
   // Abroad, as the destination post reports the item: sent there, taken in or held by its office
   // of exchange, cleared by its customs, then on to its delivery. None is an acceptance from the sender.

@@ -8,7 +8,7 @@ import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, TECHLINK_API, TechlinkTracker } from './adapter.js';
 import { normalizeTechlinkNumber, parseTechlink } from './parser.js';
-import { statusMap, techlinkStage } from './status.js';
+import { statusMap, techlinkMappedStage, techlinkStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const IN_TRANSIT = 'ZHPHD260101000002ML';
@@ -322,6 +322,13 @@ describe('Techlink status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'InfoReceived_Online', description: 'Shipment Received at Facility' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(techlinkStage('InTransit_Other', 'Delivery attempted, recipient not at home')).not.toMatchObject({ source: 'carrier_map' });
+    // iMile's rows in Mexico, after its step label: its receipt after the import clearance is a hand-over on the way.
+    for (const [code, wording, stage] of [
+      ['InTransit_Other', 'Received, Your order has been received at 【EX-SAMPLE.DS】.', 'in_transit'],
+      ['InTransit_Other', 'In Transit, Your order has been shipped from 【Example Center】.', 'in_transit'],
+      ['InTransit_Other', 'Delivery, Your order has arrived at 【EX-Sample.DS】', 'in_transit'],
+      ['Delivered_Other', 'Delivered, Your order has been delivered successfully.', 'delivered'],
+    ] as const) expect(techlinkMappedStage(code, wording), wording).toBe(stage);
     // iMile's rows, whatever centre they name, and YWE's, whatever reason; the sentence decides over the family.
     expect(techlinkStage('InTransit_Other', '【Example center】Parcel shipped to【EXA 01】.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // J&T Express Australia's, with its customer service line; its pickup is Techlink's handover.

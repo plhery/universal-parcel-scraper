@@ -34,6 +34,8 @@
     { "wording": "Hub operation-Remote area", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The station filing the address under its remote area, after it booked the delivery and before the round: the parcel waits there for that area's round." },
     { "wording": "We are trying to deliver your order, if you have any question, please contact us", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "A notice days after the distribution centre, with no round or attempt of its own: GFS writes its rounds as Out for delivery and its failed attempts as Delivery Failed rows, so this one stays in transit." },
     { "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "With a courier for delivery." },
-    { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Delivered." }
+    { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Delivered." },
+    { "wording": "Delivery Failed-Postponed delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A round that did not deliver, the delivery put off." },
+    { "wording": "Delivery Failed-Rescheduled with Customer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A round that did not deliver, another day agreed with the recipient." }
   ]
 }

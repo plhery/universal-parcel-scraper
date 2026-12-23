@@ -378,6 +378,12 @@
     {"wording": "深圳仓 已收货", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The line's warehouse in Shenzhen taking the parcel in, after the parcel left Take Send's distribution centre."},
     {"wording": "深圳仓 发往 始发港国际机场", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "That warehouse sending the parcel to the airport of departure."},
     {"wording": "已出仓出口报关中，预计…航班，实际以飞机起飞时间为准", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Out of the warehouse with the export declaration under way, a routine step before the flight, whose day is month.day."},
-    {"wording": "出口报关放行，航班已起飞，待航班抵达", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Released for export and flown, waiting for the landing."}
+    {"wording": "出口报关放行，航班已起飞，待航班抵达", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Released for export and flown, waiting for the landing."},
+    {"wording": "美国时间…已卸船，待提柜", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Unloaded from the ship in the United States on the day named as month/day, its container to be collected."},
+    {"wording": "实际美国时间…已到港，待卸船", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The ship in port in the United States on the day named as month/day."},
+    {"wording": "美国时间…清关已放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "Cleared in the United States on the day named as month/day."},
+    {"wording": "航班已抵达，待拆板理货", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Landed, its pallet still to be broken down."},
+    {"wording": "已催促拆板理货，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line presses the airport's terminal to break the pallet down, after the landing."},
+    {"wording": "拆板理货中，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airport's terminal is breaking the pallet down, after the landing."}
   ]
 }

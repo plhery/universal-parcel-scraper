@@ -620,6 +620,13 @@ describe('Yanwen result projection', () => {
     expect(statusMap.gapNote?.(null, normalizeStatusWording('于 2026-03-06 14:22:10 收到邮件'))).toBeUndefined();
   });
 
+  it("keeps a forwarder's record of the last mile it booked, filled in or not, on the stage before it", () => {
+    for (const notice of ['已预报. Tracking number：SAMPLE000001，Carrier：Example Post', '已预报. Tracking number：，Carrier：']) {
+      expect(yanwenStatus(notice), notice).toBeUndefined();
+      expect(statusMap.gapNote?.(null, normalizeStatusWording(notice)), notice).toMatch(/last-mile carrier/);
+    }
+  });
+
   it("keeps iMile's booked delivery day, with its day in angle brackets, on the stage before it", () => {
     const result = history([
       ['2026-03-07', '08:54:00 [GMT+01]', 'Example07', '【Example07】Dispatch task assigned to DA.'],

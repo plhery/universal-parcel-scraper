@@ -77,6 +77,9 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'I010400V': { status: 'delivered', stage: 'delivered' },
   'H010930R': { status: 'exception', stage: 'failed_attempt' },
   'H06P010V': { status: 'exception', stage: 'failed_attempt' },
+  // "En proceso de entrega": the delivering office prepares the item in the morning, before it takes it in and hours
+  // before its round ("En reparto").
+  'H06P050V': { status: 'in_transit', stage: 'in_transit' },
   'X090100R': { status: 'exception', stage: 'failed_attempt' },
   'X090060R': { status: 'exception', stage: 'failed_attempt' },
   'X130000R': { status: 'exception', stage: 'failed_attempt' },

@@ -14,6 +14,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['COL', 'accepted'],
   ['INB', 'in_transit'], // Scanned in at a depot on the way.
   ['HUB', 'in_transit'],
+  ['226', 'in_transit'], // Left the mainland for the Azores or Madeira.
   ['PEC', 'in_transit'], // Scanned in at the depot before delivery.
   ['402', 'in_transit'], // Back at the depot to go out again.
   ['403', 'in_transit'], // Back at the depot after a failed attempt, not a return to the sender.

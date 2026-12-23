@@ -603,6 +603,8 @@
     {"wording": "Crossing Border", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Crossing Received", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item scanned for crossing", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
-    {"wording": "Item re-directed to new address", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"}
+    {"wording": "Item re-directed to new address", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Package is out for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "The delivering partner's round, relayed."},
+    {"wording": "Package has been delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered", "note": "The delivering partner's delivery, relayed."}
   ]
 }

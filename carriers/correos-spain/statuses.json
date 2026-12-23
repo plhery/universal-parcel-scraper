@@ -106,6 +106,7 @@
     { "code": "A010000V", "wording": "Admis", "language": "fr", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier" },
     { "code": "H260800V", "wording": "At recipient’s disposal", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Awaiting collection by the recipient in a CityPaq device\": minutes after the round went out, before the collection there." },
     { "code": "I010400V", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Shipment collected by the addressee at Citypaq locker\"." },
-    { "code": "H01B240V", "wording": "In delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Delivery was not possible due to force majeure or extraordinary circumstances: there will be another attempt to deliver it on the next working day\"; the round of the next day follows." }
+    { "code": "H01B240V", "wording": "In delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Delivery was not possible due to force majeure or extraordinary circumstances: there will be another attempt to deliver it on the next working day\"; the round of the next day follows." },
+    { "code": "H06P050V", "wording": "En proceso de entrega", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivering office prepares the parcel in the morning, before it takes it in and hours before the round (\"En reparto\")." }
   ]
 }

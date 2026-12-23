@@ -689,7 +689,8 @@ const PRE_ADVICE = /^于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} 收到预录单电�
 const PRE_ADVICE_NOTE = "A partner's record of the parcel's electronic pre-advice reaching it, before Yanwen's pickup: it moves nothing, so it keeps the stage the parcel already had.";
 
 // A forwarder's record, in Chinese, of the last-mile carrier and number booked for the parcel: "已预报. Tracking number：…，Carrier：…".
-const LAST_MILE_BOOKED = /^已预报\. ?tracking number[：:] ?(?:…|[a-z0-9]{6,40})[，,] ?carrier[：:] ?(?:…|[a-z][a-z .-]{1,30})$/;
+// Neither is filled in while none is booked.
+const LAST_MILE_BOOKED = /^已预报\. ?tracking number[：:] ?(?:…|[a-z0-9]{6,40})?[，,] ?carrier[：:] ?(?:…|[a-z][a-z .-]{1,30})?$/;
 const LAST_MILE_NOTE = "A forwarder's record of the last-mile carrier and number booked for the parcel: data, so it keeps the stage the parcel already had.";
 
 // USPS's rows that start the way back to the sender.

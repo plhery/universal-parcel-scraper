@@ -836,6 +836,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The hand-over to the delivering carrier: not a delivery to the recipient."
+    },
+    {
+      "wording": "货物已交运输商 （The goods have been handed over to the carrier.）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The hand-over to the carrier of the next leg."
+    },
+    {
+      "wording": "The shipment has been processed in the parcel center of origin",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Copied from DHL in Germany: its first parcel centre, after the hand-over to it."
+    },
+    {
+      "wording": "The flight has landed and is awaiting panel removal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Landed at the destination's airport, its pallet still to be broken down."
     }
   ]
 }

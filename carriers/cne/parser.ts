@@ -9,6 +9,7 @@ import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
+import { imileRelayedStage } from '../imile/status.js';
 
 const PROVIDER = 'CNE Express';
 const WORDING: Readonly<Record<string, Stage>> = {
@@ -66,6 +67,12 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Delivery to last mile operator': 'in_transit',
   // A US partner's hub after the import clearance, which it calls the origin of its own leg.
   'Arrived at Origin Hub': 'in_transit', 'Departed Origin Hub': 'in_transit',
+  // That partner's hub near the recipient, before the delivering depot.
+  'Arrived at Destination Hub': 'in_transit', 'Departed Destination Hub': 'in_transit',
+  // An airline's stopover that a part of the consignment has left.
+  'Part Of Shipments Departed,The Rest Will be Arranged Soon': 'in_transit',
+  // CNE's sorting centre in China weighing the parcel again, by hand or by machine.
+  'DWS re-weighing (man)': 'in_transit', 'DWS re-weighing (auto)': 'in_transit',
   // CTT Express's statuses in Spain as CNE relays them, "label,explanation": its pre-advice, registered as
   // CTT Express and the other forwarders read it, the despatch, the delivery round and the delivery.
   'Pendiente de recepción en CTT Express': 'registered', Enviado: 'in_transit', 'En reparto': 'out_for_delivery',
@@ -153,6 +160,9 @@ export function cneScanStage(description: string, code: string): { stage: Stage;
   const exact = WORDING_ANY_CASE.get(normalizeStatusWording(description)) ?? WORDING_ANY_CASE.get(normalizeStatusWording(label))
     ?? WORDING_ANY_CASE.get(normalizeStatusWording(commaLabelOf(description)));
   if (exact) return { stage: exact, source: 'carrier_map' };
+  // iMile's scans in Germany, which open with the centre's name in 【】, as iMile's own map reads them.
+  const imile = imileRelayedStage(description);
+  if (imile) return { stage: imile, source: 'carrier_map' };
   const worded = classifyWording(label, 'pending');
   // CNE codes a partner's acceptance or pre-advice after the hand-off as
   // shipping: the parcel is in the middle of its journey, not starting it.

@@ -38,6 +38,17 @@
     {"code": "DD", "wording": "Departed from Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "On the way to the last mile."},
     {"code": "AL", "wording": "Processing at Designated Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last mile taking the parcel in, before its own facilities."},
     {"code": "DF", "wording": "Processing at Transit Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last mile's facility on the way."},
-    {"code": "DF", "wording": "In transit to destination facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Between two of the last mile's facilities."}
+    {"code": "DF", "wording": "In transit to destination facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Between two of the last mile's facilities."},
+    {"code": "IT", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "The last mile's round."},
+    {"code": "IS", "wording": "已清关放行，已交服务商，后续请关注官网查询运转信息，请知悉。", "language": "zh", "english": "Released from customs and handed over to the last-mile carrier", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Released from customs and handed to the last mile."},
+    {"code": "AL", "wording": "Departed Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's first hub, after the clearance: the origin of its own leg."},
+    {"code": "AF", "wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's first hub, after the clearance: the origin of its own leg, not the sender's hand-over."},
+    {"code": "AL", "wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "On the way to the delivering depot."},
+    {"code": "DF", "wording": "Leaving Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Between two of the last mile's facilities."},
+    {"code": "DE", "wording": "Attempted Delivery: No access. The package is undeliverable and schedule to redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The courier could not get in; another round follows."},
+    {"code": "OT", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "The round, under a second code."},
+    {"code": "OF", "wording": "Delivery Failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivery_failed", "note": "A round that did not deliver."},
+    {"code": "IT", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "on_the_way", "note": "On the way between two facilities, under the round's code: no round has started."},
+    {"code": "AL", "wording": "Arrived at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_delivery_depot", "note": "The delivering facility, before the round."}
   ]
 }

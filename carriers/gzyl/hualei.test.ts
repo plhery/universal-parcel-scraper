@@ -368,6 +368,15 @@ describe('Hualei track interface', () => {
       .toEqual(['Delivered', 'OUT FOR DELIVERY']);
   });
 
+  it('reads a row of a lone digit or full stop as one without words: by its place, or not at all', () => {
+    const read = (content: string, location = '') => parseHualeiTrack(edited((record) => {
+      record.trackDetails.unshift(row('2026-03-06 09:00:00', content, location));
+    }), NUMBER, GZYL, READ_AT)!.events!;
+    const worded = read('Example scan');
+    for (const content of ['1', '.', ' 3 ']) expect(read(content), content).toEqual(worded.slice(1));
+    expect(read('1', 'Example Town')[0]).toMatchObject({ description: 'Example Town' });
+  });
+
   it('keeps no place where the tracker prints a word for none', () => {
     expect(['SYSTEM', 'US, SYSTEM, SYSTEM', 'Delivery Location', '海关', 'Linehaul Agent', 'LINEHAUL AGENT'].map((place) => hualeiPlace(place)))
       .toEqual(['', '', '', '', '', '']);

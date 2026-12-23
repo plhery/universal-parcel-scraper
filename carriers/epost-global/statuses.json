@@ -121,6 +121,11 @@
     {"code": "3033", "wording": "Parcel is processed in sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "PostNL's sorting."},
     {"code": "6060", "wording": "Item is cleared by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The customs release."},
     {"code": "6010", "wording": "Information sent to Customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The item's data with customs, between the arrival and the release."},
-    {"wording": "Objeto postado", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Correios's record of the posting abroad, relayed after ePost Global shipped the parcel."}
+    {"wording": "Objeto postado", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Correios's record of the posting abroad, relayed after ePost Global shipped the parcel."},
+    {"code": "13", "wording": "Parcel is delivered successfully or that the parcel is collected successfully from a DPD Parcel Shop.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered", "note": "DPD's delivery, relayed under its code; the words do not say which of the two it was."},
+    {"code": "77573", "wording": "Redirected to Pick Up Point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile sends the parcel to a pickup point; it is not there yet."},
+    {"code": "77104", "wording": "Processed at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's facility."},
+    {"code": "77561", "wording": "Delivery Re-scheduled", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The round is put off to another day, in the minute of a round or of a failed attempt."},
+    {"code": "77505", "wording": "Lastmile Notice: Change to self pick up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel will wait at a pickup point; it is not there yet."}
   ]
 }

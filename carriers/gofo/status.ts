@@ -25,6 +25,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The address is wrong or incomplete: the parcel waits for details. Once they are in, the corrected address moves it on.
   // GOFO writes it on a hub's arrival (322), or the day after a failed attempt for that reason (601).
   ['322', { status: 'exception', stage: 'exception' }],
+  // GOFO is looking for what went wrong with the delivery.
+  ['300', { status: 'exception', stage: 'exception' }],
   ['601', { status: 'exception', stage: 'exception' }],
   ['225', { status: 'in_transit', stage: 'in_transit' }],
   ['205', { status: 'delivered', stage: 'delivered' }],

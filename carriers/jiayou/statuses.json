@@ -313,6 +313,7 @@
     {"wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: the parcel leaving a facility."},
     {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: the parcel between its facilities."},
     {"wording": "Item out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's round, copied."},
-    {"wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's delivery to a shared mailbox or parcel locker, copied, hours after its round."}
+    {"wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's delivery to a shared mailbox or parcel locker, copied, hours after its round."},
+    {"wording": "Your parcel has arrived at customs inbound warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "customs_warehouse", "note": "The bonded warehouse in the destination country, before the clearance."}
   ]
 }

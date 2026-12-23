@@ -61,6 +61,10 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['the order has information pending customer confirmation.', 'in_transit'],
   ['order confirmed.', 'in_transit'],
   ['order dispatched from warehouse.', 'in_transit'],
+  // FedEx taking the parcel over from TSJY in China, before or after its cut-off time, and sending it on, in Chinese.
+  ['已收取', 'in_transit'],
+  ['已收取, fedex 截止时间过后收到包裹', 'in_transit'],
+  ['已离开 fedex 始发地服务站', 'in_transit'],
   // 17FEIA's export declaration under way, a routine step before the flight, not a customs hold.
   ['export declaration in progress.', 'in_transit'],
   ['flight has departed.', 'in_transit'],

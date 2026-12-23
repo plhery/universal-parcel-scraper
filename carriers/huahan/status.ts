@@ -46,6 +46,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['pendiente de recepción en ctt express', 'registered'],
   ['en tránsito internacional. pendiente de recepción en ctt express', 'registered'],
   ['manifestado', 'registered'],
+  // The Danish last mile's label, before it has the parcel.
+  ['forsendelse er oprettet, afventer registrering', 'registered'],
   // CTT Express's parcel sent on after it took it in, relayed under IA in its Spanish.
   ['enviado, tu envío está en camino', 'in_transit'],
   // The destination carrier's scan on the way after the hand-off, relayed under ND in Chinese (运输中), on the line to

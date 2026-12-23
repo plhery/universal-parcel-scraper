@@ -833,6 +833,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "A difficulty Chronopost does not name, at its airport hub between two transit scans of a parcel going abroad: it moves on by itself hours later."
+    },
+    {
+      "code": "N",
+      "wording": "Colis non livré : adresse inconnue ou incorrecte (Contact expéditeur ou destinataire en cours)",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The round could not find the address; Chronopost is asking the sender or the recipient."
     }
   ]
 }

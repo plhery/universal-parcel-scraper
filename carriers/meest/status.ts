@@ -29,6 +29,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['303', 'in_transit'],
   // Confiscated by the customs of the sending country.
   ['323', 'exception'],
+  // At the sorting centre abroad, not booked in yet.
+  ['324', 'in_transit'],
   ['404', 'in_transit'],
   ['405', 'in_transit'],
   ['505', 'in_transit'],

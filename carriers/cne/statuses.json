@@ -569,6 +569,79 @@
       "firstSeen": "2026-12-23",
       "template": "out_for_delivery",
       "note": "InPost in Britain, relayed under CNE's shipping code: the driver sets out on the round."
+    },
+    {
+      "code": "2",
+      "wording": "Departed Destination Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The last mile's hub in the United States, before the delivering depot."
+    },
+    {
+      "code": "2",
+      "wording": "Arrived at Destination Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The last mile's hub in the United States."
+    },
+    {
+      "code": "3",
+      "wording": "【…】Delivered, Receiver Type:【Mail box】.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_mailbox",
+      "note": "iMile's delivery in Germany, its centre in brackets, read as iMile's own map reads it."
+    },
+    {
+      "code": "2",
+      "wording": "【…】Arrived.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "arrived_delivery_depot",
+      "note": "iMile's delivering station in Germany, read as iMile's own map reads it."
+    },
+    {
+      "code": "2",
+      "wording": "【…】Shipment out for delivery.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery",
+      "note": "iMile's round in Germany, relayed under CNE's shipping code."
+    },
+    {
+      "code": "2",
+      "wording": "Part Of Shipments Departed,The Rest Will be Arranged Soon",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "An airline's stopover: a part of the consignment has flown, the rest follows."
+    },
+    {
+      "wording": "DWS re-weighing (man)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "CNE's sorting centre in China weighs and measures the parcel again, by hand."
+    },
+    {
+      "wording": "DWS re-weighing (auto)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "CNE's sorting centre in China weighs and measures the parcel again."
     }
   ]
 }

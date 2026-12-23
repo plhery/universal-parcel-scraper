@@ -26,12 +26,13 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   ['Delivered to your community mailbox, parcel locker or apt./condo mailbox', { status: 'delivered', stage: 'delivered' }],
   // The delivery in a partner's words, which the history keeps.
   [PARTNER_DELIVERY, { status: 'delivered', stage: 'delivered' }],
+  ['Package has been delivered.', { status: 'delivered', stage: 'delivered' }],
   // The delivery round, in Landmark's words and its partners' ("Out for delivery" beside Landmark's "Out for Delivery"),
   // and the partner's first round, which the shared rules read as a failed attempt for its "Delivery Attempt": the
   // failure, when there is one, is a later row. The partner's courier also writes its round as "In course of delivery
   // by distributor", hours after taking the parcel at its branch.
   ...['Onboard for delivery', 'Item out for delivery', 'Item in delivery', 'Out for Delivery', 'Out for delivery', 'Out for delivery - First Delivery Attempt',
-    'In course of delivery by distributor']
+    'In course of delivery by distributor', 'Package is out for delivery.']
     .map(wording => [wording, { status: 'out_for_delivery', stage: 'out_for_delivery' }] as [string, ClassifiedStatus]),
   ['Shipment Data Uploaded', { status: 'pending', stage: 'registered' }],
   // The data alone, at the minute of the upload, which the shared rules read as transit for its "arrived".

@@ -545,6 +545,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The origin depot's parcel, waiting for its line haul."
+    },
+    {
+      "code": "DLE",
+      "wording": "We are exchanging data internally",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "DPD's own data exchange between its networks: it moves nothing, so the parcel keeps the stage it had."
     }
   ]
 }

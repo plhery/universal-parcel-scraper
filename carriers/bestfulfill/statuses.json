@@ -205,6 +205,7 @@
     {"wording": "Carrier update, Carrier note: Last-mile delivery forecast", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Left without a stage: the delivering carrier's forecast of the delivery, not a movement. The parcel keeps the stage of the scan before it."},
     {"code": "InTransit_Other", "wording": "Export Released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "export_customs_cleared", "note": "The export clearance done."},
     {"code": "InTransit_Other", "wording": "Item outbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_sorting_center", "note": "A sorting centre in China sending the parcel on."},
-    {"code": "OutForDelivery_Other", "wording": "Item has left OE for domestic channels (OE)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Swiss Post's office of exchange sending the item on inside the country, before its sorting: no round has started, whatever the sub-status says."}
+    {"code": "OutForDelivery_Other", "wording": "Item has left OE for domestic channels (OE)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Swiss Post's office of exchange sending the item on inside the country, before its sorting: no round has started, whatever the sub-status says."},
+    {"code": "InTransit_Other", "wording": "Arrived Export Airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_origin_airport"}
   ]
 }

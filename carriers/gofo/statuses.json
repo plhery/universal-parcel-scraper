@@ -234,6 +234,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "delivered_door"
+    },
+    {
+      "code": "300",
+      "wording": "Delivery Exception, Investigation in Progress",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "GOFO is looking for the parcel or for what went wrong; nothing moves until it knows."
     }
   ]
 }
