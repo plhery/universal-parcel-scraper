@@ -1261,6 +1261,29 @@ describe('17TRACK result parsing', () => {
       '2026-12-08T18:08:35.000Z', '2026-12-08T18:08:10.000Z']);
   });
 
+  it("reads JS Express's rows at an airport on the airport's clock, and any leg's labelled with its summer offset in winter", () => {
+    const row = (date: string, time: string, offset: string, location: string, description = 'Item Flight landing') => ({
+      time_iso: `${date}T${time}${offset}`, time_utc: null, time_raw: { date, time, timezone: offset },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const times = (key: number, rows: unknown[]) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
+        tracking: { providers: [{ provider: { key, name: 'JS', country: 'CN' }, events: rows }] } } }] }, number)
+      .events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]);
+    expect(times(190199, [
+      row('2026-12-16', '10:20:00', '-04:00', 'JFK'), row('2026-12-15', '10:20:00', '-05:00', 'ORD'), row('2026-12-14', '10:20:00', '+07:00', 'SIN'),
+      row('2026-07-14', '10:20:00', '-04:00', 'JFK')])).toEqual([
+      ['2026-12-16T15:20:00.000Z', 'America/New_York', 'place'], ['2026-12-15T16:20:00.000Z', 'America/Chicago', 'place'],
+      ['2026-12-14T02:20:00.000Z', 'Asia/Singapore', 'place'], ['2026-07-14T14:20:00.000Z', 'America/New_York', 'place']]);
+    // At a town, only an offset the town does not keep that day is set aside. GOFO's site codes are no airports'.
+    expect(times(190199, [row('2026-12-13', '11:07:44', '-04:00', 'MISSISSAUGA'), row('2026-12-12', '11:07:44', '-05:00', 'MISSISSAUGA'),
+      row('2026-12-11', '09:00:00', '+01:00', 'MSL', 'Arrived at GOFO Regional Agency')])?.map(([time]) => time)).toEqual([
+      '2026-12-13T16:07:44.000Z', '2026-12-12T16:07:44.000Z', '2026-12-11T08:00:00.000Z']);
+    // Another leg keeps an offset that is not the airport's own, as a line on Beijing's clock states.
+    expect(times(192088, [row('2026-12-08', '23:10:00', '-04:00', 'JFK'), row('2026-12-07', '12:57:06', '+08:00', 'JFK'),
+      row('2026-12-06', '12:00:00', '-04:00', 'New York')])?.map(([time]) => time)).toEqual([
+      '2026-12-09T04:10:00.000Z', '2026-12-07T04:57:06.000Z', '2026-12-06T16:00:00.000Z']);
+  });
+
   it("reads JS Express's sea-line notes on Beijing's clock and by its map, whatever round code and offset 17TRACK gives them", () => {
     // 17TRACK files each row from the warehouse on under the delivery round's code, labelled +01:00: so read, the rail
     // leg's arrival came after 17TRACK relayed it, and the order hours after its electronic notice.

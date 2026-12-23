@@ -22,7 +22,7 @@ import type { StepRecorder } from '../../core/telemetry/index.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import type { TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { dateLocalClocks, locatePlace, placeTimeZone, type ZoneBasis } from '../../places/index.js';
+import { airportTimeZone, dateLocalClocks, locatePlace, placeTimeZone, type ZoneBasis } from '../../places/index.js';
 import { chinaPostOfficeAbroadZone } from '../../carriers/china-post/clock.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { mainZone } from '../../places/zones.js';
@@ -290,6 +290,36 @@ const JUXI_EXPRESS = 190384;
  * them. Its rows are read on the clocks JS Express's adapter reads them on (`jsExpressRowZones`).
  */
 const JS_EXPRESS = 190199;
+
+/** An airport's code as a row's whole place. GOFO's sites have codes of three letters that are no airport's. */
+const AIRPORT_CODE = /^[A-Z]{3}$/;
+const GOFO_ROW = /\bGOFO\b/i;
+
+/** Whether a scan's digits are labelled with a zone's summer offset on a date when the zone keeps its winter one. */
+function summerLabel(raw: Record<string, unknown>, wall: string, zone: string): boolean {
+  const shown = typeof raw.time_iso === 'string' && EXPLICIT_OFFSET_PATTERN.test(raw.time_iso) ? DateTime.fromISO(raw.time_iso, { setZone: true }) : null;
+  const own = firstOccurrence(DateTime.fromISO(wall, { zone }));
+  return Boolean(shown?.isValid) && own.isValid && shown!.toFormat("yyyy-MM-dd'T'HH:mm:ss") === wall && shown!.offset > own.offset
+    && shown!.offset === Math.max(own.set({ month: 1 }).offset, own.set({ month: 7 }).offset);
+}
+
+/**
+ * The clock of the airport a row names, when the offset beside it is not that airport's. JS Express states an airport's
+ * summer offset all year ("JFK" at -04:00 in December) and another city's at Singapore, and its own adapter reads such a
+ * row on the airport's clock. Any other leg's row at an airport does so where its label is the airport's summer offset in
+ * winter, and so does JS Express's at a town: Canada Post gives the same second on Toronto's winter clock.
+ */
+function outOfSeasonZone(raw: Record<string, unknown>, jsExpress: boolean): string | null {
+  const wall = rawClock(raw);
+  const location = text(raw.location).trim();
+  if (!wall || !location) return null;
+  const code = AIRPORT_CODE.test(location);
+  if (!code && !jsExpress) return null;
+  const town = code ? null : locatePlace(location);
+  const zone = code ? airportTimeZone(location) : town?.precision === 'city' ? placeTimeZone(town) : null;
+  if (!zone) return null;
+  return (jsExpress && code && !GOFO_ROW.test(text(raw.description))) || summerLabel(raw, wall, zone) ? zone : null;
+}
 
 /**
  * 17TRACK's carrier 190003, HuaHan Logistics, relays the scans of the carrier that delivers the
@@ -1329,15 +1359,17 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         || copied !== undefined || japanCountry !== undefined || korean !== undefined || postnlUtc || postnlArrived || aramexZone || sdhTown || dhlAbroad !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
+      const airport = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted || season ? null
+        : outOfSeasonZone(raw, reported.key === JS_EXPRESS);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
-      const wall = stated ?? posted ?? mexican?.wall ?? saudi ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined || dhlAbroad !== undefined
+      const wall = stated ?? posted ?? mexican?.wall ?? saudi ?? (jsZone || airport || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined || dhlAbroad !== undefined
         || (relay && exchange) || (reported.key === SEVENTEEN_FEIA && abroad.has(index)) ? rawClock(raw)
         : read || season ? facilityWall(raw) : null);
       // A label its mailer wrote on UTC, which the facility's zone dates after the read, as USPS's adapter reads it.
       const scanned = facility && wall ? uspsRowZone(wall, facility, text(raw.description), now.toMillis()) : facility;
       // The zone the wall clock is read on, and how it was chosen.
       const at = (zone: string | null, basis: ZoneBasis): Placed | null => zone ? { zone, basis } : null;
-      const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : saudi ? at(RIYADH, 'carrier') : jsZone ? at(jsZone, 'carrier') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
+      const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : saudi ? at(RIYADH, 'carrier') : jsZone ? at(jsZone, 'carrier') : airport ? at(airport, 'place') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, uspsPartner ? 'carrier' : 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null

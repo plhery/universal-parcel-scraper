@@ -181,7 +181,10 @@ carrier.
   [JS Express adapter](../../carriers/js-express/README.md) reads them on, its sea line's notes on
   Beijing's clock among them. 17TRACK files every row of JS Express's feed from the warehouse on
   under the delivery round: such a row takes JS Express's map, so USPS's legs between facilities
-  and the sea line's steps are in transit and its forecasts move nothing.
+  and the sea line's steps are in transit and its forecasts move nothing. Its rows at an airport's
+  code are on the airport's clock, whatever offset stands beside them: JS Express states an
+  airport's summer offset all year, `-04:00` at JFK in December. A town's summer offset in winter
+  is set aside the same way, as is that of any other leg at an airport's code.
 - BRT's leg (carrier key 199997) shows its "FOR DELIVERY" round, which BRT's page dates by
   its day alone, at midnight; it keeps its day as `local_time`, as the ParcelsApp copy does.
   FedEx's leg (100003) shows FedEx's pickup, which FedEx sends at midnight with no offset, the
