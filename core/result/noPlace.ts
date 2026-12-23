@@ -7,10 +7,10 @@ const PLACEHOLDER = /^(?:null|undefined|unknown|n\/a|待补充|system|(?:uni|nb)
 // Labels lines put where a town belongs, alone or beside a town or a country: the delivery SwiftX's rows are filed at
 // ("US, Example Town, Delivery Location"), whoever moves a parcel between airports ("IT, Linehaul Agent"), the platform's
 // user ("US, SYSTEM"), InPost's name for one of its lockers, what a tracker shows a visitor who is not signed in, a line's
-// name for the country it delivers in, Poste Italiane's kind of office without its town, YTO's own name, and "the carrier"
-// ahead of the country it is in.
+// name for the country it delivers in, Poste Italiane's kind of office without its town, the names YTO and DHL in Poland give
+// themselves, and "the carrier" ahead of the country it is in.
 const LABEL = new RegExp('^(?:null|undefined|unknown|n/a|system|delivery location|linehaul agent|inpost|available after logging in'
-  + '|destination country|centro operativo postale|yto global|the carrier)$', 'i');
+  + '|destination country|centro operativo postale|yto global|dhl parcel service|the carrier)$', 'i');
 // SwiftX's code for one of its sites, alone, beside its town or ahead of it without a comma: "LA_IRV Warehouse",
 // "EWR_BOS Warehouse, Example Town". An airport's code ("CVG Warehouse") says where the site is and stays.
 const SITE = /^(?:[A-Z]{2,3}_[A-Z]{2,3}[ _]|(?:ORDC|MIADC) )Warehouse(?:\s+\d{5}(?:-\d{4})?$|\s+(?=\p{L})|$)/u;

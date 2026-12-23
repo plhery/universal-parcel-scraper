@@ -42,16 +42,21 @@ export const GLS_SPAIN_WAY_BACK = 'onReturn';
  */
 export const GLS_SPAIN_INCIDENCES: Readonly<Record<string, Stage>> = {
   Absent: 'failed_attempt',
+  // The driver could not deliver at the address.
+  'Delivery point non available': 'failed_attempt',
   'Refused by the consignee': 'exception',
 };
 
 // The incidence that sends the parcel on to a GLS point, followed by the point's name.
 const REDIRECTED = /^shipment redirected to gls point /;
+// Sent under the round's code too: the delivery is planned for the next day, so the parcel is on no round.
+const NEXT_DAY = /^next day scheduled delivery(?: \(.*\))?$/;
 const INCIDENCES = new Map(Object.entries(GLS_SPAIN_INCIDENCES).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /** The stage a state code gives, with the sentence an incidence needs. */
 function mappedStage(code: string | null, wording: string): Stage | undefined {
   if (!code || !Object.hasOwn(GLS_SPAIN_STATES, code)) return undefined;
+  if (code === 'onDelivery' && NEXT_DAY.test(wording)) return 'in_transit';
   if (code !== 'incidence') return GLS_SPAIN_STATES[code];
   // The reason follows the sentence in brackets.
   return INCIDENCES.get(wording) ?? INCIDENCES.get(wording.replace(/ \(.*\)$/, '')) ?? (REDIRECTED.test(wording) ? 'in_transit' : GLS_SPAIN_STATES[code]);

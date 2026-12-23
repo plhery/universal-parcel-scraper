@@ -219,7 +219,7 @@ describe('places', () => {
     // Lists, countries and prefixes a line writes ahead of the place.
     ['1) Example Center', 'Example Center'], ['CN.CNE Example Sort Facility', 'CNE Example Sort Facility'], ['CN.Example Airport - China', 'Example Airport - China'],
     ['dalla sede operativa di EXAMPLE (MI),IT', 'EXAMPLE (MI), IT'], ['dalla sede operativa di EXAMPLE (MI)', 'EXAMPLE (MI)'],
-    ['dalla sede operativa di Centro Operativo Postale', null], ['Centro Operativo Postale,IT', 'IT'], ['Destination Country', null], ['YTO GLOBAL', null],
+    ['dalla sede operativa di Centro Operativo Postale', null], ['Centro Operativo Postale,IT', 'IT'], ['Destination Country', null], ['YTO GLOBAL', null], ['DHL Parcel Service', null],
     ['，China', 'China'], ['Canada/ON/Example Town', 'Example Town, ON'], ['lle-de-France, France', 'Île-de-France, France'],
     // One country named twice.
     ['Germany,DEU', 'Germany'], ['Czech republic,CZE', 'Czech republic'], ['CN,China', 'China'], ['BELGIUM, BE', 'BELGIUM'], ['US, US', 'US'],

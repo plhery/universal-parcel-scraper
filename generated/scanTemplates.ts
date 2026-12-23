@@ -1725,10 +1725,19 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     codes: {
       "CON": ["shipment_info_received","en"],
       "EXP": ["on_the_way","en"],
+      "LIL": ["delivered_safe_place","en"],
+      "LIT": ["delivered_neighbor","en"],
+      "LTL": ["delivered_safe_place","en"],
+      "LTT": ["delivered_neighbor","en"],
       "LTV": ["delivered","en"],
+      "PBA": ["wrong_address","en"],
       "REC": ["received_by_carrier","en"],
       "TRA": ["on_the_way","en"],
       "TRV": ["out_for_delivery","en"],
+    },
+    wordings: {
+      "delivered, collected at gls depot": ["collected_by_recipient","en"],
+      "delivered, collected at gls parcelshop": ["collected_by_recipient","en"],
     },
   },
   "gls-hu": {
@@ -5116,6 +5125,8 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "delivered to your neighbour": ["delivered_neighbor","en"],
   "delivered to your safe space": ["delivered_safe_place","en"],
   "delivered-thank you for choosing xlc": ["delivered","en"],
+  "delivered, collected at gls depot": ["collected_by_recipient","en"],
+  "delivered, collected at gls parcelshop": ["collected_by_recipient","en"],
   "delivered, door/yard": ["delivered_door","en"],
   "delivered, front door/porch": ["delivered_door","en"],
   "delivered, in/at mailbox": ["delivered_mailbox","en"],

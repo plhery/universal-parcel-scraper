@@ -6,6 +6,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, ANSERX_API, AnserxTracker } from './adapter.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { normalizeAnserxNumber, parseAnserx } from './parser.js';
 import { anserxStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -96,6 +97,35 @@ describe('AnserX HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ local_time: '2026-10-02T21:10:00', location: 'CHICAGO IL, US', stage: 'in_transit' });
     expect(result.events![0]).not.toHaveProperty('time');
     expect(result.events![1]).toMatchObject({ time: '2026-10-02T07:25:00+08:00', time_zone: 'Asia/Shanghai' });
+  });
+
+  it('moves the town or the state a US scan’s wording opens with into its place, and keeps the row stored without', () => {
+    const own = (wording: string, location = 'US', code = 'BTY_LASTMILE_TRANSIT') => parseAnserx(changed('in-transit', (shipment) => {
+      shipment.tksTrackingDetailDTOList.unshift({ waybillNo: IN_TRANSIT, trackingType: 0, trackingCode: code,
+        trackingContentEn: wording, trackingLocation: location, trackingTime: '2026-10-06 03:10:00' });
+    }), IN_TRANSIT).events![0]!;
+    const partner = 'Leaving transportation partner facilities, USPS waiting for items';
+    expect(own('Springfield,00000-1234,Delivered', 'US', 'BTY_LASTMILE_DELIVERED')).toEqual({ local_time: '2026-10-06T03:10:00',
+      time: '2026-10-06T03:10:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier', location: 'Springfield, 00000-1234, US',
+      description: 'Delivered', provider_code: 'BTY_LASTMILE_DELIVERED', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(own(`AZ,${partner}`)).toMatchObject({ time: '2026-10-06T03:10:00+08:00', location: 'AZ, US', description: partner });
+    // A sentence with a comma, letters that are no state, and a scan with a place of its own stay as they are.
+    for (const [wording, location] of [['Leave the processingcenter, and move to the next facility', 'US'], [`ZZ,${partner}`, 'US'],
+      [`AZ,${partner}`, 'MX'], ['Springfield,00000,Delivered', 'Springfield,00000']] as const) {
+      expect(own(wording, location).description).toBe(wording);
+    }
+
+    const scan = (description: string, location: string, stage = 'in_transit', providerCode = 'BTY_LASTMILE_TRANSIT') =>
+      ({ description, location, stage, providerCode });
+    const matches = sameInstantIdentityPolicy.matches!;
+    expect(matches(scan('Delivered', 'Springfield, 00000, US'), scan('Springfield,00000,Delivered', 'US'))).toBe(true);
+    expect(matches(scan(partner, 'AZ, US'), scan(`AZ,${partner}`, 'US'))).toBe(true);
+    expect(matches(scan(partner, 'AZ, US'), scan(`GA,${partner}`, 'US'))).toBe(false);
+    expect(matches(scan(partner, 'AZ, US'), scan(`AZ,${partner}`, 'US', 'in_transit', 'BTY_LASTMILE_DELIVERING'))).toBe(false);
+    // Other rows match by their words or by their place, as they do for a carrier without a policy.
+    expect(matches(scan(partner, 'GA'), scan(partner, 'US'))).toBe(true);
+    expect(matches(scan('Out for Delivery', 'GA'), scan(partner, 'GA'))).toBe(true);
+    expect(matches(scan('Out for Delivery', 'GA'), scan(partner, 'US'))).toBe(false);
   });
 
   it('keeps the delivery carrier’s number without a routing ZIP, else takes the one its scans carry', () => {

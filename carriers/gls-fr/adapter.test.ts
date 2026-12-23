@@ -16,7 +16,9 @@ import {
   parseGLSFranceTrackingResponse,
 } from './adapter.js';
 import { withReturnStates } from '../../core/status/returnState.js';
-import { glsFranceStatus } from './status.js';
+import { withoutRepeatedScans } from '../../core/result/repeats.js';
+import { sameInstantIdentityPolicy } from './identity.js';
+import { glsFranceStatus, statusMap } from './status.js';
 
 const TRACKING_NUMBER = '00AB12CD';
 const NUMERIC_TRACKING_NUMBER = '36631000001';
@@ -437,6 +439,82 @@ describe('GLS France response normalization', () => {
     failed.colis.statutColis = 'NEW';
     expect(parseGLSFranceTrackingResponse(failed, TRACKING_NUMBER))
       .toMatchObject({ status: 'exception' });
+  });
+
+  const event = (time: string, status: string, type: string, more: Record<string, unknown> = {}) => ({
+    datereference: `2026-08-${time}:00.0`, statutEvenement: status, typeEvenement: type, codelieuEvenement: 'FR0012', ...more,
+  });
+  const reason = (value: string) => {
+    const [codefamilleEvenement, codemotifEvenement, codesousmotifEvenement] = value.split('.').map(Number);
+    return { codefamilleEvenement, codemotifEvenement, codesousmotifEvenement };
+  };
+
+  it('reads an instruction by its action, and keeps the stage, the status and the estimate the parcel had', () => {
+    const fixture = deliveredFixture();
+    const instruction = (time: string, categorieActionEvenement: string, codeActionEvenement: number, relaisglsEvenement = '') =>
+      event(time, 'REC', 'ACT', { ...reason('0.0.0'), categorieActionEvenement, codeActionEvenement, relaisglsEvenement });
+    fixture.colis.statutColis = 'REC';
+    fixture.evenements = [
+      event('28 08:10', 'REC', 'REC'),
+      event('29 07:20', 'TRV', 'TRV'),
+      event('29 11:42', 'PBA', 'LIV', reason('3.13.6')),
+      instruction('29 15:03', 'RL', 14),
+      instruction('29 15:09', 'RL', 24, POINT),
+      instruction('29 15:12', 'RL', 24, '2502999999'),
+      instruction('29 15:20', 'ZZ', 99),
+    ];
+    const result = parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER);
+    expect(result).toMatchObject({
+      status: 'exception', last_status_text: 'Not delivered: address problem', expected_delivery: '2026-08-29', last_update: '2026-08-29T15:20:00+02:00',
+    });
+    expect(result.events!.map(({ description, stage, provider_code, stage_source }) => [description, stage, provider_code, stage_source])).toEqual([
+      ['Delivery instruction saved', 'failed_attempt', 'ACT', 'none'],
+      ['Instruction saved: delivery to a GLS Locker', 'failed_attempt', 'ACT', 'none'],
+      ['Instruction saved: delivery to a GLS ParcelShop', 'failed_attempt', 'ACT', 'none'],
+      ['Instruction saved: new address', 'failed_attempt', 'ACT', 'none'],
+      ['Not delivered: address problem', 'failed_attempt', 'PBA', undefined],
+      ['Out for delivery', 'out_for_delivery', 'TRV', undefined],
+      ['Parcel received at GLS depot', 'accepted', 'REC', undefined],
+    ]);
+    expect(statusMap.stage('ACT', '')).toBeUndefined();
+    expect(statusMap.gaps?.some(({ code }) => code === 'ACT')).toBe(true);
+
+    // The parcel's own status leads when it is another than the instruction's, and a scan after the instruction does too.
+    fixture.colis.statutColis = 'TRV';
+    expect(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER)).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Out for delivery' });
+    fixture.evenements.push(event('30 06:30', 'REC', 'REC'));
+    fixture.colis.statutColis = 'REC';
+    const moved = parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER);
+    expect(moved).toMatchObject({ status: 'in_transit', last_status_text: 'Parcel received at GLS depot' });
+    expect(moved.events![0]).toMatchObject({ stage: 'in_transit', provider_code: 'REC' });
+  });
+
+  it('says where a delivery was left or collected, by its code or its reason, once for the driver and the information', () => {
+    const delivered = (status: string, more: Record<string, unknown> = {}, second: Record<string, unknown> = more) => {
+      const fixture = deliveredFixture();
+      fixture.colis.statutColis = status;
+      fixture.evenements = [event('29 07:20', 'TRV', 'TRV'), event('29 11:42', status, 'LIV', more), event('29 11:43', status, 'INF', second)];
+      const result = parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER);
+      expect(result.status).toBe('delivered');
+      expect(withoutRepeatedScans(result).events).toHaveLength(2);
+      return result.last_status_text;
+    };
+    expect(delivered('LIV')).toBe('Delivered');
+    expect(delivered('LTL')).toBe('Delivered, left at the requested place');
+    expect(delivered('LTT')).toBe('Delivered to a neighbour');
+    expect(delivered('LIV', reason('47.2.1'))).toBe('Delivered, left at the requested place');
+    expect(delivered('LIV', reason('47.3.0'), {})).toBe('Delivered, collected at GLS ParcelShop');
+    expect(statusMap.stage(null, 'delivered, collected at gls parcelshop')).toBe('delivered');
+  });
+
+  it('lets a stored scan keep its row in other words, and an instruction the row of the receipt it was read as', () => {
+    const scan = (providerCode: string, description: string, stage = 'delivered') => ({ stage, description, location: '', providerCode });
+    const { matches } = sameInstantIdentityPolicy;
+    expect(matches!(scan('LTL', 'Delivered, left at the requested place'), scan('LTL', 'Delivered'))).toBe(true);
+    expect(matches!(scan('ACT', 'Instruction saved: new address', 'failed_attempt'), scan('REC', 'Parcel received at GLS depot', 'in_transit'))).toBe(true);
+    expect(matches!(scan('REC', 'Parcel received at GLS depot', 'accepted'), scan('ACT', 'Instruction saved: new address', 'accepted'))).toBe(false);
+    expect(matches!(scan('LTL', 'Delivered'), scan('TRV', 'Out for delivery', 'out_for_delivery'))).toBe(false);
+    expect(matches!(scan('', 'Delivered'), scan('', 'Delivered'))).toBe(false);
   });
 
   it('rejects malformed responses and responses for another shipment', () => {

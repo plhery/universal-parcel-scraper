@@ -43,17 +43,17 @@ export const GLS_FRANCE_STATUSES = new Map<string, GLSFranceStatusMetadata>([
   ['TRV', { status: 'out_for_delivery', stage: 'out_for_delivery', description: 'Out for delivery' }],
   ['LIV', { status: 'delivered', stage: 'delivered', description: 'Delivered' }],
   ['LTV', { status: 'delivered', stage: 'delivered', description: 'Delivered' }],
-  ['LTL', { status: 'delivered', stage: 'delivered', description: 'Delivered' }],
-  ['LIL', { status: 'delivered', stage: 'delivered', description: 'Delivered' }],
-  ['LIT', { status: 'delivered', stage: 'delivered', description: 'Delivered' }],
-  ['LTT', { status: 'delivered', stage: 'delivered', description: 'Delivered' }],
+  ['LTL', { status: 'delivered', stage: 'delivered', description: 'Delivered, left at the requested place' }],
+  ['LIL', { status: 'delivered', stage: 'delivered', description: 'Delivered, left at the requested place' }],
+  ['LIT', { status: 'delivered', stage: 'delivered', description: 'Delivered to a neighbour' }],
+  ['LTT', { status: 'delivered', stage: 'delivered', description: 'Delivered to a neighbour' }],
   ['INC', { status: 'exception', stage: 'exception', description: 'Incomplete delivery information' }],
   ['PBP', { status: 'exception', stage: 'failed_attempt', description: 'Parcel delivery issue' }],
   ['NLI', { status: 'exception', stage: 'failed_attempt', description: 'Delivery attempt unsuccessful' }],
   ['NLK', { status: 'exception', stage: 'failed_attempt', description: 'Locker delivery unsuccessful' }],
   ['NLP', { status: 'exception', stage: 'failed_attempt', description: 'ParcelShop delivery unsuccessful' }],
   ['RET', { status: 'exception', stage: 'exception', description: 'Returning to sender' }], // Returned once the sender has it: LIR.
-  ['PBA', { status: 'exception', stage: 'failed_attempt', description: 'Parcel delivery issue' }],
+  ['PBA', { status: 'exception', stage: 'failed_attempt', description: 'Not delivered: address problem' }],
   ['SIN', { status: 'exception', stage: 'exception', description: 'Shipment incident' }],
   ['LIP', { status: 'out_for_delivery', stage: 'ready_for_pickup', description: 'Ready for pickup at GLS ParcelShop' }],
   ['LTP', { status: 'out_for_delivery', stage: 'ready_for_pickup', description: 'Ready for pickup at GLS ParcelShop' }],
@@ -69,6 +69,49 @@ export const GLS_FRANCE_STATUSES = new Map<string, GLSFranceStatusMetadata>([
   ['TRA', { status: 'in_transit', stage: 'in_transit', description: 'Parcel in transit' }],
   ['MRP', { status: 'out_for_delivery', stage: 'ready_for_pickup', description: 'Ready for pickup at GLS ParcelShop' }],
 ]);
+
+/**
+ * What an event's reason (`codefamille.codemotif.codesousmotifEvenement`) says of a delivery that its
+ * code does not, as the portal words it.
+ */
+const DELIVERY_REASONS = new Map([
+  ['1.10.20', 'Delivered, collected at GLS depot'],
+  ['47.1.2', 'Delivered to a neighbour'],
+  ['47.2.1', 'Delivered, left at the requested place'],
+  ['47.3.0', 'Delivered, collected at GLS ParcelShop'],
+]);
+
+/** Our description of a delivery with this reason, or undefined when its code says as much. */
+export function glsFranceDeliveryWords(reason: string): string | undefined {
+  return DELIVERY_REASONS.get(reason);
+}
+
+/** The type of an event that is the recipient's or the sender's instruction, which moves nothing. */
+export const INSTRUCTION = 'ACT';
+/** The instructions, by `categorieActionEvenement.codeActionEvenement`, as the portal words them. */
+const INSTRUCTIONS = new Map([
+  ['RL.1', 'new delivery date'],
+  ['RL.8', 'new delivery date'],
+  ['RL.13', 'new address'],
+  ['RL.14', 'new address'],
+  ['RL.21', 'delivery to a safe place'],
+  ['RL.22', 'new delivery date'],
+  ['RL.23', 'another GLS ParcelShop'],
+  ['RL.24', 'delivery to a GLS ParcelShop'],
+  ['DR.20', 'collection at GLS depot'],
+  ['RT.15', 'return requested'],
+  ['RT.27', 'return to sender'],
+  ['RE.16', 'new address'],
+  ['RE.25', 'delivery to a GLS ParcelShop'],
+  ['RE.28', 'held by customs'],
+]);
+
+/** Our description of an instruction. A point whose id starts `2502` is a locker. */
+export function glsFranceInstruction(action: string, point: string): string {
+  const words = INSTRUCTIONS.get(action);
+  if (!words) return 'Delivery instruction saved';
+  return `Instruction saved: ${point.startsWith('2502') ? words.replace('ParcelShop', 'Locker') : words}`;
+}
 
 /** A provider code is two to four letters; anything else is not a code we can read. */
 export function glsFranceStatusCode(value: unknown): string {
@@ -90,6 +133,7 @@ for (const { description, stage } of [...GLS_FRANCE_STATUSES.values(), FAILED_DE
   const key = normalizeStatusWording(description);
   DESCRIPTION_STAGES.set(key, DESCRIPTION_STAGES.has(key) && DESCRIPTION_STAGES.get(key) !== stage ? undefined : stage);
 }
+for (const description of DELIVERY_REASONS.values()) DESCRIPTION_STAGES.set(normalizeStatusWording(description), 'delivered');
 
 /**
  * What the map says about one event: its code, as the adapter writes it, since GLS sends no
@@ -101,5 +145,8 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code
     ? (code !== 'DEL' ? GLS_FRANCE_STATUSES.get(code)?.stage : undefined)
     : DESCRIPTION_STAGES.get(wording)),
-  gaps: [{ code: 'DEL', note: 'A delivery delay, or a failed attempt when its event type is a delivery (LIV): the stored row does not keep the type.' }],
+  gaps: [
+    { code: 'DEL', note: 'A delivery delay, or a failed attempt when its event type is a delivery (LIV): the stored row does not keep the type.' },
+    { code: INSTRUCTION, note: 'An instruction of the recipient or the sender: it moves nothing and keeps the stage of the scan before it.' },
+  ],
 };

@@ -111,6 +111,13 @@ describe('GLS Spain direct tracking', () => {
     expect(glsSpainStage('incidence', 'Refused by the consignee')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('incidence', 'Something new')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('pickupIncidence', 'Absent')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(glsSpainStage('incidence', 'Delivery point non available (Closed)')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    // The round's code over a sentence that plans the delivery for the next day.
+    const planned = parseGLSSpain(shipment((found) => {
+      found.tracking.splice(0, 4, { code: 'onDelivery', description: 'Next day scheduled delivery', at: '2026-03-04T17:40:00Z' });
+      found.state = { code: 'onDelivery', description: 'Out for delivery' };
+    }), NUMBER);
+    expect(planned).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Next day scheduled delivery' });
     // An incidence older scans carry gives way to the newest scan: the parcel reached the agency it had missed.
     const resolved = parseGLSSpain(shipment((found) => {
       found.tracking.splice(0, 4, { code: 'onTransit', description: 'At delivery agency', at: '2026-03-04T06:22:00Z' },

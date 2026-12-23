@@ -7,6 +7,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import { isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { anserxTownRow, place } from './place.js';
 import { anserxStage } from './status.js';
 
 export const PROVIDER = 'AnserX';
@@ -64,15 +65,6 @@ function scanClock(row: Record<string, unknown>, provider: string): string {
   return local;
 }
 
-/**
- * A scan's place, its postcode a part of its own: "Puebla，72000" is
- * "Puebla, 72000". Scans in a country's network name only its code ("CN").
- */
-function place(raw: string): string {
-  const parts = raw.split(/[,，;；]|(?<=\p{L}) (?=\d{4,6}$)/u).map((part) => part.trim().replace(/[\s:：/-]+$/, '')).filter(Boolean);
-  return [...new Set(parts)].join(', ');
-}
-
 /** The delivery carrier's number, without the recipient's ZIP code a USPS routing barcode opens with. */
 function deliveryNumber(raw: string, number: string): string {
   const compact = normalizeTrackingNumber(raw);
@@ -105,7 +97,8 @@ function projectRow(row: unknown, number: string, brand: AnserxBrand, beijing: b
   const code = field('trackingCode', 64);
   if (code && !CODE.test(code)) throw new SchemaError(provider, `${provider} returned an invalid scan code`);
   // The English wording, as the page's English view shows it; the Chinese one when there is none.
-  const placed = placedWording(row, provider);
+  const placed = placedWording(row, provider)
+    ?? (row.trackingType === 0 ? anserxTownRow(field('trackingLocation', 120), field('trackingContentEn')) : null);
   const description = placed?.wording || field('trackingContentEn') || field('trackingContentCn');
   if (!description) throw new SchemaError(provider, `${provider} returned a scan without wording`);
   const local = scanClock(row, provider);

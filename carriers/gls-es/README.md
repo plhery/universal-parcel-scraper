@@ -37,7 +37,8 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
   shipment number is returned as `canonical_tracking_number` when the lookup used another.
 - Each scan carries a state code, the same as the shipment's current state. The codes are
   mapped in [status.ts](status.ts); `incidence` scans are read by their sentence, which says
-  whether nobody was in, the parcel was refused or it was sent on to a GLS point. `stored` is
+  whether nobody was in, the parcel was refused or it was sent on to a GLS point. An
+  `onDelivery` scan that plans the delivery for the next day is in transit. `stored` is
   left to the shared wording rules.
 - The state heads the result, as it heads the page, unless it is behind: a state only older
   scans carry gives way to the newest scan. An incidence stays the state after the scan that

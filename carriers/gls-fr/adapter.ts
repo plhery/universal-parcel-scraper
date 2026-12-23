@@ -4,8 +4,8 @@
  * One bounded GET per lookup ('direct' step). The response carries the parcel
  * record, its event list, and blocks describing the people involved; `parse()`
  * builds its result from an explicit allowlist of status, timing, sender,
- * recipient and operational-location fields; contacts and delivery
- * instructions never leave this module. While the parcel
+ * recipient and operational-location fields; contacts and the free text of
+ * delivery instructions never leave this module. While the parcel
  * waits at a shop, a locker or its depot, a second GET reads that place's record,
  * as the tracking page does, for its name and address.
  */
@@ -20,8 +20,12 @@ import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import { EXPLICIT_OFFSET_PATTERN, firstOccurrence, type ParsedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import type { Stage } from '../../generated/catalog.js';
 import {
   FAILED_DELAYED_DELIVERY,
+  INSTRUCTION,
+  glsFranceDeliveryWords,
+  glsFranceInstruction,
   glsFranceStatusCode,
   glsFranceStatusMetadata,
   type GLSFranceStatusMetadata,
@@ -131,10 +135,17 @@ interface ParsedEvent {
 function parseEvent(raw: JsonObject): ParsedEvent | null {
   const eventStatusCode = glsFranceStatusCode(raw.statutEvenement);
   const typeCode = glsFranceStatusCode(raw.typeEvenement);
-  const code = eventStatusCode || typeCode;
+  // An instruction carries a depot receipt's status code (`REC`), but nothing was scanned.
+  const instruction = typeCode === INSTRUCTION;
+  const code = instruction ? typeCode : eventStatusCode || typeCode;
   const metadata = eventStatusCode === 'DEL' && typeCode === 'LIV'
     ? FAILED_DELAYED_DELIVERY
     : glsFranceStatusMetadata(code);
+  const reason = [raw.codefamilleEvenement, raw.codemotifEvenement, raw.codesousmotifEvenement].map((part) => cleanScalar(part, 8)).join('.');
+  const description = instruction
+    ? glsFranceInstruction([raw.categorieActionEvenement, raw.codeActionEvenement].map((part) => cleanScalar(part, 8)).join('.'),
+      cleanScalar(raw.relaisglsEvenement, 20))
+    : (metadata?.stage === 'delivered' ? glsFranceDeliveryWords(reason) : undefined) ?? metadata?.description;
   const time = parsedTime(raw.datereference) ?? parsedTime(raw.datecreation);
   if (!code && !time) return null;
   return {
@@ -145,7 +156,8 @@ function parseEvent(raw: JsonObject): ParsedEvent | null {
       ...(time ? { time: time.iso } : {}),
       // GLS sends codes and no words. An unmapped code carries neither words nor a stage: the sync
       // classifies and records it, and the apps name the stage it gives.
-      ...(metadata ? { description: metadata.description, stage: metadata.stage } : {}),
+      ...(description ? { description } : {}),
+      ...(metadata ? { stage: metadata.stage } : {}),
       ...(code ? { provider_code: code } : {}),
     },
   };
@@ -271,41 +283,60 @@ function parseTracking(payload: unknown, trackingNumber: string): ParsedTracking
   parsedEvents.sort((left, right) => right.timestamp - left.timestamp);
   // Oldest first: a depot receives the parcel on its way in and again when a
   // round brings it back, so a receipt after the parcel moved on is in transit.
+  // An instruction keeps the stage of the scan before it.
   let moved = false;
-  for (const { event } of [...parsedEvents].reverse()) {
+  let previous: Stage | undefined;
+  let before: ParsedEvent | undefined;
+  for (const parsed of [...parsedEvents].reverse()) {
+    const { event, typeCode } = parsed;
+    if (typeCode === INSTRUCTION) {
+      Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
+      continue;
+    }
     if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
     if (event.stage && event.stage !== 'registered' && event.stage !== 'accepted') moved = true;
+    // The driver's delivery (`LIV`), filed again as information (`INF`) within minutes, is read once: in one wording.
+    if (typeCode === 'INF' && event.stage === 'delivered' && before?.typeCode === 'LIV' && before.event.stage === 'delivered') {
+      event.description = before.event.description;
+    }
+    previous = (event.stage as Stage | undefined) ?? previous;
+    before = parsed;
   }
   const latestParsedEvent = parsedEvents[0];
+  const lastScan = parsedEvents.find(({ typeCode }) => typeCode !== INSTRUCTION);
   const events = parsedEvents
     .slice(0, MAX_EVENTS_TO_RETURN)
     .map(({ event }) => event);
 
-  const currentCode = glsFranceStatusCode(parcel.statutColis);
-  const current = currentCode === 'DEL' && latestParsedEvent?.typeCode === 'LIV'
+  const parcelCode = glsFranceStatusCode(parcel.statutColis);
+  // After an instruction, the receipt's code the parcel takes is the instruction's: its last scan says where it is.
+  const instructed = latestParsedEvent?.typeCode === INSTRUCTION && parcelCode === 'REC' && lastScan !== undefined;
+  const currentCode = instructed ? lastScan.event.provider_code ?? '' : parcelCode;
+  const current = currentCode === 'DEL' && (instructed ? lastScan : latestParsedEvent)?.typeCode === 'LIV'
     ? FAILED_DELAYED_DELIVERY
     : glsFranceStatusMetadata(currentCode);
   const latestEvent = events[0];
-  const latestEventStatus = latestParsedEvent?.metadata ?? glsFranceStatusMetadata(latestEvent?.provider_code);
+  const latestEventStatus = lastScan?.metadata;
   const fallbackUpdate = parsedTime(parcel.dateActionColis);
   const status = current?.status ?? latestEventStatus?.status ?? 'unknown';
   const stage = current?.stage ?? latestEventStatus?.stage;
   // The code the stage comes from: the parcel's own, else its newest event's.
-  const stageCode = current ? currentCode : latestEvent?.provider_code ?? '';
+  const stageCode = current ? currentCode : lastScan?.event.provider_code ?? '';
   // Delivered, waiting at a shop or in trouble, the portal shows the scan's
-  // own day instead of the theoretical one, which is then stale.
-  const settled = status === 'delivered' || status === 'exception' || stage === 'ready_for_pickup';
+  // own day instead of the theoretical one, which is then stale. An instruction can set a new one.
+  const settled = status === 'delivered' || (status === 'exception' && !instructed) || stage === 'ready_for_pickup';
   // The portal shows this label as the sender.
   const sender = clean(parcel.libelleExpediteur, 200);
-  const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
+  const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none')?.time : undefined;
   const receiver = recipient(payload.adresse);
   const signedBy = status === 'delivered' ? clean(parcel.nomSignataireColis, 160) : '';
   return {
     result: {
       status,
-      // An unmapped newest code has no words to give.
-      last_status_text: current?.description
-        ?? latestEvent?.description
+      // The scan behind the parcel's code can say more of it. An unmapped newest code has no words to give.
+      last_status_text: (lastScan?.event.provider_code === currentCode ? lastScan.event.description : undefined)
+        ?? current?.description
+        ?? lastScan?.event.description
         ?? (latestEvent ? null : 'Tracking information received'),
       last_update: latestEvent?.time ?? fallbackUpdate?.iso ?? null,
       expected_delivery: settled ? null : expectedDelivery(parcel.dateTheoriqueLivraison),

@@ -39,6 +39,15 @@
       "note": "On the delivery round."
     },
     {
+      "code": "onDelivery",
+      "wording": "Next day scheduled delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The delivery is planned for the next day, so the parcel is not on a round yet. The same sentence comes under onTransit."
+    },
+    {
       "code": "delivered",
       "wording": "Delivered",
       "language": "en",
@@ -55,6 +64,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
       "note": "A missed delivery: nobody was in."
+    },
+    {
+      "code": "incidence",
+      "wording": "Delivery point non available",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "After the round: the driver could not deliver at the address."
     },
     {
       "code": "incidence",

@@ -44,6 +44,15 @@ this confirmation before they can identify the French network.
   `statutColis: DEL` is checked against the newest event the same way. The
   app's review asks the same map by an event's code (`statusMap`), and leaves
   `DEL` open: the stored event does not keep its type.
+- An event of type `ACT` is an instruction of the recipient or the sender, such as a new
+  address, although its `statutEvenement` is a depot receipt's `REC`. Its words come from
+  `categorieActionEvenement.codeActionEvenement`, as the portal reads them. It moves
+  nothing, so it keeps the stage of the scan before it, and a parcel whose newest event it
+  is keeps that scan's status and its estimate.
+- An event's reason (`codefamille.codemotif.codesousmotifEvenement`) says where some
+  deliveries were left or collected, and the map words those. The driver's delivery (`LIV`)
+  comes again within minutes as information (`INF`), with or without the reason, and takes
+  the driver's words so that both read as one scan.
 - `REC`, a receipt at a GLS depot, is the parcel's acceptance only before it
   moved on. A depot receives it again on its way in and when a round brings it
   back, and those receipts are in transit.
@@ -81,7 +90,7 @@ this confirmation before they can identify the French network.
   data as JSON.
 - The parser reads an allowlist of fields. The recipient's name and address come from the
   `adresse` block as the portal prints them, and a delivered parcel's signatory from
-  `nomSignataireColis`. Contacts and delivery instructions are not read.
+  `nomSignataireColis`. Contacts and the free text of delivery instructions are not read.
 
 ## Limitations
 
