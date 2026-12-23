@@ -131,6 +131,7 @@ describe('Metropolitan Warehouse HTTP adapter', () => {
       .toMatchObject({ current_stage: 'in_transit', expected_delivery_from: '2026-04-06', expected_delivery: '2026-04-12' });
     const day = from([143, 'First Offered Appointment Date: 04/14/2026'], [46, 'Delivery Rescheduled for 04/08/2026 *'], [43, 'Delivery Scheduled for WEEK OF 04/06/2026']);
     expect(day).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-04-08' });
+    expect(day.events![1]!.description).toBe('Delivery Rescheduled for 04/08/2026');
     expect(day).not.toHaveProperty('expected_delivery_from');
     // A cancelled or missed appointment stands no more, and a delivery needs none.
     expect(from([44, 'Delivery Appointment Canceled'])).toMatchObject({ expected_delivery: null });

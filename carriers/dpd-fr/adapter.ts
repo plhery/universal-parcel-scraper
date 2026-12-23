@@ -15,7 +15,7 @@ import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { isDeliveryStatusCell } from './identity.js';
-import { DPD_FRANCE_LANGUAGES, dpdFranceWorded } from './language.js';
+import { DPD_FRANCE_LANGUAGES, dpdFranceWorded, dpdFranceWording } from './language.js';
 import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, isScheduleNotice, isSentBack, isSentOn, isTriedAgainNextWorkingDay, statusMap } from './status.js';
 
 // Protocol provenance:
@@ -271,7 +271,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     const cells = row.children('td');
     const date = clean(cells.eq(0).text(), 32);
     const clock = clean(cells.eq(1).text(), 32);
-    const description = clean(cells.eq(2).text());
+    const description = dpdFranceWording(clean(cells.eq(2).text()));
     const cell = clean(cells.eq(3).text()).replace(DETAILS_LINK, '');
     // The delivered row's cell repeats the delivery, which is no place.
     const location = isDeliveryStatusCell(cell) ? '' : cell;

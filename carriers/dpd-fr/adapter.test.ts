@@ -302,6 +302,18 @@ describe('DPD France rendered tracking', () => {
     expect(statusMap.gapNote?.(null, notice)).toMatch(/put off.*keeps the stage/);
   });
 
+  it('shows a sentence the page writes twice in a row once, and its row takes over the one stored whole', () => {
+    const twice = "Nous n'avons pas pu livrer votre colis Nous n'avons pas pu livrer votre colis";
+    const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [['05/03/2026', '16:02', twice, 'Agence DPD de Exemple (998)']] }), TEST_TRACKING_NUMBER);
+    expect(result).toMatchObject({ current_stage: 'failed_attempt', last_status_text: "Nous n'avons pas pu livrer votre colis" });
+    const policy = sameInstantIdentityPolicy('dpd-fr', { supportsScanMatching: true })!;
+    const row = (description: string) => ({ stage: 'in_transit', description, location: 'Agence DPD de Exemple (998)', providerCode: '' });
+    expect(policy.matches!(row("Nous n'avons pas pu livrer votre colis"), row(twice))).toBe(true);
+    expect(policy.matches!(row('La livraison de votre colis est programmée'), row('La livraison de votre colis est programmée Date'))).toBe(true);
+    expect(policy.matches!(row("We couldn't deliver your parcel"), row("We couldn't deliver your parcel We couldn't deliver your parcel"))).toBe(true);
+    expect(policy.matches!(row('La livraison de votre colis est programmée'), row('La livraison de votre colis est programmée au 06.03.2026'))).toBe(false);
+  });
+
   it('keeps the stage before the notice of the delivery\'s planned day, even with the template\'s word for the day', () => {
     const rows: [string, string, string, string][] = [
       ['05/03/2026', '10:33', 'La livraison de votre colis est programmée Date', 'Agence DPD de Exemple (998)'],
@@ -309,6 +321,8 @@ describe('DPD France rendered tracking', () => {
     ];
     const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows }), TEST_TRACKING_NUMBER);
     expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([['in_transit', 'none'], ['in_transit', undefined]]);
+    // The template's word is not shown.
+    expect(result.last_status_text).toBe('La livraison de votre colis est programmée');
     // Until the round, the notice's own day stands over the details block's, which the template's word does not name.
     expect(result.expected_delivery).toBe('2026-01-24');
     const named: typeof rows = [[rows[0]![0], rows[0]![1], 'La livraison de votre colis est programmée au 06.03.2026', rows[0]![3]], rows[1]!];

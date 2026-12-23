@@ -107,7 +107,16 @@ describe('J&T Express Mexico HTTP adapter', () => {
     }), DELIVERED);
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events![0]!.description)
-      .toBe('Entregado (¡Envío entregado! La persona que recibió el envío. Si requieres mayor información, comunícate al: 5500000000)');
+      .toBe('Entregado (¡Envío entregado! Si requieres mayor información, comunícate al: 5500000000)');
+  });
+
+  it('keeps the scanner\'s operator and the box out of a warehouse\'s sentence', () => {
+    const result = parseJAndTMx(changed('delivered', (body) => {
+      body.data.details[1]!.customerTracking = 'La mercancía llegó al almacén de la empresa de logística, el operador del escáner es【00000000-SAMPLE OPERATOR】, el número de caja es【XX0000000000000】, la clasificación y el envío se completarán pronto.';
+    }), DELIVERED);
+    expect(result.events!.map((event) => event.description).filter((words) => words?.includes('almacén')))
+      .toEqual([expect.stringMatching(/\(La mercancía llegó al almacén de la empresa de logística, la clasificación y el envío se completarán pronto\.\)$/)]);
+    expect(JSON.stringify(result)).not.toContain('OPERATOR');
   });
 
   it('reads a place in square brackets, and no place where the sentence starts with a phone', () => {

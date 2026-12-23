@@ -325,6 +325,19 @@ describe('UniUni parcel history', () => {
     expect(() => parseUniuni(value, UUSC_NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('ends a failed attempt\'s sentence before a "due to" that gives no reason', () => {
+    const words = (scan: Record<string, unknown>) => {
+      const value = fixture();
+      Object.assign(value.data.valid_tno[0].spath_list.at(-3), scan);
+      return parseUniuni(value, NUMBER).events![2]!.description;
+    };
+    const sentence = 'The parcel will be returned to the UniUni warehouse. Delivery failed';
+    expect(words({ description_en: `${sentence} due to`, pathInfo: '' })).toBe(sentence);
+    expect(words({ description_en: `${sentence} due to`, pathInfo: `${sentence} due to ` })).toBe(sentence);
+    expect(words({ description_en: `${sentence} due to`, pathInfo: `${sentence} due to no access to the building` }))
+      .toBe(`${sentence} due to no access to the building`);
+  });
+
   it('uses the actual latest scan instead of a terminal summary and keeps failed attempts nonterminal', () => {
     const value = fixture(); value.data.valid_tno[0].spath_list.pop();
     expect(parseUniuni(value, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });

@@ -54,6 +54,8 @@ function stageWords(sentence: string): string {
   return sentence.split(/签收人[：:]|收件人[：:]|联系电话[：:]/)[0]!.replace(/1[3-9]\d{9}/g, '').trim();
 }
 
+// A phone's label with no number after it, in brackets or after a comma: "（电话:）", "，电话：".
+const EMPTY_PHONE = /[（(](?:联系|部门)?电话\s*[:：]\s*[）)]|[，,]\s*(?:联系|部门)?电话\s*[:：]\s*(?=[，,。；;]|$)/gu;
 // Who signed for the parcel: "签收人：<name>", "此件已由本人签收" (the recipient in person).
 const SIGNER = [/签收人[：:]\s*([^，,。；;（()）【】]{1,60})/u, /此件已由([^，,。；;]{1,40}?)签收/u];
 const RECIPIENT = /收件人[：:]\s*([^，,。；;（()）【】]{1,60})/u;
@@ -84,7 +86,7 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
     // ESTIMATED_SIGNED is the tracker's forecast ("预计…前送达", delivered before a time), listed first on the
     // forecast's own clock: the parcel's estimate, not a scan.
     if (code === 'ESTIMATED_SIGNED') { forecast ??= clock(row.operateTime); return []; }
-    const description = text(row, 'contentNoLinkLabel');
+    const description = text(row, 'contentNoLinkLabel').replace(EMPTY_PHONE, '');
     if (!description) throw new SchemaError(PROVIDER, 'Deppon returned a scan without wording');
     const classified = depponStage(code, stageWords(description));
     return [{ ...clock(row.operateTime), description, ...(code ? { provider_code: code } : {}),

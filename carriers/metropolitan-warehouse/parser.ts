@@ -30,8 +30,10 @@ const PLACEHOLDER = /-<[A-Za-z ]{1,40}>-/g;
 const NOT_A_PLACE = /^in transit$/i;
 // The delivery appointment's rows: scheduled (43) and rescheduled (46) name its day or week, cancelled (44) and missed (48) end it.
 const APPOINTMENT: ReadonlySet<string> = new Set(['43', '44', '46', '48']);
-// "Delivery Scheduled for 04/08/2026", "Delivery Rescheduled for WEEK OF 04/06/2026", some with a star at the end.
-const APPOINTED = /^Delivery (?:Res|S)cheduled for (WEEK OF )?(\d{2})\/(\d{2})\/(\d{4})(?: \*)?$/i;
+// The star a rescheduled delivery's row can end on, which the page explains nowhere.
+const STAR = /\s+\*$/;
+// "Delivery Scheduled for 04/08/2026", "Delivery Rescheduled for WEEK OF 04/06/2026".
+const APPOINTED = /^Delivery (?:Res|S)cheduled for (WEEK OF )?(\d{2})\/(\d{2})\/(\d{4})$/i;
 const POUNDS = /^(\d{1,6}(?:\.\d{1,3})?) lbs?$/i;
 const POUNDS_TO_KG = 0.453_592_37;
 const MAX_ROWS = 500;
@@ -132,7 +134,7 @@ function eventOf(row: unknown): CarrierEvent {
   if (typeof code !== 'number' || !Number.isSafeInteger(code) || code < 0) {
     throw new SchemaError(PROVIDER, 'Metropolitan Warehouse returned a row without its event code');
   }
-  const description = clean(text(row, 'Event', 500).replace(PLACEHOLDER, '-'), 300);
+  const description = clean(text(row, 'Event', 500).replace(PLACEHOLDER, '-').replace(STAR, ''), 300);
   if (!description) throw new SchemaError(PROVIDER, 'Metropolitan Warehouse returned a row without its event');
   // The page shows a row without a date with an empty date.
   const date = text(row, 'Date', 40);

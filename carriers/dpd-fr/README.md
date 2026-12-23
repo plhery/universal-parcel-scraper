@@ -26,7 +26,9 @@ page, which the map reads, and words each row whose French is in
 (`/en/trace/{number}`), taken for public numbers row by row at the same date and
 clock. The page's other language paths show no rows, so a reader of another
 language keeps the French. The status map and the identity policy read a worded
-row as its French, so a row read in two languages keeps one row.
+row as its French, so a row read in two languages keeps one row. A sentence the
+page writes twice in one row is shown once, and the word "Date", which its template
+leaves in place of the planned day, is left out.
 
 ## Notes
 

@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, PostnordTracker } from './adapter.js';
 import { normalizePostnordNumber, parsePostnord } from './parser.js';
 import { classifyPostnordStatus } from './status.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
@@ -220,6 +221,19 @@ describe('PostNord direct tracking', () => {
     expect(times()?.[1]).toBe('2026-11-22T05:09:00Z');
     value.receiver.address.countryCode = 'DE';
     expect(times()?.[2]).toBe('2026-11-19T15:05:00Z');
+  });
+
+  it('leaves out a place that is only the carrier\'s name or "unknown", and keeps the stored row', () => {
+    const value = payload();
+    const scan = (eventTime: string, name: string) => ({ eventDescription: 'The shipment item is under transportation.', eventTime,
+      status: 'EN_ROUTE', location: { countryCode: 'SE', locationType: 'HUB', name } });
+    value.items[0].events = [scan('2026-10-23T09:00:01.000Z', 'PostNord'), scan('2026-10-23T10:00:01.000Z', 'Ukendt'),
+      scan('2026-10-23T11:00:01.000Z', 'PostNord Example Terminal')];
+    expect(parsePostnord(value, NUMBER).events?.map((event) => event.location)).toEqual(['PostNord Example Terminal', undefined, undefined]);
+    const policy = sameInstantIdentityPolicy('postnord', { supportsScanMatching: true })!;
+    const stored = { stage: 'in_transit', providerCode: 'EN_ROUTE', description: 'The shipment item is under transportation.', location: 'PostNord' };
+    expect(policy.matches!({ ...stored, location: '' }, stored)).toBe(true);
+    expect(policy.matches!({ ...stored, location: '' }, { ...stored, location: 'Example Terminal' })).toBe(false);
   });
 
   it("reads a letter terminal's scan to the minute on its country's wall clock", () => {

@@ -26,7 +26,7 @@ pickup from the sender.
 them: a refusal, an unanswered call, a parcel sent on to another branch, or one sent back under a new
 waybill, which its text names and which ends this one even after a signature.
 Clocks without offsets stay local. Scans keep Deppon's whole sentence, with the courier, the phone
-and where the parcel was left; the person a signature names is `signed_by`. The shipment's
+and where the parcel was left, less a phone's label that has no number; the person a signature names is `signed_by`. The shipment's
 `receiverName` and `receiverAddress` are the recipient. Transport diagnostics retain no
 verification material.
 

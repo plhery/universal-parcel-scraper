@@ -110,6 +110,18 @@ describe('GEODIS Poland HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('places neither the partner abroad nor the delivery it reports at a Polish terminal', () => {
+    const rows = history('history-in-transit');
+    rows.push({ TS_SCAN: 52, TS_SCAN_TEXT: 'partner', TS_SCAN_BRANCH: 'EDXXX', TS_SCAN_PLACE: 'PARTNER ZAGRANICZNY', TS_TIME: '2026-01-14T06:00:00' },
+      { TS_SCAN: 100, TS_SCAN_TEXT: 'delivered', TS_SCAN_BRANCH: 'PLCZE', TS_SCAN_PLACE: 'CZECHOWICE-DZ.', TS_TIME: '2026-01-14T10:02:00' });
+    const places = (destination: typeof summary) => parseGeodisPlHistory(rows, destination, LATER).events!.slice(0, 2).map((event) => event.location);
+    expect(places(summary)).toEqual([undefined, undefined]);
+    // A shipment within Poland, or on its way back there, is delivered at the terminal's town.
+    expect(places({ ...summary, destinationCountry: 'PL' })).toEqual(['CZECHOWICE-DZ.', undefined]);
+    rows.splice(-1, 0, { TS_SCAN: 400, TS_SCAN_TEXT: 'return', TS_SCAN_BRANCH: 'PLCZE', TS_SCAN_PLACE: 'CZECHOWICE-DZ.', TS_TIME: '2026-01-14T08:00:00' });
+    expect(places(summary)).toEqual(['CZECHOWICE-DZ.', 'CZECHOWICE-DZ.']);
+  });
+
   it('dates a delivery stamped at midnight sharp by its day alone', () => {
     const rows = history('history-in-transit');
     rows.push({ TS_SCAN: 100, TS_SCAN_TEXT: 'delivered', TS_SCAN_BRANCH: 'PLCZE', TS_SCAN_PLACE: 'CZECHOWICE-DZ.', TS_TIME: '2026-01-16T00:00:00' });

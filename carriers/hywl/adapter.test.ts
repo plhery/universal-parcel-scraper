@@ -73,17 +73,17 @@ describe('Huiyi Logistics HTTP adapter', () => {
   it('reads the bilingual rows in English, the destination’s postcode as the delivery address, and drops a repeated row', () => {
     const result = parseHywl(fixture('delivered'), DELIVERED, LATER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Departure from Processing Center [Villefixe, 00000]', last_update_local: '2026-01-26T21:17:09', destination_country: 'FR',
-      receiver_address: 'Villefixe, 00000' });
+      last_status_text: 'Departure from Processing Center [Villefixe, 99999]', last_update_local: '2026-01-26T21:17:09', destination_country: 'FR',
+      receiver_address: 'Villefixe, 99999' });
     expect(result.events).toHaveLength(12);
     expect(result.events!.map((event) => [event.stage, event.location])).toEqual([
-      ['in_transit', 'Villefixe, 00000'], ['in_transit', 'Villefixe, 00000'],
+      ['in_transit', 'Villefixe, 99999'], ['in_transit', 'Villefixe, 99999'],
       ['in_transit', 'FR'], ['in_transit', 'FR'], ['in_transit', '惠州'], ['in_transit', '惠州'], ['in_transit', '惠州'], ['in_transit', '惠州'],
       ['in_transit', '东莞'], ['in_transit', '东莞'], ['in_transit', '东莞'], ['accepted', '东莞市'],
     ]);
     expect(result.events!.at(-1)!.description).toBe('东莞市 00000011, SZHYWL已收取邮件');
     expect(result.events!.slice(1, 8).map((event) => event.description)).toEqual([
-      'Arrival at Processing Center [Villefixe, 00000]', 'In Transit [FR]', 'Arrival at [FR]', 'Customs Clearance Completed [惠州]',
+      'Arrival at Processing Center [Villefixe, 99999]', 'In Transit [FR]', 'Arrival at [FR]', 'Customs Clearance Completed [惠州]',
       'In Transit [惠州]', 'Departure from [惠州]', 'Received by Carrier [惠州]',
     ]);
     expect(result.events![8]!.description).toBe('东莞, 邮件离开处理中心【东莞】');
@@ -94,8 +94,8 @@ describe('Huiyi Logistics HTTP adapter', () => {
     const result = parseHywl(fixture('delivered'), DELIVERED, LATER);
     expect(result).toMatchObject({ current_stage: 'in_transit', written_ahead: ['2026-01-29T14:17:09', '2026-01-28T09:17:09'] });
     expect(result.planned_events).toEqual([
-      { local_time: '2026-01-28T09:17:09', description: 'Dispatching [Villefixe, 00000]', location: 'Villefixe, 00000', stage: 'out_for_delivery' },
-      { local_time: '2026-01-29T14:17:09', description: 'Delivered [Villefixe, 00000]', location: 'Villefixe, 00000', stage: 'delivered' },
+      { local_time: '2026-01-28T09:17:09', description: 'Dispatching [Villefixe, 99999]', location: 'Villefixe, 99999', stage: 'out_for_delivery' },
+      { local_time: '2026-01-29T14:17:09', description: 'Delivered [Villefixe, 99999]', location: 'Villefixe, 99999', stage: 'delivered' },
     ]);
     expect(result.events!.map((event) => event.stage)).not.toContain('delivered');
     expect(result).not.toHaveProperty('delivered_at');
@@ -107,12 +107,21 @@ describe('Huiyi Logistics HTTP adapter', () => {
   });
 
   it('takes a town apart from its postcode', () => {
-    expect(['Villefixe, 00000', '00000 Villefixe', 'Sampletown 00000017', '样本市00000011', 'Exampleton, AB1 2CD', 'Sample Hub', 'FR', '']
+    expect(['Villefixe, 99999', '00000 Villefixe', 'Sampletown 00000017', '样本市00000011', 'Exampleton, AB1 2CD', 'Sample Hub', 'FR', '']
       .map(hywlTown)).toEqual(['Villefixe', '', 'Sampletown', '样本市', 'Exampleton', 'Sample Hub', 'FR', '']);
     const placed = (location: string) => parseHywl(changed('delivered', (body) => {
       Object.assign([...body.events].reverse().find((row) => row.status_code === 'In Transit') ?? {}, { location });
     }), DELIVERED, LATER);
     expect(placed('Sampletown ZZ9 9ZZ')).toMatchObject({ events: expect.arrayContaining([expect.objectContaining({ location: 'Sampletown, ZZ9 9ZZ' })]) });
+  });
+
+  it('leaves out the 00000 written for a country without postcodes', () => {
+    const result = parseHywl(changed('delivered', (body) => {
+      body.events = JSON.parse(JSON.stringify(body.events).replaceAll('Villefixe, 99999', 'Dubai, 00000')) as typeof body.events;
+    }), DELIVERED, LATER);
+    expect(result).toMatchObject({ last_status_text: 'Departure from Processing Center [Dubai]', receiver_address: 'Dubai' });
+    expect(result.events![0]).toMatchObject({ description: 'Departure from Processing Center [Dubai]', location: 'Dubai' });
+    expect(JSON.stringify(result)).not.toContain('Dubai, 0');
   });
 
   it('keeps the English half of a bilingual row only when the Chinese half adds no place or Latin text', () => {

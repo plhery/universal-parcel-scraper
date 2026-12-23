@@ -73,10 +73,25 @@ describe('Deppon history', () => {
       ['SIGNED', 'delivered', 'carrier_map'], ['ADVANCE_NOTICE', 'out_for_delivery', 'carrier_map'], ['SENT_SCAN', 'out_for_delivery', 'carrier_map'],
       ['LOAD_SCAN', 'in_transit', 'carrier_map'], ['CLEAR', 'in_transit', 'carrier_map'], ['ARRIVAL', 'in_transit', 'carrier_map'],
     ]);
+    // The phone's label without a number is left out, and the words still say the same.
+    expect(result.events?.slice(1, 3).map(event => event.description)).toEqual([
+      '快递员示例已电话联系收货人确认派送事宜，如有其他需求可呼叫快递员。', '快件交给示例，今日将为您派送']);
+    for (const { provider_code, description, stage } of result.events!) expect(statusMap.stage(provider_code!, description!)).toBe(stage);
     value.result.tracks = value.result.tracks.slice(1);
     expect(parseDeppon(value, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
     expect(statusMap.stage('ADVANCE_NOTICE', '快递员…已电话联系收货人确认派送事宜')).toBe('out_for_delivery');
     expect(statusMap.stage('CLEAR', '示例转运场清仓滞留中')).toBe('in_transit');
+  });
+
+  it('leaves out a phone\'s label without a number, and keeps a phone', () => {
+    const value = shipment();
+    const shown = (contentNoLinkLabel: string) => {
+      value.result.tracks = [{ operateTime: '2026-03-12 14:00:00', opreateType: 'ADVANCE_DELIVERY', contentNoLinkLabel }];
+      return parseDeppon(value, NUMBER).events![0]!.description;
+    };
+    expect(shown('准备派送，快递小哥正在网点理货装车，准备派件，派件员：示例，电话：')).toBe('准备派送，快递小哥正在网点理货装车，准备派件，派件员：示例');
+    expect(shown('到达示例经营分部，部门电话：，部门地址：示例路1号')).toBe('到达示例经营分部，部门地址：示例路1号');
+    for (const whole of ['派件员：示例，电话：13900000000', '快件交给示例（电话:13900000000），今日将为您派送', '如有疑问可联系派送部门电话']) expect(shown(whole)).toBe(whole);
   });
 
   it("reads the cross-border line's rows by their state label, so its receipt of a parcel on the way is not a pickup", () => {

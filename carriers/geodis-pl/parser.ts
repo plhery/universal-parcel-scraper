@@ -8,7 +8,7 @@ import { zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  GEODIS_PL_CANCEL, GEODIS_PL_CANCELLED, GEODIS_PL_CLAIM, GEODIS_PL_LABELS, geodisPlStage, geodisPlSummaryStage,
+  GEODIS_PL_CANCEL, GEODIS_PL_CANCELLED, GEODIS_PL_CLAIM, GEODIS_PL_LABELS, GEODIS_PL_RETURN, geodisPlStage, geodisPlSummaryStage,
 } from './status.js';
 
 export const PROVIDER = 'GEODIS Poland';
@@ -105,6 +105,8 @@ export function parseGeodisPlSummary(html: string, raw: string): GeodisPlSummary
 interface Scan {
   code: string;
   wall: string;
+  /** The country of the terminal that recorded it. */
+  country: string | undefined;
   event: CarrierEvent;
   remarks: string;
 }
@@ -142,7 +144,9 @@ function projectRow(row: unknown): Scan {
   if (!/^\d{1,4}$/.test(code)) throw new SchemaError(PROVIDER, 'GEODIS Poland returned a scan without its code');
   const wall = wallClock(field(row, 'TS_TIME', 40));
   const branch = field(row, 'TS_SCAN_BRANCH', 16).toUpperCase();
-  const place = field(row, 'TS_SCAN_PLACE', 100);
+  const written = field(row, 'TS_SCAN_PLACE', 100);
+  // The partner abroad, named as one without its place: "PARTNER ZAGRANICZNY".
+  const place = /^partner zagraniczny\b/i.test(written) ? '' : written;
   const description = GEODIS_PL_LABELS[code] ?? field(row, 'TS_SCAN_TEXT', 200);
   if (!description) throw new SchemaError(PROVIDER, 'GEODIS Poland returned a scan without its wording');
   const country = BRANCH.exec(branch)?.[1];
@@ -153,6 +157,7 @@ function projectRow(row: unknown): Scan {
   return {
     code,
     wall,
+    country,
     event: {
       ...(instant ? { time: instant.iso } : { local_time: day || wall }),
       description,
@@ -226,7 +231,8 @@ export function parseGeodisPlHistory(payload: unknown, summary: GeodisPlSummary,
   }
   // A claim keeps the stage the shipment had; other rows take their code's stage, else the wording's.
   let previous: Stage | undefined;
-  for (const { code, event } of kept) {
+  let back = false;
+  for (const { code, country, event } of kept) {
     if (code === GEODIS_PL_CLAIM) {
       if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
       continue;
@@ -235,6 +241,9 @@ export function parseGeodisPlHistory(payload: unknown, summary: GeodisPlSummary,
     if (!staged) continue;
     Object.assign(event, { stage: staged.stage, stage_source: staged.source });
     previous = staged.stage;
+    back ||= code === GEODIS_PL_RETURN || staged.stage === 'returned';
+    // A partner's delivery abroad is recorded at a Polish terminal, which is not where it was made.
+    if (code === '100' && country === 'PL' && !back && (summary.destinationCountry ?? 'PL') !== 'PL') delete event.location;
   }
   if (!kept.length) return summaryOnly(summary);
   // A note follows the wording once its stage is read; a delivery's names who signed instead.

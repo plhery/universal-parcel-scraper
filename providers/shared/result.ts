@@ -21,6 +21,8 @@ import { IndeterminateError, InvalidInputError, NoHistoryError } from '../../cor
 import { PROGRESS } from '../../core/result/partial.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { isPostiAbroadLabel } from '../../carriers/posti/identity.js';
+import { isPostnordPlacelessName } from '../../carriers/postnord/identity.js';
+import { isChronopostService } from '../../carriers/chronopost/identity.js';
 import { withoutSiteNumber as withoutCttSiteNumber } from '../../carriers/ctt/place.js';
 import { anPostWordingStage } from '../../carriers/an-post/status.js';
 import { relayedWordingStage } from './relayedWordings.js';
@@ -96,9 +98,10 @@ export function isNotice(description: string): boolean {
 // Labels providers put where a place belongs: a feed's system user ("US, SYSTEM, SYSTEM", "SYSTEM, [US]"),
 // an order system's data centre, a line-haul agent, GLS Italy's unnamed sorting hub, Poczta
 // Polska's "International Postal System" for a scan relayed from abroad, China Post's "目的国"
-// ("destination country"), which its feed gives an airline's arrival where it names no country's code, and
-// "ONLINE", which 17TRACK gives an order placed on a marketplace, as Alibaba.com's.
-const NOT_PLACES = /^(?:(?:[A-Z]{2}, )?system(?:, system)*(?:, \[?[A-Z]{2}\]?)?|(?:uni )?data cent(?:er|re)|linehaul agent|centro di smistamento(?: - hub)?|international postal system|the carrier|目的国|online)$/i;
+// ("destination country"), which its feed gives an airline's arrival where it names no country's code,
+// "ONLINE", which 17TRACK gives an order placed on a marketplace, as Alibaba.com's, and "Aramex Update", which
+// Aramex gives a notice.
+const NOT_PLACES = /^(?:(?:[A-Z]{2}, )?system(?:, system)*(?:, \[?[A-Z]{2}\]?)?|(?:uni )?data cent(?:er|re)|linehaul agent|centro di smistamento(?: - hub)?|international postal system|the carrier|目的国|online|aramex update)$/i;
 // Singapore Post's status titles, which end with the country they concern ("Despatched to overseas
 // (Country code: XX)", "Arrival at Destination Post (Country: XX)") and which a feed relays where the
 // place belongs: they name no place, and the country is the destination's, also on the despatch abroad.
@@ -248,7 +251,7 @@ export function place(value: unknown): string {
   const location = statusPlace(read) ?? offsetPlace(read) ?? usFacilityPlace(read) ?? postcodeCountry(read)
     ?? withoutAddedCountry(withoutPostcodeAfterCountry(read));
   return /[\p{L}\p{N}]/u.test(location) && !NOT_PLACES.test(location) && !COUNTRY_TITLE.test(location) && !isPostiAbroadLabel(location)
-    ? location : '';
+    && !isPostnordPlacelessName(location) && !isChronopostService(location) ? location : '';
 }
 
 // A country named in capitals after a comma, ending the text: "Acceptance, RUSSIAN FEDERATION".

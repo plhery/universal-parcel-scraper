@@ -4,10 +4,11 @@ import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/e
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { comparablePlace } from '../../core/result/repeats.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { airportTimeZone } from '../../places/index.js';
+import { airportTimeZone, locatePlace } from '../../places/index.js';
 import { keepsZone } from '../../places/zones.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, RETURNED_TO_SENDER, SIGNATURE_CODE, statusForStage } from './status.js';
 
@@ -123,6 +124,27 @@ function officeZone(country: string, office: string): string | null {
   const [, home, airport] = /^([A-Z]{2})([A-Z]{3})[A-Z0-9]$/.exec(office) ?? [];
   const zone = home === country && airport ? airportTimeZone(airport) : null;
   return zone && keepsZone(country, zone) ? zone : null;
+}
+
+// A post's office by its code, its country's first: an office of exchange ("USLAXA"), or a posting office's letters or
+// postcode ("LVRED", "PL91371").
+const OFFICE_CODE = /^([A-Z]{2})(?:[A-Z]{3}[A-Z0-9]?|\d{4,7})$/;
+
+/**
+ * The town of a scan. Another post's scan can name its office by a code or a postcode alone: such a code gives the town
+ * the gazetteer knows it by, with its country, else the country alone, and a postcode the scan's country. A town whose
+ * name looks like a code ("INDORE" in India) stays.
+ */
+function scanTown(code: string, country: string, region: string, city: string): string {
+  if (region || !city) return city;
+  if (/^\d+$/.test(city)) return country;
+  if (/^[A-Z]{2}$/i.test(city)) return countryCode(city) ?? city;
+  const home = OFFICE_CODE.exec(city)?.[1] ?? '';
+  // Without a country, only an exchange scan's code is one.
+  if (!home || countryCode(home) !== home || (country ? country !== home : !EXCHANGE_SCANS.has(code))) return city;
+  const place = locatePlace(city, { countries: [home] });
+  if (place && comparablePlace(place.name) === comparablePlace(city)) return city;
+  return place?.precision === 'city' && place.country === home ? `${place.name}, ${home}` : home;
 }
 
 // The clocks a province or territory keeps, its main one first: Alberta, Manitoba, the Maritimes and
@@ -268,12 +290,13 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     if (raw.locationAddr != null && !isRecord(raw.locationAddr)) throw new SchemaError('canada-post', 'Canada Post returned an invalid scan location');
     const region = isRecord(raw.locationAddr) ? textField(raw.locationAddr, 'regionCd', 40) : '';
     const country = isRecord(raw.locationAddr) ? textField(raw.locationAddr, 'countryCd', 8).toUpperCase() : '';
+    const city = isRecord(raw.locationAddr) ? textField(raw.locationAddr, 'city', 160) : '';
     const location = isRecord(raw.locationAddr)
-      ? [textField(raw.locationAddr, 'city', 160), region, postcode(raw.locationAddr.postCd)].filter(Boolean).join(', ') : '';
+      ? [scanTown(code, country, region, city), region, postcode(raw.locationAddr.postCd)].filter(Boolean).join(', ') : '';
     // The signature row can come without its type.
     const signature = type === 'Signature' || code === SIGNATURE_CODE;
     const stage = signature ? null : canadaPostScanStage(code, description) ?? canadaPostStage(description);
-    const relayed = relayedClock(code, country, region, isRecord(raw.locationAddr) ? textField(raw.locationAddr, 'city', 160) : '');
+    const relayed = relayedClock(code, country, region, city);
     const clock = eventClock(raw.datetime, relayed, relayed || (country && country !== 'CA') ? '' : region.toUpperCase());
     const event: CarrierEvent = { ...clock, description: stage === 'delivered' && PLAIN_DELIVERY.test(description) ? 'Delivered' : description,
       provider_code: code, ...(stage ? { stage } : {}), ...(location ? { location } : {}) };

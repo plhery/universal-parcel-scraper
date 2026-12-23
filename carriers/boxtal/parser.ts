@@ -7,6 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { isChronopostService } from '../chronopost/identity.js';
 import { boxtalStage } from './status.js';
 
 export const PROVIDER = 'Boxtal';
@@ -66,7 +67,9 @@ function scan(line: Record<string, unknown>, index: number): Scan {
   // The collecting carrier's text and its detail, as the page joins them, else Boxtal's own.
   const description = [text(line, 'message'), text(line, 'description')].filter(Boolean).join(' - ') || text(line, 'boxtalMessage');
   if (!description) throw new SchemaError(PROVIDER, 'Boxtal returned an event without a text');
-  const location = text(line, 'localization', 160);
+  const site = text(line, 'localization', 160);
+  // Chronopost's scans name its services where a site belongs: "Web Services".
+  const location = isChronopostService(site) ? '' : site;
   const staged = boxtalStage(state || null, description);
   const event: CarrierEvent = {
     local_time: clock,

@@ -1,6 +1,6 @@
 import { LOGITUDE_MAX_BYTES, logitudeReader, type LogitudeTenant } from './logitude.js';
 import { normalizeOrianNumber, orianSearchKey } from './number.js';
-import { orianStage } from './status.js';
+import { orianRepeatedMilestones, orianStage } from './status.js';
 
 export { normalizeOrianNumber, orianSearchKey } from './number.js';
 
@@ -15,6 +15,7 @@ export const ORIAN_API = 'https://tracking-ecom.orian.com/api/CargoTrackingSearc
 export const ORIAN: LogitudeTenant = {
   carrier: CARRIER, provider: PROVIDER, api: ORIAN_API, tenant: '126',
   normalize: normalizeOrianNumber, searchKey: orianSearchKey, stage: orianStage,
+  repeats: orianRepeatedMilestones,
 };
 
 const reader = logitudeReader(ORIAN);

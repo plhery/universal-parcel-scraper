@@ -183,6 +183,13 @@ describe('Latvijas Pasts tracking adapter', () => {
     expect(result.current_stage).toBeUndefined();
     expect(result.events![0]).toEqual({ time: '2026-02-21T08:00:00+02:00', description: 'Item weighed at counter', provider_code: '9998',
       location: 'Post office: Example 9, LV-9009' });
+    // The sender's data names the portal it came through, on Riga's clock as an office's scan is.
+    const imported = edited('abroad', payload => {
+      payload.data!.unshift({ event_timestamp: '2026-02-21 08:00:00.000', event_code: 1112, event: 'Electronic data about shipment received',
+        office: 'Data import from Mans Pasts', event_group_sequence_number: 1 });
+    });
+    expect(parseLatvijasPasts(imported, ABROAD).events![0]).toEqual({ time: '2026-02-21T08:00:00+02:00', description: 'Electronic data about shipment received',
+      provider_code: '1112', stage: 'registered', stage_source: 'carrier_map' });
     // A foreign post's event names a country, never a pickup point.
     const abroad = edited('abroad', payload => {
       payload.data!.splice(1, 0, { ...payload.data![1]!, event_timestamp: '2026-02-20 12:00:00', event_code: '9997', event: 'Item ready for collection' });

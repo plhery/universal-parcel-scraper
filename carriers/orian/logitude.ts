@@ -28,6 +28,8 @@ export interface LogitudeTenant {
   searchKey(raw: string): string;
   /** A milestone's or an event's stage, from its code and wordings. */
   stage(code: string | null, ...wordings: string[]): ClassifiedWording | null;
+  /** The names of the milestones an event type records a second time, when it does. */
+  repeats?(type: string): readonly string[] | undefined;
 }
 
 // A search reply is a few kilobytes per shipment, a shipment's details under twenty.
@@ -157,7 +159,7 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
       estimate: clockOf(row, 'EstimationDate'), staged: tenant.stage(null, name, local) };
   }
 
-  interface Scan { wall: string; event: CarrierEvent }
+  interface Scan { wall: string; event: CarrierEvent; noted?: boolean }
 
   function scanOf(clock: Clock, description: string, code: string, staged: ClassifiedWording | null): Scan {
     return { wall: clock.wall, event: {
@@ -174,7 +176,8 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
     if (!description || !clock) return null;
     const code = text(row, 'EventTypeId', 40);
     const notes = text(row, 'Notes', 300);
-    return scanOf(clock, notes && notes !== description ? `${description} (${notes})` : description, code, tenant.stage(code || null, description));
+    const noted = Boolean(notes) && notes !== description;
+    return { ...scanOf(clock, noted ? `${description} (${notes})` : description, code, tenant.stage(code || null, description)), noted };
   }
 
   /** The locker the parcel is brought to: its name, then its address and town. */
@@ -213,11 +216,15 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
     const done = milestones.filter((milestone) => milestone.done);
     const current = done.reduce<Milestone | undefined>((best, milestone) => (!best || milestone.weight > best.weight ? milestone : best), undefined);
 
+    // A step can be both a milestone and an event of the same minute: the milestone tells it, unless the event has notes of its own.
+    const reached = new Set(done.flatMap(({ name, date }) => (date ? [JSON.stringify([date.wall.slice(0, 16), name])] : [])));
+    const repeated = ({ wall, event, noted }: Scan) => !noted && Boolean(event.provider_code && tenant.repeats?.(event.provider_code)
+      ?.some((name) => reached.has(JSON.stringify([wall.slice(0, 16), name]))));
     // The milestones from the highest, then the events in the order served, newest first; one wording at one clock once.
     const rows = [
       ...[...done].sort((left, right) => right.weight - left.weight)
         .flatMap((milestone) => (milestone.date ? [scanOf(milestone.date, milestone.name, milestone.code, milestone.staged)] : [])),
-      ...list(reply, 'Events').map(eventOf).filter((scan): scan is Scan => scan !== null),
+      ...list(reply, 'Events').map(eventOf).filter((scan): scan is Scan => scan !== null && !repeated(scan)),
     ];
     const seen = new Set<string>();
     const scans = rows.filter(({ wall, event }) => {

@@ -79,7 +79,8 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
   such a scan has no location. Nor has a scan whose `city` is "Posti kuljetus" ("Posti
   transport"), also written "Postikuljetus", on the road between two sites. The app's scan-identity policy lets a scan
   stored with either label keep its row once it loses it, provided its instant, wording and
-  known stage agree.
+  known stage agree. A scan at a site of SmartPosti's network abroad has the country ahead of
+  it ("-LT-Kaunas", "-EE-SmartPosti Estonia") and is shown at "Kaunas, LT" or "Estonia".
 - Only timestamps with explicit offsets are kept; missing or ambiguous times stay unset.
 - Posti's copies of the origin post's scans in the country of origin ("Item is in transport in
   country of origin", "Item has departed from country of origin") name no place and carry that

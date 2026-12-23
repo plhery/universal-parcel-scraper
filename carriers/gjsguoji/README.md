@@ -24,7 +24,8 @@ after clearance. Its tracking page lists the firm's rows and its partners' toget
 - Rows copy ZTO's sentences, which name the courier and their mobile, the signer, the pickup point and
   branch phones, and end on a courtesy, which is left out. Who signed is `signed_by`, and the station or
   locker that took the parcel in is `pickup_point`. A row keeps the place it starts with: the
-  firm's city in Latin letters, a place in 【】, or the first ZTO site in brackets.
+  firm's city in Latin letters, a place in 【】, or the first ZTO site in brackets that is not a bare
+  code (`ZTO0000`).
 - Every row is dated on China's clock with `carrier` as the basis, the firm's Tokyo rows too: its
   warehouse's intake and ZTO International's, both on China's clock, are a minute apart on the example.
 - The domestic waybill is given as ZTO's when it has ZTO's shape and a row names ZTO.

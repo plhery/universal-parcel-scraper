@@ -25,6 +25,9 @@ function detailed(summary: string, detail: string): string {
   return detail.toLowerCase().includes(summary.toLowerCase()) ? detail : `${summary} (${detail})`;
 }
 
+/** UniUni's words without the "due to" left at their end when it gives no reason: "Delivery failed due to". */
+const finished = (words: string): string => words.replace(/\s+due to[\s:.]*$/i, '');
+
 /** Discovery only probes formats confirmed for individual parcels. */
 export function normalizeUniuniRecognitionNumber(raw: string): string {
   const number = normalizeUniuniNumber(raw);
@@ -137,7 +140,7 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
     // come without UniUni's English summary: their only wording is that
     // party's own scan text. A drop-off row has no status code either.
     const partner = scan.description_en === undefined && scan.code === undefined && typeof scan.pathInfo === 'string';
-    const summary = clean(partner ? scan.pathInfo : scan.description_en, partner ? 200 : 500);
+    const summary = finished(clean(partner ? scan.pathInfo : scan.description_en, partner ? 200 : 500));
     const state = typeof scan.state === 'number' && Number.isSafeInteger(scan.state) && scan.state >= 0 ? scan.state : undefined;
     if (!summary || (state === undefined && !(partner && scan.state === undefined))) {
       throw new SchemaError(PROVIDER, 'UniUni returned a scan without status or public wording');
@@ -147,7 +150,7 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
     // The scan at the recipient's door carries UniUni's detailed sentence and the
     // recipient's address. Operators, coordinates and proof pictures are not read.
     const door = mapped?.stage === 'delivered' || mapped?.stage === 'failed_attempt';
-    const description = door && !partner && typeof scan.pathInfo === 'string' ? detailed(summary, clean(scan.pathInfo, 500)) : summary;
+    const description = door && !partner && typeof scan.pathInfo === 'string' ? detailed(summary, finished(clean(scan.pathInfo, 500))) : summary;
     if (door && !address && typeof scan.pathAddress === 'string') address = clean(scan.pathAddress, 300);
     const read = clock(scan.dateTime);
     const event: CarrierEvent = { description, ...(state === undefined ? {} : { provider_code: String(state) }), ...read,

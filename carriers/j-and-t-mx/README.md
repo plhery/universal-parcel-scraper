@@ -36,7 +36,8 @@ digits of the recipient's or sender's phone the tracker asks for.
   in the other at the same instant and place when its label translates the stored one and both
   tell the same move.
 - A scan's description is the label the page lists it under, then its sentence in brackets, which
-  can name the courier, their phone or who took the parcel. An arrival at a hub and the departure
+  can name the courier, their phone or who took the parcel. The clause about who took it goes when
+  it names no one, and so do the scanner's operator and the box a warehouse's sentence names. An arrival at a hub and the departure
   from it share one label and can be minutes apart, so these two are told by their sentence
   alone, with the hubs it names and the label as the scan's code (`wording.ts`).
 - The label alone gives the stage: `statuses.json` maps the labels seen in replies; the shared

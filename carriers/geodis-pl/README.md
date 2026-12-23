@@ -34,6 +34,9 @@ the separate [`geodis`](../geodis/README.md) carrier.
   Warsaw summer time it falls just before. Scans at Polish terminals (branch codes starting with
   `PL`) are therefore read on Warsaw time. A terminal abroad keeps its wall clock. A delivery at
   midnight sharp, as a partner abroad can report one, is dated by its day alone.
+- The partner that takes a shipment abroad is named as one ("PARTNER ZAGRANICZNY"), and its
+  delivery is recorded at a Polish terminal: neither is where the shipment was, so those scans
+  have no location.
 - A pseudo-scan (code 300) cancels the delivery, return and claim scans before it, as the page's
   label says. The adapter drops it together with them. A claim (500) records a complaint and
   keeps the stage the shipment had. It never decides the status.

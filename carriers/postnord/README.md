@@ -46,6 +46,7 @@ destination a foreign post's scan stays as labelled. PostNord's own scans carry 
 post's scan placed in no country (`999`) and no named place, to the minute, is on the clock of the
 PostNord country receiving the item: a Ukrainian item's departure steps for Denmark each came an
 hour after Ukrposhta's own scan.
+A scan whose place is PostNord's own name, or "Ukendt" ("unknown"), comes without one.
 Each event uses its own code and, where the code covers several milestones, exact portal wording.
 The parcel app's review asks the same map (`statusMap`); a copy without a code gets a stage only
 from wording that names a milestone or a hold of its own.

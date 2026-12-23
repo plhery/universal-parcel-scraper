@@ -228,6 +228,16 @@ describe('Canada Post clock and estimate boundaries', () => {
     expect(parse(offices, MOVING_NUMBER).events?.slice(-3).map(event => event.time)).toEqual([
       '2026-03-11T20:20:00-07:00', '2026-03-10T20:10:00-04:00', '2026-03-09T20:00:00-06:00',
     ]);
+    // The office is named by its town, a code no town answers to and a postcode by the country alone.
+    const places = moving();
+    const place = (cd: string, city: string, countryCd: string) => relayed(cd, '2026-03-11', '20:20:00', '-05:00', { city, regionCd: '', countryCd });
+    places.events.push(
+      place('4202', 'USLAXA', 'US'), place('4310', 'JEJERF', ''), place('4311', 'UAEXAA', 'UA'), place('4000', 'LVEXA', 'LV'), place('4000', 'PL00000', 'PL'),
+      place('4600', '00000', 'US'), place('4000', '00000', ''), place('0162', 'Ca', 'CA'), place('4600', 'BELL GARDENS', 'US'), place('4311', 'INDORE', 'IN'),
+    );
+    expect(parse(places, MOVING_NUMBER).events?.slice(-10).map(event => event.location)).toEqual([
+      'Los Angeles, US', 'Saint Helier, JE', 'UA', 'LV', 'PL', 'US', undefined, 'CA', 'BELL GARDENS', 'INDORE',
+    ]);
     // Such a guess does not reorder the newest-first history.
     out.events[0].datetime.date = '2026-03-15'; out.events[0].datetime.time = '22:00:00';
     expect(parse(out, MOVING_NUMBER).events?.[0]?.provider_code).toBe('0174');

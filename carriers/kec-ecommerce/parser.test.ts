@@ -32,6 +32,12 @@ describe('KEC eCommerce guest history parser', () => {
     expect(result).not.toHaveProperty('canonical_tracking_number');
   });
 
+  it('gives no place to a scan at an external warehouse known only by its number', () => {
+    const p = fixture(), rows = p.data[0].status;
+    p.data[0].status = [{ ...rows[0], location: '外部仓库00' }, { ...rows[1], location: '外部仓库' }, { ...rows[2], location: '深圳外部仓库' }];
+    expect(parseKec(p, NUMBER).events!.map(event => event.location)).toEqual([undefined, undefined, '深圳外部仓库']);
+  });
+
   it('sorts by instants across offsets and accepts a negative fractional offset', () => {
     const p = fixture(), rows = p.data[0].status;
     p.data[0].status = [

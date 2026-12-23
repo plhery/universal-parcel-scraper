@@ -10,6 +10,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
+import { isPostnordPlacelessName } from './identity.js';
 import { classifyPostnordStatus, isPostnordAdministrativeEvent } from './status.js';
 
 // A consignment's own id: a GS1 Global Shipment Identification Number, 17 digits.
@@ -180,7 +181,8 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
     const time = wall && !instant ? wall.time : labelled;
     // A country of several clocks keeps the wall clock; it orders by its digits.
     const local = wall && !instant && !time ? wall.wall : null;
-    const location = isRecord(raw.location) ? clean(raw.location.name, 160) : '';
+    const name = isRecord(raw.location) ? clean(raw.location.name, 160) : '';
+    const location = isPostnordPlacelessName(name) ? '' : name;
     const timestamp = time?.timestamp ?? labelled.timestamp;
     const key = `${time ? timestamp : local}\u0000${code}\u0000${description}\u0000${location}`;
     if (seen.has(key)) continue;

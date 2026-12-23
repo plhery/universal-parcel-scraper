@@ -66,10 +66,12 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['100', 'delivered'],
 ]);
 
+/** The instruction to send the shipment back. */
+export const GEODIS_PL_RETURN = '400';
 /** Cancels the delivery, return and claim scans before it; it moves nothing itself. */
 export const GEODIS_PL_CANCEL = '300';
 /** The scans a cancelling pseudo-scan removes. */
-export const GEODIS_PL_CANCELLED = new Set(['100', '400', '500']);
+export const GEODIS_PL_CANCELLED = new Set(['100', GEODIS_PL_RETURN, '500']);
 /** A claim filed with the carrier: a record about the shipment, not a movement. */
 export const GEODIS_PL_CLAIM = '500';
 

@@ -25,9 +25,15 @@ const HEADS = /^\s*(?:(?:【[^【】]{1,100}】|\[[^[\]]{1,100}\])\s*)+/u;
 /** Who took the parcel, in brackets the tracker leaves empty when it has no name. */
 const SIGNER = /(?:recibió el envío|Received by)\s*【([^【】]{1,100})】/iu;
 
-/** A scan's sentence as the tracker writes it, without what is set apart at its head or brackets left empty. */
+/** What the tracker writes of who took the parcel when it has no name for them. */
+const NO_SIGNER = /\s*(?:La persona que recibió el envío|Received by)\s*【\s*】\s*\.?/giu;
+/** Whoever scanned a parcel into the warehouse, by number and name, and the number of the box it came in. */
+const WAREHOUSE_SCAN = /\s*(?:el operador del escáner|el número de caja) es\s*【[^【】]*】\s*,/giu;
+
+/** A scan's sentence as the tracker writes it, without what is set apart at its head, the warehouse's own scan data or a clause left empty. */
 export function jAndTMxSentence(sentence: unknown): string {
-  return textFromHtml(typeof sentence === 'string' ? sentence.replace(HEADS, '').replace(/【\s*】/gu, '') : '', 500);
+  return textFromHtml(typeof sentence === 'string'
+    ? sentence.replace(HEADS, '').replace(NO_SIGNER, '').replace(WAREHOUSE_SCAN, '').replace(/【\s*】/gu, '') : '', 500);
 }
 
 /** The name a delivery's sentence gives of who took the parcel, or nothing. */

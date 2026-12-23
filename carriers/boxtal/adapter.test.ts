@@ -108,6 +108,11 @@ describe('Boxtal HTTP adapter', () => {
     expect(tied.events!.map((event) => event.provider_code)).toEqual(['F', 'G', 'C', 'C']);
   });
 
+  it('takes the name of a Chronopost service for no place', () => {
+    const located = (localization: string) => parseBoxtal(line((row) => { row.localization = localization; }), REFERENCE).events![0]!.location;
+    expect([located('Web Services'), located('CHRONOPOST NETWORKS'), located('Relais Exemple')]).toEqual([undefined, undefined, 'Relais Exemple']);
+  });
+
   it('hands off only one parcel whose carrier link names its number', () => {
     const parcel = (change: (parcel: Parcel) => void) => parseBoxtal(edited(change), REFERENCE);
     expect(parcel((row) => {

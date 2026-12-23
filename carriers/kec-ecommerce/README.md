@@ -14,7 +14,8 @@ The returned whole number must match the request. Each scan keeps `event_date` w
 `timezone` offset; `timezone_date` is the UTC copy, checked when present. Some shipments state no
 zone, an empty `timezone` with `timezone_date` repeating `event_date`; their scans keep that wall
 clock as local time rather than an invented offset, to be dated by their place. Stages use the observed
-code and wording together because delivery-attempt categories can contain depot sorting.
+code and wording together because delivery-attempt categories can contain depot sorting. A location
+that only says "external warehouse" and its number (`外部仓库00`) is no place.
 
 ## Limitations
 

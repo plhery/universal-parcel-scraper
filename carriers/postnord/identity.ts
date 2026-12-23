@@ -2,11 +2,18 @@ import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/cata
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
 
-// One scan read twice keeps its code, wording and place.
+/** Whether a scan's place is the carrier's own name, or "Ukendt" ("unknown" in Danish), which name no place. */
+export function isPostnordPlacelessName(name: string): boolean {
+  return ['postnord', 'ukendt'].includes(normalized(name));
+}
+
+const place = (scan: SameInstantScan) => (isPostnordPlacelessName(scan.location) ? '' : normalized(scan.location));
+
+// One scan read twice keeps its code, wording and place, or loses a place that names none.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   return Boolean(incoming.providerCode) && incoming.providerCode === stored.providerCode
     && Boolean(normalized(incoming.description)) && normalized(incoming.description) === normalized(stored.description)
-    && normalized(incoming.location) === normalized(stored.location);
+    && normalized(incoming.location) === place(stored);
 }
 
 // Relayed scans without a place, and a terminal's scans to the minute, were

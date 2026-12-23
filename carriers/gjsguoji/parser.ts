@@ -48,7 +48,8 @@ const BRACKETED = /[[(（][^[\]()（）]{0,60}[\])）]/gu;
 const TAIL = /[，,。;；\s]*(?:联系电话|请保持电话|如有|如需|感谢使用|期待再次).*$/u;
 // The place in ZTO's trace sentences, in square brackets: "快件到达[南昌中转部]".
 const BRACKETED_PLACE = /\[([^[\]]{1,40})\]/gu;
-const NETWORK = /^中通(?:国际|快递)?$/u;
+// The network's name there, or a site it gives by its code alone ("ZTO0000"), is no place.
+const NETWORK = /^(?:中通(?:国际|快递)?|ZTO\d*)$/iu;
 const ZTO = /中通/u;
 
 /** A number for GJS's tracker: the parcel number, with or without GJS before it, or the domestic waybill. */

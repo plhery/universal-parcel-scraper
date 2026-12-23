@@ -25,6 +25,9 @@ const OWN_EVENTS: ReadonlySet<string> = new Set(['informationReceived', 'parcelC
 /** The codes of scans before the parcel leaves, which Joom Logistics' sorting centres write with their country. */
 const ORIGIN_EVENTS: ReadonlySet<string> = new Set(['originCountry', 'inTransit']);
 
+// The order system's record of its own status change, "Order(s) ABC123 updated to status 'checkIn'", beside the warehouse's check-in.
+const ORDER_LOG = /^Order\(s\) \S+ updated to status '[^']*'$/i;
+
 /** A number in upper case, as the tracker reads it; it finds nothing in lower case. */
 export function normalizeJoomLogisticsNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -112,7 +115,10 @@ function parcelNumbers(data: Record<string, unknown>): Set<string> {
   return new Set([listed, ...others.map((other) => normalizeTrackingNumber(clean(other, 64)))]);
 }
 
-/** The scans, newest first as the page sorts them by their labelled clock, a scan listed twice once. */
+/**
+ * The scans, newest first as the page sorts them by their labelled clock, a scan listed twice once. The order system's
+ * records of its own status are left out where the warehouse's check-in tells the step.
+ */
 function scansOf(data: Record<string, unknown>, destination: string | null): CarrierEvent[] {
   const updated = lastUpdate(data);
   const rows = data.checkpoints ?? [];
@@ -144,7 +150,9 @@ function scansOf(data: Record<string, unknown>, destination: string | null): Car
     } });
   });
   // The reply lists scans oldest first; a tie keeps that order, read backwards.
-  return scans.sort((left, right) => right.at - left.at || right.index - left.index).map(({ event }) => event);
+  const ordered = scans.sort((left, right) => right.at - left.at || right.index - left.index).map(({ event }) => event);
+  const logged = (event: CarrierEvent) => event.provider_code === 'parcelCheckIn' && ORDER_LOG.test(event.description!);
+  return ordered.some((event) => event.provider_code === 'parcelCheckIn' && !logged(event)) ? ordered.filter((event) => !logged(event)) : ordered;
 }
 
 /**

@@ -29,6 +29,7 @@ images are excluded.
 
 A delivery or a failed attempt shows UniUni's detailed sentence (`pathInfo`), after the short English
 summary when the sentence does not hold it, and its address (`pathAddress`) becomes `receiver_address`.
+A "due to" that ends either without a reason is left out.
 
 A scan's place is its city and province, UniUni's only field for where it was scanned. The
 province is not added to a city that already ends with it, as `Mississauga ON Canada`, and

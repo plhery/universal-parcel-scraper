@@ -17,8 +17,9 @@ const DAY = /^(\d{2})-(\d{2})-(\d{4})$/;
 const CLOCK = /^\d{2}:\d{2}:\d{2}$/;
 // The day the lookup sends for a scan it lost the date of.
 const LOST_DAY = 'NaN-NaN-NaN';
-// The sender's announcement, whose place the page leaves out.
-const UNPLACED = new Set(['FI', 'GE']);
+// The sender's announcement, whose place the page leaves out, and two scans whose place is a remark: the flight in's
+// "En camino a Chile" and the changed address's "Cambio realizado online por destinatario".
+const UNPLACED = new Set(['FI', 'GE', 'VI', 'HRS']);
 const MAX_DAYS = 1000;
 const MAX_SCANS = 1000;
 const MAX_EVENTS = 100;

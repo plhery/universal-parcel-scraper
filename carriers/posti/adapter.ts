@@ -14,7 +14,7 @@ import type { StepRecorder } from '../../core/telemetry/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isPostiPlacelessLabel } from './identity.js';
+import { postiPlace } from './identity.js';
 import { postiEventStage, postiStatus } from './status.js';
 
 const TOKEN_URL = 'https://auth-service.posti.fi/api/v1/anonymous_token';
@@ -199,11 +199,12 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     if (!isRecord(event) || typeof event.eventDescription !== 'string') throw new SchemaError('Posti');
     const description = clean(event.eventDescription);
     const reason = clean(event.reasonDescription);
-    const city = clean(event.city, 160);
-    const location = isPostiPlacelessLabel(city) ? '' : city;
+    const location = postiPlace(clean(event.city, 160));
+    // The explanation can repeat the status.
+    const explained = reason && reason.replace(/\.$/, '').toLowerCase() !== description.replace(/\.$/, '').toLowerCase();
     return {
       // The status and its explanation are separate sentences, and the status often has no stop.
-      description: reason && description ? `${/[.!?]$/.test(description) ? description : `${description}.`} ${reason}` : description || reason,
+      description: explained && description ? `${/[.!?]$/.test(description) ? description : `${description}.`} ${reason}` : description || reason,
       time: originPostTime(explicitOffsetTime(event.timestamp)?.iso ?? '', description, location, requested),
       location,
       stage: postiEventStage(description),

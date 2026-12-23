@@ -67,6 +67,18 @@ const EVENT_TYPES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['1-353498', 'delivered'], // POD - Package Delivered, the proof of delivery, at the instant of the Delivered milestone
 ]);
 
+// The milestones these event types record again, in the same minute, by their names in the tracker's two lists.
+const REPEATED_MILESTONES: ReadonlyMap<string, readonly string[]> = new Map([
+  ['1-366306', ['Created']],
+  ['1-309584', ['Cleared from Customs', 'Clearance']],
+  ['1-309631', ['Arrived at Destination']],
+  ['1-309586', ['Out for Delivery', 'Delivery on the way']],
+  ['1-353498', ['Delivered']],
+]);
+
+/** The names of the milestones an event type records a second time. */
+export const orianRepeatedMilestones = (type: string): readonly string[] | undefined => REPEATED_MILESTONES.get(type);
+
 // An event's notes in brackets follow its name.
 const NOTES = /\s*\([^()]*\)$/;
 

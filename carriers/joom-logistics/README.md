@@ -45,6 +45,8 @@ from flights, lines, posts and couriers carry their local wall clock under the Z
 - `actualTrackingNumber` becomes `delivery_tracking_number` when it differs from the number asked;
   the page shows it as the actual tracking number. The reply does not name the carrier, so
   `delivery_carrier` is set only when one carrier's high-confidence rule claims that number.
+- The order system records its own status changes ("Order(s) … updated to status 'received'") under
+  the warehouse's check-in code. They are left out beside the check-in itself.
 - Some of Joom Logistics' own rows come without a country, or without a code, and keep their wall
   clock. "Data from the trading platform received" moves nothing.
 

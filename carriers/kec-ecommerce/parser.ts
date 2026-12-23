@@ -31,6 +31,9 @@ function text(value: unknown, maximum: number, required = false): string {
   return answer;
 }
 
+/** A warehouse the parcel comes from known only as an "external warehouse" and its number: no place. */
+const UNNAMED_WAREHOUSE = /^外部仓库\s*\d*$/u;
+
 function scanOf(value: unknown): CarrierEvent {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'KEC eCommerce returned an invalid scan');
   const wall = typeof value.event_date === 'string' ? value.event_date : '';
@@ -54,7 +57,7 @@ function scanOf(value: unknown): CarrierEvent {
   const staged = kecStage(code, description);
   // Without a stated zone the wall clock stays local, for the consumer to date by its place.
   return { ...(offset ? { time } : { local_time: local }), description, provider_code: code,
-    ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    ...(location && !UNNAMED_WAREHOUSE.test(location) ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
 }
 
 /** The official guest feed: a whole matching shipment and scans with stated offsets or, without one, wall clocks. */

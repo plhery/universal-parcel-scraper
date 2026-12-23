@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { PostiTracker, adapter, normalizePostiTrackingNumber, parse } from './adapter.js';
+import { postiPlace, sameInstantIdentityPolicy } from './identity.js';
 import { postiEventStage, postiStatus, statusMap } from './status.js';
 
 const NUMBER = 'CW123456785FR';
@@ -50,6 +51,24 @@ describe('Posti projection', () => {
     hit(data).events = [scan('Item is in sorting', '2026-01-11T09:00:00Z'), scan('Item has arrived', '2026-01-12T09:00:00Z'),
       scan('Item is in transport', '2026-01-12T09:00:00Z')];
     expect(parse(data, NUMBER).events?.map((event) => event.description)).toEqual(['Item is in transport', 'Item has arrived', 'Item is in sorting']);
+  });
+
+  it('names a site of SmartPosti\'s network abroad by its town and country, or by its country alone', () => {
+    const places = ['-LT-Sampleville', '-EE-SmartPosti Estonia', '-LT-LITHUANIA', '-LV-SmartPosti Example Town', '-XX-Sampleville', 'EXAMPLE CITY', 'ULKOMAILLA'];
+    expect(places.map(postiPlace)).toEqual(['Sampleville, LT', 'Estonia', 'LITHUANIA', 'Example Town, LV', '-XX-Sampleville', 'EXAMPLE CITY', '']);
+    const data = fixture();
+    hit(data).events = [{ eventDescription: 'Item is in sorting', city: '-LT-Sampleville', timestamp: '2026-01-11T09:00:00Z' }];
+    expect(parse(data, NUMBER).events?.[0]?.location).toBe('Sampleville, LT');
+    // The row stored with the site as Posti writes it is that scan.
+    const stored = { time: '2026-01-11T09:00:00Z', stage: 'in_transit', description: 'Item is in sorting', location: '-LT-Sampleville', providerCode: '' };
+    const matches = (location: string) => sameInstantIdentityPolicy.matches!({ ...stored, location }, stored);
+    expect([matches('Sampleville, LT'), matches('Example Town, LT')]).toEqual([true, false]);
+  });
+
+  it('says once a status its explanation repeats', () => {
+    const data = fixture();
+    hit(data).events = [{ eventDescription: 'Item is in sorting', reasonDescription: 'Item is in sorting.', city: 'EXAMPLE CITY', timestamp: '2026-01-11T09:00:00Z' }];
+    expect(parse(data, NUMBER).events?.[0]?.description).toBe('Item is in sorting');
   });
 
   it('ends the status before its explanation', () => {

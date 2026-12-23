@@ -87,15 +87,21 @@ describe('Joom Logistics HTTP adapter', () => {
       ['2024-02-18T09:44:01', 'China', 'originCountry', 'in_transit'],
       ['2024-02-18T07:44:01', 'China', 'originCountry', 'in_transit'],
       ['2024-02-18T01:12:34', null, 'inTransit', 'in_transit'],
-      // The order system's own rows, stamped to the millisecond 3.7 s after the warehouse's check-in.
-      ['2024-02-17T09:35:46Z', 'CN', 'parcelCheckIn', 'accepted'],
-      ['2024-02-16T07:49:07Z', 'CN', 'parcelCheckIn', 'accepted'],
       ['2024-02-16T07:49:04Z', 'Dongguan, CN', 'parcelCheckIn', 'accepted'],
       ['2024-02-03T12:25:31Z', 'Shenzhen, CN', 'informationReceived', 'registered'],
     ]);
     const events = result.events!;
     expect(events.filter((event) => event.time).every((event) => event.local_time === undefined)).toBe(true);
     expect(events.filter((event) => event.local_time).every((event) => event.time === undefined)).toBe(true);
+  });
+
+  it('leaves the order system’s records of its status out beside the warehouse’s check-in', () => {
+    const words = (parcel: Reply) => parseJoomLogistics(parcel, RU).events!.map(({ description }) => description);
+    expect(words(fixture('delivered-ru')).join('\n')).not.toContain('Order(s)');
+    // Without the check-in they are all that tells the step.
+    expect(words(changed((parcel) => {
+      parcel.checkpoints = parcel.checkpoints.filter((row) => row.message !== 'Parcel check in at warehouse');
+    }, 'delivered-ru')).filter((description) => description!.startsWith('Order(s)'))).toHaveLength(2);
   });
 
   it('reads the relayed lines’ and posts’ clocks as wall clocks', () => {
@@ -301,7 +307,7 @@ describe('Joom Logistics HTTP adapter', () => {
     // The parcel's other numbers name it too.
     expect(parseJoomLogistics(changed((parcel) => { parcel.trackingNumber = UNKNOWN; parcel.trackingNumbers = [UNKNOWN, US]; }), US).events)
       .toHaveLength(19);
-    expect(parseJoomLogistics(changed((parcel) => { parcel.trackingNumber = RU.toLowerCase(); }, 'delivered-ru'), RU).events).toHaveLength(22);
+    expect(parseJoomLogistics(changed((parcel) => { parcel.trackingNumber = RU.toLowerCase(); }, 'delivered-ru'), RU).events).toHaveLength(20);
   });
 
   it('rejects a changed reply', () => {

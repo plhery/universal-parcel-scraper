@@ -29,7 +29,8 @@ abroad through customs. Tracked through the scan lookup its tracking page makes.
   lookup lost the day of, written `NaN-NaN-NaN`, keeps no clock.
 - Only scans with a title are listed, as on the page. The title is the description, in
   Spanish, and the code is kept. The location is the town or point the page names; the sender's
-  announcement has none.
+  announcement has none, nor have the flight in (`VI`) and a changed address (`HRS`), whose
+  place is a remark ("En camino a Chile").
 - Codes give the stage. A request to return the parcel to its sender (`SQ`, "En proceso
   devolución al remitente") holds the parcel as an exception until it is delivered or back with
   the sender: the delivery rounds after it carry the parcel back. New delivery details, the

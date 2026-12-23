@@ -81,6 +81,9 @@ function hywlPlace(location: string, town: string): string {
   return town && /\d/.test(code) ? `${town}, ${code}` : location;
 }
 
+/** The postcode the tracker writes where the country has none: "Dubai, 00000" is Dubai. */
+const withoutBlankPostcode = (words: string): string => words.replace(/[,，]?\s*(?<!\d)0{5}(?=\s*(?:[\]】]|$))/g, '');
+
 /** A row's wall clock. Its `+00:00` and `UTC` are not kept: see the README. */
 function wallClock(stamp: string): string {
   const match = STAMP.exec(stamp);
@@ -99,7 +102,7 @@ function projectRow(row: unknown, readAt: number): { key: string; clock: string;
   const code = text(row, 'status_code', 64);
   const location = text(row, 'location', 200);
   const town = hywlTown(location);
-  const description = hywlEnglishHalf(text(row, 'description')) || code;
+  const description = withoutBlankPostcode(hywlEnglishHalf(text(row, 'description'))) || code;
   if (!stamp || !description) throw new SchemaError(PROVIDER, 'Huiyi Logistics returned a scan without a time or wording');
   const local = wallClock(stamp);
   // A row in China is on Beijing's clock; any other keeps its wall clock.
@@ -108,7 +111,7 @@ function projectRow(row: unknown, readAt: number): { key: string; clock: string;
   if ((instant ?? DateTime.fromISO(local, { zone: 'UTC' })).toMillis() > readAt) return null;
   const staged = hywlStage(code, description);
   // A destination row's place is the recipient's town and postcode; the pickup's town and office code are not.
-  const addressed = /\d/.test(location) && !hywlInChina(town) && staged?.stage !== 'accepted' ? hywlPlace(location, town) : '';
+  const addressed = /\d/.test(location) && !hywlInChina(town) && staged?.stage !== 'accepted' ? withoutBlankPostcode(hywlPlace(location, town)) : '';
   const place = addressed || town;
   const event: CarrierEvent = {
     ...(instant ? { time: instant.toISO({ suppressMilliseconds: true })! } : { local_time: local }),

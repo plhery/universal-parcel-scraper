@@ -38,7 +38,7 @@ export const DPD_FRANCE_SENTENCES: readonly DPDFranceSentence[] = [
     fr: 'Le destinataire est informé par e-mail de la livraison de son colis ce jour',
     en: 'The consignee is informed by e-mail of the delivery of his parcel today',
   },
-  { fr: "Nous n'avons pas pu livrer votre colis Nous n'avons pas pu livrer votre colis", en: "We couldn't deliver your parcel We couldn't deliver your parcel" },
+  { fr: "Nous n'avons pas pu livrer votre colis", en: "We couldn't deliver your parcel" },
   {
     fr: 'Le destinataire était absent lors du passage de notre livreur, nous avons déposé votre colis en point Pickup',
     en: 'The consignee was absent when our driver attempted delivery, so we dropped off your parcel at a Pickup point',
@@ -61,6 +61,13 @@ export const DPD_FRANCE_SENTENCES: readonly DPDFranceSentence[] = [
   },
 ];
 
+/** A row's words as they are shown: a sentence the page writes twice in a row once, and without the word "Date" its template leaves in place of the planned day. */
+export function dpdFranceWording(text: string): string {
+  const half = (text.length - 1) / 2;
+  const once = text[half] === ' ' && text.slice(0, half) === text.slice(half + 1) ? text.slice(0, half) : text;
+  return once.replace(/( est programm[ée]e) date$/i, '$1');
+}
+
 // Built on first use: status.ts, which gives the comparison, reads this module too.
 let tables: { readonly byFrench: Map<string, DPDFranceSentence>; readonly french: Map<string, string> } | undefined;
 function lookup() {
@@ -81,7 +88,7 @@ export function dpdFranceSentence(french: string, language: DPDFranceLanguage): 
 
 /** The table's French sentence a sentence of the table words in any of its languages; undefined for any other. */
 export function dpdFranceFrench(wording: string): string | undefined {
-  return lookup().french.get(comparableText(wording));
+  return lookup().french.get(comparableText(dpdFranceWording(wording)));
 }
 
 /** A result with its rows worded for a reader of `language`, French without one; the latest status follows the row it words. */

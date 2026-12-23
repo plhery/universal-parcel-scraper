@@ -36,7 +36,8 @@ them the shipment's events. Done milestones with a date and the events become th
 newest first, with the milestone's code or the event's type as the provider code. The highest
 milestone done by its weight is the current status, unless the newest staged event is further
 along, as an early customs release is before the arrival milestone. An event's notes follow its
-name in brackets. The consignee's name is read into `receiver_name`, and the locker's name,
+name in brackets. Most steps are both a milestone and an event of the same minute, the event under
+words of its own or a bare "RSG"; the milestone tells them once, unless the event has notes. The consignee's name is read into `receiver_name`, and the locker's name,
 address and town into `pickup_point`. The shipper, the customer, the locker's code and the
 milestones' generic notes are not read.
 

@@ -24,8 +24,9 @@ const NOT_FOUND = 'No information received on the tracking of the postal item. P
 const MALFORMED = 'Postal item number entered incorrectly. Please check it and enter it again.';
 // Given for an item the tracker does not show, which other posts' trackers and the providers can still follow.
 const UNAVAILABLE = 'Postal item specified is not available';
-// An office without an English name comes back as the company's own name, which places nothing.
-const NO_PLACE = /^(?:latvijas )?pasts$/i;
+// An office without an English name comes back as the company's own name, and the shop's data as an import from the
+// customer portal: neither is a place.
+const NO_PLACE = /^(?:(?:latvijas )?pasts|data import from mans pasts)$/i;
 // "Item arrived at office of exchange" and "Item sent abroad", which a foreign post's events name by its country.
 const EXCHANGE_ARRIVAL = '30';
 const SENT_ABROAD = '8';

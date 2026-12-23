@@ -62,7 +62,6 @@ describe('Orian e-commerce tracker', () => {
       { local_time: '2030-03-04T06:45:00', description: 'Arrived at Destination', provider_code: '23', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2030-03-03T13:05:00', description: 'התרה מוקדמת', provider_code: '1-353486', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2030-03-02T10:20:00', description: 'Created', provider_code: '22', stage: 'registered', stage_source: 'carrier_map' },
-      { local_time: '2030-03-02T10:20:00', description: 'Data Received', provider_code: '1-366306', stage: 'registered', stage_source: 'carrier_map' },
     ]);
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('summary_only');
@@ -95,9 +94,23 @@ describe('Orian e-commerce tracker', () => {
       ['2030-03-04T06:45:00', 'Arrived at Destination', 'in_transit'],
       ['2030-03-03T13:05:00', 'התרה מוקדמת', 'in_transit'],
       ['2030-03-02T10:20:00', 'Created', 'registered'],
-      ['2030-03-02T10:20:00', 'Data Received', 'registered'],
     ]);
     expect(result).not.toHaveProperty('delivered_at');
+  });
+
+  it('tells a step listed as a milestone and as an event of the same minute once, by the milestone', () => {
+    const event = (EventTypeId: string, LocalName: string, EventDatetime: string, Notes = '') => ({ EventTypeId, LocalName, EventDatetime, Notes });
+    const told = (...events: ReturnType<typeof event>[]) => parseOrianShipment(edited('shipment-delivered.json', (reply) => { reply.Events = events; }), NUMBER)
+      .events!.map(({ description }) => description);
+    const milestones = ['Delivered', 'Out for Delivery', 'Cleared from Customs', 'Arrived at Destination', 'Created'];
+    expect(told(event('1-353498', 'POD - Package Delivered', '2030-03-06T14:32:00'), event('1-309586', 'המשלוח על שליח בדרך ליעד', '2030-03-06T08:10:30'),
+      event('1-309584', 'RSG', '2030-03-05T11:00:00'), event('1-309631', 'המשלוח הגיע לישראל', '2030-03-04T06:45:00'),
+      event('1-366306', 'Data Received', '2030-03-02T10:20:00'))).toEqual(milestones);
+    // An event of another minute, with notes of its own or beside another milestone is a scan.
+    expect(told(event('1-353498', 'POD - Package Delivered', '2030-03-06T14:40:00'))).toEqual(['POD - Package Delivered', ...milestones]);
+    expect(told(event('1-353498', 'POD - Package Delivered', '2030-03-06T14:32:00', 'Synthetic note')))
+      .toEqual(['Delivered', 'POD - Package Delivered (Synthetic note)', ...milestones.slice(1)]);
+    expect(told(event('1-309584', 'RSG', '2030-03-04T06:45:00'))).toEqual([...milestones.slice(0, 4), 'RSG', 'Created']);
   });
 
   it('keeps a clock that states its offset as an instant, and the delivery\'s then', () => {
@@ -115,7 +128,7 @@ describe('Orian e-commerce tracker', () => {
       reply.Events!.push({ ...reply.Events![0]! });
     }), NUMBER);
     expect(shuffled).toMatchObject({ last_status_text: 'Arrived at Destination', provider_code: '23' });
-    expect(shuffled.events).toHaveLength(4);
+    expect(shuffled.events).toHaveLength(3);
 
     const eventsOnly = parseOrianShipment(edited('shipment-in-transit.json', (reply) => {
       for (const milestone of reply.Milestones!) Object.assign(milestone, { Done: false, Date: null });

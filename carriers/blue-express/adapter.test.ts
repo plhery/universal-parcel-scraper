@@ -137,6 +137,14 @@ describe('Blue Express HTTP adapter', () => {
     expect(reversed.events!.map((event) => event.local_time)).toEqual(parseBlueExpress(fixture('delivered'), DELIVERED).events!.map((event) => event.local_time));
   });
 
+  it('takes the remark a flight in or a changed address has for its place for no place', () => {
+    const result = parseBlueExpress(changed('in-transit', (_body, days) => {
+      days.unshift(scan('20-04-2026', 'HRS', '10:00:00', 'Dirección de destino actualizada', 'Cambio realizado online por destinatario'),
+        scan('19-04-2026', 'VI', '10:00:00', 'Viaje internacional', 'En camino a Chile'));
+    }), IN_TRANSIT);
+    expect(result.events!.slice(0, 2).map((event) => [event.provider_code, event.location])).toEqual([['HRS', undefined], ['VI', undefined]]);
+  });
+
   it('keeps a scan listed twice once', () => {
     const result = parseBlueExpress(changed('in-transit', (_body, days) => { days.splice(1, 0, structuredClone(days[0]!)); }), IN_TRANSIT);
     expect(result.events).toHaveLength(11);

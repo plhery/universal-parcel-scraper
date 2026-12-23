@@ -101,6 +101,8 @@ describe('GJS Express', () => {
     expect(gjsWording('[上海浦东]业务员[李四][13800000000]已揽收')).toEqual({ description: '[上海浦东]业务员[李四][13800000000]已揽收', step: '[上海浦东]业务员已揽收', location: '上海浦东' });
     expect(gjsWording('快件已在[南昌瑶湖]，签收，签收人[本人]，感谢使用中通快递')).toEqual({ description: '快件已在[南昌瑶湖]，签收，签收人[本人]',
       step: '快件已在[南昌瑶湖]，签收', location: '南昌瑶湖', signedBy: '本人' });
+    // The network's name or a site's bare code is no place.
+    expect(gjsWording('[ZTO0000]进行处理：订单已操作入库')).toEqual({ description: '[ZTO0000]进行处理：订单已操作入库' });
     expect(gjsWording('快件派送中，请联系 13800000000')).toEqual({ description: '快件派送中，请联系 13800000000', step: '快件派送中，请联系' });
   });
 
