@@ -122,7 +122,6 @@ describe('PostNord direct tracking', () => {
     const booked = 'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.';
     expect(stopped(booked)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: booked });
     expect(stopped('The shipment item is being customs cleared by us.')).toMatchObject({ current_stage: 'customs' });
-    expect(stopped('The shipment item has been stored.')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // No scan of the code says why: the heading stands.
     expect(stopped('The shipment item is under transportation.', 'OTHER')).toMatchObject({ current_stage: 'exception',
       last_status_text: 'The shipment item has been stopped during transport' });
@@ -221,6 +220,34 @@ describe('PostNord direct tracking', () => {
     expect(times()?.[1]).toBe('2026-11-22T05:09:00Z');
     value.receiver.address.countryCode = 'DE';
     expect(times()?.[2]).toBe('2026-11-19T15:05:00Z');
+  });
+
+  it('keeps the stage an item had when PostNord puts it in store', () => {
+    const scan = (day: string, status: string, eventDescription: string, name = 'EXAMPLE DEPOT') => ({ eventDescription, status,
+      eventTime: `2026-01-${day}:12Z`, location: { name, locationType: 'DEPOT', countryCode: 'SE' } });
+    const stored = (day: string) => scan(day, 'STOPPED', 'The shipment item has been stored.');
+    const arrived = scan('05T06:10', 'EN_ROUTE', 'The shipment item has arrived at the distribution terminal.');
+    const ready = scan('05T14:20', 'AVAILABLE_FOR_DELIVERY', 'The shipment item has been delivered to a service point.', 'EXAMPLE SHOP');
+    const read = (code: string, header: string, ...events: object[]) => {
+      const value = payload();
+      Object.assign(value.items[0], { events, status: { code, header } });
+      delete value.servicePoint;
+      return parsePostnord(value, NUMBER);
+    };
+    const halted = 'The shipment item has been stopped during transport';
+    // Waiting at its service point: the depot that stores it is not that point.
+    const waiting = read('STOPPED', halted, arrived, ready, stored('05T14:40'), stored('06T09:50'));
+    expect(waiting).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLE SHOP', last_status_text: 'The shipment item has been stored.' });
+    expect(waiting.events!.map((event) => [event.stage, event.stage_source])).toEqual([['ready_for_pickup', 'none'], ['ready_for_pickup', 'none'],
+      ['ready_for_pickup', undefined], ['in_transit', undefined]]);
+    const collected = scan('07T10:00', 'DELIVERED', 'The shipment item has been delivered.', 'EXAMPLE SHOP');
+    expect(read('DELIVERED', 'The shipment item has been delivered', arrived, ready, stored('05T14:40'), collected))
+      .toMatchObject({ current_stage: 'delivered', pickup_point: 'EXAMPLE SHOP' });
+    // At the terminal before its round, and with no scan before it.
+    expect(read('STOPPED', halted, arrived, stored('05T07:30'))).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(read('STOPPED', 'The shipment item has been stored.', stored('05T07:30'))).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(classifyPostnordStatus('STOPPED', 'The shipment item has been stored.')).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'postnord', providerCode: 'STOPPED', description: 'The shipment item has been stored.' }).kind).toBe('intentional_gap');
   });
 
   it('leaves out a place that is only the carrier\'s name or "unknown", and keeps the stored row', () => {
@@ -365,7 +392,6 @@ describe('PostNord direct tracking', () => {
     ['STOPPED', 'Shipment item undergoing clearance process', 'in_transit', 'customs'],
     ['STOPPED', 'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.', 'in_transit', 'in_transit'],
     ['STOPPED', 'Your parcel is in our international sorting process and will soon be on its way to the recipient.', 'in_transit', 'in_transit'],
-    ['STOPPED', 'The shipment item has been stored.', 'exception', 'exception'],
     ['EXPECTED_DELAY', 'The address is incomplete.', 'exception', 'exception'],
   ])('maps %s independently from final-delivery wording', (code, description, status, stage) => {
     expect(classifyPostnordStatus(code, description)).toEqual({ status, stage });

@@ -90,6 +90,33 @@ describe('Lietuvos paštas tracking adapter', () => {
     expect(door.pickup_point).toBeUndefined();
   });
 
+  it('places a parcel at an Estonian locker, on the rows stored without that place', () => {
+    const atLocker = (payload: Payload) => parseLietuvosPastas(payload, LOCKER);
+    const locker = '9901 pakiautomaat, Näidis Pood, Näidise tn 3, Näidislinn, 00003';
+    const collected = atLocker(edited('locker', (_payload, events) => {
+      for (const row of events) if (row.location?.startsWith('9002')) row.location = locker;
+    }));
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: '9901 pakiautomaat, Näidis Pood\nNäidise tn 3, Näidislinn, 00003' });
+    expect(collected.receiver_address).toBeUndefined();
+    expect(collected.events![0]!.location).toBe('9901 pakiautomaat, Näidis Pood, Näidislinn, 00003');
+    const waiting = atLocker(edited('locker', (_payload, events) => {
+      events.length = 8;
+      events[7]!.location = locker;
+    }));
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '9901 pakiautomaat, Näidis Pood\nNäidise tn 3, Näidislinn, 00003' });
+
+    const policy = sameInstantIdentityPolicy('lietuvos-pastas', { supportsScanMatching: true })!;
+    const scan = { stage: 'ready_for_pickup', description: 'The parcel was delivered to the UNISEND parcel locker', providerCode: 'RECEIVED_TERMINAL' };
+    const takes = (location: string, stored: string, storedStage = scan.stage) =>
+      policy.matches!({ ...scan, location }, { ...scan, stage: storedStage, location: stored });
+    const place = waiting.events![0]!.location!;
+    expect(takes(place, '')).toBe(true);
+    expect(takes(place, locker)).toBe(true);
+    expect(takes(place, '', 'in_transit')).toBe(false);
+    expect(takes(place, '9902 pakiautomaat, Näidis Pood, Näidise tn 3, Näidislinn, 00003')).toBe(false);
+    expect(takes('9002 paštomatas, Sample Store, Sample City, LT-00002', '')).toBe(false);
+  });
+
   it('reads a row from abroad as that country’s wall clock, and names the country in English', () => {
     const result = parseLietuvosPastas(JSON.parse(text('abroad')), ABROAD);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-07-03T19:20:00+02:00',

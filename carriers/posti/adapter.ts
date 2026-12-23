@@ -2,7 +2,7 @@
 import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
-import { CarrierError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
+import { CarrierError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { readReturnLeg } from '../../core/status/returnLeg.js';
@@ -174,6 +174,13 @@ function deliveryEstimate(raw: unknown): Pick<CarrierResult, 'expected_delivery'
   return windowEstimate(start, end);
 }
 
+/** What an item without a scan can still tell. */
+const DETAILS = ['weight_kg', 'dimensions_text', 'expected_delivery', 'expected_delivery_withdrawn', 'receiver_name', 'receiver_address', 'pickup_code'] as const;
+
+/** Whether Posti lists an item without a scan or a status that says more than its announcement. */
+const listedOnly = (result: CarrierResult) => !result.events?.length && ['pending', 'unknown'].includes(result.status ?? 'unknown');
+const listed = () => new NoHistoryError('Posti', 'Posti lists the item without a scan', { reason: 'listed' });
+
 /** Identity-bound projection; empty search, malformed replies and wrong identities remain distinct. */
 export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const requested = normalizePostiTrackingNumber(trackingNumber);
@@ -235,7 +242,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   // The code that releases the parcel, while it is not yet delivered or sent back.
   const code = current?.stage === 'delivered' || current?.stage === 'returned' ? ''
     : cleanScalar(isRecord(point.pickupDetails) ? point.pickupDetails.pinCode : '', 40);
-  return {
+  const result: CarrierResult = {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),
     last_status_text: events[0]?.description || hit.status.main,
@@ -252,6 +259,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     timezone: FINNISH_TIME,
     events,
   };
+  if (listedOnly(result) && !DETAILS.some((detail) => result[detail])) throw listed();
+  return result;
 }
 
 interface Session { authorization: string; idToken: string; expiresAt: number }
@@ -333,7 +342,12 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'posti', recordsSteps: true, steps: ['direct', 'refresh'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(async () => {
+      const result = await tracker.fetch(number, context);
+      // Posti holds the item, whatever else it tells of it: a pending result without a scan would read as unknown.
+      if (listedOnly(result)) throw listed();
+      return result;
+    },
       () => accepted(() => normalizePostiTrackingNumber(number))),
   };
 };

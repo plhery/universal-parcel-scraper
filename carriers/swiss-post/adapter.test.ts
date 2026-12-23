@@ -372,6 +372,28 @@ describe('Swiss Post event codes', () => {
       .toMatchObject({ current_stage: 'delivered' });
   });
 
+  it('reads an item sent abroad as on its way home from its arrival in Switzerland on', () => {
+    const history = [
+      scan('4020', '2026-05-04T02:10:00+02:00', { title: 'Forwarding abroad' }),
+      scan('918', '2026-05-05T15:20:00+02:00', { title: 'Arrival in destination country' }),
+      scan('923', '2026-05-08T10:40:00+02:00', { title: 'Delivery failed: Recipient unknown' }),
+      scan('818', '2026-05-20T09:15:00+02:00', { title: 'Arrival in destination country' }),
+      scan('803', '2026-05-20T09:17:00+02:00', { title: 'Customs clearance process underway' }),
+      scan('4000', '2026-05-22T08:05:00+02:00', { title: 'Delivered' }),
+      scan('9112', '2026-05-27T08:30:00+02:00', { title: 'Enquiry initiated' }),
+    ];
+    const sent = { type: 'LETTER', product: { code: '93' }, international: 'EXPORT' };
+    const legs = (result: ReturnType<typeof parseSwissPostShipment>) => result.events?.map((event) => [event.stage, event.provider_leg]);
+    const home = parseSwissPostShipment(item({ ...sent, status: { status: 'DELIVERED', title: 'Return to sender' }, badges: [{ title: 'Return item' }] }), history);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(legs(home)).toEqual([[undefined, 'return'], ['returned', 'return'], ['exception', 'return'], ['exception', 'return'],
+      ['failed_attempt', undefined], ['in_transit', undefined], ['in_transit', undefined]]);
+    // Without the badge, or on an item from abroad, that arrival turns nothing.
+    for (const extra of [{ ...sent, badges: [{ title: 'International shipment' }] }, { ...sent, international: 'IMPORT', badges: [{ title: 'Return item' }] }]) {
+      expect(legs(parseSwissPostShipment(item(extra), history.slice(0, 4)))?.[0]).toEqual(['in_transit', undefined]);
+    }
+  });
+
   it('keeps forwarding scans in transit after loading onto the delivery vehicle', () => {
     const result = parseSwissPostShipment(item(), [scan('820', '2026-09-01T05:00:00+02:00'), scan('1003', '2026-09-01T08:00:00+02:00')]);
     expect(result.current_stage).toBe('out_for_delivery');
@@ -721,6 +743,44 @@ describe('Swiss Post lookup', () => {
       });
       expect(codes(await app.tracker.fetch(SHIPMENT))).toEqual(['PARCEL.*.2.902', 'PARCEL.*.2.918', 'PARCEL.*.2.815', 'PARCEL.*.2.1202']);
       expect(app.calls).toHaveLength(2);
+    });
+
+    describe('with the scans of the destination post alone in the newest', () => {
+      // An export's journey in one record, and its import cancelled months later in another.
+      const cancelled = { ...journey, mailpieceKey: 'cancelled-key', lastUpdateTimestamp: '2027-02-20T13:40+01:00' };
+      const cancelling = [
+        scan('911', '2027-02-20T13:40+01:00', { title: 'Import process cancelled in country of destination' }),
+        scan('904', '2027-02-20T13:40+01:00', { title: 'Completion of customs clearance process' }),
+      ];
+      const addressed = { ...journey, physicalDimensions: { details: { weight: 640 } }, recipientAddress: { details: { country: 'CN' } } };
+      const details = (newest: JsonObject[], earlier: JsonObject = addressed) => ({
+        'counter-key': () => Response.json({ ...counter, events: posting }),
+        'journey-key': () => Response.json({ ...earlier, events: travel }),
+        'cancelled-key': () => Response.json({ ...cancelled, physicalDimensions: { details: { weight: 0 } }, events: newest }),
+      });
+
+      it('joins the record they continue, with its weight and destination', async () => {
+        const app = records([counter, cancelled, addressed], details(cancelling));
+        const result = await app.tracker.fetch(SHIPMENT);
+        expect(codes(result)).toEqual(['PARCEL.*.2.911', 'PARCEL.*.2.904', 'PARCEL.*.2.902', 'PARCEL.*.2.918', 'PARCEL.*.2.815',
+          'PARCEL.*.2.1202', 'PARCEL.*.2.200']);
+        expect(result).toMatchObject({ weight_kg: 0.64, destination_country: 'CN' });
+        // The destination's scans are read on its clock.
+        expect(result.events?.[0]?.time).toBe('2027-02-20T13:40:00+08:00');
+      });
+
+      it.each([
+        ['when the newest was posted itself', [...cancelling, scan('100', '2027-02-08T09:00:00+01:00')], {}],
+        ['when it ended too long before', cancelling, { lastUpdateTimestamp: '2026-07-12T13:17+02:00' }],
+        ['of another product', cancelling, { product: { code: '1' } }],
+      ])('leaves an older record out %s', async (_, newest, extra) => {
+        const app = records([cancelled, { ...addressed, ...extra }], details(newest, { ...addressed, ...extra }));
+        const result = await app.tracker.fetch(SHIPMENT);
+        expect(result.events).toHaveLength(newest.length);
+        expect(result).not.toHaveProperty('weight_kg');
+        expect(result).not.toHaveProperty('destination_country');
+        expect(app.calls).toHaveLength(2);
+      });
     });
 
     it.each([

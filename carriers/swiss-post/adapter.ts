@@ -37,6 +37,11 @@ const BUDGET_SLACK_MS = 5;
  * still be a record of the same parcel, not of an older one the number was given to before.
  */
 const SAME_PARCEL_GAP_MS = 30 * 24 * 60 * 60 * 1000;
+/**
+ * The same gap for an item sent abroad whose scans are all the destination post's: an item is posted first, so
+ * these continue another record. Long enough for a stay in customs, and shorter than the year a postal number is kept.
+ */
+const SAME_EXPORT_GAP_MS = 180 * 24 * 60 * 60 * 1000;
 /** Other records of one parcel whose scans are read beside the shipment's. */
 const MAX_OTHER_RECORDS = 2;
 const headers = (language: SwissPostLanguage) => ({
@@ -346,6 +351,9 @@ function destinationCountry(item: JsonObject): string | null {
 /** The badge Swiss Post puts on an item sent back to its sender, in each of the tracker's languages. */
 const RETURN_BADGES = new Set(['return item', 'rücksendung', 'renvoi', 'rinvio']);
 
+/** Swiss Post's own scan of an item's arrival in Switzerland. On an item it sent abroad, that is the item back home. */
+const ARRIVAL_IN_SWITZERLAND = '818';
+
 /** Whether the item is on its way back, or back, to its sender. */
 function sentBack(item: JsonObject, globalStatus: string): boolean {
   const badges = Array.isArray(item.badges) ? item.badges : [];
@@ -402,10 +410,13 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
     const before = events.slice(index + 1).find((older) => older.stage)?.stage;
     Object.assign(event, { stage: before ?? 'registered', stage_source: 'none' });
   }
-  // After the scan that turns the item back, the scans are the way to its sender.
-  const turned = events.map((event) => RETURN_STARTS.has(event.provider_code?.split('.').at(-1) ?? '')
+  // After the scan that turns the item back, the scans are the way to its sender. An item sent back from
+  // abroad has no such scan: its way home starts at the latest with its arrival in Switzerland.
+  const comesHome = text(item.international, 20) === 'EXPORT' && sentBack(item, globalStatus);
+  const oldestScan = (starts: (code: string) => boolean) => events.map((event) => starts(codeOf(event))
     && !swissPostRevoked(event.description ?? '')).lastIndexOf(true);
-  for (const event of events.slice(0, Math.max(turned, 0))) {
+  const turned = Math.max(oldestScan((code) => RETURN_STARTS.has(code)), comesHome ? oldestScan((code) => code === ARRIVAL_IN_SWITZERLAND) + 1 : 0);
+  for (const event of events.slice(0, turned)) {
     if (event.stage) event.stage = returnLegStage(event.stage as Stage);
     event.provider_leg = 'return';
   }
@@ -505,15 +516,20 @@ export class SwissPostTracker {
     // Swiss Post can file one parcel as several items under its number, as the counter's posting in one and
     // the sorting and the journey abroad in another. The item updated last is the shipment.
     const [item, ...others] = [...matches].sort((left, right) => updatedAt(right) - updatedAt(left));
-    const detail = await this.#detail(item!, language, budget, true);
+    let detail = await this.#detail(item!, language, budget, true);
     if (!detail) return parseSwissPostShipment(item!);
     const events = [...(detail.events as unknown[])];
-    const start = firstScanAt(events, updatedAt(item!));
     const seen = new Set(events.map((event) => JSON.stringify(event)));
-    for (const other of others.filter((candidate) => sameParcel(item!, candidate, start)).slice(0, MAX_OTHER_RECORDS)) {
-      if (ended(budget)) break;
+    let records = 0;
+    for (const other of others) {
+      if (records === MAX_OTHER_RECORDS || ended(budget)) break;
+      const gap = continuesExport(detail, events) ? SAME_EXPORT_GAP_MS : SAME_PARCEL_GAP_MS;
+      if (!sameParcel(item!, other, firstScanAt(events, updatedAt(item!)) - gap)) continue;
+      records += 1;
       const more = await this.#detail(other, language, budget, false);
-      for (const event of (more?.events as unknown[] | undefined) ?? []) {
+      if (!more) continue;
+      detail = completed(detail, more);
+      for (const event of more.events as unknown[]) {
         const key = JSON.stringify(event);
         if (!seen.has(key)) events.push(event);
         seen.add(key);
@@ -561,12 +577,29 @@ function firstScanAt(events: readonly unknown[], fallback: number): number {
 
 /**
  * Whether another item under the number is a record of the same parcel: of the same type and
- * product, and last changed no more than `SAME_PARCEL_GAP_MS` before the shipment's first scan.
- * An item that ended earlier belongs to an older parcel the number was given to before.
+ * product, and last changed no earlier than `since`. An item that ended before that belongs to
+ * an older parcel the number was given to before.
  */
-function sameParcel(shipment: JsonObject, other: JsonObject, start: number): boolean {
+function sameParcel(shipment: JsonObject, other: JsonObject, since: number): boolean {
   const kind = (item: JsonObject) => `${text(item.type, 20)}\u0000${text(record(item.product).code, 20)}`;
-  return kind(other) === kind(shipment) && Number.isFinite(start) && updatedAt(other) >= start - SAME_PARCEL_GAP_MS;
+  return kind(other) === kind(shipment) && Number.isFinite(since) && updatedAt(other) >= since;
+}
+
+/** Whether an item sent abroad has the destination post's scans alone, so that its posting is in another record. */
+function continuesExport(item: JsonObject, events: readonly unknown[]): boolean {
+  return text(item.international, 20) === 'EXPORT' && events.length > 0
+    && events.every((event) => DESTINATION_EVENTS.has(text(record(event).code, 20)));
+}
+
+/** The shipment's item with the measurements and the destination another record of the parcel gives and its own lacks. */
+function completed(item: JsonObject, other: JsonObject): JsonObject {
+  const own = Object.fromEntries(Object.entries(measured(item)).filter(([, value]) => measurement(value) !== null));
+  return {
+    ...item,
+    physicalDimensions: { details: { ...measured(other), ...own } },
+    ...(!destinationCountry(item) && destinationCountry(other)
+      ? { recipientAddress: other.recipientAddress, exportTrackingUrl: other.exportTrackingUrl } : {}),
+  };
 }
 
 export const adapter: AdapterFactory = (environment) => {

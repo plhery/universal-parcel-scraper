@@ -63,14 +63,15 @@ gives its offices' wall clocks as UTC times, so the feed shows its rows five hou
 Pakistan Post's own tracker; the adapter reads the UTC time back as the office's clock.
 
 A row's place is a town, a sorting centre or a country, which a row from abroad names in Lithuanian
-and the adapter in English, or a parcel locker or post office, by its name, town and postcode. The
+and the adapter in English, or a parcel locker or post office, by its name, town and postcode. An
+Estonian locker is a "pakiautomaat" in the English feed too. The
 pickup point is the locker the parcel waits in, with its street address, while it waits there or once
 it was collected there, unless it was sent back. Any other street address is a door. On a courier's
 round, a failed visit or the delivery it is the recipient's: the row's place and the receiver's
 address. Elsewhere, or once the parcel was sent back, it can be the sender's and is left out, as is
 the self-service site that creates labels. The feed names two countries otherwise than the standard
-Lithuanian list; [identity.ts](identity.ts) holds them and lets rows stored in Lithuanian or at the
-self-service site keep their row.
+Lithuanian list; [identity.ts](identity.ts) holds them and lets rows stored in Lithuanian, at the
+self-service site or without an Estonian locker's place keep their row.
 
 ## Limitations
 

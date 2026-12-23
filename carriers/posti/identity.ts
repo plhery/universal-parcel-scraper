@@ -14,11 +14,11 @@ export function isPostiAbroadLabel(location: string): boolean {
 }
 
 /**
- * Whether a scan's town names no place: the abroad label, or "Posti kuljetus" ("Posti transport"), also written as one
- * word, on a scan between two sites.
+ * Whether a scan's town names no place: the abroad label, "Posti kuljetus" ("Posti transport"), also written as one
+ * word, on a scan between two sites, or the tool that sends the recipient its messages.
  */
 export function isPostiPlacelessLabel(location: string): boolean {
-  return isPostiAbroadLabel(location) || label(location).replace(/ /g, '') === 'POSTIKULJETUS';
+  return isPostiAbroadLabel(location) || label(location).replace(/ /g, '') === 'POSTIKULJETUS' || label(location) === 'NTF NOTIFICATION TOOL';
 }
 
 /**

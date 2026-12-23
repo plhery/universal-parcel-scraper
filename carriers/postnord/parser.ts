@@ -11,7 +11,7 @@ import { isRecord } from '../../core/types.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isPostnordPlacelessName } from './identity.js';
-import { classifyPostnordStatus, isPostnordAdministrativeEvent } from './status.js';
+import { classifyPostnordStatus, isPostnordAdministrativeEvent, isPostnordStored } from './status.js';
 
 // A consignment's own id: a GS1 Global Shipment Identification Number, 17 digits.
 const GSIN = /^\d{17}$/;
@@ -36,7 +36,9 @@ const EN_ROUTE_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_d
  * there or once it is collected there: the delivery, scanned at that same point,
  * came right after it. A parcel taken back out for delivery has a movement between.
  */
-function atPickupPoint(stage: string | undefined, events: readonly CarrierEvent[]): CarrierEvent | undefined {
+function atPickupPoint(stage: string | undefined, history: readonly CarrierEvent[]): CarrierEvent | undefined {
+  // An item put in store is at a depot, whatever stage it keeps.
+  const events = history.filter((event) => event.stage_source !== 'none');
   if (stage === 'ready_for_pickup') return events.find((event) => event.stage === 'ready_for_pickup');
   if (stage !== 'delivered') return undefined;
   const index = events.findIndex((event) => event.stage !== 'delivered');
@@ -196,6 +198,13 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   // Compare instants rather than ISO text so mixed offsets stay in order.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   scans.sort((a, b) => b.timestamp - a.timestamp);
+  // Oldest first, so that an item put in store twice keeps its stage twice; with no scan before, it is PostNord's to move.
+  for (let index = scans.length - 1; index >= 0; index -= 1) {
+    const scan = scans[index]!;
+    if (!isPostnordStored(scan.event.provider_code!, scan.event.description!)) continue;
+    scan.mapped = scans.slice(index + 1).find((older) => older.mapped)?.mapped ?? { status: 'in_transit', stage: 'in_transit' };
+    Object.assign(scan.event, { stage: scan.mapped.stage, stage_source: 'none' });
+  }
   const events = scans.map((scan) => scan.event);
   const code = clean(item.status.code, 64);
   // The item stays RETURNED once its return is delivered: the scans from the return on are the way back, and a
@@ -210,11 +219,12 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   // milestone of the code, a drop-off by the sender among them: the newest scan
   // names the milestone. STOPPED's, "The shipment item has been stopped during
   // transport", labels a hold for a booked delivery like a real trouble: its
-  // scan says which.
+  // scan says which, and an item put in store keeps the stage it had.
   const heading = header.replace(/\.$/, '');
   const newest = (code === 'EN_ROUTE' && heading === 'The shipment item is under transportation'
     && scans[0]!.mapped && EN_ROUTE_STAGES.has(scans[0]!.mapped.stage))
     || (code === 'STOPPED' && heading === 'The shipment item has been stopped during transport' && scans[0]!.event.provider_code === code)
+    || isPostnordStored(code, header)
     ? scans[0]!.mapped : undefined;
   const mapped: ClassifiedStatus | undefined = back ? { status: 'exception', stage: 'returned' } : newest ?? classifyPostnordStatus(code, header);
   const measurements = Array.isArray(item.measurements) ? item.measurements.filter(isRecord) : [];
@@ -225,7 +235,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   };
   const weight = measured('weight', ['kg', 'g']);
   const dimensions = ['length', 'width', 'height'].map((name) => measured(name, ['cm']));
-  const delivery = mapped?.status === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const delivery = mapped?.status === 'delivered' ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none') : undefined;
   // The portal names the sender, usually the shop.
   const sender = isRecord(payload.sender) ? clean(payload.sender.name, 200) : '';
   const pickupScan = atPickupPoint(mapped?.stage, events);

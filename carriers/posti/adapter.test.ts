@@ -223,10 +223,14 @@ describe('Posti projection', () => {
     hit(data).events = [{ eventDescription: 'Item has been registered', city: ' ulkomailla ', timestamp: '2026-01-13T16:00:00Z' }];
     expect(parse(data, 'CE123456785FI').events?.[0]?.location).toBe('');
     // Nor is "Posti kuljetus" ("Posti transport"), on a scan between two sites, a place.
-    for (const city of ['Posti kuljetus', 'Postikuljetus']) {
+    // Nor the tool that writes to the recipient.
+    for (const city of ['Posti kuljetus', 'Postikuljetus', 'NTF Notification Tool']) {
       hit(data).events = [{ eventDescription: 'The item is in transport', city, timestamp: '2026-01-13T16:00:00Z' }];
       expect(parse(data, 'CE123456785FI').events?.[0]?.location).toBe('');
     }
+    // The row stored with that tool as its place keeps it.
+    const stored = { stage: 'pending', description: 'We sent the recipient a text message about the item.', location: 'NTF Notification Tool', providerCode: '' };
+    expect(sameInstantIdentityPolicy.matches!({ ...stored, location: '' }, stored)).toBe(true);
     // A town whose name only begins with it keeps its place.
     hit(data).events = [{ eventDescription: 'Item accepted from transport', city: 'Postikuljetuskeskus', timestamp: '2026-01-13T16:00:00Z' }];
     expect(parse(data, 'CE123456785FI').events?.[0]?.location).toBe('Postikuljetuskeskus');
@@ -262,6 +266,17 @@ describe('Posti projection', () => {
     hit(data).status.main = 'NEW_UNKNOWN_CODE';
     expect(parse(data, NUMBER)).toMatchObject({ status: 'unknown', provider_status: 'NEW_UNKNOWN_CODE' });
     expect(parse(data, NUMBER).current_stage).toBeUndefined();
+  });
+
+  it('reads an item listed without a scan as known, and keeps the details Posti gives of one', () => {
+    const data = fixture();
+    Object.assign(hit(data), { events: [], status: { main: 'WAITING', subStatus: [] }, measurements: null, pickupPoint: null, delivery: null });
+    expect(() => parse(data, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
+    hit(data).delivery = { time: { type: 'ESTIMATED', timestamp: '2026-01-14T10:00:00.000Z', timestampLatest: null } };
+    expect(parse(data, NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered', expected_delivery: '2026-01-14', events: [] });
+    // A status past the announcement is an answer of its own.
+    Object.assign(hit(data), { delivery: null, status: { main: 'DELIVERED', subStatus: [] } });
+    expect(parse(data, NUMBER)).toMatchObject({ status: 'delivered', events: [] });
   });
 
   it('preserves unknown event time and rejects invalid measurements without fabricating values', () => {
@@ -441,6 +456,15 @@ describe('Posti recognition', () => {
       .resolves.toEqual({ known: true, lastActivityAt: '2026-01-12T13:00:00.000Z', finished: true });
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls.every(([, init]) => init?.signal instanceof AbortSignal)).toBe(true);
+  });
+
+  it('knows an item Posti lists without a scan, with or without details', async () => {
+    for (const change of [{}, { delivery: null, measurements: null }]) {
+      const data = fixture();
+      Object.assign(hit(data), { events: [], status: { main: 'WAITING', subStatus: [] }, ...change });
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(tokens()).mockResolvedValueOnce(Response.json(data));
+      await expect(makeAdapter(fetcher).recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: null });
+    }
   });
 
   it('keeps clean not-found, wrong identity, and query failure distinct', async () => {

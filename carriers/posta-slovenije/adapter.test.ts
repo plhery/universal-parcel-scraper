@@ -214,6 +214,17 @@ describe('Pošta Slovenije tracking adapter', () => {
     expect(parsePostaSlovenije(fixture('delivered'), DELIVERED).pickup_point).toBeUndefined();
   });
 
+  it('names the post office an item goes to when nobody collected it from its locker, before the office’s own scan', () => {
+    // The scan names its office by place alone: no unit and no address.
+    const missed = edited('returned', payload => { payload.result.statuses.splice(-2); });
+    expect(missed.result.statuses.at(-1)).toMatchObject({ code: 'V', unitType: 0, pickupAddress: '' });
+    expect(parsePostaSlovenije(missed, RETURNED)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Zgledno, 9003',
+      last_status_text: expect.stringContaining('The item is ready for pickup at the post office') });
+    // The office's own scan gives its address.
+    expect(parsePostaSlovenije(edited('returned', payload => { payload.result.statuses.splice(-1); }), RETURNED))
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Zgledno\nPrimerna cesta 2, 9003 Zgledno' });
+  });
+
   it('keeps the service’s record of a status change on the stage before it, and lets the newest other scan decide', () => {
     const notice = (time: string): Row => ({ ...collection(time), code: 'X', codeDescriptionSI: 'Status pošiljke je bil posodobljen',
       codeDetailedDescriptionSI: '', codeDescriptionEN: 'The status has been updated', codeDetailedDescriptionEN: '', subCode: '', statusId: 2,

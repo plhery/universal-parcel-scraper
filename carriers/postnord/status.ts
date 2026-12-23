@@ -57,6 +57,12 @@ const holds = byWording({
   'Your parcel is in our international sorting process and will soon be on its way to the recipient.': moving,
 });
 
+/**
+ * The STOPPED scan of an item put in store: at its depot while it waits at a service point, or between its arrival
+ * at a terminal and its round the same day. It keeps the stage the item had.
+ */
+const STORED = normalizeStatusWording('The shipment item has been stored.');
+
 /** OTHER wordings for a notice to the recipient or the driver rather than a scan. */
 const ADMINISTRATIVE = [
   'Suggested delivery time.',
@@ -80,8 +86,13 @@ export function isPostnordAdministrativeEvent(code: string, description: string)
   return code === 'OTHER' && ADMINISTRATIVE.includes(description);
 }
 
+export function isPostnordStored(code: string, description: string): boolean {
+  return code === 'STOPPED' && normalizeStatusWording(description) === STORED;
+}
+
 export function classifyPostnordStatus(code: string, description = ''): ClassifiedStatus | undefined {
   const wording = normalizeStatusWording(description);
+  if (isPostnordStored(code, description)) return undefined;
   if ((code === 'EN_ROUTE' || code === 'OTHER') && milestones.has(wording)) return milestones.get(wording);
   if (code === 'STOPPED' && holds.has(wording)) return holds.get(wording);
   return Object.hasOwn(codes, code) ? codes[code] : undefined;
@@ -96,5 +107,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? classifyPostnordStatus(code, wording) : milestones.get(wording) ?? holds.get(wording))?.stage,
   gaps: [...ADMINISTRATIVE.map((wording) => ({ code: 'OTHER', wording: normalizeStatusWording(wording),
     note: 'A notice to the recipient or the driver, not a scan: the parser drops it, and a stored copy keeps the stage of the scan before it.' })),
-  ...[...CHECKS].map(([wording, note]) => ({ code: 'OTHER', wording: normalizeStatusWording(wording), note }))],
+  ...[...CHECKS].map(([wording, note]) => ({ code: 'OTHER', wording: normalizeStatusWording(wording), note })),
+  { code: 'STOPPED', wording: STORED, note: 'The item put in store, as while it waits at a service point or before its round: it keeps the stage of the scan before it.' }],
 };

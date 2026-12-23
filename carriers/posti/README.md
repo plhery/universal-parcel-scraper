@@ -55,6 +55,9 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
 - `displayId` must match exactly. Duplicate matches and multi-parcel overviews are rejected.
 - Only an error-free `totalHits: 0` with empty `hits` is not-found; partial or malformed
   responses stay failures.
+- An item without a scan whose main status only announces it is an answer without history with the
+  reason `listed`. When the reply gives an estimate, a measurement or the recipient, the result
+  keeps them. Recognition knows the item either way.
 - Parcel-level enums (`status.main`/`subStatus`) and each event's English label are mapped
   independently. The main status wins even when its scan is missing, and past events never
   inherit it. The exception is pre-advice (`WAITING`, `ORDER_RECEIVED`): Posti keeps it until
@@ -81,8 +84,9 @@ Bootstrap, lookup and refresh share one cancellable 15-second budget.
 - A scan outside Finland has `city` "ULKOMAILLA" ("abroad"), untranslated. It names no
   place, and neither events nor the shipment carry a country the public query can read, so
   such a scan has no location. Nor has a scan whose `city` is "Posti kuljetus" ("Posti
-  transport"), also written "Postikuljetus", on the road between two sites. The app's scan-identity policy lets a scan
-  stored with either label keep its row once it loses it, provided its instant, wording and
+  transport"), also written "Postikuljetus", on the road between two sites, or "NTF Notification
+  Tool", on a message to the recipient. The app's scan-identity policy lets a scan
+  stored with such a label keep its row once it loses it, provided its instant, wording and
   known stage agree. A scan at a site of SmartPosti's network abroad has the country ahead of
   it ("-LT-Kaunas", "-EE-SmartPosti Estonia") and is shown at "Kaunas, LT" or "Estonia".
 - Only timestamps with explicit offsets are kept; missing or ambiguous times stay unset.

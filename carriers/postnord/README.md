@@ -58,7 +58,9 @@ Summary status comes from the selected item's current status. EN_ROUTE's heading
 item is under transportation", labels every milestone of the code, so under it the newest scan
 names the stage. STOPPED's, "The shipment item has been stopped during transport", labels a hold for a
 booked delivery as it does a trouble, so the scan of that code decides. A drop-off by the sender, even after the day's last collection, reads as
-accepted. Customs clearance and a hold for a booked delivery are not exceptions. An item PostNord returns
+accepted. Customs clearance and a hold for a booked delivery are not exceptions. Nor is "The shipment item
+has been stored", also under STOPPED, which a depot scans while the parcel waits at its service point and a
+terminal before the round of the same day: the parcel keeps the stage it had. An item PostNord returns
 keeps the state "being returned" once its sender has it: the scans from the return on are the way back, and
 a delivery among them is the parcel returned. The sender the portal names, usually the shop, the
 destination country, the recipient's name and address and the shipment's `serviceName` are kept.

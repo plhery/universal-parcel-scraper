@@ -79,11 +79,15 @@ function reasonOf(row: Record<string, unknown>): string {
   return reason && ` (${reason.replace(/[.\s]+$/, '')})`;
 }
 
-/** The post office or parcel locker a scan names, for one that waits there. A locker's address starts with its name. */
-function pointOf(row: Record<string, unknown>): string {
+/**
+ * The post office or parcel locker a scan names, for one that waits there. A locker's address starts with its name. An
+ * item not collected from its locker (V) waits at the post office of the scan's place, which comes without its address.
+ */
+function pointOf(row: Record<string, unknown>, place: string): string {
   const address = clean(row.pickupAddress, 300).replace(/\s+,/g, ',');
   if (row.unitType === LOCKER) return address.replace(/,\s*/, '\n');
-  return row.unitType === POST_OFFICE ? [clean(row.postalName, 120), address].filter(Boolean).join('\n') : '';
+  if (row.unitType === POST_OFFICE) return [clean(row.postalName, 120), address].filter(Boolean).join('\n');
+  return clean(row.code, 40) === 'V' ? place : '';
 }
 
 /** The country an office of exchange's code names, when a scan's place is one. */
@@ -185,7 +189,7 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
     if (seen.has(identity)) return;
     seen.add(identity);
     const recipient = clean(row.recipient, 120);
-    scans.push({ event, at: at.timestamp, code, wording, point: pointOf(row), index, signer: clean(row.signatory, 120) || recipient, recipient });
+    scans.push({ event, at: at.timestamp, code, wording, point: pointOf(row, place), index, signer: clean(row.signatory, 120) || recipient, recipient });
   });
   // Newest first, by the clock the service labels each scan with, as its
   // tracker orders them; scans at the same clock follow the reply's order, reversed.

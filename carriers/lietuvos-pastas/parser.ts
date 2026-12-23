@@ -27,8 +27,8 @@ const STAMP = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:
 // A mail the page leaves out: the label for a customer return, not this parcel's journey.
 const RETURN_MAIL = 'return';
 const POSTCODE = /^(?:LT-?)?\d{5}$/i;
-// A parcel locker or post office leads with its kind.
-const POINT = /paštomat|paštas|pašto skyrius|terminal/i;
+// A parcel locker or post office leads with its kind, an Estonian locker's in Estonian.
+const POINT = /paštomat|pakiautomaat|paštas|pašto skyrius|terminal/i;
 const LITHUANIAN_REGIONS = new Intl.DisplayNames(['lt'], { type: 'region' });
 const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
 

@@ -1182,7 +1182,9 @@ describe('status map answers', () => {
     expect(answer('postnord', 'EN_ROUTE', 'The delivery of the shipment item is in progress.')).toEqual(mapped('out_for_delivery'));
     expect(answer('postnord', 'EN_ROUTE', 'The transport of the shipment item has started.')).toEqual(mapped('in_transit'));
     expect(answer('postnord', 'STOPPED', 'The shipment item is being customs cleared by us.')).toEqual(mapped('customs'));
-    expect(answer('postnord', 'STOPPED', 'The shipment item has been stored.')).toEqual(mapped('exception'));
+    expect(answer('postnord', 'STOPPED', 'The shipment item has been stopped during transport')).toEqual(mapped('exception'));
+    // Put in store, an item keeps the stage it had.
+    expect(answer('postnord', 'STOPPED', 'The shipment item has been stored.')).toEqual(gap);
     expect(answer('postnord', 'AVAILABLE_FOR_DELIVERY', 'The shipment item has been delivered to a service point.')).toEqual(mapped('ready_for_pickup'));
     expect(answer('postnord', 'DELIVERED', 'The shipment item has been delivered.')).toEqual(mapped('delivered'));
     // OTHER moves the parcel only when its wording names a milestone.

@@ -57,9 +57,13 @@ is revoked.
   posted at a counter came as one item with the posting and another with the
   sorting and the journey abroad. The item updated last is the shipment, and the
   scans of up to two others join its history, each scan once. An item of another
-  type or product, or one last updated more than 30 days before the shipment's
+  type or product, or one last updated more than 30 days before the history's
   first scan, belongs to an older parcel the number was given to and is left out.
-  Another record's failed call leaves only its scans out.
+  An export whose scans are all the destination post's continues a record that
+  holds its posting, so there the gap is 180 days: a post does not give a postal
+  number again within a year. The other record also gives the measurements and the
+  destination the shipment lacks. Another record's failed call leaves only its
+  scans out.
 - Event codes take the meaning Swiss Post gives them in its list of
   [sorting and delivery events](https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3),
   or one seen live. Enquiry and delay notes and recipients' orders are left
@@ -91,7 +95,10 @@ is revoked.
   in the reader's language; it takes no stage.
 - The scans that turn an item back to its sender (`3401`, `3600` to `3602`) start
   the return: it is under way, and so are the sorting and the rounds after them,
-  until the delivery that ends it, the item returned.
+  until the delivery that ends it, the item returned. An item sent back from
+  abroad has none of them: an export with the "Return item" badge is on its way
+  back from its arrival in Switzerland (`818`) on. The destination post's scans
+  before that do not say where the return starts and keep their stage.
 - A shipment sent back reads "Delivered" once it reaches its sender again; the
   status `RETURNED` or the item's "Return item" badge, in any of the four
   languages, turns that into returned.
