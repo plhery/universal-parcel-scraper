@@ -47,6 +47,27 @@
         "confidence": "high"
       },
       "note": "Published on a page about GEODIS recipient tracking. Its tracker does not find it, and says it finds no shipment older than 12 months."
+    },
+    {
+      "number": "JVGTC0591930320000063",
+      "role": "quarantined",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/akretion/roulier/blob/master/roulier/carriers/geodis_fr/tests/cassettes/GeodisGetLabelCase.test_geodis_get_label_one_pack.yaml",
+        "date": "2022-11-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "reportedRole": "label barcode",
+        "assessment": "auxiliary"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The parcel barcode GEODIS's label service returns in a recorded test reply. It is not the number its recipient app takes, twelve letters and digits, and the app does not find it."
     }
   ]
 }

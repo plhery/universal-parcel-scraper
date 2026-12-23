@@ -61,6 +61,15 @@ here.
   the stage comes from the wording alone. The rest of the sender block, a scan's own address
   and delivery documents are not retained; a test asserts it.
 
+## Numbers
+
+The recipient app takes the twelve letters and digits starting `1G`, which `geodis-1` claims. The
+barcodes on a GEODIS label are other numbers: `JVGT`, a letter (`C` for a parcel) and sixteen
+digits. A sender's shipping tool gets one first, as `JVGTS`, and
+[exchanges it](https://help.boostmyshop.com/portal/en/kb/articles/geodis-tracking-numbers-with-zoom)
+for the tracking number in GEODIS's account service, Zoom. No rule claims them, since the recipient
+app refuses their length. The samples and their sources are in [`numbers.json`](numbers.json).
+
 ## Links
 
 Recipient links carry the number in the fragment, `#/<lang>/suivi/<number>`, on GEODIS's and
