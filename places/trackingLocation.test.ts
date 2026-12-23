@@ -64,6 +64,17 @@ describe('tracking places', () => {
     expect(trackingPlace('Santa Cruz, BO')).toEqual({ country: 'BO', place: 'Santa Cruz' });
   });
 
+  it('leaves the words whole in the country the gazetteer placed them in, a code or a name of another among them', () => {
+    // A Chinese line's Shenzhen and Shanghai, USPS's centre at JFK and a German mail centre.
+    for (const [location, placed] of [['SZ', 'CN'], ['SH', 'CN'], ['JAMAICA', 'US'], ['JAMAICA United States', 'US'], ['Köln Ost (BZ)', 'DE']] as const) {
+      expect(trackingPlace(location, { placed }), location).toEqual({ country: placed, place: location });
+    }
+    for (const [location, placed] of [['SZ', 'CN'], ['JAMAICA', 'US']] as const) expect(trackingLocationCountry(location, { placed }), location).toBe(placed);
+    // Placed in that country, or not at all, they are the country alone.
+    expect(trackingPlace('SZ', { placed: 'SZ' })).toEqual({ country: 'SZ', place: '' });
+    expect(trackingPlace('JAMAICA')).toEqual({ country: 'JM', place: '' });
+  });
+
   it('reads a country in square brackets as one in round brackets', () => {
     // Synthetic places, in the forms an aggregator and JETSPEED's shorter rows write.
     expect(trackingPlace('EXAMPLE TOWN [France]')).toEqual({ country: 'FR', place: 'EXAMPLE TOWN' });

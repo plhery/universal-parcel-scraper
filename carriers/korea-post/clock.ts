@@ -57,3 +57,9 @@ export function officeCountry(location: string): string | null {
   const code = OFFICE_CODE.exec(location.trim())?.[1];
   return code ? countryCode(code) : null;
 }
+
+/**
+ * A Korean office as its place: one written as its province's code, a dot and its town ("KG.EXAMPLE6", in Gyeonggi) by the
+ * town and Korea, as the code's letters are also a country's (Kyrgyzstan's). Any other stands as written.
+ */
+export const koreanOffice = (location: string): string => location.trim().replace(/^[A-Z]{2}\.([A-Z][A-Z -]{2,}\d*)$/, '$1, KR');

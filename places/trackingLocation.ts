@@ -185,6 +185,9 @@ export function trackingLocationCountry(location?: string | null, context: Place
   // Square brackets set a field apart as round ones do: "EXAMPLE TOWN [France]", "…, 00000, [US]".
   const field = text?.split(/[,;|()[\]]/).map((value) => value.trim()).filter(Boolean).at(-1);
   if (!field || militaryPostOffice(text!)) return null;
+  // A code or a name alone that the gazetteer placed elsewhere: a Chinese line's "SZ" is Shenzhen, not Eswatini, and
+  // USPS's "JAMAICA" is in Queens.
+  if (context.placed && text === field && (regionCodes.has(field) || namedCountry(field, false))) return context.placed;
   const closing = closingCode(text!);
   // A region's code after a dash or a space ("CURITIBA - PR", "Buchs AG").
   const region = closing && (closing.form === 'dash' || closing.form === 'space') ? codeCountry(closing, context) : null;
@@ -207,12 +210,24 @@ function dashCountry(part: string): string | null {
 }
 
 /**
- * For display, take an explicit country off a location: the final field ("Zürich, CH",
+ * For display, a location's country and the rest of it, by `writtenPlace`. The gazetteer read the same words, a code or a
+ * country's name among them, so where it placed them in another country, that is their country and they stay whole: a
+ * Chinese line's "SZ" is Shenzhen, not Eswatini, USPS's "JAMAICA" is in Queens, and "Köln Ost (BZ)" is a mail centre,
+ * not in Belize.
+ */
+export function trackingPlace(location: string, context: PlaceContext = {}): TrackingPlace {
+  const written = writtenPlace(location, context);
+  return context.placed && written.country && written.country !== context.placed
+    ? { country: context.placed, place: location.trim() } : written;
+}
+
+/**
+ * Take an explicit country off a location: the final field ("Zürich, CH",
  * repeated in "Hebron, KY, US, US", or in brackets, "EXAMPLE TOWN [France]"), the name after the last dash ("SCARBOROUGH - ON -
  * CANADA") or a leading name ("Switzerland Haerkingen"). A region's code read against
  * `context` gives its country and stays in the place ("BENTIVOGLIO (BO)" on a parcel in Italy).
  */
-export function trackingPlace(location: string, context: PlaceContext = {}): TrackingPlace {
+function writtenPlace(location: string, context: PlaceContext): TrackingPlace {
   const text = location.trim();
   if (militaryPostOffice(text)) return { country: null, place: text };
   const dashed = /^(.*\S)\s+-\s+(.+)$/.exec(text);

@@ -9,7 +9,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { KOREA_ZONE, koreanLeg, officeCountry } from './clock.js';
+import { KOREA_ZONE, koreanLeg, koreanOffice, officeCountry } from './clock.js';
 import { isKoreaPostNotice, koreaPostStatus } from './status.js';
 
 const ENDPOINT = 'https://trace.epost.go.kr/xtts/servlet/kpl.tts.common.svl.SttSVL';
@@ -57,7 +57,7 @@ const CANADA_POST_ZONE = 'America/Toronto';
  * in Korea until it leaves, before any scan of the post that delivers it, and those of an item posted
  * abroad from its arrival in Korea on (clock.ts). Korean offices'
  * names can be a namesake's abroad, such as a township's that a district of Dhaka shares, so the place
- * does not date them. The scans at an office of exchange in Canada are on Eastern time.
+ * does not date them. The scans at an office of exchange in Canada are on Eastern time. An office in Korea gets its place (`koreanOffice`).
  */
 function dateKoreanLeg(events: CarrierEvent[], number: string): void {
   const korean = koreanLeg(events.map((event) => event.description!), number);
@@ -68,6 +68,7 @@ function dateKoreanLeg(events: CarrierEvent[], number: string): void {
     const clock = firstOccurrence(DateTime.fromISO(event.local_time!, { zone }));
     // The zone's own offset, as the facade would date the wall clock, so a scan it dated before keeps its time as written.
     Object.assign(event, { time: clock.toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: 'carrier' });
+    if (korean[index] && event.location) event.location = koreanOffice(event.location);
   });
 }
 

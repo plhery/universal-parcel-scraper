@@ -133,6 +133,8 @@ describe('Korea Post international history', () => {
     // One posted and delivered in Korea never leaves it, and its delivery is dated there too.
     expect(clocks(deliver(round))).toEqual([seoul('2026-03-05T08:52:00+09:00'), seoul('2026-03-05T08:26:00+09:00')]);
     expect(parse($.html(), NUMBER).events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery']);
+    // An office written as its province's code and its town is in Korea, not in the country of those letters.
+    expect(parse($.html(), NUMBER).events?.map((event) => event.location)).toEqual(['EXAMPLE, KR', 'EXAMPLE, KR']);
   });
 
   it('reads a forwarder taking the item over and its loadings as transit, and sea mail’s sailing schedule as notices that keep the stage', () => {
