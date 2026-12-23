@@ -101,6 +101,23 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 // JiaYou's row giving a parcel its courier's number, sixteen digits; another number there is one of JiaYou's own references.
 const ASSIGNED = /^New tracking number assigned:?\s*(\d{16})$/i;
 
+/** A scan at a state alone, "CA, US", and one at a town of it, "CHINO,CA,US" or "COPPELL,TX,75019,US". */
+const US_STATE = /^([A-Z]{2}),\s*US$/;
+const US_TOWN = /^[^,]+,\s*([A-Z]{2})(?:,\s*\d{5}(?:-\d{4})?)?,\s*US$/;
+
+/** The tracker can list a last-mile scan twice, at its town and at the town's state: the town says it all. */
+function withoutStateCopies(events: readonly CarrierEvent[]): CarrierEvent[] {
+  const scan = (event: CarrierEvent, state: string): string => JSON.stringify([event.time ?? event.local_time, event.description, state]);
+  const towns = new Set(events.flatMap((event) => {
+    const state = US_TOWN.exec(event.location ?? '')?.[1];
+    return state ? [scan(event, state)] : [];
+  }));
+  return events.filter((event) => {
+    const state = US_STATE.exec(event.location ?? '')?.[1];
+    return !state || !towns.has(scan(event, state));
+  });
+}
+
 /**
  * The destination courier's number from the reply's last-mile field, which reads
  * "Updating" until the courier has given one, else from the newest row that assigns one,
@@ -154,17 +171,19 @@ export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'CJ Packet returned a shipment with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'CJ Packet returned an oversized history');
   const seen = new Set<string>();
-  const events: CarrierEvent[] = [];
+  const listed: CarrierEvent[] = [];
   let signatory: string | undefined;
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'CJ Packet returned an invalid scan');
     const scan = projectRow(row);
     if (!scan || seen.has(scan.key)) continue;
     seen.add(scan.key);
-    events.push(scan.event);
+    listed.push(scan.event);
     // The newest delivery that names who took the parcel.
     signatory ??= scan.signatory;
   }
+
+  const events = withoutStateCopies(listed);
 
   const code = summaryCode(shipment);
   const summary = code === undefined ? undefined : cjPacketSummary(code);

@@ -159,6 +159,19 @@ describe('CJ Packet HTTP adapter', () => {
       .toEqual(['2026-09-22T16:48:00', '2026-09-21T21:47:00+01:00', '2026-09-21T10:22:00']);
   });
 
+  it('keeps a scan listed at its town and again at the town’s state once, at the town', () => {
+    const rows = (location: string, activity = 'Parcel received by Transit Facility.', eventTime = '2026-09-23 10:00:00') =>
+      ({ activity, location, eventTime, eventTimestamp: Date.parse(`${eventTime.replace(' ', 'T')}-05:00`) });
+    const places = (...copies: Row[]) => parseCjPacket(changed('in-transit', (shipment) => { shipment.trackEvent = copies; }), IN_TRANSIT)
+      .events!.map((event) => event.location);
+    expect(places(rows('TX, US'), rows('SAMPLETON,TX,00000,US'))).toEqual(['SAMPLETON,TX,00000,US']);
+    expect(places(rows('SAMPLETON,TX,US'), rows('TX, US'))).toEqual(['SAMPLETON,TX,US']);
+    // Another state's, another scan's and another moment's stay.
+    expect(places(rows('CA, US'), rows('SAMPLETON,TX,US'))).toHaveLength(2);
+    expect(places(rows('TX, US', 'Parcel departed from Transit Facility.'), rows('SAMPLETON,TX,US'))).toHaveLength(2);
+    expect(places(rows('TX, US', undefined, '2026-09-23 11:00:00'), rows('SAMPLETON,TX,US'))).toHaveLength(2);
+  });
+
   it('keeps the courier’s support contact and phone numbers, which the stage is read without, and who signed', () => {
     const contact = 'Delivered, At the door/Yard，For Delivery Issues & Tracking Support, Contact Sample Courier at +1 000 000-0000';
     expect(cjPacketWording(`${contact} or help@sample.example`)).toBe(contact);

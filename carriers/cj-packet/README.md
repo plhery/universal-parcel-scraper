@@ -41,6 +41,8 @@ Tracked through the lookup its tracking page makes.
   one of the tabs before the last mile, the newest scan says which of those legs the parcel is
   on, such as customs at the destination. A delivery's time is its delivered scan's when that
   scan has an offset.
+- The tracker can list a last-mile scan twice, at its town and at the town's state alone. The
+  town's is kept.
 - The courier's lines can open with their place in brackets, which stands in for a missing
   location. A line keeps the courier's support contact and any phone number it gives, which its
   stage is read without; e-mail addresses are taken out. A delivery keeps the person who signed for it, and the newest
