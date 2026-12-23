@@ -139,6 +139,16 @@ describe('Aramex direct tracking', () => {
     expect(() => parseAramex(html.replace(/<table class="collected">[\s\S]*<\/table>/, ''), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseAramex(record.replace('start current done', 'start done'), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
+  it('reads the New York Office on UTC-4 in winter too, and leaves other places their wall clock', () => {
+    const office = (city: string) => parseAramex(html.replace('<span class="city">Example City</span><span class="country">Example Country</span>',
+      `<span class="city">${city}</span><span class="country">United States</span>`), NUMBER);
+    const result = office('New York Office');
+    expect(result.events?.[0]).toMatchObject({ local_time: '2026-01-03T14:00:00', time: '2026-01-03T14:00:00-04:00', time_zone: 'Etc/GMT+4', time_zone_basis: 'carrier' });
+    expect(result).toMatchObject({ last_update: '2026-01-03T14:00:00-04:00', last_update_local: '2026-01-03T14:00:00' });
+    expect(result.events?.[1]).not.toHaveProperty('time');
+    expect(office('Bethpage').events?.[0]).not.toHaveProperty('time');
+    expect(office('Bethpage').last_update).toBeNull();
+  });
   it('preserves distinct invalid clock labels without inventing scan instants', () => {
     const value = html.replaceAll('03 Jan 26', '31 Feb 26')
       .replace("An Aramex Delivery Champion has the shipment and is expected to reach the customer's doorstep shortly", 'The shipment has been delivered');

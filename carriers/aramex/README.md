@@ -44,9 +44,11 @@ become the delivery carrier once the catalog knows the name.
 A shipment record Aramex has created before it has the parcel comes without a history table,
 its rail at Created and its latest update at the page's empty date, 01 Jan 0001: the parcel is
 listed without history. Without the table, any other page fails the lookup.
-Cross-border dates have no offsets, so they remain local wall times. Invalid dates retain
-their text, and incomplete scan rows fail the lookup. The app archives this
-direct evidence and asks providers for a timestamped timeline before using it as a fallback.
+Cross-border dates have no offsets, so they remain local wall times. The New York Office's scans
+are the exception: they keep New York's summer time, UTC-4, in winter too, since on New York's
+own clock the page showed them before they happened. Invalid dates retain their text, and
+incomplete scan rows fail the lookup. The app archives this direct evidence and asks providers
+for a timestamped timeline before using it as a fallback.
 
 ## Limitations
 

@@ -80,7 +80,7 @@ export function parseAramex(html: string, number: string): CarrierResult {
     if (seen.has(key)) return;
     seen.add(key);
     const mapped = classifyAramexStatus(description);
-    events.push({ description, ...(location ? { location } : {}), ...(local ? { local_time: local } : clockText ? { provider_time_text: clockText } : {}), ...(mapped ? { stage: mapped.stage } : {}) });
+    events.push({ description, ...(location ? { location } : {}), ...(local ? { local_time: local, ...officeClock(local, location) } : clockText ? { provider_time_text: clockText } : {}), ...(mapped ? { stage: mapped.stage } : {}) });
   });
   if (!events.length) throw new IndeterminateError('Aramex', 'Aramex returned no shipment history');
   const latest = events[0]!;
@@ -97,7 +97,7 @@ export function parseAramex(html: string, number: string): CarrierResult {
   const towns = $('.dest-info .city');
   const town = towns.length === 1 ? clean(towns.text(), 120) : '';
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
-    last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null,
+    last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
@@ -120,6 +120,15 @@ function currentStatus(description: string): ClassifiedStatus | undefined {
   if (mapped) return mapped;
   const worded = classifyWording(description);
   return worded.source === 'none' ? undefined : { status: languageStageStatus(worded.stage), stage: worded.stage };
+}
+
+/**
+ * The export office's clock: New York's summer time in winter too. Read on New York's own clock, its scan stood on the
+ * page up to half an hour before it happened. The portal's other scans keep the digits of their place.
+ */
+const NEW_YORK_OFFICE = /^New York Office, United States$/i;
+function officeClock(local: string, location: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> {
+  return NEW_YORK_OFFICE.test(location) ? { time: `${local}-04:00`, time_zone: 'Etc/GMT+4', time_zone_basis: 'carrier' } : {};
 }
 
 /** The value beside one of the page's labelled shipment details, such as "Shipment Type". */
