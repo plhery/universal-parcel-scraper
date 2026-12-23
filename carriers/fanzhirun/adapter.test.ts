@@ -79,6 +79,18 @@ describe('Fanzhirun International tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/SYNREF0001/);
   });
 
+  it("reads the forwarder's own scan at its warehouse abroad on China's clock, and the delivering network's on its wall clock", () => {
+    const rows = changed((reply) => {
+      const [first, second] = reply.data[0]!.details;
+      reply.data[0]!.details = [{ ...first!, track_occur_date: '2026-04-09 12:41:52', track_description_en: 'Arrived at Destination Facility' },
+        { ...second!, track_occur_date: '2026-04-07 14:55:57', track_description_en: 'Shipment Arrived at Facility' }];
+    });
+    const [facility, warehouse] = parseFanzhirun(rows, NUMBER).events!;
+    expect(facility).toMatchObject({ local_time: '2026-04-09T12:41:52' });
+    expect(facility).not.toHaveProperty('time');
+    expect(warehouse).toMatchObject({ time: '2026-04-07T14:55:57+08:00', time_zone: 'Asia/Shanghai', stage: 'in_transit' });
+  });
+
   it('names who took a delivered parcel', () => {
     expect(parseFanzhirun(changed((r) => { Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' }); }), NUMBER))
       .toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });

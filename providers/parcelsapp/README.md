@@ -657,7 +657,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   instants, wherever the scan was: its receipt and departure at a facility came at the minutes
   USPS states for the same scans, so they are read as UTC, not on its Utah clock. Veho's rows are UTC too: one at a
   California facility came at the second of Veho's own instant, so they are not read on New York's clock, the catalog's.
-  SupCourier's rows are UTC too: read on New York's clock, they came five hours after WANBExpress's rows of the same scans. "Passport Shipping" has
+  SupCourier's rows are UTC too: read on New York's clock, they came five hours after WANBExpress's rows of the same scans.
+  So are Fanzhirun International's: its label came at the instant the delivering network gives it. "Passport Shipping" has
   the digits of Passport's page, which labels every clock UTC: its own steps, and on a parcel whose reply also files
   the partner Passport converts (UniUni, FleetOptics or Parcel Right), all its rows, are UTC instants, as Passport's
   own lookup reads them; read on New York's clock, its copies of Parcel Right's landing in Brisbane and customs

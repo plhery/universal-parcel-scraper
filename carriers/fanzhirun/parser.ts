@@ -13,6 +13,10 @@ export const FANZHIRUN_MAX_BYTES = RTB56_MAX_BYTES;
 // No Fanzhirun International number shape is known, so any waybill-like number is asked: letters and digits, with a digit.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
+// The forwarder's own scan at its warehouse abroad, which its tracker writes on China's clock: ParcelsApp relays the
+// same scan at the UTC digits eight hours before, and on the warehouse's clock it would come after it was relayed.
+const WAREHOUSE_SCAN = /^shipment arrived at facility$/i;
+const CHINA_ZONE = 'Asia/Shanghai';
 
 /** A number Fanzhirun International's lookup can be asked for, without spaces or hyphens. */
 export function normalizeFanzhirunNumber(raw: string): string {
@@ -24,14 +28,15 @@ export function normalizeFanzhirunNumber(raw: string): string {
 /**
  * The reply of Fanzhirun International's `Service.ashx` lookup on the rtb56 platform: an entry per number, with
  * the scans newest first. Only the entry whose `server_hawbcode` is the whole number asked is read;
- * the merchant's reference and the proof of delivery never are. The found layout is the platform's, every scan keeps its wall clock whatever
- * offset it states, and `channel_hawbcode` is read as the delivering network's number without
- * naming the network.
+ * the merchant's reference and the proof of delivery never are. The found layout is the platform's, every scan but the
+ * forwarder's own at its warehouse abroad (`WAREHOUSE_SCAN`) keeps its wall clock whatever offset it states, and
+ * `channel_hawbcode` is read as the delivering network's number without naming the network.
  */
-export function parseFanzhirun(payload: unknown, raw: string): CarrierResult {
+export function parseFanzhirun(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeFanzhirunNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
-  const events = rtb56Scans(rows, PROVIDER, fanzhirunStage, { offsets: false });
+  const events = rtb56Scans(rows, PROVIDER, fanzhirunStage, { offsets: false, zone: { name: CHINA_ZONE, readAt,
+    dates: (row) => WAREHOUSE_SCAN.test(rtb56Text(row, 'track_description_en', PROVIDER) || rtb56Text(row, 'track_description', PROVIDER)) } });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;

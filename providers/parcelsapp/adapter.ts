@@ -2173,6 +2173,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // So are SupCourier's: on a parcel WANBExpress carried, the scans both list came five hours after WANBExpress's rows of
   // them, to the second, when SupCourier's were read on New York's clock, the catalog's.
   if (carrier === 'supcourier') return 'UTC';
+  // And Fanzhirun International's: its label came at the second of the delivering network's own when read so, and eight hours
+  // before it on China's clock, the catalog's.
+  if (carrier === 'fanzhirun') return 'UTC';
   if (carrier === 'correios-br') return CORREIOS_BRAZIL_CLOCK;
   if (carrier === 'spx-br') return SHOPEE_BRAZIL_CLOCK;
   // FedEx International Connect's catalog clock, London's, is only its British hub's: its tracker writes each scan on

@@ -431,6 +431,15 @@ describe('ParcelsApp YTO scans', () => {
     expect(new Set(instants)).toEqual(new Set(['2026-12-11T02:20:30.000Z']));
   });
 
+  it("reads Fanzhirun International's rows as instants, as the delivering network's own label shows", () => {
+    const parsed = parseParcelsAppResponse({ carriers: ['FZR'], destination: 'United States', states: [
+      { date: '2026-04-07T07:30:33Z', status: 'Shipping Label Created', location: '', carrier: 0 },
+      { date: '2026-04-07T06:55:57Z', status: 'Shipment Arrived at Facility', location: 'EXAMPLE TOWN, CA', carrier: 0 },
+    ] }, number, identity());
+    expect((parsed.events ?? []).map(({ time }) => new Date(String(time)).toISOString()))
+      .toEqual(['2026-04-07T07:30:33.000Z', '2026-04-07T06:55:57.000Z']);
+  });
+
   it("reads Passport's UTC label as Passport's page does, and Parcel Right's digits as its wall clock", () => {
     // Shape of ParcelsApp's copy of a Passport parcel into Queensland: Passport's own steps and the Parcel Right scans it
     // converts carry Passport's UTC digits; Parcel Right's own rows carry its local clock under the same label.
