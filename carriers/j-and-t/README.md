@@ -70,8 +70,9 @@ approval.
   request's `sign` header is the MD5 of its body and a constant in the page's script. That read
   wants a Tencent CAPTCHA ticket (code `20005` without one) and the last four digits of the sender's
   or recipient's phone, and `trackQueryVerify` wants the digits before it says whether J&T holds the
-  waybill, so the adapter answers a `JTTH` waybill as inconclusive without a request.
-- The website's portal link stays on the Philippine tracking page.
+  waybill, so the adapter answers a `JTTH` waybill as inconclusive (`phone_required`) without a request.
+- The link opens the Philippine tracking page. That page does not know a `JTTH` waybill, whose link
+  opens J&T Thailand's: it fills the waybill in and asks for the phone digits itself.
 
 J&T Indonesia's help centre says its waybills usually start with two letters, such as `JO`
 or `JP`; the prefixes with enough public reports select J&T, and the others only suggest it.

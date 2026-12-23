@@ -1747,6 +1747,8 @@ describe('FM Transportes, Fez Delivery, LEX Vietnam, BEST Express Thailand, J&T 
       .toMatchObject({ trackingNumber: 'LMP0000000001VNA', carrier: 'lex-vn', source: 'link' });
     expect(parseTrackingInput('https://www.best-inc.co.th/wapp/track?waybill=66850000000001'))
       .toMatchObject({ trackingNumber: '66850000000001', carrier: 'best-express-th', source: 'link' });
+    expect(parseTrackingInput('https://www.jtexpress.co.th/service/track?waybillNo=JTTH000000000001'))
+      .toMatchObject({ trackingNumber: 'JTTH000000000001', carrier: 'j-and-t', source: 'link' });
     expect(parseTrackingInput('https://www.jtexpress-eg.com/trajectoryQuery?waybillNo=JEG000000000001'))
       .toMatchObject({ trackingNumber: 'JEG000000000001', carrier: 'j-and-t-eg', source: 'link' });
     expect(parseTrackingInput('https://tcc.com.co/rastreo/?documento=000000001'))

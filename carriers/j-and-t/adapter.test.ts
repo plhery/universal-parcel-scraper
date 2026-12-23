@@ -285,7 +285,7 @@ describe('J&T Indonesia transport', () => {
       await expect(instance(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     // A waybill of J&T Thailand's is a real one: its site shows it only with phone digits.
-    await expect(instance(fetcher).track({ number: 'JTTH000000000001' })).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(instance(fetcher).track({ number: 'JTTH000000000001' })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
     await expect(instance(fetcher).track({ number: NUMBER }, { signal: AbortSignal.abort() })).rejects.toThrow();
     expect(fetcher).not.toHaveBeenCalled();
   });

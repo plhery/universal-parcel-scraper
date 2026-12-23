@@ -166,6 +166,12 @@ describe('the derived CARRIERS record', () => {
       .toBe('https://www.gofo.com/fr/tracking-results/?id=PK-0000000000000000000-1');
   });
 
+  it("opens J&T Thailand's own page for its waybills, and the Philippine page for the others", () => {
+    const link = CARRIERS['j-and-t'].trackingUrl!;
+    expect(link('jtth 0000 0000 0001')).toBe('https://www.jtexpress.co.th/service/track?waybillNo=JTTH000000000001');
+    expect(link('JT0000000000001')).toBe('https://www.jtexpress.ph/track-and-trace?flag=1&waybillNo=JT0000000000001');
+  });
+
   it('fills every placeholder of a template that names the number twice', () => {
     expect(CARRIERS['fedex-pl'].trackingUrl?.('6230000000005'))
       .toBe('https://fds2tracking.emea.fedex.com/#/preview?packages=6230000000005&trackingKey=6230000000005');

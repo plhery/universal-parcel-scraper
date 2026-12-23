@@ -17,6 +17,7 @@ import { forzaPieceGuide } from '../../carriers/forza-delivery/number.js';
 import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js';
 import { HABA_LAYOUT, habaNumber } from '../../carriers/haba-trans/number.js';
 import { inpostUkTrackingUrl } from '../../carriers/inpost/number.js';
+import { THAI_WAYBILL, thaiTrackingUrl } from '../../carriers/j-and-t/number.js';
 import { jdBoxWaybill } from '../../carriers/jd-logistics/number.js';
 import { KHAZENLY_LAYOUT, normalizeKhazenlyNumber } from '../../carriers/khazenly/number.js';
 import { isTrackYourParcelNumber, TRACK_YOUR_PARCEL_PAGE } from '../../carriers/maersk-ecommerce/number.js';
@@ -165,6 +166,13 @@ export function trackingLink(carrierId: CarrierId, template: string | undefined,
   if (carrierId === 'maersk-ecommerce') {
     return (trackingNumber: string, postcode?: string) => (isTrackYourParcelNumber(normalizeTrackingNumber(trackingNumber))
       ? TRACK_YOUR_PARCEL_PAGE : link(trackingNumber, postcode));
+  }
+  // J&T's page is the Philippine one, which knows none of J&T Thailand's waybills.
+  if (carrierId === 'j-and-t') {
+    return (trackingNumber: string, postcode?: string) => {
+      const waybill = normalizeTrackingNumber(trackingNumber);
+      return THAI_WAYBILL.test(waybill) ? thaiTrackingUrl(waybill) : link(trackingNumber, postcode);
+    };
   }
   return link;
 }

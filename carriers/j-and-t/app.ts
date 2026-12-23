@@ -22,6 +22,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { THAI_WAYBILL } from './number.js';
 import { jntCodeStatus } from './status.js';
 
 export const JNT_ROUTER = 'https://customerapp.jntexpress.id/jandt-app-ifd-web/router.do';
@@ -40,8 +41,6 @@ export const JNT_SIGNING_SECRET = 'j&t2023app!@#';
 const INDONESIAN_WAYBILL = /^J[DOPXY]\d{10}$/;
 /** Shapes the router is asked about: Indonesia's own, and the J&T shapes other networks share with it. */
 const ACCEPTED = /^(?:J[A-Z]\d{10}|JT\d{13}|\d{12})$/;
-/** J&T Thailand's waybills. Its website shows one only with the last four digits of the sender's or recipient's phone. */
-export const THAI_WAYBILL = /^JTTH\d{12}$/;
 
 /** A departure names the next stop's town in its scan fields, not the place the parcel leaves. */
 const DEPARTURE = '50';

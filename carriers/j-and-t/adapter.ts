@@ -3,7 +3,8 @@ import { IndeterminateError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { indonesianJntNumber, normalizeJntNumber, readJnt, THAI_WAYBILL } from './app.js';
+import { indonesianJntNumber, normalizeJntNumber, readJnt } from './app.js';
+import { THAI_WAYBILL } from './number.js';
 
 const DEFAULT_BUDGET_MS = 15_000;
 
@@ -12,7 +13,9 @@ export class JntExpressTracker {
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeJntNumber(raw);
-    if (THAI_WAYBILL.test(number)) throw new IndeterminateError('j-and-t', 'J&T Thailand shows a waybill only with its phone digits');
+    if (THAI_WAYBILL.test(number)) {
+      throw new IndeterminateError('j-and-t', 'J&T Thailand shows a waybill only with its phone digits', { reason: 'phone_required' });
+    }
     const budgetMs = context.budgetMs ?? DEFAULT_BUDGET_MS;
     if (!Number.isFinite(budgetMs) || budgetMs <= 0) throw new TypeError('J&T budget must be positive');
     return runSteps({ carrier: 'j-and-t', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
