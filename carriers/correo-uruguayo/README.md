@@ -36,7 +36,7 @@ lookup its tracking page makes.
   is kept. A delivery both report in the same minute is kept once.
 - The map stages each scan's wording up to its first colon, and the scan keeps it with the
   recipient details that follow `ENTREGADO A:` and `INTENTO DE ENTREGA:`, but for the number of
-  an identity document at its end. The newest delivery's name is `signed_by`.
+  an identity document ahead of it or at its end. The newest delivery's name is `signed_by`.
 - The entry's `codigoEtapaEntrega` is the step of the page's progress bar. Its delivered step
   marks the item delivered when the scans do not; the other steps stage an item only when no
   scan does.

@@ -73,6 +73,13 @@ describe('Correo Uruguayo tracking adapter', () => {
     expect(attempt).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'INTENTO DE ENTREGA: SAMPLE' });
     // An attempt names nobody who took the item.
     expect(attempt).not.toHaveProperty('signed_by');
+    // The document comes ahead of the name too, without its marks, or alone.
+    const taken = (evento: string) => parseCorreoUruguayo(edited('delivered', (item) => {
+      item.eventos = [{ ...item.eventos[0]!, evento }, ...item.eventos.slice(2)];
+    }), DELIVERED);
+    expect(taken('ENTREGADO A: 12345678 MARIA EJEMPLO')).toMatchObject({ signed_by: 'MARIA EJEMPLO', last_status_text: 'ENTREGADO A: MARIA EJEMPLO' });
+    expect(taken('ENTREGADO A: 12345678')).toMatchObject({ current_stage: 'delivered', last_status_text: 'ENTREGADO A:' });
+    expect(taken('ENTREGADO A: 12345678')).not.toHaveProperty('signed_by');
   });
 
   it('reads an item between offices as in transit', async () => {

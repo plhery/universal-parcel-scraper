@@ -250,6 +250,7 @@ const OPTIONAL_TEXT_FIELDS = [
 const EVENT_TEXT_FIELDS = ['time', 'location', 'description', 'original_description', 'stage', 'stage_source'] as const;
 // A comma with nothing before or after it, or between it and the next.
 const EMPTY_PART = /^\s*,|,\s*(?:,|$)/;
+const NAMING_FIELDS = ['sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point'] as const;
 const NUMBER_FIELDS = ['delivery_tracking_number', 'canonical_tracking_number', 'international_tracking_number'] as const;
 
 /** A carrier's coordinates for a scan, or null when they are not a usable point. */
@@ -311,6 +312,11 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     if (fieldValue != null && typeof fieldValue !== 'string') {
       throw new TypeError(`The carrier adapter returned an invalid ${field.replaceAll('_', ' ')}`);
     }
+  }
+  // Masked whole, "*********", or filled in with "???" or ".", a name or an address says nothing.
+  for (const field of NAMING_FIELDS) {
+    const named = normalized[field];
+    if (named && !/[\p{L}\p{N}]/u.test(named)) delete normalized[field];
   }
   if (normalized.last_status_text) normalized.last_status_text = withoutEmail(normalized.last_status_text);
   if (isEmptyDate(normalized.expected_delivery)) normalized.expected_delivery = null;

@@ -80,8 +80,9 @@ function wording(value: string): string {
 
 // Who took a delivered item: "ENTREGADO A: MARIA EJEMPLO".
 const DELIVERED_TO = /^ENTREGADO A:\s*(.*)$/i;
-// The number of their identity document, which the post writes after the name: "1.234.567-8".
-const IDENTITY_DOCUMENT = /\s+[\d.]+-\d$/;
+// The number of their identity document, which the post writes after the name, "1.234.567-8", or ahead of it without
+// its marks: "ENTREGADO A: 12345678 MARIA".
+const IDENTITY_DOCUMENT = /\s+[\d.]+-\d$|(?<=:.*)\s+\d[\d.]{5,9}\d$|(?<=:)\s*\d[\d.]{5,9}-?\d(?=\s+\p{L})/u;
 
 /**
  * A scan's clock, office, wording and code, and who took a delivered item; its office code,

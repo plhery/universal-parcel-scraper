@@ -73,6 +73,18 @@ describe('the shipping service', () => {
   });
 });
 
+describe('names and addresses', () => {
+  it('drops one without a letter or a digit, masked whole or filled in with signs, and keeps a masked one that shows some', () => {
+    const fields = ['sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point'];
+    for (const blank of ['*********', '???', '.']) {
+      const result = normalizeCarrierResult(Object.fromEntries(fields.map((field) => [field, blank])));
+      for (const field of fields) expect(result, `${field} ${blank}`).not.toHaveProperty(field);
+    }
+    expect(normalizeCarrierResult({ sender_name: null, receiver_name: 'J*** D**', receiver_address: '10117', signed_by: '本人' }))
+      .toMatchObject({ sender_name: null, receiver_name: 'J*** D**', receiver_address: '10117', signed_by: '本人' });
+  });
+});
+
 describe('the import charges', () => {
   it('keeps the charges a carrier lists, without the members that are not valid', () => {
     const import_charges = { currency: 'EUR', customs: 12.34, carrier_fee: 21, carrier_fee_online: 18, paid: true, status_code: 'PAID' };
