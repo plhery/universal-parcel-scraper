@@ -150,6 +150,15 @@ describe('YYpost HTTP adapter', () => {
     expect(relayed('SAMPLEREF0001', accepted, sorted)).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
   });
 
+  it('reads PTT’s event classes on the Turkish leg, whatever words follow them', () => {
+    for (const [wording, stage] of [['İSTANBUL(AVR), TRANSFER PROCESS,', 'in_transit'], ['Türkiye, TRANSFER PROCESS,Gonderi alip/verme merkezinde', 'in_transit'],
+      ['SAKARYA, IN INTRASTATE_TRANSFER,', 'in_transit'], ['Türkiye, TRANSFER PROCESS,Gönderi Gümrüğe Sevk Edildi', 'customs']] as const) {
+      expect(yypostStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+    // PTT's place alone, or a return whose scan names no step, stays open.
+    expect(yypostStage('SAKARYA, PTT,')).toBeNull();
+  });
+
   it('checks every clock, stages new wording through the shared rules, and names who took a delivery', () => {
     for (const date of ['2026-05-10 24:00:00', '2026-02-30 08:00:00', '2026-05-10T08:00:00', '2026-05-10 08:00', '', null]) {
       expect(() => parseYypost(changed((item) => { item.details = [{ ...scan('', 'Flight arrival'), track_occur_date: date }]; }), PARCEL), String(date))
@@ -193,7 +202,7 @@ describe('YYpost HTTP adapter', () => {
     expect(() => parseYypost(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseYypost({ success: 0, cnmessage: '参数错误', enmessage: 'Parameter error' }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseYypost({ success: 0, cnmessage: null, enmessage: 'Sample failure' }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseYypost(changed((item) => { item.details = []; }), PARCEL)).toThrow(NoHistoryError);
+    expect(() => parseYypost(changed((item) => { item.details = []; }), PARCEL)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
     expect(() => parseYypost(changed((item) => { item.details = [scan('2026-05-16 07:00:00', '')]; }), PARCEL)).toThrow(NoHistoryError);
   });
 

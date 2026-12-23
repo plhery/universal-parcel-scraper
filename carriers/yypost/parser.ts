@@ -75,7 +75,7 @@ export function parseYypost(payload: unknown, raw: string): CarrierResult {
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     });
   }
-  if (!events.length) throw new NoHistoryError(PROVIDER);
+  if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   if (detected?.confidence === 'high' && ACCEPTANCE_AS_ROUND.has(detected.carrier)) {
     // The scans come newest first: the acceptance is the last.
     for (let index = events.length - 1; index >= 0; index -= 1) {

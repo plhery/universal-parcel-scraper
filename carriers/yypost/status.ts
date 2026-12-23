@@ -27,6 +27,11 @@ const FAILED_ATTEMPT = /^delivery failed, your shipment delivery attempt failed 
 // at 【…】". They read as iMile's map reads them, and its delivery day booked moves nothing.
 const IMILE_LEG = /^delivery, (?=\S)/;
 
+// PTT's movements on its Turkish leg, its event class after the place: "İSTANBUL(AVR), TRANSFER PROCESS,…". Turkish
+// words can follow it, the ones for a parcel sent to customs among them.
+const PTT_TRANSFER = /^[^,]{1,60}, (?:transfer process|in intrastate_transfer)(?:,|$)/;
+const PTT_TO_CUSTOMS = /\bg[uü]mr[uü][gğ]e sevk edildi/;
+
 // China Post's Chinese sentence as YYpost relays it, after the place and a comma: "广州市, 您的邮件…".
 const CHINA_POST_PLACE = /^[^,，。]{1,40}, (?=\p{Script=Han})/u;
 
@@ -37,8 +42,10 @@ const CHINA_POST_PLACE = /^[^,，。]{1,40}, (?=\p{Script=Han})/u;
 function mappedStage(wording: string): Stage | null | undefined {
   const stripped = withoutGofoSupportLine(wording);
   const text = stripped === wording ? wording : stripped.replace(/\.$/, '');
-  const mapped = WORDINGS.get(normalizeStatusWording(text)) ?? (GOFO_ATTEMPT.test(text.toLowerCase()) || FAILED_ATTEMPT.test(text.toLowerCase()) ? 'failed_attempt' : undefined);
-  const leg = mapped ? null : IMILE_LEG.exec(text.toLowerCase());
+  const lower = text.toLowerCase();
+  const mapped = WORDINGS.get(normalizeStatusWording(text)) ?? (GOFO_ATTEMPT.test(lower) || FAILED_ATTEMPT.test(lower) ? 'failed_attempt'
+    : PTT_TRANSFER.test(lower) ? PTT_TO_CUSTOMS.test(lower) ? 'customs' : 'in_transit' : undefined);
+  const leg = mapped ? null : IMILE_LEG.exec(lower);
   return leg ? imileSentenceStage('', text.slice(leg[0].length)) : mapped;
 }
 
