@@ -12,6 +12,10 @@ Tracked through ActiveTracing's own search.
    CSRF token, key or browser. A match opens the consignment's details: a summary and the
    history, oldest first.
 2. `retry`: the same read once more after a network failure or a timeout.
+3. `reference`: when no consignment has the nine to eleven digits, `search=combined` with the
+   number in `kr`, the page's search over every field. Shops can give their customers their own
+   reference, which only this search finds. The details must state that reference; anything else
+   leaves the not-found. Recognition skips this step, since any sender may use the same digits.
 
 - An unknown number keeps the search page, with the notice that no consignment matches and the
   number repeated in its field. The search page without that notice, or repeating another

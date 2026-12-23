@@ -193,6 +193,8 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['GLS Spain (National)'], 'ZZ90000001').discovered_carrier).toBe('gls-es');
     expect(universalCarrierHints(['GLS Italy'], 'ZZ90000001').discovered_carrier).toBe('gls-it');
     expect(universalCarrierHints(['GLS'], 'ZZ90000001').discovered_carrier).toBe('gls-it');
+    // DHL Freight finds one by the sender's reference, whose eleven digits can fit DHL eCommerce Poland's rule.
+    expect(universalCarrierHints(['DHL Freight Active Tracing'], '12000000003').discovered_carrier).toBe('dhl-freight');
     // GLS Italy finds a shipment by the number its label's barcode starts with, a shape no rule
     // takes: its name stands, beside the bare brand too, which alone names no network.
     expect(universalCarrierHints(['GLS', 'GLS Italy'], 'ZZ999999998010ZZ').discovered_carrier).toBe('gls-it');

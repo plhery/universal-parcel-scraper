@@ -36,11 +36,14 @@ const NOT_FOUND = 'There is no consignment matching your search criteria.';
 const CHALLENGE = /<title>\s*Request Rejected|The requested URL was rejected|\/TSPD\/|window\["bobcmn"\]|_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|AwsWafIntegration|_Incapsula_Resource/i;
 const MAX_ROWS = 300;
 
-/** How ActiveTracing is asked for a number: the order code and consignment ID field, or the package field. */
+/**
+ * How ActiveTracing is asked for a number: the order code and consignment ID field, the package field, or the search
+ * over every field, for the sender's own reference.
+ */
 export interface DhlFreightQuery {
   /** The number in its comparable form: an order code without hyphens, an SSCC with its `00`. */
   readonly number: string;
-  readonly field: 'consignment' | 'package';
+  readonly field: 'consignment' | 'package' | 'reference';
   /** The text sent: an order code with its hyphens. */
   readonly value: string;
 }
@@ -55,6 +58,11 @@ export function dhlFreightQuery(raw: string): DhlFreightQuery {
   const sscc = SSCC.exec(number)?.[1];
   if (sscc && hasGs1CheckDigit(sscc)) return { number: `00${sscc}`, field: 'package', value: `00${sscc}` };
   throw new InvalidInputError(PROVIDER, 'DHL Freight tracks order codes, consignment IDs and package IDs');
+}
+
+/** The same number asked as the sender's own reference, which shops give their customers; null for DHL's own codes. */
+export function dhlFreightReference(query: DhlFreightQuery): DhlFreightQuery | null {
+  return CONSIGNMENT_ID.test(query.number) ? { ...query, field: 'reference' } : null;
 }
 
 /** An identifier in the form queries compare: no hyphens or spaces, an SSCC with its `00`. */
@@ -73,10 +81,11 @@ function details($: CheerioAPI): Map<string, string> {
   return fields;
 }
 
-/** Every identifier the page gives the consignment: its IDs, order code and packages. */
-function identifiers($: CheerioAPI, fields: Map<string, string>): Set<string> {
-  const values = [...fields].filter(([label]) => /consignment id|order code|package id/.test(label))
-    .flatMap(([, value]) => value.split('|'));
+/** Every identifier the page gives the consignment: its IDs, order code and packages, and its reference when asked by one. */
+function identifiers($: CheerioAPI, fields: Map<string, string>, field: DhlFreightQuery['field']): Set<string> {
+  const labels = field === 'reference' ? /consignment id|order code|package id|^reference$/ : /consignment id|order code|package id/;
+  const values = [...fields].filter(([label]) => labels.test(label))
+    .flatMap(([label, value]) => value.split(label === 'reference' ? /[|,;]/ : '|'));
   values.push(...$('select[name="packageId"] option').toArray().map((option) => $(option).attr('value') ?? ''));
   return new Set(values.map((value) => comparable(clean(value, 64))).filter(Boolean));
 }
@@ -149,7 +158,7 @@ function consigneeTown(fields: Map<string, string>): string {
 
 /** The search page's answer: a notice that nothing matched the number it repeats in its field. */
 function absence($: CheerioAPI, query: DhlFreightQuery): never {
-  const field = query.field === 'package' ? 'valuePackageField' : 'valueComboField';
+  const field = { consignment: 'valueComboField', package: 'valuePackageField', reference: 'kr' }[query.field];
   const echoed = clean($(`input[name="${field}"]`).first().attr('value'), 64);
   const notices = $('div.wrn').toArray().map((notice) => clean($(notice).text(), 200)).filter(Boolean);
   if (!notices.includes(NOT_FOUND)) throw new IndeterminateError(PROVIDER, 'DHL Freight did not complete the search');
@@ -164,7 +173,8 @@ function absence($: CheerioAPI, query: DhlFreightQuery): never {
  * list the number asked among the consignment's IDs, order code or packages.
  * An unknown number keeps the search page, with a notice under the field it
  * was typed in. The consignee's town is read as the recipient's address; the
- * references, the volume and the package scans are not.
+ * volume and the package scans are not read, and the reference only to check a
+ * search by it.
  */
 export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierResult {
   const $ = load(html);
@@ -176,7 +186,7 @@ export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierRe
     throw new SchemaError(PROVIDER, 'DHL Freight returned an unexpected page');
   }
   const fields = details($);
-  if (!identifiers($, fields).has(query.number)) throw new IndeterminateError(PROVIDER, 'DHL Freight answered for another consignment');
+  if (!identifiers($, fields, query.field).has(query.number)) throw new IndeterminateError(PROVIDER, 'DHL Freight answered for another consignment');
 
   const service = fields.get('product');
   const rows = rowsOf($, service);

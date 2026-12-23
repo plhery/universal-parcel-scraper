@@ -201,6 +201,26 @@ describe('DHL Freight HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'retry', outcome: 'ok' }));
   });
 
+  it('asks a number no consignment has as the sender’s reference, which recognition does not', async () => {
+    const referenced = fixture('delivered').replace(/(<td valign="top" class="lbl">)Product(<\/td>)/, '$1Reference</td><td valign="top">12000000003</td><td valign="top" class="lbl">Product$2');
+    const unknown = fixture('not-found').replaceAll(UNKNOWN, '12000000003');
+    const answers = (combined: string) => vi.fn<typeof fetch>().mockImplementation(async url => reply(String(url).includes('search=combined') ? combined : unknown));
+    const found = answers(referenced);
+    await expect(carrier(found).track({ number: '12000000003' })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(new URL(String(found.mock.calls[1]![0])).search).toBe('?search=combined&kr=12000000003&focus=search1&searchCombined=track&l=EN');
+    // A consignment without that reference, a page that is neither and a second miss leave the not-found.
+    for (const body of [fixture('delivered'), '<html></html>', unknown.replace('name="kr" maxlength="70" size="35" value=""', 'name="kr" maxlength="70" size="35" value="12000000003"')]) {
+      await expect(carrier(answers(body)).track({ number: '12000000003' })).rejects.toMatchObject({ kind: 'not_found' });
+    }
+    const recognition = answers(referenced);
+    await expect(carrier(recognition).recognize!('12000000003')).resolves.toMatchObject({ known: false });
+    expect(recognition).toHaveBeenCalledTimes(1);
+    // An order code is DHL's own number, never a reference.
+    const code = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('not-found')));
+    await expect(carrier(code).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
+    expect(code).toHaveBeenCalledTimes(1);
+  });
+
   it('offers DHL Freight for ten digits at low confidence, asked last and only for a country hint it serves', () => {
     expect(detectCarrierMatch('9900000017')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['dhl-freight']) });
     for (const number of ['990000001', '99000000171', '990000001A']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhl-freight');

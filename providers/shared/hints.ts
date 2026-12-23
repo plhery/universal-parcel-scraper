@@ -125,14 +125,15 @@ const NAME_SISTERS: Readonly<Record<string, readonly string[]>> = {
  * GLS Spain by the customer's fourteen-digit barcode on its labels or the sender's reference, two
  * letters and eight digits for one shop, a shape GLS Italy's shipment numbers share, GLS Italy by the
  * shipment number its labels' barcode starts with, a shape Chinese forwarders' numbers share,
- * and Correos Express by its 16 or 23 digits without a check digit or an issue month. A
- * provider naming the carrier for such a number names it, not a network of its brand or a sister
- * company whose rule fits the number (DPD Ireland's ten digits, GLS Netherlands' fourteen, GLS
- * Italy's two letters and eight digits), and
- * the bare brand named beside it does not stand for a group.
+ * Correos Express by its 16 or 23 digits without a check digit or an issue month, and DHL Freight by
+ * a consignment ID or the sender's reference, nine to eleven digits. A provider naming the carrier
+ * for such a number names it, not a network of its brand or a sister company whose rule fits the
+ * number (DHL eCommerce Poland's eleven digits, DPD Ireland's ten, GLS Netherlands' fourteen, GLS
+ * Italy's two letters and eight digits), and the bare brand named beside it does not stand for a group.
  */
 const NAMED_NUMBERS: Readonly<Record<string, (trackingNumber: string) => boolean>> = {
   'correos-express': (trackingNumber) => /^(?:\d{16}|\d{23})$/.test(trackingNumber),
+  'dhl-freight': (trackingNumber) => /^\d{9,11}$/.test(trackingNumber),
   'dpd-uk': (trackingNumber) => /^\d{10}$/.test(trackingNumber),
   'gls-es': (trackingNumber) => /^(?:\d{14}|[A-Z]{2}\d{8})$/.test(trackingNumber),
   'gls-it': (trackingNumber) => glsItalyLabelShipment(trackingNumber) !== null,
