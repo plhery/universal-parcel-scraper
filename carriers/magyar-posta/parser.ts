@@ -66,10 +66,15 @@ function wallClock(stamp: string): string | null {
   return parsed.isValid ? parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
 }
 
-/** "Facility|Town" as "Facility, Town". */
+// A partner's depot abroad, "Town-postcode-CC". The town listed beside it is Budapest wherever the depot is.
+const DEPOT_ABROAD = /^(.*\p{L}.*?)\s*-\s*(\d{4,6})-((?!HU)[A-Z]{2})$/u;
+
+/** "Facility|Town" as "Facility, Town", and a depot abroad as its own town. */
 function place(raw: string): string {
   const [name = '', town = '', ...rest] = raw.split('|').map(part => clean(part, 200));
   if (rest.length) return '';
+  const abroad = DEPOT_ABROAD.exec(name);
+  if (abroad) return `${abroad[1]} ${abroad[2]}, ${abroad[3]}`;
   return name && town && name !== town ? `${name}, ${town}` : name || town;
 }
 

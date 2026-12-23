@@ -83,6 +83,9 @@ Tracked through the lookup its tracking page makes.
   reply's US places keep when they all keep one: an import clearance after a landing in
   California comes after the landing, not before it on China's clock. Full-width commas in a
   place ("TOWN，ST，POSTCODE") read as commas.
+- A partner's row can carry JCEX's own Shanghai office (`SH, CN`) while its words begin with another
+  town ("深圳市 , 邮件离开…"): it is shown at that town. "Departure station" and "Port of destination"
+  name no place and are left out.
 - A US delivering partner can write all its rows on one clock, which JCEX gives every one of
   them, from Nevada to New Jersey. When some of those places keep that offset, the reply lists
   the rows newest first on it, and their places' own clocks would put a row after one listed

@@ -14,7 +14,7 @@ import { withoutGofoSupportLine } from '../gofo/support.js';
 import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
-import { jcexPlace, OFFSET_PLACE, shownPlace } from './place.js';
+import { jcexPlace, OFFSET_PLACE, readerPlace, shownPlace } from './place.js';
 import { isJcexGap, jcexEnglish, jcexStage } from './status.js';
 import { subStatusWords, withoutPartnerMark } from './wording.js';
 
@@ -194,7 +194,7 @@ function rowOf(row: unknown, index: number): Row | null {
   if (!home?.isValid || home.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) throw new SchemaError(PROVIDER, 'JCEX returned an invalid scan time');
   const location = unescapeHtmlQuotes(text(row, 'location', 200));
   const shown = shownPlace(location);
-  return { index, description, signer: signerOf(raw), location: jcexPlace(shown), shown, written: writtenPlace(location), country: text(row, 'countryCode', 8).toUpperCase(),
+  return { index, description, signer: signerOf(raw), location: jcexPlace(shown), shown: readerPlace(shown, description), written: writtenPlace(location), country: text(row, 'countryCode', 8).toUpperCase(),
     code: text(row, 'platformEventCode', 64), label: text(row, 'timeZone', 16), local, home: home.toMillis() };
 }
 

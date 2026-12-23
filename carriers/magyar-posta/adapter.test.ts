@@ -224,6 +224,13 @@ describe('Magyar Posta app reply', () => {
     expect(parseMagyarPostaApp({ data: [{ ...item, events: [...events, later] }] }, LETTER)!.events![0]).toMatchObject({ time: '2026-04-11T07:01:00Z' });
   });
 
+  it('places a scan at a depot abroad there, not in the Budapest listed beside it', () => {
+    const item = (appFixture('app-pickup').data as Record<string, unknown>[])[0]!;
+    const scan = (location: string) => parseMagyarPostaApp({ data: [{ ...item, events: [{ ...(item.events as object[]).at(-1)!, location }] }] }, LETTER)!.events![0]!.location;
+    expect(['Kraków-30001-PL|Budapest', 'Bad Tölz-83646-DE|Budapest', 'Budapest-1138-HU|Budapest', 'Dél-budapesti Depó|Budapest'].map(scan)).toEqual(
+      ['Kraków 30001, PL', 'Bad Tölz 83646, DE', 'Budapest-1138-HU, Budapest', 'Dél-budapesti Depó, Budapest']);
+  });
+
   it('holds back the planned leg of a dispatch from abroad until it is due, then keeps its instant', () => {
     const item = (appFixture('app-pickup').data as Record<string, unknown>[])[0]!;
     const events = item.events as Record<string, unknown>[];

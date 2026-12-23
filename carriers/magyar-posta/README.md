@@ -85,6 +85,8 @@ opening a browser.
   later without its place.
 - The app's scans carry UTC instants, which events keep in `time`. The tracker shows Budapest
   wall clocks without an offset; its events get `local_time` and the result `last_update_local`.
+- A partner's depot abroad stands as `Town-postcode-CC` beside the town "Budapest". Such a scan is placed
+  at the depot.
 - An item from abroad can list its next leg at the time it is planned, a day ahead. A row more
   than five minutes after the lookup, on Budapest time for the tracker, is held back until then.
 - The app's copies of the origin post's scans carry that post's instants to the minute. They stay:

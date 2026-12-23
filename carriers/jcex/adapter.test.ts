@@ -381,6 +381,17 @@ describe('JCEX HTTP adapter', () => {
     expect(descriptions).not.toContain('Synthetic reworded scan');
   });
 
+  it('shows a row at the town its words begin with, not at JCEX\'s own office, and none for a place that names none', () => {
+    const shown = (words: string, location: string) => parseJcex(changed('relayed', (content) => {
+      const departure = content.trackDetails.find((row) => row.eventDetailEn === 'Port of departure - Departure')!;
+      content.trackDetails.push({ ...departure, eventDetailEn: words, eventDetailCn: words, location });
+    }), RELAYED, Date.parse('2026-10-01T00:00:00Z')).events!.find((event) => event.description === words)?.location;
+    expect(shown('深圳市 , 邮件离开【示例营业部】,正在发往【示例中心】', 'SH, CN')).toBe('深圳市');
+    expect(shown('深圳市, 邮件离开处理中心【深圳市】', 'SHEN ZHEN')).toBe('SHEN ZHEN');
+    expect(shown('Example step', 'SH, CN')).toBe('SH, CN');
+    for (const none of ['Departure station', 'Port of destination']) expect(shown('Example step', none)).toBeUndefined();
+  });
+
   it('reads a receipt at a transit point as the acceptance when no scan moved the parcel before it', () => {
     const result = parseJcex(changed('relayed', (content) => {
       const departure = content.trackDetails.find((row) => row.eventDetailEn === 'Port of departure - Departure')!;
