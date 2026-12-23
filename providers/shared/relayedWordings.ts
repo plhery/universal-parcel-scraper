@@ -16,6 +16,8 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['registered', /^the shipment will be forwarded to hermes\. more information will follow as soon as we receive the shipment$/],
   // A courier on its way to the sender, before it has the parcel.
   ['registered', /^out for collection$/],
+  // BUFFALO's row between the order and its shipping: the sender puts the order's details right.
+  ['registered', /^client correct the information$/],
   // Royal Mail's collection booked for an item, spelt as Royal Mail writes it.
   ['registered', /^collection request succ?ess?fully booked for item$/],
   // Joom Logistics' warehouse in China checking an order in, then receiving it, as Joom's own map reads both.

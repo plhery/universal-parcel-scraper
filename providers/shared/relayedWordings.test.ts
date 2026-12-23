@@ -7,6 +7,7 @@ import { classifyEvent } from './result.js';
 describe('whole sentences providers relay', () => {
   it.each([
     ['Order Pre-Alerted', 'registered'],
+    ['Client Correct the Information', 'registered'],
     ['It’s booked', 'registered'],
     ['Shipment Created (Shipment Created at PostNet - Sample Park)', 'registered'],
     ['The posting of the item was announced to Deutsche Post by the customer on 07.12.2026.', 'registered'],

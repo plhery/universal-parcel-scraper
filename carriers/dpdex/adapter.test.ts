@@ -117,6 +117,8 @@ describe('DpdEx tracking lookup', () => {
       .toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(dpdexStage('Out for delivery')).toMatchObject({ stage: 'out_for_delivery' });
     expect(dpdexStage('仓库作业')).toBeNull();
+    expect(dpdexStage('起运港已收货，预计<2026-04-01 09:15:00>起飞，预计<2026-04-01 14:40:00>到达【】')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(statusMap.stage(null, '起运港已收货，预计<2026-04-01 09:15:00>起飞，航班取消')).toBeUndefined();
     expect(statusMap.stage('HBQF', 'Flight departure')).toBe('in_transit');
   });
 });

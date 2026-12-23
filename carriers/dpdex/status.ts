@@ -15,9 +15,18 @@ const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entr
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !entry.code && entry.wording && entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
 
+// The airport of departure has the cargo: the row gives the flight's planned departure and arrival, new on every flight.
+const AT_DEPARTURE_AIRPORT = /^起运港已收货，预计[<>\d :-]{1,24}起飞，预计[<>\d :-]{1,24}到达(?:【[^】]{0,60}】)?$/u;
+
+/** The stage the map holds for a scan, by its code, else by its wording. */
+function mappedStage(code: string | null, wording: string): Stage | undefined {
+  const worded = normalizeStatusWording(wording);
+  return (code ? CODES.get(code) : undefined) ?? WORDINGS.get(worded) ?? (AT_DEPARTURE_AIRPORT.test(worded) ? 'in_transit' : undefined);
+}
+
 /** A scan's stage: its code, else its wording in the map, else the shared wording rules, else nothing. */
 export function dpdexStage(wording: string, code = ''): ClassifiedWording | null {
-  const mapped = (code ? CODES.get(code) : undefined) ?? WORDINGS.get(normalizeStatusWording(wording));
+  const mapped = mappedStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
@@ -25,6 +34,6 @@ export function dpdexStage(wording: string, code = ''): ClassifiedWording | null
 
 /** What the map says about a scan, by its code, else by its wording. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? CODES.get(code) : undefined) ?? WORDINGS.get(normalizeStatusWording(wording)),
+  stage: mappedStage,
   gaps: [],
 };
