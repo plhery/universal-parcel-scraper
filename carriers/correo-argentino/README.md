@@ -18,8 +18,9 @@ No account, key, cookie, CAPTCHA token or browser is needed; the forms' CAPTCHA 
 the page's script. A lookup that fails to reach the site is tried once more within the budget.
 
 The reply must name the whole requested number, except the e-commerce form's, which names the item
-by the code on its label and must give a valid one ending `AR`. Each history needs its known columns
-and the movement count printed under it. "No se encontraron resultados", alone, is the only missing item.
+by the code on its label and must give a valid one ending `AR`. A name whose serial lacks its leading
+zeros is read with them. Each history needs its known columns and the movement count printed under
+it. "No se encontraron resultados", alone, is the only missing item.
 The form's other notice and the PHP warnings the lookup prints when its backend fails are
 inconclusive. The site's firewall page, even with HTTP 200, and HTTP 403 are challenges; other HTTP
 errors and malformed replies keep their own failure kinds. Recognition uses the same lookup.

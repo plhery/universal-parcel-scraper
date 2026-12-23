@@ -167,6 +167,15 @@ describe('Correo Argentino tracking adapter', () => {
     expect(rows(parseCorreoArgentino(tie, DELIVERED)).slice(0, 2).map(row => row[1])).toEqual(['INTENTO DE ENTREGA: ENTREGADO', 'EN PODER DEL CARTERO']);
   });
 
+  it('takes a serial named without its leading zeros for the whole one, and no other serial', () => {
+    const named = (badge: string) => page('delivered').replace('CP-000000014-AR', badge);
+    expect(rows(parseCorreoArgentino(named('CP-14-AR'), DELIVERED))).toEqual(rows(parseCorreoArgentino(page('delivered'), DELIVERED)));
+    expect(parseCorreoArgentino(page('shop').replace('HC-000000045-AR', 'HC-45-AR'), SHOP)).toMatchObject({ current_stage: 'delivered' });
+    for (const badge of ['CP-140-AR', 'SP-14-AR', 'CP--AR', 'CP-14-US']) {
+      expect(failure(() => parseCorreoArgentino(named(badge), DELIVERED)), badge).toMatchObject({ kind: 'indeterminate' });
+    }
+  });
+
   it('reads only the tracker’s own notice as a missing item, on either form', async () => {
     const fetcher = site();
     await expect(carrier(fetcher).track({ number: ABSENT })).rejects.toMatchObject({ kind: 'not_found' });

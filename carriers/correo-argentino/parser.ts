@@ -63,6 +63,11 @@ export function correoArgentinoLookupFields(number: string): URLSearchParams {
   return new URLSearchParams({ action: 'oidn', id: number });
 }
 
+/** The item a reply names. A serial written without its leading zeros, "HE-1234567-AR", is the whole one. */
+function namedItem(text: string): string {
+  return normalizeTrackingNumber(text).replace(/^([A-Z]{2})(\d{1,8})AR$/, (_, service: string, serial: string) => `${service}${serial.padStart(9, '0')}AR`);
+}
+
 /** Whether a reply is a firewall's or bot check's page instead of the tracker's. */
 export function isCorreoArgentinoBlockPage(html: string): boolean {
   return BLOCKED.test(html.slice(0, 64_000));
@@ -168,7 +173,7 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
 
   const piece = $('p').filter((_, node) => PIECE.test(clean($(node).text(), 200))).first().find('.badge');
   if (piece.length !== 1) throw new SchemaError(PROVIDER, 'Correo Argentino returned a history without its number');
-  const named = normalizeTrackingNumber(clean(piece.text(), 64));
+  const named = namedItem(clean(piece.text(), 64));
   // The e-commerce form's reply names the item by the code on its label, not by the shop's reference.
   const shop = SHOP_REFERENCE.test(number);
   if (shop ? !(isValidS10TrackingNumber(named) && DOMESTIC_ITEM.test(named)) : named !== number) {
