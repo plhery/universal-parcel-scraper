@@ -1,9 +1,9 @@
 {
   "carrier": "wochi-international",
   "entries": [
-    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The warehouse's receipt; the receiving point is where the shipper hands the parcel over, not the recipient's."},
-    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The warehouse's departure, the day after its receipt."},
-    {"wording": "国内清关完成", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The export clearance in China done, days before the flight: the parcel is not held."},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The warehouse's receipt; the receiving point is where the shipper hands the parcel over, not the recipient's.", "template": "received_by_carrier"},
+    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The warehouse's departure, the day after its receipt.", "template": "departed_facility"},
+    {"wording": "国内清关完成", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The export clearance in China done, days before the flight: the parcel is not held.", "template": "export_customs_cleared"},
     {"wording": "航班配载中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The parcel being loaded for its flight, days before the take-off."},
     {"wording": "预计…航班", "language": "zh", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight booked for the parcel, naming its month and day (\"预计1.15航班\"), read as an ellipsis, before it flies: a forecast, not a movement, so the parcel keeps the stage of the scan before it."},
     {"wording": "航班已起飞/The flight has taken off", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight leaving China, on the day it was booked for."},

@@ -80,7 +80,8 @@
       "english": "Clearing customs",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "In customs."
+      "note": "In customs.",
+      "template": "in_customs"
     },
     {
       "code": "清关放行",

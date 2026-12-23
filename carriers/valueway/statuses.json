@@ -89,7 +89,8 @@
       "language": "zh",
       "english": "Arrived at the facility in brackets",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "快件交给，正在派送途中",

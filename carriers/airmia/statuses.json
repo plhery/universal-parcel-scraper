@@ -1,11 +1,11 @@
 {
   "carrier": "airmia",
   "entries": [
-    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The shipment's data, written with the English row below, before the warehouse has the parcel."},
+    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The shipment's data, written with the English row below, before the warehouse has the parcel.", "template": "shipment_info_received"},
     {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "Parcel received at Shenzhen Sorting Centre", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The first scan of the parcel itself."},
-    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The warehouse's receipt; the receiving point is where the shipper hands the parcel over, not the recipient's."},
-    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The warehouse's departure."},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The warehouse's receipt; the receiving point is where the shipper hands the parcel over, not the recipient's.", "template": "received_by_carrier"},
+    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The warehouse's departure.", "template": "departed_facility"},
     {"wording": "Parcel processed at Shenzhen Sorting Centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "Parcel departure in Shenzhen Sorting Centre", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "Linehaul Agent, Parcel departure in Transit Facility, Parcel Departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},

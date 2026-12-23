@@ -31,7 +31,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "A scan of the Chinese courier that delivers the parcel, copied into OMG's timeline."
+      "note": "A scan of the Chinese courier that delivers the parcel, copied into OMG's timeline.",
+      "template": "on_the_way"
     },
     {
       "code": "CUSTOMS_CLEARANCE",
@@ -47,7 +48,8 @@
       "language": "zh",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Customs clearance in progress."
+      "note": "Customs clearance in progress.",
+      "template": "in_customs"
     },
     {
       "code": "CUSTOMS_CLEARANCE",
@@ -71,7 +73,8 @@
       "language": "zh",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "The Chinese courier's delivery round, or its drop at a parcel station, which OMG labels the same way."
+      "note": "The Chinese courier's delivery round, or its drop at a parcel station, which OMG labels the same way.",
+      "template": "out_for_delivery"
     },
     {
       "code": "DELIVERED",
@@ -79,7 +82,8 @@
       "language": "zh",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Signed for or collected."
+      "note": "Signed for or collected.",
+      "template": "delivered"
     }
   ]
 }

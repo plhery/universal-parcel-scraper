@@ -288,7 +288,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "SpeedPAK's own label (eventDescCn), also beside a last-mile carrier's wording."
+      "note": "SpeedPAK's own label (eventDescCn), also beside a last-mile carrier's wording.",
+      "template": "flight_departed"
     },
     {
       "wording": "航班到达",
@@ -323,7 +324,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "SpeedPAK's own label (eventDescCn), also beside a last-mile carrier's wording."
+      "note": "SpeedPAK's own label (eventDescCn), also beside a last-mile carrier's wording.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "到达站点",
@@ -409,7 +411,8 @@
       "language": "zh",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The label beside DHL Express's scans (eventDescCn) on the parcels DHL carries all the way."
+      "note": "The label beside DHL Express's scans (eventDescCn) on the parcels DHL carries all the way.",
+      "template": "picked_up"
     },
     {
       "wording": "尾程供应商信息",

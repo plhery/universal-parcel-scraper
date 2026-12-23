@@ -1,7 +1,7 @@
 {
   "carrier": "brics56",
   "entries": [
-    {"wording": "已签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "A summary status the tracking page's script marks as delivered."},
+    {"wording": "已签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "A summary status the tracking page's script marks as delivered.", "template": "delivered"},
     {"wording": "Entregue", "stage": "delivered", "language": "pt", "confirmedBy": "bundle", "note": "A summary status the tracking page's script marks as delivered."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "A summary status the tracking page's script marks as delivered."}
   ]

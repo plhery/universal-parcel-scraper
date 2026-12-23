@@ -8,7 +8,8 @@
       "english": "Order placed",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The order is in HJWL's system; the parcel is not with it yet. The sample's message repeats the clock before 快递已下单."
+      "note": "The order is in HJWL's system; the parcel is not with it yet. The sample's message repeats the clock before 快递已下单.",
+      "template": "shipment_info_received"
     },
     {
       "code": "已揽收",
@@ -17,7 +18,8 @@
       "english": "Collected",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "A courier collects the parcel from the sender."
+      "note": "A courier collects the parcel from the sender.",
+      "template": "received_by_carrier"
     },
     {
       "code": "已发货",
@@ -43,7 +45,8 @@
       "language": "zh",
       "english": "Signed for",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     }
   ]
 }

@@ -17,7 +17,8 @@
       "language": "zh",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",
-      "note": "Collected in the tracking page's labels: the courier picked the item up."
+      "note": "Collected in the tracking page's labels: the courier picked the item up.",
+      "template": "received_by_carrier"
     },
     {
       "code": "2",

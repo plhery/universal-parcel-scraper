@@ -27,7 +27,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Signed for; the parser drops the signer the row names and the courtesy line after it."
+      "note": "Signed for; the parser drops the signer the row names and the courtesy line after it.",
+      "template": "delivered"
     }
   ]
 }

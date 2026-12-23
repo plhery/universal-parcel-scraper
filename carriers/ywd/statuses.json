@@ -23,7 +23,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The parcel leaves YWD's site."
+      "note": "The parcel leaves YWD's site.",
+      "template": "departed_facility"
     },
     {
       "wording": "Parcel Infomation Received",

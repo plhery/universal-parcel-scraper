@@ -71,7 +71,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "The destination branch sent the freight on to the delivering station; the adapter leaves the stations' phones out."
+      "note": "The destination branch sent the freight on to the delivering station; the adapter leaves the stations' phones out.",
+      "template": "on_the_way"
     },
     {
       "code": "签收",

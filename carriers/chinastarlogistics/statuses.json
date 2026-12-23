@@ -71,7 +71,8 @@
       "english": "Out for delivery",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "Given half an hour before 运抵 and the signature on the same day in the destination district."
+      "note": "Given half an hour before 运抵 and the signature on the same day in the destination district.",
+      "template": "out_for_delivery"
     },
     {
       "code": "100",

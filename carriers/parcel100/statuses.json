@@ -95,7 +95,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Cleared by customs."
+      "note": "Cleared by customs.",
+      "template": "import_customs_cleared"
     },
     {
       "code": "80",
@@ -111,7 +112,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Signed for. Parcel100 may close the parcel weeks after the courier's own delivery row."
+      "note": "Signed for. Parcel100 may close the parcel weeks after the courier's own delivery row.",
+      "template": "delivered"
     }
   ]
 }

@@ -13,7 +13,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Loaded on the line truck in the city the row starts with."
+      "note": "Loaded on the line truck in the city the row starts with.",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "在途中",
@@ -34,7 +35,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Signed for at delivery; the page names the signer after it, which the reader drops."
+      "note": "Signed for at delivery; the page names the signer after it, which the reader drops.",
+      "template": "delivered"
     }
   ]
 }

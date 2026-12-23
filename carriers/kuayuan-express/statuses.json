@@ -7,7 +7,7 @@
     {"code": "ECYDG", "wording": "Arrived at port", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "JH", "wording": "Submitted to the airline", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "ND", "wording": "中国邮政已收取邮件", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The scans of the line Kuayuan hands the parcel to, in its own words. The page names ND 运输途中 (in transit)."},
-    {"code": "CC", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The home page's status name for CC."},
+    {"code": "CC", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The home page's status name for CC.", "template": "delivered"},
     {"code": "CF", "wording": "妥投失败", "stage": "failed_attempt", "language": "zh", "confirmedBy": "bundle", "note": "The home page's status name for CF."},
     {"code": "UE", "wording": "已退件", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The home page's status name for UE."}
   ]

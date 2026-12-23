@@ -66,7 +66,8 @@
       "english": "Customs clearance completed",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Customs released the parcel; SF Express takes it next."
+      "note": "Customs released the parcel; SF Express takes it next.",
+      "template": "import_customs_cleared"
     },
     {
       "code": null,
@@ -100,7 +101,8 @@
       "language": "zh",
       "english": "The parcel arrived at …",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": null,

@@ -31,7 +31,8 @@
       "language": "zh",
       "english": "Released by export customs",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "export_customs_cleared"
     },
     {
       "code": "运输中",
@@ -39,7 +40,8 @@
       "language": "zh",
       "english": "In transit",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "code": "预计清关",

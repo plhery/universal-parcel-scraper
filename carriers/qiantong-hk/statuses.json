@@ -87,7 +87,8 @@
       "stage": "customs",
       "language": "zh",
       "confirmedBy": "bundle",
-      "note": "Customs Clearance in the page's English."
+      "note": "Customs Clearance in the page's English.",
+      "template": "in_customs"
     },
     {
       "code": "12",

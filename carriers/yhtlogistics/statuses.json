@@ -7,7 +7,8 @@
       "english": "Picked up",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The firm's own row, at its office in China."
+      "note": "The firm's own row, at its office in China.",
+      "template": "picked_up"
     },
     {
       "wording": "DHL已取件",
@@ -29,7 +30,8 @@
       "language": "zh",
       "english": "Clearance processing",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "wording": "海关已放行",

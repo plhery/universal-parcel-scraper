@@ -7,7 +7,8 @@
       "stage": "accepted",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "The origin branch took the parcel in."
+      "note": "The origin branch took the parcel in.",
+      "template": "received_by_carrier"
     },
     {
       "code": "已发件",

@@ -11,7 +11,7 @@
     {"code": "DD", "wording": "mail item available for collection at post office", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "TT", "wording": "(return) returned to sender", "stage": "returned", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24"},
     {"code": "AF", "wording": "已上网", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The track query page's status name for AF: in the network."},
-    {"code": "CC", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The track query page's status name for CC."},
+    {"code": "CC", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The track query page's status name for CC.", "template": "delivered"},
     {"code": "CF", "wording": "妥投失败", "stage": "failed_attempt", "language": "zh", "confirmedBy": "bundle", "note": "The track query page's status name for CF."},
     {"code": "UE", "wording": "已退件", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The track query page's status name for UE."}
   ]

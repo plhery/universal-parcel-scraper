@@ -63,7 +63,8 @@
       "wording": "快件到达 【…】",
       "language": "zh",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "快件途经…",

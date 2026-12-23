@@ -125,7 +125,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "ZTO's row: signed for, here with the pickup code; the phones after it are left out."
+      "note": "ZTO's row: signed for, here with the pickup code; the phones after it are left out.",
+      "template": "delivered"
     },
     {
       "wording": "快件已在[…]，签收",

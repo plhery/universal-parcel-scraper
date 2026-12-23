@@ -6,7 +6,7 @@
     {"code": "已完成拣货", "wording": "您的商品已完成拣货", "english": "The goods are picked at the warehouse.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The warehouse picked the goods for dispatch."},
     {"code": "门店已发货", "wording": "门店已发货", "english": "The store shipped the order.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "A store handed the order over."},
     {"code": "已揽收", "wording": "包裹已揽收", "english": "Parcel collected.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The courier took the parcel in."},
-    {"code": "已到达", "wording": "您的快件已到达【…】", "english": "Arrived at a centre.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at a logistics, city or business centre."},
+    {"code": "已到达", "wording": "您的快件已到达【…】", "english": "Arrived at a centre.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at a logistics, city or business centre.", "template": "arrived_facility"},
     {"code": "发出", "wording": "【…】已发出，下一站【…】", "english": "Left a centre for the next one.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Also worded 您的商品已从【…】发出，下一站【…】; the next stop is sometimes left blank."},
     {"code": "待快递员提货配送", "wording": "订单待快递员提货配送，请您耐心等待保持电话通畅，快递员【…】", "english": "Handed to the delivering courier.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The delivering courier takes the parcel out; the adapter leaves the courier and phone out."},
     {"code": "改期", "wording": "派送已改期，下次送货时间…，如有疑问请联系在线客服", "english": "Delivery moved to a later day.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "States the next delivery day."},

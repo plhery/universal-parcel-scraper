@@ -73,7 +73,8 @@
       "english": "Signed for",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "The adapter leaves out who signed, the pickup point, the courier and the mobile."
+      "note": "The adapter leaves out who signed, the pickup point, the courier and the mobile.",
+      "template": "delivered"
     }
   ]
 }

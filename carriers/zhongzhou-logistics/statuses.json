@@ -2,9 +2,9 @@
   "carrier": "zhongzhou-logistics",
   "entries": [
     {"wording": "Your package is being prepared by the sender and will be handed over to us soon", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "GOFO's label row, copied once on Beijing's clock and once on GOFO's: the sender still has the parcel."},
-    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Electronic information about the goods has been received", "stage": "registered", "confirmedBy": "live", "note": "The platform's order row; the tracker writes the English row beside it at the same clock."},
-    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "note": "The platform's first scan at the forwarder, shown in the English the platform's other tenants give it."},
-    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "english": "Goods leave the operation center", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Electronic information about the goods has been received", "stage": "registered", "confirmedBy": "live", "note": "The platform's order row; the tracker writes the English row beside it at the same clock.", "template": "shipment_info_received"},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "note": "The platform's first scan at the forwarder, shown in the English the platform's other tenants give it.", "template": "received_by_carrier"},
+    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "english": "Goods leave the operation center", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"wording": "Goods arrive at the receiving point at the Shenzhen warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The line's warehouse in Shenzhen taking the parcel in."},
     {"wording": "The goods have been dispatched from the Shenzhen warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Domestic customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "China's export clearance done, before the flight: the parcel is not held."},

@@ -5,7 +5,8 @@
       "wording": "已揽收",
       "stage": "accepted",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "received_by_carrier"
     },
     {
       "wording": "分拣中心",

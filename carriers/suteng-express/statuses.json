@@ -23,7 +23,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Reached a hub or the delivering branch."
+      "note": "Reached a hub or the delivering branch.",
+      "template": "arrived_facility"
     },
     {
       "code": "二次分拣",

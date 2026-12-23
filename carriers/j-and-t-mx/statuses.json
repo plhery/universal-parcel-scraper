@@ -12,7 +12,7 @@
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "\"Entregado\" in an English reply: the delivery, after the round."},
     {"wording": "Unusual package", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "\"Paquete con problema\" in an English reply: the parcel is held until the problem is settled."},
     {"wording": "已揽件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "picked_up", "note": "\"Recolectado\" in a Chinese reply: the collection."},
-    {"wording": "运送中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "\"En tránsito\" in a Chinese reply, repeated scan after scan."},
+    {"wording": "运送中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "\"En tránsito\" in a Chinese reply, repeated scan after scan.", "template": "on_the_way"},
     {"wording": "派件中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "\"En ruta de entrega\" in a Chinese reply: the round, with the courier in the sentence after it."}
   ]
 }

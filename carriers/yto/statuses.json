@@ -8,7 +8,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
       "note": "Relayed by ParcelsApp; stored as \"Picked up\".",
-      "code": "310"
+      "code": "310",
+      "template": "picked_up"
     },
     {
       "wording": "业务员收件",
@@ -17,7 +18,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
       "note": "The courier's own pickup, under the same code as the pickup scan; stored as \"Picked up\".",
-      "code": "310"
+      "code": "310",
+      "template": "picked_up"
     },
     {
       "wording": "Pickup scan",
@@ -34,7 +36,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
       "note": "Relayed by ParcelsApp; stored as \"Loaded for transport\".",
-      "code": "131"
+      "code": "131",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Load scan into vehicle",
@@ -179,7 +182,8 @@
       "language": "zh",
       "stage": "accepted",
       "confirmedBy": "documentation",
-      "note": "Exact code mapping in the official domestic website tracking client."
+      "note": "Exact code mapping in the official domestic website tracking client.",
+      "template": "picked_up"
     },
     {
       "wording": "运输中",
@@ -187,7 +191,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "documentation",
-      "note": "Exact code mapping in the official domestic website tracking client."
+      "note": "Exact code mapping in the official domestic website tracking client.",
+      "template": "on_the_way"
     },
     {
       "wording": "运输中",
@@ -195,7 +200,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "documentation",
-      "note": "Exact code mapping in the official domestic website tracking client."
+      "note": "Exact code mapping in the official domestic website tracking client.",
+      "template": "on_the_way"
     },
     {
       "wording": "运输中",
@@ -203,7 +209,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "documentation",
-      "note": "Exact code mapping in the official domestic website tracking client."
+      "note": "Exact code mapping in the official domestic website tracking client.",
+      "template": "on_the_way"
     },
     {
       "wording": "派件中",
@@ -211,7 +218,8 @@
       "language": "zh",
       "stage": "out_for_delivery",
       "confirmedBy": "documentation",
-      "note": "Exact code mapping in the official domestic website tracking client."
+      "note": "Exact code mapping in the official domestic website tracking client.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "派件中",
@@ -219,7 +227,8 @@
       "language": "zh",
       "stage": "out_for_delivery",
       "confirmedBy": "documentation",
-      "note": "Exact code mapping in the official domestic website tracking client."
+      "note": "Exact code mapping in the official domestic website tracking client.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "已揽收",
@@ -228,7 +237,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
       "note": "An overseas centre's pickup on a YTO Global waybill, sent without a label and written after the centre's name; stored as \"Picked up\".",
-      "code": "PU_PICKUP_SUCCESS"
+      "code": "PU_PICKUP_SUCCESS",
+      "template": "received_by_carrier"
     },
     {
       "wording": "已收入",
@@ -246,7 +256,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
       "note": "An overseas centre sending a YTO Global waybill out for delivery, sent without a label and written after the centre's name; stored as \"Out for delivery\".",
-      "code": "SENT_SCAN"
+      "code": "SENT_SCAN",
+      "template": "out_for_delivery"
     },
     {
       "wording": "签收成功",
@@ -255,7 +266,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
       "note": "An overseas centre's delivery of a YTO Global waybill, sent without a label under a code numbered after its word and written after the centre's name; stored as \"Delivered\".",
-      "code": "SIGN_01"
+      "code": "SIGN_01",
+      "template": "delivered"
     },
     {
       "wording": "已建包",
@@ -273,7 +285,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "The same centre loading the bag onto a vehicle, a day later; stored under its label.",
-      "code": "DDS"
+      "code": "DDS",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "已发出",

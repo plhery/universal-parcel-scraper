@@ -16,6 +16,8 @@
  * its language or the stage, stays with the carriers that name one, unless two name the same template and
  * nine carriers in ten give its stage. So does a single word only one carrier's entry templates.
  *
+ * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them.
+ *
  * Results show a wording without what scanWords takes out of it, such as the sentence that announces a link or the Chinese
  * beside its English, so a wording is keyed as the carrier gives it and as results show it.
  * `--check` fails when the committed file is stale.
@@ -45,6 +47,11 @@ const patternOf = (wording) => normalize(wording).split(placeholder)
 const shared = (wording) => normalize(wording).replace(/[\s.!。]+$/u, '');
 
 const han = /\p{Script=Han}/u;
+/** The same as `wordingWithoutNames` in core/status/templates.ts, of an entry whose only placeholders are the offices it names. */
+const withoutNames = (wording) => {
+  const bare = shared(wording.replace(/【\s*(?:<[^<>]+>|…)\s*】|…/gu, ''));
+  return !placeholder.test(bare) && (bare.match(/\p{Script=Han}/gu)?.length ?? 0) >= 4 ? bare : undefined;
+};
 const lastPlace = /\[(<[^>]+>)\]$/;
 /**
  * A wording in its language as the carrier gives it, then as results show it beside its stage and its place where that
@@ -93,8 +100,9 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   const { entries } = read(file);
   entries.forEach((entry, at) => {
     for (const [wording, language] of [[entry.wording, entry.language], [entry.english, 'en']]) {
-      if (!wording || placeholder.test(wording)) continue;
-      for (const [key, spoken] of new Map(given(wording, language, entry.stage).map(([words, spoken]) => [shared(words), spoken]))) {
+      const bare = wording && placeholder.test(wording) ? withoutNames(wording) : undefined;
+      if (!wording || (placeholder.test(wording) && !bare)) continue;
+      for (const [key, spoken] of bare ? [[bare, language]] : new Map(given(wording, language, entry.stage).map(([words, spoken]) => [shared(words), spoken]))) {
         const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };
         if (entry.template) {
           use.keys.add(JSON.stringify([entry.template, spoken]));
@@ -125,7 +133,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
           if (placeholder.test(wording)) add(patterns, patternOf(wording), [entry.template, language], at);
           else add(wordings, normalize(wording), [entry.template, language], at);
         }
-      } else if (!ownCode) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
+      } else if (!ownCode && !withoutNames(entry.wording)) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
     } else {
       const inEnglish = entry.english ? given(entry.english, 'en', entry.stage) : [];
       for (const [wording, language] of [...given(entry.wording, entry.language, entry.stage), ...inEnglish]) add(wordings, normalize(wording), [entry.template, language], at);

@@ -34,7 +34,7 @@
     {"wording": "Sent to Export Customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Relayed from China Post."},
     {"wording": "出口海关/留存待验", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Held by export customs for inspection, relayed from China Post."},
     {"wording": "Item held by customs for documents /information", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Relayed from China Post."},
-    {"wording": "出口海关/放行", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by export customs, relayed from China Post."},
+    {"wording": "出口海关/放行", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by export customs, relayed from China Post.", "template": "export_customs_cleared"},
     {"wording": "Out of Export Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from China Post."},
     {"wording": "邮件正在派送中，请耐心等待", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "China Post's courier is out with the item, relayed. The courier's name and phone and the hotlines that follow are dropped."},
     {"wording": "您的邮件已代签收，成功退回至寄件人", "stage": "returned", "language": "zh", "confirmedBy": "live", "note": "China Post brought the item back to the sender, relayed. The signer and the phones that follow are dropped."},

@@ -74,7 +74,8 @@
       "wording": "快件到达 【…】",
       "language": "zh",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "我们正在为您的快件分配最合适的快递员，请您稍等",

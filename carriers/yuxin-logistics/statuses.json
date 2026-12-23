@@ -31,7 +31,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Signed for at the delivering branch; the order's status then reads 签收."
+      "note": "Signed for at the delivering branch; the order's status then reads 签收.",
+      "template": "delivered"
     }
   ]
 }

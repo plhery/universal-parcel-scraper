@@ -7,7 +7,8 @@
       "language": "zh",
       "english": "Picked up",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": null,
@@ -39,7 +40,8 @@
       "language": "zh",
       "english": "Signed for",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     }
   ]
 }

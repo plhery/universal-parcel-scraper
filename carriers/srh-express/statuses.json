@@ -26,7 +26,8 @@
       "english": "Signed for",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "The waybill's state in brackets beside its number, which the page shows with only the receipt scan below it."
+      "note": "The waybill's state in brackets beside its number, which the page shows with only the receipt scan below it.",
+      "template": "delivered"
     }
   ]
 }

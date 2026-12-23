@@ -4,7 +4,7 @@
     {"wording": "运输途中", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text."},
     {"wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text."},
     {"wording": "Em trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text."},
-    {"wording": "到达待取", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text."},
+    {"wording": "到达待取", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text.", "template": "ready_for_pickup"},
     {"wording": "Arrived but not claimed", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text."},
     {"wording": "Chegando para ser pego", "stage": "ready_for_pickup", "language": "pt", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text."},
     {"wording": "投递失败", "stage": "failed_attempt", "language": "zh", "confirmedBy": "portal", "note": "A status group label in the tracker's own script (anjuntrack.com), not an event text.", "template": "delivery_failed"},

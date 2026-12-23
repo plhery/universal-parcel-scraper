@@ -41,7 +41,8 @@
       "language": "zh",
       "english": "The flight took off",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "flight_departed"
     },
     {
       "code": null,
@@ -58,7 +59,8 @@
       "english": "Customs clearance in progress",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "The tracker writes the row's own clock after the text; the adapter drops it."
+      "note": "The tracker writes the row's own clock after the text; the adapter drops it.",
+      "template": "in_customs"
     },
     {
       "code": null,

@@ -855,8 +855,9 @@ A common scan can also name a template whose text every language the app shows h
 template and the language of the carrier's wording, so the app shows the template to a reader of
 another language and the carrier's own words to the rest. It looks at the entries of the carrier's
 `statuses.json` that name one, by provider code, wording and then the words around a place, and
-last at the wordings that name the same template with other carriers. The texts are in
-[data/scan-templates.json](data/scan-templates.json), which the apps bundle.
+last at the wordings that name the same template with other carriers, a Chinese one also without
+the offices it names in 【】. The texts are in [data/scan-templates.json](data/scan-templates.json),
+which the apps bundle.
 
 A carrier can declare a `statusMap` next to its map in `status.ts`: the stage its map gives
 one provider code and wording, and the codes and wordings it leaves without a stage on

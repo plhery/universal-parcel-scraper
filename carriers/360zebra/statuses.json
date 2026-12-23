@@ -7,7 +7,7 @@
     {"code": "管道已分配", "wording": "管道已分配", "english": "Line assigned.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The shipping line the parcel goes by."},
     {"code": "出库准备完成", "wording": "出库准备完成", "english": "Ready to leave the warehouse.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Packed for the line haul."},
     {"code": "清关袋已就绪", "wording": "清关袋已就绪", "english": "Customs bag ready.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Bagged for clearance at destination."},
-    {"code": "已出库", "wording": "已出库", "english": "Left the warehouse.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Under LAX, US."},
+    {"code": "已出库", "wording": "已出库", "english": "Left the warehouse.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Under LAX, US.", "template": "departed_facility"},
     {"code": "确认出运", "wording": "确认出运", "english": "Shipment confirmed.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Booked on the line haul."},
     {"code": "始发港出发", "wording": "始发港出发", "english": "Departed the port of origin.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left LAX."},
     {"code": "目的港到达", "wording": "目的港到达", "english": "Arrived at the port of destination.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Before clearance in China."},

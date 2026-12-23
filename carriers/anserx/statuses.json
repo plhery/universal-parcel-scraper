@@ -19,7 +19,7 @@
     {"code": "BTY_LASTMILE_TRANSIT", "wording": "Arrived at Facility transport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The delivery carrier's next facility, before the delivery round, on the line into Mexico."},
     {"code": "BTY_LASTMILE_DELIVERING", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The delivery round, on the line into Mexico."},
     {"code": "BTY_LASTMILE_DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivery, on the line into Mexico."},
-    {"code": "BTY_ORDER_CREATED", "wording": "订单信息已收到", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."},
+    {"code": "BTY_ORDER_CREATED", "wording": "订单信息已收到", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording.", "template": "shipment_info_received"},
     {"code": "BTY_WAREHOUSE_INBOUND", "wording": "分拣中心的入库货件", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."},
     {"code": "BTY_WAREHOUSE_OUTBOUND", "wording": "从分拣中心出发", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."},
     {"code": "BTY_LINE_HANDOVER", "wording": "移交给航空公司", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."},
@@ -30,6 +30,6 @@
     {"code": "BTY_LASTMILE_TRANSIT", "wording": "离开运输合作伙伴设施，等待物品", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."},
     {"code": "BTY_LASTMILE_TRANSIT", "wording": "到达邮局", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."},
     {"code": "BTY_LASTMILE_DELIVERING", "wording": "交货", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."},
-    {"code": "BTY_LASTMILE_DELIVERED", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording."}
+    {"code": "BTY_LASTMILE_DELIVERED", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in Chinese, beside the English wording.", "template": "delivered"}
   ]
 }

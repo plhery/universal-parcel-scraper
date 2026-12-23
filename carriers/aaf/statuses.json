@@ -1,7 +1,7 @@
 {
   "carrier": "aaf",
   "entries": [
-    {"code": "已下单", "wording": "已下单", "language": "zh", "english": "Order placed", "stage": "registered", "confirmedBy": "official-doc", "note": "The first step of every order in AAF's published track API example."},
+    {"code": "已下单", "wording": "已下单", "language": "zh", "english": "Order placed", "stage": "registered", "confirmedBy": "official-doc", "note": "The first step of every order in AAF's published track API example.", "template": "shipment_info_received"},
     {"code": "已经入仓", "wording": "您的订单已经入仓", "language": "zh", "english": "Your order has entered the warehouse", "stage": "accepted", "confirmedBy": "official-doc", "note": "AAF's warehouse in China has received the cargo."},
     {"code": "预配航班", "wording": "预配航班：{time}", "language": "zh", "english": "Flight booked", "stage": "accepted", "confirmedBy": "official-doc", "note": "A flight is booked for the cargo, still in the warehouse; the row states the expected take-off and landing."},
     {"code": "起飞", "wording": "您的订单已于{time}起飞。", "language": "zh", "english": "Your order took off", "stage": "in_transit", "confirmedBy": "official-doc", "note": "The flight carrying the cargo has left."},

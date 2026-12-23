@@ -240,7 +240,8 @@
       "wording": "报关已放行",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "export_customs_cleared"
     },
     {
       "code": "CtnStuffed",
@@ -441,7 +442,8 @@
       "wording": "派送中",
       "stage": "out_for_delivery",
       "language": "zh",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "out_for_delivery"
     },
     {
       "code": "Deliveried",
@@ -600,7 +602,8 @@
       "wording": "已送达",
       "stage": "delivered",
       "language": "zh",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "delivered"
     },
     {
       "code": "4",
@@ -629,7 +632,8 @@
       "wording": "派送中",
       "stage": "out_for_delivery",
       "language": "zh",
-      "confirmedBy": "bundle"
+      "confirmedBy": "bundle",
+      "template": "out_for_delivery"
     },
     {
       "code": "6",

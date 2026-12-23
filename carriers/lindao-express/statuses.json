@@ -7,7 +7,8 @@
       "stage": "accepted",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Taken in by Lindao in China."
+      "note": "Taken in by Lindao in China.",
+      "template": "received_by_carrier"
     },
     {
       "code": "抵达操作中心",

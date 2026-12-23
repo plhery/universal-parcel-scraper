@@ -106,7 +106,8 @@
       "language": "zh",
       "english": "Arrived at …",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": null,

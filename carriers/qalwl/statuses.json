@@ -55,7 +55,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Signed for at the destination."
+      "note": "Signed for at the destination.",
+      "template": "delivered"
     }
   ]
 }

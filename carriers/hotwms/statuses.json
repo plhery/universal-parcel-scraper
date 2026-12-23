@@ -37,7 +37,8 @@
       "language": "zh",
       "english": "Left the warehouse",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "航班已预定",
@@ -80,7 +81,8 @@
       "language": "zh",
       "english": "Clearing customs",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "wording": "根据海关政策查验征税",

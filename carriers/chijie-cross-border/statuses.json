@@ -8,7 +8,8 @@
       "language": "zh",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",
-      "note": "WAYBILL_STATUS_DELIVERED in the tracking page's result.js: a waybill, or a piece's row, in this state is shown as delivered (已送达, 已签收)."
+      "note": "WAYBILL_STATUS_DELIVERED in the tracking page's result.js: a waybill, or a piece's row, in this state is shown as delivered (已送达, 已签收).",
+      "template": "delivered"
     },
     {
       "code": "230",

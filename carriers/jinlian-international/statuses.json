@@ -3,10 +3,10 @@
   "entries": [
     {"code": "NOT_ONLINE", "wording": "未上网", "stage": "registered", "language": "zh", "confirmedBy": "bundle", "note": "A waybill's status, short form NO: the order is entered and no carrier has scanned it."},
     {"code": "ONLINE", "wording": "已上网", "stage": "accepted", "language": "zh", "confirmedBy": "bundle", "note": "A waybill's status, short form AF: the shipment has its first scan."},
-    {"code": "IN_TRANSIT", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "IN_TRANSIT", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "template": "on_the_way"},
     {"code": "TRANSIT", "wording": "转运中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "Short form NT."},
-    {"code": "CLEARED_CUSTOMS", "wording": "清关中", "stage": "customs", "language": "zh", "confirmedBy": "bundle"},
-    {"code": "DELIVERING", "wording": "派送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "CLEARED_CUSTOMS", "wording": "清关中", "stage": "customs", "language": "zh", "confirmedBy": "bundle", "template": "in_customs"},
+    {"code": "DELIVERING", "wording": "派送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "bundle", "template": "out_for_delivery"},
     {"code": "DELIVERY_ACCEPTED", "wording": "派送妥投", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "Short form CC."},
     {"code": "CUSTOMS_EXCEPTION", "wording": "清关异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Short form AC."},
     {"code": "DELIVERY_EXCEPTION", "wording": "派送异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Short form AD."},

@@ -14,8 +14,8 @@
     {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Internationaliy Package received at processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination's processing centre takes the cleared parcel; it was accepted long before."},
     {"wording": "Leave the email processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "邮件离开处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's departure from its processing centre, the Chinese of \"Leave the email processing center\", with the city after it in brackets, as Xinghe Freight's records on GZYL's tenant relay it."},
-    {"wording": "出口海关/放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's export clearance released, with the city after it in brackets: a routine step before the flight, not a hold."},
+    {"wording": "邮件离开处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's departure from its processing centre, the Chinese of \"Leave the email processing center\", with the city after it in brackets, as Xinghe Freight's records on GZYL's tenant relay it.", "template": "departed_sorting_center"},
+    {"wording": "出口海关/放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "China Post's export clearance released, with the city after it in brackets: a routine step before the flight, not a hold.", "template": "export_customs_cleared"},
     {"wording": "Arrive at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The shorter wording of \"Arrive at the international airport\", on Xinghe Freight's records."},
     {"wording": "启运", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The flight's departure, with the airport after it in brackets, on Xinghe Freight's records."},
     {"wording": "Los Angeles Processing Center has received it", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A processing centre in the United States takes the parcel on its way to the destination, with its city after the wording in brackets."},
@@ -23,6 +23,6 @@
     {"wording": "Leaving the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaves a town's sorting centre for its next stop. GZYL writes the town after the wording; it is read as the place."},
     {"wording": "Package is on the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "GZYL writes a town in the destination country after the wording; it is read as the place."},
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-21", "note": "The destination network's delivery. GZYL writes the town after the wording; it is read as the place.", "template": "delivered"},
-    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "prior-art", "note": "The platform writes this row itself for an order without scans, on its creation time."}
+    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "prior-art", "note": "The platform writes this row itself for an order without scans, on its creation time.", "template": "shipment_info_received"}
   ]
 }

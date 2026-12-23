@@ -1,7 +1,7 @@
 {
   "carrier": "yfhex",
   "entries": [
-    {"code": "已送达", "wording": "已送达", "english": "Delivered.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "FedEx's delivery, with its clock's offset."},
+    {"code": "已送达", "wording": "已送达", "english": "Delivered.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "FedEx's delivery, with its clock's offset.", "template": "delivered"},
     {"code": "派送成功", "wording": "派送成功", "english": "Delivered.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The delivery abroad as YFHEX's line system records it."},
     {"code": "已簽收", "wording": "已簽收", "english": "Signed for.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The Taiwanese courier's delivery on a Taiwan line."},
     {"code": "已签收", "wording": "您的快件已被【…】【签收】，…", "english": "Signed for.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's delivery, with who took the parcel and the courier."},
@@ -23,7 +23,7 @@
     {"code": "货件信息已发送给 FedEx", "wording": "货件信息已发送给 FedEx", "english": "Shipment information sent to FedEx.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "FedEx's label, made once YFHEX had the parcel."},
     {"code": "完成国际快递发货", "wording": "快件在【…】完成国际快递发货,中转单号:【…】", "english": "Handed to the international carrier, under its number.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "YFHEX's hand-over; the adapter reads the carrier and its number from the row's fields and leaves the number out of the wording."},
     {"code": "上网扫描", "wording": "上网扫描", "english": "Line partner's first scan.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Its line partner's first scan, in Hong Kong, after YFHEX's station sent the parcel on."},
-    {"code": "离开扫描", "wording": "离开扫描", "english": "Departure scan.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left YFHEX's Shenzhen station."},
+    {"code": "离开扫描", "wording": "离开扫描", "english": "Departure scan.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left YFHEX's Shenzhen station.", "template": "departed_facility"},
     {"code": "已打包", "wording": "已打包", "english": "Packed.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "At YFHEX's Shenzhen station."},
     {"code": "正发往", "wording": "快件在【…】正发往【…】", "english": "Sent on to the next facility.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "YFHEX's own network; the adapter leaves out the scanner's name."},
     {"code": "上一站是", "wording": "快件到达【…】上一站是【…】", "english": "Arrived from the previous facility.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "YFHEX's own network; the adapter leaves out the scanner's name."},
@@ -36,7 +36,7 @@
     {"code": "车辆已到达", "wording": "车辆已到达【…】", "english": "The truck arrived at the facility.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's network."},
     {"code": "已收件", "wording": "【…】的【…】已收件,扫描员是【…】", "english": "Collected by the station.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "YFHEX's station took the parcel in; the adapter leaves out the collector's and the scanner's names."},
     {"code": "已揽收", "wording": "快运【…】已揽收，…", "english": "Collected.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's collection, with the hotline that follows."},
-    {"code": "收货扫描", "wording": "收货扫描", "english": "Receiving scan.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "YFHEX's Shenzhen station took the parcel in."},
+    {"code": "收货扫描", "wording": "收货扫描", "english": "Receiving scan.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "YFHEX's Shenzhen station took the parcel in.", "template": "received_by_carrier"},
     {"code": "预报成功", "wording": "预报成功", "english": "Pre-advice received.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The shipper's order is in."}
   ]
 }

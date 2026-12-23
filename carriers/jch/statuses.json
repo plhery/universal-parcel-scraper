@@ -2,7 +2,7 @@
   "carrier": "jch",
   "entries": [
     {"wording": "Waybill Generated", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The order row, before the line has the parcel."},
-    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The platform's order row: the shipment's data received."},
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The platform's order row: the shipment's data received.", "template": "shipment_info_received"},
     {"wording": "Electronic notification of order creation received.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The line's order row: the shop's order data, before the line has the parcel."},
     {"wording": "Item has been collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The line's first scan of the parcel."},
     {"wording": "Item inbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The line's sorting centre in China."},

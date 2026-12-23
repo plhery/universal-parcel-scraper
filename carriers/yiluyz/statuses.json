@@ -41,7 +41,8 @@
       "stage": "customs",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Import clearance in China under way."
+      "note": "Import clearance in China under way.",
+      "template": "in_customs"
     },
     {
       "wording": "清关完毕，交付给国内快递派送中(如果查不到物流就是海关查验中,请继续等待)",

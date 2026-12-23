@@ -41,7 +41,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Export clearance finished."
+      "note": "Export clearance finished.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "离港",

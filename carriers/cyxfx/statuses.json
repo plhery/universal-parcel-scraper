@@ -98,7 +98,8 @@
       "english": "Signed for",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Label 国内签收. The courier in China delivered the parcel."
+      "note": "Label 国内签收. The courier in China delivered the parcel.",
+      "template": "delivered"
     }
   ]
 }

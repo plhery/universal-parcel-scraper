@@ -35,6 +35,16 @@ export function sharedWording(wording: string): string {
   return normalizeStatusWording(wording).replace(/[\s.!。]+$/u, '');
 }
 
+/**
+ * A Chinese wording without the offices it names in 【】, which the lines that copy China Post's scans fill in: "邮件到达处理中心【义乌】"
+ * is that scan at any of them, also after the same name and a comma. Undefined for a wording that names none, or says too little
+ * without them.
+ */
+export function wordingWithoutNames(wording: string): string | undefined {
+  const bare = sharedWording(wording.replace(/^([^,，【】]+)[,，]\s*(?=.*【\1】)/u, '').replace(/【[^【】]*】/gu, ''));
+  return bare !== sharedWording(wording) && (bare.match(/\p{Script=Han}/gu)?.length ?? 0) >= 4 ? bare : undefined;
+}
+
 const patterns = new Map<string, RegExp>();
 
 function matches(source: string, wording: string): boolean {
@@ -54,9 +64,11 @@ export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate
   const code = scan.providerCode ? String(scan.providerCode) : '';
   const wording = normalizeStatusWording(scan.description);
   const shared = sharedWording(scan.description);
+  const unnamed = wordingWithoutNames(scan.description);
   const found = (code && keys?.codes && Object.hasOwn(keys.codes, code) ? keys.codes[code] : undefined)
     ?? (wording && keys?.wordings && Object.hasOwn(keys.wordings, wording) ? keys.wordings[wording] : undefined)
     ?? Object.entries(keys?.patterns ?? {}).find(([source]) => matches(source, wording))?.[1]
-    ?? (shared && Object.hasOwn(SHARED_SCAN_TEMPLATES, shared) ? SHARED_SCAN_TEMPLATES[shared] : undefined);
+    ?? (shared && Object.hasOwn(SHARED_SCAN_TEMPLATES, shared) ? SHARED_SCAN_TEMPLATES[shared] : undefined)
+    ?? (unnamed && Object.hasOwn(SHARED_SCAN_TEMPLATES, unnamed) ? SHARED_SCAN_TEMPLATES[unnamed] : undefined);
   return found ? { id: found[0], language: found[1] } : undefined;
 }

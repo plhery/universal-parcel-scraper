@@ -48,7 +48,8 @@
       "language": "zh",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Delivered and signed for."
+      "note": "Delivered and signed for.",
+      "template": "delivered"
     }
   ]
 }

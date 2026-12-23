@@ -39,7 +39,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Signed for; the bracket names the signatory, which the adapter leaves out."
+      "note": "Signed for; the bracket names the signatory, which the adapter leaves out.",
+      "template": "delivered"
     }
   ]
 }

@@ -48,7 +48,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "The flight took off."
+      "note": "The flight took off.",
+      "template": "flight_departed"
     },
     {
       "wording": "航班到达中转城市",
@@ -83,7 +84,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Cleared by customs; the courier in China's own rows follow."
+      "note": "Cleared by customs; the courier in China's own rows follow.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "【…】 已揽收",

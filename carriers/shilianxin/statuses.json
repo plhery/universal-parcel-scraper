@@ -1,8 +1,8 @@
 {
   "carrier": "shilianxin",
   "entries": [
-    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Shipment information received", "stage": "registered", "confirmedBy": "live", "note": "The order's registration, before the warehouse has the parcel."},
-    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "note": "The Shenzhen warehouse's receipt."},
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Shipment information received", "stage": "registered", "confirmedBy": "live", "note": "The order's registration, before the warehouse has the parcel.", "template": "shipment_info_received"},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "note": "The Shenzhen warehouse's receipt.", "template": "received_by_carrier"},
     {"wording": "快件出库，货物到达配送中心", "language": "zh", "english": "Left the warehouse for the distribution centre", "stage": "in_transit", "confirmedBy": "live", "note": "In Shenzhen."},
     {"wording": "ITEMS IN THE CLASSIFICATION CENTER ENTERING THE STATION", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages, in Shenzhen."},
     {"wording": "ITEM OUTBOUND IN SORTING CENTER", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The English half of a row worded in both languages, in Shenzhen."},

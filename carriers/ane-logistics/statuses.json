@@ -6,70 +6,80 @@
       "wording": "已揽收",
       "stage": "accepted",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "received_by_carrier"
     },
     {
       "code": "DEPARTURE_S",
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "code": "UNLOAD_IN",
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "code": "UNLOAD_OUT",
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "code": "DEPARTURE_C",
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "code": "ARRIVAL_C",
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "code": "ARRIVAL_S",
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "code": "Depot_To_Vehicle",
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "code": "SENT_SCAN",
       "wording": "派送中",
       "stage": "out_for_delivery",
       "language": "zh",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "SIGN",
       "wording": "已签收",
       "stage": "delivered",
       "language": "zh",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     }
   ]
 }

@@ -1135,7 +1135,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it."
+      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "邮件离开【…】，正在发往【…】",
@@ -1143,7 +1144,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it."
+      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it.",
+      "template": "to_next_facility"
     },
     {
       "wording": "邮件到达【…】",
@@ -1151,7 +1153,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it."
+      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it.",
+      "template": "arrived_facility"
     },
     {
       "wording": "邮件离开【…】，正在发往下一站",
@@ -1159,7 +1162,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it."
+      "note": "China Post's domestic scan, which Yanwen relays in Chinese with the centre in 【】; read as China Post's map reads it.",
+      "template": "to_next_facility"
     },
     {
       "wording": "The parcel has been successfully picked up and is being prepared for transportation.",
@@ -1215,7 +1219,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
-      "note": "Export customs released the item, as China Post's map reads it."
+      "note": "Export customs released the item, as China Post's map reads it.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "【…】已出口直封",
@@ -2387,7 +2392,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "Import clearance under way, an hour after the trunk flight landed."
+      "note": "Import clearance under way, an hour after the trunk flight landed.",
+      "template": "in_customs"
     },
     {
       "wording": "【…】清关完成",
@@ -2395,7 +2401,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "The import clearance done, with the destination named first in 【】: the parcel goes on."
+      "note": "The import clearance done, with the destination named first in 【】: the parcel goes on.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "【…】派送到中心仓",

@@ -7,7 +7,8 @@
       "stage": "accepted",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Collected by the partner network's branch; the adapter leaves out the collector."
+      "note": "Collected by the partner network's branch; the adapter leaves out the collector.",
+      "template": "received_by_carrier"
     },
     {
       "code": "经转",

@@ -1,8 +1,8 @@
 {
   "carrier": "zto",
   "entries": [
-    {"code": "PACKED", "wording": "已取件", "language": "zh", "stage": "accepted", "confirmedBy": "bundle", "note": "The courier collecting the parcel, shown as \"Collected\"."},
-    {"code": "RECEIVED", "wording": "已收件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "The branch receiving the parcel, shown as \"Received\"."},
+    {"code": "PACKED", "wording": "已取件", "language": "zh", "stage": "accepted", "confirmedBy": "bundle", "note": "The courier collecting the parcel, shown as \"Collected\".", "template": "picked_up"},
+    {"code": "RECEIVED", "wording": "已收件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "The branch receiving the parcel, shown as \"Received\".", "template": "received_by_carrier"},
     {"code": "TRANSITING", "wording": "运输中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Shown as \"In transit\".", "template": "on_the_way"},
     {"code": "DISPATCHING", "wording": "派件中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Shown as \"Out for delivery\".", "template": "out_for_delivery"},
     {"code": "ARRIVED", "wording": "已代收", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "A collection point holding the parcel for the recipient, shown as \"Held at a collection point for the recipient\".", "template": "received_for_recipient"},

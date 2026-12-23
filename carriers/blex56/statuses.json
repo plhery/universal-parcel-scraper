@@ -55,7 +55,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "portal",
-      "note": "The pickup or delivery done (办理提货): the template names the signer between 由 and 签收, which the reader leaves out."
+      "note": "The pickup or delivery done (办理提货): the template names the signer between 由 and 签收, which the reader leaves out.",
+      "template": "delivered"
     },
     {
       "wording": "签收回单",

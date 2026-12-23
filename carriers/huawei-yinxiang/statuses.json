@@ -1,7 +1,7 @@
 {
   "carrier": "huawei-yinxiang",
   "entries": [
-    {"wording": "订单信息已收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "'Order information received': the order's data, before the line has the parcel."},
+    {"wording": "订单信息已收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "'Order information received': the order's data, before the line has the parcel.", "template": "shipment_info_received"},
     {"wording": "包裹已揽收，准备发往澳大利亚。 The package has been received and is ready to be sent to AU.", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The line collecting the parcel for Australia, in Chinese and English: the first scan with the parcel in hand."},
     {"wording": "进入分拨中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "'Entered the sorting centre', after the collection."},
     {"wording": "国内开始清关 Customs clearance started in China", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "China's export clearance before the flight: the parcel is not held for import."},

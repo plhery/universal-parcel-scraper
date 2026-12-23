@@ -11,7 +11,8 @@
       "wording": "投遞成功",
       "stage": "delivered",
       "language": "zh",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     },
     {
       "wording": "離開寄達國互換局",
@@ -23,7 +24,8 @@
       "wording": "到達寄達國互換局",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "郵袋接收",

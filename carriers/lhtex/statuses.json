@@ -5,25 +5,29 @@
       "wording": "已签收",
       "stage": "delivered",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "delivered"
     },
     {
       "wording": "派送中",
       "stage": "out_for_delivery",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "out_for_delivery"
     },
     {
       "wording": "运输中",
       "stage": "in_transit",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "wording": "已揽收",
       "stage": "accepted",
       "language": "zh",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "received_by_carrier"
     },
     {
       "wording": "已接单",

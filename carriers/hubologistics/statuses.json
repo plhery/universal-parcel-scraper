@@ -71,7 +71,8 @@
       "english": "Signed for",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Rows without a code are free text by HUBO's staff, often with dates, so the map reads the first of these phrases a text contains, in this order. A planned signature (预约…签收) does not contain it."
+      "note": "Rows without a code are free text by HUBO's staff, often with dates, so the map reads the first of these phrases a text contains, in this order. A planned signature (预约…签收) does not contain it.",
+      "template": "delivered"
     },
     {
       "code": null,
@@ -125,7 +126,8 @@
       "english": "Export customs released",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "China's customs released the export declaration: \"国内报关已放行，ETD：4.04  ETA：4.19。\", with the vessel."
+      "note": "China's customs released the export declaration: \"国内报关已放行，ETD：4.04  ETA：4.19。\", with the vessel.",
+      "template": "export_customs_cleared"
     },
     {
       "code": null,

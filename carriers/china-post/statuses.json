@@ -265,7 +265,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "on_the_way"
     },
     {
       "wording": "邮件在该国内转运中",
@@ -294,7 +295,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "派送中",
@@ -303,7 +305,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "已签收",
@@ -312,7 +315,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "delivered"
     },
     {
       "wording": "已退回",
@@ -377,7 +381,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "State label (stateDesc), also in the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label (stateDesc), also in the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "flight_departed"
     },
     {
       "wording": "已落地",
@@ -386,7 +391,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "State label (stateDesc), also in the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label (stateDesc), also in the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "flight_landed"
     },
     {
       "wording": "出口清关",
@@ -404,7 +410,8 @@
       "stage": "customs",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "import_customs_started"
     },
     {
       "wording": "预报关中",
@@ -422,7 +429,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "待取件",
@@ -459,7 +467,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-28",
-      "note": "State label of the web preview's newest scan on an item whose relayed feeds give its latest scans as failed deliveries (投递失败); consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label of the web preview's newest scan on an item whose relayed feeds give its latest scans as failed deliveries (投递失败); consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "delivery_failed"
     },
     {
       "wording": "邮件异常",

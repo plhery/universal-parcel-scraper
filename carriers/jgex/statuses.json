@@ -1,8 +1,8 @@
 {
   "carrier": "jgex",
   "entries": [
-    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Shipment information received", "stage": "registered", "confirmedBy": "live", "note": "The order's registration, before the warehouse has the parcel."},
-    {"code": "SHIPMENT", "wording": "离开收寄点", "language": "zh", "english": "Departed the collection point", "stage": "in_transit", "confirmedBy": "live", "note": "The Shanghai warehouse's departure."},
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Shipment information received", "stage": "registered", "confirmedBy": "live", "note": "The order's registration, before the warehouse has the parcel.", "template": "shipment_info_received"},
+    {"code": "SHIPMENT", "wording": "离开收寄点", "language": "zh", "english": "Departed the collection point", "stage": "in_transit", "confirmedBy": "live", "note": "The Shanghai warehouse's departure.", "template": "departed_facility"},
     {"code": "CO_C_CR", "wording": "Leave Scan - Load car", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's custom track row, in Shanghai. Listed as a planned step."},
     {"code": "CO_C_CR", "wording": "The package is being sent to the airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's custom track row. Listed as a planned step."},
     {"code": "CO_C_CR", "wording": "The Package export customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's custom track row. Listed as a planned step."},

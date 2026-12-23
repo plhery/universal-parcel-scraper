@@ -27,14 +27,16 @@
       "language": "zh",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "Out for delivery."
+      "note": "Out for delivery.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "已签收",
       "language": "zh",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Delivered and signed for."
+      "note": "Delivered and signed for.",
+      "template": "delivered"
     }
   ]
 }

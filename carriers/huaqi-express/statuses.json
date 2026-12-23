@@ -39,7 +39,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Reached a hub or the delivering store."
+      "note": "Reached a hub or the delivering store.",
+      "template": "arrived_facility"
     },
     {
       "code": "长途运输",

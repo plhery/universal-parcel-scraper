@@ -13,7 +13,7 @@
     {"code": "230", "wording": "Cargo flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "350", "wording": "Clearance handover", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Collected from the airport for import clearance, before the clearance scans. The destination country in 【】 comes first."},
     {"code": "360", "wording": "Customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live"},
-    {"code": "360", "wording": "清关中", "language": "zh", "stage": "customs", "confirmedBy": "live"},
+    {"code": "360", "wording": "清关中", "language": "zh", "stage": "customs", "confirmedBy": "live", "template": "in_customs"},
     {"code": "360:36001", "wording": "pending Tax", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Duty to pay before clearance."},
     {"code": "360:36006", "wording": "Long Time Tax No Paid,Email To Sender", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"code": "360:3010", "wording": "Products not for personal use", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "A customs query; an exception followed."},

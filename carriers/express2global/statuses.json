@@ -83,7 +83,8 @@
       "language": "zh",
       "english": "The flight has landed",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "flight_landed"
     },
     {
       "code": null,

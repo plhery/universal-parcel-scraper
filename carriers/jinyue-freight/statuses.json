@@ -17,7 +17,8 @@
       "language": "zh",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",
-      "note": "trackStatus.inTransit in the tracking page's app.js, shown as 运输中: a shipment on its way."
+      "note": "trackStatus.inTransit in the tracking page's app.js, shown as 运输中: a shipment on its way.",
+      "template": "on_the_way"
     },
     {
       "code": "customsClearance",
@@ -26,7 +27,8 @@
       "language": "zh",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",
-      "note": "trackStatus.customsClearance in the tracking page's app.js, shown as 清关中: a shipment in customs clearance."
+      "note": "trackStatus.customsClearance in the tracking page's app.js, shown as 清关中: a shipment in customs clearance.",
+      "template": "in_customs"
     },
     {
       "code": "outForDelivery",
@@ -35,7 +37,8 @@
       "language": "zh",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",
-      "note": "trackStatus.outForDelivery in the tracking page's app.js, shown as 派送中: a shipment out for delivery."
+      "note": "trackStatus.outForDelivery in the tracking page's app.js, shown as 派送中: a shipment out for delivery.",
+      "template": "out_for_delivery"
     },
     {
       "code": "availableForPickup",
@@ -62,7 +65,8 @@
       "language": "zh",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",
-      "note": "trackStatus.delivered in the tracking page's app.js, shown as 已签收: a shipment signed for."
+      "note": "trackStatus.delivered in the tracking page's app.js, shown as 已签收: a shipment signed for.",
+      "template": "delivered"
     },
     {
       "code": "exception",

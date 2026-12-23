@@ -1218,7 +1218,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from China Post: released by export customs."
+      "note": "Relayed from China Post: released by export customs.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "已交承运商运输",
@@ -1234,7 +1235,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from China Post: received by the airline."
+      "note": "Relayed from China Post: received by the airline.",
+      "template": "handed_to_airline"
     },
     {
       "wording": "航空公司启运",
@@ -1242,7 +1244,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from China Post: the airline's departure."
+      "note": "Relayed from China Post: the airline's departure.",
+      "template": "flight_departed"
     },
     {
       "wording": "飞机进港",
@@ -1250,7 +1253,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from China Post: the flight has landed."
+      "note": "Relayed from China Post: the flight has landed.",
+      "template": "flight_landed"
     },
     {
       "wording": "到达寄达地",
@@ -1258,7 +1262,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from China Post: arrived in the destination country."
+      "note": "Relayed from China Post: arrived in the destination country.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "到达寄达地处理中心",
@@ -1266,7 +1271,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "Relayed from China Post: arrived at the destination's processing centre."
+      "note": "Relayed from China Post: arrived at the destination's processing centre.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "送交境外进口海关",
@@ -1274,7 +1280,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "Relayed from China Post: presented to import customs abroad, until the release."
+      "note": "Relayed from China Post: presented to import customs abroad, until the release.",
+      "template": "import_customs_started"
     },
     {
       "wording": "境外进口海关留存待验(等待提交给边境机构/安全部门)",

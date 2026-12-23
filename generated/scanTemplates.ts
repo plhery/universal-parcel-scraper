@@ -37,6 +37,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment information received": ["shipment_info_received","en"],
     },
   },
+  "360zebra": {
+    wordings: {
+      "left the warehouse.": ["departed_facility","en"],
+      "已出库": ["departed_facility","zh"],
+    },
+  },
   "3pe-express": {
     wordings: {
       "arrived at destination facility": ["arrived_delivery_depot","en"],
@@ -48,14 +54,32 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment information received": ["label_created","en"],
     },
   },
+  "aaf": {
+    wordings: {
+      "order placed": ["shipment_info_received","en"],
+      "已下单": ["shipment_info_received","zh"],
+    },
+  },
   "acs-courier": {
     wordings: {
       "delivery to consignee": ["delivered","en"],
     },
   },
+  "ahgbwl": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
   "airmee": {
     wordings: {
       "delivery in progress": ["out_for_delivery","en"],
+    },
+  },
+  "airmia": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
   },
   "aliexpress": {
@@ -278,6 +302,26 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "ya entregamos tu envío. ¡esperamos volver a verte pronto!": ["delivered","es"],
     },
   },
+  "ane-logistics": {
+    wordings: {
+      "已揽收": ["received_by_carrier","zh"],
+      "已签收": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "anhua-international": {
+    wordings: {
+      "customs clearance completed": ["import_customs_cleared","en"],
+      "goods left the operation center": ["departed_facility","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "the flight has departed": ["flight_departed","en"],
+      "清关完成": ["import_customs_cleared","zh"],
+      "航班已飞": ["flight_departed","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "anjun": {
     wordings: {
       "a entrega falhou": ["delivery_failed","pt"],
@@ -295,8 +339,22 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "objeto entregue ao destinatário": ["delivered","pt"],
       "objeto saiu para entrega ao destinatário": ["out_for_delivery","pt"],
       "recebimento de cargas no armazém courier": ["arrived_facility","pt"],
+      "到达待取": ["ready_for_pickup","zh"],
       "成功签收": ["delivered","zh"],
       "投递失败": ["delivery_failed","zh"],
+    },
+  },
+  "annto": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "anserx": {
+    wordings: {
+      "已妥投": ["delivered","zh"],
+      "订单信息已收到": ["shipment_info_received","zh"],
     },
   },
   "apple-express": {
@@ -314,6 +372,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "aramex": {
     wordings: {
       "an aramex delivery champion has the shipment and is expected to reach the customer's doorstep shortly": ["out_for_delivery","en"],
+    },
+  },
+  "auod": {
+    wordings: {
+      "customs clearance in progress": ["in_customs","en"],
+      "the flight took off": ["flight_departed","en"],
+      "清关中": ["in_customs","zh"],
+      "航班起飞": ["flight_departed","zh"],
     },
   },
   "australia-post": {
@@ -352,6 +418,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "saiu para entrega": ["out_for_delivery","pt"],
     },
   },
+  "benniao-express": {
+    codes: {
+      "已揽收": ["received_by_carrier","zh"],
+    },
+  },
   "bestfulfill": {
     wordings: {
       "arrived at destination country/region sorting center, carrier note: at destination country/region sorting center": ["at_sorting_center","en"],
@@ -380,9 +451,44 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "turned over to last mile facility": ["handed_to_local_carrier","en"],
     },
   },
+  "bincheng-international": {
+    wordings: {
+      "flight departed": ["flight_departed","en"],
+      "flight landed": ["flight_landed","en"],
+      "in customs clearance": ["in_customs","en"],
+      "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "派件中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "航班已落地": ["flight_landed","zh"],
+      "航班已起飞": ["flight_departed","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "bjytsywl": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "blex56": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
   "blue-dart": {
     wordings: {
       "shipment delivered": ["delivered","en"],
+    },
+  },
+  "blue-leopard": {
+    wordings: {
+      "已送达": ["delivered","zh"],
+    },
+  },
+  "bmxps": {
+    wordings: {
+      "customs clearance completed": ["import_customs_cleared","en"],
+      "清关完成": ["import_customs_cleared","zh"],
     },
   },
   "bob-go": {
@@ -408,6 +514,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "new delivery foreseen : delivery was impossible - addressee absent": ["recipient_absent","en"],
       "the postman's delivery round for your item has started": ["out_for_delivery","en"],
       "your item has been sorted": ["processed_sorting_center","en"],
+    },
+  },
+  "brics56": {
+    wordings: {
+      "已签收": ["delivered","zh"],
     },
   },
   "bring-posten": {
@@ -443,6 +554,25 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "за получаване в пс": ["ready_for_pickup","bg"],
     },
   },
+  "byhd": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "byt": {
+    patterns: {
+      "出口清关完成.+": ["export_customs_cleared","zh"],
+      "目的国清关完成.+": ["import_customs_cleared","zh"],
+      "邮件到达处理中心.+": ["arrived_sorting_center","zh"],
+      "邮件离开处理中心.+": ["departed_sorting_center","zh"],
+    },
+  },
+  "canada-air-express": {
+    codes: {
+      "快件到达": ["arrived_facility","zh"],
+    },
+  },
   "canada-post": {
     wordings: {
       "electronic information submitted by shipper": ["shipment_info_received","en"],
@@ -475,6 +605,21 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the consignment was delivered.": ["delivered","en"],
     },
   },
+  "chiao-international": {
+    wordings: {
+      "in customs clearance": ["in_customs","en"],
+      "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "派件中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "chijie-cross-border": {
+    wordings: {
+      "已送达": ["delivered","zh"],
+    },
+  },
   "chilexpress": {
     wordings: {
       "envío en despacho al destinatario": ["out_for_delivery","es"],
@@ -491,14 +636,37 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
     wordings: {
       "accepted": ["received_by_carrier","en"],
+      "arrived in the destination country": ["arrived_destination_country","en"],
       "awaiting collection": ["ready_for_pickup","en"],
+      "awaiting collection at the post office": ["ready_for_pickup","en"],
+      "delivered": ["delivered","en"],
+      "delivery failed": ["delivery_failed","en"],
+      "flight departed": ["flight_departed","en"],
+      "flight landed": ["flight_landed","en"],
+      "import customs clearance": ["import_customs_started","en"],
       "in customs clearance": ["in_customs","en"],
       "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "到达境外目的地": ["arrived_destination_country","zh"],
       "已揽件": ["received_by_carrier","zh"],
       "已揽收": ["received_by_carrier","zh"],
+      "已签收": ["delivered","zh"],
+      "已落地": ["flight_landed","zh"],
+      "已起飞": ["flight_departed","zh"],
       "待取件": ["ready_for_pickup","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "派送异常": ["delivery_failed","zh"],
       "清关中": ["in_customs","zh"],
+      "等待客户网点取件": ["ready_for_pickup","zh"],
+      "运送中": ["on_the_way","zh"],
+      "进口清关": ["import_customs_started","zh"],
       "邮件在该国内转运中": ["on_the_way","zh"],
+    },
+  },
+  "chinastarlogistics": {
+    wordings: {
+      "out for delivery": ["out_for_delivery","en"],
+      "派送中": ["out_for_delivery","zh"],
     },
   },
   "chronopost": {
@@ -539,13 +707,32 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "customs declaration completed": ["customs_cleared","en"],
       "shipment is out for delivery": ["out_for_delivery","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "到达寄达地": ["arrived_destination_country","zh"],
+      "航空公司启运": ["flight_departed","zh"],
+      "航空公司接收": ["handed_to_airline","zh"],
+      "飞机进港": ["flight_landed","zh"],
+    },
+    patterns: {
+      "邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
+      "邮件离开【.+】，正在发往下一站": ["to_next_facility","zh"],
     },
   },
   "chunghwa-post": {
     wordings: {
       "交寄郵件": ["received_by_carrier","zh-Hant"],
       "到達出口互換局": ["arrived_facility","zh-Hant"],
+      "到達寄達國互換局": ["arrived_destination_country","zh-Hant"],
+      "到達寄達國投遞局": ["arrived_delivery_depot","zh-Hant"],
+      "到達寄達地互換局": ["arrived_destination_country","zh"],
+      "到達寄達地投遞局": ["arrived_delivery_depot","zh-Hant"],
       "已出口－資料詳如右方": ["departed_origin_country","zh-Hant"],
+      "投遞不成功": ["delivery_failed","zh-Hant"],
+      "投遞成功": ["delivered","zh-Hant"],
+      "海關查驗": ["in_customs","zh-Hant"],
+      "運輸途中": ["on_the_way","zh-Hant"],
+      "郵件投遞中": ["out_for_delivery","zh-Hant"],
     },
   },
   "ciblex": {
@@ -562,10 +749,22 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel received by transit facility.": ["arrived_facility","en"],
     },
   },
+  "cla": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "goods leave the operation center": ["departed_facility","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "cmt-express": {
     wordings: {
       "the electronic cargo information has been received": ["shipment_info_received","en"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "邮件已在完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开，正在发往": ["to_next_facility","zh"],
     },
   },
   "cn-express-za": {
@@ -595,6 +794,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "【.+】arrived\\.": ["arrived_delivery_depot","en"],
       "【.+】delivered, receiver type:【mail box】\\.": ["delivered_mailbox","en"],
       "【.+】shipment out for delivery\\.": ["out_for_delivery","en"],
+    },
+  },
+  "cnyt": {
+    wordings: {
+      "已送达": ["delivered","zh"],
     },
   },
   "colis-prive": {
@@ -676,6 +880,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "onboard for delivery": ["out_for_delivery","en"],
     },
   },
+  "ctc-express": {
+    wordings: {
+      "已取件": ["picked_up","zh"],
+    },
+  },
   "ctt": {
     wordings: {
       "a entrega do envio não foi conseguida.": ["delivery_failed","pt"],
@@ -703,14 +912,38 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "pendiente de recepción en ctt express": ["label_created","es"],
     },
   },
+  "cxc-express": {
+    wordings: {
+      "已收件": ["received_by_carrier","zh"],
+    },
+  },
   "cyprus-post": {
     wordings: {
       "handover item to delivery agent (inb)": ["out_for_delivery","en"],
     },
   },
+  "cyxfx": {
+    wordings: {
+      "signed for": ["delivered","en"],
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "dekun-logistics": {
+    wordings: {
+      "运输中": ["on_the_way","zh"],
+    },
+  },
   "deppon": {
     wordings: {
+      "已签收": ["delivered","zh"],
+      "您的订单已被收件员揽收": ["picked_up","zh"],
       "正常签收，此件已由本人签收，如有疑问可优先联系小哥，如未能及时处理，可联系部门负责人，您的体验对于我们至关重要，我们将全力以赴解决您的诉求，也可以通过小程序设置个人收件偏好，小哥会根据您的偏好进行投递，设置偏好路径：德邦小程序-我的-偏好设置-设置收件偏好": ["delivered_to_recipient","zh"],
+      "清关中": ["in_customs","zh"],
+    },
+  },
+  "dex-i": {
+    wordings: {
+      "出口清关完成": ["export_customs_cleared","zh"],
     },
   },
   "dhl": {
@@ -891,14 +1124,32 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "released by customs": ["customs_cleared","en"],
       "shipment handover to airline": ["handed_to_airline","en"],
       "the flight has arrived": ["flight_landed","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "到达寄达地": ["arrived_destination_country","zh"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
       "到达收货点": ["received_by_carrier","zh"],
+      "国内清关完成": ["export_customs_cleared","zh"],
+      "已出库": ["departed_facility","zh"],
+      "离开扫描": ["departed_facility","zh"],
       "航班已到达/the flight has arrived": ["flight_landed","zh"],
       "航班已落地；the flight has arrived": ["flight_landed","zh"],
       "航班起飞，预计落地时间：10-25 flight departure, estimated landing time:10-25": ["flight_departed","zh"],
+      "航空公司启运": ["flight_departed","zh"],
+      "航空公司接收": ["handed_to_airline","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
       "货物移交航司shipment handover to airline": ["handed_to_airline","zh"],
       "通关放行；after customs clearance": ["customs_cleared","zh"],
+    },
+  },
+  "dingfeng-shiji": {
+    wordings: {
+      "in customs clearance": ["in_customs","en"],
+      "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "派件中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
     },
   },
   "dingxin-yuntong": {
@@ -1062,6 +1313,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "released from customs": ["customs_cleared","en"],
     },
   },
+  "dps-logistics": {
+    wordings: {
+      "order placed": ["shipment_info_received","en"],
+      "signed for": ["delivered","en"],
+      "已下单": ["shipment_info_received","zh"],
+      "已签收": ["delivered","zh"],
+    },
+  },
   "dragonfly-nl": {
     wordings: {
       "on our way to you!": ["out_for_delivery","en"],
@@ -1071,6 +1330,25 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "arrived": ["arrived_facility","en"],
       "departed": ["departed_facility","en"],
+    },
+  },
+  "dyb-express": {
+    wordings: {
+      "清关完成": ["import_customs_cleared","zh"],
+      "航班起飞": ["flight_departed","zh"],
+    },
+  },
+  "e-suda": {
+    wordings: {
+      "到达待取": ["ready_for_pickup","zh"],
+      "已签收": ["delivered","zh"],
+      "派件中": ["out_for_delivery","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "清关完成": ["import_customs_cleared","zh"],
+      "航班落地": ["flight_landed","zh"],
+      "航班起飞": ["flight_departed","zh"],
+      "运输中": ["on_the_way","zh"],
     },
   },
   "e24metro-ca": {
@@ -1137,6 +1415,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "recibido por estafeta": ["received_by_carrier","es"],
     },
   },
+  "ets-express": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "evri": {
     wordings: {
       "accepted": ["received_by_carrier","en"],
@@ -1159,6 +1444,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "successful delivery": ["delivered","en"],
     },
   },
+  "express2global": {
+    wordings: {
+      "the flight has landed": ["flight_landed","en"],
+      "航班落地": ["flight_landed","zh"],
+    },
+  },
   "fan-courier": {
     wordings: {
       "delivery in process": ["out_for_delivery","en"],
@@ -1179,6 +1470,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "received by last mile provider": ["handed_to_local_carrier","en"],
       "recipient absent": ["recipient_absent","en"],
       "transferred to next facility": ["to_next_facility","en"],
+      "进口清关完成": ["import_customs_cleared","zh"],
     },
   },
   "fastway-za": {
@@ -1231,7 +1523,19 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your shipment has been delivered. thank you for using flash express!": ["delivered","en"],
     },
   },
+  "flyingparcel": {
+    wordings: {
+      "已出库": ["departed_facility","zh"],
+      "已揽收": ["received_by_carrier","zh"],
+      "清关中": ["in_customs","zh"],
+    },
+  },
   "four-px": {
+    codes: {
+      "FPX_L_003": ["to_next_facility","zh"],
+      "FPX_L_GNZZ": ["arrived_facility","zh"],
+      "FPX_M_SDFA": ["to_next_facility","zh"],
+    },
     wordings: {
       "arrival to the destination airport": ["arrived_destination_airport","en"],
       "arrive at overseas processing center": ["arrived_facility","en"],
@@ -1250,6 +1554,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your shipment delivery attempt failed [recipient address unknown/incorrect]": ["wrong_address","en"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
+    patterns: {
+      "快件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
+      "快件离开【.+】，正在发往下一站": ["to_next_facility","zh"],
+    },
+  },
+  "four-seasons-fly": {
+    wordings: {
+      "已揽件": ["received_by_carrier","zh"],
+    },
   },
   "foxpost": {
     wordings: {
@@ -1261,23 +1574,37 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arranging a flight": ["flight_booked","en"],
       "arrived at the airport": ["arrived_origin_airport","en"],
       "customs clearance completed": ["customs_cleared","en"],
+      "export customs clearance completed": ["export_customs_cleared","en"],
       "flight landed, customs clearance in progress": ["in_customs","en"],
       "package departed from the warehouse": ["departed_facility","en"],
       "package received and scanned at warehouse": ["received_by_carrier","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
       "the electronic information of the goods has been received.": ["shipment_info_received","en"],
       "the flight has arrived": ["flight_landed","en"],
       "the shipment has arrived in the destination country/destination area.": ["arrived_destination_country","en"],
+      "国内清关完成": ["export_customs_cleared","zh"],
       "航班已落地；the flight has arrived": ["flight_landed","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
     patterns: {
       "flight departure, estimated landing time:.+": ["flight_departed","en"],
       "航班起飞，预计落地时间：.+ flight departure, estimated landing time:.+": ["flight_departed","zh"],
     },
   },
+  "ftd-nz": {
+    wordings: {
+      "已揽收": ["received_by_carrier","zh"],
+    },
+  },
   "fukuyama": {
     wordings: {
       "持出": ["out_for_delivery","ja"],
       "配達完了": ["delivered","ja"],
+    },
+  },
+  "fuliyuan": {
+    wordings: {
+      "已签收": ["delivered","zh"],
     },
   },
   "geodis": {
@@ -1289,6 +1616,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "outbound for delivery": ["out_for_delivery","en"],
       "received from the sender": ["received_by_carrier","en"],
+    },
+  },
+  "gjsguoji": {
+    wordings: {
+      "已签收": ["delivered","zh"],
     },
   },
   "globalpost": {
@@ -1479,10 +1811,26 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "zending nog niet ontvangen of verwerkt": ["shipment_info_received","nl"],
     },
   },
+  "gti": {
+    wordings: {
+      "出口清关完成": ["export_customs_cleared","zh"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "目的国清关完成": ["import_customs_cleared","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
+  "gyjjwl": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
   "gzyl": {
     wordings: {
       "delivered": ["delivered","en"],
       "order information received": ["shipment_info_received","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "邮件离开处理中心": ["departed_sorting_center","zh"],
     },
   },
   "haypost": {
@@ -1519,6 +1867,30 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment was loaded into the delivery vehicle. the delivery is expected to take place today.": ["out_for_delivery_today","en"],
     },
   },
+  "hjwl": {
+    wordings: {
+      "collected": ["received_by_carrier","en"],
+      "order placed": ["shipment_info_received","en"],
+      "signed for": ["delivered","en"],
+      "已下单": ["shipment_info_received","zh"],
+      "已揽收": ["received_by_carrier","zh"],
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "honducor": {
+    wordings: {
+      "到達寄達國互換局": ["arrived_destination_country","zh"],
+      "投遞成功": ["delivered","zh"],
+    },
+  },
+  "hotwms": {
+    wordings: {
+      "clearing customs": ["in_customs","en"],
+      "left the warehouse": ["departed_facility","en"],
+      "已出库": ["departed_facility","zh"],
+      "清关中": ["in_customs","zh"],
+    },
+  },
   "huahan": {
     wordings: {
       "arrived at destination airport": ["arrived_destination_airport","en"],
@@ -1534,26 +1906,58 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "kiadva futárnak": ["out_for_delivery","hu"],
       "received by airport of origin": ["arrived_origin_airport","en"],
       "shipment arrived to the sorting centre / in the sorting centre": ["arrived_sorting_center","en"],
+      "shipment departed from facility": ["departed_facility","en"],
       "shipment information received": ["shipment_info_received","en"],
+      "shipped from the origin site": ["departed_facility","en"],
       "the package has left the transfer warehouse for the airport, export customs clearance in progress": ["departed_facility","en"],
       "the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on 14": ["arrived_origin_airport","en"],
       "the parcel is now on its way to the delivery address.": ["out_for_delivery","en"],
       "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.": ["out_for_delivery_today","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "到达寄达地": ["arrived_destination_country","zh"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
+      "境外进口互换局留存": ["in_customs","zh"],
+      "寄达地海关允许进口（无需缴税）": ["import_customs_cleared","zh"],
       "快件从转运仓发出至机场，出口报关中（ the package is shipped from the transfer warehouse to the airport export customs clearance in progress ）": ["departed_facility","zh"],
+      "快件到达作业中心": ["received_by_carrier","zh"],
+      "快件到达作业中心 shipment arrived at facility": ["received_by_carrier","zh"],
       "快件抵达机场，预计14号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on 14 ）": ["arrived_origin_airport","zh"],
+      "快件操作完成": ["departed_facility","zh"],
+      "快件操作完成 shipment departed from facility": ["departed_facility","zh"],
+      "快件电子信息已经收到 shipment information received": ["shipment_info_received","zh"],
       "目的国清关完成 (customs clearance in the destination country has been completed": ["import_customs_cleared","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
+      "运单电子信息已收到": ["shipment_info_received","zh"],
+      "运输中": ["on_the_way","zh"],
+      "送交境外进口海关": ["import_customs_started","zh"],
     },
     patterns: {
       "depóba érkezett\\(hu - .+\\)": ["arrived_delivery_depot","hu"],
       "the parcel has arrived at .+\\.": ["ready_at_shop","en"],
+      "已到达【.+】投递局": ["arrived_delivery_depot","zh"],
+      "离开【.+】处理中心": ["departed_sorting_center","zh"],
+      "邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
+      "邮件离开【.+】，正在发往下一站": ["to_next_facility","zh"],
+    },
+  },
+  "huaqi-express": {
+    codes: {
+      "快件到达": ["arrived_facility","zh"],
     },
   },
   "huawei-yinxiang": {
     wordings: {
       "undergoing australian import customs clearance": ["in_customs","en"],
       "正在进行澳洲进口清关 undergoing australian import customs clearance": ["in_customs","zh"],
+      "订单信息已收到": ["shipment_info_received","zh"],
+    },
+  },
+  "huaxintai": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+      "已装车": ["loaded_on_vehicle","zh"],
     },
   },
   "huaya-express": {
@@ -1573,6 +1977,27 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物到达机场": ["arrived_origin_airport","zh"],
       "货物发往机场途中": ["to_next_facility","zh"],
       "货物已抵达机场，等待安排航班中the goods have arrived at the airport and are awaiting the arrangement of flights.": ["arrived_origin_airport","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "hubologistics": {
+    wordings: {
+      "export customs released": ["export_customs_cleared","en"],
+      "signed for": ["delivered","en"],
+      "已签收": ["delivered","zh"],
+      "报关已放行": ["export_customs_cleared","zh"],
+    },
+  },
+  "huiyu": {
+    wordings: {
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "hyeship": {
+    wordings: {
+      "signed for": ["delivered","en"],
+      "已签收": ["delivered","zh"],
     },
   },
   "hywl": {
@@ -1586,6 +2011,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departure from international hub": ["departed_facility","en"],
       "departure from origin processing center": ["departed_facility","en"],
       "in transit": ["on_the_way","en"],
+      "szhywl已收取邮件": ["received_by_carrier","zh"],
+      "出口清关完成": ["export_customs_cleared","zh"],
+      "出门投递": ["out_for_delivery","zh"],
+      "已妥投": ["delivered","zh"],
+      "干线中转": ["on_the_way","zh"],
+      "快件在该国内转运中": ["on_the_way","zh"],
+      "快件在该国内转运中, 干线中转": ["on_the_way","zh"],
+      "离开收寄点": ["departed_facility","zh"],
+      "邮件到达处理中心": ["arrived_sorting_center","zh"],
+      "邮件在该国内转运中": ["on_the_way","zh"],
+      "邮件离开处理中心": ["departed_sorting_center","zh"],
     },
     patterns: {
       "arrival at destination gateway \\[.+\\]": ["arrived_facility","en"],
@@ -1600,6 +2036,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departure from origin processing center \\[.+\\]": ["departed_facility","en"],
       "in transit \\[.+\\]": ["on_the_way","en"],
       "shipment accepted \\[.+\\], received by szhywl": ["received_by_carrier","en"],
+    },
+  },
+  "ikyi": {
+    wordings: {
+      "已签收": ["delivered","zh"],
     },
   },
   "imile": {
@@ -1739,11 +2180,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "j-and-t-cn": {
     wordings: {
       "已代收": ["received_for_recipient","zh"],
+      "已揽件": ["received_by_carrier","zh"],
+      "已签收": ["delivered","zh"],
       "您的快件已从代收点取出（凭取件码）": ["collected_by_recipient","zh"],
       "您的快件已从菜鸟驿站取出（凭取件码）": ["collected_by_recipient","zh"],
       "您的快件已暂存于代收点，请凭取件码及时领取": ["ready_at_shop","zh"],
       "您的快件已暂存于菜鸟驿站，请凭取件码及时领取": ["ready_at_shop","zh"],
       "您的快件已送达": ["delivered","zh"],
+      "派件中": ["out_for_delivery","zh"],
+      "运输中": ["on_the_way","zh"],
+      "运送中": ["on_the_way","zh"],
     },
   },
   "j-and-t-co": {
@@ -1821,6 +2267,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "recolectado": ["picked_up","es"],
       "已揽件": ["picked_up","zh"],
       "派件中": ["out_for_delivery","zh"],
+      "运送中": ["on_the_way","zh"],
     },
   },
   "j-and-t-pe": {
@@ -1877,10 +2324,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "flight dispatched（航班已飞）": ["flight_departed","en"],
       "出口海关/放行": ["export_customs_cleared","zh"],
       "到达收货点": ["received_by_carrier","zh"],
+      "到达收货点(包裹已入库)": ["received_by_carrier","zh"],
+      "已下单": ["shipment_info_received","zh"],
       "已取件": ["picked_up","zh"],
+      "已落地": ["flight_landed","zh"],
+      "物流订单已创建": ["shipment_info_received","zh"],
       "站点收到货": ["received_by_carrier","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
+      "货物离开操作中心(包裹已出库)": ["departed_facility","zh"],
       "起飞": ["flight_departed","zh"],
       "进口海关放行": ["import_customs_cleared","zh"],
       "进口清关中": ["import_customs_started","zh"],
@@ -1891,6 +2343,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       ".+ , 邮件离开【.+】，正在发往【.+】": ["departed_facility","zh"],
       ".+, 邮件到达处理中心【.+】": ["received_by_carrier","zh"],
       ".+, 邮件离开处理中心【.+】": ["departed_facility","zh"],
+      "出口清关完成.+": ["export_customs_cleared","zh"],
+      "目的国清关完成.+": ["import_customs_cleared","zh"],
+      "邮件到达处理中心.+": ["arrived_sorting_center","zh"],
+      "邮件离开处理中心.+": ["departed_sorting_center","zh"],
+    },
+  },
+  "jch": {
+    wordings: {
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
   "jd-logistics": {
@@ -1920,6 +2382,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment arrived at the local warehouse; inbound processing is in progress.": ["arrived_facility","en"],
       "shipment departed the origin airport; international line-haul transit is in progress.": ["flight_departed","en"],
       "shipment handed over to the air carrier at the departure airport.": ["handed_to_airline","en"],
+      "the cargo is unloaded and in customs clearance": ["in_customs","en"],
       "the customs clearance is in good condition": ["in_customs","en"],
       "the shipment leaves the international processing center": ["departed_facility","en"],
     },
@@ -1936,9 +2399,63 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment leaves the international processing center \\[.+\\]": ["departed_facility","en"],
     },
   },
+  "jgex": {
+    wordings: {
+      "departed the collection point": ["departed_facility","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "离开收寄点": ["departed_facility","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "jhgj": {
+    wordings: {
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "快件到达处理中心": ["arrived_sorting_center","zh"],
+      "快件离开处理中心": ["departed_sorting_center","zh"],
+      "航空公司接收": ["handed_to_airline","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "邮件已完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开处理中心": ["departed_sorting_center","zh"],
+    },
+  },
+  "jiajisong": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
   "jiayou": {
     wordings: {
       "your parcel has arrived at customs inbound warehouse": ["customs_warehouse","en"],
+    },
+  },
+  "jidi-11000miles": {
+    wordings: {
+      "in customs clearance": ["in_customs","en"],
+      "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "派件中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "jingguang-logistics": {
+    codes: {
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "jinlian-international": {
+    wordings: {
+      "派送中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "jinyue-freight": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
     },
   },
   "jrt": {
@@ -1957,14 +2474,18 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered. the journey of the parcel from the sender to the recipient has ended, but it does not have to mean the end of our acquaintance:) if you like inpost, visit our fanpage on facebook. thank you!": ["delivered","en"],
       "domestic customs clearance completed": ["export_customs_cleared","en"],
       "export customs clearance completed in china": ["export_customs_cleared","en"],
+      "flight has flown": ["flight_departed","en"],
       "goods arrived at the airport": ["arrived_origin_airport","en"],
       "goods delivered to airport": ["arrived_origin_airport","en"],
+      "goods leave the operation center": ["departed_facility","en"],
       "item out for delivery": ["out_for_delivery","en"],
       "package arrived at destination country": ["arrived_destination_country","en"],
       "package has been packed and delivered to airport": ["arrived_origin_airport","en"],
       "package in transit to destination country": ["to_destination_country","en"],
       "placed in the (collection) parcel machine. it’s done! the parcel will wait for the collection in the parcel machine. the receiver gets a notification in the application, a text message and an e-mail with the collection code. if the parcel is not collected within this time, it will be returned to the sender, which will be notified to the receiver in a separate communication.": ["ready_at_locker","en"],
+      "shipment departed from facility": ["departed_facility","en"],
       "shipment information received": ["shipment_info_received","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
       "the flight has arrived and its cargo waits to be unloaded": ["flight_landed","en"],
       "the flight has arrived, customs clearance and unpacking are underway": ["in_customs","en"],
       "the flight has departed, its arrival time may change": ["flight_departed","en"],
@@ -1976,8 +2497,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment has been loaded onto the delivery vehicle": ["out_for_delivery","en"],
       "the shipment has been successfully delivered": ["delivered","en"],
       "waiting for cargo pickup and customs clearance at the airport.": ["in_customs","en"],
+      "到达收货点": ["received_by_carrier","zh"],
       "国内清关完成": ["export_customs_cleared","zh"],
       "国际货物放行 - 进口": ["import_customs_cleared","zh"],
+      "已送达": ["delivered","zh"],
+      "快件操作完成": ["departed_facility","zh"],
       "抵达目的地分拣中心": ["arrived_sorting_center","zh"],
       "机场内等待提货，等待清关 waiting for cargo pickup and customs clearance at the airport.": ["in_customs","zh"],
       "清关完成": ["import_customs_cleared","zh"],
@@ -1986,8 +2510,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "航班已启运/package in transit to destination country": ["to_destination_country","zh"],
       "航班已落地，拆板中/package arrived at destination country": ["arrived_destination_country","zh"],
       "航班已起飞,the flight has taken off from the origin": ["flight_departed","zh"],
+      "航班已飞": ["flight_departed","zh"],
       "航班起飞，以实际抵达为准 flight departure subject to actual arrival time": ["flight_departed","zh"],
       "货物到达机场": ["arrived_origin_airport","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
       "途中": ["on_the_way","zh"],
     },
   },
@@ -2000,13 +2527,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "consignee absent": ["recipient_absent","en"],
       "consignee not at home": ["recipient_absent","en"],
       "courier is out for delivery": ["out_for_delivery","en"],
+      "customs clearance completed": ["customs_cleared","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
       "delivered": ["delivered","en"],
       "delivery failed": ["delivery_failed","en"],
       "delivery to local courier": ["handed_to_local_carrier","en"],
       "driver en route": ["out_for_delivery","en"],
       "electronic notification of order creation received.": ["shipment_info_received","en"],
+      "export declaration completed": ["export_customs_cleared","en"],
       "ihr paket wurde erfolgreich zugestellt. die zustellart ist persönliche übergabe.": ["delivered_to_recipient","de"],
+      "in transit at the transfer station": ["on_the_way","en"],
       "inbound to customs temporary warehouse": ["customs_warehouse","en"],
       "incorrect address.": ["wrong_address","en"],
       "initial landing": ["flight_landed","en"],
@@ -2018,6 +2548,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "item inbound in sorting center.": ["arrived_sorting_center","en"],
       "item outbound in sorting center.": ["departed_sorting_center","en"],
       "local courier has received the parcel": ["handed_to_local_carrier","en"],
+      "order placed": ["shipment_info_received","en"],
       "out for delivery": ["out_for_delivery","en"],
       "placed in parcelshop/parcel locker": ["ready_for_pickup","en"],
       "please collect your parcel promptly using your pickup code.": ["ready_for_pickup","en"],
@@ -2029,6 +2560,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.": ["out_for_delivery_today","en"],
       "the shipment has been processed in the parcel center of origin": ["processed_sorting_center","en"],
       "your package is being prepared by the sender and will be handed over to us soon": ["sender_preparing","en"],
+      "中转站转运中": ["on_the_way","zh"],
+      "到达待取": ["ready_for_pickup","zh"],
+      "已下单": ["shipment_info_received","zh"],
+      "已完成报关": ["export_customs_cleared","zh"],
+      "已完成清关": ["customs_cleared","zh"],
     },
     patterns: {
       "【.+】delivered": ["delivered","en"],
@@ -2040,16 +2576,28 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "ihr paket wurde erfolgreich zugestellt\\. die zustellart ist 【persönliche übergabe】 .+": ["delivered_to_recipient","de"],
     },
   },
+  "junhe": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "goods leave the operation center": ["departed_facility","en"],
+      "the flight has landed and its cargo waits to be unloaded.": ["flight_landed","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "jytwl": {
     wordings: {
       "customs clearance in progress at destination": ["in_customs","en"],
       "customs export clearance completed": ["export_customs_cleared","en"],
       "customs import clearance completed": ["import_customs_cleared","en"],
+      "electronic shipment information received": ["shipment_info_received","en"],
+      "export customs clearance completed": ["export_customs_cleared","en"],
       "flight has arrived": ["flight_landed","en"],
       "flight has taken off": ["flight_departed","en"],
       "package handed over to airline": ["handed_to_airline","en"],
       "the flight has arrived, customs clearance and unpacking are underway": ["in_customs","en"],
       "the flight has taken off from the origin": ["flight_departed","en"],
+      "国内清关完成": ["export_customs_cleared","zh"],
       "国内清关完成(customs export clearance completed)": ["export_customs_cleared","zh"],
       "国外清关完成(customs import clearance completed)": ["import_customs_cleared","zh"],
       "已交航(package handed over to airline)": ["handed_to_airline","zh"],
@@ -2058,6 +2606,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "航班已抵达(flight has arrived)": ["flight_landed","zh"],
       "航班已起飞,the flight has taken off from the origin": ["flight_departed","zh"],
       "航班已起飞(flight has taken off)": ["flight_departed","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
   "kazpost": {
@@ -2065,6 +2614,24 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "вручено": ["delivered","ru"],
       "ожидает получателя в пункте выдачи": ["ready_at_shop","ru"],
       "успешно вручено адресату": ["delivered_to_recipient","ru"],
+    },
+  },
+  "kdlepx": {
+    wordings: {
+      "customs clearance completed": ["import_customs_cleared","en"],
+      "flight departed": ["flight_departed","en"],
+      "清关完成": ["import_customs_cleared","zh"],
+      "航班起飞": ["flight_departed","zh"],
+    },
+  },
+  "king-delivery": {
+    patterns: {
+      "您的快件已到达【.+】": ["arrived_facility","zh"],
+    },
+  },
+  "kuayuan-express": {
+    wordings: {
+      "已妥投": ["delivered","zh"],
     },
   },
   "kuehne-nagel": {
@@ -2127,9 +2694,36 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment data uploaded": ["shipment_info_received","en"],
     },
   },
+  "leda-express": {
+    wordings: {
+      "清关中": ["in_customs","zh"],
+    },
+  },
+  "lensen-international": {
+    wordings: {
+      "已送达": ["delivered","zh"],
+    },
+  },
+  "lf-express": {
+    wordings: {
+      "清关中": ["in_customs","zh"],
+      "航班已起飞": ["flight_departed","zh"],
+    },
+  },
+  "lhtex": {
+    wordings: {
+      "已揽收": ["received_by_carrier","zh"],
+      "已签收": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
   "lianyu-international": {
     wordings: {
       "customs declaration completed": ["export_customs_cleared","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
   },
   "lietuvos-pastas": {
@@ -2140,6 +2734,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the parcel has been sent abroad": ["departed_origin_country","en"],
       "the parcel is at the distribution center": ["at_sorting_center","en"],
       "the parcel was delivered to the unisend parcel locker": ["ready_at_locker","en"],
+    },
+  },
+  "lightning-express": {
+    wordings: {
+      "已送达": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
+    },
+  },
+  "lindao-express": {
+    wordings: {
+      "已揽件": ["received_by_carrier","zh"],
     },
   },
   "lingdong": {
@@ -2161,9 +2766,50 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the package left sorting center": ["departed_sorting_center","en"],
       "votre colis a été livré avec signature": ["delivered","fr"],
       "votre colis est en cours de distribution par le livreur": ["out_for_delivery","fr"],
+      "到达收货点": ["received_by_carrier","zh"],
       "已完成国内报关手续【domestic customs clearance procedures have been completed.】": ["export_customs_cleared","zh"],
+      "清关完成": ["import_customs_cleared","zh"],
       "航班已启运/package in transit to destination country": ["to_destination_country","zh"],
       "航班已落地，拆板中/package arrived at destination country": ["arrived_destination_country","zh"],
+      "航班已飞": ["flight_departed","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "lion-queen": {
+    wordings: {
+      "customs clearance has been released.": ["export_customs_cleared","en"],
+      "departed from the airport.": ["flight_departed","en"],
+      "报关已放行": ["export_customs_cleared","zh"],
+      "航班起飞": ["flight_departed","zh"],
+    },
+  },
+  "ljs": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "flight departed": ["flight_departed","en"],
+      "goods leave the operation center": ["departed_facility","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "航班起飞": ["flight_departed","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
+  "ljx-express": {
+    wordings: {
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "longmao-international": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+      "离开分拨中心": ["departed_facility","zh"],
+      "订单信息已收到": ["shipment_info_received","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "进入分拨中心": ["received_by_carrier","zh"],
+    },
+  },
+  "longtengus": {
+    wordings: {
+      "航班已起飞": ["flight_departed","zh"],
     },
   },
   "lx-pantos": {
@@ -2181,6 +2827,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "a küldemény a kézbesítőnél van": ["out_for_delivery","hu"],
       "a küldemény postán átvehető": ["ready_for_pickup","hu"],
       "sikeresen kézbesítve": ["delivered","hu"],
+    },
+  },
+  "maidatong": {
+    wordings: {
+      "已送达": ["delivered","zh"],
     },
   },
   "mailamericas": {
@@ -2211,15 +2862,30 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "item scheduled for physical delivery": ["out_for_delivery","en"],
     },
   },
+  "masspack": {
+    wordings: {
+      "已送达": ["delivered","zh"],
+      "报关已放行": ["export_customs_cleared","zh"],
+      "派送中": ["out_for_delivery","zh"],
+    },
+  },
   "mayiyinfu": {
     wordings: {
       "clearance has been completed and it is awaiting transfer.": ["customs_cleared","en"],
       "the flight has arrived, customs clearance and unpacking are underway": ["in_customs","en"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
+      "国内清关完成": ["export_customs_cleared","zh"],
       "已入库,到达收货点": ["received_by_carrier","zh"],
       "已出库,货物离开操作中心": ["departed_facility","zh"],
+      "已到达目的国": ["arrived_destination_country","zh"],
+      "清关完成": ["import_customs_cleared","zh"],
       "清关完成，待转运clearance has been completed and it is awaiting transfer.": ["customs_cleared","zh"],
       "航班已到达,清关拆板中 the flight has arrived, customs clearance and unpacking are underway": ["in_customs","zh"],
+      "航班已起飞": ["flight_departed","zh"],
+      "航班落地": ["flight_landed","zh"],
+      "航班起飞": ["flight_departed","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "起运地航班起飞": ["flight_departed","zh"],
     },
   },
   "meest": {
@@ -2233,9 +2899,27 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "encomenda foi entregue": ["delivered","pt"],
     },
   },
+  "meso-global": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
   "mhi": {
     wordings: {
       "item arrived": ["arrived_facility","en"],
+    },
+  },
+  "mingyu-logistics": {
+    wordings: {
+      "已送达": ["delivered","zh"],
+    },
+  },
+  "minxiang-international": {
+    wordings: {
+      "已送达": ["delivered","zh"],
     },
   },
   "mondial-relay": {
@@ -2290,6 +2974,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "delivered": ["delivered","en"],
       "the package has been collected and is ready to be sent to the distribution center": ["picked_up","en"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "mygo-international": {
+    wordings: {
+      "in customs clearance": ["in_customs","en"],
+      "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "派件中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
     },
   },
   "nacex": {
@@ -2334,6 +3029,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "nz-post": {
     wordings: {
       "with courier for delivery": ["out_for_delivery","en"],
+    },
+  },
+  "omg-express": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
     },
   },
   "omgo": {
@@ -2395,10 +3098,21 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the parcel is with you. thank you, and we look forward to next time.": ["delivered","en"],
     },
   },
+  "pago": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
   "paquetexpress": {
     wordings: {
       "en ruta de entrega a domicilio": ["out_for_delivery","es"],
       "mercancía entregada a domicilio": ["delivered","es"],
+    },
+  },
+  "parcel100": {
+    wordings: {
+      "清关完成": ["import_customs_cleared","zh"],
+      "签收成功": ["delivered","zh"],
     },
   },
   "pasarex": {
@@ -2427,6 +3141,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "pfc-express": {
     wordings: {
       "customs declaration completed": ["export_customs_cleared","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+    },
+  },
+  "pickupp": {
+    wordings: {
+      "正在派送": ["out_for_delivery","zh"],
     },
   },
   "poczta-polska": {
@@ -2539,13 +3259,41 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
+  "qalwl": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "qiantong-hk": {
+    wordings: {
+      "清关中": ["in_customs","zh"],
+    },
+  },
+  "qianxiang-box": {
+    wordings: {
+      "delivered": ["delivered","en"],
+      "in transit": ["on_the_way","en"],
+      "picked up": ["picked_up","en"],
+      "已取件": ["picked_up","zh"],
+      "已签收": ["delivered","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "qingewuliu": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
   "qlgj": {
     wordings: {
       "currently undergoing customs clearance in the destination country": ["in_customs","en"],
       "customs clearance in the destination country has been completed": ["import_customs_cleared","en"],
       "customs clearance is underway": ["in_customs","en"],
       "landed and awaiting customs clearance": ["in_customs","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "shipped from the origin site": ["departed_facility","en"],
       "the flight has landed": ["flight_landed","en"],
+      "the flight has landed and its cargo waits to be unloaded": ["flight_landed","en"],
       "the package has left the transfer warehouse for the airport, export customs clearance in progress": ["departed_facility","en"],
       "已落地待清关（landed and awaiting customs clearance）": ["in_customs","zh"],
       "快件从转运仓发出至机场，出口报关中（ the package is shipped from the transfer warehouse to the airport export customs clearance in progress ）": ["departed_facility","zh"],
@@ -2553,10 +3301,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "目的国清关完成 (customs clearance in the destination country has been completed ）": ["import_customs_cleared","zh"],
       "目的国进口清关中（ currently undergoing customs clearance in the destination country ）": ["in_customs","zh"],
       "航班已落地(the flight has landed)": ["flight_landed","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
     patterns: {
       "the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on .+": ["arrived_origin_airport","en"],
+      "出口清关完成【.+】": ["export_customs_cleared","zh"],
       "快件抵达机场，预计.+号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on .+ ）": ["arrived_origin_airport","zh"],
+      "目的国清关完成【.+】": ["import_customs_cleared","zh"],
+      "邮件到达处理中心【.+】": ["arrived_sorting_center","zh"],
+      "邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
+      "邮件离开处理中心【.+】": ["departed_sorting_center","zh"],
     },
   },
   "qqgyl-supply-chain": {
@@ -2575,6 +3330,19 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment processed": ["processing_at_facility","en"],
     },
   },
+  "qqwy": {
+    wordings: {
+      "arrived at the collection point": ["received_by_carrier","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "quick-fort": {
+    wordings: {
+      "the cargo is unloaded and in customs clearance": ["in_customs","en"],
+    },
+  },
   "quick-rabbit": {
     wordings: {
       "driver has package": ["out_for_delivery","en"],
@@ -2591,9 +3359,25 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "rammobile delivered": ["delivered","en"],
     },
   },
+  "renyuanwuliu": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "rm-logistics": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+    },
+  },
   "roadie": {
     wordings: {
       "driver on the way to delivery": ["out_for_delivery","en"],
+    },
+  },
+  "roh56": {
+    wordings: {
+      "signed for": ["delivered","en"],
+      "已签收": ["delivered","zh"],
     },
   },
   "rohlig-suus": {
@@ -2624,6 +3408,24 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "due to be delivered today by .+ pfw depot": ["out_for_delivery_today","en"],
     },
   },
+  "rsd-express": {
+    wordings: {
+      "flight departed": ["flight_departed","en"],
+      "in customs clearance": ["in_customs","en"],
+      "清关中": ["in_customs","zh"],
+      "航班起飞": ["flight_departed","zh"],
+    },
+  },
+  "runbail": {
+    wordings: {
+      "到达寄达地": ["arrived_destination_country","zh"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "航空公司接收": ["handed_to_airline","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "russian-post": {
     wordings: {
       "arrived at the customs of russia": ["in_customs","en"],
@@ -2644,6 +3446,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the courier will deliver the parcel soon. additional details are available in the sameday app, email or sms.": ["out_for_delivery","en"],
       "the parcel has arrived at the delivery point. pickup details are available in the sameday app, email or sms.": ["ready_for_pickup","en"],
       "the parcel has been successfully delivered.": ["delivered","en"],
+    },
+  },
+  "sdk-express": {
+    patterns: {
+      "到达.+处理中心": ["arrived_sorting_center","zh"],
+      "离开.+处理中心": ["departed_sorting_center","zh"],
     },
   },
   "sending": {
@@ -2688,6 +3496,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "under customs clearance, please wait patiently.": ["in_customs","en"],
       "your express has been delivered": ["delivered","en"],
       "your shipment has been signed off by the receiver. thank you for using sf express. looking forward to serving you again": ["delivered_to_recipient","en"],
+      "清关完成": ["import_customs_cleared","zh"],
     },
   },
   "sfyd-express": {
@@ -2712,13 +3521,19 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the cargo is currently undergoing customs clearance at the destination port.": ["in_customs","en"],
       "the electronic cargo information has been received": ["shipment_info_received","en"],
       "the flight has landed": ["flight_landed","en"],
+      "the flight has landed and its cargo waits to be unloaded": ["flight_landed","en"],
+      "the flight has landed and its cargo waits to be unloaded.": ["flight_landed","en"],
       "the flight landed": ["flight_landed","en"],
       "the package has left the transfer warehouse for the airport, export customs clearance in progress": ["departed_facility","en"],
       "the shipment has arrived in the destination country/destination area.": ["arrived_destination_country","en"],
       "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.": ["out_for_delivery_today","en"],
       "the shipment has been successfully delivered": ["delivered","en"],
       "the shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.": ["to_destination_country","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "到达寄达地": ["arrived_destination_country","zh"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
       "到达收货点": ["received_by_carrier","zh"],
+      "境外进口海关放行": ["import_customs_cleared","zh"],
       "已完成国内报关手续【domestic customs clearance procedures have been completed.】": ["export_customs_cleared","en"],
       "已落地待清关（landed and awaiting customs clearance）": ["in_customs","zh"],
       "快件从转运仓发出至机场，出口报关中（ the package is shipped from the transfer warehouse to the airport export customs clearance in progress ）": ["departed_facility","zh"],
@@ -2727,15 +3542,57 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "目的国进口清关中（ currently undergoing customs clearance in the destination country ）": ["in_customs","zh"],
       "航班已落地(the flight has landed)": ["flight_landed","zh"],
       "航班落地: the flight landed": ["flight_landed","zh"],
+      "航空公司启运": ["flight_departed","zh"],
+      "航空公司接收": ["handed_to_airline","zh"],
       "货物在目的地港清关中: the cargo is currently under customs clearance at the destination port": ["in_customs","zh"],
       "货物在目的地港清关中:the cargo is currently undergoing customs clearance at the destination port.": ["in_customs","zh"],
       "货物清关完成：customs clearance for the cargo has been completed.": ["customs_cleared","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
+      "起飞": ["flight_departed","zh"],
+      "送交境外进口海关": ["import_customs_started","zh"],
+      "飞机进港": ["flight_landed","zh"],
     },
     patterns: {
       "the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on .+": ["arrived_origin_airport","en"],
       "快件抵达机场，预计.+号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on .+ ）": ["arrived_origin_airport","zh"],
+      "离开【.+】处理中心": ["departed_sorting_center","zh"],
+      "邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
+      "邮件离开【.+】，正在发往下一站": ["to_next_facility","zh"],
+    },
+  },
+  "shengfeng-logistics": {
+    codes: {
+      "签收": ["delivered","zh"],
+    },
+  },
+  "shengtongscm": {
+    wordings: {
+      "in transit": ["on_the_way","en"],
+      "released by export customs": ["export_customs_cleared","en"],
+      "出口放行": ["export_customs_cleared","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "shengyue": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "customs clearance in progress": ["in_customs","en"],
+      "goods left the operation centre": ["departed_facility","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "清关中": ["in_customs","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
+  "shilianxin": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
   "shipglobal-us": {
@@ -2822,6 +3679,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment received in depot": ["arrived_facility","en"],
       "shipment started the customs clearance process at destination": ["import_customs_started","en"],
       "shipment started the customs clearance process at origin": ["export_customs_started","en"],
+      "shipped from the origin site": ["departed_facility","en"],
       "the driver is out for delivery": ["out_for_delivery","en"],
       "the flight has departed": ["flight_departed","en"],
       "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.": ["out_for_delivery_today","en"],
@@ -2833,11 +3691,24 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "votre envoi a été distribué dans la boîte à lettres.": ["delivered_mailbox","fr"],
       "your package is being prepared by the sender and will be handed over to us soon": ["sender_preparing","en"],
       "到达收货点": ["received_by_carrier","zh"],
+      "已落地": ["flight_landed","zh"],
+      "报关已放行": ["export_customs_cleared","zh"],
       "末公里交接完成 | shipment received in depot": ["arrived_facility","en"],
+      "清关完成": ["import_customs_cleared","zh"],
+      "航班已飞": ["flight_departed","zh"],
+      "航班落地": ["flight_landed","zh"],
+      "航班起飞": ["flight_departed","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "运单电子信息已收到": ["shipment_info_received","zh"],
     },
     patterns: {
       "【.+】received\\.": ["arrived_facility","en"],
+    },
+  },
+  "shunjie": {
+    wordings: {
+      "collected": ["received_by_carrier","en"],
+      "已揽收": ["received_by_carrier","zh"],
     },
   },
   "skynet-worldwide": {
@@ -2879,9 +3750,18 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment received at smsa sorting facility": ["arrived_sorting_center","en"],
     },
   },
+  "smurfs-express": {
+    wordings: {
+      "已送达": ["delivered","zh"],
+      "离开分拨中心": ["departed_facility","zh"],
+      "订单信息已收到": ["shipment_info_received","zh"],
+      "进入分拨中心": ["received_by_carrier","zh"],
+    },
+  },
   "speedaf": {
     wordings: {
       "shipment has been successfully delivered": ["delivered","en"],
+      "清关中": ["in_customs","zh"],
     },
     patterns: {
       "【.+】customs clearance completed": ["import_customs_cleared","en"],
@@ -2892,7 +3772,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "item in delivery": ["out_for_delivery","en"],
       "ready for pickup": ["ready_for_pickup","en"],
+      "已取件": ["picked_up","zh"],
       "等待自提": ["ready_for_pickup","zh"],
+      "航班起飞": ["flight_departed","zh"],
+      "进口清关完成": ["import_customs_cleared","zh"],
     },
   },
   "speedx": {
@@ -3002,6 +3885,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "พัสดุออกจากศูนย์คัดแยกสินค้า ไปยัง .+": ["departed_sorting_center","th"],
     },
   },
+  "srh-express": {
+    wordings: {
+      "signed for": ["delivered","en"],
+      "已签收": ["delivered","zh"],
+    },
+  },
   "starlinks": {
     wordings: {
       "shipment is out for delivery": ["out_for_delivery","en"],
@@ -3033,6 +3922,22 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "package will be delivered before 9:00pm": ["out_for_delivery_today","en"],
     },
   },
+  "suning-logistics": {
+    codes: {
+      "已到达": ["arrived_facility","zh"],
+    },
+    patterns: {
+      "您的快件已到达【.+】": ["arrived_facility","zh"],
+    },
+  },
+  "sunson": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
   "sunyou": {
     codes: {
       "Dispatch": ["departed_facility","en"],
@@ -3042,6 +3947,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs clearance completed successfully": ["import_customs_cleared","en"],
       "customs clearance in process": ["in_customs","en"],
       "hand over to last mile": ["handed_to_local_carrier","en"],
+    },
+  },
+  "suteng-express": {
+    codes: {
+      "快件到达": ["arrived_facility","zh"],
+    },
+  },
+  "suto-logistics": {
+    codes: {
+      "派件中": ["out_for_delivery","zh"],
     },
   },
   "swiss-post": {
@@ -3061,18 +3976,23 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs declaration completed": ["export_customs_cleared","en"],
       "delivery task assigned": ["driver_assigned","en"],
       "departed from depot": ["departed_facility","en"],
+      "goods leave the operation center": ["departed_facility","en"],
       "packet has arrived at the final destination.": ["ready_for_pickup","en"],
       "parcel delivered": ["delivered","en"],
       "parcel received at shenzhen sorting centre.": ["arrived_sorting_center","en"],
       "processed at hub": ["processing_at_facility","en"],
       "received at local depot": ["arrived_delivery_depot","en"],
       "shipment delivered: with signature": ["delivered","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
       "the parcel is now on its way to the delivery address.": ["out_for_delivery","en"],
       "the shipment has been delivered from a parcel box.": ["collected_by_recipient","en"],
       "the shipment has been sorted and forwarded.": ["departed_sorting_center","en"],
       "the shipment has been successfully delivered": ["delivered","en"],
       "your item is with our courier for delivery. it should be with you today": ["out_for_delivery_today","en"],
       "your parcel is out for delivery. if you have any questions, please call customer service:, thank you for your patience.": ["out_for_delivery","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
     patterns: {
       "【.+】¡envío entregado! la persona que recibió el envío【.+】": ["delivered","es"],
@@ -3089,7 +4009,17 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "szst": {
     wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
+      "goods leave the operation center": ["departed_facility","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
+  "szxpwl": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
     },
   },
   "takesend": {
@@ -3097,9 +4027,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "customs declaration completed": ["export_customs_cleared","en"],
       "flight dispatched": ["flight_departed","en"],
       "flight dispatched（航班已飞）": ["flight_departed","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "报关已放行": ["export_customs_cleared","zh"],
+      "航空公司接收": ["handed_to_airline","zh"],
     },
     patterns: {
       "美国时间.+清关已放行": ["import_customs_cleared","zh"],
+      "邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
+      "邮件离开【.+】，正在发往下一站": ["to_next_facility","zh"],
     },
   },
   "techlink": {
@@ -3119,12 +4055,44 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "checked and approved by us customs and border protection": ["import_customs_cleared","en"],
     },
   },
+  "tengyun": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "goods leave the operation center": ["departed_facility","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
   "thhy": {
     wordings: {
+      "arrival at processing center in the destination country": ["arrived_sorting_center","en"],
       "arrived at the origin international airport": ["arrived_origin_airport","en"],
+      "arrived in the destination country": ["arrived_destination_country","en"],
+      "flight arrived": ["flight_landed","en"],
+      "goods leave the operation center": ["departed_facility","en"],
       "international flight has arrived": ["flight_landed","en"],
       "international flight has departed": ["flight_departed","en"],
+      "presented to import customs abroad": ["import_customs_started","en"],
       "shipment is in transit to next facility": ["to_next_facility","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "到达寄达地": ["arrived_destination_country","zh"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+      "送交境外进口海关": ["import_customs_started","zh"],
+      "飞机进港": ["flight_landed","zh"],
+    },
+  },
+  "timely-titan": {
+    wordings: {
+      "快件到达处理中心": ["arrived_sorting_center","zh"],
+      "快件离开处理中心": ["departed_sorting_center","zh"],
+    },
+    patterns: {
+      "快件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "快件离开【.+】，正在发往下一站": ["to_next_facility","zh"],
     },
   },
   "tipsa": {
@@ -3202,6 +4170,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your parcel is in transit": ["on_the_way","en"],
       "你的包裹转运中 your parcel is in transit": ["on_the_way","zh"],
       "到达始发口岸 arrived origin hub": ["arrived_facility","zh"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
+      "已出库": ["departed_facility","zh"],
       "已出库,货物离开操作中心": ["departed_facility","zh"],
       "订单已出库，开始国际运输": ["departed_facility","zh"],
       "订单已提交，等待系统确认": ["shipment_info_received","zh"],
@@ -3227,10 +4197,21 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "transmission for customs control": ["in_customs","en"],
     },
   },
+  "union-express": {
+    wordings: {
+      "航班已飞": ["flight_departed","zh"],
+    },
+  },
   "uniuni": {
     wordings: {
       "the shipment is out for delivery": ["out_for_delivery","en"],
       "the shipment was delivered to the recipient": ["delivered_to_recipient","en"],
+    },
+  },
+  "uof-express": {
+    wordings: {
+      "出口报关完成": ["export_customs_cleared","zh"],
+      "快件操作完成": ["departed_facility","zh"],
     },
   },
   "ups": {
@@ -3390,6 +4371,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipping order created.": ["shipment_info_received","en"],
     },
   },
+  "wanjia-logistics": {
+    codes: {
+      "已揽收": ["received_by_carrier","zh"],
+    },
+  },
   "whatsship": {
     wordings: {
       "customs declaration completed": ["export_customs_cleared","en"],
@@ -3397,12 +4383,31 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the parcel is expected to be delivered during the day.": ["out_for_delivery_today","en"],
     },
   },
+  "whwdt": {
+    wordings: {
+      "收货扫描": ["received_by_carrier","zh"],
+      "离开扫描": ["departed_facility","zh"],
+    },
+  },
+  "winit": {
+    wordings: {
+      "已出库": ["departed_facility","zh"],
+    },
+  },
+  "wld-express": {
+    wordings: {
+      "已妥投": ["delivered","zh"],
+    },
+  },
   "wochi-international": {
     wordings: {
       "customs clearance completed": ["customs_cleared","en"],
       "the flight has arrived": ["flight_landed","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "国内清关完成": ["export_customs_cleared","zh"],
       "清关完成/customs clearance completed": ["customs_cleared","zh"],
       "航班已到达/the flight has arrived": ["flight_landed","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
   },
   "wokexp": {
@@ -3410,9 +4415,36 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel electronic information received": ["shipment_info_received","en"],
     },
   },
+  "wto-logistics": {
+    wordings: {
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "xd-express": {
+    wordings: {
+      "in customs clearance.": ["in_customs","en"],
+      "清关中": ["in_customs","zh"],
+    },
+  },
   "xinghe-freight": {
     wordings: {
       "order information received": ["shipment_info_received","en"],
+    },
+  },
+  "xinshi-tongda": {
+    wordings: {
+      "goods left the operation center": ["departed_facility","en"],
+      "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
+  "xiongda": {
+    wordings: {
+      "import customs clearance": ["import_customs_cleared","en"],
+      "shipment complete": ["delivered","en"],
+      "妥投": ["delivered","zh"],
+      "进口清关完成": ["import_customs_cleared","zh"],
     },
   },
   "xlcourier": {
@@ -3424,6 +4456,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "xs-express": {
     wordings: {
       "customs declaration completed": ["export_customs_cleared","en"],
+    },
+  },
+  "xun-tian-international": {
+    wordings: {
+      "进口清关": ["import_customs_started","zh"],
     },
   },
   "xyl-ships": {
@@ -3471,6 +4508,78 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "undeliverable - apartment no answer": ["recipient_absent","en"],
       "yanwen facility - outbound": ["departed_facility","en"],
       "yanwen pickup scan": ["picked_up","en"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "清关中": ["in_customs","zh"],
+    },
+    patterns: {
+      "邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
+      "邮件离开【.+】，正在发往【.+】": ["to_next_facility","zh"],
+      "邮件离开【.+】，正在发往下一站": ["to_next_facility","zh"],
+    },
+  },
+  "ycex": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "ydh": {
+    wordings: {
+      "快件电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "yes-speed": {
+    wordings: {
+      "in transit": ["on_the_way","en"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "yfhex": {
+    wordings: {
+      "delivered.": ["delivered","en"],
+      "departure scan.": ["departed_facility","en"],
+      "receiving scan.": ["received_by_carrier","en"],
+      "已送达": ["delivered","zh"],
+      "收货扫描": ["received_by_carrier","zh"],
+      "离开扫描": ["departed_facility","zh"],
+    },
+  },
+  "yhtlogistics": {
+    wordings: {
+      "clearance processing": ["in_customs","en"],
+      "picked up": ["picked_up","en"],
+      "已取件": ["picked_up","zh"],
+      "清关中": ["in_customs","zh"],
+    },
+  },
+  "yilong-logistics": {
+    wordings: {
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+    },
+  },
+  "yiluyz": {
+    wordings: {
+      "清关中": ["in_customs","zh"],
+    },
+  },
+  "yitu": {
+    wordings: {
+      "快件操作完成": ["departed_facility","zh"],
+    },
+  },
+  "yji": {
+    wordings: {
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+      "运输中..": ["on_the_way","zh"],
+    },
+  },
+  "youbang-express": {
+    wordings: {
+      "到达收货点": ["received_by_carrier","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
   },
   "yto": {
@@ -3479,12 +4588,41 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "loaded for transport": ["loaded_on_vehicle","en"],
       "picked up": ["picked_up","en"],
       "unloaded at a sorting centre": ["arrived_sorting_center","en"],
+      "业务员收件": ["picked_up","zh"],
+      "已上车": ["loaded_on_vehicle","zh"],
+      "已取件": ["picked_up","zh"],
+      "已揽收": ["received_by_carrier","zh"],
+      "揽收扫描": ["picked_up","zh"],
+      "派件中": ["out_for_delivery","zh"],
       "派件扫描": ["out_for_delivery","zh"],
+      "派送扫描": ["out_for_delivery","zh"],
+      "签收成功": ["delivered","zh"],
+      "装件入车扫描": ["loaded_on_vehicle","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "yuansuhy": {
+    wordings: {
+      "picked up": ["received_by_carrier","en"],
+      "signed for": ["delivered","en"],
+      "已揽件": ["received_by_carrier","zh"],
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "yuema-express": {
+    wordings: {
+      "清关中": ["in_customs","zh"],
+      "航班已起飞": ["flight_departed","zh"],
     },
   },
   "yunda": {
     wordings: {
       "ready for pickup": ["ready_for_pickup","en"],
+      "已揽件": ["received_by_carrier","zh"],
+      "已签收": ["delivered","zh"],
+      "待取件": ["ready_for_pickup","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "运输中": ["on_the_way","zh"],
     },
   },
   "yunexpress": {
@@ -3538,6 +4676,37 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your parcel is out for delivery.": ["out_for_delivery","en"],
       "your shipment is out for delivery": ["out_for_delivery","en"],
       "ご不在": ["recipient_absent","ja"],
+      "出口海关/放行": ["export_customs_cleared","zh"],
+      "到达寄达地": ["arrived_destination_country","zh"],
+      "到达寄达地处理中心": ["arrived_sorting_center","zh"],
+      "航空公司启运": ["flight_departed","zh"],
+      "航空公司接收": ["handed_to_airline","zh"],
+      "送交境外进口海关": ["import_customs_started","zh"],
+      "飞机进港": ["flight_landed","zh"],
+    },
+  },
+  "yuntor": {
+    wordings: {
+      "booked": ["shipment_info_received","en"],
+      "customs": ["in_customs","en"],
+      "delivered": ["delivered","en"],
+      "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "已下单": ["shipment_info_received","zh"],
+      "已签收": ["delivered","zh"],
+      "派送中": ["out_for_delivery","zh"],
+      "清关中": ["in_customs","zh"],
+      "运输中": ["on_the_way","zh"],
+    },
+  },
+  "yuxin-logistics": {
+    codes: {
+      "已签收": ["delivered","zh"],
+    },
+  },
+  "ywd": {
+    wordings: {
+      "shipped from the origin site": ["departed_facility","en"],
     },
   },
   "ywe": {
@@ -3571,14 +4740,18 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "zhongzhou-logistics": {
     wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
       "customs clearance in progress at destination": ["in_customs","en"],
       "customs export clearance completed": ["export_customs_cleared","en"],
       "customs import clearance completed": ["import_customs_cleared","en"],
+      "electronic information about the goods has been received": ["shipment_info_received","en"],
       "flight has arrived": ["flight_landed","en"],
       "flight has taken off": ["flight_departed","en"],
+      "goods leave the operation center": ["departed_facility","en"],
       "package handed over to airline": ["handed_to_airline","en"],
       "the flight has arrived, customs clearance and unpacking are underway": ["in_customs","en"],
       "the flight has taken off from the origin": ["flight_departed","en"],
+      "到达收货点": ["received_by_carrier","zh"],
       "国内清关完成(customs export clearance completed)": ["export_customs_cleared","zh"],
       "国外清关完成(customs import clearance completed)": ["import_customs_cleared","zh"],
       "已交航(package handed over to airline)": ["handed_to_airline","zh"],
@@ -3587,6 +4760,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "航班已抵达(flight has arrived)": ["flight_landed","zh"],
       "航班已起飞,the flight has taken off from the origin": ["flight_departed","zh"],
       "航班已起飞(flight has taken off)": ["flight_departed","zh"],
+      "货物电子信息已经收到": ["shipment_info_received","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
+    },
+  },
+  "ztcce": {
+    wordings: {
+      "clearing customs": ["in_customs","en"],
+      "清关中": ["in_customs","zh"],
     },
   },
   "zto": {
@@ -3595,6 +4776,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "received": ["received_by_carrier","en"],
       "signed for": ["delivered","en"],
       "已代收": ["received_for_recipient","zh"],
+      "已取件": ["picked_up","zh"],
+      "已收件": ["received_by_carrier","zh"],
       "已签收": ["delivered","zh"],
       "派件中": ["out_for_delivery","zh"],
       "运输中": ["on_the_way","zh"],
@@ -3606,6 +4789,16 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel entered the warehouse": ["received_by_carrier","en"],
       "parcel left the warehouse": ["departed_facility","en"],
       "received on the recipient's behalf": ["received_for_recipient","en"],
+    },
+  },
+  "zxsy": {
+    wordings: {
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "departed the operations centre": ["departed_facility","en"],
+      "domestic customs clearance completed": ["export_customs_cleared","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+      "国内清关完成": ["export_customs_cleared","zh"],
+      "货物离开操作中心": ["departed_facility","zh"],
     },
   },
 };
@@ -3660,6 +4853,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrival at international depot": ["arrived_facility","en"],
   "arrival at inward office of exchange": ["arrived_destination_country","en"],
   "arrival at outward office of exchange": ["arrived_facility","en"],
+  "arrival at processing center in the destination country": ["arrived_sorting_center","en"],
   "arrival at the collection/delivery point": ["arrived_delivery_depot","en"],
   "arrival at the processing center": ["arrived_facility","en"],
   "arrival at transportation partner department, waiting for processing": ["arrived_facility","en"],
@@ -3688,6 +4882,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrivé dans le pays/région de transit": ["arrived_transit_country","fr"],
   "arrive in transit center": ["arrived_facility","en"],
   "arrived": ["arrived_facility","en"],
+  "arrived at a centre": ["arrived_facility","en"],
   "arrived at airport": ["arrived_destination_airport","en"],
   "arrived at airport of destination": ["arrived_destination_airport","en"],
   "arrived at airport of the original country": ["arrived_origin_airport","en"],
@@ -3723,15 +4918,19 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrived at sorting center": ["arrived_sorting_center","en"],
   "arrived at sorting warehouse": ["arrived_sorting_center","en"],
   "arrived at the airport": ["arrived_origin_airport","en"],
+  "arrived at the collection point": ["received_by_carrier","en"],
   "arrived at the customs of russia": ["in_customs","en"],
   "arrived at the depot": ["arrived_facility","en"],
   "arrived at the distribution center": ["arrived_sorting_center","en"],
+  "arrived at the facility in brackets": ["arrived_facility","en"],
   "arrived at the local distribution center": ["arrived_facility","en"],
   "arrived at the origin international airport": ["arrived_origin_airport","en"],
+  "arrived at the processing centre": ["arrived_sorting_center","en"],
   "arrived at the sorting center": ["arrived_sorting_center","en"],
   "arrived at usps facility": ["arrived_facility","en"],
   "arrived export airport": ["arrived_origin_airport","en"],
   "arrived in country": ["arrived_destination_country","en"],
+  "arrived in the destination country": ["arrived_destination_country","en"],
   "arrived in transit country/region": ["arrived_transit_country","en"],
   "arrived in transit country/region, carrier note: arrive at transit country or district": ["arrived_transit_country","en"],
   "arrived origin hub": ["arrived_facility","en"],
@@ -3760,6 +4959,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "available for collection": ["ready_for_pickup","en"],
   "available for pickup": ["ready_for_pickup","en"],
   "available for pickup at the post office": ["ready_for_pickup","en"],
+  "awaiting collection at the post office": ["ready_for_pickup","en"],
   "awaiting collection by the consignee": ["ready_for_pickup","en"],
   "awaiting pickup, arrived at pickup point": ["ready_at_shop","en"],
   "bearbeitung im sortierzentrum": ["at_sorting_center","de"],
@@ -3783,6 +4983,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "clearance event": ["in_customs","en"],
   "clearance has been completed and it is awaiting transfer": ["customs_cleared","en"],
   "clearance in the destination country has been completed": ["import_customs_cleared","en"],
+  "clearance processing": ["in_customs","en"],
   "clearance processing complete": ["customs_cleared","en"],
   "clearance processing complete（清关完成）": ["customs_cleared","en"],
   "clearance processing completed - export": ["export_customs_cleared","en"],
@@ -3791,6 +4992,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "cleared by customs and transferred to ops": ["import_customs_cleared","en"],
   "cleared by customs by pasarex": ["import_customs_cleared","en"],
   "cleared customs": ["customs_cleared","en"],
+  "clearing customs": ["in_customs","en"],
   "client non trouvé": ["recipient_absent","fr"],
   "colis déposé en relais": ["ready_at_shop","fr"],
   "colis en cours d'acheminement": ["on_the_way","fr"],
@@ -3847,6 +5049,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "customs clearance for imports": ["import_customs_started","en"],
   "customs clearance for the cargo has been completed": ["customs_cleared","en"],
   "customs clearance has been completed": ["customs_cleared","en"],
+  "customs clearance has been released": ["export_customs_cleared","en"],
   "customs clearance in process": ["in_customs","en"],
   "customs clearance in progress": ["in_customs","en"],
   "customs clearance in progress at destination": ["in_customs","en"],
@@ -3979,6 +5182,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "departed from origin transportation center": ["departed_facility","en"],
   "departed from sort facility": ["departed_sorting_center","en"],
   "departed from sorting center": ["departed_sorting_center","en"],
+  "departed from the airport": ["flight_departed","en"],
   "departed from the branch": ["departed_facility","en"],
   "departed from the first mile sorting center": ["departed_sorting_center","en"],
   "departed from the logistics center": ["departed_facility","en"],
@@ -3990,6 +5194,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "departed partner facility": ["departed_facility","en"],
   "departed post office": ["departed_facility","en"],
   "departed shipping partner facility": ["departed_facility","en"],
+  "departed the collection point": ["departed_facility","en"],
   "departed the operations centre": ["departed_facility","en"],
   "departed usps facility": ["departed_facility","en"],
   "departure from inward office of exchange": ["departed_facility","en"],
@@ -4110,7 +5315,9 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "el paquete salió del país/región de salida": ["departed_origin_country","es"],
   "el paquete se ha recogido": ["picked_up","es"],
   "el usuario no está en casa": ["recipient_absent","es"],
+  "electronic information about the goods has been received": ["shipment_info_received","en"],
   "electronic notification of order creation received": ["shipment_info_received","en"],
+  "electronic shipment information received": ["shipment_info_received","en"],
   "em distribuição": ["out_for_delivery","pt"],
   "em entrega": ["out_for_delivery","pt"],
   "em processamento no centro de triagem": ["at_sorting_center","pt"],
@@ -4183,6 +5390,8 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "export customs clearance completed in china": ["export_customs_cleared","en"],
   "export customs clearance started": ["export_customs_started","en"],
   "export customs declaration completed": ["export_customs_cleared","en"],
+  "export customs released": ["export_customs_cleared","en"],
+  "export declaration completed": ["export_customs_cleared","en"],
   "export declaration in progress": ["export_customs_started","en"],
   "export released": ["export_customs_cleared","en"],
   "failed delivery attempt": ["delivery_failed","en"],
@@ -4200,7 +5409,9 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "flight dispatched（航班已飞）": ["flight_departed","en"],
   "flight has arrived": ["flight_landed","en"],
   "flight has departed": ["flight_departed","en"],
+  "flight has flown": ["flight_departed","en"],
   "flight has taken off": ["flight_departed","en"],
+  "flight landed": ["flight_landed","en"],
   "flight landed, customs clearance in progress": ["in_customs","en"],
   "for delivery": ["out_for_delivery","en"],
   "forecast has been received": ["shipment_info_received","en"],
@@ -4210,6 +5421,8 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "goods delivered to airport": ["arrived_origin_airport","en"],
   "goods leave the operation center": ["departed_facility","en"],
   "goods leaving the operation center": ["departed_facility","en"],
+  "goods left the operation center": ["departed_facility","en"],
+  "goods left the operation centre": ["departed_facility","en"],
   "gotowa do odbioru": ["ready_for_pickup","pl"],
   "ha llegado al punto de recogida. paquete disponible para su recogida": ["ready_for_pickup","es"],
   "ha salido del almacén": ["departed_facility","es"],
@@ -4294,6 +5507,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "in prelucrare": ["processing_at_facility","ro"],
   "in restituzione al mittente": ["returning_to_sender","it"],
   "in transit": ["on_the_way","en"],
+  "in transit at the transfer station": ["on_the_way","en"],
   "in transit by carrier": ["on_the_way","en"],
   "in transit to destination": ["on_the_way","en"],
   "in transit to destination country: flight": ["flight_departed","en"],
@@ -4403,7 +5617,9 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "left fedex origin facility": ["departed_facility","en"],
   "left jfk airport": ["flight_departed","en"],
   "left the branch": ["departed_facility","en"],
+  "left the processing centre": ["departed_sorting_center","en"],
   "left the sorting center": ["departed_sorting_center","en"],
+  "left the warehouse": ["departed_facility","en"],
   "leider konnten wir ihr paket nicht zustellen": ["delivery_failed","de"],
   "liberado pela alfândega": ["import_customs_cleared","pt"],
   "listo para recogida en la taquilla": ["ready_at_locker","es"],
@@ -4474,12 +5690,14 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "order dispatched from warehouse": ["departed_facility","en"],
   "order information received": ["shipment_info_received","en"],
   "order information received. we're expecting your parcel to arrive with us": ["shipment_info_received","en"],
+  "order placed": ["shipment_info_received","en"],
   "order submitted": ["shipment_info_received","en"],
   "order submitted, pending to receive": ["shipment_info_received","en"],
   "ordine inviato, in attesa di ricezione": ["shipment_info_received","it"],
   "os dados da encomenda foram registados no sistema informático da gls; a encomenda não foi ainda entregue à gls": ["shipment_info_received","pt"],
   "our delivery associate is out for delivery": ["out_for_delivery","en"],
   "out for delivery": ["out_for_delivery","en"],
+  "out for delivery from the branch": ["out_for_delivery","en"],
   "out for delivery scan": ["out_for_delivery","en"],
   "out for delivery second attempt": ["out_for_delivery","en"],
   "out for delivery today": ["out_for_delivery_today","en"],
@@ -4660,6 +5878,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "predat la factor": ["out_for_delivery","ro"],
   "presa in carico da un nostro operatore": ["received_by_carrier","it"],
   "presented to customs": ["in_customs","en"],
+  "presented to import customs abroad": ["import_customs_started","en"],
   "prêt à être retiré": ["ready_for_pickup","fr"],
   "procesando en el centro de distribución": ["at_sorting_center","es"],
   "proceso finalizado: entregado": ["delivered","es"],
@@ -4719,6 +5938,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "received from the sender": ["received_by_carrier","en"],
   "received in hub": ["arrived_facility","en"],
   "received on the recipient's behalf": ["received_for_recipient","en"],
+  "receiving scan": ["received_by_carrier","en"],
   "recepcionado pelo ponto de entrega": ["ready_at_shop","pt"],
   "receptacle received in us transport facility": ["received_by_carrier","en"],
   "recibido por el mensajero(se ha recibido por el mensajero.)": ["out_for_delivery","es"],
@@ -4736,6 +5956,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "registered parcel data, parcel not dispatched yet": ["shipment_info_received","en"],
   "registration in the delivery unit": ["arrived_facility","en"],
   "registrato presso il centro di trasferimento": ["arrived_facility","it"],
+  "released by export customs": ["export_customs_cleared","en"],
   "released from customs": ["customs_cleared","en"],
   "released from customs for further delivery": ["customs_cleared","en"],
   "released from customs: customs cleared": ["import_customs_cleared","en"],
@@ -4805,6 +6026,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "shipment arrived in the destination country": ["arrived_destination_country","en"],
   "shipment arrived to the sorting centre / in the sorting centre": ["arrived_sorting_center","en"],
   "shipment collected at postnl outlet": ["collected_by_recipient","en"],
+  "shipment complete": ["delivered","en"],
   "shipment completed the customs clearance process at destination": ["import_customs_cleared","en"],
   "shipment data information received": ["shipment_info_received","en"],
   "shipment delivered": ["delivered","en"],
@@ -4862,6 +6084,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "shipment to be collected at pick-up location": ["ready_for_pickup","en"],
   "shipment to be collected at postnl outlet": ["ready_at_shop","en"],
   "shipped from sending depot. in transit": ["departed_facility","en"],
+  "shipped from the origin site": ["departed_facility","en"],
   "shipping info sent to brt": ["shipment_info_received","en"],
   "shipping label created": ["label_created","en"],
   "shipping label created - carrier awaiting item": ["label_created","en"],
@@ -4895,6 +6118,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "sucursal de entrega: destinatario ausente": ["recipient_absent","es"],
   "sucursal de entrega: en manos del cartero": ["out_for_delivery","es"],
   "sucursal de entrega: recibido en sucursal de distribución": ["arrived_delivery_depot","es"],
+  "szhywl已收取邮件": ["received_by_carrier","zh"],
   "taken out for delivery": ["out_for_delivery","en"],
   "tarea de entrega asignada al mensajero": ["driver_assigned","es"],
   "tarea de recolección asignada al mensajero correspondiente": ["awaiting_carrier_pickup","es"],
@@ -4909,6 +6133,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the airport's cargo handler has announced the arrival": ["arrived_destination_airport","en"],
   "the cargo is currently under customs clearance at the destination port": ["in_customs","en"],
   "the cargo is currently undergoing customs clearance at the destination port": ["in_customs","en"],
+  "the cargo is unloaded and in customs clearance": ["in_customs","en"],
   "the connecting flight has departed": ["flight_departed","en"],
   "the consignee is informed by e-mail of the delivery of his parcel today": ["out_for_delivery_today","en"],
   "the consignee is informed by sms of the delivery of his parcel today": ["out_for_delivery_today","en"],
@@ -4937,9 +6162,11 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the flight has departed, its arrival time may change": ["flight_departed","en"],
   "the flight has landed": ["flight_landed","en"],
   "the flight has landed and its cargo is being unloaded": ["flight_landed","en"],
+  "the flight has landed and its cargo waits to be unloaded": ["flight_landed","en"],
   "the flight has taken off": ["flight_departed","en"],
   "the flight has taken off from the origin": ["flight_departed","en"],
   "the flight landed": ["flight_landed","en"],
+  "the flight took off": ["flight_departed","en"],
   "the goods are in transit": ["on_the_way","en"],
   "the goods have arrived at the airport and are awaiting the arrangement of flights": ["arrived_origin_airport","en"],
   "the goods have been picked up and are currently undergoing customs clearance": ["in_customs","en"],
@@ -5262,73 +6489,146 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "พัสดุถูกจัดส่งสำเร็จแล้ว": ["delivered","th"],
   "พัสดุอยู่ระหว่างการนำส่ง คาดว่าจะถึงปลายทางภายใน 20:00 น. หรืออาจนำส่งวันถัดไป ในกรณีที่ไม่สามารถนำส่งสำเร็จ": ["out_for_delivery","th"],
   "ご不在": ["recipient_absent","ja"],
+  "业务员收件": ["picked_up","zh"],
+  "中转站转运中": ["on_the_way","zh"],
   "交寄郵件": ["received_by_carrier","zh-Hant"],
   "你的包裹转运中 your parcel is in transit": ["on_the_way","zh"],
+  "出口报关完成": ["export_customs_cleared","zh"],
+  "出口放行": ["export_customs_cleared","zh"],
   "出口海关/放行": ["export_customs_cleared","zh"],
+  "出口清关完成": ["export_customs_cleared","zh"],
+  "出门投递": ["out_for_delivery","zh"],
   "到件": ["arrived_facility","zh"],
+  "到达境外目的地": ["arrived_destination_country","zh"],
+  "到达处理中心": ["arrived_sorting_center","zh"],
   "到达始发口岸 arrived origin hub": ["arrived_facility","zh"],
+  "到达寄达地": ["arrived_destination_country","zh"],
+  "到达寄达地处理中心": ["arrived_sorting_center","zh"],
+  "到达待取": ["ready_for_pickup","zh"],
   "到达收货点": ["received_by_carrier","zh"],
+  "到达收货点(包裹已入库)": ["received_by_carrier","zh"],
   "到達出口互換局": ["arrived_facility","zh-Hant"],
+  "到達寄達國投遞局": ["arrived_delivery_depot","zh-Hant"],
+  "到達寄達地互換局": ["arrived_destination_country","zh"],
+  "到達寄達地投遞局": ["arrived_delivery_depot","zh-Hant"],
   "国内清关完成": ["export_customs_cleared","zh"],
   "国内清关完成 / customs export clearance completed": ["export_customs_cleared","mul"],
   "国内清关完成(customs export clearance completed)": ["export_customs_cleared","zh"],
   "国外清关完成(customs import clearance completed)": ["import_customs_cleared","zh"],
   "国际货物放行 - 进口": ["import_customs_cleared","zh"],
+  "境外进口互换局留存": ["in_customs","zh"],
+  "境外进口海关放行": ["import_customs_cleared","zh"],
+  "妥投": ["delivered","zh"],
+  "寄达地海关允许进口（无需缴税）": ["import_customs_cleared","zh"],
+  "已上车": ["loaded_on_vehicle","zh"],
   "已交仓": ["handed_to_local_carrier","zh"],
   "已交航(package handed over to airline)": ["handed_to_airline","zh"],
   "已代收": ["received_for_recipient","zh"],
   "已入库,到达收货点": ["received_by_carrier","zh"],
   "已出口－資料詳如右方": ["departed_origin_country","zh-Hant"],
+  "已出库": ["departed_facility","zh"],
   "已出库,货物离开操作中心": ["departed_facility","zh"],
+  "已到达投递局": ["arrived_delivery_depot","zh"],
+  "已到达目的国": ["arrived_destination_country","zh"],
   "已取件": ["picked_up","zh"],
+  "已妥投": ["delivered","zh"],
+  "已完成报关": ["export_customs_cleared","zh"],
+  "已完成清关": ["customs_cleared","zh"],
   "已揽收": ["received_by_carrier","zh"],
   "已签收": ["delivered","zh"],
+  "已落地": ["flight_landed","zh"],
   "已落地待清关（landed and awaiting customs clearance）": ["in_customs","zh"],
+  "已装车": ["loaded_on_vehicle","zh"],
+  "已起飞": ["flight_departed","zh"],
+  "已送达": ["delivered","zh"],
+  "干线中转": ["on_the_way","zh"],
   "快件从转运仓发出至机场，出口报关中（ the package is shipped from the transfer warehouse to the airport export customs clearance in progress ）": ["departed_facility","zh"],
+  "快件到达": ["arrived_facility","zh"],
+  "快件到达作业中心 shipment arrived at facility": ["received_by_carrier","zh"],
+  "快件到达处理中心": ["arrived_sorting_center","zh"],
+  "快件在该国内转运中": ["on_the_way","zh"],
+  "快件在该国内转运中, 干线中转": ["on_the_way","zh"],
+  "快件已在完成分拣，准备发出": ["processed_sorting_center","zh"],
   "快件抵达机场，预计14号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on 14 ）": ["arrived_origin_airport","zh"],
+  "快件抵达机场，预计号航班飞（the parcel has arrived at the airport and is currently being loaded onto a flight; it is scheduled to depart on ）": ["arrived_origin_airport","zh"],
+  "快件操作完成": ["departed_facility","zh"],
+  "快件操作完成 shipment departed from facility": ["departed_facility","zh"],
+  "快件电子信息已经收到": ["shipment_info_received","zh"],
+  "快件电子信息已经收到 shipment information received": ["shipment_info_received","zh"],
+  "快件离开，正在发往": ["to_next_facility","zh"],
+  "快件离开，正在发往下一站": ["to_next_facility","zh"],
+  "快件离开处理中心": ["departed_sorting_center","zh"],
   "您的快件已从代收点取出（凭取件码）": ["collected_by_recipient","zh"],
   "您的快件已从菜鸟驿站取出（凭取件码）": ["collected_by_recipient","zh"],
+  "您的快件已到达": ["arrived_facility","zh"],
   "您的快件已暂存于代收点，请凭取件码及时领取": ["ready_at_shop","zh"],
   "您的快件已暂存于菜鸟驿站，请凭取件码及时领取": ["ready_at_shop","zh"],
   "您的快件已送达": ["delivered","zh"],
   "您的快件正在派送中，请您准备签收": ["out_for_delivery","zh"],
+  "您的订单已被收件员揽收": ["picked_up","zh"],
   "成功签收": ["delivered","zh"],
   "投递失败": ["delivery_failed","zh"],
+  "投遞不成功": ["delivery_failed","zh-Hant"],
+  "报关已放行": ["export_customs_cleared","zh"],
   "抵达目的地分拣中心": ["arrived_sorting_center","zh"],
   "持出": ["out_for_delivery","ja"],
+  "揽收扫描": ["picked_up","zh"],
   "收件": ["picked_up","zh"],
   "末公里交接完成 | shipment received in depot": ["arrived_facility","en"],
   "机场内等待提货，等待清关 waiting for cargo pickup and customs clearance at the airport": ["in_customs","zh"],
   "柜机代收": ["ready_at_locker","zh"],
+  "正在派送": ["out_for_delivery","zh"],
   "正在进行澳洲进口清关 undergoing australian import customs clearance": ["in_customs","zh"],
   "正常签收，此件已由本人签收，如有疑问可优先联系小哥，如未能及时处理，可联系部门负责人，您的体验对于我们至关重要，我们将全力以赴解决您的诉求，也可以通过小程序设置个人收件偏好，小哥会根据您的偏好进行投递，设置偏好路径：德邦小程序-我的-偏好设置-设置收件偏好": ["delivered_to_recipient","zh"],
   "派件中": ["out_for_delivery","zh"],
   "派件扫描": ["out_for_delivery","zh"],
+  "派送扫描": ["out_for_delivery","zh"],
+  "海關查驗": ["in_customs","zh-Hant"],
   "清关中": ["in_customs","zh"],
   "清关中（customs clearance is underway）": ["in_customs","zh"],
   "清关完成": ["import_customs_cleared","zh"],
   "清关完成，卡车发运 customs clearance completed; truck dispatched": ["customs_cleared","zh"],
   "清关完成，待转运clearance has been completed and it is awaiting transfer": ["customs_cleared","zh"],
   "清关完成/customs clearance completed": ["customs_cleared","zh"],
+  "物流订单已创建": ["shipment_info_received","zh"],
+  "目的国清关完成": ["import_customs_cleared","zh"],
   "目的国清关完成 (customs clearance in the destination country has been completed": ["import_customs_cleared","zh"],
   "目的国清关完成 (customs clearance in the destination country has been completed ）": ["import_customs_cleared","zh"],
   "目的国进口清关中（ currently undergoing customs clearance in the destination country ）": ["in_customs","zh"],
   "目的地清关中(customs clearance in progress at destination)": ["in_customs","zh"],
+  "目的地转运": ["on_the_way","zh"],
+  "离开分拨中心": ["departed_facility","zh"],
+  "离开处理中心": ["departed_sorting_center","zh"],
+  "离开扫描": ["departed_facility","zh"],
+  "离开收寄点": ["departed_facility","zh"],
   "站点收到货": ["received_by_carrier","zh"],
+  "等待客户网点取件": ["ready_for_pickup","zh"],
   "等待自提": ["ready_for_pickup","zh"],
+  "签收成功": ["delivered","zh"],
+  "美国时间清关已放行": ["import_customs_cleared","zh"],
   "航班已到达,清关拆板中 the flight has arrived, customs clearance and unpacking are underway": ["in_customs","zh"],
   "航班已到达/the flight has arrived": ["flight_landed","zh"],
   "航班已启运/package in transit to destination country": ["to_destination_country","zh"],
   "航班已抵达(flight has arrived)": ["flight_landed","zh"],
+  "航班已落地": ["flight_landed","zh"],
   "航班已落地，拆板中/package arrived at destination country": ["arrived_destination_country","zh"],
   "航班已落地；the flight has arrived": ["flight_landed","zh"],
   "航班已落地(the flight has landed)": ["flight_landed","zh"],
+  "航班已起飞": ["flight_departed","zh"],
   "航班已起飞,the flight has taken off from the origin": ["flight_departed","zh"],
   "航班已起飞(flight has taken off)": ["flight_departed","zh"],
+  "航班已飞": ["flight_departed","zh"],
+  "航班落地": ["flight_landed","zh"],
   "航班落地，清关中": ["import_customs_started","zh"],
   "航班落地: the flight landed": ["flight_landed","zh"],
+  "航班起飞": ["flight_departed","zh"],
   "航班起飞，以实际抵达为准 flight departure subject to actual arrival time": ["flight_departed","zh"],
+  "航班起飞，预计落地时间： flight departure, estimated landing time:": ["flight_departed","zh"],
   "航班起飞，预计落地时间：10-25 flight departure, estimated landing time:10-25": ["flight_departed","zh"],
+  "航空公司启运": ["flight_departed","zh"],
+  "航空公司接收": ["handed_to_airline","zh"],
+  "装件入车扫描": ["loaded_on_vehicle","zh"],
+  "订单信息已收到": ["shipment_info_received","zh"],
   "订单已出库，开始国际运输": ["departed_facility","zh"],
   "订单已提交，等待系统确认": ["shipment_info_received","zh"],
   "货物从转运中心发往下一站": ["departed_facility","zh"],
@@ -5345,15 +6645,33 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "货物清关完成：customs clearance for the cargo has been completed": ["customs_cleared","zh"],
   "货物电子信息已经收到": ["shipment_info_received","zh"],
   "货物离开操作中心": ["departed_facility","zh"],
+  "货物离开操作中心(包裹已出库)": ["departed_facility","zh"],
   "货物移交航司shipment handover to airline": ["handed_to_airline","zh"],
+  "起运地航班起飞": ["flight_departed","zh"],
   "起飞": ["flight_departed","zh"],
+  "运单电子信息已收到": ["shipment_info_received","zh"],
   "运输中": ["on_the_way","zh"],
+  "运送中": ["on_the_way","zh"],
   "进口海关放行": ["import_customs_cleared","zh"],
+  "进口清关": ["import_customs_started","zh"],
   "进口清关中": ["import_customs_started","zh"],
+  "进口清关完成": ["import_customs_cleared","zh"],
+  "送交境外进口海关": ["import_customs_started","zh"],
   "途中": ["on_the_way","zh"],
   "通关放行；after customs clearance": ["customs_cleared","zh"],
+  "運輸途中": ["on_the_way","zh-Hant"],
+  "邮件到达": ["arrived_facility","zh"],
+  "邮件到达处理中心": ["arrived_sorting_center","zh"],
   "邮件在该国内转运中": ["on_the_way","zh"],
+  "邮件已在完成分拣，准备发出": ["processed_sorting_center","zh"],
+  "邮件已完成分拣，准备发出": ["processed_sorting_center","zh"],
+  "邮件离开": ["departed_facility","zh"],
+  "邮件离开，正在发往": ["to_next_facility","zh"],
+  "邮件离开，正在发往下一站": ["to_next_facility","zh"],
+  "邮件离开处理中心": ["departed_sorting_center","zh"],
+  "郵件投遞中": ["out_for_delivery","zh-Hant"],
   "配達完了": ["delivered","ja"],
   "预报订单信息已收到": ["shipment_info_received","zh"],
+  "飞机进港": ["flight_landed","zh"],
   "驿站代收": ["ready_for_pickup","zh"],
 };

@@ -168,6 +168,15 @@ describe('scan templates', () => {
     expect(scanTemplate('la-poste', { description: 'Departure' })).toBeUndefined();
   });
 
+  it('reads China Post\'s scan at any office with a line that copies it', () => {
+    for (const wording of ['邮件到达处理中心【示例】', '示例, 邮件到达处理中心【示例】', '邮件到达处理中心【示例市集散中心】。']) {
+      expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id: 'arrived_sorting_center', language: 'zh' });
+    }
+    // Too little is left without the name, or the words are not the scan's.
+    expect(scanTemplate('not-a-carrier', { description: '离开【示例】' })).toBeUndefined();
+    expect(scanTemplate('not-a-carrier', { description: '邮件到达处理中心【示例】，物流问题请联系客服' })).toBeUndefined();
+  });
+
   it('gives every shared wording to a carrier with no record of its own', () => {
     for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
       expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });

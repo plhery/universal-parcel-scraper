@@ -16,7 +16,7 @@
     {"code": "2070", "wording": "离开始发机场", "english": "Leave Airport of Departure", "stage": "in_transit", "language": "zh", "confirmedBy": "live"},
     {"code": "2078", "wording": "到达中转机场", "english": "Arrive at Airport of Transit", "stage": "in_transit", "language": "zh", "confirmedBy": "live"},
     {"code": "2080", "wording": "到达目的机场", "english": "Arrive at Airport of Destination", "stage": "in_transit", "language": "zh", "confirmedBy": "live"},
-    {"code": "2090", "wording": "进口清关完成", "english": "Import Customs Clearance", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Import customs released the cartons; its note says so."},
+    {"code": "2090", "wording": "进口清关完成", "english": "Import Customs Clearance", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Import customs released the cartons; its note says so.", "template": "import_customs_cleared"},
     {"code": "9070", "wording": "到达海外仓", "english": "Arrival at Overseas Warehouse", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The cargo collected from the airport for the firm's warehouse abroad."},
     {"code": "9050", "wording": "其他异常", "english": "Other Exception", "stage": "exception", "language": "zh", "confirmedBy": "live", "note": "A problem the note names, such as cartons missing from the delivery at the airport."},
     {"code": "9060", "wording": "Out for Delivery, Out For Delivery Today", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "UPS's scan, after the label 正在派送."},
@@ -25,6 +25,6 @@
     {"code": "9060", "wording": "Arrived at Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "UPS's scan, after the label 正在派送, which every copied scan carries."},
     {"code": "9060", "wording": "Departed from Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "UPS's scan, after the label 正在派送."},
     {"code": "9060", "wording": "On the Way, Departed from Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "UPS's scan, after the label 正在派送."},
-    {"code": "2115", "wording": "妥投", "english": "Shipment Complete", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "Delivered; its note is UPS's delivery scan."}
+    {"code": "2115", "wording": "妥投", "english": "Shipment Complete", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "Delivered; its note is UPS's delivery scan.", "template": "delivered"}
   ]
 }

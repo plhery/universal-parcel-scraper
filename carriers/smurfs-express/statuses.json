@@ -14,7 +14,8 @@
       "stage": "registered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Order information received: the sender has booked the parcel, before Smurf's Express has it."
+      "note": "Order information received: the sender has booked the parcel, before Smurf's Express has it.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "货件信息已发送给 FedEx",
@@ -28,14 +29,16 @@
       "stage": "accepted",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Entered the distribution centre: Smurf's Express's sorting warehouse at Shenzhen airport has the parcel."
+      "note": "Entered the distribution centre: Smurf's Express's sorting warehouse at Shenzhen airport has the parcel.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "离开分拨中心",
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Left the distribution centre, towards the express carrier."
+      "note": "Left the distribution centre, towards the express carrier.",
+      "template": "departed_facility"
     },
     {
       "wording": "已收取",
@@ -112,7 +115,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Delivered."
+      "note": "Delivered.",
+      "template": "delivered"
     }
   ]
 }

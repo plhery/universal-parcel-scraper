@@ -1,9 +1,9 @@
 {
   "carrier": "meso-global",
   "entries": [
-    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Shipment information received", "stage": "registered", "confirmedBy": "source", "note": "The Hualei platform's own row on the order's creation time: the shipment data has arrived. As a universal provider relays it."},
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "Shipment information received", "stage": "registered", "confirmedBy": "source", "note": "The Hualei platform's own row on the order's creation time: the shipment data has arrived. As a universal provider relays it.", "template": "shipment_info_received"},
     {"wording": "货物揽收成功", "language": "zh", "english": "Shipment collected", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The courier's collection of the parcel for Meso-global, as a universal provider relays it."},
-    {"wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "source", "note": "The first scan in Meso-global's hands, at its warehouse. As a universal provider relays it."},
+    {"wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "source", "note": "The first scan in Meso-global's hands, at its warehouse. As a universal provider relays it.", "template": "received_by_carrier"},
     {"wording": "Forecast has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The Hualei platform's English for the shipper's forecast of the parcel, with the shipment data and again after the receiving point's scan: data, not a scan of the parcel."},
     {"wording": "Barcode scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The Hualei platform's English for a warehouse's scan after the receiving point took the parcel in, before it is packed."},
     {"wording": "Packaged", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The Hualei platform's English for the parcel packed for its flight, before the leaving scan."},

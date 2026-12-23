@@ -27,7 +27,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The goods at a hub or a destination outlet of the partner network."
+      "note": "The goods at a hub or a destination outlet of the partner network.",
+      "template": "arrived_facility"
     },
     {
       "wording": "办理提货",

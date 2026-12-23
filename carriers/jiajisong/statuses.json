@@ -69,7 +69,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Signed for at delivery; the page names the signer after it, which the reader drops."
+      "note": "Signed for at delivery; the page names the signer after it, which the reader drops.",
+      "template": "delivered"
     }
   ]
 }

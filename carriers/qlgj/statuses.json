@@ -15,7 +15,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-22",
-      "note": "The parcel leaves the Shenzhen site for the airport."
+      "note": "The parcel leaves the Shenzhen site for the airport.",
+      "template": "departed_facility"
     },
     {
       "wording": "exit customs clearance complete",
@@ -302,7 +303,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "China Post's arrival at a processing centre, the place in 【】."
+      "note": "China Post's arrival at a processing centre, the place in 【】.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "邮件离开处理中心【…】",
@@ -310,7 +312,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "China Post's departure from a processing centre, the place in 【】."
+      "note": "China Post's departure from a processing centre, the place in 【】.",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "邮件已在【…】完成分拣，准备发出",
@@ -318,7 +321,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "China Post's office done sorting the item, ready to send it on."
+      "note": "China Post's office done sorting the item, ready to send it on.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "邮件离开【…】，正在发往【…】",
@@ -326,7 +330,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "China Post's office sending the item on to the next centre."
+      "note": "China Post's office sending the item on to the next centre.",
+      "template": "to_next_facility"
     },
     {
       "wording": "出口清关完成【…】",
@@ -334,7 +339,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The export clearance done at the place in 【】: on its way, held by no customs."
+      "note": "The export clearance done at the place in 【】: on its way, held by no customs.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "启运【…】",
@@ -358,7 +364,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The destination country's customs releasing the item, at the airport in 【】."
+      "note": "The destination country's customs releasing the item, at the airport in 【】.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "目的国进口清关中（ Currently undergoing customs clearance in the destination country ）",
@@ -613,7 +620,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The platform's record of the goods' electronic data, logged beside the sorting centre's first scans: no movement of its own."
+      "note": "The platform's record of the goods' electronic data, logged beside the sorting centre's first scans: no movement of its own.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Package has been packed and delivered to airport",
@@ -866,7 +874,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "Landed at the destination's airport, its pallet still to be broken down."
+      "note": "Landed at the destination's airport, its pallet still to be broken down.",
+      "template": "flight_landed"
     },
     {
       "wording": "航班落地,待清关Flight has landed, awaiting customs clearance",

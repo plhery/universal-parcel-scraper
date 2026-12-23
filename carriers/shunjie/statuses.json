@@ -25,7 +25,8 @@
       "english": "Collected",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The warehouse's row, seconds after it took the parcel in."
+      "note": "The warehouse's row, seconds after it took the parcel in.",
+      "template": "received_by_carrier"
     },
     {
       "code": null,

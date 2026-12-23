@@ -17,7 +17,7 @@
     {"wording": "入库完成", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Booked into a WINIT warehouse."},
     {"wording": "操作中转", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Transfer between WINIT sites."},
     {"wording": "已交航", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Handed to the airline."},
-    {"wording": "已出库", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Left the warehouse; shown as the latest status."},
+    {"wording": "已出库", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Left the warehouse; shown as the latest status.", "template": "departed_facility"},
     {"wording": "发货完成", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Dispatch finished in the overseas warehouse."},
     {"wording": "派送中", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Shown once the overseas warehouse hands the parcel to the local carrier; it does not mean a courier is on the final round."},
     {"wording": "Shipper created a label, UPS has not received the package yet.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Relayed from UPS, as are the scans that follow it on a UPS parcel."},

@@ -929,14 +929,16 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "The flight left."
+      "note": "The flight left.",
+      "template": "flight_departed"
     },
     {
       "wording": "已落地",
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "The flight landed."
+      "note": "The flight landed.",
+      "template": "flight_landed"
     },
     {
       "wording": "二程航班已飞",
@@ -966,14 +968,16 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
-      "note": "The export declaration released, hours before the flight leaves China: the parcel is not held in customs."
+      "note": "The export declaration released, hours before the flight leaves China: the parcel is not held in customs.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "清关完成",
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Import clearance done."
+      "note": "Import clearance done.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "已交仓扫描",
@@ -1539,7 +1543,7 @@
     {"wording": "Ladresse indiquée sur votre envoi est incomplète ou incorrecte. Nous procédons à sa correction afin de permettre la distribution.", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "La Poste's notice, relayed without the apostrophe after its local sorting site's scan, that the address on the item is incomplete or wrong and that it is correcting it: a problem to resolve, as La Poste's own map reads it, until its next scan moves the parcel on."},
     {"wording": "Arrived at pick-up point. Package available for collection.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The last mile can append its own note after a comma (\"Carrier note: …\"), which does not change the stage.", "template": "ready_for_pickup"},
     {"wording": "Reparto fallido", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "The Spanish last mile's failed round, between two rounds; its station keeping the parcel follows minutes later (Envío estacionado, Estacionado ubicado)."},
-    {"wording": "运单电子信息已收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The waybill's electronic data received, at the second of the order's own data row."},
+    {"wording": "运单电子信息已收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The waybill's electronic data received, at the second of the order's own data row.", "template": "shipment_info_received"},
     {"wording": "The booking of the delivery is completed.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The last mile's delivery booked in the destination country when the order's data comes, a week before the warehouse received the parcel; it can come twice, seconds apart."},
     {"wording": "Arriving at the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "On the way to the airport of departure, after the departure from the sort facility in China."},
     {"wording": "Customs clearance completed, awaiting warehouse delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Cleared at the destination, waiting to go on to the delivering partner's warehouse."},
@@ -1738,7 +1742,7 @@
     {"wording": "Arrived to HU HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The local courier's hub in Hungary taking the parcel in, after the hand-over to that courier."},
     {"wording": "Data Received Data transferred and received by carrier", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel's data reaching the carrier, before it has the parcel."},
     {"wording": "Shipment Arrived At Distribution Center", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The line's first scan of the parcel in China, two days after the order's data and an hour before it leaves for the export airport."},
-    {"wording": "Start Site Transport Shipment", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel leaving that centre, an hour after its arrival there."},
+    {"wording": "Start Site Transport Shipment", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The parcel leaving that centre, an hour after its arrival there.", "template": "departed_facility"},
     {"wording": "The package is being submitted for customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The import declaration, after the landing at the destination airport and before \"Custom clearance completed\"."},
     {"wording": "Linehaul Transit Parcel has entered the Linehaul network.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local courier's line-haul between its hubs, after the hand-over to that courier."},
     {"wording": "In transit Parcel is in transit, this might mean being in a HUB (central or local) or being transferred between HUBs.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The local courier's label and its explanation in one row, after its line-haul between its hubs."},
@@ -1850,8 +1854,8 @@
     {"wording": "Information that the parcel is delivered successfully.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The French last mile's delivery, after its round."},
     {"wording": "包裹离开分拣中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The local carrier's sorting centre in the destination country sending the parcel on."},
     {"wording": "Package is delayed and is being processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from a last mile between two of its scans: late, still on its way."},
-    {"wording": "航班起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight leaving China, after the export release."},
-    {"wording": "航班落地", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight landing in the destination country, before the customs broker collects the parcel."},
+    {"wording": "航班起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight leaving China, after the export release.", "template": "flight_departed"},
+    {"wording": "航班落地", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight landing in the destination country, before the customs broker collects the parcel.", "template": "flight_landed"},
     {"wording": "Une erreur sest produite dans lacheminement de votre envoi. Nous mettons tout en œuvre pour quil reprenne son parcours et vous prions daccepter nos excuses.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from La Poste without its apostrophes: the parcel misrouted between its platforms, on its way again."},
     {"wording": "Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export declaration done in China, minutes before the parcel leaves for its flight: the parcel moves on. The shared rules read it as a customs step.", "template": "export_customs_cleared"},
     {"wording": "Scheduled departure time of the flight: December 12st", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A flight's forecast: it moves nothing."},

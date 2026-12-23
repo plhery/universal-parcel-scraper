@@ -30,7 +30,8 @@
       "english": "The electronic cargo information has been received",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The platform writes this row itself for an order without scans, on its creation time. The English is the row's on BYHD's tracker."
+      "note": "The platform writes this row itself for an order without scans, on its creation time. The English is the row's on BYHD's tracker.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Shipment information received",
@@ -218,7 +219,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-16",
-      "note": "The first scan in JRT's hands; GZYL's tenant of the same platform words it \"Arrive at the cross border receiving point\". The English is Tianhui Hengyuan's and KUN Express's for their arrival on the platform."
+      "note": "The first scan in JRT's hands; GZYL's tenant of the same platform words it \"Arrive at the cross border receiving point\". The English is Tianhui Hengyuan's and KUN Express's for their arrival on the platform.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "货物离开操作中心",
@@ -227,7 +229,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-16",
-      "note": "GZYL's tenant of the same platform words it \"Goods leave the operation center\"."
+      "note": "GZYL's tenant of the same platform words it \"Goods leave the operation center\".",
+      "template": "departed_facility"
     },
     {
       "wording": "过港中",
@@ -591,7 +594,8 @@
       "english": "Shipment departed from facility",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The English is HuaHan's, whose API documentation gives it for this summary of the departure scan."
+      "note": "The English is HuaHan's, whose API documentation gives it for this summary of the departure scan.",
+      "template": "departed_facility"
     },
     {
       "wording": "Sending to the airport",
@@ -965,7 +969,8 @@
       "english": "Flight has flown",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-30"
+      "firstSeen": "2026-10-30",
+      "template": "flight_departed"
     },
     {
       "wording": "航班抵达",
@@ -2041,7 +2046,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "FedEx's delivery in Chinese, at the second of its English one."
+      "note": "FedEx's delivery in Chinese, at the second of its English one.",
+      "template": "delivered"
     },
     {
       "wording": "【…】¡Envío entregado! La persona que recibió el envío【…】",

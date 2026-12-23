@@ -14,7 +14,8 @@
       "stage": "in_transit",
       "language": "zh-Hant",
       "confirmedBy": "portal",
-      "note": "Sent on from a sorting unit; the remark names the receiving office."
+      "note": "Sent on from a sorting unit; the remark names the receiving office.",
+      "template": "on_the_way"
     },
     {
       "wording": "安排投遞中",
@@ -28,7 +29,8 @@
       "stage": "out_for_delivery",
       "language": "zh-Hant",
       "confirmedBy": "portal",
-      "note": "Out with the carrier."
+      "note": "Out with the carrier.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "查無此號碼資料！！",
@@ -83,7 +85,8 @@
       "stage": "in_transit",
       "language": "zh-Hant",
       "confirmedBy": "live",
-      "note": "International tracking scan from the public EB500200 query."
+      "note": "International tracking scan from the public EB500200 query.",
+      "template": "arrived_destination_country"
     },
     {
       "code": "E",
@@ -91,7 +94,8 @@
       "stage": "customs",
       "language": "zh-Hant",
       "confirmedBy": "live",
-      "note": "International tracking scan from the public EB500200 query."
+      "note": "International tracking scan from the public EB500200 query.",
+      "template": "in_customs"
     },
     {
       "wording": "離開寄達國互換局",
@@ -105,7 +109,8 @@
       "stage": "in_transit",
       "language": "zh-Hant",
       "confirmedBy": "source",
-      "note": "Reached the delivery office. Quoted from the international tracker by customers."
+      "note": "Reached the delivery office. Quoted from the international tracker by customers.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "7",
@@ -113,21 +118,24 @@
       "stage": "in_transit",
       "language": "zh-Hant",
       "confirmedBy": "live",
-      "note": "An item from abroad at its delivery office in Taiwan, before the round."
+      "note": "An item from abroad at its delivery office in Taiwan, before the round.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "投遞不成功",
       "stage": "failed_attempt",
       "language": "zh-Hant",
       "confirmedBy": "bundle",
-      "note": "The former tracker's script names its H scan so, and customers quote it from the international tracker. The reason and the next step, such as a return to the sender, come as remarks the adapter discards."
+      "note": "The former tracker's script names its H scan so, and customers quote it from the international tracker. The reason and the next step, such as a return to the sender, come as remarks the adapter discards.",
+      "template": "delivery_failed"
     },
     {
       "wording": "投遞成功",
       "stage": "delivered",
       "language": "zh-Hant",
       "confirmedBy": "portal",
-      "note": "Seen in archived replies of the former tracker; customers quote it from the international tracker, whose script gives this scan a signatory. After a cancelled export the parser reads it as returned."
+      "note": "Seen in archived replies of the former tracker; customers quote it from the international tracker, whose script gives this scan a signatory. After a cancelled export the parser reads it as returned.",
+      "template": "delivered"
     },
     {
       "code": "0",
@@ -137,7 +145,7 @@
       "confirmedBy": "live",
       "note": "The export is cancelled at the posting office after the office of exchange held the item. The parser reads the moves at Chunghwa Post's branches after it as the return under way and their delivery as the item back with its sender."
     },
-    {"code": "D", "wording": "到達寄達地互換局", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The item at the office of exchange of the destination."},
+    {"code": "D", "wording": "到達寄達地互換局", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The item at the office of exchange of the destination.", "template": "arrived_destination_country"},
     {"code": "F", "wording": "離開寄達地互換局", "language": "zh-Hant", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The item leaving the office of exchange of the destination on its way to the delivery office, before its delivery."}
   ]
 }

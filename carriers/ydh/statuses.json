@@ -139,7 +139,8 @@
       "stage": "registered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Electronic information received, without a code beside the coded scan."
+      "note": "Electronic information received, without a code beside the coded scan.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Shipping Label Created",

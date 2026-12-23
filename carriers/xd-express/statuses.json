@@ -8,7 +8,7 @@
     {"code": "海关进行安检", "wording": "您的包裹已进入澳洲海关进行安检，即将发往中国（China）。", "english": "In Australian customs screening before leaving for China.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Export screening."},
     {"code": "航班已飞往", "wording": "澳洲海关安检完毕，航班已飞往中国（China）。", "english": "Screened; the flight has left for China.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Flown to China."},
     {"code": "已抵达中国", "wording": "您的包裹已抵达中国。", "english": "Arrived in China.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Before customs clearance."},
-    {"code": "清关中", "wording": "清关中", "english": "In customs clearance.", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "China customs."},
+    {"code": "清关中", "wording": "清关中", "english": "In customs clearance.", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "China customs.", "template": "in_customs"},
     {"code": "清关完毕", "wording": "清关完毕", "english": "Cleared by customs.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Handed to the Chinese courier next."},
     {"code": "已揽收", "wording": "【…市】…公司-…(…) 已揽收（…）", "english": "Collected by the Chinese courier's branch.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The Chinese courier took the cleared parcel on; the adapter leaves out its courier's name and phone."},
     {"code": "已到达", "wording": "【…市】已到达 …分拨交付中心（…）", "english": "Arrived at the Chinese courier's hub.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The aside gives a hotline, which the adapter leaves out."},

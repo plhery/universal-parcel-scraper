@@ -13,6 +13,6 @@
     {"wording": "Arrive at the sorting and distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "package is on the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The row before the delivery, on the recipient's town; it does not say the parcel is out for delivery."},
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "template": "delivered"},
-    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "prior-art", "note": "The platform writes this row itself for an order without scans, on its creation time."}
+    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "prior-art", "note": "The platform writes this row itself for an order without scans, on its creation time.", "template": "shipment_info_received"}
   ]
 }

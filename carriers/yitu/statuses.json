@@ -37,7 +37,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "\"Handling of the parcel is complete\", without a code: it leaves a later centre."
+      "note": "\"Handling of the parcel is complete\", without a code: it leaves a later centre.",
+      "template": "departed_facility"
     },
     {
       "wording": "Parcel Data Received",

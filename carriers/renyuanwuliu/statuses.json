@@ -34,7 +34,8 @@
       "stage": "delivered",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "The signature recorded, sometimes weeks after the delivery row; the reader drops the signer the row names."
+      "note": "The signature recorded, sometimes weeks after the delivery row; the reader drops the signer the row names.",
+      "template": "delivered"
     }
   ]
 }

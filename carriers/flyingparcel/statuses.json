@@ -20,7 +20,8 @@
       "stage": "accepted",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "Collected from the sender."
+      "note": "Collected from the sender.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "已入库",
@@ -48,7 +49,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "portal",
-      "note": "Left the warehouse in Vancouver; the page's caption says it was sent off."
+      "note": "Left the warehouse in Vancouver; the page's caption says it was sent off.",
+      "template": "departed_facility"
     },
     {
       "wording": "已出库…",
@@ -83,7 +85,8 @@
       "stage": "customs",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "In customs clearance in China."
+      "note": "In customs clearance in China.",
+      "template": "in_customs"
     },
     {
       "wording": "正在办理清关手续",

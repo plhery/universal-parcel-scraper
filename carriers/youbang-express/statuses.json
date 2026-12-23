@@ -1,8 +1,8 @@
 {
   "carrier": "youbang-express",
   "entries": [
-    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "The Shenzhen warehouse's receipt: arrived at the receiving point."},
-    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse's departure: the goods leave the operation centre."},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "The Shenzhen warehouse's receipt: arrived at the receiving point.", "template": "received_by_carrier"},
+    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse's departure: the goods leave the operation centre.", "template": "departed_facility"},
     {"code": "CO_C_CR", "wording": "exit customs clearance complete", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's scripted row: export clearance done."},
     {"code": "CO_C_CR", "wording": "Wait for a flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's scripted row."},
     {"code": "CO_C_CR", "wording": "To be shipped by airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's scripted row."},

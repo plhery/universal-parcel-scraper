@@ -1082,7 +1082,8 @@
       "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "import_customs_cleared"
     },
     {
       "code": "613",

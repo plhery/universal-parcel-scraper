@@ -48,7 +48,8 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "live",
-      "note": "\"The flight has taken off.\""
+      "note": "\"The flight has taken off.\"",
+      "template": "flight_departed"
     },
     {
       "wording": "航班已降落机场",
