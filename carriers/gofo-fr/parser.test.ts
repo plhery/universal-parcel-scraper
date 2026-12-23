@@ -310,6 +310,20 @@ it('writes a French town given in capitals in the case its other scans use', () 
   expect(gofoPlace('MILANO', 'IT')).toBe('MILANO');
 });
 
+it("answers a shopping agent's reference, with and without Hipobuy's ending, and names GOFO's waybill", () => {
+  for (const number of ['Y2601150000000019', 'Y2601150000000019W1']) {
+    const value = fixture('fr'); item(value).trackingNumber = number;
+    expect(regionalGofoRequestNumber(normalizeGofoFranceNumber(number))).toBe(number);
+    expect(parseGofoFrance(value, number)).toMatchObject({ current_stage: 'delivered', canonical_tracking_number: 'GFFR00000000000019' });
+    // Another parcel's reply is refused, and the other countries' trackers are not asked.
+    expect(() => parseGofoFrance(fixture('fr'), number)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => normalizeGofoItalyNumber(number)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+  }
+  for (const number of ['Y2613150000000019', 'Y2601320000000019', 'Y260115000000001', 'Y2601150000000019W', 'Y2601150000000019X1']) {
+    expect(() => normalizeGofoFranceNumber(number)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+  }
+});
+
 it('reconstructs the French shipper reference and binds it to the national waybill in the same reply', () => {
   const raw = 'PK-0000000000000000001-0', number = normalizeGofoFranceNumber(raw);
   expect(regionalGofoRequestNumber(number)).toBe(raw);

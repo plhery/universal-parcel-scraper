@@ -84,6 +84,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "dtdc",
           "gls-it"
         ]
       },

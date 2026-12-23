@@ -16,9 +16,11 @@ record. Its national waybill and destination must establish French scope.
 The shipper's reference is free text, missing on some records, as the official
 client allows, so a waybill binds its record without it.
 The [customer support page](https://www.gofo.com/fr/contact-us/) describes the
-national identifier families. The supported shipper reference needs its printed
-hyphens restored after package normalization; an unpunctuated request returns
-no history.
+national identifier families. A shipper's reference of `PK` and twenty digits needs
+its printed hyphens restored after package normalization; an unpunctuated request
+returns no history. GOFO also answers by the references of shopping agents, `Y`, a date
+and ten digits, which Hipobuy closes with `W` and a digit. Only some of an agent's French
+parcels go to GOFO, so detection suggests the reference and the lookup confirms it.
 
 A `GF` waybill of fourteen digits opens with the year and the day of the year and closes with
 a check digit: the second, fourth, … twelfth digits are doubled, nine less above nine, and the

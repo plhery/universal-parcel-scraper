@@ -55,3 +55,13 @@ it('asks France over HTTP for a generic shipper reference and routes only after 
   expect(fetcher).toHaveBeenCalledTimes(2);
   for (const [, init] of fetcher.mock.calls) expect(JSON.parse(String(init?.body))).toEqual({ numberList: ['PK-0000000000000000001-0'] });
 });
+
+it("asks France about a shopping agent's reference first, and files the parcel there once it answers", async () => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-01-10T12:00:00Z'));
+  const number = 'Y2601150000000019';
+  expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['gofo-fr'] });
+  expect(recognitionCandidates(number)[0]).toMatchObject({ carrier: 'gofo-fr' });
+  const body = readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8').replaceAll('PK-0000000000000000001-0', number);
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(body));
+  expect(await createTracker({ providers: [], fetcher }).track({ number })).toMatchObject({ carrier: 'gofo-fr', source: 'gofo-fr' });
+});

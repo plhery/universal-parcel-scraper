@@ -5507,7 +5507,7 @@
       "mode": "automatic",
       "adapter": "dtdc",
       "browserRecognitionRank": 600,
-      "browserRecognitionPattern": "^(?:[BCDHPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
+      "browserRecognitionPattern": "^(?:[BCDHMPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
     },
     "canaryUrl": "https://web.mydtdc.in/",
     "trackingUrlTemplate": "https://web.mydtdc.in/",
@@ -5534,7 +5534,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^[BCDHPRTUV]\\d{10}$",
+        "pattern": "^[BCDHMPRTUV]\\d{10}$",
         "confidence": "low"
       },
       {
@@ -60149,6 +60149,11 @@
       {
         "pattern": "^PK\\d{20}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^Y\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{10}(?:W\\d)?$",
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },

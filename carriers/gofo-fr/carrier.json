@@ -103,6 +103,12 @@
       "id": "gofo-fr-2",
       "pattern": "^PK\\d{20}$",
       "confidence": "low"
+    },
+    {
+      "id": "gofo-fr-agent-reference",
+      "pattern": "^Y\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{10}(?:W\\d)?$",
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

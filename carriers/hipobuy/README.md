@@ -12,7 +12,8 @@ month, day, hour, minute and second), four digits, then W and one digit. `hipobu
 that layout at high confidence. A Y and sixteen digits without the W suffix is left out: other
 numbers of that length start with a date too, and the suffix is what sets Hipobuy's apart. The
 line that carries the parcel gives it a number of its own, shown in the parcel's details in the
-account; that is the number the line's tracker knows. The samples and their sources are in
+account; that is the number the line's tracker knows. GOFO France, which carries some of the
+French parcels, answers by Hipobuy's number too. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Why there is no adapter

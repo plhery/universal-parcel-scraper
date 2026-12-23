@@ -8304,12 +8304,6 @@
     "reason": "CEVA's lettered references vary with the shipper and service, and nothing in them points to CEVA alone."
   },
   {
-    "carrier": "dtdc",
-    "pattern": "^M\\d{10}$",
-    "kind": "open",
-    "reason": "One public DTDC sample shows an M waybill of ten digits, which its tracker answers; the prefix is not established."
-  },
-  {
     "carrier": "landmark-global",
     "pattern": "^SPX[A-Z]{3}\\d{12}$",
     "kind": "by_design",
