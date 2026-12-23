@@ -20,7 +20,7 @@ export function isReturnState(value: unknown): value is ReturnState {
 }
 
 /** Lower case, without accents, with words apart by one space: "Rückgabe – Absender" is "ruckgabe absender". */
-function comparable(wording: string): string {
+export function comparable(wording: string): string {
   return wording.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/[’‘`]/g, "'")
     .replace(/[łıđ]/g, (letter) => ({ ł: 'l', ı: 'i', đ: 'd' })[letter]!)
     .replace(/[_∗*–—‐‑-]/g, ' ').replace(/\s+/g, ' ').trim();

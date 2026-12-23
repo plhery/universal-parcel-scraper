@@ -1,12 +1,11 @@
 /**
- * Helpers shaped for the parcel app this package was extracted from: its
- * parcel view, carrier-name hints for provider results, the clock helpers
- * its sync uses, carrier scan-identity policies, a scan's words without a
- * courier's phone, for the people a parcel is shared with, what a carrier's status map
- * and the wording rules scoped to one carrier say about a scan the app
- * reviews, the template that tells a common scan in every reader's language, Swiss Post's status codes that a
- * status-only answer carries as its text, the country a scan's location
- * names, and the tracking link that keeps a typed delivery address. They change with that app and carry no stability promise; the
+ * Helpers shaped for the parcel app this package was extracted from: its parcel view, carrier-name hints for
+ * provider results, the clock helpers its sync uses, carrier scan-identity policies, a scan's words without a
+ * courier's phone, for the people a parcel is shared with, what a carrier's status map and the wording rules
+ * scoped to one carrier say about a scan the app reviews, whether a scan sends the parcel back with a carrier that
+ * never says when its sender has it, the template that tells a common scan in every reader's language, Swiss
+ * Post's status codes that a status-only answer carries as its text, the country a scan's location names, and the
+ * tracking link that keeps a typed delivery address. They change with that app and carry no stability promise; the
  * tracking contract is the other entry points.
  */
 export * from './core/catalog/parcel.js';
@@ -19,6 +18,7 @@ export { recognitionAskedCarriers } from './core/catalog/recognition.js';
 export { relayedWordingStage, statusMapAnswer, type ObservedStatus, type StatusMapAnswer } from './core/catalog/statusMaps.js';
 export { normalizeStatusWording } from './core/status/statusMap.js';
 export { returnState, type ReturnScan, type ReturnState } from './core/status/returnState.js';
+export { neverTellsArrival, sentBack } from './core/status/sentBack.js';
 export { scanTemplate, type ScanTemplate, type TemplatedScan } from './core/status/templates.js';
 export { scopedWordingStage, type WordingScope } from './core/status/scoped.js';
 export { withoutMinuteCopies, withoutPlacelessCopies } from './core/result/repeats.js';

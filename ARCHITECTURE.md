@@ -433,8 +433,10 @@ scan without it that is another movement goes on with the return; a round, a wai
 the recipient ends it. When only the carrier's own status says it, an adapter sets the result's
 `return_state`: the newest scan then carries it, and only an answer without scans keeps it on the
 result. A carrier that never says when its sender has the parcel keeps `returned` from the start of
-the way back, which would otherwise never end. `returnState` in `/app` reads one stored scan the
-same way.
+the way back, which would otherwise never end: [core/status/sentBack.ts](core/status/sentBack.ts)
+lists these carriers, and `sentBack` in `/app` tells such a scan from one whose words say that the
+sender has the parcel. A carrier leaves that list in the change that splits its two stages.
+`returnState` in `/app` reads one stored scan the same way.
 
 A result's `receiver_name`, `receiver_address`, `signed_by` and `pickup_code` hold what the
 carrier shows about the recipient: the name the parcel is addressed to, the delivery address,
