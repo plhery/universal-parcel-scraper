@@ -7,7 +7,7 @@
     {"code": "中转仓库出库", "wording": "Parcel departure in Shenzhen Sorting Centre", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "空运代理交货", "wording": "Linehaul Agent, Parcel departure in Transit Facility, Parcel Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed to the air freight agent."},
     {"code": "空运离港", "wording": "Parcel is leaving Airport, Parcel Leaving Port", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The flight leaves; the place is its airport's code."},
-    {"code": "开始清关", "wording": "Start Customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance in the destination country, which can start before the flight leaves."},
+    {"code": "开始清关", "wording": "Start Customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance in the destination country, which can start before the flight leaves.", "template": "in_customs"},
     {"code": "空运到港", "wording": "Parcel arrives at Airport, Parcel Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "包裹清关", "wording": "Customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel is released; the step's name says only clearance, so its wording decides."},
     {"code": "清关交接交出", "wording": "Customs clearance handover and handover", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The cleared parcel handed on to the partner that delivers."},

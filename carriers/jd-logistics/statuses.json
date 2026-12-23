@@ -69,7 +69,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-01",
-      "note": "Picked up from the shop on a line from China."
+      "note": "Picked up from the shop on a line from China.",
+      "template": "picked_up"
     },
     {
       "code": "ECWHRC",
@@ -455,6 +456,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "out_for_delivery"
+    },
+    {
+      "wording": "Your package has arrived at 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
     }
   ]
 }

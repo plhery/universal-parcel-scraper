@@ -605,6 +605,22 @@
         "uk": "Прибула в країну призначення"
       }
     },
+    "handed_to_carrier": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Handed over for onward transport",
+        "de": "Für den Weitertransport übergeben",
+        "fr": "Remis pour la suite de l’acheminement",
+        "it": "Affidato a un vettore per proseguire il viaggio",
+        "es": "Traspasado para continuar el transporte",
+        "pt": "Passada à transportadora que segue com o transporte",
+        "pt-br": "Repassada à transportadora que segue com o transporte",
+        "pl": "Przekazana do dalszego transportu",
+        "ru": "Передана для дальнейшей перевозки",
+        "zh": "已移交承运商继续运输",
+        "uk": "Передана для подальшого перевезення"
+      }
+    },
     "handed_to_local_carrier": {
       "stage": "in_transit",
       "text": {
@@ -635,6 +651,22 @@
         "ru": "Передана для перевозки в страну назначения; дальнейшее отслеживание — в приложении Vinted",
         "zh": "已移交，正运往目的国；后续物流请在 Vinted 应用中查看",
         "uk": "Передана для перевезення до країни призначення; подальше відстеження — у застосунку Vinted"
+      }
+    },
+    "arrived_delivery_region": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Arrived in the delivery region",
+        "de": "In der Zustellregion angekommen",
+        "fr": "Arrivé dans la région de livraison",
+        "it": "Arrivato nella zona di consegna",
+        "es": "Llegada a la zona de reparto",
+        "pt": "Chegou à zona de entrega",
+        "pt-br": "Chegou à região de entrega",
+        "pl": "Dotarła do rejonu doręczenia",
+        "ru": "Прибыла в регион доставки",
+        "zh": "已到达派送地区",
+        "uk": "Прибула в регіон доставки"
       }
     },
     "arrived_delivery_depot": {

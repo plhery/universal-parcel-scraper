@@ -5,7 +5,8 @@
       "wording": "Shipment Data Received",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Package Received",

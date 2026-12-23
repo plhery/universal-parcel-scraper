@@ -135,7 +135,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Your item has been sorted",
@@ -258,7 +259,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Item delivered in mailbox",

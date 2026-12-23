@@ -91,6 +91,7 @@
     { "wording": "Das Paket wurde erfolgreich zugestellt (abgestellt / eingeworfen).", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered" },
     { "wording": "The parcel has been delivered at the Parcelshop (see Parcelshop information).", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
     { "wording": "Das Paket wurde im Paketshop zugestellt (siehe Paketshop-Anzeige).", "language": "de", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
-    { "wording": "The parcel has been collected by the recipient from the ParcelLocker.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient" }
+    { "wording": "The parcel has been collected by the recipient from the ParcelLocker.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient" },
+    { "wording": "Le colis est en agence de livraison.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot" }
   ]
 }

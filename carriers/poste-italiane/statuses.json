@@ -56,6 +56,8 @@
     { "wording": "In transito presso il Centro di lavorazione Internazionale", "language": "it", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Out of Italy, for a post abroad to take over." },
     { "wording": "Ritirata in digitale", "language": "it", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A letter its recipient opened online." },
     { "wording": "Sono in corso verifiche sulla spedizione", "language": "it", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
-    { "wording": "consegna non andata a buon fine per destinatario assente. Qualora previsto, sarà effettuato un nuovo tentativo di consegna il giorno lavorativo successivo.", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "recipient_absent" }
+    { "wording": "consegna non andata a buon fine per destinatario assente. Qualora previsto, sarà effettuato un nuovo tentativo di consegna il giorno lavorativo successivo.", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "recipient_absent" },
+    { "wording": "la spedizione è stata presa in carico da un nostro operatore presso l'Ufficio Postale", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier" },
+    { "wording": "la spedizione è stata presa in carico da un nostro operatore presso il domicilio del mittente", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up" }
   ]
 }

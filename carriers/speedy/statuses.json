@@ -7,7 +7,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The sender's label data; it can carry the expected delivery date."
+      "note": "The sender's label data; it can carry the expected delivery date.",
+      "template": "shipment_info_received"
     },
     {
       "code": "39",

@@ -122,6 +122,7 @@
     {"code": "MMD.1001", "wording": "Przyjęta w Centrum Logistycznym", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "InPost's wording of the event in Polish.", "template": "arrived_facility"},
     {"code": "MMD.1004", "wording": "W trasie", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "InPost's wording of the event in Polish.", "template": "on_the_way"},
     {"code": "EOL.1003", "wording": "Delivered to your safe space", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "InPost UK left the parcel in the place the recipient chose.", "template": "delivered_safe_place"},
-    {"code": "LMD.9001", "wording": "Przypomnienie o czekającej paczce", "language": "pl", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "InPost's wording of the event in Polish.", "template": "pickup_reminder"}
+    {"code": "LMD.9001", "wording": "Przypomnienie o czekającej paczce", "language": "pl", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "InPost's wording of the event in Polish.", "template": "pickup_reminder"},
+    {"code": "MMD.1003", "wording": "Moving through our network", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "InPost UK's wording of the parcel leaving a logistics centre.", "template": "on_the_way"}
   ]
 }

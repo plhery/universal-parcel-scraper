@@ -305,7 +305,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The unified feed codes it SA, which stages it in any wording."
+      "note": "The unified feed codes it SA, which stages it in any wording.",
+      "template": "received_by_carrier"
     },
     {
       "code": "MS",

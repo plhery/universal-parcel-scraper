@@ -449,7 +449,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Relayed from SwiftX in the United States: its delivery warehouse, which the rounds leave from, as Techlink's map reads the same row."
+      "note": "Relayed from SwiftX in the United States: its delivery warehouse, which the rounds leave from, as Techlink's map reads the same row.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment delivered to iMile RDC or Lastmile vendor",
@@ -457,7 +458,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
-      "note": "The handover to iMile, the last mile, whose scans follow with its centre in 【】."
+      "note": "The handover to iMile, the last mile, whose scans follow with its centre in 【】.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Route not completed",

@@ -87,7 +87,8 @@
       "wording": "Il pacco è in fase di preparazione da parte del mittente e ci sarà presto consegnato",
       "language": "it",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "sender_preparing"
     },
     {
       "code": "257",

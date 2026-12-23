@@ -1,7 +1,7 @@
 {
   "carrier": "apc-postal-logistics",
   "entries": [
-    {"code": "DR", "wording": "Label created.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup. The sender created the label; APC does not have the parcel yet."},
+    {"code": "DR", "wording": "Label created.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup. The sender created the label; APC does not have the parcel yet.", "template": "label_created"},
     {"code": "DR", "wording": "A label was created for your order. We'll notify you when APC gets it.", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page."},
     {"code": "50", "wording": "Arrived at APC.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "50", "wording": "Your order has arrived at APC.", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Older wording of the code in an archived reply on APC's tracker page."},

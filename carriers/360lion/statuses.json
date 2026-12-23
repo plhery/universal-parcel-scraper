@@ -87,7 +87,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "Customs letting the parcel go. The last mile's own wording can stand here instead, its pickup of the parcel from customs, so the code stages it whatever the wording."
+      "note": "Customs letting the parcel go. The last mile's own wording can stand here instead, its pickup of the parcel from customs, so the code stages it whatever the wording.",
+      "template": "customs_cleared"
     },
     {
       "code": "WSO111",

@@ -35,6 +35,7 @@
     { "code": "CCO", "stage": "registered", "confirmedBy": "official-doc", "note": "Parcel prepared by the sender for collection, in the official tracking frontend: GLS does not have it yet." },
     { "code": "TRA", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "note": "Parcel in transit, in the official tracking frontend.", "template": "on_the_way" },
     { "code": "MRP", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "note": "Parcel handled by the Relais GLS, worded as LIP in the official tracking frontend." },
-    { "code": "ACT", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "An instruction of the recipient or the sender, by its typeEvenement; its statutEvenement is the depot receipt's REC. It moves nothing and keeps the stage of the scan before it." }
+    { "code": "ACT", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "An instruction of the recipient or the sender, by its typeEvenement; its statutEvenement is the depot receipt's REC. It moves nothing and keeps the stage of the scan before it." },
+    { "code": "CON", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received" }
   ]
 }

@@ -280,7 +280,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-26"
+      "firstSeen": "2026-10-26",
+      "template": "handed_to_airline"
     },
     {
       "wording": "Arriving at the airline, in the process of booking a flight",
@@ -288,7 +289,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "At the airline while a flight is booked."
+      "note": "At the airline while a flight is booked.",
+      "template": "handed_to_airline"
     },
     {
       "wording": "货物已交机场,等待航班安排中 Cargo delivered to airport, pending flight arrangement",
@@ -629,7 +631,8 @@
       "wording": "Flight has flown",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "flight_departed"
     },
     {
       "wording": "Flight has arrived",
@@ -809,7 +812,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "The partner's label, seconds after its data row, before the parcel moves."
+      "note": "The partner's label, seconds after its data row, before the parcel moves.",
+      "template": "label_created"
     },
     {
       "wording": "国内清关完成",

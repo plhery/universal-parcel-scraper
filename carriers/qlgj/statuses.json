@@ -101,7 +101,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
-      "note": "The import clearance done, after the customs warehouse."
+      "note": "The import clearance done, after the customs warehouse.",
+      "template": "customs_cleared"
     },
     {
       "wording": "航班已抵达",
@@ -167,7 +168,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The parcel's data received, without a place, before the Shenzhen sorting centre's first scan."
+      "note": "The parcel's data received, without a place, before the Shenzhen sorting centre's first scan.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "your parcel will soon be handed over to us! it is being prepared by the sender.",

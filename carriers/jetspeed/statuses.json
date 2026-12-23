@@ -679,6 +679,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "The cargo is unloaded and awaits customs inspection.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
     }
   ]
 }

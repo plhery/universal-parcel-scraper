@@ -58,6 +58,9 @@
     {"code": "5_COURIER/DELIVERED_SECURED", "wording": "We've delivered your parcel to a secure location at the delivery address", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_safe_place"},
     {"code": "5_COURIER/LEFT_PORCH", "wording": "We've delivered this parcel to the recipients porch", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_door"},
     {"code": "5_COURIER/DELIVERED_LETTERBOX", "wording": "We've delivered your parcel through your letterbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_mailbox"},
-    {"code": "5_SHOP/COLLECTED", "wording": "Your parcel has been collected from your local ParcelShop", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"}
+    {"code": "5_SHOP/COLLECTED", "wording": "Your parcel has been collected from your local ParcelShop", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"},
+    {"code": "1/EXPECTED", "wording": "We're expecting your parcel to arrive with us soon and we'll update your tracking once we've received it", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
+    {"code": "2/ARRIVED_PARCELSHOP", "wording": "We've received your parcel at the ParcelShop and will be collecting it shortly", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_shop"},
+    {"code": "2/PROCESSING_DEPOT", "wording": "Your parcel is being sorted at the senders local depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"}
   ]
 }

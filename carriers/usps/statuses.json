@@ -26,7 +26,7 @@
     { "wording": "Departed Shipping Partner Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The partner's departure before USPS has the item; its sentence says USPS gives a delivery date once it receives the package.", "template": "departed_facility" },
     { "wording": "Pre-Shipment", "language": "en", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Label created, item not yet with USPS. Adapter result status: pending." },
     { "wording": "Shipping Label Created", "language": "en", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: pending.", "template": "label_created" },
-    { "wording": "Shipping Label Printed at Post Office", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "Dated by its day alone, the day of the \"USPS in possession of item\" scan that follows it and carries the acceptance." },
+    { "wording": "Shipping Label Printed at Post Office", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "Dated by its day alone, the day of the \"USPS in possession of item\" scan that follows it and carries the acceptance.", "template": "label_created" },
     { "wording": "Merchant Order Receipt Notification", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "A merchant's electronic notice that it received the order, first in a history with no scan yet; dated on UTC like the label rows, as its facility's zone put it after the lookup." },
     { "wording": "USPS Awaiting Item", "language": "en", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: pending." },
     { "wording": "Origin Post is Preparing Shipment", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The status of incoming international mail from the origin post's electronic notice, undated; it stands for the item only until USPS dates a scan." },
@@ -72,6 +72,7 @@
     {"wording": "Arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
     {"wording": "Departed Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
     {"wording": "Arrived at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
-    {"wording": "Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "in_customs"}
+    {"wording": "Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "in_customs"},
+    {"wording": "USPS picked up item", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"}
   ]
 }

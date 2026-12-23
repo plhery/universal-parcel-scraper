@@ -51,7 +51,8 @@
       "wording": "Customs cleared",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "customs_cleared"
     },
     {
       "wording": "Item processed at facility",

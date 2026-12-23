@@ -791,7 +791,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "CTT Express's destination branch on a parcel to Spain."
+      "note": "CTT Express's destination branch on a parcel to Spain.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Recepción provisional",
@@ -1030,7 +1031,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "DPD's hub in the UK."
+      "note": "DPD's hub in the UK.",
+      "template": "processing_at_facility"
     },
     {
       "code": "LastMileReceive",
@@ -1156,7 +1158,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "DPD's depot in the UK."
+      "note": "DPD's depot in the UK.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Your parcel is on its way to you today",
@@ -1492,6 +1495,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered"
+    },
+    {
+      "code": "SupplierDataReceived",
+      "wording": "Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

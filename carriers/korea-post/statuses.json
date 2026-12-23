@@ -6,7 +6,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Departure from inward office of exchange",

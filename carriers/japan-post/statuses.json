@@ -14,7 +14,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "on_the_way"
     },
     {
       "wording": "Arrival at outward office of exchange",

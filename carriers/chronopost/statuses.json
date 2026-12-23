@@ -77,7 +77,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording.",
       "wording": "Colis déposé par l'expéditeur",
-      "language": "fr"
+      "language": "fr",
+      "template": "received_by_carrier"
     },
     {
       "code": "DY",
@@ -298,7 +299,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording.",
       "wording": "Entrée dans l'agence",
-      "language": "fr"
+      "language": "fr",
+      "template": "arrived_facility"
     },
     {
       "code": "TT",
@@ -315,7 +317,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording.",
       "wording": "Colis entré dans le pays de destination",
-      "language": "fr"
+      "language": "fr",
+      "template": "arrived_destination_country"
     },
     {
       "code": "SJ",
@@ -873,6 +876,60 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "collected_by_recipient"
+    },
+    {
+      "code": "SD",
+      "wording": "Tri effectué dans l'agence de distribution (Colis prêt pour la livraison)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "SD",
+      "wording": "Sorted at delivery location (Colis prêt pour la livraison)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "O",
+      "wording": "Colis en cours d'acheminement (Acheminé sur une liaison internationale)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "TP",
+      "wording": "Colis en cours d'acheminement (Chargement du colis et départ du site)",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "EI",
+      "wording": "Arrival at inbound gateway",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
+    },
+    {
+      "code": "T",
+      "wording": "Arrival in depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
     }
   ]
 }

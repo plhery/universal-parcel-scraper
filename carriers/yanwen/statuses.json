@@ -48,7 +48,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Pick up by local carrier at destination port",
@@ -64,7 +65,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "The UK last mile's intake after the local carrier's pickup at the destination port, an hour before its depot's acceptance."
+      "note": "The UK last mile's intake after the local carrier's pickup at the destination port, an hour before its depot's acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Parcel has been received",
@@ -135,7 +137,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "handed_to_carrier"
     },
     {
       "wording": "Arrived at domestic terminal station",
@@ -242,7 +245,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "DHL eCommerce's hand-over to the US last-mile partner, usually USPS, relayed under Yanwen's name; DHL eCommerce's own map reads the same sentence."
+      "note": "DHL eCommerce's hand-over to the US last-mile partner, usually USPS, relayed under Yanwen's name; DHL eCommerce's own map reads the same sentence.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Your parcel is currently intransit.",
@@ -393,7 +397,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "USPS's first sorting centre after the hand-over."
+      "note": "USPS's first sorting centre after the hand-over.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Accepted at USPS Regional Origin Facility",
@@ -425,7 +430,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "USPS's arrival at a regional sorting centre on the way to the delivering office."
+      "note": "USPS's arrival at a regional sorting centre on the way to the delivering office.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Departed USPS Regional Facility",
@@ -433,7 +439,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "USPS's departure from a regional sorting centre on the way to the delivering office."
+      "note": "USPS's departure from a regional sorting centre on the way to the delivering office.",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "Arrived at USPS Regional Destination Facility",
@@ -537,7 +544,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
-      "note": "UPS's departure from one of its facilities on the way to the delivery."
+      "note": "UPS's departure from one of its facilities on the way to the delivery.",
+      "template": "departed_facility"
     },
     {
       "wording": "In Transit",
@@ -783,7 +791,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-30",
-      "note": "The destination partner's arrival at its next depot, after its departure scan, as DPD Romania words it."
+      "note": "The destination partner's arrival at its next depot, after its departure scan, as DPD Romania words it.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Received in Office",
@@ -1372,7 +1381,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "The last-mile partner loading the parcel, days after the container reached it and before it leaves its facility."
+      "note": "The last-mile partner loading the parcel, days after the container reached it and before it leaves its facility.",
+      "template": "loaded_on_vehicle"
     },
     {
       "wording": "Departed Facility",
@@ -1388,7 +1398,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-15",
-      "note": "The last-mile partner's next facility, the day after the departure."
+      "note": "The last-mile partner's next facility, the day after the departure.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Arrived at GOFO Delivery Station",
@@ -1608,7 +1619,8 @@
       "wording": "Arrived at Post Office",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "Package return, Received by shipper",
@@ -1646,7 +1658,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-06",
-      "note": "USPS's arrival at the post office that delivers the parcel, relayed in capitals beside its \"Arrived at Post Office\"."
+      "note": "USPS's arrival at the post office that delivers the parcel, relayed in capitals beside its \"Arrived at Post Office\".",
+      "template": "arrived_facility"
     },
     {
       "wording": "Can be collected at",
@@ -1677,7 +1690,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-06",
-      "note": "USPS's sort facility processing the parcel, relayed in capitals."
+      "note": "USPS's sort facility processing the parcel, relayed in capitals.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "Processed at the sorting center",
@@ -1802,7 +1816,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "Customs cleared the parcel, which goes on its way."
+      "note": "Customs cleared the parcel, which goes on its way.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Warehouse handover, awaiting scanning, extraction, and internet access",
@@ -2083,7 +2098,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
-      "note": "The release from customs, minutes after the bonded warehouse took the parcel in: it goes on."
+      "note": "The release from customs, minutes after the bonded warehouse took the parcel in: it goes on.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Received at Local Delivery Facility",
@@ -2256,7 +2272,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "DHL's centre in the recipient's region, the day after its first parcel centre: on the way to the delivery base."
+      "note": "DHL's centre in the recipient's region, the day after its first parcel centre: on the way to the delivery base.",
+      "template": "arrived_delivery_region"
     },
     {
       "wording": "Processed at hub",

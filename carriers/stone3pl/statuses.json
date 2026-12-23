@@ -29,7 +29,8 @@
       "wording": "Shipment information received",
       "stage": "registered",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Arrived at domestic terminal station",
@@ -189,7 +190,7 @@
     {"wording": "Pre clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The destination's pre-clearance done, beside its release."},
     {"wording": "Customs clearance completed, released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The destination's customs releasing the shipment."},
     {"wording": "Arrived at the port of destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The vessel at the destination port, after the clearance done ahead of it."},
-    {"wording": "Customs Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's clearance done, relayed after the line's own import release."},
+    {"wording": "Customs Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A partner's clearance done, relayed after the line's own import release.", "template": "customs_cleared"},
     {"wording": "Arrival Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "A partner's arrival scan after the destination's clearance, on the way to delivery."},
     {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The parcel's data, hours before the first scan of the parcel itself."},
     {"wording": "Parcel information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The parcel's information, recorded in the minute of the sorting centre's first scan: a record, not a movement."},
@@ -209,7 +210,7 @@
     {"wording": "PROCESSED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "DHL eCommerce processing the parcel, after the town, state and country it names."},
     {"wording": "TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "DHL eCommerce handing the parcel to its last-mile partner, after the town, state and country it names."},
     {"wording": "Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The export declaration done in China, after the sorting centre sent the parcel on and before the flight: the parcel moves on. The shared rules read it as a customs step.", "template": "export_customs_cleared"},
-    {"wording": "Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt", "language": "de", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel's data sent to J&T Express, before it has the parcel."},
+    {"wording": "Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt", "language": "de", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel's data sent to J&T Express, before it has the parcel.", "template": "shipment_info_received"},
     {"wording": "Linehaul Agent Parcel departure in Transit Facility, Parcel Departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line haul leaving a transit facility."}
   ]
 }

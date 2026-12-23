@@ -11,10 +11,10 @@
     { "wording": "Arrive at the port of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "The flight landed, before GFS takes the parcel at the airport." },
     { "wording": "Parcel picked up from destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "GFS took the parcel at the destination airport, before customs. The shared rules read a pick-up as the first acceptance." },
     { "wording": "Under Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "The import clearance started." },
-    { "wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "The import clearance is done." },
+    { "wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "The import clearance is done.", "template": "customs_cleared" },
     { "wording": "Customs Clearance Finished", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Written after the completed clearance: the clearance is over." },
     { "wording": "Customs Clearance Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Written after the finished clearance and before GFS's warehouse takes the parcel in: customs released it. The shared rules read it as a customs step." },
-    { "wording": "Parcel received and inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "GFS's warehouse took the cleared parcel in." },
+    { "wording": "Parcel received and inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "GFS's warehouse took the cleared parcel in.", "template": "arrived_facility" },
     { "wording": "Parcel sent", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "The warehouse sent the parcel on toward its delivery area." },
     { "wording": "Parcel picked up from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Written after the clearance rows: the parcel left customs' hands. The shared rules read it as a customs step." },
     { "wording": "Parcel picked up from Transfer Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "Written after the warehouse sent the parcel on and at the same second as its arrival at a distribution centre: a hand-over on the way. The shared rules read a pick-up as the first acceptance." },
@@ -36,6 +36,7 @@
     { "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "With a courier for delivery." },
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Delivered." },
     { "wording": "Delivery Failed-Postponed delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A round that did not deliver, the delivery put off." },
-    { "wording": "Delivery Failed-Rescheduled with Customer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A round that did not deliver, another day agreed with the recipient." }
+    { "wording": "Delivery Failed-Rescheduled with Customer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A round that did not deliver, another day agreed with the recipient." },
+    { "wording": "Data Registered", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received" }
   ]
 }

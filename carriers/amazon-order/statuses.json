@@ -14,6 +14,8 @@
     {"code": "UNTRACKABLE_STILL_EXPECTED_DELIVERED", "unmapped": true, "confirmedBy": "live", "note": "The page's shortStatus when Amazon can no longer follow the parcel; the promise reads \"Likely delivered\" and the day, and the progress bar's milestone gives the stage."},
     {"code": "EDD_IN_THE_PAST_PRE_FRD", "unmapped": true, "confirmedBy": "live", "note": "An exceptionStateIdentifier once the delivery estimate has passed; the page's status gives the stage."},
     {"code": "ORDER_PLACED", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."},
-    {"code": "SHIPPING_SOON", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."}
+    {"code": "SHIPPING_SOON", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."},
+    {"wording": "Delivered today", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"wording": "Heute zugestellt", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"}
   ]
 }

@@ -20,7 +20,8 @@
       "wording": "Shipment Picked Up",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "wording": "Shipment Delivered",
@@ -39,19 +40,22 @@
       "wording": "Shipment Arrived",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment Arrived At Hub",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment Further Connected",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "wording": "Clubbed Canvas Bag Scan",

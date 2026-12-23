@@ -7,7 +7,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The waybill's information reached SFYD, before it has the parcel."
+      "note": "The waybill's information reached SFYD, before it has the parcel.",
+      "template": "shipment_info_received"
     },
     {
       "code": "AF",
@@ -30,7 +31,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "At SFYD's warehouse in Shenzhen."
+      "note": "At SFYD's warehouse in Shenzhen.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Packaged",

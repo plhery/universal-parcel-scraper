@@ -3,7 +3,7 @@
   "entries": [
     {"wording": "DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "portal"},
     {"code": "340", "wording": "OUT FOR DELIVERY", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal"},
-    {"code": "218", "wording": "LABEL CREATED", "language": "en", "stage": "registered", "confirmedBy": "portal", "note": "The shipper has made the label; FedEx does not have the parcel yet."},
+    {"code": "218", "wording": "LABEL CREATED", "language": "en", "stage": "registered", "confirmedBy": "portal", "note": "The shipper has made the label; FedEx does not have the parcel yet.", "template": "label_created"},
     {"code": "218", "wording": "EXPECTED FROM <shipper>", "language": "en", "stage": "registered", "confirmedBy": "portal", "note": "The shipper has announced the parcel; the tracker names the shipper."},
     {"code": "218", "wording": "DEPARTED CLIENT", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "FedEx has collected the parcel from the shipper."},
     {"code": "218", "wording": "DEPARTED <shipper>", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "FedEx has collected the parcel from the shipper the tracker names."},
@@ -32,7 +32,7 @@
     {"code": "262", "wording": "HUB DEPARTURE", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "265", "wording": "DEPOT SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "432", "wording": "RECEIVED INTO CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "portal"},
-    {"code": "433", "wording": "CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "433", "wording": "CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "template": "customs_cleared"},
     {"code": "246", "wording": "International Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "FedEx's international hub."}
   ]
 }

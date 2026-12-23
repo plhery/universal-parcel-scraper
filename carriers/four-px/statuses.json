@@ -31,7 +31,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "arrived_facility"
     },
     {
       "code": "FPX_O_RR",
@@ -598,7 +599,7 @@
     {"code": "FPX_C_BTC", "wording": "Return to customers.", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "4PX handing the parcel back to its client, the sender, at the origin after the pickup: it does not go abroad."},
     {"code": "FPX_C_RDFF", "wording": "Packing the operating point", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "4PX's operation point in Japan packing an order from its warehouse, nine minutes before Sagawa's pickup there: the parcel is not on its way yet."},
     {"code": "FPX_D_FAD", "wording": "配達中", "language": "ja", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Sagawa's round in Japan from the branch that delivers, relayed in its words after its relay centre scans: out for delivery. The code is read with this wording only."},
-    {"code": "FPX_O_IR", "wording": "Tracking number allocated & order ready", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "A partner's number given to the order, in the minute of 4PX's pickup: read as transit when it follows a movement."},
+    {"code": "FPX_O_IR", "wording": "Tracking number allocated & order ready", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "A partner's number given to the order, in the minute of 4PX's pickup: read as transit when it follows a movement.", "template": "shipment_info_received"},
     {"code": "FPX_O_IR", "wording": "Item deposited to local postal operator", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Landmark Global's pre-advice for bpost in 4PX's words, beside Landmark's \"Item is announced\", after 4PX sent the parcel to the service provider: read as transit when it follows a movement."},
     {"code": "FPX_O_IR", "wording": "Your international parcel is ready to be handled by bpost", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Landmark Global's parcel ready for transport to bpost, beside its \"Item is ready for transport\", before the flight and again at the destination: on its way."},
     {"code": "FPX_I_DR", "wording": "Informações enviadas para análise da autoridade aduaneira/órgãos anuentes", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Correios's declaration sent to Brazil's customs ahead of the import, relayed while the parcel is still at 4PX's facility in China: data, not a customs hold, so the parcel keeps the stage of the scan before it."},
@@ -619,7 +620,7 @@
     {"wording": "Your parcel arrived at our delivery depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "Relayed without a code: the same partner's depot, before its round (FPX_D_FAD)."},
     {"wording": "Common pracel status", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "A partner's placeholder relayed without a code, in its spelling, which names no step: the parcel keeps the stage of the scan before it."},
     {"wording": "Necessita traducao", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A partner's placeholder for a row it has not translated, beside the row it stands for: it names no step, so the parcel keeps the stage it had."},
-    {"code": "FPX_O_IR", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before the pickup."},
+    {"code": "FPX_O_IR", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-06", "note": "The shipment's data, before the pickup.", "template": "shipment_info_received"},
     {"code": "FPX_D_BH", "wording": "Your shipment delivery attempt failed [parcel cannot be delivered outside business hours]", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A delivery attempt outside the recipient's business hours, between two rounds."},
     {"code": "FPX_I_CCHC", "wording": "Customs clearance and cargo handling completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The import clearance and the cargo's handling closed, hours after the release from customs: the parcel moves on."},
     {"code": "FPX_C_HHSB", "wording": "No channel available", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "At the origin facility, hours after it measured the parcel: no line to send it on yet. It measures the parcel again and sends it on the next morning."},

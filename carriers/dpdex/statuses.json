@@ -7,7 +7,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "快件电子信息已经收到: the waybill's information reached DpdEx, before it has the parcel."
+      "note": "快件电子信息已经收到: the waybill's information reached DpdEx, before it has the parcel.",
+      "template": "shipment_info_received"
     },
     {
       "code": "AF",

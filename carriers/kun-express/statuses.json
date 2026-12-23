@@ -1,7 +1,7 @@
 {
   "carrier": "kun-express",
   "entries": [
-    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order data, before Kun Express has the parcel."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order data, before Kun Express has the parcel.", "template": "shipment_info_received"},
     {"code": "ARRIVAL", "wording": "Arrived at the receiving point", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The warehouse's receipt, at the place KUN Warehouse."},
     {"code": "SHIPMENT", "wording": "KUN Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse's departure row has no text, so its place stands as the wording."},
     {"code": "SHIPMENT", "wording": "货物离开…", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "The same departure written as the goods leaving the warehouse, followed by its place; the map reads the words before the place."},
@@ -22,7 +22,7 @@
     {"wording": "On the Way, Arrived at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "USPS's facility receiving the parcel on its way, copied under USPS's short status."},
     {"wording": "On the Way, Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "USPS sending the parcel on from its facility, copied after the import clearance."},
     {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "USPS sending the parcel on from a facility, copied after the import clearance."},
-    {"wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The delivering post office's receipt, copied before USPS's round."},
+    {"wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The delivering post office's receipt, copied before USPS's round.", "template": "arrived_facility"},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "USPS's round, copied after the post office's receipt."},
     {"wording": "Out for Delivery, Expected Delivery by 5:15pm", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same round with the delivery USPS promises; read with any hour, or between two."},
     {"wording": "Delivered, Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery into a parcel locker, copied as the last row."},

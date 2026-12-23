@@ -126,6 +126,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "ready_for_pickup"
+    },
+    {
+      "code": "PRE_NOTIFIED",
+      "wording": "Shipment information received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

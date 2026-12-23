@@ -13,7 +13,8 @@
       "wording": "Posting/collection",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "P_WD",
@@ -406,6 +407,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "collected_by_recipient"
+    },
+    {
+      "wording": "W transporcie",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "code": "P_NAD",
+      "wording": "Nadana",
+      "language": "pl",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

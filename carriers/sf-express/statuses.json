@@ -1444,6 +1444,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered_to_recipient"
+    },
+    {
+      "wording": "The shipment has arrived at 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "The shipment has arrived at 【…】 and is ready for transportation to 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Shipment loaded at 【…】, prepare to send to 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "loaded_on_vehicle"
+    },
+    {
+      "wording": "Shipment loaded at 【…】, prepare to send to next station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "loaded_on_vehicle"
+    },
+    {
+      "wording": "The shipment has departed from 【…】,has been sent to 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
     }
   ]
 }

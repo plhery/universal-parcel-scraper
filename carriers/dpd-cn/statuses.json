@@ -7,7 +7,7 @@
     { "wording": "Add Hawb to Mawb …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel is consolidated under the master air waybill the wording names, read as an ellipsis." },
     { "wording": "Processed for export", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export processing in China before the flight; no customs hold is stated." },
     { "wording": "Shipment check weight via supplier", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
-    { "wording": "Hub sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "wording": "Hub sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "processed_sorting_center" },
     { "wording": "Warehouse /Hub held", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The parcel kept at a hub in the destination country, after its sorting there, with no reason given: on its way, as other carriers' scans held at a facility read." },
     { "wording": "Warehouse / Hub held (Loading error)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The parcel kept at the destination depot, hours after its arrival there, because it was not loaded for its round: DPD's own handling error, the parcel still on its way, as other carriers' loading and sorting errors read. Only this reason is read." },
     { "wording": "Hub inbound", "stage": "in_transit", "language": "en", "confirmedBy": "live" },

@@ -31,18 +31,18 @@
     {"code": "TFK _has_ been_ scanned", "wording": "Entrada no armazém alfândegado de TFK", "stage": "customs", "language": "pt", "confirmedBy": "live", "note": "Entered the bonded warehouse for clearance.", "template": "customs_warehouse"},
     {"code": "customs_detention", "wording": "Informações enviadas para análise da autoridade aduaneira/órgãos anuentes", "stage": "customs", "language": "pt", "confirmedBy": "live"},
     {"code": "in_customs_clearance", "wording": "Análise concluída - importação autorizada", "stage": "customs", "language": "pt", "confirmedBy": "live", "note": "The code says the parcel is in clearance; this line says clearance ended. Filed by its code."},
-    {"code": "Customs_clearance_completed_and_released", "wording": "Pacote Liberado Aguadando a Coleta de Last Mile", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
+    {"code": "Customs_clearance_completed_and_released", "wording": "Pacote Liberado Aguadando a Coleta de Last Mile", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "customs_cleared"},
     {"code": "clearance_successful", "wording": "Saída do Centro Internacional", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
     {"code": "post_office_of_destination_country", "wording": "Objeto recebido pelos Correios do Brasil", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
-    {"code": "Released _ for _ collection", "wording": "Coletado por Last Mile", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Collected from customs by the last-mile network."},
+    {"code": "Released _ for _ collection", "wording": "Coletado por Last Mile", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Collected from customs by the last-mile network.", "template": "handed_to_local_carrier"},
     {"code": "LM _has _collected", "wording": "Objeto coletado", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
     {"code": "TRANSIT_WAREHOUSE_ARRIVED", "wording": "O pacote chegou ao centro de trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "arrived_facility"},
     {"code": "Transit_warehouse_is_packed", "wording": "O pacote unitizada está finalizada", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
     {"code": "TRANSIT_WAREHOUSE_SENT", "wording": "O pacote saiu do centro de trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "departed_facility"},
-    {"code": "delivering", "wording": "O pacote está a caminho do centro de trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
+    {"code": "delivering", "wording": "O pacote está a caminho do centro de trânsito", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "to_next_facility"},
     {"code": "delivering", "wording": "Objeto em transferência - por favor aguarde", "stage": "in_transit", "language": "pt", "confirmedBy": "live"},
     {"code": "delivering", "wording": "Objeto saiu para entrega ao destinatário", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "live", "note": "The courier's round, after the delivery station's receipt.", "template": "out_for_delivery"},
-    {"code": "Delivery_point_reception", "wording": "Objeto chegou ao ponto de entrega", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "At the delivery station the courier leaves from."},
+    {"code": "Delivery_point_reception", "wording": "Objeto chegou ao ponto de entrega", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "At the delivery station the courier leaves from.", "template": "arrived_delivery_depot"},
     {"code": "to_be_delivered", "wording": "Objeto saiu para entrega ao destinatário", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "delivery_failed", "wording": "A entrega falhou", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "note": "The reply gives the reason apart, as Cliente ausente or Endereço fora da rota.", "template": "delivery_failed"},
     {"code": "delivery_failed", "wording": "A entrega falhou: Pacote não pertence à Base", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-17", "note": "The reason says the parcel reached a delivery base that does not serve its address, a sorting misroute: nobody tried the door, and the next scan is the parcel back at a transit centre."},
@@ -84,6 +84,7 @@
     {"code": "delivery_failed", "wording": "A entrega falhou: Cliente ausente", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
     {"code": "delivery_failed", "wording": "A entrega falhou: Endereço de destinário errado", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "wrong_address"},
     {"code": "reverse_signing", "wording": "O pacote foi assinado [devolução assinada]", "language": "pt", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The tracker spells the code \"reverse_ signing\": the sender signed for the parcel sent back."},
-    {"code": "collect_failed", "wording": "Coleta falhou: Pacote não disponível", "language": "pt", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The collection from the sender failed, as the parcel was not ready: Anjun does not hold it yet, and a later collection takes it."}
+    {"code": "collect_failed", "wording": "Coleta falhou: Pacote não disponível", "language": "pt", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The collection from the sender failed, as the parcel was not ready: Anjun does not hold it yet, and a later collection takes it."},
+    {"code": "arrival_at_destination_airport", "wording": "Chegada ao aeroporto do país de destino", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_airport"}
   ]
 }

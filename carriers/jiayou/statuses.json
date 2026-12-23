@@ -13,7 +13,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "JiaYou's warehouse in China scanned the parcel in."
+      "note": "JiaYou's warehouse in China scanned the parcel in.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "New tracking number assigned …",
@@ -43,7 +44,8 @@
       "wording": "The package has been sorted and sent from the warehouse",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Your parcel has been declared for export",
@@ -61,7 +63,8 @@
       "wording": "Your parcel arrives at the airport of the country of origin",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "Your parcel has expected to take off at …",
@@ -80,7 +83,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The flight left."
+      "note": "The flight left.",
+      "template": "to_destination_country"
     },
     {
       "wording": "Your parcel has expected to arrive departure port at …",
@@ -163,7 +167,8 @@
       "wording": "Your parcel has arrived at the destination airport",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_airport"
     },
     {
       "wording": "The freight station has issued a pick-up notice",
@@ -183,7 +188,8 @@
       "wording": "Your parcel has been released by customs",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "customs_cleared"
     },
     {
       "wording": "Item was released by Customs and is now with Delivery company for processing",
@@ -196,7 +202,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "JiaYou handed the parcel to UniUni or Neighbour Express for the last mile."
+      "note": "JiaYou handed the parcel to UniUni or Neighbour Express for the last mile.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Parcel received by UniUni",
@@ -215,7 +222,8 @@
       "wording": "Parcel sent to local UniUni warehouse for delivery",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "wording": "Parcel in transit to local UniUni warehouse for delivery",
@@ -240,7 +248,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "UniUni's driver has the parcel on a coming round; it is not out yet."
+      "note": "UniUni's driver has the parcel on a coming round; it is not out yet.",
+      "template": "driver_assigned"
     },
     {
       "wording": "Delivery delayed to next business day",

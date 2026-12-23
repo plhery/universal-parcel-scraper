@@ -155,7 +155,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Scan code: sorted at the delivery depot, before DLO."
+      "note": "Scan code: sorted at the delivery depot, before DLO.",
+      "template": "processed_sorting_center"
     },
     {
       "code": "DLQ",

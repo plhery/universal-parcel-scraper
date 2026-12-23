@@ -1,7 +1,7 @@
 {
   "carrier": "rongding",
   "entries": [
-    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The line's order row (`IR`, 快件电子信息已经收到), before its warehouse has the parcel."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The line's order row (`IR`, 快件电子信息已经收到), before its warehouse has the parcel.", "template": "shipment_info_received"},
     {"wording": "Shipment arrived at facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`AF` (快件到达作业中心): the line's Shenzhen facility takes the parcel in, its first scan of it."},
     {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`DF` (快件操作完成), leaving the Shenzhen facility."},
     {"wording": "Shipment packed and sent to next destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`SPSD` (货物已打包并发送至下一个目的地)."},

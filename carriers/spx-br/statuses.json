@@ -23,7 +23,8 @@
       "language": "pt",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "Cross-border parcels: the line once the overseas warehouse has the order."
+      "note": "Cross-border parcels: the line once the overseas warehouse has the order.",
+      "template": "sender_preparing"
     },
     {
       "code": "F004",
@@ -55,7 +56,8 @@
       "language": "pt",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The seller's drop-off at a point in Brazil, before SPX collects the parcel from it. The wording goes on to name the point's town, which is left out."
+      "note": "The seller's drop-off at a point in Brazil, before SPX collects the parcel from it. The wording goes on to name the point's town, which is left out.",
+      "template": "received_by_carrier"
     },
     {
       "code": "F099",
@@ -148,7 +150,8 @@
       "wording": "[China]O pedido foi coletado pela transportadora responsável pelo envio ao Brasil.",
       "language": "pt",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_carrier"
     },
     {
       "code": "F302",
@@ -164,7 +167,8 @@
       "language": "pt",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Export clearance is a transit milestone."
+      "note": "Export clearance is a transit milestone.",
+      "template": "export_customs_cleared"
     },
     {
       "code": "F341",
@@ -192,7 +196,8 @@
       "wording": "Pedido chegou no Brasil",
       "language": "pt",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "code": "F410",
@@ -223,7 +228,8 @@
       "language": "pt",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Hidden on the public page. What customs found, from the scan's reason, follows after a colon."
+      "note": "Hidden on the public page. What customs found, from the scan's reason, follows after a colon.",
+      "template": "in_customs"
     },
     {
       "code": "F370",
@@ -327,7 +333,8 @@
       "wording": "O pedido está em separação no centro logístico, novas atualizações em até 1 dia.",
       "language": "pt",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "code": "F541",
@@ -513,7 +520,8 @@
       "language": "pt",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "Fleet feed: paired with A000 and F000."
+      "note": "Fleet feed: paired with A000 and F000.",
+      "template": "shipment_info_received"
     },
     {
       "code": "DOP_Received",
@@ -787,6 +795,51 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivery_failed_retry"
+    },
+    {
+      "code": "F510",
+      "wording": "O pedido chegou ao centro e segue para a próxima etapa.",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "F440",
+      "wording": "Seu pedido chegou ao centro logístico",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "F299",
+      "wording": "[China] Pedido saiu do centro logístico de Shenzhen",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "code": "F200",
+      "wording": "[China] O pedido chegou ao centro de triagem de Shenzhen",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "F399",
+      "wording": "Pedido liberado na alfândega de importação",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "import_customs_cleared"
     }
   ]
 }

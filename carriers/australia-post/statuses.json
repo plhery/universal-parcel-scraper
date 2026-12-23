@@ -67,7 +67,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Delivered",
@@ -364,7 +365,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Export clearance counts as transit."
+      "note": "Export clearance counts as transit.",
+      "template": "export_customs_cleared"
     },
     {
       "code": "INT-2171",

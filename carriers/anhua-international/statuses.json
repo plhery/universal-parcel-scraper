@@ -18,7 +18,7 @@
     {"wording": "Your consignment has been picked up", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Australia Post picks the parcel up from the line, its first scan, copied from its record."},
     {"wording": "Item processed at sorting facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Copied from Australia Post's record."},
     {"wording": "In transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Copied from Australia Post's record."},
-    {"wording": "Processing at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Copied from Australia Post's record."},
+    {"wording": "Processing at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Copied from Australia Post's record.", "template": "processing_at_facility"},
     {"wording": "Onboard for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Copied from Australia Post's record."},
     {"wording": "Delivered Left with concierge/reception", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Australia Post's delivery, copied with the name of whoever signed after it, which the adapter drops."}
   ]

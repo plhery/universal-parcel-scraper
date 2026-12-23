@@ -18,7 +18,7 @@
     {"wording": "Arrived at Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's hub nearest the recipient, a day after it left its first hub."},
     {"wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX leaving that hub, hours before its last-mile warehouse."},
     {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The delivering carrier's scan in the United States, days after the import clearance."},
-    {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's last-mile warehouse, before the delivery round."},
+    {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's last-mile warehouse, before the delivery round.", "template": "arrived_facility"},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's delivery round."},
     {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "SwiftX's delivery, hours after its round left."}
   ]

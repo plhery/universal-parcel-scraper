@@ -7,7 +7,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The sender booked the shipment; a partner's own record of it reads \"Parcel Created\"."
+      "note": "The sender booked the shipment; a partner's own record of it reads \"Parcel Created\".",
+      "template": "shipment_info_received"
     },
     {
       "code": "with Whistl",

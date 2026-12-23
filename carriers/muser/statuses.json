@@ -5,7 +5,7 @@
     {"wording": "Shipment departed from facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The Chinese wording says the warehouse finished with the parcel."},
     {"wording": "Express delivery arrives at the processing center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "The shipment leaves the processing center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Handed over to the carrier for transportation", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Handed over to the carrier for transportation", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "handed_to_carrier"},
     {"wording": "Airline received", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Departure [HK International Airport]", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The brackets name the airport; a departure naming another reads the same."},
     {"wording": "Arrive at Airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

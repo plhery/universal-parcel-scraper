@@ -10,7 +10,7 @@
     {"code": "In Transit", "wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "Package arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "Picked up by customs clearance company", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The broker collects the parcel from the airport for its import clearance."},
-    {"code": "In Transit", "wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "customs_cleared"},
     {"code": "In Transit", "wording": "Being handed over by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Follows the completed clearance."},
     {"code": "In Delivery", "wording": "Issue Parcel Reason【Recipient'S Phone Cannot Be Reached】", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The delivery carrier's problem scan, its reason in brackets; a reason that is not about reaching the recipient reads as an exception."},
     {"code": "In Transit", "wording": "Being checked at customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "in_customs"},

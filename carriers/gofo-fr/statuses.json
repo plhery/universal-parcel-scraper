@@ -48,7 +48,8 @@
       "wording": "Votre colis est arrivé à l’agence régionale GOFO de destination",
       "language": "fr",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "200",
@@ -79,7 +80,8 @@
       "wording": "Votre colis est en cours de préparation par l'expéditeur",
       "language": "fr",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "sender_preparing"
     },
     {
       "code": "282",

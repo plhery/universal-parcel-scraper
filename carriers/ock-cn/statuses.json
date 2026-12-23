@@ -1,7 +1,7 @@
 {
   "carrier": "ock-cn",
   "entries": [
-    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper's order data, the first row, days before the warehouse's first scan; the row names no place."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper's order data, the first row, days before the warehouse's first scan; the row names no place.", "template": "shipment_info_received"},
     {"wording": "Scan receipt", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan at the Shenzhen warehouse, after the order data; the row names no place."},
     {"wording": "Packaged", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse packing the parcel for the line, hours after its first scan; the row names no place."},
     {"wording": "Depart from facility to service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaving the warehouse for the line's export, before the export declaration; the row names no place."},
@@ -10,7 +10,7 @@
     {"wording": "Next stop destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight to the destination's airport, placed by the country it leaves."},
     {"wording": "Arrived at destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight's landing, placed by the destination country, before the import clearance."},
     {"wording": "Custom Clearance in process - Import", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The import clearance after the landing."},
-    {"wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The import release, before the hand-over to the destination's warehouse."},
+    {"wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The import release, before the hand-over to the destination's warehouse.", "template": "customs_cleared"},
     {"wording": "Warehouse handover, awaiting scanning, extraction, and internet access", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination's warehouse taking the parcel in after the import release, before the hand-over to the delivery company."},
     {"wording": "Your package has been handed over to the courier supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the delivery company in the destination country, placed by a town of its network; the row can come again from another of its towns."},
     {"wording": "Airport shipment pickup", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The shipment collected at the destination airport after the landing, before the import release."},

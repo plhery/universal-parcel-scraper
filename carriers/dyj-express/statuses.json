@@ -1,7 +1,7 @@
 {
   "carrier": "dyj-express",
   "entries": [
-    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The order's data, its first row, days before the warehouse's first row."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The order's data, its first row, days before the warehouse's first row.", "template": "shipment_info_received"},
     {"code": "CO_C_CR", "wording": "warehouse and scanning is complete", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "A row of the platform's custom track product at the Shenzhen warehouse, which the adapter holds back as written ahead and lists as a planned step."},
     {"code": "CO_C_CR", "wording": "The package has been sorted and sent from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "A custom track row, listed as a planned step."},
     {"code": "CO_C_CR", "wording": "Departure from the starting port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "A custom track row, its place written again at the head of the wording; listed as a planned step."},

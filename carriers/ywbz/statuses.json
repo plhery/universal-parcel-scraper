@@ -22,7 +22,7 @@
     {"wording": "Parcel has been delivered.(Other secured locations)", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"wording": "Parcel is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Received by local delivery company", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live", "template": "shipment_info_received"},
     {"wording": "The flight has departed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "The flight has landed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Goods Receipt.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The air line's warehouse taking the goods in, the day after YWBZ's own sort facility sent them on: a hand-over on the way, not the acceptance."},

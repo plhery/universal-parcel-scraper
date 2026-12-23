@@ -20,7 +20,8 @@
       "wording": "Processed at depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "code": "32",
@@ -94,7 +95,8 @@
       "wording": "International arrival",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "code": "5214",
@@ -103,7 +105,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The same arrival in New Zealand under another code."
+      "note": "The same arrival in New Zealand under another code.",
+      "template": "arrived_destination_country"
     },
     {
       "code": "5341",
@@ -120,7 +123,8 @@
       "wording": "In transit to local depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "code": "5000",
@@ -150,7 +154,8 @@
       "wording": "International arrival",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "code": "5016",
@@ -214,7 +219,8 @@
       "wording": "In transit to local depot",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "code": "5022",
@@ -370,7 +376,8 @@
       "wording": "Handover to airline",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "handed_to_airline"
     },
     {
       "code": "6069",
@@ -391,7 +398,8 @@
       "wording": "Shipment data submitted",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "code": "203",

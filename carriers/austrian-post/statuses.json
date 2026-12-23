@@ -252,7 +252,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "An item bound for Austria leaves the sending country."
+      "note": "An item bound for Austria leaves the sending country.",
+      "template": "to_destination_country"
     },
     {
       "code": "EXP",
@@ -2307,6 +2308,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "ready_at_shop"
+    },
+    {
+      "wording": "Versender∗in bereitet die Sendung für den Versand vor",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "sender_preparing"
     }
   ]
 }

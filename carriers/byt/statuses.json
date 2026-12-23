@@ -3,7 +3,7 @@
   "entries": [
     {"code": "ARRIVAL", "wording": "Package received & scanned at warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan in BYT's hands, at its warehouse."},
     {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order's data, written after the warehouse receipt; its clock is the order's."},
-    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live"},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "template": "shipment_info_received"},
     {"code": "SHIPMENT", "wording": "Package departed from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's relayed acceptance of the item by the origin post, after BYT's warehouse sent the parcel off: a hand-over on the way, not the first receipt. Also relayed with USPS's sentence after an arrow (\"Acceptance -> Your item was accepted at … on … in CHINA.\"), which takes this entry."},
     {"wording": "Origin Post is Preparing Shipment", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "USPS's notice that the origin post is preparing to dispatch the item, relayed with USPS's sentence after an arrow while BYT's line already carries the parcel: it moves nothing, so the parcel keeps the stage of the scan before it."},

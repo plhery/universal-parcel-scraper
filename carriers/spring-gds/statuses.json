@@ -385,7 +385,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "A label of PostNL's domestic tracker, with observation code J01: sorted after PostNL received the parcel, before the driver set out."
+      "note": "A label of PostNL's domestic tracker, with observation code J01: sorted after PostNL received the parcel, before the driver set out.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "Pre-alerted and scanned on journey",
@@ -852,6 +853,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "collected_by_recipient"
+    },
+    {
+      "code": "A98",
+      "wording": "PostNL has the shipment's data.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

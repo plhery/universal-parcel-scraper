@@ -8,7 +8,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The courier collected the parcel from its sender. The tracker's first milestone."
+      "note": "The courier collected the parcel from its sender. The tracker's first milestone.",
+      "template": "picked_up"
     },
     {
       "code": "H0",

@@ -13,7 +13,7 @@
     {"wording": "Arrived at destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight lands in Mexico City; the line gives its day alone."},
     {"wording": "Import Customs Clearance Processing", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Mexican import clearance begins; the line gives its day alone."},
     {"wording": "Import Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Mexican import clearance is done; the line gives its day alone."},
-    {"wording": "【…】Received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "iMile's hub in Mexico City receives the parcel, copied; its name is read as an ellipsis."},
+    {"wording": "【…】Received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "iMile's hub in Mexico City receives the parcel, copied; its name is read as an ellipsis.", "template": "arrived_facility"},
     {"wording": "Arrived at the processing center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "An iMile station in Mexico City, copied."},
     {"wording": "Arrived at the transit point.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "An iMile centre or delivery station, copied."},
     {"wording": "Out for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "iMile's courier round, copied."},

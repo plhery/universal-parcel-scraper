@@ -7,7 +7,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The retailer booked the delivery; Airmee does not have the parcel yet."
+      "note": "The retailer booked the delivery; Airmee does not have the parcel yet.",
+      "template": "shipment_info_received"
     },
     {
       "code": "WAITING",
@@ -15,7 +16,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The page labels WAITING as it labels UNASSIGNED."
+      "note": "The page labels WAITING as it labels UNASSIGNED.",
+      "template": "shipment_info_received"
     },
     {
       "code": "UNASSIGNED",
@@ -255,6 +257,15 @@
       "language": "en",
       "confirmedBy": "bundle",
       "note": "Damaged packaging reported while the delivery goes on as planned: the parcel keeps its stage."
+    },
+    {
+      "code": "DROPOFF_CONFIRMED",
+      "wording": "Delivered (unattended)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

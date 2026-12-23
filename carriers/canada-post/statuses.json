@@ -297,7 +297,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "Mail arriving from abroad, tracked under the sending post's S10 number."
+      "note": "Mail arriving from abroad, tracked under the sending post's S10 number.",
+      "template": "received_by_carrier"
     },
     {
       "code": "4100",
@@ -311,7 +312,8 @@
       "wording": "International item has left originating country and is en route to Canada",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_origin_country"
     },
     {
       "code": "0700",

@@ -663,6 +663,77 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "ready_for_pickup"
+    },
+    {
+      "code": "ACHORI/ET2",
+      "wording": "Votre colis est prêt à quitter le territoire étranger. Il va être remis au transporteur pour son acheminement vers la France.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "ACHORI/ET2",
+      "wording": "Votre envoi est prêt à quitter le territoire étranger. Il va être remis au transporteur pour son acheminement vers la France.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "EDRINT/PC2",
+      "wording": "Votre colis a été déposé par l'expéditeur chez notre partenaire postal dans son pays d'origine.",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "EDRINT/PC2",
+      "wording": "Votre envoi a été déposé par l'expéditeur chez notre partenaire postal dans son pays d'origine.",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "EDRDEP/PC1",
+      "wording": "Votre colis a été déposé dans un point postal.",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "AARNAT/ET1",
+      "wording": "Votre envoi est en cours de transport vers son site de livraison.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "ACHDOU/PC1",
+      "wording": "Les formalités d’importation sont en cours sur votre envoi.",
+      "language": "fr",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
+    },
+    {
+      "wording": "Votre colissimo est pris en charge",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "received_by_carrier"
     }
   ]
 }

@@ -4,7 +4,7 @@
     { "wording": "OBJETO CRIADO", "stage": "registered", "language": "pt", "confirmedBy": "live" },
     { "wording": "ETIQUETA EMITIDA", "stage": "registered", "language": "pt", "confirmedBy": "live" },
     { "wording": "OBJETO POSTADO", "stage": "accepted", "language": "pt", "confirmedBy": "live" },
-    { "wording": "OBJETO EM TRANSFERÊNCIA", "stage": "in_transit", "language": "pt", "confirmedBy": "live" },
+    { "wording": "OBJETO EM TRANSFERÊNCIA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "template": "on_the_way" },
     { "wording": "OBJETO SAIU PARA ENTREGA AO DESTINATÁRIO", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "live" },
     { "wording": "OBJETO ENTREGUE AO DESTINATÁRIO", "stage": "delivered", "language": "pt", "confirmedBy": "live", "template": "delivered" },
     { "wording": "COLETA DE ENCOMENDA", "stage": "accepted", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The collection from the sender, minutes before the distribution centre's entry." },

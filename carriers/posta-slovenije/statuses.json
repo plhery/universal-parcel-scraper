@@ -3,7 +3,7 @@
   "entries": [
     { "code": "NAJ", "wording": "The item information has been received in the Pošta Slovenije system", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The sender's data arrived; the detail line says the item is not handed over yet." },
     { "code": "S", "wording": "The item has arrived at Pošta Slovenije", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Accepted at the post office or centre the scan names. Inbound items get it when they reach Slovenia." },
-    { "code": "EMA", "wording": "Posting/collection", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "UPU EMA: the item posted for abroad." },
+    { "code": "EMA", "wording": "Posting/collection", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "UPU EMA: the item posted for abroad.", "template": "received_by_carrier" },
     { "code": "EMB", "wording": "Arrival at outward OE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "UPU EMB: the item at the outward office of exchange." },
     { "code": "EMC", "wording": "Departure from outward OE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-02", "note": "UPU EMC: the item leaves the outward office of exchange for abroad." },
     { "code": "EMJ", "wording": "Arrival at transit OE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-30", "note": "UPU EMJ: the item at an office of exchange of a country it crosses on its way." },

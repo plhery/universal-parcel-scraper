@@ -3,8 +3,8 @@
   "entries": [
     {"wording": "已落地","stage": "in_transit","language": "zh","confirmedBy": "source","note": "The flight landed.", "template": "flight_landed"},
     {"wording": "深圳集散中心 已收货","stage": "in_transit","language": "zh","confirmedBy": "source","note": "The Shenzhen distribution hub received the parcel. The scan can append a place and country."},
-    {"code": "InfoReceived", "wording": "Shipment order info received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The order data, written before JCEX's warehouse has the parcel; the row names no place."},
-    {"code": "InfoReceived", "wording": "The order information has been sent", "stage": "registered", "language": "en", "confirmedBy": "live"},
+    {"code": "InfoReceived", "wording": "Shipment order info received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The order data, written before JCEX's warehouse has the parcel; the row names no place.", "template": "shipment_info_received"},
+    {"code": "InfoReceived", "wording": "The order information has been sent", "stage": "registered", "language": "en", "confirmedBy": "live", "template": "shipment_info_received"},
     {"code": "InfoReceived", "wording": "货物电子信息已经收到", "stage": "registered", "language": "zh", "confirmedBy": "live", "template": "shipment_info_received"},
     {"code": "InfoReceived", "wording": "COURIER DISPATCH INFORMATION RECEIVED（收到提货通知）", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Written after the flight lands, when the trucking company is told to collect it, under the order data's code."},
     {"code": "InTransit_Other", "wording": "Arrive at the delivery point", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "JCEX's warehouse in China receives the parcel; the shared rules would read a delivery point as the parcel waiting for the recipient."},
@@ -12,7 +12,7 @@
     {"code": "InTransit_Other", "wording": "Item outbound in sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "InTransit_Other", "wording": "Departed from origin facility to airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "InTransit_Other", "wording": "InTransit_Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The Hong Kong hub's arrival, worded as the platform's sub-status."},
-    {"code": "InTransit_CustomsProcessing", "wording": "under clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import customs in the destination."},
+    {"code": "InTransit_CustomsProcessing", "wording": "under clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import customs in the destination.", "template": "in_customs"},
     {"code": "InTransit_CustomsReleased", "wording": "CUSTOMS CLEARANCE COMPLETE", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "InTransit_Other", "wording": "CONSIGNMENT RECEIVED BY OVERSEAS FORWARDER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The delivering partner takes the parcel in the destination."},
     {"code": "InTransit_PickedUp", "wording": "Package has been picked up by the service provider.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-27", "note": "The delivering partner collects the parcel in the destination, long after JCEX took it in."},
@@ -104,12 +104,14 @@
     {"code": "InTransit_PickedUp", "wording": "<town>, 邮件到达处理中心【<town>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The processing centre takes the parcel in, as the first scan or after the export clearance: the first scan under the pickup code is the acceptance.", "template": "arrived_facility"},
     {"code": "InTransit_CustomsProcessing", "wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "USPS's first scan, days after the line's \"Import customs cleared\" and minutes before USPS's own legs: filed as customs at work, but USPS has the parcel."},
     {"code": "InTransit_CustomsProcessing", "wording": "Package cleared destination customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The clearance over, filed under the code of the clearance at work."},
-    {"code": "AvailableForPickup_Other", "wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "USPS's delivery office taking the parcel in, minutes before its round: nothing waits for the recipient there."},
+    {"code": "AvailableForPickup_Other", "wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "USPS's delivery office taking the parcel in, minutes before its round: nothing waits for the recipient there.", "template": "arrived_facility"},
     {"code": "OutForDelivery_Other", "wording": "Delivery, Your order has assigned delivery drvier.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "iMile names the driver before the parcel leaves the station, filed under the out-for-delivery code; the misspelling is iMile's.", "template": "driver_assigned"},
     {"code": "InTransit_Other", "wording": "SCHEDULE DEPARTURE TIME", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The ship's departure as planned, written again at each new plan: nothing has moved, and the sailing is \"SHIP START SAILING\"."},
     {"code": "InTransit_Other", "wording": "SCHEDULE ARRIVAL TIME", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The ship's arrival as planned, written again at each new plan: nothing has moved, and the arrival is \"Ocean arrived\"."},
     {"wording": "启运【GUANGDONG】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The departure from China, after the hand-over to the carrier, without a code: the province in brackets."},
     {"wording": "Arrived at sorting warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "JCEX's second warehouse in China taking the parcel in, two days after the first sent it on."},
-    {"code": "Delivered_Other", "wording": "Delivered, Left with Individual", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"}
+    {"code": "Delivered_Other", "wording": "Delivered, Left with Individual", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"code": "InfoReceived", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
+    {"code": "InTransit_PickedUp", "wording": "Picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"}
   ]
 }

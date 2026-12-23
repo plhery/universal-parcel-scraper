@@ -859,6 +859,14 @@
       "firstSeen": "2026-12-23",
       "note": "DPD's message to the recipient, sent at any point of the way: it keeps the stage of the scan before it.",
       "template": "recipient_notified"
+    },
+    {
+      "wording": "Votre colis est arrivé en France",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_destination_country"
     }
   ]
 }

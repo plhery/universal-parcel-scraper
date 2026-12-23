@@ -12,7 +12,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "shipment_info_received"
     },
     {
       "code": "OutForPickupEvent",

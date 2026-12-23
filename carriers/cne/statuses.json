@@ -298,7 +298,8 @@
       "wording": "Arrived At The Delivery Company",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "On Board with Courier",
@@ -613,7 +614,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "template": "arrived_delivery_depot",
+      "template": "arrived_facility",
       "note": "iMile's delivering station in Germany, read as iMile's own map reads it."
     },
     {

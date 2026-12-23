@@ -7,7 +7,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "awaiting_carrier_pickup"
     },
     {
       "code": "1/23",
@@ -40,7 +41,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "arrived_facility"
     },
     {
       "code": "7/56",

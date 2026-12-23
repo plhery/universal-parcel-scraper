@@ -1,7 +1,7 @@
 {
   "carrier": "couriersplease",
   "entries": [
-    {"code": "manifest", "wording": "Shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender has created the shipment; Couriers Please may not have the parcel yet."},
+    {"code": "manifest", "wording": "Shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender has created the shipment; Couriers Please may not have the parcel yet.", "template": "shipment_info_received"},
     {"code": "pickup", "wording": "Your parcel has been picked up", "stage": "accepted", "language": "en", "confirmedBy": "live"},
     {"wording": "Pickup attempt was unsuccessful", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "A collection attempt at the sender failed."},
     {"code": "futile", "wording": "Pickup attempt was unsuccessful. Awaiting rebook confirmation by sender", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The reply breaks the line between the two sentences."},

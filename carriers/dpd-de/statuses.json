@@ -791,6 +791,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "ready_for_pickup"
+    },
+    {
+      "code": "ENA",
+      "wording": "Wir haben Ihre Daten integriert",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

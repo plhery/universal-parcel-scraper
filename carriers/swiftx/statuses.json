@@ -10,7 +10,7 @@
     {"code": "DISPATCH_SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "documentation", "note": "A departure scan, at a hub or for a transport."},
     {"code": "TRANSFER_ARRIVAL_SCAN", "wording": "Arrived at Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14"},
     {"code": "DESTINATION_HUB_DEPARTURE", "wording": "Departed Destination Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14"},
-    {"code": "WHS_ARRIVAL_SCAN", "wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The delivery warehouse the rounds leave from."},
+    {"code": "WHS_ARRIVAL_SCAN", "wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "The delivery warehouse the rounds leave from.", "template": "arrived_facility"},
     {"code": "OUT_FOR_DELIVERY", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-14"},
     {"code": "DELIVERY_FAILED", "wording": "Delivery failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-10-14", "note": "Followed by the driver's note, such as a closed business or an inaccessible building, and SwiftX's help line, which is left out."},
     {"code": "DELIVERY_FAILED", "wording": "Unable to access", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "The tracker adds that the courier could not reach the recipient after several attempts."},
@@ -19,7 +19,7 @@
     {"code": "DELIVERED", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-14"},
     {"code": "RETURN_SHIPPED", "language": "en", "stage": "exception", "confirmedBy": "documentation", "note": "A return scan: the parcel goes back to the shipper."},
     {"code": "RETURN_RECEIVED", "language": "en", "stage": "returned", "confirmedBy": "documentation", "note": "The shipper has the parcel back."},
-    {"code": "station_inbound", "wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery warehouse, under the code of a parcel a partner's system files."},
+    {"code": "station_inbound", "wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery warehouse, under the code of a parcel a partner's system files.", "template": "arrived_facility"},
     {"code": "sc_inbound", "wording": "Shipment Received at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Received at a sorting center, under the code of a parcel a partner's system files."}
   ]
 }

@@ -47,7 +47,8 @@
       "wording": "Tracking number allocated & order ready",
       "stage": "registered",
       "language": "en",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "shipment_info_received"
     },
     {
       "wording": "RZDEL Item is for a rural address. Please allow an extra 24 hours for delivery",

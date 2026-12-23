@@ -1,7 +1,7 @@
 {
   "carrier": "anserx",
   "entries": [
-    {"code": "BTY_ORDER_CREATED", "wording": "Shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in English. The seller's order details reached AnserX; the first scan."},
+    {"code": "BTY_ORDER_CREATED", "wording": "Shipment information received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in English. The seller's order details reached AnserX; the first scan.", "template": "shipment_info_received"},
     {"code": "BTY_WAREHOUSE_INBOUND", "wording": "Shipment inbound in sorting center", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in English. Received at AnserX's sorting centre in China."},
     {"code": "BTY_WAREHOUSE_OUTBOUND", "wording": "Departed from sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in English."},
     {"code": "BTY_LINE_HANDOVER", "wording": "Hand over to airline", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen live on AnserX's tracking lookup on oms.anserx.com in English. One code for the handover to the airline and the departure from the origin port."},

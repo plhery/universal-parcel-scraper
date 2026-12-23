@@ -73,7 +73,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact GlobalEco international event label."
+      "note": "Exact GlobalEco international event label.",
+      "template": "customs_cleared"
     },
     {
       "wording": "At the local depot",

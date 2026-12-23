@@ -29,7 +29,8 @@
       "wording": "Shipment information received",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "code": "FIRST_MILE_ARRIVE",
@@ -192,7 +193,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-22",
-      "note": "The order data in the partner feed WhatsShip relays without node codes, such as YunExpress's; its status number is 10."
+      "note": "The order data in the partner feed WhatsShip relays without node codes, such as YunExpress's; its status number is 10.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Shipment arrived at facility",
@@ -532,7 +534,7 @@
     {"code": "INBOUND_CCA", "wording": "Arrived at the warehouse of Customs Broker", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs broker's warehouse taking the parcel in after the landing, an hour before the clearance starts."},
     {"code": "READY_FOR_OUTBOUND", "wording": "Shipment is ready for outbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The parcel ready to leave the facility after its import clearance."},
     {"wording": "Shipment processing at facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A partner feed's row without a node code."},
-    {"wording": "Shipment information received.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A partner feed's order row without a node code, with a full stop."},
+    {"wording": "Shipment information received.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A partner feed's order row without a node code, with a full stop.", "template": "shipment_info_received"},
     {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "A partner feed's row without a node code: the parcel leaving the facility that sent it to its next destination the day before."},
     {"wording": "Shipment packed and sent to next destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same feed: the parcel packed and sent on, after the facility's departure."},
     {"wording": "The shipment is in domestic transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same feed: the parcel on the road within the origin country, before the export release."},

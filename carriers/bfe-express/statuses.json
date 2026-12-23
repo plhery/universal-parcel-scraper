@@ -46,6 +46,7 @@
     {"wording": "Turned over to last mile facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "handed_to_local_carrier"},
     {"wording": "En transporte", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "on_the_way"},
     {"wording": "AR, Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
-    {"wording": "Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The row above once the adapter has moved its place into the location: the clearance in the destination country, not China's export declaration, which the same words are with other carriers.", "template": "customs_cleared"}
+    {"wording": "Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The row above once the adapter has moved its place into the location: the clearance in the destination country, not China's export declaration, which the same words are with other carriers.", "template": "customs_cleared"},
+    {"wording": "Arrived at Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
   ]
 }
