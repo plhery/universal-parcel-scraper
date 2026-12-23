@@ -1442,6 +1442,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // "(inbound)", "(inb)" here, now as "(entrance)", read as its own map reads them.
   if (/^(?:receive shipment at (?:exchange|delivery) office|insert shipment into bag|send shipment to national location) \((?:inb|entrance|otb|exit)\)$/.test(text)
     || /^insert shipment into national bag$|^send shipment abroad \(received by edi\)$/.test(text)) return 'in_transit';
+  // Pakajo's first rows as ParcelsApp relays them, before it has the parcel: its number made, the sender still to hand
+  // the parcel over, and the shipment booked with the carrier that takes it on.
+  if (/^the pakajo tracking number has been generated and the sender has packed the parcel\b|^the booking of the shipment has been confirmed$/.test(text)) return 'registered';
   // Correos de México's scans as ParcelsApp words them, read as its own map reads them: the posting at a post
   // office ("Depósito en Oficina de Correos", which 17TRACK relays as it is), then an office receiving the item on
   // its way and the item bagged for the destination's office. Not a delivery.

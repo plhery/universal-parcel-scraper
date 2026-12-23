@@ -165,8 +165,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['item in transit', 'in_transit'],
   // The destination carrier's round, relayed without a code.
   ['item out for delivery', 'out_for_delivery'],
-  // The French last mile's steps in AliExpress's words, its label then its sentence: its sorting centre, under IA, the
+  // The French last mile's steps in AliExpress's words, its label then its sentence: its receipt and its sorting centre, under IA, the
   // day after the hand-off, then its round, without a code.
+  ['delivery carrier accepted, your shipment has been accepted by delivery carrier', 'in_transit'],
   ['sorting center inbound, your shipment has arrived at sorting center', 'in_transit'],
   ['out for delivery, your shipment is out for delivery', 'out_for_delivery'],
   // The Mexican last mile's round, relayed without a code.

@@ -1377,6 +1377,9 @@ describe('classifyWording', () => {
       ['Send item to domestic location (Inb)', 'in_transit'],
       // Russian Post's bagging as ParcelsApp relays it, and the despatch beside it.
       ['Insert item into bag (Otb)', 'in_transit'], ['Insert item into bag (Otb) and Send item abroad ', 'in_transit'],
+      // Pakajo's rows before it has the parcel, and its booking with the carrier that takes it on.
+      ['The Pakajo tracking number has been generated and the sender has packed the parcel. As soon as the sender hands the parcel over to Pakajo, the shipment will receive the tracking number of the selected shipping provider.', 'registered'],
+      ['The booking of the shipment has been confirmed', 'registered'],
       // Correos de El Salvador's rows as ParcelsApp translates them.
       ['Insert shipment into bag (outbound)', 'in_transit'], ['Send shipment abroad (received by EDI)', 'in_transit'],
       ['Receive shipment at exchange office (inbound)', 'in_transit'], ['Send shipment to national location (inbound)', 'in_transit'],

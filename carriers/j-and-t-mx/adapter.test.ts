@@ -156,10 +156,12 @@ describe('J&T Express Mexico HTTP adapter', () => {
       ['Arrival: Sample City Hub', 'Sample City Hub', 'in_transit', 'Shipped'],
     ]);
     expect(moves([
+      ['2026-05-14 09:30:59', '派件中', '【Sample City Branch】的极兔小哥Sample Courier正在派件，如有异常问题或需投诉请拨打网点电话:5500000000'],
       ['2026-05-13 22:24:10', '运送中', '【Sample City Hub】快件离开【Sample City Hub】已发往【Sample City Branch】'],
       ['2026-05-13 22:18:02', '运送中', '【Sample City Hub】快件到达【Sample City Hub】'],
       ['2026-05-13 20:10:00', '已揽件', '【Sample City Branch】您的极兔小哥Sample Courier已取件。'],
     ])).toEqual([
+      ['派件中 (的极兔小哥Sample Courier正在派件，如有异常问题或需投诉请拨打网点电话:5500000000)', 'Sample City Branch', 'out_for_delivery', undefined],
       ['快件离开 Sample City Hub，已发往 Sample City Branch', 'Sample City Hub', 'in_transit', '运送中'],
       ['快件到达 Sample City Hub', 'Sample City Hub', 'in_transit', '运送中'],
       ['已揽件 (您的极兔小哥Sample Courier已取件。)', 'Sample City Branch', 'accepted', undefined],

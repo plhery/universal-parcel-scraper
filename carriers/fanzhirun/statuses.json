@@ -24,6 +24,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The delivering partner's regional hub taking the parcel in, before its round."
+    },
+    {
+      "wording": "Loaded on Vehicle",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The delivering partner's hub loading the parcel for its line haul, minutes before it leaves the hub."
+    },
+    {
+      "wording": "In Transit to Next Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The parcel leaving the delivering partner's regional hub."
     }
   ]
 }
