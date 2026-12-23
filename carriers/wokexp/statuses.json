@@ -15,6 +15,12 @@
     {"wording": "In consegna, la spedizione è in consegna", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Poste Italiane's scan with its sentence, copied."},
     {"wording": "Consegnata, la spedizione è stata consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live", "note": "Poste Italiane's delivery, copied, placed at its delivery office."},
     {"wording": "Arrive in the next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-13"},
-    {"wording": "The electronic information of the goods has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The order's data, before the line has the parcel."}
+    {"wording": "The electronic information of the goods has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The order's data, before the line has the parcel."},
+    {"wording": "Shipment arrived at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A facility in China, an hour after the warehouse's receipt."},
+    {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same facility sends the parcel on."},
+    {"wording": "Shipment in transit-To the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Handed to the airline in China."},
+    {"wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The flight leaves China."},
+    {"wording": "Flight arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The flight lands in the destination country."},
+    {"wording": "Parcel electronic information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel's data, minutes after the warehouse's receipt."}
   ]
 }
