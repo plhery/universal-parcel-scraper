@@ -136,7 +136,7 @@ describe('WanbExpress', () => {
     const times = (DestinationCountryCode: string, TrackingNumber = '0082800082801234567890') => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId',
       Status: 'Delivered', Metadata: { OriginCountryCode: 'CN', DestinationCountryCode, TrackingNumber }, TrackPoints: rows } }, number).events!.map(e => e.time);
     // CTT Express's own scans keep their instant, which its reply gives too.
-    expect(times('PT')).toEqual(['2031-04-15T16:36:18+01:00', '2031-04-15T11:50:38+01:00', '2031-04-15T08:07:08Z', '2031-04-14T16:09:23Z']);
+    expect(times('PT')).toEqual(['2031-04-15T16:36:18+01:00', '2031-04-15T11:50:38+01:00', '2031-04-15T10:07:08+01:00', '2031-04-14T16:09:23Z']);
     expect(times('ES')).toEqual(rows.map((row) => row.Time).reverse());
     expect(times('PT', 'XY987654321098765')).toEqual(rows.map((row) => row.Time).reverse());
     // A step takes over the row stored from it on Madrid's clock.

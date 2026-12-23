@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its homepage waybill box takes up to 40 numbers, and no public page shows one of its numbers, so no reply has been seen.
+Its homepage waybill box takes up to 40 numbers. It posts them to `/Trajectory/selectAll/<numbers>`,
+joined by commas, and would show each waybill's `rows` (`track_date`, `track_location`, `track_content`).
+That request answers HTTP 500 for any number, because the site cannot reach its own database.
 
 ## Testing
 

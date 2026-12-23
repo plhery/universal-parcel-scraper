@@ -17,6 +17,7 @@ import { fetchRoyalMailInBrowser } from './browser.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { withReturnStates } from '../../core/status/returnState.js';
 import { royalMailScanStage, royalMailStage, royalMailStatus, statusMap } from './status.js';
 import { classifyEvent } from '../../providers/shared/result.js';
@@ -323,6 +324,9 @@ describe('Royal Mail structured response', () => {
     expect(point('Ready for collection', branch)).toBe('Example Post Office\nZZ9 9ZZ');
     expect(point('Ready for collection', scan('LOCFP', 'Available for collection', 11, 'Example RM Parcel Locker'))).toBe('Example RM Parcel Locker');
     expect(point('Delivered', scan('EVPLC', 'Collected', 15, 'Example Post Office'), branch)).toBe('Example Post Office\nZZ9 9ZZ');
+    expect(point('Delivered', scan('LOCFM', 'Collected', 15, 'Example Lockers, ZZ9 9ZZ'), scan('LOCFP', 'Available for collection', 11, 'Example Lockers, ZZ9 9ZZ')))
+      .toBe('Example Lockers\nZZ9 9ZZ');
+    expect(statusMapAnswer({ carrier: 'royal-mail', providerCode: 'LOCFM', description: 'Collected' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     // At the delivery office, which can also send the item out again.
     const office = scan('EVNDA', 'Available for redelivery or collection', 11, 'Example DO');
     expect(point('Ready for collection', office)).toBe('Example Delivery Office');

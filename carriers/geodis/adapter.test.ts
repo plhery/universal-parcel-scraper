@@ -94,6 +94,8 @@ describe('GEODIS wording classifier', () => {
     // Step labels some consignments show instead.
     ['Prise en charge', 'in_transit', 'in_transit'],
     ['Livraison programmée', 'in_transit', 'in_transit'],
+    ['Livraison différée', 'in_transit', 'in_transit'],
+    ['Livraison impossible', 'exception', 'failed_attempt'],
     ['Livré', 'delivered', 'delivered'],
     ['En attente de prise en charge', 'pending', 'registered'],
   ])('reads the timeline step "%s"', (label, status, stage) => {
@@ -199,6 +201,20 @@ describe('GEODIS response normalization', () => {
     expect(parseGeodisTrackingResponse(successPayload({
       timeline: timeline('Nouveau libellé GEODIS'),
     }), OFFICIAL_SYNTHETIC_NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+  });
+
+  it('keeps a step whose label it does not know at the step the consignment passed before it', () => {
+    const steps = (active: number) => ({ listTimesteps: ['Prise en charge', 'En cours d’acheminement', 'Nouveau libellé GEODIS', 'Livré']
+      .map((libelle, index) => ({ position: index + 1, libelle, actif: index === active })) });
+    const reply = (active: number) => parseGeodisTrackingResponse(successPayload({ timeline: steps(active), listJoursSuivis: null }), OFFICIAL_SYNTHETIC_NUMBER);
+    expect(reply(2)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Nouveau libellé GEODIS', summary_only: true });
+    expect(reply(3)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
+  it("reads GEODIS's English labels as ParcelsApp relays them", () => {
+    expect(['Handled', 'On going', 'On-going', 'Delivery postponed', 'Scheduled delivery. Estimated delivery date: 12/22/2026', 'Delivery impossible']
+      .map((wording) => statusMap.stage(null, wording))).toEqual([...Array<string>(5).fill('in_transit'), 'failed_attempt']);
+    expect(statusMap.stage(null, 'New GEODIS label')).toBeUndefined();
   });
 
   it.each([

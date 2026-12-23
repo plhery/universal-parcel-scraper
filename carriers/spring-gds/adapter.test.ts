@@ -1195,9 +1195,10 @@ describe('PostNL domestic tracker', () => {
     expect(overdue.unread_estimates).toBeUndefined();
     // Other types go to unread_estimates, with their minutes past.
     const other = parsePostNLDomesticResponse(reply(collo({ eta: { type: 'Synthetic', start: '2026-05-12T14:30:00+02:00' } })), barcode);
-    expect(other).toMatchObject({ expected_delivery: null, unread_estimates: ['eta'] });
+    expect(other).toMatchObject({ expected_delivery: null, unread_estimates: ['eta', 'eta.type', 'eta.start'],
+      unread_estimate_values: { 'eta.type': 'Synthetic', 'eta.start': '2026-05-12T14:30:00+02:00' } });
     expect(parsePostNLDomesticResponse(reply(collo({ eta: { type: 'Synthetic', start: '2026-05-12T14:30:00+02:00', minutesOverdue: 25 } })), barcode)
-      .unread_estimates).toEqual(['eta', 'eta.minutesOverdue']);
+      .unread_estimates).toEqual(['eta', 'eta.type', 'eta.start', 'eta.minutesOverdue']);
     expect(parsePostNLDomesticResponse(reply(collo()), barcode)).toMatchObject({ expected_delivery: null });
     // PostNL's `Unknown` has no start or end: there is no estimate to read.
     const unknown = parsePostNLDomesticResponse(reply(collo({ eta: { type: 'Unknown', start: null, end: null, minutesOverdue: null } })), barcode);

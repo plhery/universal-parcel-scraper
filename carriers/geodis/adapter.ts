@@ -17,7 +17,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { Stage } from '../../generated/catalog.js';
-import { classifyStatus, comparableText, includesAny } from './status.js';
+import { classifyStatus, comparableText, includesAny, type ClassifiedStatus } from './status.js';
 
 export { classifyStatus } from './status.js';
 
@@ -167,6 +167,16 @@ function activeTimelineLabel(content: JsonObject): string {
 }
 
 /**
+ * Where a consignment stands when its active step has a label the map does not know: at the last step it passed whose
+ * label the map knows. The steps follow the delivery route, and the ones after the active one are still to come.
+ */
+function passedStep(content: JsonObject): ClassifiedStatus {
+  const steps = isRecord(content.timeline) && Array.isArray(content.timeline.listTimesteps) ? content.timeline.listTimesteps.filter(isRecord) : [];
+  const passed = steps.slice(0, Math.max(0, steps.findIndex((step) => step.actif === true)));
+  return passed.reverse().map((step) => classifyStatus(clean(step.libelle))).find((step) => step.stage) ?? { status: 'unknown' };
+}
+
+/**
  * The name the page prints after "Envoyé par". The page falls back to the
  * sender's contact person when the name is empty; that is a person, so it is
  * not read.
@@ -280,8 +290,8 @@ export function parseGeodisTrackingResponse(
   const fromScan = scanFirst || !timelineLabel;
   const current = classifyStatus((fromScan ? latestDescription : timelineLabel) || 'Tracking information received');
   const latestKnown = parsedEvents.find((event) => event.status !== 'unknown');
-  let status = current.status !== 'unknown' ? current.status : latestKnown?.status ?? 'unknown';
-  let stage = current.stage ?? latestKnown?.stage;
+  const known = current.status !== 'unknown' ? current : latestKnown ?? passedStep(content);
+  let { status, stage } = known;
   if (content.etatLivre === true || content.etatRetire === true) {
     status = 'delivered';
     stage = 'delivered';

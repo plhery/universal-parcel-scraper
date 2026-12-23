@@ -48,6 +48,7 @@ export const RETURNED_PHRASES = [
 export const FAILED_ATTEMPT_PHRASES = [
   'non livre',
   'impossible de livrer',
+  'livraison impossible',
   'echec de livraison',
   'livraison echouee',
   'destinataire absent',
@@ -86,7 +87,17 @@ export const FUTURE_DELIVERY_PHRASES = [
   'doit etre livre',
   'pret a etre livre',
   'livraison programmee',
+  'livraison differee',
 ] as const;
+
+/** The English labels ParcelsApp relays for GEODIS's scans, compared whole. */
+const RELAYED: ReadonlyMap<string, Stage> = new Map([
+  ['handled', 'in_transit'],
+  ['on going', 'in_transit'],
+  ['scheduled delivery', 'in_transit'],
+  ['delivery postponed', 'in_transit'],
+  ['delivery impossible', 'failed_attempt'],
+]);
 
 export const DELIVERED_PHRASES = [
   'livraison effectuee',
@@ -137,5 +148,12 @@ export function classifyStatus(description: string): ClassifiedStatus {
   return { status: 'unknown' };
 }
 
-/** What the map says about one scan: its French sentence, as the adapter classifies it, without the information that follows in brackets. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => classifyStatus(wording.replace(/ \(.*\)$/, '')).stage, gaps: [] };
+/**
+ * What the map says about one scan: its French sentence, as the adapter classifies it, without the information that
+ * follows in brackets, or the English label ParcelsApp relays, without the estimate it writes after it.
+ */
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => classifyStatus(wording.replace(/ \(.*\)$/, '')).stage
+    ?? RELAYED.get(comparableText(wording.replace(/\. Estimated delivery date\b.*$/i, ''))),
+  gaps: [],
+};

@@ -47,9 +47,10 @@ export function normalizeWanbLookup(raw: string): string {
 // A sentence of Hermes's own, which names it: its pre-advice, its forwarding note and its takeover at a depot.
 const HERMES_SENTENCE = /\bHermes\b/;
 
-// The steps CTT Portugal takes on a parcel CTT Express hands it: a round, a failed attempt, a pickup point's
-// availability and the delivery.
-const PORTUGAL_LEG: ReadonlySet<string> = new Set(['LastMileOutForDelivery', 'LastMileDeliveryTried', 'LastMileWaitForCollection', 'LastMileDelivered']);
+// The steps CTT Portugal takes on a parcel CTT Express hands it: its operations centre's receipt ("Delegación destino",
+// at the second of CTT Portugal's own scan an hour later), a round, a failed attempt, a pickup point's availability and
+// the delivery.
+const PORTUGAL_LEG: ReadonlySet<string> = new Set(['LastMileWarehouseProcess', 'LastMileOutForDelivery', 'LastMileDeliveryTried', 'LastMileWaitForCollection', 'LastMileDelivered']);
 
 /**
  * A scan's instant. Two couriers pass WanbExpress their scans on another clock than the row's,

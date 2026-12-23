@@ -92,6 +92,8 @@ const EVENT_STAGES = new Map<string, Stage>([
   ['EVPLC', 'delivered'],
   // The same collection under another code, a minute after the branch's "Available for collection".
   ['EVYCL', 'delivered'],
+  // The same from a locker, "Collected" after its "Available for collection" (LOCFP) at the same locker.
+  ['LOCFM', 'delivered'],
   // The same at a parcel shop: "Ready to collect", then "Parcel collected" by the recipient at that shop,
   // after which the summary calls the item collected with this scan as the last event.
   ['PSPLA', 'ready_for_pickup'],

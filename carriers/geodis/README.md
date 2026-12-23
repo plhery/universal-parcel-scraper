@@ -34,8 +34,9 @@ here.
 - Unmapped wording keeps its text and gets no stage, so the sync classifies it.
 - Most shipments show the steps "En préparation chez l'expéditeur", "En cours d'acheminement",
   "Mise en livraison" and "Expédition livrée". Some show "Prise en charge" first, "Livraison
-  programmée" third or "Livré" last instead; "Livraison programmée" is a delivery still to
-  come, so it reads as in transit.
+  programmée" or "Livraison différée" third or "Livré" last instead; both third steps are a
+  delivery still to come, so they read as in transit. A step with a label the map does not know
+  leaves the shipment at the step before it.
 - The active timeline step's label is the current status text and sets the current stage,
   falling back to the newest scan whose wording is mapped. The steps follow the delivery
   route, and the page only turns the current one red when the recipient has to act, so a
