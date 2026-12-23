@@ -73,7 +73,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The export declaration in China, after the sorting centre's departure and before the flight; the shared rules would read customs."
+      "note": "The export declaration in China, after the sorting centre's departure and before the flight; the shared rules would read customs.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Port of departure - Received by carrier",

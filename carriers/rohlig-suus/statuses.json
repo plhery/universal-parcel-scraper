@@ -5,7 +5,7 @@
     {"code": "21", "wording": "In progress of process", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "ABH_I (LTL). Processing under way, without a place or movement."},
     {"code": "23", "wording": "Picked up from the sender", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "LOAD (LTL)."},
     {"code": "25", "wording": "Shipment unloaded at the SUUS terminal", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "ROZ (LTL)."},
-    {"code": "28", "wording": "Shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal", "note": "ZAL (LTL)."},
+    {"code": "28", "wording": "Shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal", "note": "ZAL (LTL).", "template": "out_for_delivery"},
     {"code": "29", "wording": "Shipment loaded on an export truck", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "ZALE (LTL)."},
     {"code": "31", "wording": "Shipment delivered", "language": "en", "stage": "delivered", "confirmedBy": "portal", "note": "UNLO (LTL)."},
     {"code": "32", "wording": "Shipment created", "language": "en", "stage": "registered", "confirmedBy": "portal", "note": "J_CR (LTL)."},

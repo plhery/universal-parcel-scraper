@@ -6,14 +6,16 @@
       "wording": "Livré",
       "language": "fr",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     },
     {
       "code": "206",
       "wording": "Échec de la livraison, motif : Le destinataire n'est pas chez lui",
       "language": "fr",
       "stage": "failed_attempt",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "recipient_absent"
     },
     {
       "code": "206",
@@ -38,7 +40,8 @@
       "wording": "Le chauffeur est en route pour la livraison",
       "language": "fr",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "201",
@@ -141,6 +144,33 @@
       "stage": "exception",
       "confirmedBy": "bundle",
       "note": "The generic alert category does not establish a failed delivery attempt; explicit failed-delivery wordings refine it."
+    },
+    {
+      "code": "205",
+      "wording": "Livré En boîte aux lettres, Numéro de porte: -",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "205",
+      "wording": "Livré En boîte aux lettres",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "205",
+      "wording": "Livré En main propre",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_to_recipient"
     }
   ]
 }

@@ -10,10 +10,10 @@
     {"wording": "Chegada do voo", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The flight reached the terminal the scan names."},
     {"wording": "Em Separação no Destino", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The tracker's phase for sorting at the destination."},
     {"wording": "Base de Destino", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Reached the destination terminal; whether it waits there for collection is the phase's to say."},
-    {"wording": "Saiu para Entrega", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "source", "note": "One of the six phases in the tracker's status filter."},
+    {"wording": "Saiu para Entrega", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "source", "note": "One of the six phases in the tracker's status filter.", "template": "out_for_delivery"},
     {"wording": "Disponível para Retirada", "stage": "ready_for_pickup", "language": "pt", "confirmedBy": "live", "note": "Waits at the destination terminal for the recipient, on a shipment for collection."},
     {"wording": "Entrega Realizada", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "The tracker's last phase."},
-    {"wording": "Encomenda entregue no destino", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "Handed over at the destination; the scan names who took it."},
+    {"wording": "Encomenda entregue no destino", "stage": "delivered", "language": "pt", "confirmedBy": "live", "note": "Handed over at the destination; the scan names who took it.", "template": "delivered"},
     {"wording": "Tentativa de Entrega", "stage": "failed_attempt", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "A delivery attempt, numbered after the wording (\"Tentativa de Entrega 3\"), with its reason after it once the adapter reads the line below (\"Tentativa de Entrega 3: Local de entrega fechado\"); the map holds it without either. The tracker's phase can read Saiu para Entrega again after one, for the next round."}
   ]
 }

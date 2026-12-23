@@ -32,6 +32,7 @@
     { "code": "cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle" },
     { "code": "cancelled-by-courier", "wording": "Cancelled by courier", "stage": "exception", "language": "en", "confirmedBy": "bundle" },
     { "code": "cancelled-by-provider", "wording": "Cancelled by provider", "stage": "exception", "language": "en", "confirmedBy": "bundle" },
-    { "code": "tracking-failed", "wording": "Tracking failed", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Bob Go could not read the courier's tracking." }
+    { "code": "tracking-failed", "wording": "Tracking failed", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Bob Go could not read the courier's tracking." },
+    { "code": "delivered", "wording": "Delivered: PIN entered successfully", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered" }
   ]
 }

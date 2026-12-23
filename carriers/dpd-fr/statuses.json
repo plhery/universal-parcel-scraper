@@ -645,7 +645,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "out_for_delivery_today"
     },
     {
       "wording": "The consignee is informed by e-mail of the delivery of his parcel today",
@@ -653,7 +654,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "out_for_delivery_today"
     },
     {
       "wording": "We couldn't deliver your parcel We couldn't deliver your parcel",
@@ -677,7 +679,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "ready_at_shop"
     },
     {
       "wording": "The consignee is notified by SMS of the availability of his parcel in the Pickup parcelshop",
@@ -685,7 +688,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "ready_at_shop"
     },
     {
       "wording": "The consignee is notified by e-mail of the availability of his parcel in the Pickup parcelshop",
@@ -693,7 +697,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "ready_at_shop"
     },
     {
       "wording": "Your parcel has been delivered . Parcel collected and signed for by the consignee",
@@ -742,6 +747,118 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "received_by_carrier"
+    },
+    {
+      "wording": "Le destinataire est informé par SMS de la livraison de son colis ce jour",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery_today"
+    },
+    {
+      "wording": "Le destinataire est informé par e-mail de la livraison de son colis ce jour",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery_today"
+    },
+    {
+      "wording": "Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_at_shop"
+    },
+    {
+      "wording": "Le destinataire est avisé par e-mail de la disponibilté de son colis dans le relais Pickup",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_at_shop"
+    },
+    {
+      "wording": "Le destinataire est avisé par SMS de la disponibilté de son colis dans le relais Pickup",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_at_shop"
+    },
+    {
+      "wording": "Votre colis est livré en relais Pickup",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_at_shop"
+    },
+    {
+      "wording": "Le destinataire est relancé par SMS quant à la disponibilité de son colis dans le relais PIckup",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "pickup_reminder"
+    },
+    {
+      "wording": "Le destinataire est relancé par e-mail quant à la disponibilité de son colis dans le relais Pickup",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "pickup_reminder"
+    },
+    {
+      "wording": "Votre colis est livré . Colis retiré sur présentation du QR code",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "collected_by_recipient"
+    },
+    {
+      "wording": "Votre colis est livré sur présentation du QR code",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
+    },
+    {
+      "wording": "Votre colis n'a pas pu être livré, car le destinataire était absent : reprogrammez votre livraison maintenant",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "recipient_absent"
+    },
+    {
+      "wording": "Le destinataire est informé par SMS de l'étape actuelle de sa livraison",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "DPD's message to the recipient, sent at any point of the way: it keeps the stage of the scan before it.",
+      "template": "recipient_notified"
+    },
+    {
+      "wording": "Le destinataire est informé par e-mail de l'étape actuelle de sa livraison",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "DPD's message to the recipient, sent at any point of the way: it keeps the stage of the scan before it.",
+      "template": "recipient_notified"
+    },
+    {
+      "wording": "Le destinataire a été notifié par SMS de l'expédition de son colis",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "DPD's message to the recipient, sent at any point of the way: it keeps the stage of the scan before it.",
+      "template": "recipient_notified"
     }
   ]
 }

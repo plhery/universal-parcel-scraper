@@ -6,21 +6,24 @@
       "wording": "Bezorgd op het bezorgadres",
       "language": "nl",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     },
     {
       "code": "205",
       "wording": "Bezorgd in de brievenbus",
       "language": "nl",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered_mailbox"
     },
     {
       "code": "208",
       "wording": "Bezorger is onderweg",
       "language": "nl",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "203",

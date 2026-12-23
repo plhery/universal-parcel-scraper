@@ -8,7 +8,7 @@ import { normalizeStatusWording } from './statusMap.js';
 import { scanTemplate, sharedWording } from './templates.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const templates: Record<string, { stage: string; text: Record<string, string> }> = vocabulary.templates;
+const templates: Record<string, { stage: string | null; text: Record<string, string> }> = vocabulary.templates;
 
 describe('scan templates', () => {
   it('gives every template its text in each language the app shows, and one template each text', () => {
@@ -104,6 +104,29 @@ describe('scan templates', () => {
       .toEqual({ id: 'handed_over_vinted_app', language: 'pl' });
     expect(scanTemplate('orlen-paczka', { providerCode: '690', description: 'Twoja paczka czeka na odbiór w punkcie' })?.id)
       .not.toBe('handed_over_vinted_app');
+  });
+
+  it('reads the last scans of a parcel, which say how it was delivered or why it was not', () => {
+    for (const [carrier, description, id, language] of [
+      ['dhl', 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.', 'out_for_delivery_today', 'de'],
+      ['dpd-fr', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail', 'ready_at_shop', 'fr'],
+      ['dpd-fr', 'Le destinataire est relancé par SMS quant à la disponibilité de son colis dans le relais PIckup', 'pickup_reminder', 'fr'],
+      ['js-express', '【Example Hub】Delivered', 'delivered', 'en'],
+    ] as const) expect(scanTemplate(carrier, { description }), description).toEqual({ id, language });
+  });
+
+  it('reads a notice to the recipient, which has no stage of its own', () => {
+    expect(scanTemplate('dpd-fr', { description: "Le destinataire est informé par SMS de l'étape actuelle de sa livraison" }))
+      .toEqual({ id: 'recipient_notified', language: 'fr' });
+    expect(templates.recipient_notified!.stage).toBeNull();
+  });
+
+  it('names the side of customs only where the wording does', () => {
+    // At BFE Express in Argentina and Ukrposhta the release can be the import's; for lines out of China it is the export's.
+    expect(scanTemplate('bfe-express', { description: 'Customs declaration completed' })?.id).toBe('customs_cleared');
+    expect(scanTemplate('ukrposhta', { description: 'Released from customs for further delivery' })?.id).toBe('customs_cleared');
+    expect(scanTemplate('szst', { description: 'Customs declaration completed' })?.id).toBe('export_customs_cleared');
+    expect(scanTemplate('dhl', { description: 'Customs declaration completed' })).toBeUndefined();
   });
 
   it('reads a scan by a code whose entry has no wording', () => {

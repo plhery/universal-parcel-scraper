@@ -86,6 +86,10 @@
     {"code": "402", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "GLS Online: too large for the parcel locker; the next scan names where the parcel goes."},
     {"code": "403", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "GLS Online: damaged."},
     {"code": "404", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "GLS Online: a fault of the parcel locker; the next scan names where the parcel goes."},
-    {"code": "420", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "GLS Online: a defective locker box; the next scan names where the parcel goes."}
+    {"code": "420", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "GLS Online: a defective locker box; the next scan names where the parcel goes."},
+    {"code": "05", "wording": "Kiszállítva", "language": "hu", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"code": "04", "wording": "Kézbesítésre átvéve", "language": "hu", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
+    {"code": "54", "wording": "CsomagAutomatában elhelyezve", "language": "hu", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_locker"},
+    {"wording": "The parcel is expected to be delivered during the day.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"}
   ]
 }

@@ -444,6 +444,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The reminder to collect the parcel, which still waits in the locker. Read by its words."
+    },
+    {
+      "code": "11000",
+      "wording": "您的快件正在派送中，请您准备签收",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery"
     }
   ]
 }

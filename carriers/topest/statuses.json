@@ -5,7 +5,7 @@
     {"code": null, "wording": "Parcel received at Shenzhen Sorting Centre.", "stage": "accepted", "language": "en", "confirmedBy": "live"},
     {"code": null, "wording": "Parcel processed at Shenzhen Sorting Centre.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": null, "wording": "Parcel departure in Shenzhen Sorting Centre.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": null, "wording": "Customs declaration completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "China's export declaration, done."},
+    {"code": null, "wording": "Customs declaration completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "China's export declaration, done.", "template": "export_customs_cleared"},
     {"code": null, "wording": "The item is pre-advised", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The delivering post's notice that the item is announced, written after the parcel left the sorting centre."},
     {"code": null, "wording": "The item is ready for shipment", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": null, "wording": "shipment in transit to HK airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

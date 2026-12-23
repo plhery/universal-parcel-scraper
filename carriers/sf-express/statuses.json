@@ -1434,6 +1434,15 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23",
       "note": "A special announcement, without a step of the parcel."
+    },
+    {
+      "code": "80",
+      "wording": "Your shipment has been signed off by the receiver. Thank you for using SF Express. Looking forward to serving you again",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_to_recipient"
     }
   ]
 }

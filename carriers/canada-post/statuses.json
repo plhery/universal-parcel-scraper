@@ -89,7 +89,8 @@
       "wording": "Item available for pickup at Post Office",
       "language": "en",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_for_pickup"
     },
     {
       "code": "1703",

@@ -156,7 +156,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "An international parcel's delivery round, after its receipt at the delivering facility."
+      "note": "An international parcel's delivery round, after its receipt at the delivering facility.",
+      "template": "out_for_delivery"
     },
     {
       "code": "LI508",
@@ -411,7 +412,8 @@
       "wording": "EL ENVÍO ESTÁ DISPONIBLE PARA RECOGER EN EL PUNTO SEUR PICKUP.",
       "language": "es",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_at_shop"
     },
     {
       "code": "LI569",
@@ -437,7 +439,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-11-06",
-      "note": "Worded as LI530, the same minute as LI569, before the recipient collected the parcel (LL010)."
+      "note": "Worded as LI530, the same minute as LI569, before the recipient collected the parcel (LL010).",
+      "template": "ready_at_shop"
     },
     {
       "code": "LL003",
@@ -469,7 +472,8 @@
       "wording": "EL DESTINATARIO HA RETIRADO EL ENVÍO DE LA TIENDA SEUR PICKUP SELECCIONADA.",
       "language": "es",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "collected_by_recipient"
     },
     {
       "code": "LL020",

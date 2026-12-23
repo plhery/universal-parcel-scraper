@@ -52,6 +52,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Sorting failed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The same row as results show it, without its empty brackets."
+    },
+    {
       "wording": "It was returned to customer's address by CNE",
       "language": "en",
       "stage": "returned",

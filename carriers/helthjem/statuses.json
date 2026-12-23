@@ -19,6 +19,7 @@
     { "code": "RETURN_TO_STORE", "wording": "Pakke ikke hentet", "language": "nb", "stage": "exception", "confirmedBy": "bundle", "note": "Not collected in time, so it goes back to the shop. The page's label for the state." },
     { "code": "RETURNING", "wording": "Returneres", "language": "nb", "stage": "exception", "confirmedBy": "bundle", "note": "On its way back to the shop. The page's label for the state." },
     { "code": "PARCEL_RETURNED", "wording": "Returneres", "language": "nb", "stage": "returned", "confirmedBy": "bundle", "note": "The page words it like RETURNING; the state names the parcel as back with the shop." },
-    { "code": "CANCELED", "wording": "Pakken er kansellert", "language": "nb", "stage": "exception", "confirmedBy": "bundle", "note": "The page's label for the state." }
+    { "code": "CANCELED", "wording": "Pakken er kansellert", "language": "nb", "stage": "exception", "confirmedBy": "bundle", "note": "The page's label for the state." },
+    { "code": "READY_FOR_PICKUP/006", "wording": "Pakken din er klar til å hentes!", "language": "no", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup" }
   ]
 }

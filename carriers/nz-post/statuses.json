@@ -27,7 +27,8 @@
       "wording": "With courier for delivery",
       "language": "en",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "22",
@@ -249,7 +250,8 @@
       "wording": "With courier for delivery",
       "language": "en",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "5064",

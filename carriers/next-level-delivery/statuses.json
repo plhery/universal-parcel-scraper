@@ -28,6 +28,6 @@
     {"code": "4", "wording": "Departed from HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility", "note": "That hub sending the parcel on; the tracker labels the id In Transit."},
     {"code": "18", "wording": "The parcel was handed over to GLS.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "GLS taking the parcel over from Next Level in the destination country, a hand-over on the way; the tracker labels the id In courier HUB."},
     {"code": "6", "wording": "The parcel has reached the parcel center.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility", "note": "GLS's parcel centre, under the id Next Level gives an office."},
-    {"code": "5", "wording": "The parcel is expected to be delivered during the day.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "GLS's round, under the id for the delivering courier."}
+    {"code": "5", "wording": "The parcel is expected to be delivered during the day.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery_today", "note": "GLS's round, under the id for the delivering courier."}
   ]
 }

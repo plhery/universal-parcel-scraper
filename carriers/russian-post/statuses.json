@@ -623,6 +623,7 @@
     {"code": "51.1", "wording": "ПВЗ закрыт временно", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."},
     {"code": "51.2", "wording": "ПВЗ закрыт постоянно", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."},
     {"code": "51.3", "wording": "Отказ ПВЗ в приеме", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."},
-    {"code": "51.4", "wording": "Курьер не успел", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."}
+    {"code": "51.4", "wording": "Курьер не успел", "language": "ru", "stage": "failed_attempt", "confirmedBy": "source", "firstSeen": "2026-12-23", "note": "Operation type 51, \"Неудачная доставка в ПВЗ\", in the lapaygroup/RussianPost operation list."},
+    {"code": "8.2", "wording": "Ready for pickup at delivery place", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"}
   ]
 }

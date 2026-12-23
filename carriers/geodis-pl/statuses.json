@@ -7,7 +7,7 @@
     {"code": "20", "wording": "Inbound Scan From Driver to Terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A terminal received the shipment from a driver: the collecting one after the collection, or the delivery terminal after a round that brought it back undelivered. Without an attempt code (65, 68) the round made no attempt: the shipment waits for another round."},
     {"code": "30", "wording": "Outbound Scan from (Collection) Terminal to Line-haul", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "40", "wording": "Inbound Scan from Line-haul to (Delivery) Terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"code": "50", "wording": "Outbound for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal"},
+    {"code": "50", "wording": "Outbound for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal", "template": "out_for_delivery"},
     {"code": "60", "wording": "Stopped at Collection Terminal", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "Held in the collecting terminal's warehouse."},
     {"code": "61", "wording": "Stopped at Hub", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "Held at the sorting hub."},
     {"code": "62", "wording": "Not Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "It missed its line-haul or round: a delay, still in the network."},

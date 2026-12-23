@@ -2,7 +2,7 @@
   "carrier": "zeleris",
   "entries": [
     {"wording": "Tu envío ya esta preparado. Te avisaremos cuando este en camino.", "stage": "accepted", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "The first message, under the rail's admission step. Zeleris's older tracker showed the same scan, at the same clock, as RECEPCION TRANSPORTE: Zeleris has the parcel, which has not left yet. The shared rules would read its \"en camino\" as transit."},
-    {"wording": "Tu envío está en reparto.", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "Each delivery round's morning scan."},
+    {"wording": "Tu envío está en reparto.", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "Each delivery round's morning scan.", "template": "out_for_delivery"},
     {"wording": "Tu envío está pendiente para el próximo reparto.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "Left for the next round after a delivery round, waiting at the depot."},
     {"wording": "No hemos podido entregarte el envío.", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "Zeleris's older tracker showed it as INCIDENCIA."},
     {"wording": "Te hemos enviado un SMS al número de teléfono registrado en el pedido.", "language": "es", "confirmedBy": "live", "firstSeen": "2026-10-12", "note": "A text message to the recipient after a delivery round. It moves nothing, so the parcel keeps the stage of the scan before it."},

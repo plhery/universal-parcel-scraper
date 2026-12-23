@@ -13,7 +13,7 @@
     {"wording": "On the way to our delivery partner", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Handed to a partner that completes the delivery."},
     {"code": "agent", "wording": "In transit to regional delivery centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed to a regional delivery partner; also seen as a line haul scan."},
     {"code": "status", "wording": "In Transit with Couriers Please", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A note on the item's history beside its line haul scans."},
-    {"code": "accept", "wording": "Onboard for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "accept", "wording": "Onboard for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "offboard-depot", "wording": "Delivery rescheduled for next business day", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Back at the depot undelivered."},
     {"wording": "Delivery rescheduled", "language": "en", "confirmedBy": "official-doc", "unmapped": true, "note": "A new delivery date, which tracking shows; the parcel does not move."},
     {"wording": "Resent for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "official-doc", "note": "Listed in Couriers Please's help centre article on tracking statuses."},

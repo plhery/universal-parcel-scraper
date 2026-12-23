@@ -56,7 +56,8 @@
       "wording": "Arrived to the Branch",
       "language": "en",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_for_pickup"
     },
     {
       "code": "21700",
@@ -167,7 +168,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "template": "import_customs_cleared"
+      "template": "customs_cleared"
     },
     {
       "code": "89000",

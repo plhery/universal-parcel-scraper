@@ -35,7 +35,7 @@
     {"code": "F598", "wording": "พัสดุถูกส่งมอบให้พนักงานขนส่ง", "stage": "in_transit", "language": "th", "confirmedBy": "live", "note": "Filed as driver assignment, before the parcel goes out for delivery."},
     {"code": "F599", "wording": "พัสดุถึงสาขาปลายทาง: <hub>", "stage": "in_transit", "language": "th", "confirmedBy": "live", "note": "Followed by the delivery hub after a colon.", "template": "arrived_facility"},
     {"code": "A103", "wording": "พัสดุของคุณอยู่ระหว่างการจัดเตรียมเพื่อมอบหมายให้กับเจ้าหน้าที่ขนส่ง", "stage": "in_transit", "language": "th", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The delivery hub preparing to give the parcel to a courier, the evening after its arrival there and before F598: in transit, as SPX's other markets read A103."},
-    {"code": "F600", "wording": "พัสดุอยู่ระหว่างการนำส่ง คาดว่าจะถึงปลายทางภายใน 20:00 น. หรืออาจนำส่งวันถัดไป ในกรณีที่ไม่สามารถนำส่งสำเร็จ", "stage": "out_for_delivery", "language": "th", "confirmedBy": "live"},
+    {"code": "F600", "wording": "พัสดุอยู่ระหว่างการนำส่ง คาดว่าจะถึงปลายทางภายใน 20:00 น. หรืออาจนำส่งวันถัดไป ในกรณีที่ไม่สามารถนำส่งสำเร็จ", "stage": "out_for_delivery", "language": "th", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "F980", "wording": "พัสดุถูกจัดส่งสำเร็จแล้ว", "stage": "delivered", "language": "th", "confirmedBy": "live", "template": "delivered"}
   ]
 }

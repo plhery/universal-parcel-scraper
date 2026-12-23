@@ -65,7 +65,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Seen for deliveries to an easybox too. On the return leg the adapter files it under exception, the return under way."
+      "note": "Seen for deliveries to an easybox too. On the return leg the adapter files it under exception, the return under way.",
+      "template": "out_for_delivery"
     },
     {
       "code": "18/78",
@@ -74,7 +75,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "An easybox or pickup point; the pickup code is only in the app, email or SMS."
+      "note": "An easybox or pickup point; the pickup code is only in the app, email or SMS.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "5/9",
@@ -83,7 +85,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "On the return leg the adapter files it under returned, as the app does."
+      "note": "On the return leg the adapter files it under returned, as the app does.",
+      "template": "delivered"
     },
     {
       "code": "24/141",

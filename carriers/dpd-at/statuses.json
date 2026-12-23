@@ -332,6 +332,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "shipment_info_received"
+    },
+    {
+      "code": "DELIVERED",
+      "wording": "Successfully delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
     }
   ]
 }

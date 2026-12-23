@@ -182,7 +182,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-10",
       "code": "MD1",
-      "note": "DISTOU/MD1, the sort into the morning's round: La Poste's own timeline makes it step 4, \"Colis en cours de livraison\", after step 3's arrival at the delivery site. The delivery, a failed attempt or the pickup point's scan follows the same day, or MD1 again the next day when the round left the parcel behind."
+      "note": "DISTOU/MD1, the sort into the morning's round: La Poste's own timeline makes it step 4, \"Colis en cours de livraison\", after step 3's arrival at the delivery site. The delivery, a failed attempt or the pickup point's scan follows the same day, or MD1 again the next day when the round left the parcel behind.",
+      "template": "preparing_delivery"
     },
     {
       "wording": "Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.",
@@ -191,7 +192,8 @@
       "confirmedBy": "live",
       "firstSeen": "2026-09-10",
       "code": "MD1",
-      "note": "The tracked-letter wording of the same DISTOU/MD1 scan."
+      "note": "The tracked-letter wording of the same DISTOU/MD1 scan.",
+      "template": "preparing_delivery"
     },
     {
       "code": "PB1",
@@ -556,6 +558,102 @@
       "stage": "in_transit",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DISTOU/MD1",
+      "wording": "Your parcel has arrived at its delivery hub. We are preparing its delivery.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "preparing_delivery"
+    },
+    {
+      "code": "DESLIVD/DI1",
+      "wording": "Votre envoi a été distribué.",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
+    },
+    {
+      "code": "DESLIVD/DI1",
+      "wording": "Your item has been delivered.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
+    },
+    {
+      "code": "DESBAL/DI1",
+      "wording": "Votre envoi a été distribué dans la boîte à lettres.",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "DISIRST/PB1",
+      "wording": "Votre colis ne peut être livré ce jour. Il sera mis en livraison au plus tôt.",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed_retry"
+    },
+    {
+      "code": "DISIPPREZ/MD3",
+      "wording": "Votre colis n'a pas pu vous être remis. Il sera mis en livraison demain (hors dimanche et jours fériés).",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed_retry"
+    },
+    {
+      "code": "DISIECIN/MD3",
+      "wording": "Votre colis n'a pas pu vous être remis.",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "DISIECHEC/MD3",
+      "wording": "Nous sommes passés mais nous n'avons pu vous remettre votre colis. Il va être acheminé vers votre point de retrait.",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "failed_to_pickup_point"
+    },
+    {
+      "wording": "Votre Colissimo vous attend dans votre point de retrait. Le délai de retrait est de …",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "Votre colis est disponible dans votre point de retrait pendant un délai de …",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "Votre envoi est disponible en point de retrait. Il y sera conservé pendant …",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
     }
   ]
 }

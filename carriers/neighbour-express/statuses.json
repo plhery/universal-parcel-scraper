@@ -77,7 +77,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "With the courier for delivery, after the transit rows."
+      "note": "With the courier for delivery, after the transit rows.",
+      "template": "out_for_delivery"
     },
     {
       "code": "520",

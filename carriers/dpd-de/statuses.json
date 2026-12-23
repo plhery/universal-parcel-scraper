@@ -764,6 +764,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "A stop at a hub, which ends by itself: the parcel leaves with the next line haul."
+    },
+    {
+      "code": "MSDLO",
+      "wording": "We sent you a notification with your delivery details",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "DPD's message to the recipient, sent at any point of the way: it keeps the stage of the scan before it.",
+      "template": "recipient_notified"
+    },
+    {
+      "code": "DEX",
+      "wording": "We couldn't deliver your parcel, it will soon be available at a retrieval point. You will be informed of the location upon arrival",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "failed_to_pickup_point"
+    },
+    {
+      "code": "AVAILABLE_FOR_COLLECTION",
+      "wording": "Ready for collection",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
     }
   ]
 }

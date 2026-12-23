@@ -23,6 +23,8 @@
     { "code": "12", "wording": "O envio foi entregue. O processo de envio terminou.", "language": "pt", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered" },
     { "code": "11", "wording": "Saiu do centro operacional.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility" },
     { "code": "11", "wording": "O envio foi encaminhado para o país de destino.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "to_destination_country" },
-    { "code": "13", "wording": "A entrega do envio não foi conseguida.", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivery_failed" }
+    { "code": "13", "wording": "A entrega do envio não foi conseguida.", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivery_failed" },
+    { "code": "14", "wording": "Chegou ao ponto de entrega.", "language": "pt", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" },
+    { "code": "14", "wording": "O envio está disponível para levantamento no Ponto de Entrega.", "language": "pt", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop" }
   ]
 }

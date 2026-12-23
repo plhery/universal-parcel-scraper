@@ -139,7 +139,8 @@
       "stage": "out_for_delivery",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The courier is driving to the recipient; the tracker repeats it as the van moves."
+      "note": "The courier is driving to the recipient; the tracker repeats it as the van moves.",
+      "template": "out_for_delivery"
     },
     {
       "code": "ON_WAY_TO_DROPOFF",

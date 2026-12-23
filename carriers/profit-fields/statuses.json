@@ -104,7 +104,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "The export declaration done; also sent under CLEARED."
+      "note": "The export declaration done; also sent under CLEARED.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Parcel departure in Transit Facility, Parcel Departure",

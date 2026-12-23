@@ -230,7 +230,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "Seen before a branch pickup too, when a courier takes the parcel to a small partner branch."
+      "note": "Seen before a branch pickup too, when a courier takes the parcel to a small partner branch.",
+      "template": "out_for_delivery"
     },
     {
       "code": "1214",
@@ -270,7 +271,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-12"
+      "firstSeen": "2026-10-12",
+      "template": "delivered"
     },
     {
       "code": "2",

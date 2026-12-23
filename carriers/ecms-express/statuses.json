@@ -32,7 +32,7 @@
     {"code": "EVENT_10303", "wording": "Local carrier has accepted package for final delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "EVENT_20018", "wording": "Return to origin", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Seen at the destination facility before the local carrier accepted the parcel the next day and delivery went on, so a problem rather than a return under way."},
     {"code": "EVENT_228", "wording": "Shipment is in Transit within the carrier‘s network", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Last-mile carrier movement relayed by ECMS; the apostrophe is a left single quotation mark."},
-    {"code": "EVENT_302", "wording": "Shipment is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "EVENT_302", "wording": "Shipment is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery"},
     {"wording": "At parcel delivery centre.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DPD Switzerland's arrival at its delivery depot, relayed by ECMS under its own out-for-delivery event, hours before the round.", "template": "arrived_delivery_depot"},
     {"code": "EVENT_308", "wording": "Available for pickup", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The local carrier holds the parcel for the recipient to collect."},
     {"code": "EVENT_301", "wording": "Shipment delivered to customer", "stage": "delivered", "language": "en", "confirmedBy": "live"},

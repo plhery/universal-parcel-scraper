@@ -9,7 +9,7 @@
     { "code": "DELIVERED", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-09-21", "note": "Public corpus example and the Posti consumer main enum." },
     { "code": "RETURN_IN_TRANSPORT", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-09-21", "note": "On its way back to the sender, not yet returned." },
     { "code": "RETURN_DELIVERED", "stage": "returned", "confirmedBy": "source", "firstSeen": "2026-09-21", "note": "Posti public ConsumerShipmentStatusMain enum." },
-    { "wording": "The item has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-09-21" },
+    { "wording": "The item has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-09-21", "template": "delivered" },
     { "wording": "Item is ready for a pick up", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-09-21" },
     { "wording": "Item accepted from transport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-09-21" },
     { "wording": "Item has been released for delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-09-21" },
@@ -164,6 +164,11 @@
     {"wording": "Planning pickup from the customer", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Sending code has been created", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Unsuccessful pick-up", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Posti could not collect it; the sender still has it."},
-    {"wording": "We have received information about an upcoming delivery from the sender", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"}
+    {"wording": "We have received information about an upcoming delivery from the sender", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Item is ready for a pick up. Pickup details are available in the arrival notice.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"},
+    {"wording": "Item is in delivery transportation. The item is in vehicle on its way to the recipient.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
+    {"wording": "We sent the recipient an OmaPosti notification about the item.", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it.", "template": "recipient_notified"},
+    {"wording": "We have tried to reach the recipient again by email", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it.", "template": "recipient_notified"},
+    {"wording": "We have tried to reach the recipient again by SMS", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Posti's notice to the recipient, once the item waits for them or before: it keeps the stage of the scan before it.", "template": "recipient_notified"}
   ]
 }

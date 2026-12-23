@@ -43,13 +43,15 @@
       "wording": "Przesyłka przekazana do doręczenia",
       "stage": "out_for_delivery",
       "language": "pl",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "wording": "DORĘCZONO",
       "stage": "delivered",
       "language": "pl",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     }
   ]
 }

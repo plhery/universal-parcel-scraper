@@ -11,7 +11,8 @@
       "wording": "An Aramex Delivery Champion has the shipment and is expected to reach the customer's doorstep shortly",
       "language": "en",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Updated delivery address required from customer",

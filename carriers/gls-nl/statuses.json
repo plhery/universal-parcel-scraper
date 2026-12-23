@@ -22,7 +22,7 @@
     {"code": "4/1", "wording": "Niet afgeleverd - adres niet bereikbaar", "language": "nl", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "4/40", "wording": "Niet afgeleverd - Niet Thuis Bericht", "language": "nl", "stage": "failed_attempt", "confirmedBy": "portal"},
     {"code": "4/260", "wording": "Niet afgeleverd - aflevering eerstvolgende werkdag", "language": "nl", "stage": "failed_attempt", "confirmedBy": "portal"},
-    {"code": "11/0", "wording": "The parcel is expected to be delivered during the day.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "On the van for delivery that day. In Dutch: \"Onderweg - geladen voor aflevering\"."},
+    {"code": "11/0", "wording": "The parcel is expected to be delivered during the day.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "On the van for delivery that day. In Dutch: \"Onderweg - geladen voor aflevering\".", "template": "out_for_delivery_today"},
     {"code": "12/37", "wording": "Niet in levering - bedrijf gesloten", "language": "nl", "unmapped": true, "confirmedBy": "portal", "note": "Not taken out on a round: the business is closed."},
     {"code": "12/80", "wording": "Not out for delivery - delivery planned", "language": "en", "unmapped": true, "confirmedBy": "portal", "note": "Not taken out on a round: the delivery is planned for a later day."},
     {"code": "17/0", "wording": "The parcel has been picked up.", "language": "en", "stage": "accepted", "confirmedBy": "portal"},

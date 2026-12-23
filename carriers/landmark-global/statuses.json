@@ -31,7 +31,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The delivery partner's round, after the outgoing scan at Landmark's facility."
+      "note": "The delivery partner's round, after the outgoing scan at Landmark's facility.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Shipment Data Uploaded",

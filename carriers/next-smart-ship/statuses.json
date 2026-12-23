@@ -7,7 +7,7 @@
     {"code": "TRACK_STATUS_EXCEPTION", "wording": "Abnormal", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracker also shows it for any shipment flagged for compensation, whatever its status."},
     {"wording": "Order is being processed", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Next Smart Ship's own first line: the warehouse has the order."},
     {"wording": "Order is shipped out.", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Next Smart Ship's own line: the parcel left the warehouse with the line."},
-    {"wording": "Customs declaration completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The export declaration in China, before the line-haul leaves."},
+    {"wording": "Customs declaration completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The export declaration in China, before the line-haul leaves.", "template": "export_customs_cleared"},
     {"wording": "Shipping Label Created", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"},
     {"wording": "Picked up by Shipping Partner", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The US injection partner's line, dated before the parcel leaves China."},
     {"wording": "Arrived Shipping Partner Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"},

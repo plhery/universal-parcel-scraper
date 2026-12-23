@@ -48,7 +48,8 @@
       "language": "ja",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Exact label returned by the public Yamato domestic tracking form."
+      "note": "Exact label returned by the public Yamato domestic tracking form.",
+      "template": "delivered"
     },
     {
       "wording": "持戻（宅配BOX不可）120以上",

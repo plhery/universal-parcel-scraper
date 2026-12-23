@@ -79,6 +79,8 @@
     { "wording": "Returned to shipper", "language": "en", "stage": "returned", "confirmedBy": "prior-art", "firstSeen": "2026-12-23", "note": "The end of \"Unable to deliver shipment - Returned to shipper\": the parcel travels back under another number." },
     { "wording": "Held at FedEx location for recipient pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "prior-art", "firstSeen": "2026-12-23" },
     { "wording": "Shipment cancelled by sender", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
-    { "code": "US", "wording": "Scheduled delivery updated — We have worked with the shipper to schedule your delivery", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A notice that the delivery day moved, with no scan of its own: the parcel keeps the stage of the scan before it, as under the page's \"Delivery updated\"." }
+    { "code": "US", "wording": "Scheduled delivery updated — We have worked with the shipper to schedule your delivery", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "A notice that the delivery day moved, with no scan of its own: the parcel keeps the stage of the scan before it, as under the page's \"Delivery updated\"." },
+    { "code": "DE", "wording": "Delivery exception — Incorrect address", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "wrong_address" },
+    { "code": "HP", "wording": "Ready for recipient pickup — Package available for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup" }
   ]
 }

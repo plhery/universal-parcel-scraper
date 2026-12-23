@@ -231,6 +231,33 @@
       "language": "en",
       "confirmedBy": "bundle",
       "note": "A group the tracking page files a number under."
+    },
+    {
+      "code": "WSD06",
+      "wording": "Recibido por el mensajero(Se ha recibido por el mensajero.)",
+      "language": "es",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "WSD25",
+      "wording": "Incidencia de entrega(Se marca una incidencia[Dirección incorrecta].)",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "wrong_address"
+    },
+    {
+      "code": "CC",
+      "wording": "entregado(Se ha entregado por el mensajero.)",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
     }
   ]
 }

@@ -8,7 +8,7 @@
     { "wording": "Consolidation scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11" },
     { "wording": "Automatic parcel sorting", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-11" },
     { "wording": "Redirected to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Written at the same minute as a round that found nobody home: the parcel sent on elsewhere, which the row leaves unnamed. A warehouse's scan follows." },
-    { "wording": "With courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-11" },
+    { "wording": "With courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-11", "template": "out_for_delivery" },
     { "wording": "Consignee not home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The round found nobody home, hours after the courier had the parcel; \"Redirected to\" follows in the same minute." },
     { "wording": "Redirected to Example Point", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "During the courier's round, the parcel sent to the pickup point named, where it waits hours later. The map matches the wording's beginning." },
     { "wording": "Awaiting consignee collection from Example Point", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The parcel waits at the pickup point named for the recipient. The map matches the wording's beginning." },

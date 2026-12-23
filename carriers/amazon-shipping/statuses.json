@@ -37,6 +37,7 @@
     { "code": "Lost", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The same list." },
     { "code": "PickupCancelled", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The same list: the pickup scheduled for the package was cancelled." },
     { "code": "ReturnInitiated", "wording": "Return label created", "language": "en", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The same list: a return label has been generated. The adapter gives its row the stage of the scan before it." },
-    { "code": "Delivered", "wording": "Returned to sender", "language": "en", "stage": "returned", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The same list: a delivery on the way back is the package returned to its shipper. Only after ReadyForReturn, once the parcel has left the place that sent it back." }
+    { "code": "Delivered", "wording": "Returned to sender", "language": "en", "stage": "returned", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The same list: a delivery on the way back is the package returned to its shipper. Only after ReadyForReturn, once the parcel has left the place that sent it back." },
+    { "code": "Delivered", "wording": "Delivered to the letterbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_mailbox" }
   ]
 }

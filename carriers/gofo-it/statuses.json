@@ -6,14 +6,16 @@
       "wording": "Consegnato",
       "language": "it",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     },
     {
       "code": "208",
       "wording": "Il corriere è fuori per la consegna",
       "language": "it",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "203",
@@ -35,7 +37,8 @@
       "wording": "Consegna fallita, tipo:Destinatario assente",
       "language": "it",
       "stage": "failed_attempt",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "recipient_absent"
     },
     {
       "code": "200",
@@ -58,7 +61,8 @@
       "wording": "Consegna fallita, tipo:L'indirizzo è errato",
       "language": "it",
       "stage": "failed_attempt",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "wrong_address"
     },
     {
       "code": "206",
@@ -67,7 +71,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
-      "note": "A failed delivery under the alert code, tried again the next day: any reason after \"tipo:\" reads as a failed attempt."
+      "note": "A failed delivery under the alert code, tried again the next day: any reason after \"tipo:\" reads as a failed attempt.",
+      "template": "wrong_address"
     },
     {
       "code": "202",

@@ -11,7 +11,8 @@
       "wording": "En proceso de entrega a domicilio",
       "language": "es",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "wording": "En tránsito",

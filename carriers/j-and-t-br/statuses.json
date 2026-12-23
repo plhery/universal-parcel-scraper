@@ -301,6 +301,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "J&T collecting the load from the airline in Brazil, before its next scan in the country (680)."
+    },
+    {
+      "wording": "O pacote foi assinado! O signatário é [Assinar pelo próprio], …",
+      "language": "pt",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_to_recipient"
     }
   ]
 }

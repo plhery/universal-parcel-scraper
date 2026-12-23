@@ -61,7 +61,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "In the return history it is the delivery back to the sender, filed as returned."
+      "note": "In the return history it is the delivery back to the sender, filed as returned.",
+      "template": "delivered"
     },
     {
       "code": "E05",

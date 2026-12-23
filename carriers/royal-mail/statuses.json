@@ -287,7 +287,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The destination partner's out-for-delivery scan."
+      "note": "The destination partner's out-for-delivery scan.",
+      "template": "out_for_delivery_today"
     },
     {
       "code": "EVKDN",
@@ -400,7 +401,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
-      "note": "The evening of the round that was due to deliver it; the next morning the item is available for redelivery or collection (EVNDA)."
+      "note": "The evening of the round that was due to deliver it; the next morning the item is available for redelivery or collection (EVNDA).",
+      "template": "wrong_address"
     },
     {
       "code": "EVKAI",
@@ -572,10 +574,16 @@
     {"code": "AORXS", "wording": "Item due for Redelivery", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A redelivery booked after a failed attempt: a notice, not a scan of the parcel."},
     {"code": "ANRXS", "wording": "Item due for Redelivery to neighbour", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A redelivery to a neighbour booked during the delivery round, hours after the item was due for delivery that day: a notice, not a scan of the parcel."},
     {"wording": "Departure for domestic network of destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The origin post's word, as a universal provider relays it under Royal Mail, that an item it sent has reached the UK and gone on into Royal Mail's network, half an hour after its arrival in the country."},
-    {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The round without its event code, in the minute of the item out for delivery, as EVKPD and EVGPD read the same wording."},
+    {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The round without its event code, in the minute of the item out for delivery, as EVKPD and EVGPD read the same wording.", "template": "out_for_delivery_today"},
     {"code": "ECCRA", "wording": "Collection request for item amended", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A booked collection changed, after a collection the courier could not make: the item is not yet with Royal Mail."},
     {"code": "EVGPD", "wording": "Due for delivery today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery_today"},
     {"code": "EVKNA", "wording": "Delivery Attempted - No Answer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
-    {"code": "ASRXS", "wording": "Item due for Redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Hours after the round left with the item and before it was delivered that day: the round had missed its recipient, as EVNAR's wording says of the next working day."}
+    {"code": "ASRXS", "wording": "Item due for Redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Hours after the round left with the item and before it was delivered that day: the round had missed its recipient, as EVNAR's wording says of the next working day."},
+    {"wording": "Delivered by <office> DO", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"wording": "Delivered by <office> PFW Depot", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"wording": "Due to be delivered today by <office> DO", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"},
+    {"wording": "Due to be delivered today by <office> PFW Depot", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"},
+    {"code": "EVKSP", "wording": "Delivered and Signed", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"wording": "Available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"}
   ]
 }

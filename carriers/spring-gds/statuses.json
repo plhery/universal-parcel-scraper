@@ -367,7 +367,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "source",
       "firstSeen": "2026-10-24",
-      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit."
+      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Shipment sorted in sorting centre",
@@ -501,7 +502,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "A label of PostNL's domestic tracker, with observation code Y10, on a parcel it delivers abroad, after a round; written with a straight or curly apostrophe."
+      "note": "A label of PostNL's domestic tracker, with observation code Y10, on a parcel it delivers abroad, after a round; written with a straight or curly apostrophe.",
+      "template": "recipient_absent"
     },
     {
       "wording": "Shipment not delivered; incorrect address",
@@ -567,7 +569,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "A label of PostNL's domestic tracker: the delivery, to the door or into a parcel locker, whose own notice follows it minutes later."
+      "note": "A label of PostNL's domestic tracker: the delivery, to the door or into a parcel locker, whose own notice follows it minutes later.",
+      "template": "delivered"
     },
     {
       "code": "J23",
@@ -594,7 +597,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "A label of PostNL's domestic tracker: nobody took the parcel at the door during the round, so it goes to a PostNL point."
+      "note": "A label of PostNL's domestic tracker: nobody took the parcel at the door during the round, so it goes to a PostNL point.",
+      "template": "failed_to_pickup_point"
     },
     {
       "code": "J21",
@@ -639,7 +643,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "A label of PostNL's domestic tracker, also under J12, minutes after the hand-over to a PostNL point (J21): the parcel waits there for the recipient."
+      "note": "A label of PostNL's domestic tracker, also under J12, minutes after the hand-over to a PostNL point (J21): the parcel waits there for the recipient.",
+      "template": "ready_at_shop"
     },
     {
       "code": "X05",
@@ -648,7 +653,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "A label of PostNL's domestic tracker after the round that took the parcel to a pick-up location PostNL does not run: the parcel waits there for the recipient, as at a PostNL point (J02)."
+      "note": "A label of PostNL's domestic tracker after the round that took the parcel to a pick-up location PostNL does not run: the parcel waits there for the recipient, as at a PostNL point (J02).",
+      "template": "ready_for_pickup"
     },
     {
       "code": "J42",
@@ -810,6 +816,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "A label of PostNL's domestic tracker, in the second of the delivery or of the collection at a point: the proof of it, not a scan."
+    },
+    {
+      "code": "75/pick-up point",
+      "wording": "The item is available at the pickup point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "3056/unsuccesfull",
+      "wording": "Unsuccessful delivery, the item will be scheduled for a new delivery attempt",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed_retry"
+    },
+    {
+      "code": "Z01",
+      "wording": "Yes! Your shipment has been delivered to the recipient",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_to_recipient"
+    },
+    {
+      "code": "I02",
+      "wording": "Shipment collected at PostNL outlet",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "collected_by_recipient"
     }
   ]
 }

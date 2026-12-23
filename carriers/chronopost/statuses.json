@@ -250,7 +250,8 @@
       "confirmedBy": "live",
       "note": "A notice sent to the recipient before, during or after the delivery round. It keeps the stage of the scan before it.",
       "wording": "Destinataire informé par SMS ou mail",
-      "language": "fr"
+      "language": "fr",
+      "template": "recipient_notified"
     },
     {
       "code": "CL",
@@ -305,7 +306,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The pickup point hands the courier the parcel the sender dropped there, after the drop-off scan and a minute before the courier's take-over (PC). Once the parcel has moved, the point gives it back to the courier, in transit (see the parser).",
       "wording": "Colis remis par le relais Pickup au chauffeur",
-      "language": "fr"
+      "language": "fr",
+      "template": "picked_up"
     },
     {
       "code": "EI",
@@ -690,7 +692,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The courier on the way to the pickup point, ahead of its arrival scan (AB). It keeps the stage of the round (TA) that carries the parcel there, and ready_for_pickup when it follows the arrival scan.",
       "wording": "Colis en cours de livraison au point de retrait",
-      "language": "fr"
+      "language": "fr",
+      "template": "to_pickup_point"
     },
     {
       "code": "IP",
@@ -728,7 +731,8 @@
       "firstSeen": "2026-11-18",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording, its closing full stop included. The pickup point's receipt of the parcel, written with its arrival scan under MD.",
       "wording": "Colis réceptionné par le point de retrait.",
-      "language": "fr"
+      "language": "fr",
+      "template": "ready_at_shop"
     },
     {
       "code": "AB",
@@ -842,6 +846,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The round could not find the address; Chronopost is asking the sender or the recipient."
+    },
+    {
+      "code": "SM",
+      "wording": "Recipient informed by SMS or email",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The English of the notice, which keeps the stage of the scan before it.",
+      "template": "recipient_notified"
+    },
+    {
+      "code": "D",
+      "wording": "Livraison effectuée (Colis remis sur présentation du code PIN ou QR code (sans signature))",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
+    },
+    {
+      "code": "D",
+      "wording": "Livraison effectuée (colis récupéré en consigne)",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "collected_by_recipient"
     }
   ]
 }

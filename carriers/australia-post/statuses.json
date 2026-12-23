@@ -75,7 +75,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact public article milestone or event wording."
+      "note": "Exact public article milestone or event wording.",
+      "template": "delivered"
     },
     {
       "wording": "It's coming today",
@@ -83,7 +84,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact public article milestone or event wording."
+      "note": "Exact public article milestone or event wording.",
+      "template": "out_for_delivery_today"
     },
     {
       "wording": "It's on its way",
@@ -115,7 +117,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact public article milestone or event wording."
+      "note": "Exact public article milestone or event wording.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Out for delivery",
@@ -123,7 +126,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "fixture",
       "firstSeen": "2026-09-26",
-      "note": "Synthetic semantic boundary; not observed in the live reference."
+      "note": "Synthetic semantic boundary; not observed in the live reference.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "In transit",
@@ -139,7 +143,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact public article milestone or event wording."
+      "note": "Exact public article milestone or event wording.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "Attempted delivery",
@@ -147,7 +152,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact public article milestone or event wording."
+      "note": "Exact public article milestone or event wording.",
+      "template": "delivery_failed"
     },
     {
       "wording": "Delayed",
@@ -475,7 +481,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Filed under the in-transit milestone; the post abroad has it out for delivery."
+      "note": "Filed under the in-transit milestone; the post abroad has it out for delivery.",
+      "template": "out_for_delivery"
     },
     {
       "code": "DD-ER5",
@@ -493,7 +500,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "recipient_absent"
     },
     {
       "code": "INT-0036",
@@ -502,7 +510,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Filed under the in-transit milestone; the attempt abroad failed."
+      "note": "Filed under the in-transit milestone; the attempt abroad failed.",
+      "template": "recipient_absent"
     },
     {
       "code": "DD-ER4",
@@ -538,7 +547,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "delivered"
     },
     {
       "code": "DD-ER14",
@@ -547,7 +557,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "delivered"
     },
     {
       "code": "DD-ER37",
@@ -556,7 +567,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "delivered"
     },
     {
       "code": "DD-ER38",
@@ -565,7 +577,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "delivered_safe_place"
     },
     {
       "code": "INT-0037",
@@ -574,7 +587,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "A delivery by the post abroad."
+      "note": "A delivery by the post abroad.",
+      "template": "delivered"
     },
     {
       "wording": "Despatched",
@@ -618,7 +632,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "Filed under the in-transit milestone; the round failed, and the item is on its way to the post office whose own scan (DD-ER4) says it waits there."
+      "note": "Filed under the in-transit milestone; the round failed, and the item is on its way to the post office whose own scan (DD-ER4) says it waits there.",
+      "template": "failed_to_pickup_point"
     }
   ]
 }

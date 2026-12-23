@@ -438,7 +438,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Also carries a hard-coded fallback wording."
+      "note": "Also carries a hard-coded fallback wording.",
+      "template": "out_for_delivery"
     },
     {
       "code": "1004",
@@ -675,7 +676,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "delivered_mailbox"
     },
     {
       "code": "3900",
@@ -1066,6 +1068,22 @@
       "language": "en",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "Caricamento nel veicolo di consegna",
+      "language": "it",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Verlad in Zustellfahrzeug",
+      "language": "de",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery"
     }
   ]
 }

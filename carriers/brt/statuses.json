@@ -42,7 +42,8 @@
       "wording": "ARRIVED AT BRT LOCKER",
       "language": "en",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_at_locker"
     },
     {
       "wording": "COLLECTED AT BRT LOCKER",
@@ -61,7 +62,8 @@
       "wording": "ARRIVED AT BRT-fermopoint",
       "language": "en",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_at_shop"
     },
     {
       "wording": "COLLECTED AT BRT-fermopoint",
@@ -195,7 +197,8 @@
       "language": "it",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "The Italian page's label for ARRIVED AT BRT-fermopoint."
+      "note": "The Italian page's label for ARRIVED AT BRT-fermopoint.",
+      "template": "ready_at_shop"
     },
     {
       "wording": "RITIRATA AL BRT-fermopoint",
@@ -223,7 +226,8 @@
       "language": "it",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The Italian page's label for NOTICE OF ATTEMPTED DELIVERY."
+      "note": "The Italian page's label for NOTICE OF ATTEMPTED DELIVERY.",
+      "template": "recipient_absent"
     },
     {
       "wording": "PATRONAL HOLIDAY",

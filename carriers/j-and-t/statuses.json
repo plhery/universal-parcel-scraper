@@ -101,6 +101,15 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23",
       "note": "J&T's return scan (退回件扫描): on its way back to the sender, by the same list."
+    },
+    {
+      "code": "94",
+      "wording": "Package will be delivered",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery"
     }
   ]
 }

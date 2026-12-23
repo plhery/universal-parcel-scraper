@@ -93,7 +93,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Short category: Paczka do odbioru."
+      "note": "Short category: Paczka do odbioru.",
+      "template": "ready_at_shop"
     },
     {
       "code": "690",
@@ -132,7 +133,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Short category: Paczka odebrana. The recipient collected the parcel from the point."
+      "note": "Short category: Paczka odebrana. The recipient collected the parcel from the point.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "1000",

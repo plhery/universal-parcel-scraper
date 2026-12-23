@@ -164,7 +164,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "The next GLS country's morning scan of the delivery round."
+      "note": "The next GLS country's morning scan of the delivery round.",
+      "template": "out_for_delivery_today"
     },
     {
       "wording": "The parcel has been picked up by GLS.",
@@ -314,7 +315,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
-      "note": "The Italian version of the delivery."
+      "note": "The Italian version of the delivery.",
+      "template": "delivered"
     },
     {
       "wording": "Destinatario assente al primo passaggio. Prego prenotare la consegna entro 3 giorni lavorativi, seguendo le istruzioni ricevute via mail o sms.",

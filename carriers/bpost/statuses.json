@@ -14,7 +14,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "ready_at_shop"
     },
     {
       "wording": "Out for delivery - delivery not possible",
@@ -78,7 +79,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "bpost's Item available at the {{bboxRebrand}}, after the scan on its way to the locker: the parcel waits in the locker for its recipient."
+      "note": "bpost's Item available at the {{bboxRebrand}}, after the scan on its way to the locker: the parcel waits in the locker for its recipient.",
+      "template": "ready_at_locker"
     },
     {
       "wording": "Item available at the Parcel Locker",
@@ -263,7 +265,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-22"
+      "firstSeen": "2026-10-22",
+      "template": "delivered_mailbox"
     },
     {
       "wording": "Item delivered at safeplace",

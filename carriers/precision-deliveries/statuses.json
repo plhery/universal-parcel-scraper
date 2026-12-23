@@ -12,7 +12,7 @@
     {"code": "INBOUND_RCVD", "wording": "Premier kilomètre entrant", "stage": "accepted", "language": "fr", "confirmedBy": "live", "note": "French wording of First Mile Inbound."},
     {"code": "AMZ_INBOUND_X4_NS", "wording": "Received at Terminal", "stage": "accepted", "language": "en", "confirmedBy": "live"},
     {"code": "AMNS1", "wording": "Départ pour Livraison", "stage": "out_for_delivery", "language": "fr", "confirmedBy": "live", "note": "French wording of Out for Delivery."},
-    {"code": "AMZ_DELIVERY_D1_SP", "wording": "Delivered - Safe location", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "AMZ_DELIVERY_D1_SP", "wording": "Delivered - Safe location", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered_safe_place"},
     {"code": "AMZ_DELIVERY_D1_SP", "wording": "Livré - emplacement sûr", "stage": "delivered", "language": "fr", "confirmedBy": "live", "note": "French wording of Delivered - Safe location."},
     {"code": "AMZ_DELIVERY_D1_LX", "wording": "Delivered - Mailroom/Mailbox", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "AMZ_DELIVERY_D1_LX", "wording": "Livré – Salle de courrier/boîte aux", "stage": "delivered", "language": "fr", "confirmedBy": "live", "note": "French wording of Delivered - Mailroom/Mailbox, cut short by the service."},

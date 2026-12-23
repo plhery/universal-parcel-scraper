@@ -6,21 +6,24 @@
       "wording": "Entregado por En persona",
       "language": "es",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered_to_recipient"
     },
     {
       "code": "205",
       "wording": "Entregado por En el buzón",
       "language": "es",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered_mailbox"
     },
     {
       "code": "208",
       "wording": "El paquete está en reparto",
       "language": "es",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "203",
@@ -56,7 +59,8 @@
       "language": "es",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The reason, such as an absent recipient or a wrong address, stands in the text under the scan; the adapter adds it as \", motivo: …\"."
+      "note": "The reason, such as an absent recipient or a wrong address, stands in the text under the scan; the adapter adds it as \", motivo: …\".",
+      "template": "delivery_failed"
     },
     {
       "code": "204",

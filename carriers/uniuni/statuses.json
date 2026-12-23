@@ -124,6 +124,8 @@
     {"code": "191", "wording": "Shipment was received at a UniUni hub", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "RECEIVED."},
     {"code": "196", "wording": "Parcel in transit to local UniUni warehouse for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "GATEWAY_TO_GATEWAY_TRANSIT, worded as 255."},
     {"code": "201", "wording": "Shipment is out for delivery and is the current active task", "language": "en", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "OUT_FOR_DELIVERY."},
-    {"code": "233", "wording": "Second failed delivery attempt", "language": "en", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "FAILED_DELIVERY2, after 231 and 232."}
+    {"code": "233", "wording": "Second failed delivery attempt", "language": "en", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "FAILED_DELIVERY2, after 231 and 232."},
+    {"code": "203", "wording": "The shipment was delivered to the recipient", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_to_recipient"},
+    {"code": "202", "wording": "The shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"}
   ]
 }

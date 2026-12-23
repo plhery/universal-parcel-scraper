@@ -5,13 +5,18 @@
     {"wording": "运送中", "stage": "in_transit", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js)."},
     {"wording": "发往代理点", "stage": "in_transit", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js). Sent to an agent point; the page shows it with the delivery icon of 派件中."},
     {"wording": "派件中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js)."},
-    {"wording": "已代收", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js). Received on the recipient's behalf by a pickup point."},
+    {"wording": "已代收", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js). Received on the recipient's behalf by a pickup point.", "template": "received_for_recipient"},
     {"wording": "已签收", "stage": "delivered", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js)."},
     {"wording": "已拒收", "stage": "exception", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js). Refused by the recipient."},
     {"wording": "已退回", "stage": "returned", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js)."},
     {"wording": "已取消", "stage": "exception", "language": "zh", "confirmedBy": "official-doc", "note": "Status name the tracker page's script handles (service.js). Cancelled."},
     {"wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "source", "note": "Quoted by a consumer in a news report about J&T China."},
     {"wording": "物流异常提醒", "stage": "exception", "language": "zh", "confirmedBy": "official-doc", "note": "Title of the box the tracker page's script (service.js) shows above a waybill's scans when J&T sends an exception notice."},
-    {"wording": "已进行退件扫描", "stage": "exception", "language": "zh", "confirmedBy": "source", "note": "Quoted in a news report; the return scan, while the parcel is still on its way back."}
+    {"wording": "已进行退件扫描", "stage": "exception", "language": "zh", "confirmedBy": "source", "note": "Quoted in a news report; the return scan, while the parcel is still on its way back."},
+    {"code": "已签收", "wording": "您的快件已送达", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"code": "已代收", "wording": "您的快件已暂存于代收点，请凭取件码及时领取", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop"},
+    {"code": "已代收", "wording": "您的快件已暂存于菜鸟驿站，请凭取件码及时领取", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop"},
+    {"code": "已签收", "wording": "您的快件已从代收点取出（凭取件码）", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"},
+    {"code": "已签收", "wording": "您的快件已从菜鸟驿站取出（凭取件码）", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"}
   ]
 }

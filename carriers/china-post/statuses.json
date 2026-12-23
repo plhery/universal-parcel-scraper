@@ -431,7 +431,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "正在安排派送",

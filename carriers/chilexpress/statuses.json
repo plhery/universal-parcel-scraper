@@ -8,7 +8,7 @@
     {"code": "5", "wording": "Envío en SAN BERNARDO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "At a facility; the wording names its town."},
     {"code": "8", "wording": "Envío en tránsito hacia PUDAHUEL", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "On the way to the facility the wording names."},
     {"code": "12", "wording": "Envío en devolución a remitente", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "On its way back to the sender."},
-    {"code": "13", "wording": "Envío en despacho al destinatario", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live"},
+    {"code": "13", "wording": "Envío en despacho al destinatario", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "13", "wording": "Envío en despacho al remitente", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Out for delivery back to the sender."},
     {"code": "14", "wording": "Envío entregado al destinatario", "stage": "delivered", "language": "es", "confirmedBy": "live"},
     {"code": "14", "wording": "Envío entregado al remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "Delivered back to the sender."},

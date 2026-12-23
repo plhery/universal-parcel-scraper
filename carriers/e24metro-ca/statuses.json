@@ -97,7 +97,8 @@
       "stage": "out_for_delivery",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The bilingual wording of the driver leaving with the parcel."
+      "note": "The bilingual wording of the driver leaving with the parcel.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Sorti en route pour la livraison",
@@ -149,7 +150,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
-      "note": "The bilingual wording of the failed delivery."
+      "note": "The bilingual wording of the failed delivery.",
+      "template": "delivery_failed"
     },
     {
       "wording": "Delivered",
@@ -170,7 +172,8 @@
       "stage": "delivered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The bilingual wording of the delivery."
+      "note": "The bilingual wording of the delivery.",
+      "template": "delivered"
     }
   ]
 }

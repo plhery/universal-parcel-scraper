@@ -151,6 +151,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "Ready to leave."
+    },
+    {
+      "code": "DLV",
+      "wording": "Encomenda foi entregue",
+      "language": "pt",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
     }
   ]
 }

@@ -26,7 +26,8 @@
       "wording": "Shipment Delivered",
       "language": "en",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     },
     {
       "wording": "Shipment Out For Delivery",

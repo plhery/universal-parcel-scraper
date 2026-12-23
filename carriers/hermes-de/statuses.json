@@ -391,7 +391,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Delivered at the recipient's address; the parcel's delivered flag agrees."
+      "note": "Delivered at the recipient's address; the parcel's delivered flag agrees.",
+      "template": "delivered"
     },
     {
       "code": "PARCELSHOP_READY_FOR_COLLECTION",
@@ -441,7 +442,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-16",
-      "note": "Out for delivery abroad"
+      "note": "Out for delivery abroad",
+      "template": "out_for_delivery_today"
     },
     {
       "code": "INTERNATIONAL_DELIVERY_FAILED",
@@ -450,7 +452,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Delivery abroad failed, without its reason"
+      "note": "Delivery abroad failed, without its reason",
+      "template": "delivery_failed"
     },
     {
       "code": "INTERNATIONAL_DELIVERY_FAILED_ADDRESS",
@@ -477,7 +480,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-19",
-      "note": "Waiting at a parcel shop abroad"
+      "note": "Waiting at a parcel shop abroad",
+      "template": "ready_at_shop"
     },
     {
       "code": "INTERNATIONAL_PUDO_NOT_COLLECTED",
@@ -571,6 +575,76 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "After a round that did not meet the recipient: the parcel goes to a ParcelShop, which reports when it is ready."
+    },
+    {
+      "code": "DELIVERY_TOUR_STARTED",
+      "wording": "Die Sendung wurde ins Zustellfahrzeug geladen und wird voraussichtlich heute zugestellt.",
+      "language": "de",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery_today"
+    },
+    {
+      "code": "INTERNATIONAL_DELIVERY_TOUR_STARTED",
+      "wording": "Die Sendung wurde ins Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.",
+      "language": "de",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "out_for_delivery_today"
+    },
+    {
+      "wording": "Die Sendung wurde an der Empfangsadresse zugestellt.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
+    },
+    {
+      "code": "DELIVERED_DROPOFF",
+      "wording": "Die Sendung wurde an einem Ablageort hinterlegt.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_safe_place"
+    },
+    {
+      "code": "DELIVERED_DROPOFF",
+      "wording": "The shipment was deposited at a storage place.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_safe_place"
+    },
+    {
+      "code": "DELIVERED_NEIGHBOUR",
+      "wording": "Die Sendung wurde an einen Nachbarn zugestellt.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_neighbor"
+    },
+    {
+      "wording": "Empfänger*in wurde nicht angetroffen. Neuer Zustellversuch erfolgt am nächsten Werktag oder WunschZustellung buchen.",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "recipient_absent"
+    },
+    {
+      "code": "ANNOUNCED",
+      "wording": "Die Sendung wurde Hermes elektronisch angekündigt. Weitere Informationen folgen, sobald Hermes die Sendung erhalten hat.",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "shipment_info_received"
     }
   ]
 }

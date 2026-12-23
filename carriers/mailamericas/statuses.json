@@ -55,6 +55,8 @@
     {"code": "AD-3", "wording": "Aduana de destino: Liberado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "customs_cleared"},
     {"code": "AD-1", "wording": "Aduana de destino: Recibido en Aduana de Destino", "language": "es", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "in_customs"},
     {"code": "LM-1", "wording": "Sucursal de entrega: Recibido en Sucursal de Distribución", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot"},
-    {"code": "WI-4", "wording": "WI – Warehouse intermedio: Procesado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "processing_at_facility"}
+    {"code": "WI-4", "wording": "WI – Warehouse intermedio: Procesado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "processing_at_facility"},
+    {"code": "LM-2", "wording": "Sucursal de entrega: En manos del cartero", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
+    {"code": "PF-1", "wording": "Proceso finalizado: Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"}
   ]
 }

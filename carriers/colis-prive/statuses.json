@@ -47,6 +47,7 @@
     { "wording": "Votre colis a été renvoyé à l'expéditeur suite à l expiration de la période d'instance.", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The way back begun: the parcel is not with its sender yet." },
     { "wording": "Votre colis est arrivé sur notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot" },
     { "wording": "Votre colis est en cours de préparation par l'expéditeur. Il nous sera confié prochainement.", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "sender_preparing" },
-    { "wording": "Votre colis est en cours de distribution par le livreur", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery" }
+    { "wording": "Votre colis est en cours de distribution par le livreur", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery" },
+    { "wording": "Votre colis a été livré en boîte aux lettres", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_mailbox" }
   ]
 }

@@ -26,7 +26,7 @@
     { "wording": "a breve disponibile per il ritiro", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Prefix: soon available for collection, on the way to the point that will hold the parcel; the hub's in-transit scan follows it." },
     { "wording": "a breve disponibile per il ritiro entro i termini indicati sull'avviso", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The same row with the time to collect in, as the notice gives it: still on the way to the point, in transit beside the hub's scan at the same minute." },
     { "wording": "disponibile per il ritiro dal giorno lavorativo successivo alla data indicata", "language": "it", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Exact match." },
-    { "wording": "disponibile per il ritiro entro i termini indicati su SMS/email", "language": "it", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-10-26", "note": "Exact match: a parcel left at a PuntoPoste or locker, to collect within the time the notice gives." },
+    { "wording": "disponibile per il ritiro entro i termini indicati su SMS/email", "language": "it", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-10-26", "note": "Exact match: a parcel left at a PuntoPoste or locker, to collect within the time the notice gives.", "template": "ready_for_pickup" },
     { "wording": "disponibile per il ritiro presso la sede dell'operatore estero", "language": "it", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Exact match, either apostrophe: held for collection by the post that delivers the parcel abroad." },
     { "wording": "la spedizione è stata consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Exact match.", "template": "delivered" },
     { "wording": "la spedizione e' stata consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-09-11", "note": "ASCII-apostrophe variant observed live on a delivered parcel." },
@@ -55,6 +55,7 @@
     { "wording": "In attesa di sdoganamento", "language": "it", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
     { "wording": "In transito presso il Centro di lavorazione Internazionale", "language": "it", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Out of Italy, for a post abroad to take over." },
     { "wording": "Ritirata in digitale", "language": "it", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A letter its recipient opened online." },
-    { "wording": "Sono in corso verifiche sulla spedizione", "language": "it", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" }
+    { "wording": "Sono in corso verifiche sulla spedizione", "language": "it", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
+    { "wording": "consegna non andata a buon fine per destinatario assente. Qualora previsto, sarà effettuato un nuovo tentativo di consegna il giorno lavorativo successivo.", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "recipient_absent" }
   ]
 }

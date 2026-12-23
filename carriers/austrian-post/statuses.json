@@ -90,7 +90,8 @@
       "language": "de",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "delivered"
     },
     {
       "wording": "Sendung in Postkasten zugestellt",
@@ -186,7 +187,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "Handed to the recipient. The page sums the parcel up as delivered, although the scan carries status IZ."
+      "note": "Handed to the recipient. The page sums the parcel up as delivered, although the scan carries status IZ.",
+      "template": "delivered_to_recipient"
     },
     {
       "code": "IZ",
@@ -204,7 +206,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-14",
-      "note": "The recipient took the parcel out of a Poststation, with reason ZAW. The page then sums the parcel up as delivered, although the scan carries status IZ."
+      "note": "The recipient took the parcel out of a Poststation, with reason ZAW. The page then sums the parcel up as delivered, although the scan carries status IZ.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "BNT",
@@ -420,7 +423,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "A notice after the round that the parcel could not be delivered at the delivery address: a failed attempt, read by its wording whatever its reason."
+      "note": "A notice after the round that the parcel could not be delivered at the delivery address: a failed attempt, read by its wording whatever its reason.",
+      "template": "delivery_failed"
     },
     {
       "code": "RU",
@@ -2259,7 +2263,8 @@
       "language": "de",
       "stage": "delivered",
       "confirmedBy": "official-doc",
-      "firstSeen": "2026-12-23"
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
     },
     {
       "code": "HIA",
@@ -2284,6 +2289,24 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BEI",
+      "wording": "Sendung in Poststation abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "HIA",
+      "wording": "Sendung in Filiale/Partner/Shop abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_at_shop"
     }
   ]
 }

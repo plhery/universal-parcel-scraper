@@ -13,6 +13,6 @@
     {"wording": "Seu produto já está com a Jadlog.", "stage": "accepted", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Jadlog's tracker: Jadlog took the parcel in, the first row of a parcel no drop-off point received. The adapter also words Geopost's PARCEL_HANDED so."},
     {"wording": "Seu produto está em transferência interna para Jadlog destino.", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Jadlog's tracker: on its way between Jadlog units, at the minute Geopost gives IN_TRANSIT."},
     {"wording": "Seu produto está a caminho do seu endereço.", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Jadlog's tracker: at the unit that delivers the parcel, at the minute Geopost gives AT_DELIVERY_CENTER, hours or days before the delivery."},
-    {"wording": "Produto entregue com sucesso.", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Jadlog's tracker: delivered, at the minute Geopost gives DELIVERED. Older histories also show it before another round to the address; the adapter reads such a row as transit."}
+    {"wording": "Produto entregue com sucesso.", "stage": "delivered", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Jadlog's tracker: delivered, at the minute Geopost gives DELIVERED. Older histories also show it before another round to the address; the adapter reads such a row as transit.", "template": "delivered"}
   ]
 }

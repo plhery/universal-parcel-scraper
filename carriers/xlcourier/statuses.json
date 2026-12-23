@@ -17,6 +17,8 @@
     {"code": "1400", "wording": "Return Failed", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Event type 1400 in XLCourier's tracking status list, described as \"Return attempt wasn't successful\"."},
     {"code": "1500", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "Event type 1500 in XLCourier's tracking status list, described as \"Your parcel has been successfully returned as requested.\"."},
     {"code": "1570", "wording": "Destroyed", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Event type 1570 in XLCourier's tracking status list, described as \"Your parcel has been destroyed\"."},
-    {"code": "1600", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Event type 1600 in XLCourier's tracking status list, described as \"Delivered-thank you for choosing XLC!\"."}
+    {"code": "1600", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Event type 1600 in XLCourier's tracking status list, described as \"Delivered-thank you for choosing XLC!\"."},
+    {"code": "1600", "wording": "Delivered-thank you for choosing XLC!", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
+    {"code": "1000", "wording": "Your parcel is currently out for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"}
   ]
 }

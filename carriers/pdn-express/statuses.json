@@ -11,7 +11,7 @@
     {"code": "D830", "wording": "The package has been collected by the courier.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The courier loads the parcel for the round; out for delivery follows."},
     {"code": "D830", "wording": "Your package has been returned to the local facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Back at the depot after an attempt that did not deliver."},
     {"code": "D830", "wording": "Scheduled Delivery - Redelivery Processing in Progress", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The depot plans another attempt."},
-    {"code": "D840", "wording": "Your package is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "D840", "wording": "Your package is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "D850", "wording": "Unable to Deliver - Address Could Not Be Located.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Under Delivery Exception after a round; the parcel goes back to the depot for another attempt."},
     {"code": "D850", "wording": "Unable to Deliver - Not answering phone calls/buzz.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Under Delivery Exception after a round."},
     {"code": "D850", "wording": "Unable to Deliver - Recipient not found.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Under Delivery Exception after a round."},

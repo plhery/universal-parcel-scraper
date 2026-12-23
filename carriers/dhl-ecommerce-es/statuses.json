@@ -19,7 +19,7 @@
     {"code": "R", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live"},
     {"code": "EB", "wording": "Delivered to mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "After the round, in place of R: the parcel left in the recipient's mailbox."},
     {"code": "PC", "wording": "Delivered, POD pending", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Can come early: a later delivery round or failed attempt shows the parcel was still on its way."},
-    {"code": "NH", "wording": "The delivery could not be made due to consignee absent", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
+    {"code": "NH", "wording": "The delivery could not be made due to consignee absent", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "template": "recipient_absent"},
     {"code": "GT", "wording": "An attempt was made to contact the recipient by phone", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "DIA", "wording": "New delivery date requested", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "EC", "wording": "Delivery agreed with recipient", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The portal appends the agreed day."},
@@ -35,9 +35,9 @@
     {"code": "RT", "wording": "Shipment being returned to sender", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The return is under way; movement scans follow it."},
     {"code": "AS", "wording": "Parcel will be delivered to a DHL ServicePoint", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "SPO", "wording": "Delivery at DHL ServicePoint requested", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The recipient's request for a ServicePoint, written at the same minute as AS and staged like it. The feed lists it after AS; the adapter puts the request first."},
-    {"code": "ES", "wording": "Parcel is on it's way to our DHL ServicePoint", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Straight after Out for delivery, the round carries the parcel to the ServicePoint, and the adapter reads it as out for delivery."},
-    {"code": "IS", "wording": "Delivered to DHL ServicePoint, ready for collection by the recipient", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live"},
-    {"code": "RS", "wording": "Parcel picked up by recipient", "language": "en", "stage": "delivered", "confirmedBy": "live"},
+    {"code": "ES", "wording": "Parcel is on it's way to our DHL ServicePoint", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Straight after Out for delivery, the round carries the parcel to the ServicePoint, and the adapter reads it as out for delivery.", "template": "to_pickup_point"},
+    {"code": "IS", "wording": "Delivered to DHL ServicePoint, ready for collection by the recipient", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "template": "ready_at_shop"},
+    {"code": "RS", "wording": "Parcel picked up by recipient", "language": "en", "stage": "delivered", "confirmedBy": "live", "template": "collected_by_recipient"},
     {"code": "AI", "wording": "Envío cargado en una ruta incorrecta/ Se entregará a la mayor brevedad posible", "language": "es", "stage": "exception", "confirmedBy": "live"},
     {"code": "AI", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "exception", "confirmedBy": "live"}
   ]

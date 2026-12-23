@@ -8,7 +8,8 @@
  * <town>, keys it by the words around it, as a pattern, and by its code too when no other entry gives that
  * code another scan. The rest key it by their wording, and by its `english`. data/scan-templates.json holds the
  * templates' text in every language. The script fails on a template that is not there, an entry without a
- * language, a stage the template's disagrees with, and two templates for one key of a carrier.
+ * language, a stage the template's disagrees with, and two templates for one key of a carrier. A template whose
+ * stage is null is a notice, for an entry that leaves its scan without a stage.
  *
  * A template says no more than its wording does, so a wording one carrier's entry templates is the same scan
  * with any other carrier: those are the shared wordings. A wording whose entries disagree, on the template,
@@ -62,7 +63,7 @@ const stages = new Set(read('data/stages.json'));
 const problems = [];
 for (const [id, template] of Object.entries(templates)) {
   if (!/^[a-z][a-z0-9_]*$/.test(id)) problems.push(`template ${id}: the id is not snake_case`);
-  if (!stages.has(template.stage)) problems.push(`template ${id}: unknown stage ${template.stage}`);
+  if (template.stage !== null && !stages.has(template.stage)) problems.push(`template ${id}: unknown stage ${template.stage}`);
   const given = Object.keys(template.text);
   if (given.join() !== languages.join()) problems.push(`template ${id}: needs ${languages.join(', ')} in that order`);
   for (const language of languages) {

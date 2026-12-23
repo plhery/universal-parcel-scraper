@@ -50,6 +50,7 @@
     {"code": "OT", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "The round, under a second code."},
     {"code": "OF", "wording": "Delivery Failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivery_failed", "note": "A round that did not deliver."},
     {"code": "IT", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "on_the_way", "note": "On the way between two facilities, under the round's code: no round has started."},
-    {"code": "AL", "wording": "Arrived at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_delivery_depot", "note": "The delivering facility, before the round."}
+    {"code": "AL", "wording": "Arrived at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_delivery_depot", "note": "The delivering facility, before the round."},
+    {"code": "OT", "wording": "Out For Delivery Today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery_today"}
   ]
 }

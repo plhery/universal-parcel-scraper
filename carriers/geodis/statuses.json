@@ -20,7 +20,7 @@
     { "wording": "à retirer en agence", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "wording": "retrait disponible", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "wording": "en cours de livraison", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Also the active timeline label of a shipment on the round." },
-    { "wording": "mise en livraison", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Timeline step label." },
+    { "wording": "mise en livraison", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Timeline step label.", "template": "out_for_delivery" },
     { "wording": "livraison en cours", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "wording": "en distribution", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "wording": "tournée de livraison", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },

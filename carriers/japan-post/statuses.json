@@ -139,7 +139,8 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Final delivery",
@@ -155,7 +156,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
-      "note": "The destination post's collection point has the item for the recipient, between its delivery office's processing and the final delivery."
+      "note": "The destination post's collection point has the item for the recipient, between its delivery office's processing and the final delivery.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "Final delivery - Collected at counter",

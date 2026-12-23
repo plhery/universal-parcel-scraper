@@ -149,6 +149,10 @@
     { "wording": "Consigne supplémentaire", "language": "fr", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "An instruction about the parcel, not a scan of it." },
     { "wording": "Suspiçion de fraude: colis à ne pas rembourser avant réception", "language": "fr", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A warning to the merchant about the refund." },
     { "wording": "Demande SAV", "language": "fr", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A request to customer service." },
-    { "wording": "Réponse SAV", "language": "fr", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Customer service's answer." }
+    { "wording": "Réponse SAV", "language": "fr", "unmapped": true, "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Customer service's answer." },
+    { "wording": "<days> jours restants pour retirer le colis en Point Relais", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "pickup_reminder" },
+    { "wording": "<days> jours restants pour retirer le colis en Locker", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "pickup_reminder" },
+    { "wording": "<days> días restantes para retirar el paquete en Punto Pack", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "pickup_reminder" },
+    { "wording": "Dispõe de <days> dias para levantar a sua encomenda no Ponto Pack", "language": "pt", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "pickup_reminder" }
   ]
 }

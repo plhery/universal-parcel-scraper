@@ -30,7 +30,7 @@
     { "code": "DWHO", "wording": "Destination Warehouse Out Complete", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
     { "code": "DOFF", "wording": "Destination Local Office", "stage": "in_transit", "language": "en", "confirmedBy": "bundle" },
     { "code": "DCCC", "wording": "Destination Customs Clearance", "stage": "customs", "language": "en", "confirmedBy": "live" },
-    { "code": "FST", "wording": "Destination Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live" },
+    { "code": "FST", "wording": "Destination Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "template": "out_for_delivery" },
     { "code": "DLI", "wording": "Destination Delivery", "stage": "delivered", "language": "en", "confirmedBy": "live" }
   ]
 }

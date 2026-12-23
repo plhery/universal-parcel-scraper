@@ -63,21 +63,24 @@
       "wording": "Your item has been delivered",
       "language": "en",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered"
     },
     {
       "code": "70",
       "wording": "Your item is now available for collection",
       "language": "en",
       "stage": "ready_for_pickup",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_for_pickup"
     },
     {
       "code": "14",
       "wording": "Your item has been delivered to your safe spot.",
       "language": "en",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered_safe_place"
     },
     {
       "code": "52",

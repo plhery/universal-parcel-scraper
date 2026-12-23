@@ -74,7 +74,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The courier takes the parcel for the day's round. The tracker shows it, with S1, as in delivery."
+      "note": "The courier takes the parcel for the day's round. The tracker shows it, with S1, as in delivery.",
+      "template": "out_for_delivery"
     },
     {
       "code": "S1",
@@ -82,7 +83,8 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-11"
+      "firstSeen": "2026-10-11",
+      "template": "out_for_delivery"
     },
     {
       "code": "S2",

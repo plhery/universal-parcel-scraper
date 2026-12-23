@@ -1063,7 +1063,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-31",
-      "note": "The delivering carrier's driver has the parcel, hours after its terminal scan, and Yanwen files the parcel as Out_For_Delivery. Intelcom words its loading this way, as Stallion Express relays it."
+      "note": "The delivering carrier's driver has the parcel, hours after its terminal scan, and Yanwen files the parcel as Out_For_Delivery. Intelcom words its loading this way, as Stallion Express relays it.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Shipment sent from destination transit centre,Despatched to overseas (Country code: TR)",
@@ -3227,6 +3228,41 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The same last mile keeping the parcel at its terminal after a missed delivery, until the recipient answers."
+    },
+    {
+      "code": "LM40",
+      "wording": "Parcel has been delivered.(Other secured locations)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_safe_place"
+    },
+    {
+      "code": "LM40",
+      "wording": "Parcel has been delivered.(Front door)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_door"
+    },
+    {
+      "wording": "Parcel delivery failed [Wrong Address]. Parcel will be returned to the warehouse.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "wrong_address"
+    },
+    {
+      "code": "LM40",
+      "wording": "Completed Unloading at Delivery Location",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
     }
   ]
 }

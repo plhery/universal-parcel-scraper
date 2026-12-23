@@ -139,7 +139,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "The last-mile carrier's delivery."
+      "note": "The last-mile carrier's delivery.",
+      "template": "delivered"
     },
     {
       "code": "77201",

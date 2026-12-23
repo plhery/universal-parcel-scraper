@@ -62,7 +62,7 @@
     {"code": "READY_FOR_ROUTE", "wording": "Ready for Route Assignment", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "UNASSIGNED", "wording": "Unassigned (Deprecated)", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "REASSIGNED", "wording": "Reassigned (Deprecated)", "language": "en", "stage": "in_transit", "confirmedBy": "bundle"},
-    {"code": "RECEIVED_DRIVER", "wording": "Driver Has Package", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
+    {"code": "RECEIVED_DRIVER", "wording": "Driver Has Package", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery"},
     {"code": "NOT_RECEIVED", "wording": "Driver Did Not Receive Package (Deprecated)", "language": "en", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "TRANSFERRED_TO_ANOTHER_DRIVER", "wording": "Transferred to Different Driver", "language": "en", "stage": "out_for_delivery", "confirmedBy": "bundle"},
     {"code": "DELIVERED_RECIPIENT", "wording": "Delivered to Recipient", "language": "en", "stage": "delivered", "confirmedBy": "bundle"},

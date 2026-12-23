@@ -117,6 +117,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "A letter-post item given to the postman for the coming days: on no round yet, so not out for delivery."
+    },
+    {
+      "code": "READY_FOR_PICKUP",
+      "wording": "Ready for pickup",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
     }
   ]
 }

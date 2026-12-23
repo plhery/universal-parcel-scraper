@@ -56,6 +56,7 @@
     {"code": "-710", "wording": "Transported to the warehouse，【Return Overdue】", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The parcel goes back; the plugin labels the action returning packing."},
     {"code": "730", "wording": "Warehouse received", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "The returned parcel is signed back in at Speedaf's warehouse; the plugin labels it Return receipt."},
     {"code": "4", "wording": "【<station>】scanned for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery"},
-    {"code": "370", "wording": "【<town>】Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "import_customs_cleared"}
+    {"code": "370", "wording": "【<town>】Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "import_customs_cleared"},
+    {"code": "5", "wording": "Shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"}
   ]
 }

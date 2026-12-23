@@ -1457,6 +1457,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "shipment_info_received"
+    },
+    {
+      "code": "LastMileDelivered",
+      "wording": "Delivered, Receiver Type:【Self】.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_to_recipient"
+    },
+    {
+      "code": "LastMileDelivered",
+      "wording": "Delivered, Receiver Type:【Mail box】.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "LastMileDelivered",
+      "wording": "Delivered, Receiver Type:【Self or family】.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivered"
     }
   ]
 }
