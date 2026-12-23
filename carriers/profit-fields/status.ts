@@ -9,7 +9,7 @@ const TRANSIT = new Set(['IN_TRANSIT_TRANSFER', 'STARTED_DELIVERY', 'DELIVERED_T
 // transit-facility rows on the way.
 const REGISTERED = new Set(['shipment info confirmed', 'shipping label created', 'parcel data received', 'order submitted.']);
 const LINE_TRANSIT = new Set(['custom clearance completed', 'customs declaration completed', 'parcel is leaving airport, parcel leaving port',
-  'parcel arrives at airport, parcel arrival', 'parcel departed from the transit facility']);
+  'parcel arrives at airport, parcel arrival', 'parcel departed from the transit facility'].map(normalizeStatusWording));
 // The line's sorting centre in China, named by its town: "Parcel processed at … sorting centre.", then its departure.
 const SORTING_CENTRE = /^parcel (?:processed at|departure in) [a-z][a-z .-]{1,40} sorting cent(?:re|er)\.?$/;
 

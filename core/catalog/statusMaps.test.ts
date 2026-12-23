@@ -2610,6 +2610,20 @@ describe('declared status maps', () => {
     }
   });
 
+  it('answers a wording it says in plain words, or spells right, as its statuses.json records it', () => {
+    const lost: string[] = [];
+    for (const carrier of Object.keys(STATUS_MAPS)) {
+      const { entries } = JSON.parse(readFileSync(path.join(carriers, carrier, 'statuses.json'), 'utf8')) as
+        { entries: { code?: string; wording?: string; stage?: string; confirmedBy?: string }[] };
+      for (const { code, wording, stage, confirmedBy } of entries) {
+        if (!wording || !stage || confirmedBy !== 'live' || normalizeStatusWording(wording) === wording.trim().split(/\s+/).join(' ').toLocaleLowerCase('en-US').slice(0, 500)) continue;
+        const said = answer(carrier, code ?? null, wording);
+        if (said.kind !== 'mapped' || said.stage !== stage) lost.push(`${carrier} ${code ?? ''} ${wording}`);
+      }
+    }
+    expect(lost).toEqual([]);
+  });
+
   it("answers customs releases, a return's awaited collection, the posting country's EDI rows and J&T Mexico's rows under YunExpress", () => {
     expect(answer('skypostal', 'CAC', 'CLEARANCE AUTHORIZED BY CUSTOMS')).toEqual(mapped('in_transit'));
     expect(answer('shipentegra', null, 'Received into final destination country')).toEqual(mapped('in_transit'));

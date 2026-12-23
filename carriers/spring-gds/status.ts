@@ -111,8 +111,9 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment expected, but not yet arrived or processed at postnl', 'registered'],
   ['not yet processed by postnl', 'registered'],
   ['shipment not physically presented to postnl', 'registered'],
-  // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement.
+  // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement; then as `respelled` words it.
   ['pre-alerted shipment enriched by postnl management', 'registered'],
+  ["postnl has the shipment's data", 'registered'],
   ['shipment received by postnl', 'accepted'],
   // Observation code V50: PostNL's receipt in shorter words, after the pre-advice.
   ['received by postnl', 'accepted'],

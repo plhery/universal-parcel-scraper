@@ -677,6 +677,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^received by u\.s\. postal service from u\.s\. customs$/.test(text)) return 'in_transit';
   // InPost, before InPost or the sender's first carrier has it, then the parcel in InPost's hands.
   if (/^your parcel is on its way to inpost\. please check back for updates$/.test(text)) return 'registered';
+  // A flight's cargo between its landing and its clearance, as `respelled` words the ground handlers' scans.
+  if (/^the cargo (?:is being (?:unloaded and picked up|counted in the customs warehouse)|has been counted in the customs warehouse)$/.test(text)) return 'in_transit';
   // Correos's round in English, as ParcelsApp relays it at the clock of its "Shipment is out for delivery".
   if (/^the shipment is on its way to be delivered$/.test(text)) return 'out_for_delivery';
   // Its Polish network's receipt at a branch on the way, "The parcel has been delivered to an InPost branch, from where it will soon set off…".
@@ -1031,8 +1033,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^(?:we have|we've) received information about (?:an? |the |your )?(?:upcoming|incoming) (?:delivery|shipment|parcel|package|item) from the (?:sender|shipper)\b/.test(text)) return 'registered';
   // GLS's shipment the sender created and has not entrusted to it yet, as GLS Italy and relays word it.
   if (/\bcreated by the sender\b.*\bwaiting for it to be (?:entrusted|handed(?: over)?) to us\b/.test(text)) return 'registered';
-  // The shipment's pre-alert, its electronic notice: "Pre-alerted shipment enriched by PostNL management".
-  if (/^pre[ -]?alerted (?:shipment|parcel|package|item|consignment)\b|^(?:the |your )?(?:shipment|parcel|package|item|consignment) (?:(?:has been|was|is) )?pre[ -]?alerted$/.test(text)) return 'registered';
+  // The shipment's pre-alert, its electronic notice: "Pre-alerted shipment enriched by PostNL management", as `respelled` words that too.
+  if (/^postnl has the shipment's data$|^pre[ -]?alerted (?:shipment|parcel|package|item|consignment)\b|^(?:the |your )?(?:shipment|parcel|package|item|consignment) (?:(?:has been|was|is) )?pre[ -]?alerted$/.test(text)) return 'registered';
   // A sender's notice, "Expected from <sender>"; a day or a time after "from" is a delivery window.
   if (/^expected from (?!\d{1,2}(?:[:.h]\d{2})?\s*(?:am|pm)?\b|(?:today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b)\S/.test(text)) return 'registered';
   // Foxpost's new parcel, which the sender has not handed over yet.

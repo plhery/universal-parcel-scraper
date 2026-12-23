@@ -28,7 +28,8 @@ const FLIGHT_DATES = /^(the flight is expected to depart on )\d{1,2}\.\d{1,2}( a
 // flight departure on 01-02".
 const DEPARTURE_DATE = /^(the flight is expected to depart on )\d{1,2}\.\d{1,2}$/;
 const SCHEDULED_DEPARTURE = /^(parcel scheduled for flight departure on )\d{1,2}-\d{1,2}$/;
-const LANDING_DATE = /^(the flight has departed and is expected to |sorry, the second flight has been delayed and is expected to )\d{1,2}\.\d{1,2}( land)$/;
+// The landing day reads the same as `respelled` words it: "… is expected to land on 11.12".
+const LANDING_DATE = /^(the flight has departed and is expected to |sorry, the second flight has been delayed and is expected to )(?:\d{1,2}\.\d{1,2} land|land on \d{1,2}\.\d{1,2})$/;
 
 // On the line into the United States JRT books the flight by its month and day alone: "10/22号航班".
 const BOOKED_FLIGHT = /^\d{1,2}\/\d{1,2}(号航班)$/;
@@ -95,7 +96,7 @@ export const isJrtJtMexicoRow = isJtMexicoRow;
 /** The key a row's `normalizeStatusWording` wording is mapped under: a booked flight's day becomes an ellipsis. */
 export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).replace(FLIGHT_DAY, '$1…$2…').replace(AWAITED_FLIGHT_DAY, '$1…$2…')
   .replace(CLEARED_FLIGHT_DAY, '$1…$2…').replace(TAKE_OFF_DAY, '$1…')
-  .replace(FLIGHT_DATES, '$1…$2…').replace(DEPARTURE_DATE, '$1…').replace(SCHEDULED_DEPARTURE, '$1…').replace(LANDING_DATE, '$1…$2').replace(BOOKED_FLIGHT, '…$1').replace(ESTIMATED_DAY, '$1…')
+  .replace(FLIGHT_DATES, '$1…$2…').replace(DEPARTURE_DATE, '$1…').replace(SCHEDULED_DEPARTURE, '$1…').replace(LANDING_DATE, '$1… land').replace(BOOKED_FLIGHT, '…$1').replace(ESTIMATED_DAY, '$1…')
   .replace(PORT_FLIGHT_DAY, '货物到达口岸，预计…号航班起飞').replace(EXPECTED_FLIGHT_DAY, '$1…$2飞').replace(AIRLINE_FLIGHT_DAY, '$1…$2')
   .replace(SCHEDULED_FLIGHT, '$1…$2…').replace(LOADED_FLIGHT, '$1…月…日,$2…').replace(EXPECTED_FLIGHT, '$1…').replace(HANDED_TO_COURIER, '$1…').replace(NEW_ADDRESS, '$1…').replace(DELIVERY_WINDOW, '$1…').replace(SPANISH_FLIGHT, '$1…$2…').replace(FLIGHT_EN_ROUTE, '$1…')
   .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(ENTERED_EU, '已入欧盟，…').replace(KAZAKH_TOWN, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')

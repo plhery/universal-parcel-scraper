@@ -1295,6 +1295,8 @@ describe('classifyWording', () => {
       ['Your shipment has been received at the point of origin', 'accepted'],
       ['The shipment is on its way to be delivered', 'out_for_delivery'],
       ['The delivery of the shipment item is in progress.', 'out_for_delivery'], ['Scanned to vehicle', 'in_transit'],
+      ["PostNL has the shipment's data", 'registered'], ['The cargo is being unloaded and picked up', 'in_transit'],
+      ['The cargo has been counted in the customs warehouse', 'in_transit'],
       ['The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.', 'in_transit'],
       // JS Express's request to the recipient, and a sea line's container, whose plan is no scan.
       ['The address is insufficient. Could you please ask the recipient to contact their local phone number', 'exception'],
