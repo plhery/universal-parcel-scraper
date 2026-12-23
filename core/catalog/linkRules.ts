@@ -21,6 +21,8 @@ export interface TrackingLinkRule {
   ownNumbersOnly?: boolean;
   keepsCapabilityUrl?: boolean;
   lettersOnlyIds?: boolean;
+  postcodeParams?: string[];
+  postcodePath?: RegExp;
 }
 
 export const TRACKING_LINK_RULES: TrackingLinkRule[] = Object.entries(CARRIER_DEFINITIONS)
@@ -36,6 +38,8 @@ export const TRACKING_LINK_RULES: TrackingLinkRule[] = Object.entries(CARRIER_DE
     ownNumbersOnly: rule.ownNumbersOnly,
     keepsCapabilityUrl: rule.keepsCapabilityUrl,
     lettersOnlyIds: rule.lettersOnlyIds,
+    postcodeParams: rule.postcodeParams ? [...rule.postcodeParams] : undefined,
+    postcodePath: rule.postcodePath ? new RegExp(rule.postcodePath, 'i') : undefined,
   })));
 
 /** The compiled link rules declared by one carrier. */

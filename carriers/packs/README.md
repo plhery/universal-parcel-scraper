@@ -45,8 +45,8 @@ digits are a bare counter that many carriers print, so no rule claims them.
 
 ## Links
 
-Links to the tracker carry the number as `zendingnr` next to the postcode, so the library can
-read the number from one but has no template to build one.
+Links to the tracker carry the number as `zendingnr` next to `postcode`, so the library can
+read both from one but has no template to build one.
 
 ## Limitations
 

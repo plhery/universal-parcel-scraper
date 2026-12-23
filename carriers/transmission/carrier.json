@@ -108,7 +108,8 @@
       "domains": [
         "api.trans-mission.nl"
       ],
-      "path": "^/tt/([^/?#]+)/[^/?#]+/?$"
+      "path": "^/tt/([^/?#]+)/[^/?#]+/?$",
+      "postcodePath": "^/tt/[^/?#]+/([^/?#]+)/?$"
     }
   ],
   "detection": [

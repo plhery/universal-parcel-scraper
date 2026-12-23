@@ -51,8 +51,8 @@ for three letters and nine digits leaves the BNI prefix out.
 ## Links
 
 The tracker's pages, `/` and `/track-your-shipment` in English and French, take the number as
-`bniTrackingID` next to the postal code as `bniPostalCode`. Only the number is read from such
-links, and the library builds none.
+`bniTrackingID` next to the postal code as `bniPostalCode`. A pasted link gives both, and the
+library builds none.
 
 ## Limitations
 

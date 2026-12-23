@@ -129,8 +129,8 @@ shipment → `SchemaError`.
 - Shipment numbers are reused: an old number can return a later parcel.
 - The website echoes the shipment as a JSON number, which drops leading zeroes;
   they are put back before the identity check.
-- The postcode is part of the credential: kept out of logs, links and fixtures.
-  The tracking link carries `numeroExpedition` only.
+- The postcode is part of the credential: kept out of logs and fixtures. The
+  tracking link carries it as `codePostal` when it is known, and a pasted link gives it.
 - Pasted links are read from the French, Belgian, Dutch and international sites. The Belgian
   and Dutch trackers take `numeroExpedition` as the French one does, and the international
   tracker on `mondialrelay.com` takes the shipment as `exp`.

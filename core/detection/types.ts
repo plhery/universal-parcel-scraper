@@ -38,6 +38,11 @@ export interface CarrierDetection {
 export interface TrackingInputMatch extends CarrierDetection {
   trackingNumber: string;
   trackingUrl?: string;
+  /**
+   * The delivery postcode the named carrier's own link holds beside the number, in capitals. Private like the number:
+   * it opens the parcel. Never read from a text, or from a link whose rule doesn't say where the postcode stands.
+   */
+  postcode?: string;
   source: 'number' | 'link' | 'text' | 'none';
 }
 

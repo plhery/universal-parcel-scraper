@@ -54,7 +54,7 @@ sixteen-digit numbers. Sixteen digits are shared by several carriers, so no rule
 
 The form opens `ids-logistik.de/de/sendungsverfolgung` with `trackingNumber` and the
 recipient's postcode as `zipCode`; the page shows nothing without the postcode, so no address
-opens one parcel from the number alone. Only the number is read from such links.
+opens one parcel from the number alone. A pasted link gives both.
 
 ## Limitations
 

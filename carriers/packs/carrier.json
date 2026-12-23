@@ -94,6 +94,9 @@
       "pathPattern": "^/(?:track-trace|tracktrace)/?$",
       "params": [
         "zendingnr"
+      ],
+      "postcodeParams": [
+        "postcode"
       ]
     }
   ],

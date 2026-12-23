@@ -73,7 +73,7 @@ numbers start with Relay's prefix, so `relaytech-1` claims them. The sample and 
 
 The tracking app opens one parcel at `track.relaytech.co/orders/{ID}` and asks for the postcode
 before it shows anything. Relay's own form adds the postcode as `pcv`, and so does the catalog link
-of a parcel whose postcode is known.
+of a parcel whose postcode is known. A pasted link gives it with the number.
 
 ## Testing
 

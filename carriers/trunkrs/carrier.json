@@ -96,7 +96,8 @@
       "domains": [
         "parcel.trunkrs.nl"
       ],
-      "path": "^/(?!barcode/)([A-Za-z0-9]{5,40})/[^/?#]+/?$"
+      "path": "^/(?!barcode/)([A-Za-z0-9]{5,40})/[^/?#]+/?$",
+      "postcodePath": "^/(?!barcode/)[A-Za-z0-9]{5,40}/([^/?#]+)/?$"
     },
     {
       "domains": [

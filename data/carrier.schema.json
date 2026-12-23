@@ -463,6 +463,20 @@
           "description": "The link vouches for an id of six to forty letters alone, which a number otherwise reads only with a digit or a carrier's rule claiming it.",
           "type": "boolean"
         },
+        "postcodeParams": {
+          "description": "Query parameters that hold the delivery postcode beside the number, as the carrier's own page writes them.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "postcodePath": {
+          "description": "A regular expression whose first group is the delivery postcode in the path.",
+          "type": "string",
+          "minLength": 1
+        },
         "detectFromNumber": {
           "type": "boolean"
         },

@@ -46,8 +46,7 @@ stay unclaimed.
 ## Links
 
 The tracker opens a shipment at `api.trans-mission.nl/tt/{number}/{postcode}`, an address that
-holds the recipient's postcode. Only the number is read from such links, and the library builds
-none.
+holds the recipient's postcode. A pasted link gives both, and the library builds none.
 
 ## Limitations
 

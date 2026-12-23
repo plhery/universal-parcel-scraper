@@ -88,6 +88,9 @@
       "pathPattern": "^/tracking/?$",
       "params": [
         "upi"
+      ],
+      "postcodeParams": [
+        "postcode"
       ]
     },
     {
@@ -97,6 +100,9 @@
       "pathPattern": "^/tracking/?$",
       "params": [
         "upi"
+      ],
+      "postcodeParams": [
+        "postcode"
       ]
     },
     {

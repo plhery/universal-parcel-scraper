@@ -110,6 +110,9 @@
         "numero",
         "trackingNumber",
         "exp"
+      ],
+      "postcodeParams": [
+        "codePostal"
       ]
     }
   ],

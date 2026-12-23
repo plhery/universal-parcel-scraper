@@ -110,6 +110,9 @@
       "pathPattern": "^/track\\.php$",
       "params": [
         "c"
+      ],
+      "postcodeParams": [
+        "code"
       ]
     }
   ],

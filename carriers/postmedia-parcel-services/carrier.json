@@ -90,6 +90,9 @@
       "pathPattern": "^/(?:fr/?)?(?:track-your-shipment/?)?$",
       "params": [
         "bniTrackingID"
+      ],
+      "postcodeParams": [
+        "bniPostalCode"
       ]
     }
   ],

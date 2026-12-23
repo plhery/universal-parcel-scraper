@@ -100,7 +100,10 @@
       "domains": [
         "track.relaytech.co"
       ],
-      "path": "^/orders/([^/?#]+)(?:/enter-pcv)?/?$"
+      "path": "^/orders/([^/?#]+)(?:/enter-pcv)?/?$",
+      "postcodeParams": [
+        "pcv"
+      ]
     }
   ],
   "detection": [

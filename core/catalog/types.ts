@@ -173,6 +173,10 @@ export interface RawTrackingLinkRule {
    * a number otherwise reads only with a digit or a carrier's rule claiming it.
    */
   lettersOnlyIds?: boolean;
+  /** Query parameters that hold the delivery postcode beside the number, as the carrier's own page writes them. */
+  postcodeParams?: readonly string[];
+  /** Capture the delivery postcode from the path. */
+  postcodePath?: string;
 }
 
 /** Why a carrier has no live official page: its site no longer answers, or no site of its own is known. */

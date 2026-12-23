@@ -55,7 +55,7 @@ or the chosen carrier names Trunkrs. The samples and their sources are in [`numb
 
 Notifications link to `parcel.trunkrs.nl/{number}/{postcode}`, which opens the parcel, and the catalog
 links there when the postcode is known. `parcel.trunkrs.nl/barcode/{number}` opens the form with the number
-filled in. Only the number is read from a pasted link.
+filled in. A pasted link gives the number, and the postcode when it holds one.
 
 ## Testing
 

@@ -86,6 +86,9 @@
       "pathPattern": "^/de/sendungsverfolgung/?$",
       "params": [
         "trackingNumber"
+      ],
+      "postcodeParams": [
+        "zipCode"
       ]
     }
   ],

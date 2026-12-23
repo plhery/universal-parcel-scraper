@@ -67,9 +67,10 @@ no ArrowXL rule claims it. The samples and their sources are in [`numbers.json`]
 ## Links
 
 The tracking form sends the reference as `upi` to `askaxl.co.uk/tracking`, but the tracker
-shows a delivery only with the postcode, so no address opens one parcel. Archived lookups put
+shows a delivery only with the postcode, so no address opens one parcel from the reference alone. The form adds
+the postcode as `postcode`, which a pasted link gives with the reference. Archived lookups put
 the reference in `upi` on `askaxl.co.uk/tracking` and on the former `arrowxl.co.uk/tracking`,
-or in the first path segment after `askaxl.co.uk/trk/`; only the reference is read from them.
+or in the first path segment after `askaxl.co.uk/trk/`.
 
 ## Testing
 

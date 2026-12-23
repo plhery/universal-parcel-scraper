@@ -10,6 +10,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
+import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../catalog/postcode.js';
 import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText, numberBesideName, recognizedNumberInScan, type CandidateScan } from './candidates.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
@@ -110,6 +111,21 @@ export function numberFromRule(url: URL, rule: TrackingLinkRule): string | undef
   const candidate = cleanLinkTrackingNumber(fromQuery ?? fromBareQuery ?? fromPath ?? fromFragment ?? '', rule.carrier);
   // A link that vouches for an id of letters alone reads one no carrier's rule claims.
   return validTrackingNumber(candidate) || (rule.lettersOnlyIds && LETTERS_ONLY_ID.test(candidate)) ? candidate : undefined;
+}
+
+/** The delivery postcode a link holds where its rule says, in capitals; none for a value that is no postcode. */
+export function postcodeFromRule(url: URL, rule: TrackingLinkRule): string | undefined {
+  let value = rule.postcodeParams ? queryParam(url, rule.postcodeParams) : undefined;
+  if (value === undefined) {
+    const inPath = rule.postcodePath?.exec(url.pathname)?.[1];
+    try {
+      value = inPath && decodeURIComponent(inPath);
+    } catch {
+      return undefined;
+    }
+  }
+  const postcode = deliveryPostcodeText(value ?? '');
+  return DELIVERY_POSTCODE.test(postcode) ? postcode : undefined;
 }
 
 /** The rule's link covers the host of the carrier's own tracking page. */
@@ -300,6 +316,7 @@ function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): Tracking
         const carrier = detected.confidence === 'high' && coversTrackingPage(rule, detected.carrier)
           ? detected.carrier
           : rule.carrier;
+        const postcode = carrier === rule.carrier ? postcodeFromRule(url, rule) : undefined;
         return {
           trackingNumber,
           carrier,
@@ -307,6 +324,7 @@ function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): Tracking
           candidates: [carrier],
           preferred: [],
           trackingUrl: rule.keepsCapabilityUrl ? trackingUrl : undefined,
+          ...(postcode ? { postcode } : {}),
           source: 'link',
         };
       }

@@ -129,7 +129,8 @@
         "mygls.gls-spain.es",
         "mygls.gls-portugal.pt"
       ],
-      "path": "^/e/([A-Za-z0-9]{5,40})/[^/?#]+(?:/[a-z]{2})?/?$"
+      "path": "^/e/([A-Za-z0-9]{5,40})/[^/?#]+(?:/[a-z]{2})?/?$",
+      "postcodePath": "^/e/[A-Za-z0-9]{5,40}/([^/?#]+)(?:/[a-z]{2})?/?$"
     },
     {
       "domains": [

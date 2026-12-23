@@ -108,6 +108,11 @@ number a carrier prints. Clients need not show it. A number of an Amazon token's
 with a letter among its digits, is refused the same way when no catalog carrier is named for it,
 since an integration may pass on the number `parseTrackingInput` read from the link alone.
 
+Some carriers' links hold the delivery postcode beside the number, and the carrier asks for both. The link rule
+says where it stands (`postcodeParams`, `postcodePath`), and `parseTrackingInput` gives it as `postcode`, so nobody
+types what they pasted. A text's other digits are never read as one. The postcode opens the parcel, so it is as
+private as the number.
+
 A phone number typed as a tracking number is read with the reader's country:
 `isPhoneNumber(number, country)` holds a mobile number written as it is dialled there, such as
 Paraguay's 0 and nine digits from an operator's range. Only formats no carrier serving that
