@@ -66,11 +66,11 @@ describe('CJ Packet HTTP adapter', () => {
       ['2026-05-05T21:03:17+08:00', 'in_transit', null],
       ['2026-05-05T21:03:16+08:00', 'in_transit', null],
       ['2026-05-02T16:30:05+08:00', 'registered', null],
-      // CJ's own line has no timestamp: its wall clock stays.
-      ['2026-05-02T08:30:06', 'registered', null],
+      // CJ's own line has no timestamp: its clock is UTC's.
+      ['2026-05-02T08:30:06Z', 'registered', null],
     ]);
     expect(result.events!.at(-1)).toMatchObject({ stage_source: 'carrier_map' });
-    expect(result.events!.at(-1)).not.toHaveProperty('time');
+    expect(result.events!.at(-1)).not.toHaveProperty('local_time');
     expect(result.events!.slice(0, 3).map((event) => event.description))
       .toEqual(['Package delivered, signed by Sample Person', 'Out for delivery', 'Arrived at local delivery center']);
     expect(result.signed_by).toBe('Sample Person');
@@ -94,7 +94,8 @@ describe('CJ Packet HTTP adapter', () => {
       // The courier's notice is later than the pickup, but the page lists it by its wall clock.
       ['2026-09-18T12:44:15+02:00', 'Pendiente de recepción en CTT Express', 'registered'],
       ['2026-09-14T17:08:20+08:00', 'Electronic notification of order creation received.', 'registered'],
-      ['2026-09-14T09:08:22', 'Label created. Warehouse is processing this order. Please wait in patience.', 'registered'],
+      // CJ's own line has no timestamp: its digits are UTC's, two seconds after the order's notice.
+      ['2026-09-14T09:08:22Z', 'Label created. Warehouse is processing this order. Please wait in patience.', 'registered'],
     ]);
     expect(result.events![5]).toMatchObject({ location: 'CHINA, SAMPLE TRANSIT CENTER' });
   });

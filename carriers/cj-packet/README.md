@@ -29,8 +29,9 @@ Tracked through the lookup its tracking page makes.
 - Each scan's `eventTime` is the scanning site's wall clock. The forwarder's and the courier's
   scans usually also carry `eventTimestamp`, the same moment in epoch milliseconds, which the
   page shows in the viewer's zone. Their difference is the site's offset, so those scans are
-  returned at it. CJ's own label line and some forwarders' scans have no timestamp and keep
-  their wall clocks; the label line's clock reads eight hours behind China's.
+  returned at it. Some forwarders' scans have no timestamp and keep their wall clocks. CJ's own
+  label line has none either: its digits are UTC's, eight hours behind the forwarder's receipt of
+  the same order's data, and it is returned on UTC.
 - The page lists scans by wall clock, so a scan at a European offset can sit below a Chinese one
   it followed. The reply's order stands.
 - Scans carry wording only, CJ's own and the forwarder's and courier's as they word them, in

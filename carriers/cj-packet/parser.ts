@@ -41,6 +41,10 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   return clean(value, maxLength);
 }
 
+// The line CJ writes itself when the label is made, without a timestamp, by a clock on UTC: the forwarder's receipt of
+// the order's data at the same second stands eight hours later on China's.
+const LABEL_LINE = /^label created\. warehouse is processing this order\b/i;
+
 /** A scan's wording as the tracker writes it, with the courier's contact and phone, and without e-mail addresses. */
 export function cjPacketWording(activity: string): string {
   return clean(activity.replace(EMAIL, ' ').replace(/\s+([,，;；.。])/g, '$1'))
@@ -80,7 +84,8 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const description = cjPacketWording(place ? activity.slice(place[0].length) : activity);
   const staged = cjPacketStage(description);
   const signatory = staged?.stage === 'delivered' ? clean(RECEIVER.exec(cjPacketStageWording(description))?.[1], 120) : '';
-  const clock = scanClock(row);
+  const stated = scanClock(row);
+  const clock = 'local_time' in stated && LABEL_LINE.test(description) ? { time: `${stated.local_time}Z` } : stated;
   // A line left empty says nothing to keep.
   if (!description) return null;
   const location = text(row, 'location', 200) || clean(place?.[1], 120);
