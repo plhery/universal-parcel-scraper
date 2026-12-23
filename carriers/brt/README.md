@@ -145,7 +145,8 @@ consumers no copy has its clock; a date that is no calendar day remains
 provider text. BRT lists a delivery round from the day before, dated by the
 round's day: a scan dated by a day that has not begun on any clock its place
 may keep is held back from the scans and named as a planned step
-(`planned_events`) until that day. BRT dates its collection and departure
+(`planned_events`) until that day, and from then on it is the newest scan, also when the page
+lists it under the evening before's. BRT dates its collection and departure
 scans, COLLECTED (RITIRATA) and DEPARTED (PARTITA), on the hour that ends the
 depot's round, 12:00 or 18:00 for a collection, and can enter them hours
 before. A scan dated more than five minutes after the lookup is held back until

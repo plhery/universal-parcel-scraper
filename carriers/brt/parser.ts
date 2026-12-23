@@ -385,8 +385,13 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   const listed = read.filter((scan) => !scan.coming);
   const upcoming = plannedEvents(read.filter((scan) => scan.coming).map((scan) => plannedEvent(scan.event)));
   if (!listed.length) throw new NoHistoryError('BRT', 'BRT lists only a delivery round still to come', { reason: 'listed', plannedEvents: upcoming });
+  // Source order also carries undated scans and clocks of several zones, so scans are not sorted. Only a round dated by its
+  // day and listed under the scans of the days before, the evening's departure for instance, comes first.
+  const round = listed.findIndex(({ event }) => event.local_time?.length === 10);
+  if (round > 0 && listed.slice(0, round).every(({ event }) => event.time && dayOf(event.time) < listed[round]!.event.local_time!)) {
+    listed.unshift(...listed.splice(round, 1));
+  }
   const events = listed.map((scan) => scan.event);
-  // Source order also carries undated scans and clocks of several zones, so scans are never sorted.
   const latest = events[0]!;
   // A claim filed on a shipment that reached its end, or goes back, leaves it so: the scan before decides.
   const claims = events.findIndex((event) => !isBrtClaim(String(event.provider_status)));

@@ -280,6 +280,16 @@ describe('BRT direct tracking', () => {
     const due = parseBrt(page, SHIPMENT, undefined, Date.parse('2026-09-02T22:00:00Z'));
     expect(due).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'FOR DELIVERY', last_update: null, last_update_local: '2026-09-03' });
     expect(due.planned_events).toBeUndefined();
+    // Listed under the scan of the evening before, the round of a later day is still the newest; one of that same day is not.
+    const under = (day: string) => changed(page, $ => {
+      const rows = $('.table_stato_dati').first().find('tr');
+      rows.eq(1).children('td').first().text(day);
+      rows.eq(1).insertAfter(rows.eq(2));
+    });
+    expect(parseBrt(under('03.09.2026'), SHIPMENT, undefined, Date.parse('2026-09-03T08:00:00Z')))
+      .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'FOR DELIVERY', last_update_local: '2026-09-03' });
+    expect(parseBrt(under('02.09.2026'), SHIPMENT, undefined, Date.parse('2026-09-03T08:00:00Z')))
+      .toMatchObject({ current_stage: 'in_transit', last_status_text: 'ARRIVED AT DEPOT' });
     // A page listing nothing else is a shipment BRT knows without a scan yet, with its round planned.
     const alone = changed(page, $ => $('.table_stato_dati').first().find('tr').slice(2).remove());
     expect(() => parseBrt(alone, SHIPMENT, undefined, Date.parse('2026-09-02T21:59:00Z'))).toThrowError(expect.objectContaining({ reason: 'listed',
