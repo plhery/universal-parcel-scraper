@@ -46,18 +46,23 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 const LEG = /\s*\((?:otb|inb|domestic)\)$/;
 const NOTE = /^([^(]+?(?:\s*\((?:otb|inb|domestic)\))?)\s*\(.+\)$/;
 
-/** The stage the map gives Cyprus Post's wording, if it knows it. */
+// The measure an office notes beside an item it did not deliver: the item waits there for its addressee.
+const TO_COLLECT = /\baddressee advised to pick up the item\b/;
+
+/** The stage the map gives Cyprus Post's wording, with the note after it, if it knows it. */
 export function cyprusPostScanStage(wording: string): Stage | undefined {
   const name = normalizeStatusWording(wording);
-  return STAGES.get(name.replace(LEG, '')) ?? STAGES.get(name.replace(NOTE, '$1').replace(LEG, ''));
+  const stage = STAGES.get(name.replace(LEG, '')) ?? STAGES.get(name.replace(NOTE, '$1').replace(LEG, ''));
+  return stage === 'failed_attempt' && TO_COLLECT.test(name) ? 'ready_for_pickup' : stage;
 }
 
 /**
- * A scan's stage from the map, else from the shared wording rules. Wording
- * neither knows stays without a stage, so it remains visible for review.
+ * A scan's stage from the map, which reads its wording with the note, else from
+ * the shared wording rules, which read the wording alone. Wording neither knows
+ * stays without a stage, so it remains visible for review.
  */
-export function cyprusPostStage(wording: string): ClassifiedWording | null {
-  const mapped = cyprusPostScanStage(wording);
+export function cyprusPostStage(wording: string, noted = wording): ClassifiedWording | null {
+  const mapped = cyprusPostScanStage(noted) ?? cyprusPostScanStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;

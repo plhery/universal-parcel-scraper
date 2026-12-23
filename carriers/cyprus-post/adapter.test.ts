@@ -114,6 +114,18 @@ describe('Cyprus Post tracking adapter', () => {
     expect(undelivered(noted('-'))).toBe('Item not delivered/ Pending delivery');
   });
 
+  it('reads an item its office tells the addressee to collect as waiting there, and a delivery nobody signed without a signer', () => {
+    const noted = (note: string) => page('collected').replaceAll(/-\s*Scheduled for further action or processing on next working day/g, note);
+    const advised = 'No home delivery: registered/insured/COD taxes<br>Addressee advised to pick up the item';
+    const at = (html: string) => parseCyprusPost(html, KNOWN).events!.find(event => event.description!.startsWith('Item not delivered'))!;
+    expect(at(noted(advised))).toMatchObject({ stage: 'ready_for_pickup', stage_source: 'carrier_map',
+      description: 'Item not delivered/ Pending delivery (No home delivery: registered/insured/COD taxes; Addressee advised to pick up the item)' });
+    expect(statusMap.stage(null, 'Receive item at location (Inb) (Addressee advised to pick up the item)')).toBe('in_transit');
+    const unsigned = parseCyprusPost(page('collected').replace('EXAMPLE SIGNER', 'No signature needed'), KNOWN);
+    expect(unsigned).toMatchObject({ status: 'delivered', last_status_text: 'Deliver item (Inb) (No signature needed)' });
+    expect(unsigned).not.toHaveProperty('signed_by');
+  });
+
   it('names the office an item waits at, and no point for an item delivered at the door', () => {
     const delivery = /\s*<tr>\s*<td>9\/10\/2026 09:39<\/td>[\s\S]*?<\/tr>/;
     const waiting = parseCyprusPost(page('collected').replace(delivery, ''), KNOWN);

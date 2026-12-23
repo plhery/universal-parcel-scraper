@@ -60,8 +60,9 @@ A Cypriot office comes with its postcode and, after it or a dash, its street or 
 is the office, that street or district, the country and the postcode. A facility abroad is a name,
 an office number or a postcode, kept as written before its country. The next office is a plan, not
 a scan, and is not read. The extra information names who signed for a delivered item
-(`signed_by`), and says why an item was not delivered and what comes next, which follows the
-scan's words in brackets. The pickup point is the office named by the scan that made the item
+(`signed_by`), unless it says that no signature was needed, and says why an item was not delivered
+and what comes next, which follows the scan's words in brackets. An undelivered item whose addressee
+is advised to pick it up waits at that office. The pickup point is the office named by the scan that made the item
 ready for collection, with its street or district and postcode, while it waits there or once it
 was collected there. The item's category is not read.
 

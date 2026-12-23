@@ -124,6 +124,8 @@ function facilityOf(place: string, cyprus: boolean): Facility {
 
 /** An office's line in the extra information: "- Scheduled for …", "Reason: …" or "Measure: …". Another line is a name. */
 const NOTE = /^(?:-\s|[A-Z][A-Za-z ]{1,30}:\s)/;
+/** What a delivery says in place of a name when nobody had to sign. */
+const UNSIGNED = /^no signature needed$/i;
 
 /**
  * When the scan happened: its wall clock ("6/10/2026 13:12"), which carries no
@@ -170,7 +172,7 @@ function scanOf(cells: readonly string[]): Scan {
   // A dash alone stands for a reason or a measure the office left out.
   const lines = (cells[5] ?? '').split('\n').map(line => clean(line, 160)).filter(line => /[\p{L}\d]/u.test(line));
   // A delivery names who signed for the item; every other line says why and what comes next.
-  const signer = cyprusPostStage(description)?.stage === 'delivered' ? lines.find(line => !NOTE.test(line) && /\p{L}/u.test(line)) ?? '' : '';
+  const signer = cyprusPostStage(description)?.stage === 'delivered' ? lines.find(line => !NOTE.test(line) && !UNSIGNED.test(line) && /\p{L}/u.test(line)) ?? '' : '';
   const note = lines.filter(line => line !== signer).map(line => line.replace(/^-\s+/, '')).join('; ');
   return {
     event: { ...clockOf(clean(cells[0], 40), zone), description: note ? `${description} (${note})` : description, ...(location ? { location } : {}) },
@@ -241,7 +243,7 @@ export function parseCyprusPost(html: string, rawNumber: string): CarrierResult 
     scans.push(scan);
   });
   for (const { event, facility, wording } of scans) {
-    const classified = cyprusPostStage(wording);
+    const classified = cyprusPostStage(wording, event.description);
     if (!classified) continue;
     const handedOver = classified.stage === 'accepted' && OFFICE_OF_EXCHANGE.test(facility);
     Object.assign(event, { stage: handedOver ? 'in_transit' : classified.stage, stage_source: classified.source });
