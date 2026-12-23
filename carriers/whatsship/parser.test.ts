@@ -243,6 +243,17 @@ describe('WhatsShip public order-reference parser', () => {
     }
   });
 
+  it('reads an offset written behind the clock in bare hours', () => {
+    const raw = (ProcessDate: string, ProcessContent: string) => ({ ProcessDate, ProcessContent, TrackingStatus: 20, ProcessLocation: 'Synthetic Hub' });
+    const result = parseWhatsShip(reply([raw('2026-01-10 01:27:00 8', 'Shipment information received'),
+      raw('2026-01-12 06:30:00 11', 'Arrived at airport'), raw('2026-01-12 07:30:00 -5', 'Delivered')]), NUMBER);
+    expect(result.events!.map(event => [event.time, event.location])).toEqual([['2026-01-12T07:30:00-05:00', undefined],
+      ['2026-01-12T06:30:00+11:00', 'Synthetic Hub'], ['2026-01-10T01:27:00+08:00', 'Synthetic Hub']]);
+    for (const ProcessDate of ['2026-01-10 09:00:00 15', '2026-01-10 09:00:00 800', '2026-01-10 09:00:00 x']) {
+      expect(() => parseWhatsShip(reply([scan({ ProcessDate })]), NUMBER), ProcessDate).toThrow(SchemaError);
+    }
+  });
+
   it('uses comparable source order for a mixed local and explicit-offset feed', () => {
     const result = parseWhatsShip(reply([
       scan(),
@@ -282,6 +293,8 @@ describe('WhatsShip public order-reference parser', () => {
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt')).toBeUndefined();
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt scheduled')).toBeUndefined();
     expect(whatsShipStatus('DELIVERED', 'Your shipment has been delivered successfully')).toEqual({ status: 'delivered', stage: 'delivered' });
+    expect(whatsShipStatus('DELIVERED', 'The package has been Arrived at the mailbox.')).toEqual({ status: 'delivered', stage: 'delivered' });
+    expect(whatsShipStatus('AWAITING_PICKUP', 'Prepared for Self-collecting by Consignee')).toEqual({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
     expect(whatsShipStatus('DELIVERED', 'Your shipment has been delivered to local carrier')).toBeUndefined();
     expect(whatsShipStatus('DELIVERED', 'Delivered to local carrier')).toBeUndefined();
     expect(whatsShipStatus('DELIVERED', 'Not delivered')).toBeUndefined();
@@ -308,7 +321,23 @@ describe('WhatsShip public order-reference parser', () => {
     expect(() => parseWhatsShip(reply([scan({ ProcessDate: undefined })]), NUMBER)).toThrow(SchemaError);
   });
 
-  it('projects no proof URLs, contacts, parties, aliases or partner routing', () => {
+  it('names the last mile by its number and the name beside it, or by the number alone', () => {
+    const next = (fields: Record<string, unknown>) => {
+      const data = reply(); Object.assign(data.Item, { TrackingNumber: '' }, fields);
+      const { delivery_carrier: carrier, delivery_tracking_number: number } = parseWhatsShip(data, NUMBER);
+      return [carrier, number];
+    };
+    const gofo = `GFUS0${'1'.repeat(13)}`; const swiftx = `SWX${'4'.repeat(18)}`; const usps = `94${'0'.repeat(19)}9`;
+    expect(next({ TrackingNumber: gofo, ProviderName: 'GOFO Express', CarrierName: 'GOFO Express' })).toEqual(['gofo', gofo]);
+    expect(next({ TrackingNumber: swiftx, ProviderName: 'US SWIFTX' })).toEqual(['swiftx', swiftx]);
+    // A line that ships under USPS's label, its barcode with the ZIP code in front.
+    expect(next({ TrackingNumber: `42090210${usps}`, ProviderName: 'SFYD Express' })).toEqual(['usps', usps]);
+    // A shape several carriers share, under a name that says no country.
+    expect(next({ TrackingNumber: '12345678901', ProviderName: 'gls' })).toEqual([undefined, '12345678901']);
+    for (const TrackingNumber of ['', null, NUMBER, 'pending', 42]) expect(next({ TrackingNumber, ProviderName: 'GOFO Express' }), String(TrackingNumber)).toEqual([undefined, undefined]);
+  });
+
+  it('projects no proof URLs, contacts, parties or aliases', () => {
     const data = reply([scan({ TrackNodeCode: 'DELIVERED', ProcessContent: 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 555 010-1234 or help@example.invalid',
       POD: 'https://example.invalid/private-proof', RecipientName: 'Synthetic Recipient', ProcessLocation: 'Private street address' })]);
     Object.assign(data.Item, { POD: 'https://example.invalid/proof', PODs: ['https://example.invalid/proof-two'],
@@ -319,8 +348,8 @@ describe('WhatsShip public order-reference parser', () => {
     expect(result.events![0]!.description).toBe('Delivered, Door/Yard.');
     const serialized = JSON.stringify(result);
     for (const privateText of ['example.invalid', '555', 'Synthetic Recipient', 'Synthetic Sender', 'Private street', 'private-account',
-      data.Item.TrackingNumber, data.Item.WayBillNumber, data.Item.PackageNumber, NUMBER]) expect(serialized).not.toContain(privateText);
-    for (const field of ['delivery_carrier', 'delivery_tracking_number', 'canonical_tracking_number', 'international_tracking_number',
+      data.Item.WayBillNumber, data.Item.PackageNumber, NUMBER]) expect(serialized).not.toContain(privateText);
+    for (const field of ['canonical_tracking_number', 'international_tracking_number',
       'signed_by', 'receiver_name', 'receiver_address', 'sender_name']) expect(result).not.toHaveProperty(field);
   });
 

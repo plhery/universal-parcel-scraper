@@ -1,4 +1,7 @@
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
+import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { isWhatsShipReference } from '../../core/detection/whatsShip.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -52,6 +55,9 @@ function scanStatus(code: string, description: string): (ClassifiedStatus & { so
   return stage && { stage, status: languageStageStatus(stage), source: 'wording:language' };
 }
 
+/** Stages whose scan is made at or near the recipient's door; a scan with no stage is treated as one. */
+const AT_THE_DOOR: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
+
 interface Scan {
   event: CarrierEvent;
   at: number;
@@ -61,7 +67,9 @@ interface Scan {
 
 function scan(row: Record<string, unknown>, index: number): Scan {
   // A partner feed's clock can come with a space between the day and the time ("2026-01-10 09:00:00").
-  const raw = text(row, 'ProcessDate', 64, true).replace(' ', 'T');
+  // Another writes its offset from UTC behind the clock, in bare hours ("2026-01-10 09:00:00 8", "… 11" in Australia).
+  const raw = text(row, 'ProcessDate', 64, true).replace(' ', 'T')
+    .replace(/ ([+-]?)(\d{1,2})$/, (_, sign: string, hours: string) => `${sign || '+'}${hours.padStart(2, '0')}:00`);
   const parts = CLOCK.exec(raw);
   if (!parts || !calendarDay(Number(parts[1]), Number(parts[2]), Number(parts[3]))) {
     throw new SchemaError(PROVIDER, 'WhatsShip returned an invalid scan clock');
@@ -80,7 +88,9 @@ function scan(row: Record<string, unknown>, index: number): Scan {
   const description = text(row, 'ProcessContent', 2_000, true).replace(SUPPORT, '').trim().slice(0, 500);
   if (!description) throw new SchemaError(PROVIDER, 'WhatsShip returned a scan without milestone wording');
   const current = scanStatus(code, description);
-  const location = [...new Set(['ProcessCity', 'ProcessProvince', 'ProcessCountry'].map(key => text(row, key, 120)).filter(Boolean))].join(', ');
+  const place = [...new Set(['ProcessCity', 'ProcessProvince', 'ProcessCountry'].map(key => text(row, key, 120)).filter(Boolean))].join(', ');
+  // The relayed feeds name a scan's place in one field; on a delivery it can be the recipient's address.
+  const location = place || (typeof row.ProcessLocation !== 'string' || AT_THE_DOOR.has(current?.stage ?? 'delivered') ? '' : clean(row.ProcessLocation, 120));
   return {
     event: { ...(parsed ? { time: parsed.iso } : { local_time: raw }), description, ...(code ? { provider_code: code } : {}),
       ...(location ? { location } : {}), ...(current ? { stage: current.stage, stage_source: current.source } : {}) },
@@ -162,6 +172,22 @@ function readLateArrivals(scans: Scan[]): Scan[] {
   return scans;
 }
 
+/**
+ * The carrier of the last mile and its number, from the record's `TrackingNumber` and the name beside it. The name
+ * counts when that carrier's rules offer the number; WhatsShip also writes names no catalog holds ("US SWIFTX"), or a
+ * line that ships under another's label, and there the number names its carrier when one carrier's rules claim it.
+ */
+function lastMile(item: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const raw = typeof item.TrackingNumber === 'string' && item.TrackingNumber.length <= 64 ? normalizeTrackingNumber(item.TrackingNumber) : '';
+  const reference = USPS_ROUTING_BARCODE.test(raw) ? uspsPackageIdentifier(raw) ?? '' : raw;
+  if (!/^[A-Z0-9]{8,40}$/.test(reference) || !/\d/.test(reference) || reference === number) return {};
+  const match = detectCarrierMatch(reference);
+  const named = [item.LastMileCarrierName, item.ProviderName, item.CarrierName].map((name) => (typeof name === 'string' ? carrierIdFromPartner(clean(name, 80)) : undefined))
+    .find((carrier) => carrier && (match.candidates as string[]).includes(carrier));
+  const carrier = named ?? (match.confidence === 'high' ? match.carrier : undefined);
+  return { ...(carrier && carrier !== 'whatsship' ? { delivery_carrier: carrier } : {}), delivery_tracking_number: reference };
+}
+
 /** The official guest read binds WhatsShip's order reference, not a partner's alias. */
 export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeWhatsShipNumber(rawNumber);
@@ -200,6 +226,6 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     ...(latest.provider_code ? { provider_code: latest.provider_code } : {}), last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: null, ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(destination ? { destination_country: destination } : {}),
+    ...(destination ? { destination_country: destination } : {}), ...lastMile(item, number),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS) };
 }

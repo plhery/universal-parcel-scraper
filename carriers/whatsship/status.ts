@@ -32,6 +32,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // The delivering post taking the parcel over from the line, days after the flight, and its round that failed.
   ['CARRIER_PICKUP', 'in_transit'],
   ['DELIVERY_FAILURE', 'failed_attempt'],
+  // The parcel waiting at a pickup point for the recipient.
+  ['AWAITING_PICKUP', 'ready_for_pickup'],
 ]);
 
 // Rows under the catch-all code OTHER, by their wording: the sender's dispatch to the origin facility and its booking,
@@ -179,7 +181,8 @@ export function whatsShipStage(code: string | null, wording: string): Stage | un
     return undefined;
   }
   if (code === 'DELIVERED') {
-    return /^(?:delivered(?:[,.]|$)|your (?:shipment|parcel|package) has been delivered(?: successfully)?[.!]?$)/i.test(text) ? 'delivered' : undefined;
+    // One last mile words its delivery by the mailbox.
+    return /^(?:delivered(?:[,.]|$)|your (?:shipment|parcel|package) has been delivered(?: successfully)?[.!]?$|the package has been arrived at the mailbox\.?$)/i.test(text) ? 'delivered' : undefined;
   }
   return STAGES.get(code);
 }
