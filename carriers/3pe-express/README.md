@@ -36,8 +36,8 @@ separate English fields; those come from the tracking page's script.
   [statuses.json](statuses.json) and then the shared wording rules, because the last mile's rounds
   can come under the code of a movement; the code stages a wording neither knows, such as an agent's
   remark in Chinese. UPS's scans in Chinese are shown in the English other parcels have for them.
-- "Loaded on Delivery Vehicle" is a movement: GOFO writes it for a truck between two facilities, and
-  the round has a row of its own.
+- The code `LD` covers two steps: UPS's "Loaded on Delivery Vehicle" is the round, GOFO's "Loaded on
+  Vehicle" a truck between two facilities.
 - The row names the last mile and its number. The result names them when the catalog knows the
   carrier and the number fits one of its formats. A brand with several networks, as GOFO, is the
   network the number belongs to. Many rows name the 1ST group's line or an agent instead of the last

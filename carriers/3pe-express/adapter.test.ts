@@ -54,8 +54,10 @@ describe('3PE Express', () => {
     };
     expect(stage('OK', '已递送')).toEqual(['delivered', 'OK', 'Delivered', '已递送']);
     expect(stage('OT', '准备今天递送')).toEqual(['out_for_delivery', 'OT', 'Out For Delivery Today', '准备今天递送']);
-    // A truck between two facilities is loaded under the words of a van.
-    expect(stage('LD', 'Loaded on Delivery Vehicle')).toEqual(['in_transit', 'LD', 'Loaded on Delivery Vehicle', undefined]);
+    // UPS loads the van of the round, GOFO a truck between two facilities, under one code.
+    expect(stage('LD', 'Loaded on Delivery Vehicle')).toEqual(['out_for_delivery', 'LD', 'Loaded on Delivery Vehicle', undefined]);
+    expect(stage('LD', '已装上递送车辆')).toEqual(['out_for_delivery', 'LD', 'Loaded on Delivery Vehicle', '已装上递送车辆']);
+    expect(stage('LD', 'Loaded on Vehicle')).toEqual(['in_transit', 'LD', 'Loaded on Vehicle', undefined]);
     // An agent's remark, "at the destination, the airline is still sorting the cargo".
     expect(stage('AD', '已抵达目的地，等待航司理好货物')).toEqual(['in_transit', 'AD', '已抵达目的地，等待航司理好货物', undefined]);
     // The last mile's round comes under the code of a movement.
