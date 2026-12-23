@@ -129,7 +129,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toContain('5500000000');
   });
 
-  it('tells an arrival from the departure minutes later, which share a label, in Spanish and in English', () => {
+  it('tells an arrival from the departure minutes later, which share a label, in Spanish, in English and in Chinese', () => {
     const moves = (rows: [string, string, string][]) => withoutRepeatedScans(parseJAndTMx(changed('delivered', (body) => {
       body.data.details = rows.map(([scanTime, status, customerTracking]) => ({ scanTime, status, customerTracking }));
     }), DELIVERED)).events!.map((event) => [event.description, event.location, event.stage, event.provider_code]);
@@ -150,6 +150,15 @@ describe('J&T Express Mexico HTTP adapter', () => {
       ['Delivery (J&T courier Sample Courier Delivering，If there is any excption, contact 5500000000)', 'Sample City Branch', 'out_for_delivery', undefined],
       ['Departed Sample City Hub, shipped for Sample City Branch', 'Sample City Hub', 'in_transit', 'Shipped'],
       ['Arrival: Sample City Hub', 'Sample City Hub', 'in_transit', 'Shipped'],
+    ]);
+    expect(moves([
+      ['2026-05-13 22:24:10', '运送中', '【Sample City Hub】快件离开【Sample City Hub】已发往【Sample City Branch】'],
+      ['2026-05-13 22:18:02', '运送中', '【Sample City Hub】快件到达【Sample City Hub】'],
+      ['2026-05-13 20:10:00', '已揽件', '【Sample City Branch】您的极兔小哥Sample Courier已取件。'],
+    ])).toEqual([
+      ['快件离开 Sample City Hub，已发往 Sample City Branch', 'Sample City Hub', 'in_transit', '运送中'],
+      ['快件到达 Sample City Hub', 'Sample City Hub', 'in_transit', '运送中'],
+      ['已揽件 (您的极兔小哥Sample Courier已取件。)', 'Sample City Branch', 'accepted', undefined],
     ]);
     // A sentence in another form, or one with a phone where the next hub should be, follows the label.
     expect(moves([
@@ -320,7 +329,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
-  it('lets a scan labelled in the other language take over its stored row at the same place', () => {
+  it('lets a scan labelled in another language take over its stored row at the same place', () => {
     const policy = sameInstantIdentityPolicy('j-and-t-mx', { supportsScanMatching: true });
     const spanish = { stage: 'out_for_delivery', description: 'En ruta de entrega', location: 'EXAMPLE', providerCode: '' };
     const english = { ...spanish, description: 'Delivery' };
@@ -338,6 +347,10 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(policy?.matches?.(departed, labelled)).toBe(true);
     expect(policy?.matches?.(departed, departure)).toBe(true);
     expect(policy?.matches?.(departed, arrival)).toBe(false);
+    const chinese = { ...labelled, description: '快件离开 EXAMPLE，已发往 OTHER', providerCode: '运送中' };
+    expect(policy?.matches?.(chinese, departure)).toBe(true);
+    expect(policy?.matches?.(departed, { ...labelled, description: '运送中 (快件离开【EXAMPLE】已发往【OTHER】)' })).toBe(true);
+    expect(policy?.matches?.(chinese, arrival)).toBe(false);
     expect(policy?.matches?.(arrival, spanish)).toBe(false);
     // With or without the sentence after the label.
     const worded = { ...spanish, description: 'En ruta de entrega (Tu envío está en camino)' };

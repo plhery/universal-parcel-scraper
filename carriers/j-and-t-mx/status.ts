@@ -9,12 +9,12 @@ import statuses from './statuses.json' with { type: 'json' };
 const LABELS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly { wording: string; stage: string }[])
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
-// The labels of a Spanish reply and those of an English one for the same scans, as the tracker lists them at one instant
-// and place; both in `normalizeStatusWording` form.
+// The labels of a Spanish or Chinese reply and those of an English one for the same scans, as the tracker lists them at one
+// instant and place; all in `normalizeStatusWording` form.
 const ENGLISH: ReadonlyMap<string, string> = new Map(([
   ['Recolectado', 'Pick-up'], ['En tránsito', 'Shipped'], ['En ruta de entrega', 'Delivery'], ['Entregado', 'Delivered'],
-  ['Paquete con problema', 'Unusual package'],
-] as const).map(([spanish, english]) => [normalizeStatusWording(spanish), normalizeStatusWording(english)]));
+  ['Paquete con problema', 'Unusual package'], ['已揽件', 'Pick-up'], ['运送中', 'Shipped'],
+] as const).map(([other, english]) => [normalizeStatusWording(other), normalizeStatusWording(english)]));
 
 /** A scan's label in English, or as the tracker gives it when no English one is known, in `normalizeStatusWording` form. */
 export function jAndTMxEnglishLabel(label: string): string {

@@ -1,7 +1,7 @@
 /**
  * The sentences (`customerTracking`) J&T Express Mexico writes for a parcel reaching a hub or
- * leaving it for the next, in Spanish and in English. The page lists both under one label
- * ("En tránsito", "Shipped"), so only the sentence tells them apart. Each is rebuilt from its own
+ * leaving it for the next, in Spanish, in English and in Chinese. The page lists both under one label
+ * ("En tránsito", "Shipped", "运送中"), so only the sentence tells them apart. Each is rebuilt from its own
  * words and the hubs it names in brackets. The other sentences name the courier, with a phone, and
  * who took the parcel; they are kept as they come.
  */
@@ -52,6 +52,10 @@ const STEPS: readonly { sentence: RegExp; words: (hub: string, next: string) => 
     words: (hub) => `Arrival: ${hub}`, shown: /^Arrival: (.+)$/u },
   { step: 'departure', sentence: new RegExp(`${HEAD}Departed${HUB}Shipped for${HUB}`, 'u'),
     words: (hub, next) => `Departed ${hub}, shipped for ${next}`, shown: /^Departed (.+), shipped for (.+)$/u },
+  { step: 'arrival', sentence: new RegExp(`${HEAD}快件到达${HUB}`, 'u'),
+    words: (hub) => `快件到达 ${hub}`, shown: /^快件到达 (.+)$/u },
+  { step: 'departure', sentence: new RegExp(`${HEAD}快件离开${HUB}已发往${HUB}`, 'u'),
+    words: (hub, next) => `快件离开 ${hub}，已发往 ${next}`, shown: /^快件离开 (.+)，已发往 (.+)$/u },
 ];
 
 /** The words of a sentence that says the parcel reached a hub or left it for the next, or null for any other. */
@@ -67,7 +71,7 @@ export function jAndTMxHubSentence(sentence: unknown): string | null {
   return null;
 }
 
-/** The step such words tell, alike in both languages, or null for a scan described by its label. */
+/** The step such words tell, alike in every language, or null for a scan described by its label. */
 export function jAndTMxHubStep(description: string): string | null {
   for (const { step, shown } of STEPS) {
     const match = shown.exec(description);

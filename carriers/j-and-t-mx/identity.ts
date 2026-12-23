@@ -5,9 +5,9 @@ import { jAndTMxHubStep } from './wording.js';
 // A scan's label: its code when its sentence tells it, else the words before its sentence.
 const label = (scan: SameInstantScan) => jAndTMxEnglishLabel(scan.providerCode || jAndTMxLabel(scan.description));
 
-// The tracker writes its scans in the reader's language, so a parcel read by readers of Spanish and
-// English gets each scan in both. At one instant and place, a scan takes over the row stored under the
-// same label in either language: a move between hubs when the row tells the same move, or was stored
+// The tracker writes its scans in the reader's language, so a parcel read by readers of Spanish, English
+// and Chinese gets each scan in every one. At one instant and place, a scan takes over the row stored under the
+// same label in any language: a move between hubs when the row tells the same move, or was stored
 // with the label alone.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'j-and-t-mx', storedSources: ['j-and-t-mx'], requireProviderCode: false, matchEachScan: true,
