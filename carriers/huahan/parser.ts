@@ -63,9 +63,16 @@ function transferHandoff(scans: readonly { description: string }[], number: stri
     ? { delivery_carrier: match.carrier, delivery_tracking_number: reference } : {};
 }
 
+// Geniki Taxydromiki's steps in Greece and Cyprus as HuaHan words them, for a parcel whose partner field names no carrier.
+const GENIKI_STEP = /^(?:In Transit, Departure from (?:Service Point|hub)|At Post Office, Arrival at pick up point)$/i;
+
 function handedTo(row: Record<string, unknown>, scans: readonly { description: string }[], number: string) {
   const local = handoff(row, number);
-  return local.delivery_carrier ? local : { ...local, ...transferHandoff(scans, number) };
+  if (local.delivery_carrier) return local;
+  const reference = local.delivery_tracking_number;
+  const geniki = reference !== undefined && scans.some((scan) => GENIKI_STEP.test(scan.description))
+    && (detectCarrierMatch(reference).candidates as string[]).includes('geniki-taxydromiki');
+  return geniki ? { ...local, delivery_carrier: 'geniki-taxydromiki' } : { ...local, ...transferHandoff(scans, number) };
 }
 
 function clock(value: string): string {
@@ -77,6 +84,27 @@ function clock(value: string): string {
 }
 
 interface Scan { local_time: string; description: string; code: string; location: string }
+
+/** The country that ends one of DHL Express's places ("CITY - COUNTRY"), or undefined for any other place. */
+function dhlPlaceCountry(location: string): string | undefined {
+  const name = / - ([A-Z][A-Z .]+)$/.exec(location)?.[1];
+  return name ? countryCode(name.trim()) ?? undefined : undefined;
+}
+
+/**
+ * The parcel's own scans. A partner's ten digits can be a DHL Express waybill too, whose shipment HuaHan then relays
+ * among the parcel's: DHL records and collects it in a country the parcel never reached, and none of its rows is in the
+ * destination country.
+ */
+function withoutNamesake(scans: Scan[], reference: string | undefined, destination: string | undefined): Scan[] {
+  if (!destination || !reference || !/^\d{10}$/.test(reference)) return scans;
+  const express = scans.filter((scan) => dhlPlaceCountry(scan.location));
+  const first = express.at(-1);
+  if (!first || !/^shipment (?:information received|picked up)$/i.test(first.description)) return scans;
+  const reached = new Set(['CN', 'HK', 'MO', destination, ...scans.slice(scans.indexOf(first) + 1).map((scan) => countryCode(scan.location))]);
+  if (reached.has(dhlPlaceCountry(first.location)!) || express.some((scan) => dhlPlaceCountry(scan.location) === destination)) return scans;
+  return scans.filter((scan) => !express.includes(scan));
+}
 
 /** The codes of the destination carrier's scans, relayed after the hand-off. */
 const PARTNER_CODES = new Set(['IA', 'CB', 'PB', 'CC']);
@@ -134,12 +162,16 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
   if (text(row, 'Error_code', 32) !== '0000') throw new IndeterminateError(PROVIDER, 'HuaHan did not confirm its tracking result');
   if (!Array.isArray(row.Detail) || row.Detail.length > 500) throw new SchemaError(PROVIDER, 'HuaHan returned an invalid history');
   if (!row.Detail.length) throw new NoHistoryError(PROVIDER);
-  const scans: Scan[] = row.Detail.map((scan: unknown) => {
+  const listed: Scan[] = row.Detail.map((scan: unknown) => {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'HuaHan returned an invalid scan');
     const description = text(scan, 'Comment');
     if (!description) throw new SchemaError(PROVIDER, 'HuaHan returned an empty scan');
     return { local_time: clock(text(scan, 'Occur_date', 32)), description, code: text(scan, 'Status', 32), location: text(scan, 'track_area', 200) };
   });
+  const country = countryCode(partnerText(row, 'Country_code')) ?? undefined;
+  const partner = handedTo(row, listed, number);
+  const scans = withoutNamesake(listed, partner.delivery_tracking_number, country);
+  if (!scans.length) throw new NoHistoryError(PROVIDER);
   const landmark = huahanLandmarkRelay(scans);
   const events: CarrierEvent[] = withoutGenericCopies(scans).map(({ local_time, description: written, code, location }) => {
     // USPS's rows repeat their place after their wording ("Arrived at USPS Facility, EXAMPLE CITY IL DISTRIBUTION
@@ -182,19 +214,19 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
     ? { stage: newest.stage as Stage, source: newest.stage_source as ClassifiedWording['source'] }
     : newest.stage_source === 'none'
       ? (staged ? { stage: staged.stage as Stage, source: staged.stage_source as ClassifiedWording['source'] } : null)
-      : huahanStage('', text(row, 'Status'));
-  const country = countryCode(partnerText(row, 'Country_code')) ?? undefined;
+      // The reply's own status can be the other shipment's.
+      : scans.length < listed.length ? null : huahanStage('', text(row, 'Status'));
   // The scans after the hand-off to the destination carrier (JY) relay that
   // carrier's own clock: a destination of one zone places them, Landmark
   // Global's relay its own. HuaHan's own scans keep their wall clocks, but for its arrival at the destination
   // airport, on Beijing's.
   const zones = huahanRelayZones(events.map((event) => ({ description: event.description!, code: event.provider_code })), country ?? null);
   const placed = events.map(({ local_time, ...event }, index): CarrierEvent => {
-    const partner = !local_time ? null : huahanBeijingArrival(event.description!) ? HUAHAN_ZONE
+    const partnerZone = !local_time ? null : huahanBeijingArrival(event.description!) ? HUAHAN_ZONE
       : landmark ? null : huahanPartnerZone(event.description!);
-    if (partner) {
-      const time = isoTime(local_time, partner)?.iso;
-      return time ? { local_time, time, ...event, time_zone: partner, time_zone_basis: 'carrier' } : { local_time, ...event };
+    if (partnerZone) {
+      const time = isoTime(local_time, partnerZone)?.iso;
+      return time ? { local_time, time, ...event, time_zone: partnerZone, time_zone_basis: 'carrier' } : { local_time, ...event };
     }
     const zone = zones[index];
     const arrival = landmark && zone && local_time ? landmarkRomanianArrival(event.description!, local_time, country ?? null) : null;
@@ -212,6 +244,6 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
     ...(newest.provider_code ? { provider_code: newest.provider_code } : {}),
     last_status_text: newest.description!, last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: newest.local_time! }), expected_delivery: null,
-    ...(country ? { destination_country: country } : {}), ...handedTo(row, scans, number),
+    ...(country ? { destination_country: country } : {}), ...partner,
     events: placed.slice(0, 100), ...(placed.length > 100 ? { history_truncated: true } : {}) };
 }

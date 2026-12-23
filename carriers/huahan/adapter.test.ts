@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { Stage } from '../../core/status/index.js';
 import { TrawlClient, type TrawlCapturedResponse } from '../../core/transport/trawl.js';
@@ -224,6 +225,36 @@ describe('HuaHan guest tracking', () => {
     Object.assign(none.data[0]!, { Local_Carrier: '', Local_Number: NUMBER, Country_code: null });
     expect(parseHuahan(none, NUMBER)).not.toHaveProperty('delivery_tracking_number');
     expect(parseHuahan(none, NUMBER)).not.toHaveProperty('destination_country');
+  });
+
+  it("names Geniki Taxydromiki by its steps and leaves out a DHL Express shipment under the same ten digits", () => {
+    const parcel = (partner: string, country = 'CY', to = 'CY') => {
+      const value = fixture();
+      Object.assign(value.data[0]!, { Status: 'Delivered', Local_Carrier: 'DHL', Local_Number: partner, Country_code: to, Detail: [
+        { Occur_date: '2026-01-12 11:46:00', Status: '', Comment: 'At Post Office, Arrival at pick up point', track_area: '' },
+        { Occur_date: '2026-01-11 15:17:00', Status: 'CC', Comment: 'Delivered', track_area: `SAMPLE TOWN - PL - ${country}` },
+        { Occur_date: '2026-01-11 08:27:00', Status: '', Comment: 'Shipment is out with courier for delivery', track_area: `SAMPLE - PUEBLA - ${country}` },
+        { Occur_date: '2026-01-10 10:29:00', Status: 'IA', Comment: 'In Transit, Departure from Service Point', track_area: '' },
+        { Occur_date: '2026-01-09 13:14:00', Status: '', Comment: 'Shipment picked up', track_area: `EXAMPLE CITY - ${country}` },
+        { Occur_date: '2026-01-08 09:27:00', Status: '', Comment: 'Shipment information received', track_area: `EXAMPLE CITY - ${country}` },
+        { Occur_date: '2026-01-05 13:44:40', Status: 'JY', Comment: 'Has been given to local carrier', track_area: 'NL' },
+        { Occur_date: '2026-01-01 10:58:51', Status: 'DF', Comment: 'Departed from origin facility', track_area: 'SHENZHEN' },
+      ] });
+      return parseHuahan(value, NUMBER);
+    };
+    const own = parcel('7000000000', 'MEXICO');
+    expect(own).toMatchObject({ current_stage: 'in_transit', last_status_text: 'At Post Office, Arrival at pick up point',
+      delivery_carrier: 'geniki-taxydromiki', delivery_tracking_number: '7000000000', destination_country: 'CY' });
+    expect(own.events!.map((event) => event.description)).toEqual(['At Post Office, Arrival at pick up point',
+      'In Transit, Departure from Service Point', 'Has been given to local carrier', 'Departed from origin facility']);
+    expect(deliveryHandoff('huahan', NUMBER, own)).toMatchObject({ carrier: 'geniki-taxydromiki', number: '7000000000' });
+    // DHL Express carrying the parcel itself: in the destination country, from the country the parcel landed in, or under a
+    // number that is no DHL Express waybill.
+    for (const kept of [parcel('7000000000', 'CYPRUS'), parcel('7000000000', 'NETHERLANDS'), parcel('7000000000', 'MEXICO', 'MX'), parcel('70000000000', 'MEXICO')]) {
+      expect(kept.events).toHaveLength(8);
+    }
+    // Ten digits that fail Geniki's check digit name no carrier.
+    expect(parcel('7000000001', 'MEXICO')).not.toHaveProperty('delivery_carrier');
   });
 
   it("leaves out the place USPS's relayed rows repeat after their wording, keeping it as their location", () => {

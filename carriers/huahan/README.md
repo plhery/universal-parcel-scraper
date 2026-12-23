@@ -38,7 +38,12 @@ to the destination carrier's scans.
   number. When they name no carrier, a transfer row (`转单:` and a number) names the carrier
   whose own rules claim that number whole at high confidence, such as UPS for a `1Z` number on
   the US line, with that number. The row moves nothing, so it keeps the stage of the scan
-  before it. The shipper's reference is omitted.
+  before it. Geniki Taxydromiki, which delivers in Greece and Cyprus, is named by its own steps
+  in HuaHan's words (`In Transit, Departure from Service Point`) when its check digit fits.
+- Ten digits can be a DHL Express waybill too, whose shipment HuaHan then relays among the
+  parcel's scans, a delivery included. DHL's rows end in their country ("CITY - COUNTRY"): when
+  they start with a pickup in a country the parcel never reached and none is in the destination
+  country, they are left out, and so is the reply's own status. The shipper's reference is omitted.
 - Clocks have no offsets. After `Has been given to local carrier` (`JY`) the reply relays the
   destination carrier's scans on that carrier's clock, cut to the minute: a French history
   matched its partner's own tracker in French time. A destination country of one zone

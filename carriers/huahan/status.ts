@@ -246,6 +246,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the parcel is now on its way to the delivery address.', 'out_for_delivery'],
   ['in transit, handed over to another unit', 'in_transit'],
   ['awaiting pickup, arrived at pickup point', 'ready_for_pickup'],
+  // Geniki Taxydromiki's arrival at a service point, a depot on the way there (C_A1): the round or the collection follows.
+  ['at post office, arrival at pick up point', 'in_transit'],
   // The Hungarian last mile's: the parcel's data in its system after the hand-over, and the courier's round.
   ['adat bekerült a rendszerbe', 'in_transit'],
   ['kiadva futárnak', 'out_for_delivery'],
