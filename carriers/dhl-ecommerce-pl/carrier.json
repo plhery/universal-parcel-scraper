@@ -41,7 +41,8 @@
     "delivered_at",
     "sender_name",
     "history",
-    "location"
+    "location",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://mojdhl.pl/tracking?paczki={trackingNumber}",
@@ -56,6 +57,8 @@
       "tracking_alias",
       "history",
       "location",
+      "pickup_point",
+      "pickup_point_address",
       "recipient_name"
     ],
     "scraped": [
@@ -65,6 +68,8 @@
       "sender_name",
       "history",
       "location",
+      "pickup_point",
+      "pickup_point_address",
       "signatory"
     ],
     "discarded": [

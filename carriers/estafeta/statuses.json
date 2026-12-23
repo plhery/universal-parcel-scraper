@@ -39,7 +39,8 @@
       "language": "es",
       "stage": "accepted",
       "confirmedBy": "live",
-      "template": "received_by_carrier"
+      "template": "received_by_carrier",
+      "note": "The first receipt. A later site taking the parcel in writes it too: after an earlier scan under way the adapter gives in_transit."
     },
     {
       "wording": "Envio recibido en oficina …",

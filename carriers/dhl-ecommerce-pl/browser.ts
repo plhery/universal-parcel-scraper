@@ -1,13 +1,14 @@
 import { BudgetExceededError, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
-import { dhlPolandReceiver, dhlPolandScanStage } from './status.js';
+import { dhlPolandPoint, dhlPolandReceiver, dhlPolandScanStage } from './status.js';
 
 const PROVIDER = 'DHL eCommerce Poland';
 const ENDPOINT = 'https://sprawdz.dhl.com.pl/';
@@ -23,6 +24,14 @@ export type DhlPolandLanguage = keyof typeof PAGE_LANGUAGES;
 function plannedReturn(event: CarrierEvent, readAt: number): string | null {
   const end = event.stage === 'returned' ? zonedTime(event.local_time!, "yyyy-MM-dd'T'HH:mm:ss", 'Europe/Warsaw') : null;
   return end && end.timestamp > readAt + CLOCK_SKEW_MS ? end.iso : null;
+}
+
+/** The locker or point where the parcel waits or was collected, from scans newest first; none once it goes back. */
+function pickupPoint(events: readonly CarrierEvent[]): string {
+  // A notice moves nothing, so it does not end the wait.
+  const stage = events.find((event) => event.stage !== 'pending')?.stage;
+  if ((stage !== 'ready_for_pickup' && stage !== 'delivered') || lastMovement(events) !== 'ready_for_pickup') return '';
+  return dhlPolandPoint(events.find((event) => event.stage === 'ready_for_pickup')!.description ?? '');
 }
 
 /** Facility clocks remain local: international rows do not identify their zone. `readAt` is when the page was read, in milliseconds. */
@@ -62,8 +71,10 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
   });
   const events = listed.filter((event) => !ahead.some((plan) => plan.event === event));
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL Poland returned no scan history');
+  const point = pickupPoint(events);
   return { summary_only: false, events: events.slice(0, 100), last_update_local: events[0]!.local_time,
     ...(signer ? { signed_by: signer } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...(ahead.length ? { written_ahead: ahead.map(({ time }) => time),
       planned_events: plannedEvents(ahead.map(({ event, time }) => plannedEvent({ ...event, time }))) } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}) };

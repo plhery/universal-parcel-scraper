@@ -27,6 +27,10 @@ The Hungarian parcel-locker network. Tracked through its public tracking page.
 - The warehouse's, the locker's and the collection's sentences name both ways. After one that sends
   the parcel back to its sender they are the way back, an exception until that collection, which
   is the sender's; "Az át nem vett csomagod újraküldésre került" sends it to the recipient again.
+- A history that opens with "Csomagot a feladó (eredeti csomag címzettje) visszaküldte…" is a
+  customer's return. Its sentences about a returned parcel are the journey to the merchant, in
+  transit or out for delivery, and it ends returned when the merchant takes it. One left
+  uncollected goes back like any other parcel.
 - The page renders a scan's Budapest clock at view time, moved by Budapest's offset then less
   its offset at the scan. A scan in the season the page is viewed in shows Budapest's clock,
   and a winter scan viewed in summer an hour earlier: a `CLFOX` ID carries the second the parcel

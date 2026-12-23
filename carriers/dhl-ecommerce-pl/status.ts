@@ -14,7 +14,7 @@ interface Entry { wording: string; stage?: Stage }
 
 // The entries with a code are the API's statuses; the others are history scans.
 const CODES = new Map<string, Entry>(statuses.entries.flatMap((entry) => 'code' in entry && entry.code
-  ? [[entry.code, { wording: entry.wording, stage: entry.stage as Stage }] as const] : []));
+  ? [[entry.code, { wording: entry.wording, stage: entry.stage as Stage | undefined }] as const] : []));
 
 // The timeline steps with the English labels the page gives them. `None` is a
 // label that was created and not posted yet: it names no stage.
@@ -39,7 +39,7 @@ const STATUSES: Record<Stage, CarrierStatus> = {
 export interface DhlEcommercePlStatus { description: string; stage?: Stage }
 
 // The sentence for a parcel a DHL BOX locker or DHL POP point holds, which stays on the timeline's "For delivery".
-const WAITING = /^Przesyłka czeka na odbiór\.?$/i;
+const WAITING = /^(?:Parcel is waiting to be collected|Przesyłka czeka na odbiór)\.?$/i;
 
 /** `text` is the sentence the answer carries for the status, when it has one. */
 export function dhlEcommercePlStatus(code: string, timelineStep: unknown, text = ''): DhlEcommercePlStatus {
@@ -134,6 +134,15 @@ export function dhlPolandReceiver(description: string): { words: string; signer:
   return { words: description.slice(0, named.index).trim(), signer: named[1]!.replace(/[\s.:]+$/, '').replace(/^[\s.:]+/, '') };
 }
 
+// Where the parcel waits, "name:address", with the opening hours after it.
+const WAITS_AT = /^(?:Shipment is waiting in|Przesyłka oczekuje na odbiór w) (.+?)(?:\s+(?:Opening hours|Godziny otwarcia):.*)?$/i;
+
+/** The DHL BOX locker or DHL POP point a waiting scan names, its address on a line of its own, or '' for another scan. */
+export function dhlPolandPoint(description: string): string {
+  const [name = '', ...address] = (WAITS_AT.exec(description)?.[1] ?? '').split(':');
+  return [name, address.join(':')].map((line) => line.trim()).filter(Boolean).join('\n');
+}
+
 /** Which of the map's scans a wording is, in English or Polish: one number for a scan in either language. */
 export function dhlPolandScanKind(description: string): number | undefined {
   const { words } = dhlPolandReceiver(description);
@@ -149,6 +158,10 @@ export function dhlPolandScanStage(description: string): Stage | undefined {
 
 /**
  * What the map says about one scan: the history page's wording, as the browser step reads it.
- * The API's current status is a summary, not a scan, so its wording stays open.
+ * The API's current status is a summary, not a scan, so its wording stays open, but for a redirect.
  */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => dhlPolandScanStage(wording), gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => dhlPolandScanStage(wording),
+  gaps: ['parcel redirected', 'parcel has been redirected'].map((wording) => ({ wording,
+    note: "The instruction to send the parcel to another address or point, which moves nothing: the parcel keeps the stage it had." })),
+};

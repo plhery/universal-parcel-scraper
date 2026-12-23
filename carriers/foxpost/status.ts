@@ -83,6 +83,24 @@ export function foxpostWayBack(wording: string): boolean {
   return foxpostScanStage(wording) === 'exception' && /vissza/i.test(wording);
 }
 
+// What the sentences about a returned parcel say on a customer's return: its journey to the merchant.
+const SENT_BACK_STAGES = new Map<string, Stage>(([
+  ['Címzett által át nem vett / visszaküldött csomagod visszaszállításra került a FOXPOST raktárába.', 'in_transit'],
+  ['Visszaküldött csomagod előkészítettük átadásra.', 'in_transit'],
+  ['Visszaküldött csomagod a futárunknál van, hamarosan átadja üzleti partnerünk részére.', 'out_for_delivery'],
+  ['Átvevő által visszaküldött csomag.', 'in_transit'],
+] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
+
+/** Whether a scan is a customer dropping a return in a locker (C2BIN), which opens that return's own history. */
+export function foxpostSendsBack(wording: string): boolean {
+  return normalizeStatusWording(wording) === normalizeStatusWording('Csomagot a feladó (eredeti csomag címzettje) visszaküldte, a csomagautomatában elhelyezte.');
+}
+
+/** The stage a sentence about a returned parcel has on a customer's return, if it has another there. */
+export function foxpostSentBackStage(wording: string): Stage | undefined {
+  return SENT_BACK_STAGES.get(normalizeStatusWording(wording));
+}
+
 /** Whether a scan sends a parcel nobody collected to its recipient again (RESENT). */
 export function foxpostSendsAgain(wording: string): boolean {
   return normalizeStatusWording(wording) === normalizeStatusWording('Az át nem vett csomagod újraküldésre került.');

@@ -35,6 +35,22 @@ describe('DHL Poland browser history', () => {
     expect(parseDhlPolandHistory(polish, WAYBILL).events?.[0]?.description).toBe('Przesyłka doręczona do Odbiorcy.');
     expect(parseDhlPolandHistory(polish, WAYBILL)).not.toHaveProperty('signed_by');
   });
+  it('names the locker or point where the parcel waits, and keeps it once collected there', () => {
+    const at = (...descriptions: string[]) => parseDhlPolandHistory({ number: WAYBILL, events: descriptions.map((description, index) =>
+      ({ date: '04.03.2026', time: `${String(20 - index)}:15`, location: '', description })) }, WAYBILL).pickup_point;
+    const waiting = 'Shipment is waiting in Automat DHL BOX 24/7:Przykładowa 1 00-001 Miasto Opening hours: Mon.00:00 - 23:59 Sun.00:00 - 23:59';
+    const point = 'Automat DHL BOX 24/7\nPrzykładowa 1 00-001 Miasto';
+    expect(at(waiting, 'With delivery courier')).toBe(point);
+    expect(at('Przesyłka oczekuje na odbiór w Automat DHL BOX 24/7: Przykładowa 1 00-001 Miasto Godziny otwarcia: Pon.00:00 - 23:59')).toBe(point);
+    // A notice does not end the wait.
+    expect(at('The recipient was informed about the date of delivery.', waiting)).toBe(point);
+    expect(at('Shipment collected from DHL Parcelstation. . Thank you!', waiting)).toBe(point);
+    // Not where the parcel no longer is, nor for a delivery to the door.
+    expect(at('Shipment returned do sender. Time for receipt has passed', waiting)).toBeUndefined();
+    expect(at('Delivered to customer.', 'With delivery courier', waiting)).toBeUndefined();
+    // A place it has yet to reach is not named.
+    expect(at('Delivery in the way to the DHL Point')).toBeUndefined();
+  });
   it('holds back the end of a return until its planned time', () => {
     const payload = history();
     payload.events[0]!.description = 'The shipment was returned to the Sender.';

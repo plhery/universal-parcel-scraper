@@ -10,7 +10,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { foxpostScanStage, foxpostSendsAgain, foxpostWayBack } from './status.js';
+import { foxpostScanStage, foxpostSendsAgain, foxpostSendsBack, foxpostSentBackStage, foxpostWayBack } from './status.js';
 
 export const PROVIDER = 'Foxpost';
 
@@ -124,6 +124,16 @@ export function parseFoxpost(html: string, raw: string, readAt = new Date()): Ca
   // Newest first, as the page lists them; equal clocks keep the page's order.
   if (listsNewestFirst(scans) === false) scans.reverse();
   scans.sort((left, right) => right.local_time! > left.local_time! ? 1 : right.local_time! < left.local_time! ? -1 : 0);
+  // A history that opens with a customer dropping a return in a locker is that return's: on its way to the merchant from
+  // the start, not a parcel on its way back.
+  if (foxpostSendsBack(scans.at(-1)!.description ?? '')) {
+    for (const scan of scans) {
+      const stage = foxpostSentBackStage(scan.description ?? '');
+      if (!stage) continue;
+      scan.stage = stage;
+      delete scan.return_state;
+    }
+  }
   // The warehouse, the locker and the collection read alike on the way back, "(vissza)kézbesítve lett", so a sentence that
   // sends the parcel back makes the scans after it that way, until one sends it to its recipient again.
   readAnnouncedReturn(scans, { starts: (scan) => scan.return_state === 'under_way', shows: () => true,

@@ -264,6 +264,25 @@ describe('Estafeta bound history', () => {
     history('.eventInfo').first().children().last().text('Recibido por Estafeta');
     expect(() => parseEstafetaHistory(history.html(), transit)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
+  it('reads a receipt after an earlier scan under way as transit, as the row and as the newest scan', () => {
+    const $ = load(historyHtml()); const [newest, , transit, receipt] = $('.eventInfo').toArray().map((row) => $(row).children());
+    newest!.last().text('Recibido por estafeta');
+    const summary = { ...lookup(), state: 'Recibido por Estafeta' };
+    const read = () => parseEstafetaHistory($.html(), summary);
+    expect(read()).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Recibido por estafeta' });
+    expect(read().events!.map((event) => event.stage)).toEqual(['in_transit', 'out_for_delivery', 'in_transit', 'accepted']);
+    // The first receipt can share its minute with the first scan under way, in either order: it stays the acceptance.
+    receipt!.first().text(transit!.first().text());
+    expect(read().events!.at(-1)).toMatchObject({ description: 'Recibido por estafeta', stage: 'accepted' });
+    transit!.last().text('Recibido por estafeta'); receipt!.last().text('En tránsito');
+    expect(read().events!.at(-2)).toMatchObject({ description: 'Recibido por estafeta', stage: 'accepted' });
+  });
+  it('leaves out the code that can stand before the name of who took the parcel', () => {
+    const signed = (receiver: string) => parseEstafetaHistory(historyHtml(), parseEstafetaLookup(lookupHtml().replace('JANE EXAMPLE', receiver), NUMBER)).signed_by;
+    expect(['SOE: JANE EXAMPLE', 'ORI: JANE EXAMPLE', 'JANE EXAMPLE'].map(signed)).toEqual(['JANE EXAMPLE', 'JANE EXAMPLE', 'JANE EXAMPLE']);
+    // The code alone names no one.
+    expect(signed('SOE:')).toBeUndefined();
+  });
   it('keeps external transport delays nonterminal', () => {
     expect(estafetaStatus('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL')).toEqual({ status: 'exception', stage: 'exception' });
     expect(estafetaStatus('No entregado')).toBeUndefined();

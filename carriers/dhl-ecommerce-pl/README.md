@@ -39,12 +39,17 @@ delivery hours the portal shows, as instants on the Polish clock, else the
 planned day. History rows retain facility-local clocks without an invented
 offset, including international scans. Unknown history wording remains
 unclassified. A delivery's sentence names who took the parcel ("The shipment
-received by …"): it stays in the scan's words and gives `signed_by`.
+received by …"): it stays in the scan's words and gives `signed_by`. Without the
+history, the API's description of a delivery can name the signer too. The scan of
+a parcel waiting at a DHL BOX locker or DHL POP point gives its name and address
+as `pickup_point`, without the opening hours, kept once the parcel is collected
+there and not once it goes back.
 
 The API's status takes the stage of its code, else of its timeline step. A
 parcel a DHL BOX locker or DHL POP point holds stays on the step "For
-delivery"; its Polish sentence, "Przesyłka czeka na odbiór", reads as waiting
-for pickup.
+delivery"; its sentence, "Parcel is waiting to be collected" or "Przesyłka czeka
+na odbiór", reads as waiting for pickup. A redirect moves nothing and can come
+before the posting, so its code has no stage of its own.
 
 The timeline's step "Return to the Sender" is the way back, an exception; the
 parcel is returned on "Delivered to the Sender". A return DHL announces after a wrong address abroad is an exception, not the end:

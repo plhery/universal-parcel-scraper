@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../app.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult, type CarrierResult } from '../../core/result/index.js';
 import { withoutWrittenAhead } from '../../core/result/partial.js';
@@ -43,6 +44,19 @@ describe('DHL eCommerce Poland parser', () => {
     expect(JSON.stringify(result)).not.toMatch(/99999999990|dhl24/);
     const unnamed = clone(); shipment(unnamed).sender = ' ';
     expect(parseDhlEcommercePl(unnamed, NUMBER)).not.toHaveProperty('sender_name');
+  });
+
+  it('names who signed for a delivery from its description', () => {
+    const signed = (description: string, change = {}) => {
+      const payload = clone();
+      Object.assign(shipment(payload), { description, ...change });
+      return parseDhlEcommercePl(payload, NUMBER);
+    };
+    const words = 'Courier has delivered the shipment.<br />Parcel has been collected via recipient’s signature:  J. Example. Thanks for choosing DHL. We will be happy to deliver next parcel.';
+    expect(signed(words)).toMatchObject({ signed_by: 'J. Example', last_status_text: 'Parcel has been delivered' });
+    expect(signed(words.replace('J. Example', ''))).not.toHaveProperty('signed_by');
+    expect(parseDhlEcommercePl(clone(), NUMBER)).not.toHaveProperty('signed_by');
+    expect(signed(words, { status: 'TT_NEW_CODE', timelineStep: 'ReturnToSender' })).not.toHaveProperty('signed_by');
   });
 
   it('times a return by its receipt at the sender without calling it a delivery', () => {
@@ -107,8 +121,25 @@ describe('DHL eCommerce Poland parser', () => {
     expect(dhlEcommercePlStatus('TT_NEW_CODE', 'Somewhere')).toEqual({ description: 'Tt new code' });
     expect(dhlEcommercePlStatus('TT_NEW_CODE', 'None')).toEqual({ description: 'Shipment preparation' });
     // A locker or point holding the parcel keeps the timeline on For delivery; the sentence says it waits there.
-    expect(dhlEcommercePlStatus('TT_NEW_CODE', 'Delivery', 'Przesyłka czeka na odbiór'))
-      .toEqual({ description: 'Przesyłka czeka na odbiór', stage: 'ready_for_pickup' });
+    for (const sentence of ['Przesyłka czeka na odbiór', 'Parcel is waiting to be collected']) {
+      expect(dhlEcommercePlStatus('TT_NEW_CODE', 'Delivery', sentence)).toEqual({ description: sentence, stage: 'ready_for_pickup' });
+    }
+  });
+
+  it('leaves a redirect at the timeline\'s step, which can come before the parcel is posted', () => {
+    const redirected = (timelineStep: string) => {
+      const payload = clone();
+      Object.assign(shipment(payload), { status: 'TT_PRZEKIERUJ', timelineStep, step: 'Parcel has been redirected', receiptDateUtc: null });
+      return parseDhlEcommercePl(payload, NUMBER);
+    };
+    const unposted = redirected('None');
+    expect(unposted).toMatchObject({ status: 'pending', last_status_text: 'Parcel has been redirected' });
+    expect(unposted).not.toHaveProperty('current_stage');
+    expect(redirected('Route')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // A row stored on those words goes back to the stage before it.
+    for (const description of ['Parcel redirected', 'Parcel has been redirected']) {
+      expect(statusMapAnswer({ carrier: 'dhl-ecommerce-pl', description })).toMatchObject({ kind: 'intentional_gap' });
+    }
   });
 
   it('plans the delivery by the portal’s hours on the Polish clock, else by its day', () => {
@@ -178,7 +209,7 @@ describe('DHL eCommerce Poland parser', () => {
 
   it('gives every recorded code its wording and a known stage, and every recorded scan its stage', () => {
     for (const entry of statuses.entries) {
-      expect(STAGES).toContain(entry.stage);
+      if (!('unmapped' in entry)) expect(STAGES).toContain(entry.stage);
       if ('code' in entry && entry.code) expect(dhlEcommercePlStatus(entry.code, 'Unknown')).toEqual({ description: entry.wording, stage: entry.stage });
       else {
         expect(dhlPolandScanStage(entry.wording), entry.wording).toBe(entry.stage);

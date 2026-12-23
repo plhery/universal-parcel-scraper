@@ -146,6 +146,28 @@ describe('Foxpost direct tracking', () => {
     expect(reasons.events?.map(event => event.stage)).toEqual(['ready_for_pickup', 'in_transit', 'failed_attempt']);
   });
 
+  it('reads a customer’s return as on its way to the merchant', () => {
+    const dropped = ['2026.07.01 18:00', 'Automatában', 'Csomagot a feladó (eredeti csomag címzettje) visszaküldte, a csomagautomatában elhelyezte.'] as const;
+    const prepared = ['2026.07.03 10:00', 'Raktárban', 'Visszaküldött csomagod előkészítettük átadásra.'] as const;
+    const taken = ['2026.07.05 10:00', 'Átvéve', 'Visszaküldött csomagodat üzleti partnerünk átvette.'] as const;
+    const courier = ['2026.07.04 10:00', 'Úton', 'Visszaküldött csomagod a futárunknál van, hamarosan átadja üzleti partnerünk részére.'] as const;
+    const early = [prepared, ['2026.07.02 21:00', 'Raktárban', SORTIN], ['2026.07.02 15:00', 'Úton', OPEROUT], dropped] as const;
+    const sent = parseFoxpost(history(...early), NUMBER);
+    expect(sent).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(sent.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted']);
+    const ended = parseFoxpost(history(taken, courier, ...early), NUMBER);
+    expect(ended.events?.map(event => event.stage).slice(0, 3)).toEqual(['returned', 'out_for_delivery', 'in_transit']);
+    for (const result of [sent, ended]) expect(result.events?.some(event => event.return_state)).toBe(false);
+    // Left uncollected, it goes back to the customer.
+    const overdue = parseFoxpost(history(['2026.07.13 10:00', 'Raktárban', 'Címzett által át nem vett / visszaküldött csomagod visszaszállításra került a FOXPOST raktárába.'],
+      ['2026.07.12 10:00', 'Úton', 'Csomagod nem került átvételre a tárolási idő alatt, ezért a küldeményt visszaküldjük a feladónak.'],
+      ['2026.07.05 10:00', 'Automatában', OPERIN], ...early), NUMBER);
+    expect(overdue.events?.map(event => [event.stage, event.return_state]).slice(0, 4)).toEqual([['exception', 'under_way'], ['exception', 'under_way'],
+      ['ready_for_pickup', undefined], ['in_transit', undefined]]);
+    // The same sentence after an outbound leg is the way back.
+    expect(parseFoxpost(history(prepared, ['2026.06.30 10:00', 'Automatában', C2CIN]), NUMBER)).toMatchObject({ current_stage: 'exception', events: [{ return_state: 'under_way' }, {}] });
+  });
+
   it('keeps new wording unstaged, and orders and dedupes the scans', () => {
     const unknown = parseFoxpost(history(['2026.07.03 09:00', 'Új', 'Csomagod teleportálva lett.'], ['2026.07.02 09:00', 'Automatában', OPERIN]), NUMBER, WINTER);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Csomagod teleportálva lett.' });

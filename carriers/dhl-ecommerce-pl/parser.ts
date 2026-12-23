@@ -15,6 +15,8 @@ const ZONE = 'Europe/Warsaw';
 const MAX_NUMBER = 1_000_000;
 /** Stages that end a parcel's journey; no delivery is planned after them. */
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
+// Who signed for a delivery, in the sentence before DHL's thanks.
+const SIGNATURE = /\brecipient['’]s signature:\s*([^\s.].*?)[\s.]*\bThank(?:s| you) for choosing DHL\b/i;
 
 export interface DhlEcommercePlChallenge { algorithm: 'SHA-256'; challenge: string; salt: string; signature: string; maxnumber: number }
 
@@ -107,6 +109,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
   const returning = ahead && stated.stage === 'returned';
   const goesBack = returning || shipment.timelineStep === 'ReturnToSender';
   const { description, stage } = returning ? returnOnItsWay(language) : stated;
+  const signer = stage === 'delivered' ? SIGNATURE.exec(clean(shipment.description, 500))?.[1] : undefined;
   // Named, so that a universal provider's copy of the plan is no scan either.
   const plan = returning ? { written_ahead: [receipt],
     planned_events: plannedEvents([plannedEvent({ time: receipt, description: stated.description, stage: stated.stage })]) } : {};
@@ -118,6 +121,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
     ...(goesBack || (stage && FINAL.includes(stage)) ? { expected_delivery: null } : planned(shipment)),
     ...(received && stage === 'delivered' ? { delivered_at: received } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...plan,
     summary_only: true,
     events: [],

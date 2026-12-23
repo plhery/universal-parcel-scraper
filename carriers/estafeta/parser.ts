@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import type { Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
 import { estafetaNotice, estafetaStatus, estafetaWording, estafetaRoundNotice } from './status.js';
@@ -99,7 +100,8 @@ export function parseEstafetaLookup(html: string, rawNumber: string): EstafetaLo
   // A step at an office links its address, as "Ver Dirección" under "Disponible en Oficina": the link is not the step.
   const step = state.clone(); step.find('a').remove();
   const received = cards.find('.shipmentInfoDiv p').filter((_, node) => /^Recibió:/.test(clean($(node).text())));
-  const receiver = received.length === 1 ? clean(received.children('.fontBold').text(), 120) : '';
+  // A three-letter code of Estafeta's can stand before the name, as "SOE: ".
+  const receiver = received.length === 1 ? clean(received.children('.fontBold').text(), 120).replace(/^[A-Z]{3}:\s*/, '') : '';
   const place = /^(\d{5}), (\S.*)$/.exec(parts[2] ?? '');
   const dates = cards.find('.shipmentInfoDiv .scheduledDate');
   const scheduled = dates.length === 1 ? clock(clean(dates.text(), 40), '00:00').local_time?.slice(0, 10) : undefined;
@@ -210,8 +212,13 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   if (ahead) events.unshift({ local_time: summaryTime, description: lookup.state, stage: summaryStep.stage, ...(place ? { location: `${place.town}, ${place.postcode}` } : {}) });
   // The history names the town alone of the scan whose postcode the summary gives.
   else if (place) for (const event of events) if (event.local_time && event.local_time === summaryTime && event.location === place.town) event.location = `${place.town}, ${place.postcode}`;
+  // A later site writes "Recibido por estafeta" too when it takes the parcel in: after a scan under way that is one more
+  // step, not the acceptance. The first receipt can share its minute with such a scan, so only an earlier one counts.
+  const underWay = events.flatMap(({ stage, local_time: at }) => stage && !['registered', 'accepted'].includes(stage) && at ? [at] : []);
+  for (const event of events) if (event.stage === 'accepted' && underWay.some((at) => at < (event.local_time ?? ''))) event.stage = 'in_transit';
   const latest = events[0]!;
-  const current = estafetaStatus(String(latest.description));
+  const worded = estafetaStatus(String(latest.description));
+  const current = worded && { ...worded, stage: (latest.stage as Stage | undefined) ?? worded.stage };
   const summary = estafetaStatus(lookup.state);
   if ((current?.stage === 'delivered' || summary?.stage === 'delivered') && current?.stage !== summary?.stage) throw new IndeterminateError('Estafeta', 'Estafeta returned inconsistent delivery evidence');
   // The scheduled day stays on the page after the delivery and when the parcel is late: it stands while it is not over.

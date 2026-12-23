@@ -47,11 +47,15 @@ stands as the newest scan, on the summary's clock. A summary in transit that dat
 scan's own step, in transit too, leaves the history as listed: the history has
 not caught up with that scan yet.
 
+Estafeta writes "Recibido por estafeta" when it first takes the parcel in and again at later sites.
+After an earlier scan under way, the receipt is `in_transit`.
+
 A parcel held at an office has the office's name and address behind the link of its step
 "Disponible en Oficina", also once it was collected: the `pickup_point`.
 
-The summary names who took a delivered parcel (`Recibió`, `signed_by`) and the
-postcode of the scan it dates, which that scan's town gains. Signatures, proof
+The summary names who took a delivered parcel (`Recibió`, `signed_by`, without the
+three-letter code that can stand before the name) and the postcode of the scan it
+dates, which that scan's town gains. Signatures, proof
 images and report actions are excluded. The day Estafeta schedules the delivery
 for is the expected delivery until it is over: the page keeps it after the
 delivery, and when the parcel is late.
