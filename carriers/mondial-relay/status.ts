@@ -13,6 +13,7 @@
  * `in_transit` stage placeholder, which the adapter only uses as an event stage
  * when a more specific source has already set the shipment status.
  */
+import type { CarrierEvent } from '../../core/result/index.js';
 import { classifyWording, type ClassifiedStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as inpostStatusMap } from '../inpost/status.js';
@@ -178,7 +179,9 @@ const SITE_MS = 60 * 60_000;
  * and its delivery days later. Nobody receives a parcel two minutes after it left a site that took it in within the
  * hour, so that scan is a move. On a home delivery the departure is the round and is left alone.
  */
-export function readHandovers(scans: readonly { event: { description?: string | null; stage?: string }; classified: ClassifiedStatus; timestamp: number }[]): void {
+export function readHandovers(
+  scans: readonly { event: Pick<CarrierEvent, 'description' | 'stage' | 'stage_source'>; classified: ClassifiedStatus; timestamp: number }[],
+): void {
   const before = (at: number, within: number, matches: (description: string, stage: string) => boolean) => scans
     .some(({ event, classified, timestamp }) => timestamp <= at && at - timestamp <= within && matches(event.description ?? '', classified.stage));
   for (const scan of scans) {
@@ -186,7 +189,8 @@ export function readHandovers(scans: readonly { event: { description?: string | 
     if (before(scan.timestamp, HANDOVER_MS, (text, stage) => comparableText(text) === LAST_LEG && stage === 'in_transit')
       && before(scan.timestamp, SITE_MS, (text) => scanSite(text) !== '')) {
       scan.classified = HANDOVER;
-      scan.event.stage = HANDOVER.stage;
+      // The stage of the departure before it, not the map's for these words.
+      Object.assign(scan.event, { stage: HANDOVER.stage, stage_source: 'none' });
     }
   }
 }

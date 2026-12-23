@@ -425,6 +425,8 @@ describe('Mondial Relay response normalization', () => {
     const result = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-09-05T18:19:00+02:00', last_status_text: 'Livré' });
     expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
+    // It keeps the stage of the scan before it: the map reads these words as the delivery.
+    expect(result.events!.map((event) => event.stage_source === 'none')).toEqual([false, false, false, true, false, false]);
     // Hours after the departure, or with no site in the hour before it, the delivery is one.
     expedition.Evenements = [{ ...handed, Date: '2026-09-02T14:39:00' }, leaves, site];
     expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'delivered' });
