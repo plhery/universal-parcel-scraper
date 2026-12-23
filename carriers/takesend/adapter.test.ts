@@ -107,6 +107,24 @@ describe('Take Send HTTP adapter', () => {
     expect(early!.time).toBe('2026-12-05T09:00:00+08:00');
   });
 
+  it('reads the rows another line’s tracker words on UTC, and takes a placeholder in the place column for no place', () => {
+    const row = (index: string, sdate: string, place: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
+    const relayed = fixture('in-transit').replace('UNITED STATES', 'FRANCE').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-12-22 08:19:25', 'Compans', 'Your shipment has been accepted by delivery carrier')
+      + row('a', '2026-12-20 18:01:00', '', 'Parcel arrives at Airport, Parcel Arrival')
+      + row('b', '2026-12-19 05:30:00', 'Linehaul Agent', 'Parcel departure in Transit Facility, Parcel Departure')
+      + row('c', '2026-12-16 11:14:45', 'Shenzhen', 'Parcel received at Shenzhen Sorting Centre.')
+      + row('d', '2026-12-14 09:00:00', 'null', 'Packaged') + row('e', '2026-12-13 18:21:16', '-', 'The Item is at the shippers warehouse')
+      + row('f', '2026-12-13 10:21:16', '', 'Parcel Data Received'));
+    const result = dateLocalClocks('takesend', parseTakesend(relayed, NUMBER));
+    expect(result.events!.slice(0, 7).map((event) => [event.time, event.time_zone, event.location])).toEqual([
+      ['2026-12-22T08:19:25+00:00', 'UTC', 'Compans'], ['2026-12-20T18:01:00+00:00', 'UTC', undefined],
+      ['2026-12-19T05:30:00+00:00', 'UTC', undefined], ['2026-12-16T11:14:45+00:00', 'UTC', 'Shenzhen'],
+      ['2026-12-14T09:00:00+08:00', 'Asia/Shanghai', undefined], ['2026-12-13T18:21:16+08:00', 'Asia/Shanghai', undefined],
+      ['2026-12-13T10:21:16+00:00', 'UTC', undefined],
+    ]);
+  });
+
   it('reads China Post’s copies of the destination post’s scans on that post’s clock and by China Post’s map', () => {
     const row = (index: string, sdate: string, intro: string) =>
       `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="" intro="${intro}" statusname="" statusnameus="" />`;

@@ -20,7 +20,12 @@ export const TAKESEND_MAX_BYTES = 256 * 1024;
 const NUMBER = /^TS\d{13}$/;
 const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // Take Send writes its own name in the place column of its own scans; it is no place.
-const OWN_NAME = /^take ?send(?: logistics)?$/i;
+// Neither are its placeholders and its word for the line's agent.
+const NO_PLACE = /^(?:take ?send(?: logistics)?|null|-|linehaul agent)$/i;
+// The rows another line's tracker words, from its data to the hand-over abroad, which Take Send copies on UTC: the
+// record of the data came eight hours to the second before Take Send's own row of it, and the delivering carrier's
+// acceptance at the digits its own tracker's +01:00 gives in UTC.
+const RELAYED_ON_UTC = /^(?:parcel data received|parcel (?:received|processed|departure) (?:at|in) .{1,40} sorting centre\.?|customs declaration completed|custom clearance completed|parcel (?:departure in transit facility|is leaving airport|arrives at airport)\b.{0,40}|your shipment has been accepted by delivery carrier)$/i;
 
 /** A Take Send number: TS and thirteen digits, in capitals. */
 export function normalizeTakesendNumber(raw: string): string {
@@ -152,9 +157,10 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
     const deliverer = !place && landed !== undefined && local > landed && !/\p{Script=Han}/u.test(description);
     const notice = country === 'IT' && isPosteOrderNotice(description) ? posteOrderNoticeTime(local) : null;
     const dated = notice ? { local_time: local, ...notice } : !place && postAbroad.has(index) ? destinationPostClock(local, description, country)
+      : RELAYED_ON_UTC.test(description) ? { local_time: local, time: `${local}+00:00`, time_zone: 'UTC', time_zone_basis: 'carrier' }
       : deliverer ? { local_time: local } : scanClock(local, place);
     return { ...dated, description,
-      ...(place && !OWN_NAME.test(place) ? { location: place } : {}),
+      ...(place && !NO_PLACE.test(place) ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
   const ahead = rows.filter((event) => earliest(event) > readAt);

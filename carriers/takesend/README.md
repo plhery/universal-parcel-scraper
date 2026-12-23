@@ -36,13 +36,16 @@ the destination post's own at that post's wall clock: Spain's arrival came seven
 Post's own copy of it on Beijing's. The country such a scan names dates it, else the record's; China
 Post writes the United States' on Beijing's clock. Poste Italiane's notice of the sender's data is on
 Italy's clock, though the parcel is still in China: Poste's own tracker gives it at the same digits.
-The airline's
+The rows another line's
+tracker words, from "Parcel Data Received" to "accepted by delivery carrier", are on UTC: the first
+came eight hours to the second before Take Send's own row, the last at the instant the delivering
+carrier's tracker states with its offset. The airline's
 "Shipment Ready for Pick-up" is its cargo ready for the line's agent at the destination airport,
 before customs: the parcel is still in transit. The tracker can list a flight's arrival before the
 flight lands. A row dated after the read is no scan: it is kept as a planned step and its clock
 named in `written_ahead`, so a universal provider's copy of it is set aside too. Take Send writes its
-own name in the place column of its distribution-centre scans, which is no place, so those scans
-have no location. Scans are staged by their wording; a scan the map does not know takes the wording
+own name in the place column of its distribution-centre scans, and "null", "-" or "Linehaul Agent" in
+others, which are no places, so those scans have no location. Scans are staged by their wording; a scan the map does not know takes the wording
 classifier, and a record without one takes its `trackstatus` code, whose labels come from the
 page's script.
 
