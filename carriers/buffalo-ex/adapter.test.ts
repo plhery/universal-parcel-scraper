@@ -40,7 +40,8 @@ describe('BUFFALO tracker page', () => {
     expect(result.events?.find((event) => event.description?.startsWith('Pack completed'))).toMatchObject({ location: 'JHBDC' });
     expect(result.events?.at(-1)).toMatchObject({ description: 'Order Confirmed', time: '2024-05-16T16:34:00+08:00', stage: 'registered' });
     expect(result.events?.filter((event) => event.stage === 'customs').map((event) => event.description)).toEqual([
-      'Tax Paid', 'Clearance finished', 'Customs VAT and duty can be paid now, please pay in time', 'Arrival at South Africa customs']);
+      'Tax Paid', 'Customs VAT and duty can be paid now, please pay in time', 'Arrival at South Africa customs']);
+    expect(result.events?.find((event) => event.description === 'Clearance finished')).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
   });

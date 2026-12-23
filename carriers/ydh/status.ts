@@ -23,7 +23,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
  * or given by its site code ("【…】Die Sendung ist bei【… HUB】 angekommen."), as JS Express and PRD read J&T Express
  * Germany's same row, its departure for the next site ("【…】Die Sendung hat【… HUB】verlassen. Weiterversand nach【…】"),
  * its round, given with the number to call ("Die Sendung … ist unterwegs zur Zustellung. Bei
- * Fragen …"), and the missed delivery after it, which YDH files under DDRH ("[Recipient not found]"). An arrival at
+ * Fragen …"), the missed delivery after it, which YDH files under DDRH ("[Recipient not found]"), and the parcel's
+ * return to the depot ("Ihre Sendung ist zu [site code] zurückgekehrt."). An arrival at
  * a shop, station, locker or post office is left unread.
  */
 const PARTNER: ReadonlyArray<readonly [RegExp, Stage]> = [
@@ -31,6 +32,8 @@ const PARTNER: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/\bdie sendung hat ?【[^】]{1,80}】 ?verlassen\. ?weiterversand nach ?【[^】]{1,80}】\.?$/i, 'in_transit'],
   [/\bdie sendung (?:von .{1,80} )?ist unterwegs zur zustellung\b/i, 'out_for_delivery'],
   [/\[recipient not found\]\.?$/i, 'failed_attempt'],
+  // Back at the partner's depot after the missed delivery, as under YDH's code NN: it goes on from there.
+  [/^ihre sendung ist zu ?\[[^\]]{1,40}\] zurückgekehrt\.?$/i, 'in_transit'],
 ];
 
 /** The partner's rows, else iMile's sentences YDH relays with iMile's centre in 【】 ("【…】Arrived."), as iMile's own map reads them. */

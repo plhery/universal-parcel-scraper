@@ -606,6 +606,15 @@
       "note": "A label of PostNL's domestic tracker, within the hour after a missed delivery (K70): the driver handed the parcel to the PostNL point, where it waits for the recipient."
     },
     {
+      "code": "Y33",
+      "wording": "Delivery postponed until the following working day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A label of PostNL's domestic tracker on a parcel it delivers abroad, the evening after a round (Y05): the parcel goes out again the next working day. It names no attempt at the door, so it reads as in transit."
+    },
+    {
       "code": "J30",
       "wording": "Shipment held by Planning Desk",
       "language": "en",

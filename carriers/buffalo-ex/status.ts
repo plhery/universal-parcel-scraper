@@ -17,7 +17,9 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   // Waiting for the airline to confirm the flight's departure, the day after it left the warehouse.
   [/^awaiting departure confirmation$/u, 'in_transit'],
   [/^(?:international|air) shipping$/u, 'in_transit'],
-  [/^(?:arrival at south africa customs|at destination|clearance|clearance finished|tax paid)$/u, 'customs'],
+  [/^(?:arrival at south africa customs|at destination|clearance|tax paid)$/u, 'customs'],
+  // South African customs releasing the parcel: BUFFALO's airport depot collects it next.
+  [/^clearance finished$/u, 'in_transit'],
   [/^customs vat and duty can be paid now, please pay in time$/u, 'customs'],
   [/^inbound$/u, 'in_transit'],
   [/^air dc (?:ready to collect|collected|received) the parcel$/u, 'in_transit'],

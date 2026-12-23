@@ -338,6 +338,15 @@
     },
     {
       "code": "80800",
+      "wording": "Located at customs: A notification about an enclosure's value is required (…)",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Customs asking for the item's value, under the code of the release that follows once it is answered: the item waits at customs."
+    },
+    {
+      "code": "80800",
       "wording": "Released from customs for further delivery",
       "language": "en",
       "stage": "in_transit",

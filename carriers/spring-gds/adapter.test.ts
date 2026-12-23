@@ -877,6 +877,8 @@ describe('PostNL domestic tracker', () => {
     expect(statusMap.stage('J21', 'Transferred to pick-up location')).toBe('ready_for_pickup');
     // Or the depot's planning desk keeps it after the missed delivery, for its next round or a PostNL point.
     expect(statusMap.stage('J30', 'Shipment held by Planning Desk')).toBe('in_transit');
+    // A round abroad put off in the evening to the next working day.
+    expect(statusMap.stage('Y33', 'Delivery postponed until the following working day')).toBe('in_transit');
     // The driver taking the parcel to a PostNL point, in place of a full parcel locker too, and the parcel waiting there.
     expect(statusMap.stage('J42', 'No space in the parcel locker')).toBe('in_transit');
     expect(statusMap.stage('J55', 'Driver is en route to PostNL location')).toBe('in_transit');

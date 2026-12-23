@@ -6,7 +6,7 @@
     {"wording": "Arrival at South Africa customs", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker."},
     {"wording": "Customs VAT and duty can be paid now, please pay in time", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker; import VAT and duty are due before release."},
     {"wording": "Tax Paid", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker; import VAT and duty were paid."},
-    {"wording": "Clearance finished", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker; South African customs released the parcel."},
+    {"wording": "Clearance finished", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker; South African customs released the parcel, which BUFFALO's airport depot collects next."},
     {"wording": "AIR DC ready to collect the parcel", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker; the airport depot is about to collect the parcel from the airline or customs."},
     {"wording": "AIR DC collected the parcel", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker."},
     {"wording": "AIR DC Received the parcel", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Event in an archived capture of BUFFALO's tracker."},

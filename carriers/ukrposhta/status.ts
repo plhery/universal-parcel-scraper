@@ -69,7 +69,12 @@ const CODES: Record<string, ClassifiedStatus> = {
 // collects it there.
 const COURIER_CENTRE = /\bto the courier delivery cent(?:er|re)\b/i;
 
+// Customs' question about an item's value, which Ukrposhta files under the release's code (80800): the item waits at
+// customs until it is answered.
+const AT_CUSTOMS = /^located at customs\b/i;
+
 export function ukrposhtaStatus(code: string, wording = ''): ClassifiedStatus | undefined {
+  if (code === '80800' && AT_CUSTOMS.test(wording)) return { status: 'in_transit', stage: 'customs' };
   if (code === '21700' && COURIER_CENTRE.test(wording)) return { status: 'in_transit', stage: 'in_transit' };
   return Object.hasOwn(CODES, code) ? CODES[code] : undefined;
 }

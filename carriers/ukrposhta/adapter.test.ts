@@ -42,6 +42,8 @@ describe('Ukrposhta native history projection', () => {
     ['82700', 'Item presented to customs', 'customs'],
     ['87500', 'Located at customs', 'customs'],
     ['82800', 'Released from customs for further delivery', 'in_transit'],
+    ['80800', "Located at customs: A notification about an enclosure's value is required ( - email address for providing information)", 'customs'],
+    ['80800', 'Released from customs for further delivery', 'in_transit'],
     ['89000', 'Item presented to customs', 'customs'],
     ['89100', 'Released from customs for further delivery', 'in_transit'],
     ['21700', 'Arrived to the Branch', 'ready_for_pickup'],
