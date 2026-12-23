@@ -51,6 +51,8 @@ const BRACKETED_PLACE = /\[([^[\]]{1,40})\]/gu;
 // The network's name there, or a site it gives by its code alone ("ZTO0000"), is no place.
 const NETWORK = /^(?:中通(?:国际|快递)?|ZTO\d*)$/iu;
 const ZTO = /中通/u;
+// The brackets before a step of ZTO's warehouse: "[东京][中通国际]进行处理：订单已操作入库".
+const STEP_SITES = /^(?:\[[^[\]]*\]\s*)+(?=进行处理)/u;
 
 /** A number for GJS's tracker: the parcel number, with or without GJS before it, or the domestic waybill. */
 export function normalizeGjsNumber(raw: string): string {
@@ -131,10 +133,14 @@ function wallClock(value: unknown): string {
   return parsed && parsed.iso.slice(0, 19) === local ? local : invalid('GJS Express returned an invalid scan time');
 }
 
+/** A step of ZTO's warehouse without the site before it, or '' for another row. */
+const warehouseStep = ({ description = '' }: CarrierEvent): string => (STEP_SITES.test(description) ? description.replace(STEP_SITES, '').replace(':', '：') : '');
+
 /**
  * The parcel's rows, newest first. Each keeps its wall clock in `local_time` and is dated on China's
  * clock with `carrier` as the basis; a clock that would date a row after the read keeps its wall clock
- * alone. Rows at one clock are newest last in the reply, and a repeated row is read once. Who signed
+ * alone. Rows at one clock are newest last in the reply, and a repeated row is read once, as is a step
+ * of ZTO's warehouse told once with its city and once by the site's code alone. Who signed
  * and the pickup point come from the newest row that names them.
  */
 function gjsScans(rows: readonly unknown[], packageNo: string, readAt: number): { events: CarrierEvent[]; signedBy?: string; pickupPoint?: string } {
@@ -161,7 +167,11 @@ function gjsScans(rows: readonly unknown[], packageNo: string, readAt: number): 
     } });
   }
   scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index));
-  return { events: scans.map((scan) => scan.event), signedBy: scans.find((scan) => scan.wording.signedBy)?.wording.signedBy,
+  const told = scans.filter(({ local, event }) => {
+    const step = event.location ? '' : warehouseStep(event);
+    return !step || !scans.some((other) => other.local === local && other.event.location && warehouseStep(other.event) === step);
+  });
+  return { events: told.map((scan) => scan.event), signedBy: scans.find((scan) => scan.wording.signedBy)?.wording.signedBy,
     pickupPoint: scans.find((scan) => scan.wording.pickupPoint)?.wording.pickupPoint };
 }
 

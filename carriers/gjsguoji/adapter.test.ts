@@ -106,6 +106,20 @@ describe('GJS Express', () => {
     expect(gjsWording('快件派送中，请联系 13800000000')).toEqual({ description: '快件派送中，请联系 13800000000', step: '快件派送中，请联系' });
   });
 
+  it('reads a warehouse step once when its row comes back under the site\'s code alone', () => {
+    const steps = (...rows: [string, string][]) => parse(withData({ trackInfoList: rows.map(([trackingTime, trackingContent]) => ({ trackingTime, trackingContent })) }))
+      .events!.map((event) => event.description);
+    const tokyo = '[东京][中通国际]进行处理：订单已操作入库';
+    const code = '[ZTO0000]进行处理:订单已操作入库';
+    const at = '2026-03-30 13:20:00';
+    for (const rows of [[tokyo, code], [code, tokyo]]) expect(steps(...rows.map((row): [string, string] => [at, row]))).toEqual([tokyo]);
+    // Another step, another time and a step no other row tells stay.
+    const out = '[ZTO0000]进行处理：订单已操作出库';
+    expect(steps([at, tokyo], [at, out])).toEqual([out, tokyo]);
+    expect(steps([at, tokyo], ['2026-03-30 13:20:01', code])).toEqual([code, tokyo]);
+    expect(steps([at, code])).toEqual([code]);
+  });
+
   it('reads the tracking page\'s links', () => {
     expect(parseTrackingInput(`https://h5.guojisuyunjapan.cn/#/pages/public/trackDetail?expressNo=${PARCEL}`))
       .toMatchObject({ trackingNumber: PARCEL, carrier: 'gjsguoji' });

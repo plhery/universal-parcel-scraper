@@ -94,9 +94,18 @@ describe('Andreani HTTP adapter', () => {
     expect(empty.events).toHaveLength(4);
   });
 
+  it('expects a parcel on the day of its round, whatever later day the sentence still promises', () => {
+    const expected = (sentence: string) => parseAndreani(changed('in-transit', (body) => {
+      Object.assign(body, { fechaEstimadaDeEntrega: sentence });
+    }), IN_TRANSIT);
+    expect(expected('Lo recibirás, a más tardar, el 28/04')).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-04-21' });
+    expect(expected('Lo recibirás, a más tardar, el 21/04').expected_delivery).toBe('2026-04-21');
+  });
+
   it('reads the last day the sentence promises, on the year nearest the newest scan', () => {
     const promised = (sentence: string) => parseAndreani(changed('in-transit', (body) => {
       Object.assign(body, { fechaEstimadaDeEntrega: sentence });
+      body.timelines[1]!.traducciones[0]!.traduccion = 'Tu envío está en camino.';
     }), IN_TRANSIT).expected_delivery;
     expect(promised('Lo recibirás, a más tardar, el 28/04')).toBe('2026-04-28');
     expect(promised('Lo recibirás, a más tardar, el <b>21/4</b>')).toBe('2026-04-21');

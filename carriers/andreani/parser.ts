@@ -25,6 +25,8 @@ const IDENTITY = /(?<=\b(?:DNI|documento|CUI[LT])\b\D{0,8})\d[\d.-]{5,}\d|(?<![\
 const HELD_AT = /^ya podés retirar tu envío en (?:la )?sucursal (.+?)\.?(?: Tenés tiempo hasta el (\d{1,2}\/\d{1,2}\/\d{4})\.?)?$/iu;
 // The reply's sentence for a parcel on its way: "Lo recibirás, a más tardar, el 28/12". Of two days, the last counts.
 const PROMISED = /\brecibirás\b[^\d/]*(?:\d{1,2}\/\d{1,2} (?:y|al?) (?:el )?(?:\p{L}+ )?)?(\d{1,2})\/(\d{1,2})(?![\d/])/iu;
+// The round's scan names its own day: "Hoy te visitaremos para entregarte tu envío."
+const ROUND_TODAY = /^hoy te visitaremos\b/iu;
 const ON_ITS_WAY: ReadonlySet<Stage> = new Set<Stage>(['registered', 'accepted', 'in_transit', 'out_for_delivery']);
 const MAX_MILESTONES = 30;
 const MAX_SCANS = 300;
@@ -59,6 +61,12 @@ function scanTime(value: unknown): string {
     throw new SchemaError(PROVIDER, 'Andreani returned an invalid scan time');
   }
   return firstOccurrence(DateTime.fromISO(wall, { zone: ZONE })).toISO({ suppressMilliseconds: true })!;
+}
+
+/** The day to expect: the last one the sentence promises, or the round's own once the newest scan says it is today's. */
+function expectedDay(sentence: unknown, newest: CarrierEvent, stage: Stage): string | null {
+  const promised = promisedDay(sentence, newest.time!);
+  return promised && stage === 'out_for_delivery' && ROUND_TODAY.test(newest.description!) ? newest.time!.slice(0, 10) : promised;
 }
 
 /** A required text field; anything but a non-empty string is a changed reply. */
@@ -174,7 +182,7 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: stage && ON_ITS_WAY.has(stage) ? promisedDay(payload.fechaEstimadaDeEntrega, newest.time!) : null,
+    expected_delivery: stage && ON_ITS_WAY.has(stage) ? expectedDay(payload.fechaEstimadaDeEntrega, newest, stage) : null,
     ...(delivery ? { delivered_at: delivery.time! } : {}),
     ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
     ...heldAt(events, stage),

@@ -42,7 +42,8 @@ lookup its tracking page makes.
   delivery address the reply gives for the round (`domicilioDestino`) is `receiver_address`.
 - `fechaEstimadaDeEntrega` is a sentence. While the parcel is on its way it can promise a last day
   without a year ("Lo recibirás, a más tardar, el 28/12"), the expected delivery: the year is the one
-  nearest the newest scan. Once delivered it tells the delivery's clock.
+  nearest the newest scan. A round that says it comes today ("Hoy te visitaremos") gives its own day
+  instead. Once delivered the sentence tells the delivery's clock.
 - The sender, the merchant's account, the round's driver and coordinates, the help texts and the
   remarks in the reply are not kept.
 
