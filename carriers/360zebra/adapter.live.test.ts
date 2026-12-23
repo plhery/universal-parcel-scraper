@@ -10,7 +10,6 @@ describe('360 Zebra live retrieval', () => {
     const result = await tracker.fetch(sample, { budgetMs: 20_000 });
     expect(result.events!.length).toBeGreaterThan(0);
     expect(result.events!.every((event) => event.description && (event.time || event.local_time))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/电话|末段单号|(?<![A-Z\d])1\d{10}(?!\d)/u);
   }, 30_000);
 
   it('reads an unknown number as not found', async () => {

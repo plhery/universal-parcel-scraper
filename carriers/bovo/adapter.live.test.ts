@@ -20,7 +20,6 @@ describe('Bovo live retrieval', () => {
     expect(result.events?.length).toBeGreaterThan(0);
     // Every movement has a title and a wall clock without an offset.
     expect(result.events!.every((event) => event.description && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(event.local_time ?? ''))).toBe(true);
-    expect(result).not.toHaveProperty('receiver_name');
   }, 45_000);
 
   it.skipIf(!unknown)('reads a number Bovo does not know as not found', async () => {

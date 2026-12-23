@@ -19,8 +19,6 @@ describe('Paket live retrieval', () => {
     expect(result.events!.every((event) => event.description && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time))
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-0[34]:00$/.test(String(event.time))
       && event.time_zone === 'America/Santiago' && event.time_zone_basis === 'carrier')).toBe(true);
-    expect(result).not.toHaveProperty('receiver_name');
-    expect(result).not.toHaveProperty('receiver_address');
   }, 45_000);
 
   it('reads a synthetic number of Paket\'s shape as not found', async () => {

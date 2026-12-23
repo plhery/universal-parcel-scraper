@@ -21,10 +21,10 @@ describe('Hermes live anonymous tracking', () => {
       if (result) orders.push(result);
     }
     // When every record has aged out, add a fresher public report to numbers.json.
-    expect(orders.length).toBeGreaterThan(0);
-    for (const result of orders) {
-      expect(result).toMatchObject({ status: 'delivered', last_status_text: expect.stringMatching(/zugestellt|geliefert/i) });
-    }
+    // Some samples are parcels sent back or cancelled.
+    const delivered = orders.filter(({ status }) => status === 'delivered');
+    expect(delivered.length).toBeGreaterThan(0);
+    for (const result of delivered) expect(result.last_status_text).toMatch(/zugestellt|geliefert/i);
   });
 
   it('maps the official empty-order response for a wrong number to a clean 404', async () => {

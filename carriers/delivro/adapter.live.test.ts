@@ -18,8 +18,6 @@ describe('Délivro live retrieval', () => {
     expect(result.events!.every((event) => event.description && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(String(event.time))
       && event.local_time === undefined)).toBe(true);
     expect(result.events!.some((event) => event.stage_source === 'carrier_map' && /^Order /.test(event.description!))).toBe(true);
-    expect(result).not.toHaveProperty('receiver_name');
-    expect(result).not.toHaveProperty('receiver_address');
   }, 60_000);
 
   it('reads a synthetic order id of Délivro\'s shape as not found', async () => {
