@@ -172,7 +172,7 @@ describe('Pošta Slovenije tracking adapter', () => {
       last_update: '2026-02-20T09:30:21.687Z' });
     expect(result.pickup_point).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
-    expect(rows(result).map(row => [row[1], row[4]])).toEqual([['V', 'exception'], ['IZR', 'ready_for_pickup'], ['V', 'failed_attempt'],
+    expect(rows(result).map(row => [row[1], row[4]])).toEqual([['V', 'exception'], ['IZR', 'ready_for_pickup'], ['V', 'ready_for_pickup'],
       ['POTPKTM', 'failed_attempt'], ['VLPAKP', 'out_for_delivery'], ['N', 'out_for_delivery'], ['NAJ', 'registered']]);
     expect(rows(result)[2]![2]).toBe('Unsuccessful delivery attempt. Unsuccessful delivery attempt at parcel locker. '
       + 'The item is ready for pickup at the post office');

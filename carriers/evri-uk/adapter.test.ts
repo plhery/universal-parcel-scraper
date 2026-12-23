@@ -193,6 +193,8 @@ describe('Evri UK anonymous history', () => {
     ['4_COURIER', 'REDELIVER_WORKDAY_COURIER', 'failed_attempt', 'exception'],
     ['4_COURIER', 'NOT_DELIVERED_BUSINESS_CLOSED', 'failed_attempt', 'exception'],
     ['4_COURIER', 'REDELIVERY_1300_1500', 'out_for_delivery', 'out_for_delivery'],
+    ['4_COURIER', 'DELAY_ONEDAY_B', 'in_transit', 'in_transit'],
+    ['4_COURIER', 'RE_ATTEMPT_NOT_WITHIN_GEOFENCE', 'out_for_delivery', 'out_for_delivery'],
     ['4_SHOP', 'ARRIVED_PARCELSHOP', 'ready_for_pickup', 'out_for_delivery'],
     ['4_LOCKER', 'SYNTHETIC_LOCKER_POINT', 'ready_for_pickup', 'out_for_delivery'],
     ['5_SHOP', 'SYNTHETIC_COLLECTED_POINT', 'delivered', 'delivered'],

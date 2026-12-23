@@ -40,9 +40,13 @@ const MESSAGE = /(?:^|\s)(?:EMAIL|SMS|MESSAGE)$|\bMESSAGE SENT$/;
 /** Whether a status type is a message XDP sent the recipient or the sender, which the adapter leaves out. */
 export const isXdpMessage = (type: string): boolean => MESSAGE.test(type);
 
+// The driver found nobody and left a card, at the end of the round.
+const CARDED = /^carded$/i;
+
 /** The stage a status type and its wording give a consignment on its way to the recipient, if any. */
 export function xdpStage(type: string, wording: string): Stage | undefined {
   if (type === 'DELIVERY') return deliveryStage(wording);
+  if (type === 'EXCEPTION' && CARDED.test(wording.trim())) return 'failed_attempt';
   return TYPES.get(type);
 }
 

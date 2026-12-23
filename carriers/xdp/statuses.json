@@ -92,6 +92,15 @@
     },
     {
       "code": "EXCEPTION",
+      "wording": "Carded",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "At the end of the round: the driver found nobody and left a card. The depot has the parcel back the next morning, and a new round follows."
+    },
+    {
+      "code": "EXCEPTION",
       "wording": "Return",
       "language": "en",
       "stage": "exception",

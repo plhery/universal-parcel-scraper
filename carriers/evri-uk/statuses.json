@@ -49,6 +49,7 @@
     { "code": "LEFT_SHED", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08" },
     { "code": "SIGNED_ADDRESS", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08" },
     { "code": "SIGNED_NEIGHBOUR", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The wording names the neighbour; it becomes \"Delivered\"." },
-    {"code": "6_INFO/DELAY_EVENT", "wording": "We're sorry, your parcel has been delayed. We'll update tracking as soon as your parcel is out for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A delay on the way."}
+    {"code": "6_INFO/DELAY_EVENT", "wording": "We're sorry, your parcel has been delayed. We'll update tracking as soon as your parcel is out for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A delay on the way."},
+    {"code": "4_COURIER/DELAY_ONEDAY_B", "wording": "We're sorry, your parcel has been delayed. We'll update your tracking when it's on the way on the next working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delay notice on the courier rail, two hours after the round started: the round is over, and the parcel is back at the depot until the next working day."}
   ]
 }

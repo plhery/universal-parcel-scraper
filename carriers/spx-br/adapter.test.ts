@@ -179,7 +179,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
     expect(waiting).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
     expect(waiting.events.map((event) => [event.provider_code, event.stage])).toEqual([['F001', 'accepted'], ['F098', 'accepted'], ['F000', 'registered']]);
     expect((await track(posted(true))).events.map((event) => [event.provider_code, event.stage, event.stage_source]))
-      .toEqual([['F100', 'accepted', 'carrier_map'], ['F001', 'accepted', 'carrier_map'], ['F098', 'accepted', 'carrier_map'], ['F000', 'registered', 'carrier_map']]);
+      .toEqual([['F100', 'accepted', 'carrier_map'], ['F001', 'accepted', 'none'], ['F098', 'accepted', 'carrier_map'], ['F000', 'registered', 'carrier_map']]);
     // One before the posting leaves the parcel with its seller.
     const unprepared = await track(fixture('delivered'));
     expect(unprepared.events.find((event) => event.provider_code === 'F001')).toMatchObject({ stage: 'registered' });
@@ -424,6 +424,16 @@ describe('SPX Express Brazil HTTP adapter', () => {
       ['FMHub_Pickup_Onhold', 'accepted', null, 'Coleta do pacote em espera. Motivo:[Baú com capacidade atingida]'],
       ['DOP_Received', 'accepted', null, '[Nome Sintético] Seu pacote foi recebido pelo ponto de coleta'],
     ]);
+    // The posting's stage, not the map's for that code.
+    expect(result.events![2]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
+    // Without a posting, the parcel whose pickup waits is still with its seller.
+    fleet.data.tracking_list = [
+      { timestamp: 1_779_000_000, status: 'Created', message: 'O pedido foi criado' },
+      { timestamp: 1_779_000_100, status: 'FMHub_Pickup_Onhold', message: 'Coleta do pacote em espera. Motivo:[Baú com capacidade atingida]' },
+      { timestamp: 1_779_090_000, status: 'SOC_LHUnloading', message: '[TO20260517TEST1] unloading at [SoC_SP_Cidade Exemplo] via Linehaul Trip [LT0TEST00001A1]' },
+    ];
+    expect(parseSpxBrFleet({ ...fleet, data: { ...fleet.data, tracking_list: fleet.data.tracking_list.slice(0, 2) } }, 'BR2600000000045'))
+      .toMatchObject({ current_stage: 'registered', events: [{ provider_code: 'FMHub_Pickup_Onhold', stage: 'registered' }, { provider_code: 'Created', stage: 'registered' }] });
     // A day after the unloading, the hub's scan is another arrival.
     fleet.data.tracking_list = [fleet.data.tracking_list[2]!,
       { timestamp: 1_779_090_000 + 86_401, status: 'SOC_Received', message: '[SoC_SP_Cidade Exemplo] Seu pacote foi recebido pelo centro de triagem' }];
@@ -694,6 +704,9 @@ it('reads the round’s end once when A106 and F650 both report it, and A106 alo
     ['F600', 'out_for_delivery', 'carrier_map'], ['F599', 'in_transit', 'carrier_map']]);
   const alone = history(row('F600', 1_779_190_000), row('A106', 1_779_170_000), row('F600', 1_779_160_000));
   expect(alone.events?.[1]).toMatchObject({ provider_code: 'A106', stage: 'failed_attempt', stage_source: 'carrier_map' });
+  // Worded as still with the courier for a try the same day, the round goes on.
+  expect(history(row('A106', 1_779_170_000, 'Seu pedido segue com o motorista para tentativa no dia de hoje.'), row('F600', 1_779_160_000)))
+    .toMatchObject({ current_stage: 'out_for_delivery' });
   // While A106 is the newest, the round failed.
   expect(history(row('A106', 1_779_170_000), row('F600', 1_779_160_000))).toMatchObject({ current_stage: 'failed_attempt' });
 });

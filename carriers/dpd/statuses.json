@@ -257,6 +257,15 @@
       "note": "Scan code: the parcel held at the depot, at the instant of AT_DELIVERY_CENTER, to go on to the retrieval point the recipient chose. No door was tried."
     },
     {
+      "code": "DLW",
+      "wording": "Your delivery has been scheduled according to your instructions",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Scan code: the parcel kept at the depot minutes after it arrived there, for the day the recipient asked for. No door was tried."
+    },
+    {
       "code": "DEX",
       "wording": "Your delivery has been scheduled according to your instructions",
       "language": "en",

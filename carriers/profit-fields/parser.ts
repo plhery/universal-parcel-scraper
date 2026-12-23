@@ -98,7 +98,8 @@ export function parseProfitFields(payload: unknown, raw: string): CarrierResult 
   // The record's state is its newest scan's, which the timeline can leave uncoded; only two different codes contradict.
   if (newest.provider_code !== undefined && summary !== newest.provider_code) throw new SchemaError(PROVIDER, 'Profit Fields returned a contradictory current state');
   const stage = profitFieldsStage(summary, statusWording(newest.description!));
-  if (record.status === 'delivered' && stage && stage !== 'delivered') throw new SchemaError(PROVIDER, 'Profit Fields returned contradictory delivery states');
+  // The record's status follows the code of the signature, which can come on a centre's receipt too (`profitFieldsStage`).
+  if (record.status === 'delivered' && stage && stage !== 'delivered' && summary !== 'SIGNED') throw new SchemaError(PROVIDER, 'Profit Fields returned contradictory delivery states');
   let partner: string | undefined;
   if (record.transferNumber !== null && record.transferNumber !== undefined && record.transferNumber !== '') {
     partner = identity(record, 'transferNumber');

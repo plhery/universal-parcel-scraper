@@ -57,6 +57,8 @@ function stageOf(stageCode: string, pointCode: string): Stage | undefined {
   if (!rail) return undefined;
   if (rail === 'ready_for_pickup' || stageCode === '5_SHOP') return rail;
   if (rail === 'out_for_delivery' && pointCode.startsWith('NOT_DELIVERED_')) return 'failed_attempt';
+  // A delay notice ends the round: the parcel goes out again the next working day, as on the other rails.
+  if (rail === 'out_for_delivery' && pointCode.startsWith('DELAY_')) return 'in_transit';
   return POINTS.get(pointCode) ?? rail;
 }
 

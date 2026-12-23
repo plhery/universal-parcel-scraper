@@ -159,8 +159,38 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'out_for_delivery' });
   });
 
+  it("reads the attempt that ended a round as the failed attempt, filed under the round's code or as the pickup point", () => {
+    for (const [code, description] of [['AvailableForPickup_Other', 'Delivery attempted, not delivered'],
+      ['OutForDelivery_Other', 'No access to the premises or housing estate closed']] as const) {
+      expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description)
+        .toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:language' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
+  });
+
+  it("reads the item waiting at Israel Post's unit or in a locker, filed under the round's code, as ready for pickup", () => {
+    for (const description of ['סניף לדוגמה, לדוגמה - הגיע ליחידה לשם מסירתו לנמען', 'מרכז מסירה לדוגמה (בית עסק) , לדוגמה - נשלח מסרון הגעה ליחידה',
+      'Drop at locker/drop at storage']) {
+      expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
+        .toMatchObject({ stage: 'ready_for_pickup', stage_source: 'wording:language' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description }), description).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    }
+  });
+
+  it("reads JD Logistics's collection still to come as no pickup yet, though 17TRACK files it as one or in transit", () => {
+    for (const [code, description] of [['InTransit_PickedUp', '正在为您寻找更合适的快递员，如有疑问请联系【示例站】'], ['InTransit_Other', '您的快件将由司机示例上门取件，联系电话：10000000000'],
+      ['InTransit_Other', '寄件人正在准备货物，预计下次取件时间：2026-05-04 23:00-2026-05-05 00:00']] as const) {
+      expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description)
+        .toMatchObject({ stage: 'registered', stage_source: 'wording:language' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'registered' });
+    }
+    expect(parse17TrackResponse(postalHistory([postalScan('InTransit_PickedUp', '京东快递已收取快件')]), number).events?.[0]).toMatchObject({ stage: 'accepted' });
+  });
+
   it("reads legs between offices filed under the delivery round's code by their wording", () => {
-    for (const description of ['In transport', 'Arrival at inward office of exchange (Poland)', 'Send it to the next stop']) {
+    for (const description of ['In transport', 'Arrival at inward office of exchange (Poland)', 'Send it to the next stop',
+      'Item has left OE for domestic channels (OE)', 'המשלוח שוחרר מפיקוח המכס והועבר להמשך טיפול',
+      'מחלקת דוורים לדוגמה, לדוגמה - יועבר למסירה ביחידת הדואר']) {
       expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
         .toMatchObject({ description, stage: 'in_transit' });
     }
@@ -191,6 +221,10 @@ describe('17TRACK result parsing', () => {
     for (const [code, description] of [['OutForDelivery_Other', 'Arrive in the destination country'], ['OutForDelivery_Other', '境外进口海关放行'],
       ['OutForDelivery_Other', 'Processing at Designated Facility(中文:Processing at Designated Facility)'], ['OutForDelivery_Other', 'ARRIVE TRANSITHUB'],
       ['OutForDelivery_Other', 'Delay in transit(中文:Delay in transit)'], ['OutForDelivery_Other', 'The package is in transit'],
+      ['DeliveryFailure_Other', 'Shipment ready to be delivered on the next working day'], ['DeliveryFailure_NoBody', 'Your shipment is on its way to DHL ServicePoint'],
+      ['AvailableForPickup_Other', 'Arrived at Post Office'], ['AvailableForPickup_Other', 'Arrived at delivery office'],
+      ['AvailableForPickup_Other', 'Processing at delivery Post Office'], ['AvailableForPickup_Other', 'Receive item at delivery office (Inb)'],
+      ['AvailableForPickup_Other', '您的包裹即将到达商家仓库，正在验收中'], ['Delivered_Other', 'Arrived at Post Office'],
       ['AvailableForPickup_Other', 'Arrival at processing center'], ['Delivered_Other', 'Arriving at Sample Town, and wait for delivery']] as const) {
       expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description)
         .toMatchObject({ stage: 'in_transit', stage_source: 'wording:language' });
@@ -198,7 +232,7 @@ describe('17TRACK result parsing', () => {
     }
     // The code still stages what its wording leaves open, and a real failure, round or delivery.
     for (const [code, description, stage] of [['DeliveryFailure_Other', 'Delivery exception', 'failed_attempt'], ['OutForDelivery_Other', 'Shipment Data Processed', 'out_for_delivery'],
-      ['AvailableForPickup_Other', 'Arrived at Post Office', 'ready_for_pickup'], ['Delivered_Other', 'Delivered to Agent, Left with Individual', 'delivered']] as const) {
+      ['AvailableForPickup_Other', 'Item arrival at collection point for pick-up', 'ready_for_pickup'], ['Delivered_Other', 'Delivered to Agent, Left with Individual', 'delivered']] as const) {
       expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description).toMatchObject({ stage });
     }
   });

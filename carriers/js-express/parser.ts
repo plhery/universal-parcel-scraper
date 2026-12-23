@@ -394,7 +394,7 @@ function roundDay(event: CarrierEvent): string | null {
  * not read.
  */
 /** Rows that send the parcel back to its sender, a site's name in 【】 before the wording or not. */
-const SENDS_BACK = /\bil va être retourné à l'expéditeur\b|^return to sender(?: processed)?$|^undeliverable: back to sender\b|^shipment in return transit$|^en devolución$|^die rücksendung wurde\b|(?:^|】) ?order delivery failed, returning to sender\b|-> your item was returned to the sender\b|^【return center】|\bshipped to ?【return center】|\bshipment returned to ?【|\bha llegado a return center\b|^item (?:has been returned and is enroute to the sender|being returned rescheduled for delivery next business day)\b/;
+const SENDS_BACK = /\bil va être retourné à l'expéditeur\b|^return to sender(?: processed)?$|^undeliverable: back to sender\b|^shipment in return transit$|^en devolución$|^die rücksendung wurde\b|(?:^|】) ?order delivery failed, returning to sender\b|-> your item was returned to the sender\b|^【return center】|\bshipped to ?【return center】|\bshipment returned to ?【|\bha llegado a return center\b|^item (?:has been returned and is enroute to the sender|being returned rescheduled for delivery next business day)\b|^the item being returned to the sender went out for delivery\b/;
 /** JS Express's own note of a return, with no place: a day or more after the courier's words, or before any of them. */
 const RETURN_NOTE = /^return to sender$/;
 /** The stages a row on the way back to the sender shows as the return under way. */

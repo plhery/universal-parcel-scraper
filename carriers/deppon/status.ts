@@ -57,8 +57,13 @@ const BRANCH_NOTICES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^此单换新单号退回/u, 'returned'],
 ];
 
+// LDP_TRACK_DELIVER also carries the end of the partner's round without a delivery ("派送,【Delivery attempt was
+// unsuccessful 派送失败】…").
+const PARTNER_ATTEMPT = /派送失败|delivery attempt was unsuccessful/iu;
+
 function mapped(code: string, wording: string): Stage | undefined {
   const value = wording.trim();
+  if (code === 'LDP_TRACK_DELIVER' && PARTNER_ATTEMPT.test(value)) return 'failed_attempt';
   if (code === 'IMPORT_CLEARANCE' && IMPORT_RELEASE.test(value)) return 'in_transit';
   const worded = code === 'ERROR' ? ROUND_ENDS : code === 'OPERATETRACK' ? BRANCH_NOTICES : undefined;
   if (worded) return worded.find(([pattern]) => pattern.test(value))?.[1];

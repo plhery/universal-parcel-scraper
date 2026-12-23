@@ -586,6 +586,18 @@ describe('UPS structured response', () => {
     expect(upsActivityStage('DP', 'Departed from Facility')).toBe('in_transit');
   });
 
+  it('reads an incomplete address, which UPS writes under AG after a round, as holding the delivery', () => {
+    for (const wording of [
+      'The delivery address is incomplete. We are working to correct this issue and your delivery will be rescheduled.',
+      'Delivery may be delayed due to an incomplete address. We are working to update the address.',
+      "The address is incomplete. This may delay delivery. We're attempting to update the address. / We'll contact the sender or receiver about this delivery.",
+    ]) {
+      const held = parseUPSTrackingResponse(withScans([scan('AG', wording, '20261021 09:57:00'), scan('OT', 'Out For Delivery Today', '20261021 08:07:00')]), TRACKING_NUMBER, TODAY);
+      expect(held, wording).toMatchObject({ current_stage: 'exception' });
+      expect(statusMapAnswer({ carrier: 'ups', providerCode: 'AG', description: wording }), wording).toEqual({ kind: 'mapped', stage: 'exception' });
+    }
+  });
+
   it('holds the delivery while UPS looks for a moved receiver, and goes on once it has the new address', () => {
     const moved = parseUPSTrackingResponse(withScans([
       scan('A7', 'The receiver has moved. We will deliver the package to the receiver&#39;s new address.', null),

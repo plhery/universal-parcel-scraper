@@ -414,6 +414,15 @@
       "note": "Given overnight after a delivery round that ended without F980 or F650; the parcel went out again the next day. When F650 follows it for the same round, the adapter keeps A106 a notice and the attempt F650's."
     },
     {
+      "code": "A106",
+      "wording": "Seu pedido segue com o motorista para tentativa no dia de hoje.",
+      "language": "pt",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Hours after the round started: the courier still has the parcel and will try the same day."
+    },
+    {
       "code": "F653",
       "wording": "Insucesso na entrega por endereço incorreto. Realizaremos a nova tentativa de entrega no próximo dia útil.",
       "language": "pt",
@@ -506,9 +515,9 @@
       "code": "FMHub_Pickup_Onhold",
       "wording": "Coleta do pacote em espera. Motivo:[…]",
       "language": "pt",
-      "stage": "accepted",
+      "stage": "registered",
       "confirmedBy": "live",
-      "note": "Fleet feed: the pickup at the drop-off point waits, for the reason in brackets; the parcel is still there."
+      "note": "Fleet feed: a first-mile hub's pickup that waits, for the reason in brackets: the parcel is still with its seller or, after a posting, at the drop-off point, where the parser reads it as accepted."
     },
     {
       "code": "FMHub_Pickup_Done",

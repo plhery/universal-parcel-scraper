@@ -90,6 +90,9 @@ describe('Pos Indonesia tracker', () => {
     expect(rows(parsePosIndonesia(shipment([scan, scan, later]), NUMBER))).toEqual([
       ['2026-07-01T08:00:00', 'On Delivery', 'out_for_delivery', null],
       ['2026-07-01T08:00:00', 'On Shipping', 'in_transit', 'Hub CONTOH, 99999']]);
+    // The round's end without a delivery, whose label is no status of the page's.
+    const again = { date: '2026-07-01 08:00:00', description: 'On Delivery: 1st Attempt | Paket akan diantar ulang karena (DI LUAR AREA ANTARAN)' };
+    expect(rows(parsePosIndonesia(shipment([again]), NUMBER))).toEqual([['2026-07-01T08:00:00', null, 'failed_attempt', null]]);
     const unknown = parsePosIndonesia(shipment([{ date: '2026-07-01 08:00:00', description: 'Returned | Paket dikembalikan ke pengirim' }]), NUMBER);
     expect(unknown.events?.[0]).toMatchObject({ provider_code: 'Returned', stage: 'returned', stage_source: expect.stringMatching(/^wording:/) });
     const unread = parsePosIndonesia(shipment([{ date: '2026-07-01 08:00:00', description: 'Lorem ipsum' }]), NUMBER);

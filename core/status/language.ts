@@ -586,6 +586,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^your parcel is in the air and is heading your way$|^your parcel's left the transfer country and is back on the move$|^touchdown! your parcel has landed$|^collected from the airline for processing$|^your parcel's on an interstate journey\. we'll keep you updated as it travels$/.test(text)) return 'in_transit';
   if (/^it's happening, your parcel will be delivered today\. get ready$|^parcel out for final mile carrier delivery$/.test(text)) return 'out_for_delivery';
   if (/^parcel unsafe to leave at address$/.test(text)) return 'failed_attempt';
+  // Forwarders' line-haul scans, as universal providers relay them: the parcel collected at the freight terminal and
+  // flown out in French, released for or after its flight, or sent on from a transfer station. Some leave their place
+  // unfilled ("LOCATION") or keep the step's name in front.
+  if (/^parti de l'aeroport$|^collecte au terminal de fret$/.test(text)) return 'in_transit';
+  if (/^(?:location, ?)?international shipment release (?:export|import)$/.test(text)) return 'in_transit';
+  if (/^(?:first mile pick ?up ?: ?)?the package has left the (?:[^.,;:]{1,40} )?transfer station$/.test(text)) return 'in_transit';
   // A UK courier's trunk and depot scans, as universal providers relay them: the parcel leaving its hub, and its delivery
   // booked in at the delivering depot before the round.
   if (/^left the hub$|^delivery booked in$/.test(text)) return 'in_transit';

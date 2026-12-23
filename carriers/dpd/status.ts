@@ -165,18 +165,19 @@ const WAITING_AT_DEPOT = normalizeStatusWording('Your parcel is at our delivery 
 // DEX and DLR worded as the recipient's instruction: the parcel taken off the round, then back at the depot, for the
 // day or place the recipient asked for, minutes after DPD received the instruction (MIA, MII) and before the window
 // DPD had emailed. DLW worded so holds the parcel at the depot, beside AT_DELIVERY_CENTER, to go on to the retrieval
-// point the recipient chose. No door was tried, so the parcel waits for its next round.
-const INSTRUCTED: ReadonlyMap<string, string> = new Map([
-  ['DEX', normalizeStatusWording('Your delivery has been scheduled according to your instructions')],
-  ['DLR', normalizeStatusWording('Your delivery was rescheduled according to your instructions')],
-  ['DLW', normalizeStatusWording('Your parcel will be delivered to a retrieval point according to your instructions')],
-]);
+// point the recipient chose, or for the day they asked for. No door was tried, so the parcel waits for its next round.
+const INSTRUCTED: ReadonlySet<string> = new Set(([
+  ['DEX', 'Your delivery has been scheduled according to your instructions'],
+  ['DLR', 'Your delivery was rescheduled according to your instructions'],
+  ['DLW', 'Your parcel will be delivered to a retrieval point according to your instructions'],
+  ['DLW', 'Your delivery has been scheduled according to your instructions'],
+] as const).map(([code, wording]) => `${code} ${normalizeStatusWording(wording)}`));
 
 /** The stage for a guest API scan code read with its wording, or null when the code is not mapped. */
 export function wordedScanStage(code: string, wording: string): Stage | null {
   const normalized = normalizeStatusWording(wording);
   if (code === 'DLW' && normalized === WAITING_AT_DEPOT) return 'in_transit';
-  if (INSTRUCTED.get(code) === normalized) return 'in_transit';
+  if (INSTRUCTED.has(`${code} ${normalized}`)) return 'in_transit';
   return scanStage(code);
 }
 

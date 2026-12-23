@@ -1,5 +1,5 @@
 import type { Stage } from '../../generated/catalog.js';
-import { chineseFinalStage } from '../../core/status/language.js';
+import { chineseFinalStage, trackingLanguageStage } from '../../core/status/language.js';
 import { isJsExpressGap, isJsExpressSeaNote, jsExpressMappedStage } from '../../carriers/js-express/status.js';
 
 // Official v2 status vocabulary, plus TransportArrived/Departed observed in
@@ -39,23 +39,32 @@ const CUSTOMS = /\bcustoms\b|海关/i;
 // as JS Express relays them, and Qiaojie International Logistics's "Parcel received by Transit Facility." and its kin
 // from the US hub on. So is TipTop's hand-over to the destination's post, "Delivered to the local post office for
 // delivery", and that post's hub and depot before its round, which 17TRACK files under the round: weeks of the last
-// mile's own scans follow them.
+// mile's own scans follow them. So are the office of exchange sending an item on inside the country, as Swiss Post words
+// it, and in Hebrew Israel Post's release from customs, passed on for further handling, and its postmen's department
+// passing the item on to the post office that will hand it over.
 const LINE_HAUL = new RegExp(['^in transport\\.?$', '\\boffice of exchange\\b', '^send it to the next stop\\.?$', '^in transit to next facility\\.?$',
   '^(?:arrived at|departed) usps (?:regional )?(?:origin |destination )?facility\\.?$',
   '^parcel (?:received by|departed from) (?:transit |destination )?facility\\.?$',
   '^delivered to the local post office for delivery\\.?$', "^we['’]re processing your parcel at our hub\\.?$",
-  "^your parcel is at the delivery depot and we['’]ll let you know when it['’]s out for delivery\\.?$"].join('|'), 'i');
+  "^your parcel is at the delivery depot and we['’]ll let you know when it['’]s out for delivery\\.?$",
+  '^item has left oe for domestic channels \\(oe\\)$', '^המשלוח שוחרר מפיקוח המכס והועבר להמשך טיפול ?\\.?$',
+  ' - יועבר למסירה ביחידת הדואר ?\\.?$'].join('|'), 'i');
 
 // A leg of the journey itself, in words that tell no round, failure, pickup point or delivery: a flight, the arrival in
 // the country, a facility at work, import customs released abroad. 17TRACK keeps the main status of the scan before it
 // on such rows until a scan sets another one, and it can take that status from a single word: "Airline Handover
-// Exception" is filed as a failed delivery, and so are the flight's departure and arrival after it.
+// Exception" is filed as a failed delivery, and so are the flight's departure and arrival after it. DHL eCommerce Poland's
+// parcel sent on to the point the recipient chose, or kept for the next working day's round, is filed so too. The delivering
+// office taking the item in, before its round, is filed as the pickup point, or as the delivery where HuaHan copies USPS's,
+// and so is a parcel about to reach the warehouse of the shop that sends it abroad.
 const JOURNEY = new RegExp([
   '^(?:(?:the |your )?(?:package|parcel|shipment|item) is )?in transit\\.?$', '^delay in transit\\.?$',
   '^processing at (?:designated|transit|destination|sort) facility\\.?$',
   '^(?:arrived at|departed from) (?:the )?(?:origin|destination|transit) airport\\.?$', '^arrived? (?:in|at) the destination country\\.?$',
   '^arrived? (?:at )?(?:the )?(?:warehouse|transit ?hub)\\.?$', '^arriving at [^,]{1,40}, and wait for delivery\\.?$',
-  '^arriv(?:al|ed) at (?:the )?processing cent(?:er|re)\\.?$', '^境外进口海关放行$'].join('|'), 'i');
+  '^arriv(?:al|ed) at (?:the )?processing cent(?:er|re)\\.?$', '^境外进口海关放行$', '^your shipment is on its way to dhl servicepoint\\.?$',
+  '^shipment ready to be delivered on the next working day\\.?$', '^arrived at (?:post|(?:the )?delivery) office\\.?$',
+  '^processing at delivery post office\\.?$', '^receive item at delivery office \\(inb\\)$', '^您的包裹即将到达商家仓库[，,]正在验收中$'].join('|'), 'i');
 /** The stages 17TRACK's main status carries over to the legs that follow. */
 const CARRIED_OVER: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 // 17TRACK's copy of a wording after itself: "Delay in transit(中文:Delay in transit)".
@@ -83,6 +92,15 @@ export function wordedOnGenericTransit(code: string, worded: Stage | undefined):
   return code === 'InTransit_Other' && worded !== undefined && NAMED_IN_TRANSIT.has(worded);
 }
 
+// JD Logistics still to collect the parcel: a courier or a driver assigned, a better one looked for, the sender packing.
+const COLLECTION_DUE = /上门取件|下次取件时间|寻找更合适的快递员/;
+
+/** Whether a scan filed as the pickup or under generic transit is worded as a collection from the sender still to come. */
+export function transitCodeBeforeCollection(code: string, description = ''): boolean {
+  return (code === 'InTransit_PickedUp' || code === 'InTransit_Other') && COLLECTION_DUE.test(description)
+    && trackingLanguageStage(description) === 'registered';
+}
+
 /** Whether a scan filed under the delivery round's code is worded as a leg between offices. */
 export function roundCodeOnLineHaul(code: string, description = ''): boolean {
   return SUB_STAGES[code] === 'out_for_delivery' && LINE_HAUL.test(description.trim());
@@ -92,26 +110,37 @@ export function roundCodeOnLineHaul(code: string, description = ''): boolean {
 // postmen's department's name ("… - הושארה הודעה והפריט יועבר למסירה ביחידת הדואר": the item goes to the post's unit).
 const HEBREW_ATTEMPT = /^(?:התבצע|בוצע) ני?סיון מסירה ?\.?$|(?:^| - )הושארה הודעה(?=[ /]).{0,80}יועבר למסירה ביחידת הדואר ?\.?$/;
 
+// The same in English: Hongkong Post's, filed as the pickup point the item then waits at, and DHL's courier in Poland
+// before a closed door.
+const ATTEMPT = /^(?:delivery attempted, not delivered|no access to the premises or housing estate closed)\.?$/i;
+const ROUND_OR_PICKUP: ReadonlySet<Stage | undefined> = new Set<Stage>(['out_for_delivery', 'ready_for_pickup']);
+
 /**
- * Whether a scan filed under the delivery round's code is worded in Chinese as the attempt that ended it, as China Post's
- * "收件人详细地址待确认，待…与收件人再次联系": the courier found no full address and will ask the recipient again. Israel Post's
- * missed round in Hebrew comes under the same code.
+ * Whether a scan filed under the code of the delivery round or of the pickup point is worded as the attempt that ended
+ * the round, as China Post's "收件人详细地址待确认，待…与收件人再次联系": the courier found no full address and will ask the
+ * recipient again. Israel Post's missed round in Hebrew comes under the round's code.
  */
 export function roundCodeOnFailedAttempt(code: string, description = ''): boolean {
   const wording = description.trim();
-  return SUB_STAGES[code] === 'out_for_delivery' && (chineseFinalStage(wording) === 'failed_attempt' || HEBREW_ATTEMPT.test(wording));
+  return (ROUND_OR_PICKUP.has(SUB_STAGES[code]) && ATTEMPT.test(wording))
+    || (SUB_STAGES[code] === 'out_for_delivery' && (chineseFinalStage(wording) === 'failed_attempt' || HEBREW_ATTEMPT.test(wording)));
 }
 
-// The delivering office's arrival, before the round, as USPS words it.
-const OFFICE_ARRIVAL = /^arrived at post office\.?$/i;
+// The item waiting for its recipient: at Israel Post's unit, which hands it over there and texts the recipient that it
+// has arrived ("… - הגיע ליחידה לשם מסירתו לנמען", "… - נשלח מסרון הגעה ליחידה"), or in the locker or store YTO's courier left it in.
+const LEFT_FOR_PICKUP = / - (?:הגיע ליחידה לשם מסירתו לנמען|נשלח מסרון הגעה ליחידה) ?\.?$|^drop at locker\/drop at storage\.?$/i;
+
+/** Whether a scan filed under the delivery round's code is worded as the item waiting at a pickup point. */
+export function roundCodeAtPickupPoint(code: string, description = ''): boolean {
+  return SUB_STAGES[code] === 'out_for_delivery' && LEFT_FOR_PICKUP.test(description.trim());
+}
 
 /**
- * Whether a scan filed under the delivery's code is worded as a leg between offices or the delivering office's
- * arrival, as HuaHan files its copies of USPS's "Arrived at USPS Facility" and "Arrived at Post Office" before the round.
+ * Whether a scan filed under the delivery's code is worded as a leg between offices, as HuaHan files its copies of USPS's
+ * "Arrived at USPS Facility" before the round.
  */
 export function deliveryCodeOnLeg(code: string, description = ''): boolean {
-  const wording = description.trim();
-  return SUB_STAGES[code] === 'delivered' && (LINE_HAUL.test(wording) || OFFICE_ARRIVAL.test(wording));
+  return SUB_STAGES[code] === 'delivered' && LINE_HAUL.test(description.trim());
 }
 
 // A drop at a pickup point, as GLS words it: "The parcel has been delivered at the ParcelShop". A parcel locker is

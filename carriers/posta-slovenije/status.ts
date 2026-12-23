@@ -73,6 +73,9 @@ export function isPostaSlovenijeNotice(code: string): boolean {
 /** The next step a failed delivery names when the item goes back to its sender. */
 const RETURNING = /\breturned to the sender\b/i;
 
+/** The next step a failed delivery names when the item already waits at the post office. */
+const WAITING = /\. the item is ready for pickup at the post office\b/i;
+
 /** Whether a scan sends the item back to its sender: a delivery after it reaches the sender. */
 export function startsReturn(code: string, wording: string): boolean {
   return code === 'V' && RETURNING.test(wording);
@@ -81,6 +84,7 @@ export function startsReturn(code: string, wording: string): boolean {
 /** The stage the carrier's code gives a scan, if the map knows it. */
 export function postaSlovenijeCodeStage(code: string, wording: string): Stage | undefined {
   if (startsReturn(code, wording)) return 'exception';
+  if (code === 'V' && WAITING.test(wording)) return 'ready_for_pickup';
   return Object.hasOwn(CODES, code) ? CODES[code] : undefined;
 }
 

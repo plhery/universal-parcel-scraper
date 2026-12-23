@@ -137,6 +137,9 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
       "note": "The import clearance done at the destination, sent without a code while the record states CLEARED."
-    }
+    },
+    {"code": "SIGNED", "wording": "Received.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "iMile's receipt at its first centre, filed under the code of the signature: its centre sends the parcel on that evening and delivers it the next day."},
+    {"code": "LAST_MILE_DELIVERY", "wording": "Shipment out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "iMile's round."},
+    {"wording": "Parcel shipped to【…】.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "iMile's centre sending the parcel on to the next, named in 【】."}
   ]
 }

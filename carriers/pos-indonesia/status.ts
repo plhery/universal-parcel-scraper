@@ -10,12 +10,14 @@ const LABELS = new Map(statuses.entries.flatMap(entry => 'code' in entry && entr
 
 /**
  * Older scans are the service's sentence alone, which names the step it records: the waybill made at
- * the counter, a process at an office, the postman's run sheet or the delivery.
+ * the counter, a process at an office, the postman's run sheet or the delivery. So does a newer scan of a round that
+ * ended without one, "On Delivery: 1st Attempt | Paket akan diantar ulang karena (…)": the item will be delivered again.
  */
 const STEPS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^connote telah dibuat\b/i, 'accepted'],
   [/\bproses deliveryrunsheet\b/i, 'out_for_delivery'],
   [/\bselesai dikirim\b/i, 'delivered'],
+  [/\bakan diantar ulang\b/i, 'failed_attempt'],
   [/\bproses (?:receiving|bagging|unbagging|manifestr7|loading)\b/i, 'in_transit'],
 ];
 

@@ -30,6 +30,7 @@
     {"code": "ERROR", "wording": "暂未联系上客户（电话无人接听/无法接通/关机）,快递员:…", "stage": "failed_attempt", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Nobody answered the courier's call."},
     {"code": "ERROR", "wording": "客户要求快件到齐后再派送,快递员:…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient wants the shipment's parcels together: the round waits for the others."},
     {"code": "OPERATETRACK", "wording": "此单转寄最新网点中，请耐心等待…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sent on to the branch that now serves the address."},
-    {"code": "OPERATETRACK", "wording": "此单换新单号退回新网点中，请耐心等待…新单号为：…", "stage": "returned", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sent back under a new waybill, which the text names; this one ends."}
+    {"code": "OPERATETRACK", "wording": "此单换新单号退回新网点中，请耐心等待…新单号为：…", "stage": "returned", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sent back under a new waybill, which the text names; this one ends."},
+    {"code": "LDP_TRACK_DELIVER", "wording": "派送,【Delivery attempt was unsuccessful 派送失败】Delivery attempt was unsuccessful 派送失败", "stage": "failed_attempt", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The partner's round abroad that ended without a delivery; another round follows the next day."}
   ]
 }

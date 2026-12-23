@@ -250,6 +250,9 @@ export function isUpsReturnStart(code: string | undefined, description = ''): bo
 // no departure from a UPS facility, so it reads as AG does.
 const TO_UPS = /^order processed: in transit to ups\b/i;
 
+// AG's other words, after a round: the delivery address is incomplete, and the delivery waits until UPS has it, as under H5.
+const ADDRESS_INCOMPLETE = /\baddress is incomplete\b|\bdue to an incomplete address\b/i;
+
 // UPS's later scan under A7 once it has the moved receiver's new address: the delivery goes on there.
 const NEW_ADDRESS = /\bwe will deliver (?:the |this |your )?package to the receiver(?:['’]|&#39;)s new address\b/i;
 
@@ -284,6 +287,7 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
   if (isUpsReturnStart(code, description)) return 'exception';
   const normalized = code.trim().toUpperCase();
   if (normalized === 'DP' && TO_UPS.test(description.trim())) return 'accepted';
+  if (normalized === 'AG' && ADDRESS_INCOMPLETE.test(description)) return 'exception';
   if (normalized === 'A7' && NEW_ADDRESS.test(description)) return 'in_transit';
   if (normalized === 'A6' && PO_BOX_UPDATED.test(description.trim())) return 'in_transit';
   if (normalized === '04' && PROCESSING_DELAY.test(description.trim())) return 'in_transit';

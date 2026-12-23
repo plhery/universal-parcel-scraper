@@ -55,11 +55,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 const FLEET: ReadonlyMap<string, Stage> = new Map(([
   ['Created', 'registered'], // A000 and F000.
   ['DOP_Received', 'accepted'], // Posted at a drop-off point, as F098.
-  ['FMHub_Pickup_Onhold', 'accepted'], // The pickup at the drop-off point waits; the parcel is still there.
   ['FMHub_Pickup_Done', 'accepted'], // F100.
   ['SOC_Pickup_Done', 'accepted'], // The same pickup at the drop-off point, for a sorting centre.
-  // A sorting centre's pickup that waits, as F001: the parser reads one after a posting as accepted.
-  ['SOC_Pickup_Onhold', 'registered'],
+  // A pickup that waits, a first-mile hub's or a sorting centre's, as F001: the parser reads one after a posting as accepted.
+  ['FMHub_Pickup_Onhold', 'registered'], ['SOC_Pickup_Onhold', 'registered'],
   ['FMHub_Received', 'in_transit'], ['FMHub_LHTransporting', 'in_transit'], // F440 and F450.
   ['SOC_LHUnloading', 'in_transit'], ['SOC_LHUnloaded', 'in_transit'], // F580.
   ['SOC_Received', 'in_transit'], ['SOC_LHTransporting', 'in_transit'], // F510 and F540.
@@ -89,6 +88,9 @@ const returnLegStage = (key: string): Stage | undefined => {
   return out && FLEET.get(out) === 'in_transit' ? 'exception' : undefined;
 };
 
+// A106's words for a parcel still with its courier, who will try the same day: the round goes on.
+const STILL_WITH_COURIER = /^seu pedido segue com o motorista\b/i;
+
 /** Whether a code is one of a parcel on its way back to the seller, or back there. */
 export function isSpxBrReturn(code: string): boolean {
   const key = code.toUpperCase();
@@ -98,6 +100,7 @@ export function isSpxBrReturn(code: string): boolean {
 /** The stage SPX's order code or fleet status gives a scan with this wording. */
 export function spxBrMappedStage(code: string, wording: string): Stage | undefined {
   const key = code.toUpperCase();
+  if (key === 'A106' && STILL_WITH_COURIER.test(wording.trim())) return 'out_for_delivery';
   if (key === 'DELIVERING' && !ROUND.test(wording.trim())) return 'in_transit';
   return CODES.get(key) ?? FLEET.get(key) ?? returnLegStage(key);
 }

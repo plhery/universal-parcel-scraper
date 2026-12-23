@@ -440,6 +440,8 @@ describe('4PX result projection', () => {
     ['', 'Ready for transit to last mile operator', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_I_CP', 'Customs clearance in progress.', 'in_transit', 'customs', 'carrier_map'],
     ['FPX_D_SASPS', 'Parcel was handed over to pickup parcel shop_shop', 'out_for_delivery', 'ready_for_pickup', 'carrier_map'],
+    // Ecoscooting's hand-over at the point, before the shop checks the parcel in.
+    ['FPX_D_SASPS', 'Your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'out_for_delivery', 'out_for_delivery', 'carrier_map'],
     ['FPX_D_SD', 'In transit', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_D_SD', 'Scheduled for delivery', 'out_for_delivery', 'out_for_delivery', 'carrier_map'],
     // The line into China, from its Hong Kong warehouse to the courier's round.

@@ -99,6 +99,9 @@ describe('Deppon history', () => {
 
   it('reads the hand-over to the day\'s courier as out for delivery, and the import release and a rescheduled round as on the way', () => {
     expect(statusMap.stage('MANAGER_ASSIGN', '快件交给示例（电话:），今日将为您派送')).toBe('out_for_delivery');
+    // The cross-border line's partner abroad: its round, and the one that ended without a delivery.
+    expect(statusMap.stage('LDP_TRACK_DELIVER', '派送,【Parcel is out for delivery 外出派送】Parcel is out for delivery 外出派送')).toBe('out_for_delivery');
+    expect(statusMap.stage('LDP_TRACK_DELIVER', '派送,【Delivery attempt was unsuccessful 派送失败】Delivery attempt was unsuccessful 派送失败')).toBe('failed_attempt');
     expect(statusMap.stage('ERROR', '已与客户预约，更改收派时间：03月16日(周一) 【09:00~12:00】,快递员:示例')).toBe('in_transit');
     expect(statusMap.stage('ERROR', '派送异常')).toBeUndefined();
     expect(statusMap.stage('IMPORT_CLEARANCE', '进口清关放行,【Cleared , in transit to sorting centre 清关完成，转运中】')).toBe('in_transit');

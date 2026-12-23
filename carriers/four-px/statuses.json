@@ -669,6 +669,7 @@
     {"code": "FPX_D_OFD", "wording": "【…】… 快递员 …(…) 正在为您派送", "language": "zh", "stage": "out_for_delivery", "note": "Yunda's courier, named with their phone, setting out with the parcel.", "confirmedBy": "live", "firstSeen": "2026-12-22"},
     {"code": "FPX_L_GNZZ", "wording": "快件到达【…】", "language": "zh", "stage": "in_transit", "note": "China Post's arrival at one of its centres.", "confirmedBy": "live", "firstSeen": "2026-12-22"},
     {"code": "FPX_L_003", "wording": "快件离开【…】，正在发往【…】", "language": "zh", "stage": "in_transit", "note": "China Post's collection office sending the parcel to its sorting centre.", "confirmedBy": "live", "firstSeen": "2026-12-22"},
-    {"code": "FPX_M_SDFA", "wording": "快件离开【…】，正在发往下一站", "language": "zh", "stage": "in_transit", "note": "China Post's departure from one of its centres.", "confirmedBy": "live", "firstSeen": "2026-12-22"}
+    {"code": "FPX_M_SDFA", "wording": "快件离开【…】，正在发往下一站", "language": "zh", "stage": "in_transit", "note": "China Post's departure from one of its centres.", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"code": "FPX_D_SASPS", "wording": "Your package has been processed by the courier. we will notify you when it is ready for pickup at the point.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Ecoscooting's courier leaving the parcel at the pickup point (PUDO_DELIVERY), before the shop checks it in: not ready to collect yet."}
   ]
 }

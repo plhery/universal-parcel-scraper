@@ -63,10 +63,10 @@ label's first fifteen characters.
   back are kept: no row the page shows stands for them, and a return's first shown row comes
   days after the parcel turned back.
 - A pickup that collected nothing (F001) leaves the parcel with its seller, so it is registered.
-  One after the parcel was posted at a drop-off point leaves it at the point and reads accepted,
-  as the point's pickup on hold does; read as a registration after the posting, it would put
-  the parcel in transit. A sorting centre's pickup on hold in the fleet feed
-  (`SOC_Pickup_Onhold`) reads the same way. Its reason does not undo the posting: after one saying
+  One after the parcel was posted at a drop-off point leaves it at the point and reads accepted;
+  read as a registration after the posting, it would put the parcel in transit. A pickup on hold
+  in the fleet feed (`FMHub_Pickup_Onhold`, `SOC_Pickup_Onhold`) reads the same way. Its reason
+  does not undo the posting: after one saying
   the sender had not prepared the parcel ("Remetente não preparou o pedido"), SPX collects the
   parcel from the point without a new posting.
 - The fleet feed sends a bare "Delivering", with no hub, the day the order is created: the order

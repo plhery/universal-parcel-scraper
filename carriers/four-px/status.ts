@@ -101,13 +101,15 @@ const CODES = new Map<string, ClassifiedStatus>([
 // comes under FPX_M_IT: a problem the recipient has to act on, as the delivering partner's own copy reads it.
 // GLS Spain's agency that delivers comes under 4PX's delivery code the evening before its round, and the round itself
 // under FPX_D_FAD. Evri's gateway and its pickup from the line's partner come under FPX_O_IRD and FPX_O_IRO, after 4PX
-// carried the parcel: hand-overs, not its acceptance.
+// carried the parcel: hand-overs, not its acceptance. Ecoscooting's courier leaving the parcel at the pickup point
+// (PUDO_DELIVERY) comes under the shop's code before the shop checks it in, and tells the recipient to wait for that.
 const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
   ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery'],
   ['FPX_O_MSCAN\u0000the shipment is in transit to dhl', 'in_transit'], ['FPX_O_TD\u0000the shipment is in transit to dhl', 'in_transit'],
   ['FPX_D_SD\u0000en plataforma de destino', 'in_transit'], ['FPX_D_FAD\u0000en reparto', 'out_for_delivery'],
   ['FPX_O_IRD\u0000accepted by evri gateway', 'in_transit'], ['FPX_O_IRO\u0000collected by evri', 'in_transit'],
-  ['FPX_M_IT\u0000hldfr8 item has been held in the depot. please contact your local branch', 'exception']]);
+  ['FPX_M_IT\u0000hldfr8 item has been held in the depot. please contact your local branch', 'exception'],
+  ['FPX_D_SASPS\u0000your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'out_for_delivery']]);
 // Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
 // with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.
 const COLISSIMO_LABEL = ['votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur.',

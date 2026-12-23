@@ -99,11 +99,24 @@ describe('Profit Fields guest history', () => {
       expect(profitFieldsStage(code, 'Processing at Designated Facility')).toBe('in_transit');
     }
     expect(profitFieldsStage('LAST_MILE_DELIVERY', 'Delivery processing')).toBe('in_transit');
+    expect(profitFieldsStage('LAST_MILE_DELIVERY', 'Shipment out for delivery.')).toBe('out_for_delivery');
+    expect(profitFieldsStage(null, 'Parcel shipped to【Sample City 02】.')).toBe('in_transit');
     expect(profitFieldsStage('NEW_PHASE', 'Delivered')).toBeUndefined();
     expect(profitFieldsStage(null, 'Shipping Label Created')).toBe('registered');
     // The line's sorting centre, named by its town.
     expect(profitFieldsStage(null, 'Parcel processed at Sample sorting centre.')).toBe('in_transit');
     expect(profitFieldsStage(null, 'Parcel departure in Sample sorting centre.')).toBe('in_transit');
+  });
+
+  it("reads the last mile's receipt at its first centre, filed under the code of the signature, as no delivery", () => {
+    const data = fixture(), row = data.data.items[0];
+    row.timeline[0].eventEn = 'Received.';
+    expect(row.status).toBe('delivered');
+    const result = parseProfitFields(data, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'SIGNED', last_status_text: 'Received.' });
+    expect(result.events![0]).toMatchObject({ stage: 'in_transit' });
+    row.timeline[0].eventEn = 'Delivered, Receiver Type:【Back door】.';
+    expect(parseProfitFields(data, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it('validates scans beyond the projection cap and never fabricates timeline rows from the diagram', () => {

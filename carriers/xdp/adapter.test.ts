@@ -67,7 +67,7 @@ describe('XDP direct tracking', () => {
     expect(parseXdp(history(scan('5 Mar 2026', '14:31PM', 'NEXT STOP', 'Late by 64 minutes'), ...out.slice(1)), NUMBER)).toMatchObject({ expected_delivery: '2026-03-05' });
     // A round that ended with the parcel back at the depot or a card left promises nothing more, nor does one without its window.
     expect(parseXdp(history(...out.slice(2)), NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
-    expect(parseXdp(history(...out.slice(3)), NUMBER)).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(parseXdp(history(...out.slice(3)), NUMBER)).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
     expect(parseXdp(history(scan('6 Mar 2026', '09:00AM', 'DELIVERY', 'Out for Delivery'), ...out), NUMBER))
       .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
     expect(parseXdp(history(round('5 Mar 2026', '08:05AM', '13:25pm to 15:25pm')), NUMBER)).toMatchObject({ expected_delivery: null });

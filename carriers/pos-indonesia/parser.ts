@@ -50,9 +50,12 @@ export function posIndonesiaWording(content: string): string {
     .replace(OFFICE_CODE, ''), 300).replace(/\s+([,.;:])/g, '$1');
 }
 
+// Why an item was not delivered, after "karena" ("because"): "(DI LUAR AREA ANTARAN)" names no office.
+const REASON = /\bkarena\b[\s\S]*$/i;
+
 /** The last office a sentence names, its postcode as a part of its own and without the rest of its code. */
 function placeOf(sentence: string): string {
-  const place = [...sentence.matchAll(PLACE)].at(-1)?.[1] ?? '';
+  const place = [...sentence.replace(REASON, '').matchAll(PLACE)].at(-1)?.[1] ?? '';
   const office = clean(place.replace(OFFICE_CODE, ''), 120);
   const postcode = [...place.matchAll(OFFICE_CODE)].map(([code]) => /^\s*(\d{5})/.exec(code)?.[1]).find(Boolean);
   return office && postcode ? `${office}, ${postcode}` : office;

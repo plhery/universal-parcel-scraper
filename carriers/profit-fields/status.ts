@@ -12,14 +12,19 @@ const LINE_TRANSIT = new Set(['custom clearance completed', 'customs declaration
 // The line's sorting centre in China, named by its town: "Parcel processed at … sorting centre.", then its departure.
 const SORTING_CENTRE = /^parcel (?:processed at|departure in) [a-z][a-z .-]{1,40} sorting cent(?:re|er)\.?$/;
 
+// iMile's rows as the destination courier: its round, and its centre sending the parcel on to the next ("Parcel shipped to【…】.").
+const ROUND = /^(?:shipment )?out for delivery\.?$/;
+const SENT_ON = /^parcel shipped to ?【[^【】]{1,60}】\.?$/;
+
 export function profitFieldsStage(code: string | null, wording: string): Stage | undefined {
-  if (code === 'SIGNED') return 'delivered';
-  if (code === 'LAST_MILE_DELIVERY') return normalizeStatusWording(wording) === 'out for delivery' ? 'out_for_delivery' : 'in_transit';
+  const text = normalizeStatusWording(wording);
+  // The code of the signature also comes on iMile's receipt at its first centre, a day before its round: no delivery.
+  if (code === 'SIGNED') return text === 'received.' ? 'in_transit' : 'delivered';
+  if (code === 'LAST_MILE_DELIVERY') return ROUND.test(text) ? 'out_for_delivery' : 'in_transit';
   if (code && TRANSIT.has(code)) return 'in_transit';
   if (code) return undefined;
-  const text = normalizeStatusWording(wording);
   if (REGISTERED.has(text)) return 'registered';
-  if (text === 'departed facility in china' || LINE_TRANSIT.has(text) || SORTING_CENTRE.test(text)) return 'in_transit';
+  if (text === 'departed facility in china' || LINE_TRANSIT.has(text) || SORTING_CENTRE.test(text) || SENT_ON.test(text)) return 'in_transit';
   return undefined;
 }
 

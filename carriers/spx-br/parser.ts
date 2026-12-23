@@ -232,13 +232,14 @@ function summarize(scans: readonly Scan[]): CarrierResult {
   // among later scans; newest first by the clock, the order stays stable.
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   // A pickup that collected nothing after the parcel was posted at a drop-off point leaves it
-  // there, as the point's pickup on hold does: accepted, not a registration after a movement. So
-  // does a sorting centre's pickup on hold (SOC_Pickup_Onhold) in the fleet feed. Its reason does
-  // not undo the posting: after one saying the sender had not prepared the parcel, SPX collects it
-  // from the point without a new posting.
+  // there: accepted, not a registration after a movement. So does a first-mile hub's or a sorting
+  // centre's pickup on hold (FMHub_Pickup_Onhold, SOC_Pickup_Onhold) in the fleet feed. Its reason
+  // does not undo the posting: after one saying the sender had not prepared the parcel, SPX collects
+  // it from the point without a new posting. The stage is the posting's, not the map's: a stored scan
+  // read again by its code alone keeps it.
   events.forEach((event, index) => {
-    if (event.provider_code !== 'F001' && event.provider_code !== 'SOC_Pickup_Onhold') return;
-    if (events.slice(index + 1).some((scan) => scan.stage === 'accepted')) Object.assign(event, { stage: 'accepted', stage_source: 'carrier_map' });
+    if (!['F001', 'FMHub_Pickup_Onhold', 'SOC_Pickup_Onhold'].includes(event.provider_code ?? '')) return;
+    if (events.slice(index + 1).some((scan) => scan.stage === 'accepted')) Object.assign(event, { stage: 'accepted', stage_source: 'none' });
   });
 
   // A round can end in A106 and then F650 for that round: the attempt is F650's, and A106 before it is a notice that
@@ -258,11 +259,13 @@ function summarize(scans: readonly Scan[]): CarrierResult {
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  // A notice that keeps the stage before it leaves the headline to the scan that gave it.
+  const source = events.find((event) => event.stage === stage && event.stage_source !== 'none')?.stage_source ?? staged?.stage_source;
   const delivered = stage === 'delivered' ? staged!.time : undefined;
   const signer = delivered ? signers.get(staged!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
-    ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
+    ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     ...(delivered ? { delivered_at: delivered } : {}),
