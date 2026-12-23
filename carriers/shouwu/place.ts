@@ -1,3 +1,5 @@
+import { usStateTimeZone } from '../../core/time/index.js';
+
 // The country's code a facility's name can open with, as in "CN,SAMPLE Sort Facility", or the
 // empty one before a last mile's town, as in ",SAMPLE TOWN".
 const COUNTRY_PREFIX = /^(?:[A-Z]{2})?,(?=\p{L})/u;
@@ -40,11 +42,39 @@ const POST_OFFICE = /^([A-Z][A-Z .'-]{0,40}, [A-Z]{2}) (\d{5}(?:-\d{4})?)$/;
 /** The USPS place a scan's wording opens with, if any. */
 export const uspsPlaceBefore = (description: string): string | undefined => USPS_PLACE_BEFORE.exec(description)?.[1];
 
-/** A scan's wording without the USPS place it opens with, when that is the scan's own place as the reply gives it. */
-export function withoutUspsPlace(description: string, location: string): string {
-  const place = uspsPlaceBefore(description);
-  return place !== undefined && place === location ? description.slice(place.length + 2) : description;
+// A country's or an airport's code, which can stand before a wording for more than its place.
+const PLACE_CODE = /^[A-Z]{2,3}$/;
+
+/**
+ * A scan's wording without the place it opens with, when that is the scan's own place as the reply gives it: USPS's,
+ * or a last mile's town, which Shouwu can put before a wording it first gave without, "SAMPLEVILLE, Arrived at sorting
+ * center". A country's or an airport's code stays, and so does the town of a relayed FedEx row, whose state and
+ * postcode go with it (`withoutRelayedPlace`).
+ */
+export function withoutOwnPlace(description: string, location: string): string {
+  if (!location || PLACE_CODE.test(location) || !description.startsWith(`${location},`) || RELAYED_PLACE.test(description)) return description;
+  const rest = description.slice(location.length + 1).trim();
+  return /^\p{L}/u.test(rest) ? rest : description;
 }
+
+// A place with the offset of its scan's wall clock after it: a US last mile's town, state and postcode, the town or
+// the postcode at times left out, or a country alone: "SAMPLE TOWN;NY;00000;-05:00", ";NY;-05:00", "US-05:00".
+const OFFSET_PLACE = /^(?:([^;]{0,80});([A-Z]{2});(?:([^;]{0,12});)?|([A-Z]{2}))([+-]\d{2}:\d{2})$/;
+
+/** A place written with an offset: as it is shown, the US state or the country it names, and that offset. */
+export function offsetPlace(location: string): { shown: string; state?: string; country?: string; offset: string } | null {
+  const [, town, state, postcode, country, offset] = OFFSET_PLACE.exec(location) ?? [];
+  if (!offset) return null;
+  if (country) return { shown: country, country, offset };
+  const american = usStateTimeZone(state) !== null;
+  return { shown: [town?.trim(), state, postcode?.trim(), american ? 'US' : ''].filter(Boolean).join(', '), ...(american ? { state } : {}), offset };
+}
+
+// A facility's name written twice: "SAMPLE TX LOGISTICS CENTER SAMPLE TX LOGISTICS CENTER". A town can be two like words.
+const TWICE = /^((?:\S+ ){2,}\S+) \1$/;
+
+/** A row's place as it is read: without the offset after it, the country's code it opens with or its repeated name. */
+export const readPlace = (location: string): string => offsetPlace(location)?.shown ?? withoutCountryCode(location).replace(TWICE, '$1');
 
 /** A post office's place without its ZIP code: its town and state. */
 export const withoutZipCode = (location: string): string => POST_OFFICE.exec(location)?.[1] ?? location;

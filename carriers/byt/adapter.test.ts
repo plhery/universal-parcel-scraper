@@ -307,7 +307,7 @@ describe('BYT tracking adapter', () => {
       ['Available for Pickup -> ', '2026-03-09T09:15:00-05:00', undefined, undefined, undefined, undefined],
       ['Out for Delivery', '2026-03-09T07:40:00-05:00', 'EXAMPLETOWN, IL, US', undefined, undefined, undefined],
       // So is BYT's own row under the platform's "+08:00" at a USPS row's second.
-      ['Arriving at the destinat', '2026-03-08T22:05:00-05:00', 'US+08:00', '2026-03-08T22:05:00', 'America/Chicago', 'neighbour'],
+      ['Arriving at the destinat', '2026-03-08T22:05:00-05:00', 'US', '2026-03-08T22:05:00', 'America/Chicago', 'neighbour'],
       ['Arrived at USPS Facility', '2026-03-08T22:05:00-05:00', 'IL, US', undefined, undefined, undefined],
       // Before the first row a state confirms, rows keep the platform's reading: an offset the state did not keep then,
       // and a row with no offset.
@@ -333,13 +333,13 @@ describe('BYT tracking adapter', () => {
   it('reads every row of the US leg under a US offset, so that its newest USPS row stays newest, and China\'s "-05:00" on Beijing time', () => {
     const { events } = parseRows(MIXED_ROWS);
     expect(clocks(events!)).toEqual([
-      ['In Transit to Next Facil', '2026-03-09T05:50:00-05:00', 'US-05:00', undefined, undefined, undefined],
-      ['Departed USPS Facility', '2026-03-09T02:10:00-05:00', 'EXAMPLE ZZ DISTRIBUTION CENTER-05:00', undefined, undefined, undefined],
-      ['Arriving at the destinat', '2026-03-08T22:05:00-05:00', 'US+08:00', '2026-03-08T22:05:00', 'America/Chicago', 'neighbour'],
+      ['In Transit to Next Facil', '2026-03-09T05:50:00-05:00', 'US', undefined, undefined, undefined],
+      ['Departed USPS Facility', '2026-03-09T02:10:00-05:00', 'EXAMPLE ZZ DISTRIBUTION CENTER', undefined, undefined, undefined],
+      ['Arriving at the destinat', '2026-03-08T22:05:00-05:00', 'US', '2026-03-08T22:05:00', 'America/Chicago', 'neighbour'],
       ['Arrived at USPS Facility', '2026-03-08T22:05:00-05:00', 'IL, US', undefined, undefined, undefined],
-      ['Package arrived at desti', '2026-03-07T15:42:00+08:00', 'US+08:00', undefined, undefined, undefined],
-      ['Origin Post is Preparing', '2026-03-05T10:00:00+08:00', 'US-05:00', undefined, undefined, undefined],
-      ['Processed Through Facili', '2026-03-05T08:30:00+08:00', 'SAMPLE HUB, CHINA-05:00', undefined, undefined, undefined],
+      ['Package arrived at desti', '2026-03-07T15:42:00+08:00', 'US', undefined, undefined, undefined],
+      ['Origin Post is Preparing', '2026-03-05T10:00:00+08:00', 'US', undefined, undefined, undefined],
+      ['Processed Through Facili', '2026-03-05T08:30:00+08:00', 'SAMPLE HUB, CHINA', undefined, undefined, undefined],
     ]);
     expect(newestFirst(events!)).toBe(true);
   });
@@ -365,6 +365,8 @@ describe('BYT tracking adapter', () => {
     expect(policy.matches!(scan, { ...scan, location: 'IL;;-05:00' })).toBe(true);
     expect(policy.matches!({ ...scan, location: 'EXAMPLETOWN, IL, US' }, { ...scan, location: 'EXAMPLETOWN;IL;;-05:00' })).toBe(true);
     expect(policy.matches!({ ...scan, location: '' }, { ...scan, location: 'NA;;-05:00' })).toBe(true);
+    // So does a row whose place kept the offset after it.
+    expect(policy.matches!({ ...scan, location: 'US' }, { ...scan, location: 'US-05:00' })).toBe(true);
     for (const other of [{ ...scan, location: 'OH;;-05:00' }, { ...scan, location: 'EXAMPLETOWN;IL;;-05:00' },
       { ...scan, location: 'IL;;-05:00', description: 'Departed USPS Facility' }, { ...scan, location: 'IL;;-05:00', stage: 'out_for_delivery' }]) {
       expect(policy.matches!(scan, other)).toBe(false);

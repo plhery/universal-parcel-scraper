@@ -16,12 +16,16 @@ const text = (value: unknown): string => typeof value === 'string' ? value.trim(
 export const comparablePlace = (value: unknown): string =>
   text(value).normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
+/** A wording as two copies of one scan are compared: case, spacing and a closing full stop aside. */
+const sentence = (value: unknown): string => text(value).replace(/[\s.。]+$/, '');
+
 /**
  * A scan with an earlier scan's wording, place and stage, at most ten minutes after it, is left
  * out: a gateway that records one departure several times, or a failed attempt written once by
- * each of a carrier's systems, is one step. A scan of another stage between them keeps the
- * repeat, as a second round after a failed attempt. Provider results distinguish milestone codes,
- * while a direct carrier can record a single step under several internal codes.
+ * each of a carrier's systems, one of them with a closing full stop, is one step. A scan of
+ * another stage between them keeps the repeat, as a second round after a failed attempt.
+ * Provider results distinguish milestone codes, while a direct carrier can record a single step
+ * under several internal codes.
  */
 export function withoutRepeatedScans(result: CarrierResult, { distinguishCodes = false } = {}): CarrierResult {
   const events: unknown[] = Array.isArray(result.events) ? result.events : [];
@@ -37,7 +41,7 @@ export function withoutRepeatedScans(result: CarrierResult, { distinguishCodes =
   const addedCodes = new Map<number, string>();
   for (const index of order) {
     const event = events[index];
-    const wording = isRecord(event) ? text(event.description) : '';
+    const wording = isRecord(event) ? sentence(event.description) : '';
     const key = isRecord(event) && wording ? `${wording}\n${text(event.location)}\n${text(event.stage)}` : '';
     const earlier = key ? kept.get(key) : undefined;
     const code = distinguishCodes && isRecord(event) && typeof event.provider_code === 'string' ? event.provider_code : '';

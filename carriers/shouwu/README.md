@@ -137,9 +137,14 @@ numbers `shouwu-1` offers.
   postcode, or the town, state and postcode where the row has none. A row stored with them in its
   wording keeps its identity.
 - USPS's rows open their wording with their own `traceLocation`, a facility or a post office
-  (`SAMPLE TOWN MI DISTRIBUTION CENTER, Arrived at USPS Facility`). The wording is read without
-  it, and a row stored with it keeps its identity. USPS's acceptance comes after the flight and
-  the import clearance, so it is in transit.
+  (`SAMPLE TOWN MI DISTRIBUTION CENTER, Arrived at USPS Facility`), and other last miles' rows with
+  its town, which Shouwu can add to a row it first gave without (`Sampleville, Arrived at sorting
+  center`). The wording is read without it, and a row stored with it keeps its identity. USPS's
+  acceptance comes after the flight and the import clearance, so it is in transit.
+- A US last mile's place can come with the offset of the row's wall clock after its state or its
+  country (`SAMPLE TOWN;NY;-05:00`, `US-05:00`). The row is dated under that offset when the state or
+  the country keeps it then, and its place is shown without it: a state's letters alone can be
+  another country's, as Virginia's are Vatican City's.
 - On the line into Europe, Shouwu writes a milestone's title and then its description, which can
   be the same words ("Out for delivery Out for delivery"), and a last mile's note can repeat its
   scan ("Delivery failed, Carrier note: Delivery failed"). Such wording is read once, and a row

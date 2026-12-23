@@ -61,7 +61,7 @@ const STRAIGHTSHIP_RECORD = /^package information is created in the system$/i;
 // A town and the code of its province or state, as a courier's wording ends with them.
 const PROVINCE = /,\s*([A-Z]{2})$/;
 // USPS's scans, relayed from three feeds: to the minute with the town, state and postal code, on the town's clock, to
-// the second on UTC's, or to the second at towns written "Town,ST", on their places' clocks.
+// the second at bare towns on UTC's, or to the second at places written with their state, on those places' clocks.
 const USPS = /\busps\b/i;
 // USPS's rows that do not name it: its label, the delivering office's arrival, its transit between facilities, the
 // round, the delivery, a missed delivery's notice and the reminder that follows it, an address it could not deliver
@@ -69,8 +69,10 @@ const USPS = /\busps\b/i;
 const USPS_WORDING = /^(?:shipping label created|arrived at post office|in transit to next facility|out for delivery|delivered\b|notice left\b|delivery attempted\b|available for pickup|reminder to schedule redelivery|redelivery scheduled\b|insufficient address$|no such number$|addressee unknown$|return to sender processed$)/i;
 // A town and its state, with or without the postal code, as USPS's feed to the minute writes its places.
 const STATE = /,\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?$/;
-// A town and its state without a space or postal code, as the feed to the second on its places' clocks writes them.
-const TOWN_STATE = /^[^,]+,([A-Z]{2})$/;
+// USPS's places as the feed to the second on their clocks writes them: a town and its state after a comma alone or a
+// dash, "Town,ST" and "TOWN - ST", and any of its places before the country, "TOWN - ST - US".
+const TOWN_STATE = /^([^,]+?)(?:,| - )([A-Z]{2})$/;
+const US_PLACE = / - US$/;
 // Canada Post's scan relayed with its town before the wording, "SAMPLE TOWN,Item processed", at "SAMPLE TOWN,ON".
 const CANADA_POST_TOWN = /^([^,]+),\s*([A-Z]{2})$/;
 // The offset a row states, as "+02:00".
@@ -124,7 +126,8 @@ export function jsExpressScan(status: string, address: string, { whole = false }
     location = `${town}, ${province}`;
   }
   if (!whole && /^delivered\b/i.test(description)) description = description.replace(RECEIVER, '');
-  const site = clean(location.replace(PHONE, ''));
+  // One export step can come twice at one second, at "China" and at "中国".
+  const site = clean(location.replace(PHONE, '')).replace(/^中国$/, 'China');
   return { description: clean(whole ? description : description.replace(PHONE, '')).replace(PHONE_LABEL, '').replace(/[\s,，;；:：-]+$/, ''),
     location: /\p{L}/u.test(site) && site !== LIST_PLACE ? site : '' };
 }
@@ -167,11 +170,11 @@ function canadianTown(location: string, label: string): boolean {
  * that has them, so are USPS's other rows given to the second or at a place
  * without a state: the delivering office's arrival, the round, the delivery
  * and the rest that do not name USPS, and those that came on a whole minute.
- * In a history whose USPS scans to the second name their towns "Town,ST", USPS's
- * rows are on their place's clock instead, labels included. Micro Express's rows,
- * copied once it delivers in Australia, are on UTC, whatever their place. In a
- * history that relays Emile, its scans are on Toronto's clock, whatever depot
- * they name: its own feed states that offset for each.
+ * In a history that places one of USPS's rows at "Town,ST", "TOWN - ST" or a
+ * place before " - US", USPS's rows are on their place's clock instead, labels
+ * included. Micro Express's rows, copied once it delivers in Australia, are on
+ * UTC, whatever their place. In a history that relays Emile, its scans are on
+ * Toronto's clock, whatever depot they name: its own feed states that offset for each.
  * A row at a place written in Japanese is on Japan's clock, whatever its offset.
  * JS Express's notes on its sea line are on Beijing's, wherever they are placed (`jsExpressSeaNoteClock`).
  * La Poste's transit scans to the second are on UTC (`jsExpressLaPosteClock`).
@@ -187,8 +190,8 @@ function scanZone(local: string, description: string, location: string, label: s
   if (toronto) return toronto;
   if (straightship && (STRAIGHTSHIP.test(description) || canadianTown(location, label)
     || (!location && STRAIGHTSHIP_RECORD.test(description)))) return 'UTC';
-  const usps = USPS.test(description) || USPS_WORDING.test(description);
-  if (uspsFeed === 'town' && usps) return uspsScanZone(location) ?? jsExpressChinaClock(description, location) ?? null;
+  const usps = isUsps(description);
+  if (uspsFeed === 'town' && usps) return uspsScanZone(uspsPlace(location)) ?? jsExpressChinaClock(description, location) ?? null;
   const seconds = !local.endsWith(':00');
   if (USPS.test(description) && seconds) return 'UTC';
   if (uspsFeed === 'utc' && usps && (seconds || !STATE.test(location))) return 'UTC';
@@ -206,12 +209,23 @@ function gofoSiteZone(description: string, location: string, country: string | n
   return mainZone(country);
 }
 
-/** USPS's feed to the second in a history: on UTC, or on the clocks of the towns it writes "Town,ST". */
+/** Whether a row is USPS's, by its name or its wording. */
+const isUsps = (description: string): boolean => USPS.test(description) || USPS_WORDING.test(description);
+
+/** A place of USPS's feed on its places' clocks as USPS writes it, "TOWN, ST" for "TOWN - ST - US". */
+const uspsPlace = (location: string): string => location.replace(US_PLACE, '').replace(TOWN_STATE, '$1, $2');
+
+/**
+ * USPS's feed to the second in a history that names USPS: on the clocks of its places when one of USPS's rows, named or
+ * not, is at a place written that feed's way, which the feed on UTC never does; else on UTC.
+ */
 type UspsFeed = 'utc' | 'town' | null;
 
 function uspsFeedOf(scans: readonly { local: string; description: string; location: string }[]): UspsFeed {
-  const seconds = scans.filter((scan) => USPS.test(scan.description) && !scan.local.endsWith(':00'));
-  return seconds.some((scan) => usStateTimeZone(TOWN_STATE.exec(scan.location)?.[1])) ? 'town' : seconds.length ? 'utc' : null;
+  const named = scans.filter((scan) => USPS.test(scan.description));
+  if (named.length && scans.some(({ description, location }) => isUsps(description)
+    && (US_PLACE.test(location) || usStateTimeZone(TOWN_STATE.exec(location)?.[2])))) return 'town';
+  return named.some((scan) => !scan.local.endsWith(':00')) ? 'utc' : null;
 }
 
 /**

@@ -6,14 +6,14 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { countryZones } from '../../places/zones.js';
+import { countryZones, otherRegionZones } from '../../places/zones.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
 import {
-  withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutUspsPlace, withoutZipCode, withRelayedPostcode, zipCodeApart,
+  offsetPlace, readPlace, withoutOwnPlace, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutZipCode, withRelayedPostcode, zipCodeApart,
 } from './place.js';
 
 export const PROVIDER = 'Shouwu International';
@@ -232,6 +232,22 @@ function onUtcWall(row: Record<string, unknown>, description: string, location: 
   return destination === 'ES' && !location && SPANISH_LAST_MILE.test(description) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
 }
 
+/**
+ * A row whose place states the offset of its wall clock, as a US last mile's rows do, when a zone of that state or
+ * country keeps the offset then: that wall clock under it. Null otherwise.
+ */
+function onOffset(place: string, wall: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> | null {
+  const stated = offsetPlace(place);
+  if (!stated) return null;
+  const main = usStateTimeZone(stated.state);
+  const zones = stated.country ? countryZones(stated.country) : main ? [main, ...otherRegionZones('US', stated.state!)] : [];
+  const at = DateTime.fromISO(`${wall}${stated.offset}`, { setZone: true });
+  const zone = zones.find((own) => at.isValid && at.setZone(own).offset === at.offset);
+  // A country of several clocks keeps the offset in more than one zone: its place names none.
+  return zone ? { time: at.toISO({ suppressMilliseconds: true })!,
+    ...(stated.country && zones.length > 1 ? {} : { time_zone: zone }), time_zone_basis: 'carrier' } : null;
+}
+
 /** A row whose Beijing wall clock is UTC's. */
 function onUtc(wall: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> {
   return { time: DateTime.fromISO(wall, { zone: 'UTC' }).toISO({ suppressMilliseconds: true })!, time_zone: 'UTC', time_zone_basis: 'carrier' };
@@ -279,12 +295,13 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   const timed: { event: CarrierEvent; timestamp: number }[] = [];
   const read = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shouwu returned an invalid scan');
-    // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's, and USPS's with
-    // their own place: the place is the scan's own field, with that postcode. A wording said twice is kept once, and
-    // without the recipient's e-mail address.
-    const named = withoutCountryCode(text(row, 'traceLocation', 120));
-    const wording = withoutUspsPlace(text(row, 'traceDesc'), named);
-    return { row, clock: scanClock(row), location: shownPlace(named, wording), clockPlace: clockPlace(named),
+    // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's, and USPS's and other
+    // last miles' with their own place: the place is the scan's own field, with that postcode. A wording said twice is
+    // kept once, and without the recipient's e-mail address.
+    const place = text(row, 'traceLocation', 120);
+    const named = readPlace(place);
+    const wording = withoutOwnPlace(text(row, 'traceDesc'), named);
+    return { row, place, clock: scanClock(row), location: shownPlace(named, wording), clockPlace: clockPlace(named),
       description: withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(wording)))) };
   });
   // The reply can list one scan twice, with its place and without: the copy without a place is left out.
@@ -292,7 +309,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     .map(({ clock, description }) => JSON.stringify([clock!.seconds, description])));
   const landed = landingOnWall(read, destination);
   const timer = timerRows(read);
-  for (const { row, clock, description, location, clockPlace } of read) {
+  for (const { row, place, clock, description, location, clockPlace } of read) {
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
     if (!location && placed.has(JSON.stringify([clock.seconds, description]))) continue;
@@ -307,9 +324,9 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
     scans.push({ timestamp: clock.seconds, clockPlace, event: {
       local_time: clock.wall,
-      ...(onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
+      ...(onOffset(place, clock.wall) ?? (onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
         : (onEpoch(row, description, clockPlace) && !(clock.seconds >= landed && isAgents(description) && !writtenBeforeWallClock(row, clock, '', destination)))
-          || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {}),
+          || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {})),
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),

@@ -103,8 +103,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   the return it starts at a bare town, are on UTC too, and so
   are its rows on a whole minute without a state: each lands on the minute USPS's own tracker
   gives, while the town's clock would put it hours later. The third, also to the second, writes
-  its towns "Town,ST", without a space or postal code: its scans, labels included, are on their
-  place's clock, as USPS's own tracker gives the same acceptance, arrival and label to the minute.
+  its places with their state: "Town,ST" without a space or postal code, "TOWN - ST", or any place
+  before " - US". One such place among USPS's rows, the ones that do not name it included, puts all
+  of them on their places' clocks, labels too, as USPS's own tracker gives the same acceptance,
+  arrival and label to the minute; the feed on UTC names bare towns and facilities only.
 - La Poste's arrival in France and its passage through a platform ("Arrived at destination",
   "Handled by local carrier"), to the second at one of La Poste's sites, are on UTC, though the row
   states Paris's offset: each comes at the instant La Poste gives the same scan, as in the copies

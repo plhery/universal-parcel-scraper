@@ -1136,6 +1136,39 @@ describe('JS Express tracking adapter', () => {
       '2026-11-13T10:27:40-06:00', '2026-11-07T08:20:54-06:00', '2026-11-07T08:20:54-06:00']);
   });
 
+  it("reads USPS's feed to the second on its places' clocks when any of its rows names the state or the country, one that does not name USPS included", () => {
+    const scan = (date: string, address: string, status: string, code = 'OIT'): Row & { code: string } =>
+      ({ ...row(date, address, status), timeZone: '-08:00', code });
+    const times = (rows: Row[], country = 'United States') => parseJsExpress(waybill(rows, { country }), DELIVERED).events
+      ?.map((event) => event.time ?? event.local_time);
+    // The town's state is only on the post office's arrival; USPS's named rows are at a facility.
+    expect(times([
+      scan('2026-11-18 09:14:21', 'Example Town,TX', 'Arrived at Post Office'),
+      scan('2026-11-18 03:33:08', 'EXAMPLE TX DISTRIBUTION CENTER', 'Departed USPS Facility'),
+    ])).toEqual(['2026-11-18T09:14:21-06:00', '2026-11-18T03:33:08-06:00']);
+    // Written with dashes, with the country or without, and at a logistics centre.
+    expect(times([
+      scan('2026-11-19 11:02:45', 'SAMPLE - WA', 'Out for Delivery', 'DIG'),
+      scan('2026-11-18 21:40:12', 'EXAMPLE CA LOGISTICS CENTER - US', 'Departed USPS Facility'),
+      scan('2026-11-18 16:21:39', 'EXAMPLE - CA - US', 'Accepted at USPS Facility'),
+    ])).toEqual(['2026-11-19T11:02:45-08:00', '2026-11-18T21:40:12-08:00', '2026-11-18T16:21:39-08:00']);
+    // Without a state on any row, the feed is the one on UTC.
+    expect(times([
+      scan('2026-11-18 15:14:21', 'EXAMPLE TOWN', 'Arrived at Post Office'),
+      scan('2026-11-18 09:33:08', 'EXAMPLE TX DISTRIBUTION CENTER', 'Departed USPS Facility'),
+    ])).toEqual(['2026-11-18T15:14:21Z', '2026-11-18T09:33:08Z']);
+    // Another courier's round at a town and its country's code is not USPS's: no row names it.
+    expect(times([scan('2026-11-19 10:05:17', 'BEISPIELSTADT - DE', 'Out for Delivery', 'DIG')], 'Germany')).toEqual(['2026-11-19T10:05:17']);
+  });
+
+  it('reads an export step listed at "China" and at "中国" once, at China', () => {
+    const step = (address: string): Row & { code: string } => ({ ...row('2026-11-04 08:15:27', address, 'Released From Export Customs'), timeZone: '+08:00', code: 'DCF' });
+    for (const rows of [[step('中国'), step('China')], [step('China'), step('中国')], [step('中国')]]) {
+      expect(parseJsExpress(waybill(rows, { country: 'Germany' }), DELIVERED).events?.map((event) => [event.location, event.time]))
+        .toEqual([['China', '2026-11-04T08:15:27+08:00']]);
+    }
+  });
+
   it("reads CTT Express's statuses two hours after their instant, whatever Madrid's offset or the row's", () => {
     const result = parseJsExpress(waybill([
       { ...row('2026-03-12 16:20:31', '', 'Entregado'), timeZone: '+01:00' },

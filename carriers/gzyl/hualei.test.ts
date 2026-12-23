@@ -10,6 +10,7 @@ import {
   HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant,
 } from './hualei.js';
 import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiWording } from './text.js';
+import { hualeiIdentityPolicy } from './identity.js';
 import { XINGHE_FREIGHT } from '../xinghe-freight/parser.js';
 import { GZYL } from './parser.js';
 
@@ -373,6 +374,18 @@ describe('Hualei track interface', () => {
     expect(hualeiPlace('Shenzhen')).toBe('Shenzhen');
     expect(hualeiPlace('dalla sede operativa di MILANO (MI)')).toBe('MILANO (MI)');
     expect(hualeiPlace('Linehaul Agent Hub')).toBe('Linehaul Agent Hub');
+  });
+
+  it('reads a place without the offset a line writes after it, lists a scan copied with it once, and lets a row stored with it keep its identity', () => {
+    for (const [written, shown] of [['HK+08:00', 'HK'], ['EXAMPLE CITY, CHINA-05:00', 'EXAMPLE CITY, CHINA'], ['31000000;+08:00', ''], ['75001', '75001'],
+      ['EXAMPLETOWN, 75001 +01:00', 'EXAMPLETOWN, 75001']] as const) {
+      expect(hualeiShownPlace(written), written).toBe(shown);
+      if (written !== '75001') expect(hualeiIdentityPolicy('gzyl').matches!({ stage: 'in_transit', description: 'Flight departure', location: shown, providerCode: '' },
+        { stage: 'in_transit', description: 'Flight departure', location: written, providerCode: '' }), written).toBe(true);
+    }
+    expect(parseHualeiTrack(edited((record) => {
+      record.trackDetails = [row('2026-03-06 12:10:07', 'Flight departure', 'HK+08:00'), row('2026-03-06 12:10:07', 'Flight departure', 'HK')];
+    }), NUMBER, GZYL, Date.parse('2026-03-10T00:00:00Z'))!.events).toHaveLength(1);
   });
 
   it('drops a partner\'s empty field and the place written again from a wording', () => {

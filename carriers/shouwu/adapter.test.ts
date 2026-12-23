@@ -943,6 +943,48 @@ describe('Shouwu International stored scans', () => {
       expect(policy?.matches?.(other.location === '' ? office : facility, other), other.description).toBe(false);
     }
   });
+
+  it("reads a last mile's rows without their own town before their wording, and lets the rows stored with it keep their identity", () => {
+    const relayed = changed((traces) => {
+      traces.splice(0, traces.length,
+        trace(1_776_009_600, 'Sampleville, Arrived at sorting center', 'Sampleville'),
+        trace(1_775_994_000, 'Exampletown, Samplia, The package left sorting center', 'Exampletown, Samplia'),
+        // Another town is not the row's own place, and a FedEx row's state and postcode go with its town.
+        trace(1_775_923_200, 'Otherville, Arrived at sorting center', 'Sampleville'),
+        trace(1_775_919_600, 'SAMPLE TOWN, CA, US, 00000, Arrived at FedEx location', 'SAMPLE TOWN'));
+    });
+    expect(parseShouwu(relayed, DELIVERED).events!.map((event) => [event.description, event.location])).toEqual([
+      ['Arrived at sorting center', 'Sampleville'], ['The package left sorting center', 'Exampletown, Samplia'],
+      ['Otherville, Arrived at sorting center', 'Sampleville'], ['Arrived at FedEx location', 'SAMPLE TOWN, 00000']]);
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const scan = { stage: 'in_transit', description: 'Arrived at sorting center', location: 'Sampleville', providerCode: '' };
+    expect(policy?.matches?.(scan, { ...scan, description: 'Sampleville, Arrived at sorting center' })).toBe(true);
+    expect(policy?.matches?.(scan, { ...scan, description: 'Otherville, Arrived at sorting center' })).toBe(false);
+    expect(policy?.matches?.(scan, { ...scan, description: 'Sampleville, The package left sorting center' })).toBe(false);
+  });
+
+  it("reads a US last mile's place written with its offset, dates the row under it, and lets a row stored with it keep its identity", () => {
+    const relayed = changed((traces, order) => {
+      order.countryCodeTwo = 'US';
+      traces.splice(0, traces.length,
+        trace(1_776_028_800, 'Arrival at the processing center', ';VA;-04:00'),
+        trace(1_776_025_200, 'Shipment in transit', 'US-04:00'),
+        trace(1_776_018_000, 'Departed the processing center', 'SAMPLE TOWN;TX;00000;-05:00'),
+        // An offset Virginia does not keep then is no evidence of the row's clock.
+        trace(1_776_014_400, 'Arrival at the processing center', ';VA;-08:00'),
+        trace(1_775_919_600, 'Shipment in transit', 'SAMPLE TX LOGISTICS CENTER SAMPLE TX LOGISTICS CENTER'));
+    });
+    const wall = (seconds: number) => new Date((seconds + 8 * 3600) * 1000).toISOString().slice(0, 19);
+    expect(parseShouwu(relayed, DELIVERED).events!.map((event) => [event.location, event.time, event.time_zone])).toEqual([
+      ['VA, US', `${wall(1_776_028_800)}-04:00`, 'America/New_York'], ['US', `${wall(1_776_025_200)}-04:00`, undefined],
+      ['SAMPLE TOWN, TX, 00000, US', `${wall(1_776_018_000)}-05:00`, 'America/Chicago'], ['VA, US', undefined, undefined],
+      ['SAMPLE TX LOGISTICS CENTER', undefined, undefined]]);
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const scan = { stage: 'in_transit', description: 'Shipment in transit', location: 'US', providerCode: '' };
+    expect(policy?.matches?.(scan, { ...scan, location: 'US-04:00' })).toBe(true);
+    expect(policy?.matches?.({ ...scan, location: 'NY, US' }, { ...scan, location: ';NY;-04:00' })).toBe(true);
+    expect(policy?.matches?.({ ...scan, location: 'NY, US' }, { ...scan, location: ';VA;-04:00' })).toBe(false);
+  });
 });
 
 describe('Shouwu International numbers', () => {

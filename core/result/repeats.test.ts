@@ -64,6 +64,16 @@ describe('withoutRepeatedScans', () => {
     expect(withoutRepeatedScans(result(events)).events).toEqual([events[2], events[3]]);
   });
 
+  it('reads one step worded with a closing full stop and without it once, and keeps another sentence', () => {
+    const events = [
+      scan('2030-01-10T10:00:30Z', 'Arrived at the hub.'), scan('2030-01-10T10:00:30Z', 'Arrived at the hub'),
+      scan('2030-01-09T08:12:05Z', '快件已到达'), scan('2030-01-09T08:12:05Z', '快件已到达。'),
+      scan('2030-01-08T07:00:10Z', 'Left the hub. Next stop: Sampleville'), scan('2030-01-08T07:00:10Z', 'Left the hub.'),
+      scan('2030-01-07T07:00:10Z', '.'), scan('2030-01-07T07:00:10Z', '...'),
+    ];
+    expect(withoutRepeatedScans(result(events)).events).toEqual([events[0], events[2], events[4], events[5], events[6], events[7]]);
+  });
+
   it("reads every adapter's and provider's answer so", async () => {
     const events = [scan('2030-01-10T10:02:00Z', 'Arrived at the hub'), scan('2030-01-10T10:00:00Z', 'Arrived at the hub')];
     const registry = { for: () => ({ steps: ['direct'], recordsSteps: true, track: async () => result(events) }) } as unknown as AdapterRegistry;

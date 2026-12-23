@@ -89,10 +89,14 @@ export const withoutEventKind = (content: string): string => content.trim().repl
 // The words Poste Italiane puts before the depot that delivers, in a row copied from it: "dalla sede operativa di ROMA (RM)".
 const ITALIAN_DEPOT = /^dalla sede operativa di\s+/i;
 
-/** A row's place as scan text, or nothing where the tracker prints a word for no place. */
+// The offset of a row's wall clock, which a line writes after its place on some rows and not on their copies: "HK+08:00",
+// "EXAMPLE CITY, CHINA-05:00", "31000000;+08:00" after China Post's code for an office.
+const PLACE_OFFSET = /[\s;,]*[+-]\d{2}:\d{2}\s*$/;
+
+/** A row's place as scan text, without the offset after it, or nothing where the tracker prints a word or a bare number for no place. */
 export function hualeiPlace(value: string, options: HualeiTextOptions = {}): string {
-  const place = hualeiScanText(value, 200, options).replace(ITALIAN_DEPOT, '');
-  return NO_PLACE.test(place) ? '' : place;
+  const place = hualeiScanText(value.replace(PLACE_OFFSET, ''), 200, options).replace(ITALIAN_DEPOT, '');
+  return NO_PLACE.test(place) || !/[\p{L}?]/u.test(place) ? '' : place;
 }
 
 // A partner's empty field, joined to its wording as a word: "CANADA, The item is out for delivery,null".
@@ -104,7 +108,7 @@ const NULL_TAIL = /(?<=\S)\s*[,，]\s*null$/i;
  */
 export function hualeiShownPlace(value: string, options: HualeiTextOptions = {}): string {
   const place = hualeiPlace(value, options);
-  const whole = trimmed(restored(value, options).replace(SIGNATORY, ''), 200).replace(ITALIAN_DEPOT, '');
+  const whole = trimmed(restored(value.replace(PLACE_OFFSET, ''), options).replace(SIGNATORY, ''), 200).replace(ITALIAN_DEPOT, '');
   if (place === whole || (!place && hualeiScanText(value, 200, options))) return place;
   return whole.split(/[,，]/).flatMap((part) => {
     const text = part.trim();

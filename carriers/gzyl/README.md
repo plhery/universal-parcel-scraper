@@ -162,6 +162,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
   `Example Town, 00000`. The status maps read the row without them (`hualeiScanText`), and so do
   the comparisons between rows; a date's year stays. A row stored without them, or with the
   postcode beside the town, is taken over by the scan with them ([identity.ts](identity.ts)).
+- A line can write the offset of a row's wall clock after its place, "HK+08:00" or "31000000;+08:00"
+  after China Post's code for an office, on one of a scan's two copies. The place is read without the
+  offset, and a bare number is no place.
 - Some tenants print "SYSTEM" or "Delivery Location" in a row's place when it has none, or "海关",
   Chinese for customs, on a customs row, and a relayed label row can read "US, SYSTEM, SYSTEM"; those
   are not read as a place, and a row stored with one is taken over by the same row without it. So
