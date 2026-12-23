@@ -125,7 +125,7 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
   const site = !own && text(row, 'receive_country', 8) === 'US' && SWIFTX_NUMBER.test(lastMile)
     ? swiftxSiteZone(location) : null;
   const sited = site ? isoTime(local, site)?.iso : null;
-  const royalMail = location === 'GB' && ROYAL_MAIL_SCAN.test(description) ? DateTime.fromISO(`${local}-01:00`, { zone: LONDON }) : null;
+  const royalMail = location === 'GB' && ROYAL_MAIL_SCAN.test(description) ? DateTime.fromISO(`${local}-01:00`).setZone(LONDON) : null;
   const staged = techlinkStage(code, description);
   return {
     ...(royalMail ? { local_time: royalMail.toFormat("yyyy-MM-dd'T'HH:mm:ss"), time: royalMail.toISO({ suppressMilliseconds: true })!, time_zone: LONDON, time_zone_basis: 'carrier' }
