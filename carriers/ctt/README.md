@@ -26,6 +26,9 @@ carrier.
    - Transient HTTP failures get one retry within the lookup budget, including during
      bootstrap. Persistent failures keep their HTTP status, retry window and bounded
      diagnostics; HTTP 503 remains maintenance.
+2. `recheck`: CTT's lookup can answer `Found:false` for a shipment it holds and find it again a second
+   or a few later. When the budget allows, a not-found is asked again after one second and after two
+   more; only a shipment found replaces it.
 
 ## Notes
 

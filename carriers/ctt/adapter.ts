@@ -3,7 +3,10 @@ import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingCont
 import { IndeterminateError, InvalidInputError, MaintenanceError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { runSteps } from '../../core/runner/index.js';
+import { paused } from '../../core/runner/pause.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
+import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import {
@@ -48,6 +51,10 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 2_000_000;
 const MAX_SCRIPT_BYTES = 2_000_000;
 const MAX_EVENTS_TO_RETURN = 20;
+/** The pauses before a shipment CTT answers not found is asked again. */
+const RECHECK_PAUSES_MS = [1_000, 2_000];
+/** What a recheck needs left of the budget once its pause is over. */
+const RECHECK_MIN_MS = 2_000;
 
 interface CttSession {
   cookie: string;
@@ -299,13 +306,15 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
 export class CttTracker {
   readonly timeoutMs: number;
   readonly fetcher: typeof fetch | undefined;
+  private readonly recorder: StepRecorder;
   private moduleVersion: string | null = null;
   private apiVersions = new Map<string, string>();
   private screenScript: string | null = null;
 
-  constructor(options: { timeoutMs?: number; fetcher?: typeof fetch } = {}) {
+  constructor(options: { timeoutMs?: number; fetcher?: typeof fetch; recorder?: StepRecorder } = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.fetcher = options.fetcher;
+    this.recorder = options.recorder ?? NOOP_RECORDER;
     if (!Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0) {
       throw new TypeError('CTT timeout must be positive');
     }
@@ -313,7 +322,29 @@ export class CttTracker {
 
   async fetch(rawTrackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const trackingNumber = normalizeCttTrackingNumber(rawTrackingNumber);
-    const budget = lookupBudget(context, this.timeoutMs);
+    return runSteps({ carrier: 'ctt', budgetMs: context.budgetMs ?? this.timeoutMs, signal: context.signal, recorder: this.recorder }, [
+      // The session bootstrap and the version-token refresh are part of the direct call: they never change the transport.
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(trackingNumber, lookupBudget({ signal, budgetMs: remainingMs }, remainingMs), true) },
+      // CTT answers Found:false at random for a shipment it holds, and finds it a second or a few later. Only a
+      // shipment found replaces the not-found; the recheck's other failures leave it.
+      { id: 'recheck', recovers: (error) => error instanceof NotFoundError, run: async ({ signal, remainingMs, previousError }) => {
+        const budget = lookupBudget({ signal, budgetMs: remainingMs }, remainingMs);
+        for (const pause of RECHECK_PAUSES_MS) {
+          if (budget.remainingMs() < pause + RECHECK_MIN_MS || !await paused(pause, signal)) break;
+          try {
+            return await this.read(trackingNumber, budget, false);
+          } catch (error) {
+            context.signal?.throwIfAborted();
+            if (!(error instanceof NotFoundError)) break;
+          }
+        }
+        throw previousError;
+      } },
+    ]);
+  }
+
+  /** One reading of the shipment; a negative one checks for CTT's maintenance when `verified` asks it to. */
+  private async read(trackingNumber: string, budget: LookupBudget, verified: boolean): Promise<CarrierResult> {
     const payload = await this.callAction(TRACK_ACTION, {
       ObjectCodeInput: trackingNumber,
       SearchInput: trackingNumber,
@@ -327,7 +358,7 @@ export class CttTracker {
     if (!record.Found) {
       // Found:false is both genuine unknown and backend outage: a found parcel
       // already proves health, so the sibling check runs solely on negatives.
-      if (await this.isMaintenance(budget)) throw new CttMaintenanceError();
+      if (verified && await this.isMaintenance(budget)) throw new CttMaintenanceError();
       throw new NotFoundError('CTT');
     }
     return parseCttTrackingResponse(payload, trackingNumber);
@@ -466,12 +497,9 @@ export class CttTracker {
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const tracker = new CttTracker({ fetcher: environment.fetcher });
+  const tracker = new CttTracker({ fetcher: environment.fetcher, recorder: environment.recorder });
   return {
-    id: 'ctt',
-    // The OutSystems session bootstrap and the version-token refresh are part
-    // of the direct call, not separate tiers: they never change the transport.
-    steps: ['direct'],
+    id: 'ctt', recordsSteps: true, steps: ['direct', 'recheck'],
     track: (input, context) => tracker.fetch(input.number, context),
   };
 };

@@ -19,7 +19,8 @@
     "mode": "automatic",
     "adapter": "ctt",
     "steps": [
-      "direct"
+      "direct",
+      "recheck"
     ],
     "localClocks": true
   },

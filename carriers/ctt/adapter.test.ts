@@ -456,6 +456,32 @@ describe('CttTracker fetch', () => {
     expect(scenario.calls?.some((call) => call.includes('DataActionCheckIPLocked'))).toBe(true);
   });
 
+  it('asks a shipment not found again, twice at most, and keeps the not-found unless one answer finds it', async () => {
+    vi.useFakeTimers();
+    const absent = { ObjectCode: TRACKING_NUMBER, Found: false, RecipientCountryCode: 'PT', Events: { List: [] } };
+    const asks = (scenario: CttScenario) => scenario.calls!.filter((call) => call.includes('DataActionGetObjectEventsByInputObjectCode')).length / 2;
+    const steps: unknown[] = [];
+    const run = async (scenario: CttScenario, foundAfterMs: number) => {
+      mockCttFlow(scenario); steps.length = 0;
+      setTimeout(() => { scenario.record = undefined; }, foundAfterMs);
+      const outcome = new CttTracker({ recorder: { step: (event) => { steps.push(event); }, lookup() {} } }).fetch(TRACKING_NUMBER)
+        .then((result) => result.status, (error: { kind?: string }) => error.kind);
+      await vi.advanceTimersByTimeAsync(4_000);
+      return outcome;
+    };
+    const again: CttScenario = { record: absent };
+    expect(await run(again, 500)).toBe('delivered');
+    expect(asks(again)).toBe(2);
+    expect(steps).toMatchObject([{ step: 'direct' }, { step: 'recheck', outcome: 'ok', fallbackFrom: 'direct' }]);
+    const third: CttScenario = { record: absent };
+    expect(await run(third, 2_000)).toBe('delivered');
+    expect(asks(third)).toBe(3);
+    const unknown: CttScenario = { record: absent };
+    expect(await run(unknown, 60_000)).toBe('not_found');
+    expect(asks(unknown)).toBe(3);
+    expect(unknown.calls!.filter((call) => call.includes('DataActionCheckIPLocked'))).toHaveLength(1);
+  });
+
   it('turns a maintenance outage into a retryable error instead of not-found', async () => {
     mockCttFlow({ record: { ObjectCode: TRACKING_NUMBER, Found: false, Events: { List: [] } }, maintenance: true });
     await expect(new CttTracker({ timeoutMs: 1_000 }).fetch(TRACKING_NUMBER))
@@ -487,7 +513,8 @@ describe('CttTracker fetch', () => {
         }
         return fetch(input, init);
       });
-      const failure = expect(new CttTracker({ fetcher }).fetch(TRACKING_NUMBER))
+      // A budget too short for the recheck, whose requests would follow the retry.
+      const failure = expect(new CttTracker({ fetcher, timeoutMs: 2_500 }).fetch(TRACKING_NUMBER))
         .rejects.toMatchObject({ kind: 'not_found', status: 404 });
       await vi.advanceTimersByTimeAsync(1_000);
       await failure;
