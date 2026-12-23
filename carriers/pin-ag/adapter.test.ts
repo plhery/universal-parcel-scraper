@@ -79,6 +79,15 @@ describe('PIN AG HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ provider_code: 'NON_FURTHER_TRACKABLE', stage: 'in_transit' });
   });
 
+  it('reads an item only announced to PIN as registered, though the page files it under Sortierzentrum', () => {
+    const payload = fixture('delivered');
+    const announced = { ...rows(payload)[0]!, statusCode: '100012', stage: 'Sortierzentrum', label: 'Ihre Sendung wurde elektronisch angekündigt und erreicht unser Sortierzentrum in Kürze.' };
+    (payload as { statuses: unknown[] }).statuses = [announced];
+    const result = parsePinAg(payload, PARCEL);
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(result.events![0]).toMatchObject({ provider_code: '100012', stage: 'registered' });
+  });
+
   it('reads an item waiting at the depot, whose address the page shows, as ready for pickup', () => {
     const payload = fixture('delivered');
     const waiting = { ...rows(payload)[1]!, statusCode: '990302', label: 'Synthetic: waiting at the depot for collection.' };

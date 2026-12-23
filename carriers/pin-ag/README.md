@@ -17,7 +17,8 @@ tracking page calls.
   stage. Its wording is the page's label, HTML removed, else its short description. The page
   files `NON_FURTHER_TRACKABLE` under In Zustellung, but its label says the item was only
   recorded at the sorting center and will be delivered without further updates, so it reads
-  in transit. The page shows the depot's address and opening hours for `990302` alone: the item
+  in transit. It files `100012`, the electronic announcement, under Sortierzentrum before that
+  center has the item, so it reads registered. The page shows the depot's address and opening hours for `990302` alone: the item
   waits there for collection, so it reads ready for pickup.
 - An unknown number, or one whose statuses PIN deleted after six months, gets HTTP 404 with the
   message "kein Zustellstatus gefunden": `NotFoundError`. So does a status coded
