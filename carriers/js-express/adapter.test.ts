@@ -1123,10 +1123,12 @@ describe('JS Express tracking adapter', () => {
     const result = parseJsExpress(waybill([
       { ...row('2026-03-12 16:20:31', '', 'Entregado'), timeZone: '+01:00' },
       row('2026-03-12 09:41:07', '', 'En reparto'),
+      // The reason of an incident, behind its label, changes no clock.
+      row('2026-03-11 14:36:52', '', 'Incidencia en el reparto.Dirección incorrecta'),
       row('2026-03-02 15:12:44', '', 'Pendiente de recepción en CTT Express'),
     ], { country: 'Spain' }), DELIVERED);
     expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual([
-      '2026-03-12T16:20:31+02:00', '2026-03-12T09:41:07+02:00', '2026-03-02T15:12:44+02:00']);
+      '2026-03-12T16:20:31+02:00', '2026-03-12T09:41:07+02:00', '2026-03-11T14:36:52+02:00', '2026-03-02T15:12:44+02:00']);
   });
 
   it("dates a row without a place on the destination's one clock when the offset it states is that clock's, and keeps its code", () => {

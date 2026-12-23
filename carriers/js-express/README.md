@@ -135,8 +135,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   no country. CTT Express's statuses ("Pendiente de recepción en
   CTT Express", "En reparto", "Entregado") come two hours after CTT Express's instant, to the
   second, whatever Madrid's offset, as CNE relays them: they are read so, whatever offset the row
-  states. The newest row's instant, when it has one, is the last update, and a dated delivery's
-  is the delivery time.
+  states, an incident with its reason behind the label included. The newest row's instant, when it
+  has one, is the last update, and a dated delivery's is the delivery time.
 - JS Express adds rows of its own between real scans, marked `is_add`: "Domestic allocation has
   begun" 48 hours after the outbound sorting in China, the customs agent's queue 48 hours after a
   notice of arrival, and the destination courier's steps ("Local courier has received the parcel",
