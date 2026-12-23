@@ -56,6 +56,11 @@ how a consumer learns that DHL holds one behind a postcode.
   and Iberian trackers, whose adapters read them when their carrier is named.
   A plate of `JJD` and sixteen digits is the length Yodel, now InPost's UK
   network, prints, so it only suggests DHL after [InPost](../inpost/README.md).
+- A tracking service can show a parcel this endpoint has no record of under the name of
+  another DHL network: DHL eCommerce Netherlands for a `000030` plate, DHL eCommerce for a
+  `UR…DE` item its Webtrack follows. The parcel is then handed to that network's tracker,
+  which confirms it with its own scans (`deliveryHandoff`). DHL Express is not asked this
+  way, as services name it for any plate.
 - DHL Paket's `JJD` rule takes any plate. The rule before it lists the plates
   other networks issue, so for those DHL is only a suggestion and the issuer's
   rule decides. A network's new issuer goes in both rules.

@@ -36,7 +36,8 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
   match alone binds it to the parcel. Its scans are the way back and its delivery is the parcel
   returned; the new label's announcement is left out.
 - A delivery or a return to the sender stays the current stage when a notice
-  follows it.
+  follows it. The notice of the delivery's hours moves no parcel that the courier
+  has or has left at a pickup point.
 - A ServicePoint notice that failed to reach the recipient still means the
   parcel waits there, as the notice that was sent does. "Handed over to the
   courier" is the depot's hand-over for the delivery round, just before it

@@ -127,6 +127,25 @@ describe('DHL eCommerce Netherlands parser', () => {
     expect(at(wish)).toMatchObject({ current_stage: 'in_transit' });
   });
 
+  it('keeps a parcel at its pickup point, or on its round, through a notice of the delivery hours', () => {
+    const at = (...codes: string[]) => {
+      const payload = clone();
+      delete (payload[0] as { deliveredAt?: string }).deliveredAt;
+      const scan = payload[0]!.events[0]!;
+      payload[0]!.events = codes.map((status, index) => ({ ...scan, category: 'IN_DELIVERY', status,
+        timestamp: `2026-04-01T10:0${index}:00Z`, localTimestamp: `2026-04-01T12:0${index}:00+02:00` }));
+      return parseDhlEcommerceNl(payload, NUMBER);
+    };
+    const hours = 'NOTIFICATION_OF_TIME_FRAME_HAS_BEEN_SENT';
+    expect(at('LOAD_VEHICLE', 'NOT_HOME_NEW_DELIVERY', 'DELIVERED_AT_ACCESSPOINT', hours)).toMatchObject({
+      current_stage: 'ready_for_pickup', last_status_text: 'Delivered at DHL ServicePoint', last_update: '2026-04-01T10:03:00Z' });
+    expect(at('LOAD_VEHICLE', 'NOTIFICATION_OF_DELIVERY_TIME_HAS_BEEN_SENT')).toMatchObject({ current_stage: 'out_for_delivery' });
+    // Before the round it is the parcel on its way, as is a second try after nobody was home.
+    for (const before of ['ARRIVED_AT_INBOUND_GATEWAY', 'NOT_HOME_NEW_DELIVERY', 'PRENOTIFICATION_RECEIVED']) {
+      expect(at(before, hours), before).toMatchObject({ current_stage: 'in_transit' });
+    }
+  });
+
   it('reads the scans after a parcel was sent back as the way back, until it is with its sender', () => {
     const at = (...codes: string[]) => {
       const payload = clone();

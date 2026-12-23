@@ -4,7 +4,7 @@ import type { CarrierId } from '../../generated/catalog.js';
 import { activeRequirements, AUTOMATIC_CARRIER_IDS, carrierAdapter, requiredRequirements } from './index.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import { isColisPriveCredential } from './postcode.js';
-import { carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
+import { carrierIdFromName, carrierIdsFromPartnerLinks, nationalPostCandidate } from './hints.js';
 import { followsPartnerNumbers } from './partners.js';
 import { dhlExpressPieceId } from '../detection/dhlExpress.js';
 import { detectCarrierMatch, isValidDhlExpressWaybill, isValidS10TrackingNumber, supportsSwissPostHandoff, type CarrierDetection } from '../detection/index.js';
@@ -126,6 +126,19 @@ const OWN_S10_LAYOUTS: Readonly<Record<string, RegExp>> = {
 // DHL Express pieces are left out: DHL Paket shows the last-mile scans it adds to them.
 const PLATES_UNKNOWN_TO_DHL_PAKET: ReadonlySet<string> = new Set(['dhl-ecommerce-es', 'dhl-ecommerce-nl']);
 
+// DHL's parcel networks beside DHL Paket. Their trackers hold parcels under numbers of DHL Paket's shapes that its own
+// tracker does not know: Webtrack a mail item to Germany (`UR…DE`), DHL eCommerce Netherlands a `JJD000030` plate. A
+// tracking service that shows such a parcel names the network. DHL Express is left out, as services name it for any plate.
+const DHL_PARCEL_NETWORKS: ReadonlySet<string> = new Set(['dhl-ecommerce', 'dhl-ecommerce-es', 'dhl-ecommerce-nl', 'dhl-ecommerce-pl', 'dhl-ecommerce-uk']);
+
+/** The one other DHL parcel network a tracking service names for a parcel filed under DHL. DHL's own answers name none. */
+function reportedDhlNetwork(reported: unknown): string | undefined {
+  if (!Array.isArray(reported)) return undefined;
+  const networks = new Set(reported.flatMap((name) => (typeof name === 'string' ? carrierIdFromName(name) ?? [] : []))
+    .filter((id) => DHL_PARCEL_NETWORKS.has(id)));
+  return networks.size === 1 ? [...networks][0] : undefined;
+}
+
 export function hasDirectHandoffAdapter(carrier: string, number: string): boolean {
   if (!AUTOMATIC_CARRIER_IDS.has(carrier) || carrierAdapter(carrier) === 'universal') return false;
   if (REFERENCES_LOOKED_UP[carrier]?.(number) === false) return false;
@@ -197,6 +210,7 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
       basis = 'reference';
     }
   }
+  if (!target && carrier === 'dhl' && !result.delivery_tracking_number) target = reportedDhlNetwork(result.reported_carriers);
   const destination = typeof result.destination_country === 'string' ? result.destination_country
     : typeof result.destination_country_name === 'string' ? result.destination_country_name : undefined;
   // S10 binds the postal identity across borders. Its issuer suffix does not

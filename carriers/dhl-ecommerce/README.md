@@ -66,8 +66,8 @@ brackets: it joins the wording, in the case USPS writes its own scan in ("Delive
 Mailbox"). A scan told after the delivery, such as a customs clearance, leaves the delivery's
 time in `delivered_at`. A parcel on its way back, or a dead letter, which can neither be
 delivered nor go back, has no estimate.
-The recipient's name and address become `receiver_name` and `receiver_address`; customer
-references are excluded.
+The recipient's name and address become `receiver_name` and `receiver_address`, and the
+country `destination_country`; customer references are excluded.
 
 Webtrack also gives the product name, the weight in pounds, and the last-mile
 partner with its own number for the parcel. The partner is named from the label

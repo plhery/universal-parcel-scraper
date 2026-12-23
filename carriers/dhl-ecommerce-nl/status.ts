@@ -57,13 +57,18 @@ export function startsReturn(code: string): boolean {
 const REQUEST = 'INTERVENTION_RECEIVER_REQUESTS_';
 const REQUEST_KEEPS: readonly (Stage | undefined)[] = ['registered', 'accepted', 'out_for_delivery', 'ready_for_pickup'];
 
+// The notice of the delivery's hours, which also follows a parcel the courier has or has left at a pickup point.
+const WINDOW_NOTICES: ReadonlySet<string> = new Set(['NOTIFICATION_OF_TIME_FRAME_HAS_BEEN_SENT', 'NOTIFICATION_OF_DELIVERY_TIME_HAS_BEEN_SENT']);
+
 /**
  * Whether a scan leaves the parcel where the one before had it. The courier's drop-off scan at a ServicePoint or locker
- * can be recorded up to a second after the notice that the parcel is ready there, and a recipient can ask for another
- * delivery before the parcel is handed over or while the courier has it.
+ * can be recorded up to a second after the notice that the parcel is ready there, the notice of the delivery's hours can
+ * come half a minute after the courier left the parcel at a pickup point, and a recipient can ask for another delivery
+ * before the parcel is handed over or while the courier has it.
  */
 export function keepsStage(code: string, before: Stage | undefined): boolean {
   if (code === 'DELIVERED_AT_PARCELSHOP') return before === 'ready_for_pickup';
+  if (WINDOW_NOTICES.has(code)) return before === 'ready_for_pickup' || before === 'out_for_delivery';
   return code.startsWith(REQUEST) && REQUEST_KEEPS.includes(before);
 }
 

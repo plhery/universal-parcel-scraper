@@ -469,6 +469,24 @@ describe('delivery partners that look up only their own references', () => {
       'JJD014600012345678901']) expect(deliveryHandoff('dhl', number, {})).toBeNull();
   });
 
+  it('asks the DHL parcel network a tracking service names for a parcel DHL Paket does not know', () => {
+    const plate = 'JJD000030000000000000000001';
+    const named = (number: string, reported_carriers: string[], more: Partial<CarrierResult> = {}) =>
+      deliveryHandoff('dhl', number, { status: 'in_transit', reported_carriers, ...more });
+    // The service's list also holds the carriers it asked in vain.
+    expect(named(plate, ['DHL Parcel Netherlands', 'Landmark Global', 'Deutsche Post - DHL Paket', 'Cainiao']))
+      .toEqual({ carrier: 'dhl-ecommerce-nl', number: plate, basis: 'partner' });
+    expect(named(plate, ['DHL Poland', 'DHL Express'])).toEqual({ carrier: 'dhl-ecommerce-pl', number: plate, basis: 'partner' });
+    // Webtrack follows the item to Germany, whose own post is the DHL that does not know it.
+    expect(named('UR999999987DE', ['DHL eCommerce'], { destination_country: 'DE' }))
+      .toEqual({ carrier: 'dhl-ecommerce', number: 'UR999999987DE', basis: 'partner' });
+    // DHL Paket or DHL Express alone, two networks, a partner DHL names, and other carriers' parcels change nothing.
+    expect(named(plate, ['Deutsche Post - DHL Paket', 'DHL Express'])).toBeNull();
+    expect(named(plate, ['DHL Poland', 'DHL Parcel Netherlands'])).toBeNull();
+    expect(named(plate, ['DHL Poland'], { delivery_carrier: 'dhl-ecommerce-es' })).toMatchObject({ carrier: 'dhl-ecommerce-es' });
+    expect(deliveryHandoff('dhl-express', plate, { reported_carriers: ['DHL Poland'] })).toBeNull();
+  });
+
   it('asks no one about DHL’s parcel for Bulgaria until its scans name who delivers', () => {
     expect(deliveryHandoff('dhl', 'CX123456785DE', { destination_country: 'BG' })).toBeNull();
     // A Bulgarian parcel of another post, and DHL's own letter mail, still go to Bulgarian Posts.

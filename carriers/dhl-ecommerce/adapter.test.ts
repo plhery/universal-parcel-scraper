@@ -381,6 +381,17 @@ describe('DHL eCommerce Webtrack', () => {
     expect(JSON.stringify(result)).not.toContain('GM9999999999999980');
   });
 
+  it('gives the country the parcel goes to, by its code or its name, and none it does not know', () => {
+    const to = (country: unknown) => {
+      const payload = webtrack();
+      Object.assign(payload.packages[0]!.recipient, { country });
+      return parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    };
+    expect(to('DE')).toMatchObject({ destination_country: 'DE' });
+    expect(to('Germany')).toMatchObject({ destination_country: 'DE' });
+    for (const unknown of [undefined, '', 'XX', 7]) expect(to(unknown)).not.toHaveProperty('destination_country');
+  });
+
   it('accepts an exact returned carrier identifier and rejects a query echo without a package identity', () => {
     const payload = webtrack();
     expect(parseDHLEcommerceWebtrackResponse(payload, 'GM9999999999999980').events).toHaveLength(3);

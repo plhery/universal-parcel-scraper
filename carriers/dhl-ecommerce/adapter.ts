@@ -171,6 +171,12 @@ function utapiRecipient(destination: unknown): Pick<CarrierResult, 'receiver_add
   return { receiver_address: [street, [postcode, clean(place.addressLocality, 160)].filter(Boolean).join(' ')].filter(Boolean).join('\n') };
 }
 
+/** The country a parcel goes to, from the code or name either source gives it. */
+function destinationOf(country: unknown): Pick<CarrierResult, 'destination_country'> {
+  const code = countryCode(clean(country, 60));
+  return code ? { destination_country: code } : {};
+}
+
 /** The locality, then the country unless the locality already ends with it ("Hebron, KY, US"). */
 function utapiLocation(place: JsonObject): string {
   const locality = clean(place.addressLocality, 160);
@@ -223,6 +229,7 @@ export function parseDHLEcommerceResponse(payload: unknown): CarrierResult {
     timezone: 'UTC', events,
     ...(sender ? { sender_name: sender } : {}),
     ...utapiRecipient(shipment.destination),
+    ...destinationOf(isRecord(shipment.destination) && isRecord(shipment.destination.address) ? shipment.destination.address.countryCode : null),
     ...(stage === 'delivered' ? signerIn(events, clean(shipment.status.description)) : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
   };
@@ -500,6 +507,7 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
+    ...destinationOf(recipient.country),
     ...(stage === 'delivered' ? signerIn(events, summary) : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
