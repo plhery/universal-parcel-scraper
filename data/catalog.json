@@ -95909,8 +95909,7 @@
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "mhi",
-      "localClocks": true
+      "adapter": "mhi"
     },
     "canaryUrl": "https://www.trackmail.co.uk/",
     "trackingUrlTemplate": "https://www.trackmail.co.uk/?Tracking={trackingNumber}&command=Track",
