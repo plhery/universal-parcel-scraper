@@ -9,7 +9,7 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 
 1. `direct`: `GET api-gw.dhlparcel.nl/track-trace?key=…`, the request
    `my.dhlecommerce.nl` makes for a parcel opened without a postcode. It returns
-   one shipment with an oldest-first event feed. An unknown key is a 404 with a
+   the shipment with an oldest-first event feed. An unknown key is a 404 with a
    fixed sentence, which is the only answer read as a missing parcel.
 
 ## Notes
@@ -31,6 +31,10 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 - The parcel app's review (`statusMap`) reads the code, or a copy's wording
   through that list. A code missing from the list stays open there, since the
   stored scan does not keep its category.
+- A parcel relabelled for its return goes on under the return label. The reply lists it as a
+  second shipment, a return (`RETOUR`) created at the second of the relabelling scan, and that
+  match alone binds it to the parcel. Its scans are the way back and its delivery is the parcel
+  returned; the new label's announcement is left out.
 - A delivery or a return to the sender stays the current stage when a notice
   follows it.
 - A ServicePoint notice that failed to reach the recipient still means the

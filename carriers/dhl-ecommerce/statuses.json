@@ -38,6 +38,8 @@
     { "wording": "ENROUTE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "A first-mile leg on the way to DHL eCommerce's facility, with its place." },
     { "wording": "PACKAGE SCREENED SUCCESSFULLY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The security screening at the facility before the export." },
     { "wording": "RETURNED TO CUSTOMER", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The facility's return of the parcel to the customer that shipped it, also with the reason in brackets." },
+    { "wording": "DEAD LETTER", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel can neither be delivered nor go back to its sender, so no estimate stands. No rule matched it before, so it read as pending." },
+    { "wording": "Delivered, In/At Mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Webtrack's DELIVERED with the place it gives beside it (IN/AT MAILBOX, FRONT DOOR/PORCH), written as USPS writes the scan." },
     { "code": "delivered", "wording": "DELIVERED - Signed by …", "language": "en", "stage": "delivered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "The signatory is never retained: a delivered event's description is replaced by \"Delivered\"." }
   ]
 }

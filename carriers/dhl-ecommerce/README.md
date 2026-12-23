@@ -61,13 +61,21 @@ with an offset beyond fourteen hours or otherwise malformed are omitted. Convert
 instants use UTC. Scans keep each source's newest-first order unless every one has an
 instant. The coarse status does not replace a more precise
 latest scan. A delivery keeps DHL's words, and the name after "signed by" is `signed_by`.
+Webtrack gives the place a delivery was left at beside the bare word, as its page shows in
+brackets: it joins the wording, in the case USPS writes its own scan in ("Delivered, In/At
+Mailbox"). A scan told after the delivery, such as a customs clearance, leaves the delivery's
+time in `delivered_at`. A parcel on its way back, or a dead letter, which can neither be
+delivered nor go back, has no estimate.
 The recipient's name and address become `receiver_name` and `receiver_address`; customer
 references are excluded.
 
 Webtrack also gives the product name, the weight in pounds, and the last-mile
 partner with its own number for the parcel. The partner is named from the label
 onwards, so it is reported only once a scan shows it has the parcel, with its
-number when that differs from the one asked for. `USPS` and `DAI_DIRECT` (DAI Post
+number when that differs from the one asked for. USPS's leg starts with a handover
+or its acceptance. Webtrack can leave the handover out for a partner abroad, whose leg
+also shows by the arrival in the destination country, a scan at its distribution center
+or delivery facility, a delivery round or the delivery. `USPS` and `DAI_DIRECT` (DAI Post
 in Australia) are Webtrack's own codes; another code is read with the partner link
 beside it, as other partner names are. `MIRROR` means DHL delivers itself.
 

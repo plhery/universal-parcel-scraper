@@ -11,6 +11,8 @@ const PROVIDER = 'DHL eCommerce Netherlands';
 const MAX_SCANS = 1_000;
 const MAX_EVENTS = 100;
 const NOT_FOUND = 'No parcel found for the given key(s)';
+/** The scan that gives a parcel a new label for its way back. */
+const RELABELED = 'PARCEL_RELABELED_FOR_RETURN_TO_SHIPPER';
 /** Stages that end a parcel's journey; a later notice or reminder does not undo them. */
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
 
@@ -71,6 +73,22 @@ function estimateOf(row: Record<string, unknown>): Estimate | undefined {
   return day ? { expected_delivery: day } : {};
 }
 
+/**
+ * The scans a parcel gets under the return label it was given: the reply lists them as a second shipment, a return
+ * created at the very second of the scan that relabelled the parcel. Without that match, or with two, it is another
+ * parcel. The new label's own data says that nothing was received yet, so it is left out.
+ */
+function returnLabelScans(payload: readonly unknown[], shipment: Record<string, unknown>, scans: readonly unknown[]): Record<string, unknown>[] {
+  const second = (value: unknown) => Math.floor((parsedInstant(value)?.timestamp ?? NaN) / 1_000);
+  const relabelled = scans.filter(isRecord).filter((row) => row.status === RELABELED).map((row) => second(row.timestamp)).filter(Number.isFinite);
+  const returns = payload.filter(isRecord).filter((other) => other !== shipment && other.type === 'RETOUR' && other.isReturn === true
+    && relabelled.includes(second(other.created)));
+  const events = returns.length === 1 ? returns[0]!.events : undefined;
+  if (!Array.isArray(events) || events.length > MAX_SCANS) return [];
+  return events.filter(isRecord).filter((row) => typeof row.status === 'string'
+    && dhlEcommerceNlStatus(row.status, row.category).stage !== 'registered');
+}
+
 export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeDhlEcommerceNlNumber(rawNumber);
   if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, 'DHL eCommerce Netherlands returned an invalid tracking response');
@@ -81,15 +99,22 @@ export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): Carrie
   if (!Array.isArray(shipment.events) || shipment.events.length > MAX_SCANS) {
     throw new SchemaError(PROVIDER, 'DHL eCommerce Netherlands returned invalid tracking events');
   }
+  const own: readonly unknown[] = shipment.events;
+  const underReturnLabel = new Set<unknown>(returnLabelScans(payload, shipment, own));
+  // The parcel's own scans can go on for a while after the relabelling. The sort keeps the order of scans at one instant.
+  const clock = (row: unknown) => isRecord(row) ? parsedInstant(row.timestamp)?.timestamp ?? parsedInstant(row.localTimestamp)?.timestamp : undefined;
+  const rows: unknown[] = [...own, ...underReturnLabel];
+  if (underReturnLabel.size && rows.every((row) => clock(row) !== undefined)) rows.sort((left, right) => clock(left)! - clock(right)!);
   // The feed is oldest first and repeats a scan it received from two systems.
   const events: (CarrierEvent & { stage?: Stage })[] = [];
   const seen = new Set<string>();
   // From a scan that sends the parcel back, the courier's and the hub's scans are the return's. A delivery keeps
-  // its stage: the return's end has codes of its own, and a recipient can still collect the parcel at the last moment.
+  // its stage, as a recipient can still collect the parcel at the last moment and the return's end has codes of its own,
+  // unless it is under the return label: the sender has the parcel.
   let returning = false;
   let moved: (typeof events)[number] | undefined;
   let estimate: Estimate | undefined;
-  for (const row of shipment.events) {
+  for (const row of rows) {
     if (!isRecord(row) || typeof row.status !== 'string' || !/^[A-Z0-9][A-Z0-9_/-]{0,119}$/.test(row.status)) {
       throw new SchemaError(PROVIDER, 'DHL eCommerce Netherlands returned an invalid parcel scan');
     }
@@ -102,8 +127,8 @@ export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): Carrie
     const before = events.at(-1)?.stage;
     const kept = !returning && keepsStage(row.status, before);
     const mapped = kept ? before : listed;
-    returning ||= startsReturn(row.status);
-    const back = returning && mapped !== 'delivered';
+    returning ||= startsReturn(row.status) || underReturnLabel.has(row);
+    const back = returning && (mapped !== 'delivered' || underReturnLabel.has(row));
     const stage = back && mapped ? returnLegStage(mapped) : mapped;
     events.push({ provider_code: row.status, description, ...(time ? { time } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(back ? { provider_leg: 'return' } : {}) });

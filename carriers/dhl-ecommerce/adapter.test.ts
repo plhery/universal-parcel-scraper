@@ -6,7 +6,8 @@ import { IndeterminateError, RateLimitedError, SchemaError } from '../../core/er
 import * as trackingBrowser from '../../core/transport/browser.js';
 import { detectCarrierMatch, keywordNumberMatchInText } from '../../core/detection/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
-import { stageFor } from './status.js';
+import { stageFor, statusMap } from './status.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { uspsStage } from '../usps/status.js';
 import {
   DHLEcommerceSessionError, DHLEcommerceTracker, dhlEcommerceTrackingUrl,
@@ -584,6 +585,26 @@ describe('DHL eCommerce Webtrack', () => {
     expect(parseDHLEcommerceWebtrackResponse(payload, NUMBER)).toMatchObject({ delivery_carrier: 'usps' });
   });
 
+  it('names a partner abroad from its own leg, which can have no handover, and USPS only from one', () => {
+    const scan = (primaryEventDescription: string) => ({ primaryEventDescription, date: '2026-07-08', time: '09:00:00', timeZone: 'LT', location: 'Sampleton, CA' });
+    const read = (description: string, dspName: string, dspUrl = '') => {
+      const payload = webtrack();
+      Object.assign(payload.packages[0]!, { dspName, dspUrl, deliveryConfirmationNumber: '9999000011112222', events: [scan(description)] });
+      return parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    };
+    for (const description of ['ARRIVAL AT DESTINATION COUNTRY', 'PROCESSED AT LOCAL DISTRIBUTION CENTER', 'ARRIVED AT LOCAL DISTRIBUTION CENTER',
+      'ARRIVED AT DELIVERY FACILITY', 'OUT FOR DELIVERY', 'DELIVERED']) {
+      expect(read(description, 'CA Post', 'https://www.canadapost.ca/trackweb/en'), description)
+        .toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: '9999000011112222' });
+      expect(read(description, 'USPS'), description).not.toHaveProperty('delivery_carrier');
+      expect(read(description, 'MIRROR'), description).not.toHaveProperty('delivery_carrier');
+    }
+    expect(read('ARRIVED AT DELIVERY FACILITY', 'Partner', 'https://www.yuntrack.com/parcelTracking')).toMatchObject({ delivery_carrier: 'yunexpress' });
+    for (const description of ['LABEL CREATED', 'PROCESSED', 'DEPARTURE ORIGIN DHL ECOMMERCE FACILITY', 'ARRIVAL DESTINATION DHL ECOMMERCE FACILITY', 'CLEARED CUSTOMS']) {
+      expect(read(description, 'CA Post', 'https://www.canadapost.ca/trackweb/en'), description).not.toHaveProperty('delivery_carrier');
+    }
+  });
+
   it('hands over to a partner named by its Webtrack code or its link, and lists a doubled scan once', () => {
     // Webtrack sends the scan's id as a number.
     const scan = (primaryEventId: number, primaryEventDescription: string, time: string, location: string) =>
@@ -653,6 +674,56 @@ describe('DHL eCommerce Webtrack', () => {
     expect(left).not.toHaveProperty('signed_by');
     expect(delivered('DELIVERED - Signed by J EXAMPLE').signed_by).toBe('J EXAMPLE');
     expect(delivered('DELIVERED').events?.[0]?.description).toBe('Delivered');
+  });
+
+  it('says where Webtrack has a delivery left, as USPS writes it, and gives its time when a scan is told after it', () => {
+    const payload = webtrack(); payload.packages[0]!.status = 'Delivered';
+    const delivered = (place?: unknown, words = 'DELIVERED') => {
+      Object.assign(payload.packages[0]!.events[0]!, { primaryEventDescription: words, secondaryEventDescription: place });
+      return parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    };
+    for (const [place, description] of [['IN/AT MAILBOX', 'Delivered, In/At Mailbox'], ['FRONT DOOR/PORCH', 'Delivered, Front Door/Porch'],
+      ['INDIVIDUAL PICKED UP AT POST OFFICE', 'Delivered, Individual Picked Up at Post Office'], ['PO BOX', 'Delivered, PO Box'],
+      ['Left with Individual', 'Delivered, Left with Individual'], ['', 'Delivered'], [null, 'Delivered'], [undefined, 'Delivered']] as const) {
+      const result = delivered(place);
+      expect(result, description).toMatchObject({ current_stage: 'delivered', last_status_text: description, events: [{ stage: 'delivered', description }, {}, {}] });
+      expect(statusMap.stage(null, description.toLowerCase()), description).toBe('delivered');
+    }
+    // Words that already say it, and scans that are no delivery, stay as DHL writes them.
+    expect(delivered('IN/AT MAILBOX', 'DELIVERED, FRONT DOOR/PORCH').last_status_text).toBe('DELIVERED, FRONT DOOR/PORCH');
+    payload.packages[0]!.status = 'En Route';
+    expect(delivered('IN/AT MAILBOX', 'OUT FOR DELIVERY').events?.[0]?.description).toBe('OUT FOR DELIVERY');
+
+    payload.packages[0]!.status = 'Delivered';
+    delivered('IN/AT MAILBOX');
+    payload.packages[0]!.events.unshift({ primaryEventDescription: 'CLEARED CUSTOMS', date: '2026-09-10', time: '09:00:00', timeZone: 'LT', location: 'FR' });
+    expect(parseDHLEcommerceWebtrackResponse(payload, NUMBER)).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered, In/At Mailbox',
+      delivered_at: '2026-09-09T03:40:17.000Z', last_update: '2026-09-10T07:00:00.000Z' });
+  });
+
+  it('keeps the row of a delivery stored without where it was left', () => {
+    const { matches } = sameInstantIdentityPolicy;
+    const stored = { stage: 'delivered', description: 'Delivered', location: 'Sampleton, IL, US', providerCode: '' };
+    const incoming = { ...stored, description: 'Delivered, In/At Mailbox' };
+    expect(matches!(incoming, stored)).toBe(true);
+    expect(matches!(incoming, { ...stored, location: 'Sampleton, IL, US, US' })).toBe(true);
+    for (const different of [{ ...stored, location: 'Otherton, IL, US' }, { ...stored, location: '' },
+      { ...stored, description: 'Delivered, Front Door/Porch' }, { ...stored, description: 'OUT FOR DELIVERY' }]) {
+      expect(matches!(incoming, different)).toBe(false);
+    }
+    expect(matches!(stored, incoming)).toBe(false);
+  });
+
+  it('reads a dead letter as a problem, and gives no estimate for it or for a parcel on its way back', () => {
+    const read = (status: string, ...descriptions: string[]) => {
+      const payload = webtrack(); payload.packages[0]!.status = status;
+      payload.packages[0]!.events.unshift(...descriptions.map((primaryEventDescription, index) =>
+        ({ primaryEventDescription, date: `2026-09-1${9 - index}`, time: '09:00:00', timeZone: 'CT', location: 'Sampleton, IL, US' })));
+      return parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    };
+    expect(read('Exception', 'DEAD LETTER')).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(read('En Route', 'ARRIVAL AT POST OFFICE', 'RETURNED TO SENDER')).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(read('En Route', 'ARRIVAL AT POST OFFICE')).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-09-14' });
   });
 
   it('rejects mismatched, ambiguous and malformed histories instead of triggering a browser', async () => {

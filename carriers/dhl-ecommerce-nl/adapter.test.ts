@@ -154,6 +154,41 @@ describe('DHL eCommerce Netherlands parser', () => {
     expect(at('PARCEL_RETURNED_FROM_ROUTE')).toMatchObject({ current_stage: 'in_transit' });
   });
 
+  it('follows a relabelled parcel under its return label, until its sender has it', () => {
+    const scan = (status: string, timestamp: string, category = 'UNDERWAY') => ({ category, leg: { network: 'ECOMMERCE' }, type: 'PIECE_EVENT',
+      status, timestamp, localTimestamp: timestamp });
+    const label = { barcode: 'JVGLR099999999000000000', barcodes: ['JVGLR099999999000000000'], type: 'RETOUR', isReturn: true, created: '2026-04-12T18:30:00Z' };
+    const way = [
+      scan('DATA_RECEIVED_WITH_PREFIX_LABEL', '2026-04-12T18:30:00Z', 'DATA_RECEIVED'), scan('PARCEL_SORTED_AT_HUB', '2026-04-14T13:00:00Z'),
+      { ...scan('OUT_FOR_DELIVERY', '2026-04-15T07:00:00Z', 'IN_DELIVERY'), plannedDeliveryTimeframe: '2026-04-15T08:00:00+02:00/2026-04-15T17:00:00+02:00' },
+      scan('DELIVERED', '2026-04-15T08:30:00Z', 'DELIVERED')];
+    let relabelled = '2026-04-12T18:30:00.250Z';
+    const read = (scans = way, changed: Record<string, unknown> = {}, ...others: Record<string, unknown>[]) => {
+      const payload: Record<string, unknown>[] = clone();
+      delete payload[0]!.deliveredAt;
+      payload[0]!.events = [...clone()[0]!.events.slice(0, 10), scan('STORAGE_PERIOD_ENDED_AT_PARCELSHOP', '2026-04-10T21:00:00Z', 'PROBLEM'),
+        scan('PARCEL_RELABELED_FOR_RETURN_TO_SHIPPER', relabelled, 'PROBLEM'), scan('PARCEL_READY_FOR_RETURN_TO_HUB', '2026-04-12T18:45:00Z')];
+      return normalizeCarrierResult(parseDhlEcommerceNl([...payload, { ...label, ...changed, events: scans }, ...others], NUMBER));
+    };
+    const returned = read();
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered', last_update: '2026-04-15T08:30:00Z', expected_delivery: null });
+    expect(returned).not.toHaveProperty('delivered_at');
+    // The label's announcement is no scan, and the parcel's own scan after the relabelling keeps its place.
+    expect(returned.events!.slice(0, 5).map((event) => [event.provider_code, event.stage, event.provider_leg])).toEqual([
+      ['DELIVERED', 'returned', 'return'], ['OUT_FOR_DELIVERY', 'exception', 'return'], ['PARCEL_SORTED_AT_HUB', 'exception', 'return'],
+      ['PARCEL_READY_FOR_RETURN_TO_HUB', 'exception', 'return'], ['PARCEL_RELABELED_FOR_RETURN_TO_SHIPPER', 'exception', 'return']]);
+    expect(read(way.slice(0, 3))).toMatchObject({ current_stage: 'exception', last_status_text: 'Out for delivery with the courier', expected_delivery: null });
+    expect(read(way.slice(0, 1))).toMatchObject({ current_stage: 'exception', last_status_text: 'Ready to send to the sorting center' });
+    // Another parcel: created at another second, no return, or one of two.
+    const alone = { current_stage: 'exception', last_status_text: 'Ready to send to the sorting center' };
+    for (const changed of [{ created: '2026-04-12T18:30:01Z' }, { created: undefined }, { type: 'SHIPMENT' }, { isReturn: false }]) {
+      expect(read(way, changed), JSON.stringify(changed)).toMatchObject(alone);
+    }
+    expect(read(way, {}, { ...label, events: way })).toMatchObject(alone);
+    relabelled = '';
+    expect(read(way, { created: undefined })).toMatchObject(alone);
+  });
+
   it('knows the codes that send a parcel back by their wording', () => {
     const starts = statuses.entries.filter((entry) => startsReturn(entry.code)).map((entry) => entry.code);
     expect(starts).toEqual(expect.arrayContaining(['REFUSED_RETURN', 'ADDRESS_UNKNOWN', 'STORAGE_PERIOD_ENDED_AT_PARCELSTATION',

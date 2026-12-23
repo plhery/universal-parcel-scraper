@@ -22,7 +22,7 @@ import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { scrapeUniversalPage, type UniversalBrowserOptions } from '../../core/transport/browser.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { isMissingShipment } from '../dhl-express/api.js';
-import { partnerHasParcel, stageFor, startsReturn, statusFor } from './status.js';
+import { isDeadLetter, partnerHasParcel, stageFor, startsReturn, statusFor } from './status.js';
 
 const PROVIDER = 'DHL eCommerce';
 const API = 'https://www.dhl.com/utapi';
@@ -136,9 +136,23 @@ function utapiClock(event: JsonObject): { time?: string; local_time?: string } |
   return instant ? { time: instant } : { local_time: wall.toISO({ includeOffset: false, suppressMilliseconds: true }) };
 }
 
-/** A delivery's words, which can say where the parcel was left or who signed; the bare word reads "Delivered". */
-function deliveryWords(description: string): string {
-  return /^delivered\.?$/i.test(description) ? 'Delivered' : description;
+/**
+ * Where Webtrack says a delivery was left, beside the bare word, in the case USPS writes it in: "IN/AT MAILBOX" is
+ * "In/At Mailbox".
+ */
+function leftAt(value: unknown): string {
+  const place = clean(value, 80);
+  if (/[a-z]/.test(place)) return place;
+  return place.toLowerCase().replace(/[a-z']+/g, (word, at: number, all: string) => {
+    if (word === 'po') return 'PO';
+    return all[at - 1] === ' ' && ['at', 'for', 'with'].includes(word) ? word : word[0]!.toUpperCase() + word.slice(1);
+  });
+}
+
+/** A delivery's words, which can say where the parcel was left or who signed; the bare word reads "Delivered", with where it was `left`. */
+function deliveryWords(description: string, left = ''): string {
+  if (!/^delivered\.?$/i.test(description)) return description;
+  return left ? `Delivered, ${left}` : 'Delivered';
 }
 
 /** Who signed for the parcel, when the delivery's words name them. */
@@ -204,7 +218,7 @@ export function parseDHLEcommerceResponse(payload: unknown): CarrierResult {
     last_status_text: stage === 'delivered' ? deliveryWords(clean(shipment.status.description)) : clean(shipment.status.description),
     last_update: current?.time ?? null,
     ...(current?.local_time ? { last_update_local: current.local_time } : {}),
-    expected_delivery: !['delivered', 'returned'].includes(stage) && /^\d{4}-\d{2}-\d{2}$/.test(expected)
+    expected_delivery: !ended(stage, back, events) && /^\d{4}-\d{2}-\d{2}$/.test(expected)
       && DateTime.fromISO(expected).isValid ? expected : null,
     timezone: 'UTC', events,
     ...(sender ? { sender_name: sender } : {}),
@@ -356,6 +370,11 @@ function goesBack(events: CarrierEvent[]): boolean {
   return readReturnLeg(events, (event) => event.stage === 'exception' && startsReturn(event.description));
 }
 
+/** Whether no delivery to the recipient is to come: the parcel is with someone, on its way back or a dead letter. */
+function ended(stage: string, back: boolean, events: readonly CarrierEvent[]): boolean {
+  return ['delivered', 'returned'].includes(stage) || back || events.some((event) => isDeadLetter(event.description));
+}
+
 /**
  * Whether two spellings name one place: the parts of one, in order, among the other's, or the
  * country alone ("UNITED STATES") and a place in it ("Town, ST, US").
@@ -427,7 +446,8 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     // with the time of each request: an echo of the status, not a scan.
     if (description.toUpperCase() === 'EN ROUTE' && !location) continue;
     const stage = stageFor({ description });
-    const scan: CarrierEvent = { ...clock, description: stage === 'delivered' ? deliveryWords(description) : description, location, stage };
+    const scan: CarrierEvent = { ...clock, location, stage,
+      description: stage === 'delivered' ? deliveryWords(description, leftAt(event.secondaryEventDescription)) : description };
     // Webtrack can list one scan twice, under one id with two spellings of its place
     // ("Town, AU" and "Town, City, AU"), or with the country alone or no place on its local
     // clock ("UNITED STATES" at LT) beside the town on a zone's ("Town, ST, US" at ET), where
@@ -464,15 +484,17 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
   const weight = webtrackWeight(shipment.weight);
   // The partner is named from the label onwards; it is reported once it has the parcel,
   // with its own number for it, such as a USPS PIC, when that is not the one asked for.
-  const partner = shipment.events.some((event: JsonObject) => partnerHasParcel(event.primaryEventDescription))
-    ? webtrackPartner(clean(shipment.dspName, 40), clean(shipment.dspUrl, 300)) : undefined;
+  const named = webtrackPartner(clean(shipment.dspName, 40), clean(shipment.dspUrl, 300));
+  const partner = shipment.events.some((event: JsonObject) => partnerHasParcel(event.primaryEventDescription, named)) ? named : undefined;
   const partnerNumber = clean(shipment.deliveryConfirmationNumber, 40).toUpperCase().replace(/[\s.-]/g, '');
+  // A scan told late can follow the delivery, such as a customs clearance.
+  const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   return {
     status: statusFor(stage), current_stage: stage,
     // The summary of a delivery is the bare word; its scan says where it was left or who signed.
-    last_status_text: stage === 'delivered' ? deliveryWords(events[0]?.stage === 'delivered' ? events[0].description! : summary) : summary,
+    last_status_text: stage === 'delivered' ? deliveryWords(delivery?.description ?? summary) : summary,
     last_update: events.find((event) => event.time)?.time ?? null,
-    expected_delivery: !['delivered', 'returned'].includes(stage) && /^\d{4}-\d{2}-\d{2}$/.test(expected)
+    expected_delivery: !ended(stage, back, events) && /^\d{4}-\d{2}-\d{2}$/.test(expected)
       && DateTime.fromISO(expected).isValid ? expected : null,
     timezone: 'UTC', events,
     ...(sender ? { sender_name: sender } : {}),
@@ -484,7 +506,7 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(partner && partnerNumber !== number && /^[A-Z0-9]{4,40}$/.test(partnerNumber)
       ? { delivery_tracking_number: partnerNumber } : {}),
-    ...(stage === 'delivered' && events[0]?.stage === 'delivered' && events[0].time ? { delivered_at: events[0].time } : {}),
+    ...(delivery?.time ? { delivered_at: delivery.time } : {}),
   };
 }
 

@@ -29,11 +29,25 @@ const DELIVERY_AGENT = /^forwarded to delivery agent$/;
 // appear, and USPS accepting the parcel after it.
 const PARTNER_HANDOVER = /^(?:tendered to (?:the )?delivery service provider|handed over to (?:the )?partner carrier)\b/;
 const USPS_ACCEPTANCE = /^(?:shipment )?accepted by usps\b/;
+// Abroad Webtrack can leave the handover out: these scans in the destination country are the partner's.
+const PARTNER_ABROAD = /^(?:arrival at destination country|(?:processed|arrived) at local distribution cent(?:er|re)|arrived at delivery facility)\b/;
 
-/** Whether a scan shows the parcel handed to its last-mile partner. */
-export function partnerHasParcel(description: unknown): boolean {
+/**
+ * Whether a scan shows the parcel with its last-mile partner: its handover, or for another partner than USPS, whose own
+ * scans follow one, a scan of the leg abroad, a delivery round or the delivery.
+ */
+export function partnerHasParcel(description: unknown, partner?: string): boolean {
   const text = clean(description).toLowerCase();
-  return PARTNER_HANDOVER.test(text) || USPS_ACCEPTANCE.test(text);
+  if (PARTNER_HANDOVER.test(text) || USPS_ACCEPTANCE.test(text)) return true;
+  return partner !== undefined && partner !== 'usps'
+    && (PARTNER_ABROAD.test(text) || ['out_for_delivery', 'delivered'].includes(stageFor({ description: text })));
+}
+
+const DEAD_LETTER = /^dead letter\b/;
+
+/** Whether a scan says the parcel can neither be delivered nor go back to its sender. */
+export function isDeadLetter(description: unknown): boolean {
+  return DEAD_LETTER.test(clean(description).toLowerCase());
 }
 
 // USPS starts the way back with these words, and its facility scans and the delivery to the sender follow.
@@ -53,8 +67,10 @@ export function stageFor(event: JsonObject): string {
   // USPS's scans after the handover, which DHL relays in USPS's words, end a round as USPS's map reads them: an
   // address USPS could not deliver to ("Insufficient Address", "No Such Number") is a missed delivery, as on USPS's own row.
   if (/not delivered|unable to deliver|delivery attempt|delivery failed/.test(text) || uspsStage(text) === 'failed_attempt') return 'failed_attempt';
+  // USPS's delivery sentence can name how the recipient got the parcel: "Delivered, Individual Picked Up at Post Office".
+  if (text.startsWith('delivered, ') && uspsStage(text) === 'delivered') return 'delivered';
   // A carrier-reported problem that is neither a missed attempt nor a return.
-  if (/carrier exception|shipment exception|delivery exception|damaged|refused|address (?:incorrect|incomplete|unknown)|(?:incorrect|incomplete) address|lost in transit/.test(text)) return 'exception';
+  if (DEAD_LETTER.test(text) || /carrier exception|shipment exception|delivery exception|damaged|refused|address (?:incorrect|incomplete|unknown)|(?:incorrect|incomplete) address|lost in transit/.test(text)) return 'exception';
   // Sender-side drop-off scans (ha-dhl-nl#15) must never read as recipient
   // pickup: the parcel is entering the network, not awaiting collection.
   if (/picked.?up at (?:a )?parcel ?shop|drop(?:ped)? ?off at|handed in at/.test(text)) return 'accepted';
