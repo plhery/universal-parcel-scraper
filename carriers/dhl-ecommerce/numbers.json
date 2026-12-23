@@ -666,6 +666,21 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. DHL eCommerce's own tracker answers it with 5 scans on its way."
+    },
+    {
+      "number": "FC9999999980TESTAB",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-23",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce"
+        ]
+      },
+      "note": "Made-up number in the shape FlavorCloud gives the parcels it sends with DHL eCommerce in the United States: FC, ten digits and six letters. Its tracking page names DHL eCommerce for one, and DHL's Webtrack finds that one by the same number. Its digits sit far beyond the range in use."
     }
   ]
 }

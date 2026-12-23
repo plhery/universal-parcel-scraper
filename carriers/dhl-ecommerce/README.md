@@ -32,6 +32,8 @@ refused before any request.
 Webtrack also finds a package by the shipper's own package id, which is unique only within
 that shipper's account: a seven-digit number returned another shipper's parcel. Numbers
 shorter than ten characters, below DHL's own identifiers, are refused before any request.
+FlavorCloud, which ships shops' parcels abroad, gives them such an id: `FC`, ten digits and six
+letters. Its page links it to DHL, so detection offers DHL eCommerce for the shape.
 
 ## Parsing
 

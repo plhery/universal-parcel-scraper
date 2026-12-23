@@ -153,6 +153,11 @@
       "confidence": "low"
     },
     {
+      "id": "dhl-ecommerce-flavorcloud",
+      "pattern": "^FC\\d{10}[A-Z]{6}$",
+      "confidence": "low"
+    },
+    {
       "id": "dhl-ecommerce-asia-shipment-id",
       "pattern": "^[A-Z]{5}\\d{26}$",
       "confidence": "low"
