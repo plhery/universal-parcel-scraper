@@ -1292,6 +1292,8 @@ describe('classifyWording', () => {
       ['Your parcel has been sent to the pickup point and is ready for collection', 'ready_for_pickup'],
       ['Package has been sent to the parcel shop. Ready for pickup', 'ready_for_pickup'],
       ['Parcel has been sent to the courier and is out for delivery', 'out_for_delivery'],
+      ['Your shipment has been received at the point of origin', 'accepted'],
+      ['The shipment is on its way to be delivered', 'out_for_delivery'],
       // Updated delivery details and a local carrier's bare shipment scan, relayed mid-route.
       ['Delivery details updated', 'in_transit'],
       ['Delivery information has been updated.', 'in_transit'],
@@ -1573,6 +1575,8 @@ describe('classifyWording', () => {
       ['派送中', 'out_for_delivery'], ['正在派送', 'out_for_delivery'], ['包裹正在派件', 'out_for_delivery'], ['【示例市】正在为您派件', 'out_for_delivery'], ['示例营业部 的派件员正在为您派件', 'out_for_delivery'], ['快递员示例正在派送', 'out_for_delivery'],
       ['【示例市】示例区东部公司 快递员 正在为您派送', 'out_for_delivery'], ['示例区东部公司 快递员 正在为您派送', 'out_for_delivery'],
       ['示例直递快递员正在为您派送，物流问题无需找商家或平台', 'out_for_delivery'], ['【示例市】示例小哥正在为您派件', 'out_for_delivery'],
+      ['【示例省示例市】的示例（***********）正在为您派件（95161和18521号段的上海号码为圆通快递员专属号码，请放心接听。如遇物流问题，请联系快递员为您解决', 'out_for_delivery'],
+      ['您的包裹【示例路99号国际集运仓】已验收成功，将由集运仓换单发往目的地。如遇物流问题，请联系快递员', 'in_transit'],
       ['【示例转运中心】派送中', 'out_for_delivery'], ['派送中，请保持电话畅通', 'out_for_delivery'], ['正在派送途中', 'out_for_delivery'],
       ['包裹已到达示例仓库', 'in_transit'], ['包裹已到达【示例驿站】', 'ready_for_pickup'],
       ['快件已从示例发出', 'in_transit'], ['快件已从【示例转运中心】发出，准备发往【样例】', 'in_transit'], ['快件已从示例驿站取出', 'delivered'],

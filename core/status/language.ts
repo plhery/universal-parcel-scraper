@@ -672,6 +672,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^received by u\.s\. postal service from u\.s\. customs$/.test(text)) return 'in_transit';
   // InPost, before InPost or the sender's first carrier has it, then the parcel in InPost's hands.
   if (/^your parcel is on its way to inpost\. please check back for updates$/.test(text)) return 'registered';
+  // Correos's round in English, as ParcelsApp relays it at the clock of its "Shipment is out for delivery".
+  if (/^the shipment is on its way to be delivered$/.test(text)) return 'out_for_delivery';
   // Its Polish network's receipt at a branch on the way, "The parcel has been delivered to an InPost branch, from where it will soon set off…".
   if (/\bdelivered to an inpost branch, from where\b/.test(text)) return 'in_transit';
   if (/^we have your parcel(?:\. please check back for updates)?$/.test(text)) return 'accepted';
@@ -1255,6 +1257,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Chunghwa Post's labels in traditional characters, as ParcelsApp relays them: the line taking the item on its way
   // ("承運商已承攬，運輸途中"), the bag closed for dispatch ("封發") and the export ("出口").
   if (/^承[运運]商已承[揽攬][，,] ?[运運][输輸]途中$|^封[发發]$|^出口$/.test(text)) return 'in_transit';
+  // YTO's round by its courier's name and phone, with the numbers it calls from after them ("【…市】的…（…）正在为您派件（95161和…"),
+  // and the parcel checked in at a consolidation warehouse, which sends it on abroad under another number.
+  if (/^【[^【】]{1,80}】 ?的[^，,。；;（()）【】\s]{1,12} ?[（(][+\d*# -]{4,20}[)）] ?正在[为為][您你](?:派件|派送)(?:$|[，,。；;（(])/.test(text)) return 'out_for_delivery';
+  if (/^(?:[您你]的)?包裹【[^【】]{1,80}】已[验驗]收成功[，,] ?将由集运仓换单发往目的地/.test(text)) return 'in_transit';
   // The domestic leg in China as forwarders relay it, its couriers' own words and no stage with them. SF Express and
   // China Post between two sites: the departure with the site it goes to, the sorting done before one, the towns passed
   // and the long haul with the distance left; then SF choosing its courier, not yet on the round.
@@ -1566,6 +1572,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Admitted by the carrier: Correos's "Admitido", Correos Express's "Admitido en
   // oficina", a post's "Admisión país de origen". Admission still to come is registered above.
   if (/(?<!\b(?:no|nao) )\badmitid[oa]s?\b|\badmision (?:en origen|pais de origen)\b/.test(text)) return 'accepted';
+  // The same in Correos's English, as ParcelsApp relays it.
+  if (/^your shipment has been received at the point of origin$/.test(text)) return 'accepted';
   // J&T Mexico's courier collecting the parcel, as ParcelsApp relays it: "¡Recolección exitosa! El mensajero … recolectó tu envío".
   if (COURIER_COLLECTED.test(text)) return 'accepted';
   // Accepted by CTT: its "Aceite" state, and "O envio foi aceite" in its scans. A return request accepted is no parcel.

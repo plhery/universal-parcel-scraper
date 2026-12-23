@@ -44,6 +44,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['419', 'exception'],
   ['420', 'exception'],
   ['401', 'exception'], // Held at the depot: the address, as its postcode, is wrong. The recipient's correction (743) follows.
+  ['226', 'in_transit'], // Left the mainland for the Azores or Madeira.
   ['412', 'exception'], // Found damaged at the depot, which holds it (410).
   // Back with the sender, unless later scans still move the parcel: the parser
   // then reads the return under way.
