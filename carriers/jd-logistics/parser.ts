@@ -1,3 +1,4 @@
+import { namedPartner } from '../../core/catalog/partners.js';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -240,11 +241,19 @@ export function parseJdLogistics(payload: unknown, raw: string): CarrierResult {
   const coded = jdLogisticsStatus(latest.provider_code, words);
   const classified = classifyWording(words);
   const receiver = clean(item.receiverName, 120);
+  const destination = codedCountry(clean(item.consigneeNationNo, 8).toUpperCase());
+  // The last-mile partner's number, when JD gives one other than its own, and that partner by the name and the site JD
+  // writes on the piece.
+  const partnerNo = partners.size === 1 && !partners.has(number) ? [...partners][0]! : '';
+  const supplier = pieces.find(piece => clean(piece.supplierTraceName, 80));
+  const partner = partnerNo && supplier
+    ? namedPartner('jd-logistics', clean(supplier.supplierTraceName, 80), clean(supplier.companyWebsite, 200), partnerNo, destination ?? '') : undefined;
   return { status: coded?.status ?? (classified.source !== 'none' ? languageStageStatus(classified.stage) : 'unknown'),
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
-    // The last-mile partner's number, when JD gives one other than its own.
-    ...(partners.size === 1 && !partners.has(number) ? { delivery_tracking_number: [...partners][0]! } : {}), events: unique };
+    ...(destination ? { destination_country: destination } : {}),
+    ...(partner ? { delivery_carrier: partner } : {}),
+    ...(partnerNo ? { delivery_tracking_number: partnerNo } : {}), events: unique };
 }

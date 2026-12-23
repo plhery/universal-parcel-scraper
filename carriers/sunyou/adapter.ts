@@ -21,11 +21,9 @@ import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { detectCarrierMatch, isValidS10TrackingNumber } from '../../core/detection/index.js';
-import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
+import { namedPartner } from '../../core/catalog/partners.js';
+import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { countryCode } from '../../core/time/index.js';
-import type { CarrierId } from '../../generated/catalog.js';
 import { sunYouWording } from './identity.js';
 import { sunYouEventStatus, sunYouStatus } from './status.js';
 
@@ -181,7 +179,9 @@ export function parseSunYouTrackingResponse(value: unknown, trackingNumber: stri
   const classified = (newest ? sunYouEventStatus(newest.provider_code ?? '') : undefined) ?? displayed;
   const handoff = comparableIdentifier(item.trackingNumber);
   const delivery = handoff && handoff !== requested && handoff.length <= 40 ? handoff : '';
-  const partner = delivery ? lastMile(item, delivery, destination) : undefined;
+  // SunYou names the carrier of the last mile beside its reference. The hand-off otherwise goes by the destination's
+  // national post where the catalog has one, else by the number's issuer.
+  const partner = delivery ? namedPartner('sunyou', cleanScalar(item.carrierName, 80), cleanScalar(item.carrierWebsite, 200), delivery, destination) : undefined;
   return {
     status: classified?.status ?? 'in_transit',
     ...(classified ? { current_stage: classified.stage } : {}),
@@ -196,30 +196,6 @@ export function parseSunYouTrackingResponse(value: unknown, trackingNumber: stri
     ...recipient(item),
     events,
   };
-}
-
-/**
- * The last-mile carrier SunYou names beside its reference. The catalog must
- * know the name or site, and that carrier's own detection must offer the
- * reference. For postal items SunYou names the post it exports through, such
- * as China Post for a parcel to Japan: a carrier is named only when it serves
- * the destination, and never for a postal number issued in another country.
- * A name the catalog cannot place there, "GOFO" with the site of its network in the
- * United States or "correos" with Chile's, leaves it to the reference when one
- * carrier's rules claim it at high confidence.
- * The hand-off then goes by the destination's national post where the catalog
- * has one, else by the number's issuer.
- */
-function lastMile(item: JsonObject, reference: string, destination: string): string | undefined {
-  if (!destination) return undefined;
-  if (isValidS10TrackingNumber(reference) && reference.slice(-2) !== destination) return undefined;
-  const name = cleanScalar(item.carrierName, 80);
-  const carrier = carrierIdFromPartner(name, cleanScalar(item.carrierWebsite, 200));
-  if (carrier === 'sunyou') return undefined;
-  const serves = (id: string): boolean => CARRIER_DEFINITIONS[id as CarrierId]?.countries?.includes(destination) ?? false;
-  const match = detectCarrierMatch(reference);
-  if (carrier && serves(carrier)) return (match.candidates as string[]).includes(carrier) ? carrier : undefined;
-  return name && match.confidence === 'high' && !['unknown', 'sunyou'].includes(match.carrier) && serves(match.carrier) ? match.carrier : undefined;
 }
 
 /**

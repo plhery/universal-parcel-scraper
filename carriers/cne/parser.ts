@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { namedPartner } from '../../core/catalog/partners.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -98,7 +99,7 @@ const CODES: Readonly<Record<string, Stage>> = {
   1: 'in_transit', 2: 'in_transit', 3: 'delivered', 5: 'customs', 6: 'exception',
   7: 'exception', 8: 'returned', 9: 'exception', 10: 'exception',
 };
-// Last-mile suppliers, by CNE's code, that the catalog tracks directly.
+// Last-mile suppliers, by CNE's code, that the catalog tracks directly under a name or a site it cannot place.
 const PARTNERS: Readonly<Record<string, string>> = {
   'DE DHL': 'dhl', 'Royal Mail': 'royal-mail', USPS: 'usps',
 };
@@ -265,9 +266,10 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const source = summaryStage ? 'carrier_map' : latest.stage_source;
   // A named supplier declares the hand-off. Without one, transNbr can be a
   // merchant's reference, and referNbr always is: neither is followed.
-  const supplier = isRecord(payload.lastMileSupplier) ? clean(payload.lastMileSupplier.code, 64) : '';
-  const partner = supplier ? PARTNERS[supplier] : undefined;
+  const named = isRecord(payload.lastMileSupplier) ? payload.lastMileSupplier : {};
+  const supplier = clean(named.code, 64);
   const handoff = supplier && echoed === transfer && transfer !== number && /^[A-Z0-9]{4,40}$/.test(transfer) ? transfer : '';
+  const partner = PARTNERS[supplier] ?? (handoff ? namedPartner('cne', clean(named.enName, 80) || supplier, clean(named.website, 200), handoff, country) : undefined);
   const expected = stage === 'in_transit' || stage === 'out_for_delivery' ? announcedDay(events) : null;
   // The supplier tracks its transfer number, not CNE's: without one, nobody is named to ask.
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown',

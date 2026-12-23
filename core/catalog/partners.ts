@@ -1,6 +1,9 @@
 import type { CarrierId } from '../../generated/catalog.js';
-import { detectCarrierMatch, parseTrackingInput } from '../detection/index.js';
+import { detectCarrierMatch, isValidS10TrackingNumber, parseTrackingInput } from '../detection/index.js';
+import type { CarrierResult } from '../result/index.js';
+import { countryCode } from '../time/index.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
+import { carrierIdFromPartner, carrierIdsFromPartnerLinks } from './hints.js';
 
 export { followsPartnerNumbers } from './origins.js';
 
@@ -48,4 +51,47 @@ export function hasPartnerShape(partner: string, reference: string, link: string
   if (!MERCHANT_CODE_TRACKERS.has(partner) && CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.length !== 0) return false;
   const linked = parseTrackingInput(link);
   return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
+}
+
+/** Whether the catalog lists the country, an ISO code, among those a carrier works in. */
+const serves = (carrier: string, country: string): boolean =>
+  CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.includes(country) ?? false;
+
+/**
+ * The carrier a partner's number names by itself for a parcel to `country`: the one a catalog rule claims it for at
+ * high confidence, if it works there. A postal number names its issuer, which delivers it only at home.
+ */
+export function carrierOfPartnerNumber(reference: string, country: string): string | undefined {
+  if (isValidS10TrackingNumber(reference) && reference.slice(-2) !== country) return undefined;
+  const { carrier, confidence } = detectCarrierMatch(reference);
+  return confidence === 'high' && carrier !== 'unknown' && serves(carrier, country) ? carrier : undefined;
+}
+
+/**
+ * The last-mile carrier a forwarder's reply names beside the number it gives there. The catalog must know the name or
+ * the site, and one of that carrier's rules must offer the number. Forwarders also name the post they export through,
+ * such as China Post for a parcel to Japan: a carrier is named only when it works in the destination, and never for a
+ * postal number issued in another country. A name the catalog cannot place there, "GOFO" with the site of its network
+ * in the United States or "correos" with Chile's, leaves it to the number (`carrierOfPartnerNumber`).
+ */
+export function namedPartner(origin: string, name: string, website: string, reference: string, country: string): string | undefined {
+  if (!country || (isValidS10TrackingNumber(reference) && reference.slice(-2) !== country)) return undefined;
+  const carrier = carrierIdFromPartner(name, website);
+  if (carrier === origin) return undefined;
+  if (carrier && serves(carrier, country)) return (detectCarrierMatch(reference).candidates as string[]).includes(carrier) ? carrier : undefined;
+  const owner = name ? carrierOfPartnerNumber(reference, country) : undefined;
+  return owner === origin ? undefined : owner;
+}
+
+/**
+ * An answer that gives its delivery partner's number and names nobody, with the carrier the number names
+ * (`carrierOfPartnerNumber`) where the parcel goes. A scan that links another carrier's site leaves it unnamed.
+ */
+export function withPartnerName(origin: string, result: CarrierResult): CarrierResult {
+  const reference = result.delivery_tracking_number, country = countryCode(result.destination_country ?? result.destination_country_name);
+  if (result.delivery_carrier || typeof reference !== 'string' || !country) return result;
+  const carrier = carrierOfPartnerNumber(reference, country);
+  if (!carrier || carrier === origin) return result;
+  const linked = carrierIdsFromPartnerLinks([result.last_status_text, ...(result.events ?? []).map((event) => event.description)], origin);
+  return linked.some((other) => other !== carrier) ? result : { ...result, delivery_carrier: carrier };
 }

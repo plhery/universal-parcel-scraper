@@ -295,6 +295,23 @@ describe('JD Logistics international projection', () => {
     expect(parseJdLogistics(reply, NUMBER).events?.[1]?.description).toBe('Tracking not available');
   });
 
+  it('names the partner written beside its number, and the recipient\'s country', () => {
+    const reply = history();
+    const item = reply.data[0]! as Record<string, unknown>, piece = reply.data[0]!.wayBillTrackItemDtoList[0]! as Record<string, unknown>;
+    const nodes = piece.trackNodeList as Record<string, unknown>[];
+    nodes[1] = { ...nodes[1], operationCode: 'CXWHSO', operatorDesc: 'Departed from Warehouse.Tracking no GFUS01000000000001' };
+    item.consigneeNationNo = 'US';
+    Object.assign(piece, { supplierTraceName: 'GOFO', companyWebsite: 'https://www.gofo.com/us/', supplierTraceContact: '1 (000) 000-0000' });
+    const result = parseJdLogistics(reply, NUMBER);
+    expect(result).toMatchObject({ destination_country: 'US', delivery_carrier: 'gofo', delivery_tracking_number: 'GFUS01000000000001' });
+    expect(JSON.stringify(result)).not.toContain('000-0000');
+    // GOFO works under other networks elsewhere, and a country JD does not code names none.
+    item.consigneeNationNo = 'FR';
+    expect(parseJdLogistics(reply, NUMBER)).not.toHaveProperty('delivery_carrier');
+    item.consigneeNationNo = 'Example';
+    expect(parseJdLogistics(reply, NUMBER)).not.toHaveProperty('destination_country');
+  });
+
   it('lets a stored departure that still holds the partner\'s number take the scan without it', () => {
     const policy = sameInstantIdentityPolicy('jd-logistics', { supportsScanMatching: true });
     const stored = { stage: 'in_transit', location: 'Example City', description: 'Departed from Warehouse.Tracking no GFUS01000000000001',

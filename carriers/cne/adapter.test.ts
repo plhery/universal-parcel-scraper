@@ -270,11 +270,21 @@ describe('CNE response projection', () => {
 
   it('names no carrier for a supplier outside the catalog and follows no unnamed transfer', () => {
     const payload = handoffFixture(); payload.lastMileSupplier = { enName: 'Example Courier', code: 'XX Example' };
-    expect(parseCne(payload, HANDOFF_NUMBER)).toMatchObject({ delivery_tracking_number: 'ZZ000000005GB' });
+    Object.assign(payload.Response_Info, { transNbr: 'EXAMPLE0001', Number_t: 'EXAMPLE0001' });
+    expect(parseCne(payload, HANDOFF_NUMBER)).toMatchObject({ delivery_tracking_number: 'EXAMPLE0001' });
     expect(parseCne(payload, HANDOFF_NUMBER).delivery_carrier).toBeUndefined();
     delete payload.lastMileSupplier;
     const result = parseCne(payload, HANDOFF_NUMBER);
     expect(result.delivery_tracking_number).toBeUndefined(); expect(result.delivery_carrier).toBeUndefined();
+  });
+
+  it('names a supplier by its name and site where it delivers and its rules fit the transfer number', () => {
+    const payload = handoffFixture();
+    payload.lastMileSupplier = { enName: 'Swiss Post', code: 'Swiss Post', website: 'https://service.post.ch/ekp-web/ui/list' };
+    Object.assign(payload.Response_Info, { transNbr: '990000000000000018', Number_t: '990000000000000018', Destination: 'CH' });
+    expect(parseCne(payload, HANDOFF_NUMBER)).toMatchObject({ delivery_carrier: 'swiss-post', delivery_tracking_number: '990000000000000018' });
+    payload.Response_Info.Destination = 'IT';
+    expect(parseCne(payload, HANDOFF_NUMBER)).not.toHaveProperty('delivery_carrier');
   });
 
   it('takes a delivered summary over a history that stops at the hand-off, without dating the delivery', () => {
