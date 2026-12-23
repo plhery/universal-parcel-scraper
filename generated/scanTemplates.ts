@@ -2341,7 +2341,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     patterns: {
       ".+ , 邮件已在【.+】完成分拣，准备发出": ["processed_sorting_center","zh"],
       ".+ , 邮件离开【.+】，正在发往【.+】": ["departed_facility","zh"],
-      ".+, 邮件到达处理中心【.+】": ["received_by_carrier","zh"],
+      ".+, 邮件到达处理中心【.+】": ["arrived_facility","zh"],
       ".+, 邮件离开处理中心【.+】": ["departed_facility","zh"],
       "出口清关完成.+": ["export_customs_cleared","zh"],
       "目的国清关完成.+": ["import_customs_cleared","zh"],
