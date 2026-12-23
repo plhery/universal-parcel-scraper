@@ -20,11 +20,13 @@ const STAGES = new Map<string, Stage>([
 ]);
 
 // Tracking points that their rail code files too broadly: a drop-off or
-// collection is the acceptance, and a courier's failed visit stays on the
+// collection is the acceptance, the round to a ParcelShop or locker ("will be delivered to your
+// chosen ParcelShop or locker today") is on the depot's rail, and a courier's failed visit stays on the
 // out-for-delivery rail. The collection rails are never refined: a
 // ParcelShop arrival there is the parcel waiting for its recipient.
 const POINTS = new Map<string, Stage>([
-  ['ACCEPTED_BY_HERMES', 'accepted'], ['ARRIVED_PARCELSHOP', 'accepted'], ['COLLECTED_BY_EVRI', 'accepted'],
+  ['ACCEPTED_BY_HERMES', 'accepted'], ['ARRIVED_PARCELSHOP', 'accepted'], ['RECEIVED_PARCELSHOP', 'accepted'],
+  ['COLLECTED_BY_EVRI', 'accepted'], ['DELIVERING_TO_PARCELSHOP', 'out_for_delivery'],
   ['QUADIENT_LOCKER_DROPOFF', 'accepted'], ['PROCESSING_RETURN', 'exception'],
   ['COURIER_REATTEMPT_CUSTOMER_NOT_AVAILABLE', 'failed_attempt'], ['REDELIVER_WORKDAY_COURIER', 'failed_attempt'],
 ]);
