@@ -81,6 +81,24 @@ describe('ZTO', () => {
     const clock = found(); clock.result.items[0]!.traces[0]!.traceTime = NaN;
     expect(() => parseZto(clock, number)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
+  it("reads a forwarder's rows, which ZTO copies without a type or a label, by their sentence", () => {
+    const row = (hour: number, traceDescText: string | null) => ({ traceTime: Date.UTC(2031, 3, 16, hour), traceTypeCode: null, traceTypeDesc: null, traceSiteName: null, traceDescText });
+    const read = (...traces: unknown[]) => parseZto({ status: true, statusCode: 'E0000', result: { items: [{ billCode: number, traces }] } }, number);
+    const landed = row(7, '[中国]干线航班落地[中国国际机场]'), left = row(3, '[日本][东京]干线航班起飞[日本国际机场]');
+    const result = read(landed, left);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: '[中国]干线航班落地[中国国际机场]' });
+    expect(result.events).toEqual([
+      { time: '2031-04-16T07:00:00Z', description: '[中国]干线航班落地[中国国际机场]', location: '中国', stage: 'in_transit', stage_source: 'carrier_map' },
+      { time: '2031-04-16T03:00:00Z', description: '[日本][东京]干线航班起飞[日本国际机场]', location: '日本', stage: 'in_transit', stage_source: 'carrier_map' }]);
+    // ZTO's own traces follow them.
+    expect(read(...found().result.items[0]!.traces, landed, left).events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit']);
+    // A sentence nothing reads has no stage; a row without one is malformed.
+    expect(read(row(5, '示例说明')).events).toEqual([{ time: '2031-04-16T05:00:00Z', description: '示例说明' }]);
+    expect(() => read(row(5, null))).toThrow(expect.objectContaining({ kind: 'schema' }));
+    for (const wording of [landed.traceDescText!, left.traceDescText!]) {
+      expect(statusMapAnswer({ carrier: 'zto', providerCode: null, description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+  });
   it("keeps ZTO's Chinese labels for a reader of Chinese, and a trace read in either language keeps its row", async () => {
     const carrier = adapter({ ...environment(), fetcher: vi.fn<typeof fetch>(async () => reply(found())) });
     const english = await carrier.track({ number });

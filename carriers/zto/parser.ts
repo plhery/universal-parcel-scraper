@@ -45,7 +45,16 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
   const events: CarrierEvent[] = item.traces.map((row: unknown) => {
     if (!isRecord(row) || typeof row.traceTime !== 'number' || !Number.isSafeInteger(row.traceTime)
       || row.traceTime < Date.UTC(1990, 0, 1) || row.traceTime > Date.UTC(2100, 0, 1)) throw new SchemaError(PROVIDER);
-    const code = text(row.traceTypeCode, 64);
+    const time = new Date(row.traceTime).toISOString().replace('.000Z', 'Z');
+    const code = text(row.traceTypeCode, 64), sentence = typeof row.traceDescText === 'string' ? shownZtoText(row.traceDescText) : undefined;
+    // A row without a type or a label is the forwarder's, which ZTO copies from before it has the parcel: its
+    // sentence is the scan, and the country its brackets open with the place, as the forwarder's own tracker gives them.
+    if (!code && !text(row.traceTypeDesc, 200) && sentence?.description) {
+      const location = text(row.traceSiteName, 200) || (/^\[(\p{Script=Han}{2,10})\]/u.exec(sentence.description)?.[1] ?? '');
+      const classified = ztoStage('', sentence.description);
+      return { time, description: sentence.description, ...(location ? { location } : {}),
+        ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
+    }
     if (!/^[A-Z][A-Z_]{0,63}$/.test(code)) throw new SchemaError(PROVIDER);
     // The trace type's label is the scan; ZTO's sentence, which names the courier, who signed and where the
     // parcel waits, is kept beside it.
@@ -53,8 +62,7 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
     if (!description) throw new SchemaError(PROVIDER);
     const location = text(row.traceSiteName, 200);
     const classified = ztoStage(code, description);
-    const sentence = typeof row.traceDescText === 'string' ? shownZtoText(row.traceDescText) : undefined;
-    const event: CarrierEvent = { time: new Date(row.traceTime).toISOString().replace('.000Z', 'Z'), description: (chinese ? undefined : ztoEnglish(code, description)) ?? description,
+    const event: CarrierEvent = { time, description: (chinese ? undefined : ztoEnglish(code, description)) ?? description,
       ...(sentence?.description && sentence.description !== description ? { original_description: sentence.description } : {}),
       provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
@@ -63,7 +71,7 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
   });
   events.sort((a, b) => b.time!.localeCompare(a.time!));
   const newest = events[0]!;
-  const current = ztoStage(newest.provider_code!, newest.description!);
+  const current = ztoStage(newest.provider_code ?? '', newest.description!);
   // The newest sentence at a stage that names someone or a point.
   const told = (stage: string, key: 'signedBy' | 'pickupPoint') => events.filter((event) => event.stage === stage)
     .map((event) => sentences.get(event)?.[key]).find(Boolean);

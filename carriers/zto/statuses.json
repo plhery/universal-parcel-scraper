@@ -13,6 +13,8 @@
     {"code": "TERMINATED", "wording": "配送终止", "language": "zh", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Delivery stopped, a day after the branch received the parcel, with no scan after it: the parcel will not be delivered as it stands. Shown as \"Delivery stopped\"."},
     {"code": "SIGNED", "wording": "Signed for", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered"},
     {"code": "ARRIVED", "wording": "Held at a collection point for the recipient", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "ready_at_shop"},
-    {"code": "RECEIVED", "wording": "Received", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"}
+    {"code": "RECEIVED", "wording": "Received", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"},
+    {"wording": "[日本][东京]干线航班起飞[日本国际机场]", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A forwarder's row ZTO copies without a type: the flight left."},
+    {"wording": "[中国]干线航班落地[中国国际机场]", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A forwarder's row ZTO copies without a type: the flight landed in China."}
   ]
 }

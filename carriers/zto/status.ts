@@ -21,11 +21,19 @@ export function ztoEnglish(code: string, wording: string): string | undefined {
   return /\p{Script=Han}/u.test(wording) ? ENGLISH.get(code) : undefined;
 }
 
+/**
+ * A forwarder's row ZTO copies ahead of its own traces, without a type, a label or a site: the flight's departure and
+ * landing, after the country in brackets, "[日本][…]干线航班起飞[…]".
+ */
+const FORWARDER_FLIGHT = /^(?:\[[^[\]]{1,20}\]){1,2}干线航班(?:起飞|落地)(?:\[[^[\]]{1,40}\])?$/u;
+
 export function ztoStage(code: string, wording: string): ClassifiedWording | null {
-  const stage = CODES.get(code);
+  const stage = CODES.get(code) ?? (!code && FORWARDER_FLIGHT.test(wording) ? 'in_transit' : undefined);
   if (stage) return { stage, source: 'carrier_map' };
   const classified = classifyWording(wording, 'in_transit');
   return classified.source === 'none' ? null : classified;
 }
 
-export const statusMap: CarrierStatusMap = { stage: code => code ? CODES.get(code) : undefined, gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (code, wording) => code ? CODES.get(code) : FORWARDER_FLIGHT.test(wording) ? 'in_transit' : undefined, gaps: [],
+};

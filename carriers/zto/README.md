@@ -26,6 +26,8 @@ the English of its type, and takes over the row stored in Chinese. A reader of C
 ZTO's own label instead, which takes over the row stored in English. A trace's sentence
 (`traceDescText`) names the courier with a mobile, who signed (`signed_by`) and the station or locker
 where the parcel waits (`pickup_point`); it is kept beside the label as `original_description`.
+A parcel from abroad opens with its forwarder's rows, which have a time and a sentence but no type,
+label or site: the sentence is the scan, at the country its brackets open with.
 
 For hours at a time Dingxiang refuses every right answer a browser that shows Linux gives, and takes
 those of one that shows Windows or macOS on the same server and address. So the lookup runs in a browser
