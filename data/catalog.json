@@ -4680,6 +4680,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "yunexpress",
+      "browserRecognitionRank": 110,
+      "browserRecognitionPattern": "^PN\\d{11}$",
       "localClocks": true,
       "browser": true
     },
@@ -4716,6 +4718,10 @@
       {
         "pattern": "^ET\\d{16}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^PN\\d{11}$",
+        "confidence": "low"
       }
     ]
   },

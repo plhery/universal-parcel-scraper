@@ -265,7 +265,8 @@
         "confidence": "low",
         "candidates": [
           "magyar-posta",
-          "la-poste"
+          "la-poste",
+          "yunexpress"
         ]
       },
       "note": "Magyar Posta's tracking API guide lists it in an example reply; it is not described as a live shipment."

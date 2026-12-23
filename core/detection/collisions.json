@@ -1642,6 +1642,15 @@
     "reason": "La Poste accepts any two characters followed by 11 digits, which also covers Magyar Posta numbers whose customer code is digits; both stay low-confidence suggestions."
   },
   {
+    "shape": "PA9{11} with a valid Magyar Posta check digit",
+    "carriers": [
+      "la-poste",
+      "magyar-posta",
+      "yunexpress"
+    ],
+    "reason": "La Poste accepts any two characters followed by 11 digits, which also covers Magyar Posta numbers whose customer code is digits; both stay low-confidence suggestions. YunExpress's tracker answers by some shippers' order numbers, PN and 11 digits, and is offered to be asked for them."
+  },
+  {
     "shape": "AA9{11}",
     "carriers": [
       "la-poste",

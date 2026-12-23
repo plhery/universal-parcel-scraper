@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { adapter, normalizeYunExpressNumber, parse, parseCaptured, YunExpressTracker, yunExpressTrackingUrl } from './adapter.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { recognitionCandidates } from '../../core/recognition/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { withReturnStates } from '../../core/status/returnState.js';
@@ -91,6 +92,47 @@ describe('YunExpress captured response projection', () => {
     unknown.ResultList[0].Id = label;
     unknown.ResultList[0].TrackInfo.WaybillNumber = label;
     expect(() => parse(unknown, label)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+  it('binds a shipper order number to the waybill the tracker names beside it', () => {
+    const order = 'PN00000000017';
+    expect(normalizeYunExpressNumber(' pn 0000 0000 017 ')).toBe(order);
+    expect(yunExpressTrackingUrl(order)).toBe(`https://www.yuntrack.com/parcelTracking?id=${order}`);
+    for (const bad of ['PN0000000001', 'PN000000000017', 'PM00000000017']) expect(() => normalizeYunExpressNumber(bad)).toThrow(InvalidInputError);
+    const payload = fixture();
+    const item = payload.ResultList[0];
+    item.Id = order;
+    item.TrackInfo.CustomerOrderNumber = order;
+    expect(normalizeCarrierResult(parse(payload, order))).toMatchObject({ canonical_tracking_number: NUMBER, current_stage: 'customs',
+      delivery_tracking_number: '9000000000000000000001' });
+    // A waybill asked by itself names no other number, whatever order it was shipped for.
+    item.Id = NUMBER;
+    expect(parse(payload, NUMBER)).not.toHaveProperty('canonical_tracking_number');
+    item.Id = order;
+    item.TrackInfo.CustomerOrderNumber = 'PN00000000025';
+    expect(() => parse(payload, order)).toThrow('inconsistent parcel identity');
+    item.TrackInfo.CustomerOrderNumber = order;
+    item.TrackInfo.WaybillNumber = order;
+    expect(() => parse(payload, order)).toThrow('inconsistent parcel identity');
+    const unknown = fixture('not-found');
+    unknown.ResultList[0].Id = order;
+    unknown.ResultList[0].TrackInfo.WaybillNumber = order;
+    expect(() => parse(unknown, order)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+  it('is asked in browser recognition for a shipper order number alone', async () => {
+    const order = 'PN00000000017';
+    expect(recognitionCandidates(order).map(({ carrier }) => carrier)).not.toContain('yunexpress');
+    expect(recognitionCandidates(order, { phase: 'browser' }).map(({ carrier }) => carrier)).toContain('yunexpress');
+    const reply = (known: boolean) => {
+      const body = fixture(known ? 'in-transit' : 'not-found');
+      body.ResultList[0].Id = order;
+      body.ResultList[0].TrackInfo.WaybillNumber = known ? NUMBER : order;
+      body.ResultList[0].TrackInfo.CustomerOrderNumber = known ? order : '';
+      return captured(body);
+    };
+    const asked = (known: boolean) => adapter({ trawl: { scrape: vi.fn().mockResolvedValue(reply(known)) }, browserExecutablePath: null } as never)
+      .recognizeWithBrowser!(order, { budgetMs: 40_000 });
+    expect(await asked(true)).toMatchObject({ known: true, lastActivityAt: '2026-03-20T17:39:00.000Z', result: { canonical_tracking_number: NUMBER } });
+    expect(await asked(false)).toMatchObject({ known: false });
   });
   it('binds both result identities, preserves per-event clock evidence and reads the consignee', () => {
     const result = normalizeCarrierResult(parse(fixture(), NUMBER));

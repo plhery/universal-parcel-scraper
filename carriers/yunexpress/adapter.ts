@@ -1,6 +1,6 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
 import type { Response as BrowserResponse } from 'playwright-core';
-import type { AdapterEnvironment, AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { recognizeFromBrowserLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdsFromPartnerLinks } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -34,11 +34,13 @@ export const YUNEXPRESS_NUMBER = /^(?:YT\d{16}(?:U\d{3})?|JM\d{16})$/;
 const ARAMEX_NZ_LABEL = /^MX\d{10}$/;
 // ETdropship's labels: ET and the sixteen digits of the YT waybill it relabels, which its own tracker asks for as YT.
 const ETDROPSHIP_LABEL = /^ET(\d{16})$/;
+// A shipper's own order numbers, PN and eleven digits, by which the tracker answers beside the waybill it gave the parcel.
+const SHIPPER_ORDER = /^PN\d{11}$/;
 
 export function normalizeYunExpressNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '').replace(ETDROPSHIP_LABEL, 'YT$1');
-  if (!YUNEXPRESS_NUMBER.test(number) && !ARAMEX_NZ_LABEL.test(number)) {
-    throw new InvalidInputError('YunExpress', 'YunExpress requires a YT or JM parcel reference, or the Aramex New Zealand label it hands a parcel over with');
+  if (!YUNEXPRESS_NUMBER.test(number) && !ARAMEX_NZ_LABEL.test(number) && !SHIPPER_ORDER.test(number)) {
+    throw new InvalidInputError('YunExpress', 'YunExpress requires a YT or JM parcel reference, a PN order number, or the Aramex New Zealand label it hands a parcel over with');
   }
   return number;
 }
@@ -360,7 +362,10 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const waybill = item.TrackInfo.WaybillNumber;
   const handedOver = ARAMEX_NZ_LABEL.test(number) && typeof waybill === 'string' && YUNEXPRESS_NUMBER.test(waybill)
     && item.TrackInfo.TrackingNumber === number && clean(item.TrackInfo.DestinationCountryCode, 8).toUpperCase() === 'NZ';
-  if (waybill !== number && !handedOver) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
+  // Asked by a shipper's order number, it names its own waybill and gives the order number beside it.
+  const ordered = SHIPPER_ORDER.test(number) && typeof waybill === 'string' && YUNEXPRESS_NUMBER.test(waybill)
+    && item.TrackInfo.CustomerOrderNumber === number ? waybill : undefined;
+  if (waybill !== number && !handedOver && !ordered) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
   const info = item.TrackInfo;
   const groups = item.TrackData.ProcessGroupList;
   if (!Array.isArray(groups)) throw new SchemaError('YunExpress');
@@ -370,8 +375,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     && isRecord(info.LastTrackEvent) && info.LastTrackEvent.TrackingStatus === 0
     && info.LastTrackEvent.ProcessDate === '' && info.LastTrackEvent.ProcessContent === ''
     && info.LastTrackEvent.ProcessLocation === '') throw new NotFoundError('YunExpress');
-  // A label it does not know comes back echoed as the waybill, as an unknown waybill does; any other answer to one names a waybill.
-  if (ARAMEX_NZ_LABEL.test(number) && !handedOver) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
+  // A label or an order number it does not know comes back echoed as the waybill, as an unknown waybill does; any other answer to one names a waybill.
+  if ((ARAMEX_NZ_LABEL.test(number) && !handedOver) || (SHIPPER_ORDER.test(number) && !ordered)) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
   if (!groups.length) throw new IndeterminateError('YunExpress', 'YunExpress returned no parcel scans');
   if (groups.length > 500) throw new SchemaError('YunExpress');
   const last = isRecord(info.LastTrackEvent) ? info.LastTrackEvent : {};
@@ -488,7 +493,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const receiverName = clean(consignee.name, 120) || clean(last.ConsigneeName, 120);
   const receiverAddress = clean(consignee.address, 300);
   // The first event is the exact latest event, so its code belongs to it.
-  return { status: classified?.status ?? yunExpressCodeStatus(last.TrackingStatus) ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
+  return { ...(ordered ? { canonical_tracking_number: ordered } : {}),
+    status: classified?.status ?? yunExpressCodeStatus(last.TrackingStatus) ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
     ...(classified?.stage === 'delivered' && decided?.time ? { delivered_at: decided.time } : {}),
@@ -596,5 +602,6 @@ export class YunExpressTracker {
 export const adapter: AdapterFactory = (environment: AdapterEnvironment) => {
   const tracker = new YunExpressTracker({ trawl: environment.trawl, executablePath: environment.browserExecutablePath,
     fetcher: environment.fetcher, recorder: environment.recorder });
-  return { id: 'yunexpress', recordsSteps: true, steps: ['browser', 'retry', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'yunexpress', recordsSteps: true, steps: ['browser', 'retry', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
+    recognizeWithBrowser: (number, context) => recognizeFromBrowserLookup(() => tracker.fetch(number, context)) };
 };

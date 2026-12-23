@@ -17,6 +17,12 @@ Detection keeps the label on Aramex New Zealand, and the answer names Aramex New
 delivery partner under that label, so a parcel filed under Aramex New Zealand shows YunExpress's
 scans as the leg before its own rather than as another carrier's parcel.
 
+The tracker answers by some shippers' order numbers as well, `PN` and eleven digits: the reply names
+YunExpress's own waybill and gives the order number beside it. The adapter takes such a number, binds it
+only to a reply that repeats it whole beside a YT or JM waybill, and reports that waybill as
+`canonical_tracking_number`. The letters and the count of digits are not YunExpress's own, so detection
+only offers YunExpress for them and browser recognition asks the tracker before a parcel is filed.
+
 ETdropship, a dropshipping service, relabels YunExpress's waybills as ET and the same sixteen
 digits: its tracker asks for the YT number in their place. Detection names YunExpress for these
 labels, and the adapter asks the tracker for the YT waybill they stand for.
@@ -140,7 +146,7 @@ attempt it is that attempt told again.
 
 The reply carries a weight without a unit and with placeholder values for some
 services, and estimate fields the page never shows, so neither is read. The
-customer's order number is never read. The consignee's name and address become
+customer's order number only binds a lookup made by it and is never reported. The consignee's name and address become
 `receiver_name` and `receiver_address`. A reply without the consignee gives the
 name on its latest event.
 

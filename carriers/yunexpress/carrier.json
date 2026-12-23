@@ -22,6 +22,10 @@
       "browser",
       "trawl"
     ],
+    "browserRecognition": {
+      "rank": 110,
+      "pattern": "^PN\\d{11}$"
+    },
     "localClocks": true,
     "browser": true
   },
@@ -92,6 +96,11 @@
       "id": "yunexpress-etdropship",
       "pattern": "^ET\\d{16}$",
       "confidence": "high"
+    },
+    {
+      "id": "yunexpress-shipper-order",
+      "pattern": "^PN\\d{11}$",
+      "confidence": "low"
     }
   ]
 }
