@@ -270,6 +270,27 @@ function destinationInstant(local: string, offset: string, country: string | nul
 
 // The steps of the courier abroad that JS Express adds 72, 144, … hours after the hand-over (`is_add`), scanned or not.
 const COURIER_STEPS = /^(?:local courier (?:has received the parcel|in transshipment)|being processed at local sorting center|sorting completed, awaiting transshipment|arrived at local delivery point|en route to delivery point)\.?$/i;
+// The steps it writes at origin and in the customs warehouse the same way, without a place: the departure from origin, the
+// transit centre 48 hours after it and the way to the airport 48 hours later, the allocation 48 hours after the warehouse's
+// outbound scan, the customs agent's queue 48 hours after the notice of arrival, and the count of the cargo 72 and 144
+// hours after the import release.
+const ORIGIN_STEPS = /^(?:item departed from origin|arrive at transit center|start on-site transportation and shipment|domestic allocation has begun)\.?$/i;
+const CLEARANCE_STEPS = /^(?:the customs clearance agent is queuing up to pick up the goods|the cargo tally in the supervis(?:ed|ion) warehouse (?:is in progress|has been completed))\.?$/i;
+// The scans that settle where the parcel really was.
+const AT_WAREHOUSE = /^item (?:has been collected|inbound in sorting center|outbound in sorting center)\.?$/i;
+const SENT_OUT = /^item outbound in sorting center\.?$/i;
+const EXPORTED = /^(?:released from export customs|item flight departure)\.?$/i;
+const RELEASED = /^(?:the goods have been picked up abroad|released from import customs|prepared for last mile handover|delivery to local courier)\.?$/i;
+
+/**
+ * Whether the parcel's own scans contradict a step JS Express wrote without a place: a step at origin before the
+ * warehouse sent the parcel out or after its export, or one in customs once the goods were picked up or released.
+ */
+function contradicted(step: { local: string; description: string }, scans: readonly { local: string; description: string }[]): boolean {
+  const by = (scan: RegExp) => scans.some((other) => other.local <= step.local && scan.test(other.description));
+  if (ORIGIN_STEPS.test(step.description)) return by(EXPORTED) || (scans.some((scan) => AT_WAREHOUSE.test(scan.description)) && !by(SENT_OUT));
+  return CLEARANCE_STEPS.test(step.description) && by(RELEASED);
+}
 // An airport's code as a row's whole place.
 const AIRPORT = /^[A-Z]{3}$/;
 // The clocks of the contiguous United States, where the couriers JS Express hands US parcels to work.
@@ -450,7 +471,9 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
       country: countryCode(optional(row, 'country')), state: optional(row, 'province'), code: CODE.test(code) ? code : null, added });
   }
   // The steps JS Express writes for the courier abroad on its own clock, which that courier's first scan can follow by days.
-  const kept = listed.filter((scan) => !(scan.added && (!scan.location || scan.location.toUpperCase() === country) && COURIER_STEPS.test(scan.description)));
+  // Its steps at origin and in customs stay unless the parcel's own scans contradict them.
+  const kept = listed.filter((scan) => (scan.location && scan.location.toUpperCase() !== country)
+    || !(scan.added && COURIER_STEPS.test(scan.description)) && !contradicted(scan, listed));
   const known = kept.length ? kept : listed;
   // A flight can be listed twice at the same second, at the airport's code and at the country's name alone: the airport's row stays.
   const scans = known.filter((scan) => !countryCode(scan.location) || !known.some((other) => other.local === scan.local

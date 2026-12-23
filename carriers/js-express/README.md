@@ -151,6 +151,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   processed at local sorting center" and the rest), every 72 hours after the hand-over, whether that
   courier has the parcel or not: its first scan can come days later. These rows are left out unless
   the history holds nothing else.
+- Its own steps at origin can come before the warehouse has sent the parcel out or after its flight,
+  and the count of its cargo in the customs warehouse 72 hours after the import release: a step
+  without a place that the parcel's scans contradict is left out.
 - Its sea and rail line to the US writes its own notes in Chinese: the order, the warehouses in
   Shanghai and Yiwu, the loading, the export declaration, the sailing, the arrival and unloading at
   the US port, the clearance, the container's pick-up, the rail leg inland and the delivery to the

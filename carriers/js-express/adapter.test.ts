@@ -158,7 +158,7 @@ describe('JS Express tracking adapter', () => {
       row('2026-05-02 08:00:00', 'Sample Town', 'Connecting flights flight takeoff'),
       row('2026-05-02 07:00:00', 'TNA', 'Arrive at international airport to abroad'),
       row('2026-05-02 06:00:00', 'HONG KONG', 'UPLIFTED FROM TRANSSHIPMENT HUB'),
-      row('2026-05-02 05:00:00', '', 'Arrive at transit center'),
+      row('2026-05-02 05:00:00', '', 'Item is in transit'),
       // Towns abroad that start like China's names, a town named China in a US state, and a center no name places.
       row('2026-05-02 04:00:00', 'China Grove', 'Out for delivery'),
       row('2026-05-02 03:30:00', 'Chinatown', 'Out for delivery'),
@@ -1341,6 +1341,31 @@ describe('JS Express tracking adapter', () => {
     expect(scanned.events?.[0]).toMatchObject({ local_time: '2026-12-05T23:45:00' });
     const local = parseJsExpress(waybill([at('2026-12-05 16:45:00', '', 'Local courier in transshipment', '+01:00')], { country: 'Poland' }), DELIVERED);
     expect(local.events?.[0]?.time).toBe('2026-12-05T16:45:00+01:00');
+  });
+
+  it('leaves out the steps JS Express writes without a place when the scans contradict them', () => {
+    // Synthetic history shaped like JS Express's: a departure two days before the warehouse's outbound scan, the transit
+    // centre 48 hours after it, the way to the airport after the flight, and the count of the cargo 72 hours after its release.
+    const at = (date: string, address: string, status: string, timeZone = '+08:00') => ({ ...row(date, address, status), timeZone, code: 'OIT' });
+    const added = (date: string, status: string) => ({ ...at(date, '', status), is_add: 1 });
+    const warehouse = [
+      at('2026-11-05 10:20:00', 'Example Warehouse', 'Item inbound in sorting center.'),
+      at('2026-11-05 10:10:00', 'Example Warehouse', 'Item has been collected'),
+    ];
+    const early = [added('2026-11-07 12:40:00', 'Arrive at transit center'), added('2026-11-05 12:40:00', 'Item departed from origin.')];
+    const words = (rows: Row[]) => parseJsExpress(waybill(rows, { country: 'Netherlands' }), DELIVERED).events?.map((event) => event.description);
+    expect(words([...early, ...warehouse])).toEqual(['Item inbound in sorting center.', 'Item has been collected']);
+    const sent = at('2026-11-06 05:30:00', 'Example Warehouse', 'Item outbound in sorting center.');
+    const flown = [
+      added('2026-11-17 19:20:00', 'The cargo tally in the supervised warehouse is in progress.'),
+      at('2026-11-14 12:20:00', 'AMS', 'Released From Import Customs', '+01:00'),
+      added('2026-11-12 09:00:00', 'The customs clearance agent is queuing up to pick up the goods'),
+      added('2026-11-09 12:40:00', 'Start on-site transportation and shipment'),
+      at('2026-11-08 14:40:00', 'China', 'Item Flight departure'),
+    ];
+    expect(words([...flown, early[0]!, sent, early[1]!, ...warehouse])).toEqual(['Released From Import Customs',
+      'The customs clearance agent is queuing up to pick up the goods', 'Item Flight departure', 'Arrive at transit center',
+      'Item outbound in sorting center.', 'Item inbound in sorting center.', 'Item has been collected']);
   });
 
   it("dates a row without a place on its own country's one clock when the offset it states is that clock's", () => {
