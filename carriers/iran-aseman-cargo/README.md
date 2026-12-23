@@ -10,7 +10,9 @@ Its air waybills follow the IATA layout, an airline prefix and an eight-digit se
 
 ## Why there is no adapter
 
-Its site, www.iaa.ir, and the cargo system its cargo page sends shipment queries to, cargo.iaa.ir, do not answer from outside Iran, so the catalog has no page it can check.
+Its cargo page sends shipment queries to a system of its own, cargo.iaa.ir, whose certificate chain is incomplete. No public waybill is known to see a found reply.
+
+Its site, www.iaa.ir, answers only networks in Iran.
 
 ## Testing
 

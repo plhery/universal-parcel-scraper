@@ -24,7 +24,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://nordwindairlines.ru/ru/contacts",
+    "canaryUrl": "https://nordwindairlines.ru/ru/cargo",
     "shows": [],
     "scraped": [],
     "discarded": [],

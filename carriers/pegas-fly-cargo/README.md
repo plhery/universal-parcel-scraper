@@ -10,7 +10,9 @@ Its air waybills are the prefix 770, which IATA's [revenue accounting list](http
 
 ## Why there is no adapter
 
-Its sites, pegasfly.ru and ikar.aero, do not answer from outside Russia, so the catalog has no page it can check, and no public tracker for its air waybills was found.
+No public tracker for its air waybills was found on its site, ikar.aero.
+
+The site answers only networks in Russia.
 
 ## Testing
 

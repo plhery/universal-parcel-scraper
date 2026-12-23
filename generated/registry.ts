@@ -216,6 +216,7 @@ import { adapter as auod } from '../carriers/auod/adapter.js';
 import { adapter as ausdirect } from '../carriers/ausdirect/adapter.js';
 import { adapter as ausenInternational } from '../carriers/ausen-international/adapter.js';
 import { adapter as australiaPost } from '../carriers/australia-post/adapter.js';
+import { adapter as australianRegionalXpress } from '../carriers/australian-regional-xpress/adapter.js';
 import { adapter as austrianPost } from '../carriers/austrian-post/adapter.js';
 import { adapter as austway } from '../carriers/austway/adapter.js';
 import { adapter as avaLogistics } from '../carriers/ava-logistics/adapter.js';
@@ -3550,6 +3551,7 @@ export const REGISTRY: RegistryDefinition = {
     "ausdirect": ausdirect,
     "ausen-international": ausenInternational,
     "australia-post": australiaPost,
+    "australian-regional-xpress": australianRegionalXpress,
     "austrian-post": austrianPost,
     "austway": austway,
     "ava-logistics": avaLogistics,
@@ -7066,7 +7068,7 @@ export const REGISTRY: RegistryDefinition = {
     "ausdirect": "ausdirect",
     "ausen-international": "ausen-international",
     "australia-post": "australia-post",
-    "australian-regional-xpress": "universal",
+    "australian-regional-xpress": "australian-regional-xpress",
     "austrian-airlines-cargo": "universal",
     "austrian-post": "austrian-post",
     "austway": "austway",

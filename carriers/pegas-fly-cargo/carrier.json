@@ -25,7 +25,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://ikar.aero/ru/contacts",
+    "canaryUrl": "https://ikar.aero/ru/cargo",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -23,7 +23,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.iaa.ir/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -10,7 +10,9 @@ Its air waybills are the prefix 216, which IATA's [revenue accounting list](http
 
 ## Why there is no adapter
 
-Its site does not answer from outside Russia, so the catalog has no page it can check, and no public tracker for its air waybills was found.
+No public tracker for its air waybills was found on its site.
+
+Its site answers only networks in Russia.
 
 ## Testing
 

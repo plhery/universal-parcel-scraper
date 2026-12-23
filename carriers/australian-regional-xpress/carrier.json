@@ -18,17 +18,35 @@
   "timezone": "Australia/Sydney",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "australian-regional-xpress",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://arxp.com.au/",
     "canaryUrl": "https://arxp.com.au/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "history",
+      "scan_times"
+    ],
+    "scraped": [
+      "history",
+      "scan_times",
+      "location",
+      "provider_code"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "weight",
+      "sender_name"
+    ]
   },
   "links": [],
   "detection": [

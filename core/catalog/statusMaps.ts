@@ -221,6 +221,7 @@ import { statusMap as xiangtai } from '../../carriers/xiangtai/status.js';
 import { statusMap as atlanticCourier } from '../../carriers/atlantic-courier/status.js';
 import { statusMap as atsHealthcare } from '../../carriers/ats-healthcare/status.js';
 import { statusMap as australiaPost } from '../../carriers/australia-post/status.js';
+import { statusMap as australianRegionalXpress } from '../../carriers/australian-regional-xpress/status.js';
 import { statusMap as austrianPost } from '../../carriers/austrian-post/status.js';
 import { statusMap as averitt } from '../../carriers/averitt/status.js';
 import { statusMap as aymakan } from '../../carriers/aymakan/status.js';
@@ -2020,7 +2021,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'algerie-poste': algeriePoste, aliexpress, 'allegro-one': allegroOne, alphastline, 'am-home-delivery': amHomeDelivery, 'amalgamated-distribution': amalgamatedDistribution, 'amazon-shipping': amazonShipping, 'american-west-express': americanWestExpress, 'custom-companies': customCompanies, amerijet, ampm, 'an-post': anPost, 'anc-delivers': ancDelivers,
   'andesmar-cargas': andesmarCargas, andreani, anjun, anousith, anserx, anteraja, 'apc-overnight': apcOvernight, 'apc-postal-logistics': apcPostalLogistics,
   'apple-express': appleExpress, 'aqx-logistics': aqxLogistics, aquiline, aramex, 'aramex-au': aramexAu,
-  'aramex-nz': aramexNz, 'aras-kargo': arasKargo, 'arrow-xl': arrowXl, asendia, 'asl-track': aslTrack, 'asyad-express': asyadExpress, 'atlantic-courier': atlanticCourier, 'ats-healthcare': atsHealthcare, 'australia-post': australiaPost, 'austrian-post': austrianPost, averitt, aymakan, azerpost, 'azul-cargo': azulCargo, 'bangladesh-post': bangladeshPost,
+  'aramex-nz': aramexNz, 'aras-kargo': arasKargo, 'arrow-xl': arrowXl, asendia, 'asl-track': aslTrack, 'asyad-express': asyadExpress, 'atlantic-courier': atlanticCourier, 'ats-healthcare': atsHealthcare, 'australia-post': australiaPost, 'australian-regional-xpress': australianRegionalXpress, 'austrian-post': austrianPost, averitt, aymakan, azerpost, 'azul-cargo': azulCargo, 'bangladesh-post': bangladeshPost,
   'barid-al-maghrib': baridAlMaghrib, barq, belpost, 'bermuda-post': bermudaPost, 'bfe-express': bfeExpress, 'best-express-my': bestExpressMy, 'best-express-th': bestExpressTh, 'best-express-vn': bestExpressVn, 'best-overnite-express': bestOverniteExpress, bestfulfill, 'better-trucks': betterTrucks, 'bex-express': bexExpress, 'bjs-home-delivery': bjsHomeDelivery, blackhaul, blitznow, 'blue-dart': blueDart, 'blue-express': blueExpress, blueex, 'bluegrace-logistics': bluegraceLogistics, bombino, 'booths-logistics': boothsLogistics,
   bookurier, 'border-express': borderExpress, bosta, 'box-now': boxNow, boxc, boxtal, bpost, braspress, brics56, 'global-express-tz': globalExpressTz, 'bring-posten': bringPosten, 'bringer-parcel': bringerParcel, brt, 'bulgarian-posts': bulgarianPosts, bulongguoji, 'burd-delivery': burdDelivery, bussgods, byt,
   byhd, 'c-chez-vous': cChezVous, c3x, cacesa, 'cambodia-post': cambodiaPost, 'canada-post': canadaPost, canpar, cargomini, cargus, 'castle-parcels': castleParcels, castores, cautcurier, 'cbl-logistica': cblLogistica, ccfs, cdek, cdl, celeritas, celero, centex,

@@ -1,0 +1,12 @@
+[
+  {
+    "referenceNumber": null,
+    "articleId": "ARX0000000001",
+    "user": null,
+    "trackingEvents": [
+      { "eventDetails": "Manifest Allocated", "trackEventDateOccured": "2026-03-02 16:05", "location": "", "statusCode": "MA" },
+      { "eventDetails": "In Transit", "trackEventDateOccured": "2026-03-03 09:20", "location": "Exampletown", "statusCode": "EX1" },
+      { "eventDetails": "Delivered", "trackEventDateOccured": "2026-04-07 11:42", "location": "Exampletown", "statusCode": "EX2" }
+    ]
+  }
+]
