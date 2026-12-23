@@ -62,7 +62,10 @@ features. References
 start with the destination postcode, after any `CN` country prefix, so fixtures
 use zeros there. An 18-digit label is a Spanish postcode, four zeros and
 a nine-digit counter. No other carrier's 18-digit numbers in the corpus follow that
-layout, so detection names Ecoscooting for it. Las Palmas labels, from 35, are the exception:
+layout, so detection names Ecoscooting for it. Ecoscooting lists an AliExpress parcel without
+scans until it takes it over, while [Cainiao's tracker](../aliexpress/README.md) follows it from
+China under the same label or `CN` reference, so detection lists AliExpress in `origins` and the
+tracker asks it meanwhile. Las Palmas labels, from 35, are the exception:
 Ecoscooting lists them without scans while AliExpress's tracker holds the parcel, so detection
 suggests both without preferring one and recognition asks both. A label that starts like bpost's
 `3232` numbers or Quickpac's `44` ones only puts Ecoscooting first when a number is

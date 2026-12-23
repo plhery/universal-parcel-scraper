@@ -37,7 +37,10 @@ whose tracker follows them from China, and Cainiao's tracker followed one from Y
 which delivers them in Canada, did not know it yet, so Cainiao's answer for a parcel bound for
 Canada proposes UniUni. GFS Express's `CGD` waybills list AliExpress in
 `origins` too: Cainiao's tracker follows the AliExpress orders GFS delivers in Saudi Arabia from
-China, with more scans than GFS's own leg. J&T Express Mexico's `JMX` waybills list AliExpress in
+China, with more scans than GFS's own leg. Ecoscooting's 18-digit labels and `CNESP` and `CNPRT`
+references list AliExpress in `origins` too: Ecoscooting lists a parcel without scans until it
+takes it over, days after Cainiao's tracker began to follow it from China under the same number.
+J&T Express Mexico's `JMX` waybills list AliExpress in
 `origins` as well: Cainiao's tracker follows the AliExpress parcels J&T delivers in Mexico from
 China, before J&T lists them. Detection also
 suggests AliExpress for `HRBC` and ten digits, numbers universal providers file under YFH and Cainiao: Cainiao's tracker answered

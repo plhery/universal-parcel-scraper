@@ -476,6 +476,21 @@ describe('Paack label numbers of eighteen digits', () => {
   });
 });
 
+describe('Ecoscooting numbers of parcels from China', () => {
+  it("keeps AliExpress as the origin of Ecoscooting's own labels and references, which Cainiao follows from China", () => {
+    for (const number of ['280010000999999980', '010010000999999980', 'CNESP00000123400000000001', 'CNPRT00000001234000000001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'ecoscooting', confidence: 'high', candidates: ['ecoscooting'], origins: ['aliexpress'] });
+    }
+    // Neither tracker answers a reference typed without its CN, and other carriers' eighteen digits are no label of Ecoscooting's.
+    expect(detectCarrierMatch('PRT00000001234000000001').origins).toBeUndefined();
+    for (const number of ['323200000000000001', '440010000999999980', '990010000999999980']) {
+      const match = detectCarrierMatch(number);
+      expect(match.origins, number).toBeUndefined();
+      expect(match.candidates ?? [], number).not.toContain('aliexpress');
+    }
+  });
+});
+
 describe('Ecoscooting labels for Las Palmas', () => {
   it('suggests Ecoscooting and AliExpress for a Las Palmas label, asks both, and takes the one with scans', () => {
     // Ecoscooting lists Las Palmas labels without scans while AliExpress's tracker holds the parcel.

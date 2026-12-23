@@ -1407,6 +1407,46 @@
       "note": "Made-up number in the 901 series of Cainiao's French home-delivery numbers, whose check digit fails."
     },
     {
+      "number": "287700000119754325",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/incompetencia-falta-de-profes/ae7863d00c843d11c7",
+        "date": "2026-12-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Cainiao tracking leg"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "An Ecoscooting label from a public complaint. Cainiao's tracker returns the parcel's history from China to its delivery in Spain, and names Ecoscooting."
+    },
+    {
+      "number": "CNPRT19905201234010019762",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/duas-encomendas-n-C3-A3o-recebidas/febe03a09bef5ea161",
+        "date": "2026-10-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Cainiao tracking leg"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "An Ecoscooting reference in Portugal from a public complaint. Cainiao's tracker returns the AliExpress parcel's history from China on."
+    },
+    {
       "number": "350010000999999980",
       "role": "shipment",
       "evidence": "synthetic",
