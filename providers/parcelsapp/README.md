@@ -638,12 +638,11 @@ Node alone is enough. The browser step exists for future protocol changes.
   before Cyprus Post's own. Such a row takes its country's single clock, or in a country of
   several the clock of the town its office names, and otherwise keeps its wall clock. Rows in
   Cyprus keep Nicosia's.
-- Rincos relays the airline's, customs' and delivering carrier's rows abroad at their place's
-  wall clock, as its own adapter reads them. On Seoul's clock, the catalog's, its arrival and
-  clearance in Chicago came fifteen hours early. Such a row takes the clock of the state or
-  province its place names, by code on a parcel bound there or written out, else of the town or
-  the country's single clock, and keeps its wall clock in a country of several. Rincos's rows in
-  Korea or with no place keep Seoul's.
+- Rincos relays the rows of the forwarder that flies its parcel in Korean time wherever they are, as
+  its own adapter reads them: a place in three parts ("CHICAGO, ILLINOIS, US") keeps Seoul's clock,
+  the catalog's, and so do its rows in Korea or with no place. The courier's rows after them are at
+  their place's wall clock: that of the state or province named by code on a parcel bound there, else
+  of the town, or the country's single clock. In a country of several they keep their wall clock.
 - Muser's copies of the delivering network's scans in the US follow the wording with the town
   and ZIP Code past a run of spaces, at the town's wall clock. As in Muser's own adapter, the
   town becomes the place, with the state the ZIP Code is in and the ZIP Code, and the scan takes that state's clock:

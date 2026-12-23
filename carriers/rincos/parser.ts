@@ -4,8 +4,9 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
+import { FORWARDER_PLACE, FORWARDER_ZONE } from './clock.js';
 import { rincosStage } from './status.js';
 
 export const PROVIDER = 'Rincos';
@@ -38,6 +39,9 @@ function clock(raw: string): Pick<CarrierEvent, 'local_time' | 'time'> {
   if (!stated) throw new SchemaError(PROVIDER, 'Rincos returned an invalid stated scan offset');
   return { local_time: local, time: stated.iso };
 }
+
+/** Whether a Location cell holds a courier's sentence: two or more words in small letters, which no place there has. */
+const isSentence = (text: string) => (text.match(/(?:^|\s)\p{Ll}[\p{L}']{2,}/gu)?.length ?? 0) >= 2;
 
 function locationText(raw: string, description: string): string {
   const location = clean(raw, 160);
@@ -103,16 +107,21 @@ export function parseRincos(html: string, raw: string): CarrierResult {
   if (normalizeTrackingNumber(identity) !== number) throw new SchemaError(PROVIDER, 'Rincos returned another shipment');
 
   const origin: CarrierEvent[] = [], abroad: CarrierEvent[] = [];
-  // The origin's remark, the last of four cells, follows the scan's words; the destination's table has none.
+  // The origin's remark, the last of four cells, follows the scan's words, and so does the sentence a courier abroad
+  // puts in the Location cell; the destination's table has no remark.
   for (const [rows, width, target] of [[originRows, 4, origin], [destinationRows, 3, abroad]] as const) {
     for (const row of rows.toArray()) {
       const cells = $(row).children('td');
       if (cells.length !== width || cells.toArray().some(cell => $(cell).text().length > 2000)) throw new SchemaError(PROVIDER, 'Rincos returned a malformed scan');
       const description = clean(cells.eq(1).text(), 500);
       if (!description) throw new SchemaError(PROVIDER, 'Rincos returned an unnamed scan');
-      const at = clock(clean(cells.eq(0).text(), 80));
-      const location = locationText(cells.eq(2).text(), description);
-      const remark = clean(cells.eq(3).text(), 500);
+      const read = clock(clean(cells.eq(0).text(), 80));
+      const said = clean(cells.eq(2).text(), 500), sentence = isSentence(said) ? said : '';
+      const location = sentence ? '' : locationText(said, description);
+      const at = !read.time && read.local_time && FORWARDER_PLACE.test(location)
+        ? { ...read, time: firstOccurrence(DateTime.fromISO(read.local_time, { zone: FORWARDER_ZONE })).toISO({ suppressMilliseconds: true })!, time_zone: FORWARDER_ZONE, time_zone_basis: 'carrier' as const }
+        : read;
+      const remark = clean(cells.eq(3).text(), 500) || sentence;
       const staged = rincosStage(description);
       target.push({ ...at, description: remark && remark !== description ? `${description} (${remark})` : description, ...(location ? { location } : {}),
         ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
@@ -130,9 +139,10 @@ export function parseRincos(html: string, raw: string): CarrierResult {
   const recipient = clean(fields.get('Consignee'), 160);
   const country = /\(Nation Code\s*:\s*([A-Z]{2})\)\s*$/.exec(courier)?.[1];
   const partner = country === 'JP' && /^Sagawa Express AIR\s*\(/i.test(courier) ? 'sagawa'
+    : country === 'US' && /^Gofo\s*\(/i.test(courier) ? 'gofo'
     : /^FedEx(?: MallTail)?\s*\(/i.test(courier) ? 'fedex' : null;
   const partnerNumber = normalizeTrackingNumber(fields.get('Local Tracking No.') ?? '');
-  const eligible = partner && /^\d{12}$/.test(partnerNumber);
+  const eligible = partner && (partner === 'gofo' ? /^GFUS\d{14}$/ : /^\d{12}$/).test(partnerNumber);
   if (!newest && !mappedSummary) throw new NoHistoryError(PROVIDER, 'Rincos returned no usable shipment history',
     eligible ? { deliveryCarrier: partner, deliveryTrackingNumber: partnerNumber } : undefined);
   const incomplete = !newest || !!(mappedSummary && mappedSummary.stage !== newest.stage);

@@ -56,6 +56,7 @@ import { epostGlobalCopyZone, epostGlobalFacilityScan } from '../../carriers/epo
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from '../../carriers/first-line/clock.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
 import { PASSPORT_UTC_PARTNERS, passportOwnWording } from '../../carriers/passport/status.js';
+import { FORWARDER_PLACE } from '../../carriers/rincos/clock.js';
 import { sfcAbroadZone } from '../../carriers/sfc/clock.js';
 import { sxwAbroadZone } from '../../carriers/sxw-express/parser.js';
 import { HAYPOST_ZONE, haypostEdiReceived } from '../../carriers/haypost/clock.js';
@@ -2149,7 +2150,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // UBI Smart Parcel's rows abroad are on their place's clock (`ubiAbroadZone`), its others on Beijing's, the catalog's.
   const ubi = carrier === 'ubi-smart-parcel' ? ubiAbroadZone(scanLocation(name, state.location), destination) : undefined;
   if (ubi !== undefined) return ubi;
-  // Rincos's rows abroad are on their place's clock (`rincosAbroadZone`), its others on Seoul's, the catalog's.
+  // The courier's rows Rincos relays from abroad are on their place's clock (`rincosAbroadZone`), its others on Seoul's, the catalog's.
   if (carrier === 'rincos' && rincosAbroadZone(scanLocation(name, state.location), destination) !== undefined) return undefined;
   // Cyprus Post's relays of a sending post's rows abroad are on their place's clock (`cyprusPostAbroadZone`), its own
   // on Nicosia's, the catalog's: read on Nicosia's, an office of exchange's rows in Los Angeles came ten hours early.
@@ -2301,17 +2302,16 @@ function placedOutsideChina(location: string): boolean {
 }
 
 /**
- * Rincos relays the rows of the airline, customs and carrier that move its parcel abroad at their place's wall clock,
- * as its own tracker gives them (carriers/rincos), and ParcelsApp files them under Rincos, whose catalog zone is
- * Seoul's: a parcel's arrival, clearance and handover at "CHICAGO, ILLINOIS, US" came fifteen hours before the Rincos
- * adapter's reading of the same rows on Chicago's clock. A row its place puts outside Korea takes that place's clock:
- * the US state's or Canadian province's it names, by code on a parcel bound there ("Example Town, IL") or written out,
- * else the town's the gazetteer finds, else its country's when that keeps one. Null keeps the wall clock of a row the
- * place leaves in a country of several ("US"), never Seoul's. Undefined for a row with no place, in Korea, or at a
- * place the gazetteer does not find, which keeps Seoul's.
+ * Rincos relays the rows of the courier that moves its parcel abroad at their place's wall clock, as its own tracker
+ * gives them (carriers/rincos), and ParcelsApp files them under Rincos, whose catalog zone is Seoul's. A row its place
+ * puts outside Korea takes that place's clock: the US state's or Canadian province's it names, by code on a parcel
+ * bound there ("Example Town, IL"), else the town's the gazetteer finds, else its country's when that keeps one. Null
+ * keeps the wall clock of a row the place leaves in a country of several ("US"), never Seoul's. Undefined for a row
+ * with no place, in Korea, at a place the gazetteer does not find, or of the forwarder that flies the parcel
+ * ("CHICAGO, ILLINOIS, US"), which dates its rows in Korean time wherever they are: all keep Seoul's.
  */
 function rincosAbroadZone(location: string, destination: string | null): string | null | undefined {
-  if (!location.trim()) return undefined;
+  if (!location.trim() || FORWARDER_PLACE.test(location.trim())) return undefined;
   const bound = countryCode(destination);
   const region = regionClock(location);
   if (region && (region.certain || bound === 'US' || bound === 'CA')) return region.zone;

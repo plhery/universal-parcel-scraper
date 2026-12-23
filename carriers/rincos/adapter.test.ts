@@ -122,6 +122,41 @@ describe('Rincos rendered history', () => {
     }
   });
 
+  it('hands a parcel on to GOFO by its own waybill alone', () => {
+    const gofo = (number: string) => parseRincos(edit(page => {
+      setDetail(page, 'Local Courier', 'Gofo(Nation Code : US)'); setDetail(page, 'Local Tracking No.', number);
+    }), NUMBER);
+    expect(gofo('GFUS00000000000001')).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: 'GFUS00000000000001', destination_country: 'US' });
+    expect(gofo('100000000004')).not.toHaveProperty('delivery_carrier');
+  });
+
+  it("dates the forwarder's rows abroad in Korean time, wherever they are, and leaves the courier's their own clock", () => {
+    const place = (page: ReturnType<typeof load>, row: number, words: string, where: string) => {
+      const cells = page('.type_list1 tbody tr').eq(row).children('td'); cells.eq(1).text(words); cells.eq(2).text(where);
+    };
+    const events = parseRincos(edit(page => {
+      place(page, 0, 'International flight has arrived', 'CHICAGO, ILLINOIS, US');
+      place(page, 1, 'Start Customs Clearence', 'CHICAGO, ILLINOIS, US');
+      place(page, 3, 'Arrived at GOFO Regional Hub', 'Example Town, IL');
+      place(page, 4, 'Arrived at FedEx hub', 'MEMPHIS, TN, US');
+    }), NUMBER).events!;
+    expect(events[4]).toMatchObject({ local_time: '2026-01-03T09:10:00', time: '2026-01-03T09:10:00+09:00', time_zone: 'Asia/Seoul', time_zone_basis: 'carrier',
+      location: 'CHICAGO, ILLINOIS, US' });
+    expect(events[3]).toMatchObject({ time: '2026-01-03T11:10:00+09:00', stage: 'customs' });
+    for (const event of events.slice(0, 2)) expect(event).not.toHaveProperty('time');
+  });
+
+  it("shows a courier's sentence in the Location column after the scan's words, not as a place", () => {
+    const events = parseRincos(edit(page => {
+      const cells = page('.type_list1 tbody tr').eq(3).children('td');
+      cells.eq(1).text('In Transit'); cells.eq(2).text('Votre colis est pris en charge par le transporteur.');
+      page('.type_list1 tbody tr').eq(4).children('td').eq(2).text('Rio de Janeiro');
+    }), NUMBER).events!;
+    expect(events[1]).toMatchObject({ description: 'In Transit (Votre colis est pris en charge par le transporteur.)', stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(events[1]).not.toHaveProperty('location');
+    expect(events[0]).toMatchObject({ location: 'Rio de Janeiro' });
+  });
+
   it('rejects a changed layout, malformed row, extra panel or excessive response', () => {
     for (const html of ['', '<html><body>Unavailable</body></html>', fixture().replace('<th>Remark</th>', '<th>Details</th>'),
       edit(page => { page('.type_list1 tr').last().children('td').last().remove(); }),

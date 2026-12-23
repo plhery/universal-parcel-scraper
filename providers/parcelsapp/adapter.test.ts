@@ -2155,8 +2155,7 @@ describe('ParcelsApp result parsing', () => {
     });
   });
 
-  it("reads Rincos's rows in the US on the clock of the state they name, not on Seoul's", () => {
-    // Rincos gives its rows abroad at their place's wall clock: on Seoul's, its catalog zone, they came fifteen hours early.
+  it("reads the courier's rows Rincos relays from the US on their state's clock, and its forwarder's there on Seoul's", () => {
     const result = parseParcelsAppResponse({ carriers: ['Rincos'], originCode: 'KR', destinationCode: 'US', states: [
       { date: '2026-12-10T09:12:00Z', status: 'Arrived at GOFO Regional Hub', carrier: 0, location: 'Example Town, IL' },
       { date: '2026-12-09T15:20:00Z', status: 'Hand over to local carrier', carrier: 0, location: 'CHICAGO, ILLINOIS, US' },
@@ -2169,12 +2168,13 @@ describe('ParcelsApp result parsing', () => {
     ] }, number, identity(), 'Asia/Seoul');
     expect(Object.fromEntries(result.events!.map((scan) => [scan.description,
       [scan.time ?? `local ${scan.local_time}`, scan.time_zone ?? null, scan.time_zone_basis ?? null]]))).toEqual({
-      // A town and its state's code, on a parcel bound for the US, or the state written out before the country.
+      // A town and its state's code, on a parcel bound for the US: the courier's.
       'Arrived at GOFO Regional Hub': ['2026-12-10T15:12:00.000Z', 'America/Chicago', 'place'],
-      'Hand over to local carrier': ['2026-12-09T21:20:00.000Z', 'America/Chicago', 'place'],
-      'Collected at Cargo Terminal': ['2026-12-09T14:40:00.000Z', 'America/Chicago', 'place'],
-      'Start Customs Clearence': ['2026-12-09T13:39:00.000Z', 'America/Chicago', 'place'],
-      'International flight has arrived': ['2026-12-09T13:10:00.000Z', 'America/Chicago', 'place'],
+      // The state written out before the country: the forwarder's, in Korean time.
+      'Hand over to local carrier': ['2026-12-09T06:20:00.000Z', 'Asia/Seoul', 'carrier'],
+      'Collected at Cargo Terminal': ['2026-12-08T23:40:00.000Z', 'Asia/Seoul', 'carrier'],
+      'Start Customs Clearence': ['2026-12-08T22:39:00.000Z', 'Asia/Seoul', 'carrier'],
+      'International flight has arrived': ['2026-12-08T22:10:00.000Z', 'Asia/Seoul', 'carrier'],
       // The US alone names none of its clocks: the row keeps its wall clock rather than Seoul's.
       'Clearance processing - Import': ['local 2026-12-09T11:05:00.000', null, null],
       // Its rows in Korea and with no place stay on Seoul's clock.

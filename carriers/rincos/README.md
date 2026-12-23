@@ -12,12 +12,15 @@ explicitly or use its tracking link; the shared numeric shape has no detection r
 
 The printed Rincos shipment number must match the whole requested number. Both origin and
 collapsed destination histories are retained, along with a recognized delivery partner and
-its number. The consignee is the result's `receiver_name`, and an origin row's remark follows its
-words in brackets. Sender, order and print details are omitted.
+its number: Sagawa in Japan, FedEx, and GOFO in the US by its own `GFUS` waybill. The consignee is
+the result's `receiver_name`, and an origin row's remark follows its words in brackets. So does the
+sentence some couriers abroad put in the Location column. Sender, order and print details are omitted.
 
 Origin and destination rows keep their local wall clocks and the portal's order within each
-leg. Korean origin clocks and destination facility clocks do not establish one shared zone;
-the adapter adds no offset, and preserves an offset if the carrier supplies one.
+leg, and an offset if the carrier supplies one. The rows of the forwarder that flies the parcel,
+known by a place in three parts (`CHICAGO, ILLINOIS, US`), are in Korean time wherever they are:
+another tracker gives the same landing, clearance and hand-over exactly fifteen hours earlier, in
+Chicago's time. The courier's rows after them (`Melrose Park, IL`) are in local time.
 
 ## Limitations
 
