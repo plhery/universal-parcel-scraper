@@ -17,6 +17,8 @@ describe('plainWords', () => {
     ['Flight of the 13rd, landing on the 21th', 'Flight of the 13th, landing on the 21st'],
     ['Receive item at office of exchange (Inb)', 'Receive item at office of exchange (inbound)'],
     ['Send item abroad (Otb)', 'Send item abroad (outbound)'],
+    ['Le colis est en chemin vers le/la point relais', 'Le colis est en chemin vers le point relais'],
+    ['Le colis est en chemin vers le/la consigne', 'Le colis est en chemin vers la consigne'],
     ['Left with<BR/>a neighbour', 'Left with a neighbour'],
     ['<p>Handed over</p><p>Example Town</p>', 'Handed over Example Town'],
     ["<b><a href='/Contact?id=1'>CARD LEFT</a></b>", 'CARD LEFT'],

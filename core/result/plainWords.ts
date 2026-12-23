@@ -118,6 +118,9 @@ const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
   [/(?<=\bRaison : \S[^.:]*\p{Ll})(?=Mesure : \S)/u, '. '],
   [/^(Customs released),(?=Awaiting departure on flight\b)/, '$1, '],
   [/(?<=\bFlight Schedule ET[AD])【】(?=\d)/g, ' '],
+  // Vinted Go's French for either gender: "Le colis est en chemin vers le/la point relais".
+  [/(?<=\bvers )le\/la(?= consigne\b)/, 'la'],
+  [/(?<=\bvers )le\/la(?= point relais\b)/, 'le'],
   // The leg of a UPU event, as the postal systems write it: "Receive item at office of exchange (Inb)".
   [/ \(Otb\)$/, ' (outbound)'],
   [/ \(Inb\)$/, ' (inbound)'],
