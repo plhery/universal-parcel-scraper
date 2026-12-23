@@ -1,5 +1,5 @@
 import type { Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /** A state of the tracker: its English wording on the public page, and its stage when it has one. */
 interface LionStatus {
@@ -45,6 +45,9 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   // gateway's release to the destination country, an hour before the landing there.
   ['CD001', { en: 'Salida de Aduana', stage: 'in_transit' }],
   ['WSO111', { en: 'International Gateway released', stage: 'in_transit' }],
+  // The destination's customs, then its release of the parcel or the last mile's pickup of it there.
+  ['CD01', { en: 'in customs clearance', stage: 'customs' }],
+  ['CD02', { en: 'customs clearance completed', stage: 'in_transit' }],
   ['WSD00', { en: 'arrived at airport', stage: 'in_transit' }],
   ['WSD02', { en: 'handover to lastmile', stage: 'in_transit' }],
   ['WSD051', { en: 'Arrived at sorting center', stage: 'in_transit' }],
@@ -64,6 +67,13 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   ['WSD40', { en: 'Inicio de devolución', stage: 'returned' }],
 ]);
 
+// J&T Express Brazil's own wordings under the code of the clearance: its notice of the parcel on the way to the
+// destination, and customs letting the parcel go.
+const CLEARANCE_WORDINGS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>(([
+  { en: 'Pacote pre alertado para o destino', stage: 'in_transit' },
+  { en: 'A remessa foi desembaraçada pela aduana', stage: 'in_transit' },
+] satisfies LionStatus[]).map((status) => [normalizeStatusWording(status.en), status]));
+
 /** A group the page files a number under, by its code. */
 export function lionGroup(code: string): LionStatus | undefined {
   return GROUPS.get(code);
@@ -74,13 +84,13 @@ export function lionRail(name: string): Stage | undefined {
   return RAIL.get(name);
 }
 
-/** A scan seen in replies, by its code. */
-export function lionScan(code: string): LionStatus | undefined {
-  return SCANS.get(code);
+/** A scan seen in replies, by its code, and by the wording the page shows where the code covers several steps. */
+export function lionScan(code: string, wording = ''): LionStatus | undefined {
+  return (code === 'CD01' ? CLEARANCE_WORDINGS.get(normalizeStatusWording(wording)) : undefined) ?? SCANS.get(code);
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? (SCANS.get(code) ?? GROUPS.get(code))?.stage : undefined),
+  stage: (code, wording) => (code ? (lionScan(code, wording) ?? GROUPS.get(code))?.stage : undefined),
   gaps: [
     { code: 'WARNING', note: 'The page\'s "Pre-alert" group, 预警 in Chinese, which can be an advance notice or a warning: the scans decide the stage.' },
     { code: 'NOT_FOUNT', note: 'The group of a number the tracker does not know, which the adapter reports as not found.' },

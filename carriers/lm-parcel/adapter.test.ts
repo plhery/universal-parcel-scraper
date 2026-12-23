@@ -98,6 +98,23 @@ describe('LM Parcel guest history', () => {
     expect(statusMapAnswer({ carrier: 'lm-parcel', providerCode: '430', description: 'Last mile tracking number assigned' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it('leaves customs once the clearance is complete, whenever the agent records the parcel', () => {
+    const received = 'Customs clearance agent received the shipment in destnation country';
+    const read = (...rows: [number, string, number][]) => {
+      const p = fixture(), row = p.details.data.find(({ routeType }: { routeType: number }) => routeType === 1000);
+      p.details.data = rows.map(([routeType, routeContent, hours]) => ({ ...row, routeType, routeContent, occurTime: row.occurTime + hours * 3_600_000 }));
+      Object.assign(p.summary.data[0], { status: 3, routeType: rows[0]![0], occurTime: p.details.data[0].occurTime });
+      return parseLmParcel(p.summary, p.details, NUMBER);
+    };
+    const after = read([850, received, 26], [1000, 'Customs clearance completed', 0], [800, 'Flight Arrived', -5]);
+    expect(after).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'none', last_status_text: received });
+    expect(after.events!.map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source])).toEqual([
+      ['850', 'in_transit', 'none'], ['1000', 'in_transit', 'carrier_map'], ['800', 'in_transit', 'carrier_map']]);
+    const before = read([850, received, -2], [800, 'Flight Arrived', -5]);
+    expect(before).toMatchObject({ current_stage: 'customs', current_stage_source: 'carrier_map' });
+    expect(read([1000, 'Customs clearance completed', 0], [850, received, -2]).events!.map(({ stage }) => stage)).toEqual(['in_transit', 'customs']);
+  });
+
   it('reads who signed for the parcel, and leaves out coordinates and links', () => {
     const p = fixture(); p.details.data[0].routeContent = 'Delivered. Signed by: Jane Example. Position: 10.123456,20.654321 https://example.test/photo';
     expect(parseLmParcel(p.summary, p.details, NUMBER)).toMatchObject({ current_stage: 'delivered', signed_by: 'Jane Example',

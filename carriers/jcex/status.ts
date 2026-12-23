@@ -18,8 +18,16 @@ const key = (code: string | null, wording: string) => JSON.stringify([code, word
 // The rows seen, by their code and `normalizeStatusWording` wording.
 const ROWS = new Map<string, Stage>(statuses.entries.filter((entry) => entry.stage)
   .map((entry) => [key('code' in entry ? entry.code ?? null : null, normalizeStatusWording(entry.wording)), entry.stage as Stage]));
-// The rows the map lists without a stage, such as one with only the label JCEX puts before a row's Chinese: they name nothing.
-const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
+// The rows the map lists without a stage, by their code when they have one: a row with only the label JCEX puts before a
+// row's Chinese, which names nothing, or the ship's schedule, which moves nothing.
+const GAPS = statuses.entries.flatMap((entry): { code?: string; wording: string; note: string }[] => (entry.stage ? []
+  : [{ ...('code' in entry && entry.code ? { code: entry.code } : {}), wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
+const UNSTAGED = new Set(GAPS.map((gap) => key(gap.code ?? null, gap.wording)));
+
+/** Whether the map lists the row without a stage, so that no rule reads one from its code or its words. */
+export function isJcexGap(code: string | null, wording: string): boolean {
+  return UNSTAGED.has(key(code, wording));
+}
 
 /**
  * The stage JCEX's map gives a row. JCEX files its scans under 17TRACK's
@@ -35,6 +43,7 @@ const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording:
  * ("邮件到达处理中心【…】").
  */
 export function jcexStage(code: string | null, wording: string): Stage | undefined {
+  if (isJcexGap(code, wording)) return undefined;
   const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1').replace(PLANNED_FLIGHT, '$1…$2')))
     ?? (code ? undefined : ROWS.get(key(null, normalizeStatusWording(chinaPostLabel(wording)))));
   if (seen || !code) return seen ?? (!code && AIRLINE_HANDLING.test(wording) ? 'in_transit' : undefined);

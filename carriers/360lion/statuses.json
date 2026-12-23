@@ -54,6 +54,42 @@
       "note": "Customs letting the parcel out in the transit country on the way to Colombia, on that country's clock, the day after the flight from China and days before the onward flight."
     },
     {
+      "code": "CD01",
+      "wording": "in customs clearance",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The destination's customs has the parcel."
+    },
+    {
+      "code": "CD01",
+      "wording": "Pacote pre alertado para o destino",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "J&T Express Brazil's notice of a parcel on its way to the destination, under the clearance's code: customs does not have it."
+    },
+    {
+      "code": "CD01",
+      "wording": "A remessa foi desembaraçada pela aduana",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Customs letting the parcel go, in J&T Express Brazil's words under the clearance's code."
+    },
+    {
+      "code": "CD02",
+      "wording": "customs clearance completed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Customs letting the parcel go. The last mile's own wording can stand here instead, its pickup of the parcel from customs, so the code stages it whatever the wording."
+    },
+    {
       "code": "WSO111",
       "wording": "International Gateway released",
       "stage": "in_transit",

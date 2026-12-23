@@ -4,11 +4,11 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { Recognition } from '../../core/adapter/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { lmParcelStage } from './status.js';
+import { keepAgentAfterClearance, lmParcelStage } from './status.js';
 
 export const PROVIDER = 'LM Parcel';
 export const LM_PARCEL_BASE = 'https://www.lmparcel.com/route-soa/route/';
@@ -133,8 +133,9 @@ export function parseLmParcel(summaryPayload: unknown, detailsPayload: unknown, 
   // Correcting the clocks can change the raw order across the ocean. A local
   // clock without an offset cannot be placed among instants, so keep source order then.
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
-  const newest = events[0]!, stage = lmParcelStage(newest.provider_code ?? null, newest.description!);
-  const summaryIsNewest = summaryEvents.has(JSON.stringify(newest));
+  const newest = events[0]!, summaryIsNewest = summaryEvents.has(JSON.stringify(newest));
+  keepAgentAfterClearance(events);
+  const stage = newest.stage as Stage | undefined;
   if (summaryIsNewest && stage && ((summary.status === 4 && stage !== 'delivered') || (summary.status !== 4 && stage === 'delivered'))) {
     throw new SchemaError(PROVIDER, 'LM Parcel returned contradictory delivery states');
   }
@@ -143,7 +144,7 @@ export function parseLmParcel(summaryPayload: unknown, detailsPayload: unknown, 
   references.delete(number);
   const partner = references.size === 1 ? [...references][0] : undefined;
   const signer = stage === 'delivered' ? clean(SIGNER.exec(newest.description!)?.[1], 120) : '';
-  return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+  return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}), expected_delivery: null,
     ...(origin ? { origin_country: origin } : {}), ...(destination ? { destination_country: destination } : {}),

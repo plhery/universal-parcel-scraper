@@ -17,7 +17,9 @@ returned, delivered or not found) and lists its scans, newest first. Each scan h
 airport code and an icon naming its step on the page's route rail: hub, transport, airport,
 customs, dispatch or delivered. A scan's description is the wording the page shows, and its
 stage comes from its code, else from its rail step. Dispatch covers the whole last mile, so it
-says in transit.
+says in transit. The clearance's code (`CD01`) can also carry J&T Express Brazil's notice of the
+parcel on its way and customs' release, which its wording tells and which say in transit, as the
+code of the release (`CD02`) does, whose rail step is customs too.
 
 The group decides where the parcel stands. A parcel in transit takes a later stage its newest
 scan states, such as customs. "Pre-alert", 预警 in Chinese, can be an advance notice or a

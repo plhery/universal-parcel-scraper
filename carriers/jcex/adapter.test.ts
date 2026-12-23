@@ -617,6 +617,39 @@ describe('JCEX HTTP adapter', () => {
     ]);
   });
 
+  it('keeps a scan JCEX lists at a town and again at the country alone once, at the town', () => {
+    const parsed = parseJcex(changed('delivered', (content) => {
+      const row = (eventTime: string, platformEventCode: string, eventDetailEn: string, countryCode: string, location: string) => ({
+        ...content.trackDetails[0]!, eventTime, timeZone: '-05:00', platformEventCode, eventDetailEn, eventDetailCn: eventDetailEn, countryCode, location });
+      content.trackDetails = [
+        row('2026-04-14 13:05:00', 'InTransit_CustomsReleased', 'Customs clearance completed, in transit', 'US', 'US'),
+        row('2026-04-14 13:05:00', 'InTransit_CustomsReleased', 'Customs clearance completed, in transit', 'US', 'EXAMPLE TOWN, US'),
+        // Another scan at the country alone, and one of the same words at another time, are scans of their own.
+        row('2026-04-14 12:32:00', 'InTransit_Arrival', 'Arrived at destination port', 'US', 'US'),
+        row('2026-04-13 12:32:00', 'InTransit_Arrival', 'Arrived at destination port', 'US', 'EXAMPLE TOWN, US'),
+      ];
+    }), NUMBER, READ);
+    expect(parsed.events!.map((event) => [event.description, event.location])).toEqual([
+      ['Customs clearance completed, in transit', 'EXAMPLE TOWN, US'],
+      ['Arrived at destination port', 'US'],
+      ['Arrived at destination port', 'EXAMPLE TOWN, US'],
+    ]);
+  });
+
+  it("shows the ship's schedule without a stage, and the sailing and the arrival as movements", () => {
+    const parsed = parseJcex(changed('delivered', (content) => {
+      const row = (eventTime: string, platformEventCode: string, eventDetailEn: string, countryCode: string) => ({
+        ...content.trackDetails[0]!, eventTime, timeZone: '+08:00', platformEventCode, eventDetailEn, eventDetailCn: eventDetailEn, countryCode, location: countryCode });
+      content.trackDetails = [
+        row('2026-04-16 08:00:00', 'InTransit_Other', 'SCHEDULE ARRIVAL TIME', 'CN'),
+        row('2026-04-12 08:00:00', 'InTransit_Departure', 'SHIP START SAILING', 'CN'),
+        row('2026-04-10 08:00:00', 'InTransit_Other', 'SCHEDULE DEPARTURE TIME', 'CN'),
+      ];
+    }), NUMBER, READ);
+    expect(parsed.events!.map((event) => event.stage)).toEqual([undefined, 'in_transit', undefined]);
+    expect(parsed.current_stage).toBe('in_transit');
+  });
+
   it("drops JCEX's placeless copy to the minute of a partner's scan to the second, under its code or in its words without a code", () => {
     const result = parseJcex(changed('relayed', (content) => {
       const delivered = content.trackDetails.find((row) => row.eventDetailEn === 'Delivered')!;

@@ -15,7 +15,7 @@ import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { jcexPlace, OFFSET_PLACE, shownPlace } from './place.js';
-import { jcexStage } from './status.js';
+import { isJcexGap, jcexStage } from './status.js';
 import { subStatusWords } from './wording.js';
 
 export const PROVIDER = 'JCEX';
@@ -351,7 +351,9 @@ function clockOf(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<str
 }
 
 function stageOf(code: string, description: string): { stage: Stage; source: string } | undefined {
-  const mapped = jcexStage(code || null, normalizeStatusWording(description));
+  const wording = normalizeStatusWording(description);
+  if (isJcexGap(code || null, wording)) return undefined;
+  const mapped = jcexStage(code || null, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(description, 'pending');
   return worded.source === 'none' ? undefined : { stage: worded.stage, source: worded.source };
@@ -433,6 +435,14 @@ function withoutMinuteCopies<T extends { row: Row; event: CarrierEvent }>(scans:
   });
 }
 
+/** A scan JCEX lists at a town and again at the country alone, on one wall clock in the same words: the row at the town stays. */
+function withoutCountryCopies<T extends { row: Row }>(scans: readonly T[]): T[] {
+  const key = ({ row }: T) => JSON.stringify([row.local, row.code, row.description, row.country]);
+  const alone = ({ row }: T) => row.location !== '' && row.location === row.country;
+  const placed = new Set(scans.filter((scan) => scan.row.location && !alone(scan)).map(key));
+  return scans.filter((scan) => !alone(scan) || !placed.has(key(scan)));
+}
+
 /** The stages that show the parcel has moved. */
 const MOVED = new Set<Stage>(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
 
@@ -495,8 +505,8 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   // twice, in its short words and again with its sentence after " -> ": the fuller line stays,
   // whatever code JCEX gave each line's words.
   const sorted = projected.filter((scan) => !ahead.includes(scan)).sort((a, b) => b.order - a.order || a.index - b.index);
-  const lines = withoutMinuteCopies(withoutShortenedScans(sorted.map((scan) => ({ ...scan.event, location: scan.row.location, scan })), ' -> ', { anyCode: true })
-    .map(({ scan }) => scan));
+  const lines = withoutCountryCopies(withoutMinuteCopies(withoutShortenedScans(sorted.map((scan) => ({ ...scan.event, location: scan.row.location, scan })), ' -> ', { anyCode: true })
+    .map(({ scan }) => scan)));
   const events = lines.map(({ event }) => event);
   // The rows written ahead are named, so that a provider's copies of them are not taken for scans.
   if (!events.length) {

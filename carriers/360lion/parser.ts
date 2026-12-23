@@ -152,7 +152,7 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
     // The wording the page shows, the last mile's own at destination, else 360Lion's English.
     const description = clean(item.oriDescription, 300) || clean(item.description, 300);
     if (!description) throw new SchemaError(PROVIDER, '360Lion returned a scan without a wording');
-    const stage = lionScan(code)?.stage ?? (typeof item.icon === 'string' ? lionRail(item.icon) : undefined);
+    const stage = lionScan(code, description)?.stage ?? (typeof item.icon === 'string' ? lionRail(item.icon) : undefined);
     const location = townPlace(placeOf(item.location, at.iso), item.location, description, destination, at.iso);
     // The list runs newest first, so an earlier row of the same instant is the later scan.
     return { at: at.timestamp, index: listed.length - index, event: {

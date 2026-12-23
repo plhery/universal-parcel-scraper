@@ -88,7 +88,8 @@
       "wording": "Customs clearance agent received the shipment in destnation country",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "note": "The agent taking the parcel to customs. After the clearance is complete it is the agent taking the parcel to hand it on, so it keeps the stage of the scan before it."
     },
     {
       "code": "1000",

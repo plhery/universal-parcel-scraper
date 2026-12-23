@@ -229,7 +229,7 @@ describe('360Lion guest adapter', () => {
 
   it('maps every recorded code and group to its stage, and leaves the stageless groups as gaps', () => {
     for (const entry of statuses.entries) {
-      const known = lionScan(entry.code) ?? lionGroup(entry.code)!;
+      const known = lionScan(entry.code, entry.wording) ?? lionGroup(entry.code)!;
       expect(known.en).toBe(entry.wording);
       expect(known.stage).toBe(entry.stage);
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase())).toBe(entry.stage);
@@ -252,6 +252,14 @@ describe('360Lion guest adapter', () => {
       scan({ occurDate: '2026-02-26 09:00:00', timeZone: '+8', location: 'CN', trackCode: 'IR01', icon: 'HUB', oriDescription: "pick up at shipper's warehouse" }),
       scan({ occurDate: '2026-02-25 12:00:00', timeZone: '+8', location: 'CN', trackCode: 'IR', oriDescription: 'shipment information received' })]; }).data, NUMBER);
     expect(origin.events!.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([['AF', 'in_transit', 'carrier_map'], ['IR01', 'accepted', 'carrier_map'], ['IR', 'registered', 'carrier_map']]);
+    // Customs has the parcel until its release or the last mile's pickup there, whatever the page's customs icon says;
+    // under the clearance's own code, J&T Express Brazil's notice and release are read by their words.
+    const customs = parseLion(changed(p => { p.groupCode = 'IN_TRANSIT'; p.trackItemList = ([
+      ['CD02', 'RECOGIDA EN ADUANA'], ['CD02', 'customs clearance completed'], ['CD01', 'A remessa foi desembaraçada pela aduana'],
+      ['CD01', 'in customs clearance'], ['CD01', 'Pacote pre alertado para o destino'],
+    ] as const).map(([trackCode, oriDescription], index) => scan({ occurDate: `2026-03-0${9 - index} 10:00:00`, trackCode, icon: 'CUSTOMS', oriDescription })); }).data, NUMBER);
+    expect(customs.events!.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'customs', 'in_transit']);
+    expect(customs.current_stage).toBe('in_transit');
     expect(lionRail('DISPATCH')).toBe('in_transit');
     expect(lionRail('dispatch')).toBeUndefined();
     expect(statusMap.stage(null, 'arrived at airport')).toBeUndefined();

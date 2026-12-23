@@ -41,7 +41,8 @@ Tracked through the lookup its tracking page makes.
   pick-up on the first scan, before anything moved the parcel, is its receipt in China and reads as
   the acceptance; any receipt read as an acceptance after the first scan that moved the parcel is
   a hub's, in transit. Rows seen under a code too broad for them, such as
-  Colissimo's failed visit under `Exception_Other`, are mapped one by one.
+  Colissimo's failed visit under `Exception_Other`, are mapped one by one. The ship's schedule
+  ("SCHEDULE DEPARTURE TIME", "SCHEDULE ARRIVAL TIME") is a plan and has no stage.
 - Rows come newest first, but JCEX puts its own milestone, such as that handover, on top. The
   rows are ordered by their clocks, and rows at one time keep the reply's order.
 - JCEX writes its own rows on Beijing's clock, under China's offset or the destination's. It
@@ -60,7 +61,8 @@ Tracked through the lookup its tracking page makes.
   once, in the first. A delivering partner's scan can also come in its short words and
   again with its sentence after " -> ", at one clock and place, each under the code JCEX gives
   its words: the fuller row stays. It lists the partner's scan again to the minute too, at the
-  place with or without its postcode or country: the row to the second stays.
+  place with or without its postcode or country: the row to the second stays. A scan listed at a town
+  and again at the country alone, at one clock in the same words, stays at the town.
 - Other rows are read on the clock their place keeps: its country's when the country has one,
   and in the United States its state's when the place names one, as USPS writes it or as JCEX
   writes the delivering partner's scans: the state and the country alone ("ST, US"), or the town,

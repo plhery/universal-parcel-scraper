@@ -1,3 +1,4 @@
+import type { CarrierEvent } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
@@ -23,6 +24,20 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
   }
   if (code === '1300' && /^delivered(?:[., ]|$)/.test(text)) return 'delivered';
   return undefined;
+}
+
+/**
+ * The clearance agent can record the parcel after customs has let it go: the agent taking it to hand it on, not a new
+ * clearance. Such a record, the scans given newest first, keeps the stage of the scan before it, with no source of its own.
+ */
+export function keepAgentAfterClearance(events: readonly CarrierEvent[]): void {
+  let cleared = false;
+  let before: CarrierEvent | undefined;
+  for (const event of [...events].reverse()) {
+    if (cleared && before?.stage && event.provider_code === '850') Object.assign(event, { stage: before.stage, stage_source: 'none' });
+    if (event.provider_code === '1000') cleared = true;
+    if (event.stage) before = event;
+  }
 }
 
 export const statusMap: CarrierStatusMap = {
