@@ -27,6 +27,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const CLOCK = /^(\d{1,2}):(\d{2}) ([ap]m)$/i;
 // The row the page puts first, without a day or a clock, once GlobalPost expects no more scans.
 const NO_FURTHER_UPDATES = /^No Further Tracking Updates Expected$/i;
+// A flag of GlobalPost's own that its tracker lists among the scans.
+const INTERNAL_ROW = /^suppress$/i;
 // The placeholder the page gives a scan without a place.
 const NO_PLACE = /^(?:not available|n\/a|-*)$/i;
 // A firewall's, CDN's or bot check's page in place of the tracker's, which can come back with HTTP 200.
@@ -178,6 +180,7 @@ function scans($: CheerioAPI, container: Cheerio<Element>): CarrierEvent[] {
   let day: string | null | undefined;
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let flagged = false;
   for (const node of nodes) {
     const row = $(node);
     if (row.hasClass('trackingEvents-timestamp-header')) {
@@ -194,6 +197,10 @@ function scans($: CheerioAPI, container: Cheerio<Element>): CarrierEvent[] {
     if (!day) throw new SchemaError(PROVIDER, 'GlobalPost returned a scan without its day');
     const local = `${day}T${clockOf(clock)}`;
     if (!description) throw new SchemaError(PROVIDER, 'GlobalPost returned a scan without wording');
+    if (INTERNAL_ROW.test(description)) {
+      flagged = true;
+      continue;
+    }
     const city = row.find('.city');
     if (city.length > 1) throw new SchemaError(PROVIDER, 'GlobalPost returned an invalid scan row');
     const location = placeOf(clean(city.text(), 120));
@@ -209,7 +216,7 @@ function scans($: CheerioAPI, container: Cheerio<Element>): CarrierEvent[] {
     });
   }
   // Day headings without scans are a changed page, not an empty history.
-  if (!events.length && nodes.length) throw new SchemaError(PROVIDER, 'GlobalPost returned days without scans');
+  if (!events.length && nodes.length && !flagged) throw new SchemaError(PROVIDER, 'GlobalPost returned days without scans');
   return events;
 }
 

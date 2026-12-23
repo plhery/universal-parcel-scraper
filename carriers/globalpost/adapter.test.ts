@@ -399,6 +399,13 @@ describe('GlobalPost adapter', () => {
     expect(unstaged.events![0]).not.toHaveProperty('stage');
   });
 
+  it('leaves out a row that is only GlobalPost\'s internal flag', () => {
+    const plain = parseGlobalpost(fixture('in-transit'), IN_TRANSIT);
+    const flagged = parseGlobalpost(changed('in-transit', /In Transit(\t+<\/div>\s*<div class="city">\s*SAMPLEVILLE)/, 'Suppress$1'), IN_TRANSIT);
+    expect(flagged.events).toEqual(plain.events!.slice(1));
+    expect(flagged).toMatchObject({ current_stage: 'in_transit', last_status_text: plain.events![1]!.description });
+  });
+
   it('binds the page to the whole number it echoes', () => {
     expect(() => parseGlobalpost(fixture('delivered'), UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'GlobalPost answered for another number' }));
