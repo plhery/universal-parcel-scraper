@@ -98,13 +98,18 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   return { key: JSON.stringify([clock, description, location]), event, ...(signatory ? { signatory } : {}) };
 }
 
+// JiaYou's row giving a parcel its courier's number, sixteen digits; another number there is one of JiaYou's own references.
+const ASSIGNED = /^New tracking number assigned:?\s*(\d{16})$/i;
+
 /**
  * The destination courier's number from the reply's last-mile field, which reads
- * "Updating" until the courier has given one, and that courier when the reply names
- * one the catalog knows whose rules fit the number. A USPS routing barcode gives its package identifier.
+ * "Updating" until the courier has given one, else from the newest row that assigns one,
+ * and that courier when the reply names one the catalog knows whose rules fit the number.
+ * A USPS routing barcode gives its package identifier.
  */
-function handoff(shipment: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
-  const compact = normalizeTrackingNumber(text(shipment, 'lastTrackNumber', 64)).toUpperCase();
+function handoff(shipment: Record<string, unknown>, events: readonly CarrierEvent[], number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const stated = normalizeTrackingNumber(text(shipment, 'lastTrackNumber', 64)).toUpperCase();
+  const compact = /\d/.test(stated) ? stated : events.map((event) => ASSIGNED.exec(event.description!)?.[1]).find(Boolean) ?? '';
   const reference = USPS_ROUTING_BARCODE.test(compact) ? uspsPackageIdentifier(compact) ?? '' : compact;
   if (!/^(?=.*\d)[A-Z0-9]{4,40}$/.test(reference) || reference === number) return {};
   const partner = carrierIdFromPartner(text(shipment, 'providerEnName', 80), text(shipment, 'providerUrl', 500));
@@ -168,7 +173,7 @@ export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   const facts = {
     ...(service ? { service_name: service } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
-    ...handoff(shipment, number),
+    ...handoff(shipment, events, number),
   };
   if (!events.length) {
     // A shipment without scans keeps the status the tracker gives it.

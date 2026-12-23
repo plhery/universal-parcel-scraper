@@ -25,7 +25,8 @@ International first for a `C` in the sixth place.
   table maps the label to a catalog carrier and that carrier's detection offers
   the whole number. Evri's own courier labels, a label the table lacks and the
   barcode repeated in Carrier Tracking name nobody. OSM Worldwide's line names
-  USPS, which delivers its parcels under the USPS barcode Carrier Tracking holds.
+  USPS, which delivers its parcels under the USPS barcode Carrier Tracking holds, and
+  Sese's line for Canada names Canada Post, under whose number its parcels go.
 - The tracker also finds a parcel by that partner number, but this adapter asks
   only by the Evri barcode. A partner's number belongs to the partner: Paack
   reads this tracker for the numbers it gives these parcels (see

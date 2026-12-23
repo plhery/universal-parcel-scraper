@@ -168,6 +168,14 @@ describe('Evri International delivery partners', () => {
     expect(parse(partner('Hermes HSI Courier', 'H1000000000000000003'), NUMBER))
       .toMatchObject({ delivery_carrier: 'hermes-de', delivery_tracking_number: 'H1000000000000000003' });
     expect(parse(partner('DHL NL', 'JVGL00000000000000000001'), NUMBER)).toMatchObject({ delivery_carrier: 'dhl-ecommerce-nl' });
+    // Labels of Spring's, Bring's and DHL's lines, of Exelot's, and of Sese's for Canada, whose parcels Canada Post delivers.
+    for (const [label, number, carrier] of [
+      ['Spring Clear Parcel', 'CI000000005NL', 'spring-gds'], ['Spring Clear Packet', 'CI000000005NL', 'spring-gds'],
+      ['Bring PUDO', '73999999999999985', 'bring-posten'], ['Sese CA', '7999999999999980', 'canada-post'],
+      ['DHL Kleinpaket', '00340434999999999993', 'dhl'], ['Exelot Expedite Lite PUDO', 'XLT999999980', 'exelot'],
+    ] as const) {
+      expect(parse(partner(label, number), NUMBER), label).toMatchObject({ delivery_carrier: carrier, delivery_tracking_number: number });
+    }
   });
 
   it('names nobody for an unmapped label, a number of another shape or the Evri barcode again', () => {
@@ -176,6 +184,7 @@ describe('Evri International delivery partners', () => {
       partner('Paack 48H', 'PK00000000000000001'),
       partner('GLS Italy', 'CI000000005NL'),
       partner('AnPost Direct', NUMBER),
+      partner('Sese CA', 'CI000000005NL'),
       partner('Paack 48H', NUMBER),
     ]) {
       const result = parse(value, NUMBER);
@@ -186,7 +195,8 @@ describe('Evri International delivery partners', () => {
 
   it('maps each label to an automatic catalog carrier with its own adapter', () => {
     for (const label of ['Paack 48H', 'Colis Prive', 'Hermes HSI Courier', 'GLS Italy', 'DHL Connect', 'Spring Tracked',
-      'Cross Border Connect SpeedX', 'Mondial Point Relais delivery PUDO', 'Smart Kargo - OSM Expedited']) {
+      'Cross Border Connect SpeedX', 'Mondial Point Relais delivery PUDO', 'Smart Kargo - OSM Expedited',
+      'Spring Clear Parcel', 'Spring Clear Packet', 'Bring PUDO', 'Sese CA', 'DHL Kleinpaket', 'Exelot Expedite Lite PUDO']) {
       const carrier = evriPartner(label);
       expect(carrier, label).toBeDefined();
       const definition = CARRIER_DEFINITIONS[carrier as keyof typeof CARRIER_DEFINITIONS];

@@ -12,6 +12,7 @@ const thhyClock = (row: HualeiRow): 'platform' | 'wall' => (LANDED.test(row.cont
 
 export const THHY: HualeiTenant = {
   carrier: 'thhy', provider: PROVIDER, origin: THHY_ORIGIN, stage: thhyStage, english: thhyEnglish, clock: thhyClock,
+  unlabelledPartners: ['speedx'],
 };
 
 export const normalizeThhyNumber = (raw: string): string => normalizeHualeiNumber(raw, PROVIDER);

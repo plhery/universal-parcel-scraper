@@ -46,6 +46,11 @@ function clock(raw: string, shown: string, labelled = true): Pick<CarrierEvent, 
   return { local_time: wall };
 }
 
+// A partner Landmark links no page for stands before its number, as "To Be Routed LTN…" does.
+const UNLINKED = /^(.*\S)\s+((?!LTN)(?=[A-Z]*\d)[A-Z0-9]{8,40})$/i;
+// Amazon Shipping's parcels are on the tracking site the catalog gives Amazon Logistics.
+const AMAZON_SITE = /^https:\/\/(?:[\w-]+\.)*amazon\.[a-z.]+\//i;
+
 export function parseLandmark(html: string, rawNumber: string): CarrierResult {
   const number = normalizeLandmarkNumber(rawNumber);
   const merchant = !LTN.test(number);
@@ -63,11 +68,14 @@ export function parseLandmark(html: string, rawNumber: string): CarrierResult {
     throw new NotFoundError('Landmark Global');
   }
   const canonical = identities.length === 1 ? clean(identities.next('div').text(), 64) : '';
-  // The partner's page link carries its number, or a form field does.
+  // The partner's page link carries its number, or a form field does; without either, it can follow the partner's name.
   const partner = $('.delivery-details-col h6').filter((_, node) => clean($(node).text()) === 'Delivery Partner').next('div');
   const links = partner.find('a.track');
   const inputs = partner.find('input[name="id"]');
-  const partnerNumber = partner.length !== 1 ? '' : clean(links.length === 1 ? links.text() : inputs.length === 1 ? inputs.val() : '', 64).toUpperCase();
+  const partnerText = clean(partner.clone().find('form,a.track').remove().end().text(), 100);
+  const unlinked = links.length || inputs.length ? null : UNLINKED.exec(partnerText);
+  const [partnerName, plainNumber] = unlinked && carrierIdFromPartner(unlinked[1]!) ? [unlinked[1]!, unlinked[2]!] : [partnerText, ''];
+  const partnerNumber = partner.length !== 1 ? '' : clean(links.length === 1 ? links.text() : inputs.length === 1 ? inputs.val() : plainNumber, 64).toUpperCase();
   // A merchant reference must be the parcel's order or package reference, or its delivery
   // partner's number; its LTN then names the parcel.
   const references = $('.shipment-details-col h6').filter((_, node) => ['Order Reference', 'Package Reference'].includes(clean($(node).text())))
@@ -112,8 +120,8 @@ export function parseLandmark(html: string, rawNumber: string): CarrierResult {
   const held = keepsLandmarkStage(latest.description ?? '') && latest.stage ? latest.stage as Stage : undefined;
   const current = returned ? { status: 'exception' as const, stage: 'returned' as const }
     : held ? { status: languageStageStatus(held), stage: held } : currentStatus(clean(firstCells.eq(0).text(), 500));
-  const partnerName = clean(partner.clone().find('form').remove().end().text(), 100);
-  const partnerCarrier = carrierIdFromPartner(partnerName, clean(partner.find('form').attr('action'), 500));
+  const partnerPage = clean(partner.find('form').attr('action'), 500);
+  const partnerCarrier = carrierIdFromPartner(partnerName, partnerPage) ?? (AMAZON_SITE.test(partnerPage) ? carrierIdFromPartner(partnerName) : undefined);
   // The ship-to place, the recipient's town and country: "Exampletown, DE".
   const shipTo = clean($('.shipping-details h6').filter((_, node) => clean($(node).text()) === 'Shipping To').first().next('p').text(), 200);
   const destination = /,\s*([A-Z]{2})$/.exec(shipTo)?.[1];

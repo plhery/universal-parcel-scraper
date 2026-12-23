@@ -292,6 +292,28 @@ describe('Landmark Global history', () => {
     expect(postal).toMatchObject({ delivery_tracking_number: 'AA000000005BE' }); expect(postal).not.toHaveProperty('delivery_carrier');
     const own = parseLandmark(page('Final Mile Carrier', 'https://www.example.eu/index.php', 'LTN00000001N1_1234567'), NUMBER);
     expect(own).not.toHaveProperty('delivery_tracking_number'); expect(own).not.toHaveProperty('delivery_carrier');
+    // bpost's name for its parcel service, on a link that names nobody by its path.
+    expect(parseLandmark(page('Bpack', 'https://track.bpost.cloud/btr/web/#/search?lang=en&itemCode=323299999999999999999980&postalCode=0000', '323299999999999999999980'), NUMBER))
+      .toMatchObject({ delivery_carrier: 'bpost', delivery_tracking_number: '323299999999999999999980' });
+  });
+  it('names Amazon Shipping on Amazon\'s site, and a partner whose number stands beside its name', () => {
+    const partner = (block: string) => {
+      const $ = load(fixture());
+      $('.delivery-details-col h6').first().next('div').html(block);
+      const result = parseLandmark($.html(), NUMBER);
+      return [result.delivery_carrier, result.delivery_tracking_number];
+    };
+    const link = '<a href="javascript:;" class="track"> UK3999999980 </a>';
+    const amazon = ['amazon-shipping', 'UK3999999980'];
+    expect(partner(`Amazon Shipping <form action="https://track.amazon.co.uk/tracking/UK3999999980">${link}</form>`)).toEqual(amazon);
+    expect(partner(`Amazon Shipping ${link}`)).toEqual(amazon);
+    expect(partner('Amazon Shipping UK3999999980')).toEqual(amazon);
+    // Another carrier's site still outweighs the name.
+    expect(partner(`Amazon Shipping <form action="https://www.canadapost.ca/track-reperage/en">${link}</form>`)).toEqual([undefined, 'UK3999999980']);
+    // A parcel not routed yet shows its own reference there, and an unknown name says nothing of the word after it.
+    for (const block of ['To Be Routed LTN00000001N1', 'To Be Routed', 'Example Partner UK3999999980', 'Australia Post']) {
+      expect(partner(block), block).toEqual([undefined, undefined]);
+    }
   });
   it('deduplicates repeated scans and excludes ambiguous delivery partner references', () => {
     const $ = load(fixture()); $('tbody').append($('tbody tr').first().clone());

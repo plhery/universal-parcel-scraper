@@ -195,6 +195,16 @@ describe('CJ Packet HTTP adapter', () => {
     expect(handoff((shipment) => { shipment.lastTrackNumber = IN_TRANSIT; })).toEqual([null, null]);
     expect(handoff((shipment) => { shipment.lastTrackNumber = 'S-0'; })).toEqual([null, null]);
     expect(handoff((shipment) => { shipment.lastTrackNumber = 'Updating'; })).toEqual([null, null]);
+    // Until the field has the number, the newest row that assigns one gives it, without a courier.
+    const assigned = (lastTrackNumber: string | null, ...numbers: string[]) => handoff((shipment) => {
+      Object.assign(shipment, { lastTrackNumber, providerEnName: null, providerUrl: null });
+      numbers.forEach((number, index) => { shipment.trackEvent[index]!.activity = `New tracking number assigned ${number}`; });
+    });
+    expect(assigned('Updating', '9999999999999991', '9999999999999992')).toEqual([null, '9999999999999991']);
+    expect(assigned(null, '9999999999999991')).toEqual([null, '9999999999999991']);
+    expect(assigned('SMP000000001', '9999999999999991')).toEqual([null, 'SMP000000001']);
+    // One of JiaYou's own references is no courier's.
+    expect(assigned('Updating', 'JY00XXX0T000000000')).toEqual([null, null]);
   });
 
   it('reads an unknown number as not found and a failed lookup as inconclusive', () => {

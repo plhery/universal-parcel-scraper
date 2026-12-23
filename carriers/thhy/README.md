@@ -34,11 +34,14 @@ is needed.
   [GZYL's](../gzyl/README.md) are, and are read on it. A partner line's landing (`International
   flight has arrived`) is the exception: it is at the destination's wall clock and keeps it, as on
   Beijing's the flight landed hours before its own take-off row.
+- A record can hold the delivery carrier's number as its transfer number with no channel named.
+  When SpeedX's own rule claims that number whole, the result names SpeedX with it.
 
 ## Limitations
 
-A reference stored without its dashes is not found. The rows after the forwarder's own scans
-cannot be checked against a post's tracker: the record names no post number.
+A reference stored without its dashes is not found. The custom track product's rows cannot be
+checked against a post's tracker: the only delivery carrier's number a record is known to hold is
+SpeedX's.
 
 ## Numbers
 

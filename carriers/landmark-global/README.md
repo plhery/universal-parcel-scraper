@@ -51,9 +51,11 @@ that a return received is at Landmark's facility, not yet with the sender. A sum
 "Returned" and links to the return's tracking makes the parcel returned, since its own history
 stops before the return. The return's reference is not read.
 
-The delivery partner's reference is its tracking link's text, kept when unambiguous. The
+The delivery partner's reference is its tracking link's text, kept when unambiguous. Without a
+link, it is the number written after the name of a partner the catalog knows. The
 partner's name names the carrier unless its link is on another carrier's site; when the name
-is not a catalog name, the link alone names it. A generic "Postal Carrier"
+is not a catalog name, the link alone names it. Amazon Shipping's link is on the site the catalog
+gives Amazon Logistics, and there the name decides. "Bpack" is bpost's parcel service. A generic "Postal Carrier"
 names none: its number is an international postal item that the destination's post
 delivers. The ship-to place, a town and a country, is the recipient's address. A delivery keeps
 its words, which say where the parcel was left. Order references, package references and

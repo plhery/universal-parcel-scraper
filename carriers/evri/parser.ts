@@ -13,7 +13,8 @@ export const PROVIDER = 'Evri International';
  * Evri International's names for the carriers that deliver its parcels, as its
  * Carrier field prints them, by lower-case label. A label names one catalog
  * network; one missing here gives no delivery partner. OSM Worldwide hands its
- * parcels to USPS, whose barcode Carrier Tracking holds.
+ * parcels to USPS, whose barcode Carrier Tracking holds, and Sese hands those for
+ * Canada to Canada Post, whose number it holds.
  */
 const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['smart kargo - osm expedited', 'usps'],
@@ -22,8 +23,14 @@ const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['hermes hsi courier', 'hermes-de'],
   ['gls italy', 'gls-it'],
   ['dhl connect', 'dhl'],
+  ['dhl kleinpaket', 'dhl'],
   ['dhl nl', 'dhl-ecommerce-nl'],
   ['spring tracked', 'spring-gds'],
+  ['spring clear parcel', 'spring-gds'],
+  ['spring clear packet', 'spring-gds'],
+  ['bring pudo', 'bring-posten'],
+  ['sese ca', 'canada-post'],
+  ['exelot expedite lite pudo', 'exelot'],
   ['cross border connect speedx', 'speedx'],
   ['mondial point relais delivery pudo', 'mondial-relay'],
 ]);

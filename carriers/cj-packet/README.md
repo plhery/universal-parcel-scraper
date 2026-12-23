@@ -48,6 +48,8 @@ Tracked through the lookup its tracking page makes.
 - The courier's number comes from the reply's last-mile field, which the page labels "Last Mile
   Delivery Tracking Number". The courier is handed over when the reply names one the catalog
   knows and its rules fit that number. A USPS routing barcode gives its package identifier.
+  While the field reads "Updating", the sixteen digits that JiaYou's row "New tracking number
+  assigned" gives stand in for it. That row names no courier.
 - The merchant, the order's numbers, the forwarder's number, the origin country and the
   courier company's own phone field are not kept.
 

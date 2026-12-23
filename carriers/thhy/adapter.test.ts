@@ -53,6 +53,14 @@ describe('Tianhui Hengyuan tracking adapter', () => {
     expect((error as { writtenAhead: string[] }).writtenAhead.slice(0, 2)).toEqual(['2026-03-07T20:48:57+08:00', '2026-03-05T16:30:57+08:00']);
   });
 
+  it('names SpeedX for its number in the transfer field, without a channel, and no carrier for another number there', () => {
+    const track = fixture('track') as [{ data: [Record<string, unknown>] }];
+    track[0].data[0].business_channeltransfercode = 'SPXPMD999999999999999980';
+    expect(parseThhyTrack(track, NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'speedx', delivery_tracking_number: 'SPXPMD999999999999999980' });
+    track[0].data[0].business_channeltransfercode = 'ZZTEST0000000009';
+    expect(parseThhyTrack(track, NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
+  });
+
   it('reads the sign-for the forwarder writes weeks after its clock as the delivery', () => {
     const track = fixture('track') as [{ data: [{ trackDetails: Record<string, string>[] }] }];
     const rows = track[0].data[0].trackDetails.filter((row) => row.track_kind !== 'CO_C_CR');

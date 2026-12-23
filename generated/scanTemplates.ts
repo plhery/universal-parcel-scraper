@@ -1268,7 +1268,6 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel created": ["label_created","en"],
       "ready for collection": ["ready_for_pickup","en"],
       "ready to collect!": ["ready_for_pickup","en"],
-      "we will collect it soon": ["awaiting_carrier_pickup","en"],
     },
   },
   "j-and-t-br": {
@@ -2108,6 +2107,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     patterns: {
       "【.+】customs clearance completed": ["import_customs_cleared","en"],
       "【.+】scanned for delivery": ["out_for_delivery","en"],
+    },
+  },
+  "speedpak": {
+    wordings: {
+      "ready for pickup": ["ready_for_pickup","en"],
     },
   },
   "speedx": {
@@ -3814,7 +3818,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "waiting for cargo pickup and customs clearance at the airport": ["in_customs","en"],
   "we have collected your parcel": ["picked_up","en"],
   "we have received information about your incoming item from the sender": ["shipment_info_received","en"],
-  "we will collect it soon": ["awaiting_carrier_pickup","en"],
   "wi – intermediate warehouse: package reception at intermediate warehouse": ["arrived_facility","en"],
   "wi – intermediate warehouse: processed": ["processing_at_facility","en"],
   "wi – warehouse intermedio: procesado": ["processing_at_facility","es"],
