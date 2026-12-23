@@ -124,5 +124,7 @@
   { "country": "CN", "carriers": ["spx-br"], "names": ["Shopee YW"], "town": "Yiwu", "latitude": 29.309, "longitude": 120.07, "source": "https://www.openstreetmap.org/relation/4483297" },
   { "country": "DK", "carriers": ["postnord"], "names": ["Internationalt Postcenter"], "town": "Kastrup", "site": "Internationalt Postcenter", "latitude": 55.624, "longitude": 12.674, "source": "https://www.tariffnumber.com/offices/DK007906" },
   { "country": "SE", "carriers": ["postnord"], "names": ["Härryda Paketterminal"], "town": "Härryda", "latitude": 57.691, "longitude": 12.311, "source": "https://www.openstreetmap.org/node/2235762107" },
-  { "country": "SE", "carriers": ["postnord"], "names": ["Arlanda Brevterminal"], "town": "Stockholm", "airport": "ARN" }
+  { "country": "SE", "carriers": ["postnord"], "names": ["Arlanda Brevterminal"], "town": "Stockholm", "airport": "ARN" },
+  { "country": "KZ", "carriers": ["kazpost"], "names": ["Казцик"], "town": "Kaztsik", "latitude": 43.381, "longitude": 76.856, "source": "https://www.openstreetmap.org/way/1119394579" },
+  { "country": "KZ", "carriers": ["kazpost"], "names": ["Шемонаиха"], "town": "Shemonaikha", "latitude": 50.627, "longitude": 81.909, "source": "https://www.openstreetmap.org/relation/10956368" }
 ]

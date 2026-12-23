@@ -29,8 +29,10 @@ Tracks Kazpost items through the tracking API its page on post.kz reads.
 - An item whose history holds no scan the page shows answers with its summary's status and code
   alone, marked `summary_only`.
 - The summary gives the weight in kilograms and the receiver's name (`receiver_name`), address with
-  its postcode (`receiver_address`) and country. A scan's place ends with its office's postcode. The
-  sender's details and the receiver's phone number are not read.
+  its postcode (`receiver_address`) and country. The sender's
+  details and the receiver's phone number are not read.
+- A scan's place is its office and the town, with the region or the city of a village, out of the office's
+  whole address; the pickup point keeps the street.
 - A scan's date and time are the office's wall clock, with no zone, so the clocks stay
   `local_time`.
 - Abroad, a scan names the foreign post, "VPS", as its office and town, so it has no place. Its

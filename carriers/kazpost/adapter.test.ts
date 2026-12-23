@@ -54,8 +54,8 @@ describe('Kazpost tracking adapter', () => {
 
   it('reads a courier delivery newest first with each office’s wall clock, with the receiver, without the page’s hidden paperwork or the sender', () => {
     const result = parseKazpost(...replies('delivered'), DELIVERED);
-    const exchange = 'Международный пункт обмена Примерск, Примерская область, город Примерск, улица Образцовая, дом 1, 000011';
-    const delivery = 'Отделение доставки Образцово, Город Образцово, проспект Тестовый, дом 3, 000011';
+    const exchange = 'Международный пункт обмена Примерск';
+    const delivery = 'Отделение доставки Образцово';
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Вручено', last_update: null, last_update_local: '2026-02-03T16:11:19', expected_delivery: null,
       weight_kg: 1.25, destination_country: 'KZ', receiver_name: 'Тестовый Получатель',
@@ -94,6 +94,19 @@ describe('Kazpost tracking adapter', () => {
     const moved = parseKazpost(summary, later(['DPAY', 'RDR']), PICKUP);
     expect(moved).toMatchObject({ status: 'delivered', last_status_text: 'Успешно вручено адресату' });
     expect(moved).not.toHaveProperty('pickup_point');
+  });
+
+  it('names an office with its town, and with the region or the city of a village', () => {
+    const [summary] = replies('in-transit');
+    const place = (name: string, city: string) =>
+      parseKazpost(summary, history(IN_TRANSIT, [{ date: '25.11.2026', activity: [scan('17:39:17', 'SND', name, city)] }]), IN_TRANSIT).events![0]!.location;
+    expect(place('Участок Темиртауского узла', 'Карагандинская Область, Город областного значения Темиртау, Микрорайон 90, дом 2'))
+      .toBe('Участок Темиртауского узла, Темиртау');
+    expect(place('Участок сортировки', 'Алматинская Область, Илийский Район, Казциковский Сельский округ, Село Казцик, улица Образцовая'))
+      .toBe('Участок сортировки, Казцик, Алматинская Область');
+    expect(place('СОПС с.Томарлы', 'Атырауская Область, Город областного значения Атырау, Село Томарлы, улица Образцовая'))
+      .toBe('СОПС с.Томарлы, Атырау');
+    expect(place('Партнёр', 'улица Образцовая, 4')).toBe('Партнёр, улица Образцовая, 4, 000011');
   });
 
   it('gives no place for the foreign post a scan abroad names, and dates that scan on the destination\'s clock once it says the item got there', () => {
@@ -165,7 +178,7 @@ describe('Kazpost tracking adapter', () => {
     const unknown = parseKazpost(summary, newer, IN_TRANSIT);
     expect(unknown).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'SAMPLE_NEW',
       last_update_local: '2026-02-09T08:00:00' });
-    expect(unknown.events![0]).toEqual({ local_time: '2026-02-09T08:00:00', location: 'Отделение Образцово, Город Образцово, улица Почтовая, дом 4, 000011',
+    expect(unknown.events![0]).toEqual({ local_time: '2026-02-09T08:00:00', location: 'Отделение Образцово',
       description: 'SAMPLE_NEW', provider_code: 'SAMPLE_NEW' });
     // A correction on one leg cancels that leg's scan; one without a leg cancels the latest on either.
     const legs = parseKazpost(summary, history(IN_TRANSIT, [{ date: '09.02.2026', activity: [

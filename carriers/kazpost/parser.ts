@@ -214,9 +214,33 @@ function shownScans(scans: readonly Scan[]): Scan[] {
   return kept.filter(scan => !isHiddenKazpostCode(scan.code));
 }
 
+// A town in an office's address, which runs from its region to its door: "Алматинская Область, Илийский Район,
+// Казциковский Сельский округ, Село Казцик, улица …", "Город областного значения Караганда", "г. Кокшетау".
+const TOWN = /^(?:город(?:\s+(?:областного|республиканского|районного)\s+значения)?|г\.|пос[её]лок|село|с\.|аул)\s*(\p{Lu}.*)$/iu;
+const CITY = /^г/i;
+const REGION = /^\p{L}+\s+область$/iu;
+
+// Words alone, to find a town in an office's name: "Темиртауского" does not name "Темиртау".
+const spaced = (text: string) => ` ${text.toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim()} `;
+
+/**
+ * An office as a scan's place: its name with its town, after a village the city it belongs to or its region, and no
+ * district, street or postcode. An address without a town it can read stays whole.
+ */
+function officePlace({ name, address }: Scan): string {
+  const parts = address.split(/,\s*/);
+  const at = parts.map((part) => TOWN.test(part)).lastIndexOf(true);
+  if (at < 0) return [name, address].filter(Boolean).join(', ');
+  const townOf = (part: string) => TOWN.exec(part)![1]!.trim();
+  const town = townOf(parts[at]!);
+  const city = parts.slice(0, at).find((part) => CITY.test(part) && TOWN.test(part));
+  const wider = CITY.test(parts[at]!) ? undefined : city ? townOf(city) : parts.find((part) => REGION.test(part));
+  return [name, ...[town, wider].filter((word) => word && !spaced(name).includes(spaced(word)))].filter(Boolean).join(', ');
+}
+
 function eventOf(scan: Scan): CarrierEvent {
   const stage = kazpostStage(scan.code);
-  const location = [scan.name, scan.address].filter(Boolean).join(', ');
+  const location = officePlace(scan);
   return {
     local_time: scan.local,
     ...(location ? { location } : {}),
