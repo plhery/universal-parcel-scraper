@@ -93,7 +93,10 @@ No account, cookie, fingerprint or issued token is used.
     none;
   - `portugal-ctt-tracking` says `Z`, as CTT's own tracker does (see CTT's README);
   - `4px-tracking` gives an instant 4PX made by reading the wall clock on China's:
-    `tkDate`. Read back on China's clock, it gives the wall clock.
+    `tkDate`. Read back on China's clock, it gives the wall clock;
+  - `th-post-tracking` says `+07:00` on another post's scan too, at `International (<country>)`,
+    whose digits are that post's clock ([Thailand Post](../../carriers/thailand-post/README.md)).
+    Its offset stands on every other scan.
 
   Their offset is dropped and the wall clock read like an offset-less one.
 - `imile-tracking` gives iMile's wall clocks with no offset and no location. iMile shows

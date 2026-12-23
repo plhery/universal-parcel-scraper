@@ -28,10 +28,10 @@ No key, session or browser is needed.
 - `createDate` is epoch milliseconds. Thai scans are instants and keep `+07:00`. Scans a
   foreign post relays by EDI (portal `99999`, outlet type 25, item flag `EDI`, office
   `International (<country>)`) hold that post's wall clock stored as if it were Bangkok
-  time: Japan Post's own record of an inbound item matched them on the clock, not the
-  instant. They stay in `local_time` without an offset, and a history that mixes both keeps
-  the service's order, newest first. The office of the scans at the inward office of exchange names
-  the country the item is sent to.
+  time: Japan Post's own record of an inbound item and Parcelforce's of an outbound one
+  matched them on the clock, not the instant. They stay in `local_time` without an offset,
+  and a history that mixes both keeps the service's order, newest first. The office of the
+  scans at the inward office of exchange names the country the item is sent to.
 - Stages come from the scan code, which follows the UPU EMSEVT events in the site's status
   table. A final delivery reads its delivery result: `S` is the addressee's delivery and `L`
   the sender receiving a returned item. The utility code takes its delivery result's
@@ -70,8 +70,6 @@ no page renders it. Enforcement would surface as a challenge, not as not-found.
   one.
 - Items other posts issued (other suffixes) are served by the same endpoint for their Thai
   leg, but detection does not route them here.
-- The foreign-clock rule comes from an inbound item's origin scans; a destination post's
-  scans of an outbound item carry the same markers and are read the same way.
 - No delivery estimate.
 
 ## Testing

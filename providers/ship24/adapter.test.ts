@@ -729,6 +729,21 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       .toBe('2026-08-07T06:15:00.000Z');
   });
 
+  it("reads another post's scan in Thailand Post's feed on that post's clock, under Thailand's offset", () => {
+    const scans: [string, string | undefined, string][] = [
+      ['2026-02-12T14:10:00+07:00', 'International (United Kingdom)', 'Arrival at inward office of exchange'],
+      ['2026-02-10T08:15:00+07:00', 'Air carrier', 'In transit'],
+      ['2026-02-09T21:05:32+07:00', 'SAMPLE TOWN', 'Departure From Outward OE']];
+    expect(feed('th-post-tracking', 'Thailand Post', scans, { origin_country_code: 'TH', destination_country_code: 'GB' }, 'ZZ123456785TH'))
+      .toEqual(['2026-02-12T14:10:00.000Z', '2026-02-10T01:15:00.000Z', '2026-02-09T14:05:32.000Z']);
+    // A country on several clocks keeps the wall clock.
+    const away = parseShip24Response({ data: { tracking_number: 'ZZ123456785TH', origin_country_code: 'TH', destination_country_code: 'US',
+      events: [{ timestamp: scans[0]![0], location: 'International (United States)', status: scans[0]![2],
+        courier: { crawler_code: 'th-post-tracking', translation: { name: 'Thailand Post' } } }] } }, 'ZZ123456785TH').events![0]!;
+    expect(away.local_time).toBe('2026-02-12T14:10:00');
+    expect(away.time).toBeUndefined();
+  });
+
   it("reads the postal union's rows in ELTA's two feeds on UTC+3 all year, wherever ELTA Courier's copy places them", () => {
     // Synthetic winter item to Germany, as ELTA's tracker and ELTA Courier's feed both give it.
     const elta = (crawler: string, name: string) => ({ crawler_code: crawler, translation: { name } });

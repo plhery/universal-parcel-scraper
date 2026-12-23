@@ -7,16 +7,15 @@ import { languageStageStatus, type ClassifiedWording } from '../../core/status/i
 import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { thailandPostForeignOffice } from './clock.js';
 import { ACTIVITY, COD_REMITTANCE, FINAL_DELIVERY, OUT_FOR_DELIVERY, thailandPostStage } from './status.js';
 
 export const PROVIDER = 'Thailand Post';
 const ZONE = 'Asia/Bangkok';
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
-// The arrival at the inward office of exchange and the departure from it, which a foreign post reports by its country:
-// "International (France)".
+// The arrival at the inward office of exchange and the departure from it, which a foreign post reports by its country.
 const INWARD = new Set(['18', '23']);
-const FOREIGN_POST = /^International \((.+)\)$/;
 // Codes whose detail says more than their label: the scan's offices, or the call to the recipient.
 const DETAILED = new Set(['3', '9', '15', '18', '23', '24', '25', '27', '31', '34', '35', '57']);
 // A refusal that asks for a verification, or for a registered API account.
@@ -190,8 +189,8 @@ export function parseThailandPostReply(text: string, requested: string): Carrier
     ? unique.find((row) => row.event.provider_code === FINAL_DELIVERY && row.mapped?.stage === 'delivered') : undefined;
   const delivered = delivery?.event.time;
   const receiver = unique.find((row) => row.addressee)?.addressee;
-  const inward = unique.find(({ event }) => INWARD.has(event.provider_code!) && FOREIGN_POST.test(event.location ?? ''));
-  const destination = inward ? countryCode(FOREIGN_POST.exec(inward.event.location!)![1]) : null;
+  const inward = unique.find(({ event }) => INWARD.has(event.provider_code!) && thailandPostForeignOffice(event.location));
+  const destination = inward ? countryCode(thailandPostForeignOffice(inward.event.location)!) : null;
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),

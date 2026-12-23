@@ -39,6 +39,7 @@ import { imileCountryClock } from '../../carriers/imile/clock.js';
 import { koreanLegZones } from '../../carriers/korea-post/clock.js';
 import { POSTNL_UTC_RECORD, postnlCustomsZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
+import { thailandPostForeignOffice } from '../../carriers/thailand-post/clock.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { keepsZone } from '../../places/zones.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -194,7 +195,9 @@ interface Journey {
  * - iMile's say none, on the recipient country's clock, which iMile's own
  *   tracker shows every scan on (carriers/imile/clock.ts);
  * - GLS Italy's say none, on Italy's clock, as GLS group's copies of the same
- *   scans state it and GLS Italy's own tracker reads it (carriers/gls-it).
+ *   scans state it and GLS Italy's own tracker reads it (carriers/gls-it);
+ * - Thailand Post's say +07:00 on another post's scan too, whose digits are that
+ *   post's clock: Parcelforce's own scan of an item says them in London.
  */
 interface Feed {
   /** Ship24's crawler code, which keeps one feed's scans together. */
@@ -214,8 +217,8 @@ interface Feed {
   home?: (location: string) => string | null;
   /** The last guess for a scan nothing else places: Ship24's own label, Pacific time, for GOFO's. */
   own?: string;
-  /** The feed's scans whose offset is real after all, by their wording and whether they name a place. */
-  stated?: (status: string, placed: boolean, timestamp: string) => boolean;
+  /** The feed's scans whose offset is real after all, by their wording, whether they name a place, and the place. */
+  stated?: (status: string, placed: boolean, timestamp: string, location: string) => boolean;
   /** A scan nothing places keeps its wall clock instead of borrowing a neighbour's or the courier's. */
   walls?: true;
   /** Of a feed that keeps its wall clocks, the scans that borrow their neighbour's all the same, by their wording. */
@@ -260,6 +263,9 @@ const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
   // Its UTC instants (below) are the epochs LM Parcel makes by reading each scan's wall clock on China's, abroad too
   // (carriers/lm-parcel): read back on China's clock, they give the wall clock.
   'lm-parcel-tracking': { shift: 'Asia/Shanghai' },
+  // Thailand Post's own scans are Bangkok's, as their +07:00 says; another post's, at "International (<country>)", are
+  // that post's wall clock under the same offset (carriers/thailand-post/clock.ts).
+  'th-post-tracking': { stated: (_status, _placed, _timestamp, location) => !thailandPostForeignOffice(location), walls: true },
 };
 
 /**
@@ -465,7 +471,8 @@ function parcelNumbers(data: Record<string, unknown>, number: string): Set<strin
 /** A relabelling feed's timestamp as the scan's wall clock; any other is left as Ship24 sent it. */
 function feedClock(timestamp: unknown, feed: Feed | null, scan: Record<string, unknown>): unknown {
   if (!feed || feed.keepsOffsets || typeof timestamp !== 'string' || !EXPLICIT_OFFSET_PATTERN.test(timestamp)) return timestamp;
-  if (feed.stated && typeof scan.status === 'string' && feed.stated(scan.status, Boolean(place(scan.location)), timestamp)) return timestamp;
+  if (feed.stated && typeof scan.status === 'string' && feed.stated(scan.status, Boolean(place(scan.location)), timestamp,
+    typeof scan.location === 'string' ? scan.location : '')) return timestamp;
   if (!feed.shift) return timestamp.replace(EXPLICIT_OFFSET_PATTERN, '');
   const shifted = DateTime.fromISO(timestamp, { setZone: true }).setZone(feed.shift);
   return shifted.isValid ? shifted.toISO({ includeOffset: false, suppressMilliseconds: true }) : timestamp;
