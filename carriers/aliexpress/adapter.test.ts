@@ -7,7 +7,8 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult, type CarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { adapter, CAINIAO_READS_PER_MINUTE, CainiaoTracker, fetchCainiao, parseCainiaoTrackingResponse, SLIDER_PAUSE_MS } from './adapter.js';
+import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
+import { adapter, CAINIAO_READS, CAINIAO_WINDOW_MS, CainiaoTracker, fetchCainiao, parseCainiaoTrackingResponse, SLIDER_PAUSE_MS } from './adapter.js';
 import { CAINIAO_ACTION_STATUS, CAINIAO_NOTICE_ACTIONS, CAINIAO_STATUS, cainiaoActionStage, cainiaoStageByStatus, statusMap } from './status.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { locatePlace } from '../../places/index.js';
@@ -194,53 +195,93 @@ describe('Cainiao wrong-number handling', () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
-  it('sends at most six reads a minute through one transport, and waits for a turn the lookup has time for', async () => {
+  it('sends at most six reads in seventy seconds through one transport, and waits for a turn the lookup has time for', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     try {
       vi.setSystemTime(Date.parse('2026-01-05T08:00:00Z'));
       const pending = () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] });
       const fetcher = vi.fn<typeof fetch>(async () => pending());
       const tracker = new CainiaoTracker({ fetcher });
-      for (let read = 0; read < CAINIAO_READS_PER_MINUTE; read += 1) {
+      for (let read = 0; read < CAINIAO_READS; read += 1) {
         vi.advanceTimersByTime(1_000);
         await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
       }
-      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS_PER_MINUTE);
-      // The seventh turn comes once the first read is a minute old, longer than the lookup's ten seconds.
+      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS);
+      // The seventh turn comes once the first read has left the window, which is longer than the lookup's ten seconds.
       vi.advanceTimersByTime(4_000);
       await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({
-        name: 'RateLimitedError', kind: 'rate_limited', reason: 'self_paced', provider: 'Cainiao', retryAfterMs: 51_000,
+        name: 'RateLimitedError', kind: 'rate_limited', reason: 'self_paced', provider: 'Cainiao', retryAfterMs: 61_000,
       });
-      // Every tracker on the transport shares the minute, as iMile's reads of Cainiao's leg do.
+      // Every tracker on the transport shares the window, as iMile's reads of Cainiao's leg do.
       await expect(new CainiaoTracker({ fetcher }).detail(CAINIAO_WRONG_NUMBER, { budgetMs: 30_000 })).rejects.toMatchObject({ reason: 'self_paced' });
-      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS_PER_MINUTE);
+      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS);
       // Five seconds before the turn, the lookup waits for it and reads.
-      vi.advanceTimersByTime(46_000);
+      vi.advanceTimersByTime(56_000);
       const waited = tracker.fetch(CAINIAO_WRONG_NUMBER);
       await vi.advanceTimersByTimeAsync(4_999);
-      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS_PER_MINUTE);
+      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS);
       await vi.advanceTimersByTimeAsync(1);
       await expect(waited).resolves.toMatchObject({ status: 'pending' });
-      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS_PER_MINUTE + 1);
+      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS + 1);
       // A lookup cancelled while it waits sends nothing and keeps the pacing as its answer.
       const controller = new AbortController();
       const cancelled = tracker.fetch(CAINIAO_WRONG_NUMBER, { signal: controller.signal });
       await vi.advanceTimersByTimeAsync(400);
       controller.abort();
       await expect(cancelled).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 600 });
-      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS_PER_MINUTE + 1);
+      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS + 1);
       // A slider met while a lookup waits for its turn ends its wait: it sends nothing.
       await vi.advanceTimersByTimeAsync(600);
       fetcher.mockImplementation(async () => sliderResponse());
       const turns = Promise.allSettled([tracker.fetch(CAINIAO_WRONG_NUMBER), tracker.fetch(CAINIAO_WRONG_NUMBER)]);
       await vi.advanceTimersByTimeAsync(3_000);
       expect(await turns).toMatchObject([{ reason: { kind: 'challenge' } }, { reason: { kind: 'rate_limited', reason: 'self_paced' } }]);
-      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS_PER_MINUTE + 2);
+      expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS + 2);
       // Another transport is paced on its own.
       const other = vi.fn<typeof fetch>(async () => pending());
       await expect(new CainiaoTracker({ fetcher: other }).fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('takes up the reads and the slider pause of the process before it, when the host keeps holds', async () => {
+    let now = Date.parse('2026-01-05T08:00:00Z');
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const pending = () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] });
+    const saved = new Map<string, AdapterHold>();
+    const store = { load: async () => [...saved.values()], save: async (hold: AdapterHold) => { saved.set(hold.key, structuredClone(hold)); } };
+    try {
+      await keepAdapterHolds(store);
+      const before = new CainiaoTracker({ fetcher: async () => pending() });
+      for (let read = 0; read < CAINIAO_READS; read += 1) {
+        now += 1_000;
+        await before.fetch(CAINIAO_WRONG_NUMBER);
+      }
+      expect([...saved.values()]).toEqual([{ key: 'cainiao-pace/global.cainiao.com', until: now + CAINIAO_WINDOW_MS,
+        value: { pause: 0, sent: [5, 4, 3, 2, 1, 0].map((ago) => now - ago * 1_000) } }]);
+      // Another transport stands for the next process: a read of its own went out before the saved ones were loaded.
+      const fetcher = vi.fn<typeof fetch>(async () => pending());
+      const after = new CainiaoTracker({ fetcher });
+      const last = [...saved.values()];
+      now += 1_000;
+      await after.fetch(CAINIAO_WRONG_NUMBER);
+      await keepAdapterHolds({ ...store, load: async () => last });
+      await expect(after.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ reason: 'self_paced', retryAfterMs: CAINIAO_WINDOW_MS - 5_000 });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      now += CAINIAO_WINDOW_MS;
+      fetcher.mockImplementation(async () => sliderResponse());
+      await expect(after.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+      now += 60_000;
+      await keepAdapterHolds(store);
+      const third = vi.fn<typeof fetch>(async () => pending());
+      await expect(new CainiaoTracker({ fetcher: third }).fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({
+        reason: 'self_paced', retryAfterMs: SLIDER_PAUSE_MS - 60_000 });
+      expect(third).not.toHaveBeenCalled();
+      now += SLIDER_PAUSE_MS - 60_000;
+      await expect(new CainiaoTracker({ fetcher: third }).fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
+    } finally {
+      resetAdapterHolds();
     }
   });
 

@@ -30,6 +30,7 @@ import { validTrackingNumber } from '../../core/detection/valid.js';
 import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
+import { HoldKind } from '../../core/runner/holds.js';
 import { paused } from '../../core/runner/pause.js';
 import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -509,24 +510,42 @@ function redirected(status: number, location: string | null, url: string): Error
 export const SLIDER_PAUSE_MS = 15 * 60_000;
 
 /**
- * How many reads one transport sends a host in any minute. Cainiao serves its slider once about ten
- * reads from an address fall in one minute. A read past the cap waits for its turn when the lookup's
- * time allows; otherwise it fails as our own pacing, with the wait, and sends nothing.
+ * How many reads one transport sends a host in any `CAINIAO_WINDOW_MS`. The seventh read an address sends
+ * within a minute can bring Cainiao's slider, for an hour. The window is ten seconds longer than that minute:
+ * a seventh read goes out as the first leaves the window, and still reaches Cainiao over a minute after it. A
+ * read past the cap waits for its turn when the lookup's time allows; otherwise it fails as our own pacing,
+ * with the wait, and sends nothing.
  */
-export const CAINIAO_READS_PER_MINUTE = 6;
-const MINUTE_MS = 60_000;
+export const CAINIAO_READS = 6;
+export const CAINIAO_WINDOW_MS = 70_000;
 /** The time a read that waited for its turn keeps for the read itself. */
 const READ_RESERVE_MS = 3_000;
 
 /**
  * One transport's pacing with one of Cainiao's hosts: until when it sends no read after a slider
- * page, and when it sent, or will send, its reads of the last minute, oldest first. Cainiao judges
+ * page, and when it sent, or will send, its reads of the last window, oldest first. Cainiao judges
  * an address on each host, so every tracker in the process that sends through the same fetcher
- * shares this: recognition, and iMile's reads of Cainiao's leg. A restart forgets it.
+ * shares this: recognition, and iMile's reads of Cainiao's leg. A restart forgets it unless the host
+ * keeps adapters' holds (`keepAdapterHolds`): Cainiao counts the reads from before a restart with those after it.
  */
-interface CainiaoPace { until: number; sent: number[] }
+interface CainiaoPace { until: number; sent: number[]; left?: CainiaoPace }
 const paces = new WeakMap<object, Map<string, CainiaoPace>>();
 const GLOBAL_FETCH = {};
+/** Each host's pacing as the process before this one left it, for every transport. */
+const leftPaces = new Map<string, CainiaoPace>();
+const paceHolds = new HoldKind('cainiao-pace', (host, until, value) => {
+  const { pause, sent } = value as { pause: unknown; sent: unknown };
+  const now = Date.now();
+  leftPaces.set(host, {
+    until: typeof pause === 'number' ? Math.min(pause, until, now + SLIDER_PAUSE_MS) : 0,
+    sent: Array.isArray(sent) ? sent.filter((at): at is number => typeof at === 'number' && at > now - CAINIAO_WINDOW_MS && at <= now).slice(-CAINIAO_READS) : [],
+  });
+});
+
+/** Saves the pacing for the process after this one, until the pause and the window have both passed. */
+function keepPace(host: string, pace: CainiaoPace): void {
+  paceHolds.save(host, Math.max(pace.until, (pace.sent.at(-1) ?? 0) + CAINIAO_WINDOW_MS), { pause: pace.until, sent: [...pace.sent] });
+}
 
 function cainiaoPace(fetcher: typeof fetch | undefined, host: string): CainiaoPace {
   const key = transportOf(fetcher) ?? GLOBAL_FETCH;
@@ -534,13 +553,19 @@ function cainiaoPace(fetcher: typeof fetch | undefined, host: string): CainiaoPa
   if (!hosts) paces.set(key, hosts = new Map<string, CainiaoPace>());
   let pace = hosts.get(host);
   if (!pace) hosts.set(host, pace = { until: 0, sent: [] });
+  const left = leftPaces.get(host);
+  if (left && pace.left !== left) {
+    pace.left = left;
+    pace.until = Math.max(pace.until, left.until);
+    pace.sent = [...left.sent, ...pace.sent].sort((a, b) => a - b);
+  }
   return pace;
 }
 
-/** When the next read may go out: now, or once the oldest of the minute's last reads leaves the minute. */
+/** When the next read may go out: now, or once the oldest of the window's last reads leaves the window. */
 function nextTurn(pace: CainiaoPace, now: number): number {
-  while (pace.sent.length && pace.sent[0]! <= now - MINUTE_MS) pace.sent.shift();
-  return pace.sent.length < CAINIAO_READS_PER_MINUTE ? now : pace.sent[pace.sent.length - CAINIAO_READS_PER_MINUTE]! + MINUTE_MS;
+  while (pace.sent.length && pace.sent[0]! <= now - CAINIAO_WINDOW_MS) pace.sent.shift();
+  return pace.sent.length < CAINIAO_READS ? now : pace.sent[pace.sent.length - CAINIAO_READS]! + CAINIAO_WINDOW_MS;
 }
 
 /** During a pause a read is refused as our own pacing, with the wait, and sends nothing. */
@@ -550,8 +575,8 @@ function sliderPause(pace: CainiaoPace): RateLimitedError | undefined {
     { reason: 'self_paced' }) : undefined;
 }
 
-function minuteCap(waitMs: number): RateLimitedError {
-  return new RateLimitedError(PROVIDER, waitMs, 'Cainiao was read as often as a minute allows; no read until a turn frees up',
+function windowFull(waitMs: number): RateLimitedError {
+  return new RateLimitedError(PROVIDER, waitMs, 'Cainiao was read as often as its window allows; no read until a turn frees up',
     { reason: 'self_paced' });
 }
 
@@ -611,16 +636,18 @@ export class CainiaoTracker {
 
   /** One read within its host's pace: its JSON. */
   private async ask(url: string, referer: string, budget: LookupBudget): Promise<unknown> {
-    const pace = cainiaoPace(this.fetcher, new URL(url).host);
+    const { host } = new URL(url);
+    const pace = cainiaoPace(this.fetcher, host);
     const pause = sliderPause(pace);
     if (pause) throw pause;
     const now = Date.now();
     const turn = nextTurn(pace, now);
-    if (turn > now && turn - now > budget.remainingMs() - READ_RESERVE_MS) throw minuteCap(turn - now);
+    if (turn > now && turn - now > budget.remainingMs() - READ_RESERVE_MS) throw windowFull(turn - now);
     pace.sent.push(turn);
+    keepPace(host, pace);
     if (turn > now) {
       // A wait the lookup's end cuts short leaves the pacing as the answer; the turn stays taken.
-      if (!await paused(turn - now, budget.signal)) throw minuteCap(Math.max(1, turn - Date.now()));
+      if (!await paused(turn - now, budget.signal)) throw windowFull(Math.max(1, turn - Date.now()));
       const since = sliderPause(pace);
       if (since) throw since;
     }
@@ -633,6 +660,7 @@ export class CainiaoTracker {
     if (REDIRECTS.includes(response.status)) throw redirected(response.status, response.headers.get('location'), url);
     if (sliderPage(decodeText(bytes))) {
       pace.until = Math.max(pace.until, Date.now() + SLIDER_PAUSE_MS);
+      keepPace(host, pace);
       throw new ChallengeError(PROVIDER);
     }
     return parseJsonBytes(bytes, UPSTREAM);

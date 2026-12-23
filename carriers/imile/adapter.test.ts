@@ -999,7 +999,7 @@ describe('Cainiao’s leg in front of iMile’s history', () => {
       const transport = () => site(FIRST, { [DELIVERED]: fixture('delivered') }, { cainiao });
       await new ImileTracker({ fetcher: transport(), signing: FIRST.signing, now: () => now }).fetch(DELIVERED);
       // The host's store gets the number's tag, never the number.
-      expect(saved).toEqual([{ key: `imile-cainiao-unknown/${serviceTag(DELIVERED)}`, until: now + CAINIAO_UNKNOWN_MS }]);
+      expect(saved.filter(({ key }) => !key.startsWith('cainiao-pace/'))).toEqual([{ key: `imile-cainiao-unknown/${serviceTag(DELIVERED)}`, until: now + CAINIAO_UNKNOWN_MS }]);
       expect(JSON.stringify(saved)).not.toContain(DELIVERED);
       // A process that starts within the day leaves the number unasked on any transport, until the day is over.
       await keepAdapterHolds({ load: async () => saved, save: async () => undefined });

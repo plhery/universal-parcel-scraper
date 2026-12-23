@@ -243,16 +243,18 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 ## Limitations
 
 - Undocumented, keyless endpoint. Failures surface as sync errors; nothing retries them.
-- Cainiao sometimes answers with Alibaba's slider page instead of the JSON, in spells of up to an
-  hour, for an address whose reads come fast (about ten in one minute) and sometimes for one whose
-  reads are spread out. The adapter does not solve it: the read is a `challenge`, and for the next
+- Cainiao sometimes answers with Alibaba's slider page instead of the JSON, for about an hour. Most
+  of these spells begin with the seventh read an address sends within a minute, a few with reads
+  that are spread out, and reads met by the slider do not lengthen one. The adapter does not solve it: the read is a `challenge`, and for the next
   fifteen minutes a read fails as `rate_limited` with the reason `self_paced` and the wait, without
   a request. The first read after them starts another pause when it meets the slider too. A consumer
   should ask its universal providers meanwhile, as one spell can follow another.
-- A transport sends a host at most six reads in any minute: a read past that waits for its turn when
-  the lookup has the time, and otherwise fails as `self_paced` too. The pauses and the cap hold for
-  every tracker sending through the same fetcher, recognition and iMile's reads of Cainiao's leg
-  included, and a restart forgets them. The catalog asks for a refresh at most every half hour, and
+- A transport sends a host at most six reads in any seventy seconds, so that a seventh sent as the
+  first leaves the window reaches Cainiao over a minute after it. A read past that waits for its turn
+  when the lookup has the time, and otherwise fails as `self_paced` too. The pauses and the cap hold
+  for every tracker sending through the same fetcher, recognition and iMile's reads of Cainiao's leg
+  included. A host that keeps adapters' holds (`keepAdapterHolds`) keeps them across restarts, for
+  every transport. The catalog asks for a refresh at most every half hour, and
   an hour after a failed one, out for delivery included.
 - Cainiao also answers some reads with a redirect, in spells of a few minutes that end on their own
   however few reads go out. Such a read starts no pause: one would hold back more reads that load
