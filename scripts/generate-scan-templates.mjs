@@ -14,12 +14,23 @@
  * with any other carrier: those are the shared wordings. A wording whose entries disagree, on the template,
  * its language or the stage, stays with the carriers that name one, unless two name the same template and
  * nine carriers in ten give its stage. So does a single word only one carrier's entry templates.
+ *
+ * Results show a wording without what plainWords takes out of it, such as the sentence that announces a link, so a wording
+ * is keyed as the carrier gives it and as results show it.
  * `--check` fails when the committed file is stale.
  */
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { respelled } from '../core/status/spelling.ts';
+
+// The sources import each other as the build names them, ".js".
+registerHooks({
+  resolve: (specifier, context, next) => next(context.parentURL?.endsWith('.ts') && /^\..*\.js$/.test(specifier)
+    ? specifier.replace(/\.js$/, '.ts') : specifier, context),
+});
+const { plainWords } = await import('../core/result/plainWords.ts');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputPath = path.join(root, 'generated', 'scanTemplates.ts');
@@ -33,6 +44,12 @@ const patternOf = (wording) => normalize(wording).split(placeholder)
   .map((part) => part.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')).join('.+');
 /** The same as `sharedWording` in core/status/templates.ts. */
 const shared = (wording) => normalize(wording).replace(/[\s.!。]+$/u, '');
+
+/** A wording as the carrier gives it, then as results show it where that differs. */
+const given = (wording) => {
+  const shown = plainWords(wording);
+  return normalize(shown) === normalize(wording) ? [wording] : [wording, shown];
+};
 
 /** A word alone, such as "Departure", which can be a flight's with one carrier and a truck's with another. */
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
@@ -73,14 +90,15 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   entries.forEach((entry, at) => {
     for (const [wording, language] of [[entry.wording, entry.language], [entry.english, 'en']]) {
       if (!wording || placeholder.test(wording)) continue;
-      const key = shared(wording);
-      const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };
-      if (entry.template) {
-        use.keys.add(JSON.stringify([entry.template, language]));
-        use.named.add(folder);
+      for (const key of new Set(given(wording).map(shared))) {
+        const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };
+        if (entry.template) {
+          use.keys.add(JSON.stringify([entry.template, language]));
+          use.named.add(folder);
+        }
+        if (entry.stage) use.stages.add(`${entry.stage} ${folder}`);
+        wordingUse.set(key, use);
       }
-      if (entry.stage) use.stages.add(`${entry.stage} ${folder}`);
-      wordingUse.set(key, use);
     }
     if (entry.template === undefined) return;
     const template = templates[entry.template];
@@ -98,11 +116,11 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
         && (other.template !== entry.template || other.language !== entry.language));
       if (ownCode) add(codes, String(entry.code), key, at);
       const said = entry.wording.split(placeholder).join('').replace(/[^\p{L}]/gu, '');
-      if (said.length > 5) add(patterns, patternOf(entry.wording), key, at);
+      if (said.length > 5) for (const wording of given(entry.wording)) add(patterns, patternOf(wording), key, at);
       else if (!ownCode) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
     } else {
-      add(wordings, normalize(entry.wording), key, at);
-      if (entry.english) add(wordings, normalize(entry.english), [entry.template, 'en'], at);
+      for (const wording of given(entry.wording)) add(wordings, normalize(wording), key, at);
+      if (entry.english) for (const wording of given(entry.english)) add(wordings, normalize(wording), [entry.template, 'en'], at);
     }
   });
   if (codes.size || wordings.size || patterns.size) {
@@ -113,13 +131,13 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     };
   }
 }
-const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: given }]) => {
+const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: stated }]) => {
   if (!wording || keys.size !== 1 || (named.size < 2 && oneWord.test(wording))) return [];
   const [template, language] = JSON.parse([...keys][0]);
   // A carrier that also gives the wording another stage by a code of its own, as on the way back, still agrees.
-  const agree = new Set([...given].filter((stage) => says(templates[template], stage.split(' ')[0])).map((stage) => stage.split(' ')[1]));
-  const agreeing = [...given].filter((stage) => agree.has(stage.split(' ')[1])).length;
-  const settled = agreeing === given.size || (named.size > 1 && agreeing >= given.size * 0.9);
+  const agree = new Set([...stated].filter((stage) => says(templates[template], stage.split(' ')[0])).map((stage) => stage.split(' ')[1]));
+  const agreeing = [...stated].filter((stage) => agree.has(stage.split(' ')[1])).length;
+  const settled = agreeing === stated.size || (named.size > 1 && agreeing >= stated.size * 0.9);
   return settled ? [[wording, [template, language]]] : [];
 }).sort(([a], [b]) => a.localeCompare(b));
 
