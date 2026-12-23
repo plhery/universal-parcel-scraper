@@ -134,7 +134,7 @@ test('finds the tracking field by its placeholder before and after it took order
   assert.match('Digite o rastreio ou n° do pedido',JT_FIELD);
   assert.doesNotMatch('Insira nº do conhecimento, chave da fatura ou nº do pedido, separados por vírgulas/ponto e vírgula, máx. 30. Sem consultas mistas.',JT_FIELD);
 });
-function browserHarness({staleAt=Infinity,cancelAt=Infinity,opening=[],replies,lateContext=false}={}){
+function browserHarness({staleAt=Infinity,cancelAt=Infinity,opening=[],replies,lateContext=false,verified=false,silent=false}={}){
   const controller=new AbortController(),frame={},listeners=new Map();
   let moves=0,ups=0,closed=0,guardCalls=0,reads=0,replacement=0,routeHandler;
   const plan={ok:true,distance:80,start:{x:10,y:100},remaining:200};
@@ -149,6 +149,10 @@ function browserHarness({staleAt=Infinity,cancelAt=Infinity,opening=[],replies,l
       return 'synthetic browser';
     },mouse:{move:async()=>{moves++;},down:async()=>{},up:async()=>{
       ups++;
+      if(verified)listeners.get('response')({url:()=>'https://ca.turing.captcha.qcloud.com/cap_union_new_verify',status:()=>200,
+        request:()=>({url:()=>'https://ca.turing.captcha.qcloud.com/cap_union_new_verify',method:()=>'POST'}),
+        body:async()=>Buffer.from(JSON.stringify({errorCode:'0',ticket:'synthetic'}))});
+      if(silent)await routeHandler({request:()=>request,continue:async()=>{},abort:async()=>assert.fail('valid request aborted')});
       for(const reply of replies??[{status:200,body:{code:1,succ:true,data:[]}}]){
         await routeHandler({request:()=>request,continue:async()=>{},abort:async()=>assert.fail('valid request aborted')});
         listeners.get('response')({url:()=>API,request:()=>request,status:()=>reply.status,
@@ -201,4 +205,22 @@ test('an invalid JSON tracking body stays a schema marker instead of empty histo
   const h=browserHarness({replies:[{status:200,raw:'not JSON'}]});
   const proof=await runJtGuest({handle:h.handle,number:TEST_NUMBER,maxTimeout:8000});
   assert.equal(proof.capturedResponses[0].error,'invalid-json');
+});
+test('a reply that holds the history ends the lookup, and an empty one leaves room for the page\'s own retry',async()=>{
+  const took=async data=>{
+    const h=browserHarness({replies:[{status:200,body:{code:1,succ:true,data}}]});
+    const proof=await runJtGuest({handle:h.handle,number:TEST_NUMBER,maxTimeout:8000});
+    assert.equal(proof.capturedResponses.length,1);return proof.durationMs;
+  };
+  const empty=await took([]);
+  const history=await took([{keyword:TEST_NUMBER,details:[{code:1,scanTime:'2026-08-20 10:30:00'}]}]);
+  assert.ok(empty-history>200,`${empty} ms empty, ${history} ms with history`);
+});
+test('a page that stops after its accepted puzzle, or whose request is never answered, ends before the budget does',async()=>{
+  for(const [options,reason]of [[{},'request_missing'],[{silent:true},'reply_missing']]){
+    const h=browserHarness({verified:true,replies:[],...options});
+    const proof=await runJtGuest({handle:h.handle,number:TEST_NUMBER,maxTimeout:20000,asksWithin:200,answersWithin:200});
+    assert.equal(proof.abstention,reason);assert.equal(proof.failure,undefined);
+    assert.ok(proof.durationMs<4000);assert.equal(h.state().closed,1);
+  }
 });

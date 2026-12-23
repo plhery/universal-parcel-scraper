@@ -265,6 +265,22 @@ test('a browser whose slider answers are all refused is replaced, unless FedEx k
   assert.deepEqual(escalated.asked, []); assert.equal('browser' in escalated.event, false);
 });
 
+test('opens the connections the page will need, holds its whole bundle, and ends its wait with the reply', async () => {
+  const f = fixture(), hosts = [];
+  f.page.goto = async () => {
+    f.handlers.response(response(challenge));
+    setTimeout(() => f.handlers.response?.(response()), 30);
+    return { status: () => 200 };
+  };
+  f.page.evaluate = async (fn, input) => { if (fn.name === 'openConnections') hosts.push(...input.map(([href]) => href)); return null; };
+  const started = Date.now();
+  const result = await runZtoBrowser({ ...f.options, maxTimeout: 5000 });
+  assert.equal(result.capturedResponses.length, 2);
+  assert.ok(Date.now() - started < 190);
+  assert.ok(hosts.includes(new URL(api).origin));
+  assert.ok(hosts.every(href => new URL(href).origin === href));
+});
+
 test('does not drag coordinates from a replaced slider or after cancellation', async () => {
   for (const cancelled of [false, true]) {
     const f = fixture(), controller = new AbortController();
@@ -277,7 +293,7 @@ test('does not drag coordinates from a replaced slider or after cancellation', a
         if (cancelled) controller.abort();
         return { score: 0.9, distance: 100, start: { x: 0, y: 0 } };
       }
-      drags++;
+      if (fn.name !== 'openConnections') drags++;
     };
     await runZtoBrowser({ ...f.options, maxTimeout: 1800, signal: controller.signal });
     assert.equal(drags, 0);

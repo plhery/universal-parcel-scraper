@@ -375,6 +375,8 @@ worker ends with its request and retains no images. A puzzle the helper cannot r
 swapped for another through Dingxiang's refresh control, at most twice per lookup.
 Dingxiang shows a refused puzzle again unchanged, so the same control asks once for
 another picture after each refusal; the warning counts these refreshes.
+The page asks four hosts one after another before its first puzzle shows, so the helper opens
+those connections while the page loads.
 When Dingxiang refuses every slider answer of a lookup, at least two and none escalated, the helper asks
 for its browser's replacement so the next lookup gets another fingerprint. A pool browser holding a
 verified FedEx session is kept, because its replacement would end the session; the warning's `browser`
@@ -414,8 +416,8 @@ ordered-character picture with the same worker, whose only read is one reader ov
 its solid characters take. HuaHan draws them on one of six pictures, kept without characters in
 `huahan-scenery.json`: the worker subtracts the one the puzzle was drawn on, which leaves the
 characters alone on white, and reads a puzzle on any other picture as it is. Clicks are sent at the
-size the widget shows the picture, not at the picture's own. Through a request's proxy those requests
-leave from a fresh context's request client there, with the helper's own cookies. A reading below its confidence floor is
+size the widget shows the picture, not at the picture's own. A request's proxy carries the same requests on one
+connection; a browser context's request client opens one for each. A reading below its confidence floor is
 not submitted; each of at most three pictures opens its own verification session, which
 HuaHan counts per address, and a later one opens only while 8 s are left. The widget's refusal returns in the reply's shape, and a
 `huahan.verification` warning gives counts and an outcome label, without images or tokens.
@@ -549,7 +551,8 @@ otherwise use a key or the element's own click handler.
 Track123, Correios, China Post, ZTO, SF Express and J&T Brazil wait for static files from far away.
 Their helpers keep them with `kept-files.mjs` and serve them again in later lookups' fresh contexts, as
 a browser cache would. The lifetime comes from the file's cache headers, or a tenth of the time since it
-changed when they state none, and is one day at most. Files marked private or uncacheable stay on the
+changed when they state none, and is one day at most. A helper's store must hold every file its page loads:
+a smaller one drops the first, which are the ones the page waits for. Files marked private or uncacheable stay on the
 network, as do files that vary by cookie; one that varies by another header, such as the browser's name,
 is served again only to requests that send the same. J&T Brazil's page is an empty shell, the same for
 every visitor, that names the site's scripts by release: it is kept for ten minutes at most. SF Express's
@@ -712,7 +715,8 @@ the page. The hole is the piece's own picture under one even shade, so it is rea
 where the page's image is the piece times a factor; a second spot that fits leaves the puzzle unread.
 The widget must hold still and the slider's movement is measured. A refreshed challenge cancels the held drag. The helper keeps
 verification and tracking separate, waits for the page callback after the widget disappears,
-and captures only the matching whole-waybill POST. It enters no CPF/CNPJ or account/POD
+and captures only the matching whole-waybill POST. A reply with the history ends the lookup at once; a page
+that asks nothing after its accepted puzzle, or gets no answer, ends it before the budget does. It enters no CPF/CNPJ or account/POD
 flow, and retains no images, tokens, remarks, staff or recipient fields.
 
 Flash Courier uses a scoped anonymous HTTP helper with the local CPU OCR environment. It binds the official form and returned shipment to the whole reference, caps fresh images and submissions separately, keeps cookies and answers in memory, and ends the subprocess within the caller budget. No browser context is opened for this route.

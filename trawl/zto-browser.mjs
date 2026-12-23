@@ -5,8 +5,13 @@ import { keptFiles } from './kept-files.mjs';
 
 const API = 'https://hdgateway.zto.com/batchGetTrace';
 const MAX_BODY = 1_000_000;
-// The tracker's own hashed bundle, some fifty files of up to 1.2 MB each fetched from China.
-const kept = keptFiles({ match: /^https:\/\/www\.zto\.com\/_nuxt\/[\w.-]{1,100}\.(?:js|css)$/, maxBytes: 2_000_000, maxFiles: 120 });
+// The tracker's own hashed bundle, each file fetched from China: some 170 a visit, prefetched ones included, up to
+// 1.5 MB. A store that cannot hold them all drops the first, which are the ones the page waits for.
+const kept = keptFiles({ match: /^https:\/\/www\.zto\.com\/_nuxt\/[\w.-]{1,100}\.(?:js|css)$/, maxBytes: 2_000_000, maxFiles: 400 });
+// The far-away hosts the page asks one after another before its puzzle shows, and whether it asks them as
+// another origin's script. A connection opened while the page loads is ready when it asks.
+const AHEAD = [['https://hdgateway.zto.com', true], ['https://mapi.zto.com', true],
+  ['https://cap-8.dingxiang-inc.com', true], ['https://static4.dingxiang-inc.com', false]];
 // Puzzles answered, and those swapped unanswered for another.
 const MAX_ANSWERS = 4, MAX_REPLACEMENTS = 2;
 // What the OCR worker could not read, as opposed to a worker that failed.
@@ -95,6 +100,14 @@ function requestReplacement() {
   return !!button;
 }
 
+function openConnections(hosts) {
+  for (const [href, script] of hosts) {
+    const link = Object.assign(document.createElement('link'), { rel: 'preconnect', href });
+    if (script) link.crossOrigin = '';
+    document.head?.append(link);
+  }
+}
+
 /** What the tracking reply says, as the verification log names it. */
 function replyKind(entry, payload) {
   if (entry.status === 429 || payload?.message === 'rate limit') return 'rate_limited';
@@ -122,6 +135,10 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
   let reply = null, firstCode = null, firstPuzzleMs = null, replacements = 0, refreshes = 0, stop = null;
   const entries = [], attempted = new Set(), puzzles = [], shown = new Map(), refreshed = new WeakSet();
   const verifications = new WeakMap();
+  let finish;
+  const finished = new Promise(resolve => { finish = () => { terminal = true; resolve(); }; });
+  // The reply can end any wait.
+  const pause = ms => Promise.race([finished, delay(ms, undefined, { signal: combined })]);
   const remaining = () => Math.max(1, Math.floor(maxTimeout - (Date.now() - start)));
   // Fixed labels for why the page did or did not verify. The adapter reads the same outcome.
   const outcome = () => {
@@ -186,33 +203,34 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
         let request;
         try { request = response.request().postDataJSON(); } catch { return; }
         if (request?.items?.length !== 1 || request.items[0]?.billCode !== number) return;
-        if (entries.length >= 10) { entries.at(-1).error = 'ZTO response limit exceeded'; reply = 'failed'; terminal = true; return; }
+        if (entries.length >= 10) { entries.at(-1).error = 'ZTO response limit exceeded'; reply = 'failed'; finish(); return; }
         const headers = response.headers();
         const entry = { url: API, trackingNumberSubmitted: number, status: response.status(), body: null,
           headers: Object.fromEntries(['content-type', 'retry-after'].filter(key => headers[key]).map(key => [key, headers[key].slice(0, 100)])),
           truncated: false, base64Encoded: false, error: null };
         entries.push(entry);
-        if (entry.status !== 200) { reply = replyKind(entry); terminal = true; return; }
+        if (entry.status !== 200) { reply = replyKind(entry); finish(); return; }
         const length = Number(headers['content-length'] ?? 0);
         if (!Number.isSafeInteger(length) || length < 0 || length > MAX_BODY || bytesRead >= MAX_BODY * 3) {
-          entry.truncated = true; reply = 'failed'; terminal = true; return;
+          entry.truncated = true; reply = 'failed'; finish(); return;
         }
         void response.body().then(body => {
           if (!accepting) return;
           bytesRead += body.length;
-          if (body.length > MAX_BODY || bytesRead > MAX_BODY * 3) { entry.truncated = true; reply = 'failed'; terminal = true; return; }
+          if (body.length > MAX_BODY || bytesRead > MAX_BODY * 3) { entry.truncated = true; reply = 'failed'; finish(); return; }
           const payload = projectZtoReply(JSON.parse(body.toString('utf8')), number);
           entry.body = JSON.stringify(payload);
           reply = replyKind(entry, payload);
           if (entry === entries[0]) firstCode = payload.statusCode ?? null;
           // Keep the initial challenge through escalation and automatic retries.
-          if (reply !== 'challenge') terminal = true;
-        }).catch(() => { if (accepting) { entry.error = 'ZTO response could not be read'; reply = 'failed'; terminal = true; } });
+          if (reply !== 'challenge') finish();
+        }).catch(() => { if (accepting) { entry.error = 'ZTO response could not be read'; reply = 'failed'; finish(); } });
       };
       page.on('request', onRequest);
       page.on('response', onResponse);
       const navigation = await page.goto(url, { waitUntil: 'commit', timeout: Math.min(15000, remaining()) });
       statusCode = navigation?.status() ?? 0;
+      await page.evaluate(openConnections, AHEAD).catch(() => {});
       for (;;) {
         if (terminal) { stop = 'reply'; break; }
         if (combined.aborted || remaining() <= 1500) { stop = 'deadline'; break; }
@@ -224,7 +242,7 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
           refreshed.add(back);
           if (await page.evaluate(requestReplacement)) refreshes++;
         }
-        if (!state || attempted.has(state.key)) { await delay(200, undefined, { signal: combined }); continue; }
+        if (!state || attempted.has(state.key)) { await pause(200); continue; }
         if (puzzles.length - replacements >= MAX_ANSWERS) { stop = 'puzzle_limit'; break; }
         attempted.add(state.key);
         firstPuzzleMs ??= Date.now() - start;
@@ -307,7 +325,7 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
           }
           puzzle.inputMs = Date.now() - inputStarted;
         }
-        await delay(600, undefined, { signal: combined });
+        await pause(600);
       }
       return result();
     })()]);

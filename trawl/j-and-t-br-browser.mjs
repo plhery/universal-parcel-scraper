@@ -13,6 +13,10 @@ export const JT_BR_API = API;
 // It names the site's own scripts by release, so a kept one is short-lived.
 const kept = keptFiles({ longest: 10 * 60_000,
   match: /^https:\/\/(?:www\.jtexpress\.com\.br\/trajectoryQuery|cms\.jtexpress\.com\/[\w./-]{1,200}\.js|ca\.turing\.captcha\.qcloud\.com\/TJNCaptcha-global\.js)$/ });
+// The page asks for the history about a second after its puzzle is accepted, and J&T answers within a few
+// seconds. A page that does neither has stopped, and waiting longer only keeps the reader waiting.
+const ASKS_WITHIN_MS = 12_000;
+const ANSWERS_WITHIN_MS = 30_000;
 export function jAndTBrBrowserNumber(raw, capture = {}) {
   let url;
   try { url = new URL(raw); } catch { return null; }
@@ -66,7 +70,8 @@ export function summarizeJtBody(d,number) {
   return summary;
 }
 
-export async function runJtGuest({handle,number,maxTimeout=90000,signal,installPolicy}) {
+export async function runJtGuest({handle,number,maxTimeout=90000,signal,installPolicy,
+  asksWithin=ASKS_WITHIN_MS,answersWithin=ANSWERS_WITHIN_MS}) {
   if(!/^[A-Z0-9]{8,40}$/.test(number)||!Number.isFinite(maxTimeout)||maxTimeout<8000)throw Error('Invalid control or budget');
   signal?.throwIfAborted();
   const start=Date.now(),deadline=start+maxTimeout-4000;
@@ -78,7 +83,7 @@ export async function runJtGuest({handle,number,maxTimeout=90000,signal,installP
   const pause=async ms=>{await new Promise(resolve=>setTimeout(resolve,Math.min(ms,left())));left();};
   const inspectSource=`(async()=>{${readJtDragState.toString()}\n${readJtSlider.toString()}\n${locateJtSlider.toString()}\nconst c=await readJtSlider();return c?{signature:c.signature,generation:c.generation,geometry:c.geometry,plan:locateJtSlider(c)}:null;})()`;
   const inspect=()=>page.evaluate(inspectSource);
-  let accepted=false,trackingComplete=false,openingContext=false;
+  let accepted=false,acceptedAt=0,trackingComplete=false,openingContext=false;
   const closeOwned = async target => {
     let closed=false,timer;
     try { await Promise.race([Promise.resolve().then(()=>target.close()).then(()=>{closed=true;}).catch(()=>{}),
@@ -134,7 +139,7 @@ export async function runJtGuest({handle,number,maxTimeout=90000,signal,installP
           const text=raw.toString('utf8').replace(/^[^(]+\(/,'').replace(/\);?\s*$/,'');
           const d=JSON.parse(text);row.errorCode=typeof d.errorCode==='number'||typeof d.errorCode==='string'?String(d.errorCode):null;
           row.ticketPresent=typeof d.ticket==='string'&&d.ticket.length>0;
-          if(row.errorCode==='0'&&row.ticketPresent){accepted=true;proof.acceptedVerification=true;}
+          if(row.errorCode==='0'&&row.ticketPresent){accepted=true;acceptedAt=Date.now();proof.acceptedVerification=true;}
         })().catch(()=>{if(accepting)row.bodyFailed=true;}));
       }
     };
@@ -149,7 +154,13 @@ export async function runJtGuest({handle,number,maxTimeout=90000,signal,installP
       left();
       // The page callback can be delayed. Once verified or a tracking request
       // exists, keep observing it instead of looking for a refreshed widget.
-      if(accepted||proof.requests.length){await pause(100);continue;}
+      if(accepted||proof.requests.length){
+        const asked=proof.requests.length>0;
+        if(Date.now()-(asked?lastTrackingActivity:acceptedAt)>(asked?answersWithin:asksWithin)){
+          proof.abstention=asked?'reply_missing':'request_missing';break;
+        }
+        await pause(50);continue;
+      }
       if(proof.actions.length>=2)break;
       const found=await page.locator(WIDGET).isVisible().catch(()=>false);if(!found){await pause(100);continue;}
       // The widget moves as it opens: it is read once it has held still.
@@ -200,7 +211,9 @@ export async function runJtGuest({handle,number,maxTimeout=90000,signal,installP
     }
     // Preserve an automatic retry already sent after the first reply, rather
     // than closing on the first accepted response or hiding a later refusal.
-    const settleUntil = Math.min(deadline, Date.now() + 1200);
+    // A reply that holds the history needs no retry.
+    const answered = proof.capturedResponses.at(-1)?.body?.data?.some(row => row.details.length);
+    const settleUntil = answered ? 0 : Math.min(deadline, Date.now() + 1200);
     while (Date.now() < settleUntil && (trackingPending.size || Date.now() - lastTrackingActivity < 350)) await pause(25);
   };
   try{
@@ -231,7 +244,7 @@ export async function runJAndTBrBrowser(options) {
     ?? (proof.failure ? proof.failure.reason : proof.acceptedVerification ? 'capture_missing' : 'verification_unfinished');
   console.warn(JSON.stringify({ level: 'warn', event: 'j-and-t-br.verification',
     outcome: reason, attempts: proof.actions.length, verified: proof.acceptedVerification === true,
-    trackingReplies: proof.capturedResponses.length }));
+    trackingRequests: proof.requests.length, trackingReplies: proof.capturedResponses.length }));
   return { tier: options.tier, status: 'success', durationMs: Date.now() - start,
     effectiveUrl: options.url, html: '', body: new Uint8Array(), statusCode: proof.pageStatus ?? 0,
     cookies: [], reason: `jt-br-${reason}`, capturedResponses: proof.capturedResponses.map(row => ({

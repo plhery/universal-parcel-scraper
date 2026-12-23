@@ -30,8 +30,8 @@ from PIL import Image, ImageOps
 from rapidocr_onnxruntime import RapidOCR
 
 
-# Boxes read at once by one solver; the service runs at most two solvers.
-WORKERS = 4
+# Boxes read at once by one solver, as many as ZTO's puzzles hold; the service runs at most two solvers.
+WORKERS = 5
 # A quick read turns the plain crop through a quarter turn alone. Its best order
 # stands when it leads the next by this much per character.
 QUICK_TURNS = (0, 30, 60, 90)

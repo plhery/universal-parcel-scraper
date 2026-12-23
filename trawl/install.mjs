@@ -153,11 +153,9 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
       maxTimeout: budget.remaining() - ${reserveMs}, signal: budget.signal, keepsBrowser: browser => fedexSessions.verifiedOn(browser) }))
   }
   if (carrierPage && chinaPostBrowserNumber(url, capture)) return await runChinaPostBrowser({ ...carrierRun, signal: budget.signal })
-  // Through a proxy HuaHan's helper sends its requests from a fresh context there.
+  // HuaHan's helper opens no browser: a proxy carries its own requests.
   if (carrierRequest && huahanVerifyNumber(url, capture)) {
-    return await runHuahanVerify({ ...carrierRun, signal: budget.signal, ...(proxyUrl ? {
-      openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
-        requestReplacement: handle.requestBrowserReplacement }) } : {}) })
+    return await runHuahanVerify({ ...carrierRun, signal: budget.signal, ...(proxyUrl ? { proxy: proxyUrl } : {}) })
   }
   if (carrierPage && jdDomesticNumber(url, capture)) return await runJdDomestic({ ...carrierRun, signal: budget.signal })
   if (carrierPage && sfExpressSessionNumber(url, capture)) {
