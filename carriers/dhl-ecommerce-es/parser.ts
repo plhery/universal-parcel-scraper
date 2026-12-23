@@ -103,7 +103,18 @@ export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): Carrie
     const before = events.slice(index + 1).find((older) => older.stage);
     if (event.provider_code === 'ES' && before?.stage === 'out_for_delivery') event.stage = 'out_for_delivery';
   }
-  const latest = events[0]!;
+  // The shipment's data can reach DHL after the parcel: hours after the pickup, the day after an arrival. It then keeps
+  // the stage of the scan before it, and the parcel's newest scan stands.
+  const papers = new Set<CarrierEvent>();
+  let before: Stage | undefined;
+  for (const event of [...events].reverse()) {
+    if (event.provider_code === 'DOC' && before) {
+      Object.assign(event, { stage: before, stage_source: 'none' });
+      papers.add(event);
+    }
+    before = event.stage ?? before;
+  }
+  const latest = events.find((event) => !papers.has(event))!;
   const final = events.findIndex((event) => event.stage && FINAL.includes(event.stage));
   const reopened = events.slice(0, Math.max(final, 0)).some((event) => event.stage && ROUND.includes(event.stage));
   const current = final >= 0 && !reopened ? events[final]! : latest;
@@ -120,7 +131,7 @@ export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): Carrie
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description ?? null,
     last_update: null,
-    ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
+    ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
     expected_delivery: null,
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(point ? { pickup_point: point } : {}),

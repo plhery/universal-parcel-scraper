@@ -176,6 +176,20 @@ describe('DHL eCommerce Iberia parser', () => {
     expect(parseDhlEcommerceEs(noticed, NUMBER)).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-03-12T11:00:00' });
   });
 
+  it("keeps the stage of the scan before the shipment's data when the data comes after the parcel", () => {
+    const payload = clone();
+    const [arrival, data] = payload.Tracking.slice(-2);
+    payload.Tracking = [{ ...data!, Date: '10/03/2026', Time: '20:34' }, { ...arrival!, Date: '10/03/2026', Time: '17:09' }];
+    payload.Status = 1;
+    const result = parseDhlEcommerceEs(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update_local: '2026-03-10T20:34:00' });
+    expect(result.last_status_text).toBe(result.events![1]!.description);
+    expect(result.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['DOC', 'in_transit', 'none'], ['ZZZ', 'in_transit', 'carrier_map']]);
+    // The data alone is the label.
+    expect(parseDhlEcommerceEs({ ...payload, Tracking: [data!] }, NUMBER)).toMatchObject({ current_stage: 'registered' });
+  });
+
   it('reads the round that takes the parcel to its ServicePoint as out for delivery, after the request it fulfils', () => {
     const payload = clone();
     // The recipient asked for a ServicePoint the day before; the next round took the parcel there.
