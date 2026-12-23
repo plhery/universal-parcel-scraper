@@ -170,6 +170,118 @@
       "note": "Listed as a sample tracking number for Bosta's tracking API (tracking.bosta.co/shipments/track) in a Bosta front-end assessment README. Bosta's tracker knows it as a shipment to Saudi Arabia."
     },
     {
+      "number": "9732637744",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://tracking.bosta.co/shipments/track/1094442?lang=en",
+        "date": "2026-12-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "bosta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "Bosta's tracker answers its assessment's sample 1094442 with this shipment, and this number with the same shipment: created and delivered in Egypt in May 2026."
+    },
+    {
+      "number": "6825760892",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/m0hammeda7mednasr-eng/monn_profit/blob/main/backend/src/services/bostaService.test.js",
+        "date": "2026-05-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "bosta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "The number a shop's Bosta integration test looks up on Bosta's public tracker. Bosta's tracker knows it as a shipment created in May 2026 and delivered in Egypt."
+    },
+    {
+      "number": "64666798",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/windegp/wind-cloudflare/blob/main/tests/bostaSend.test.js",
+        "date": "2026-12-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "The tracking number Bosta's API returns in a shop's integration test. Bosta's tracker knows it as a shipment created in February 2026 and delivered in Egypt."
+    },
+    {
+      "number": "48089608",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://docs.bosta.co/docs/how-to/get-delivery-status-via-webhook/",
+        "date": "2026-12-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "The tracking number of the sample payloads in Bosta's webhook documentation. Bosta's tracker knows it as a shipment created and delivered in March 2024."
+    },
+    {
       "number": "1094442",
       "role": "quarantined",
       "evidence": "open_source_example",
@@ -190,7 +302,40 @@
           "seur"
         ]
       },
-      "note": "Listed as a sample tracking number for Bosta's tracking API (tracking.bosta.co/shipments/track) in a Bosta front-end assessment README. Bosta's tracker now answers it with another shipment under a ten-digit number, so it may not be a shipment number."
+      "note": "Listed as a sample tracking number for Bosta's tracking API (tracking.bosta.co/shipments/track) in a Bosta front-end assessment README. Bosta's tracker now answers it with another shipment, 9732637744, so it may not be a shipment number."
+    },
+    {
+      "number": "5150249474",
+      "role": "quarantined",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/Elsodany404/QAF/blob/main/src/lib/orderStatus.test.ts",
+        "date": "2026-10-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "bosta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "The number a shop's test puts in a link to Bosta's tracking page. Bosta's tracker does not know it."
     }
   ]
 }

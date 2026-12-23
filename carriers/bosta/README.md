@@ -54,11 +54,13 @@ makes.
 
 ## Numbers
 
-Bosta shipment numbers are plain digit runs without a leading zero: seven and eight digits in
-archived lookups on its tracker and in the sample numbers of Bosta's front-end assessment, and
-ten in the tracker's own replies. Its tracking API also answers for shorter draft orders, which
-are not shipments. No rule claims these numbers: seven to ten digits are a shape many carriers
-print. The samples and their sources are in [`numbers.json`](numbers.json).
+Bosta shipment numbers are plain digit runs without a leading zero. Shipments created up to
+February 2026 have seven or eight digits, and those the tracker shows from May 2026 have ten. Its
+tracking API also answers for shorter draft orders, which are not shipments. `bosta-1` suggests
+Bosta for ten digits. Carriers elsewhere print them too and Bosta's have no check digit, so
+recognition asks Bosta only for lookups from Egypt and Saudi Arabia, once every other carrier the
+number could belong to has missed it. No rule claims seven or eight digits. No public sample has
+nine. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

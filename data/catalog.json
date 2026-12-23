@@ -23543,7 +23543,14 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[1-9]\\d{9}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true,
+        "lastResort": true
+      }
+    ]
   },
   "botai-ruiyang": {
     "displayName": "Botai Ruiyang",

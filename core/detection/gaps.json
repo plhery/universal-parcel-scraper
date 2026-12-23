@@ -588,9 +588,9 @@
   },
   {
     "carrier": "bosta",
-    "pattern": "^\\d{7,10}$",
+    "pattern": "^\\d{7,8}$",
     "kind": "by_design",
-    "reason": "Bosta's seven- to ten-digit shipment numbers are a bare digit run many carriers share."
+    "reason": "Bosta's older shipments have seven or eight digits, a bare digit run many carriers share; its newer ones have the ten that bosta-1 takes."
   },
   {
     "carrier": "bovo",

@@ -109,6 +109,24 @@ describe('recognition candidates', () => {
     }
   });
 
+  it('asks Bosta about ten digits only for a lookup from Egypt or Saudi Arabia, after every other carrier', () => {
+    // Public samples of its numbers.json, which its tracker knows.
+    for (const number of ['9732637744', '6825760892']) {
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      for (const countryHint of ['EG', 'SA']) {
+        const asked = recognitionCandidates(number, { countryHint });
+        expect(asked.map(({ carrier }) => carrier).indexOf('bosta'), `${number} ${countryHint}`).toBe(asked.length - 1);
+        expect(asked.length).toBeGreaterThan(1);
+        expect(asked.at(-1)).toMatchObject({ lastResort: true });
+      }
+      for (const countryHint of [undefined, 'AE', 'FR', 'US']) {
+        expect(recognitionCandidates(number, { countryHint }).map(({ carrier }) => carrier), `${number} ${countryHint}`).not.toContain('bosta');
+      }
+    }
+    // Its older eight digits, and nine, which no sample of it has, are not offered.
+    for (const number of ['64666798', '123456789', '0123456789']) expect(detectCarrierMatch(number).candidates, number).not.toContain('bosta');
+  });
+
   it('asks 4PX and Emile about Emile\'s sixteen-digit barcodes, prefers neither and settles on 4PX when both know one', () => {
     // Synthetic: Emile's barcode, which most often only Emile knows; on a parcel 4PX hands over, 4PX's feed holds the whole journey.
     const number = 'EM9999999999999980CA';

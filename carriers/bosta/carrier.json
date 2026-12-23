@@ -100,5 +100,13 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "bosta-1",
+      "pattern": "^[1-9]\\d{9}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true,
+      "lastResort": true
+    }
+  ]
 }
