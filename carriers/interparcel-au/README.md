@@ -26,8 +26,6 @@ which is the same page as [Interparcel UK](../interparcel-uk/README.md)'s.
 ## Limitations
 
 - No delivery estimate, weight or recipient. The courier's own tracking number is not kept.
-- The site shows none of the public samples, so the reading of a parcel's page is checked against
-  the saved pages in [`fixtures`](fixtures) only.
 - Other carriers use two letters and ten digits, so no rule claims the shape. Select Interparcel
   Australia or paste its tracking link.
 

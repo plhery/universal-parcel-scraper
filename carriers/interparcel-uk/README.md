@@ -8,7 +8,7 @@ the delivery town, the signer and the courier's scans. Tracked through that page
 
 1. `direct`: one `GET https://uk.interparcel.com/tracking/{reference}`, the page Interparcel's
    track form opens, with that page as its `Referer`. The site shows a parcel's scans only to a
-   visit its own form opened; without the referrer it answers with the empty track form.
+   request that names one of its own pages; without one it answers with the empty track form.
 2. `retry`: one more request when the first fails to reach the site or hangs.
 3. `trawl`: Cloudflare answers some direct requests with a managed challenge. After that
    challenge, the configured browser service's Interparcel helper opens the same address, then has
@@ -46,9 +46,7 @@ the delivery town, the signer and the courier's scans. Tracked through that page
 
 - No delivery estimate, weight or recipient. The sender's order reference and the courier's own
   tracking number are not kept, so the courier's tracking is not linked.
-- The site shows none of the public samples, so the reading of a parcel's page is checked against
-  the saved pages in [`fixtures`](fixtures) only. A parcel's page in another layout fails as a
-  schema error.
+- A parcel's page in another layout fails as a schema error.
 
 ## Testing
 
