@@ -51,7 +51,8 @@ postal network keeps that network's S10 number as its international number. CTT 
 tracks its own numbers, those ending in `PT`, so such a number also names CTT Portugal as the
 delivery partner and the tracker asks it about the parcel. On such a parcel, the delivery steps
 CTT Express relays from CTT Portugal (out for delivery, a failed attempt, the delivery and
-availability at a pickup point) carry Lisbon's wall clock with Madrid's offset: CTT Portugal's
+availability at a pickup point, and the scan at CTT Portugal's operations centre when CTT
+Express made none of its own) carry Lisbon's wall clock with Madrid's offset: CTT Portugal's
 own rows of the same scans are an hour later to the second. Those steps are read on Lisbon's
 clock. CTT Express writes them at CTT Portugal's whole second, at most a few milliseconds past
 it, and dates its own scans to the millisecond, which tells them apart. Its own scans, before the

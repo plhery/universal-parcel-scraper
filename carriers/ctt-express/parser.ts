@@ -47,10 +47,11 @@ function relayedFromCttPortugal(clock: ScanClock): boolean {
 
 /**
  * The delivery steps CTT Express relays from CTT Portugal on a parcel CTT Portugal delivers: out
- * for delivery, a failed attempt, the delivery and availability at a pickup point. CTT Express
- * dates them at Lisbon's wall clock with Madrid's offset: CTT Portugal's own rows of the same
- * scans, with its offsets, are an hour later to the second, in winter and in summer. Its own
- * scans, before the hand-over or in Spain, keep the instant it gives.
+ * for delivery, a failed attempt, the delivery and availability at a pickup point, and the scan at
+ * its operations centre when CTT Express made none. CTT Express dates them at Lisbon's wall clock
+ * with Madrid's offset: CTT Portugal's own rows of the same scans, with its offsets, are an hour
+ * later to the second, in winter and in summer. Its own scans, before the hand-over or in Spain,
+ * keep the instant it gives.
  */
 function lisbonClock(clock: ScanClock): ScanClock {
   if (!clock.time) return clock;
@@ -58,6 +59,10 @@ function lisbonClock(clock: ScanClock): ScanClock {
   const time = local ? isoTime(local, 'Europe/Lisbon') : null;
   return local && time ? { local_time: local, time: time.iso, time_zone: 'Europe/Lisbon', time_zone_basis: 'carrier' } : clock;
 }
+
+// "Enviado" (1000), the scan at an operations centre. CTT Express makes its own before the hand-over, and relays CTT
+// Portugal's on a parcel that reached CTT Portugal without one: only its whole second tells the two apart.
+const HUB_SCAN = '1000';
 
 const INCIDENT = 'Incidencia en el reparto';
 const INCIDENT_TYPE = /^[A-Z]?\d{1,4}_INCT$/;
@@ -149,7 +154,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     const description = clean(row.description, 500);
     if (!/^\d{4}$/.test(code) || !description) throw new SchemaError('CTT Express', 'CTT Express returned an incomplete scan');
     const given = scanClock(row.event_date);
-    const clock = portugal && PORTUGAL_LEG.has(code) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
+    const clock = portugal && (code === HUB_SCAN || PORTUGAL_LEG.has(code)) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
     const reason = code === '1600' && description === INCIDENT ? incidentReason(row.detail) : '';
     const notes = scanNotes(row.detail, description);
     const mapped = classifyCttExpressStatus(code, isRecord(row.detail) ? clean(row.detail.incident_type_code, 16) : '');

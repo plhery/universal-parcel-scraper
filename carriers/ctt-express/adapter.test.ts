@@ -319,6 +319,11 @@ describe('CTT Express direct tracking', () => {
       ['1500', '2026-10-27T09:35:34.004+00:00', '2026-10-27T09:35:34.004', 'Europe/Lisbon'],
       ['1000', '2026-10-26T11:48:52.580Z', undefined, undefined],
     ]);
+    // A parcel CTT Express never scanned itself: its scan at the operations centre is CTT Portugal's, on a whole second.
+    payload.data.shipping_history.events = [scan('0000', 'Pendiente de recepción en CTT Express', '2026-10-26T05:49:52.982+00:00'),
+      scan('1000', 'Enviado', '2026-10-28T04:53:18.001+00:00')] as typeof payload.data.shipping_history.events;
+    expect(read()).toEqual([['1000', '2026-10-28T05:53:18.001+00:00', '2026-10-28T05:53:18.001', 'Europe/Lisbon'],
+      ['0000', '2026-10-26T05:49:52.982Z', undefined, undefined]]);
     // In summer too: Lisbon's 14:24 is 13:24Z, which CTT Express gives as 12:24Z.
     payload.data.shipping_history.events = [scan('1500', 'En reparto', '2026-07-21T07:18:36.004+00:00'),
       scan('2100', 'Entregado', '2026-07-21T12:24:18.008+00:00')] as typeof payload.data.shipping_history.events;
