@@ -10,6 +10,7 @@ import { settleRecognition } from '../../core/recognition/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { adapter, JS_EXPRESS_PAGE, JS_EXPRESS_TRACKER, JsExpressTracker } from './adapter.js';
 import { jsExpressReceiver, jsExpressReply, jsExpressRowZones, jsExpressScan, normalizeJsExpressNumber, normalizeJsExpressRecognizable, parseJsExpress } from './parser.js';
 import { jsExpressMappedStage, jsExpressShownEnglish, jsExpressStage, statusMap } from './status.js';
@@ -376,6 +377,22 @@ describe('JS Express tracking adapter', () => {
     const waiting = parseJsExpress(withList([row('2026-05-06 06:14:00', 'FR', '到达待取'),
       row('2026-05-02 12:29:00', 'FR', "Votre Colissimo n'a pas pu vous être livré en raison d'un problème d'adresse. Il va être retourné à l'expéditeur.")]), DELIVERED);
     expect(waiting).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
+  });
+
+  it("reads the rows after Canada Post's and iMile's return as the way back, and its delivery as the sender's", () => {
+    for (const sent of ['Item has been returned and is enroute to the Sender', 'Item being returned rescheduled for delivery next business day.',
+      '【CADIZ 3】Shipment returned to【Return Center】.']) {
+      const rows = [
+        row('2026-03-20 14:05:00', 'Sampleton', 'Delivered'),
+        row('2026-03-16 09:12:00', 'Sampleton', 'Item processed'),
+        { ...row('2026-03-12 11:40:00', 'Sampleton', sent), code: 'DRS' } as Row,
+        row('2026-03-10 08:30:00', 'Sampleton', 'Out for delivery'),
+      ];
+      const back = parseJsExpress(withList(rows), DELIVERED);
+      expect(back.events!.map((event) => event.stage), sent).toEqual(['returned', 'exception', 'exception', 'out_for_delivery']);
+      expect(back, sent).toMatchObject({ status: 'exception', current_stage: 'returned' });
+      expect(parseJsExpress(withList(rows.slice(1)), DELIVERED).current_stage, sent).toBe('exception');
+    }
   });
 
   it("reads a refused parcel's rows after its failed delivery as the way back to the sender's warehouse", () => {
@@ -1129,6 +1146,8 @@ describe('JS Express tracking adapter', () => {
     ], { country: 'Spain' }), DELIVERED);
     expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual([
       '2026-03-12T16:20:31+02:00', '2026-03-12T09:41:07+02:00', '2026-03-11T14:36:52+02:00', '2026-03-02T15:12:44+02:00']);
+    // Correos Express opens its delivery with the same word: its sentence is not on CTT Express's clock.
+    expect(cttExpressRelayZone('ENTREGADO. Su envío está entregado.', false)).toBeNull();
   });
 
   it("dates a row without a place on the destination's one clock when the offset it states is that clock's, and keeps its code", () => {

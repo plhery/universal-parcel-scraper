@@ -17,11 +17,10 @@ const PORTUGAL_CLOCK = 'UTC+1';
 
 /**
  * The zone of CTT Express's status `label` as a Chinese line relays it, or null for another wording. A line can
- * write the reason behind an incident's label, after a full stop, at the same clock.
+ * write the reason behind an incident's label ("Incidencia en el reparto.Dirección incorrecta") at the same clock.
  */
 export function cttExpressRelayZone(label: string, portugal: boolean): string | null {
-  const whole = label.trim().toLowerCase();
-  const key = LABELS.has(whole) ? whole : whole.split('.', 1)[0]!;
+  const key = label.trim().toLowerCase().replace(/^(incidencia en el reparto)\..+$/, '$1');
   if (!LABELS.has(key)) return null;
   return portugal && PORTUGAL_LABELS.has(key) ? PORTUGAL_CLOCK : CLOCK;
 }

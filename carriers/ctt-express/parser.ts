@@ -138,6 +138,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const events: CarrierEvent[] = [];
   const statuses = new Map<CarrierEvent, ClassifiedStatus>();
   const rows: unknown[] = history.events;
+  const ownHubScan = rows.some((row) => isRecord(row) && row.code === HUB_SCAN && !relayedFromCttPortugal(scanClock(row.event_date)));
   let recipient = '';
   // Preserve duplicates until their chronological leg is known so an earlier
   // return start is not lost.
@@ -154,7 +155,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     const description = clean(row.description, 500);
     if (!/^\d{4}$/.test(code) || !description) throw new SchemaError('CTT Express', 'CTT Express returned an incomplete scan');
     const given = scanClock(row.event_date);
-    const clock = portugal && (code === HUB_SCAN || PORTUGAL_LEG.has(code)) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
+    const clock = portugal && (PORTUGAL_LEG.has(code) || (code === HUB_SCAN && !ownHubScan)) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
     const reason = code === '1600' && description === INCIDENT ? incidentReason(row.detail) : '';
     const notes = scanNotes(row.detail, description);
     const mapped = classifyCttExpressStatus(code, isRecord(row.detail) ? clean(row.detail.incident_type_code, 16) : '');
