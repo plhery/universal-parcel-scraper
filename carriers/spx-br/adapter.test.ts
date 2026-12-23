@@ -150,6 +150,13 @@ describe('SPX Express Brazil HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(discarded).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Pedido descartado' });
     expect(discarded.events![0]).toMatchObject({ stage: 'exception', stage_source: 'carrier_map' });
+    // A pickup called off before SPX had the parcel is on no way to the recipient.
+    const calledOff = parseSpxBr(changed('in-transit', (tracking) => {
+      tracking.records = [{ ...tracking.records[0]!, tracking_code: 'F950', actual_time: 1_780_000_000, description: 'Solicitação de cancelamento da coleta' },
+        { ...tracking.records[0]!, tracking_code: 'F000', actual_time: 1_779_000_000, description: 'Pedido em preparação' }];
+    }), IN_TRANSIT);
+    expect(calledOff).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Solicitação de cancelamento da coleta' });
+    expect(calledOff.events?.map((event) => [event.provider_code, event.stage])).toEqual([['F950', 'exception'], ['F000', 'registered']]);
     const unmapped = parseSpxBr(changed('in-transit', (tracking) => {
       tracking.records.unshift({ ...tracking.records[0]!, tracking_code: 'F777', actual_time: 1_780_000_000, description: 'Aviso sintético' });
     }), IN_TRANSIT);

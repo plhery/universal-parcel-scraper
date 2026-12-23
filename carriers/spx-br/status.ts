@@ -38,6 +38,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['F671', 'exception'], ['F672', 'exception'], ['F674', 'exception'], ['F677', 'exception'], ['F680', 'exception'], // On the way back.
   // The return to the seller in F680's words, asking the buyer to wait: the parcel then heads back through the hubs.
   ['F988', 'exception'],
+  ['F950', 'exception'], // The pickup at the seller was called off before SPX had the parcel, as SPX Indonesia's F950.
   ['F969', 'exception'], // "Pedido extraviado": the parcel is lost and the buyer refunded.
   ['F979', 'exception'], // Customs refused the import; the parcel goes back or is seized.
   ['F996', 'exception'], // "Pedido descartado": the parcel was disposed of, not delivered or sent back.

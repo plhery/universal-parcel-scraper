@@ -243,6 +243,15 @@
       "template": "import_customs_cleared"
     },
     {
+      "code": "F950",
+      "wording": "Solicitação de cancelamento da coleta",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The pickup at the seller called off before SPX had the parcel, after F000 or a pickup that collected nothing (F001): no scan follows. SPX Indonesia's F950 is the same step."
+    },
+    {
       "code": "F969",
       "wording": "Pedido extraviado. Estorno será processado automaticamente.",
       "language": "pt",
