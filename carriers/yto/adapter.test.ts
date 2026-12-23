@@ -114,6 +114,24 @@ describe('YTO domestic parser', () => {
     expect(parseYto(value, NUMBER).events?.[1]!.description).toBe('Out for delivery');
   });
 
+  it('reads the place of a pickup and of a round sent without one from their sentences, and the courier the round opens with', () => {
+    const value = fixture();
+    const own = '（95000和13000号段的示例号码为圆通快递员专属号码，来电请放心接听）';
+    const round = { waybillNo: NUMBER, opTime: '2026-01-04 08:00:00', opCode: '710', opName: '派件扫描', description: `【示例市示例区】的示例（13000000000）正在为您派件${own}` };
+    const pickup = { waybillNo: NUMBER, opTime: '2026-01-02 08:00:00', opCode: '310', opName: '揽收扫描', description: '您的快件在【示例市】已揽收，揽收人: 示例（13000000000）' };
+    value[0].waybillProcessInfo = [round, pickup];
+    const [out, picked] = parseYto(value, NUMBER).events!;
+    expect(out).toMatchObject({ description: 'Out for delivery (示例, 13000000000)', location: '示例市示例区', stage: 'out_for_delivery' });
+    expect(picked).toMatchObject({ description: 'Picked up', location: '示例市', stage: 'accepted' });
+    // Each takes over its row stored without a place, the round's under the words it was read as naming; one stored elsewhere stays.
+    const policy = sameInstantIdentityPolicy('yto', { supportsScanMatching: true })!;
+    const row = (description: string, location: string, providerCode: string) => ({ description, location, providerCode, stage: 'in_transit' });
+    expect(policy.matches!(row(out!.description!, '示例市示例区', '710'), row('Out for delivery (专属号码, 13000000000)', '', '710'))).toBe(true);
+    expect(policy.matches!(row('Picked up', '示例市', '310'), row('Picked up', '', '310'))).toBe(true);
+    expect(policy.matches!(row('Picked up', '示例市', '310'), row('Picked up', '示例县', '310'))).toBe(false);
+    expect(policy.matches!(row('Picked up', '', '310'), row('Picked up', '示例市', '310'))).toBe(false);
+  });
+
   it('names the point of a waiting or collected parcel in each form its sentence takes', () => {
     const value = fixture();
     const [signed, stored] = value[0].waybillProcessInfo;

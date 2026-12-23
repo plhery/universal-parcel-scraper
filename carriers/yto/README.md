@@ -29,12 +29,14 @@ A scan shows its short operation label and depot. The website's expanded descrip
 whole beside it, without YTO's hotline, as `original_description`; it names the courier who
 collected or delivers the parcel with their phone, who signed (`signed_by`) and the station or
 locker where the parcel waits (`pickup_point`). A round's label is followed by its courier:
-"Out for delivery (<name>, <phone>)".
+"Out for delivery (<name>, <phone>)". A round can open with its site and courier
+("【<site>】的<name>（<phone>）正在为您派件") and then say what YTO's couriers' own numbers
+("专属号码") look like: that is no name.
 The locker and station code (`751`) also marks a warehouse checking in a parcel addressed to it
 ("仓库正在验收中"): nobody has to collect that parcel, so it stays in transit until it is signed for.
 The feed can send a scan with its code and description but no label or depot. Such a scan
-takes the label the website gives its code, and an arrival or departure takes the first
-place its description names unless that bracket gives a contact. City information (`123`),
+takes the label the website gives its code. An arrival, a departure, a pickup or a round without
+a depot takes the first place its description names, unless that bracket gives a contact. City information (`123`),
 "快件途径<city>", is the parcel passing through a city between centres: it reads as in
 transit, with that city as its place. A code without a label
 of its own stays malformed.

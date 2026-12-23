@@ -27,13 +27,15 @@ export function withoutYtoContacts(description: string): string {
 }
 
 // The courier a round's description names, "派件员: <name>（<phone>）" or "快递员<name>正在派件 <phone>", and their phone.
-const COURIER = /(?:派件|派送|配送|快递|业务)[人员]\s*[:：]?\s*[【（(]?\s*(?!正在|将|会|已)(\p{Script=Han}{2,4}?|[\p{Script=Latin}][\p{Script=Latin} .'’-]{1,40}?)\s*(?=[】）)（(，,。；;\d]|正在|将|电话|手机|联系|$)/u;
+const COURIER = /(?:派件|派送|配送|快递|业务)[人员]\s*[:：]?\s*[【（(]?\s*(?!正在|将|会|已|专属)(\p{Script=Han}{2,4}?|[\p{Script=Latin}][\p{Script=Latin} .'’-]{1,40}?)\s*(?=[】）)（(，,。；;\d]|正在|将|电话|手机|联系|$)/u;
+// The site and courier a round's description opens with, "【<site>】的<name>（<phone>）正在为您派件", which then says what the couriers' own numbers look like.
+const ROUND = /^【([^【】]{1,100})】的?\s*([^【】（）()，,。\d]{1,40}?)\s*[（(][^（）()]*[）)]\s*正在为您派件/u;
 const PHONE = /(?<![\dA-Z])(?:1\d{10}|0\d{2,3}-?\d{7,8})(?!\d)/iu;
 
 /** The courier's name and phone, as a round's description gives them. */
 export function ytoCourier(description: string): string {
   const text = description.replace(HOTLINE, '');
-  return [COURIER.exec(text)?.[1]?.trim(), PHONE.exec(text)?.[0]].filter(Boolean).join(', ');
+  return [(ROUND.exec(text)?.[2] ?? COURIER.exec(text)?.[1])?.trim(), PHONE.exec(text)?.[0]].filter(Boolean).join(', ');
 }
 
 /** Who took a delivered parcel, "签收人: <name>" or "收件人: <name>"; "退回" there is the parcel going back. */
@@ -82,13 +84,14 @@ const OVERSEAS = /^([^,，【】]{1,100})[,，]([^,，【】]{1,60})$/u;
 const PASSING = /^快件途[径经]【?([^【】，,。；;\s]{1,40})】?[。.]?$/u;
 
 /**
- * The place a transit scan's description names first, "您的快件已经到达【<place>】…" or
- * "您的快件离开【<place>】，已发往【…】", the city "快件途径<city>" names, or, on an overseas
- * centre's scan, the centre "<centre>,<label>" names, for a scan the feed sends without its place.
+ * The place a scan's description names first, "您的快件已经到达【<place>】…", "您的快件离开【<place>】，已发往【…】",
+ * "您的快件在【<place>】已揽收…" or a round's "【<place>】的<name>（<phone>）正在为您派件", the city "快件途径<city>" names,
+ * or, on an overseas centre's scan, the centre "<centre>,<label>" names, for a scan the feed sends without its place.
  */
 export function ytoDescribedPlace(description: string, overseas = false): string | undefined {
   const text = description.trim();
-  const place = (/^您的快件(?:已经)?(?:到达|离开)【([^【】]{1,100})】/u.exec(text) ?? PASSING.exec(text)
+  const place = (/^您的快件(?:已经)?(?:到达|离开)【([^【】]{1,100})】/u.exec(text) ?? /^您的快件在【([^【】]{1,100})】已揽收/u.exec(text)
+    ?? ROUND.exec(text) ?? PASSING.exec(text)
     ?? (overseas ? overseasScan(text) : null))?.[1]?.trim();
   return place && !CONTACT.test(place) ? place : undefined;
 }

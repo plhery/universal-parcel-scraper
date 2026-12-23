@@ -10,9 +10,11 @@ const label = (scan: SameInstantScan): SameInstantScan => ({ ...scan,
 // Rows stored in YTO's Chinese label before the adapter showed its English
 // are taken over by the English row at the same instant and place, with or
 // without the courier either names, and a warehouse's check-in takes over the locker row it was stored as.
+// A row stored without the place its description names is taken over by the same scan with that place.
 export const sameInstantIdentityPolicy = { ...labels,
   matches: (incoming: SameInstantScan, stored: SameInstantScan) => {
     const [read, held] = [label(incoming), label(stored)];
-    return labels.matches!(read, held) || incoming.description === YTO_AT_WAREHOUSE && read.description === held.description
-      && read.location.trim() === held.location.trim() && (!read.providerCode || !held.providerCode || read.providerCode === held.providerCode);
+    return labels.matches!(read, held) || read.description !== '' && read.description === held.description
+      && (!held.location.trim() || read.location.trim() === held.location.trim())
+      && (!read.providerCode || !held.providerCode || read.providerCode === held.providerCode);
   } };
