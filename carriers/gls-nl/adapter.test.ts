@@ -139,6 +139,24 @@ describe('GLS Netherlands replies', () => {
       'RUP Essen, DE', 'RUP Essen, DE', 'Nürnberg, DE']);
   });
 
+  it('keeps a parcel out for delivery when the van leaves the depot of its round, the same day only', () => {
+    const left = (change: Record<string, unknown> = {}, between: Record<string, unknown>[] = []) => {
+      const reply = fixture('out-for-delivery') as Reply & { scans: Record<string, unknown>[] };
+      const round = reply.scans.at(-1)!;
+      return normalizeCarrierResult(parseGlsNl({ ...reply, scans: [...reply.scans, ...between.map((scan) => ({ ...round, ...scan })),
+        { ...round, dateTime: '2026-10-28T08:02:00', eventNo: 1, eventReasonDescr: 'The parcel has left the parcel center.', ...change }] }, reply.parcelNo));
+    };
+    expect(left()).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
+      last_status_text: 'The parcel has left the parcel center.', expected_delivery: '2026-10-28T15:41:00+01:00' });
+    expect(left().events!.slice(0, 3).map((event) => event.stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'in_transit']);
+    // A notice between the two moves nothing.
+    expect(left({}, [{ dateTime: '2026-10-28T07:50:00', eventNo: 90, reasonNo: 100 }]).current_stage).toBe('out_for_delivery');
+    // From another depot, on another day, without a depot's name or after a missed delivery, it is a move.
+    for (const change of [{ depotName: 'Example' }, { dateTime: '2026-10-29T08:02:00' }]) expect(left(change).current_stage).toBe('in_transit');
+    expect(left({ depotName: '-' }, [{ dateTime: '2026-10-28T07:50:00', depotName: '-' }]).current_stage).toBe('in_transit');
+    expect(left({}, [{ dateTime: '2026-10-28T07:50:00', eventNo: 4, reasonNo: 40 }]).current_stage).toBe('in_transit');
+  });
+
   it('reads a window without offsets as the day and its hours, and leaves a planned delivery without a stage', () => {
     const result = parsed('planned');
     expect(result).toMatchObject({ status: 'out_for_delivery', expected_delivery: '2025-07-10 08:00–21:30' });

@@ -37,6 +37,8 @@ with the delivery postcode.
   the recipient and is ready for pickup; otherwise the sender handed it in, and GLS has accepted
   it. A parcel at a ParcelShop or locker is delivered when the recipient collects it (`3/8960`
   at a locker).
+- "Left the parcel center" (`1/0`) right after the day's round at the same depot is the van leaving
+  with the parcel, so it stays out for delivery.
 - Notices move nothing: a day not taken out on a round, the recipient's instructions and
   locker bookings, a locker's message, the label's payment and GLS's message to the recipient.
 - The delivery window has offsets on the delivery day and is a wall clock before it. A single

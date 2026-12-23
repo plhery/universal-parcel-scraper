@@ -5,7 +5,8 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { runSteps } from '../../core/runner/index.js';
 import { paused } from '../../core/runner/pause.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
+import { announcedReturn, onReturnLeg } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
@@ -174,6 +175,12 @@ function reasonOf(rawEvent: JsonObject): string {
 /** The state "Cancelado", which the map reads by its wording alone. */
 const CANCELLED = 3;
 
+/** The state "Em devolução": CTT sends the parcel back to its sender. */
+const SENT_BACK = 6;
+
+/** The states of a parcel left for its recipient to collect, and of one delivered. */
+const TO_RECIPIENT: ReadonlySet<string> = new Set(['14', '12']);
+
 /** The scans of state 14 whose place is the shop or the locker the parcel waits at. */
 const AT_POINT = /disponível para levantamento|cacifo/i;
 
@@ -207,16 +214,19 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
   // abroad, and the origin's on mail from abroad, the sender's country or else
   // the one whose post issued the number. The recipient's name and address, or
   // the town alone, are read as the record gives them; the sender's identity
-  // and contacts are not.
-  const name = clean(record.Recipient, 120), address = addressOf(record.RecipientAddress) || clean(record.RecipientPostalCodeAndTown, 120);
-  const recipient = countryCode(record.RecipientCountryCode);
+  // and contacts are not. Once CTT sends the parcel back, those fields name the
+  // sender, so none of them is read.
+  const rows = eventsList.filter(isRecord).slice(0, 500);
+  const sentBack = rows.some(row => row.StateId === SENT_BACK);
+  const name = sentBack ? '' : clean(record.Recipient, 120);
+  const address = sentBack ? '' : addressOf(record.RecipientAddress) || clean(record.RecipientPostalCodeAndTown, 120);
+  const recipient = sentBack ? null : countryCode(record.RecipientCountryCode);
   const destination = recipient && recipient !== 'ZZ' ? recipient : null;
   const abroad = destination !== 'PT' ? destination : null;
   const addressee = { ...(destination ? { destination_country: destination } : {}), ...(name ? { receiver_name: name } : {}),
     ...(address ? { receiver_address: address } : {}) };
   const sender = clean(record.SenderCountryCode, 8).toUpperCase();
   const origin = requested.endsWith('PT') ? null : /^[A-Z]{2}$/.test(sender) && sender !== 'PT' ? sender : requested.slice(-2);
-  const rows = eventsList.filter(isRecord).slice(0, 500);
   // A parcel CTT Express hands over in Spain: the scans at its agencies and
   // towns, and the acceptance CTT records with no place as the parcel reaches
   // one, are on Spain's clock (clock.ts).
@@ -269,6 +279,17 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     const trip = RETURN_TRIP.has(item.classified?.stage ?? '');
     if (trip) item.classified = RETURNED;
     item.event = { ...item.event, ...(trip ? { stage: 'returned' } : {}), provider_leg: 'return' };
+  }
+  // From state 6 on, the scans are the way back too, until the parcel waits for
+  // its recipient or is delivered: CTT can still hand over one it was sending back.
+  const staged = parsed.filter((item) => item.classified);
+  const wayBack = announcedReturn(staged.map(({ event }) => event), {
+    starts: (event) => event.provider_code === String(SENT_BACK), toRecipient: (event) => TO_RECIPIENT.has(event.provider_code ?? '') });
+  for (const item of staged.slice(0, wayBack?.start ?? 0)) {
+    // The carrier that takes the parcel back registers it again: it is no new parcel.
+    const back = onReturnLeg(item.classified!.stage === 'registered' ? 'in_transit' : item.classified!.stage);
+    item.classified = { stage: back.stage, status: languageStageStatus(back.stage) };
+    item.event = { ...item.event, ...back };
   }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   const latest = parsed.find((item) => item.classified);

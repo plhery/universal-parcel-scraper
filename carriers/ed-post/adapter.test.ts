@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -134,6 +135,9 @@ describe('ED POST tracking adapter', () => {
       ['Package details received', 'registered', 'carrier_map'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // The record gives them no place: it is the city they start with.
+    expect(result.events!.map(({ location }) => location)).toEqual(['Exampletown', 'Exampletown', 'Exampletown', 'Guarulhos', 'Guarulhos',
+      ...Array.from({ length: 6 }, () => undefined)]);
     // J&T's rows are on Brasília's clock, the forwarder's own on Beijing's.
     const brazil = { time_zone: 'America/Sao_Paulo', time_zone_basis: 'carrier' };
     expect(result.events![0]).toMatchObject({ time: '2026-11-24T20:49:00-03:00', local_time: '2026-11-24T20:49:00', ...brazil });
@@ -157,7 +161,31 @@ describe('ED POST tracking adapter', () => {
     expect(['Package?details?received', 'Departed from airport of Origin', '货物离开操作中心'].map(clock)).toEqual(Array(3).fill('platform'));
     expect(splitEdPostRow('The shipment is in transit to DHLtransit', '')).toEqual({ content: 'The shipment is in transit to DHL', location: '' });
     expect(splitEdPostRow('In transit', '')).toEqual({ content: 'In transit', location: '' });
-    expect(splitEdPostRow('【Exampletown】Arrival【EXA001】transit', '')).toEqual({ content: '【Exampletown】Arrival【EXA001】', location: '' });
+    expect(splitEdPostRow('【Exampletown】Arrival【EXA001】transit', '')).toEqual({ content: '【Exampletown】Arrival【EXA001】', location: 'Exampletown' });
+  });
+
+  it('places a J&T Express Brazil row at the city it starts with, unless the record gives a place or the name lacks a letter', () => {
+    const place = (content: string, location = '') => splitEdPostRow(content, location).location;
+    expect(place('【S?o Jo?o de Example】Arrival【EXA001】')).toBe('São João de Example');
+    expect(place('【Exampl?ndia】Arrival【EXA001】')).toBe('');
+    expect(place('【Exampletown】Arrival【EXA001】', 'Sampletown')).toBe('Sampletown');
+    expect(place('【Exampletown】A row of another carrier')).toBe('');
+  });
+
+  it('lets a row with its city take over the one stored without it', () => {
+    const policy = sameInstantIdentityPolicy('ed-post', { supportsScanMatching: true })!;
+    const incoming = { stage: 'in_transit', description: '【Exampletown】Arrival【EXA001】', location: 'Exampletown', providerCode: '' };
+    expect(policy.matches!(incoming, { ...incoming, location: '' })).toBe(true);
+    // Stored with the glued status too.
+    expect(policy.matches!(incoming, { ...incoming, description: `${incoming.description}transit`, location: '' })).toBe(true);
+    for (const other of [{}, { location: 'Sampletown' }, { description: '【Exampletown】Arrival【EXA002】', location: '' }, { description: `${incoming.description}transit`, location: 'Sampletown' }]) {
+      expect(policy.matches!(incoming, { ...incoming, ...other }), JSON.stringify(other)).toBe(false);
+    }
+    // The cleaned words show a space for the letter the city lost.
+    const cleaned = { ...incoming, description: '【S o Jo o de Example】Arrival【EXA001】', location: 'São João de Example' };
+    expect(policy.matches!(cleaned, { ...cleaned, location: '' })).toBe(true);
+    // Only the city the words start with.
+    expect(policy.matches!({ ...incoming, location: 'Sampletown' }, { ...incoming, location: '' })).toBe(false);
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {

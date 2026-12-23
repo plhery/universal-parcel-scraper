@@ -256,6 +256,14 @@
       "note": "Held at the depot after a failed delivery until the sender gives instructions."
     },
     {
+      "wording": "We returned the shipment to the sender, please contact sender.",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The depot sent the shipment back to its sender under a new number, which the note beside the scan gives."
+    },
+    {
       "wording": "The parcel has been delivered.",
       "language": "en",
       "stage": "delivered",
@@ -415,6 +423,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
       "note": "The Italian version of the parcel held for the sender's instructions."
+    },
+    {
+      "wording": "Abbiamo restituito la spedizione al mittente, ti invitiamo a contattare il mittente.",
+      "language": "it",
+      "english": "We returned the shipment to the sender, please contact sender.",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The Italian version of the shipment sent back to its sender."
     },
     {
       "wording": "Zona servita in <n> ore, effettueremo la consegna entro i prossimi due giorni lavorativi.",

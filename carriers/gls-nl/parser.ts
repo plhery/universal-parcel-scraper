@@ -94,6 +94,20 @@ function scanOf(raw: JsonObject): Scan {
   };
 }
 
+/** "Left the parcel center". */
+const LEFT_DEPOT = glsNlCode(1, 0);
+
+/**
+ * The van leaving with the parcel: the departure from the round's own depot, the scan after the round on its day. It
+ * is still the round, not a move to another depot.
+ */
+function leavesOnRound(scan: Scan, before: Scan | undefined): boolean {
+  return scan.provider_code === LEFT_DEPOT && before?.stage === 'out_for_delivery'
+    // A country alone names no depot.
+    && scan.location !== undefined && !/^[A-Z]{2}$/.test(scan.location) && scan.location === before.location
+    && scan.local_time.slice(0, 10) === before.local_time.slice(0, 10);
+}
+
 /** The ParcelShop or locker GLS left the parcel at: its name, then its street and town on their own lines. */
 function pickupPoint(payload: JsonObject): string | null {
   const info = isRecord(payload.deliveryScanInfo) ? payload.deliveryScanInfo : {};
@@ -188,6 +202,9 @@ export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.no
     .map((scan, index) => ({ scan, index }))
     .sort((left, right) => Date.parse(right.scan.time) - Date.parse(left.scan.time) || right.index - left.index)
     .map(({ scan }) => scan);
+  events.filter((event) => event.stage).forEach((event, index, all) => {
+    if (leavesOnRound(event, all[index + 1])) event.stage = 'out_for_delivery';
+  });
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const newest = events[0]!;

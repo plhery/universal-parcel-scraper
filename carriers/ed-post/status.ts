@@ -74,5 +74,18 @@ export function isEdPostBrazilRow(content: string): boolean {
   return JT_BRAZIL_IMPORT.test(wording) || JT_BRAZIL.some(([pattern]) => pattern.test(wording));
 }
 
+// J&T Express Brazil's rows start with their city: "【Guarulhos】Arrival【SP GRU】".
+const JT_BRAZIL_CITY = /^\s*【([^【】]+)】/;
+// The letters GBK loses in a city's name, in the two words most of those names have: "S?o Jo?o de Meriti", which the
+// shared cleaning writes "S o Jo o de Meriti" in the row's words.
+const CITY_LETTERS: readonly (readonly [RegExp, string])[] = [[/\bS[? ]o\b/g, 'São'], [/\bJo[? ]o\b/g, 'João']];
+
+/** The city a J&T Express Brazil row starts with, or nothing when its name still lacks a letter. */
+export function jtBrazilCity(content: string): string {
+  const named = isEdPostBrazilRow(content) ? JT_BRAZIL_CITY.exec(content)?.[1] ?? '' : '';
+  const city = CITY_LETTERS.reduce((name, [lost, word]) => name.replace(lost, word), named);
+  return city.includes('?') ? '' : city;
+}
+
 /** Whether a row is one the tracker copies from the delivery carrier, on that carrier's wall clock. */
 export const isEdPostCopiedRow = (wording: string): boolean => isEdPostDhlRow(wording) || GOFO_ROW.test(wording.trim());

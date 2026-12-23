@@ -2,7 +2,8 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import {
-  edPostEnglish, edPostStage, isEdPostBrazilRow, isEdPostCopiedRow, isEdPostDhlGermanRow, isEdPostDhlRow, isEdPostNotice, withoutGluedStatus,
+  edPostEnglish, edPostStage, isEdPostBrazilRow, isEdPostCopiedRow, isEdPostDhlGermanRow, isEdPostDhlRow, isEdPostNotice, jtBrazilCity,
+  withoutGluedStatus,
 } from './status.js';
 
 export const PROVIDER = 'ED POST';
@@ -11,9 +12,12 @@ export const ED_POST_ORIGIN = 'http://www.666post.com:8082';
 
 const JT_BRAZIL_CLOCK: HualeiZoneClock = { zone: 'America/Sao_Paulo', basis: 'carrier' };
 
-/** A row's wording without the status the tracker glues to the rows it copies from the delivery carrier. */
+/**
+ * A row's wording without the status the tracker glues to the rows it copies from the delivery carrier, and its place:
+ * the record gives J&T Express Brazil's rows none, so theirs is the city they start with.
+ */
 export function splitEdPostRow(content: string, location: string): { content: string; location: string } {
-  return { content: withoutGluedStatus(content), location };
+  return { content: withoutGluedStatus(content), location: location.trim() ? location : jtBrazilCity(content) };
 }
 
 /**

@@ -48,6 +48,9 @@ carrier.
   country it came from is a return back at its origin. From that arrival on the scans carry
   `provider_leg` `return`, and a movement or delivery among them is `returned`: CTT calls
   that country the destination, whatever `StateId` it gives.
+- State 6 ("Em devolução") starts the way back to the sender. The scans after it are the return
+  under way, the round to the sender included, until state 5 says the sender has the parcel. CTT
+  can still hand over a parcel it was sending back: a scan of state 14 or 12 ends the way back.
 - A timestamp's `Z` is no offset: the digits are the wall clock where the scan happened
   (`clock.ts`). The tracker is an OutSystems app whose DateTime values travel as UTC strings,
   and its page shows the digits unconverted in any browser zone. UPU's tracking has the same
@@ -103,6 +106,8 @@ carrier.
   (`ReceptorName`, on the delivery's scan). A Portuguese postcode and town after the
   address's last comma go on a line of their own. The sender's name and contacts are not read.
   The recipient's country (`RecipientCountryCode`) is the destination, and sets the clocks above.
+  From state 6 on the record gives the sender in those fields, so a parcel with that scan gets no
+  recipient and no destination.
 - A parcel waits at the place of the scan that makes it available ("disponível para
   levantamento", or its arrival in a locker), until that scan's `WithdrawalDate`, as the
   tracker shows it ("Local até 5 Janeiro"); `1900-01-01` is an empty date. "Chegou ao ponto de

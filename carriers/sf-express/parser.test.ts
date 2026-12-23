@@ -381,6 +381,24 @@ describe('SF Express public route parsing', () => {
     expect(events[0]).not.toHaveProperty('location');
   });
 
+  it("leaves a depot's code out of the place a remark waits in transit at", () => {
+    const value = copy(); const route = value.result[0]!.routes[2]!;
+    const place = (waited: string) => {
+      route.remark = `Shipment in transit at ${waited}, please wait in patience`;
+      const event = parse(value, NUMBER).events!.find(({ description }) => description === route.remark);
+      expect(event, waited).toBeDefined();
+      return event!.location;
+    };
+    expect(place('NL,Sample Town,NL0001')).toBe('Sample Town, NL');
+    expect(place('FR,Sample Town,FR0002')).toBe('Sample Town, FR');
+    expect(place('PT,Sample Town,PT P03')).toBe('Sample Town, PT');
+    expect(place('PT,Sample Town,P03')).toBe('Sample Town, PT');
+    expect(place('DE,DE 004')).toBe('DE');
+    // A depot with a name, and a town with a number, stay.
+    expect(place('US,SAMPLE TOWN,LAX HUB')).toBe('LAX HUB, SAMPLE TOWN, US');
+    expect(place('ES,Sample Town 21')).toBe('Sample Town 21, ES');
+  });
+
   it('names the place a remark waits in transit at without brackets, town first, and no place for a country given twice', () => {
     const value = copy(); const routes = value.result[0]!.routes;
     routes[2]!.remark = 'Shipment in transit at AU,SAMPLE TOWN, please wait in patience';

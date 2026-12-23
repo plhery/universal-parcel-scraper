@@ -53,6 +53,8 @@ export const GLS_ITALY_SCANS: Readonly<Record<string, Stage>> = {
   // The round's driver found the address wrong; the depot then holds the parcel until the sender gives instructions.
   'Incorrect address, please contact sender to schedule redelivery.': 'failed_attempt',
   'Shipment in storage at GLS Depot, we are awaiting instructions. Please contact sender to schedule redelivery.': 'exception',
+  // The depot sent the shipment back under a new number: this one's scans end there.
+  'We returned the shipment to the sender, please contact sender.': 'returned',
 };
 
 /**
@@ -82,6 +84,8 @@ const GLS_ITALY_LOCALES: readonly (readonly [english: string, italian: string])[
     'Indirizzo errato, ti invitiamo a contattare il mittente per programmare la riconsegna.'],
   ['Shipment in storage at GLS Depot, we are awaiting instructions. Please contact sender to schedule redelivery.',
     'Spedizione in giacenza presso la sede GLS, siamo in attesa di istruzioni. Ti invitiamo a contattare il mittente per programmare la riconsegna.'],
+  ['We returned the shipment to the sender, please contact sender.',
+    'Abbiamo restituito la spedizione al mittente, ti invitiamo a contattare il mittente.'],
   // The GLS group's sentences for a shipment sent on to another GLS country. The electric delivery has no Italian.
   ['The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', 'Spedizione creata, non ancora affidata a GLS'],
   ['The parcel was handed over to GLS.', 'Spedizione affidata a GLS'],
@@ -197,9 +201,15 @@ export function glsItalyPlannedDelivery(sentence: string, scanned: string): Wind
   return count ? windowEstimate(businessDayAfter(scanned, 1), businessDayAfter(scanned, count)) : { expected_delivery: null };
 }
 
+/** A scan's sentence with the depot's note after it. */
+export const withGLSItalyNote = (sentence: string, note: string): string => note ? `${sentence} (${note})` : sentence;
+
+/** A scan's sentence without the depot's note. */
+export const withoutGLSItalyNote = (sentence: string): string => sentence.replace(/ \(.*\)$/, '');
+
 /** The stage the map gives a sentence, by `normalizeStatusWording` form. */
 function mappedStage(normalized: string): Stage | undefined {
-  const wording = normalized.replace(/^#(?=\p{L})/u, '');
+  const wording = withoutGLSItalyNote(normalized.replace(/^#(?=\p{L})/u, ''));
   return SCANS.get(wording) ?? (BOOKED.test(paddedDate(wording)) || AREA_SERVED.test(wording) ? 'in_transit' : undefined);
 }
 

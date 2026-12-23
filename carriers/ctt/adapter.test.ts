@@ -427,6 +427,46 @@ describe('CTT response parsing', () => {
     expect(statusMap.stage('1', 'o envio foi recolhido. exemplo de motivo')).toBe('accepted');
   });
 
+  it("reads the scans after a return starts as the way back, and never its sender as the recipient", () => {
+    const scan = (DateTime: string, StateId: number, Event: string, EventCode: string, Local: string) => ({ DateTime, State: 'x', StateId, Event, EventCode, Local });
+    // A parcel from Spain nobody collected from a locker: the record then gives the sender's name, town and country as the recipient's.
+    const history = [
+      scan('2026-07-20T12:01:00Z', 5, 'O envio foi entregue ao remetente. Processo de devolução terminado.', 'EMM', '009999 - (PL) C.O. EXAMPLE'),
+      scan('2026-07-20T09:02:00Z', 7, 'O envio saiu para entrega. Será entregue durante o dia.', 'EMZ', '009999 - (PL) C.O. EXAMPLE'),
+      scan('2026-07-18T08:03:00Z', 11, 'Chegou ao centro operacional', 'EMB', 'Centro operacional Exemplo Norte'),
+      scan('2026-07-17T19:04:00Z', 1, 'A informação sobre o envio foi recebida.', 'EMO', '999999'),
+      scan('2026-07-17T17:05:00Z', 1, 'O envio foi recolhido.', 'EMP', 'Centro operacional Exemplo'),
+      scan('2026-07-17T17:04:00Z', 6, 'O envio está em devolução.', 'EMV', 'Centro operacional Exemplo'),
+      scan('2026-07-17T16:06:00Z', 13, 'A entrega do envio não foi conseguida.', 'EMH', 'Cacifo Locky Exemplo'),
+      scan('2026-07-10T10:20:00Z', 14, 'Chegou ao Cacifo Locky', 'EDH', 'Cacifo Locky Exemplo'),
+      scan('2026-07-10T10:07:00Z', 7, 'O envio será entregue durante o dia no Cacifo Locky.', 'EMZ', 'Centro operacional Exemplo'),
+    ];
+    const parse = (List: unknown[]) => parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record({ RecipientCountryCode: 'ES',
+      Recipient: 'EXAMPLE SENDER', RecipientAddress: '', RecipientPostalCodeAndTown: 'Espanha', Events: { List } }) } }, TRACKING_NUMBER);
+    const done = parse(history);
+    expect(done).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    for (const field of ['destination_country', 'receiver_name', 'receiver_address']) expect(done).not.toHaveProperty(field);
+    expect(done.events!.map((event) => [event.stage, event.return_state])).toEqual([
+      ['returned', undefined],
+      ...Array.from({ length: 4 }, () => ['exception', 'under_way']),
+      ['exception', undefined], ['failed_attempt', undefined], ['ready_for_pickup', undefined], ['out_for_delivery', undefined],
+    ]);
+    // The locker is in Portugal, whatever country the record gives once the parcel goes back.
+    expect(done.events!.slice(-2).map((event) => event.time)).toEqual(['2026-07-10T10:20:00+01:00', '2026-07-10T10:07:00+01:00']);
+    // The round back to the sender, the move before it and the record of the carrier that takes it back are no way to the recipient.
+    for (const start of [1, 2, 3, 4]) expect(parse(history.slice(start)), String(start)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // Before the return starts, the record's recipient is the parcel's own.
+    expect(parse(history.slice(6))).toMatchObject({ current_stage: 'failed_attempt', destination_country: 'ES', receiver_name: 'EXAMPLE SENDER' });
+    // The recipient can still collect a parcel CTT was sending back.
+    const kept = [
+      scan('2026-07-21T18:09:00Z', 12, 'O envio foi entregue. O processo de envio terminou.', 'EMI', 'Loja CTT Exemplo'),
+      scan('2026-07-21T10:10:00Z', 14, 'O envio está disponível para levantamento no Ponto de Entrega.', 'EMW', 'Loja CTT Exemplo'),
+      ...history.slice(5),
+    ];
+    expect(parse(kept)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(parse(kept.slice(1))).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Loja CTT Exemplo' });
+  });
+
   it('produces every capability carrier.json declares', () => {
     const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record() } }, TRACKING_NUMBER);
     expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'receiver_name', 'receiver_address', 'signed_by',

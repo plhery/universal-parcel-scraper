@@ -12,16 +12,16 @@ import { wordingStage } from './wording.js';
 const NEVER_SAY: readonly string[] = [
   '17feia', 'aks-express', 'anteraja', 'arrow-xl', 'asap-couriers', 'bluecare-express', 'bombino', 'burd-delivery',
   'bussgods', 'citymail', 'correo-argentino', 'cse-russia', 'ctl-group-pl', 'deppon', 'dpd-pl', 'fedex-pl',
-  'flash-express', 'gobolt', 'greenway-vn', 'gs-postbox', 'hr-parcel', 'icl-express', 'interrapidisimo', 'jne',
-  'kimigo', 'messenger-cz', 'mng-kargo', 'ncs-courier', 'pack-man', 'pathao-courier', 'precision-deliveries',
-  'qianxiang-box', 'runbail', 'sendle', 'speedex', 'steadfast', 'the-human-express', 'tirupati-courier',
-  'wooliiporter', 'yandex-delivery',
+  'flash-express', 'gls-it', 'gobolt', 'greenway-vn', 'gs-postbox', 'hr-parcel', 'icl-express', 'interrapidisimo',
+  'jne', 'kimigo', 'messenger-cz', 'mng-kargo', 'ncs-courier', 'pack-man', 'pathao-courier', 'precision-deliveries',
+  'qianxiang-box', 'runbail', 'sendle', 'speedex', 'steadfast', 'the-human-express', 'tirupati-courier', 'wooliiporter',
+  'yandex-delivery',
 ];
 
 /** No status list, public number or scan seen shows what an arrival at the sender would read. */
 const NONE_SEEN: readonly string[] = [
   '360lion', '4sides', 'aeropost', 'ampm', 'australia-post', 'best-transport', 'buho-logistics', 'ccfs', 'ciblex',
-  'colis-prive', 'correos-express', 'correos-guatemala', 'couriersplease', 'ctt', 'deprisa', 'dpd-cn',
+  'colis-prive', 'correos-express', 'correos-guatemala', 'couriersplease', 'deprisa', 'dpd-cn',
   'dragon-star-curier', 'e-pick', 'emole-express', 'exelot', 'four-px', 'gaash', 'gebrueder-weiss', 'geis',
   'geodis', 'ghtk', 'gls-pl', 'go-rush', 'gofo-it', 'gofo-nl', 'gta-airskip', 'hey-couriers', 'huahan',
   'huanyi-international', 'iran-post', 'kargoist', 'kazpost', 'kuayuan-express', 'l-post', 'latam-you',

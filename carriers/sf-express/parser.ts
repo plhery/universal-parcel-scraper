@@ -162,6 +162,8 @@ const COUNTRY_FIRST = /^[A-Z]{2}\s*[,，]/u;
 // SF names its own network nodes abroad by country, "CB" (cross-border), a role and a node code, with no
 // town: "CN CB Subcontractor01AB", "CN CB 01A". The scan stays; its node code is no place.
 const NODE_ONLY = /^[A-Z]{2}(?:\s+CB)?(?:\s+(?:subcontractor|business(?:\s+station)?|gateway|distribution\s+cent(?:er|re)|service\s+point))?\s*\d[A-Z0-9]*$/iu;
+// A depot's code beside the town of a place waited in: "NL,TOWN,NL0001", "PT,TOWN,PT P01".
+const DEPOT_CODE = /^(?:[A-Z]{2}\s*[A-Z]?|[A-Z])\d+$/u;
 function scanSite(remark: string, code: string): string | undefined {
   const bracketed = /【([^【】]*\p{L}[^【】]*)】/u.exec(remark);
   const waited = bracketed ? null : IN_TRANSIT_AT.exec(remark);
@@ -170,7 +172,7 @@ function scanSite(remark: string, code: string): string | undefined {
   const flight = bracketed && site ? FLIGHT.exec(site) : null;
   const place = flight ? flight[1] : site;
   if (!place || place.length > 100 || COUNTRY_TWICE.test(place) || NODE_ONLY.test(place) || PERSON.test(remark) || UPDATE_AT.test(remark)) return undefined;
-  return waited && COUNTRY_FIRST.test(place) ? place.split(/[,，]/u).map((part) => part.trim()).filter(Boolean).reverse().join(', ') : place;
+  return waited && COUNTRY_FIRST.test(place) ? place.split(/[,，]/u).map((part) => part.trim()).filter((part) => part && !DEPOT_CODE.test(part)).reverse().join(', ') : place;
 }
 
 /** A promise's instant, on the clock the scans keep. */

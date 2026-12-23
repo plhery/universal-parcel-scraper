@@ -164,6 +164,27 @@ describe('GLS Italy direct tracking', () => {
     for (const newer of [[onward], [delivered, onward]]) expect(held(point, ...newer)).not.toHaveProperty('pickup_point');
   });
 
+  it("gives the depot's note after a failed, held or returned scan, and never a masked name or a phone", () => {
+    const newest = (evtDscr: string, note: unknown, locale: 'en' | 'it' = 'en') => parseGLSItaly(shipment((row) => {
+      Object.assign(row.history[0]!, { evtDscr, note });
+      delete row.signature;
+    }), NUMBER, locale);
+    const failed = 'Incorrect address, please contact sender to schedule redelivery.';
+    const returned = 'We returned the shipment to the sender, please contact sender.';
+    const noted = newest(failed, ' Citofono  guasto ');
+    expect(noted).toMatchObject({ current_stage: 'failed_attempt', last_status_text: `${failed} (Citofono guasto)` });
+    expect(noted.events![0]).toMatchObject({ description: `${failed} (Citofono guasto)`, stage: 'failed_attempt', stage_source: 'carrier_map' });
+    expect(newest(returned, 'Returned as shipment: ZZ900000002')).toMatchObject({ current_stage: 'returned',
+      last_status_text: `${returned} (Returned as shipment: ZZ900000002)` });
+    expect(newest(returned, 'Resa con spedizione: ZZ900000002', 'it').last_status_text)
+      .toBe('Abbiamo restituito la spedizione al mittente, ti invitiamo a contattare il mittente. (Resa con spedizione: ZZ900000002)');
+    for (const note of ['Ma*** Ro***', 'Chiamare 333 000 0000', '06/03', ' ', null, 7]) expect(newest(failed, note).last_status_text, String(note)).toBe(failed);
+    // Another scan's note is not a reason.
+    expect(newest('Delivery scheduled for first next business day.', 'Citofono guasto').last_status_text).toBe('Delivery scheduled for first next business day.');
+    // The note changes no reading of the sentence.
+    expect(statusMapAnswer({ carrier: 'gls-it', description: `${failed} (Via Prova (int. 2))` })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+  });
+
   it('keeps the weight only when the page prints one', () => {
     for (const value of ['   0,0 Kg', '', 'n/a', '1.4 kg; 2 kg']) {
       const result = parseGLSItaly(shipment((row) => { (row.infos as Record<string, unknown>[])[1]!.value = value; }), NUMBER);
@@ -275,6 +296,13 @@ describe('GLS Italy direct tracking', () => {
     expect(policy?.matches?.(english, italian)).toBe(true);
     expect(policy?.matches?.({ ...italian, location: 'Roma' }, english)).toBe(false);
     expect(policy?.matches?.({ ...italian, description: 'Spedizione ferma' }, english)).toBe(false);
+    // A scan with its depot's note takes over the row stored without it, in either language.
+    const noted = { ...english, description: `${english.description} (Citofono guasto)` };
+    for (const stored of [english, italian, { ...italian, description: `${italian.description} (Citofono guasto)` }]) {
+      expect(policy?.matches?.(noted, stored), stored.description).toBe(true);
+    }
+    expect(policy?.matches?.({ ...noted, location: 'Roma' }, english)).toBe(false);
+    expect(policy?.matches?.(noted, { ...english, description: 'The parcel is stored in the parcel center.' })).toBe(false);
   });
 
   it('binds the reply to the whole shipment number', () => {

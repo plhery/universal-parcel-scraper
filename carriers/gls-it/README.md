@@ -69,6 +69,10 @@ numbers, so this adapter does not share their route.
 - The note beside the scan that leaves a parcel at a GLS Point gives the point's name, street, postcode
   and town in one line: the `pickup_point`, its postcode padded to five digits, since the note drops
   the leading zeros.
+- The depot's note beside a failed delivery, a held shipment or a return follows the sentence in
+  brackets: why it failed ("Via inesistente"), or the number a return goes on under. A note with a
+  masked name or a phone number is left out. A row stored without the note is taken over by the scan
+  with it ([identity.ts](identity.ts)).
 - The weight, the consignee's town and the masked signer are kept; without the shipment's
   signature, the masked name beside the delivery stands in. The depots, the sender's town,
   the customer's reference and the departure date are never read.

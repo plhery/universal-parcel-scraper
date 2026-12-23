@@ -33,8 +33,10 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   (DHL's `…to DHLtransit`, J&T Express Brazil's `【…】Arrival【…】transit`); it is dropped.
 - J&T Express Brazil's rows name the city, branch, courier or signee in brackets, the courier's
   name glued to the words around it; the map reads them by those words. GBK loses the ç and ã of
-  its customs rows, which the shared cleaning puts back. A row stored with the glued status, or with
-  a space for the lost letter, is taken over by the same row read now ([identity.ts](identity.ts)).
+  its customs rows, which the shared cleaning puts back. The record gives these rows no place, so the
+  city they start with is theirs, with the ã of `São` and `João` put back; a name that lacks another
+  letter gives none. A row stored with the glued status, with a space for the lost letter or without
+  its city is taken over by the same row read now ([identity.ts](identity.ts)).
 - The booked flight's departure (`Estimated flight departure time (ETD: …)`) and DHL's
   preferred-neighbour row are notices: they keep the stage of the scan before them.
 - The tracker writes the spaces of its registration row as question marks; the shared cleaning

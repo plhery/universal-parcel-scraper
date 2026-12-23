@@ -100,7 +100,7 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
 - A scan's `location` is the first site its remark names in brackets ("arrived at 【…】",
   "loaded at 【…】, prepare to send to 【…】"), or the place a remark waits at without them ("in
   transit at US,TX,TOWN, please wait"), read town first as `TOWN, TX, US` so its country ends it as
-  elsewhere, or the operation centre an unbracketed departure (302) or
+  elsewhere and without a depot's code ("NL,TOWN,NL0001"), or the operation centre an unbracketed departure (302) or
   arrival (305) names: SF gives no other. A flight's take-off, "on 【a flight from A to B, with a stopover at C】",
   is placed at A, and nowhere when SF leaves A empty. One with neither A nor B reads "on a flight", and the "Address："
   SF leaves empty after a service point abroad goes from the remark. A Chinese name stays as SF

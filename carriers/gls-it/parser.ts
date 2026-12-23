@@ -9,7 +9,7 @@ import { languageStageStatus, type ClassifiedWording } from '../../core/status/i
 import { zonedTime } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { glsItalyEnglish, glsItalyPlannedDelivery, glsItalyRailStage, glsItalyScanStage, glsItalySentence, type GLSItalyLocale } from './status.js';
+import { glsItalyEnglish, glsItalyPlannedDelivery, glsItalyRailStage, glsItalyScanStage, glsItalySentence, withGLSItalyNote, type GLSItalyLocale } from './status.js';
 
 export const PROVIDER = 'GLS Italy';
 const ZONE = 'Europe/Rome';
@@ -115,6 +115,19 @@ function pickupPoint(note: string): string {
   return name ? `${name}\n${street}\n${postcode!.padStart(5, '0')} ${town}${province ? ` (${province})` : ''}` : '';
 }
 
+// A phone number: nine digits or more, spaced or not. A shipment's number has its depot's letters before them.
+const PHONE = /(?<![A-Z0-9])\+?\d(?:[ ./-]?\d){8,}/i;
+
+/**
+ * Why a delivery failed or the shipment is held, as the depot notes it beside the scan ("Via inesistente"), and the
+ * number a return goes on under. A masked name or a phone is left out.
+ */
+function reasonNote(scan: JsonObject, stage: string | undefined): string {
+  if (stage !== 'failed_attempt' && stage !== 'exception' && stage !== 'returned') return '';
+  const note = textFromHtml(scan.note, 160);
+  return /\p{L}/u.test(note) && !note.includes('*') && !PHONE.test(note) ? note : '';
+}
+
 /** The consignee's town and province, as the reply's delivery address names them ("Town - PR"). */
 function consigneeTown(row: JsonObject): string {
   const delivery = records(row.addresses).find((address) => address.type === 'DELIVERY');
@@ -180,16 +193,17 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
   for (const scan of row.history) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'GLS Italy returned an invalid scan');
     // A sentence in the other locale shows the asked locale's.
-    const description = scanSentence(scan, locale);
-    if (!description) throw new SchemaError(PROVIDER, 'GLS Italy returned a scan without wording');
+    const sentence = scanSentence(scan, locale);
+    if (!sentence) throw new SchemaError(PROVIDER, 'GLS Italy returned a scan without wording');
     const location = scanPlace(scan);
-    const day = inEnglish(description) === 'Forwarded abroad' && typeof scan.time === 'string'
+    const day = inEnglish(sentence) === 'Forwarded abroad' && typeof scan.time === 'string'
       ? forwarded.get(JSON.stringify([location, scan.time.trim()])) : undefined;
     const clock = scanClock(day ? { ...scan, date: day } : scan);
-    const key = JSON.stringify([clock, description, location]);
+    const key = JSON.stringify([clock, sentence, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const stage = glsItalyScanStage(description);
+    const stage = glsItalyScanStage(sentence);
+    const description = withGLSItalyNote(sentence, reasonNote(scan, stage?.stage));
     if (!deliveryNote && stage?.stage === 'delivered') deliveryNote = textFromHtml(scan.note, 160);
     if (!point && stage?.stage === 'ready_for_pickup') point = pickupPoint(textFromHtml(scan.note, 300));
     events.push({ ...clock, description, ...(location ? { location } : {}),
