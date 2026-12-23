@@ -1,8 +1,9 @@
 import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { canadaProvinceTimeZone, firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { mainZone } from '../../places/zones.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { dateHualeiGofoRows, dateWallClocks, isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows } from '../gzyl/jt-mexico-rows.js';
@@ -11,8 +12,8 @@ import {
   hualeiDpdRow, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock,
 } from '../gzyl/hualei.js';
 import {
-  isJrtDhlGermanRow, isJrtDhlLabel, isJrtDhlRow, isJrtFlightNotice, isJrtJtMexicoRow, isJrtRoyalMailAdvice, isJrtUpsRow, jrtCountryPlace, jrtEnglish,
-  jrtStage, repeatsJrtRow,
+  isJrtCanadaPostTown, isJrtDhlCountryCode, isJrtDhlGermanRow, isJrtDhlLabel, isJrtDhlRow, isJrtFlightNotice, isJrtJtMexicoRow, isJrtRoyalMailAdvice,
+  isJrtUpsRow, jrtCanadaPostPlace, jrtEnglish, jrtLineCanadaTown, jrtStage, repeatsJrtRow,
 } from './status.js';
 
 export const PROVIDER = 'JRT';
@@ -23,6 +24,24 @@ export const PROVIDER = 'JRT';
 const CANADA_TOWN = /^[^,]*\p{L}[^,]*?[ ,]\s*(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)$/u;
 /** The zone of a place the tracker writes as a Canadian town and its province's code; null for another place. */
 export const jrtCanadaZone = (place: string): string | null => canadaProvinceTimeZone(CANADA_TOWN.exec(place.trim())?.[1]);
+
+// On the line that ends with Canada Post, the line's own rows at a Canadian town ("CA TORONTO") are on that town's wall
+// clock, and the tracker's copies of Canada Post's ("TORONTO, CA") on the platform's: read so, both give the same second
+// for a scan the record holds twice.
+const CANADA_POST = /\bcanada post\b/i;
+const isCanadaPostRecord = (rows: readonly HualeiRow[], destination: string): boolean => (destination === '' || destination === 'CA')
+  && rows.some(({ content, location }) => CANADA_POST.test(content) || jrtLineCanadaTown(location) !== null);
+
+/** The clock of a row at a Canadian town on a line that ends with Canada Post; null for another row. */
+function canadaPostClock({ location }: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | HualeiZoneClock | null {
+  const town = jrtLineCanadaTown(location);
+  if ((!town && !isJrtCanadaPostTown(location)) || !isCanadaPostRecord(rows, destination)) return null;
+  if (!town) return 'platform';
+  const place = locatePlace(town, { countries: ['CA'] });
+  // A town whose accented letter the tracker lost ("MONTR AL") is read on the country's main clock.
+  const zone = (place?.precision === 'city' && place.country === 'CA' ? placeTimeZone(place) : null) ?? mainZone('CA');
+  return zone ? { zone, basis: 'carrier' } : null;
+}
 
 export const JRT_ORIGIN = 'http://106.53.64.22:8082';
 
@@ -36,10 +55,12 @@ const isFedexScan = ({ location }: HualeiRow, rows: readonly HualeiRow[]): boole
 
 const BRITISH_CLOCK: HualeiZoneClock = { zone: 'Europe/London', basis: 'carrier' };
 /** A row's clock: the platform's, or that of the delivering carrier the tracker copies the row from. */
-function jrtClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
+function jrtClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   const { content, location } = row;
   if (isJrtDhlLabel(content, location)) return { offset: '+00:00' };
   if (isJrtRoyalMailAdvice(content, location)) return BRITISH_CLOCK;
+  const canadaPost = canadaPostClock(row, rows, destination);
+  if (canadaPost) return canadaPost;
   return hualeiGofoFranceClock(row) ?? (isJrtUpsRow(content, location) || isHualeiUsPartnerRow(content, location) || isJrtDhlRow(content, location)
     || isJrtJtMexicoRow(content) || jrtCanadaZone(location) !== null || isHualeiDpdScan(row, rows) || isFedexScan(row, rows) ? 'wall' : 'platform');
 }
@@ -58,14 +79,20 @@ export const JRT: HualeiTenant = {
   moving: ['TS', 'CO'],
 };
 
-/** The result with the rows the tracker copies from DHL dated, each keeping its wall clock, and a country's code beside them shown as one. */
+/**
+ * The result with the rows the tracker copies from DHL dated, each keeping its wall clock, and without a country's code
+ * for a place: the code is the destination's even on DHL's rows in Germany.
+ */
 export function dateJrtDhlRows(result: CarrierResult): CarrierResult {
   const dated = dateDhlRows(result, { isRow: isJrtDhlRow, isGermanRow: isJrtDhlGermanRow });
-  if (!dated.events?.some((event) => event.location && isJrtDhlRow(event.description ?? '', event.location) && jrtCountryPlace(event.location) !== event.location)) return dated;
-  return {
-    ...dated,
-    events: dated.events.map((event) => (event.location && isJrtDhlRow(event.description ?? '', event.location) ? { ...event, location: jrtCountryPlace(event.location) } : event)),
-  };
+  const coded = (event: CarrierEvent) => isJrtDhlCountryCode(event.description ?? '', event.location ?? '');
+  if (!dated.events?.some(coded)) return dated;
+  return { ...dated, events: dated.events.map((event) => {
+    if (!coded(event)) return event;
+    const placeless = { ...event };
+    delete placeless.location;
+    return placeless;
+  }) };
 }
 
 /** The result with the rows the tracker copies from J&T Express Mexico dated on J&T's clock. */
@@ -76,6 +103,15 @@ export const dateJrtCanadaRows = (result: CarrierResult): CarrierResult => dateW
   const zone = jrtCanadaZone(event.location ?? '');
   return zone ? { zone, basis: 'place' } : null;
 });
+
+/** The result with each scan at a Canadian town that the line and Canada Post both give kept once, as Canada Post's. */
+export function dropJrtCanadaCopies(result: CarrierResult): CarrierResult {
+  const words = (event: CarrierEvent) => normalizeStatusWording(event.description ?? '');
+  const copied = (event: CarrierEvent) => jrtLineCanadaTown(event.location ?? '') !== null && result.events?.some((other) =>
+    isJrtCanadaPostTown(other.location ?? '') && other.location === jrtCanadaPostPlace(event.location!.trim())
+    && words(other) === words(event) && instant(other) === instant(event));
+  return result.events?.some(copied) ? { ...result, events: result.events.filter((event) => !copied(event)) } : result;
+}
 
 // USPS's sentence names its own clock, day and the facility's state ("… at 3:14 am on November 9, 2026 in EXAMPLE, IL.").
 // The tracker dates it an hour early, on Eastern time, beside the partner's own row at that minute on Chicago's.
@@ -155,31 +191,12 @@ export function dateJrtUspsCopies(result: CarrierResult): CarrierResult {
   return { ...result, last_update: kept[0]?.time ?? result.last_update, events: kept };
 }
 
-// DHL loads a parcel "to movement / tour vehicle" for a trunk run as for its round. Straight after the
-// destination parcel centre it is the round, unless the record holds DHL's export rows: that centre is then
-// the export centre in Germany, and the vehicle takes the parcel abroad.
-const LOADED = normalizeStatusWording('loaded to movement / tour vehicle');
-const DESTINATION_CENTRE = normalizeStatusWording('the shipment has been processed in the destination parcel center');
-const DHL_EXPORT = /\bexport parcel center\b|\btransported to the destination country\b/i;
-
-/** The result with DHL's load straight after the destination parcel centre, on a parcel DHL did not export, out for delivery. */
-export function stageJrtDhlRounds(result: CarrierResult): CarrierResult {
-  const events = result.events ?? [];
-  const wording = (event: CarrierEvent | undefined) => normalizeStatusWording(event?.description ?? '');
-  const rounds = events.map((event, index) => wording(event) === LOADED && wording(events[index + 1]) === DESTINATION_CENTRE);
-  if (!rounds.includes(true) || events.some((event) => DHL_EXPORT.test(event.description ?? ''))) return result;
-  const staged = events.map((event, index): CarrierEvent => (rounds[index] ? { ...event, stage: 'out_for_delivery' } : event));
-  const current = staged.find((event) => event.stage && event.stage !== 'pending');
-  const round = current !== undefined && rounds[staged.indexOf(current)];
-  return { ...result, events: staged, ...(round ? { status: languageStageStatus('out_for_delivery'), current_stage: 'out_for_delivery' } : {}) };
-}
-
 /**
  * The result with the rows the tracker copies from DHL, DPD, J&T Express Mexico, the courier into Canada, GOFO and USPS
  * dated on their clocks. A USPS row moved on the hour with the copies at its place keeps that clock.
  */
 export function dateJrtRows(result: CarrierResult): CarrierResult {
-  const dated = dateHualeiGofoRows(dateJrtCanadaRows(dateJrtJtMexicoRows(dateHualeiDpdRows(dateJrtDhlRows(result)))));
+  const dated = dateHualeiGofoRows(dropJrtCanadaCopies(dateJrtCanadaRows(dateJrtJtMexicoRows(dateHualeiDpdRows(dateJrtDhlRows(result))))));
   const unmoved = new Set(dated.events);
   return dateJrtUspsSentences(dateJrtUspsCopies(dated), (event) => unmoved.has(event));
 }
@@ -188,7 +205,7 @@ export const normalizeJrtNumber = (raw: string): string => normalizeHualeiNumber
 /** The track interface's reply, or null when it holds no row for the number. */
 export function parseJrtTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {
   const result = parseHualeiTrack(payload, number, JRT, readAt);
-  return result && stageJrtDhlRounds(dateJrtRows(result));
+  return result && dateJrtRows(result);
 }
 export const parseJrtPage = (html: string, number: string, readAt?: number): CarrierResult =>
-  stageJrtDhlRounds(dateJrtRows(parseHualeiPage(html, number, JRT, readAt)));
+  dateJrtRows(parseHualeiPage(html, number, JRT, readAt));

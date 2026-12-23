@@ -6,6 +6,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, usStateTimeZone } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/text.js';
+import { readDhlRoundLoading } from '../dhl/loading.js';
 import { statusMap, z1Stage } from './status.js';
 
 export const PROVIDER = 'z1-express';
@@ -109,6 +110,7 @@ export function parseZ1(html: string, raw: string): CarrierResult {
 
   // The tracker lists the rows oldest first, in the order it wrote them; that order stands, newest first.
   events.reverse();
+  readDhlRoundLoading(events);
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {

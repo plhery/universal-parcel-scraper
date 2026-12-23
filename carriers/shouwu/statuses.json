@@ -819,7 +819,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "Loaded onto a line haul's vehicle or a delivery round's, which it does not tell apart; seen after the out-for-delivery scan.",
+      "note": "DHL's in Germany, for a trunk run or a delivery round alike: the adapter reads it as out for delivery where the scan before it is the round's (carriers/dhl/loading.ts).",
       "template": "loaded_on_vehicle"
     },
     {

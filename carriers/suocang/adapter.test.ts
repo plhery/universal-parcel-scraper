@@ -58,7 +58,8 @@ describe('Suoexpress tracking adapter', () => {
       time: '2026-07-31T14:35:29+02:00', local_time: '2026-07-31T14:35:29', time_zone: 'Europe/Berlin', time_zone_basis: 'place',
       location: 'Hagen', stage: 'delivered',
     });
-    expect(events[1]).toMatchObject({ description: 'Loaded to movement / tour vehicle', stage: 'in_transit', time: '2026-07-31T09:30:25+02:00' });
+    // DHL's loading the morning after its destination parcel centre is the delivery round's.
+    expect(events[1]).toMatchObject({ description: 'Loaded to movement / tour vehicle', stage: 'out_for_delivery', time: '2026-07-31T09:30:25+02:00' });
     // DHL's announcement, placed at the destination's code alone, is on DHL's German clock.
     expect(events.find(({ location }) => location === 'DE')).toMatchObject({
       time: '2026-07-18T04:50:10+02:00', time_zone: 'Europe/Berlin', time_zone_basis: 'carrier', stage: 'registered',

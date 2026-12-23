@@ -10,6 +10,7 @@ import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones, otherRegionZones } from '../../places/zones.js';
+import { readDhlRoundLoading } from '../dhl/loading.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
@@ -381,6 +382,8 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       bound = scan.timestamp;
     }
   }
+  // DHL's copied loading of the round's vehicle, told from a trunk run's by the scan before it.
+  readDhlRoundLoading(scans.map(({ event }) => event));
   // After a row that sent the parcel back, a move or a round is the way back, and a delivery, as DHL's to a business
   // customer after its return to origin, is the return delivered to the sender. A row sending it back after the return was delivered, as the line's "Return to
   // sender" after DPD's, is that same return.

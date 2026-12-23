@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter } from './adapter.js';
-import { dateJrtRows, dateJrtUspsSentences, JRT_ORIGIN, jrtCanadaZone, parseJrtPage, parseJrtTrack, stageJrtDhlRounds } from './parser.js';
+import { sameInstantIdentityPolicy } from './identity.js';
+import { dateJrtRows, dateJrtUspsSentences, JRT_ORIGIN, jrtCanadaZone, parseJrtPage, parseJrtTrack } from './parser.js';
 import { isJrtDhlGermanRow, isJrtDhlRow, isJrtFlightNotice, isJrtJtMexicoRow, isJrtUpsRow, jrtEnglish, statusMap } from './status.js';
 import carrier from './carrier.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
@@ -94,25 +94,6 @@ describe('JRT tracking adapter', () => {
       ['The electronic cargo information has been received', 'registered', 'carrier_map'],
     ]);
     expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: 'Syntetisk gatan 1' });
-  });
-
-  it('reads DHL’s load straight after the destination parcel centre as its round, unless DHL exported the parcel', () => {
-    const row = (description: string, stage = 'in_transit'): CarrierEvent => ({ description, stage, stage_source: 'carrier_map' });
-    const rows = [row('loaded to movement / tour vehicle'), row('the shipment has been processed in the destination parcel center'),
-      row('loaded to movement / tour vehicle'), row('the shipment has been processed in the parcel center of origin')];
-    const domestic: CarrierResult = { status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', events: rows };
-    const staged = stageJrtDhlRounds(domestic);
-    expect(staged).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
-    // A load after the parcel centre of origin is a trunk run.
-    expect(staged.events?.map(({ stage }) => stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'in_transit']);
-    const delivered = stageJrtDhlRounds({ ...domestic, status: 'delivered', current_stage: 'delivered',
-      events: [row('the shipment has been successfully delivered', 'delivered'), ...rows] });
-    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(delivered.events?.[1]?.stage).toBe('out_for_delivery');
-    // Abroad, the destination parcel centre is DHL's export centre in Germany, and the vehicle takes the parcel across the border.
-    const exported: CarrierResult = { ...domestic,
-      events: [...rows.slice(0, 2), row('the international shipment has been processed in the export parcel center')] };
-    expect(stageJrtDhlRounds(exported)).toEqual(exported);
   });
 
   it('reads an order handed over by JRT’s own number, which the record no longer holds, and hands it to DHL or FedEx', () => {
@@ -379,8 +360,8 @@ describe('JRT tracking adapter', () => {
     expect(read('IT', ['2026-02-14 07:20:00', 'in facility', 'it'], ['2026-02-13 18:43:32', 'repacked', 'münchen'],
       ['2026-02-13 19:54:00', 'not delivered', 'it'], ['2026-02-09 08:54:29', 'shipment information received', ''],
       ['2026-02-09 11:19:00', 'Shipment information received', ''], ['2026-02-09 21:00:00', 'Customs clearance completed', 'NL'])).toEqual([
-      ['2026-02-14T07:20:00+01:00', 'Europe/Rome', 'destination', 'in facility', 'IT', 'in_transit'],
-      ['2026-02-13T19:54:00+01:00', 'Europe/Rome', 'destination', 'not delivered', 'IT', 'failed_attempt'],
+      ['2026-02-14T07:20:00+01:00', 'Europe/Rome', 'destination', 'in facility', undefined, 'in_transit'],
+      ['2026-02-13T19:54:00+01:00', 'Europe/Rome', 'destination', 'not delivered', undefined, 'failed_attempt'],
       ['2026-02-13T18:43:32+01:00', 'Europe/Berlin', 'place', 'repacked', 'münchen', 'in_transit'],
       ['2026-02-09T21:00:00+08:00', undefined, undefined, 'Customs clearance completed', 'NL', 'in_transit'],
       ['2026-02-09T08:54:29Z', undefined, undefined, 'shipment information received', undefined, 'registered'],
@@ -524,6 +505,45 @@ describe('JRT tracking adapter', () => {
       ['2026-11-17T09:05:56+08:00', undefined, undefined, undefined],
     ]);
     expect(['Example Town', 'ON', 'Shenzhen GD', 'EXAMPLE TOWN,IL', 'Example Town on'].map(jrtCanadaZone)).toEqual([null, null, null, null, null]);
+  });
+
+  it('reads the line’s rows at a Canadian town on that town’s clock, and Canada Post’s copied scans on the platform’s', () => {
+    const payload = fixture('track-dhl') as { data: Record<string, unknown>[] }[];
+    const record = payload[0]!.data[0]! as { trackDetails: Record<string, string>[] } & Record<string, unknown>;
+    const template = record.trackDetails.at(-1)!;
+    const row = (track_date: string, track_location: string, track_content: string) => ({ ...template, track_date, track_createdate: '2026-11-22 09:14:33',
+      track_location, track_content });
+    Object.assign(record, { trackingNumber: 'JRT0000000001MM', consigneeCountry: 'CA' });
+    const rows = [
+      row('2026-11-20 21:34:00', 'TERREBONNE, CA', 'Item out for delivery'),
+      row('2026-11-19 10:10:11', 'CA MONTR AL', 'ITEM ARRIVED'),
+      row('2026-11-19 00:44:05', 'CA TORONTO', 'ITEM PROCESSED'),
+      row('2026-11-19 13:44:05', 'TORONTO, CA', 'Item processed'),
+      row('2026-11-17 15:20:00', 'CA VANCOUVER', 'HAND OVER TO LAST MILE.'),
+      row('2026-11-16 05:09:00', 'CN HONG KONG', 'DEPART ORIGIN AIRPORT'),
+      row('2026-11-15 02:30:00', 'MISSISSAUGA, CA', 'Shipment picked up by Canada Post'),
+    ];
+    const read = () => parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-11-22T20:00:00Z'))!.events!
+      .map(({ time, time_zone, description, location }) => [time, time_zone, description, location]);
+    record.trackDetails = rows;
+    // A scan the record holds twice, at the same second on the two clocks, stays as Canada Post writes it.
+    expect(read()).toEqual([
+      ['2026-11-20T21:34:00+08:00', undefined, 'Item out for delivery', 'TERREBONNE, CA'],
+      ['2026-11-19T10:10:11-05:00', 'America/Toronto', 'ITEM ARRIVED', 'CA MONTR AL'],
+      ['2026-11-19T13:44:05+08:00', undefined, 'Item processed', 'TORONTO, CA'],
+      ['2026-11-17T15:20:00-07:00', 'America/Vancouver', 'HAND OVER TO LAST MILE.', 'CA VANCOUVER'],
+      ['2026-11-16T05:09:00+08:00', undefined, 'DEPART ORIGIN AIRPORT', 'CN HONG KONG'],
+      ['2026-11-15T02:30:00+08:00', undefined, 'Shipment picked up by Canada Post', 'MISSISSAUGA, CA'],
+    ]);
+    const scan = (location: string, description: string) => ({ providerCode: '', stage: 'in_transit', description, location });
+    expect(sameInstantIdentityPolicy.matches!(scan('TORONTO, CA', 'Item processed'), scan('CA TORONTO', 'ITEM PROCESSED'))).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!(scan('MONTREAL, CA', 'Item processed'), scan('CA TORONTO', 'ITEM PROCESSED'))).toBe(false);
+    // Without Canada Post in the record, or on a parcel to another country, CA stays California's code.
+    record.trackDetails = [row('2026-11-19 10:44:05', 'EXAMPLE TOWN, CA', 'Item processed')];
+    expect(parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-11-22T20:00:00Z'))!.events![0]).not.toHaveProperty('time');
+    record.consigneeCountry = 'US';
+    record.trackDetails = [...record.trackDetails, row('2026-11-15 02:30:00', '', 'Shipment picked up by Canada Post')];
+    expect(parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-11-22T20:00:00Z'))!.events![0]).not.toHaveProperty('time');
   });
 
   it('reads J&T Express Mexico’s rows on the line into Mexico on J&T’s clock in Mexico City', () => {
@@ -677,15 +697,20 @@ describe('JRT tracking adapter', () => {
     expect(dated('the shipment has been processed in the parcel center of origin')).toEqual([['2026-03-12T16:05:27+01:00', 'Europe/Berlin', 'place']]);
     expect(dated('loaded to movement / tour vehicle')).toEqual([['2026-03-14T16:11:00+01:00', 'Europe/Warsaw', 'place']]);
     expect(dated('unloaded from movement / tour vehicle')).toEqual([['2026-03-14T16:10:00+01:00', 'Europe/Warsaw', 'destination']]);
-    // The country's code is shown as other places name a country.
-    expect(result.events?.find(({ description }) => description === 'unloaded from movement / tour vehicle')?.location).toBe('PL');
+    // The country's code is the destination's on every row, so it is no place.
+    expect(result.events?.find(({ description }) => description === 'unloaded from movement / tour vehicle')).not.toHaveProperty('location');
     expect(result.events?.find(({ description }) => description === 'loaded to movement / tour vehicle')?.location).toBe('poznan');
     // The label's data, beside the destination's code, comes from Germany.
     expect(dated('the instruction data for this shipment have been provided by the sender to dhl electronically'))
       .toEqual([['2026-03-04T10:01:11+01:00', 'Europe/Berlin', 'carrier']]);
     // So does DHL's transport to DHL, its sentence shortened, which DHL Germany dates on its clock.
     expect(dated('shipment in transit to dhl')).toEqual([['2026-03-05T07:11:55+01:00', 'Europe/Berlin', 'carrier']]);
-    expect(result.events?.find(({ description }) => description === 'shipment in transit to dhl')?.location).toBe('DE');
+    expect(result.events?.find(({ description }) => description === 'shipment in transit to dhl')).not.toHaveProperty('location');
+    // A row stored beside the code, in either case, is taken over by the same row without it.
+    const scan = (location: string, description = 'unloaded from movement / tour vehicle') => ({ providerCode: '', stage: 'in_transit', description, location });
+    for (const stored of ['PL', 'pl']) expect(sameInstantIdentityPolicy.matches!(scan(''), scan(stored)), stored).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!(scan(''), scan('poznan'))).toBe(false);
+    expect(sameInstantIdentityPolicy.matches!(scan('', 'Goods leave the operation center'), scan('PL', 'Goods leave the operation center'))).toBe(false);
     // JRT's own rows at a town stay on the platform's clock.
     expect(dated('Goods leave the operation center')).toEqual([['2026-03-04T09:40:08+08:00', undefined, undefined]]);
   });

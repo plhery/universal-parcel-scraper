@@ -168,6 +168,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['The shipment has left the import parcel center in the destination country/destination area.', { status: 'in_transit', stage: 'in_transit' }],
   ['The shipment is being prepared for delivery in the delivery depot', { status: 'in_transit', stage: 'in_transit' }],
   ['The recipient was not present. The recipient has been notified.', FAILED_ATTEMPT],
+  ['The shipment is ready for collection from a ParcelShop/retail outlet.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['The shipment is ready for collection from a ParcelShop/retail outlet. Please find more information here.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // The parcel sent on to the outlet the recipient chose, not ready there yet, as DHL's own map reads both.
   ['The shipment is on its way to the outlet.', { status: 'in_transit', stage: 'in_transit' }],
@@ -602,6 +603,11 @@ export function withoutMarkup(text: string): string {
   return text.replace(MARKUP, ' ');
 }
 
+/** A partner's line haul without the parcel's number after it, GOFO's "In Transit (GFFR00000000000000)" or CTT Express's. */
+export function withoutParcelNumber(text: string): string {
+  return text.replace(/^(in transit) \((?=[A-Z]*\d{8})[A-Z\d]{10,40}\)$/i, '$1');
+}
+
 /**
  * A place with each part given once in a row: a partner's place can give the
  * town twice ("Example, Example, ES"). A country after a town of its name
@@ -657,32 +663,6 @@ export function keepBrokerAfterClearance(events: readonly CarrierEvent[]): void 
     if (IMPORT_CLEARED.has(wording)) cleared = true;
     if (event.stage) before = event;
   }
-}
-
-// DHL's loading of a vehicle, relayed in English, words a trunk run and a delivery round alike. The round's loading
-// follows the destination parcel centre's processing or the vehicle's arrival at the delivery depot; a trunk run's
-// follows the export parcel centre or another trunk run, or shares the destination parcel centre's second as its run
-// on from there does. DHL's own row at the round's second says the parcel is in the delivery vehicle.
-const DHL_LOADING = normalizeStatusWording('Loaded to movement / tour vehicle');
-const BEFORE_ROUND = new Set(['The shipment has been processed in the destination parcel center', 'Movement / tour vehicle arrived']
-  .map(normalizeStatusWording));
-
-/**
- * Reads DHL's relayed loading as out for delivery where the scan before it, at an earlier time, is one the round
- * follows. The scans are given newest first; returns the scans it changed.
- */
-export function readDhlRoundLoading(events: readonly CarrierEvent[]): Set<CarrierEvent> {
-  const changed = new Set<CarrierEvent>();
-  // The feed's wall clock; only the newest scan also states an offset.
-  const clock = (event: CarrierEvent) => (event.local_time ?? event.time ?? '').slice(0, 19);
-  for (const [index, event] of events.entries()) {
-    if (event.stage !== 'in_transit' || normalizeStatusWording(event.description ?? '') !== DHL_LOADING) continue;
-    const before = events.slice(index + 1).find((scan) => clock(scan) !== clock(event));
-    if (!before || !BEFORE_ROUND.has(normalizeStatusWording(before.description ?? ''))) continue;
-    event.stage = 'out_for_delivery';
-    changed.add(event);
-  }
-  return changed;
 }
 
 // DPD's data records, relayed with the depot that will receive the parcel while it is still in China, and the
@@ -763,6 +743,6 @@ export function yunExpressCodeStatus(code: unknown): CarrierStatus | undefined {
  * with a partner's markup reads as the adapter now writes it, without.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => yunExpressStatus(withoutMarkup(wording))?.stage,
+  stage: (_code, wording) => yunExpressStatus(withoutParcelNumber(withoutMarkup(wording)))?.stage,
   gaps: [...NOTICES].map(([wording, note]) => ({ wording, note })),
 };

@@ -17,11 +17,12 @@ import { isRecord } from '../../core/types.js';
 import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.js';
 import { hasSeveralClocks, keepsZone, mainZone } from '../../places/zones.js';
 import { chinaPostAirline, chinaPostDestinationScan } from '../china-post/status.js';
+import { readDhlRoundLoading } from '../dhl/loading.js';
 import { emileStage } from '../emile/status.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, YUNEXPRESS_ORIGIN_ZONE as ORIGIN_ZONE, isCttExpressRow, namesCttExpress, yunExpressNoticeZone, yunExpressOriginLeg } from './clock.js';
-import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, isYunExpressWarehousePickup, keepBrokerAfterClearance, readDhlRoundLoading, withoutMarkup, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
+import { chinaPostOffice, chinaPostRelayEnglish, isYunExpressDataRecord, isYunExpressDhlPreAdvice, isYunExpressNotice, isYunExpressWarehousePickup, keepBrokerAfterClearance, withoutMarkup, withoutParcelNumber, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
 const API = 'https://services.yuntrack.com/Track/Query';
 const MAX_BYTES = 1_000_000;
@@ -414,7 +415,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       const isLast = (split: { fullDescription: string; fullLocation: string }) => rawTime === last.ProcessDate
         && split.fullDescription === clean(last.ProcessContent, MAX_BYTES) && split.fullLocation === clean(last.ProcessLocation, MAX_BYTES);
       const { fullDescription, fullLocation } = (events.length === 0 ? splits.find(isLast) : undefined) ?? splits[0]!;
-      const description = clean(withoutMarkup(fullDescription), 500);
+      const description = withoutParcelNumber(clean(withoutMarkup(fullDescription), 500));
       const location = /^-+$/.test(fullLocation) || isYunExpressDataRecord(description) ? ''
         : withoutRepeatedParts(clean(withoutMarkup(fullLocation), 200));
       // The portal can list an older row with a place but no wording. It names

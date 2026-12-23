@@ -234,6 +234,20 @@ const FLIGHT_NOTE = 'A flight booked, expected or delayed, before it flies, or a
 export const statusMap: CarrierStatusMap = { stage: jrtStage, gaps: [],
   gapNote: (_code, wording) => (!isJrtFlightNotice(wording) ? undefined : inpostRelayedStage(wording) === null ? INPOST_NOTICE : FLIGHT_NOTE) };
 
-/** A country's code the tracker writes in lower case beside DHL's rows ("de"), as other places name a country: "DE". */
-export const jrtCountryPlace = (location: string): string =>
-  /^[a-z]{2}$/.test(location.trim()) && countryCode(location) ? location.trim().toUpperCase() : location;
+/** Whether a DHL row's place is a country's code alone, in either case ("it"): the destination's, on every row, in Germany too. */
+export const isJrtDhlCountryCode = (wording: string, place: string): boolean =>
+  /^[a-z]{2}$/i.test(place.trim()) && countryCode(place) !== null && isJrtDhlRow(wording, place);
+
+// On the line into Canada that ends with Canada Post, the line writes a town after the country's code ("CA TORONTO"),
+// and the tracker copies Canada Post's own scans before it ("TORONTO, CA").
+const LINE_CANADA_TOWN = /^CA (\p{L}[^,]*)$/u;
+const CANADA_POST_TOWN = /^\p{L}[^,]*, CA$/u;
+/** The town of a place the line into Canada writes after the country's code; null for another place. */
+export const jrtLineCanadaTown = (place: string): string | null => LINE_CANADA_TOWN.exec(place.trim())?.[1] ?? null;
+/** Whether a place is a Canadian town as Canada Post's copied scans write it, where Canada Post has the parcel. */
+export const isJrtCanadaPostTown = (place: string): boolean => CANADA_POST_TOWN.test(place.trim());
+/** The line's Canadian town as Canada Post's copy of the same scan writes it; another place as it is. */
+export const jrtCanadaPostPlace = (place: string): string => {
+  const town = jrtLineCanadaTown(place);
+  return town ? `${town}, CA` : place;
+};

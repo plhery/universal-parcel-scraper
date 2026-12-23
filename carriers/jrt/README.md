@@ -93,6 +93,12 @@ is needed.
   clock there: read on Beijing time, UniUni's receipt came 13 hours before UniUni's own row at the
   same minute and second. A row at a Canadian town and its province's code is read on that
   province's clock; a row at the country alone stays on the platform's.
+- The line into Canada can end with Canada Post instead. The line's own rows, a town after the
+  country's code ("CA TORONTO"), are on that town's wall clock, and the tracker's copies of Canada
+  Post's scans ("TORONTO, CA") on the platform's: read so, a scan the record holds twice falls on one
+  second. CA is California's code in the other form on a record without Canada Post. The scan stays
+  once, as Canada Post writes it, and a town that lost an accented letter ("CA MONTR AL") is read on
+  Toronto's clock.
 - The line into Mexico ends with J&T Express Mexico. The tracker copies J&T's rows in Spanish, the
   town and the site in brackets, on J&T's clock in Mexico City, the one its own tracker answers on:
   read on Beijing time, the night's sorting at J&T's centre would fall in the morning. Its delivery
@@ -111,8 +117,8 @@ is needed.
   transport abroad) are read on DHL's German clock, and the others on the destination's. Read on
   Beijing time, each would sit six to eight hours before DHL's own row and show twice; a row stored
   that way is taken over by the same row on its wall clock. A help link DHL adds to a row is left
-  out of its text. The tracker writes the country's code in lower case ("de"); it is shown in upper
-  case, as other places name a country, and a row stored beside the lower case is taken over.
+  out of its text. The country's code the tracker writes beside these rows ("it") is the destination's,
+  beside DHL's scans in Germany too, so it is left out, and a row stored beside it is taken over.
 - Any row in lower case beside a town or a code in lower case ("repacked" at "münchen", "in facility" at
   "it") is DHL's, as JRT writes none so. DHL's label, "shipment information received" in lower case without
   a place, comes on UTC's clock: DHL's own notice of the data then always follows from its next run,
@@ -121,9 +127,8 @@ is needed.
   on the destination's clock. GOFO France's data row ("Your package is being prepared by the sender …")
   is on Paris time and Royal Mail's pre-advice ("Shipment Announced") on British time. Each comes at the
   digits the courier's own reply gives ([europe-rows.ts](../gzyl/europe-rows.ts)).
-- DHL loads a parcel "to movement / tour vehicle" for a trunk run as for its round. Straight after
-  the destination parcel centre it is the round, out for delivery, unless the record holds DHL's
-  export rows: that centre is then the export centre in Germany, and the vehicle crosses the border.
+- `Loaded to movement / tour vehicle` is DHL's wording for a trunk run and a delivery round alike.
+  The scan before it tells the round, read as out for delivery ([loading.ts](../dhl/loading.ts)).
 - FedEx's scans come in two forms. At a town and its country's code ("EXAMPLE TOWN US") they are on
   FedEx's wall clock there, and each is listed in FedEx's Chinese and in its English, of which the
   English stays: read on Beijing time, a plane reached Alaska before it left Guangzhou. With a

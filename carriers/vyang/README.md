@@ -26,8 +26,8 @@ browser is needed.
   when one is named, else Germany's or the destination's ([dhl-rows.ts](../gzyl/dhl-rows.ts)).
 - The record's transfer number is the delivering carrier's, DHL's on the line into Germany, without
   a channel name. It is named only when DHL's rule claims the number whole.
-- `Loaded to movement / tour vehicle` is DHL's wording for a trunk run and a delivery round alike,
-  so the map reads it as in transit.
+- `Loaded to movement / tour vehicle` is DHL's wording for a trunk run and a delivery round alike.
+  The scan before it tells the round, read as out for delivery ([loading.ts](../dhl/loading.ts)).
 - The record's product name is the service name and its destination the destination country.
 
 ## Limitations

@@ -26,8 +26,8 @@ is needed.
 - The rows from the warehouse to the import clearance come from the platform's custom track product
   (`CO_C_CR`). They are named as written ahead and listed as planned steps, not kept as scans.
   [status.ts](status.ts) still maps them.
-- `Loaded to movement / tour vehicle` is DHL's wording for a trunk run and a delivery round alike,
-  so the map reads it as in transit.
+- `Loaded to movement / tour vehicle` is DHL's wording for a trunk run and a delivery round alike.
+  The scan before it tells the round, read as out for delivery ([loading.ts](../dhl/loading.ts)).
 - The record's product name is the service name and its destination the destination country.
 
 ## Limitations

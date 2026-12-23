@@ -29,6 +29,7 @@ import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transpo
 import { repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
+import { readDhlRoundLoading } from '../dhl/loading.js';
 import { hualeiLastMileClock } from './europe-rows.js';
 import { HualeiOcr } from './ocr.js';
 import { hualeiServiceName } from './service.js';
@@ -675,6 +676,8 @@ interface Facts {
  */
 function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, readAt: number, page = false): CarrierResult {
   const { events, truncated, ahead, planned, signer } = scans(rows, facts.destination, tenant, readAt, page);
+  // DHL's copied loading of the round's vehicle, told from a trunk run's by the scan before it.
+  readDhlRoundLoading(events);
   const handed = arrived(rows, facts, tenant);
   const partner = handed ? facts.partner : undefined;
   const deliveryTrackingNumber = !handed ? undefined : partner && partner.number !== identity(facts.number) ? partner.number

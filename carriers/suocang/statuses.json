@@ -14,7 +14,7 @@
     {"code": "CO_C_CR", "wording": "In clearance processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's custom track row, after the flight's landing. Listed as a planned step."},
     {"wording": "The shipment has been processed in the parcel center of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "DHL's scan, copied, at its Reinberg hub."},
     {"wording": "The shipment has been processed in the destination parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "DHL's scan, copied."},
-    {"wording": "Loaded to movement / tour vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "DHL's scan, copied, for a trunk run or a delivery round alike, so it does not say the parcel is out for delivery."},
+    {"wording": "Loaded to movement / tour vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "DHL's scan, copied, for a trunk run or a delivery round alike: the adapter reads it as out for delivery where the scan before it is the round's (carriers/dhl/loading.ts)."},
     {"wording": "The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "DHL's delivery, copied."}
   ]
 }
