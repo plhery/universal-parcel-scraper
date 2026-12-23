@@ -62,7 +62,7 @@ describe('DHL eCommerce UK parser', () => {
     const page = fixture('in-transit').replace('<tr><td nowrap="nowrap">01st April 2026', '<tr><td>01st April 2026</td><td>13:15</td><td>Collected</td></tr><tr><td nowrap="nowrap">01st April 2026');
     const result = parseDhlEcommerceUk(page, NUMBER);
     expect(result.current_stage).toBe('in_transit');
-    expect(result.events?.slice(-2)).toMatchObject([{ description: 'Collected', stage: 'accepted' }, { stage: 'accepted' }]);
+    expect(result.events?.slice(-2)).toMatchObject([{ description: 'Collected', stage: 'accepted', stage_source: 'none' }, { stage: 'accepted' }]);
   });
 
   it('reads a return the headline announces after a refusal', () => {

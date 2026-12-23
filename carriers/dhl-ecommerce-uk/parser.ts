@@ -89,7 +89,9 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
   if (!named) throw new SchemaError(PROVIDER, 'DHL eCommerce UK named the shipment neither in its headline nor in a scan');
   // "Collected" at the minute of the sender's collection repeats that collection; the recipient's comes days later.
   const pickedUp = new Set(events.filter((event) => event.time && event.description === 'Your shipment has been collected').map((event) => event.time));
-  for (const event of events) if (event.description === 'Collected' && pickedUp.has(event.time)) event.stage = 'accepted';
+  for (const event of events) {
+    if (event.description === 'Collected' && pickedUp.has(event.time)) Object.assign(event, { stage: 'accepted', stage_source: 'none' });
+  }
   // Rows are newest first. A depot scan can follow a delivery scan, and the
   // page then shows the parcel at the depot again, so the newest row decides.
   const latest = events[0]!;
