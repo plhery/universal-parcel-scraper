@@ -45,7 +45,7 @@ const DELIVERY_FORECAST = new RegExp(`${[
   // been delivered yet", "… has not yet been delivered because the recipient was not at home".
   String.raw`\b(?:(?:has|have|had|is|are|was|were)(?:n't| not)|not) (?:yet been delivered|been delivered yet)\b(?! (?:back )?to (?:the )?(?:sender|shipper|return address)\b)(?:(?! (?:because|due to|as|since)\b|,)${SENTENCE})*`,
 ].join('|')}|(?:${[
-  String.raw`\b(?:will|would|shall|should|may|might|must|won't|can(?! ?not\b)|could(?! not\b))(?: (?:not|now|then|still|also|likely|probably|possibly|hopefully|soon|shortly|only|normally|usually|again|today|tomorrow))* be delivered\b(?! (?:back )?to (?:the )?(?:sender|shipper)\b)`,
+  String.raw`\b(?:will|would|shall|should|may|might|must|won't|can(?! ?not\b)|could(?! not\b))(?: (?:not|now|then|still|also|likely|probably|possibly|hopefully|soon|shortly|only|normally|usually|again|today|tomorrow))* be (?:corrected and )?(?:re ?)?delivered\b(?! (?:back )?to (?:the )?(?:sender|shipper)\b)`,
   // An estimate: "Your parcel is estimated to be delivered on: <date>".
   String.raw`(?:\b(?:is|are|was|were|has been|have been|had been) (?:now |still |also )?)?\b(?:estimated|expected|scheduled|planned|forecast(?:ed)?|projected|due) to be delivered\b(?! (?:back )?to (?:the )?(?:sender|shipper)\b)`,
   // A condition: "Once the parcel is delivered to the selected machine, the Recipient will receive…".
@@ -66,6 +66,20 @@ const DELIVERY_FORECAST = new RegExp(`${[
 ].join('|')})${SENTENCE}*`, 'g');
 
 /**
+ * Records that name a delivery, a round or customs and move nothing: a point's or a relay's delivery still to be
+ * confirmed (Mondial Relay), an inquiry's outcome, what the recipient ordered (Swiss Post), a service the address
+ * cannot have (GLS), a fee paid back and a shipment customs does not concern (Posti).
+ */
+const MOVES_NOTHING = new RegExp(`^(?:${[
+  String.raw`declared delivered\b.*, ?to be confirmed`, String.raw`(?:declarado )?entregad[oa]\b.*, ?a confirmar`,
+  String.raw`declarado entregue\b.*, ?a (?:ser )?confirma(?:r|do)`,
+  'inquiry complete consignment delivered', 'order triggered by recipient: .*',
+  'same day delivery is not possible for the indicated (?:zip|postal) code',
+  String.raw`the (?:pre ?payment|processing|customs clearance) fee is refunded\b.*`,
+  'the (?:shipment|item|parcel) does not require customs clearance',
+].join('|')})$`);
+
+/**
  * What a description reports besides the delivery it announces, in the
  * comparable form the language rules read, or undefined when it announces
  * none. Such a notice is no movement: "Arrived at the depot, will be
@@ -74,6 +88,7 @@ const DELIVERY_FORECAST = new RegExp(`${[
  */
 export function deliveryForecastRemainder(description: string): string | undefined {
   const text = comparable(description);
+  if (MOVES_NOTHING.test(text)) return '';
   const rest = text.replace(DELIVERY_FORECAST, ' ');
   return rest === text ? undefined : comparable(rest.replace(/^[\s,;:.!?]+|[\s,;:]+$/g, ''));
 }
@@ -675,6 +690,17 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Delivered - Final" does not.
   if (/^(?:(?:the |your )?(?:shipment|parcel|package|order|consignment) (?:was |has been )?)?partially delivered\b(?!.*\b(?:final|refused|rejected|returned|damaged|lost|missing|cancell?ed|(?:remaining|remainder|rest|other|balance)\b.*\bdelivered)\b)/.test(text)) return 'in_transit';
   if (/^partial delivered$|^consegnat[ao] parzialmente$|^teilweise zugestellt$|^parcialmente entregue$|^entregad[ao] parcialmente$|^partiellement livre$|^livre partiellement$/.test(text)) return 'in_transit';
+  if (/^(?:the shipment has been |the item has been )?delivered partially$/.test(text)) return 'in_transit';
+  // Deliveries to a place and not to the recipient, from the carriers' own lists: Posti's outlet, terminal in Åland and
+  // notice of arrival, GLS's station, box, post office and parcel centre, Mondial Relay's site and driver.
+  if (/^(?:the )?item (?:has been )?delivered to an outlet for pick ?up$/.test(text)) return 'ready_for_pickup';
+  if (/^(?:the )?(?:parcel|package|shipment|item) has been delivered (?:to the (?:gls )?parcel station|to the parcel box|at a post office)$/.test(text)) return 'ready_for_pickup';
+  if (/\bstored in the (?:final )?parcel cent(?:er|re) to be picked up by the consignee$/.test(text)) return 'ready_for_pickup';
+  if (/^(?:the notice of arrival was not delivered|it was not possible to deliver the notice of arrival) to the recipient\b.*\bthe item can be picked up\b/.test(text)) return 'ready_for_pickup';
+  if (/^the item has been delivered to the aland islands terminal$|^encomenda entregue nas instalacoes$|^entregad[oa] al chofer$/.test(text)) return 'in_transit';
+  // And what became of a parcel that is not coming: neither delivered nor returned, damaged, or declared an anomaly.
+  if (/^the item could not be delivered to the recipient or returned to the sender$/.test(text)) return 'exception';
+  if (/\bdamaged and can(?:not| not|'t) be delivered\b|^paquete declarado con anomalia\b|^inquiry complete consignment not delivered$/.test(text)) return 'exception';
   // Correios's own list: the time to collect the parcel is over, the exit or the declaration refused, the parcel on its way to a
   // seizure or to an inspection.
   if (/^prazo de retirada pelo destinatario encerrado$|^objeto encaminhado para apreensao$|^objeto com declaracao aduaneira ausente ou incorreta$/.test(text)) return 'exception';

@@ -121,6 +121,12 @@ describe('plainWords', () => {
       'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Haustür.'],
     ['Die Sendung von 【C.XXX000】 in 【Example Town】 ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an',
       'Die Sendung von 【C.XXX000】 in 【Example Town】 ist unterwegs zur Zustellung.'],
+    // Forwarders' word-for-word English for a flight and its cargo, and a day out of its place.
+    ['Parcel is leaving Airport, Parcel Leaving Port', 'Parcel is leaving the airport'],
+    ['Dismantling and picking up goods in progress.', 'The cargo is being unloaded and picked up.'],
+    ['Destination port airline dismantling board', 'The airline is unloading the cargo at the destination airport'],
+    ['The flight is expected to 12.24 land', 'The flight is expected to land on 12.24'],
+    ['Pre-alerted shipment enriched by PostNL management.', "PostNL has the shipment's data."],
     // Letters wrong or cut off.
     ['Cleanrance agency picked', 'Clearance agency picked'],
     ['ustoms Clearance in Progress', 'Customs clearance in progress'],

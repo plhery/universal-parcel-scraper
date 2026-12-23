@@ -1983,6 +1983,16 @@ it.each([
   ['Prazo de retirada pelo destinatário encerrado', 'exception'], ['Detained shipments inbound after delivered failure', 'failed_attempt'],
   ['Zweite Benachrichtigung zugestellt', 'ready_for_pickup'], ['Retour - Sendung konnte nicht zugestellt werden', 'exception'],
   ['Canceled before Dispatched', 'exception'], ['Return received at handling facility', 'exception'],
+  ['Item delivered to an outlet for pickup.', 'ready_for_pickup'], ['The item has been delivered to the Åland Islands terminal.', 'in_transit'],
+  ['Delivered partially', 'in_transit'], ['Encomenda entregue nas instalações', 'in_transit'], ['Entregado al chofer', 'in_transit'],
+  ['The parcel has been delivered to the GLS parcel station.', 'ready_for_pickup'], ['The parcel has been delivered to the parcel box.', 'ready_for_pickup'],
+  ['The parcel has been delivered at a post office.', 'ready_for_pickup'], ['The shipment has been delivered from a parcel box.', 'delivered'],
+  ['The parcel is stored in the final parcel center to be picked up by the consignee.', 'ready_for_pickup'],
+  ['The notice of arrival was not delivered to the recipient because the recipient’s information is incomplete. The item can be picked up using the item ID or from a parcel locker using the locker code.', 'ready_for_pickup'],
+  ['It was not possible to deliver the notice of arrival to the recipient. There was insufficient recipient data. The item can be picked up with the item ID.', 'ready_for_pickup'],
+  ['The item could not be delivered to the recipient or returned to the sender.', 'exception'],
+  ['The item has been damaged and cannot be delivered', 'exception'], ['Paquete declarado con anomalía (dañado, perdido, ausente, roto)', 'exception'],
+  ['Inquiry complete - Consignment not delivered', 'exception'], ['Re-Delivered', 'delivered'],
   // Correios's inspections and refusals.
   ['A saída do objeto do Brasil não foi autorizada pelos órgãos fiscalizadores', 'exception'], ['Objeto encaminhado para apreensão', 'exception'],
   ['Objeto encaminhado para fiscalização - Anvisa', 'customs'], ['Objeto com declaração aduaneira ausente ou incorreta', 'exception'],
@@ -1998,6 +2008,18 @@ it.each([
   ['Die Sendung wurde für die Zustellung vorbereitet und befindet sich in der Zustellung', 'out_for_delivery'],
 ] as const)('reads %s by what it reports', (wording, stage) => {
   expect(classifyWording(wording).stage).toBe(stage);
+});
+
+it.each([
+  // A delivery a point still has to confirm, an inquiry's outcome, what the recipient ordered, a service or a fee.
+  'Declared delivered, to be confirmed', 'Entregado (sin firma), a confirmar', 'Declarado entregue pelo Ponto Pack, a ser confirmado',
+  'Déclaré livré par le Point relais, à confirmer', 'Inquiry complete - Consignment delivered', 'Order triggered by recipient: Second attempted delivery',
+  'Same day delivery is not possible for the indicated zip code.', 'The pre-payment fee is refunded because the item was not delivered',
+  'The shipment does not require customs clearance',
+  // A second round still to come.
+  'Your package will be redelivered', 'The package will be re-delivered on the next business day', 'The address will be corrected. The package will be corrected and re-delivered.',
+])('reads nothing in %s', (wording) => {
+  expect(classifyWording(wording).source).toBe('none');
 });
 
 it.each([
