@@ -79,7 +79,7 @@ export function jAndTCnAnswer(payload: unknown, number: string, confirmed = fals
   }
   if (answers.length > 1) throw new SchemaError(PROVIDER, 'J&T Express China returned more than one answer for the waybill');
   const answer = answers[0] as Record<string, unknown> | undefined;
-  if (!answer && confirmed) throw new NoHistoryError(PROVIDER);
+  if (!answer && confirmed) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   if (!answer) throw new NotFoundError(PROVIDER);
   if (answer.details !== undefined && answer.details !== null && !Array.isArray(answer.details)) {
     throw new SchemaError(PROVIDER, 'J&T Express China returned invalid scans');
@@ -167,7 +167,7 @@ export function parseJAndTCn(answer: Record<string, unknown>, raw: string): Carr
     scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event, sentence: scan.sentence });
   }
   // The phone digits matched, so J&T knows the waybill: without scans it has no history yet.
-  if (!scans.length) throw new NoHistoryError(PROVIDER);
+  if (!scans.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const sorted = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
   const newestFirst = sorted.map(({ event }) => event);
   const newest = newestFirst[0]!;

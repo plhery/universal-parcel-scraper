@@ -201,9 +201,9 @@ describe('J&T Express China HTTP adapter', () => {
     expect(failure.request?.url).toContain('code=SYNTHETICSTAGECODE');
     // A second stage without scans leaves a waybill J&T knows without history.
     const absentDetails = site(() => reply(fixture('without-scans')), () => reply({ code: 1, data: [] }));
-    await expect(carrier(absentDetails).track({ number: NUMBER, phoneDigits: DIGITS })).rejects.toBeInstanceOf(NoHistoryError);
+    await expect(carrier(absentDetails).track({ number: NUMBER, phoneDigits: DIGITS })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'listed' });
     const empty = site(() => reply(fixture('without-scans')), () => reply(changed('second-stage', (body) => { body.data[0]!.details = []; })));
-    await expect(carrier(empty).track({ number: NUMBER, phoneDigits: DIGITS })).rejects.toBeInstanceOf(NoHistoryError);
+    await expect(carrier(empty).track({ number: NUMBER, phoneDigits: DIGITS })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'listed' });
   });
 
   it('reads the reply’s refusals by their codes', async () => {
