@@ -133,6 +133,18 @@ describe('recognition candidates', () => {
     }
   });
 
+  it('asks La Poste beside DPD about the numbers DPD gives Colissimo parcels, and settles on La Poste when both know one', () => {
+    // Synthetic: DPD's depot, 68 for La Poste's CB numbers, and the eight digits of La Poste's own number.
+    const number = '11706800000001';
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(recognitionCandidates(number, { countryHint: 'BE' }).find(({ carrier }) => carrier === 'la-poste')).toMatchObject({ preferred: false, origin: true });
+    for (const country of [undefined, 'BE', 'SK', 'FR']) expect(recognitionAskedCarriers(number, { countryHint: country }), country).toContain('la-poste');
+    const laPoste = outcome('la-poste', 'known', { origin: true }), dpd = outcome('dpd-be', 'known', { countryMatch: 'home' });
+    expect(settleRecognition([laPoste, dpd], now)).toEqual({ carrier: 'la-poste', choices: [] });
+    expect(settleRecognition([{ ...laPoste, status: 'unknown' }, dpd], now)).toEqual({ carrier: 'dpd-be', choices: [] });
+    for (const near of ['11606800000001', '11707000000001', '1170680000001', '01706800000001']) expect(detectCarrierMatch(near).candidates, near).not.toContain('la-poste');
+  });
+
   it('leaves a ten-digit number DHL Express and ACS both know to the user, since the check digit backs neither', () => {
     // Synthetic: ACS's vouchers carry DHL Express's check digit, the first nine digits modulo 7.
     const number = '2718281823';

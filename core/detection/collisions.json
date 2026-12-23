@@ -3292,6 +3292,33 @@
       "gls-nl",
       "dpd-at",
       "dpd-group",
+      "la-poste"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too. La Poste takes the numbers DPD and SEUR give the Colissimo parcels they deliver abroad, which hold La Poste's own number."
+  },
+  {
+    "shape": "14 digits",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-pl",
+      "dpd-uk",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "jadlog",
+      "gls-nl",
+      "dpd-at",
+      "dpd-group",
       "hr-parcel"
     ],
     "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
@@ -3322,6 +3349,34 @@
       "dpd-group"
     ],
     "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too."
+  },
+  {
+    "shape": "14 digits",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-pl",
+      "dpd-uk",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-at",
+      "dpd-group",
+      "la-poste"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too. La Poste takes the numbers DPD and SEUR give the Colissimo parcels they deliver abroad, which hold La Poste's own number."
   },
   {
     "shape": "14 digits",

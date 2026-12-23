@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { UpstreamHttpError } from '../../core/errors/index.js';
+import { NotFoundError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import type { StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -1323,6 +1323,35 @@ describe('La Poste adapter factory', () => {
     expect(() => parseLaPosteTrackingResponse(fixture, '87001234567890')).toThrow('different shipment');
     fixture[0]!.shipment.idShip = '86601234567890N';
     expect(() => parseLaPosteTrackingResponse(fixture, '87001234567890')).toThrow('different shipment');
+  });
+
+  it('asks for a Colissimo delivered abroad under its own number, which DPD\'s number holds', async () => {
+    // Synthetic. The depot, 68 for CB numbers or 59 for CW, then the eight digits of La Poste's number.
+    const asked = '11706800000001', own = 'CB000000014FR';
+    expect(laPosteTrackingApiUrl(asked)).toBe(`https://www.laposte.fr/ssu/sun/back/suivi-unifie/${own}?lang=fr`);
+    expect(laPosteTrackingApiUrl('1152 5900 0000 01')).toContain('/CW000000014FR?');
+    expect(laPosteTrackingUrl(asked)).toContain(`code=${own}`);
+    const answer = (partner: object, idShip = own): LaPosteResponse[] => {
+      const data = deliveredFixture();
+      Object.assign(data[0]!.shipment, { idShip, contextData: { originCountry: 'FR', arrivalCountry: 'BE', partner } });
+      return data;
+    };
+    const partner = { name: 'DPD', network: 'DPD', reference: asked, url: `https://www.dpdgroup.com/be/mydpd/my-parcels/search?parcelNumber=${asked}` };
+    const result = parseLaPosteTrackingResponse(answer(partner), asked);
+    expect(result).toMatchObject({
+      canonical_tracking_number: own, destination_country: 'BE', delivery_carrier: 'dpd-be', delivery_tracking_number: asked,
+    });
+    expect(deliveryHandoff('la-poste', asked, result)).toEqual({ carrier: 'dpd-be', number: asked, basis: 'partner' });
+    expect(parseLaPosteTrackingResponse(answer({ ...partner, name: 'Seur', url: '' }), asked)).toMatchObject({ delivery_carrier: 'seur' });
+    // La Poste naming another number, or none, for its Colissimo leaves the number asked to DPD.
+    for (const other of [{ ...partner, reference: '11766800000001' }, { name: 'DPD' }, {}]) {
+      expect(() => parseLaPosteTrackingResponse(answer(other), asked)).toThrow(NotFoundError);
+    }
+    expect(() => parseLaPosteTrackingResponse(answer(partner, 'CB000000028FR'), asked)).toThrow('different shipment');
+    // Another depot's, and another product's, are requested as they are.
+    for (const number of ['11606800000001', '11707000000001']) expect(laPosteTrackingApiUrl(number)).toContain(`/${number}?`);
+    const lookup = new LaPosteTracker({ fetcher: async () => Response.json(answer({})) }).fetch(asked);
+    await expect(lookup).rejects.toMatchObject({ kind: 'not_found' });
   });
 
   it('declares the direct and retry tiers and fetches the bounded official endpoint', async () => {

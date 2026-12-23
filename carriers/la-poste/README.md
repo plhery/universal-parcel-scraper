@@ -25,6 +25,15 @@ accepted only when the character matches, and becomes `canonical_tracking_number
 [Smart Data guide](https://www.espacetechniqueetqualite.laposte.fr/system/files/public/FICHE%20PRATIQUE_Utilisation%20des%20num%C3%A9ros%20de%20suivi%20SD_Lettre%20suivie.pdf)
 describes their use; a suffix alone does not identify the carrier.
 
+A Colissimo DPD or SEUR delivers abroad has their fourteen-digit number too, and that number holds
+La Poste's: a depot starting with `115` or `117`, then 59 for a `CW` number or 68 for a `CB` one,
+then its eight digits. Asked under DPD's number, the feed answers some of these parcels and has no
+record of others it knows, so the adapter works out La Poste's number, asks for that and reports it
+as `canonical_tracking_number`. The answer counts only when it names the number asked as its
+partner's; otherwise the number is DPD's alone, a not-found here. The rule only suggests La Poste,
+and recognition asks it beside DPD: when both know the number the parcel is La Poste's, which
+followed it from its sender on ([origins.ts](../../core/catalog/origins.ts)).
+
 ## How it works
 
 1. `direct`: one keyless GET of

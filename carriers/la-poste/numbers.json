@@ -815,6 +815,122 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. La Poste / Colissimo's own tracker shows the parcel as delivered after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "11706848081026",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.test-achats.be/plainte/plaintes-publiques/colis-de-300-E2-82-AC-vol-C3-A9/d71996232273e438ad",
+        "date": "2026-03-05"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Colissimo"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "la-poste",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "DPD Belgium's number of a Colissimo. La Poste's tracker returns its history under La Poste's own number, CB480810266FR, whose eight digits it holds, and names this one as DPD's."
+    },
+    {
+      "number": "11706899079201",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.test-achats.be/plainte/plaintes-publiques/colis-d-C3-A9clare-recu-et-rien-rec/CPTBE01892801-40",
+        "date": "2023-10-09"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "la-poste",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "DPD Belgium's number of a Colissimo, printed by its customer service beside La Poste's own, CB990792013FR, whose eight digits it holds."
+    },
+    {
+      "number": "11705932779301",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.test-achats.be/plainte/plaintes-publiques/colis-non-livr-C3-A9/CPTBE01999641-83",
+        "date": "2024-04-09"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "la-poste",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "DPD Belgium's number of a Colissimo, posted beside La Poste's own, CW327793015FR, whose eight digits it holds."
     }
   ]
 }

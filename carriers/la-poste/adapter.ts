@@ -3,7 +3,8 @@ import { DateTime } from 'luxon';
 import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
-import { CarrierError, InvalidInputError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
+import { s10CheckDigit } from '../../core/detection/s10CheckDigit.js';
+import { CarrierError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
@@ -25,6 +26,8 @@ import { eventStage, eventStatus, GROUP_STATUSES } from './status.js';
 // - The response is matched on `shipment.idShip`: a feed entry for another
 //   number is refused rather than projected. A Smart Data number typed without
 //   its optional check character comes back under the full fifteen characters.
+// - A Colissimo asked under DPD's or SEUR's number is requested under La Poste's
+//   own, which that number holds, and must name the number asked as its partner's.
 // - `returnCode` 104 is the positive "unknown shipment"; any other non-zero
 //   code is an inconclusive provider failure.
 // - An HTTP 400 whose `response.returnCode` is 412 ("numéro non postal") is
@@ -276,8 +279,27 @@ export function normalizeLaPosteTrackingNumber(raw: string): string {
   return value;
 }
 
-/** The feed's identity for the requested number, which may add a Smart Data check character. */
-function sameShipment(idShip: string, requested: string): boolean {
+/**
+ * DPD's and SEUR's number on a Colissimo they deliver abroad: the depot La Poste's parcels for that country start
+ * from, the product (59 for `CW` numbers, 68 for `CB`), then the eight digits of La Poste's own number.
+ */
+const COLISSIMO_ABROAD = /^11[57]\d(59|68)(\d{8})$/;
+
+/** La Poste's own number for a Colissimo asked under its delivery carrier's, which the feed does not always know. */
+function colissimoNumber(requested: string): string | null {
+  const [, product, serial] = COLISSIMO_ABROAD.exec(requested) ?? [];
+  return serial ? `${product === '59' ? 'CW' : 'CB'}${serial}${s10CheckDigit(serial)}FR` : null;
+}
+
+/** The number to ask La Poste about. */
+function feedNumber(trackingNumber: string): string {
+  const normalized = normalizeLaPosteTrackingNumber(trackingNumber);
+  return colissimoNumber(normalized) ?? normalized;
+}
+
+/** Whether the feed's shipment is the requested number, to which it may add a Smart Data check character. */
+function sameShipment(shipped: unknown, requested: string): boolean {
+  const idShip = clean(shipped, 64).toLocaleUpperCase('en-US');
   if (idShip === requested) return true;
   return /^\d{14}$/.test(requested) && idShip.length === 15 && dpdParcelNumber(idShip) === requested;
 }
@@ -310,13 +332,12 @@ function destinationCountry(context: JsonObject, events: CarrierEvent[], latest:
 
 export function laPosteTrackingUrl(trackingNumber: string): string {
   const url = new URL(TRACKING_PAGE);
-  url.searchParams.set('code', normalizeLaPosteTrackingNumber(trackingNumber));
+  url.searchParams.set('code', feedNumber(trackingNumber));
   return url.toString();
 }
 
 export function laPosteTrackingApiUrl(trackingNumber: string): string {
-  const normalized = normalizeLaPosteTrackingNumber(trackingNumber);
-  const url = new URL(`${TRACKING_API}/${encodeURIComponent(normalized)}`);
+  const url = new URL(`${TRACKING_API}/${encodeURIComponent(feedNumber(trackingNumber))}`);
   url.searchParams.set('lang', 'fr');
   return url.toString();
 }
@@ -353,6 +374,7 @@ export function parseLaPosteTrackingResponse(
 /** `point` is the locator id of the pickup point the result names, else empty; `owed` says the import's duties are still to pay. */
 function parseShipment(payload: unknown, trackingNumber: string): { result: CarrierResult; point: string; owed: boolean } {
   const requested = normalizeLaPosteTrackingNumber(trackingNumber);
+  const colissimo = colissimoNumber(requested);
   if (!Array.isArray(payload) || payload.length === 0) {
     throw new SchemaError('La Poste', 'La Poste returned an invalid tracking response');
   }
@@ -363,7 +385,7 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   }
   const response = responses.find((candidate) => {
     const shipment = isRecord(candidate.shipment) ? candidate.shipment : {};
-    return sameShipment(clean(shipment.idShip, 64).toLocaleUpperCase('en-US'), requested);
+    return sameShipment(shipment.idShip, colissimo ?? requested);
   });
   if (!response) {
     const providerError = responses.find((candidate) => ![0, 200].includes(number(candidate.returnCode) ?? -1));
@@ -378,6 +400,10 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     throw new LaPosteTrackingError(returnCode);
   }
   const shipment = isRecord(response.shipment) ? response.shipment : {};
+  const context = isRecord(shipment.contextData) ? shipment.contextData : {};
+  const partner = isRecord(context.partner) ? context.partner : {};
+  // Another DPD parcel can have a number built the same way: the Colissimo is this one only when La Poste names the number asked.
+  if (colissimo && clean(partner.reference, 64) !== requested) throw new NotFoundError('La Poste');
   // La Poste can list a scan twice at one instant under one code, worded for a parcel and for a Colissimo
   // ("Votre colis est…", "Votre Colissimo est…"): one scan, the first listed.
   const twins = new Set<string>();
@@ -454,9 +480,8 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const latestLabel = latest?.description || fallbackLabel || clean(response.returnMessage);
   const latestGroup = clean(latestRaw.group, 40);
   const latestCode = clean(latestRaw.code, 40);
-  const context = isRecord(shipment.contextData) ? shipment.contextData : {};
-  const destination = destinationCountry(context, events, latest, requested);
   const shipped = clean(shipment.idShip, 64).toLocaleUpperCase('en-US');
+  const destination = destinationCountry(context, events, latest, shipped);
   // The merchant La Poste shows on the tracking page.
   const sender = clean(context.merchantName, 200);
   // The delivery address, on the shipment or on the scan that states it.
@@ -474,7 +499,6 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   // export and the partner references this feed can omit. Its number there is
   // the feed's identity, which only differs from the input by a check character.
   const chronopost = clean(shipment.product, 40).toLocaleLowerCase('en-US') === 'chronopost';
-  const partner = isRecord(context.partner) ? context.partner : {};
   const deliveryCarrier = chronopost ? 'chronopost' : carrierIdFromPartner(clean(partner.name, 80), clean(partner.url, 2048));
   const deliveryNumber = !chronopost ? clean(partner.reference, 64).toUpperCase() : shipped !== requested ? shipped : '';
   const undelivered = shipment.isFinal !== true && latest?.stage !== 'delivered';
@@ -661,7 +685,7 @@ export class LaPosteTracker {
         headers: { Accept: 'application/json', 'Accept-Language': 'fr-FR,fr;q=0.9', Referer: DUTIES_PAGE, 'User-Agent': this.userAgent },
       }, { provider: 'La Poste duties', timeoutMs, maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
       const payload = parseJsonBytes(bytes, 'La Poste duties');
-      if (!isRecord(payload) || !sameShipment(clean(payload.trackingNumber, 64).toUpperCase(), trackingNumber)) return undefined;
+      if (!isRecord(payload) || !sameShipment(payload.trackingNumber, trackingNumber)) return undefined;
       const charges = owedCharges(payload);
       return { ...dutiesRecipient(payload), ...(charges ? { import_charges: charges } : {}) };
     } catch {
