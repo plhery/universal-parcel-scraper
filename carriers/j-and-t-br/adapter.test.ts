@@ -197,8 +197,10 @@ describe('J&T Brazil guest history', () => {
       .toThrow(expect.objectContaining({ kind: 'schema', message: expect.stringContaining('another waybill') }));
   });
   it('keeps empty successes inconclusive and typed refusals separate', () => {
-    for (const data of [{ code: 1, succ: true, data: [] }, { code: 1, succ: true, data: null }, { code: 1, succ: true, data: [{ keyword: NUMBER, details: [] }] }]) {
-      expect(() => parseJAndTBr(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+    // An invented waybill gets an empty list. No data at all, or a waybill without scans, is one J&T lists before its collection.
+    for (const [data, reason] of [[[], undefined], [null, 'listed'], [[{ keyword: NUMBER, details: [] }], 'listed']] as const) {
+      expect(() => parseJAndTBr({ code: 1, succ: true, data }, NUMBER))
+        .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason }));
     }
     for (const [failureKind, kind] of [['challenge', 'challenge'], ['rate_limited', 'rate_limited']]) {
       expect(() => parseJAndTBr({ failureKind }, NUMBER)).toThrow(expect.objectContaining({ kind }));

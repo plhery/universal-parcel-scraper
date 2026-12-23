@@ -20,8 +20,9 @@ Challenge diagnostics distinguish an uncertain image or a changed drag from veri
 that did not finish, using the final helper attempt's result.
 
 The request and positive reply must name the whole domestic waybill. A successful reply with
-an empty list, or with no data as for a waybill J&T has no record of yet, is no history rather
-than a confirmed missing waybill. Malformed replies, verification
+an empty list is no history rather than a confirmed missing waybill: invented and long-past
+waybills get one. A reply with no data at all is a waybill J&T lists without a scan yet, as it
+answers for new labels awaiting their collection. Malformed replies, verification
 refusals, rate limits and other HTTP failures stay distinct. A refusal that is neither a
 challenge nor a rate limit stays a schema failure that keeps J&T's code and flag. An
 unavailable tracking page or browser service is a transport failure. The adapter

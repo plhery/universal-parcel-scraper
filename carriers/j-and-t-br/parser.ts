@@ -69,10 +69,12 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, `J&T Brazil answered without success (code ${replyScalar(data.code)}, succ ${replyScalar(data.succ)})`);
   }
   if (isRecord(data) && data.identityMismatch) throw new SchemaError(PROVIDER, 'J&T Brazil answered for another waybill');
-  // An empty success, an empty list or none for a waybill it has no record of, has no response identity or explicit absence claim.
-  if (isRecord(data) && (data.data === null || (Array.isArray(data.data) && data.data.length === 0))) {
+  // An empty success has no response identity or explicit absence claim. An invented waybill and one J&T has dropped get
+  // an empty list; a new label no courier has scanned yet gets no data at all, so J&T lists that one.
+  if (isRecord(data) && Array.isArray(data.data) && data.data.length === 0) {
     throw new NoHistoryError(PROVIDER, 'J&T Brazil returned no dated history');
   }
+  if (isRecord(data) && data.data === null) throw new NoHistoryError(PROVIDER, 'J&T Brazil has no scan for the waybill yet', { reason: 'listed' });
   if (!isRecord(data) || !Array.isArray(data.data) || data.data.length > 1) throw new SchemaError(PROVIDER, 'J&T Brazil changed its guest tracking reply');
   const record: unknown = data.data[0];
   if (!isRecord(record) || record.keyword !== number || !Array.isArray(record.details) || record.details.length > 1000) {
@@ -94,7 +96,7 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
     if (!line) bare.add(event);
     return event;
   });
-  if (!events.length) throw new NoHistoryError(PROVIDER, 'J&T Brazil returned a waybill without dated history');
+  if (!events.length) throw new NoHistoryError(PROVIDER, 'J&T Brazil returned a waybill without dated history', { reason: 'listed' });
   // A failed collection from the sender is a problem while the parcel waits for one. Once the courier collected it (10),
   // those before were the sender's wait, with the parcel not yet J&T's: a record of the shipment, registered.
   const collected = events.findIndex((event) => event.provider_code === '10');
