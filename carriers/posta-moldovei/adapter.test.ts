@@ -48,6 +48,17 @@ describe('Poșta Moldovei parser', () => {
     expect(result.events![0]).toMatchObject({ local_time: '2024-08-16T07:44:38', location: 'MD2006' });
   });
 
+  it('dates a posting at a Russian office the tracker names by its postcode on that office\'s clock', () => {
+    const log = customs.shipping_logs.at(-1)!;
+    const posted = (place: string) => parsePostaMoldovei({ ...customs, shipping_logs: [{ ...log, created_at: '2026-10-05T07:30:00Z',
+      additional_description: `Russian Federation (the) - ${place}` }] }, NUMBER).events![0]!;
+    // 09:30 on the wall clock: seven hours earlier in Vladivostok than in Moscow, whose clock the country alone would give.
+    expect(posted('690000')).toMatchObject({ local_time: '2026-10-05T09:30:00', time: '2026-10-05T09:30:00+10:00', time_zone: 'Asia/Vladivostok', time_zone_basis: 'place' });
+    expect(posted('101000').time).toBe('2026-10-05T09:30:00+03:00');
+    // An office of exchange named by its town is dated with the other places.
+    expect(posted('MOSKVA PCI21').time).toBeUndefined();
+  });
+
   it('reads the recipient’s name, and neither the sender’s nor the weight', () => {
     const named = { ...customs, sender_name: 'Synthetic Sender', receiver_name: 'Synthetic Receiver', total_weight: 1.5 };
     const result = parsePostaMoldovei(named, NUMBER);

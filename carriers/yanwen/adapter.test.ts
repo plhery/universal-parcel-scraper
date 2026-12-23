@@ -305,6 +305,22 @@ describe('Yanwen result projection', () => {
       '2026-12-06T07:20:00-05:00', '2026-12-04T05:18:09-05:00']);
     expect(times('DE', [['2026-12-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL'],
       ['2026-07-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL']])).toEqual(['2026-12-16T12:45:19+01:00', '2026-07-16T12:45:19+02:00']);
+    // Swiss Post's scans of a letter to Switzerland too. Its notice of the letter, and the close of the posting list at the
+    // same digits, are on the sender's Beijing clock, before the posting they announce.
+    const letter: Row[] = [
+      ['2026-12-10', '15:20:41 [GMT+02]', '', 'Sorting - forwarding'],
+      ['2026-12-10', '14:50:41 [GMT+02]', '', 'Completion of customs clearance process'],
+      ['2026-12-10', '14:50:41 [GMT+02]', '', 'Arrival in destination country'],
+      ['2026-12-10', '14:36:22 [GMT+01]', '', 'Batch delivery to carrier', 'LH40'],
+      ['2026-12-07', '15:30:12 [GMT+01]', '', 'Closure posting list'],
+      ['2026-12-07', '15:30:12 [GMT+02]', '', 'Your shipment will shortly be handed over to the Swiss Post'],
+      ['2026-12-07', '09:15:08 [GMT+02]', '', 'Time at which your consignment was mailed'],
+    ];
+    expect(times('CH', letter)).toEqual(['2026-12-10T15:20:41+01:00', '2026-12-10T14:50:41+01:00', '2026-12-10T14:50:41+01:00', '2026-12-10T14:36:22+01:00',
+      '2026-12-07T09:15:08+01:00', '2026-12-07T15:30:12+08:00', '2026-12-07T15:30:12+08:00']);
+    // Without the notice the close keeps its offset, and another country's line keeps the scans' words on its own.
+    expect(times('CH', [letter[4]!])).toEqual(['2026-12-07T15:30:12+01:00']);
+    expect(times('DE', [letter[0]!])).toEqual(['2026-12-10T15:20:41+02:00']);
     // PostNL's come at +00:00 with the digits PostNL gives on Amsterdam's clock; the hand-over beside them keeps its instant.
     const postNl: Row[] = [
       ['2026-12-17', '18:47:00 [GMT+00]', '', 'The item is processed at the PostNL sorting center'],

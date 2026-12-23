@@ -101,12 +101,18 @@ function clockOf(stamp: string, zone: string | null, partner: string | null): Sc
   return zone ? { time } : { local_time: wall, time, time_zone: reading, time_zone_basis: 'carrier' };
 }
 
+// PostNL's customs stamps (data sent, cleared, duties confirmed), which its own feed gives as UTC instants. ePost Global
+// places them in the Netherlands and keeps the digits.
+const POSTNL_CUSTOMS = new Set(['6010', '6060', '6061']);
+
 /**
  * The zone of a record Spring's PostNL service keeps without a country, which
- * ePost Global places in the shipper's country: PostNL's own clock.
+ * ePost Global places in the shipper's country or nowhere: PostNL's own clock.
  */
-function postnlZone(code: string, place: string, origin: string | null): string | null {
-  return origin && place === origin && /^\d{1,8}$/.test(code) ? postnlRecordZone(code) : null;
+function postnlZone(code: string, place: string, origin: string | null, description: string): string | null {
+  if (!origin) return null;
+  if (POSTNL_CUSTOMS.has(code)) return 'UTC';
+  return (!place || place === origin) && /^\d{1,8}$/.test(code) && !epostGlobalOwnRow(description) ? postnlRecordZone(code) : null;
 }
 
 function projectScan(row: unknown, origin: string | null, partnerZone: string | null): { key: string; event: CarrierEvent } | null {
@@ -122,7 +128,7 @@ function projectScan(row: unknown, origin: string | null, partnerZone: string | 
   const staged = epostGlobalStage(description, code);
   const event: CarrierEvent = {
     ...clockOf(stamp, facilityZone(description, place),
-      postnlZone(code, place, origin) ?? (partnerZone && !epostGlobalOwnRow(description) ? partnerZone : null)),
+      postnlZone(code, place, origin, description) ?? (partnerZone && !epostGlobalOwnRow(description) ? partnerZone : null)),
     description,
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),

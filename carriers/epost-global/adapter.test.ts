@@ -88,7 +88,8 @@ describe('ePost Global HTTP adapter', () => {
       ['2026-03-09T00:51:00', '301', 'in_transit', 'carrier_map', 'NL'],
       // PostNL's acceptance after ePost Global shipped the parcel.
       ['2026-03-07T08:59:00', '173', 'in_transit', 'carrier_map', 'NL'],
-      ['2026-03-05T19:02:00', '6010', 'customs', 'carrier_map', 'NL'],
+      // PostNL's customs stamp, on UTC as in PostNL's own feed.
+      ['2026-03-05T19:02:00Z', '6010', 'customs', 'carrier_map', 'NL'],
       // PostNL's pre-advice, which ePost Global places in the shipper's country, on PostNL's clock.
       ['2026-03-05T17:47:00+01:00', '1233', 'registered', 'wording:language', 'US'],
       ['2026-03-04T23:41:44', '41', 'in_transit', 'carrier_map', null],
@@ -97,7 +98,7 @@ describe('ePost Global HTTP adapter', () => {
       ['2026-03-02T09:43:01', 'EPGS01', 'registered', 'carrier_map', null],
       ['2026-03-02T09:42:01', '11', 'registered', 'carrier_map', null],
     ]);
-    expect(result.events!.filter((event) => event.time)).toHaveLength(3);
+    expect(result.events!.filter((event) => event.time)).toHaveLength(4);
     expect(result.events![7]).toMatchObject({ local_time: '2026-03-05T17:47:00', time_zone: 'Europe/Amsterdam', time_zone_basis: 'carrier' });
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-ORDER|7999980|12345678/);
   });
@@ -128,7 +129,7 @@ describe('ePost Global HTTP adapter', () => {
       { local_time: '2026-03-04T23:40:44', location: 'Sampleton TX, 60999' },
       { local_time: '2026-03-04T15:04:46' },
     ]);
-    expect(split.events!.filter((event) => event.time).map((event) => event.provider_code)).toEqual(['1233']);
+    expect(split.events!.filter((event) => event.time).map((event) => event.provider_code)).toEqual(['6010', '1233']);
   });
 
   it('dates the records Spring’s PostNL service keeps without a country on PostNL’s clock, and no other partner’s', () => {
@@ -138,6 +139,18 @@ describe('ePost Global HTTP adapter', () => {
         { ...advice, ECode: '2024', Event: 'The item has been manifested and ready to transport', EventDT: '2026-03-05T17:47:00' },
         { ...advice, ECode: '2001', Event: 'The shipping label has been created', EventDT: '2026-03-05T17:40:00' });
     }), SPRING);
+    const unplaced = parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      const advice = details.Events[8]!;
+      details.Events.splice(8, 0,
+        { ...advice, Loc: 'NL', ECode: '6010', Event: 'Information sent to Customs', EventDT: '2026-03-06T04:20:00' },
+        { ...advice, Loc: '', ECode: '3033', Event: 'Parcel is processed in sorting center', EventDT: '2026-03-06T03:50:00' },
+        { ...advice, Loc: '', ECode: '2024', Event: 'The item has been manifested and ready to transport', EventDT: '2026-03-05T17:52:00' });
+    }), SPRING);
+    expect(unplaced.events!.slice(7, 10).map((event) => [event.provider_code, event.time, event.time_zone])).toEqual([
+      ['6010', '2026-03-06T04:20:00Z', 'UTC'],
+      ['3033', '2026-03-06T03:50:00Z', 'UTC'],
+      ['2024', '2026-03-05T17:52:00+01:00', 'Europe/Amsterdam'],
+    ]);
     expect(spring.events!.slice(7, 10).map((event) => [event.provider_code, event.time, event.time_zone])).toEqual([
       ['2024', '2026-03-05T17:47:00+01:00', 'Europe/Amsterdam'],
       ['2001', '2026-03-05T17:40:00Z', 'UTC'],
@@ -412,7 +425,7 @@ describe('ePost Global HTTP adapter', () => {
 
   it('recognizes a known shipment and the unknown-number answer, and asks nothing for a number ePost Global does not issue', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(text('spring-delivered'))).mockResolvedValueOnce(reply(text('not-found')));
-    await expect(carrier(fetcher).recognize!(SPRING)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-05T16:47:00.000Z', finished: true });
+    await expect(carrier(fetcher).recognize!(SPRING)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-05T19:02:00.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('LX000000005NL')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);

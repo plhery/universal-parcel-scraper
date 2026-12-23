@@ -485,12 +485,16 @@ describe('SXW Express tracking adapter', () => {
       row('2026-11-19 12:51:00', 'The shipment has been processed in the parcel center of origin.', 'Example'),
       row('2026-11-19 04:00:06', 'Arrived At The Delivery Company', 'Germany'),
       row('2026-11-18 13:37:36', 'Released From Import Customs', 'Example International Airport - Netherlands'),
+      row('2026-11-16 08:20:15', 'Item Flight departure', 'China'),
+      row('2026-11-16 07:05:40', 'The instruction data for this shipment have been provided by the sender to DHL electronically', ''),
     ] });
     const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-21T00:00:00Z'))!;
     expect(result.events?.map((event) => [event.time, event.time_zone])).toEqual([
       ['2026-11-20T13:45:45+01:00', 'Europe/Berlin'], ['2026-11-20T08:51:59+01:00', 'Europe/Berlin'],
       ['2026-11-20T05:58:35+01:00', 'Europe/Berlin'], ['2026-11-19T23:04:54+01:00', 'Europe/Berlin'],
       ['2026-11-19T12:51:00+01:00', 'Europe/Berlin'], ['2026-11-19T04:00:06+08:00', undefined], ['2026-11-18T13:37:36+08:00', undefined],
+      // DHL's notice of the sender's data comes before the line's flight, on DHL's clock.
+      ['2026-11-16T07:05:40+01:00', 'Europe/Berlin'], ['2026-11-16T08:20:15+08:00', undefined],
     ]);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-11-20T13:45:45', time_zone_basis: 'carrier', stage: 'delivered' });
   });
@@ -547,6 +551,23 @@ describe('SXW Express tracking adapter', () => {
     expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-08T08:00:00Z'))!.events?.map((event) => [event.time, event.stage])).toEqual([
       ['2026-12-05T11:48:10+08:00', 'in_transit'], ['2026-12-03T23:17:06Z', 'registered'], ['2026-12-04T07:16:11+08:00', 'in_transit'],
       ['2026-12-03T22:13:27+08:00', 'registered'],
+    ]);
+  });
+
+  it("dates Aramex New Zealand's customs notices on the clock of the town, and the line's rows after them on Beijing's", () => {
+    // A synthetic record shaped like a parcel to New Zealand, whose notice comes before the line's flight.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-18 08:00:00', track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'NZ', trackDetails: [
+      row('2026-12-15 11:26:09', 'Your parcel has cleared customs.', 'Auckland'),
+      row('2026-12-14 08:30:00', 'International flight has arrived', 'NZ'),
+      row('2026-12-13 20:10:00', 'International flight has departed', ''),
+      row('2026-12-13 19:25:41', 'Your parcel has been lodged and is awaiting customs clearance. This is a mandatory procedure.', 'AU Auckland'),
+      row('2026-12-13 16:05:12', 'Your parcel has been electronically submitted to New Zealand Customs Services.', 'Auckland'),
+    ] });
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-18T08:00:00Z'))!.events?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual([
+      'local 2026-12-15T11:26:09', 'local 2026-12-14T08:30:00', '2026-12-13T20:10:00+08:00', '2026-12-13T19:25:41+11:00', '2026-12-13T16:05:12+13:00',
     ]);
   });
 

@@ -60,6 +60,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   line's flight: Beijing's put them seven hours before Swiss Post's own. PostNord's rows in Sweden
   ("The shipment item …", or a place ending in "BREVTERMINAL") are on Sweden's clock for the same
   reason; those in Denmark are on Beijing's.
+- Aramex New Zealand's customs notices, written before the parcel lands, are on New Zealand's clock at
+  "Auckland" and on Sydney's at "AU Auckland". The line's rows after them stay on Beijing's.
 - DPD Poland's rows come in DPD Poland's English on Beijing's clock too, some at a depot's airport
   code. Read on the destination's clock from the first of those on, they came seven hours after
   DPD Poland's own scans, the round after the delivery. In a history with words only DPD Poland
@@ -86,7 +88,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
 - DHL Paket's rows, which SXW copies in DHL's English for a parcel to Germany, are on Germany's
   clock from DHL's first scan in a parcel centre on, whatever their place: read on Beijing's clock
   when no row before them places the parcel abroad, they came seven hours before DHL's own scans
-  of the same steps.
+  of the same steps. Its notices before that scan, such as the sender's data ahead of the line's
+  flight, are on Germany's clock too when they name no place.
 - Some lines run through CNE Express, whose rows SXW copies ("Departure Scan", "Arrived At The
   Delivery Company"). CNE's tracker does not know SXW's numbers, and SXW's record gives the last
   mile's number rather than CNE's, so there is no hand-off to CNE to follow.

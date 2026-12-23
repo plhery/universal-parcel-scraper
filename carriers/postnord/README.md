@@ -34,15 +34,15 @@ that number as its shipment, and the GSIN itself is read through the consignment
 when it has only one. A consignment of several parcels is inconclusive (`several_parcels`): each
 parcel's own number tracks it. Shipment group references and aliases need an exact item reference. Offset timestamps
 are ordered by instant; incomplete scans fail rather than allowing older progress to appear current.
-A scan PostNord has by EDI and gives only a country (`locationType` UNDEF), to the minute, can
-be that country's wall clock under a Z. PostNord's own relays and the origin post's are: a
-Danish item's scans came two hours after its postcentre's, and Poczta Polska's posting two
-hours after Poczta Polska's own instant. They are read on the country's clock, or keep their
-wall clock in a country of several, and a twin labelled with the instant counts once. A post
-delivering abroad relays instants (Deutsche Post's have the minute of its own tracker's), and
-without a destination a foreign post's scan stays as labelled. A terminal's own scans carry
-milliseconds; one it has to the minute (`locationType` HUB) is its wall clock too: an airport
-terminal's scans of mail from abroad were answered before their labelled UTC time. A foreign
+A scan PostNord has by EDI comes to the minute under a Z, with a country alone (`locationType` UNDEF) or
+at a terminal (`HUB`), and the Z is not always right. Letter mail's scans (code `OTHER`, and the
+drop-off by the sender) are on their country's wall clock: Poczta Polska's posting came two hours after
+Poczta Polska's own instant, and an airport letter terminal's scans were answered before their labelled
+time. The other scans had their wall clock taken for Sweden's and turned to UTC, so the label is the
+instant wherever the clock is Sweden's, as at the parcel terminals and in Germany. From Taiwan or Finland it is
+off by the hours between the two clocks. A country of several clocks keeps the wall clock, and a twin
+labelled with the instant counts once. A post delivering abroad relays instants, and without a
+destination a foreign post's scan stays as labelled. PostNord's own scans carry seconds. A foreign
 post's scan placed in no country (`999`) and no named place, to the minute, is on the clock of the
 PostNord country receiving the item: a Ukrainian item's departure steps for Denmark each came an
 hour after Ukrposhta's own scan.

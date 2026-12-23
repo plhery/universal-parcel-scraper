@@ -36,7 +36,10 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   brackets (`【…】Received.`) and the flight's landing at the destination airport
   (`InTransit_Arrival`): read on the destination's clock, such scans came hours after a lookup
   that returned them, and no flight to the United States would land within twenty hours of the
-  departure Techlink dates in China; on Beijing's clock most take nine to sixteen. J&T Express Australia's scans of a parcel bound for Australia are on
+  departure Techlink dates in China; on Beijing's clock most take nine to sixteen. A few landings
+  in Canada and the United States are on the destination's clock: Beijing's would put them within
+  hours of the departure, sooner than any flight, and JiaYou lists one at the same digits on
+  Toronto's. Such a landing keeps `local_time`. J&T Express Australia's scans of a parcel bound for Australia are on
   Sydney's clock whatever state the depot is in: J&T's own instants for them are those wall
   clocks at Sydney's offset, an hour more than a Queensland depot keeps in summer. A history
   needs one of J&T's own sentences for that: "Your parcel has been delivered." alone is any

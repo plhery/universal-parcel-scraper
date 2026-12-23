@@ -107,6 +107,22 @@ function datePartnerNotices(events: CarrierEvent[], cttRow: (description: string
 }
 
 /**
+ * CTT Portugal's steps, which CTT Express relays on a parcel to Portugal at Lisbon's wall clock with Madrid's offset
+ * (carriers/ctt-express): the parcel's arrival at its centre, the first "Delegación destino", its round and its delivery.
+ * CTT Portugal's own row of the arrival is an hour after the instant given, to the second, and CTT Express's own branch
+ * scans, on UTC, follow it within a minute.
+ */
+function dateCttPortugalSteps(events: CarrierEvent[], cttRow: (description: string) => boolean): CarrierEvent[] {
+  const arrival = events.map(wording).lastIndexOf('delegación destino');
+  return events.map((event, at) => {
+    if (!event.time || !cttRow(event.description ?? '') || (at !== arrival && !/^(?:en reparto|entregado)$/.test(wording(event)))) return event;
+    const local = DateTime.fromISO(event.time, { setZone: true }).setZone('Europe/Madrid').toISO({ includeOffset: false, suppressMilliseconds: true })!;
+    const time = firstOccurrence(DateTime.fromISO(local, { zone: 'Europe/Lisbon' })).toISO({ suppressMilliseconds: true })!;
+    return { ...event, time, local_time: local, time_zone: 'Europe/Lisbon', time_zone_basis: 'carrier' };
+  });
+}
+
+/**
  * The line's pickup at the sender's warehouse in China, which names the destination country too. It is on China's
  * clock: read on Chile's, it came after the operation hub's scans, and Ship24 states it +08:00, two hours before them.
  */
@@ -451,7 +467,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     throw new IndeterminateError('YunExpress', 'YunExpress returned incomplete parcel history');
   }
   const domestic = /^[A-Z]{2}$/.test(country) && origin === country;
-  const landed = dateArrivalAirport(datePartnerNotices(events, cttRow), info.DestAirport, country);
+  const noticed = datePartnerNotices(events, cttRow);
+  const landed = dateArrivalAirport(country === 'PT' ? dateCttPortugalSteps(noticed, cttRow) : noticed, info.DestAirport, country);
   const dated = datePlacedLatest(dateEmileScans(unlabelJAndTAuScans(officesAsPlaces(dateDestinationLeg(dateChinaPostScans(dateOriginLeg(landed), country), lastOffset, domestic, cttRow(events[0]!.description ?? '') ? mainZone(country) : null)), country), emileRelay), country);
   // Each step dates the scans in place, one for one.
   const decided = decider && dated[events.indexOf(decider)];

@@ -222,20 +222,59 @@ describe('PostNord direct tracking', () => {
     expect(times()?.[2]).toBe('2026-11-19T15:05:00Z');
   });
 
-  it('reads a terminal\'s scan to the minute on its country\'s wall clock', () => {
+  it("reads a letter terminal's scan to the minute on its country's wall clock", () => {
     const scan = (eventTime: string, locationType = 'HUB', name = 'SYNTHETIC BREVTERMINAL', countryCode = 'SE') =>
-      ({ eventDescription: 'The shipment item is under transportation.', eventTime, status: 'EN_ROUTE', location: { countryCode, locationType, name } });
+      ({ eventDescription: 'The shipment item is under transportation.', eventTime, status: 'OTHER', location: { countryCode, locationType, name } });
     const value = payload();
     value.items[0].events = [
-      scan('2026-10-27T15:28:00.000Z'), scan('2026-10-27T15:29:00.000Z'),
-      scan('2026-10-27T16:55:06.665Z'), // to the millisecond: the terminal's instant
+      scan('2026-10-27T13:06:00.000Z'), scan('2026-10-27T13:47:00.000Z'),
+      scan('2026-10-27T18:22:41.305Z'), // to the millisecond: the terminal's instant
       scan('2026-10-28T09:05:00.000Z', 'SLINGA', 'Synthetic Town'), // a round's scans come to the second
       scan('2026-10-28T10:00:00.000Z', 'HUB', 'SYNTHETIC HUB', 'DE'),
     ];
     value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation.' };
     expect(parsePostnord(value, NUMBER).events?.map((event) => event.time)).toEqual([
-      '2026-10-28T10:00:00Z', '2026-10-28T09:05:00Z', '2026-10-27T16:55:06.665Z', '2026-10-27T15:29:00+01:00', '2026-10-27T15:28:00+01:00',
+      '2026-10-28T10:00:00Z', '2026-10-28T09:05:00Z', '2026-10-27T18:22:41.305Z', '2026-10-27T13:47:00+01:00', '2026-10-27T13:06:00+01:00',
     ]);
+  });
+
+  it("keeps the label of a parcel terminal's scan, whose clock is Sweden's, and moves a Finnish one's by the hour between them", () => {
+    const scan = (eventTime: string, status: string, name: string, countryCode: string) =>
+      ({ eventDescription: 'The shipment item is under transportation.', eventTime, status, location: { countryCode, locationType: 'HUB', name } });
+    const value = payload();
+    value.items[0].events = [
+      scan('2026-11-03T04:37:00.000Z', 'EN_ROUTE', 'SYNTHETIC PAKETTERMINAL', 'SE'), scan('2026-11-03T06:12:00.000Z', 'OTHER', 'SYNTHETIC PAKETTERMINAL', 'SE'),
+      scan('2026-11-03T08:23:00.000Z', 'STOPPED', 'UPK SYNTHETIC', 'SE'), scan('2026-11-03T19:41:00.000Z', 'OTHER', 'SYNTHETIC PAKKETERMINAL', 'DK'),
+      scan('2026-11-04T05:17:00.000Z', 'OTHER', 'SYNTHETIC HUB', 'FI'),
+    ];
+    value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation.' };
+    expect(parsePostnord(value, NUMBER).events?.map((event) => event.time)).toEqual([
+      '2026-11-04T06:17:00+02:00', // 04:17 UTC
+      '2026-11-03T19:41:00Z', '2026-11-03T08:23:00Z', '2026-11-03T06:12:00Z', '2026-11-03T04:37:00Z',
+    ]);
+  });
+
+  it("reads a foreign post's step PostNord turned to UTC by Sweden's clock, beside the same step on that post's own", () => {
+    const step = (countryCode: string, eventTime: string, status: string, eventDescription: string) =>
+      ({ eventDescription, eventTime, status, location: { countryCode, locationType: 'UNDEF' } });
+    const [started, dropped, moving] = ['The transport of the shipment item has started.', 'The shipment item has been dropped off by sender.', 'The shipment item is under transportation.'];
+    const steps = (country: string) => {
+      const value = payload();
+      value.receiver.address.countryCode = 'SE';
+      value.items[0].events = [
+        step(country, '2026-11-03T09:14:00.000Z', 'EN_ROUTE', started), step(country, '2026-11-03T10:14:00.000Z', 'EN_ROUTE', dropped),
+        step(country, '2026-11-04T03:26:00.000Z', 'EN_ROUTE', moving), step(country, '2026-11-04T04:26:00.000Z', 'OTHER', moving),
+        step('SE', '2026-11-05T12:07:00.000Z', 'EN_ROUTE', 'The shipment item has arrived at the country of destination.'),
+      ];
+      value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation.' };
+      return parsePostnord(value, NUMBER).events?.map((event) => event.time ?? `local ${event.local_time}`);
+    };
+    // Germany's clock is Sweden's: the label is the instant, and the wall clock's copy agrees with it.
+    expect(steps('DE')).toEqual(['2026-11-05T12:07:00Z', '2026-11-04T04:26:00+01:00', '2026-11-04T03:26:00Z', '2026-11-03T10:14:00+01:00', '2026-11-03T09:14:00Z']);
+    // Taiwan's is seven hours ahead: both copies say 10:14 and 04:26 in Taipei.
+    expect(steps('TW')).toEqual(['2026-11-05T12:07:00Z', '2026-11-04T04:26:00+08:00', '2026-11-04T04:26:00+08:00', '2026-11-03T10:14:00+08:00', '2026-11-03T10:14:00+08:00']);
+    // A country of several clocks keeps the wall clock.
+    expect(steps('US')?.slice(1)).toEqual(['local 2026-11-04T04:26:00.000', 'local 2026-11-04T04:26:00.000', 'local 2026-11-03T10:14:00.000', 'local 2026-11-03T10:14:00.000']);
   });
 
   it('removes only confirmed administrative OTHER rows after validation and treats notice-only replies as inconclusive', () => {

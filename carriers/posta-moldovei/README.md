@@ -33,6 +33,10 @@ Budget: 45 s by default (max 60 s), including the TRAWL transport allowance.
   delivery attempt that Poșta Moldovei dates by day reads 22:00 the evening before, when Moldova
   is three hours ahead of UTC. The adapter adds the two hours back and keeps the result as the
   scan's wall clock, with no instant. The sending post's scans keep its clock.
+- A letter from Russia is posted at an office the tracker names by its postcode alone. Russia keeps
+  several clocks, and the postcode gives the office's
+  ([`russian-post/clock.ts`](../russian-post/clock.ts)), Vladivostok's seven hours ahead of
+  Moscow's.
 - `additional_description` is the place: a country and office, or an office's postcode.
 - Some replies carry the recipient's name, read into `receiver_name`, and the sender's name and
   the weight, which the adapter does not read.

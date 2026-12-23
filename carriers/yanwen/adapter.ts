@@ -15,6 +15,7 @@ import { countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { isEmileScan, relaysEmile } from '../js-express/clock.js';
+import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
 import { isYanwenPlaceholder } from './app.js';
 import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenStatus, yanwenWording } from './status.js';
 
@@ -171,6 +172,10 @@ function onDestinationClock(events: CarrierEvent[], country: string): CarrierEve
 // Canada Post's.
 const POST_NOTICE = /^(?:electronic information submitted by shipper|expected delivery date updated|delivery may be delayed\b.*|the shipment is in transit to dhl|time at which your consignment was mailed)\.?$/i;
 const POST_CLOCKS: Readonly<Record<string, string>> = { CA: 'America/Toronto' };
+// Swiss Post's arrival, customs and sorting of a letter to Switzerland come the same way, in words other lines write too.
+const SWISS_POST_SCAN = /^(?:arrival in destination country|completion of customs clearance process|sorting - forwarding)$/i;
+// The close of the posting list Swiss Post's notice of a letter goes with, which Yanwen states at the notice's digits.
+const POSTING_CLOSED = /^closure posting list$/i;
 
 // PostNL's sentences about a parcel on its way through the Netherlands, wherever it is bound, which Yanwen states at
 // +00:00 with the digits PostNL's own tracker gives on Amsterdam's clock. Not all of them name PostNL, so another one of
@@ -181,12 +186,15 @@ const POSTNL_NOTICE = /^(?:(?:the item|consignment) .*\bpostnl\b.*|the item is r
  * Rows without a place on the clock the scans beside them came to: a row stated at the instant of a scan that
  * `onDestinationClock` read an hour later takes that scan's clock, as Canada Post's new delivery date beside the sorting it
  * follows, and a delivering post's own notice stated an hour ahead of its country's clock, or PostNL's stated at +00:00,
- * keeps its wall clock on that one.
+ * keeps its wall clock on that one. Swiss Post's notice of a letter soon handed over is on the sender's Beijing clock, as in
+ * Swiss Post's own reply (see its clock.ts), and so is the close of its posting list.
  */
 function noticesOnPostClock(events: CarrierEvent[], read: CarrierEvent[], country: string): CarrierEvent[] {
   const moved = new Map(read.flatMap((event, index) => event.time !== events[index]!.time ? [[events[index]!.time, event] as const] : []));
   const zone = POST_CLOCKS[country] ?? countryTimeZone(country);
   const postNl = events.some((event) => /\bpostnl\b/i.test(event.description ?? ''));
+  const digits = (event: CarrierEvent) => DateTime.fromISO(event.time!, { setZone: true }).toISO({ includeOffset: false });
+  const swissNotices = new Set(events.filter((event) => PRE_ADVICE_WORDING.test(event.description ?? '')).map(digits));
   return read.map((event) => {
     if (event.location || !event.time) return event;
     const beside = moved.get(event.time);
@@ -195,7 +203,10 @@ function noticesOnPostClock(events: CarrierEvent[], read: CarrierEvent[], countr
     const wall = DateTime.fromISO(event.time, { setZone: true });
     const wallClock = wall.toISO({ includeOffset: false });
     if (postNl && !wall.offset && POSTNL_NOTICE.test(event.description ?? '')) return { ...event, time: isoTime(wallClock, 'Europe/Amsterdam')?.iso ?? event.time };
-    if (!zone || !POST_NOTICE.test(event.description ?? '')) return event;
+    if (PRE_ADVICE_WORDING.test(event.description ?? '') || (POSTING_CLOSED.test(event.description ?? '') && swissNotices.has(wallClock))) {
+      return { ...event, time: isoTime(wallClock, PRE_ADVICE_ZONE)?.iso ?? event.time };
+    }
+    if (!zone || !(POST_NOTICE.test(event.description ?? '') || (country === 'CH' && SWISS_POST_SCAN.test(event.description ?? '')))) return event;
     const local = isoTime(wallClock, zone);
     return local && wall.offset === DateTime.fromISO(local.iso, { setZone: true }).offset + 60 ? { ...event, time: local.iso } : event;
   });

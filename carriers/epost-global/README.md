@@ -46,8 +46,9 @@ it on ppxtrack.com, so that name counts as ePost Global's.
 - A processing center's receipt and shipping scans are on the center's own clock, as PostNL's
   label times for the same parcels show, so they take the zone of the center's state. A state
   split between zones gives none. Records Spring's PostNL service keeps without a country (the
-  pre-advice, the manifest) are placed in the shipper's country; they take the clock spring-gds
-  reads them on, Amsterdam or UTC by code, with `time_zone_basis` `carrier`. GLS's European
+  pre-advice, the manifest) are placed in the shipper's country or nowhere; they take the clock
+  spring-gds reads them on, Amsterdam or UTC by code, with `time_zone_basis` `carrier`. PostNL's
+  customs stamps, placed in the Netherlands, have UTC digits as in PostNL's own feed. GLS's European
   network runs its tracking on Central European time, as [GLS Germany's](../gls-de/README.md)
   notes, so the rows ePost Global relays from it take Berlin's clock, even at GLS's gateway in the
   United States, whose zone would date its departure after the lookup. DPD's European network's

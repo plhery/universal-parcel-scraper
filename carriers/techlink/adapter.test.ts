@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, TECHLINK_API, TechlinkTracker } from './adapter.js';
 import { normalizeTechlinkNumber, parseTechlink } from './parser.js';
 import { statusMap, techlinkStage } from './status.js';
@@ -103,6 +104,23 @@ describe('Techlink HTTP adapter', () => {
     const result = normalizeCarrierResult(parseTechlink(landed, IN_TRANSIT));
     expect(result.events![0]).toMatchObject({ time: '2026-01-10T05:42:10+08:00', location: 'Poland', provider_code: 'InTransit_Arrival', stage: 'in_transit' });
     expect(result.events![0]!.local_time).toBeUndefined();
+  });
+
+  it('leaves a landing in Canada or the United States too soon after the departure on its wall clock, the destination’s', () => {
+    const flight = (country: string, landing: string) => {
+      const landed = changed((scans) => {
+        const row = (code: string, clock: string, location: string, description: string) => ({ ...scans[0], track_code: 'InTransit', track_sub_code: code, track_name: '',
+          actual_time: clock, create_date: clock, location, description, receive_country: country, lm_track_num: '' });
+        scans.unshift(row('InTransit_Arrival', landing, country, 'Arrive at the destination airport'),
+          row('InTransit_Departure', '2026-01-10 18:20:00', 'CN', 'Depart from the original airport'));
+      });
+      return dateLocalClocks('techlink', normalizeCarrierResult(parseTechlink(landed, IN_TRANSIT))).events![0];
+    };
+    // Three hours after the departure on Beijing's clock, sixteen on Toronto's.
+    expect(flight('CA', '2026-01-10 21:20:00')).toMatchObject({ local_time: '2026-01-10T21:20:00', time: '2026-01-10T21:20:00-05:00', time_zone: 'America/Toronto' });
+    // Eleven hours is a flight's time, and a landing elsewhere stays on Beijing's clock.
+    expect(flight('CA', '2026-01-11 05:20:00')!.time).toBe('2026-01-11T05:20:00+08:00');
+    expect(flight('PL', '2026-01-10 21:20:00')!.time).toBe('2026-01-10T21:20:00+08:00');
   });
 
   it('reads the delivering carrier’s acceptance after the flight, and Techlink’s copy of it under the transit family, as the hand-off', () => {

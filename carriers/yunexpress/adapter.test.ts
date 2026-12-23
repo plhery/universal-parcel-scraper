@@ -659,6 +659,20 @@ describe('YunExpress captured response projection', () => {
     expect(parse(payload, NUMBER).events?.[4]?.time).toBeUndefined();
   });
 
+  it("reads the steps CTT Express relays from CTT Portugal on Lisbon's wall clock, and its own branch scans on UTC", () => {
+    const payload = placing({ 0: '', 1: '', 2: '', 3: '', 4: '' });
+    const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
+    const info = payload.ResultList[0].TrackInfo;
+    info.DestinationCountryCode = 'PT';
+    Object.assign(info.LastTrackEvent, { ProcessContent: 'Entregado', ProcessLocation: '', GmtProcessTimezone: 'GMT+00:00' });
+    ['Entregado', 'Delegación destino', 'Delegación de tránsito', 'Delegación destino', 'Delegación de tránsito']
+      .forEach((wording, at) => { rows[at].ProcessContent = wording; });
+    const { events } = parse(payload, NUMBER);
+    expect(events?.slice(0, 3).map((event) => event.time)).toEqual(['2026-03-20T14:39:00+00:00', '2026-03-19T13:39:00Z', '2026-03-18T13:39:00Z']);
+    expect(events?.[3]).toMatchObject({ time: '2026-03-17T14:39:00+00:00', local_time: '2026-03-17T14:39:00', time_zone: 'Europe/Lisbon', time_zone_basis: 'carrier' });
+    expect(events?.[4]).toMatchObject({ time: '2026-03-16T13:39:00Z', time_zone: 'UTC' });
+  });
+
   it("keeps J&T Express Australia's wall clocks on a parcel bound for Australia, without the Sydney offset the latest-scan record labels one with", () => {
     const payload = placing({});
     const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);

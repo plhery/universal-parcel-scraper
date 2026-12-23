@@ -53,7 +53,9 @@ own. The record states Paris's offset for them as well, but its delivery
 office's scans keep the office's clock. CTT Express's rows, relayed for a parcel it delivers in Spain
 or Portugal ("En Transito Internacional", "Delegación de tránsito"), come on UTC too, at the second its
 own tracker gives, the first of them among China's rows; YunExpress's rows between them are on the
-destination's clock. Storage timezone fields never supply scan offsets. China's
+destination's clock. In Portugal, the steps CTT Express relays from CTT Portugal (the first
+"Delegación destino", the round and the delivery) are on Lisbon's wall clock under Madrid's offset, as in
+[CTT Express's own answer](../ctt-express/README.md): CTT Portugal's row of that arrival is an hour later, to the second. Storage timezone fields never supply scan offsets. China's
 rows name only the country, so a row without a place on China's leg, up to the
 flight out ("International flight has departed" or "Departed from AIRPORT"), is
 dated on China's clock when the nearest row with a place, the older one first, is

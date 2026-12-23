@@ -102,6 +102,10 @@ France keeps the reading above. A row without a place at the instant of such a
 scan goes with it. So do the notices Canada Post, DHL and Swiss Post write
 themselves, such as Canada Post's new delivery date, whose own trackers give
 them at the same wall clock an hour behind; Canada Post's are on Ottawa's clock.
+Swiss Post's arrival, customs and sorting of a letter to Switzerland come that way
+too. Its notice that a letter will shortly be handed over, and the close of the
+posting list at the same digits, are on the sender's Beijing clock, as in
+[Swiss Post's own reply](../swiss-post/README.md).
 PostNL's sentences about a parcel on its way through the Netherlands, wherever
 it is bound, come at +00:00 with the digits PostNL gives on Amsterdam's clock,
 and are read there.

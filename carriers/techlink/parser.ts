@@ -36,6 +36,10 @@ const SWIFTX_NUMBER = /^SWX\d{18}$/;
 const SWIFTX_SITE = /^(?:[A-Z]{2,3}_)?([A-Z]{3}) (?:HUB|STATION|WAREHOUSE)$/i;
 /** The flight's landing, "Arrive at the destination airport", which Techlink records itself. */
 const AIRPORT_ARRIVAL = 'InTransit_Arrival';
+const AIRPORT_DEPARTURE = 'InTransit_Departure';
+// No flight from China reaches North America sooner; the fastest take eight hours.
+const SHORTEST_FLIGHT_MS = 6 * 3_600_000;
+const NORTH_AMERICA = ['US', 'CA'];
 const MAX_ENTRIES = 50;
 const MAX_SCANS = 200;
 const countries = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -84,7 +88,8 @@ function swiftxSiteZone(location: string): string | null {
  * flight's landing at the destination airport: on the destination's clock,
  * such scans came hours after a lookup that returned them, and no flight to
  * the United States would land within twenty hours of the departure Techlink
- * dates in China.
+ * dates in China. `withFlownLandings` reads the few landings written on the
+ * destination's clock.
  * J&T Express Australia's scans of a parcel bound for Australia are on
  * Sydney's clock, whatever state the depot is in: J&T's own instants for them
  * are those wall clocks at Sydney's offset, where a Queensland depot keeps an
@@ -127,6 +132,21 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
 }
 
 /**
+ * The scans with a landing in the United States or Canada that Beijing's clock puts within hours of the departure from
+ * China, sooner than any flight gets there, left on its wall clock, the destination's: JiaYou, which carries such a
+ * parcel, lists the landing at the same digits on Toronto's clock.
+ */
+function withFlownLandings(events: CarrierEvent[], destination: string): CarrierEvent[] {
+  const departed = Math.max(...events.map((event) => event.provider_code === AIRPORT_DEPARTURE && event.time ? Date.parse(event.time) : -Infinity));
+  if (!NORTH_AMERICA.includes(destination)) return events;
+  return events.map((event) => {
+    if (event.provider_code !== AIRPORT_ARRIVAL || !event.time || event.time_zone || Date.parse(event.time) - departed >= SHORTEST_FLIGHT_MS) return event;
+    const { time, ...landing } = event;
+    return { ...landing, local_time: time.slice(0, 19) };
+  });
+}
+
+/**
  * The reply of `POST /api/trackinfo/` for one number:
  * `{"data":[{order_num, track_list, new_track, msg}],"msg":"success","code":200}`,
  * one entry per number asked, its scans newest first in `track_list` and the
@@ -156,7 +176,7 @@ export function parseTechlink(payload: unknown, raw: string): CarrierResult {
 
   const rows = entry.track_list as Record<string, unknown>[];
   const jAndTAu = relaysJAndTAu(rows.map((row) => isRecord(row) ? text(row, 'description', 1000) || text(row, 'track_name', 1000) : ''));
-  const read = rows.map((row) => scan(row, number, jAndTAu));
+  const read = withFlownLandings(rows.map((row) => scan(row, number, jAndTAu)), text(rows[0]!, 'receive_country', 8));
   // Newest first, as the tracker lists them; an oldest-first reply is turned round.
   const wall = (index: number) => text(rows[index]!, 'actual_time', 40) || text(rows[index]!, 'create_date', 40);
   const events = wall(0) < wall(rows.length - 1) ? read.reverse() : read;

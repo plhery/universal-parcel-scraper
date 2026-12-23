@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
@@ -70,30 +71,51 @@ function receiverOf(receiver: unknown): Pick<CarrierResult, 'receiver_name' | 'r
 const POSTNORD_COUNTRIES = new Set(['SE', 'DK', 'NO', 'FI']);
 const WHOLE_MINUTE_UTC = /T\d{2}:\d{2}:00(?:\.0{1,9})?Z$/;
 
+/** PostNord's own clock, which it takes a relayed scan's for. */
+const POSTNORD_CLOCK = 'Europe/Stockholm';
+const DROPPED_OFF = /^the shipment item has been dropped off by sender\.?$/i;
+
+/** The digits a relayed scan's own clock showed, and the country it stands in. */
+interface RelayedScan { country: string; wall: string }
+
 /**
- * The country of a scan PostNord has by EDI and gives a country and no place
- * (`locationType` UNDEF), to the minute, when its digits are that country's
- * wall clock under a Z: PostNord's own, a Danish item's transport scans at
- * 05:09 and 05:12 beside its postcentre's at 03:09 and 03:12 UTC, and the
- * origin post's, Poczta Polska's posting at 08:23 UTC as 10:23Z. A post
- * delivering abroad relays instants: Deutsche Post's scans have the minute of
- * its own tracker's. With no destination, a foreign post's scan stays as labelled.
- * A terminal's own scans carry milliseconds; one it has to the minute (`HUB`) is
- * its wall clock too: an airport terminal's scans of mail from abroad at 15:28
- * and 15:29 UTC were answered by 14:56.
+ * A scan PostNord has by EDI, to the minute under a Z, whose instant is not the labelled one: a scan it gives
+ * a country and no place (`locationType` UNDEF), or a terminal's (`HUB`). Null when the label holds.
+ *
+ * Letter mail's scans (`OTHER`, and the sender's drop-off) keep the digits of their country's wall clock: Poczta
+ * Polska's posting at 08:23 UTC came as 10:23Z, a Danish item's transport at 03:09 and 03:12 UTC as 05:09Z and
+ * 05:12Z, and an airport letter terminal's scans were answered before their labelled time.
+ *
+ * The others had their wall clock taken for Sweden's and turned to UTC. That is the instant wherever the clock is
+ * Sweden's: Deutsche Post's scans have the minute of its own tracker's, and no parcel terminal's scan was ever
+ * answered before it. Elsewhere it is off by the hours between the two: Chunghwa Post's 09:00 in Taipei comes as
+ * 08:00Z, and a scan at Vantaa an hour after the loading it is.
+ *
+ * A post delivering abroad relays instants, and with no destination a foreign post's scan stays as labelled.
  */
-function relayedWallCountry(raw: Record<string, unknown>, rawTime: string, destination: string | null): string | null {
+function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string, description: string, destination: string | null): RelayedScan | null {
   const location = isRecord(raw.location) ? raw.location : null;
   const country = location ? clean(location.countryCode, 8) : '';
   if (!location || !WHOLE_MINUTE_UTC.test(rawTime)) return null;
+  const digits = mislabeledWallTime(rawTime);
+  if (!digits) return null;
+  const place = clean(location.name, 160);
   // A foreign post's scan PostNord places in no country ("999") and no named place carries the clock of
   // the PostNord country receiving the item: a Ukrainian item's departure steps for Denmark at 16:18, 15:05
   // and 05:09 under a Z, each an hour after Ukrposhta's own scan at 15:18, 14:05 and 04:09 UTC.
-  if (country === '999' && !clean(location.name, 160)) return destination && POSTNORD_COUNTRIES.has(destination) ? destination : null;
+  if (country === '999' && !place) return destination && POSTNORD_COUNTRIES.has(destination) ? { country: destination, wall: digits } : null;
   if (!/^[A-Z]{2}$/.test(country)) return null;
-  if (clean(location.name, 160)) return location.locationType === 'HUB' && POSTNORD_COUNTRIES.has(country) ? country : null;
-  if (location.locationType !== 'UNDEF') return null;
-  return POSTNORD_COUNTRIES.has(country) || (destination && country !== destination) ? country : null;
+  const own = POSTNORD_COUNTRIES.has(country);
+  const letter = code === 'OTHER' || DROPPED_OFF.test(description);
+  if (place) {
+    if (location.locationType !== 'HUB' || !own) return null;
+    if (letter && /\bBREVTERMINAL\b/i.test(place)) return { country, wall: digits };
+  } else {
+    if (location.locationType !== 'UNDEF' || !(own || (destination && country !== destination))) return null;
+    if (letter || !destination || !POSTNORD_COUNTRIES.has(destination) || (own && country !== destination)) return { country, wall: digits };
+  }
+  const wall = DateTime.fromISO(rawTime, { setZone: true }).setZone(POSTNORD_CLOCK).toISO({ includeOffset: false });
+  return wall ? { country, wall } : null;
 }
 
 export function parsePostnord(payload: unknown, number: string): CarrierResult {
@@ -126,8 +148,8 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const destination = isRecord(payload.receiver) && isRecord(payload.receiver.address)
     && typeof payload.receiver.address.countryCode === 'string' && /^[A-Z]{2}$/.test(payload.receiver.address.countryCode)
     ? payload.receiver.address.countryCode : null;
-  const rows: { raw: Record<string, unknown>; description: string; code: string; rawTime: string; labelled: ParsedTime;
-    wall: { country: string; time: ParsedTime | null } | null }[] = [];
+  const rows: { raw: Record<string, unknown>; description: string; code: string; labelled: ParsedTime;
+    wall: (RelayedScan & { time: ParsedTime | null }) | null }[] = [];
   for (const raw of item.events) {
     if (!isRecord(raw)) throw new SchemaError('PostNord', 'PostNord returned an incomplete scan row');
     const description = clean(raw.eventDescription, 500);
@@ -139,9 +161,11 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
     // These confirmed notices describe messages or recipient choices rather
     // than parcel movement. A notification "delivered" is not a delivery scan.
     if (isPostnordAdministrativeEvent(code, description)) continue;
-    const country = relayedWallCountry(raw, rawTime, destination);
-    const zone = country ? countryTimeZone(country) : null;
-    rows.push({ raw, description, code, rawTime, labelled, wall: country ? { country, time: zone ? mislabeledLocalTime(rawTime, zone) : null } : null });
+    const scan = relayedScan(raw, rawTime, code, description, destination);
+    const zone = scan ? countryTimeZone(scan.country) : null;
+    const time = scan && zone ? mislabeledLocalTime(scan.wall, zone) : null;
+    // A clock that agrees with the label leaves it.
+    rows.push({ raw, description, code, labelled, wall: scan && time?.timestamp !== labelled.timestamp ? { ...scan, time } : null });
   }
   // The same relayed scan can also come labelled with its instant, its wall
   // clock's offset earlier: that row keeps its label, and the two are one scan.
@@ -151,11 +175,11 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const scans: { event: CarrierEvent; timestamp: number; mapped?: ClassifiedStatus }[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
-    const { raw, description, code, rawTime, labelled, wall } = row;
+    const { raw, description, code, labelled, wall } = row;
     const instant = wall && walls.has(relayed(row, labelled.timestamp));
     const time = wall && !instant ? wall.time : labelled;
     // A country of several clocks keeps the wall clock; it orders by its digits.
-    const local = wall && !instant && !time ? mislabeledWallTime(rawTime) : null;
+    const local = wall && !instant && !time ? wall.wall : null;
     const location = isRecord(raw.location) ? clean(raw.location.name, 160) : '';
     const timestamp = time?.timestamp ?? labelled.timestamp;
     const key = `${time ? timestamp : local}\u0000${code}\u0000${description}\u0000${location}`;

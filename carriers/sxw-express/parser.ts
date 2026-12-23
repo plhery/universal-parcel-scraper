@@ -3,7 +3,7 @@ import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.
 import { countryZones, mainZone } from '../../places/zones.js';
 import { gofoScanZone } from '../gofo/clock.js';
 import { GOFO_CLOCK_ZONE } from '../gofo/parser.js';
-import { DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { isDpdPlWording, relaysDpdPl } from '../dpd-pl/status.js';
 import { HUALEI_ZONE, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
@@ -107,9 +107,19 @@ const jAndTAuRow = (row: HualeiRow): boolean => !row.location.trim() && jAndTAuR
 // sorting, the depot's hand-over and the delivery came seven hours after Hermes's own, after the platform wrote them down.
 const HERMES_SITE = /^(?:LC|ZSB), .+, DE$/;
 
+// Aramex New Zealand's customs notices, which it writes while the parcel is still in China, are at the wall clock of the town SXW
+// places them at: "Auckland" New Zealand's, "AU Auckland" Australia's east coast's. Beijing's put them three to five hours after
+// Aramex's own, to the second. The parcel isn't abroad yet, so the line's rows after them stay on Beijing's clock.
+const ARAMEX_NZ_NOTICE = /^Your parcel has been (?:electronically submitted to New Zealand Customs|lodged and is awaiting customs clearance)\b/i;
+const ARAMEX_NZ_CLOCKS: Readonly<Record<string, HualeiZoneClock>> = {
+  AUCKLAND: { zone: mainZone('NZ') ?? 'Pacific/Auckland', basis: 'carrier' },
+  'AU AUCKLAND': { zone: mainZone('AU') ?? 'Australia/Sydney', basis: 'carrier' },
+};
+
 // DHL Paket's rows, which SXW copies in DHL's English for a parcel to Germany, are on DHL's wall clock, Germany's: read
 // so, its parcel centres', delivery base's, round's and delivery's rows fall on DHL's own scans of the same steps, which
-// Beijing's clock put seven hours earlier. From DHL's first scan in a parcel centre on, every row is DHL's.
+// Beijing's clock put seven hours earlier. From DHL's first scan in a parcel centre on, every row is DHL's; before it, the
+// rows without a place in DHL's own words, its notice of the sender's data ahead of the line's flight.
 const DHL_PAKET_CLOCK: HualeiZoneClock = { zone: DHL_PAKET_ZONE, basis: 'carrier' };
 const DHL_PAKET_SCAN = /^The shipment (?:has been processed in the parcel center of origin|arrived in the region of recipient)\b/;
 
@@ -148,7 +158,7 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Post's rows are on Australia's east coast clock, whatever their place. GOFO's
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
- * Germany's, Swiss Post's rows without a place on Switzerland's and PostNord's rows in Sweden on Sweden's; Emile's
+ * Germany's with its notices before, Swiss Post's rows without a place on Switzerland's and PostNord's rows in Sweden on Sweden's; Emile's
  * waybill row is in UTC. J&T Express Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
@@ -162,11 +172,14 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
   if (!row.location.trim() && SWISS_POST_ROW.test(row.content.trim())) return SWISS_POST_CLOCK;
   if (postnordSweden(row, destination)) return POSTNORD_SWEDEN_CLOCK;
   if (row.location.trim() === 'CA' && EMILE_WAYBILL_ROW.test(row.content.trim())) return EMILE_WAYBILL;
+  if (!row.location.trim() && DHL_PAKET_ROW.test(row.content.trim())) return DHL_PAKET_CLOCK;
   const arrival = arrivals.get(rows)!;
   if (arrival.gofo && row.clock >= arrival.gofo) {
     return arrival.canada ? canadianClock(canadianZone(row.location) ?? arrival.canada) : gofoClock(row);
   }
   if (arrival.dhl && row.clock >= arrival.dhl) return DHL_PAKET_CLOCK;
+  const notice = ARAMEX_NZ_NOTICE.test(row.content.trim()) ? ARAMEX_NZ_CLOCKS[row.location.trim().toUpperCase()] : undefined;
+  if (notice) return notice;
   if (!arrival.abroad || row.clock < arrival.abroad || (arrival.jAndTAu && jAndTAuRow(row))
     || (arrival.dpdPl && isDpdPlWording(row.content))) return 'platform';
   return australiaPost(row.location.trim()) ? AUSTRALIA_POST_CLOCK : 'wall';

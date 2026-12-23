@@ -3,8 +3,10 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { russianPostcodeZone } from '../russian-post/clock.js';
 import { postaMoldoveiStage } from './status.js';
 
 export const PROVIDER = 'Poșta Moldovei';
@@ -48,6 +50,9 @@ function wallClock(value: string): string {
   return stamp.plus({ hours: 2 }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
+// The office a letter from Russia is posted at, which the tracker names by its postcode alone: "Russian Federation (the) - 101000".
+const RUSSIAN_OFFICE = /^Russian Federation \(the\) - (\d{6})$/;
+
 function scanOf(log: unknown): CarrierEvent {
   if (!isRecord(log)) throw new SchemaError(PROVIDER, 'Poșta Moldovei returned an invalid scan');
   const description = text(log, 'description', 200);
@@ -56,9 +61,13 @@ function scanOf(log: unknown): CarrierEvent {
   // "Moldova (the Republic of) - CNT CHISINAU", "Germany - FRANKFURT A DEA IPZ 1", or an
   // office's postcode ("MD2006").
   const location = text(log, 'additional_description', 120);
+  // Russia keeps eleven clocks, and the postcode says which one the office is on.
+  const zone = russianPostcodeZone(RUSSIAN_OFFICE.exec(location)?.[1] ?? '');
+  const time = zone ? isoTime(local, zone)?.iso : undefined;
   const staged = postaMoldoveiStage(description);
   return {
     local_time: local,
+    ...(zone && time ? { time, time_zone: zone, time_zone_basis: 'place' as const } : {}),
     ...(location ? { location } : {}),
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
