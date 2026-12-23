@@ -78,6 +78,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // English words it; Meest Post's documentation calls it the inspection finished.
   ['2226', 'customs'],
   ['2227', 'in_transit'],
+  // Processed after the submission, on its way to be handed over for delivery.
+  ['2229', 'in_transit'],
   ['2230', 'customs'],
   // Handed from customs clearance to Meest's delivery network.
   ['2232', 'in_transit'],

@@ -119,6 +119,14 @@
       "firstSeen": "2026-10-12"
     },
     {
+      "code": "2229",
+      "wording": "Your shipment has been processed and is being prepared for delivery. (Deadlines up to 2 business days.)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23"
+    },
+    {
       "code": "2230",
       "wording": "Processing and preparation of documents for submission for customs clearance",
       "language": "en",

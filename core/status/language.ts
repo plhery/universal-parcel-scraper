@@ -1438,6 +1438,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // office sending it on to its own network.
   if (/^(?:receive item|item received) at (?:the )?office of exchange \((?:inb|otb)\)$|^send item to domestic location \(inb\)$/.test(text)
     || /^insert item into bag \((?:inb|otb)\)(?: and send item abroad)?$/.test(text)) return 'in_transit';
+  // The same events of Correos de El Salvador as ParcelsApp translates them from its Spanish, "(entrada)" now as
+  // "(inbound)", "(inb)" here, now as "(entrance)", read as its own map reads them.
+  if (/^(?:receive shipment at (?:exchange|delivery) office|insert shipment into bag|send shipment to national location) \((?:inb|entrance|otb|exit)\)$/.test(text)
+    || /^insert shipment into national bag$|^send shipment abroad \(received by edi\)$/.test(text)) return 'in_transit';
   // Correos de México's scans as ParcelsApp words them, read as its own map reads them: the posting at a post
   // office ("Depósito en Oficina de Correos", which 17TRACK relays as it is), then an office receiving the item on
   // its way and the item bagged for the destination's office. Not a delivery.

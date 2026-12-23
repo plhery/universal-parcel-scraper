@@ -1377,6 +1377,10 @@ describe('classifyWording', () => {
       ['Send item to domestic location (Inb)', 'in_transit'],
       // Russian Post's bagging as ParcelsApp relays it, and the despatch beside it.
       ['Insert item into bag (Otb)', 'in_transit'], ['Insert item into bag (Otb) and Send item abroad ', 'in_transit'],
+      // Correos de El Salvador's rows as ParcelsApp translates them.
+      ['Insert shipment into bag (outbound)', 'in_transit'], ['Send shipment abroad (received by EDI)', 'in_transit'],
+      ['Receive shipment at exchange office (inbound)', 'in_transit'], ['Send shipment to national location (inbound)', 'in_transit'],
+      ['Insert shipment into national bag', 'in_transit'], ['Receive shipment at delivery office (entrance)', 'in_transit'],
       // Correos de México's posting, receipt, outward office of exchange and bagging, as ParcelsApp words them, and its posting as 17TRACK relays it.
       ['Post Office Drop-off', 'accepted'], ['Depósito en Oficina de Correos', 'accepted'], ['Received at Post Office', 'in_transit'],
       ['In the international exchange area towards the destination country, prior to Customs', 'in_transit'],
