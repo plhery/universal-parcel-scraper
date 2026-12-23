@@ -154,7 +154,7 @@ function project(rows: ScanRow[], number: string): CarrierResult {
   for (let index = rows.length - 1; index >= 0; index--) {
     const row = rows[index]!;
     if (ukrposhtaReturnCue(row.label)) returnLeg = true;
-    let classified = ukrposhtaStatus(row.code);
+    let classified = ukrposhtaStatus(row.code, row.label);
     if (row.reason === '65' || row.reason === '66') classified = { status: 'exception', stage: 'exception' };
     // On its way back, a movement or a wait at a branch, there for the sender, is the return under way.
     if (returnLeg && classified?.stage) {

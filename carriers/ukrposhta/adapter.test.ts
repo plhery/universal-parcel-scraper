@@ -45,6 +45,7 @@ describe('Ukrposhta native history projection', () => {
     ['89000', 'Item presented to customs', 'customs'],
     ['89100', 'Released from customs for further delivery', 'in_transit'],
     ['21700', 'Arrived to the Branch', 'ready_for_pickup'],
+    ['21700', 'Arrived to the Courier Delivery Center.', 'in_transit'],
     ['29700', 'Item arrival at collection point for pick-up (by recipient)', 'ready_for_pickup'],
     ['31100', 'Failed Delivery Attempt other reasons', 'failed_attempt'],
     ['35100', 'Scheduled for further delivery attempt today: Addressee not available at time of delivery', 'failed_attempt'],
@@ -303,6 +304,14 @@ describe('Ukrposhta status API projection', () => {
     Object.assign(rows[1], branch, { eventName: 'Return: Arrived to the Branch' });
     expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).toMatchObject({ current_stage: 'exception' });
     expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
+  it('reads a parcel at the centre its courier leaves from as on its way, with no branch to collect it from', () => {
+    const rows = statuses().slice(0, 2);
+    Object.assign(rows[1], { event: '21700', eventName: 'Arrived to the Courier Delivery Center.', name: 'City Example', country: 'UKRAINE', index: '01001' });
+    const result = parseUkrposhtaStatuses(rows, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(result).not.toHaveProperty('pickup_point');
   });
 
   it('dates a delivery in Ukraine, but not one abroad', () => {

@@ -59,6 +59,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "21700",
+      "wording": "Arrived to the Courier Delivery Center.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The same code at the centre a courier brings the parcel from, hours before the round: nobody collects it there."
+    },
+    {
       "code": "20800",
       "wording": "Departed from the Branch",
       "language": "en",

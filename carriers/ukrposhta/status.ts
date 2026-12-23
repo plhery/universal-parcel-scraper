@@ -65,7 +65,12 @@ const CODES: Record<string, ClassifiedStatus> = {
   '90800': { status: 'in_transit', stage: 'in_transit' },
 };
 
-export function ukrposhtaStatus(code: string): ClassifiedStatus | undefined {
+// An arrival (21700) at the courier delivery centre, from where a courier brings the parcel to its address: nobody
+// collects it there.
+const COURIER_CENTRE = /\bto the courier delivery cent(?:er|re)\b/i;
+
+export function ukrposhtaStatus(code: string, wording = ''): ClassifiedStatus | undefined {
+  if (code === '21700' && COURIER_CENTRE.test(wording)) return { status: 'in_transit', stage: 'in_transit' };
   return Object.hasOwn(CODES, code) ? CODES[code] : undefined;
 }
 
@@ -113,7 +118,7 @@ export function ukrposhtaReturnCue(label: string): boolean {
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    const stage = code === null ? ukrposhtaWordingStage(wording) : ukrposhtaStatus(code)?.stage;
+    const stage = code === null ? ukrposhtaWordingStage(wording) : ukrposhtaStatus(code, wording)?.stage;
     return stage && ukrposhtaReturnCue(wording) ? returnLegStage(stage) : stage;
   },
   gaps: [],
