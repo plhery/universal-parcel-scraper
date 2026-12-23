@@ -373,14 +373,15 @@ describe('Anjun HTTP adapter', () => {
     const result = await carrier(fetcher).track({ number: DELIVERED });
     expect(fetcher.mock.calls.map(([url]) => String(url).split('?')[0])).toEqual([ANJUN_API, ANJUN_EXPRESS_API]);
     expect(result).toMatchObject({ status: 'delivered', last_status_text: 'O pacote foi assinado. Recebido por Sample Person', signed_by: 'Sample Person' });
-    // The arrival and the clearance are on Brasília's clock, as the tracker's own clearance scans are. A scan the
-    // tracker has is not repeated, and the line's tag is not shown.
+    // The arrival and the clearance are on Brasília's clock, as the tracker's own clearance scans are. The clearance
+    // follows the entry in the customs warehouse of its second. A scan the tracker has is not repeated, and the
+    // line's tag is not shown.
     const released = result.events!.findIndex((event) => event.provider_code === 'Customs_clearance_completed_and_released');
     expect(result.events!.slice(released, released + 5).map((event) => [event.provider_code, event.local_time, event.time ?? null, event.description]))
       .toEqual([
         ['Customs_clearance_completed_and_released', '2026-03-11T13:05:12', '2026-03-11T13:05:12-03:00', 'Pacote Liberado Aguadando a Coleta de Last Mile'],
-        ['TFK _has_ been_ scanned', '2026-03-11T10:21:40', '2026-03-11T10:21:40-03:00', 'Entrada no armazém alfândegado de TFK'],
         ['clearance_successful', '2026-03-11T10:21:40', '2026-03-11T10:21:40-03:00', 'despacho aduaneiro'],
+        ['TFK _has_ been_ scanned', '2026-03-11T10:21:40', '2026-03-11T10:21:40-03:00', 'Entrada no armazém alfândegado de TFK'],
         ['custody_receipt', '2026-03-10T18:30:00', '2026-03-10T18:30:00-03:00', 'Recebimento de cargas no armazém courier'],
         ['arrival_at_destination_airport', '2026-03-09T21:10:00', '2026-03-09T21:10:00-03:00', 'Chegada ao aeroporto do país de destino'],
       ]);

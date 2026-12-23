@@ -300,7 +300,8 @@ export function anjunReachedBrazil(result: CarrierResult): boolean {
  * The tracker's history with the scans Anjun Express's lists and the tracker leaves out, for a parcel from
  * abroad: the flight's arrival in Brazil and the customs clearance. A scan whose code the tracker has stays the
  * tracker's. An added scan is dated on Brasília's clock, as the tracker's are in Brazil. Each goes after the
- * tracker's scans at or after its clock.
+ * tracker's scans at or after its clock; a clearance follows the entry in the customs warehouse, which often
+ * has its very second.
  */
 export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierResult): CarrierResult {
   const events = tracker.events ?? [];
@@ -309,7 +310,9 @@ export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierRe
   if (!added.length) return tracker;
   const merged = [...events];
   for (const event of added) {
-    const older = merged.findIndex((scan) => (scan.local_time as string) < (event.local_time as string));
+    const cleared = anjunCodeKey(event.provider_code!) === 'clearance_successful';
+    const older = merged.findIndex((scan) => (scan.local_time as string) < (event.local_time as string)
+      || (cleared && scan.local_time === event.local_time && anjunCodeKey(scan.provider_code ?? '') === 'tfk_has_been_scanned'));
     merged.splice(older < 0 ? merged.length : older, 0, event);
   }
   return history(merged.map((event) => ({ key: JSON.stringify([event.local_time, event.provider_code, event.description, event.location]), event })),
