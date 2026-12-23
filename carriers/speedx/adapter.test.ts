@@ -102,6 +102,8 @@ describe('SpeedX tracking page', () => {
     expect(speedxStatus('57412', 'LAST_MILE_INTERCEPT')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // The day's delay note on a parcel not delivered that day goes out again: its code outranks an undelivered category.
     expect(speedxStatus('57409', 'LAST_MILE_UNDELIVERED')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    // A review at the service center after the round is a problem, but no visit to the door.
+    expect(speedxStatus('57649', 'LAST_MILE_ATTEMPTED')).toEqual({ status: 'exception', stage: 'exception' });
     // At a parcelshop after the round: the parcel waits for the recipient, who then collects it.
     expect(statusMapAnswer({ carrier: 'speedx', providerCode: '57701', description: 'Waiting for collection from Parcelshop' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });

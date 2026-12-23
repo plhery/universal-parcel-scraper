@@ -38,6 +38,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['57614', FAILED_ATTEMPT],
   // The day's note on a parcel not delivered that day; it goes out again the next morning.
   ['57409', IN_TRANSIT],
+  // After a round out for delivery, held at the service center for a review: filed under LAST_MILE_ATTEMPTED, but the
+  // words name no visit.
+  ['57649', EXCEPTION],
   ['57201', DELIVERED],
   // After the round out for delivery, at a parcelshop: the parcel left there (Delivered to PUDO,
   // filed under LAST_MILE_DELIVERED) waits for the recipient, then the recipient collects it.
