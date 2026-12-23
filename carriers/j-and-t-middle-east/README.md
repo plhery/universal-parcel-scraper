@@ -34,6 +34,8 @@ lookup its tracking page makes.
   `statusCode` is the provider code. The page reads the code only to pick an icon, and one code
   groups several labels, so the label stages the scan: through the map in `statuses.json`, else
   the shared wording rules. The delivery is labelled `Signed`, under the code of the transit labels.
+- An import's clearance at the gateway in the Emirates is headed `Signed` too. Its sentence, "The parcel
+  has completed customs clearance", tells it from a delivery: it reads as `Customs Clearance`.
 - A pickup after a scan that moved the parcel, as an import's clearance and transit at the
   gateway branch, is J&T collecting it for the last mile, so it reads as in transit.
 - An order J&T has not picked up has one row, `Waiting for pick up`, without a branch or a code and
@@ -56,8 +58,8 @@ lookup its tracking page makes.
 - The tracker gives each `scanTime` in the zone the request's `timezone` names, the page's
   visitor's, without an offset: the same scan reads an hour later for `GMT+0400` than for
   `GMT+0300`. The adapter asks for Saudi Arabia's `GMT+0300` and reads every scan as an
-  instant at `+03:00`, a scan in the UAE included. None of the three countries has daylight
-  saving.
+  instant at `+03:00`; a scan whose branch is in one of the Emirates is then shown at `+04:00`.
+  None of the three countries has daylight saving.
 - `GET /official/waybillOrder/getDetailByNo` on the same host has the sender's and receiver's
   towns. The adapter makes no second request.
 

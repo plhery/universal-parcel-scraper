@@ -45,6 +45,12 @@ const SCHEDULED = /^\W*Scheduled to \[(\d{4}-\d{2}-\d{2})\b/iu;
 // The state of an order J&T has not picked up, which the tracker lists as a scan at the moment of the lookup.
 const WAITING = normalizeStatusWording('Waiting for pick up');
 
+// An import's clearance at the gateway in the Emirates, which J&T heads `Signed` as it does a delivery.
+const CLEARED = /\bcompleted customs clearance\b/iu;
+const CLEARED_LABEL = 'Customs Clearance';
+// The Emirates, as a scan names its branch's province: their clock is an hour ahead of the one the lookup asks for.
+const EMIRATE = /^(?:Abu Dhabi|Ajman|Dubai|Fujairah|Ras Al[- ]Khaimah|Sharjah|Umm Al[- ]Quwain)$/iu;
+
 // The stages a movement after the return began takes as the way back to the sender.
 const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'delivered']);
 
@@ -138,14 +144,17 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
     throw new SchemaError(provider, `${provider} returned an invalid scan status`);
   }
-  const label = textFromHtml(row.status, 120);
-  if (!label) throw new SchemaError(provider, `${provider} returned a scan without a status`);
-  const { iso, timestamp } = scanInstant(row, operation);
+  const headed = textFromHtml(row.status, 120);
+  if (!headed) throw new SchemaError(provider, `${provider} returned a scan without a status`);
+  const sentence = clean(row.customerTracking, 1000);
+  const label = CLEARED.test(sentence) ? CLEARED_LABEL : headed;
+  const province = clean(row.scanNetworkProvince, 100);
+  const { iso, timestamp } = scanInstant(row, EMIRATE.test(province) ? { ...operation, zone: 'Asia/Dubai' } : operation);
   const raw = cleanScalar(row.statusCode, 8);
   const code = /^\d{1,4}$/.test(raw) ? raw : '';
-  const location = [clean(row.scanNetworkCity, 100), clean(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
+  const location = [clean(row.scanNetworkCity, 100), province].filter(Boolean).join(', ');
   const staged = operation.stage(label);
-  const sentence = clean(row.customerTracking, 1000), note = scanNote(row, staged?.stage, sentence);
+  const note = scanNote(row, staged?.stage, sentence);
   const description = note ? `${label} (${note})` : label;
   const shown = jAndTShown(sentence);
   const waiting = !code && !location && normalizeStatusWording(label) === WAITING;
