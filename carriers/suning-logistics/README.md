@@ -13,7 +13,8 @@ shape other carriers share. A court decision also prints a sixteen-digit waybill
 
 The waybill query page lists the numbers it is given behind a slider CAPTCHA, then opens each one's
 rows with `home/queryLogisticsDetail.htm`, which takes `expressNo` in a form post without the
-CAPTCHA's token or a session. The adapter makes that post. Its JSON reply holds `stepList`, rows of a
+CAPTCHA's token or a session. The adapter makes that post. The site refuses addresses outside China with
+HTTP 403. Its JSON reply holds `stepList`, rows of a
 China wall clock and a sentence, oldest first, or the number alone in `expressNo` for a waybill it does
 not know. The rows do not repeat the number, so only the not-found reply is checked against it.
 

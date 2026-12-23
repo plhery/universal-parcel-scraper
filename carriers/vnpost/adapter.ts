@@ -52,6 +52,7 @@ export class VnpostTracker {
       };
       try {
         let refused = false;
+        let failed: TransportError | undefined;
         for (let picture = 0; picture < PICTURES; picture++) {
           if (picture && left() < PICTURE_MS) break;
           const fresh = await request(`${ORIGIN}/handle-captcha/refresh-captcha`, 'application/json, text/plain, */*', 4_096);
@@ -68,10 +69,13 @@ export class VnpostTracker {
           try {
             return parseVnpost(json(lookup.bytes), number);
           } catch (error) {
-            if (!(error instanceof ChallengeError) || error.message !== 'VNPost refused the captcha answer') throw error;
-            refused = true;
+            // Its lookup fails now and then for a number it answers the next time: it is asked again.
+            if (error instanceof TransportError) failed = error;
+            else if (error instanceof ChallengeError && error.message === 'VNPost refused the captcha answer') refused = true;
+            else throw error;
           }
         }
+        if (failed) throw failed;
         throw new ChallengeError(PROVIDER, refused ? 'VNPost refused every captcha answer' : 'VNPost captcha pictures could not be read');
       } catch (error) {
         // Raw transport diagnostics can carry the session cookie and the picture's answer.

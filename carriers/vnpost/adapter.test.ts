@@ -57,6 +57,15 @@ describe('VNPost tracker lookup', () => {
     expect(requests.filter(request => request.url.includes('/refresh-captcha'))).toHaveLength(2);
   });
 
+  it('asks again when the tracker\'s own lookup fails, and calls it unreachable when it keeps failing', async () => {
+    const failing = () => json({ message: 'Không tra cứu được bưu gửi, vui lòng tra cứu lại sau ít phút!' }, 422);
+    const once = tracker([failing, found]);
+    await expect(new VnpostTracker({ fetcher: once.fetcher, solveCaptcha: answers('Z78r') }).fetch(PUBLIC)).resolves.toMatchObject({ status: 'delivered' });
+    const always = tracker([failing]);
+    await expect(new VnpostTracker({ fetcher: always.fetcher, solveCaptcha: answers('Z78r') }).fetch(PUBLIC)).rejects.toMatchObject({ kind: 'transport' });
+    expect(always.requests.filter(request => request.url.includes('/postcode/thong-tin?'))).toHaveLength(5);
+  });
+
   it('answers not found only past an accepted picture', async () => {
     const { fetcher } = tracker([() => json(fixture('not-found.json').toString(), 422)]);
     await expect(new VnpostTracker({ fetcher, solveCaptcha: answers('Z78r') }).fetch('RR000000005VN')).rejects.toMatchObject({ kind: 'not_found' });

@@ -1,4 +1,4 @@
-import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -10,6 +10,8 @@ export const PROVIDER = 'VNPost';
 const MAX_EVENTS = 200;
 // The tracker's answer to an accepted captcha for a number it has no item for.
 const UNKNOWN_NUMBER = 'Mã bưu gửi không đúng!';
+// Its own lookup failing, for any number: "the item could not be looked up, please try again in a few minutes".
+const LOOKUP_FAILED = 'Không tra cứu được bưu gửi, vui lòng tra cứu lại sau ít phút!';
 // The customer-service line some scans end with, and the office a scan names last: "(571020: Quang Trung - Quảng Ngãi )".
 const HOTLINE = /\s*\(Đầu mối CSKH:[^()]*\)/gu;
 const OFFICE = /\s*\((\d{5,6}): ([^()]+)\)$/u;
@@ -59,6 +61,7 @@ export function parseVnpost(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'VNPost returned an unreadable reply');
   if (isRecord(payload.errors) && payload.errors.captcha !== undefined) throw new ChallengeError(PROVIDER, 'VNPost refused the captcha answer');
   if (payload.info === undefined && payload.message === UNKNOWN_NUMBER) throw new NotFoundError(PROVIDER);
+  if (payload.info === undefined && payload.message === LOOKUP_FAILED) throw new TransportError(PROVIDER, 'VNPost could not look the item up');
   const info = payload.info;
   if (!isRecord(info)) throw new IndeterminateError(PROVIDER, 'VNPost gave an unknown answer for the item');
   if (clean(info.ID, 40).toUpperCase() !== number) throw new SchemaError(PROVIDER, 'VNPost answered for another item');

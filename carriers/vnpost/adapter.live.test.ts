@@ -20,6 +20,6 @@ describe('VNPost live tracker', () => {
   }, 60_000);
 
   it('answers a well-formed unknown number with a clean not-found', async () => {
-    await expect(instance().track({ number: 'RR000000005VN' }, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(instance().track({ number: 'EK000000005VN' }, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'not_found' });
   }, 60_000);
 });

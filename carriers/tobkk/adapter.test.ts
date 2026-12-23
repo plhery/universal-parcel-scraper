@@ -72,6 +72,13 @@ describe('Thai Bear tracking page', () => {
     expect(() => parseTobkk(delivered, 'THATXW10000000ABD')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('reports a number listed with the not-found sentence in place of its scans as not found', () => {
+    const listed = notFound.replace(/<\/form>/, `</form><div class="order-item"><div class="order-head"><div class="right"><div class="text">
+      <span class="li_one">物流单号:</span><span class="li_two">THATXW00000000ABC</span></div><p><span>暂无此单号，请核实单号信息！</span></p></div></div></div>`);
+    expect(() => parseTobkk(listed, 'THATXW00000000ABC')).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseTobkk(listed, 'THATXW00000000ABD')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
   it('does not take a failure, a changed page or a verification page for a missing order', async () => {
     expect(() => parseTobkk('<html><body><form><input name="order_num" value=""></form></body></html>', number))
       .toThrow(expect.objectContaining({ kind: 'schema' }));

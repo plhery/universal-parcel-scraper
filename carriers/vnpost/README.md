@@ -26,6 +26,8 @@ the service checks it before it looks the number up: a wrong one gets HTTP 422 w
 The adapter reads each picture with its own [model](model/README.md), trained on pictures drawn
 the way the tracker draws them, and takes up to five pictures in one session. An accepted answer
 for a number the tracker does not know gets HTTP 422 "Mã bưu gửi không đúng!", read as not found.
+"Không tra cứu được bưu gửi, vui lòng tra cứu lại sau ít phút!" is its own lookup failing, which it
+does now and then for any number: the adapter asks again with the next picture.
 
 The reply holds the item in `info`, its scans oldest first in `locate` and its delivery attempts in
 `delivery`. Each scan states its clock with Vietnam's offset, a code (`KT1` posting, `KT5`

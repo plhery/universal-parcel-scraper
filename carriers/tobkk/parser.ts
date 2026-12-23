@@ -42,7 +42,7 @@ const text = (value: string) => value.replace(/\s+/g, ' ').trim();
 /**
  * Reads the tracking page for one number: the order under it, its delivery number with the Thai
  * courier, and its scans grouped under labels, each on the wall clock the page gives without a
- * zone. The page answers an unknown number with one sentence and keeps the number in its form.
+ * zone. The page answers an unknown number with one sentence, alone or under the number, and keeps the number in its form.
  */
 export function parseTobkk(html: string, raw: string): CarrierResult {
   const number = normalizeTobkkNumber(raw);
@@ -56,6 +56,9 @@ export function parseTobkk(html: string, raw: string): CarrierResult {
   }
   const order = orders.find((item) => normalizeTrackingNumber(item.find('.order-head .li_two').first().text()) === number);
   if (!order) throw new IndeterminateError(PROVIDER, 'Thai Bear answered about another order');
+  if (!order.find('.wuliu_list .vo_list').length && text(order.text()).includes(NOT_FOUND)) {
+    throw new NotFoundError(PROVIDER, 'Thai Bear has no order under this number');
+  }
   const overall = text(order.find('.order-head span[style*="red"]').first().text()).slice(0, 40);
   const onward = normalizeTrackingNumber(order.find('.order_detail [data-clipboard-text]').first().attr('data-clipboard-text') ?? '');
 

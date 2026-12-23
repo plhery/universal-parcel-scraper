@@ -24,8 +24,11 @@
     "zjs-express (www.zjs.com.cn)": "Answers only from China; GitHub's US runners get no answer."
   },
   "adapters": {
+    "Braspress live retrieval > reaches Braspress's own check, which refuses a CPF with wrong check digits": "Answers from Brazil and some European networks; GitHub's US runners get no answer.",
     "MAX Pakket live retrieval > reads a code and order number the app does not know as not found": "Answers from Europe; GitHub's US runners get no answer.",
-    "MAX Pakket live retrieval > retrieves the order the track and trace link names with providers disabled": "Answers from Europe; GitHub's US runners get no answer."
+    "MAX Pakket live retrieval > retrieves the order the track and trace link names with providers disabled": "Answers from Europe; GitHub's US runners get no answer.",
+    "Suning Logistics live retrieval > reads an unknown number as not found": "Answers only from China; GitHub's US runners are refused.",
+    "Suning Logistics live retrieval > reads the waybill’s rows": "Answers only from China; GitHub's US runners are refused."
   },
   "tracking-links": {
     "UI tracking links (rendered public pages) > brt opens a tracking page": "Answers from Europe; GitHub's US runners get server errors.",
