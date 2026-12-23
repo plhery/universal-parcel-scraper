@@ -210,7 +210,7 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // complete"): the parcel goes on its way, held by no customs.
   ['export customs clearance started', 'in_transit'],
   // The hand-over to iMile's regional centre for the last mile, not a delivery to the recipient.
-  ['shipment delivered to imile rdc or lastmile vendor', 'in_transit'],
+  ['transferred to imile or the local carrier', 'in_transit'],
   // SpeedX's scan on its way to the delivering facility, at the same second as SpeedX's own.
   ['in transit to destination facility', 'in_transit'],
   // GOFO's arrival at its sorting centre and departure from its regional hub, relayed beside GOFO's coded copies

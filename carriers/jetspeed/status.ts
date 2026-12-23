@@ -37,7 +37,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^about to be sent to the \[[^\]]{1,60}\] warehouse\.?$/, 'in_transit'],
   [/^arrived at \[[^\]]{1,60}\] warehouse, sorting in progress\.?$/, 'in_transit'],
   // The destination's last mile sending the parcel on to the branch it names, the place it goes to.
-  [/^move to the next [a-z][a-z .'-]{0,40} branch office\.?$/, 'in_transit'],
+  [/^(?:move|on its way) to the next (?:[a-z][a-z .'-]{0,40} )?branch office\.?$/, 'in_transit'],
   // Its delivery station, named by its town, area and postcode, hours after the parcel moved on to the branch.
   [/^arrived at the delivery station [^,]{1,60}(?:,[^,]{1,60}){1,3}\.?$/, 'in_transit'],
   // Its round and its delivery, after the town, area and postcode, or the town and postcode alone; the delivery's country

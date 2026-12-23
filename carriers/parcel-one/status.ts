@@ -10,7 +10,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the shipment has been prepared for transportation by the sender.', 'registered'],
-  ['the shipment has been handed over to a carrier and is now on it\'s way to parcel.one.', 'accepted'],
+  ['the shipment has been handed over to a carrier and is now on its way to parcel.one.', 'accepted'],
   ['the shipment arrived the p1 hub and is now being handled.', 'in_transit'],
   ['the shipment has been handled.', 'in_transit'],
   ['the shipment arrived at the distribution office.', 'in_transit'],

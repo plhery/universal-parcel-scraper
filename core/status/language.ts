@@ -1664,7 +1664,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^entry to the mail$/.test(text)) return 'accepted';
   if (/^in the classification process$/.test(text)) return 'in_transit';
   // A forwarder's city legs as ParcelsApp relays them: "arrival city", then "leave the city" on the way to the round.
-  if (/^leave the city$/.test(text)) return 'in_transit';
+  if (/^(?:leave|left) the city$/.test(text)) return 'in_transit';
   // A last-mile depot readying the parcel for a later round, as ParcelsApp relays GOFO's "Preparing for delivery" after its
   // arrival at the regional facility: no round yet. DHLink, JS Express, YunExpress and others map the same words so.
   if (/^preparing for delivery$/.test(text)) return 'in_transit';

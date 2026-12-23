@@ -72,7 +72,7 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['picked up by shipping partner', 'in_transit'],
   ['arrived shipping partner facility', 'in_transit'],
   ['departed shipping partner facility', 'in_transit'],
-  ['it is currently in transit to the next facility', 'in_transit'],
+  ['in transit to the next facility', 'in_transit'],
   ['the package is being transferred to the next facility', 'in_transit'],
   ['the shipment has been processed in the parcel center of origin', 'in_transit'],
   ['the shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
@@ -216,7 +216,7 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['votre envoi est en cours de traitement sur le site de tri local.', 'in_transit'],
   ['votre envoi est sur son site de distribution. nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
   // iMile's receipt of the parcel from the line.
-  ['shipment delivered to imile rdc or lastmile vendor', 'in_transit'],
+  ['transferred to imile or the local carrier', 'in_transit'],
   // GOFO's, UniUni's and SpeedX's facilities in North America before the round.
   ['arrived at gofo delivery station', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],

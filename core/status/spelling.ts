@@ -58,6 +58,20 @@ const SENTENCES: Readonly<Record<string, string>> = {
   'Arrived at weighing district of warehouse': "Arrived at the warehouse's weighing area",
   'Shipment arrived to sorting centre / Shipment in the sorting centre': 'Shipment arrived at the sorting centre',
   'HUB Storage': 'Stored at the hub',
+  'Domestic allocation has begun': 'Domestic sorting has begun',
+  'Under domestic allocation': 'Domestic sorting is in progress',
+  'Domestic allocation has been completed': 'Domestic sorting is complete',
+  'Start on-site transportation and shipment': 'Shipped from the origin site',
+  'Prepared for last mile handover': 'Ready to be handed over to the local carrier',
+  'Shipment delivered to iMile RDC or Lastmile vendor': 'Transferred to iMile or the local carrier',
+  'Move to the next lower-level branch office': 'On its way to the next branch office',
+  'It is currently in transit to the next facility': 'In transit to the next facility',
+  'In transit, it is currently in transit to the next facility': 'In transit to the next facility',
+  'Flight has flown': 'The flight has departed',
+  'The flight has been departed': 'The flight has departed',
+  'Shipment of flight departure': 'Flight departure',
+  'Leave the city': 'Left the city',
+  'Customs clearanceisin progress': 'Customs clearance is in progress',
   'Pre-alerted and sorted on journey': 'Sorted on the way',
   'Shipment held by Planning Desk': "Held by PostNL's planning desk",
   'Shipment (pan) data uploaded': 'Shipment data uploaded',
@@ -89,6 +103,9 @@ const EMILE_STEPS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^task assigned(?=$| \()/i, 'Delivery task assigned'],
   [/^arrive transithub(?=$| \()/i, 'Arrived at the transit hub'],
 ];
+// Words that are misspelt together: "On it's way to bbox locker", "Please wait in patience".
+const ITS_WAY = /\b(on it)['’](s way)\b/gi;
+const IN_PATIENCE = /\b(wait) in patience\b/gi;
 
 /** A scan's words with the misspellings carriers are known for spelt right, in the capitals they had, and their jargon said plainly. */
 export function respelled(text: string): string {
@@ -96,7 +113,8 @@ export function respelled(text: string): string {
     const right = SPELT[word.toLowerCase()]!;
     if (word === word.toUpperCase()) return right.toUpperCase();
     return word[0] === word[0]!.toUpperCase() ? right[0]!.toUpperCase() + right.slice(1) : right;
-  }).replace(LANDS_ON, 'is expected to land on $1').replace(STOPPED_TITLE, '$1. ').replace(JOINED_SENTENCES, '. ');
+  }).replace(LANDS_ON, 'is expected to land on $1').replace(STOPPED_TITLE, '$1. ').replace(JOINED_SENTENCES, '. ')
+    .replace(ITS_WAY, '$1$2').replace(IN_PATIENCE, '$1 patiently');
   const [, sentence, stop] = /^\s*(.*?)(\.?)\s*$/s.exec(spelt)!;
   const plain = PLAIN.get(sentence!.toLowerCase());
   return plain ? plain + stop! : EMILE_STEPS.reduce((words, [step, reading]) => words.replace(step, reading), spelt);
