@@ -282,6 +282,7 @@ describe('PostNord direct tracking', () => {
     ['OTHER', 'The shipment item has been loaded.', 'in_transit', 'in_transit'],
     ['EN_ROUTE', 'The shipment item has been dropped off by sender.', 'in_transit', 'accepted'],
     ['EN_ROUTE', 'The shipment item has been picked-up for transportation.', 'in_transit', 'accepted'],
+    ['EN_ROUTE', 'Shipment item could not be delivered via parcel locker.', 'exception', 'failed_attempt'],
     ['EN_ROUTE', 'Customs VAT has been paid.', 'in_transit', 'customs'],
     ['OTHER', 'Import Charge sent to recipient.', 'in_transit', 'customs'],
     ['STOPPED', 'The shipment item is being customs cleared by us.', 'in_transit', 'customs'],
