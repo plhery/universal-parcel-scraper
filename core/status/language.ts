@@ -1366,7 +1366,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^(?:\[[^[\]]{1,60}\] )?the order information has been sent$/.test(text)) return 'registered';
   if (/^the shipment leaves the international processing cent(?:er|re)(?: \[[^[\]]{1,60}\])?$/.test(text)
     || /^during the panel removal process$|^the cargo is being unloaded from its pallets$|^about to be sent to the (?:\[[^[\]]{1,60}\] )?warehouse$/.test(text)
-    || /^move to the next lower level branch office$/.test(text)) return 'in_transit';
+    || /^move to the next lower level branch office$|^shipped from the origin site$/.test(text)) return 'in_transit';
   if (/^inspection documents are being submitted$/.test(text)) return 'customs';
   // A US line's processing at its origin facility, then at the destination's, with the place after it, as ParcelsApp
   // relays it with no carrier.

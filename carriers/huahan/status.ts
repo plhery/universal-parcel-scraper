@@ -183,7 +183,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // and the import clearance under way. HuaHan accepted the parcel first, so the pickup is a hand-over on the way.
   ['picked up', 'in_transit'],
   ['consignment received at transit point', 'in_transit'],
-  ['start site transport shipment', 'in_transit'],
+  ['shipped from the origin site', 'in_transit'],
   ['export released', 'in_transit'],
   ['flight arrived', 'in_transit'],
   ['under clearance', 'customs'],

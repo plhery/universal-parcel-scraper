@@ -95,7 +95,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^express delivery arrives at the international processing center [^[\]]{1,60}$/, 'in_transit'],
   [/^the shipment leaves the international processing center [^[\]]{1,60}$/, 'in_transit'],
   [/^handed over to the carrier for transportation [^[\]]{1,60}$/, 'in_transit'],
-  [/^the panel has been dismantled, ?during customs clearance(?: [a-z]{2})?\.?$/, 'customs'],
+  [/^(?:the panel has been dismantled, ?during customs clearance [a-z]{2}|the cargo is unloaded and in customs clearance)\.?$/, 'customs'],
   [/^inspection documents are being submitted [a-z]{2}\.?$/, 'customs'],
   [/^customs clearance completed\.?$/, 'in_transit'],
   [/^about to be sent to the overseas warehouse\.?$/, 'in_transit'],
