@@ -175,6 +175,9 @@ it("reads track91's prose for the destination post's delivery and movement", () 
   expect(classifyIndiaPostEvent('Dispatched', 'Dispatched')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   expect(classifyIndiaPostEvent('Aircraft arrival in Transit country', 'Aircraft arrival in Transit country'))
     .toEqual({ status: 'in_transit', stage: 'in_transit' });
+  // The airline handing the item back to the post is no return to the sender.
+  expect(classifyIndiaPostEvent('Returned by Airline', 'Returned by Airline')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+  expect(statusMap.stage('Returned by Airline', 'returned by airline')).toBe('in_transit');
   // Matched whole: a failure worded around it reads first, and an arrival at the delivery office is not a delivery.
   expect(classifyIndiaPostEvent('Item Not Delivered', 'Item Not Delivered').stage).toBe('failed_attempt');
   expect(classifyIndiaPostEvent('Arrived at the delivery Post office', 'Arrived at the delivery Post office').stage).toBe('in_transit');

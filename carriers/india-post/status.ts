@@ -144,6 +144,8 @@ export function classifyIndiaPostEvent(...values: unknown[]): ClassifiedStatus {
     // A transit mail office opening a bag, and an item it sends on to another office, between its bags.
     'bagopen',
     'itemredirect',
+    // The airline handing the item back to the post at an airport on the way, not a return to the sender.
+    'returnedbyairline',
   ])) return { status: 'in_transit', stage: 'in_transit' };
   return { status: 'unknown', stage: 'in_transit' };
 }

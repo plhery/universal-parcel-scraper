@@ -31,6 +31,7 @@
     {"code": "ItemRedirect", "wording": "Item Redirect", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A transit mail office sending the item on to another office, between its bags; also worded \"Item Redirected\"."},
     {"code": "Delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-10", "note": "track91's wording, code and text alike, for the destination post's delivery abroad. Matched whole, so failures worded around it read first."},
     {"code": "Dispatched", "wording": "Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-10", "note": "track91's wording for the office of exchange's dispatch abroad."},
-    {"code": "Aircraft arrival in Transit country", "wording": "Aircraft arrival in Transit country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-10", "note": "track91's wording for a landing at a hub on the way; substring key `arrival`."}
+    {"code": "Aircraft arrival in Transit country", "wording": "Aircraft arrival in Transit country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-10", "note": "track91's wording for a landing at a hub on the way; substring key `arrival`."},
+    {"code": "Returned by Airline", "wording": "Returned by Airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "track91's wording for the airline handing the item back to the post at an airport on the way: it waits for another flight and does not go back to its sender."}
   ]
 }
