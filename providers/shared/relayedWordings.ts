@@ -60,7 +60,10 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   // The round: InPost's driver in the UK, the parcel entered into the courier's scanner, DPD Portugal's "Em distribuição",
   // Correo Argentino's postman and Sameday's courier in Bulgarian.
   ['out_for_delivery', /^(?:en poder del cartero|your parcel is with one of our drivers for delivery|entered into handheld device of the courier|in distribution|куриерът ще достави пратката скоро(?:\. .*)?)$/u],
-  ['failed_attempt', /^delivery not attempted$/],
+  // DHL eCommerce Netherlands' status codes in words, as ParcelsApp relays them: nobody home, and the recipient's wish for
+  // another delivery, as that carrier's map reads both codes.
+  ['failed_attempt', /^(?:delivery not attempted|not home new delivery)$/],
+  ['in_transit', /^intervention receiver requests delivery at (?:accesspoint|another time date|different address|neighbours|parcelshop|parcelstation|preferred neighbours|safeplace)$/],
   // A pickup point: SpeedX's parcel shop, and a French relay's countdown.
   ['ready_for_pickup', /^(?:waiting for collection from parcelshop|\d{1,2} days? left to pick up the parcel from the pudo)$/],
   // JD's delivery with the place cut, and Sameday's.

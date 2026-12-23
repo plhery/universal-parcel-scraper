@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { IndeterminateError, NoHistoryError, UpstreamHttpError } from '../../core/errors/index.js';
 import { hasPrivateDeliveryDetails } from '../../core/status/index.js';
 import { NOOP_RECORDER, type LookupRecord, type StepRecord, type StepRecorder } from '../../core/telemetry/index.js';
@@ -440,6 +441,20 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect(parsed.events?.map((event) => [event.description, event.stage])).toEqual([
       ['Receiver notified', 'in_transit'], ['Received at terminal', 'in_transit'],
     ]);
+  });
+
+  it('keeps a failed attempt through Cainiao\'s note of a changed address, relayed without its code', () => {
+    const courier = { crawler_code: 'cainiao-tracking', translation: { name: 'Cainiao' } };
+    const parsed = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'Cainiao' } }], events: [
+      { timestamp: '2026-10-27T10:48:54Z', location: 'France', status: 'Address Updated', courier },
+      { timestamp: '2026-10-27T08:22:41Z', location: 'Example Town', status: 'Delivery Failed', courier },
+      { timestamp: '2026-10-27T05:03:40Z', location: 'Example Town', status: 'Out for Delivery', courier },
+    ] } }, number);
+    expect(parsed.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['Address Updated', 'failed_attempt'], ['Delivery Failed', 'failed_attempt'], ['Out for Delivery', 'out_for_delivery'],
+    ]);
+    expect(parsed.current_stage).toBe('failed_attempt');
+    expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: 'Address Updated' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
   it('reads UniUni\'s Z as the depot\'s clock, in the states and provinces its catalog entry serves', () => {

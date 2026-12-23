@@ -45,6 +45,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['packstation', 'A detail line naming a Packstation, before the parcel was collected: no step of its own.'],
   ['benachrichtigt', 'A German note that someone was notified, without saying of what: no step of its own.'],
   ['receiver notified', 'A note that the receiver was notified, after the terminal scans, of a delivery to come or of a parcel waiting at a service point: the wording does not say which.'],
+  ['address updated', "Cainiao's note of a changed address, at the minute of a failed attempt, as Ship24 relays it without its code: it moves nothing, so it keeps the stage the parcel already had."],
   ['in progress', 'A heading that names no step.'],
   ['you can view the recipient information in the "waybill data" section on the official website.',
     "Alibaba.com's pointer to the recipient's details on its own site, as ParcelsApp relays it beside the line warehouse's signature: not a scan."],

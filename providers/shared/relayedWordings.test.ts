@@ -33,6 +33,8 @@ describe('whole sentences providers relay', () => {
     ['到达海关指定机构', 'customs'],
     ['Your parcel is with one of our drivers for delivery', 'out_for_delivery'],
     ['Куриерът ще достави пратката скоро. Ще намерите допълнителни детайли в приложението.', 'out_for_delivery'],
+    ['Not Home New Delivery', 'failed_attempt'],
+    ['Intervention Receiver Requests Delivery At Another Time Date', 'in_transit'],
     ['5 days left to pick up the parcel from the Pudo', 'ready_for_pickup'],
     ['您的快件已送达至', 'delivered'],
     ['您的快件已离开', 'in_transit'],

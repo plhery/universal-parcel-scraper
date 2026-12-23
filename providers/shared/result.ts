@@ -1755,17 +1755,23 @@ const RESEARCH_CASE_CLOSED = /^package research case closed(?:, [^,]{1,60}){0,2}
 // DHL Freight's word to the consignee, which DHL's feed relays: of the coming delivery or of a Service Point parcel to
 // collect, it does not say which, so it moves nothing (carriers/dhl-freight).
 const RECEIVER_NOTIFIED = /^receiver notified[.!]?$/i;
+// Cainiao's note of a changed address, at the minute of a failed attempt, which services relay without its code.
+const ADDRESS_UPDATED = /^address updated[.!]?$/i;
+// DHL eCommerce Netherlands' notice of the delivery's hours in words, which can follow a parcel left at a pickup point
+// (carriers/dhl-ecommerce-nl).
+const WINDOW_NOTICE = /^notification of (?:time frame|delivery time) has been sent$/i;
+const WINDOW_KEEPS: ReadonlySet<string> = new Set(['ready_for_pickup', 'out_for_delivery']);
 
 /**
  * A notice that keeps the stage of the scan before it: Cainiao's last-mile data, LM Parcel's last-mile number, ParcelsApp's
- * note of the local post's number, USPS's redelivery reminder and closed search, DPD UK's delay notice and DHL Freight's
- * word to the consignee.
+ * note of the local post's number, USPS's redelivery reminder and closed search, DPD UK's delay notice, DHL Freight's
+ * word to the consignee and Cainiao's changed address.
  */
 const keepsStage = (wording: string): boolean => LAST_MILE_NOTICE.test(wording) || LAST_MILE_NUMBER.test(wording.trim())
   || LOCAL_POST_NUMBER.test(wording.replace(/\s+/g, ' ').trim())
   || isUspsRedeliveryReminder(wording)
   || RESEARCH_CASE_CLOSED.test(wording.replace(/\s+/g, ' ').trim()) || DPD_DELAY_NOTICE.test(wording.trim())
-  || RECEIVER_NOTIFIED.test(wording.trim());
+  || RECEIVER_NOTIFIED.test(wording.trim()) || ADDRESS_UPDATED.test(wording.trim());
 
 /** A notice with no stage of its own takes the stage of the scan before it, newest first. */
 function keepStages(events: CarrierEvent[]): void {
@@ -1773,6 +1779,8 @@ function keepStages(events: CarrierEvent[]): void {
     const event = events[index]!;
     const before = events[index + 1]!.stage;
     if (keepsStage(event.description ?? '') && (event.stage_source ?? 'none') === 'none' && before && before !== 'pending') {
+      Object.assign(event, { stage: before, stage_source: 'none' });
+    } else if (before && WINDOW_KEEPS.has(before) && WINDOW_NOTICE.test((event.description ?? '').trim())) {
       Object.assign(event, { stage: before, stage_source: 'none' });
     }
   }
