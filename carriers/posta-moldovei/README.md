@@ -27,9 +27,10 @@ Budget: 45 s by default (max 60 s), including the TRAWL transport allowance.
   without diacritics, and the sending post's scans come in UPU's English with an `(Otb)` or
   `(Inb)` suffix. There is no event code, so the wording sets the stage; a wording the map does
   not know goes through the shared wording rules and otherwise stays unclassified.
-- "Record Final Delivery" is UPU's final delivery record, which also records a delivery that
-  failed. Scanned at the same second as a reason for not delivering ("Addressee not available,
-  Customer notified"), it reads as that reason, which becomes the status line.
+- "Record Final Delivery" is a delivery, also at the same second as a reason for not delivering
+  ("Addressee not available, Customer notified"). The office enters the reason of an earlier round
+  late: Russian Post dates the attempt of such items before their delivery. The delivery is put
+  first of the two.
 - `created_at` ends in `Z`, but it is the scanning office's wall clock less two hours. A July
   delivery attempt that Poșta Moldovei dates by day reads 22:00 the evening before, when Moldova
   is three hours ahead of UTC. The adapter adds the two hours back and keeps the result as the
