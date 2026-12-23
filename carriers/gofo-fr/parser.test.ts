@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeGofoSpainNumber, parseGofoSpain } from '../gofo-es/parser.js';
+import { sameInstantIdentityPolicy as spanishIdentityPolicy } from '../gofo-es/identity.js';
 import { gofoSpainStage } from '../gofo-es/status.js';
 import { normalizeGofoItalyNumber, parseGofoItaly } from '../gofo-it/parser.js';
 import { gofoItalyStage } from '../gofo-it/status.js';
@@ -84,6 +85,49 @@ describe('GOFO France reasons', () => {
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...stored, location: 'Example Town' })).toBe(false);
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...stored, providerCode: '206' })).toBe(false);
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...stored, description: 'Alerte' })).toBe(false);
+  });
+});
+
+describe('GOFO Spain reasons', () => {
+  const NUMBER = 'GFES00000000000019';
+  const scanWith = (row: Record<string, unknown>) => {
+    const value = fixture('es');
+    item(value).trackEventList[0] = { ...item(value).trackEventList[0], processLocation: 'Madrid', ...row };
+    bind(value);
+    return parseGofoSpain(value, NUMBER).events?.[0];
+  };
+  const failed = { processCode: '206', processContent: 'Entrega fallida', mainContent: 'Entrega fallida' };
+
+  it('adds the reason a failed delivery gives only in the text under it, and keeps it a failed attempt', () => {
+    expect(scanWith({ ...failed, subContent: ' Motivo: Dirección incorrecta. Por favor, revise sus correos de GOFO para encontrar un formulario y actualizar los datos.' }))
+      .toMatchObject({ stage: 'failed_attempt', description: 'Entrega fallida, motivo: Dirección incorrecta' });
+    expect(scanWith({ ...failed, subContent: ' Motivo: Destinatario ausente. Organizaremos un nuevo intento de entrega lo antes posible.' }))
+      .toMatchObject({ stage: 'failed_attempt', description: 'Entrega fallida, motivo: Destinatario ausente' });
+    for (const subContent of [null, '', ' Si tiene alguna pregunta, contacte a GOFO ES.', 'Motivo: .']) {
+      expect(scanWith({ ...failed, subContent })).toMatchObject({ stage: 'failed_attempt', description: 'Entrega fallida' });
+    }
+    // The support text under any other scan stays out.
+    expect(scanWith({ processCode: '204', mainContent: 'Devuelto al centro de clasificación', subContent: ' Motivo: Otro.' })?.description)
+      .toBe('Devuelto al centro de clasificación');
+    expect(gofoSpainStage('206', 'Entrega fallida, motivo: Destinatario ausente')).toBe('failed_attempt');
+  });
+
+  it('lets a failed delivery stored without its reason keep its row', () => {
+    const stored = { stage: 'failed_attempt', description: 'Entrega fallida', location: 'Madrid', providerCode: '206' };
+    const incoming = { ...stored, description: 'Entrega fallida, motivo: Destinatario ausente' };
+    expect(spanishIdentityPolicy.matches?.(incoming, stored)).toBe(true);
+    expect(spanishIdentityPolicy.matches?.(incoming, { ...stored, location: 'Example Town' })).toBe(false);
+    expect(spanishIdentityPolicy.matches?.(incoming, { ...stored, providerCode: '204' })).toBe(false);
+    expect(spanishIdentityPolicy.matches?.(incoming, { ...stored, description: 'Alerta' })).toBe(false);
+  });
+});
+
+describe('GOFO Netherlands failed deliveries', () => {
+  it('reads a failed delivery as a failed attempt whatever its reason, and the bare alert as an exception', () => {
+    expect(gofoNetherlandsStage('206', 'Bezorging mislukt, reden: Ontvanger afwezig of afleverlocatie niet bereikbaar')).toBe('failed_attempt');
+    expect(gofoNetherlandsStage('206', 'Bezorging mislukt, reden: Adres onjuist')).toBe('failed_attempt');
+    expect(gofoNetherlandsStage('206', 'Bezorging mislukt')).toBe('failed_attempt');
+    expect(gofoNetherlandsStage('206', 'Waarschuwing')).toBe('exception');
   });
 });
 

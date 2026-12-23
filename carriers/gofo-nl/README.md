@@ -29,10 +29,9 @@ marks history incomplete so enabled providers can complete it.
 
 Stages follow operation codes, and delivery requires affirmative wording.
 "Zending nog niet ontvangen of verwerkt" means the sender announced the parcel
-and GOFO has not received it yet. The client groups failed deliveries with its
-other alerts, and no Dutch failed-delivery wording has been seen, so those
-alerts stay exceptions. The client's return category establishes a return to
-the sender.
+and GOFO has not received it yet. "Bezorging mislukt" is a failed attempt,
+whatever reason follows it; the client's generic alert category stays an
+exception. The client's return category establishes a return to the sender.
 `expected_delivery` is GOFO's `expectedDeliveryTime`, kept as a date until the
 parcel is delivered or returned. A filled `edtStartTime` or `edtEndTime`, which
 the adapter does not read yet, is named in `unread_estimates`.

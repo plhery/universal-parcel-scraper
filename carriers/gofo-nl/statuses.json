@@ -104,7 +104,15 @@
       "language": "nl",
       "stage": "exception",
       "confirmedBy": "bundle",
-      "note": "The generic alert category does not establish a failed delivery attempt."
+      "note": "The generic alert category does not establish a failed delivery attempt; explicit failed-delivery wording refines it."
+    },
+    {
+      "code": "206",
+      "wording": "Bezorging mislukt, reden: Ontvanger afwezig of afleverlocatie niet bereikbaar",
+      "language": "nl",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "The round could not reach the recipient or the delivery point."
     },
     {
       "code": "257",

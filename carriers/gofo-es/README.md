@@ -32,8 +32,9 @@ complete it.
 
 Stages follow operation codes, and delivery requires affirmative wording.
 "Pedido recibido" means the sender announced the parcel and GOFO is still
-waiting for it. "Entrega fallida" is a failed attempt; the client's generic
-alert category stays an exception. A return to the sorting centre after a
+waiting for it. "Entrega fallida" is a failed attempt, and its reason, which GOFO
+gives only in the text under the scan as `Motivo: …`, joins the scan's sentence. The
+client's generic alert category stays an exception. A return to the sorting centre after a
 delivery problem is an exception; the client's return category establishes a
 return to the sender. The service name is retained as the carrier supplies it.
 
@@ -42,7 +43,7 @@ return to the sender. The service name is retained as the carrier supplies it.
 An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
 inconclusive rather than not-found. Proof images, whether a delivery code was
-asked, the support text under a scan and unrelated references are excluded.
+asked, the rest of the support text under a scan and unrelated references are excluded.
 Weight has no verified unit. `expected_delivery` is GOFO's
 `expectedDeliveryTime`, kept as a date until the parcel is delivered or returned.
 A filled `edtStartTime` or `edtEndTime`, which the adapter does not read yet, is

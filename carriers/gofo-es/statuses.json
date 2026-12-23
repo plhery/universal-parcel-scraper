@@ -56,7 +56,7 @@
       "language": "es",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The reason, such as an absent recipient or a wrong address, follows in detail the adapter does not project."
+      "note": "The reason, such as an absent recipient or a wrong address, stands in the text under the scan; the adapter adds it as \", motivo: …\"."
     },
     {
       "code": "204",

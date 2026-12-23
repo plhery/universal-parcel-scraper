@@ -7,7 +7,8 @@ const ATTEMPTS = new Set(statuses.entries.filter(entry => entry.stage === 'faile
 export function gofoSpainStage(code: string | null, wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
   if (code === '205' && !/^entregado(?:$|[ ,.!])/.test(normalized)) return undefined;
-  if (code === '206' && ATTEMPTS.has(normalized)) return 'failed_attempt';
+  // A failed delivery under the alert code, whatever reason follows its "motivo:", is a failed attempt.
+  if (code === '206' && (ATTEMPTS.has(normalized) || /^entrega fallida(?:$|[ ,.])/.test(normalized))) return 'failed_attempt';
   return code ? STAGES.get(code) : undefined;
 }
 export const statusMap: CarrierStatusMap = { stage: gofoSpainStage, gaps: [] };

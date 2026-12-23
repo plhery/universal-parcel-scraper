@@ -63,11 +63,15 @@ function scanClock(value: unknown, provider: string): Pick<CarrierEvent, 'time'>
 const PIN_CLAUSE = /\s*,\s*PIN\s*:[^,]*/i;
 // Why the parcel went back to the sorting centre (204) stands only in the support text under France's scan: "Motif :
 // Refus de livraison par le destinataire. Consultez vos e-mails GOFO…". A failed delivery (206) names it in its own
-// sentence, "Livraison échouée, motif : …", and Italy's scans do for both.
-const RETURN_REASON = /^\s*motif\s*:\s*(\p{L}[^.]{0,149}?)\s*(?:\.|$)/iu;
-const REASON_CLAUSE = /\s*,\s*motif\s*:.*$/i;
+// sentence, "Livraison échouée, motif : …", and Italy's scans do for both. Spain's failed delivery has it in the
+// support text: "Motivo: Destinatario ausente. Organizaremos un nuevo intento de entrega…".
+export const GOFO_REASONS: Partial<Record<GofoRegion, { code: string; label: string; under: RegExp }>> = {
+  FR: { code: '204', label: 'motif :', under: /^\s*motif\s*:\s*(\p{L}[^.]{0,149}?)\s*(?:\.|$)/iu },
+  ES: { code: '206', label: 'motivo:', under: /^\s*motivo\s*:\s*(\p{L}[^.]{0,149}?)\s*(?:\.|$)/iu },
+};
+const REASON_CLAUSE = /\s*,\s*moti(?:f|vo)\s*:.*$/i;
 
-/** A return to the sorting centre (204) in GOFO France's own sentence, without the reason the adapter adds to it. */
+/** A scan of GOFO_REASONS in GOFO's own sentence, without the reason the adapter adds to it. */
 export const gofoUnreasoned = (description: string): string => description.replace(REASON_CLAUSE, '');
 
 const DELIVERED: Record<GofoRegion, string> = { FR: 'Livré', IT: 'Consegnato', NL: 'Bezorgd', ES: 'Entregado' };
@@ -130,6 +134,7 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
     .some(field => summary[field] !== rows[0]![field])) {
     throw new IndeterminateError(provider, 'GOFO latest summary does not match its first scan');
   }
+  const reasons = GOFO_REASONS[region];
   const events: CarrierEvent[] = [], seen = new Set<string>();
   // The regional clients render the latest-first list as returned. Equal or
   // unresolved clocks keep this order instead of acquiring an invented zone.
@@ -146,8 +151,8 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
     const stage = stageOf(code, wording);
     if (code === '205' && stage !== 'delivered') throw new IndeterminateError(provider, 'GOFO returned contradictory delivery wording');
     // The rest of subContent, notices, POD data and unrelated references are not projected.
-    const reason = code === '204' && !REASON_CLAUSE.test(wording) ? RETURN_REASON.exec(clean(row.subContent, 500))?.[1] : undefined;
-    const description = code === '205' ? wording.replace(PIN_CLAUSE, '') : reason ? `${wording}, motif : ${reason}` : wording;
+    const reason = code === reasons?.code && !REASON_CLAUSE.test(wording) ? reasons.under.exec(clean(row.subContent, 500))?.[1] : undefined;
+    const description = code === '205' ? wording.replace(PIN_CLAUSE, '') : reason ? `${wording}, ${reasons!.label} ${reason}` : wording;
     const location = gofoPlace(clean(row.processLocation, 160), region);
     const event: CarrierEvent = { ...scanClock(row.processDate, provider), description, provider_code: code,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
