@@ -1993,7 +1993,7 @@ it.each([
   ['Customs is preparing to release', 'customs'], ['目的地清关开始', 'customs'], ['清关开始', 'customs'],
   ['航班已到达，实际航班号XX000，实际起飞时间2030-03-05，实际到达时间2030-03-06', 'in_transit'], ['快件途径示例市', 'in_transit'],
   // A failure with a slash between its words, which is no delivery.
-  ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden', 'failed_attempt'],
+  ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['The shipment cannot be delivered in the destination country /region .Please find more information here', 'exception'],
 ] as const)('reads the relayed scan %s', (wording, stage) => {
   expect(classifyWording(wording).stage).toBe(stage);
 });
