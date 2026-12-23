@@ -47,10 +47,13 @@ function scanTime(clock: string, zone: string): Pick<CarrierEvent, 'time' | 'loc
   return { time };
 }
 
+// Buenos Aires's airport, where FAR's import steps in Argentina stand by its code alone: every other place names its country.
+const BARE_AIRPORT = new Map([['EZE', 'EZE, AR']]);
+
 /** "【San Francisco,CA,US】" as "San Francisco, CA, US"; a place of one letter is none. */
 function place(text: string): string {
   const read = clean(text.replace(/[【】]/g, ''), 120).split(',').map((part) => part.trim()).filter(Boolean).join(', ').slice(0, 100);
-  return isFarPlaceholder(read) ? '' : read;
+  return isFarPlaceholder(read) ? '' : BARE_AIRPORT.get(read) ?? read;
 }
 
 /**

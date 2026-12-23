@@ -96,6 +96,9 @@ describe('FAR International HTTP adapter', () => {
     // Newer parcels show "【H】" on the China leg, a letter that names no place.
     const lettered = parseFar(rows(row('2026-03-06 16:27:40', '【H】', '', 'Arrived at origin facility'), row('2026-03-06 10:00:00', '【HK】', '', 'Pickup completed, scanned')), PARCEL);
     expect(lettered.events!.map((event) => event.location)).toEqual([undefined, 'HK']);
+    // Buenos Aires's airport stands without its country.
+    const airport = parseFar(rows(row('2026-03-06 16:27:40', '【EZE】', '', 'Customs Released'), row('2026-03-06 10:00:00', '【HKG】', '', 'Pickup completed, scanned')), PARCEL);
+    expect(airport.events!.map((event) => event.location)).toEqual(['EZE, AR', 'HKG']);
   });
 
   it('keeps a wall clock beside instants in the page’s order', () => {
