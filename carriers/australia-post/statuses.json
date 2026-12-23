@@ -592,6 +592,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "handed_to_airline"
+    },
+    {
+      "code": "INT-0070",
+      "wording": "Held by Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Filed under the in-transit milestone; customs has stopped the item."
+    },
+    {
+      "code": "INT-0076",
+      "wording": "Import stopped - Documentation issue",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Filed under the in-transit milestone; customs wants papers before it lets the item in."
+    },
+    {
+      "code": "AFP-ER4",
+      "wording": "Unable to deliver - Item carded and transferred to post office for collection",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Filed under the in-transit milestone; the round failed, and the item is on its way to the post office whose own scan (DD-ER4) says it waits there."
     }
   ]
 }
