@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -67,6 +67,23 @@ const named = (value: unknown): string => {
 /** The recipient's name or address on the shipment, left out unless it is text. */
 const recipientField = (value: unknown, max: number): string => (typeof value === 'string' ? clean(value, max) : '');
 
+// Another carrier's waybill at the end of a row it moved the parcel in: "承运物流单号：JDV…".
+const CARRIED_UNDER = /承运物流单号\s*[:：]\s*([A-Z0-9]{8,30})/iu;
+/** The carrier that delivers under the waybill the newest such row names, when that carrier's own rules claim it whole. */
+function handoff(sentences: string[], number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const waybill = sentences.map(sentence => CARRIED_UNDER.exec(sentence)?.[1]?.toUpperCase()).find(Boolean);
+  if (!waybill || waybill === number) return {};
+  const match = detectCarrierMatch(waybill);
+  return match.confidence === 'high' && !['unknown', 'deppon'].includes(match.carrier)
+    ? { delivery_carrier: match.carrier, delivery_tracking_number: waybill } : {};
+}
+
+/** The site a row was scanned at: its branch or hub, less a line's internal name ("M-深圳-JD香港2"), or the town the lorry passes. */
+function site(row: Record<string, unknown>, sentence: string): string {
+  const name = text(row, 'orgName', 120);
+  return /^[A-Z]-/.test(name) ? '' : name || /^快件途经(\p{Script=Han}{2,20})$/u.exec(sentence)?.[1] || '';
+}
+
 /** A queryNewTrack reply after accepted verification, for exactly the requested waybill. */
 export function parseDeppon(payload: unknown, raw: string): CarrierResult {
   const number = normalizeDepponNumber(raw);
@@ -89,7 +106,8 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
     const description = text(row, 'contentNoLinkLabel').replace(EMPTY_PHONE, '');
     if (!description) throw new SchemaError(PROVIDER, 'Deppon returned a scan without wording');
     const classified = depponStage(code, stageWords(description));
-    return [{ ...clock(row.operateTime), description, ...(code ? { provider_code: code } : {}),
+    const location = site(row, description);
+    return [{ ...clock(row.operateTime), description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) }];
   });
   // A forecast alone is a waybill Deppon knows without a scan yet.
@@ -109,6 +127,7 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
     // The tracker keeps its forecast on a cancelled order.
     expected_delivery: forecast && !['delivered', 'returned'].includes(stage ?? '') && newest.provider_code !== 'ORDER_CANCEL'
       ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
+    ...handoff(events.map(event => event.description!), number),
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

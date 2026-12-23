@@ -49,6 +49,22 @@ describe('Deppon history', () => {
     expect(failed).not.toHaveProperty('signed_by');
   });
 
+  it('gives the site or the town of a scan, and the carrier that goes on under its own waybill', () => {
+    const waybill = 'JDV000000000012';
+    const value = shipment(); value.result.tracks = [
+      { operateTime: '2026-03-13 11:38:00', opreateType: 'SENT_SCAN', contentNoLinkLabel: `您的快件正在派送中，请您准备签收。承运物流单号:${waybill}`, orgName: '中国香港' },
+      { operateTime: '2026-03-12 04:48:00', opreateType: 'LDP', contentNoLinkLabel: '快递已外发', orgName: 'M-深圳-JD香港2' },
+      { operateTime: '2026-03-12 02:58:00', opreateType: 'ARRIVAL', contentNoLinkLabel: '到达惠州转运场', orgName: '惠州转运场' },
+      { operateTime: '2026-03-12 00:00:00', opreateType: 'TRANSPORT', contentNoLinkLabel: '快件途经河源市' },
+    ] as typeof value.result.tracks;
+    const result = parseDeppon(value, NUMBER);
+    expect(result.events?.map(event => event.location)).toEqual(['中国香港', undefined, '惠州转运场', '河源市']);
+    expect(result).toMatchObject({ delivery_carrier: 'jd-logistics', delivery_tracking_number: waybill });
+    // A reference no carrier's rules claim names nobody.
+    value.result.tracks[0]!.contentNoLinkLabel = '您的快件正在派送中。承运物流单号:000000000012';
+    expect(parseDeppon(value, NUMBER)).not.toHaveProperty('delivery_carrier');
+  });
+
   it('stages the order, the sort before the next site, a city passed and the round by their operation types', () => {
     const value = shipment(); value.result.tracks = [
       { operateTime: '2026-03-12 08:10:00', opreateType: 'ADVANCE_DELIVERY', contentNoLinkLabel: '准备派送，快递小哥正在网点理货装车，准备派件' },
