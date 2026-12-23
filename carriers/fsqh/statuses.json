@@ -119,6 +119,8 @@
     {"wording": "Customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "customs_cleared"},
     {"wording": "Flight landed, customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "in_customs"},
     {"wording": "The shipment has arrived in the destination country/destination area.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_destination_country", "note": "Copied from DHL in Germany: an item it sends abroad has reached the destination country."},
-    {"wording": "The shipment has arrived at the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from DHL in Germany: one of its parcel centres."}
+    {"wording": "The shipment has arrived at the parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from DHL in Germany: one of its parcel centres."},
+    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GOFO's station that delivers the parcel in the United States, minutes before its driver goes out."},
+    {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GOFO's driver out with the parcel, minutes after its delivery station took it in."}
   ]
 }

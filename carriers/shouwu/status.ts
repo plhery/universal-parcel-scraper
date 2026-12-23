@@ -90,7 +90,7 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^delivered, in\/at mailbox -> your item was delivered in or at the mailbox\b/, 'delivered'],
   [/^on the way,? in transit, arriving on time -> your package is moving within the usps network\b/, 'in_transit'],
   [/^on the way, departed usps facility -> your item departed our usps facility\b/, 'in_transit'],
-  [/^on the way, arrived at usps facility -> your item arrived at our usps facility\b/, 'in_transit'],
+  [/^on the way, arrived at usps facility -> your item arrived at our (?:usps|[a-z][a-z .&'-]{1,60} (?:origin|destination)) facility\b/, 'in_transit'],
   // USPS's round with the hour or the window it expects to deliver in: "Out for Delivery, Expected Delivery by 9:00pm",
   // "Out for Delivery, Expected Delivery Between 9:00am and 1:00pm".
   [/^out for delivery, expected delivery (?:by \d{1,2}:\d{2} ?[ap]m|between \d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m)$/, 'out_for_delivery'],

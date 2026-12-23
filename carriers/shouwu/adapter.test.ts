@@ -79,6 +79,7 @@ it.each([
   ['On the way in transit, arriving on time -> Your package is moving within the USPS network.', 'in_transit'],
   ['On the way, Departed USPS facility -> Your item departed our USPS facility.', 'in_transit'],
   ['On the way, Arrived at USPS facility -> Your item arrived at our USPS facility in EXAMPLE TOWN IL DISTRIBUTION CENTER.', 'in_transit'],
+  ['On the Way, Arrived at USPS Facility -> Your item arrived at our EXAMPLE TOWN CA DISTRIBUTION CENTER origin facility on January 1, 2026 at 10:22 pm. The item is currently in transit to the destination.', 'in_transit'],
   ['On the Way, In Transit, Arriving On Time -> Your package is moving within the USPS network and is on track to be delivered by the expected delivery date. As of January 1, 2026 at 9:00 am, it is currently in transit to the next facility.', 'in_transit'],
   ['Arrive at the delivery point', 'accepted'],
   ['Arrive at the sorting center for operation and transfer', 'in_transit'],
