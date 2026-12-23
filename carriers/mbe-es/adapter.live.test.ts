@@ -15,8 +15,8 @@ describe('MBE Spain live retrieval', () => {
     expect(answer.attempts[0]).toMatchObject({ source: 'mbe-es', kind: 'ok' });
     expect(answer.result.current_stage).toBeTruthy();
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan has its wording and its wall clock.
-    expect(answer.result.events.every(event => event.description && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
+    // Every scan has its wording and its wall clock, SEUR's its instant.
+    expect(answer.result.events.every(event => event.description && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z?$/.test(String(event.time ?? event.local_time)))).toBe(true);
   }, 90_000);
 
   it.skipIf(!process.env.MBE_ES_UNKNOWN_NUMBER || !process.env.FLARESOLVERR_URL)('reads an unknown code as not found', async () => {

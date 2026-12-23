@@ -53,6 +53,7 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
 - GOFO's scans, in GOFO's words at a station GOFO names or at a town and its state's code
   ("EXAMPLE TOWN,IL"), and its label without a place, come at the digits GOFO's own reply gives: they
   are read on the station's zone or the state's, and the label on Pacific time ([GOFO](../gofo/README.md)).
+  A hub scan without its town stays the hub's wall clock.
 
 ## Limitations
 

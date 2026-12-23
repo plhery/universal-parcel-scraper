@@ -74,6 +74,20 @@ describe('YITU tracking lookup', () => {
     expect(events.slice(2).every((event) => event.local_time && !event.time)).toBe(true);
   });
 
+  it("reads GOFO Netherlands' rows two hours ahead of UTC on a parcel it delivers, and any other row on its wall clock", () => {
+    const rows = (onward: string) => parseYitu(changed((r) => {
+      Object.assign(r.data[0]!, { channel_hawbcode: onward });
+      for (const [index, words] of ['Arrived in your region', 'Departed from the sorting center', 'Goods Outbound'].entries()) {
+        Object.assign(r.data[0]!.details[index]!, { track_description: words, track_description_en: words, track_code: '' });
+      }
+    }), NUMBER).events!.slice(0, 3).map((event) => [event.description, event.time ?? null, event.local_time ?? null]);
+    expect(rows('GFNL26142036286842')).toEqual([
+      ['Arrived in your region', '2026-11-19T14:16:44+02:00', null], ['Departed from the sorting center', '2026-11-19T13:56:28+02:00', null],
+      ['Goods Outbound', null, '2026-11-18T21:47:36'],
+    ]);
+    expect(rows('00340433979220342362').map(([, time]) => time)).toEqual([null, null, null]);
+  });
+
   it('names who took a delivered parcel, and nobody for one on its way', () => {
     const signed = (words: string, signatory = 'SAMPLE RECIPIENT') => parseYitu(changed((r) => {
       Object.assign(r.data[0]!, { signatory_name: signatory });

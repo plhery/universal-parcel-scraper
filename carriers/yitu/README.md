@@ -30,6 +30,9 @@ Recognition asks the same lookup.
   stating another offset is on UTC's clock: YWE's order record came with `-05:00` on the digits of
   the instant YWE's own tracker gives it, and the order data with `+00:00`. The result keeps the
   tracker's order.
+- On a parcel whose onward number is GOFO Netherlands', GOFO's rows in English state `+08:00` on digits
+  two hours ahead of UTC, in winter too: GOFO's own tracker gives the same scans, to the second. They
+  are dated on `+02:00`.
 - YITU's first scans carry a code (`IR`, `AF`, `DF`); its later ones come in Chinese without one.
   Both are mapped in [`statuses.json`](statuses.json); the delivering carrier's English scans go
   through the shared wording rules.

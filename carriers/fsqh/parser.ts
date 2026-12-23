@@ -54,6 +54,13 @@ function fromUsWarehouse(rows: readonly HualeiRow[]): boolean {
     && warehouse.every((row) => /^[A-Z]{2}$/.test(row.location.trim()) && usStateTimeZone(row.location) !== null);
 }
 
+/** Whether the platform stamped a row as it wrote it, its clock its writing's to the second. */
+const stampedAsWritten = ({ clock, written }: HualeiRow): boolean => Boolean(written) && written!.trim() === clock.trim();
+
+/** Whether a row is a US partner's that the platform wrote too soon after its clock for a US one. */
+const isPlatformUsCopy = (row: HualeiRow): boolean =>
+  isHualeiUsPartnerRow(row.content, row.location) && !stampedAsWritten(row) && writtenBeforeUsScan(row.clock, row.written);
+
 /**
  * A row's clock. The line's rows in China, placed in Chinese, at "CN" or without a place, or worded
  * in Chinese, are on the platform's Beijing clock, and so is a row the platform stamped as it wrote
@@ -64,13 +71,14 @@ function fromUsWarehouse(rows: readonly HualeiRow[]): boolean {
  * GOFO's hub scans and label come thirteen to sixteen hours after their place's clock. A row copied
  * from USPS is read so on any line. The rows other lines copy from abroad, an airport, warehouse or
  * hub named in English, keep that place's wall clock, and so does GOFO's label, unless the platform wrote a US
- * partner's row less than twelve hours after its clock: that row is on the platform's clock too.
+ * partner's row less than twelve hours after its clock: a record copies all of that partner's rows on one clock, so
+ * they are all on the platform's.
  */
 function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' {
-  const { clock, content, location, written } = row;
-  if (written && written.trim() === clock.trim()) return 'platform';
+  const { content, location } = row;
+  if (stampedAsWritten(row)) return 'platform';
   if (isUspsCopy(content, location) || fromUsWarehouse(rows)) return 'platform';
-  if (isHualeiUsPartnerRow(content, location)) return writtenBeforeUsScan(clock, written) ? 'platform' : 'wall';
+  if (isHualeiUsPartnerRow(content, location)) return rows.some(isPlatformUsCopy) ? 'platform' : 'wall';
   return !location.trim() || inChina(row) ? 'platform' : 'wall';
 }
 

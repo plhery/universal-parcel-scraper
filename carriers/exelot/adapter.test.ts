@@ -66,6 +66,17 @@ describe('Exelot HTTP adapter', () => {
     expect(rows('IL')[0]).toEqual(['2026-03-03T09:14:00Z', undefined, undefined]);
   });
 
+  it('leaves out the "UK" of the partner’s scans in China, and keeps it on a parcel elsewhere and on Exelot’s own scans', () => {
+    const places = (destinationCountry: string) => parseExelot(changed('delivered', (parcel) => {
+      parcel.destinationCountry = destinationCountry;
+      const row = (dateISO: string, statusCode: string, statusText: string) => ({ dateISO, statusCode, statusText, statusLocations: 'UK' });
+      parcel.statusHistory = [row('2026-03-03T06:20:00.000Z', '435', 'Package in local facility'), row('2026-03-01T14:10:00.000Z', '430', 'Accepted at regional facility'),
+        row('2026-02-25T18:46:00.000Z', '13', 'Package left first processing warehouse')];
+    }), DELIVERED).events!.map((event) => [event.provider_code, event.location ?? null, event.time]);
+    expect(places('CN')).toEqual([['435', null, '2026-03-03T06:20:00+08:00'], ['430', null, '2026-03-01T14:10:00+08:00'], ['13', 'UK', '2026-02-25T18:46:00Z']]);
+    expect(places('IL').map(([, location]) => location)).toEqual(['UK', 'UK', 'UK']);
+  });
+
   it('reads a delivered parcel newest first, on the instants Exelot gives, with the places of its facilities', () => {
     const result = parseExelot(parcels('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

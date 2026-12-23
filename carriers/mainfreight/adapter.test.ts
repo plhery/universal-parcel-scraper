@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import {
   adapter, CONSIGNMENT_SERVICES, MAINFREIGHT_API, MAINFREIGHT_APP_API, MainfreightTracker, mainfreightSearchUrl, mainfreightShipmentUrl,
 } from './adapter.js';
@@ -160,6 +161,14 @@ describe('Mainfreight tracking adapter', () => {
       ['2026-06-02T10:45:00', 'Shipment loaded into line haul truck', 'in_transit'], ['2026-06-01T17:52:00', 'Order received', 'registered'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/Sample reason/);
+  });
+
+  it("dates a European consignment's scans on the clock of the network in Europe, and the other services' on New Zealand's", () => {
+    const read = Date.parse('2026-06-05T00:00:00Z');
+    expect(dateLocalClocks('mainfreight', parseMainfreight(fixture('shipment-eu'), at('MM', EU), EU)!, read).events!.map(event => [event.time, event.time_zone])).toEqual([
+      ['2026-06-02T10:45:00+02:00', 'Europe/Amsterdam'], ['2026-06-01T17:52:00+02:00', 'Europe/Amsterdam'],
+    ]);
+    expect(parseMainfreight(fixture('container-job'), at('MSNZCJ', CONTAINER), CONTAINER)!.timezone).toBeUndefined();
   });
 
   it('reads a container job’s legs as moves until its final delivery', () => {

@@ -10,6 +10,7 @@ import type { CarrierEvent } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { isoTime } from '../../core/time/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, BytTracker } from './adapter.js';
 import { BYT_ORIGIN, parseBytPage, parseBytTrack, splitBytRow } from './parser.js';
 import { statusMap } from './status.js';
@@ -148,6 +149,19 @@ describe('BYT tracking adapter', () => {
     for (const [stored, description] of [['2026-03-08T20:12:40Z', 'Loaded on Vehicle'], ['2026-03-04T16:56:11Z', 'Shipping Label Created']] as const) {
       expect(DateTime.fromISO(stored, { zone: relabelledFrom! }).toFormat("yyyy-MM-dd'T'HH:mm:ss")).toBe(event(description)!.time!.slice(0, 19));
     }
+  });
+
+  it('keeps GOFO’s hub scan without its town on the hub’s wall clock, unless BYT wrote it before a US clock reached it', () => {
+    const hub = (written: string) => parseBytTrack(track((record) => {
+      record.trackDetails.unshift({ ...record.trackDetails[0]!, track_date: '2026-03-09 02:02:14', track_content: 'Arrived at GOFO Regional Hub', track_location: '',
+        track_createdate: written });
+    }), NUMBER, READ_AT)!;
+    const copied = hub('2026-03-09 21:00:00');
+    expect(copied.events![0]).toMatchObject({ description: 'Arrived at GOFO Regional Hub', local_time: '2026-03-09T02:02:14' });
+    expect(copied.events![0]).not.toHaveProperty('time');
+    // The destination dates it, after the landing on Beijing's clock.
+    expect(dateLocalClocks('byt', copied, READ_AT).events![0]).toMatchObject({ time: '2026-03-09T02:02:14-04:00', time_zone: 'America/New_York' });
+    expect(hub('2026-03-09 04:00:00').events!.find((row) => row.description === 'Arrived at GOFO Regional Hub')).toMatchObject({ time: '2026-03-09T02:02:14+08:00' });
   });
 
   it('hands the parcel to GOFO under the number the warehouse gives, and only to a carrier claiming it whole', () => {

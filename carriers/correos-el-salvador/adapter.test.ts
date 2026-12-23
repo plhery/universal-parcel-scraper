@@ -54,25 +54,24 @@ describe('Correos de El Salvador tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a domestic delivery newest first, with each scan’s wall clock, office and code, its weight and its destination', () => {
+  it('reads a domestic delivery newest first, with each scan’s instant, office and code, its weight and its destination', () => {
     const result = parseCorreosElSalvador(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Entregar envío (entrada)', last_update: null, last_update_local: '2026-03-04T11:20:00', expected_delivery: null,
+      last_status_text: 'Entregar envío (entrada)', last_update: '2026-03-04T11:20:00Z', expected_delivery: null,
       weight_kg: 1.25, destination_country: 'SV' });
-    expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
-      ['2026-03-04T11:20:00', 'OFICINA DE MUESTRA 2', 'Entregar envío (entrada)', '37', 'delivered'],
-      ['2026-03-04T08:31:14', 'OFICINA DE MUESTRA 2', 'Transferir envío al agente de entrega (entrada)', '39', 'out_for_delivery'],
-      ['2026-03-03T16:48:05', 'OFICINA DE MUESTRA 2', 'Recibir envío en oficina de entrega (entrada)', '32', 'in_transit'],
-      ['2026-03-03T10:26:47', 'CENTRO DE EJEMPLO', 'Insertar envío en saca nacional', '13', 'in_transit'],
-      ['2026-03-03T10:02:33', 'CENTRO DE EJEMPLO', 'Recibir envío en ubicación (entrada)', '33', 'in_transit'],
-      ['2026-03-02T14:15:09', 'PUEBLO EJEMPLO', 'Enviar envío a ubicación nacional (salida)', '2', 'in_transit'],
-      ['2026-03-02T14:14:30', 'PUEBLO EJEMPLO', 'Recibir envío del cliente (salida)', '1', 'accepted'],
+    expect(result.events!.map((event) => [event.time, event.location, event.description, event.provider_code, event.stage])).toEqual([
+      ['2026-03-04T11:20:00Z', 'OFICINA DE MUESTRA 2', 'Entregar envío (entrada)', '37', 'delivered'],
+      ['2026-03-04T08:31:14Z', 'OFICINA DE MUESTRA 2', 'Transferir envío al agente de entrega (entrada)', '39', 'out_for_delivery'],
+      ['2026-03-03T16:48:05Z', 'OFICINA DE MUESTRA 2', 'Recibir envío en oficina de entrega (entrada)', '32', 'in_transit'],
+      ['2026-03-03T10:26:47Z', 'CENTRO DE EJEMPLO', 'Insertar envío en saca nacional', '13', 'in_transit'],
+      ['2026-03-03T10:02:33Z', 'CENTRO DE EJEMPLO', 'Recibir envío en ubicación (entrada)', '33', 'in_transit'],
+      ['2026-03-02T14:15:09Z', 'PUEBLO EJEMPLO', 'Enviar envío a ubicación nacional (salida)', '2', 'in_transit'],
+      ['2026-03-02T14:14:30Z', 'PUEBLO EJEMPLO', 'Recibir envío del cliente (salida)', '1', 'accepted'],
     ]);
-    // The reply names no zone, so no scan gets an instant.
-    expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
+    expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
     // The class, origin, icon, empty reasons and actions and the summary message are not kept.
     expect(JSON.stringify(result)).not.toMatch(/ENCOMIENDAS|encomiendas\.jpg|--|exito|El Salvador/);
-    const kept = new Set(['local_time', 'location', 'description', 'provider_code', 'stage', 'stage_source']);
+    const kept = new Set(['time', 'location', 'description', 'provider_code', 'stage', 'stage_source']);
     expect(result.events!.flatMap((event) => Object.keys(event)).filter((key) => !kept.has(key))).toEqual([]);
     expect(result).not.toHaveProperty('delivered_at');
   });
@@ -96,14 +95,14 @@ describe('Correos de El Salvador tracking adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(text('in-transit')));
     const result = await carrier(fetcher).track({ number: IN_TRANSIT });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Recibir envío en ubicación (entrada)', last_update_local: '2026-05-12T13:27:41', weight_kg: 0.4,
-      events: [{ location: 'CENTRO DE EJEMPLO' }, { location: 'PUEBLO MUESTRA' }, { stage: 'accepted', local_time: '2026-05-11T16:58:44' }] });
+      last_status_text: 'Recibir envío en ubicación (entrada)', last_update: '2026-05-12T13:27:41Z', weight_kg: 0.4,
+      events: [{ location: 'CENTRO DE EJEMPLO' }, { location: 'PUEBLO MUESTRA' }, { stage: 'accepted', time: '2026-05-11T16:58:44Z' }] });
     expect(result.events).toHaveLength(3);
   });
 
   it('reads mail from abroad under its origin code, without a destination, handed to the delivery agent twice', () => {
     const result = parseCorreosElSalvador(fixture('inbound'), INBOUND);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update_local: '2026-02-20T08:44:10',
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update: '2026-02-20T08:44:10Z',
       weight_kg: 0.12 });
     expect(result.events!.map((event) => [event.description, event.stage])).toEqual([
       ['Transferir envío al agente de entrega (entrada)', 'out_for_delivery'],
@@ -123,8 +122,34 @@ describe('Correos de El Salvador tracking adapter', () => {
     expect(unnamed).not.toHaveProperty('destination_country');
   });
 
+  it('reads a scan at another post’s office on that office’s clock, and every other scan in UTC', () => {
+    const scan = (fecha: string, descripcion: string, oficina: string) => ({ idEvento: 8, fecha, descripcion, oficina, razon: '--', accion: '--' });
+    const clocks = (number: string, name: string, paisDestino: string | null, ...eventos: Scan[]) => parseCorreosElSalvador(edited(name, (payload) => {
+      Object.assign(payload.envio, { numeroRastreo: number, paisDestino });
+      payload.eventos = eventos;
+    }), number).events!.map((event) => [event.location, event.time, event.local_time, event.time_zone]);
+    expect(clocks(INBOUND, 'inbound', null,
+      scan('2026-02-10T14:26:48.317', 'Recibir envío en oficina de cambio (entrada)', 'CENTRO INTERNACIONAL DE EJEMPLO'),
+      scan('2026-02-08T12:15:00', 'Enviar envío al extranjero (recibido por EDI)', 'NLHAGA'),
+      scan('2026-02-06T13:17:00', 'Insertar envío en saca (salida)', 'NLHAGA'),
+      // A country of several clocks does not say which the office keeps.
+      scan('2026-02-05T13:17:00', 'Insertar envío en saca (salida)', 'USJFKA'))).toEqual([
+      ['CENTRO INTERNACIONAL DE EJEMPLO', '2026-02-10T14:26:48Z', undefined, undefined],
+      ['NLHAGA', '2026-02-08T12:15:00+01:00', '2026-02-08T12:15:00', 'Europe/Amsterdam'],
+      ['NLHAGA', '2026-02-06T13:17:00+01:00', '2026-02-06T13:17:00', 'Europe/Amsterdam'],
+      ['USJFKA', undefined, '2026-02-05T13:17:00', undefined],
+    ]);
+    // A Salvadoran item's scans in the country it goes to, and a town whose name has an office code's letters.
+    expect(clocks(DELIVERED, 'delivered', 'Alemania',
+      scan('2026-03-04T11:20:00', 'Recibir envío en oficina de cambio (entrada)', 'DEFRAA'),
+      scan('2026-03-01T11:20:00', 'Enviar envío a ubicación nacional (salida)', 'BERLIN'))).toEqual([
+      ['DEFRAA', '2026-03-04T11:20:00+01:00', '2026-03-04T11:20:00', 'Europe/Berlin'],
+      ['BERLIN', '2026-03-01T11:20:00Z', undefined, undefined],
+    ]);
+  });
+
   it('turns an oldest-first history round, orders clocks by their fraction of a second, keeps a repeated scan once and keeps unknown wording', () => {
-    const clocks = (result: { events?: { local_time?: unknown; description?: unknown }[] }) => result.events!.map((event) => [event.local_time, event.description]);
+    const clocks = (result: { events?: { time?: unknown; description?: unknown }[] }) => result.events!.map((event) => [event.time, event.description]);
     const reversed = parseCorreosElSalvador(edited('delivered', (payload) => { payload.eventos.reverse(); }), DELIVERED);
     expect(clocks(reversed)).toEqual(clocks(parseCorreosElSalvador(fixture('delivered'), DELIVERED)));
     const fractions = parseCorreosElSalvador(edited('in-transit', (payload) => {
@@ -138,8 +163,8 @@ describe('Correos de El Salvador tracking adapter', () => {
       payload.eventos.unshift({ idEvento: 99, fecha: '2026-05-13T08:00:00', descripcion: 'Evento de muestra', oficina: null });
     }), IN_TRANSIT);
     expect(unknown).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Evento de muestra',
-      last_update_local: '2026-05-13T08:00:00' });
-    expect(unknown.events![0]).toEqual({ local_time: '2026-05-13T08:00:00', description: 'Evento de muestra', provider_code: '99' });
+      last_update: '2026-05-13T08:00:00Z' });
+    expect(unknown.events![0]).toEqual({ time: '2026-05-13T08:00:00Z', description: 'Evento de muestra', provider_code: '99' });
   });
 
   it('keeps scans of one clock in the reply’s order, whichever way it lists them', () => {
@@ -240,8 +265,7 @@ describe('Correos de El Salvador tracking adapter', () => {
 
   it('recognizes a known item and an unknown code from plain HTTP', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(text('delivered'))).mockResolvedValueOnce(missing());
-    // A local clock dates the last activity without an instant.
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-04T11:20:00', finished: true });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-04T11:20:00.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
     const route = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 404 }));

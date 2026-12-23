@@ -27,9 +27,9 @@ the lookup its tracking page at uz.post makes.
   instant in UTC and an office. Post-office scans fall in office hours only when read as UTC, and
   the page shows them in the visitor's zone, so they become Tashkent instants. The code sets the
   stage; a code the system gives no wording keeps the code as its description.
-- Scans with an `external_id` were copied from the sending post's data. Their clock may be that
-  post's wall clock and their office is the one that took the data in, so they keep only the
-  wall clock.
+- Scans with an `external_id` were copied from the sending post's data. Their instant is in UTC
+  like the others: a parcel from Kazakhstan has the acceptance Kazpost gives it. Their office is
+  the one that took the data in, so they keep no place.
 - IPS scans carry the office's wall clock. Uzbekistan Post's own also carry a GMT clock, whose
   difference gives the offset; the sending post's stay `local_time`. The page shows an event's
   Russian name, else its IPS name, with the reason customs kept the item or a delivery failed.

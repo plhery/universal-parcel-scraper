@@ -3,7 +3,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { usStateTimeZone } from '../../core/time/index.js';
 import { countryZones, otherRegionZones } from '../../places/zones.js';
-import { hualeiGofoClock } from '../gzyl/gofo-rows.js';
+import { hualeiGofoClock, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { uspsPostOffice } from '../usps/postOffice.js';
 import { bytPlace, OFFSET_PLACE } from './place.js';
@@ -100,12 +100,18 @@ function usLegClocks(rows: readonly HualeiRow[]): ReadonlyMap<HualeiRow, HualeiO
   return clocks;
 }
 
+// GOFO's scan at a hub in the United States, which BYT can copy without the hub's town.
+const GOFO_HUB = /\bGOFO Regional\b/i;
+
 /**
  * A row's clock: on USPS's leg as `usLegClocks` reads it, GOFO's scans and label on GOFO's clocks, whose own reply gives
- * them at the same digits, else on BYT's Beijing clock.
+ * them at the same digits, else on BYT's Beijing clock. A hub scan of GOFO's without its town keeps the hub's wall clock.
  */
-function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | HualeiOffsetClock | HualeiZoneClock {
-  return usLegClocks(rows).get(row) ?? hualeiGofoClock({ ...row, content: splitBytRow(row.content, row.location).content }) ?? 'platform';
+function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiOffsetClock | HualeiZoneClock {
+  const { content, location } = splitBytRow(row.content, row.location);
+  const clock = usLegClocks(rows).get(row) ?? hualeiGofoClock({ ...row, content });
+  if (clock) return clock;
+  return !location && GOFO_HUB.test(content) && !writtenBeforeUsScan(row.clock, row.written) ? 'wall' : 'platform';
 }
 
 /**

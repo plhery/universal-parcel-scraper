@@ -33,7 +33,8 @@ Tracked through the MBE network's hub, then that page.
 - The wordings the page shows are staged by MBE Spain's map, the others by the hub's.
 - Each scan is the courier's place, a hyphen, then its wording in Spanish. The place goes to the
   location and the wording is staged.
-- The page gives clocks without a zone, so each scan keeps its wall clock as `local_time`.
+- The page gives clocks without a zone, so each scan keeps its wall clock as `local_time`. The hub gives SEUR's scans
+  in UTC, so those have a `time`.
 - The delivery clock in the page's header is not kept; the delivered scan has the same clock.
 - The code's last ten characters are a counter padded with zeros, in Spain and in Italy alike. The rule asks for
   four of those zeros, so another reference that opens on ES is not taken for a code.

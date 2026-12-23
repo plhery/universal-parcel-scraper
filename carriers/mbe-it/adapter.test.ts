@@ -76,6 +76,19 @@ describe('MBE Italy HTTP adapter', () => {
     expect(hub(signed, SPAIN)).toMatchObject({ signed_by: 'SAMPLE SIGNER' });
   });
 
+  it("reads SEUR's scans in UTC, which the hub turns SEUR's Spanish clock into", () => {
+    const payload = fixture('history-es');
+    payload[0].courierName = 'SEUR';
+    const scan = payload[0].histories[0];
+    payload[0].histories = [{ ...scan, date: '2026-02-11T11:48:20Z', courierStatusDescription: 'ENTREGA EFECTUADA', city: null },
+      { ...scan, date: '2026-02-11T05:04:10Z', courierStatusDescription: 'MERCANCÍA EN REPARTO', city: null }];
+    const result = parseMbeHub(payload, SPAIN, 'mbe-it', 'MBE Italy');
+    expect(result.last_update).toBe('2026-02-11T11:48:20Z');
+    expect(result).not.toHaveProperty('last_update_local');
+    expect(result.events!.map(({ time, local_time, description }) => [time, local_time, description])).toEqual([
+      ['2026-02-11T11:48:20Z', undefined, 'ENTREGA EFECTUADA'], ['2026-02-11T05:04:10Z', undefined, 'MERCANCÍA EN REPARTO']]);
+  });
+
   it('reads the package a code names, and the first for the whole shipment', () => {
     const payload = fixture('history-es');
     expect(hub(payload, `${SPAIN}-02`)).toMatchObject({ last_status_text: 'DELIVERED', delivery_tracking_number: payload[1].packageTrackingNumber });

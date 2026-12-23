@@ -36,9 +36,11 @@ and the S10 items other posts send to El Salvador, through the lookup its tracki
 - Scans name IPS events in Spanish with their leg, `(salida)` in the posting country and
   `(entrada)` in the destination. The event name without its leg sets the stage, unknown wording
   goes to the shared rules, and the event type `idEvento` is kept as the code.
-- A scan's `fecha` is a clock to the second, often with a fraction, and no zone. Its times of day
-  fit UTC better than the offices' hours, so it is not read as Salvadoran time and stays
-  `local_time`. The fraction orders scans in the same second and is then dropped.
+- A scan's `fecha` is a clock to the second, often with a fraction, and no zone. The post writes
+  its own scans in UTC, as the forwarders of mail from abroad date the same scans. A scan at
+  another post's office, named by its postal union code (`NLHAGA`), keeps that office's wall
+  clock and is dated on it when the country has one clock. The fraction orders scans in the same
+  second and is then dropped.
 - The summary message stages the item only when no scan does. The weight is kept in kilograms
   and the destination as a country code; mail from abroad comes without one.
 - A scan's reason and action (`razon`, `accion`) follow its wording in brackets, though the page
@@ -47,8 +49,7 @@ and the S10 items other posts send to El Salvador, through the lookup its tracki
 
 ## Limitations
 
-- The tracker has no ETA, service, sender, recipient, proof of delivery or delivery instant with a
-  zone.
+- The tracker has no ETA, service, sender, recipient or proof of delivery.
 - The post's serials run densely, so a mistyped code whose check digit still holds can open
   another item, and the adapter cannot tell.
 

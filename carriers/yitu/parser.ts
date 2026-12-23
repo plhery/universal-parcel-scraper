@@ -1,4 +1,4 @@
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -24,6 +24,19 @@ function utcDigits(row: Record<string, unknown>): boolean {
   return /^[+-]\d{2}:\d{2}$/.test(offset) && offset !== '+08:00';
 }
 
+// GOFO's rows as the line copies them in English on a parcel GOFO delivers in the Netherlands.
+const GOFO_ROW = /^(?:shipment not yet received or processed|(?:arrived at|departed from) the sorting center|arrived in your region|preparing for delivery)$/i;
+// They state China's offset on digits two hours ahead of UTC, in winter too, when the Netherlands are one: GOFO's own
+// reply gives the same scans, to the second, an hour before Amsterdam's reading of them.
+const GOFO_OFFSET = '+02:00';
+
+/** Whether a row is a scan of GOFO's in the Netherlands, on a parcel whose onward number is GOFO's there. */
+function gofoRow(row: Record<string, unknown>, onward: string): boolean {
+  if (!GOFO_ROW.test(rtb56Text(row, 'track_description_en', PROVIDER).trim())) return false;
+  const { carrier, confidence } = detectCarrierMatch(onward);
+  return carrier === 'gofo-nl' && confidence === 'high';
+}
+
 /** A YITU waybill, without spaces or hyphens. Anything else is not a number it issues. */
 export function normalizeYituNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -41,14 +54,16 @@ export function normalizeYituNumber(raw: string): string {
 export function parseYitu(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYituNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
+  const onward = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
   // Rows stating China's offset keep their wall clocks: the delivering carrier's at the destination state it too.
-  const read = rows.map((row) => (isRecord(row) && utcDigits(row) ? { ...row, gmt_offset: '+00:00' } : row));
+  const read = rows.map((row) => (!isRecord(row) ? row : utcDigits(row) ? { ...row, gmt_offset: '+00:00' }
+    : gofoRow(row, onward) ? { ...row, gmt_offset: GOFO_OFFSET } : row));
+  // `read` states another offset than China's on every row whose instant is known.
   const events = rtb56Scans(read, PROVIDER, yituStage, { offsets: utcDigits, codes: true });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
-  const onward = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),

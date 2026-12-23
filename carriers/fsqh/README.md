@@ -25,7 +25,8 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   their place's wall clock, and GOFO's label is read on Pacific time, as on other lines into the
   United States. A US partner's row the platform wrote less than twelve hours after its clock is the
   exception: no US clock is that close to Beijing's, so the row is on Beijing's clock, as a copy of
-  GOFO's hub scan placed by town and state shows.
+  GOFO's hub scan placed by town and state shows. A record copies all of GOFO's rows on one clock, so
+  its other rows, the label included, are then on Beijing's too.
 - The line from the US warehouse copies its last mile's rows, USPS's or GOFO's, on Beijing's clock
   too: a scan USPS's own explanation dates at 12:40 pm Eastern daylight time comes at 00:40 the next
   day, and GOFO's scans and label come thirteen to sixteen hours after their place's clock. Every row

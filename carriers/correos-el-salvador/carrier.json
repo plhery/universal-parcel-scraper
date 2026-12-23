@@ -36,7 +36,9 @@
     "location",
     "provider_code",
     "weight",
-    "destination_country"
+    "destination_country",
+    "delivered_at",
+    "offset_timestamps"
   ],
   "portal": {
     "searchUrl": "https://www.correos.gob.sv/servicios/rastrear-paquete/",
@@ -49,14 +51,18 @@
       "weight",
       "item_category",
       "origin_country",
-      "destination_country"
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "weight",
-      "destination_country"
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps"
     ],
     "discarded": [
       "item_category",
@@ -65,8 +71,6 @@
     "unavailable": [
       "eta",
       "service_name",
-      "delivered_at",
-      "offset_timestamps",
       "recipient_name",
       "sender_name",
       "proof_of_delivery"

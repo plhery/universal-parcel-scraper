@@ -27,7 +27,8 @@ its two digits.
   files every scan between collection and delivery as in transit. Others, BRT among them, come with their current
   status and its clock only, kept as one scan.
 - The hub writes a scan's clock with a Z, but the hours are the courier's wall clock, as MBE's own pages show them
-  unchanged, so each scan keeps it as `local_time`.
+  unchanged, so each scan keeps it as `local_time`. SEUR's scans are the exception: the hub turns SEUR's Spanish clock
+  into UTC, an hour before SEUR's own tracker in winter, so they have a `time`.
 - The hub answers a code from any MBE country whatever country it is sent with; the adapter takes Italian codes
   only. [MBE Croatia](../mbe-hr/README.md) reads the same hub.
 - A code the hub holds nothing under is answered with HTTP 404 and "Tracking number not found".

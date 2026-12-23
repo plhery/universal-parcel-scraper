@@ -30,6 +30,7 @@ tracker page makes.
   scan with only the clock the page prints is read in UTC, as the page reads it; where a scan
   has both, they agree. On a parcel to China, the scans of the partner that carries it there,
   placed `CN` or under codes 430 and 435, are read on China's clock: their UTC label holds its digits.
+  The `UK` that codes 430 and 435 come with there is not kept: those scans are in China too.
 - The page shows its own title for each code, while the lookup sends older wording. The adapter
   keeps the lookup's wording and stages the scan by its code, which the status map reads from the
   page's titles and descriptions. The provider code joins the code and sub-code as the page does,

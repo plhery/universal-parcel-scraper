@@ -103,6 +103,19 @@ function stampedZone(tracks: unknown[], facility: string | undefined): string | 
   }).find(Boolean);
 }
 
+// At a town in Saudi Arabia those rows, the last-mile pickup and the line haul, start from the courier's clock there,
+// taken for UTC on the way to the facility's: on the facility's clock each came three hours, to the minute, after
+// Naqel's own scan of the same step.
+const SAUDI_ZONE = 'Asia/Riyadh';
+
+/** The time of such a row at a town in Saudi Arabia. */
+function saudiMilestone(raw: Record<string, unknown>, facility: string, country: string, location: string): { time: string } | undefined {
+  if (country !== 'SA' || placeZone(location, country) !== SAUDI_ZONE) return undefined;
+  const digits = DateTime.fromISO(eventTime({ ...raw, tkTimezone: facility }).time ?? '', { zone: 'UTC' });
+  const time = digits.isValid ? digits.setZone(SAUDI_ZONE, { keepLocalTime: true }).toISO({ suppressMilliseconds: true }) : null;
+  return time ? { time } : undefined;
+}
+
 // 4PX's own record that a returned parcel is back from the destination
 // country, written at its origin facility. It comes without a zone; on the
 // destination's clock it reads hours after the reply that lists it.
@@ -307,7 +320,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       && clean(raw.tkDateStr, 64).endsWith(':00');
     const facilityClock = TRANSMITTED.test(description) || (code === WAITING_AT_ORIGIN && !LABEL.test(description)) || (code === BACK_FROM_ABROAD && !clean(raw.tkTimezone, 64))
       || stampedMilestone;
-    const time = laPosteTransport(raw, description, country) ?? eventTime(PRE_ADVICE_WORDING.test(description) ? { ...raw, tkTimezone: `UTC${PRE_ADVICE_ZONE}` }
+    const time = laPosteTransport(raw, description, country)
+      ?? (facility && stampedMilestone ? saudiMilestone(raw, facility, country, location) : undefined) ?? eventTime(PRE_ADVICE_WORDING.test(description) ? { ...raw, tkTimezone: `UTC${PRE_ADVICE_ZONE}` }
       : facility && facilityClock ? { ...raw, tkTimezone: facility }
       : laPosteTransitCopy(raw, description, country) || ASENDIA.test(location) ? { ...raw, tkTimezone: 'UTC' } : raw);
     const key = JSON.stringify([time, description, location, code]);

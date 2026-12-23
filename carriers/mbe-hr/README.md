@@ -21,7 +21,7 @@ here too.
   gives them. BOX NOW is named as the delivery carrier, and its tracker has the locker and the estimate.
 - The hub reads BOX NOW's UTC clock as Italy's and turns it into UTC again, which leaves it an hour or two early.
   The adapter undoes this, so these scans have a `time`; BOX NOW's tracker gives the same instants. Other couriers'
-  scans keep their wall clock as `local_time`.
+  scans, SEUR's aside, keep their wall clock as `local_time`.
 - A new BOX NOW parcel's place is its sender, which stays behind.
 - No detection rule claims MBE Croatia's code or its couriers' numbers: ten digits are BOX NOW's and many other
   carriers' shape, and the code is an open gap in

@@ -39,8 +39,11 @@ even its departure from the origin airport and its pickups in Hong Kong: on a pa
 Arabia the last-mile pickup and the line haul read hours after the replies that first listed
 them. When the departure or a row placed in Hong Kong or China carries a zone other than the
 facility's, 4PX's minute-stamped rows under that zone take the facility's offset, the flight's
-estimates and loading without a code among them; a partner's scan with its seconds keeps its own. On lines whose departure keeps the facility's zone, an arrival
-under the destination's zone reads on the destination's clock. On a parcel to France, 4PX's
+estimates and loading without a code among them; a partner's scan with its seconds keeps its own. Those at a
+town in Saudi Arabia, the last-mile pickup and the line haul, start from the courier's clock there taken for
+UTC, three hours after Naqel's own scan of the same step, so they are read back on that clock. On lines whose
+departure keeps the facility's zone, an arrival under the destination's zone reads on the destination's
+clock. On a parcel to France, 4PX's
 copies of La Poste's arrival and transit (arrived at destination, handled by
 local carrier, transport to delivery centre, stamped to the second) carry La
 Poste's UTC digits under Paris's offset, two hours before La Poste's own scans,

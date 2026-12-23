@@ -152,14 +152,17 @@ describe('Foshan Qianhe tracking adapter', () => {
     // them a day after it.
     record.trackDetails.push({ ...template, track_id: '9', track_date: '2026-05-19 10:00:00', track_createdate: '2026-05-19 10:00:00',
       track_location: '广州', track_kind: '', track_content: '货物已到达仓库' });
-    record.trackDetails[0].track_createdate = '2026-05-23 14:21:07';
-    const china = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
-    expect(china.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).toMatchObject({ local_time: '2026-05-22T08:32:24' });
-    // Written hours after its clock, the copy is on the platform's: read on the place's, the scan would come after its writing.
+    const copies = record.trackDetails.filter(({ track_content: content }: { track_content: string }) => /GOFO|Vehicle|Label/.test(content));
+    for (const copy of copies) copy.track_createdate = '2026-05-23 14:21:07';
+    const china = () => Object.fromEntries(parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!.events!.map((event) => [event.description, event]));
+    for (const wording of ['Departed GOFO Regional Hub', 'Shipping Label Created']) expect(china()[wording], wording).toMatchObject({ local_time: expect.any(String) });
+    // Written hours after its clock, a copy is on the platform's: read on the place's, the scan would come after its writing.
+    // The record's other copies, the label written days after its clock included, are on the same one.
     record.trackDetails[0].track_createdate = '2026-05-22 16:32:30';
-    const written = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
-    expect(written.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).toMatchObject({ time: '2026-05-22T08:32:24+08:00' });
-    expect(written.events?.find((event) => event.description === 'Departed GOFO Regional Hub')).not.toHaveProperty('local_time');
+    const written = china();
+    expect(written['Departed GOFO Regional Hub']).toMatchObject({ time: '2026-05-22T08:32:24+08:00' });
+    expect(written['Shipping Label Created']).toMatchObject({ time: '2026-05-20T01:46:35+08:00' });
+    for (const wording of ['Departed GOFO Regional Hub', 'Shipping Label Created']) expect(written[wording]).not.toHaveProperty('local_time');
   });
 
   it('takes the place a US partner writes in brackets before its order row out of the wording', () => {
@@ -215,6 +218,9 @@ describe('Foshan Qianhe tracking adapter', () => {
     // The booked flight's day decides nothing.
     expect(stages['Flight ETD May 23.']).toEqual(['in_transit', 'none']);
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    // The tracker can write the day with a question mark after the month.
+    record.trackDetails[0].track_content = 'Flight ETD Dec? 3.';
+    expect(parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
   });
 
   it('reads the bilingual rows of the line through Hong Kong whatever days they name', () => {

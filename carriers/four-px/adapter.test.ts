@@ -140,8 +140,8 @@ describe('4PX result projection', () => {
     const facility = payload.data[0].tracks.filter((raw: { tkCode: string }) => raw.tkCode.startsWith('FPX_C_'));
     const row = (tkCode: string, tkDesc: string, tkDateStr: string, tkTimezone: string, tkLocation = '') =>
       ({ ...facility[0], tkCode, tkDesc, tkDateStr, tkTimezone, tkLocation });
-    const relay = row('FPX_O_RR', 'Arrived at delivery depot', '2026-03-14 10:11:12', 'UTC+03:00', 'Example City');
-    const lastMile = row('FPX_O_RR', 'Last mile pick up', '2026-03-13 02:40:00', 'UTC+03:00', 'Example City');
+    const relay = row('FPX_O_RR', 'Arrived at delivery depot', '2026-03-14 10:11:12', 'UTC+03:00', 'RIYADH');
+    const lastMile = row('FPX_O_RR', 'Last mile pick up', '2026-03-13 02:40:00', 'UTC+03:00', 'RIYADH');
     const arrived = row('FPX_M_ATA', 'Flight arrived', '2026-03-12 03:20:00', 'UTC+03:00');
     const departed = row('FPX_M_DFOA', 'Flight departed', '2026-03-11 17:40:00', 'UTC+03:00');
     const picked = row('FPX_O_DW', 'Shipment picked', '2026-03-10 21:00:00', 'UTC+03:00', 'HongKong');
@@ -151,7 +151,8 @@ describe('4PX result projection', () => {
       return Object.fromEntries(parse(payload, NUMBER).events!.map((event) => [event.description, event.time]));
     };
     expect(read(relay, lastMile, arrived, departed, picked)).toMatchObject({
-      'Last mile pick up': '2026-03-13T02:40:00+08:00', 'Flight arrived': '2026-03-12T03:20:00+08:00',
+      // At a town in Saudi Arabia the row starts from the courier's clock there, taken for UTC.
+      'Last mile pick up': '2026-03-12T18:40:00+03:00', 'Flight arrived': '2026-03-12T03:20:00+08:00',
       'Flight departed': '2026-03-11T17:40:00+08:00', 'Shipment picked': '2026-03-10T21:00:00+08:00',
       // A partner's scan with its seconds keeps the zone it comes with.
       'Arrived at delivery depot': '2026-03-14T10:11:12+03:00',
@@ -162,8 +163,13 @@ describe('4PX result projection', () => {
       .toMatchObject({ 'Estimated time of arrival': '2026-03-12T02:50:00+08:00', 'Estimated time of departure': '2026-03-11T17:30:00+08:00',
         'Goods have been loaded': '2026-03-11T09:00:00+08:00' });
     // A row placed at the origin is enough, and so is the departure alone.
-    expect(read(lastMile, picked)['Last mile pick up']).toBe('2026-03-13T02:40:00+08:00');
+    expect(read(lastMile, picked)['Last mile pick up']).toBe('2026-03-12T18:40:00+03:00');
+    expect(read(lastMile, departed)['Last mile pick up']).toBe('2026-03-12T18:40:00+03:00');
+    // At a place it does not know, or in another country, the row stays on the facility's clock.
+    expect(read({ ...lastMile, tkLocation: 'Example City' }, departed)['Last mile pick up']).toBe('2026-03-13T02:40:00+08:00');
+    payload.data[0].ctEndCode = 'AE';
     expect(read(lastMile, departed)['Last mile pick up']).toBe('2026-03-13T02:40:00+08:00');
+    payload.data[0].ctEndCode = 'SA';
     // A departure on the facility's zone leaves an arrival on the destination's clock.
     expect(read(lastMile, arrived, { ...departed, tkTimezone: 'UTC+08:00' })).toMatchObject({
       'Last mile pick up': '2026-03-13T02:40:00+03:00', 'Flight arrived': '2026-03-12T03:20:00+03:00' });

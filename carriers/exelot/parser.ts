@@ -56,13 +56,14 @@ function place(value: unknown, code: string, stage: Stage | undefined): string {
 }
 
 const CHINA_ZONE = 'Asia/Shanghai';
+const PARTNER_CODE = /^43\d$/;
 /**
  * On a parcel to China, the scans of the partner that carries it there, placed "CN" or under its codes 430 and 435, which
  * come under "UK": their UTC label is on China's wall clock. Read as UTC, a journey and a delivery round came an hour after
  * the lookups that first listed them; on China's clock, the round leaves at nine, three hours after the local depot's scan.
  */
 const inChina = (destination: string, code: string, location: string): boolean =>
-  destination === 'CN' && (location === 'CN' || /^43\d$/.test(code));
+  destination === 'CN' && (location === 'CN' || PARTNER_CODE.test(code));
 
 function scan(row: unknown, destination: string): { timestamp: number; event: CarrierEvent } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Exelot returned an invalid scan');
@@ -79,7 +80,9 @@ function scan(row: unknown, destination: string): { timestamp: number; event: Ca
   // The page names a scan's status by its code and sub-code together, as `42_14`.
   const code = sub ? `${main}_${sub}` : main;
   const stage = code ? exelotStage(code) : undefined;
-  const location = place(row.statusLocations, code, stage);
+  const named = place(row.statusLocations, code, stage);
+  // The "UK" of a partner's scan in China is not where it happened.
+  const location = destination === 'CN' && named === 'UK' && PARTNER_CODE.test(code) ? '' : named;
   const stated = scanTime(row);
   const chinese = inChina(destination, code, location) && /[+-]00:00$|Z$/.test(stated.iso) ? mislabeledLocalTime(stated.iso, CHINA_ZONE) : null;
   const { iso, timestamp } = chinese ?? stated;

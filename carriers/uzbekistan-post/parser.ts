@@ -79,8 +79,9 @@ interface Scan { event: CarrierEvent; order: number; signer?: string }
  * A scan from Uzbekistan Post's delivery system. Its `date` is an instant in
  * UTC: post-office scans fall in office hours only when read so, and the page
  * shows them in the visitor's own zone. A scan with an `external_id` was copied
- * from the sending post's data: its clock may be that post's wall clock, and its
- * office is the one that took the data in, so it keeps only the wall clock.
+ * from the sending post's data: its instant is in UTC too, as an acceptance in
+ * Kazakhstan has Kazpost's own, but its office is the one that took the data in,
+ * so it keeps neither that office nor Tashkent's zone.
  */
 function shipoxScan(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Uzbekistan Post returned an invalid scan');
@@ -102,8 +103,7 @@ function shipoxScan(row: unknown): Scan {
   const note = [comment === wording ? '' : comment, clean(driver.name, 80), clean(driver.phone, 32)].filter(Boolean).join(', ');
   const description = note ? `${wording} (${note})` : wording;
   const event: CarrierEvent = {
-    ...(external ? { local_time: instant.toFormat("yyyy-MM-dd'T'HH:mm:ss") }
-      : { time: instant.setZone(ZONE).toISO({ suppressMilliseconds: true })! }),
+    time: (external ? instant : instant.setZone(ZONE)).toISO({ suppressMilliseconds: true })!,
     ...(location ? { location } : {}),
     description,
     provider_code: code,

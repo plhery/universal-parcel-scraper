@@ -41,6 +41,9 @@ const OFFSETS: Readonly<Record<string, string>> = {
   PST: '-08:00', PDT: '-07:00', AKST: '-09:00', AKDT: '-08:00', HST: '-10:00',
 };
 
+/** The clock of Mainfreight's European network, run from the Netherlands. Its scans name neither a zone nor a place. */
+const EUROPEAN_ZONE = 'Europe/Amsterdam';
+
 /** A shipment on the tracker: its service's code and Mainfreight's own number for it. */
 export interface MainfreightShipment {
   code: string;
@@ -248,7 +251,8 @@ function estimateOf(details: Map<string, string>): string | null {
  * that address. Its timeline is newest first: transport scans with a clock in
  * their zone and the place, air and ocean milestones with the port's wall
  * clock. The consignee's postcode is the recipient's address. Branch contacts,
- * the sender's postcode, notification and watchlist keys and documents are left out. Null for an empty reply, which is how the tracker
+ * the sender's postcode, notification and watchlist keys and documents are left out. A European shipment gives the clock its scans
+ * are on, which is not New Zealand's. Null for an empty reply, which is how the tracker
  * answers an address it does not know.
  */
 export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNumber: string): CarrierResult | null {
@@ -281,6 +285,7 @@ export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNum
     last_status_text: newest?.description ?? status,
     last_update: newest?.time ?? null,
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
+    ...(shipment.serviceTypeCode === 'TransportEu' ? { timezone: EUROPEAN_ZONE } : {}),
     expected_delivery: delivered ? null : estimateOf(details),
     ...(delivered && current?.time ? { delivered_at: current.time } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),

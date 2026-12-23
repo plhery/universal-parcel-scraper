@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, isoTime, postalOfficeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { correosElSalvadorStage, summaryStage } from './status.js';
@@ -17,6 +17,9 @@ const MAX_SCANS = 500;
 // "2026-02-10T19:53:22.723": a clock to the second, with up to seven digits of
 // a second after it, and no zone.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,7}))?$/;
+// The leg a scan's wording names: out of the country that posted the item, or into the one it goes to.
+const OUTBOUND = /\((?:salida|recibido por EDI)\)/i;
+const INBOUND = /\(entrada\)/i;
 
 /**
  * Correos de El Salvador's tracker takes S10 item codes only: its own, ending
@@ -63,8 +66,8 @@ function code(row: Record<string, unknown>): string {
   throw new SchemaError(PROVIDER, 'Correos de El Salvador returned an invalid scan code');
 }
 
-/** A scan's `fecha` to the second, and the whole clock padded for sorting. */
-function wallClock(value: string): { local: string; order: string } {
+/** A scan's `fecha` to the second, and its fraction padded for sorting. */
+function wallClock(value: string): { local: string; fraction: string } {
   const [, local = '', fraction = ''] = CLOCK.exec(value) ?? [];
   // Parsing in UTC checks the calendar fields only; no offset is assigned.
   const parsed = DateTime.fromISO(local, { zone: 'UTC' });
@@ -72,10 +75,24 @@ function wallClock(value: string): { local: string; order: string } {
   if (!local || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) {
     throw new SchemaError(PROVIDER, 'Correos de El Salvador returned an invalid scan time');
   }
-  return { local, order: `${local}.${fraction.padEnd(7, '0')}` };
+  return { local, fraction: fraction.padEnd(7, '0') };
 }
 
-interface Scan { event: CarrierEvent; order: string }
+/**
+ * When a scan happened. El Salvador's post writes its own in UTC. One another
+ * post made, on the way out of the country that posted the item or in the one
+ * a Salvadoran item goes to, names its office by its postal union code and
+ * keeps that office's wall clock.
+ */
+function clockOf(local: string, office: string, description: string, domestic: boolean, destination: string | null): CarrierEvent {
+  const abroad = domestic ? destination !== null && destination !== 'SV' && INBOUND.test(description) : OUTBOUND.test(description);
+  if (!abroad || !/^(?!SV)[A-Z]{5}[A-Z\d]$/.test(office) || !countryCode(office.slice(0, 2))) return { time: `${local}Z` };
+  const zone = postalOfficeZone(office);
+  const time = zone ? isoTime(local, zone) : null;
+  return time ? { time: time.iso, local_time: local, time_zone: zone!, time_zone_basis: 'place' } : { local_time: local };
+}
+
+interface Scan { event: CarrierEvent; at: number; fraction: string }
 
 /** What a scan adds to its wording: why it happened and what is done next, each "--" when there is none. */
 function noteOf(row: Record<string, unknown>): string {
@@ -83,7 +100,7 @@ function noteOf(row: Record<string, unknown>): string {
 }
 
 /** A scan's clock, office, wording and code, its reason and action in brackets after the wording. */
-function scanOf(row: unknown): Scan {
+function scanOf(row: unknown, domestic: boolean, destination: string | null): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Correos de El Salvador returned an invalid scan');
   const description = text(row, 'descripcion', 200);
   if (!description) throw new SchemaError(PROVIDER, 'Correos de El Salvador returned a scan without wording');
@@ -93,13 +110,13 @@ function scanOf(row: unknown): Scan {
   const provider = code(row);
   const staged = correosElSalvadorStage(description);
   const event: CarrierEvent = {
-    local_time: clock.local,
+    ...clockOf(clock.local, location, description, domestic, destination),
     ...(location ? { location } : {}),
     description: note ? `${description} (${note})` : description,
     ...(provider ? { provider_code: provider } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, order: clock.order };
+  return { event, at: Date.parse(event.time ?? `${clock.local}Z`), fraction: clock.fraction };
 }
 
 /** The item's weight in kilograms, when the reply gives one. */
@@ -133,36 +150,36 @@ export function parseCorreosElSalvador(payload: unknown, rawNumber: string): Car
   const rows = payload.eventos ?? [];
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Correos de El Salvador returned an item with invalid scans');
   if (rows.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Correos de El Salvador returned an oversized history');
+  const destination = text(item, 'paisDestino', 80);
+  const country = destination ? countryCode(destination) : null;
   const seen = new Set<string>();
   const scans: Scan[] = [];
   rows.forEach((row) => {
-    const scan = scanOf(row);
+    const scan = scanOf(row, number.endsWith('SV'), country);
     // A scan the reply lists twice is kept once.
-    const identity = JSON.stringify([scan.order, scan.event.description, scan.event.location ?? '', scan.event.provider_code ?? '']);
+    const identity = JSON.stringify([scan.at, scan.fraction, scan.event.description, scan.event.location ?? '', scan.event.provider_code ?? '']);
     if (seen.has(identity)) return;
     seen.add(identity);
     scans.push(scan);
   });
   const message = text(payload, 'mensajeAmigable', 200);
-  const destination = text(item, 'paisDestino', 80);
   const kilograms = weight(item);
   if (!scans.length) throw new NoHistoryError(PROVIDER);
-  // Newest first by clock, as the reply lists them; scans with the same clock keep the reply's order.
+  // Newest first, as the reply lists them; scans of one time keep the reply's order.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
-  scans.sort((left, right) => right.order > left.order ? 1 : right.order < left.order ? -1 : 0);
+  scans.sort((left, right) => right.at - left.at || Number(right.fraction) - Number(left.fraction));
   const events = scans.map(({ event }) => event);
 
   const latest = events[0]!;
   const current = events.find((event) => event.stage);
   // The summary message stages the item only when no scan does.
   const stage = (current?.stage as Stage | undefined) ?? summaryStage(message);
-  const country = destination ? countryCode(destination) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current?.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
-    last_update: null,
-    last_update_local: latest.local_time!,
+    last_update: latest.time ?? null,
+    ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(kilograms !== undefined ? { weight_kg: kilograms } : {}),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),

@@ -55,8 +55,11 @@ registration number. Tracked through the SGX tracker's page, then SAGAWA OMS's.
   are the delivering carrier's scans: their detail is the scan, and a rule that reads its
   wording gives the stage before the code does. On the other rows the detail names a place,
   kept as the location, or the flight's own update.
-- SAGAWA OMS's clocks are each place's wall clock to the second, with no zone, kept as
-  `local_time`: the warehouse in Japan, then the destination country.
+- SAGAWA OMS's clocks are each place's wall clock to the second, with no zone: the warehouse in
+  Japan and the take-off, then the destination country. A scan of the delivering carrier in the
+  United States is dated on the clock of the gateway's airport ("RECEIVED LAX Gateway") or of the
+  state it ends with. The landing and the clearance name the country alone and are dated on the
+  gateway's clock, once the gateway's scan names it. The other rows stay `local_time`.
 - The row that hands the parcel to its delivering carrier names it on a line of its own,
   `Last Mile Provider : DHLec Ground` for DHL eCommerce in the United States. The adapter then
   reports DHL eCommerce with the courier number the shipment's table gives. Other delivering
@@ -65,7 +68,7 @@ registration number. Tracked through the SGX tracker's page, then SAGAWA OMS's.
 
 ## Limitations
 
-- No estimated delivery, weight or service, and no scan time as an instant.
+- No estimated delivery, weight or service. SGX's scans have no instant.
 - The tracker keeps a shipment for about two months after delivery.
 
 ## Numbers

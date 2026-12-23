@@ -4,7 +4,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode, isoTime, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { airportTimeZone } from '../../places/index.js';
+import { otherRegionZones } from '../../places/zones.js';
 import { CHALLENGE } from './parser.js';
 import { sagawaOmsStage } from './status.js';
 
@@ -29,6 +32,12 @@ const LAST_MILE = /^Last Mile Provider\s*:\s*(\S.*)$/i;
 // in Japan, and the destination country on arrival and clearance.
 const PLACE_CODES = new Set(['10', '20', '30', '200', '400']);
 const SHIPPER = /^shipper$/i;
+// The rows whose place is the destination country alone: the flight's arrival and the clearance.
+const LANDING_CODES = new Set(['200', '400']);
+// The delivering carrier's gateway, by its airport ("RECEIVED LAX Gateway"), and the state its other scans end with
+// ("ARRIVED SORT FACILITY Example City CA US").
+const GATEWAY = /\b([A-Z]{3}) Gateway$/;
+const US_STATE = /\s([A-Z]{2}) US$/;
 // A US ZIP code at the end of a delivering carrier's scan.
 const ZIP = /\s+\d{5}(?:-\d{4})?$/;
 const COURIER_NUMBER = /^[A-Z0-9]{10,40}$/;
@@ -38,6 +47,31 @@ const MAX_EVENTS = 100;
 /** The tracker's address for one registration number, as its search form builds it. */
 export function sagawaOmsLookupUrl(number: string): string {
   return `${SAGAWA_OMS_TRACKER}?mode=9&ids=${encodeURIComponent(number)}`;
+}
+
+/** The zone of a delivering carrier's scan: its gateway's, or its state's when the state keeps one. */
+function carrierZone(description: string): string | null {
+  const gateway = GATEWAY.exec(description)?.[1];
+  if (gateway) return airportTimeZone(gateway);
+  const state = US_STATE.exec(description)?.[1];
+  return state && !otherRegionZones('US', state).length ? usStateTimeZone(state) : null;
+}
+
+/**
+ * Dates the rows written abroad, whose clocks are not Japan's. A delivering
+ * carrier's scan is on the clock of the place it names. The landing and the
+ * clearance name the United States alone, and are on the clock of the gateway
+ * the parcel is received at next.
+ */
+function dateAbroad(events: readonly CarrierEvent[]): CarrierEvent[] {
+  const scans = events.map((event) => (PLACE_CODES.has(event.provider_code ?? '') ? null : carrierZone(event.description!)));
+  const gateway = scans.find((zone, index) => zone && GATEWAY.test(events[index]!.description!)) ?? null;
+  return events.map((event, index) => {
+    const landing = LANDING_CODES.has(event.provider_code ?? '') && countryCode((event.location ?? '').replace(/\s*\(.*$/, '')) === 'US';
+    const zone = scans[index] ?? (landing ? gateway : null);
+    const time = zone ? isoTime(event.local_time, zone) : null;
+    return time ? { ...event, time: time.iso, time_zone: zone!, time_zone_basis: scans[index] ? 'place' : 'neighbour' } : event;
+  });
 }
 
 /** A row's wall clock, with no zone: the rows keep the clock of the place they were written. */
@@ -98,7 +132,7 @@ export function parseSagawaOms(html: string, number: string): CarrierResult {
 
   let lastMile: string | undefined;
   const seen = new Set<string>();
-  const events: CarrierEvent[] = [];
+  const scans: CarrierEvent[] = [];
   rows.each((_, node) => {
     const row = $(node).children('td');
     if (row.length !== 3) throw new SchemaError(OMS_PROVIDER, 'SAGAWA OMS returned an invalid scan row');
@@ -120,10 +154,11 @@ export function parseSagawaOms(html: string, number: string): CarrierResult {
     if (seen.has(key)) return;
     seen.add(key);
     const staged = sagawaOmsStage(code, description);
-    events.push({ local_time: local, ...(place ? { location: place } : {}), description, provider_code: code,
+    scans.push({ local_time: local, ...(place ? { location: place } : {}), description, provider_code: code,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   });
-  if (!events.length) throw new NoHistoryError(OMS_PROVIDER);
+  if (!scans.length) throw new NoHistoryError(OMS_PROVIDER);
+  const events = dateAbroad(scans);
 
   // The rows come newest first, by status rather than by clock: their clocks are each place's own.
   const newest = events[0]!;
@@ -133,8 +168,8 @@ export function parseSagawaOms(html: string, number: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source! } : {}),
     last_status_text: newest.description!,
-    last_update: null,
-    last_update_local: newest.local_time,
+    last_update: newest.time ?? null,
+    ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
     ...handOff(lastMile, courierNumber),
     events: events.slice(0, MAX_EVENTS),

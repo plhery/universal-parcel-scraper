@@ -29,7 +29,7 @@ describe('SGH Global Japan live retrieval', () => {
     const events = result.events ?? [];
     expect(events.length).toBeGreaterThan(0);
     // Every row keeps its place's wall clock to the second, and its status code.
-    expect(events.every((event) => event.description && !event.time && /^\d{1,4}$/.test(String(event.provider_code))
+    expect(events.every((event) => event.description && /^\d{1,4}$/.test(String(event.provider_code))
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
     if (result.delivery_carrier) expect(result).toMatchObject({ delivery_carrier: 'dhl-ecommerce', delivery_tracking_number: expect.any(String) });
   }, 75_000);

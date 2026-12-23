@@ -34,7 +34,8 @@ const PACKAGE = /^([A-Z]{2}\d{4}-[0-9A-Z]{2}-[0-9A-Z]{10})-\d{2}$/;
 const COURIER_NUMBER = /^(?=(?:[A-Z]*\d){6})[0-9A-Z]{8,35}$/;
 // "2025-12-10 12:00", the current status's wall clock.
 const CURRENT_CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):([0-5]\d)$/;
-// "2026-11-13T10:45:01Z", a scan's wall clock: the Z is no zone, as MBE's own pages show these hours unchanged.
+// "2026-11-13T10:45:01Z", a scan's wall clock: the Z is no zone, as MBE's own pages show these hours unchanged, except
+// on SEUR's scans.
 const SCAN_CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d+)?Z?$/;
 const NOT_FOUND = /^Tracking number not found$/i;
 const MAX_SCANS = 300;
@@ -105,6 +106,9 @@ function boxNowTime(local: string): string {
     .toISO({ suppressMilliseconds: true })!;
 }
 
+// SEUR's scans, whose Spanish wall clock the hub turns into UTC: SEUR's own tracker gives each an hour later in winter.
+const SEUR = /^SEUR\b/i;
+
 /**
  * The courier the hub names, with its own number: when that courier's rules claim the number
  * whole at high confidence and the hub's name for the courier starts with that carrier's, or
@@ -169,7 +173,7 @@ export function parseMbeHub(payload: unknown, code: string, provider: string, na
         ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     }
     const staged = stageOf(description, text(scan.mbeCode, provider, name, 8));
-    return { local_time: local, description, ...(place ? { location: place } : {}),
+    return { ...(SEUR.test(courier) ? { time: `${local}Z` } : { local_time: local }), description, ...(place ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
   // A courier the hub does not follow scan by scan leaves its current status alone, dated.

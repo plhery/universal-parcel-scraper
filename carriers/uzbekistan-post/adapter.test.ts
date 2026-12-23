@@ -94,7 +94,7 @@ describe('Uzbekistan Post tracking adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/40\.2|ROLE_DRIVER|SIMPLE/);
   });
 
-  it('reads mail from abroad, keeping the copied scans of the sending post by their wall clocks without an office', () => {
+  it('reads mail from abroad, keeping the copied scans of the sending post on their UTC instants without an office', () => {
     const result = parseUzbekistanPost(shipox('inbound'), INBOUND);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2026-08-26T12:12:44+05:00',
       destination_country: 'UZ' });
@@ -109,11 +109,11 @@ describe('Uzbekistan Post tracking adapter', () => {
       ['2026-08-22T16:26:15+05:00', 'Pi - 9 Ishlov berish', 'Выпущено из таможни', 'in_transit'],
       ['2026-08-22T16:24:53+05:00', 'Pi - 9 Ishlov berish', 'Отправлено на таможню', 'customs'],
       ['2026-08-22T16:22:06+05:00', 'Pi - 9 Ishlov berish', 'Новое отправление', 'registered'],
-      ['2026-08-14T16:13:00', undefined, 'Выпущено из таможни', 'in_transit'],
-      ['2026-08-14T16:12:00', undefined, 'Отправлено на таможню', 'customs'],
-      ['2026-08-05T13:00:00', undefined, 'Новое отправление', 'registered'],
+      ['2026-08-14T16:13:00Z', undefined, 'Выпущено из таможни', 'in_transit'],
+      ['2026-08-14T16:12:00Z', undefined, 'Отправлено на таможню', 'customs'],
+      ['2026-08-05T13:00:00Z', undefined, 'Новое отправление', 'registered'],
     ]);
-    expect(result.events!.slice(-3).every(event => event.time === undefined)).toBe(true);
+    expect(result.events!.every(event => event.local_time === undefined)).toBe(true);
   });
 
   it('reads an EMS item from IPS, with an offset where the post gives a GMT clock and the sending post’s wall clocks', async () => {

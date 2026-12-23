@@ -15,7 +15,7 @@ describe('MBE Italy live retrieval', () => {
     expect(answer.attempts[0]).toMatchObject({ source: 'mbe-it', kind: 'ok' });
     const { result } = answer;
     expect(result.events.length).toBeGreaterThan(0);
-    expect(result.events.every((event) => event.description && event.local_time)).toBe(true);
+    expect(result.events.every((event) => event.description && (event.time || event.local_time))).toBe(true);
   }, 30_000);
 
   it('reads an unknown code as not found', async () => {

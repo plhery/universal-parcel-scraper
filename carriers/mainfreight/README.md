@@ -41,7 +41,9 @@ and app make.
 - Transport scans in New Zealand, Australia and the United States give a clock with its zone's
   abbreviation, such as `AEST` or `PST`, so they become instants. European transport scans use a
   24-hour clock without a zone, and air and ocean milestones and container legs give the site's
-  wall clock, sometimes a day alone. Those stay `local_time`.
+  wall clock, sometimes a day alone. Those stay `local_time`. A European shipment's result names
+  the zone of the Netherlands, from where that network is run, so its scans are not dated on New
+  Zealand's clock.
 - Air and ocean milestones marked `(Estimated)` have not happened and are left out. Their
   estimated delivery date, or a European shipment's expected arrival day, is the ETA.
 - American scans name the place in their wording, followed by its ZIP code. The adapter takes

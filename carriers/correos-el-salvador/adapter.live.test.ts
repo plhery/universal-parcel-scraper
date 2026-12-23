@@ -12,8 +12,8 @@ describe('Correos de El Salvador live retrieval', () => {
         .track({ number, carrier: 'correos-el-salvador' });
       expect(answer).toMatchObject({ carrier: 'correos-el-salvador', source: 'correos-el-salvador', attempts: [{ source: 'correos-el-salvador', kind: 'ok' }] });
       expect(answer.result.events.length).toBeGreaterThan(0);
-      // Every scan keeps its wall clock, without an offset, and names its office.
-      expect(answer.result.events.every((event) => event.description && event.location && !event.time && WALL_CLOCK.test(String(event.local_time))))
-        .toBe(true);
+      // Every scan is dated and names its office; only one at another post's office keeps a wall clock.
+      expect(answer.result.events.every((event) => event.description && event.location
+        && (/Z$/.test(String(event.time)) || WALL_CLOCK.test(String(event.local_time))))).toBe(true);
     }, 75_000);
 });

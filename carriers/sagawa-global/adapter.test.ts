@@ -252,7 +252,7 @@ describe('SGH Global Japan through SAGAWA OMS', () => {
     const result = parseSagawaOms(fixture('oms-in-transit'), ABROAD);
     // The US carrier's leg is in Sagawa's map, place and all.
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'EN ROUTE Example City CA US', last_update: null, last_update_local: '2026-05-12T10:41:07', expected_delivery: null });
+      last_status_text: 'EN ROUTE Example City CA US', last_update: '2026-05-12T10:41:07-07:00', expected_delivery: null });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2026-05-12T10:41:07', '550', 'EN ROUTE Example City CA US', null, 'in_transit'],
       ['2026-05-11T21:15:42', '550', 'ARRIVED SORT FACILITY Example City CA US', null, 'in_transit'],
@@ -265,7 +265,10 @@ describe('SGH Global Japan through SAGAWA OMS', () => {
       ['2026-05-06T16:44:51', '20', '(出発国) 入庫完了', 'SAGAWA FACILITY', 'accepted'],
       ['2026-05-06T16:44:20', '10', '配達受付', null, 'registered'],
     ]);
-    expect(result.events!.every((event) => event.time === undefined)).toBe(true);
+    // A scan is dated by the state it names; one that names no place, or a gateway without its airport's code, is not.
+    expect(result.events!.flatMap((event) => (event.time ? [[event.time, event.time_zone, event.time_zone_basis]] : []))).toEqual([
+      ['2026-05-12T10:41:07-07:00', 'America/Los_Angeles', 'place'], ['2026-05-11T21:15:42-07:00', 'America/Los_Angeles', 'place'],
+    ]);
     expect(JSON.stringify(result)).not.toMatch(/90000|00000000-0000|Last Mile|Shipper|SGJ_US|newbanri|•|\[2026/);
     // A row given twice is kept once; a delivering carrier's delivery scan delivers.
     const twice = changed('oms-in-transit', /<tr>\s*<td>2026-05-12 10:41:07[\s\S]*?<\/tr>/, (fixture('oms-in-transit').match(/<tr>\s*<td>2026-05-12 10:41:07[\s\S]*?<\/tr>/)![0]).repeat(2));
@@ -278,6 +281,21 @@ describe('SGH Global Japan through SAGAWA OMS', () => {
     const strange = parseSagawaOms(changed('oms-in-transit', TOP_ROW, '<td>[999] Sample</td><td>Sample notice</td>'), ABROAD);
     expect(strange.events![0]).not.toHaveProperty('stage');
     expect(strange).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Sample notice' });
+  });
+
+  it("dates the gateway's scan on its airport's clock, and the landing and the clearance before it on the same one", () => {
+    const zones = (page: string) => parseSagawaOms(page, ABROAD).events!.slice(2, 6).map((event) => [event.provider_code, event.time ?? null, event.time_zone_basis ?? null]);
+    expect(zones(changed('oms-in-transit', 'RECEIVED Example Gateway', 'RECEIVED ORD Gateway'))).toEqual([
+      ['500', '2026-05-11T09:30:00-05:00', 'place'],
+      ['400', '2026-05-11T09:52:18-05:00', 'neighbour'],
+      ['200', '2026-05-11T04:10:00-05:00', 'neighbour'],
+      // The take-off is on Japan's clock.
+      ['100', null, null],
+    ]);
+    // A state of two clocks does not say which its town keeps.
+    const split = parseSagawaOms(changed('oms-in-transit', TOP_ROW, '<td>[550] 配達中</td><td>EN ROUTE Example City TN US 37000</td>'), ABROAD);
+    expect(split.events![0]).toMatchObject({ local_time: '2026-05-12T10:41:07' });
+    expect(split.events![0]).not.toHaveProperty('time');
   });
 
   it('names DHL eCommerce with the courier number once it delivers, and no one else', async () => {
