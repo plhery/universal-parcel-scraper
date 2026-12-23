@@ -5,7 +5,8 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { inpostClock } from './clock.js';
 
-const READY = new Set(['ready_to_pickup', 'ready_to_pickup_from_pok']);
+// A reminder of a waiting parcel is still the wait; the one at an address (`pickup_reminder_sent_address`) is a failed visit.
+const READY = new Set(['ready_to_pickup', 'ready_to_pickup_from_pok', 'pickup_reminder_sent']);
 
 /** Enrich collection histories only; a planned destination is not a pickup point. */
 export function needsInpostPickup(result: CarrierResult): boolean {

@@ -82,14 +82,14 @@ interface InpostScan { code: string; wording: string; time: unknown; place: stri
 interface StagedScan { event: CarrierEvent; code: string; classified?: ClassifiedStatus; timestamp: number }
 
 /**
- * Scans newest first, each once and staged by its code, and the parcel's current stage from its status code and
- * wording. The hub and InPost UK's own tracker share the codes.
+ * Scans newest first, each once and staged by its code, and the parcel's current stage from its status code. The hub
+ * and InPost UK's own tracker share the codes.
  */
-function stageInpostScans(scans: readonly InpostScan[], code: string, wording: string): { parsed: StagedScan[]; current?: ClassifiedStatus } {
+function stageInpostScans(scans: readonly InpostScan[], code: string): { parsed: StagedScan[]; current?: ClassifiedStatus } {
   const parsed: StagedScan[] = [];
   const seen = new Set<string>();
   for (const scan of scans) {
-    const eventClassified = classifyInpostStatus(scan.code, scan.wording);
+    const eventClassified = classifyInpostStatus(scan.code);
     // Observed event datetimes carry explicit offsets; require them rather than
     // assigning a zone to a multi-country lane (PL/IT/PT/GB hubs share this API).
     const time = inpostClock(scan.time);
@@ -134,7 +134,7 @@ function stageInpostScans(scans: readonly InpostScan[], code: string, wording: s
     firstMove.classified = { status: 'in_transit', stage: 'accepted' };
     firstMove.event.stage = 'accepted';
   }
-  const current = (code === FIRST_RECEIPT && firstMove && parsed[0] === firstMove ? firstMove.classified : classifyInpostStatus(code, wording))
+  const current = (code === FIRST_RECEIPT && firstMove && parsed[0] === firstMove ? firstMove.classified : classifyInpostStatus(code))
     ?? (keepsInpostStage(code) ? parsed.find((entry) => entry.classified)?.classified : undefined);
   // Once InPost sends the parcel back (LMD.9014, RTS.1001), the centres it passes are on its way to the sender. Until
   // RTS.1001 says it left for its sender, a round or a wait gives it to its recipient after all, and so does a delivery
@@ -151,14 +151,25 @@ function stageInpostScans(scans: readonly InpostScan[], code: string, wording: s
 }
 
 export function parseInpostTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
-  return parseInpostHubReply(payload, normalizeInpostTrackingNumber(trackingNumber));
+  return parseInpostHubReply(payload, normalizeInpostTrackingNumber(trackingNumber), true);
+}
+
+// Failed visits whose title does not say why; the sentence under it does: the recipient was out, or refused the parcel.
+const REASONED = new Set(['LMD.9004', 'LMD.9006', 'LMD.9017']);
+
+/** The hub's fixed wording of a status, with the reason of a failed visit after it when `reasons` asks for it. */
+function hubWording(row: Record<string, unknown>, reasons: boolean): string {
+  const title = clean(row.statusTitle, 500);
+  const reason = reasons && REASONED.has(statusCode(row.status)) ? clean(row.statusDescription, 500).replace(/\.$/, '') : '';
+  return title && reason && reason !== title ? `${title}: ${reason}` : title;
 }
 
 /**
  * The hub's reply to an identifier asked as it is, such as the first twelve digits of a Mondial
- * Relay label, which the hub also knows: the reply must echo that identifier.
+ * Relay label, which the hub also knows: the reply must echo that identifier. Mondial Relay's scans leave the
+ * code out, so they are staged and matched to their stored rows by the title alone, without `reasons`.
  */
-export function parseInpostHubReply(payload: unknown, requested: string): CarrierResult {
+export function parseInpostHubReply(payload: unknown, requested: string, reasons = false): CarrierResult {
   if (!isRecord(payload)) throw new SchemaError('InPost', 'InPost returned an invalid tracking response');
   const returned = clean(payload.trackingNumber, 64).toLocaleUpperCase('en-US').replace(/[\s.-]/g, '');
   if (!returned) throw new SchemaError('InPost', 'InPost did not return a shipment identifier');
@@ -171,13 +182,12 @@ export function parseInpostHubReply(payload: unknown, requested: string): Carrie
   const { parsed, current } = stageInpostScans((Array.isArray(rawDetails) ? rawDetails : []).filter(isRecord).slice(0, 500)
     .map((rawEvent) => ({
       code: statusCode(rawEvent.status),
-      // statusTitle is the backend's fixed wording for the requested hub.
-      wording: clean(rawEvent.statusTitle, 500),
+      wording: hubWording(rawEvent, reasons),
       time: rawEvent.datetime,
       // A place is a town or hub with its country, such as "Exampletown (PL)";
       // one with no town comes as "null (PL)".
       place: clean(rawEvent.place, 200),
-    })), code, clean(payload.statusTitle, 500));
+    })), code);
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   // Of the destination only the country code is sent; the origin country feeds no field.
   const country = isRecord(payload.destination) ? payload.destination.countryCode : undefined;
@@ -213,7 +223,7 @@ export function parseInpostHubReply(payload: unknown, requested: string): Carrie
   return {
     status: current.status,
     current_stage: current.stage,
-    last_status_text: clean(payload.statusTitle, 500) || clean(payload.statusDescription, 500) || code,
+    last_status_text: hubWording(payload, reasons) || clean(payload.statusDescription, 500) || code,
     last_update: events[0]?.time ?? null,
     expected_delivery: null,
     ...(delivery ? { delivered_at: delivery.time } : {}),
@@ -230,7 +240,7 @@ export function parseInpostHubReply(payload: unknown, requested: string): Carrie
  * Its summary status is the page's badge and stages nothing.
  */
 export function inpostUkResult(parcel: InpostUkParcel): CarrierResult {
-  const { parsed } = stageInpostScans(parcel.scans, '', '');
+  const { parsed } = stageInpostScans(parcel.scans, '');
   const newest = parsed[0];
   // On the way back, a move or a round is an exception, whatever its code says of a parcel still coming.
   const current: ClassifiedStatus | undefined = newest?.classified && newest.event.return_state === 'under_way'

@@ -9,6 +9,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { fillPartialAnswer } from '../../core/result/partial.js';
 import {
   normalizeInpostTrackingNumber,
+  parseInpostHubReply,
   parseInpostTrackingResponse,
   InpostTracker,
   adapter,
@@ -208,19 +209,48 @@ describe('InPost response parsing', () => {
     }
   });
 
-  it('reads a courier collection booked under FMD.1001 as registered, until the courier collects the parcel', () => {
-    const booked = { status: 'FMD.1001', statusTitle: 'We will collect it soon', datetime: '2026-05-01T14:00:00+02:00', place: 'Exampletown (IT)' };
+  it('reads the drop-off the hub titles "We will collect it soon" as the acceptance', () => {
+    const dropped = { status: 'FMD.1001', statusTitle: 'We will collect it soon', datetime: '2026-05-01T14:00:00+02:00', place: 'Exampletown (IT)' };
     const waiting = parseInpostTrackingResponse(parcel({ status: 'FMD.1001', statusTitle: 'We will collect it soon', trackingDetails: [
-      { status: 'CRE.1001', statusTitle: 'Parcel created', datetime: '2026-05-01T08:00:00+02:00' }, booked] }), TRACKING_NUMBER);
-    expect(waiting).toMatchObject({ status: 'pending', current_stage: 'registered' });
-    expect(waiting.events?.map((event) => event.stage)).toEqual(['registered', 'registered']);
-    const collected = parseInpostTrackingResponse(parcel({ status: 'FMD.1002', statusTitle: 'Parcel collected', trackingDetails: [booked,
+      { status: 'CRE.1001', statusTitle: 'Parcel created', datetime: '2026-05-01T08:00:00+02:00' }, dropped] }), TRACKING_NUMBER);
+    expect(waiting).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+    expect(waiting.events?.map((event) => event.stage)).toEqual(['accepted', 'registered']);
+    const collected = parseInpostTrackingResponse(parcel({ status: 'FMD.1002', statusTitle: 'Parcel collected', trackingDetails: [dropped,
       { status: 'FMD.1002', statusTitle: 'Parcel collected', datetime: '2026-05-02T10:00:00+02:00', place: 'Exampletown (IT)' }] }), TRACKING_NUMBER);
     expect(collected).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
-    expect(collected.events?.map((event) => event.stage)).toEqual(['accepted', 'registered']);
-    expect(statusMap.stage('FMD.1001', normalizeStatusWording('We will collect it soon'))).toBe('registered');
+    expect(collected.events?.map((event) => event.stage)).toEqual(['accepted', 'accepted']);
+    expect(statusMap.stage('FMD.1001', normalizeStatusWording('We will collect it soon'))).toBe('accepted');
     expect(statusMap.stage('FMD.1001', normalizeStatusWording('Sent through Parcel Locker/Parcel Point'))).toBe('accepted');
-    expect(statusMap.stage(null, normalizeStatusWording('We will collect it soon'))).toBe('registered');
+    // A copy without the code is read by the wording: Mondial Relay's Italian last mile.
+    expect(statusMap.stage(null, normalizeStatusWording('We will collect it soon'))).toBe('accepted');
+  });
+
+  it('adds why a visit failed, which only the sentence under its title says, and keeps the stored row', () => {
+    const round = { status: 'LMD.1001', statusTitle: 'Parcel handed over for delivery', statusDescription: 'The Courier has your parcel', datetime: '2026-05-03T08:00:00+02:00', place: 'Exampletown (PL)' };
+    const visit = (code: string, statusTitle: string, statusDescription?: string | null) => {
+      const scan = { status: code, statusTitle, statusDescription, datetime: '2026-05-03T14:00:00+02:00', place: 'Exampletown (PL)' };
+      return { ...parcel({ status: code, statusTitle, statusDescription, trackingDetails: [round, scan] }) };
+    };
+    const read = (...args: Parameters<typeof visit>) => parseInpostTrackingResponse(visit(...args), TRACKING_NUMBER);
+    const absent = 'The Courier failed to meet the Recipient at the address specified';
+    for (const [code, title, sentence, words] of [
+      ['LMD.9004', 'Failed delivery attempt', absent, `Failed delivery attempt: ${absent}`],
+      ['LMD.9017', 'Failed delivery attempt', absent, `Failed delivery attempt: ${absent}`],
+      ['LMD.9006', 'Delivery rejected', 'The Recipient refuses to accept the shipment', 'Delivery rejected: The Recipient refuses to accept the shipment'],
+      ['LMD.9006', 'Odmowa przyjęcia', 'Odbiorca odmówił przyjęcia przesyłki.', 'Odmowa przyjęcia: Odbiorca odmówił przyjęcia przesyłki'],
+      ['LMD.9004', 'Failed delivery attempt', null, 'Failed delivery attempt'],
+    ] as const) {
+      const result = read(code, title, sentence);
+      expect(result, words).toMatchObject({ current_stage: 'failed_attempt', last_status_text: words });
+      expect(result.events?.map((event) => event.description)).toEqual([words, 'Parcel handed over for delivery']);
+      const [event] = result.events!;
+      const incoming = { stage: String(event!.stage), description: event!.description!, location: event!.location!, providerCode: code };
+      expect(sameInstantIdentityPolicy('inpost', { supportsScanMatching: true })?.matches?.(incoming, { ...incoming, description: title })).toBe(true);
+    }
+    // Mondial Relay's copies of the hub's scans keep the title, by which they are read and matched.
+    const relayed = parseInpostHubReply(visit('LMD.9004', 'Failed delivery attempt', absent), TRACKING_NUMBER);
+    expect(relayed).toMatchObject({ last_status_text: 'Failed delivery attempt' });
+    expect(relayed.events?.[0]?.description).toBe('Failed delivery attempt');
   });
 
   it('leaves a UK parcel the hub knows only by its creation open to a fuller provider history', () => {

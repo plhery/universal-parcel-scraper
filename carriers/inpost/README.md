@@ -47,9 +47,9 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   courier for delivery as out for delivery, and a refusal as a failed attempt. A pickup deadline
   that passed (LMD.9002) is an exception, not an attempt; the return follows as LMD.9014. The centres
   the parcel passes after that, or after RTS.1001, are its way back to the sender: an exception. A round or a
-  wait before RTS.1001, or a delivery (EOL.1001) at any time, gives it to its recipient after all. A collection
-  booked from the sender comes under the drop-off's code with its own wording and reads as
-  registered until the courier collects the parcel. A sender delivering to a logistics centre
+  wait before RTS.1001, or a delivery (EOL.1001) at any time, gives it to its recipient after all. The
+  drop-off's code (FMD.1001) can be titled "We will collect it soon": the sentence under it says the sender has
+  dropped the parcel off, so it is accepted too. A sender delivering to a logistics centre
   itself has no posting or collection scan: the centre's receipt right after the parcel's creation
   is then the acceptance.
 - A parcel stored in a nearby locker while its own is full is ready for pickup there, since
@@ -61,6 +61,10 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   exception and no attempt.
   "Handover Delivered" (EOL.1009) is a parcel passed to a merchant or a new carrier, which InPost says it does
   not mark as delivered.
+- "Failed delivery attempt" and "Delivery rejected" do not say why. The sentence under them does, that the
+  courier did not meet the recipient or that the recipient refused the parcel, and it joins the title. The scans
+  [Mondial Relay](../mondial-relay/README.md) takes from the hub keep the title alone: they carry no code and
+  are matched by their wording.
 - An unmapped code gets no stage: the phase prefix does not decide it. The result is
   `unknown` with the raw wording kept, and the sync records it for review.
 - Scans keep their wording and their code (`provider_code`). The parcel app's review asks the
@@ -119,7 +123,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   progress and a scan clock no older than the hub's, to the second: ShipX leaves out the
   milliseconds. It must identify a locker or
   public pickup service. Delivered parcels require actual collection evidence;
-  planned destinations, door deliveries and returns have no point. ShipX history
+  planned destinations, door deliveries and returns have no point. A reminder of a waiting parcel
+  (`pickup_reminder_sent`) is still the wait. ShipX history
   never replaces hub history: its wording, places and clocks can differ and create
   duplicate scans. The status-only fallback uses the actual scan clock, never
   `updated_at` or the forecast. A delivery reminder at an address means an unsuccessful

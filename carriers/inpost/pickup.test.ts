@@ -24,6 +24,22 @@ describe('InPost ShipX pickup enrichment', () => {
     expect(history.expected_delivery).toBeNull();
   });
 
+  it('keeps the point once a reminder of the waiting parcel is sent, and after the collection that follows it', () => {
+    const reminder = { status: 'pickup_reminder_sent', origin_status: 'PRS', datetime: '2026-05-03T21:00:00.000+02:00' };
+    const waitingHub = hub(); waitingHub.trackingDetails.pop();
+    Object.assign(waitingHub, { status: 'LMD.9001', statusTitle: 'Reminder of a waiting parcel' });
+    waitingHub.trackingDetails.push({ status: 'LMD.9001', statusTitle: 'Reminder of a waiting parcel', datetime: '2026-05-03T21:00:00.951+02:00', place: 'Exampletown (DE)' });
+    const waiting = shipx(); waiting.status = 'pickup_reminder_sent'; waiting.tracking_details.splice(0, 1, reminder);
+    const history = parseInpostTrackingResponse(waitingHub, NUMBER);
+    expect(history.current_stage).toBe('ready_for_pickup');
+    expect(parseInpostPickup(waiting, NUMBER, history)).toBe(POINT);
+    const collected = shipx(); collected.tracking_details.splice(1, 0, reminder);
+    expect(parseInpostPickup(collected, NUMBER, parseInpostTrackingResponse(hub(), NUMBER))).toBe(POINT);
+    // The reminder left at an address is a failed visit: nothing waits at a point.
+    const visit = shipx(); visit.status = 'pickup_reminder_sent_address'; visit.tracking_details[0] = { ...reminder, status: 'pickup_reminder_sent_address' };
+    expect(parseInpostPickup(visit, NUMBER, history)).toBeUndefined();
+  });
+
   it('takes the whole second ShipX writes for the scan the hub times to the millisecond', () => {
     const history = parseInpostTrackingResponse(hub(), NUMBER);
     const at = (last_update: string) => parseInpostPickup(shipx(), NUMBER, { ...history, last_update });
