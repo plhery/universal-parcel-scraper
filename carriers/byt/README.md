@@ -41,7 +41,7 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   delivery carrier's number, so GOFO can be asked for the last leg. Sunyou's departure names its last mile's number the same
   way (`Carrier Tracking Number: …`), Speedaf's in Nigeria. A row can also be a
   waybill alone, written when the parcel is labelled for the last mile: it moves nothing, and it
-  hands the parcel to GOFO only when GOFO's rule claims it, since nothing else names the carrier.
+  hands the parcel to GOFO, SpeedX or USPS only when that carrier's rule claims it, since nothing else names the carrier.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back. USPS's rows carry the facility's wall clock, with its offset after the place
@@ -54,6 +54,8 @@ links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
   ("EXAMPLE TOWN,IL"), and its label without a place, come at the digits GOFO's own reply gives: they
   are read on the station's zone or the state's, and the label on Pacific time ([GOFO](../gofo/README.md)).
   A hub scan without its town stays the hub's wall clock.
+- After a row that is SpeedX's waybill, the rows under a town, its state's code and ZIP code
+  ("Example Town, IL 00000") are SpeedX's, on the town's wall clock, which the state dates.
 
 ## Limitations
 

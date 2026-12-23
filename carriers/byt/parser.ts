@@ -21,7 +21,7 @@ const REPEATED = /^([\s\S]+?)\s*[(（]\1[)）]\s*$/;
 // sends the parcel on: "Departed Sunyou Facility, Carrier Tracking Number: NG…".
 const HAND_OFF = /\b(?:the new tracking number is|departed sunyou facility, carrier tracking number:) ?([A-Z0-9]{6,40})(?![A-Za-z0-9])/i;
 // Or the number alone as a row's whole wording, written when the warehouse labels the parcel for the last mile.
-const WAYBILL_ROW = /^\s*([A-Z]{2,4}\d{10,30})\s*$/;
+const WAYBILL_ROW = /^\s*([A-Z]{0,6}\d{10,30})\s*$/;
 // The state USPS's sentence names after a town: "Available for Pickup -> Your item arrived at the TOWN, ST post office…".
 const SENTENCE_STATE = / -> [^,]{0,200},\s*([A-Z]{2})\b/;
 // The offset at the end of a place, written after it in any way: "TOWN;ST;;-05:00", "US-05:00", "US+08:00".
@@ -103,13 +103,24 @@ function usLegClocks(rows: readonly HualeiRow[]): ReadonlyMap<HualeiRow, HualeiO
 // GOFO's scan at a hub in the United States, which BYT can copy without the hub's town.
 const GOFO_HUB = /\bGOFO Regional\b/i;
 
+// A place in the United States as SpeedX's rows write it: "Example Town, IL 00000".
+const TOWN_STATE_ZIP = /^[^,]+,\s*([A-Z]{2})[,\s]+\d{5}$/;
+
+/** The state's zone for a scan on SpeedX's last mile, which BYT copies on the town's wall clock without an offset. */
+function speedxClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
+  const zone = usStateTimeZone(TOWN_STATE_ZIP.exec(row.location.trim())?.[1]);
+  return zone && !writtenBeforeUsScan(row.clock, row.written) && rows.some(({ content }) => handOff(content)?.startsWith('SPX'))
+    ? { zone, basis: 'carrier' } : null;
+}
+
 /**
  * A row's clock: on USPS's leg as `usLegClocks` reads it, GOFO's scans and label on GOFO's clocks, whose own reply gives
- * them at the same digits, else on BYT's Beijing clock. A hub scan of GOFO's without its town keeps the hub's wall clock.
+ * them at the same digits, SpeedX's on the town's, else on BYT's Beijing clock. A hub scan of GOFO's without its town
+ * keeps the hub's wall clock.
  */
 function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiOffsetClock | HualeiZoneClock {
   const { content, location } = splitBytRow(row.content, row.location);
-  const clock = usLegClocks(rows).get(row) ?? hualeiGofoClock({ ...row, content });
+  const clock = usLegClocks(rows).get(row) ?? hualeiGofoClock({ ...row, content }) ?? speedxClock(row, rows);
   if (clock) return clock;
   return !location && GOFO_HUB.test(content) && !writtenBeforeUsScan(row.clock, row.written) ? 'wall' : 'platform';
 }
@@ -129,7 +140,7 @@ function handOff(content: string): string | undefined {
 
 export const BYT: HualeiTenant = {
   carrier: 'byt', provider: PROVIDER, origin: BYT_ORIGIN, stage: bytStage, split: splitBytRow, clock: bytClock, handOff,
-  unlabelledPartners: ['gofo'],
+  unlabelledPartners: ['gofo', 'speedx', 'usps'],
 };
 
 /** The track interface's reply, or null when it holds no row for the number. */

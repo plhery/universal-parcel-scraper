@@ -22,6 +22,7 @@ const UNKNOWN = 'BYT73915820461945';
 // The shape of a client number BYT's tracker answered with its own warehouse scans.
 const SHORT = 'YY739158204';
 const GOFO = 'GFUS62804719350286';
+const SPEEDX = 'SPXAAA000000000000000001';
 // Noon in Beijing on 10 March, after the fixture's rows.
 const READ_AT = Date.parse('2026-03-10T04:00:00Z');
 type Reply = [{ data: [Record<string, unknown> & { trackDetails: ({ track_content: string } & Record<string, string>)[] }] }];
@@ -185,13 +186,16 @@ describe('BYT tracking adapter', () => {
     expect(none.delivery_carrier ?? none.delivery_tracking_number).toBeUndefined();
   });
 
-  it('hands the parcel to GOFO under a row that is its waybill alone, which moves nothing, and to nobody under another number', () => {
+  it('hands the parcel to the carrier whose waybill is a row of its own, which moves nothing, and to nobody under another number', () => {
     const bare = (waybill: string) => parseBytTrack(track((record) => {
       for (const row of record.trackDetails) if (row.track_content.includes(GOFO)) row.track_content = waybill;
     }), NUMBER, READ_AT)!;
     const handed = bare(GOFO);
     expect(handed).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: GOFO });
     expect(handed.events!.find((event) => event.description === GOFO)).not.toHaveProperty('stage');
+    for (const [carrier, waybill] of [['speedx', SPEEDX], ['usps', '420000009210090000000012345679']] as const) {
+      expect(deliveryHandoff('byt', NUMBER, bare(waybill))).toMatchObject({ carrier, number: waybill });
+    }
     const unclaimed = bare('ZZ00000000010');
     expect(unclaimed.delivery_carrier ?? unclaimed.delivery_tracking_number).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: GOFO }))
@@ -200,6 +204,17 @@ describe('BYT tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description }))
         .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     }
+  });
+
+  it('reads SpeedX’s scans on the town’s clock after a row that is its waybill', () => {
+    const read = (waybill: string) => parseBytTrack(track((record) => {
+      const row = (content: string, place: string, clock: string) =>
+        ({ ...record.trackDetails[0]!, track_content: content, track_location: place, track_date: clock, track_createdate: '2026-03-10 11:00:00' });
+      record.trackDetails.unshift(row('Delivered. Position: Front door(中文:Delivered. Position: Front door)', 'Example Town, IL 00000', '2026-03-09 13:21:01'),
+        row(waybill, '', '2026-03-08 12:18:10'));
+    }), NUMBER, READ_AT)!.events!.find((event) => event.stage === 'delivered');
+    expect(read(SPEEDX)).toMatchObject({ time: '2026-03-09T13:21:01-05:00', time_zone: 'America/Chicago' });
+    expect(read('ZZ00000000010')).toMatchObject({ time: '2026-03-09T13:21:01+08:00' });
   });
 
   it.each([
