@@ -1460,6 +1460,12 @@ describe('classifyWording', () => {
       ['Consegna prevista nel corso della giornata odierna', 'out_for_delivery'],
       ['Left the hub', 'in_transit'], ['Delivery booked in', 'in_transit'], ['Missing item found——Urging the carrier to process the goods', 'in_transit'],
       ['The shipment was booked onto an aircraft', 'in_transit'],
+      // The same leg in German, and the parcel handed to the post of the country it leaves.
+      ['Die Sendung wurde auf ein Flugzeug gebucht', 'in_transit'], ['Die Sendung ist mit Flug XX123 abgeflogen', 'in_transit'],
+      ['Das Flugzeug ist am Flughafen gelandet', 'in_transit'],
+      ['Die Sendung wurde an das Postunternehmen im Absendeland (Brasilien) übergeben', 'accepted'],
+      ['The Parcel has been placed in the DPD Pickup Station, Pickup Point: Automat DPD Pickup', 'ready_for_pickup'],
+      ['Spedizione ritirata da GLS', 'accepted'], ['Item received at delivery unit', 'in_transit'],
       ['Shipment was created. Waiting for carrier to deliver to our network', 'registered'],
       ['Sender advised item dropped off at parcel locker', 'accepted'], ['Sender dropped off an item at Parcel Locker', 'accepted'], ['Dropped off at Postbox', 'accepted'],
       ['The shipment has been taken over by one of our operators at the post office.', 'accepted'],

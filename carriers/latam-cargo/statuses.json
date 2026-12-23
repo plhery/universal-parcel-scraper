@@ -50,6 +50,22 @@
       "note": "The station took the goods off the flight."
     },
     {
+      "code": "HLD01",
+      "wording": "EM PROCESSO DE LIBERAÇÃO FISCAL",
+      "stage": "in_transit",
+      "language": "pt",
+      "confirmedBy": "live",
+      "note": "The tax inspectors at the destination station are releasing the goods."
+    },
+    {
+      "code": "HLD02",
+      "wording": "RETIDO PELA FISCALIZAÇÃO TOTAL",
+      "stage": "exception",
+      "language": "pt",
+      "confirmedBy": "live",
+      "note": "The inspectors held the whole lot, until HLD03 releases it. Not customs: the flight can be within Brazil."
+    },
+    {
       "code": "HLD03",
       "wording": "LIBERADO PELA FISCALIZAÇÃO (LOTE COMPLETO)",
       "stage": "in_transit",

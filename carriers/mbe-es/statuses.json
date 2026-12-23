@@ -6,6 +6,12 @@
     { "wording": "Ha salido de las instalaciones", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Relayed from UPS, after the facility's town." },
     { "wording": "Procesando en Centro UPS", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Relayed from UPS, after the facility's town." },
     { "wording": "Listo para entrega hoy", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "Relayed from UPS: out for delivery today, minutes before the delivery in the sample." },
-    { "wording": "ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Relayed from UPS, after the delivery town." }
+    { "wording": "ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Relayed from UPS, after the delivery town." },
+    { "wording": "ENVÍO REGISTRADO", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "Relayed from SEUR: the shipment's data, at the minute of SEUR's own row." },
+    { "wording": "RECIBIDO EN ORIGEN", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Relayed from SEUR: its origin depot took the parcel in." },
+    { "wording": "PLANIFICADO PARA REPARTO EN FECHA INDICADA", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Relayed from SEUR: the round is booked for a day to come, not under way." },
+    { "wording": "EN TRÁNSITO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Relayed from SEUR." },
+    { "wording": "MERCANCÍA EN REPARTO", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "Relayed from SEUR." },
+    { "wording": "ENTREGA EFECTUADA", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Relayed from SEUR." }
   ]
 }

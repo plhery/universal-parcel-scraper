@@ -1895,6 +1895,14 @@
       "note": "Colis Privé taking the parcel to a relay point after a missed delivery: not yet there, so not ready for pickup, as Colis Privé's own map reads it."
     },
     {
+      "wording": "Colis déposé en relais",
+      "language": "fr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-09",
+      "note": "Colis Privé's driver leaving the parcel at the relay point after the round, minutes before \"Votre colis vous attend au relais\"."
+    },
+    {
       "wording": "Order data transmitted",
       "language": "en",
       "stage": "registered",

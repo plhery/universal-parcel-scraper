@@ -590,10 +590,12 @@ const pickupPointRelayedStage = (normalized: string): Stage | undefined => (PICK
 
 // Colis Privé's scans in French on its lines into France, Belgium and Luxembourg, after Yanwen's batch handover: read as
 // Colis Privé's own map reads them, its take-over of the parcel as that handover, in transit. Its driver's receipt
-// of the parcel before the round, which its own page does not list, is in transit too.
+// of the parcel before the round, which its own page does not list, is in transit too, and its leaving the parcel at the
+// relay point, minutes before "Votre colis vous attend au relais", has it ready there.
 const COLIS_PRIVE = /^(?:votre colis |nous avons tenté )/u;
 const colisPriveRelayedStage = (normalized: string): Stage | undefined => {
   if (normalized === 'colis reçu par le distributeur') return 'in_transit';
+  if (normalized === 'colis déposé en relais') return 'ready_for_pickup';
   const stage = COLIS_PRIVE.test(normalized) ? colisPriveStatus(normalized).stage : undefined;
   return stage === 'accepted' ? 'in_transit' : stage;
 };

@@ -815,6 +815,7 @@ describe('Yanwen result projection', () => {
       ['Votre colis est en cours de distribution par le livreur', 'out_for_delivery'],
       ['Nous avons tenté de livrer votre colis.', 'failed_attempt'],
       ['Votre colis va être prochainement déposé en Point Relais.', 'in_transit'],
+      ['Colis déposé en relais', 'ready_for_pickup'],
     ] as const) {
       expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);

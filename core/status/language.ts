@@ -610,6 +610,14 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // DHL's air leg of a parcel sent abroad, as ParcelsApp relays it beside the parcel's preparation for air transport
   // and its flight: the shipment booked onto an aircraft is on its way.
   if (/^the shipment was booked onto an aircraft$/.test(text)) return 'in_transit';
+  // The same leg in German, with the flight and its landing, and the parcel handed to the post of the country it leaves.
+  if (/^die sendung wurde auf ein flugzeug gebucht$|^die sendung ist mit flug [a-z0-9]{3,8} abgeflogen$|^das flugzeug ist am flughafen gelandet$/.test(text)) return 'in_transit';
+  if (/^die sendung wurde an das postunternehmen im absendeland(?: \([^()]{2,40}\))? ubergeben$/.test(text)) return 'accepted';
+  // DPD Poland's locker holding the parcel for the recipient, as lines relay it with the locker behind it, and GLS's
+  // collection in Italian, each as its own map reads it; and Israel Post's delivery unit taking the parcel in before the round.
+  if (/^the parcel has been placed in the dpd pickup station(?:, pickup point: .{1,80})?$/.test(text)) return 'ready_for_pickup';
+  if (/^spedizione ritirata da gls$/.test(text)) return 'accepted';
+  if (/^item received at delivery unit$/.test(text)) return 'in_transit';
   // A network's record of a shipment the sender created, waiting for the carrier that brings it, as ParcelsApp relays
   // it for a GLS parcel before the first sorting scan.
   if (/^shipment was created\. waiting for (?:the )?carrier to deliver (?:it )?to our network$/.test(text)) return 'registered';
