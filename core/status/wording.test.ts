@@ -1294,6 +1294,9 @@ describe('classifyWording', () => {
       ['Parcel has been sent to the courier and is out for delivery', 'out_for_delivery'],
       ['Your shipment has been received at the point of origin', 'accepted'],
       ['The shipment is on its way to be delivered', 'out_for_delivery'],
+      // JS Express's request to the recipient, and a sea line's container, whose plan is no scan.
+      ['The address is insufficient. Could you please ask the recipient to contact their local phone number', 'exception'],
+      ['Empty Container Release to Shipper', 'registered'], ['Gate In to Outbound Terminal', 'in_transit'],
       // Updated delivery details and a local carrier's bare shipment scan, relayed mid-route.
       ['Delivery details updated', 'in_transit'],
       ['Delivery information has been updated.', 'in_transit'],
@@ -1576,6 +1579,7 @@ describe('classifyWording', () => {
       ['【示例市】示例区东部公司 快递员 正在为您派送', 'out_for_delivery'], ['示例区东部公司 快递员 正在为您派送', 'out_for_delivery'],
       ['示例直递快递员正在为您派送，物流问题无需找商家或平台', 'out_for_delivery'], ['【示例市】示例小哥正在为您派件', 'out_for_delivery'],
       ['【示例省示例市】的示例（***********）正在为您派件（95161和18521号段的上海号码为圆通快递员专属号码，请放心接听。如遇物流问题，请联系快递员为您解决', 'out_for_delivery'],
+      ['您已下单成功，由【示例服务站】为您服务，营业部电话： ***********', 'registered'],
       ['您的包裹【示例路99号国际集运仓】已验收成功，将由集运仓换单发往目的地。如遇物流问题，请联系快递员', 'in_transit'],
       ['【示例转运中心】派送中', 'out_for_delivery'], ['派送中，请保持电话畅通', 'out_for_delivery'], ['正在派送途中', 'out_for_delivery'],
       ['包裹已到达示例仓库', 'in_transit'], ['包裹已到达【示例驿站】', 'ready_for_pickup'],
@@ -2020,6 +2024,7 @@ it.each([
   'Déclaré livré par le Point relais, à confirmer', 'Inquiry complete - Consignment delivered', 'Order triggered by recipient: Second attempted delivery',
   'Same day delivery is not possible for the indicated zip code.', 'The pre-payment fee is refunded because the item was not delivered',
   'The shipment does not require customs clearance',
+  '(Estimate) Gate In to Outbound Terminal', '(Estimate) Vessel Arrival', '(Estimated) Delivered',
   // A second round still to come.
   'Your package will be redelivered', 'The package will be re-delivered on the next business day', 'The address will be corrected. The package will be corrected and re-delivered.',
 ])('reads nothing in %s', (wording) => {

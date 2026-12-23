@@ -77,6 +77,8 @@ const MOVES_NOTHING = new RegExp(`^(?:${[
   'same day delivery is not possible for the indicated (?:zip|postal) code',
   String.raw`the (?:pre ?payment|processing|customs clearance) fee is refunded\b.*`,
   'the (?:shipment|item|parcel) does not require customs clearance',
+  // A sea line's plan, "(Estimate) Gate In to Outbound Terminal": the scan itself comes without the word.
+  String.raw`\(estimated?\) .*`,
 ].join('|')})$`);
 
 /**
@@ -837,7 +839,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/\b(?:damaged|broken in transit)\b|endommag|avarie|deterior|beschadigt|danneggiat|danad[oa]|danificad|uszkodzon/.test(text)) return 'exception';
   if (/\b(?:parcel|package|shipment|item) (?:has been|was|is) lost\b|^(?:the |your )?(?:parcel|package|shipment|item) (?:has gone|went|was|is) missing\.?$|\blost (?:in transit|package|parcel|shipment)?\b|colis perdu|envoi perdu|\begare(?:e|s|es)?\b|verloren|verlust der sendung|smarrit|(?:paquete|envio) perdid|extraviad|zagubion|zaginion/.test(text)) return 'exception';
   if (/refused by (?:the )?(?:recipient|consignee)|\brefused\b|rejected by (?:the )?recipient|refus(?:e|ee)? par le destinataire|refus du destinataire|(?:colis|envoi|pli) refuse|annahme verweigert|verweigert|rifiutat|rechazad|recusad|odmowa przyjecia|odmowiono przyjecia/.test(text)) return 'exception';
-  if (/address (?:incomplete|incorrect|invalid|insufficient|unknown)|(?:incorrect|incomplete|insufficient|wrong|invalid|non[- ]?existent) addres|(?:updated|correct(?:ed)?|complete) (?:delivery )?address (?:is )?(?:required|needed)|address(?:ee)? (?:unknown|cannot be located)|recipient unknown|adresse (?:incorrecte|incomplete|erronee|invalide|inconnue)|destinataire inconnu|(?:adresse|anschrift) (?:unvollstandig|falsch|unbekannt)|empfanger unbekannt|indirizzo (?:errato|incompleto|insufficiente|sconosciuto)|destinatario sconosciuto|direccion (?:incorrecta|incompleta|erronea|desconocida)|destinatario desconocido|endereco (?:incorreto|incompleto|errado|desconhecido)|destinatario desconhecido|adres (?:niepelny|nieprawidlowy|bledny)|nieznany adresat/.test(text)) return 'exception';
+  if (/address (?:is )?(?:incomplete|incorrect|invalid|insufficient|unknown)|(?:incorrect|incomplete|insufficient|wrong|invalid|non[- ]?existent) addres|(?:updated|correct(?:ed)?|complete) (?:delivery )?address (?:is )?(?:required|needed)|address(?:ee)? (?:unknown|cannot be located)|recipient unknown|adresse (?:incorrecte|incomplete|erronee|invalide|inconnue)|destinataire inconnu|(?:adresse|anschrift) (?:unvollstandig|falsch|unbekannt)|empfanger unbekannt|indirizzo (?:errato|incompleto|insufficiente|sconosciuto)|destinatario sconosciuto|direccion (?:incorrecta|incompleta|erronea|desconocida)|destinatario desconocido|endereco (?:incorreto|incompleto|errado|desconhecido)|destinatario desconhecido|adres (?:niepelny|nieprawidlowy|bledny)|nieznany adresat/.test(text)) return 'exception';
   if (CUSTOMS_PROBLEM_ENDED.test(text)) return 'in_transit';
   // A customs problem is an exception; a customs hold is customs at work.
   if (/customs (?:issue|problem)|probleme de douane|zollproblem|problema doganale|problema de aduana|problema (?:alfandegario|na alfandega)|problem celny/.test(text)) return 'exception';
@@ -1206,8 +1208,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // on to a centre it may leave unnamed, and arrived; then a failed round and a refusal in angle brackets.
   if (/^【[^【】]{1,60}】(?:已收到货物|已到达|包裹已派出|包裹已发往【[^【】]{0,60}】)。?$/.test(text)) return 'in_transit';
   if (/^<(?:派件失败|客户拒收)>$/.test(text)) return 'failed_attempt';
-  // The order placed, before any scan: "已成功下单".
-  if (/^已成功下单[。.]?$/.test(text)) return 'registered';
+  // The order placed, before any scan: "已成功下单", and YTO's with the site that will collect it ("您已下单成功，由【…】为您服务").
+  if (/^已成功下单[。.]?$|^[您你]已下单成功[，,] ?由【[^【】]{1,60}】[为為][您你]服[务務]/.test(text)) return 'registered';
+  // A sea line's container: handed out empty to the shipper, then taken in at the port it sails from.
+  if (/^empty container release to shipper$/.test(text)) return 'registered';
+  if (/^gate in to outbound terminal$/.test(text)) return 'in_transit';
   // USPS's forwarding with its explanation after an arrow, and NZ Post's allocated number and import clearance with theirs.
   if (/^forwarded ?> ?your item was forwarded to a different address\b/.test(text)) return 'in_transit';
   if (/^tracking number allocated to parcel(?:, the sender has allocated a tracking number to your parcel)?$/.test(text)) return 'registered';
