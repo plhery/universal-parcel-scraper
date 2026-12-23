@@ -1021,6 +1021,15 @@ describe('Correos Express pages that speak to the recipient', () => {
     expect(incident('La entrega está asociada a una concertación flexible.')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
+  it('reads a parcel back at the depot because its round could not make the delivery as a failed round', () => {
+    for (const reason of ['La ruta de reparto no permitió completar la entrega prevista.', 'El acceso a la zona de entrega estaba limitado o no disponible.',
+      'No ha sido posible localizar al destinatario durante el intento de entrega.']) {
+      const wording = `EN DESTINO. Hemos detectado una incidencia con tu envío. ${reason}`;
+      expect(read(page(html, [['Lun 21/12/2026 11:14', wording]])))
+        .toMatchObject({ status: 'exception', current_stage: 'failed_attempt', events: [{ description: wording, stage: 'failed_attempt' }] });
+    }
+  });
+
   it('reads the delivery estimate in both languages', () => {
     for (const [source, row, day] of [[html, SPANISH[4]!, 'Miércoles, 02 Dic 2026'], [portuguese, PORTUGUESE[4]!, 'Quarta-feira, 02 Dez 2026']] as const) {
       expect(read(page(source, [row], day))).toMatchObject({ status: 'in_transit', expected_delivery: '2026-12-02' });

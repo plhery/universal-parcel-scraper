@@ -143,6 +143,8 @@ export function correosExpressSituationKey(label: string): string {
 
 const TO_POINT_ES = /^tu env[ií]o est[aá] en reparto hacia el punto de conveniencia\b/iu;
 const TO_POINT_PT = /^o seu envio est[aá] a caminho do ponto de conveni[eê]ncia\b/iu;
+/** The reasons the localizador's Estacionado (X09) gives for a round that ended without the delivery. */
+const ROUND_WITHOUT_DELIVERY = /\bno permiti[oó] completar la entrega prevista\b|\bdurante el intento de entrega\b|\bel acceso a la zona de entrega estaba limitado\b/iu;
 const PROBLEM_PT = /^detet[aá]mos um problema com o seu envio\b/iu;
 
 /**
@@ -151,7 +153,8 @@ const PROBLEM_PT = /^detet[aá]mos um problema com o seu envio\b/iu;
  * "Entregado en PUDO", as a delivery round towards the point. The Portuguese page shows a new round after a failed one
  * as a delivery round, and the parcel parked once the round failed as one in the warehouse, both with the problem
  * found. A parcel at the depot whose incident Correos Express is solving with the sender, or which waits for the
- * delivery to be arranged with its address, is in its hands, as "EN GESTIÓN" is.
+ * delivery to be arranged with its address, is in its hands, as "EN GESTIÓN" is. One back at the depot because its
+ * round could not make the delivery is parked there, as "ESTACIONADO" is.
  */
 export function correosExpressRowLabel(label: string, text: string): string {
   const name = key(label);
@@ -160,6 +163,7 @@ export function correosExpressRowLabel(label: string, text: string): string {
   if (name === 'EM DISTRIBUICAO' && PROBLEM_PT.test(text)) return PORTUGUESE['NUEVO REPARTO']!;
   if (name === 'EM ARMAZEM' && PROBLEM_PT.test(text)) return FAILED_ROUND_PT;
   if (name === 'EN DESTINO' && /\btrabajando junto con el remitente para resolverla\b|\brequiere coordinaci[oó]n previa\b/iu.test(text)) return 'EN GESTIÓN';
+  if (name === 'EN DESTINO' && ROUND_WITHOUT_DELIVERY.test(text)) return 'ESTACIONADO';
   return label;
 }
 
