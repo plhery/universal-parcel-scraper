@@ -2561,7 +2561,7 @@ describe('declared status maps', () => {
     for (const [carrier, code, wording, stage] of [
       ['17feia', '运输途中', 'on the way, departed from facility', 'in_transit'],
       ['deppon', 'APPT_REDELIVER', '预计12月12日为您派送，如有疑问可联系派送部门电话', 'in_transit'],
-      ['israel-post', '8', '… - בתהליך העברה לנמען', 'in_transit'],
+      ['israel-post', '8', '… - בתהליך העברה לנמען', 'out_for_delivery'],
       // SF's delivering partner abroad holding the parcel after the import clearance.
       ['sf-express', '230', 'Shipment in transit at 【HU,Example】, please wait in patience', 'in_transit'],
       ['sf-express', '231', 'Shipment in transit at 【HU,Example】, please wait in patience', 'in_transit'],

@@ -57,7 +57,7 @@ describe('PIN AG HTTP adapter', () => {
 
   it('reads the recipient from the newest status, and as much of the address as it gives', () => {
     const payload = fixture('delivered');
-    Object.assign(rows(payload).at(-1)!, { deliveryAddress: { name: '', street: null, postCode: '10115', city: 'Berlin' } });
+    Object.assign(rows(payload).at(-1)!, { deliveryAddress: { firstName: null, lastName: null, street: null, houseNo: null, zip: '10115', city: 'Berlin' } });
     const result = parsePinAg(payload, PARCEL);
     expect(result).toMatchObject({ receiver_address: '10115 Berlin' });
     expect(result).not.toHaveProperty('receiver_name');
@@ -95,7 +95,10 @@ describe('PIN AG HTTP adapter', () => {
     const result = parsePinAg(payload, PARCEL);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
     expect(result.events![0]).toMatchObject({ provider_code: '990302', stage: 'ready_for_pickup' });
-    expect(result.pickup_point).toBe('PRIVATE DEPOT\nPRIVATE STREET\n00000 PRIVATE CITY');
+    expect(result.pickup_point).toBe('PRIVATE DEPOT\nPRIVATE STREET 0\n00000 PRIVATE CITY');
+    // An item delivered lists the depot's five fields empty.
+    Object.assign(waiting, { depotAddress: { depotName: null, street: null, houseNo: null, city: null, zip: null } });
+    expect(parsePinAg(payload, PARCEL).pickup_point).toBeUndefined();
     Object.assign(waiting, { depotAddress: null });
     expect(parsePinAg(payload, PARCEL).pickup_point).toBeUndefined();
   });

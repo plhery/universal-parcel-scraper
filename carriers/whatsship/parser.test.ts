@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { withReturnStates } from '../../core/status/returnState.js';
@@ -180,6 +181,40 @@ describe('WhatsShip public order-reference parser', () => {
       local('2026-01-15T06:00:00', 'MAIN_LINE_ARRIVE', 'International flight has arrived', 'HONG KONG', 'HK'),
       local('2026-01-15T22:00:00', 'MAIN_LINE_DEPART', 'International flight has departed'),
     )).toEqual(['MAIN_LINE_DEPART', 'MAIN_LINE_ARRIVE', 'MAIN_LINE_DEPART']);
+  });
+
+  it('dates a take-off on the clock of the airport it left when customs began in the landing\'s country ahead of it', () => {
+    const local = (ProcessDate: string, TrackNodeCode: string, ProcessContent: string, ProcessCity = '', ProcessCountry = '') =>
+      scan({ ProcessTimezone: null, ProcessDate, TrackNodeCode, ProcessContent, ProcessCity, ProcessCountry });
+    const dated = (...rows: ReturnType<typeof local>[]) => dateLocalClocks('whatsship', parseWhatsShip(reply(rows), NUMBER)).events!
+      .map(event => [event.provider_code, event.time, event.time_zone_basis]);
+    const customs = local('2026-03-10T04:12:00', 'CUSTOMS_PROCESSING', 'Start Customs Clearence', 'CHICAGO, ILLINOIS', 'US');
+    const landing = local('2026-03-12T17:20:00', 'MAIN_LINE_ARRIVE', 'International flight has arrived', 'CHICAGO, ILLINOIS', 'US');
+    const flight = [local('2026-03-12T21:05:30', 'EXPORT CUSTOMS COMPLETE', 'Clearence processing completed - Export'),
+      local('2026-03-12T22:40:10', 'MAIN_LINE_DEPART', 'International flight has departed')];
+    expect(dated(local('2026-03-09T03:00:00', 'FIRST_MILE_DEPART', 'Departed from sort facility', 'NINGBO, ZHEJIANG'), customs, landing, ...flight)).toEqual([
+      ['MAIN_LINE_ARRIVE', '2026-03-12T17:20:00-05:00', 'place'],
+      ['MAIN_LINE_DEPART', '2026-03-12T22:40:10+08:00', 'neighbour'], ['EXPORT CUSTOMS COMPLETE', '2026-03-12T21:05:30+08:00', 'neighbour'],
+      ['CUSTOMS_PROCESSING', '2026-03-10T04:12:00-05:00', 'place'], ['FIRST_MILE_DEPART', '2026-03-09T03:00:00+08:00', 'place'],
+    ]);
+    // With no place before the flight, the clock is China's.
+    expect(dated(customs, landing, ...flight).slice(1, 3)).toEqual([
+      ['MAIN_LINE_DEPART', '2026-03-12T22:40:10+08:00', 'carrier'], ['EXPORT CUSTOMS COMPLETE', '2026-03-12T21:05:30+08:00', 'carrier'],
+    ]);
+    // A row stored on the landing's clock keeps its wall clock, place, wording and code, so the scan finds it again.
+    expect(sameInstantIdentityPolicy('whatsship', { supportsScanMatching: true })).toMatchObject({ matchWallClock: true });
+  });
+
+  it('keeps a delivery under the notice of its proof', () => {
+    const result = parseWhatsShip(reply([
+      scan({ ProcessDate: '2026-03-20T08:10:00', ProcessTimezone: 'UTC+01:00', TrackNodeCode: 'DELIVERY_ATTEMPT', ProcessContent: 'Out for delivery.' }),
+      scan({ ProcessDate: '2026-03-20T11:30:20', ProcessTimezone: 'UTC+01:00', TrackNodeCode: 'DELIVERED', ProcessContent: 'Delivered.' }),
+      scan({ ProcessDate: '2026-03-20T11:30:40', ProcessTimezone: 'UTC+01:00', TrackNodeCode: 'OTHER', ProcessContent: 'POD available' }),
+    ]), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'DELIVERED', last_status_text: 'Delivered.',
+      last_update: '2026-03-20T11:30:20+01:00', delivered_at: '2026-03-20T11:30:20+01:00' });
+    expect(result.events![0]).toMatchObject({ provider_code: 'OTHER', description: 'POD available' });
+    expect(result.events![0]).not.toHaveProperty('stage');
   });
 
   it('reads the step from the wording of a partner feed that names no scan code', () => {

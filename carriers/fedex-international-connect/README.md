@@ -31,6 +31,10 @@ Recognition makes the same request.
 - The map stages each event code with the wordings recorded in [statuses.json](statuses.json).
   Code 218 is the shipper's side and names the shipper: "EXPECTED FROM" it is a label, "DEPARTED"
   it is FedEx collecting the parcel.
+- Code 204, "ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS", is customs. A parcel sent from one
+  country of the European Union to another has none to pass, so there it is transit: the number says
+  where the parcel comes from and the page where it goes. A scan outside the Union, as at the British
+  hub, keeps it customs.
 - Scans give a wall clock and no zone. FIC's own scans are on the clock of the hub that made them.
   They stay in `local_time`, and Node lookups date them on the zone of their place or leg.
   The rows from Canada Post's customs facility ("CANADA POST CORPORATION FACILITY, TORONTO-A") are in UTC:

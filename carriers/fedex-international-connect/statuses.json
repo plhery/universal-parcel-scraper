@@ -16,7 +16,7 @@
     {"code": "201", "wording": "ARRIVED AT DELIVERY DEPOT", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "202", "wording": "IN TRANSIT - HUB SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "203", "wording": "TRANSFERRED TO PARTNER CARRIER", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
-    {"code": "204", "wording": "ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "portal", "note": "Presented to the destination's customs, not yet cleared."},
+    {"code": "204", "wording": "ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "portal", "note": "Presented to the destination's customs, not yet cleared. The parser reads it as transit between two countries of the European Union."},
     {"code": "900", "wording": "HOLD AT LOCATION", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The destination post's international depot holding the parcel between its presentation to customs and customs' receipt, a minute either side, then cleared and sent on: not a hold for the recipient to collect, which FedEx's own tracker codes HA."},
     {"code": "206", "wording": "ARRIVED AT DELIVERY OFFICE", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
     {"code": "210", "wording": "RECEIVED INTERNATIONAL FREIGHT DEPOT", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},

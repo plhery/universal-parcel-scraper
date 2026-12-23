@@ -25,6 +25,10 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 // "22nd Nov 2025 15:10:00", on the clock of the place that scanned it.
 const CLOCK = /^(\d{1,2})(?:st|nd|rd|th) ([A-Za-z]{3}) (\d{4}) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
 const HANDOVER = /^RECEIVED BY PARTNER CARRIER$/i;
+// "ARRIVED IN COUNTRY / NON EU PRESENTED TO CUSTOMS": an arrival, or goods from outside the Union shown to customs.
+const ARRIVED_IN_COUNTRY = '204';
+const EUROPEAN_UNION: ReadonlySet<string> = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
+  'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']);
 // Canada Post's customs facility, where FIC presents the parcel to Canadian customs: "CANADA POST CORPORATION
 // FACILITY, TORONTO-A". Its rows come in UTC. Providers listed them before Toronto's clock reached them, and they
 // match Canada Post's own scans of the parcel only in UTC.
@@ -77,6 +81,20 @@ function partnerClocks(events: CarrierEvent[], destination: string | null): Carr
     const time = firstOccurrence(DateTime.fromISO(event.local_time!, { zone })).toISO({ suppressMilliseconds: true });
     return time ? { ...event, time, time_zone: zone, time_zone_basis: 'destination' } : event;
   });
+}
+
+/**
+ * A parcel sent from one country of the European Union to another passes no customs, so code 204 is its arrival. A scan
+ * outside the Union, as at FIC's British hub, "BASILDON, GB", brings customs back.
+ */
+function arrivalsInsideUnion(events: CarrierEvent[], origin: string, destination: string | null): CarrierEvent[] {
+  if (!destination || ![origin, destination].every((country) => EUROPEAN_UNION.has(country))) return events;
+  const abroad = events.some((event) => {
+    const country = /, ([A-Z]{2})$/.exec(event.location ?? '')?.[1];
+    return country && !EUROPEAN_UNION.has(country);
+  });
+  return abroad ? events : events.map((event) => event.provider_code === ARRIVED_IN_COUNTRY && event.stage === 'customs'
+    ? { ...event, stage: 'in_transit' } : event);
 }
 
 /** The label and value pairs of the parcel's details table. */
@@ -163,7 +181,8 @@ export function parseFic(html: string, raw: string): CarrierResult {
   });
   if (!parsed.length) throw new NoHistoryError(PROVIDER);
   const country = countryCode(clean(fields.get('Destination')?.text() ?? '', 60));
-  const events = partnerClocks(parsed, country);
+  // The number's two letters are the country the shipper sends from.
+  const events = partnerClocks(arrivalsInsideUnion(parsed, fic.slice(7, 9), country), country);
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const service = clean(fields.get('Service')?.text() ?? '', 80);

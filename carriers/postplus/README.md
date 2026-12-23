@@ -41,11 +41,12 @@ lookup that fails to reach the tracker or hangs gets one more try.
   which stays a wall clock.
 - The place of the event that puts the parcel in a locker or shop is its `pickup_point`, while it
   waits there and once it is collected.
-- `PPLUS` is PostPlus's own hub, which the page names only as a sorting hub, so it gives no place. A
-  country code is named in English and the page's airports by their cities.
-- The reply names the delivery carrier and its number. The number is kept when it is not the one
-  asked; the carrier is named only when the catalog knows it by its name or link and its own rule
-  claims the whole number.
+- `PPLUS` is PostPlus's own hub, which the page names only as a sorting hub, so it gives no place. Nor
+  does a pickup point's number alone. A country code is named in English and the page's airports by
+  their cities.
+- The reply names the delivery carrier and its number. The carrier is named only when the catalog
+  knows it by its name or link. The number is kept when it is not the one asked, and then the
+  carrier's own rule must claim the whole number too.
 - The page's translate link asks again with `lang`, which adds a machine translation. The adapter
   keeps the carrier's own wording.
 - The sender's number is read only to find the parcel.

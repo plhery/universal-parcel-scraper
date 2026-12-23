@@ -30,7 +30,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   // The morning of the round, hours before the delivery.
   ['it’s happening, your parcel will be delivered today. get ready!', 'out_for_delivery'],
   ['your parcel’s left the transfer country and is back on the move.', 'in_transit'],
-  ['your parcel’s on its way to you, almost there!', 'out_for_delivery'],
+  // Towards the delivery depot, the afternoon before the round.
+  ['your parcel’s on its way to you, almost there!', 'in_transit'],
   ['parcel received by uniuni', 'in_transit'],
   ['your parcel has been assigned to a delivery driver', 'in_transit'],
   // UniUni's driver on the round, between the driver's assignment and the delivery.
@@ -66,6 +67,21 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['received in destination office. sorting center', 'in_transit'],
   ['received in destination office. received by last mile provider', 'in_transit'],
   ['delivery office. received at branch', 'in_transit'],
+  // The same line's other rows, with the stages MailAmericas's map gives its milestones and steps: the airline's
+  // hand-over is an arrival, the way back an exception until the sender has the parcel.
+  ['order created. label generated', 'registered'],
+  ['arrived to destination country. delivered by airline', 'in_transit'],
+  ['wi – intermediate warehouse. container reception', 'in_transit'],
+  ['received in destination office. deliver to distributor', 'in_transit'],
+  ['received in destination office. route rectification', 'in_transit'],
+  ['delivery office. container entry to branch', 'in_transit'],
+  ['delivery office. package checked', 'in_transit'],
+  ['delivery office. in distribution with postman', 'out_for_delivery'],
+  ['delivery office. wrong delivery address', 'failed_attempt'],
+  ['last mile return. dropped off at branch', 'failed_attempt'],
+  ['delivery office. returned for failed delivery', 'exception'],
+  ['return-destruction. received at return warehouse', 'exception'],
+  ['return-destruction. package ready for destroy', 'exception'],
 ]);
 
 // The page writes its apostrophes curly; a straight one reads the same.

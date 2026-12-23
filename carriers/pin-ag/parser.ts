@@ -58,24 +58,24 @@ export function parsePinAgMissing(status: number, text: string): never {
   throw new IndeterminateError(PROVIDER, `PIN AG answered HTTP ${status}`);
 }
 
-/** An address a status gives: its name, and its street and house number above the postcode and town. */
-function addressOf(row: Record<string, unknown>, key: 'deliveryAddress' | 'depotAddress'): { name: string; lines: string } {
+/** An address a status gives: its name, from the fields `names` lists, and its street and house number above the postcode and town. */
+function addressOf(row: Record<string, unknown>, key: 'deliveryAddress' | 'depotAddress', names: readonly string[]): { name: string; lines: string } {
   const address = row[key];
   if (address === null || address === undefined) return { name: '', lines: '' };
   if (!isRecord(address)) throw new SchemaError(PROVIDER, `PIN AG returned an invalid ${key}`);
-  const street = [field(address, 'street', 120), field(address, 'houseNumber', 20)].filter(Boolean).join(' ');
-  const town = [field(address, 'postCode', 20), field(address, 'city', 120)].filter(Boolean).join(' ');
-  return { name: field(address, 'name', 120), lines: [street, town].filter(Boolean).join('\n') };
+  const street = [field(address, 'street', 120), field(address, 'houseNo', 20)].filter(Boolean).join(' ');
+  const town = [field(address, 'zip', 20), field(address, 'city', 120)].filter(Boolean).join(' ');
+  return { name: names.map((key) => field(address, key, 120)).filter(Boolean).join(' '), lines: [street, town].filter(Boolean).join('\n') };
 }
 
 function recipientOf(row: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const { name, lines } = addressOf(row, 'deliveryAddress');
+  const { name, lines } = addressOf(row, 'deliveryAddress', ['firstName', 'lastName']);
   return { ...(name ? { receiver_name: name } : {}), ...(lines ? { receiver_address: lines } : {}) };
 }
 
 /** The depot an item waits at for collection. */
 function depotOf(row: Record<string, unknown>): Pick<CarrierResult, 'pickup_point'> {
-  const { name, lines } = addressOf(row, 'depotAddress');
+  const { name, lines } = addressOf(row, 'depotAddress', ['depotName']);
   const depot = [name, lines].filter(Boolean).join('\n');
   return depot ? { pickup_point: depot } : {};
 }

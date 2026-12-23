@@ -104,6 +104,19 @@ describe('DAI Post HTTP adapter', () => {
     expect(clocks.at(-1)).toEqual(['CI02', 'local 2026-03-02T12:06:47']);
   });
 
+  it('reads the transfer in Dallas, which the page puts in AF, as the United States on a local clock', () => {
+    const result = parseDaiPost(rewrite('in-transit', ([entry]) => {
+      const events = entry!.trackingevent as Record<string, string>[];
+      const at = events.findIndex(event => event.code === 'OU02');
+      Object.assign(events[at]!, { city: 'Dallas,', country: 'AF' });
+      Object.assign(events[at + 1]!, { city: 'Kabul', country: 'AF' });
+    }), RSC, TRANSIT);
+    const [left, arrived] = result.events!.slice(7, 9);
+    expect(left).toMatchObject({ provider_code: 'OU02', local_time: '2026-03-04T08:51:00', location: 'Dallas, US' });
+    expect(left).not.toHaveProperty('time');
+    expect(arrived).toMatchObject({ provider_code: 'DA08', time: '2026-03-04T08:51:00+04:30', location: 'Kabul, AF' });
+  });
+
   it('reads one estimated day, swaps a reversed window and drops the estimate the page replaces or delivery settles', () => {
     const window = (estimate: string, eddstatus = '$undefined', name = 'in-transit', number = TRANSIT) =>
       parseDaiPost(rewrite(name, ([entry]) => Object.assign(entry!, { estimatedDeliveryDate: estimate, eddstatus })), RSC, number);

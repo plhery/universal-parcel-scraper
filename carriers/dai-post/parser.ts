@@ -158,8 +158,12 @@ function projectScan(row: unknown): Scan {
   const local = DateTime.fromISO(wall, { zone: 'UTC' });
   if (!local.isValid) throw new SchemaError(PROVIDER, 'DAI Post returned an invalid scan clock');
   // An unplaced scan has the country "- ".
-  const country = /^[A-Z]{2}$/.test(field(row, 'country', 8)) ? field(row, 'country', 8) : '';
-  const city = field(row, 'city', 120);
+  const named = /^[A-Z]{2}$/.test(field(row, 'country', 8)) ? field(row, 'country', 8) : '';
+  const town = field(row, 'city', 120);
+  // The transfer in Dallas comes as the town "Dallas," in the country "AF".
+  const dallas = named === 'AF' && /^dallas,?$/i.test(town);
+  const country = dallas ? 'US' : named;
+  const city = dallas ? 'Dallas' : town;
   const location = [city && city.toUpperCase() !== country ? city : '', country].filter(Boolean).join(', ');
   // The tracker shows every clock as the scan's local time.
   const zone = daiPostScanZone(code, country, city);

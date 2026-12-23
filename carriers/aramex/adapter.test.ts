@@ -25,7 +25,15 @@ describe('Aramex direct tracking', () => {
   it('takes the status from the newest scan past contact and payment notes', () => {
     const row = (text: string) => `<tr><th class="track-check"></th><td><div class="date-time"><span class="date">03 Jan 26</span><span class="time">15:00</span></div></td><td><div class="addr"><span class="city">Example City</span><span class="country">Example Country</span></div></td><td class="activity">${text}</td></tr>`;
     const withNote = (text: string) => html.replace('</th></tr>\n', `</th></tr>\n${row(text)}`);
-    expect(parseAramex(withNote('Shipment charges paid'), NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment charges paid' });
+    const noted = parseAramex(withNote('Shipment charges paid'), NUMBER);
+    expect(noted).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'The shipment has been delivered',
+      last_update: null, last_update_local: '2026-01-03T14:00:00' });
+    expect(noted.events?.[0]).toMatchObject({ description: 'Shipment charges paid', local_time: '2026-01-03T15:00:00' });
+    // With notes alone, the newest one speaks and names no step.
+    const alone = parseAramex(withNote('Customer ID received').replaceAll('The shipment has been delivered', 'Shipment charges paid')
+      .replace(/<td class="activity">(?!Customer|Shipment charges)[^<]*/g, '<td class="activity">Shipment charges paid'), NUMBER);
+    expect(alone).toMatchObject({ status: 'unknown', last_status_text: 'Customer ID received' });
+    expect(alone).not.toHaveProperty('current_stage');
     expect(parseAramex(withNote('Shipment Confiscated by Customs Authorities'), NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     const later = parseAramex(withNote("Shipment is on its way to the final destination's sorting facility and will be updated once ready for collection/delivery"), NUMBER);
     expect(later).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });

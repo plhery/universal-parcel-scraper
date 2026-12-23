@@ -44,7 +44,8 @@ Recognition uses the same lookup.
 - Scans stay in the page's order, newest first. Instants and local times cannot be sorted
   together, so only scans sharing one clock are reordered, the further milestone first: the
   page can list an out-for-delivery scan above the delivery at the same minute.
-- The location is the scan's town and country code, as the page shows them.
+- The location is the scan's town and country code, as the page shows them. The page puts a
+  transfer in Dallas in `AF`, which reads as the United States.
 - The estimate is one day or a window, swapped when reversed. It is dropped when the page
   replaces it with "Please contact customer service" (`eddstatus`), and once the parcel is
   delivered or waits for collection.

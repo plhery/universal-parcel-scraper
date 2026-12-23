@@ -11,8 +11,9 @@ const CATEGORIES: Readonly<Record<string, Stage>> = {
   '4': 'ready_for_pickup',
   '5': 'delivered',
   '6': 'exception',
-  // At the postmen's department the row names, in its town, passing the parcel on to the addressee.
-  '8': 'in_transit',
+  // "Handed over for delivery" (הועבר לשליחות): the postmen's department the row names passing the parcel on to the
+  // addressee, hours before the delivery.
+  '8': 'out_for_delivery',
   // The business line's couriers, their centre before the step: the pickup (איסוף), then the sorting (מיון).
   '14': 'accepted',
   '15': 'in_transit',

@@ -83,6 +83,14 @@ describe('Israel Post guest tracking', () => {
     expect(parseIsraelPost(data, NUMBER)).toMatchObject({ current_stage: 'registered', current_stage_source: 'carrier_map' });
   });
 
+  it('reads the postmen passing the parcel on to the addressee as its round, and the same words in sorting as transit', () => {
+    const data = payload();
+    data.Maslul[0] = { CategoryCode: 8, StatusDate: '14/03/2026', Status: 'מחלקת דוורים לדוגמה, עיר לדוגמה - בתהליך העברה לנמען' };
+    expect(parseIsraelPost(data, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+    data.Maslul[0].CategoryCode = 3;
+    expect(parseIsraelPost(data, NUMBER)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('keeps an intended return nonterminal', () => {
     const data = payload();
     data.Maslul[0] = { CategoryCode: 6, StatusDate: '14/03/2026', Status: 'לא נדרש בידי הנמען ויוחזר לשולח' };

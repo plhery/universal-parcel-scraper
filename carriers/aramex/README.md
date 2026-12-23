@@ -37,8 +37,8 @@ The parser reads the history rows and the shipment type. It
 reads the weight in kilograms, to the gram, only when the shipment has a single item.
 From the progress rail it takes a single destination: its country, kept by name when it
 has no known code, and its town as the recipient's address. Contact notes, payments, checks, network notices and the customs
-declaration's reference ("Shipment update: Code 1 | MRN: …") stage nothing, so the status
-comes from the newest other row. A row whose city reads "Aramex Update" keeps its country alone.
+declaration's reference ("Shipment update: Code 1 | MRN: …") stage nothing, so the status,
+its text and its time come from the newest other row. A row whose city reads "Aramex Update" keeps its country alone.
 A row that says another carrier forwarded the shipment names that carrier and its number, which
 become the delivery carrier once the catalog knows the name.
 A shipment record Aramex has created before it has the parcel comes without a history table,

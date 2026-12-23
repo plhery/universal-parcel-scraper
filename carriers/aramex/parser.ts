@@ -83,10 +83,11 @@ export function parseAramex(html: string, number: string): CarrierResult {
     events.push({ description, ...(location ? { location } : {}), ...(local ? { local_time: local, ...officeClock(local, location) } : clockText ? { provider_time_text: clockText } : {}), ...(mapped ? { stage: mapped.stage } : {}) });
   });
   if (!events.length) throw new IndeterminateError('Aramex', 'Aramex returned no shipment history');
-  const latest = events[0]!;
   // Contact notes, payments and checks stage nothing; the newest other scan
-  // gives the status.
-  const mapped = currentStatus(events.find((event) => !isAramexNote(event.description ?? ''))?.description ?? '');
+  // gives the status, its words and its time.
+  const lead = events.find((event) => !isAramexNote(event.description ?? ''));
+  const latest = lead ?? events[0]!;
+  const mapped = currentStatus(lead?.description ?? '');
   const service = detail($, 'Shipment Type');
   // The weight covers the whole shipment, so it is read only for a single item.
   const weight = detail($, 'Number of Items') === '1' ? weightKg(detail($, 'Weight')) : null;

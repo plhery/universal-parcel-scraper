@@ -12,19 +12,21 @@
       "deliveredTo": null,
       "shipmentUserCarrier": "0000000",
       "deliveryAddress": {
-        "name": "PRIVATE NAME",
+        "firstName": "PRIVATE",
+        "lastName": "NAME",
         "street": "PRIVATE STREET",
-        "houseNumber": "0",
-        "postCode": "00000",
+        "houseNo": "0",
+        "zip": "00000",
         "city": "PRIVATE CITY"
       },
       "carrierDestinationCode": "0000-00-00-00-00-0",
       "productTypeCode": "PO",
       "customerNumber": "PRIVATE CUSTOMER",
       "depotAddress": {
-        "name": "PRIVATE DEPOT",
+        "depotName": "PRIVATE DEPOT",
         "street": "PRIVATE STREET",
-        "postCode": "00000",
+        "houseNo": "0",
+        "zip": "00000",
         "city": "PRIVATE CITY"
       }
     },
@@ -39,19 +41,21 @@
       "deliveredTo": null,
       "shipmentUserCarrier": "0000000",
       "deliveryAddress": {
-        "name": "PRIVATE NAME",
+        "firstName": "PRIVATE",
+        "lastName": "NAME",
         "street": "PRIVATE STREET",
-        "houseNumber": "0",
-        "postCode": "00000",
+        "houseNo": "0",
+        "zip": "00000",
         "city": "PRIVATE CITY"
       },
       "carrierDestinationCode": "0000-00-00-00-00-0",
       "productTypeCode": "PO",
       "customerNumber": "PRIVATE CUSTOMER",
       "depotAddress": {
-        "name": "PRIVATE DEPOT",
+        "depotName": "PRIVATE DEPOT",
         "street": "PRIVATE STREET",
-        "postCode": "00000",
+        "houseNo": "0",
+        "zip": "00000",
         "city": "PRIVATE CITY"
       }
     }

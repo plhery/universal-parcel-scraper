@@ -69,8 +69,8 @@ function readClock(value: unknown): { at: Pick<CarrierEvent, 'time' | 'local_tim
 /** An event's place: a country by its English name, an airport the page names, or the code as it comes. */
 function placeOf(value: unknown): string | undefined {
   const raw = text(value, 120);
-  // PostPlus's own hub, which the page names only as a sorting hub.
-  if (!raw || raw.toUpperCase() === 'PPLUS') return undefined;
+  // PostPlus's own hub, which the page names only as a sorting hub, and a pickup point given by its number alone.
+  if (!raw || raw.toUpperCase() === 'PPLUS' || /^\d+$/.test(raw)) return undefined;
   const region = /^([A-Z]{2})_?$/.exec(raw)?.[1];
   const country = region ? countryCode(region) : null;
   if (country) return REGIONS.of(country) ?? country;
@@ -89,15 +89,17 @@ function pickupPoint(moving: readonly CarrierEvent[]): string | undefined {
 
 /**
  * The carrier PostPlus hands the parcel to and that carrier's number, when it is not the number asked.
- * The carrier is named only when the reply's name or https link is one catalog carrier's and that
- * carrier's own rule claims the whole number; the number stays without a carrier otherwise.
+ * The carrier is named only when the reply's name or https link is one catalog carrier's. With another
+ * number, that carrier's own rule must claim the whole number, which stays without a carrier otherwise.
  */
 function handoff(parcel: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const reference = squeeze(text(parcel.carrierParcelNr, 64));
-  if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === number) return {};
+  if (!/^[A-Z0-9]{4,40}$/.test(reference)) return {};
   const link = text(parcel.carrierUrl, 500);
-  const partner = carrierIdFromPartner(text(parcel.carrier, 80), link.startsWith('https://') ? link : '');
-  const match = partner && partner !== 'postplus' ? detectCarrierMatch(reference) : undefined;
+  const named = carrierIdFromPartner(text(parcel.carrier, 80), link.startsWith('https://') ? link : '');
+  const partner = named === 'postplus' ? undefined : named;
+  if (reference === number) return partner ? { delivery_carrier: partner } : {};
+  const match = partner ? detectCarrierMatch(reference) : undefined;
   return match?.confidence === 'high' && match.carrier === partner
     ? { delivery_carrier: partner, delivery_tracking_number: reference } : { delivery_tracking_number: reference };
 }

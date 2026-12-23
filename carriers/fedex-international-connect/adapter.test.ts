@@ -219,6 +219,20 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(ficStage('299', 'ROUTED TO DESTINATION')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
+  it('reads the arrival in the country as customs, and as transit inside the European Union', () => {
+    const arrival = (origin: string, destination: string, hub: string) => {
+      const number = `ZZZ0000${origin}00000000025`;
+      const value = page('in-transit').replaceAll(TRANSIT, number).replaceAll('SOUTH KOREA', destination).replace(/NEWARK|SADDLE BROOK, US/g, hub);
+      return parseFic(value, number);
+    };
+    expect(arrival('NL', 'GERMANY', 'VENLO, NL')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(arrival('NL', 'GERMANY', 'VENLO, NL').events![0]).toMatchObject({ provider_code: '204', stage: 'in_transit', stage_source: 'carrier_map' });
+    // From or to a country outside the Union, or by the British hub, the goods come before customs.
+    for (const [origin, destination, hub] of [['US', 'GERMANY', 'NEWARK'], ['NL', 'UNITED KINGDOM', 'VENLO, NL'], ['NL', 'GERMANY', 'BASILDON, GB']] as const) {
+      expect(arrival(origin, destination, hub).events![0], `${origin} ${destination} ${hub}`).toMatchObject({ provider_code: '204', stage: 'customs' });
+    }
+  });
+
   it('reads the parcel the tracker finds by its partner post’s number, only when that is the parcel’s tracking number', async () => {
     const PARTNER = 'OJ000000014GB';
     const value = page('delivered').replace(`Shipment Details &nbsp;# ${DELIVERED}`, `Shipment Details &nbsp;# ${PARTNER}`);

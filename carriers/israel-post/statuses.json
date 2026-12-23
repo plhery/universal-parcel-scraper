@@ -94,11 +94,11 @@
     {
       "code": "8",
       "wording": "… - בתהליך העברה לנמען",
-      "stage": "in_transit",
+      "stage": "out_for_delivery",
       "language": "he",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
-      "note": "At the postmen's department the row names, in its town: the parcel is being passed on to the addressee, before its delivery."
+      "note": "Category \"handed over for delivery\" (הועבר לשליחות), at the postmen's department the row names, in its town: the parcel is being passed on to the addressee, hours before its delivery."
     },
     {
       "code": "9",

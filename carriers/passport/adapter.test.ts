@@ -9,7 +9,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, PassportTracker, passportTrackingUrl } from './adapter.js';
 import { normalizePassportNumber, parsePassport } from './parser.js';
-import { passportScanStage, statusMap } from './status.js';
+import { passportScanStage, passportStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = 'PG10000000001GB';
@@ -66,7 +66,7 @@ describe('Passport tracking page', () => {
 
   it('dates the scans after the order across a new year, skips the rows the page estimates and reads the window', () => {
     const result = parsePassport(transit, TRANSIT, Date.parse('2026-01-06T12:00:00Z'));
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_update: '2026-01-06T05:55:00Z', expected_delivery_from: '2026-01-07', expected_delivery: '2026-01-09',
       delivery_tracking_number: '00300000000000000017', destination_country: 'AU', receiver_address: 'Example City, QLD' });
     // Parcel Right is DAI Post's Australian brand; Passport converts its clocks to UTC.
@@ -210,7 +210,7 @@ describe('Passport HTTP adapter', () => {
 
   it('reads a page the tracker answers itself, and the unknown-number notice', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page(transit)).mockResolvedValueOnce(page(absent));
-    await expect(carrier(fetcher).track({ number: TRANSIT })).resolves.toMatchObject({ current_stage: 'out_for_delivery' });
+    await expect(carrier(fetcher).track({ number: TRANSIT })).resolves.toMatchObject({ current_stage: 'in_transit' });
     await expect(carrier(fetcher).track({ number: ABSENT })).rejects.toMatchObject({ kind: 'not_found' });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
@@ -247,7 +247,7 @@ describe('Passport HTTP adapter', () => {
 
   it('sends a read that failed to reach Passport once more, bounds the page and ends a hanging read', async () => {
     const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(page(transit));
-    await expect(carrier(flaky).track({ number: TRANSIT }, { budgetMs: 5000 })).resolves.toMatchObject({ current_stage: 'out_for_delivery' });
+    await expect(carrier(flaky).track({ number: TRANSIT }, { budgetMs: 5000 })).resolves.toMatchObject({ current_stage: 'in_transit' });
     expect(flaky).toHaveBeenCalledTimes(2);
     const large = vi.fn<typeof fetch>().mockImplementation(async () => new Response(new Uint8Array(600_000)));
     await expect(carrier(large).track({ number: TRANSIT })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'response_too_large' });
@@ -266,7 +266,7 @@ describe('Passport HTTP adapter', () => {
   it('routes a shipment filed under Passport to the adapter', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => page(transit));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: TRANSIT, carrier: 'passport' }, { budgetMs: 3000 });
-    expect(answer).toMatchObject({ carrier: 'passport', source: 'passport', result: { current_stage: 'out_for_delivery' } });
+    expect(answer).toMatchObject({ carrier: 'passport', source: 'passport', result: { current_stage: 'in_transit' } });
   });
 });
 
@@ -276,8 +276,11 @@ describe('Passport status vocabulary', () => {
       expect(passportScanStage(entry.wording), entry.wording).toBe(entry.stage);
       expect(statusMap.stage(null, entry.wording.toLowerCase())).toBe(entry.stage);
     }
-    expect(passportScanStage('Your parcel\'s on its way to you, almost there!')).toBe('out_for_delivery');
+    expect(passportScanStage('Your parcel\'s on its way to you, almost there!')).toBe('in_transit');
     expect(passportScanStage('It\'s happening, your parcel will be delivered today. get ready!')).toBe('out_for_delivery');
+    // The airline's hand-over is an arrival, not the delivery to the recipient.
+    expect(passportStage('Arrived to destination country. delivered by airline')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(passportStage('Delivery office. in distribution with postman')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'passport', description: 'Shipped from origin processing center' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'passport', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'passport', description: 'Out for delivery' })).toEqual({ kind: 'unknown' });

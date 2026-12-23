@@ -7,11 +7,12 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, trackingLanguageStage, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { movesNothing } from '../../core/result/unstaged.js';
 import { calendarDay, countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
-import { whatsShipStatus } from './status.js';
+import { statusMap, whatsShipStatus } from './status.js';
 
 export const PROVIDER = 'WhatsShip';
 const CHINA = 'Asia/Shanghai';
@@ -111,10 +112,25 @@ function landedAt({ event }: Scan): number | null {
 }
 
 /**
+ * A node of the airport the parcel left, dated on the clock it was made on: that of the last place before it outside the
+ * landing's country, else China's. On its wall clock alone it would take the landing's clock from customs that began there
+ * ahead of the take-off. A node that names its place is dated there. Scans newest first.
+ */
+function leavingClock(scans: Scan[], at: number, landing: number): Scan {
+  const scan = scans[at]!;
+  if (locatePlace(scan.event.location)) return scan;
+  const reached = locatePlace(scans[landing]!.event.location)?.country;
+  const zone = scans.slice(at).map(({ event }) => locatePlace(event.location))
+    .map((place) => (place && place.country !== reached ? placeTimeZone(place) : null)).find(Boolean);
+  const time = isoTime(scan.event.local_time!, zone ?? CHINA);
+  return time ? { ...scan, event: { ...scan.event, time: time.iso, time_zone: zone ?? CHINA, time_zone_basis: zone ? 'neighbour' : 'carrier' } } : scan;
+}
+
+/**
  * On wall clocks alone, a landing in the United States comes before the export clearance and the take-off in Asia, whose
  * digits are most of a day ahead. The nodes of the airport the parcel left go before the oldest landing's node that was
- * made after them on its place's clock; the clock of the place they were made at then reaches those that name none. A
- * later flight, or a take-off after customs began ahead of the landing, stays where its digits put it. Scans newest first.
+ * made after them on its place's clock, dated on their own clock (`leavingClock`). A later flight, or a take-off after
+ * customs began ahead of the landing, stays where its digits put it. Scans newest first.
  */
 function flightBeforeLanding(scans: Scan[]): Scan[] {
   const landings = scans.map(landedAt);
@@ -126,7 +142,7 @@ function flightBeforeLanding(scans: Scan[]): Scan[] {
     const landing = left === undefined ? undefined
       : landings.flatMap((landed, other) => (other > at && landed !== null && landed > left ? [other] : [])).at(-1);
     if (landing === undefined) rest.push([scan, at]);
-    else before.set(landing, [...before.get(landing) ?? [], scan]);
+    else before.set(landing, [...before.get(landing) ?? [], leavingClock(scans, at, landing)]);
   });
   return rest.flatMap(([scan, at]) => [scan, ...before.get(at) ?? []]);
 }
@@ -218,7 +234,8 @@ export function parseWhatsShip(payload: unknown, rawNumber: string): CarrierResu
     seen.add(key);
     return true;
   });
-  const latest = events[0]!;
+  // A notice that moves nothing, such as the proof listed seconds after its delivery, leaves the headline to the scan before it.
+  const latest = events.find((event) => !movesNothing(event, statusMap)) ?? events[0]!;
   // Neither the envelope's TimeStamp nor an older delivery advances the latest scan.
   const stage = latest.stage as Stage | undefined;
   const current = stage ? { stage, status: languageStageStatus(stage), source: latest.stage_source } : undefined;

@@ -45,6 +45,14 @@ describe('PostPlus', () => {
     expect(handed('Post', 'Z1234567890', 'http://example.test/')).not.toHaveProperty('delivery_carrier');
   });
 
+  it('names the delivery carrier alone when it tracks the parcel under the number asked', () => {
+    const handed = (carrier: string) => parsePostPlusReply(withParcel({ carrier, carrierParcelNr: asked }), asked);
+    // Pakettipiste has no rule of its own that could claim a number.
+    expect(handed('Pakettipiste')).toMatchObject({ delivery_carrier: 'pakettipiste' });
+    expect(handed('Pakettipiste')).not.toHaveProperty('delivery_tracking_number');
+    for (const carrier of ['Post', 'PostPlus']) expect(handed(carrier), carrier).not.toHaveProperty('delivery_carrier');
+  });
+
   it('keeps an offset-less time as a wall clock, names places as the page does, and leaves notices out of the stage', () => {
     const result = parsePostPlusReply(withParcel({ events: [
       scan('OFFICE_OF_EXCHANGE_DEPARTED', 'Terminal', '2026-05-02T08:00:00+02:00', 'Departed from office of exchange', 'PPLUS'),
@@ -95,6 +103,9 @@ describe('PostPlus', () => {
     expect(point(waiting, scan('IN_LOCAL_TRANSIT', 'Transit', '2026-05-10T11:16:24+01:00', 'Picked up at locker by courier', 'Example Depot'))).toBeUndefined();
     // A country or a code names no point.
     for (const place of ['DK', '5412', 'AMS']) expect(point({ ...waiting, eventLocation: place }), place).toBeUndefined();
+    // Nor is a point's number alone a place.
+    const numbered = parsePostPlusReply(withParcel({ events: [{ ...waiting, eventLocation: '0042' }] }), asked);
+    expect(numbered.events![0]).not.toHaveProperty('location');
   });
 
   it('reads the movements after a return as the trip back to the sender', () => {
