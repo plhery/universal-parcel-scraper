@@ -32,7 +32,10 @@ const checked = (render: (url: string) => string = url => tracking(numberOf(url)
   const fetcher = vi.fn<typeof fetch>(async (url, init) => {
     if (!String(url).startsWith('http://browser.test/')) return page(CHECK, { status: 403 });
     const { url: address } = JSON.parse(String(init!.body)) as { url: string };
-    return Response.json({ tier: 3, statusCode: 200, url: address, html: render(address) });
+    // The helper's one reply: the page it requested with its referrer, bound to the reference.
+    return Response.json({ tier: 3, statusCode: 200, url: address, html: '', capturedResponses: [{ url: address, status: 200,
+      headers: { 'content-type': 'text/html' }, body: render(address), truncated: false, base64Encoded: false, error: null,
+      trackingNumberSubmitted: numberOf(address) }] });
   });
   return { fetcher, trawl: new TrawlClient('http://browser.test', fetcher) };
 };
@@ -58,7 +61,9 @@ describe('Interparcel UK adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe(`https://uk.interparcel.com/tracking/${TO_FRANCE}`);
-    expect(init).toMatchObject({ method: 'GET', redirect: 'manual', headers: { 'User-Agent': 'SyntheticHost/1.0' } });
+    expect(init).toMatchObject({ method: 'GET', redirect: 'manual', headers: {
+      Referer: `https://uk.interparcel.com/tracking/${TO_FRANCE}`, 'User-Agent': 'SyntheticHost/1.0',
+    } });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2025-11-13T11:47:00', expected_delivery: null,
       service_name: 'FedEx International Connect Plus® Drop Off', destination_country: 'FR', signed_by: 'A. Sample' });
@@ -94,7 +99,8 @@ describe('Interparcel UK adapter', () => {
     const { fetcher, trawl } = checked();
     const result = await carrier(fetcher, trawl).track({ number: TO_GUERNSEY });
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([interparcelUkUrl(TO_GUERNSEY), 'http://browser.test/scrape']);
-    expect(JSON.parse(String(fetcher.mock.calls[1]![1]!.body))).toMatchObject({ url: interparcelUkUrl(TO_GUERNSEY), skipHttp: true, maxTier: 3 });
+    expect(JSON.parse(String(fetcher.mock.calls[1]![1]!.body))).toMatchObject({ url: interparcelUkUrl(TO_GUERNSEY), skipHttp: true, maxTier: 3,
+      captureResponses: [interparcelUkUrl(TO_GUERNSEY)] });
     // The page names no service for this booking, and its summary leaves the booking out.
     expect(result).not.toHaveProperty('service_name');
     expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', last_update_local: '2021-12-19T10:44:00', destination_country: 'GG' });
@@ -109,6 +115,28 @@ describe('Interparcel UK adapter', () => {
       ['2021-12-15T15:04:00', 'B', 'Collection attempted - customer not available', 'registered', 'carrier_map'],
       ['2021-12-07T16:27:00', null, 'Shipment has been booked', 'registered', 'carrier_map'],
     ]);
+  });
+
+  it('requires a readable browser reply bound to the reference, and keeps its refusals', async () => {
+    const capture = (status = 200, body: string | null = fixture(TO_GUERNSEY)) => ({ url: interparcelUkUrl(TO_GUERNSEY), status,
+      headers: { 'content-type': 'text/html' }, body, trackingNumberSubmitted: TO_GUERNSEY, truncated: false, base64Encoded: false, error: null as string | null });
+    const check = (rows: unknown[], statusCode = 200) => {
+      const fetcher = vi.fn<typeof fetch>(async url => String(url).startsWith('http://browser.test/')
+        ? Response.json({ tier: 3, statusCode, html: '', capturedResponses: rows }) : page(CHECK, { status: 403 }));
+      return carrier(fetcher, new TrawlClient('http://browser.test', fetcher)).track({ number: TO_GUERNSEY });
+    };
+    // No reply is a check the page did not pass, never a changed page.
+    await expect(check([])).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(check([], 429)).rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(check([{ ...capture(), trackingNumberSubmitted: undefined }])).rejects.toMatchObject({ kind: 'challenge' });
+    for (const [status, kind] of [[403, 'challenge'], [429, 'rate_limited']] as const) {
+      await expect(check([capture(status, null)])).rejects.toMatchObject({ kind });
+    }
+    await expect(check([{ ...capture(200, null), error: 'challenge' }])).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(check([{ ...capture(), trackingNumberSubmitted: TO_FRANCE }])).rejects.toMatchObject({ kind: 'schema' });
+    for (const row of [{ ...capture(0, null), error: 'deadline' }, { ...capture(), truncated: true }, { ...capture(), base64Encoded: true }]) {
+      await expect(check([row])).rejects.toMatchObject({ kind: 'transport' });
+    }
   });
 
   it('dates each detailed row by its weekday, across the turn of a year', () => {
