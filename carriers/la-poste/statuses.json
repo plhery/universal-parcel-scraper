@@ -210,6 +210,15 @@
       "note": "PB1 under DISIRST for La Poste's own reasons, after the sort into the round: a delay, not an attempt at the door."
     },
     {
+      "code": "PB2",
+      "wording": "Pour assurer sa livraison dans les meilleures conditions, nous avons dû renforcer l'emballage de votre colis.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Under AARIREF: the packaging strengthened, alone or right after an incident (AARAREF/PB1). The parcel goes on."
+    },
+    {
       "code": "DO2",
       "stage": "in_transit",
       "confirmedBy": "live",

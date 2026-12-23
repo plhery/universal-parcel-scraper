@@ -1240,6 +1240,10 @@ describe('La Poste status vocabulary', () => {
     const delayed = "Votre envoi n'a pas pu être distribué ce jour en raison d'une situation indépendante de notre volonté. Il sera remis en distribution au plus tôt.";
     expect(eventStatus('DISIRST', 'PB1', delayed, true)).toBe('in_transit');
     expect(eventStage('DISIRST', 'PB1', delayed)).toBe('in_transit');
+    // A packaging La Poste strengthened, told in the words of a delivery to come.
+    const repacked = "Pour assurer sa livraison dans les meilleures conditions, nous avons dû renforcer l'emballage de votre colis.";
+    expect(eventStage('AARIREF', 'PB2', repacked)).toBe('in_transit');
+    expect(statusMap.stage('AARIREF/PB2', repacked)).toBe('in_transit');
     const released = "Les formalités d'importation de votre envoi sont terminées et il sera livré contre paiement de droits et taxes de douane.";
     expect(eventStatus('AARTAXDOU', 'DO2', released, true)).toBe('in_transit');
     expect(eventStage('AARTAXDOU', 'DO2', released)).toBe('in_transit');

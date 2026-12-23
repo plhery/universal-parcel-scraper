@@ -43,9 +43,10 @@ export const GROUP_STATUSES = new Map<string, CarrierStatus>([
  * Event codes that are unambiguous on their own; they outrank the group. `PB1`
  * is a delivery that could not happen that day: parcels word it as "ne peut
  * être livré ce jour ... sera mis en livraison au plus tôt", which reads as a
- * future delivery round, so the code decides. `DO2` is the customs release,
- * whose "il sera livré contre paiement" otherwise reads as an announcement, and
- * `RE1` the decision to send the item back. `MD1` under `DISTOU` is the morning
+ * future delivery round, so the code decides. `PB2` is a packaging La Poste
+ * strengthened, alone or right after an incident: the parcel goes on. `DO2` is
+ * the customs release, whose "il sera livré contre paiement" otherwise reads as
+ * an announcement, and `RE1` the decision to send the item back. `MD1` under `DISTOU` is the morning
  * sort into the delivery round: "nous le préparons pour le mettre en
  * livraison" is followed the same day by the delivery, a failed attempt or the
  * pickup point's scan, or repeated the next day when the round left it behind.
@@ -64,6 +65,7 @@ export const CODE_STATUSES = new Map<string, CarrierStatus>([
   ['MD1', 'out_for_delivery'],
   ['MD2', 'in_transit'],
   ['PB1', 'exception'],
+  ['PB2', 'in_transit'],
   ['DO2', 'in_transit'],
   ['RE1', 'exception'],
   ['DI1', 'delivered'],
