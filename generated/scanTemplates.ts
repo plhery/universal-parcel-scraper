@@ -1963,6 +1963,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "huaya-express": {
     wordings: {
       "clearance has been completed and it is awaiting transfer.": ["customs_cleared","en"],
+      "die sendung wurde im briefzentrum bearbeitet.": ["processed_sorting_center","de"],
       "the goods have arrived at the airport and are awaiting the arrangement of flights.": ["arrived_origin_airport","en"],
       "votre colis est arrivé sur notre agence régionale de distribution.": ["arrived_delivery_depot","fr"],
       "votre colis est pris en charge par colis privé. il va être expédié vers notre agence régionale de distribution.": ["handed_to_local_carrier","fr"],

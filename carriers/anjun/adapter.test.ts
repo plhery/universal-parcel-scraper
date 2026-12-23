@@ -668,6 +668,9 @@ describe('Anjun status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'anjun', providerCode: 'synthetic_code', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(anjunStage('DELIVERY_FAILED', 'Synthetic note')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
+    // A collection from the sender that failed leaves the parcel with them.
+    expect(statusMapAnswer({ carrier: 'anjun', providerCode: 'collect_failed', description: 'Coleta falhou: Pacote não disponível' }))
+      .toEqual({ kind: 'mapped', stage: 'registered' });
     // A misroute to a base that does not serve the address is no attempt at the door.
     expect(statusMapAnswer({ carrier: 'anjun', providerCode: 'delivery_failed', description: 'A entrega falhou: Pacote não pertence à Base' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

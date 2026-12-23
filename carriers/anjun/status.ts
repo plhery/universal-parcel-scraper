@@ -60,6 +60,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // Anjun Express's own lookup in Brazil spells its scans' codes apart. The first group came in
   // replies; the second is named by its tracking page's script. Another code falls to the wording rules.
   ['collected', 'accepted'], // "Objeto coletado": collected from the sender, the first scan of a parcel sent within Brazil.
+  ['collect_failed', 'registered'], // "Coleta falhou: …": the collection from the sender failed, so Anjun does not hold the parcel yet.
   ['transfer_in_storage', 'in_transit'],
   ['transfer_out_storage', 'in_transit'],
   ['collect_in_storage', 'in_transit'],

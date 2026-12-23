@@ -238,6 +238,32 @@ describe('SHENGAO tracking adapter', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/data, which moves nothing/) });
   });
 
+  it('shows a partner\'s words once, without the place it writes after them', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string, string]> = [
+      ['2026-03-06 19:36:19', 'Handover to airline,CN,Handover to airline', 'CN'],
+      ['2026-03-06 17:47:45', 'Export customs clearance completed,CN,Export customs clearance completed', 'CN'],
+      ['2026-03-05 17:40:30', 'Pick Up,SZX', 'SZX'],
+    ];
+    record.trackDetails = rows.map(([date, content, location], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: '', track_location: location }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: 'CN' });
+    const result = parseShengaoTrack(payload, NUMBER, READ_AT)!;
+    expect(result.last_status_text).toBe('Handover to airline');
+    expect(result.events!.map(({ description, location, stage, stage_source }) => [description, location, stage, stage_source])).toEqual([
+      ['Handover to airline', 'CN', 'in_transit', 'carrier_map'],
+      ['Export customs clearance completed', 'CN', 'in_transit', 'carrier_map'],
+      ['Pick Up', 'SZX', 'in_transit', 'carrier_map'],
+    ]);
+    // The row stored with the place is taken over, at its place alone.
+    const policy = sameInstantIdentityPolicy('shengao', { supportsScanMatching: true });
+    const shown = { stage: 'in_transit', description: 'Handover to airline', location: 'CN', providerCode: '' };
+    expect(policy?.matches?.(shown, { ...shown, description: rows[0]![1] })).toBe(true);
+    expect(policy?.matches?.({ ...shown, location: 'HK' }, { ...shown, description: rows[0]![1] })).toBe(false);
+  });
+
   it('gives JFK its city back, which the line writes without its first word', () => {
     const payload = fixture('track');
     const record = payload[0].data[0];

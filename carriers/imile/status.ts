@@ -106,6 +106,8 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['invalid number', 'failed_attempt'],
   ['uncontactable-no answer/switched off', 'failed_attempt'],
   ['<uncontactable-no answer/switched off>', 'failed_attempt'],
+  // The delivery station found the parcel damaged when it came in; the misspelling is iMile's.
+  ['damaged already when recieve', 'exception'],
   // The driver could not reach the recipient, after the round out for delivery.
   ['failed attempt to contact', 'failed_attempt'],
   ['client cannot be contacted', 'failed_attempt'],

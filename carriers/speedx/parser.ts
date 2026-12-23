@@ -244,13 +244,12 @@ export function parseSpeedx(body: string, contentType: string | null, raw: strin
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   scans.sort((left, right) => right.timestamp - left.timestamp);
   // The round's drop at a parcelshop (Delivered to PUDO) comes minutes before the shop's "Waiting for collection",
-  // which says the parcel can be collected: with the shop's scan after it, the drop is a notice on the round.
+  // which says the parcel can be collected: with the shop's scan after it, the drop is a notice on the round, a
+  // night's delay note (57409) between the round and the drop or not.
   const waiting = scans.find(({ event }) => event.provider_code === '57701');
-  scans.forEach(({ event, timestamp }, index) => {
-    if (!waiting || event.provider_code !== '57204' || timestamp > waiting.timestamp) return;
-    const before = scans.slice(index + 1).find((older) => older.event.stage && older.event.stage_source !== 'none')?.event.stage;
-    if (before) Object.assign(event, { stage: before, stage_source: 'none' });
-  });
+  for (const { event, timestamp } of scans) {
+    if (waiting && event.provider_code === '57204' && timestamp <= waiting.timestamp) Object.assign(event, { stage: 'out_for_delivery', stage_source: 'none' });
+  }
   // From the return to the shipper (57303, filed under LAST_MILE_RETURNS), the scans are the trip back: SpeedX books
   // the collection from the parcelshop under the shipper's pickup code (51005) and moves the parcel under its usual
   // codes, so a pickup, a move or a delivery among them is the return under way.

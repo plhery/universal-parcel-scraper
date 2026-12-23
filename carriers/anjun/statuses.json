@@ -83,6 +83,7 @@
     {"code": "clearance_successful", "wording": "despacho aduaneiro", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "customs_cleared"},
     {"code": "delivery_failed", "wording": "A entrega falhou: Cliente ausente", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
     {"code": "delivery_failed", "wording": "A entrega falhou: Endereço de destinário errado", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "wrong_address"},
-    {"code": "reverse_signing", "wording": "O pacote foi assinado [devolução assinada]", "language": "pt", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The tracker spells the code \"reverse_ signing\": the sender signed for the parcel sent back."}
+    {"code": "reverse_signing", "wording": "O pacote foi assinado [devolução assinada]", "language": "pt", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The tracker spells the code \"reverse_ signing\": the sender signed for the parcel sent back."},
+    {"code": "collect_failed", "wording": "Coleta falhou: Pacote não disponível", "language": "pt", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The collection from the sender failed, as the parcel was not ready: Anjun does not hold it yet, and a later collection takes it."}
   ]
 }

@@ -137,6 +137,14 @@ describe('SpeedX tracking page', () => {
     expect(both.events?.slice(0, 3).map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source]))
       .toEqual([['57701', 'ready_for_pickup', 'carrier_map'], ['57204', 'out_for_delivery', 'none'], ['57104', 'out_for_delivery', 'carrier_map']]);
     expect(both.current_stage).toBe('ready_for_pickup');
+    // A night's delay note between the round and the drop leaves the drop on the round.
+    const delayed = parse(withData((_data, events) => {
+      const last = Object.assign(events[0]!, { eventCode: '57701', category: 'LAST_MILE_DELIVERED', eventDescription: 'Waiting for collection from Parcelshop', eventSupplementalInfo: null });
+      events.splice(1, 0, { ...last, eventId: 'c0000000000000000000000000000001', eventCode: '57204', eventDescription: 'Delivered to PUDO', ts: '2026-03-19T19:56:05.000Z' },
+        { ...last, eventId: 'c0000000000000000000000000000002', eventCode: '57409', category: 'LAST_MILE_UNDELIVERED', eventDescription: 'Delay in transit', ts: '2026-03-19T19:55:00.000Z' });
+    }));
+    expect(delayed.events?.slice(0, 3).map(({ provider_code, stage }) => [provider_code, stage]))
+      .toEqual([['57701', 'ready_for_pickup'], ['57204', 'out_for_delivery'], ['57409', 'in_transit']]);
     // Without the shop's scan, the drop is the parcel ready for the recipient.
     const alone = shop(true, false);
     expect(alone.events?.[0]).toMatchObject({ provider_code: '57204', stage: 'ready_for_pickup', stage_source: 'carrier_map' });

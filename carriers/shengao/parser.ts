@@ -2,6 +2,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { hualeiBritishClock, hualeiColissimoClock, isHualeiDelivererScan } from '../gzyl/europe-rows.js';
 import { dateHualeiGofoRows, isHualeiSwiftxRow, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
+import { wordsOnce } from './identity.js';
 import { isShengaoNotice, shengaoEnglish, shengaoStage } from './status.js';
 
 export const PROVIDER = 'SHENGAO';
@@ -40,8 +41,16 @@ function placed(result: CarrierResult): CarrierResult {
   return landed < 0 ? result : { ...result, events: events.map((event, index) => (index <= landed && event.location === 'York' ? { ...event, location: 'New York, NY' } : event)) };
 }
 
-/** What SHENGAO's rows need once read: GOFO's dated on its stations' clocks, and JFK's city. */
-export const shengaoRows = (result: CarrierResult): CarrierResult => placed(dateHualeiGofoRows(result));
+/** The rows a partner words with their place, shown without it (`wordsOnce`). */
+function wordedOnce(result: CarrierResult): CarrierResult {
+  const events = (result.events ?? []).map((event) => (event.description && event.location
+    ? { ...event, description: wordsOnce(event.description, event.location) } : event));
+  const place = events[0]?.location;
+  return { ...result, events, ...(result.last_status_text && place ? { last_status_text: wordsOnce(result.last_status_text, place) } : {}) };
+}
+
+/** What SHENGAO's rows need once read: GOFO's dated on its stations' clocks, JFK's city, and a partner's words shown once. */
+export const shengaoRows = (result: CarrierResult): CarrierResult => wordedOnce(placed(dateHualeiGofoRows(result)));
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export function parseShengaoTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {
