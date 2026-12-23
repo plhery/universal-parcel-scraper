@@ -1,23 +1,26 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { claimScratch, removeAbandonedScratch, scratchFolder } from './package-scratch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Off CI the install folder is one per checkout, kept between runs: macOS's fseventsd keeps every path it has seen, and a
 // fresh install writes some 40,000 new ones each run. Each run replaces the packed scraper and lets npm keep or prune the
-// rest. The folder sits outside the checkout, so no node_modules above it can answer for a missing dependency.
+// rest. The folder sits outside the checkout, so no node_modules above it can answer for a missing dependency. It names its
+// checkout, and each run deletes the folders of checkouts that are gone.
 const reuse = !process.env.CI;
 const scratch = reuse
-  ? path.join(tmpdir(), `parcel-scraper-package-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`)
+  ? scratchFolder(tmpdir(), root)
   : mkdtempSync(path.join(tmpdir(), 'parcel-scraper-package-'));
 if (reuse) {
+  removeAbandonedScratch(tmpdir());
   mkdirSync(scratch, { recursive: true });
   for (const entry of readdirSync(scratch)) if (entry !== 'node_modules') rmSync(path.join(scratch, entry), { recursive: true, force: true });
   rmSync(path.join(scratch, 'node_modules/universal-parcel-scraper'), { recursive: true, force: true });
+  claimScratch(scratch, root);
 }
 // A dependency published a minute ago can be listed before the registry serves its tarball.
 const REGISTRY_LAG = /\bE404\b|\bETARGET\b|\bECONNRESET\b|\bETIMEDOUT\b|\bEAI_AGAIN\b/;
