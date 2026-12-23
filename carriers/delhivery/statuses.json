@@ -111,6 +111,13 @@
       "note": "The status once a return reaches the seller."
     },
     {
+      "wording": "Returned",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "note": "The last freight milestone of a shipment sent back, dated when the seller gets it. As the reply's status, the word names a flow."
+    },
+    {
       "wording": "RTO",
       "language": "en",
       "stage": "returned",

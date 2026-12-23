@@ -70,6 +70,9 @@ describe('Delhivery direct tracking', () => {
     expect(reply('3 Jan 2026, Afternoon', 'Delivered on')).toBeNull();
     expect(reply('6 Jan 2026, Evening', undefined, { status: payload().data[0].status })).toBeNull();
     expect(reply('6 Jan 2026, Evening', undefined, { currentFlow: 'Reverse' })).toBeNull();
+    // A reply without that label words the day ahead beside it.
+    expect(reply('6 Jan 2026, Evening', null as never, { deliveryDate_v1: 'Arriving by Tomorrow' })).toBe('2026-01-06');
+    for (const words of ['Returned on 6 Jan', null]) expect(reply('6 Jan 2026, Evening', null as never, { deliveryDate_v1: words })).toBeNull();
     // A day before the newest scan has passed.
     expect(reply('1 Jan 2026, Evening')).toBeNull();
     // So has a missed round's, the depot's scan of the same evening included.
@@ -418,6 +421,12 @@ describe('Delhivery direct tracking', () => {
     expect(back.events!.map(event => [event.description, event.stage])).toEqual([
       ['Delivered seller', 'returned'], ['Out for Return', 'exception'], ['Undelivered', 'exception'],
       ['Pending (Delivery unsuccessful: Closed establishment)', 'failed_attempt'], ['Pending (Delayed by a holiday)', 'in_transit']]);
+    // The rail's last milestone, dated at the status's minute, is the same return to the seller.
+    value.data[0].trackingStates.push({ label: 'Returned', date: 'Tue, 6 Jan, 6:12 PM', scans: null });
+    value.data[0].currentTrackIndex = 2;
+    value.data[0].status.instructions = 'RETURN Accepted';
+    expect(parseDelhivery(value, NUMBER).events!.slice(0, 3).map(event => [event.description, event.stage, event.provider_leg])).toEqual([
+      ['Returned (RETURN Accepted)', 'returned', 'return'], ['Out for Return', 'exception', 'return'], ['Undelivered', 'exception', undefined]]);
   });
   it('reads the reasons and the return pickup of Delhivery\'s own list', () => {
     const value = payload();

@@ -70,6 +70,14 @@ export function classifyDelhiveryScan(label: string, remark: string): Classified
   return MISSED.test(remark) ? { status: 'exception', stage: 'failed_attempt' } : classifyDelhiveryStatus(label);
 }
 
+/**
+ * A dated freight milestone's status. "Returned" is the day the seller has the shipment back; as the reply's status the same
+ * word names a flow, whose parcel can still be travelling.
+ */
+export function classifyDelhiveryMilestone(label: string): ClassifiedStatus | undefined {
+  return /^returned$/i.test(label) ? { status: 'exception', stage: 'returned' } : classifyDelhiveryStatus(label);
+}
+
 const gaps = [
   { wording: 'delivered', note: 'Delivered to the recipient, or to the seller when its scan type or the shipment\'s flow is a return: the stored scan does not keep either.' },
   { wording: 'pickup', note: 'The bare "PICKUP" status token, before the next scan: it does not say whether the courier is yet to collect the parcel or has collected it.' },
@@ -84,7 +92,7 @@ const labelOf = (wording: string) => wording.replace(/ \(.*\)$/, '');
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => {
-    const stage = classifyDelhiveryScan(labelOf(wording), / \((.*)\)$/.exec(wording)?.[1] ?? '')?.stage;
+    const stage = (classifyDelhiveryScan(labelOf(wording), / \((.*)\)$/.exec(wording)?.[1] ?? '') ?? classifyDelhiveryMilestone(labelOf(wording)))?.stage;
     return stage === 'delivered' ? undefined : stage;
   },
   gaps,

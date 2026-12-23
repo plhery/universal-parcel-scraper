@@ -8,7 +8,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { classifyDelhiveryScan, classifyDelhiveryStatus } from './status.js';
+import { classifyDelhiveryMilestone, classifyDelhiveryScan, classifyDelhiveryStatus } from './status.js';
 
 function scanTime(value: unknown) {
   const raw = clean(value, 64);
@@ -41,9 +41,13 @@ function milestoneTime(value: string, status: ParsedTime | null): ParsedTime | n
   return null;
 }
 
-/** The day of an "Expected Delivery Date", which the reply writes "27 Dec 2026, Evening": the part of the day is no clock. */
+/**
+ * The day of an "Expected Delivery Date", which the reply writes "27 Dec 2026, Evening": the part of the day is no clock.
+ * Without that label, "Arriving by Tomorrow" says the day is ahead too, where "Returned on 21 Dec" does not.
+ */
 function expectedDay(item: Record<string, unknown>): string | null {
-  if (!/^expected\b/i.test(clean(item.deliveryDateText_v1, 80))) return null;
+  const label = clean(item.deliveryDateText_v1, 80);
+  if (label ? !/^expected\b/i.test(label) : !/^arriving\b/i.test(clean(item.deliveryDate_v1, 80))) return null;
   const match = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})(?:,|$)/.exec(clean(item.deliveryDate, 64));
   const month = match ? MONTHS.indexOf(match[2]!) : -1;
   if (!match || month < 0) return null;
@@ -116,17 +120,19 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
     const milestone = clean(state.label, 200);
     const milestoneText = clean(state.date, 64);
     const milestoneAt = milestone && milestoneText ? milestoneTime(milestoneText, updated) : null;
-    const status = milestone ? classifyDelhiveryStatus(milestone) : undefined;
+    const status = milestone ? classifyDelhiveryMilestone(milestone) : undefined;
     // A missed delivery takes the index back from "Out for Delivery" to "On the Way". The milestone it
     // leaves past the index keeps a date no later than the status: reached, unlike the rail's. A
-    // delivered one is never read so.
-    const left = index > reached && milestoneAt !== null && status?.stage !== 'delivered';
+    // delivered or returned one is never read so.
+    const left = index > reached && milestoneAt !== null && !['delivered', 'returned'].includes(status?.stage ?? '');
+    // The return's own round and its end, in the flow of a shipment sent back.
+    const back = item.currentFlow === 'Reverse' || (returning && /^(?:out for return|returned)$/i.test(milestone));
     if ((index <= reached || left) && milestone && milestoneText
       && !scans.some(scan => isRecord(scan) && clean(scan.scanDateTime, 64))) {
       const classified = item.currentFlow === 'Reverse' && status?.stage === 'delivered' ? sentBack(status) : status;
       if (classified?.stage === 'delivered' && milestoneAt && (!deliveredAt || milestoneAt.timestamp > deliveredAt.timestamp)) deliveredAt = milestoneAt;
       const event: CarrierEvent = { description: milestone, ...(milestoneAt ? { time: milestoneAt.iso } : { provider_time_text: milestoneText }),
-        ...(classified ? { stage: classified.stage } : {}), ...(item.currentFlow === 'Reverse' ? { provider_leg: 'return' } : {}) };
+        ...(classified ? { stage: classified.stage } : {}), ...(back ? { provider_leg: 'return' } : {}) };
       events.push(event);
       milestones.add(event);
     }
