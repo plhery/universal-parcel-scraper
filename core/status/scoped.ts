@@ -143,6 +143,19 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "Correios's PAR/07, as providers relay its wording without the code: customs has finished its analysis and lets the "
       + "import through, so the parcel moves on, as Correios's own map reads the code. The shared rules leave the words open.",
   },
+  // Loggi's titles as 17TRACK and Track123 copy them, staged as Loggi's own map stages them on its page.
+  {
+    carrier: 'loggi', wording: 'coletado', stage: 'accepted',
+    note: 'Loggi collecting the parcel from its sender. The shared rules leave the word open: a last mile can collect a parcel too.',
+  },
+  {
+    carrier: 'loggi', wording: 'em rota', stage: 'out_for_delivery',
+    note: "Loggi's round, the scan just before the delivery. The shared rules read the words as any leg on the way.",
+  },
+  {
+    carrier: 'loggi', wording: 'imprevisto na entrega', stage: 'failed_attempt',
+    note: 'A delivery attempt Loggi could not finish; another follows. The shared rules leave the words open.',
+  },
   {
     carrier: 'topyou', wording: 'customs clearance warehouse entry', stage: 'in_transit',
     note: "TopYou's clearance warehouse taking the parcel in hours after its import clearance and release, as TopYou's own map "

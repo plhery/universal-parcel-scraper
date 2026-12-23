@@ -30,6 +30,7 @@ const CARRIER_KEYS: Readonly<Record<string, number>> = {
   'japan-post': 10021, // Japan Post
   'korea-post': 11054, // ePOST (Domestic): its S10 numbers report as ePOST, 11051.
   'landmark-global': 100021, // Landmark Global
+  'loggi': 100457, // Loggi Express BR: its eight-character codes read as another carrier's or nobody's.
   'mrw': 100175, // MRW
   'nova-poshta': 100035, // Nova Poshta
   'packeta': 100132, // Packeta

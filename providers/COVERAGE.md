@@ -171,6 +171,7 @@ carrier's evidence shows its history.
 | [Ekart](../carriers/ekart/README.md) | Yes (ecommerce) | ✓ 1 | Unverified | Unverified | Unverified | Unverified | N/A |
 | [Xpressbees](../carriers/xpressbees/README.md) | Yes | Alternative ✓ 42 | Unverified | Unverified | Unverified | Unverified | N/A |
 | [LBC Express](../carriers/lbc-express/README.md) | Yes (local Chromium) | Unverified; alternate ✓ 6 | Unverified | Unverified | Unverified | Unverified | N/A |
+| [Loggi](../carriers/loggi/README.md) | Yes (browser) | Blocked | No history | Unverified | ✓ 10 | Unverified | N/A |
 | [Nova Poshta (Ukraine)](../carriers/nova-poshta/README.md) | Yes (Ukraine) | ✓ 10 | Unverified | Unverified | Unverified | Unverified | N/A |
 | [SPX Express Philippines](../carriers/spx-ph/README.md) | Yes (Philippines) | ✓ 10 | Unverified | Unverified | Unverified | Unverified | N/A |
 | [CNE Express](../carriers/cne/README.md) | Yes | ✓ 9 | Unverified | Unverified | Unverified | Unverified | N/A |
@@ -197,7 +198,7 @@ carrier's evidence shows its history.
 | --- | ---: | ---: | ---: | ---: |
 | Ship24 | 64 | 23 | 41 | 0 |
 | ParcelsApp | 80 | 52 | 28 | 6 |
-| 17TRACK | 76 | 50 | 26 | 4 |
+| 17TRACK | 77 | 51 | 26 | 5 |
 | Postal Ninja | 58 | 20 | 38 | 0 |
 
 Providers joined by a dot have equally full history for the carrier and share its numbers; an arrow leads to those asked when they have none. With Postal Ninja enabled, a number no carrier is named for uses Ship24 · ParcelsApp · 17TRACK → Postal Ninja. A carrier without its own order uses Ship24 · ParcelsApp · 17TRACK. These carriers have their own:
@@ -284,6 +285,7 @@ Providers joined by a dot have equally full history for the carrier and share it
 | Evri UK | ParcelsApp · 17TRACK → Ship24 |
 | SpeedPAK | ParcelsApp → Ship24 · 17TRACK |
 | Intelcom / Dragonfly | ParcelsApp · 17TRACK → Ship24 → Postal Ninja |
+| Loggi | 17TRACK → ParcelsApp → Ship24 |
 | Nova Poshta (Ukraine) | ParcelsApp · 17TRACK → Ship24 → Postal Ninja |
 | CNE Express | 17TRACK → Ship24 → ParcelsApp |
 | GOFO France | Ship24 · ParcelsApp · 17TRACK → Postal Ninja |

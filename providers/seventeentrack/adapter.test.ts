@@ -2517,6 +2517,14 @@ describe('17TRACK carrier choice', () => {
     await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'gls-fr')).rejects.toMatchObject({ name: 'SeventeenTrackNoHistoryError' });
   });
 
+  it('names Loggi for its codes, which 17TRACK reads as nobody\'s', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(captured(noHistory()))
+      .mockResolvedValueOnce(captured(reply(100457, 'Loggi Express BR', [20]), { url: `https://t.17track.net/en#nums=${number}&fc=100457` }));
+    await expect(tracker(fetcher).fetch(number, undefined, undefined, null, 'loggi')).resolves.toMatchObject({
+      reported_carriers: ['Loggi Express BR'], discovered_carrier: 'loggi' });
+    expect(lookups(fetcher)[1]).toBe(`https://t.17track.net/en#nums=${number}&fc=100457`);
+  });
+
   it('asks once when the detected carrier is the filed one, none is listed, or 17TRACK did not answer', async () => {
     // Korea Post is asked for its domestic service; its international one is the same carrier.
     for (const [data, carrier] of [[reply(GLS_FR, 'GLS (FR)', [20]), 'gls-fr'], [reply(11051, 'ePOST', [20]), 'korea-post'],

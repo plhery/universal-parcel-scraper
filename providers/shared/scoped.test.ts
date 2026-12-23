@@ -6,6 +6,7 @@ import { SCOPED_WORDINGS, scopedWordingStage } from '../../core/status/scoped.js
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { classifyEvent, type UniversalSource } from './result.js';
 import { universalCarrierHints } from './hints.js';
+import { parse17TrackResponse } from '../seventeentrack/adapter.js';
 import { withScopedWording } from './scoped.js';
 import statuses from '../../carriers/skypostal/statuses.json' with { type: 'json' };
 import valmoStatuses from '../../carriers/valmo/statuses.json' with { type: 'json' };
@@ -271,6 +272,24 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage(wording, { carrier: 'correios-br', provider: 'Ship24' })).toBe('in_transit');
     expect(scopedWordingStage(wording, { carrier: 'ctt', provider: 'Ship24' })).toBeUndefined();
     expect(classifyEvent(wording)).toMatchObject({ stage: 'pending', stage_source: 'none' });
+  });
+
+  it("reads Loggi's titles as 17TRACK copies them the way Loggi's own map reads its page", () => {
+    const titles = [['Entregue', 'Delivered_Other', '07-17'], ['Em rota', 'InTransit_Other', '07-17'], ['Imprevisto na entrega', 'InTransit_Other', '07-16'],
+      ['Medido e pesado', 'InTransit_Other', '07-16'], ['Coletado', 'InTransit_Other', '07-15']] as const;
+    const number = 'ABCD2EFG';
+    const copied = parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200, shipment: { latest_status: { status: 'Delivered' },
+      tracking: { providers: [{ provider: { key: 100457, name: 'Loggi Express BR' }, events: titles.map(([description, sub_status, day]) => ({
+        time_iso: `2026-${day}T00:00:00-03:00`, time_utc: `2026-${day}T03:00:00Z`, time_raw: { date: `2026-${day}`, time: null, timezone: null },
+        description, stage: null, sub_status })) }] } } }] }, number);
+    const read = withScopedWording(copied, '17TRACK');
+    expect(read.discovered_carrier).toBe('loggi');
+    expect(read.events!.map((event) => [event.description, event.stage, event.local_time])).toEqual(titles.map(([wording, , day]) => {
+      const own = statusMapAnswer({ carrier: 'loggi', description: wording });
+      return [wording, own.kind === 'mapped' ? own.stage : null, `2026-${day}`];
+    }));
+    // Another carrier's round of the same words stays on the way.
+    expect(scopedWordingStage('Em rota', { carrier: 'correios-br', provider: '17TRACK' })).toBeUndefined();
   });
 
   it("reads PTT's statuses in 17TRACK's English as PTT's map reads the Turkish", () => {

@@ -4204,6 +4204,29 @@
       ]
     },
     {
+      "carrier": "loggi",
+      "direct": "Yes (browser)",
+      "sample": "Blocked",
+      "references": [
+        {
+          "note": "Archived tracking link, number KCRLY2SQ, with Loggi named where the provider takes a carrier",
+          "results": {
+            "Ship24": "no_history",
+            "ParcelsApp": "unverified",
+            "17TRACK": 10,
+            "Postal Ninja": "unverified",
+            "UPU": "n/a"
+          }
+        },
+        {
+          "note": "Track123 courier page, number KCRLY2SQ",
+          "results": {
+            "Track123": 10
+          }
+        }
+      ]
+    },
+    {
       "carrier": "nova-poshta",
       "direct": "Yes (Ukraine)",
       "sample": "✓ 10",
