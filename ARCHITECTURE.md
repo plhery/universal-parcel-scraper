@@ -932,16 +932,19 @@ location, without one it no longer reads as a place (a service's name, a status,
 "abroad", Austrian Post's `PLZ` delivery area), with a corrected stage or with new
 wording: an unchanged instant, wording and known stage, the provider code, or a comparison
 specific to the carrier. Matches must be unique in both directions, and distinct wording
-can distinguish scans sharing an instant. Conflicting locations stay separate, and older
-apps that cannot compare scan evidence only use the policies that need no comparison. A
+can distinguish scans sharing an instant. A carrier's own policy keeps conflicting locations
+separate, and older apps that cannot compare scan evidence only use the policies that need no
+comparison. A
 policy's `relabelledFrom` names the zone a source once put on every wall clock: a scan
 whose wall clock now carries another offset takes over the row stored under the old label,
 by provider code and location. A policy's `matchWallClock` serves a source whose feeds put
 different offsets on one scan's wall clock: a scan takes over the row showing its wall clock
 under another offset, by location and wording. Every carrier's policy that compares scan evidence
-has it, and a carrier with no policy of its own gets one that matches only that way, so a scan a
-release reads on a better clock takes over its stored row; for a carrier flagged
-`tracking.localClocks` it also matches the same wording and location at the same instant. A scan takes over the row an earlier release stored with HTML or an e-mail address
+has it. A carrier with no policy of its own gets one that matches that way and at the same instant and
+known stage: the same wording under another location, or other wording under the same location and
+provider code, so a scan a release reads on a better clock, or whose place or words it cleans, takes
+over its stored row, which the carrier's answer no longer gives. For a carrier flagged
+`tracking.localClocks` it also matches the same wording and location whatever the stage. A scan takes over the row an earlier release stored with HTML or an e-mail address
 as its source's policy would match the row without them, and by the same wording and location
 without them. A policy's `matchWithinMinute` serves a source whose feeds
 date one scan apart, one to the minute and one to the second, in their own wording: a scan

@@ -6,6 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { rowPlaces } from '../jetspeed/parser.js';
 import { quickFortAddress, quickFortDestination, quickFortRow } from './row.js';
 import { quickFortStage } from './status.js';
 import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
@@ -80,11 +81,15 @@ export function parseQuickFort(html: string, raw: string, readAt = Date.now()): 
   const events: (CarrierEvent & { time: string })[] = [];
   const seen = new Set<string>();
   let address: string | undefined;
-  for (const [date, sentence] of orderRows($)) {
+  const rows = orderRows($).map(([date, sentence]) => {
     const written = clean(sentence, 400);
     const time = zonedTime(date.trim(), 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso;
     if (!written || !time) throw new SchemaError(PROVIDER, 'Quick Fort returned an invalid scan');
-    const { description, location } = quickFortRow(written);
+    return { time, ...quickFortRow(written) };
+  });
+  const places = rowPlaces(rows);
+  for (const [index, { time, description }] of rows.entries()) {
+    const location = places[index];
     const key = JSON.stringify([time, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);

@@ -41,6 +41,8 @@ Chicago), so they always stay local clocks. The single current offset the page's
 every scan is not used. Scans keep the provider's order. The catalog's
 `tracking.pageClock` tells a consumer to read a scan's day on its place's clock instead.
 
+The row of a parcel put on a pallet for the crossing names the pallet in brackets, which are left out.
+
 The page relays the delivery partner's scans in the partner's own wording. Landmark's
 wording sets the stage first, then the shared rules, for the parcel as for each scan. A
 summary that reads "Returned" and links to the return's tracking makes the parcel returned,

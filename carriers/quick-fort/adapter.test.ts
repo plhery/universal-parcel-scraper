@@ -129,10 +129,11 @@ describe('Quick Fort parser', () => {
     expect(result.events?.map(({ description, location }) => [description, location])).toEqual([
       ['Delivery has been scheduled with the carrier.', undefined],
       ['Parcel arrived at the local delivery station.', 'Sampleburg, 00000'],
-      ['Shipment information has been received for destination processing. .', undefined],
-      ['Shipment arrived at DE Airport', undefined],
-      ['Origin processing completed [Sampleton].', undefined],
-      ['Parcel received at the processing facility Sampleton.', undefined],
+      ['Shipment information has been received for destination processing.', undefined],
+      ['Shipment arrived at DE Airport', 'DE'],
+      // A town alone is the one a fuller row places.
+      ['Origin processing completed.', 'Sampleton, ON, X0X 0X0, CA'],
+      ['Parcel received at the processing facility.', 'Sampleton, ON, X0X 0X0, CA'],
       ['Consignment received at the local warehouse.', 'Sampleton, ON, X0X 0X0, CA'],
       ['Order information received by the carrier.', 'Sampleton, ON, X0X 0X0, CA'],
     ]);
@@ -144,10 +145,31 @@ describe('Quick Fort parser', () => {
       ['out for delivery in sampleburg,00000,de', 'out_for_delivery'], ['parcel arrived at the local delivery station, serving sampleburg,00000.', 'in_transit'],
       ['delivered examplestraße8/1', 'delivered'], ['shipment arrived at the de destination processing facility.', 'in_transit'],
       ['shipment information has been received for destination processing. sampleburg.', 'in_transit'],
+      ['origin processing completed [sampleton].', 'in_transit'], ['parcel received at the processing facility sampleton.', 'in_transit'],
+      ['parcel sorted and ready for international dispatch.', 'in_transit'], ['parcel departed the processing facility.', 'in_transit'],
       ['arrived at the delivery station sampleburg,west exampleshire,xx1 0xx', 'in_transit']] as const) {
       expect(statusMap.stage(null, wording), wording).toBe(stage);
     }
     expect(statusMap.stage(null, 'delivered to the sender')).toBeUndefined();
+  });
+
+  it('places the rows of the line from the United States, whose rows name a town and "usa"', () => {
+    const rows = [
+      ['2026-03-08 08:00:00', 'Shipment information has been received for destination processing. ALL.'],
+      ['2026-03-07 08:00:00', 'Shipment arrived at the ALL UNITED KINGDOM destination processing facility.'],
+      ['2026-03-06 08:00:00', 'Origin processing completed [Sample City].'],
+      ['2026-03-04 08:00:00', 'Consignment received at the local warehouse in,usa,Sample City.'],
+      ['2026-03-03 08:00:00', 'Sample City,usa,Order information received by the carrier.'],
+    ].map(([time, text]) => `<tr><td>${time}</td><td>${text}</td></tr>`);
+    const result = parseQuickFort(fixture('found').replace(/<tbody>[\s\S]*<\/tbody>/, `<tbody>${rows.join('')}</tbody>`), NUMBER);
+    expect(result.destination_country).toBe('GB');
+    expect(result.events!.map(({ description, location, stage, stage_source }) => [description, location, stage, stage_source])).toEqual([
+      ['Shipment information has been received for destination processing.', undefined, 'in_transit', 'carrier_map'],
+      ['Shipment arrived at the UNITED KINGDOM destination processing facility.', 'UNITED KINGDOM', 'in_transit', 'carrier_map'],
+      ['Origin processing completed.', 'Sample City, US', 'in_transit', 'carrier_map'],
+      ['Consignment received at the local warehouse.', 'Sample City, US', 'accepted', 'carrier_map'],
+      ['Order information received by the carrier.', 'Sample City, US', 'registered', 'carrier_map'],
+    ]);
   });
 
   it('names the destination by the processing facility there or the warehouse after its customs, not by an airport', () => {

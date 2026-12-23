@@ -10,6 +10,11 @@ const PALLET_NUMBER = /^(grouped when pallet scanned to crossing \()[a-z][a-z\d 
 const PALLET_LABEL = 'Grouped when pallet scanned to crossing (…)';
 const PALLET_LABEL_NAME = /^(grouped when pallet scanned to crossing \()[a-z]{2,6}\d{1,8}(?:_\d{1,8}){1,3}(\))$/i;
 const palletKey = (wording: string): string => wording.replace(PALLET_NUMBER, '$1…$2…$3').replace(PALLET_LABEL_NAME, '$1…$2');
+// The row as it is shown: the pallet's name is Landmark's own.
+const PALLET_SHOWN = 'Grouped when pallet scanned to crossing';
+
+/** A scan's words without the pallet they name. */
+export const shownLandmarkWording = (wording: string): string => palletKey(wording) === wording ? wording : PALLET_SHOWN;
 
 /** A partner's own delivery scan, kept in its words. */
 export const PARTNER_DELIVERY = 'Parcel delivered';
@@ -88,7 +93,7 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // The delivering partner's hub sorting the parcel and notifying the recipient, beside its sorting centre's own scan.
     'Sorted with notification',
     // The parcel put on a pallet for the crossing to the destination country, before the export.
-    PALLET, PALLET_LABEL,
+    PALLET, PALLET_LABEL, PALLET_SHOWN,
     // The export hub in a destination post's copy, at the minute of the posting.
     'Arrival at export hub',
     // The export from the sending country's office of exchange, after the crossing.

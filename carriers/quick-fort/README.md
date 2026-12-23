@@ -48,9 +48,10 @@ it.
   ([`written.ts`](../../core/result/written.ts)), and the parcel keeps the stage of its last scan.
 - Some rows write a place before, within or after the sentence, with a region or country code and
   a postcode, which can precede the town in the same part: English rows name it after "in" or ", serving". The adapter takes it out of the
-  sentence and keeps its names, codes and postcode as the row's place. A place with
-  neither, such as a town and "usa", stays in the sentence, and the map reads the sentence without
-  it. The English delivery row ends with the recipient's street and house number, which stay in its
+  sentence and keeps its names, codes and postcode as the row's place. The rows that name a town alone, a
+  town and "usa", a country or a place in brackets are JETSPEED's, read by
+  [its reader](../jetspeed/row.ts): a town alone takes the state and country another row of the parcel gives it. The app's
+  scan-identity policy lets such a row take over the one stored with the place still in its words. The English delivery row ends with the recipient's street and house number, which stay in its
   words and give the delivery address with the row's place.
 - The destination country is the one a row names with the processing facility there, or with the
   warehouse the parcel goes to after its customs. An airport's row names none: it can be a stop's.

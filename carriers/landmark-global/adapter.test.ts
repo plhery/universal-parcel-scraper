@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LandmarkTracker } from './adapter.js';
@@ -139,17 +140,35 @@ describe('Landmark Global history', () => {
     first.remove(); $('.current-status h3').text('Onboard for delivery'); $('.current-status .time').attr('data-time', $('tbody tr').first().find('.time').attr('data-time'));
     expect(parseLandmark($.html(), NUMBER)).toMatchObject({ status: 'out_for_delivery' });
   });
+  it('shows the pallet row without the pallet it names', () => {
+    for (const [wording, shown] of [['Grouped when pallet scanned to crossing (EXAMPLE DDU #3)', 'Grouped when pallet scanned to crossing'],
+      ['Grouped when pallet scanned to crossing (CLI1234_0102_00001)', 'Grouped when pallet scanned to crossing'],
+      ['Item held (EXAMPLE DDU #3)', 'Item held (EXAMPLE DDU #3)']] as const) {
+      const $ = load(fixture()); $('tbody tr').first().find('td').first().text(wording); $('.current-status h3').text(wording);
+      const result = parseLandmark($.html(), NUMBER);
+      expect(result.last_status_text).toBe(shown);
+      expect(result.events?.[0]?.description).toBe(shown);
+      if (shown !== wording) expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    }
+    // The row stored with the pallet is the row shown without it.
+    const policy = sameInstantIdentityPolicy('landmark-global', { supportsScanMatching: true })!;
+    const row = (description: string, location = 'Example Town') => ({ stage: 'in_transit', description, location, providerCode: '' });
+    expect(policy.matches!(row('Grouped when pallet scanned to crossing'), row('Grouped when pallet scanned to crossing (EXAMPLE DDU #3)'))).toBe(true);
+    expect(policy.matches!(row('Grouped when pallet scanned to crossing', 'Elsewhere'), row('Grouped when pallet scanned to crossing (EXAMPLE DDU #3)'))).toBe(false);
+    expect(policy.matches!(row('Outgoing scan at facility'), row('Grouped when pallet scanned to crossing (EXAMPLE DDU #3)'))).toBe(false);
+  });
   it('reads the pallet row by its wording whatever pallet it names, the facility\'s outgoing scan, the export from the office of exchange and the arrival from abroad in transit', () => {
     for (const description of ['Grouped when pallet scanned to crossing (DDU #1234)', 'Grouped when pallet scanned to crossing (DDU #7)',
       'Grouped when pallet scanned to crossing (SLC INTERPOST #1)', 'Grouped when pallet scanned to crossing (EXAMPLE DDP #77)',
       'Grouped when pallet scanned to crossing (EXAMPLE DDU #3)', 'Grouped when pallet scanned to crossing (EXAMPLE Z1 #8)',
       'Grouped when pallet scanned to crossing (CANADA POST #20)', 'Grouped when pallet scanned to crossing (EXAMPLE Z5 COD(A) #6)',
       'Grouped when pallet scanned to crossing (SALT LAKE #1)', 'Grouped when pallet scanned to crossing (EXAMPLE TOWN DDP #1)',
-      'Grouped when pallet scanned to crossing (CLI1234_0102_00001)', 'Outgoing scan at facility', 'Departure from office of exchange', 'Arrival from abroad']) {
+      'Grouped when pallet scanned to crossing (CLI1234_0102_00001)', 'Grouped when pallet scanned to crossing',
+      'Outgoing scan at facility', 'Departure from office of exchange', 'Arrival from abroad']) {
       expect(landmarkStatus(description), description).toEqual({ status: 'in_transit', stage: 'in_transit' });
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
-    for (const description of ['Grouped when pallet scanned to crossing (DDU #12A)', 'Grouped when pallet scanned to crossing (DDU #)', 'Grouped when pallet scanned to crossing',
+    for (const description of ['Grouped when pallet scanned to crossing (DDU #12A)', 'Grouped when pallet scanned to crossing (DDU #)',
       'Grouped when pallet scanned to crossing (#1)', 'Grouped when pallet scanned to crossing (CLI1234)']) {
       expect(landmarkStatus(description), description).toBeUndefined();
     }

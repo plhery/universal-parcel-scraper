@@ -11,7 +11,9 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import type { UniversalTracker } from '../../providers/universal.js';
 import { adapter, JetspeedTracker } from './adapter.js';
-import { jetspeedPlace, jetspeedUrl, parseJetspeedPage } from './parser.js';
+import { jetspeedUrl, parseJetspeedPage } from './parser.js';
+import { jetspeedPlace } from './place.js';
+import { jetspeedRow } from './row.js';
 import { jetspeedStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -42,7 +44,7 @@ describe('JETSPEED tracking adapter', () => {
     expect(new Headers(fetcher.mock.calls[0]![1]?.headers).get('Accept-Language')).toBe('zh-CN,zh;q=0.9,en;q=0.8');
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_update: '2026-05-23T01:16:57+08:00',
-      last_status_text: 'Parcel arrived at the local delivery station, serving Lyon,69007.', last_update_local: '2026-05-23T01:16:57',
+      last_status_text: 'Parcel arrived at the local delivery station.', last_update_local: '2026-05-23T01:16:57',
     });
     expect(result.events).toHaveLength(19);
     // Rows of the origin and the destination alike: the tracker writes them all on its clock in Shenzhen.
@@ -50,13 +52,15 @@ describe('JETSPEED tracking adapter', () => {
       && event.time_zone_basis === 'carrier' && event.stage)).toBe(true);
     expect(result.events?.at(-1)).toEqual({
       time: '2026-05-04T11:20:18+08:00', local_time: '2026-05-04T11:20:18', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier',
-      description: 'Mississauga,ON,CA,L5T 0A1,Order information received by the carrier.',
+      description: 'Order information received by the carrier.',
       location: 'Mississauga, ON, CA', stage: 'registered', stage_source: 'carrier_map',
     });
-    expect(result.events?.at(-2)).toMatchObject({ stage: 'accepted', location: 'Mississauga, ON, CA' });
+    expect(result.events?.at(-2)).toMatchObject({ stage: 'accepted', description: 'Consignment received at the local warehouse.', location: 'Mississauga, ON, CA' });
     // The places the wordings name, and the destination facility's country.
     expect(result.destination_country).toBe('FR');
-    expect(result.events?.map((event) => event.location).filter(Boolean)).toEqual(['Lyon', 'FR', 'FR', 'Toronto', 'Mississauga, ON, CA', 'Mississauga, ON, CA']);
+    expect(result.events?.map((event) => event.location).filter(Boolean)).toEqual([
+      'Lyon', 'FR', 'FR', 'Toronto', 'Toronto Gateway', 'Toronto Gateway', 'Toronto Gateway', 'Mississauga, ON, CA', 'Mississauga, ON, CA',
+    ]);
   });
 
   it("reads the destination from the country the facility's place ends with, as a code or a name", () => {
@@ -165,6 +169,46 @@ describe('JETSPEED tracking adapter', () => {
     ]);
   });
 
+  it('shows a row without the place written into its words, which is its place', () => {
+    for (const [wording, description, location] of [
+      ['1 Example Street, Example Town,NJ,usa,00000,Order information received by the carrier.', 'Order information received by the carrier.', 'Example Town, NJ, US'],
+      ['Example Town,usa,Order information received by the carrier.', 'Order information received by the carrier.', 'Example Town, US'],
+      ['Consignment received at the local warehouse in,usa,TX.', 'Consignment received at the local warehouse.', 'TX, US'],
+      ['Consignment received at the local warehouse in NJ,usa,00000,1 Example Street, Example Town.', 'Consignment received at the local warehouse.', 'Example Town, NJ, US'],
+      ['Parcel departed the processing facility 1 Example Street, Example Town.', 'Parcel departed the processing facility.', 'Example Town'],
+      ['Shipment arrived at UNITED KINGDOM Airport', 'Shipment arrived at UNITED KINGDOM Airport', 'UNITED KINGDOM'],
+      ['Shipment arrived at the ALL UNITED KINGDOM destination processing facility.', 'Shipment arrived at the UNITED KINGDOM destination processing facility.', 'UNITED KINGDOM'],
+      ['Shipment information has been received for destination processing. ALL.', 'Shipment information has been received for destination processing.', undefined],
+      ['Parcel arrived at the local delivery station, serving Example Town,AA1 1AA,ALL.', 'Parcel arrived at the local delivery station.', 'Example Town'],
+      ['Arrived at the delivery station Example Town,Example Town,0000-000', 'Arrived at the delivery station', 'Example Town'],
+      ['Shipment arrived at the local warehouse Example Town 00000; inbound processing is in progress.', 'Shipment arrived at the local warehouse; inbound processing is in progress.', 'Example Town'],
+      ['Example Town,NJ,00000,Departed from Facility', 'Departed from Facility', 'Example Town, NJ, US'],
+      // Without a country, a state or a postcode there, nothing says the words name a place.
+      ['Example Town,Order information received by the carrier.', 'Example Town,Order information received by the carrier.', undefined],
+      ['Example Town,EX,00000,Departed from Facility', 'Example Town,EX,00000,Departed from Facility', undefined],
+      ['Arrived at the delivery station Example Town', 'Arrived at the delivery station Example Town', undefined],
+    ] as const) {
+      const row = jetspeedRow(wording);
+      expect([row.description, row.location], wording).toEqual([description, location]);
+      // The words mean the same with and without the place.
+      if (row.description !== wording) {
+        expect(statusMap.stage(null, normalizeStatusWording(row.description)), wording).toBe(jetspeedStage(normalizeStatusWording(wording)));
+      }
+    }
+  });
+
+  it('names a town alone with the state and country another row gives it', () => {
+    const result = parseJetspeedPage(rowsPage([
+      ['2026-05-08 12:00:00', 'Shipment information has been received for destination processing. Sampleville.'],
+      ['2026-05-08 08:00:00', 'Shipment arrived at the Sampleville ES destination processing facility.'],
+      ['2026-05-02 12:00:00', 'Origin processing completed [Example Town].'],
+      ['2026-05-02 08:00:00', 'Parcel received at the processing facility Elsewhere.'],
+      ['2026-05-01 03:00:00', 'Example Town,NJ,usa,00000,Order information received by the carrier.'],
+    ]), NUMBER);
+    expect(result.destination_country).toBe('ES');
+    expect(result.events?.map((event) => event.location)).toEqual(['Sampleville, ES', 'Sampleville, ES', 'Example Town, NJ, US', 'Elsewhere', 'Example Town, NJ, US']);
+  });
+
   it('reads the order data a line within the United States writes after its place as registered, and its facilities as in transit', () => {
     expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,USA,THE ORDER INFORMATION HAS BEEN SENT'))).toBe('registered');
     expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,Processing at Facility'))).toBe('in_transit');
@@ -175,7 +219,8 @@ describe('JETSPEED tracking adapter', () => {
       'Shipment arrived at the local warehouse example town 00000; inbound processing is in progress.']) {
       expect(jetspeedStage(normalizeStatusWording(wording)), wording).toBe('in_transit');
     }
-    // The state alone names no place: 'CA' would read as a country.
+    // The state alone is named with its country: 'CA' would read as another country.
+    expect(jetspeedRow('CA,Arrived Regional Origin Facility')).toEqual({ description: 'Arrived Regional Origin Facility', location: 'CA, US' });
     expect(jetspeedPlace('EX,Arrived Regional Origin Facility')).toBeUndefined();
   });
 
@@ -188,7 +233,7 @@ describe('JETSPEED tracking adapter', () => {
     ]), NUMBER);
     // Both are the plan's, written at their planned times: held back as written ahead, the parcel stays at its last scan.
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Arrived at the delivery station Example Town,Example Area,00000',
+      last_status_text: 'Arrived at the delivery station',
       written_ahead: ['2026-05-10T16:46:00+08:00', '2026-05-10T14:45:25+08:00'] });
     expect(result.events?.map((event) => [event.stage, event.stage_source, event.location])).toEqual([
       ['in_transit', 'carrier_map', 'Example Town, Example Area'],
@@ -239,6 +284,13 @@ describe('JETSPEED tracking adapter', () => {
     expect(policy.matches!({ ...stored, location: 'Elsewhere' }, stored)).toBe(false);
     expect(policy.matches!({ ...stored, location: 'Example' }, { ...stored, location: 'Elsewhere' })).toBe(false);
     expect(policy.matches!({ ...stored, description: 'Arrive at Airport [Example]', location: 'Example' }, stored)).toBe(false);
+    // A row stored with the place in its words is the scan shown without it.
+    const whole = { ...stored, description: 'Parcel departed the processing facility 1 Example Street, Example Town.' };
+    const shown = { ...stored, description: 'Parcel departed the processing facility.', location: 'Example Town, NJ, US' };
+    expect(policy.matches!(shown, whole)).toBe(true);
+    expect(policy.matches!(shown, { ...whole, location: '1 Example Street, Example Town' })).toBe(true);
+    expect(policy.matches!({ ...shown, location: 'Elsewhere, NJ, US' }, whole)).toBe(false);
+    expect(policy.matches!({ ...shown, description: 'Parcel received at the processing facility.' }, whole)).toBe(false);
   });
 
   it('reads a row the map does not know by the shared rules, so its answer shows the parcel moving', async () => {

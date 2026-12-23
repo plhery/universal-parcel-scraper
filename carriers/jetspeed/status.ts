@@ -103,6 +103,18 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^arrival package processing (?:[^,]{1,60},){1,4}sorting center\.?$/, 'in_transit'],
 ];
 
+// Rows as they are shown once the place written into them is taken out (`row.ts`), too bare for another source's words.
+const SHOWN: readonly (readonly [RegExp, Stage])[] = [
+  [/^the order information has been sent\.?$/, 'registered'],
+  [/^consignment received at the local warehouse\.$/, 'accepted'],
+  [/^parcel (?:received at|departed) the processing facility\.$/, 'in_transit'],
+  [/^parcel sorted and ready for international dispatch\.$/, 'in_transit'],
+  [/^origin processing completed\.$/, 'in_transit'],
+  [/^parcel arrived at the local delivery station\.$/, 'in_transit'],
+  [/^arrived at the delivery station\.?$/, 'in_transit'],
+  [/^(?:processing at facility|departed from facility|arrived regional origin facility|in transit to next facility)\.?$/, 'in_transit'],
+];
+
 // The slips of the older template, each a word its other rows spell right.
 const SLIPS: readonly (readonly [RegExp, string])[] = [
   [/\binfommation\b/gi, 'information'], [/\bconsianment\b/gi, 'consignment'], [/\bintemational\b/gi, 'international'],
@@ -131,5 +143,7 @@ export function jetspeedRowStage(wording: string): ClassifiedWording | null {
   return staged.source === 'none' ? null : staged;
 }
 
-/** The map reads a row's wording, which comes without a code. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => jetspeedStage(wording), gaps: [] };
+/** The map reads a row's wording, which comes without a code, whole or as it is shown. */
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => jetspeedStage(wording) ?? SHOWN.find(([pattern]) => pattern.test(wording))?.[1], gaps: [],
+};

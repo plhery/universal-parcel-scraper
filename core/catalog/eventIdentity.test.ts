@@ -151,9 +151,6 @@ describe('same-instant identity policies', () => {
     const incoming = { stage: 'in_transit', description: 'Notification sent', location: 'Example Town', providerCode: '' };
     expect(policy?.matches?.(incoming, { ...incoming, description: 'Notification sent to: someone@example.com' })).toBe(true);
     expect(policy?.matches?.({ ...incoming, location: '' }, { ...incoming, location: 'Example Town, someone@example.com 0100' })).toBe(true);
-    expect(policy?.matches?.(incoming, { ...incoming, location: 'Example Town, someone@example.com 0100' })).toBe(false);
-    // Without an address, a scan read twice is no rewording an instant identifies.
-    expect(policy?.matches?.(incoming, incoming)).toBe(false);
     expect(policy?.matches?.(incoming, { ...incoming, description: 'Notification sent to someone else@example' })).toBe(false);
     expect(policy?.matches?.(incoming, { ...incoming, description: 'Delivered to: someone@example.com' })).toBe(false);
   });
@@ -166,6 +163,14 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(incoming, incoming)).toBe(false);
     expect(policy?.matches?.(incoming, { ...incoming, location: 'Example Town' })).toBe(false);
   });
+
+  it.each([['US, Example Town, Delivery Location', 'US, Example Town'], ['US, SYSTEM', 'US'], ['Example Town, NJ 00000 NJ 00000', 'Example Town, NJ 00000']])(
+    'lets a scan at %s take over its row stored with the label', (stored, location) => {
+      const policy = sameInstantIdentityPolicy('gls-de', { supportsScanMatching: true });
+      const incoming = { stage: 'in_transit', description: 'In transport', location, providerCode: '' };
+      expect(policy?.matches?.(incoming, { ...incoming, location: stored })).toBe(true);
+      expect(policy?.matches?.({ ...incoming, location: 'Sample Town' }, { ...incoming, location: stored })).toBe(false);
+    });
 
   it("matches a row stored with an e-mail address by its source's own evidence", () => {
     const policy = sameInstantIdentityPolicy('gofo-it', { supportsScanMatching: true });
@@ -809,13 +814,28 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(incoming, stored)).toBe(true);
     expect(policy?.matches?.(stored, incoming)).toBe(true);
     expect(policy?.matches?.({ ...incoming, providerCode: 'A1' }, stored)).toBe(true);
-    for (const different of [
-      { ...stored, description: 'Your parcel has left the airport' },
-      { ...stored, location: 'Sample Hub' },
-      { ...stored, location: '' },
-    ]) expect(policy?.matches?.(incoming, different)).toBe(false);
+    expect(policy?.matches?.(incoming, { ...stored, description: 'Your parcel has left the airport' })).toBe(false);
     expect(policy?.matches?.({ ...incoming, providerCode: 'A1' }, { ...stored, providerCode: 'B2' })).toBe(false);
     expect(policy?.matches?.({ ...incoming, description: '' }, { ...stored, description: '' })).toBe(false);
+  });
+
+  it('lets a scan whose place or words a release cleans take over its row, for a carrier with no policy of its own', () => {
+    for (const source of ['aramex', 'buffalo-ex', 'uniuni']) {
+      const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true })!;
+      const stored = { stage: 'in_transit', description: 'Flight departed on Dec? 12.', location: 'Carrier Update, Example Country', providerCode: 'A1' };
+      // Another place, or none, beside the same words, punctuation aside, and a code that agrees.
+      for (const incoming of [{ ...stored, location: 'Example Country' }, { ...stored, location: '' }, { ...stored, location: 'Example Country', providerCode: '' },
+        { ...stored, description: 'Flight departed on Dec 12.' },
+        // Other words beside the same place and code.
+        { ...stored, description: 'Flight departed' }]) expect(policy.matches!(incoming, stored), `${source} ${JSON.stringify(incoming)}`).toBe(true);
+      for (const different of [{ ...stored, stage: 'customs', location: '' }, { ...stored, providerCode: 'B2', location: '' }, { ...stored, description: '', location: '' },
+        { ...stored, description: 'Flight departed', location: '' }, { ...stored, description: 'Flight departed', providerCode: 'B2' },
+      ]) expect(policy.matches!(different, stored), `${source} ${JSON.stringify(different)}`).toBe(false);
+      // Without a code, other words are another scan's.
+      expect(policy.matches!({ ...stored, description: 'Flight departed', providerCode: '' }, { ...stored, providerCode: '' })).toBe(false);
+      // A row whose stage is not known is not told from another's.
+      expect(policy.matches!({ ...stored, stage: 'unknown', location: '' }, { ...stored, stage: 'unknown' })).toBe(false);
+    }
   });
 
   it('lets any carrier\'s scan a release reads on another clock take over the row showing its wall clock, and nothing else at its instant', () => {
@@ -1199,11 +1219,12 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(same, { ...same, description: 'Package present in Brazil' })).toBe(false);
   });
 
-  it('lets a JRT row beside a country’s code in upper case take over the same row stored beside it in lower case', () => {
+  it('lets a JRT row take over the same row stored beside the destination’s code, in either case', () => {
     const policy = sameInstantIdentityPolicy('jrt', { supportsScanMatching: true });
     const stored = { stage: 'registered', description: 'the instruction data for this shipment have been provided by the sender to dhl electronically', location: 'de', providerCode: '' };
-    const incoming = { ...stored, location: 'DE' };
+    const incoming = { ...stored, location: '' };
     expect(policy?.matches?.(incoming, stored)).toBe(true);
+    expect(policy?.matches?.(incoming, { ...stored, location: 'DE' })).toBe(true);
     for (const different of [
       { ...incoming, location: 'PL' },
       { ...incoming, description: 'arrival at the parcel center' },
@@ -1329,9 +1350,8 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(stored, incoming)).toBe(true);
     expect(policy?.matches?.({ ...incoming, providerCode: '' }, stored)).toBe(true);
     for (const different of [
-      { ...stored, description: 'Handled by local carrier' },
-      { ...stored, location: 'Example City' },
-      { ...stored, location: '' },
+      { ...stored, description: 'Handled by local carrier', location: 'Example City' },
+      { ...stored, description: 'Handled by local carrier', providerCode: '3' },
       { ...stored, providerCode: '3' },
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
     expect(policy?.matches?.({ ...incoming, description: '' }, { ...stored, description: '' })).toBe(false);

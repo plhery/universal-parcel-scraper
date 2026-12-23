@@ -1,9 +1,9 @@
 import { load } from '../../core/transport/html.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
-import { countryCode, isoTime } from '../../core/time/index.js';
-import { jetspeedPlace } from './place.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { isoTime } from '../../core/time/index.js';
+import { jetspeedFacility, jetspeedRow, type JetspeedRow } from './row.js';
 import { jetspeedRowStage } from './status.js';
 import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
 
@@ -38,21 +38,22 @@ export function jetspeedUrl(number: string, site: JetspeedSite = JETSPEED_SITE):
 
 const text = (value: string) => value.replace(/\s+/g, ' ').trim();
 
-export { jetspeedPlace } from './place.js';
-
 const DESTINATION = /^Shipment arrived at the (\S.{0,80}) destination processing facility\.$/;
 
-/** The country a destination facility's row ends its place with, as a code or a name: "FR", "ALL UNITED KINGDOM", "Girona ES". */
-function facilityCountry(description: string): string | undefined {
-  const words = DESTINATION.exec(description)?.[1]?.split(' ') ?? [];
-  return words.map((_, at) => words.slice(at).join(' ')).filter((name) => name === name.toUpperCase())
-    .map(countryCode).find(Boolean) ?? undefined;
+/** The place each row gives, a town or an area alone completed by the first row that names it with its state or country. */
+export function rowPlaces(rows: readonly JetspeedRow[]): (string | undefined)[] {
+  const whole = new Map<string, string>();
+  for (const { location, short } of rows) {
+    const town = location?.split(', ')[0]!.toLowerCase();
+    if (location && !short && location.includes(', ') && !whole.has(town!)) whole.set(town!, location);
+  }
+  return rows.map(({ location, short }) => (short && location ? whole.get(location.toLowerCase()) : undefined) ?? location);
 }
 
 /**
  * The tracker's server-rendered answer for `number`. Its rows carry wall clocks without a zone, all
- * on the tracker's clock: each keeps its wall clock and is dated on that clock, and keeps the place
- * its wording names. The delivery round and the delivery are the plan's, held back as written ahead
+ * on the tracker's clock: each keeps its wall clock and is dated on that clock. The place written
+ * into a row's words is the row's place (`jetspeedRow`). The delivery round and the delivery are the plan's, held back as written ahead
  * (`withoutPlannedDelivery`).
  */
 export function parseJetspeedPage(html: string, number: string, site: JetspeedSite = JETSPEED_SITE): CarrierResult {
@@ -71,28 +72,29 @@ export function parseJetspeedPage(html: string, number: string, site: JetspeedSi
   if (!label.length) throw new SchemaError(provider, `${name} named no number`);
   if (shown !== number) throw new IndeterminateError(provider, `${name} answered for another number`);
 
-  const events: CarrierEvent[] = [];
-  for (const item of result.find('.timeline .timeline-item').toArray()) {
+  const written = result.find('.timeline .timeline-item').toArray().map((item) => {
     const clock = CLOCK.exec(text($(item).children('.time').text()));
-    const description = text($(item).children('.context').text());
-    if (!clock || !description) throw new SchemaError(provider, `Invalid ${name} history row`);
-    const staged = jetspeedRowStage(description);
-    const location = jetspeedPlace(description);
-    const local = `${clock[1]}T${clock[2]}`;
-    const time = isoTime(local, zone)!.iso;
-    events.push({ time, local_time: local, time_zone: zone, time_zone_basis: 'carrier', description,
-      ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
-  }
+    const wording = text($(item).children('.context').text());
+    if (!clock || !wording) throw new SchemaError(provider, `Invalid ${name} history row`);
+    return { local: `${clock[1]}T${clock[2]}`, wording, row: jetspeedRow(wording) };
+  });
+  const places = rowPlaces(written.map(({ row }) => row));
+  const events = written.map(({ local, wording, row }, index): CarrierEvent => {
+    const staged = jetspeedRowStage(wording);
+    const location = places[index];
+    return { time: isoTime(local, zone)!.iso, local_time: local, time_zone: zone, time_zone_basis: 'carrier', description: row.description,
+      ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+  });
   // The page lists rows newest first; keep that order for rows of one second.
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const { scans, ahead } = withoutPlannedDelivery(events);
   const latest = scans[0];
   if (!latest) throw ahead ? onlyPlannedDelivery(provider, name, ahead) : new NoHistoryError(provider);
-  const staged = scans.map((event) => jetspeedRowStage(event.description!)).find(Boolean);
-  const destination = events.map((event) => facilityCountry(event.description!)).find(Boolean);
+  const staged = scans.find((event) => event.stage);
+  const destination = written.map(({ wording }) => jetspeedFacility(DESTINATION.exec(wording)?.[1] ?? '')?.code).find(Boolean);
   return {
-    status: staged ? languageStageStatus(staged.stage) : 'unknown',
-    ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
+    status: staged ? languageStageStatus(staged.stage as Stage) : 'unknown',
+    ...(staged ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),
     ...(destination ? { destination_country: destination } : {}),
     last_status_text: latest.description, last_update: latest.time, last_update_local: latest.local_time, events: scans,
     ...(ahead ?? {}),

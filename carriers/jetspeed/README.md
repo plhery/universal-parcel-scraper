@@ -25,10 +25,12 @@ Recognition asks the same lookup.
   came. The adapter holds them back as written ahead (`written_ahead`, `planned_events`) whatever
   their clocks ([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last scan, and an
   answer with only those has no history. Providers' copies of them are set aside too.
-- Some rows name a place in the wording itself: the origin's town, the origin hub, the country of
-  the airport or facility the parcel reached, the town the delivery station serves, or the station's
-  own town, with or without its area, before its postcode, French or British. The adapter
-  reads it as the row's place, and the destination facility's country as the destination.
+- Most rows carry their place in the wording itself, as a list of its street, town, state, country
+  and postcode in one order or another: the origin's rows, the destination's facility and warehouse,
+  the delivery station. The adapter shows the words without the list and reads the town, state and
+  country as the row's place ([`row.ts`](row.ts)). "ALL" stands for an area not given and is left
+  out. A row that names the town alone takes the state and country another row of the parcel gives
+  it, and the destination facility's country is the destination.
 - Another line writes shorter rows, with the origin hub or town, or the destination's country, in
   brackets before, among or after the words; the adapter reads the brackets as the row's place. Its first
   scan is at the hub, after the order's data.
@@ -37,9 +39,9 @@ Recognition asks the same lookup.
   warehouse "overseas". The map reads its words put right.
 - A line within the United States starts with the order's data after the town, state, postcode and
   country, then the facilities' scans, and so is registered first.
-- A release that reads a row's place where an earlier one read none gives the stored row that place:
-  the app's scan-identity policy lets the row with the place its wording names take over the row
-  stored without one, at the same instant, so the scan is not stored twice.
+- The app's scan-identity policy lets a row take over the one stored with the place still in its
+  words, or without a place, at the same instant and for the same town, so the scan is not stored
+  twice.
 - A row the map does not know is read by the shared wording rules, as on Quick Fort's tracker, so
   an answer of rows new to the map still shows the parcel moving.
 - The site fails with HTTP 500 when a request accepts any language (`Accept-Language: *`, Node's

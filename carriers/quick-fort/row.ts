@@ -1,5 +1,6 @@
 // How Quick Fort writes a row's place, read by its parser and by 17TRACK, which copies its rows whole.
 import { countryCode } from '../../core/time/index.js';
+import { jetspeedRow, type JetspeedRow } from '../jetspeed/row.js';
 
 // A place's parts: a postcode, a two-letter region or country code, or a name of at most three words.
 const POSTCODE = /^(?=[A-Z0-9 -]*\d)[A-Z0-9][A-Z0-9 -]{1,9}$/;
@@ -28,8 +29,11 @@ export function quickFortAddress(row: { description: string; location?: string }
   return street && [street, row.location].filter(Boolean).join('\n');
 }
 
-/** A row's sentence, and the place written before, within or after it, which can hold a postcode. */
-export function quickFortRow(text: string): { description: string; location?: string } {
+/**
+ * A row's sentence, and the place written before, within or after it, which can hold a postcode. The rows that name a
+ * town alone, an airport's country or a place in brackets are JETSPEED's tracker's (`jetspeedRow`).
+ */
+export function quickFortRow(text: string): JetspeedRow {
   const placed = (description: string, location: string) => ({ description, ...(location ? { location } : {}) });
   const before = /^((?:[^,.]{1,40},){2,6})\s*(\S.*)$/.exec(text);
   const leading = before ? placeOf(before[1]!) : undefined;
@@ -42,7 +46,7 @@ export function quickFortRow(text: string): { description: string; location?: st
   const after = /^(.*[.!?])\s*([^.!?]*,[^.!?]*?)\.?$/.exec(text);
   const trailing = after ? placeOf(after[2]!) : undefined;
   if (after && trailing !== undefined) return placed(after[1]!, trailing);
-  return placed(text, '');
+  return jetspeedRow(text);
 }
 
 // The rows that name the destination: the processing facility there, after its town, county or "ALL" ("the Sampleburg UNITED

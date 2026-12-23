@@ -582,6 +582,102 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The destination's sorting centre with its town and postcode."
+    },
+    {
+      "wording": "Consignment received at the local warehouse.",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Parcel received at the processing facility.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Parcel departed the processing facility.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Parcel sorted and ready for international dispatch.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Origin processing completed.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Parcel arrived at the local delivery station.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Arrived at the delivery station",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Processing at Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Departed from Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "Arrived Regional Origin Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "In Transit to Next Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
+    },
+    {
+      "wording": "THE ORDER INFORMATION HAS BEEN SENT",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "As shown, the place taken out of the words."
     }
   ]
 }

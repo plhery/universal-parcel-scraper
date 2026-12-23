@@ -55,9 +55,10 @@ import { sameInstantIdentityPolicy as inpost } from '../../carriers/inpost/ident
 import { sameInstantIdentityPolicy as jadlog } from '../../carriers/jadlog/identity.js';
 import { sameInstantIdentityPolicy as jcex } from '../../carriers/jcex/identity.js';
 import { sameInstantIdentityPolicy as jdLogistics } from '../../carriers/jd-logistics/identity.js';
-import { sameInstantIdentityPolicy as jetspeed } from '../../carriers/jetspeed/identity.js';
+import { jetspeedIdentityPolicy } from '../../carriers/jetspeed/identity.js';
 import { sameInstantIdentityPolicy as jrt } from '../../carriers/jrt/identity.js';
 import { sameInstantIdentityPolicy as jsExpress } from '../../carriers/js-express/identity.js';
+import { sameInstantIdentityPolicy as landmarkGlobal } from '../../carriers/landmark-global/identity.js';
 import { sameInstantIdentityPolicy as laPoste } from '../../carriers/la-poste/identity.js';
 import { sameInstantIdentityPolicy as lbcExpress } from '../../carriers/lbc-express/identity.js';
 import { sameInstantIdentityPolicy as lietuvosPastas } from '../../carriers/lietuvos-pastas/identity.js';
@@ -86,6 +87,7 @@ import { sameInstantIdentityPolicy as posti } from '../../carriers/posti/identit
 import { sameInstantIdentityPolicy as postnetZa } from '../../carriers/postnet-za/identity.js';
 import { sameInstantIdentityPolicy as pwb } from '../../carriers/pwb/identity.js';
 import { sameInstantIdentityPolicy as qlgj } from '../../carriers/qlgj/identity.js';
+import { quickFortRow } from '../../carriers/quick-fort/row.js';
 import { parcelforceIdentityPolicy as parcelforce, sameInstantIdentityPolicy as royalMail } from '../../carriers/royal-mail/identity.js';
 import { sameInstantIdentityPolicy as relaytech } from '../../carriers/relaytech/identity.js';
 import { sameInstantIdentityPolicy as russianPost } from '../../carriers/russian-post/identity.js';
@@ -116,7 +118,7 @@ import { sameInstantIdentityPolicy as ztoInternational } from '../../carriers/zt
 import { sameInstantIdentityPolicy as universal } from '../../providers/shared/app.js';
 import { namesEmail, withoutEmail } from '../result/email.js';
 import { plainWords } from '../result/plainWords.js';
-import { namesNoPlace } from '../result/noPlace.js';
+import { shownPlace } from '../result/noPlace.js';
 import { sameUspsRound } from '../result/round.js';
 import { uspsLabelled } from '../result/uspsSentence.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -174,10 +176,13 @@ export interface SameInstantIdentityPolicy {
 }
 
 const policies: ReadonlyMap<string, SameInstantIdentityPolicy> = new Map(
-  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, lietuvosPastas, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, novaGlobal, novaPoshta, nzPost, paack, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, pwb, qlgj, relaytech, royalMail, russianPost, sfExpress, shengao, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
+  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeedIdentityPolicy('jetspeed'), jetspeedIdentityPolicy('horche-global'), jetspeedIdentityPolicy('quick-fort', quickFortRow), jrt, jsExpress, landmarkGlobal, laPoste, lbcExpress, lietuvosPastas, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, novaGlobal, novaPoshta, nzPost, paack, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, pwb, qlgj, relaytech, royalMail, russianPost, sfExpress, shengao, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
 );
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
+
+const letters = (scan: SameInstantScan) => scan.description.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+const place = (scan: SameInstantScan) => scan.location.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** One scan read twice: the same wording and place, and codes that agree when both carry one. */
 function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
@@ -187,11 +192,25 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
 }
 
 /**
+ * One scan whose place or words a release reads otherwise, at one instant and with the same known stage: its place
+ * alone, beside the same words, punctuation aside, and codes that agree, or its words alone, beside the same place and
+ * the same code.
+ * The app asks it only of a stored row the carrier's answer no longer gives.
+ */
+function rereadScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  if (incoming.stage !== stored.stage || ['', 'unknown'].includes(incoming.stage) || !letters(incoming) || !letters(stored)) return false;
+  const code = incoming.providerCode;
+  if (letters(incoming) === letters(stored)) return !code || !stored.providerCode || code === stored.providerCode;
+  return code !== '' && code.toLowerCase() !== 'unknown' && code === stored.providerCode && place(incoming) === place(stored);
+}
+
+/**
  * A release can read a carrier's clock better than the one before it: a better zone deduced for a
  * wall clock without one (`dateLocalClocks`), or a zone the adapter learned. The scan then shows its
  * stored row's wall clock under another offset and takes that row over, whichever carrier it is. A
- * carrier flagged `localClocks` with no policy of its own also matches a scan by its words and place
- * at the same instant. A policy without a comparison serves older apps too and stays as it is.
+ * carrier with no policy of its own also matches a scan at the same instant by its words or its
+ * place (`rereadScan`), and one flagged `localClocks` by both, whatever its stage. A policy without a
+ * comparison serves older apps too and stays as it is.
  */
 function wallClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   const definition = Object.hasOwn(CARRIER_DEFINITIONS, sourceCarrierId)
@@ -201,18 +220,18 @@ function wallClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPol
   if (policy) return policy.matches || localClocks ? { ...policy, matchWallClock: true } : policy;
   return {
     sourceCarrierId, storedSources: [sourceCarrierId], requireProviderCode: false, matchEachScan: true,
-    matches: localClocks ? sameScan : () => false, matchWallClock: true,
+    matches: localClocks ? (incoming, stored) => sameScan(incoming, stored) || rereadScan(incoming, stored) : rereadScan, matchWallClock: true,
   };
 }
 
 /**
- * A stored scan as a release that drops HTML, e-mail addresses and placeholder places and words a copied USPS
- * scan as its label reads it: its words without tags, an address or USPS's sentence, and no place for one naming
- * an address or none. None when it changes nothing.
+ * A stored scan as a release that drops HTML, e-mail addresses, empty clauses and placeholder places and words a copied
+ * USPS scan as its label reads it: its words without them or USPS's sentence, its place without the labels that name none,
+ * and no place for one naming an address or none. None when it changes nothing.
  */
 function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
   const words = withoutEmail(plainWords(scan.description)), town = plainWords(scan.location);
-  const place = town && (namesEmail(town) || namesNoPlace(town)) ? '' : town;
+  const place = town && !namesEmail(town) ? shownPlace(town) ?? '' : '';
   const { description, location } = uspsLabelled(words, place) ?? { description: words, location: place };
   return description === scan.description && location === scan.location ? undefined : { ...scan, description, location };
 }
