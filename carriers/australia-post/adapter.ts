@@ -86,26 +86,40 @@ function country(block: unknown): string | null {
   return isRecord(block) ? countryCode(clean(block.country, 60)) : null;
 }
 
+const COUNTRY_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
+
+/** A single-zone country's zone from its ISO code. By its name when a state has the code too: "MA" is Morocco here. */
+const zoneOfCountry = (code: string) => countryTimeZone(code) ?? countryTimeZone(COUNTRY_NAMES.of(code));
+
+/** The country a scan's location ends with ("NEW YORK (US), UNITED STATES OF AMERICA"). */
+const placedIn = (location: string) => countryCode(location.split(',').pop()?.replace(/\(.*?\)/g, '').trim());
+
 /** The zone of a scan abroad: a country its location names, its US state or Canadian province, else a single-zone country. */
 function abroadZone(location: string, abroad: string): string | null {
-  const named = countryCode(location.split(',').pop()?.replace(/\(.*?\)/g, '').trim());
-  if (named && named !== abroad) return countryTimeZone(named);
+  const named = placedIn(location);
+  if (named && named !== abroad) return zoneOfCountry(named);
   const region = /\s([A-Z]{2})$/.exec(location)?.[1];
   if (region && abroad === 'US') return usStateTimeZone(region);
   if (region && abroad === 'CA') return canadaProvinceTimeZone(region);
-  return countryTimeZone(abroad);
+  return zoneOfCountry(abroad);
 }
 
 /**
  * The air carrier's arrival in the destination ("Landed in Germany", "Arrived at postal carrier's
  * facility in Germany") carries that country's wall clock under Australia's offset: on parcels to
  * Europe its digits came within the hour of the destination post's own arrival scan, which came
- * ten hours after it as labelled.
+ * ten hours after it as labelled. So does its handover to the post there, which names no country:
+ * it came at the minute of the landing in Malaysia and minutes before the one in Los Angeles, and
+ * in China less than six hours after take-off as labelled. When customs received the parcel in
+ * another country on the way, the handover may be that country's.
  */
 const DESTINATION_ARRIVALS = new Set(['INT-2164', 'INT-2165']);
-function arrivalZone(code: string, description: string, abroad: string | null, gateway: string | null): string | null {
-  if (!abroad || !DESTINATION_ARRIVALS.has(code)) return null;
-  return countryCode(/\bin\s+([^,]+)$/i.exec(description)?.[1]?.trim()) === abroad ? countryTimeZone(abroad) ?? gateway : null;
+const HANDOVER = 'INT-2185';
+function arrivalZone(code: string, description: string, abroad: string | null, gateway: string | null, direct: boolean): string | null {
+  if (!abroad) return null;
+  const there = code === HANDOVER ? direct
+    : DESTINATION_ARRIVALS.has(code) && countryCode(/\bin\s+([^,]+)$/i.exec(description)?.[1]?.trim()) === abroad;
+  return there ? zoneOfCountry(abroad) ?? gateway : null;
 }
 
 /** Customs' arrival scans in the destination, placed at the gateway the parcel landed at. */
@@ -116,7 +130,7 @@ const CUSTOMS_ARRIVALS = new Set(['INT-0030', 'INT-0031']);
  * minute of customs' arrival at the gateway, on the gateway's clock.
  */
 function gatewayClock(rawEvents: readonly unknown[], abroad: string | null): string | null {
-  if (!abroad || countryTimeZone(abroad)) return null;
+  if (!abroad || zoneOfCountry(abroad)) return null;
   const clocks = new Set(rawEvents.flatMap((raw) => {
     if (!isRecord(raw) || !CUSTOMS_ARRIVALS.has(clean(raw.eventCode, 64))) return [];
     const stated = explicitOffsetTime(raw.localeDateTime);
@@ -279,6 +293,8 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   const zones = new Set<string>();
   const seen = new Set<string>();
   const gateway = gatewayClock(details.events, abroad);
+  const direct = !details.events.some((raw) => isRecord(raw) && CUSTOMS_ARRIVALS.has(clean(raw.eventCode, 64))
+    && (placedIn(clean(raw.location, 200)) ?? abroad) !== abroad);
   for (const raw of details.events) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Australia Post returned an invalid event');
     const offset = explicitOffsetTime(raw.localeDateTime);
@@ -290,7 +306,7 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
     const description = clean(raw.description);
     const location = clean(raw.location, 200);
     if (!description) throw new SchemaError(PROVIDER, 'Australia Post returned an empty event');
-    const arrival = offset ? arrivalZone(code, description, abroad, gateway) : null;
+    const arrival = offset ? arrivalZone(code, description, abroad, gateway, direct) : null;
     const zone = arrival ?? (abroad && offset?.iso.endsWith('Z') ? abroadZone(location, abroad) : undefined);
     // The gateway's clock is customs' own: it adds no clock to those the scans abroad keep.
     if (zone && zone !== gateway) zones.add(zone);

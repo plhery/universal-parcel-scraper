@@ -310,6 +310,18 @@ describe('Australia Post status codes and places', () => {
     // Without customs' arrival, or with two clocks, the arrival keeps its label.
     expect(journey('US', [scan('INT-2164', 'Landed in United States of America', '', '2026-12-03T07:52:00+11:00')]).events?.[0]?.time)
       .toBe('2026-12-03T07:52:00+11:00');
+    // The handover to the post there names no country and is on the same clock.
+    const handover = scan('INT-2185', 'Item handed over to the local postal authority', '', '2026-12-03T07:41:00+11:00');
+    const customs = (location: string, at: string) => scan('INT-0030', 'International arrival - awaiting clearance', location, at);
+    expect(journey('US', [customs('EXAMPLE PORT (US), UNITED STATES OF AMERICA', '2026-12-03T07:52:00-08:00'), handover]).events?.[1]?.time)
+      .toBe('2026-12-03T07:41:00-08:00');
+    expect(journey('MY', [handover]).events?.[0]?.time).toBe('2026-12-03T07:41:00+08:00');
+    // Customs in another country on the way: the handover may be that country's, and it keeps its label.
+    expect(journey('MA', [customs('EXAMPLE CITY (GB), UNITED KINGDOM', '2026-12-04T11:22:00Z'), handover]).events?.map((event) => event.time))
+      .toEqual(['2026-12-04T11:22:00+00:00', '2026-12-03T07:41:00+11:00']);
+    // Morocco's code is Massachusetts' too: the address names a country.
+    expect(journey('MA', [scan('INT-0037', 'Delivered', 'EXAMPLE CITY', '2026-06-10T15:58:00Z', 'Delivered')]).delivered_at)
+      .toBe('2026-06-10T15:58:00+01:00');
     // A landing in another country than the destination keeps its label.
     expect(journey('DE', [scan('INT-2164', 'Landed in Qatar', '', '2026-11-02T09:20:00+11:00')]).events?.[0]?.time)
       .toBe('2026-11-02T09:20:00+11:00');
@@ -359,6 +371,7 @@ describe('Australia Post status codes and places', () => {
 
   it('reads a lodging told again after the parcel left as transit', () => {
     const lodged = scan('INT-2144', 'Item lodged', 'EXAMPLETOWN QLD', '2026-11-11T17:33:45+10:00');
+    expect(journey('GB', [{ ...lodged, eventCode: 'INT-2140' }], "It's on its way").events?.[0]?.stage).toBe('accepted');
     const departing = scan('INT-0008', 'Cleared and awaiting international departure', 'EXAMPLETOWN QLD', '2026-11-11T20:31:48+10:00');
     const again = scan('AFC-ER36', 'Lodged by Sender', 'EXAMPLE CITY QLD', '2026-11-12T14:16:18+10:00');
     const result = journey('GB', [again, departing, lodged], "It's on its way");

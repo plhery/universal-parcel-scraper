@@ -202,6 +202,8 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   clock, its digits are read there. A country with several reads them on the gateway's clock, the
   one customs' arrival scans there (`INT-0030`, `INT-0031`) state or place: on a parcel to the United
   States, the landing came at the minute of customs' arrival at the gateway, on the gateway's clock.
+  Its handover to the post there (`INT-2185` "Item handed over to the local postal authority") names no
+  country and is read on the same clock, unless customs received the parcel in another country.
   The stored row under Australia's offset gives way to it (`matchWallClock`). Its flights and
   landings elsewhere keep their label.
 - A parcel awaiting collection at a post office or locker gets that place, as its awaiting-collection

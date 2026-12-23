@@ -11,7 +11,7 @@ const filed = (codes: readonly string[], stage: Stage, status: ClassifiedStatus[
 // delivered although its milestone says so.
 const CODES: Record<string, ClassifiedStatus> = {
   ...filed(['ADMIN-ER39', 'ADMIN-ER40'], 'registered', 'pending'),
-  ...filed(['AFC-ER15', 'AFC-ER16', 'AFC-ER31', 'AFC-ER36', 'INT-0001', 'INT-2144'], 'accepted', 'in_transit'),
+  ...filed(['AFC-ER15', 'AFC-ER16', 'AFC-ER31', 'AFC-ER36', 'INT-0001', 'INT-2140', 'INT-2144'], 'accepted', 'in_transit'),
   ...filed(['AFP-ER37', 'AFP-ER59', 'AFP-ER73', 'AFP-ER87', 'NSS-ER42', 'NSS-ER46', 'TDD-ER37', 'TTP-ER8', 'TTP-ER14',
     'TTP-ER21', 'TTP-ER37', 'TTP-ER81', 'DOM-0033', 'DOM-0035', 'DOM-0046', 'INT-0008', 'INT-0032', 'INT-0035',
     'INT-0071', 'INT-2164', 'INT-2165', 'INT-2170', 'INT-2171', 'INT-2177', 'INT-2180', 'INT-2185'], 'in_transit', 'in_transit'),
