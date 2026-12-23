@@ -9,6 +9,8 @@ const STATUS = new Map<string, ClassifiedStatus>([
   // A parcel that crosses a border: taken in abroad, then sent on between countries.
   ['海外荷物受付', { status: 'in_transit', stage: 'accepted' }],
   ['海外発送', { status: 'in_transit', stage: 'in_transit' }],
+  // Going through customs, between 海外荷物受付 and the domestic leg.
+  ['通関中', { status: 'in_transit', stage: 'customs' }],
   ['配達完了', { status: 'delivered', stage: 'delivered' }],
   ['配達完了（宅配ボックス）', { status: 'delivered', stage: 'delivered' }],
   ['持戻（ご不在）', { status: 'exception', stage: 'failed_attempt' }],

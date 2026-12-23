@@ -75,6 +75,7 @@ describe('Yamato parser', () => {
   it.each([
     ['配達中', 'out_for_delivery', 'out_for_delivery'],
     ['配達準備中', 'in_transit', 'in_transit'],
+    ['通関中', 'in_transit', 'customs'],
     ['ご来店予定（保管中）', 'in_transit', 'ready_for_pickup'],
     ['保管中（ご指定店）', 'in_transit', 'ready_for_pickup'],
     ['引渡', 'in_transit', 'in_transit'],

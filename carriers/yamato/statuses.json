@@ -37,6 +37,13 @@
       "note": "Exact label the public tracking form shows for a parcel sent on between countries."
     },
     {
+      "wording": "通関中",
+      "language": "ja",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "Exact label the public tracking form shows for a parcel from abroad going through customs."
+    },
+    {
       "wording": "配達完了",
       "language": "ja",
       "stage": "delivered",
