@@ -360,6 +360,14 @@
       "firstSeen": "2026-12-23",
       "template": "recipient_absent",
       "note": "bpost's round, or a post's abroad, that found nobody home: another one follows."
+    },
+    {
+      "wording": "Your parcel was delivered at a safe place. You can find all delivery details in your mailbox.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Left at the safe place the recipient chose, told by the notice in the mailbox."
     }
   ]
 }
