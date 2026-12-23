@@ -22,6 +22,12 @@ const BRACKETED = /\[[^[\]]*\]/g;
 // the last mile's number: "Acceptance, Sent To …", "Departed Sunyou Facility, Carrier Tracking Number: …".
 const SENT_TO = /^(pre-shipment info|acceptance,) sent to \p{L}[\p{L} .'-]{1,40}$/u;
 const SUNYOU_DEPARTURE = /^(departed sunyou facility, carrier tracking number: ?)[^\s,;]{6,40}$/;
+// The day a flight is due to leave or land: "Flight ETD Dec 18.". The map lists it with the day as an ellipsis.
+const FLIGHT_DAY = /^(flight et[ad]) [a-z]{3,9} \d{1,2}\.?$/;
+const flightDayNote = (wording: string): string | undefined => {
+  const listed = FLIGHT_DAY.exec(wording)?.[1];
+  return listed && GAPS.find((gap) => gap.wording === `${listed} …`)?.note;
+};
 const ORIGIN_POST_NOTE = GAPS.find(({ wording }) => wording === 'origin post is preparing shipment')?.note;
 const REPEATED = /^(.+?)\s*\(\1\)$/;
 // A row that is a waybill alone, the last-mile carrier's (GOFO's "GFUS…", or another's under up to six letters or
@@ -50,5 +56,5 @@ export const statusMap: CarrierStatusMap = {
   stage: bytStage,
   gaps: GAPS,
   gapNote: (_code, wording) => (ORIGIN_POST_NOTICE.test(wording) ? ORIGIN_POST_NOTE
-    : WAYBILL_ROW.test(wording) ? WAYBILL_NOTE : undefined),
+    : WAYBILL_ROW.test(wording) ? WAYBILL_NOTE : flightDayNote(wording)),
 };

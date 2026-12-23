@@ -436,6 +436,10 @@ describe('BYT tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null,
       description: `The warehouse changed the last-mile vendor due to the weight difference, the new tracking number is ${GOFO}` }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const description of ['Flight ETD Jan 5.', 'Flight ETA Jan 12.']) {
+      expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description }), description)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/forecast, so the parcel keeps the stage/) });
+    }
     expect(statusMapAnswer({ carrier: 'byt', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
   });
 

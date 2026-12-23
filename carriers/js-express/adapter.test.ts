@@ -512,6 +512,8 @@ describe('JS Express tracking adapter', () => {
     const address = '收件人地址不详或有误，派送失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系下当地，当地电话：000';
     expect(jsExpressStage(address, 'DZW')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DZW', description: address })).toEqual({ kind: 'mapped', stage: 'exception' });
+    const english = 'Address incomplete/incorrect, delivery failed. Fees per invoice. Recipient to contact local office, Phone:000/000';
+    expect(jsExpressStage(english, 'DZW')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
 
   it("reads USPS's status before its sentence about the item or the package by the status's own entry, and USPS's row between facilities", () => {

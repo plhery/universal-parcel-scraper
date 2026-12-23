@@ -459,6 +459,7 @@
     {"wording": "【<hub>】Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "【<hub>】Parcel shipped.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "to_next_facility", "note": "iMile's hub sending the parcel on, the next site left out where the row names none."},
     {"wording": "Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist persönliche Übergabe.", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_to_recipient"},
-    {"code": "DOD", "wording": "Please collect your parcel promptly using your pickup code.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup", "note": "iMile's sentence as results show it, without the pickup point it leaves blank."}
+    {"code": "DOD", "wording": "Please collect your parcel promptly using your pickup code.", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup", "note": "iMile's sentence as results show it, without the pickup point it leaves blank."},
+    {"code": "DZW", "wording": "Address incomplete/incorrect, delivery failed. Fees per invoice. Recipient to contact local office, Phone:…", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The English of the notice for a wrong or unknown address: held until the recipient contacts the courier. Matched by its opening, whatever contacts follow."}
   ]
 }

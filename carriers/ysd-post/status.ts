@@ -29,8 +29,9 @@ export function ysdPostStage(_code: string | null, wording: string): Stage | und
 // origin facility's arrival: "YWE/ WWW.YANWENEXPRESS.COM , TEL:… / LAST MILE TRACKING NUMBER:…".
 // iMile words the same record after its own site's tracking page: "IMILE/ HTTPS://WWW.IMILE.COM/… , TEL:… / LAST MILE TRACKING NUMBER:…",
 // and SpeedX after its site, for a parcel to the United States: "SPEEDX(US)/ HTTPS://SPEEDX.IO , TEL:… / LAST MILE TRACKING NUMBER:…".
-const LAST_MILE_NUMBER = /^(?:ywe\/ www\.yanwenexpress\.com|imile\/ https:\/\/www\.imile\.com\/[a-z0-9/._-]{0,100}|speedx\(us\)\/ https:\/\/speedx\.io) , tel:[^/]{1,30}\/ last mile tracking number: ?[a-z0-9]{6,40}$/;
-const LAST_MILE_NUMBER_NOTE = "YanWen's, iMile's or SpeedX's record of the last-mile carrier's number for the parcel: data, not a movement, so the "
+// The line's own record names no carrier: "Last mile, tracking number …".
+const LAST_MILE_NUMBER = /^(?:ywe\/ www\.yanwenexpress\.com|imile\/ https:\/\/www\.imile\.com\/[a-z0-9/._-]{0,100}|speedx\(us\)\/ https:\/\/speedx\.io) , tel:[^/]{1,30}\/ last mile tracking number: ?[a-z0-9]{6,40}$|^last mile, tracking number ?[a-z0-9]{6,40}$/;
+const LAST_MILE_NUMBER_NOTE = "YanWen's, iMile's, SpeedX's or the line's own record of the last-mile carrier's number for the parcel: data, not a movement, so the "
   + 'parcel keeps the stage of the scan before it.';
 
 /** Whether a row, by its `normalizeStatusWording` wording, is a record that keeps the stage of the scan before it. */

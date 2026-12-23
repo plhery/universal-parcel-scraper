@@ -154,8 +154,9 @@ export function readJsExpressDepotReturns(events: readonly CarrierEvent[]): void
 // billed; please have the recipient contact the local courier"). The parcel waits on the recipient, not on another round.
 // Its English after a courier found no access ends with that courier's support page. A wrong or unknown address opens
 // the same notice: "收件人地址不详或有误，派送失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系下当地，当地电话…", and so does
-// the recipient's refusal: "收件人拒收，投递失败，逾期退回或销毁…".
-const HELD_FOR_RECIPIENT = /^(?:交货异常，投递失败|收件人拒收，投递失败|收件人地址不详或有误，派送失败)，逾期退回或销毁|^unable to access delivery location, delivery failed\. could you please ask the recipient to contact\b/;
+// the recipient's refusal: "收件人拒收，投递失败，逾期退回或销毁…". The address notice in English: "Address incomplete/incorrect,
+// delivery failed. Fees per invoice. Recipient to contact local office, Phone:…".
+const HELD_FOR_RECIPIENT = /^(?:交货异常，投递失败|收件人拒收，投递失败|收件人地址不详或有误，派送失败)，逾期退回或销毁|^unable to access delivery location, delivery failed\. could you please ask the recipient to contact\b|^address incomplete\/incorrect, delivery failed\. fees per invoice\b/;
 
 // A parcel on its way back: the delivering courier sending it to its return centre ("【CADIZ 3】Parcel shipped to
 // 【Return Center】.", "Su paquete ha llegado a Return Center") and receiving it there ("【Return Center】Arrived."), and
