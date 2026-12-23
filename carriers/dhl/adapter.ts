@@ -446,9 +446,11 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     throw new SchemaError(PROVIDER, 'DHL returned no usable tracking status');
   }
   // DHL can leave its status, and the day it dates it, behind the scans it goes on listing: "In Zustellung" still headed a
-  // parcel DHL had since sent abroad again. The newest scan that is no notice is where the parcel is then.
+  // parcel DHL had since sent abroad again. The newest scan that says where the parcel is, no notice, forecast or
+  // unknown sentence, decides then.
   const dated = date(timeline.datumAktuellerStatus);
-  const movedOn = kept.findIndex((scan) => !keepsStage(scan.description));
+  const movedOn = kept.findIndex(({ description }) => !keepsStage(description) && !announcesRound(description)
+    && !['', 'pending'].includes(stageForText(description, '')));
   const outdated = Boolean(dated) && details.istZugestellt !== true && movedOn >= 0 && millis(kept[movedOn]!.time) > millis(dated);
   // Nor is a pre-advice DHL gives as its summary once a scan moved the parcel: the newest scan is.
   const currentText = (outdated ? events[movedOn]!.description : preAdvice(summary) && Number.isFinite(firstMove) ? '' : summary)
@@ -461,7 +463,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     && !events.some((event) => event.stage === 'delivered');
   const reported = details.istZugestellt === true && !atCustoms
     ? details.ruecksendung === true ? 'returned' : 'delivered'
-    : outdated ? events[0]!.stage! : keepsStage(currentText) || announcesRound(currentText) ? fallback : stageForText(currentText, fallback);
+    : outdated ? events[movedOn]!.stage! : keepsStage(currentText) || announcesRound(currentText) ? fallback : stageForText(currentText, fallback);
   // DHL heads a round that ends in the return with "Delivery not possible": the newest scan says the parcel goes back.
   // A move on the way back, which DHL sums up as the move itself, keeps the return, without a delivery date, as does
   // the round to the sender of a shipment DHL flags as sent back ("In Zustellung").

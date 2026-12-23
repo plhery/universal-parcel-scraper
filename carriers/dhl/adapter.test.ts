@@ -172,6 +172,12 @@ describe('DHL public tracking normalization', () => {
     // A notice after the status it dates moves nothing: the status stands.
     const notice = { datum: '2026-08-12T09:00:00+02:00', status: 'Sendung auf dem Weg zur Packstation.' };
     expect(read('In Zustellung', round.datum, round, notice)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'In Zustellung' });
+    // So does it under a forecast or a sentence DHL's map does not know.
+    const waiting = { datum: '2026-08-12T16:00:00+02:00', status: 'Die Sendung liegt in der Filiale zur Abholung bereit.' };
+    for (const status of ['The shipment will be delivered tomorrow.', 'Example sentence nobody has mapped.']) {
+      expect(read('Abholbereit in Filiale', waiting.datum, waiting, { datum: '2026-08-13T09:00:00+02:00', status }), status)
+        .toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Abholbereit in Filiale' });
+    }
   });
 
   it('reads a redirect DHL refused as a notice that keeps the stage before it, not a delivery attempt', () => {
