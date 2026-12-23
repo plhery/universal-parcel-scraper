@@ -275,6 +275,14 @@ describe('SF Express public route parsing', () => {
     expect(events[2]?.location).toBe('Sample Point');
   });
 
+  it('places a line-haul departure at the first town its square brackets name', () => {
+    const value = copy(); const routes = value.result[0]!.routes;
+    routes[1]!.opCode = '105'; routes[1]!.remark = 'The shipment departs from [Shanghai] and is bound for [Los Angeles]';
+    routes[2]!.opCode = '1635'; routes[2]!.remark = '[Security check] The shipment has passed the security check';
+    expect(parse(value, NUMBER).events!.filter((event) => ['105', '1635'].includes(event.provider_code!)).map((event) => [event.provider_code, event.location]))
+      .toEqual([['1635', undefined], ['105', 'Shanghai']]);
+  });
+
   it('reads the remarks SF words in Chinese only in English, keeping their places', () => {
     const value = copy(); const routes = value.result[0]!.routes;
     const flight = '快件在【样本城】飞往【Sample Hub】航班上，已起飞。';
@@ -444,6 +452,12 @@ describe('SF Express public route parsing', () => {
     expect(ask(rolling, '2026-01-14T02:00:00Z').expected_delivery).toBeNull();
     expect(ask({ queryPromise: '2026-01-08 18:00:00', promiseTime: '2026-01-10 07:00:00' }, '2026-01-07T21:45:00Z').expected_delivery).toBeNull();
     expect(ask({ queryPromise: '2026-01-08 18:00:00', promiseTime: '2026-01-08 18:00:00' }, '2026-01-07T21:45:00Z').expected_delivery).toBe('2026-01-08T18:00:00+08:00');
+    // The day's other slots roll the same way, and after the last one the next noon; earlier in the day that noon is an estimate.
+    for (const [queryPromise, readAt] of [['2026-01-08 12:00:00', '2026-01-08T01:00:00Z'], ['2026-01-08 20:00:00', '2026-01-08T11:00:00Z'],
+      ['2026-01-08 22:00:00', '2026-01-08T11:27:00Z'], ['2026-01-09 12:00:00', '2026-01-08T15:58:00Z']] as const) {
+      expect(ask({ queryPromise, promiseTime: '2026-01-10 07:00:00' }, readAt).expected_delivery, `${queryPromise} at ${readAt}`).toBeNull();
+    }
+    expect(ask({ queryPromise: '2026-01-09 12:00:00', promiseTime: '2026-01-10 07:00:00' }, '2026-01-08T10:00:00Z').expected_delivery).toBe('2026-01-09T12:00:00+08:00');
     expect(ask(terms, '2026-01-12T02:00:00Z').expected_delivery).toBeNull();
     for (const missing of [null, {}, { ...terms, queryPromise: '' }, { ...terms, queryPromise: '2026-02-30 12:00:00' }, { ...terms, promiseTime: null }]) {
       expect(ask(missing, '2026-01-07T09:00:00Z').expected_delivery).toBeNull();

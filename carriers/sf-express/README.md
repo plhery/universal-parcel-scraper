@@ -68,9 +68,10 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   alone. The newest scan is the last update, and a delivered parcel's newest delivery scan the
   delivery time. Events sort by their clocks, like the portal.
 - The estimate is `queryPromise`, the time the page says the parcel should arrive before, on the
-  scans' clock. Past SF's promise for the shipment (`promiseTime`), or for a parcel out for delivery
-  before it, that time is 18:00 of the day it is asked on in China, wherever the parcel is and however
-  old its last scan: a placeholder, which is not read. When SF works the estimate out again
+  scans' clock. Past SF's promise for the shipment (`promiseTime`), or before it for a parcel under
+  way, that time can be a slot of the day it is asked on in China (12:00, 18:00, 20:00 or 22:00, then
+  the next noon), wherever the parcel is and however old its last scan: a placeholder, which is not
+  read. When SF works the estimate out again
   (`delay`), the earlier one is withdrawn.
 - Universal providers copy SF's scans to the second on that clock, in their own wording. The app
   lets SF's scan take over the copy stored at the same instant when each is the only one there.

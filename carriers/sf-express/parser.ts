@@ -154,6 +154,8 @@ const IN_TRANSIT_AT = /\bin transit at\s+([^【】]*?\p{L}[^【】]*?)\s*[,，]\
 const CENTRE: ReadonlyMap<string, RegExp> = new Map([
   ['302', /\bdeparted from\s*([^【】,，]*?\p{L}[^【】,，]*?)\s*[,，]\s*has been sent to\b/iu],
   ['305', /\barrived at\s*([^【】,，]*?\p{L}[^【】,，]*?)\s*$/iu],
+  // A line-haul's departure, in square brackets: "The shipment departs from [A] and is bound for [B]."
+  ['105', /\bdeparts from\s*\[([^[\]]*\p{L}[^[\]]*)\]/iu],
 ]);
 const COUNTRY_TWICE = /^([A-Z]{2})\s*[,，]\s*\1$/iu;
 const COUNTRY_FIRST = /^[A-Z]{2}\s*[,，]/u;
@@ -177,10 +179,14 @@ function promised(raw: unknown): { iso: string; timestamp: number } | null {
   return local ? isoTime(`${local[1]}T${local[2]}`, CLOCK_ZONE) : null;
 }
 
+/** The hours SF's placeholder estimate takes, on the clock of its scans. */
+const DAY_SLOTS = [12, 18, 20, 22];
+
 /**
  * The delivery estimate SF's page shows as "Estimated to arrive before", or that SF is working it out again, which
- * withdraws the one before. For a shipment past SF's promise (`promiseTime`), or out for delivery before it, the time
- * is 18:00 of whatever day it is asked on, UTC+08:00, wherever the parcel is: a placeholder, which gives none.
+ * withdraws the one before. For a shipment past SF's promise (`promiseTime`), or under way before it, the time can be
+ * a slot of whatever day it is asked on, UTC+08:00, wherever the parcel is, and after the day's last slot the next
+ * noon: a placeholder, which gives none.
  */
 function deliveryEstimate(shipment: Record<string, unknown>, readAt: number): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_withdrawn'> {
   const terms = shipment.pisDeliveryTm;
@@ -189,9 +195,11 @@ function deliveryEstimate(shipment: Record<string, unknown>, readAt: number): Pi
   if (!estimate) return { expected_delivery: null };
   if (shipment.delay === true) return { expected_delivery: null, expected_delivery_withdrawn: true };
   const promise = promised(terms.promiseTime);
-  const endOfToday = DateTime.fromMillis(readAt, { zone: CLOCK_ZONE }).set({ hour: 18, minute: 0, second: 0, millisecond: 0 }).toMillis();
-  const placeholder = !promise || promise.timestamp <= readAt
-    || (estimate.timestamp === endOfToday && estimate.timestamp !== promise.timestamp);
+  const now = DateTime.fromMillis(readAt, { zone: CLOCK_ZONE });
+  const slot = (day: DateTime, hour: number) => day.startOf('day').set({ hour }).toMillis();
+  const rolling = DAY_SLOTS.some((hour) => estimate.timestamp === slot(now, hour))
+    || (now.hour >= DAY_SLOTS.at(-1)! && estimate.timestamp === slot(now.plus({ days: 1 }), DAY_SLOTS[0]!));
+  const placeholder = !promise || promise.timestamp <= readAt || (rolling && estimate.timestamp !== promise.timestamp);
   return { expected_delivery: placeholder || estimate.timestamp <= readAt ? null : estimate.iso };
 }
 
