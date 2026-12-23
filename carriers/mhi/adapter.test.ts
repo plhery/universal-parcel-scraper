@@ -57,7 +57,7 @@ describe('MHI HTTP adapter', () => {
     for (const copy of [late, (row: string) => unplaced(late(row))]) {
       const events = copied(copy);
       expect(events).toHaveLength(18);
-      expect(events[0]).toMatchObject({ local_time: '2026-04-07T08:36:00', description: 'Successfully delivered', location: 'Sampletown, Samplecounty, MP, Poland' });
+      expect(events[0]).toMatchObject({ time: '2026-04-07T08:36:00+01:00', description: 'Successfully delivered', location: 'Sampletown, Samplecounty, MP, Poland' });
     }
     // Another minute, place, text or category, or a place only the later row names, is another scan.
     for (const other of [(row: string) => row.replace('08:36', '09:37'), (row: string) => late(row).replace('Sampletown', 'Othertown'),
@@ -68,25 +68,25 @@ describe('MHI HTTP adapter', () => {
     expect(parseMhi(newest((row) => late(row) + unplaced(row)), PARCEL).events).toHaveLength(19);
   });
 
-  it('keeps the events as wall clocks with their places, newest first, and the courier its link names without the link', () => {
+  it('dates every scan on British time, a courier’s abroad included, newest first, and the courier its link names without the link', () => {
     const result = parseMhi(text('delivered.html'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Successfully delivered', last_update: null, last_update_local: '2026-04-07T08:36:00', expected_delivery: null,
+      last_status_text: 'Successfully delivered', last_update: '2026-04-07T08:36:00+01:00', expected_delivery: null,
       service_name: 'Tracked' });
     expect(result.events).toHaveLength(18);
-    expect(result.events!.slice(0, 3).map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
-      ['2026-04-07T08:36:00', 'Successfully delivered', 'Sampletown, Samplecounty, MP, Poland', 'delivered'],
-      ['2026-04-07T08:35:00', 'Delivery scheduled in the final delivery depot', 'Sampletown, Samplecounty, MP, Poland', 'out_for_delivery'],
-      ['2026-04-06T18:52:00', 'Arrived at Pick-up Point', 'Sampletown, Samplecounty, MP, Poland', 'ready_for_pickup'],
+    expect(result.events!.slice(0, 3).map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
+      ['2026-04-07T08:36:00+01:00', 'Successfully delivered', 'Sampletown, Samplecounty, MP, Poland', 'delivered'],
+      ['2026-04-07T08:35:00+01:00', 'Delivery scheduled in the final delivery depot', 'Sampletown, Samplecounty, MP, Poland', 'out_for_delivery'],
+      ['2026-04-06T18:52:00+01:00', 'Arrived at Pick-up Point', 'Sampletown, Samplecounty, MP, Poland', 'ready_for_pickup'],
     ]);
-    expect(result.events!.slice(-3).map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
-      ['2026-03-23T06:06:00', 'Notification sent to recipient', undefined, 'in_transit'],
-      ['2026-03-23T06:03:00', 'Shipment information sent to last mile service provider', 'Demoford, Democounty, MZ, Netherlands', 'registered'],
-      ['2026-03-23T06:02:00', 'Your order has been processed at the UK export facility. It is now on route to the receiver.', undefined, 'in_transit'],
+    expect(result.events!.slice(-3).map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
+      ['2026-03-23T06:06:00+00:00', 'Notification sent to recipient', undefined, 'in_transit'],
+      ['2026-03-23T06:03:00+00:00', 'Shipment information sent to last mile service provider', 'Demoford, Democounty, MZ, Netherlands', 'registered'],
+      ['2026-03-23T06:02:00+00:00', 'Your order has been processed at the UK export facility. It is now on route to the receiver.', undefined, 'in_transit'],
     ]);
-    expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
+    expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     // Of two events on one minute, the row higher on the page is the newer.
-    expect(result.events!.filter((event) => event.local_time === '2026-03-26T10:50:00').map((event) => event.description))
+    expect(result.events!.filter((event) => event.time === '2026-03-26T10:50:00+00:00').map((event) => event.description))
       .toEqual(['Dispatched from sorting center', 'Arrived at sorting center']);
     // GLS Netherlands' share link names it and its number; the link is not kept, and the recipient's postcode in it is their address.
     expect(result).toMatchObject({ delivery_carrier: 'gls-nl', delivery_tracking_number: COURIER, receiver_address: '00-000' });
@@ -135,7 +135,7 @@ describe('MHI HTTP adapter', () => {
     const untracked = text('untracked.html');
     const result = parseMhi(untracked, POSTED);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', service_name: 'Untracked',
-      last_update_local: '2026-02-03T11:20:00', delivery_tracking_number: 'UF000000014SE', destination_country: 'SE' });
+      last_update: '2026-02-03T11:20:00+00:00', delivery_tracking_number: 'UF000000014SE', destination_country: 'SE' });
     expect(result.events).toHaveLength(1);
     expect(result).not.toHaveProperty('delivery_carrier');
     // The post that gave the number is asked, even by a reader in its own country.

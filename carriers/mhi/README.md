@@ -24,11 +24,11 @@ through its tracking page.
 - Each row has a day, a minute, a text, a category and a place. The text decides the stage, then
   the shared wording rules; the category decides only where it cannot hide another stage, since
   the page files a delivery attempt under Delivery and a pick-up point under Out for delivery.
-- Event clocks are wall clocks to the minute with no zone, so they stay `local_time`. MHI's own
-  scan is on British time and the courier's scans on the courier's.
+- Every scan is on British time, to the minute, a courier's abroad included: GLS dates its own scans
+  of the same parcel in the Netherlands, Poland and Denmark an hour later on those countries' clocks.
 - The page can list a courier's scan twice, the second copy an hour after the first, in the same
   text and category, at the same place or none. The first copy agrees to the minute with MHI's
-  own export scan, so the late one is left out.
+  own export scan; the second is on the Continent's clock and is left out.
 - The courier the tracking link's address names becomes the delivery carrier, with the number
   beside the link. The link is not kept; the recipient's postcode it carries is read as their
   address.
@@ -40,7 +40,7 @@ through its tracking page.
 
 ## Limitations
 
-- No instants, scan codes, expected delivery or proof of delivery.
+- No scan codes, expected delivery or proof of delivery.
 - An untracked item often shows MHI's export scan alone.
 - A courier the catalog does not know at the link's address names no delivery carrier.
 

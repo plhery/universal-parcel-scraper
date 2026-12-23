@@ -1,11 +1,10 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
-import { DateTime } from 'luxon';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, zonedTime, type ParsedTime } from '../../core/time/index.js';
 import { MHI_LAYOUT } from './number.js';
 import { mhiStage } from './status.js';
 
@@ -21,8 +20,11 @@ const POSTCODE_PARAMETER = /^(?:zip|zip_?code|post_?code|postal_?code|plz)$/i;
 const POSTCODE = /^[A-Z0-9](?:[A-Z0-9 -]{0,8}[A-Z0-9])?$/i;
 const UNKNOWN = /^No details found for Tracking Code, or Tracking Code not recognised\b/;
 // "24 Oct 2026" and "08:36": the event's day and minute.
-const DAY_FORMAT = 'd MMM yyyy';
+const CLOCK_FORMAT = 'd MMM yyyy HH:mm';
 const MINUTE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+// The page writes every scan on British time, a courier's abroad included: GLS dates its own scans of the
+// same parcel an hour later on the clock of Poland and of the Netherlands.
+const ZONE = 'Europe/London';
 // Firewall and bot-check pages that could stand in for the tracker's own.
 const BLOCK = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|_cf_chl_opt|cf-turnstile|challenge-platform|captcha/i;
 const MAX_EVENTS = 500;
@@ -46,12 +48,11 @@ function text($: CheerioAPI, element: Parameters<CheerioAPI>[0]): string {
   return $(element).text().replace(/\s+/g, ' ').trim();
 }
 
-/** An event's day and minute as one wall time. The page gives no zone. */
-function wallClock(day: string, minute: string): string {
-  const parsed = MINUTE.test(minute) ? DateTime.fromFormat(`${day} ${minute}`, `${DAY_FORMAT} HH:mm`, { zone: 'UTC', locale: 'en-GB' }) : null;
-  // UTC only checks the calendar fields; no offset is assigned.
-  if (!parsed?.isValid || parsed.year < 2000) throw new SchemaError(PROVIDER, 'MHI returned an invalid event time');
-  return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+/** An event's day and minute, on British time. */
+function scanTime(day: string, minute: string): ParsedTime {
+  const parsed = MINUTE.test(minute) ? zonedTime(`${day} ${minute}`, CLOCK_FORMAT, ZONE, { locale: 'en-GB' }) : null;
+  if (!parsed || parsed.timestamp < Date.UTC(2000)) throw new SchemaError(PROVIDER, 'MHI returned an invalid event time');
+  return parsed;
 }
 
 /** The courier beside the link to its tracker, with its number when that differs. */
@@ -135,7 +136,7 @@ export function parseMhi(html: string, raw: string): CarrierResult {
       if (found.length !== 1) throw new SchemaError(PROVIDER, 'MHI returned an invalid event');
       return text($, found);
     };
-    const local = wallClock(cell('.itemdateinfo .itemkey'), cell('.itemdateinfo .itemdetail'));
+    const { iso: time, timestamp: at } = scanTime(cell('.itemdateinfo .itemkey'), cell('.itemdateinfo .itemdetail'));
     const description = cell('.itemstatusinfo .itemkey');
     if (!description) throw new SchemaError(PROVIDER, 'MHI returned an event without a text');
     if (UNKNOWN.test(description)) throw new SchemaError(PROVIDER, 'MHI returned an unexpected page');
@@ -143,23 +144,22 @@ export function parseMhi(html: string, raw: string): CarrierResult {
     const category = cell('.itemstatusinfo .itemdetail');
     const staged = mhiStage(description, category);
     const event: CarrierEvent = {
-      local_time: local,
+      time,
       description,
       ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
-    return { local, index, event, category };
+    return { at, index, event, category };
   });
   // The page can list a courier's scan twice, the second copy an hour after the first, in its words and
   // category, at its place or none. The first agrees to the minute with MHI's own export scan; the late
-  // copy is left out.
-  const at = (local: string) => Date.parse(`${local}Z`);
-  const late = new Set(statuses.filter((copy) => statuses.some((first) => at(copy.local) - at(first.local) === HOUR_MS
+  // copy, on the Continent's clock, is left out.
+  const late = new Set(statuses.filter((copy) => statuses.some((first) => copy.at - first.at === HOUR_MS
     && first.event.description === copy.event.description && first.category === copy.category
     && (!copy.event.location || copy.event.location === first.event.location))));
   const kept = statuses.filter((status) => !late.has(status));
   // Newest first; of equal clocks, the row higher on the page is the newer.
-  kept.sort((left, right) => right.local.localeCompare(left.local) || left.index - right.index);
+  kept.sort((left, right) => right.at - left.at || left.index - right.index);
   const events = kept.map(({ event }) => event);
 
   const newest = events[0]!;
@@ -173,8 +173,7 @@ export function parseMhi(html: string, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest!.stage_source! } : {}),
     last_status_text: newest.description!,
-    last_update: null,
-    last_update_local: newest.local_time,
+    last_update: newest.time!,
     expected_delivery: null,
     ...(/^(?:TRACKED|UNTRACKED)$/.test(service) ? { service_name: service === 'TRACKED' ? 'Tracked' : 'Untracked' } : {}),
     ...(arrival ? { destination_country: arrival } : {}),

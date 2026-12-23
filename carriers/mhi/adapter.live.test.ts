@@ -11,9 +11,9 @@ describe('MHI live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'mhi', source: 'mhi' });
     expect(answer.attempts[0]).toMatchObject({ source: 'mhi', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every event keeps the page's wall clock; an instant comes only with the zone it was read in.
-    expect(answer.result.events.every((event) => event.description && (!event.time || event.time_zone)
-      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(String(event.local_time)))).toBe(true);
+    // The page writes every scan on British time, to the minute.
+    expect(answer.result.events.every((event) => event.description
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+0[01]:00$/.test(String(event.time)))).toBe(true);
   }, 45_000);
 
   it.skipIf(!process.env.MHI_TRACKING_NUMBER)('recognizes the requested shipment', async () => {
