@@ -101,6 +101,7 @@ const SCAN_STAGES: readonly [RegExp, Stage][] = [
   [/^Przesyłka oczekuje na kolejny cykl doręczenia\.?$/i, 'in_transit'],
   // The recipient's instruction to send the parcel to a DHL POP point or locker instead, before it gets there.
   [/^According to consignee request the shipment will be waiting for collection at DHL POP \/ DHL POP BOX\.$/i, 'pending'],
+  [/^Recipient['’]s decision: shipment to be picked up in person in DHL ServicePoint\.?$/i, 'pending'],
   [/^(?:The shipment (?:has been|was) delivered to the recipient|Przesyłka została doręczona do odbiorcy)\.$/i, 'delivered'],
   // The courier found nobody: a DHL POP point or locker nearby will hold the parcel.
   [/^(?:DHL Courier did not reach the Recipient at the indicated delivery address\. The shipment will be waiting for collection in DHL POP in the nearest area|Kurier DHL nie zastał Odbiorcy pod wskazanym adresem doręczenia\. Przesyłka będzie oczekiwać na odbiór w Punkcie DHL POP \/ Automacie DHL POP BOX w najbliższej okolicy)\.$/i, 'failed_attempt'],

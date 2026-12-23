@@ -127,15 +127,19 @@ describe('DHL eCommerce Poland parser', () => {
   });
 
   it('leaves a redirect at the timeline\'s step, which can come before the parcel is posted', () => {
-    const redirected = (timelineStep: string) => {
+    const redirected = (timelineStep: string, dateOfPostingUtc: string | null = '2026-03-01T23:00:00Z') => {
       const payload = clone();
-      Object.assign(shipment(payload), { status: 'TT_PRZEKIERUJ', timelineStep, step: 'Parcel has been redirected', receiptDateUtc: null });
+      Object.assign(shipment(payload), { status: 'TT_PRZEKIERUJ', timelineStep, step: 'Parcel has been redirected', receiptDateUtc: null, dateOfPostingUtc });
       return parseDhlEcommercePl(payload, NUMBER);
     };
     const unposted = redirected('None');
     expect(unposted).toMatchObject({ status: 'pending', last_status_text: 'Parcel has been redirected' });
     expect(unposted).not.toHaveProperty('current_stage');
     expect(redirected('Route')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // The timeline can say it is on its way for some hours before the sender posts it.
+    const early = redirected('Route', null);
+    expect(early).toMatchObject({ status: 'pending', last_status_text: 'Parcel has been redirected' });
+    expect(early).not.toHaveProperty('current_stage');
     // A row stored on those words goes back to the stage before it.
     for (const description of ['Parcel redirected', 'Parcel has been redirected']) {
       expect(statusMapAnswer({ carrier: 'dhl-ecommerce-pl', description })).toMatchObject({ kind: 'intentional_gap' });

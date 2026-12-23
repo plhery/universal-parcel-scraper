@@ -57,6 +57,7 @@
     {"wording": "Przesyłka została zwrócona do nadawcy.", "language": "pl", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The page's Polish for the return's end."},
     {"wording": "DHL Courier did not reach the Recipient at the indicated delivery address. Next delivery attempt will take place in the next working day.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The courier found nobody at the address and tries again the next working day."},
     {"wording": "Shipment sent in DHL ParcelStation is waiting for courier pick-up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The sender's hand-in at a locker."},
-    {"wording": "Przesyłka przekazana kurierowi do doręczenia.", "language": "pl", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"}
+    {"wording": "Przesyłka przekazana kurierowi do doręczenia.", "language": "pl", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
+    {"wording": "Recipient’s decision: shipment to be picked up in person in DHL ServicePoint", "language": "en", "stage": "pending", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The recipient's choice of a DHL ServicePoint, in the words tracking services relay. It moves nothing and can come before the parcel is posted."}
   ]
 }

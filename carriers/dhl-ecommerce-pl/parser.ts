@@ -13,6 +13,8 @@ import { dhlEcommercePlStatus, returnOnItsWay, statusForStage } from './status.j
 const PROVIDER = 'DHL eCommerce Poland';
 const ZONE = 'Europe/Warsaw';
 const MAX_NUMBER = 1_000_000;
+/** The status of a parcel its recipient sent to another address or point. */
+const REDIRECT = 'TT_PRZEKIERUJ';
 /** Stages that end a parcel's journey; no delivery is planned after them. */
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
 // Who signed for a delivery, in the sentence before DHL's thanks.
@@ -99,7 +101,9 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
   }
   // The sender is the name the portal shows; self-service links stay out of results.
   const sender = clean(shipment.sender, 200);
-  const stated = dhlEcommercePlStatus(shipment.status, shipment.timelineStep, clean(shipment.title, 200) || clean(shipment.step, 200));
+  // A redirect asked for before the posting can read `Route` for some hours: without a posting date nothing has moved.
+  const timelineStep = shipment.status === REDIRECT && shipment.dateOfPostingUtc === null ? 'None' : shipment.timelineStep;
+  const stated = dhlEcommercePlStatus(shipment.status, timelineStep, clean(shipment.title, 200) || clean(shipment.step, 200));
   // Only a receipt is timed, by the recipient or by the sender a return reached. The posting
   // date is a day, and no other status says when it was reached.
   const receipt = stated.stage && FINAL.includes(stated.stage) ? instant(shipment.receiptDateUtc)?.iso : undefined;
@@ -114,7 +118,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
   const plan = returning ? { written_ahead: [receipt],
     planned_events: plannedEvents([plannedEvent({ time: receipt, description: stated.description, stage: stated.stage })]) } : {};
   return {
-    status: stage ? statusForStage(stage) : shipment.timelineStep === 'None' ? 'pending' : 'unknown',
+    status: stage ? statusForStage(stage) : timelineStep === 'None' ? 'pending' : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: description,
     last_update: received ?? null,
