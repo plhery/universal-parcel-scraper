@@ -6,6 +6,7 @@ import { CARRIER_DEFINITIONS } from './definitions.js';
 import { validateDachserTrackingUrl } from './urls.js';
 import { validatePlanzerSharedUrl } from './urls.js';
 import { validateInstaboxTrackingUrl } from './urls.js';
+import { validateBudbeeTrackingUrl } from './urls.js';
 import { validateTruskTrackingUrl } from './urls.js';
 import { SEVEN_HOURS_HOST, STEADFAST_HOST, validateSevenHoursTrackingUrl } from './urls.js';
 import { validatePickupMtaaniTrackingUrl } from './urls.js';
@@ -63,6 +64,7 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
     case 'planzerSharedUrl': return validatePlanzerSharedUrl(value, trackingNumber);
     case 'dachserCapabilityUrl': return validateDachserTrackingUrl(value, trackingNumber);
     case 'instaboxCapabilityUrl': return validateInstaboxTrackingUrl(value, trackingNumber);
+    case 'budbeeCapabilityUrl': return validateBudbeeTrackingUrl(value, trackingNumber);
     case 'truskCapabilityUrl': return validateTruskTrackingUrl(value, trackingNumber);
     case 'sevenHoursCapabilityUrl': return validateSevenHoursTrackingUrl(value, trackingNumber);
     case 'pickupMtaaniCapabilityUrl': return validatePickupMtaaniTrackingUrl(value, trackingNumber);
@@ -221,6 +223,7 @@ export function normalizeCarrierInputs(
       case 'planzerSharedUrl':
       case 'dachserCapabilityUrl':
       case 'instaboxCapabilityUrl':
+      case 'budbeeCapabilityUrl':
       case 'truskCapabilityUrl':
       case 'sevenHoursCapabilityUrl':
       case 'pickupMtaaniCapabilityUrl':

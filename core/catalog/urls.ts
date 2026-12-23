@@ -55,6 +55,49 @@ export function validateInstaboxTrackingUrl(rawUrl: string, trackingNumber: stri
   return url.toString();
 }
 
+const BUDBEE_HOSTS: ReadonlySet<string> = new Set(['track.budbee.com', 'tracking.budbee.com']);
+const BUDBEE_PATH = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?([a-z0-9]{8,20})(?:\/(?:verify|locker-to-locker-(?:recipient|sender)))?\/?$/i;
+
+/** What a link to Budbee's tracker gives a lookup, with the link as it is kept. */
+export interface BudbeeLink {
+  url: string;
+  /** The parcel id as the link writes it. */
+  id: string;
+  /** The code that opens the parcel, which the links in Budbee's own messages carry; null without one. */
+  code: string | null;
+}
+
+/**
+ * A link to Budbee's tracker for this parcel, kept with its code alone. The locker tracker takes the code in
+ * `authCode`, the older one in `auth`. A link without a code is one too, as a shop or the tracker's own address bar
+ * gives it: it names the parcel and opens nothing.
+ */
+export function readBudbeeTrackingUrl(rawUrl: string, trackingNumber: string): BudbeeLink {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete Budbee tracking link'); }
+  if (rawUrl.length > 4096 || url.protocol !== 'https:' || !BUDBEE_HOSTS.has(url.hostname)
+    || url.username || url.password || url.port) {
+    throw new TypeError('Budbee tracking links must use https://track.budbee.com or https://tracking.budbee.com');
+  }
+  const id = BUDBEE_PATH.exec(url.pathname)?.[1];
+  if (!id || normalizeTrackingNumber(id) !== normalizeTrackingNumber(trackingNumber)) {
+    throw new TypeError('The Budbee link must name this complete parcel ID');
+  }
+  const codes = [...url.searchParams].filter(([key]) => key === 'authCode' || key === 'auth');
+  // The code goes into a request header: printable characters without a space.
+  if (codes.length > 1 || codes.some(([, value]) => !/^[\w.~+/=-]{4,512}$/.test(value))) {
+    throw new TypeError('The Budbee link holds a code that is not complete');
+  }
+  const kept = new URL(url.pathname, url.origin);
+  if (codes[0]) kept.search = new URLSearchParams([codes[0]]).toString();
+  return { url: kept.toString(), id, code: codes[0]?.[1] ?? null };
+}
+
+/** A Budbee tracking link as it is kept (`readBudbeeTrackingUrl`). */
+export function validateBudbeeTrackingUrl(rawUrl: string, trackingNumber: string): string {
+  return readBudbeeTrackingUrl(rawUrl, trackingNumber).url;
+}
+
 // A Trusk order page: `/<order>`, or `/<language>/<order>` as older messages wrote it.
 const TRUSK_PATH = /^\/(?:[a-z]{2}\/)?([A-Za-z0-9_-]{6,32})\/?$/;
 

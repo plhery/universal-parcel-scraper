@@ -1795,6 +1795,8 @@ function credential(validator: string, number: string, carrier: string): string 
       return `https://customeriberia.dachser.com/customerarea/utilidades/seguimiento-publico/detalle?numeroUnico=${number}&hash=AAAAAAAA`;
     case 'instaboxCapabilityUrl':
       return `https://track.instabox.com/sv/${number}?authCode=${'A'.repeat(32)}`;
+    case 'budbeeCapabilityUrl':
+      return `https://track.budbee.com/${number}?authCode=${'A'.repeat(32)}`;
     case 'truskCapabilityUrl':
       return `https://track.trusk.com/${number}`;
     case 'sevenHoursCapabilityUrl':

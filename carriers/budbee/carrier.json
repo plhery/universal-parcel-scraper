@@ -18,29 +18,91 @@
   "timezone": "Europe/Stockholm",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "budbee",
+    "steps": [
+      "direct",
+      "retry",
+      "summary"
+    ],
+    "requirements": [
+      {
+        "field": "trackingUrl",
+        "validator": "budbeeCapabilityUrl",
+        "optional": true,
+        "label": "Budbee tracking link",
+        "type": "url",
+        "placeholder": "https://track.budbee.com/\u2026",
+        "help": "The address of the page the link in Budbee's message opens. Without it, other sources are asked."
+      }
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "delivered_at",
+    "pickup_point",
+    "pickup_deadline",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "destination_country"
+  ],
   "portal": {
     "searchUrl": "https://track.budbee.com/en",
     "helpUrl": "https://budbee.com/customer-service/",
     "canaryUrl": "https://track.budbee.com/en",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "estimated_delivery",
+      "pickup_point",
+      "pickup_deadline",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
+      "pickup_code"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "estimated_delivery",
+      "pickup_point",
+      "pickup_deadline",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "discarded": [
+      "recipient_contact",
+      "pickup_code"
+    ],
     "unavailable": []
   },
   "links": [
     {
       "domains": [
-        "track.budbee.com"
+        "track.budbee.com",
+        "tracking.budbee.com"
       ],
-      "path": "^/(?:[a-z]{2}/)?((?=[A-Za-z]*[0-9])[A-Za-z0-9]{8,20})(?:/verify)?/?$"
+      "path": "^/(?:[a-z]{2}(?:-[A-Z]{2})?/)?((?=[A-Za-z]*[0-9])[A-Za-z0-9]{8,20})/verify/?$"
     },
     {
       "domains": [
-        "track.budbee.com"
+        "track.budbee.com",
+        "tracking.budbee.com"
+      ],
+      "path": "^/(?:[a-z]{2}(?:-[A-Z]{2})?/)?((?=[A-Za-z]*[0-9])[A-Za-z0-9]{8,20})(?:/locker-to-locker-(?:recipient|sender))?/?$",
+      "keepsCapabilityUrl": true
+    },
+    {
+      "domains": [
+        "track.budbee.com",
+        "tracking.budbee.com"
       ],
       "pathPattern": "^/?$",
       "params": [
