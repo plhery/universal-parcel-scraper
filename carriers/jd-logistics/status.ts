@@ -11,6 +11,9 @@ const MOVING: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
 // JD's own warehouse holds the goods while it picks and weighs the order.
 const IN_WAREHOUSE: ClassifiedStatus = { status: 'in_transit', stage: 'accepted' };
 
+// Waiting in a parcel locker for the recipient to collect it.
+const AT_LOCKER: ClassifiedStatus = { status: 'out_for_delivery', stage: 'ready_for_pickup' };
+
 const CODES = new Map<string, ClassifiedStatus>([
   ['COSH', { status: 'pending', stage: 'registered' }],
   ['3041', IN_WAREHOUSE],
@@ -92,6 +95,9 @@ const CODES = new Map<string, ClassifiedStatus>([
 const RELAYED = new Map<string, ClassifiedStatus>([
   ['shipping label created', { status: 'pending', stage: 'registered' }],
   ['loaded on vehicle', MOVING],
+  // The courier left the parcel in a locker, which keeps it for the recipient, and the reminder to collect it.
+  ['parcel scanned into locker', AT_LOCKER],
+  ['locker - first reminder sent', AT_LOCKER],
 ]);
 
 // GOFO's failed round under DMLMEX, its note after it ("Delivery failed Note: …"); the code may carry other exceptions.

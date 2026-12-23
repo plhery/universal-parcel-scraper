@@ -227,6 +227,15 @@ describe('JD Logistics international projection', () => {
     expect(parseJdLogistics(reply, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
   });
 
+  it('reads a parcel left in a locker, and the reminder to collect it, as waiting for its recipient', () => {
+    for (const [operationCode, operatorDesc] of [['DMCCR', 'Parcel scanned into Locker'], ['DMAFSP', 'Locker - First Reminder Sent']]) {
+      const reply = history();
+      const nodes = reply.data[0]!.wayBillTrackItemDtoList[0]!.trackNodeList as Record<string, unknown>[];
+      nodes[0] = { ...nodes[0], operationCode, operatorDesc };
+      expect(parseJdLogistics(reply, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
+    }
+  });
+
   it('stages a line from China to GOFO\'s last mile by its codes', () => {
     const reply = history();
     const nodes = reply.data[0]!.wayBillTrackItemDtoList[0]!.trackNodeList as Record<string, unknown>[];

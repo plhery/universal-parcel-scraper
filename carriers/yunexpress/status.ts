@@ -199,6 +199,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Shipper created a label, Carrier\'s has not received the package yet.', { status: 'pending', stage: 'registered' }],
   // The US partner's collection of the parcel for the last-mile carrier, its first scan after the label, as GOFO's and 4PX's maps read it.
   ['Picked up by Shipping Partner, Carrier\'s Awaiting Item', { status: 'in_transit', stage: 'accepted' }],
+  // A last mile in the United States: its label before it has the parcel, then its facilities.
+  ['Shipping label created - Carrier awaiting item', { status: 'pending', stage: 'registered' }],
+  ['Arrived at Carrier facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed Carrier facility', { status: 'in_transit', stage: 'in_transit' }],
   // Its regional hub after that collection, as GOFO's map reads the same wording with its own name.
   ['Arrived at Carrier\'s Regional Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed Carrier\'s Regional Hub', { status: 'in_transit', stage: 'in_transit' }],

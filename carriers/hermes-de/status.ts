@@ -79,6 +79,9 @@ export const STATUSES: Record<string, Milestone> = {
   // The round ran out of time before the parcel: nobody tried the recipient, and the next working day's round
   // carries it again.
   DELIVERY_ABORTED_LACK_OF_TIME: milestone('in_transit', 'in_transit', 'Not delivered today; another attempt follows on the next working day'),
+  // After a round that did not meet the recipient, the parcel goes on to a ParcelShop nearby, whose own
+  // PARCELSHOP_READY_FOR_COLLECTION says when it can be collected.
+  REDIRECTED_TO_PARCELSHOP: milestone('in_transit', 'in_transit', 'On its way to a ParcelShop nearby for collection'),
   // Misrouted during the round and sent on again, "Das Gepäck wurde leider fehlgeleitet …": no attempt, the
   // delivery is delayed, and a sort follows.
   DELIVERY_FAILED_MISROUTED: milestone('in_transit', 'in_transit', 'Misrouted; on its way again, delivery delayed'),

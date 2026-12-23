@@ -137,7 +137,7 @@
     {
       "wording": "日本光捷速运 快件门店已经揽收",
       "language": "zh",
-      "stage": "in_transit",
+      "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "GJS Express's own first scan of a parcel from Japan: its shop took the parcel in. ZTO International's receipt follows a minute later."
@@ -173,6 +173,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "Japan's customs released the parcel, which waits for its flight."
+    },
+    {
+      "wording": "干线运输 达到 快件转运中，请耐心等候",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The line haul arrived in China, the day after the flight landed, and the parcel is being sent on."
     }
   ]
 }

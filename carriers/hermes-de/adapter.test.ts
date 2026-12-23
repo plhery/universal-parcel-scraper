@@ -258,6 +258,7 @@ describe('Hermes Germany', () => {
     ['RETOURE_SORTED', 'in_transit'],
     ['RETOURE_DROP_OFF', 'accepted'],
     ['DELIVERY_FAILED', 'failed_attempt'],
+    ['REDIRECTED_TO_PARCELSHOP', 'in_transit'],
     ['READY_FOR_PICKUP', 'ready_for_pickup'],
   ])('does not confuse %s with delivery', (code, stage) => {
     expect(STATUSES[code]?.stage).toBe(stage);
