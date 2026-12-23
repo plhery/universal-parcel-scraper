@@ -84,12 +84,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The destination carrier's departure from its first depot, days after its receipt.
   ['in transit - departure', 'in_transit'],
   ['the courier will deliver the parcel soon. additional details are available in the sameday app, email or sms.', 'out_for_delivery'],
-  // The same line's central and local warehouses, and a locker too busy to take the parcel, which goes to another
-  // pickup point at the recipient's request before it arrives there: on the way, not an attempt.
+  // The same line's central and local warehouses, and a locker too full to take the parcel on the round, the missed
+  // round as Sameday's own map has it, which goes to another pickup point at the recipient's request.
   ['the parcel has arrived in the central warehouse. as soon as it is processed it will go to the local warehouse.', 'in_transit'],
   ['the parcel is in the local warehouse and is to be processed soon.', 'in_transit'],
   ['the parcel is in the local warehouse and will be processed shortly.', 'in_transit'],
-  ['the delivery point is busy. we will try loading your parcel again later, and get back to you with news.', 'in_transit'],
+  ['the delivery point is busy. we will try loading your parcel again later, and get back to you with news.', 'failed_attempt'],
   ['in transit, delivery address changed upon addressees request', 'in_transit'],
   ['we have redirected your parcel to the nearest available pickup point. we will let you know when you can collect it.', 'in_transit'],
   ['delivery attempted', 'failed_attempt'],
