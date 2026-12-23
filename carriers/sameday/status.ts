@@ -96,12 +96,13 @@ export const statusMap: CarrierStatusMap = {
     if (status === RETURNED_STATUS) return 'returned';
     if (status === REFUSED_STATUS || (state === '8' && status === ANNOUNCED_STATUS)) return 'exception';
     if (status === HANDED_IN_STATUS) return undefined;
+    // On the round; elsewhere the adapter keeps the stage before it.
+    if (state === POSTPONED) return 'failed_attempt';
     const mapped = Object.hasOwn(STATES, state!) ? STATES[state!] : undefined;
     return mapped && returnLegStage(mapped) === mapped ? mapped : undefined;
   },
   gaps: [
     { code: '9', note: 'A redirection order, not a movement: it keeps the stage of the scan before it.' },
-    { code: '12', note: "A delivery postponed at the recipient's request, not a movement: it keeps the stage of the scan before it, but on the round, which it ends without a delivery: a failed attempt." },
     { code: '24', note: 'A redirection to a pickup point, not a movement: it keeps the stage of the scan before it.' },
     { code: '25', note: 'A redirection to the address after an easybox could not take the parcel, not a movement: it keeps the stage of the scan before it.' },
     { code: '26', note: 'A redirection to another pickup point, not a movement: it keeps the stage of the scan before it.' },

@@ -139,8 +139,9 @@
       "code": "12",
       "wording": "Delivery postponed as requested",
       "language": "en",
+      "stage": "failed_attempt",
       "confirmedBy": "bundle",
-      "note": "State DELIVERY_POSTPONED in the official app. An instruction: it keeps the stage of the scan before it. On the courier's round it ends that round without a delivery, a failed attempt, which the adapter reads from the history."
+      "note": "State DELIVERY_POSTPONED in the official app. On the courier's round it ends that round without a delivery; without a round before it, it is an instruction, and the parcel keeps the stage it had."
     },
     {
       "code": "13",

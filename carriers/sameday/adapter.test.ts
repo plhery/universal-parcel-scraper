@@ -7,7 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, SamedayTracker } from './adapter.js';
 import { normalizeSamedayNumber, parseSamedayHistory, parseSamedayReply } from './parser.js';
-import { samedayStage, statusMap } from './status.js';
+import { POSTPONED, samedayStage, statusMap } from './status.js';
 
 const AWB = '1EXA000000001';
 const PARCEL = `${AWB}001`;
@@ -200,7 +200,8 @@ describe('Sameday status map', () => {
   it('stages every recorded state and status as statuses.json says', () => {
     for (const entry of statuses) {
       const [state, status = '0'] = entry.code.split('/');
-      expect(samedayStage(state!, status, false, entry.wording, '')?.stage ?? null, entry.code).toBe(entry.stage ?? null);
+      // A postponement is staged with the scan before it, by the history.
+      expect(samedayStage(state!, status, false, entry.wording, '')?.stage ?? null, entry.code).toBe(state === POSTPONED ? null : entry.stage ?? null);
     }
   });
 
@@ -209,6 +210,8 @@ describe('Sameday status map', () => {
     expect(answer('1/23', 'A courier will pick up the parcel from the sender soon.')).toEqual({ kind: 'mapped', stage: 'registered' });
     expect(answer('10/70', 'Synthetic failed attempt')).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(answer('5/46', 'Synthetic return')).toEqual({ kind: 'mapped', stage: 'returned' });
+    // The app would restage a note that keeps the stage, on the round too.
+    expect(answer('12/127', 'Synthetic postponement')).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(answer('5/9', 'The parcel has been successfully delivered.')).toEqual({ kind: 'unknown' });
     expect(answer('1/147', 'Synthetic drop-off')).toEqual({ kind: 'unknown' });
     expect(answer('99/999', 'Synthetic scan')).toEqual({ kind: 'unknown' });
