@@ -780,6 +780,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // at the pickup point the scan may also name; the courier's or the sender's
   // collection is an acceptance below.
   if (RECIPIENT_COLLECTED.test(text) && !COLLECTION_PENDING.test(text) && !COLLECTED_BY_CARRIER.test(text)) return 'delivered';
+  // So is Hermes Germany's collection at the ParcelShop it names, in German and as providers relay it in English: its
+  // driver's, from the sender's drop-off, is "von Hermes".
+  if (/^(?:die sendung|das gepack) wurde im hermes paketshop\b.*\berfolgreich abgeholt$|^the (?:shipment|package|luggage) was successfully picked up at the hermes (?:parcel ?shop|paketshop)\b/.test(text)) return 'delivered';
   // The recipient handed the parcel at the pickup point, the whole scan: "Delivered to customer at pick up point".
   if (DELIVERED_AT_POINT.test(text)) return 'delivered';
   // "Delivered to" a pickup point or an intermediary is not delivery to the

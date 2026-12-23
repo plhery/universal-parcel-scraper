@@ -54,6 +54,10 @@ describe('classifyWording', () => {
     expect(trackingLanguageStage('Colis pris en charge en Point Relais')).toBe('accepted');
     // One the recipient can make now is the parcel waiting for them, unless the courier is to make it.
     expect(trackingLanguageStage('Item can be picked up at the Post Office')).toBe('ready_for_pickup');
+    // Hermes Germany's recipient at the ParcelShop, and its driver collecting what the sender left there.
+    expect(trackingLanguageStage('The shipment was successfully picked up at the Hermes Parcel Shop Example Kiosk, Sample Str. 1, 12345 Sampleton')).toBe('delivered');
+    expect(trackingLanguageStage('Die Sendung wurde im Hermes PaketShop Example Kiosk, Beispielweg 1, 12345 Musterhausen erfolgreich abgeholt.')).toBe('delivered');
+    expect(trackingLanguageStage('Die Sendung wurde von Hermes aus dem PaketShop abgeholt.')).toBe('accepted');
     expect(trackingLanguageStage('Parcel can be collected by the courier')).toBeUndefined();
   });
 
