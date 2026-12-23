@@ -56,6 +56,8 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   // Domestic flight legs: departed (已起飞) and landed (已落地).
   '911': IN_TRANSIT,
   '912': IN_TRANSIT,
+  // The EU's customs passed the item's advance declaration, and it goes on (您的邮件已通过欧盟海关的审核，发往下环节处理).
+  '556': IN_TRANSIT,
   EXA: CUSTOMS,
   EXB: CUSTOMS,
   // Export customs released the item; like other carriers' releases, transit resumes.
@@ -321,6 +323,11 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^寄达地海关允许进口$/u, 'in_transit'],
   [/^境外进口海关放行$/u, 'in_transit'],
 ];
+
+/** Whether a label of several clauses that names no office is one the table holds whole. */
+export function chinaPostWholeLabel(text: string): boolean {
+  return /[，,]/.test(text) && ENGLISH.has(text);
+}
 
 /** The stage of one of China Post's scans relayed in Chinese, or undefined for other wording. */
 export function chinaPostRelayedStage(wording: string): Stage | undefined {

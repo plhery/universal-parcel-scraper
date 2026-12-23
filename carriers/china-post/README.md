@@ -186,7 +186,8 @@ delivery. No other scan names one.
 
 A scan's status is the first clause of its text, or its state label when that clause names a
 courier, a signer or an unrecognised bracketed value: a return to sender (711) reads "已退回",
-shown as "Returned". A text naming a courier, a signer or a hotline is kept whole as the event's
+shown as "Returned". A country alone in front ("波兰，到达口岸") gives way to the clause behind it, and
+a text of two clauses the label table holds whole stays whole. A text naming a courier, a signer or a hotline is kept whole as the event's
 `original_description`. The preview gives every scan's text, kept the same way.
 [details.ts](details.ts) reads the rest from the texts:
 

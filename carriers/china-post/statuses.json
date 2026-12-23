@@ -187,6 +187,13 @@
       "note": "Scan code (operationCode). 已到达【country】投递局 (arrived at the destination delivery office)."
     },
     {
+      "code": "556",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Scan code (operationCode). 您的邮件已通过欧盟海关的审核，发往下环节处理 (passed the EU customs' review of its advance declaration, sent on)."
+    },
+    {
       "code": "EXA",
       "stage": "customs",
       "confirmedBy": "live",

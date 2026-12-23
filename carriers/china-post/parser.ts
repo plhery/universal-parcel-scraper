@@ -7,7 +7,7 @@ import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { chinaPostPickupPoint, chinaPostSigner } from './details.js';
-import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus } from './status.js';
+import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
 const SUCCESS = '000000';
@@ -94,11 +94,16 @@ function statusText(value: string): boolean {
 
 /**
  * The status a scan's text opens with, its first clause when it names only offices or
- * countries; otherwise the scan's state label. A text that names a courier, a signer or a
- * hotline is kept whole beside it, as the event's `original_description`.
+ * countries; otherwise the scan's state label. A country alone in front ("波兰，到达口岸") is
+ * where the scan was made, so the clause behind it is the status, and a text the label table
+ * holds whole keeps its second clause. A text that names a courier, a signer or a hotline is
+ * kept whole beside it, as the event's `original_description`.
  */
 export function chinaPostDescription(operation: unknown, state: unknown): string {
-  const first = clean(operation, 500).split(/[，,。;；！!？?:：]/, 1)[0]!.trim().slice(0, 120);
+  const text = clean(operation, 500);
+  if (chinaPostWholeLabel(text)) return text;
+  const [opening, next] = text.split(/[，,。;；！!？?:：]/, 2).map((clause) => clause.trim().slice(0, 120));
+  const first = next && chinaPostCountry(opening!) && statusText(next) ? next : opening!;
   if (statusText(first)) return first;
   // State labels are short enumerated words ("已签收"), never contact prose.
   const label = clean(state, 40);
