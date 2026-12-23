@@ -799,6 +799,8 @@ export function locatePlace(location: string | null | undefined, hints: PlaceHin
 // A Chinese site's name with its English after it in brackets, as Cainiao writes its sites abroad:
 // "比利时示例航空站点（BE Liege Example Team）". The English can open with its country's code.
 const GLOSSED = /^[^()（）]*\p{Script=Han}[^()（）]*[(（]([^()（）]*\p{Script=Latin}[^()（）]*)[)）]$/u;
+// Words only Japanese writes in a depot's name: 営業所 in Japan's own character (Chinese writes 营业所 or 營業所), or any word in kana.
+const JAPANESE_SITE = /営業所|[ぁ-ゖァ-ヺー]{2,}/u;
 const CODE_OPENED = /^([A-Z]{2})\s+(?=\p{Lu}\p{Ll})/u;
 
 /**
@@ -806,7 +808,9 @@ const CODE_OPENED = /^([A-Z]{2})\s+(?=\p{Lu}\p{Ll})/u;
  * A code opening the English is its town's country.
  */
 function locateGlossed(location: string | null | undefined, hints: PlaceHints): Located | null {
-  const found = locate(location, hints);
+  const read = locate(location, hints);
+  // A depot's name in Japanese is in Japan, unless it names a world city abroad.
+  const found = read && read.place.country !== 'JP' && JAPANESE_SITE.test(location ?? '') && (read.thousands ?? 0) < WORLD_CITY_THOUSANDS ? null : read;
   const gloss = found ? undefined : GLOSSED.exec(location?.trim() ?? '')?.[1]?.trim();
   if (!gloss) return found;
   const code = CODE_OPENED.exec(gloss)?.[1];

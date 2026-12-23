@@ -17,6 +17,8 @@
   { "country": "PL", "carriers": ["inpost"], "names": ["Szałsza"], "town": "Szałsza", "latitude": 50.337, "longitude": 18.714, "source": "https://en.wikipedia.org/wiki/Sza%C5%82sza" },
   { "country": "PL", "carriers": ["inpost"], "names": ["Wola Bykowska"], "town": "Wola Bykowska", "latitude": 51.458, "longitude": 19.651, "source": "https://en.wikipedia.org/wiki/Wola_Bykowska" },
   { "country": "PL", "carriers": ["inpost"], "names": ["Łazy"], "town": "Łazy", "latitude": 52.082, "longitude": 20.879, "source": "https://en.wikipedia.org/wiki/%C5%81azy,_Piaseczno_County" },
+  { "country": "JP", "names": ["七宝"], "carriers": ["yamato"], "town": "Shippō", "latitude": 35.167, "longitude": 136.8, "source": "https://en.wikipedia.org/wiki/Shipp%C5%8D,_Aichi" },
+  { "country": "JP", "names": ["羽田空港"], "town": "Tokyo", "airport": "HND" },
   { "country": "CN", "names": ["Fenggang Town"], "town": "Fenggang", "latitude": 22.757, "longitude": 114.149, "source": "https://www.geonames.org/1916217" },
   { "country": "CN", "carriers": ["spx-br"], "names": ["ShiYan"], "town": "Shiyan", "latitude": 22.686, "longitude": 113.932, "source": "https://www.openstreetmap.org/relation/6661698" },
   { "country": "CN", "names": ["Shatian Town"], "town": "Shatian", "latitude": 22.923, "longitude": 113.613, "source": "https://www.openstreetmap.org/relation/5664242" },

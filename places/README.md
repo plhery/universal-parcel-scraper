@@ -65,8 +65,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   owner's possessive ("菜鸟的杭州…店") or a carrier's name ("顺丰无锡…"); a word for a facility
   or a part of town ("中心", "新城") names no town. Latin letters next to such script are a
   word: "Changsha市". GeoNames keeps Chinese names for towns of China, Japan and Korea alone,
-  so `hubs.json` names the foreign cities and airports Chinese scans give in Chinese. A site
-  whose Chinese name places nothing is placed by the English after it in brackets, a country's
+  so `hubs.json` names the foreign cities and airports Chinese scans give in Chinese. A depot
+  named in Japanese ("営業所", or a word in kana) is in no other country, unless it names a
+  world city. A site whose Chinese name places nothing is placed by the English after it in brackets, a country's
   code opening it naming the town's country ("…航空站点（BE Liege …）").
 - A larger town of a country written in Cyrillic, Greek or Thai also matches by its names in
   that script ("Тюмень", "ΑΘΗΝΑ", "เชียงใหม่"). Thai's vowel and tone marks are part of its words.

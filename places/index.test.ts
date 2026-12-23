@@ -559,6 +559,10 @@ describe('locatePlace', () => {
     expectPlace('菜鸟的杭州示例店', { country: 'CN', name: 'Hangzhou', latitude: 30.29, longitude: 120.16 });
     expectPlace('顺丰无锡示例中心', { country: 'CN', name: 'Wuxi', latitude: 31.57, longitude: 120.29 });
     for (const location of ['到达目的地处理中心', '您的快件已签收', '顺丰速运', '菜鸟驿站']) expect(place(location), location).toBeNull();
+    // A depot named in Japanese is no town in China, whatever its name reads like there.
+    expect(locatePlace('七宝営業所', { carriers: ['yamato'] })).toMatchObject({ country: 'JP', name: 'Shippō', precision: 'city' });
+    expect(place('七宝営業所')?.country).not.toBe('CN');
+    expect(place('羽田空港')).toMatchObject({ country: 'JP', name: 'Tokyo' });
     // Foreign cities and airports by their Chinese names, which GeoNames keeps for towns of China, Japan and Korea alone.
     expectPlace('悉尼示例中心', { country: 'AU', name: 'Sydney', latitude: -33.87, longitude: 151.21 });
     expect(place('安克雷奇国际机场')).toMatchObject({ country: 'US', name: 'Anchorage', site: 'Ted Stevens Anchorage International Airport' });
