@@ -1259,6 +1259,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)已?(?:到[达達]|抵[达達])[^，,。；;（(]{1,40}(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)?已?从[^，,。；;（(]{1,40}?[发發]出(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:【[^【】]{1,80}】 ?)?(?:[您你]的)?(?:快件|包裹|[货貨]物|[邮郵]件)?(?:正在)?运[输輸]途?中(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
+  // A line's shop or warehouse that took the parcel in, after its name: "… 快件门店已经揽收", "… 快件仓库已经揽收".
+  if (/^[^，,。；;【】]{2,30} 快件(?:门店|仓库)已经揽收$/.test(text)) return 'accepted';
   // Chunghwa Post's labels in traditional characters, as ParcelsApp relays them: the line taking the item on its way
   // ("承運商已承攬，運輸途中"), the bag closed for dispatch ("封發") and the export ("出口").
   if (/^承[运運]商已承[揽攬][，,] ?[运運][输輸]途中$|^封[发發]$|^出口$/.test(text)) return 'in_transit';
@@ -1523,7 +1525,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // SEUR pickup point, a collection carried out, and its English "Has been put into storage". A bare "Item
   // received" names no receiver and stays unread. The Hualei platform's arrival at a line's receiving point
   // (到达收货点) is a receipt too.
-  if (/^到达收货点|^item received by royal mail$|\btaken over by one of our operators\b|\bwe've received your (?:parcel|package|item) at the parcel ?shop\b|^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:was|has been) dropped off at (?:the |a )?parcel ?shop$|^(?![^,]*\b(?:recipient|consignee|receiver|customer|addressee|buyer|pick ?up point|parcel ?shop|locker|destination)\b)[a-z][\w&' -]{0,40} has received the goods(?:, [^,]{1,40}){0,2}\.?$|^the shipment has been deposited at a seur pickup point$|^(?:the |your )?collection (?:has been |was )?(?:carried out|completed)$|^已入库|^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:has been |was )?put into storage$/.test(text)) return 'accepted';
+  if (/^到达(?:[a-z]{2,4})?收货点|^item received by royal mail$|\btaken over by one of our operators\b|\bwe've received your (?:parcel|package|item) at the parcel ?shop\b|^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:was|has been) dropped off at (?:the |a )?parcel ?shop$|^(?![^,]*\b(?:recipient|consignee|receiver|customer|addressee|buyer|pick ?up point|parcel ?shop|locker|destination)\b)[a-z][\w&' -]{0,40} has received the goods(?:, [^,]{1,40}){0,2}\.?$|^the shipment has been deposited at a seur pickup point$|^(?:the |your )?collection (?:has been |was )?(?:carried out|completed)$|^已入库|^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:has been |was )?put into storage$/.test(text)) return 'accepted';
   // The sender handing a parcel in at a shop that takes parcels, named after it, as ParcelsApp relays a Nordic carrier's
   // "Shipment has been handed in to <shop>": the carrier's collection follows.
   if (/^(?:the )?(?:shipment|parcel|package|item) (?:has been|was) handed in (?:to|at) (?!.*\breturn)[^.;]{1,80}$/.test(text)) return 'accepted';
