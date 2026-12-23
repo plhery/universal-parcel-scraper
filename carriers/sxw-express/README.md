@@ -57,7 +57,9 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   Australia's words, in a history with one of them that no other carrier writes, stays on Beijing's
   clock.
 - Swiss Post's rows come without a place, on Switzerland's clock, its notice of the posting before the
-  line's flight: Beijing's put them seven hours before Swiss Post's own.
+  line's flight: Beijing's put them seven hours before Swiss Post's own. PostNord's rows in Sweden
+  ("The shipment item …", or a place ending in "BREVTERMINAL") are on Sweden's clock for the same
+  reason; those in Denmark are on Beijing's.
 - DPD Poland's rows come in DPD Poland's English on Beijing's clock too, some at a depot's airport
   code. Read on the destination's clock from the first of those on, they came seven hours after
   DPD Poland's own scans, the round after the delivery. In a history with words only DPD Poland

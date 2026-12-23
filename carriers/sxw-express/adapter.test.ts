@@ -514,6 +514,25 @@ describe('SXW Express tracking adapter', () => {
     ]);
   });
 
+  it("dates PostNord's rows in Sweden on Sweden's clock, and its rows in Denmark on Beijing's", () => {
+    // Synthetic records: SXW copies the Swedish rows at PostNord's wall clock, and loses the letters it cannot write.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-16 08:00:00', track_content: content, track_location: location });
+    const read = (country: string, rows: unknown[]) => {
+      Object.assign(payload[0].data[0], { consigneeCountry: country, trackDetails: rows });
+      return parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-16T08:00:00Z'))!.events?.map((event) => [event.time, event.stage]);
+    };
+    expect(read('SE', [
+      row('2026-12-15 10:12:13', 'The shipment item has been loaded.', 'EXAMPLETOWN'),
+      row('2026-12-15 04:05:27', 'Your item is being processed at our sorting center.', 'EX MPLE BREVTERMINAL'),
+      row('2026-12-14 20:45:22', 'The shipment item is under transportation.', 'EX?MPLE BREVTERMINAL'),
+      row('2026-12-11 12:00:00', 'Arrived At The Delivery Company', 'Sweden'),
+    ])).toEqual([['2026-12-15T10:12:13+01:00', 'in_transit'], ['2026-12-15T04:05:27+01:00', 'in_transit'],
+      ['2026-12-14T20:45:22+01:00', 'in_transit'], ['2026-12-11T12:00:00+08:00', 'in_transit']]);
+    expect(read('DK', [row('2026-12-15 07:38:33', 'We have now received your parcel.', 'Exampleby')])).toEqual([['2026-12-15T07:38:33+08:00', 'in_transit']]);
+  });
+
   it("reads Emile's waybill row in UTC, a minute after the scan at the sorting centre in China", () => {
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, content: string, location: string) =>
