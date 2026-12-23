@@ -289,6 +289,23 @@ describe('GLS Switzerland response normalization', () => {
     expect(parse({ ...parcel('17:11'), arrivalTime: { name: 'Expected delivery:', value: '20-Jun-2026' } })).toMatchObject({ expected_delivery: '2026-06-20' });
   });
 
+  it("withdraws the slot of a day GLS puts off to a new delivery date, and keeps a later day's or a new round's", () => {
+    const rows = [
+      { date: '20-Jun-2026', time: '16:35:51', evtDscr: 'The parcel has left the parcel center.' },
+      { date: '20-Jun-2026', time: '07:22:53', evtDscr: 'The parcel is stored in the parcel center to be delivered at a new delivery date.' },
+      { date: '20-Jun-2026', time: '07:06:08', evtDscr: 'The parcel has reached the parcel center.' },
+    ];
+    const read = (value: string, history: JsonObject[] = rows, statusInfo = 'INTRANSIT') => parseGLSSwitzerlandTrackingResponse({
+      tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: { statusInfo }, arrivalTime: { name: 'Expected delivery:', value }, history }, OFFICIAL_TEST_PARCEL_NUMBER);
+    expect(read('20-Jun-2026, 14:45 - 18:30')).toMatchObject({ current_stage: 'in_transit', expected_delivery: null, expected_delivery_withdrawn: true });
+    expect(read('20-Jun-2026')).toMatchObject({ expected_delivery: null, expected_delivery_withdrawn: true });
+    for (const [value, day] of [['21-Jun-2026, 14:45 - 18:30', '2026-06-21 14:45–18:30'], ['20-Jun-2026 - 22-Jun-2026', '2026-06-22']] as const) {
+      expect(read(value)).toMatchObject({ expected_delivery: day });
+    }
+    const round = { date: '20-Jun-2026', time: '09:02:00', evtDscr: 'The parcel is expected to be delivered during the day.' };
+    expect(read('20-Jun-2026, 14:45 - 18:30', [round, ...rows.slice(1)], 'INDELIVERY')).toMatchObject({ expected_delivery: '2026-06-20 14:45–18:30' });
+  });
+
   it('names the ParcelShop alone without its street and town, and from the history without the shop', () => {
     const shop = parcelShopFixture();
     const address = (shop.parcelShop as { address: JsonObject }).address;

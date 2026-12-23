@@ -141,7 +141,9 @@ upstream error.
 - GLS keeps showing a slot it missed, such as "20-Jun-2026, 11:00 - 12:00" while the parcel
   reaches a parcel centre that evening. A scan after the slot's end, or after its day while the
   parcel is out for delivery, withdraws the estimate (`expected_delivery_withdrawn`): a round still
-  out after its slot keeps the day alone. A date without a slot holds through its day.
+  out after its slot keeps the day alone. A date without a slot holds through its day. The scan
+  that keeps a parcel at the centre "to be delivered at a new delivery date" withdraws the estimate for
+  that day too, unless a round follows it.
 - While the parcel waits at a ParcelShop, its `parcelShop` object, the one the
   tracking page prints, gives the pickup point: the shop's name, then its
   street and town on their own lines. Without it, the scan that names the shop

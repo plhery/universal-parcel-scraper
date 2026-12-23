@@ -589,6 +589,19 @@ function missedArrival(estimate: ArrivalEstimate, newestScan: string | undefined
   return scanned.toMillis() > (stage === 'out_for_delivery' ? estimate.dayEndsAt : estimate.slotEndsAt);
 }
 
+// A day's round left without the parcel: "The parcel is stored in the parcel center to be delivered at a new delivery date."
+const POSTPONED_SCAN = /\bto be delivered at a new delivery date\b/i;
+
+/**
+ * GLS also keeps showing the slot of a day it has put off. The scan that keeps the parcel at the centre for a new
+ * delivery date ends an estimate for that scan's day or earlier, unless the parcel went out on a round after it.
+ */
+function postponedArrival(estimate: ArrivalEstimate, newestFirst: readonly ParsedEvent[]): boolean {
+  const turn = newestFirst.find(({ event }) => event.stage === 'out_for_delivery' || POSTPONED_SCAN.test(event.description ?? ''));
+  if (!turn?.event.time || turn.event.stage === 'out_for_delivery') return false;
+  return estimate.day <= turn.event.time.slice(0, 10);
+}
+
 /** An arrival text with a date the estimate does not read, such as a range whose end is no date. */
 function unreadArrival(parcel: JsonObject): Pick<CarrierResult, 'unread_estimates'> {
   const arrival = arrivalText(parcel);
@@ -660,7 +673,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     && !events.some((event) => event.stage === 'failed_attempt' || event.stage === 'exception');
   // At a ParcelShop the same field holds the moment the parcel came there ("Ready for collection since:").
   const estimate = ['delivered', 'exception'].includes(status) || stage === 'ready_for_pickup' ? null : expectedDelivery(parcel);
-  const missed = estimate !== null && missedArrival(estimate, events[0]?.time ?? undefined, stage);
+  const missed = estimate !== null && (missedArrival(estimate, events[0]?.time ?? undefined, stage) || postponedArrival(estimate, parsedEvents));
   const shop = parcelShop(parcel) ?? parcelShopName(parcel);
   const weight = parcelWeight(parcel);
   // A parcel on its way back may be the sender's company's.
