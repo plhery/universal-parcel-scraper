@@ -546,7 +546,7 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/^booking confirmed, qty: \d{1,4}(?:, weight: \d{1,6}(?:[.,]\d{1,3})?)?\.?$/i.test(description)) return 'registered';
   if (/^(?:received from shipper|manifested|notified), qty: \d{1,4}(?:, weight: \d{1,6}(?:[.,]\d{1,3})?)?\.?$/i.test(description)) return 'in_transit';
   // A site's scan (FedEx International Connect's 217), a hub's storage (Pactic's 15) and a last mile's registration of the parcel: on the way.
-  if (/^(?:site scan|hub storage|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
+  if (/^(?:site scan|(?:hub storage|stored at the hub)|registered by last mile carrier)\.?$/i.test(description)) return 'in_transit';
   // A parcel shop or locker holding the parcel for the recipient, as Pactic's 30 and WanbExpress's partner read it.
   if (/^placed in parcelshop\/parcel locker\.?$/i.test(description)) return 'ready_for_pickup';
   // An Post's sender handing the parcel in at a drop-off point, as ParcelsApp relays it: the acceptance.

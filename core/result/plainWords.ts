@@ -82,6 +82,8 @@ const GLUED_SENTENCE = /(?<=\bLo sentimos|\btu envío)\.(?=(?:No|Te) )/g;
 // China Post's labels as Track123 gives them, with their English in the brackets of the place, at times cut short, after the
 // country abroad or ahead of the town: "邮件到达处理中心【GB Arriyal at Processin】", "出口清关完成【Customs Clearance Completed【深圳】】".
 const ENGLISH_ECHO = /^(邮件(?:到达|离开)处理中心|(?:出口|目的国)清关完成)【(?:([A-Z]{2}) )?(?:Arri[vy]al at Processin(?:g Center)?|Departure from Proc|(?:(?:Export|Import) )?Customs Clearance Completed)(【[^【】]+】)?】$/;
+// The same after a delivery, whose town stays: "已妥投【GB EXAMPLE TOWN DELIVERED】".
+const DELIVERED_ECHO = /(?<=^已妥投【[^【】]{1,80}) DELIVERED(?=】$)/;
 // JD's sentences as ParcelsApp gives them, cut from the first 【 to the last 】: the site left and the next one, the place of
 // the delivery, the one who collected, and on the long haul the town passed and the stop the distance is to, as the whole
 // sentence of other copies shows ("当前位于【…】，距离下一站【…】123KM"). The telephone is cut or masked with its label left.
@@ -148,7 +150,7 @@ export function plainWords(text: string): string {
     .replace(GOFO_SUPPORT_LINE, '').replace(GERMAN_HOTLINE, '').replace(GERMAN_METHOD, '$1 $2.')
     .replace(FAREWELL, '.').replace(LIST_NUMBER, '').replace(CUT_ENDING, '').replace(NO_GIVER, '').replace(OWN_CLOCK, '')
     .replace(ONE_HUB, '$1 within $2').replace(SAID_TWICE, '$1$2').replace(PAGE_MARK, '')
-    .replace(GLUED_TITLE, '$1. ').replace(GLUED_SENTENCE, '. ')
+    .replace(GLUED_TITLE, '$1. ').replace(GLUED_SENTENCE, '. ').replace(DELIVERED_ECHO, '')
     .replace(ENGLISH_ECHO, (_, label: string, country?: string, town?: string) => label + (town ?? (country ? `【${country}】` : '')));
   words = JD_CUT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), words)
     .replace(MASKED_PHONE, (_, next?: string) => (next ? '，' : ''));
@@ -156,7 +158,23 @@ export function plainWords(text: string): string {
   words = words.replace(STEP_ARROW, '').replace(DOUBLED_QUOTE, "'").replace(FOOTNOTE, '$1');
   words = words.replace(BAD_ENDING, (ending) => (ending.includes('.') ? '.' : ''))
     .replace(ORDINAL, (_, tens: string, digit: string) => tens + digit + ORDINAL_ENDING[digit]!);
-  return MISSPELT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), respelled(words));
+  return withoutBrackets(MISSPELT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), respelled(words)));
+}
+
+// A name in 【】, as Chinese systems set a depot's within a sentence: "The shipment has arrived at【Example Center】".
+const BRACKETED_NAME = /\s*【\s*([^【】]*?)\s*】\s*/gu;
+// The same after the word that leads to it, in English, Portuguese and Spanish.
+const NAME_WITHIN = /(?<=\b(?:about|at|by|distribution|for|from|in|is|near|on|place|site|to|para|operador|a|de)\s*)【\s*[^【】\s][^【】]*】/giu;
+
+/**
+ * A sentence in Latin letters without the 【】 around the names in it, when a word leads to each of them. A name that opens
+ * the words, or stands between two of them, keeps its own: the maps of the lines that word their scans so read it by them.
+ */
+function withoutBrackets(words: string): string {
+  if (!words.includes('【') || /[【】]/u.test(words.replace(NAME_WITHIN, ''))) return words;
+  const around = words.replace(BRACKETED_NAME, ' ');
+  if (/\p{Script=Han}/u.test(around) || !/\p{Script=Latin}{2}/u.test(around)) return words;
+  return words.replace(BRACKETED_NAME, ' $1 ').replace(/\s*[,，]\s*(?=\p{L})/gu, ', ').replace(/\s+(?=[.,;:!?)]|$)/gu, '').trim();
 }
 
 const RESULT_WORDS = ['last_status_text', 'sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point', 'service_name'];

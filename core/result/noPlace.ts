@@ -29,6 +29,8 @@ const ILE_DE_FRANCE = /^[lî]le-de-france\b/i;
 const LEADING_LABEL = /^delivery location\s+(?=\S)/i;
 // A dash left where the place's second part is missing: "Example Airport -".
 const TRAILING_DASH = /\s+[-–]\s*$/;
+// The state FedEx's page writes as a zero where a country has none: "EXAMPLE TOWN 0 SE".
+const NO_STATE = /(?<=\p{L}) 0(?= [A-Z]{2}$)/u;
 // A state and postcode a line writes twice: "Example Town, NJ 00000 NJ 00000".
 const TWICE = /\b([A-Z]{2} \d{5}(?:-\d{4})?) \1$/;
 
@@ -102,7 +104,7 @@ export function shownPlace(location: string): string | undefined {
   const parts = whole.split(/[,，]/), read = parts.map(part => part.trim().replace(SITE, ''));
   const named = parts.flatMap((part, index) => !read[index] || LABEL.test(read[index]) ? [] : [read[index] === part.trim() ? part : read[index]]);
   const place = (named.length === parts.length && named.every((part, index) => part === parts[index]) ? whole : named.join(',').trim())
-    .replace(LEADING_LABEL, '').replace(TRAILING_DASH, '').replace(TWICE, '$1')
+    .replace(LEADING_LABEL, '').replace(TRAILING_DASH, '').replace(NO_STATE, '').replace(TWICE, '$1')
     .replace(AMERICAN, (_, town: string, state?: string) => `${town}, ${state ? `${state}, ` : ''}US`)
     .replace(CANADIAN, '$2, $1').replace(ILE_DE_FRANCE, 'Île-de-France').replace(PLACE_TWICE, '$1').replace(COPIED_PLACE, '$1')
     .replace(PEOPLES_REPUBLIC, '').replace(CHINA_VR, 'China').replace(MAINLAND, 'China');

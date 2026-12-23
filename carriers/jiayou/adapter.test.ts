@@ -136,7 +136,7 @@ describe('JiaYou Express', () => {
   it('lists the notices that move nothing, a dated one by its pattern', () => {
     expect(statusMap.wholeWording).toBe(true);
     expect(statusMap.gaps.map(({ wording }) => wording)).toContain('delivery delayed to next business day');
-    expect(statusMap.gapNote!(null, 'your parcel has expected to take off at 2026-08-27 07:00:00')).toMatch(/booked/);
+    expect(statusMap.gapNote!(null, 'your parcel is expected to take off at 2026-08-27 07:00:00')).toMatch(/booked/);
     expect(statusMap.gapNote!(null, 'delivered')).toBeUndefined();
     expect(statusMap.stage(null, 'your parcel has arrived at the destination seaport')).toBe('in_transit');
     // Collected from the destination's seaport, not the first pickup in China.

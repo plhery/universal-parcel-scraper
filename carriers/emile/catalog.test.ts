@@ -30,7 +30,7 @@ describe('Emile catalog and tracking', () => {
       ['2026-01-06T15:00:00.000Z', 'DELIVERED'],
       ['2026-01-06T13:00:00.000Z', 'OUT FOR DELIVERY'],
       ['2026-01-05T18:00:00.000Z', 'ORDER SORTED'],
-      ['2026-01-05T09:00:00.000Z', 'ARRIVE TRANSITHUB'],
+      ['2026-01-05T09:00:00.000Z', 'Arrived at the transit hub'],
       ['2026-01-02T08:00:00.000Z', 'Shipment information received'],
     ]);
     // Emile, then ParcelsApp's tracking page for its ticket and its lookup.

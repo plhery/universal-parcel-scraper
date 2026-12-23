@@ -71,7 +71,7 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
       'annulation du colis', 'annulation par l expediteur', 'annulation d une demande de prise en charge',
       'sollicitation pour choix d un relais', 'attente reouverture du point relais',
       // The relay could not take the parcel, which waits for the customer to choose another one.
-      'sollicitation client pour replace',
+      'sollicitation client pour replace', 'client sollicite pour replacer le colis',
       // Mondial Relay looks for the parcel.
       'une recherche est en cours concernant votre colis', 'une enquete est actuellement en cours', 'des investigations complementaires sont en cours',
     ],

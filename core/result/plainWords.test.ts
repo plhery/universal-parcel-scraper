@@ -48,6 +48,22 @@ describe('plainWords', () => {
     // A copy of the words in brackets, whole or cut short.
     ['Out for Delivery(中文:Out for Delivery)', 'Out for Delivery'],
     ['Arrived at the sorting center (中文：到达分拨中', 'Arrived at the sorting center'],
+    // Names in 【】 within a sentence in Latin letters, and those a line opens its words with, which its map reads.
+    ['The shipment has departed from 【Example Distribution Center】 ,has been sent to 【示例转运中心】',
+      'The shipment has departed from Example Distribution Center, has been sent to 示例转运中心'],
+    ['The shipment is on the flight from【Anchorage】to【Los Angeles】.', 'The shipment is on the flight from Anchorage to Los Angeles.'],
+    ['Sua remessa foi enviada para【EXEMPLO 013】, operador 【E****O】.', 'Sua remessa foi enviada para EXEMPLO 013, operador E****O.'],
+    ['En tránsito (Tu envío ha salido de【HQ-MEX】con destino a【CD-Mexico】)', 'En tránsito (Tu envío ha salido de HQ-MEX con destino a CD-Mexico)'],
+    ['【Example Town】Die Sendung ist bei【Example HUB】 angekommen.', '【Example Town】Die Sendung ist bei【Example HUB】 angekommen.'],
+    ['快件已到达【Example Center】', '快件已到达【Example Center】'],
+    // InPost's title ahead of its sentence, and a delivery's English after its Chinese.
+    ['On the road., Your parcel is on its way to the next intermediate hub.', 'On the road. Your parcel is on its way to the next intermediate hub.'],
+    ['已妥投【GB EXAMPLE TOWN DELIVERED】', '已妥投【GB EXAMPLE TOWN】'],
+    // What airports, forwarders and couriers write for themselves.
+    ['MAWB Received', "The flight's air waybill has been received"],
+    ['Your parcel has expected to take off at 2030-01-02 04:05:00', 'Your parcel is expected to take off at 2030-01-02 04:05:00'],
+    ['TASK ASSIGNED (Toronto)', 'Delivery task assigned (Toronto)'],
+    ['【01】Dispatch task assigned to DA.', '【01】Dispatch task assigned to DA.'],
     // Clauses with nothing in them.
     ['Delivered by Mailbox, PIN: No, Door NO: -.', 'Delivered by Mailbox.'],
     ['Consegnato, Numero civico: -.', 'Consegnato.'],
@@ -128,7 +144,7 @@ describe('plainWords', () => {
     ['The flight is expected to 12.24 land', 'The flight is expected to land on 12.24'],
     ['Pre-alerted shipment enriched by PostNL management.', "PostNL has the shipment's data."],
     // Letters wrong or cut off.
-    ['Cleanrance agency picked', 'Clearance agency picked'],
+    ['Cleanrance agency picked', 'Collected by the customs agent'],
     ['ustoms Clearance in Progress', 'Customs clearance in progress'],
     // JD's sentences without the places ParcelsApp cuts, and its masked telephones.
     ['您的快件已离开的路上', '您的快件已离开'],
@@ -170,7 +186,6 @@ describe('plainWords', () => {
     '您的快件已到达【示例站】，电话：13800000000', '如有疑问请随时拨打', '包裹已在发往下一站的路上',
     'Parcel received by local facility.', 'Undelivered by', 'Delivered to', 'Processing...', 'Processing ...', 'Processing…', 'Example Shop Inc.', 'Submitted to Example..', 'v. 2.',
     'Die Sendung ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an 0000000', '计划当地12/10送仓~', '[{facilityCode=XX-0}] Arrived at local delivery center',
-    'The parcel has been delivered to 【Example Shop】. Please collect your parcel promptly at 【1 Example Street】 using your pickup code.',
   ])('leaves %j as it is', (text) => {
     expect(plainWords(text)).toBe(text);
   });

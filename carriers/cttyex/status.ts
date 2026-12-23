@@ -31,7 +31,7 @@ const ABROAD: readonly (readonly [RegExp, Stage])[] = [
   // The last-mile network's scans, its name replaced by "logistics carrier".
   [/^arrived at the carrier's facility, in transit to the next facility$/, 'in_transit'],
   // Its first scan near the recipient, not the acceptance: CTTYEX took the parcel in China.
-  [/^(?:.+ )?accepted at logistics carrier regional destination facility$/, 'in_transit'],
+  [/^(?:.+ )?accepted at (?:logistics carrier|the carrier's) regional destination facility$/, 'in_transit'],
   [/^(?:.+ )?arrive at the last mile sorting and distribution center$/, 'in_transit'],
   [/^(?:.+ )?leaving the sorting center$/, 'in_transit'],
   [/^delivered$/, 'delivered'],

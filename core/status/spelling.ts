@@ -9,12 +9,13 @@ const SPELT: Readonly<Record<string, string>> = {
   infomation: 'information', infommation: 'information', internationaliy: 'international', internationality: 'international',
   linehual: 'linehaul', logitics: 'logistics', recceived: 'received', receipient: 'recipient', recieved: 'received', recipent: 'recipient',
   registed: 'registered', relased: 'released', shipiment: 'shipment', submited: 'submitted', succesfully: 'successfully', trnsit: 'transit',
-  'airpost security': 'airport security', 'temporary stopped': 'temporarily stopped', 'will departure to': 'will depart to',
+  'airpost security': 'airport security', 'has expected to': 'is expected to', 'temporary stopped': 'temporarily stopped', 'will departure to': 'will depart to',
 };
 const MISSPELT = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${Object.keys(SPELT).join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
 
 // Whole scans, without their full stop. GHA is the airport's ground handling agent and NOA its notice of arrival; a
-// flight's panels are the pallets its cargo stands on; the others are two labels or two copies in one.
+// flight's panels are the pallets its cargo stands on; a MAWB is the air waybill of the whole flight's cargo; the others
+// are two labels or two copies in one.
 const SENTENCES: Readonly<Record<string, string>> = {
   'NOA-Notification of arrival from GHA': "The airport's cargo handler has announced the arrival",
   'The NOA has been received': 'The notice of arrival has been received',
@@ -40,10 +41,33 @@ const SENTENCES: Readonly<Record<string, string>> = {
   'transfer to local acting company International self-operation team': 'Transferred to the local carrier',
   'The package is shipped from the transfer warehouse to the airport Export customs clearance in progress':
     'The package has left the transfer warehouse for the airport, export customs clearance in progress',
+  'MAWB Received': "The flight's air waybill has been received",
+  'Arriving at the departure airport in the process of arranging': 'Arriving at the departure airport, flight being arranged',
+  'Flight arrived, pallet breakdown in progress': 'The flight has arrived and its cargo is being unloaded',
+  'Shipment in transit for trunk transfer to destination hub': 'In transit to the destination hub',
+  'Your parcel had been recovery from Airline': 'Your parcel has been collected from the airline',
+  'Clearance agency picked': 'Collected by the customs agent',
+  'local carrier Agent Import customs clearance': "Import customs clearance by the local carrier's agent",
+  'Accepted at logistics carrier Regional Destination Facility': "Accepted at the carrier's regional destination facility",
+  'Arrived at weighing district of warehouse': "Arrived at the warehouse's weighing area",
+  'Shipment arrived to sorting centre / Shipment in the sorting centre': 'Shipment arrived at the sorting centre',
+  'HUB Storage': 'Stored at the hub',
+  'Pre-alerted and sorted on journey': 'Sorted on the way',
+  'Shipment held by Planning Desk': "Held by PostNL's planning desk",
+  'Shipment (pan) data uploaded': 'Shipment data uploaded',
+  'Sollicitation Client pour replace colis': 'Client sollicité pour replacer le colis',
 };
 const PLAIN = new Map(Object.entries(SENTENCES).map(([sentence, plain]) => [sentence.toLowerCase(), plain]));
 // The day a flight should land on, ahead of its verb: "is expected to 12.24 land".
 const LANDS_ON = /\bis expected to (\d{1,2}\.\d{1,2}) land\b/i;
+
+// InPost's titles, whose full stop comes ahead of the comma that joins their sentence: "On the road., Your parcel is…".
+const STOPPED_TITLE = /^(\p{Lu}[^.,]{2,44})\.,\s*(?=\p{Lu}\p{Ll}|It’s)/u;
+// Emile's steps, as its own history and the lines that copy it give them, with the driver or the city in brackets after them.
+const EMILE_STEPS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^task assigned(?=$| \()/i, 'Delivery task assigned'],
+  [/^arrive transithub(?=$| \()/i, 'Arrived at the transit hub'],
+];
 
 /** A scan's words with the misspellings carriers are known for spelt right, in the capitals they had, and their jargon said plainly. */
 export function respelled(text: string): string {
@@ -51,8 +75,8 @@ export function respelled(text: string): string {
     const right = SPELT[word.toLowerCase()]!;
     if (word === word.toUpperCase()) return right.toUpperCase();
     return word[0] === word[0]!.toUpperCase() ? right[0]!.toUpperCase() + right.slice(1) : right;
-  }).replace(LANDS_ON, 'is expected to land on $1');
+  }).replace(LANDS_ON, 'is expected to land on $1').replace(STOPPED_TITLE, '$1. ');
   const [, sentence, stop] = /^\s*(.*?)(\.?)\s*$/s.exec(spelt)!;
   const plain = PLAIN.get(sentence!.toLowerCase());
-  return plain ? plain + stop! : spelt;
+  return plain ? plain + stop! : EMILE_STEPS.reduce((words, [step, reading]) => words.replace(step, reading), spelt);
 }

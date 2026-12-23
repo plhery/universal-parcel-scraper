@@ -40,7 +40,7 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['in_transit', /^(?:airline handover in destination country|international hub|entered the eu|import released|shipped from [a-z][a-z .'-]{1,30}, usa|international shipment release - (?:import|export) [-–—] \S.{0,60})$/],
   // The delivering carrier's depots: Canadian last-mile rows ("Task assigned", between the hub and the sorting), BUFFALO's,
   // SFC's local courier, InPost's hub in the UK, Ciblex's check, an Italian line's weighing and departure.
-  ['in_transit', /^(?:task assigned|[a-z]{2,5}dc received|local courier warehouse, received and ready for processing|the courier has received this parcel|your parcel is at our national hub|we have your item and will process it for delivery|your shipment is at the distribution center\. we are preparing it for delivery|the package has been received at the branch|colis controle(?: - \S.{0,60})?|pesato|spedizione partita|center[ _]check[ _]weight)$/],
+  ['in_transit', /^(?:(?:delivery )?task assigned|[a-z]{2,5}dc received|local courier warehouse, received and ready for processing|the courier has received this parcel|your parcel is at our national hub|we have your item and will process it for delivery|your shipment is at the distribution center\. we are preparing it for delivery|the package has been received at the branch|colis controle(?: - \S.{0,60})?|pesato|spedizione partita|center[ _]check[ _]weight)$/],
   // JD's departure and its long haul, as `plainWords` leaves the sentences ParcelsApp cuts.
   ['in_transit', /^(?:您的(?:生鲜|医药冷链)?快件已离开|正在长途运输中，距离下一站\d+km)$/u],
   // Sameday's warehouses in Bulgarian, the local or the central one, and the way to them.

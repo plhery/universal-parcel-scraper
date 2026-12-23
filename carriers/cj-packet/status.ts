@@ -65,7 +65,7 @@ const STATION = /^【[^【】]{1,120}】\s*/;
 const NEXT_STATION = /(?<=\bshipped to)\s*【[^【】]{1,120}】/;
 // The flight's planned take-off and landing, whose day and time become an ellipsis, and the number the parcel goes on
 // under, whose digits alone are gone with the phone numbers and which the map keys without it.
-const FLIGHT_PLAN = /^(your parcel has expected to (?:take off|arrive at the destination airport) at )\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/;
+const FLIGHT_PLAN = /^(your parcel is expected to (?:take off|arrive at the destination airport) at )\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/;
 const NEW_NUMBER = /^(new tracking number assigned) \S+$/;
 const scanKey = (wording: string): string => normalizeStatusWording(cjPacketStageWording(wording)).replace(STATION, '【…】')
   .replace(NEXT_STATION, '【…】').replace(FLIGHT_PLAN, '$1…').replace(NEW_NUMBER, '$1');

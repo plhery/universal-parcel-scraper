@@ -95,7 +95,7 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "airline and two days after 4PX's own \"Shipment picked up\" at the sender's.",
   },
   {
-    carrier: 'wmyc', providers: ['ParcelsApp'], wording: 'task assigned', stage: 'in_transit',
+    carrier: 'wmyc', providers: ['ParcelsApp'], wording: 'delivery task assigned', stage: 'in_transit',
     note: "The delivering partner in Canada assigning the delivery of a Yanwen parcel, as ParcelsApp relays it under WMYC: it "
       + "came after the arrival at the partner's transit hub and before its sorting, as JS Express, JCH and YYPost show the "
       + "same step. 4PX's partners relay the words without saying whose task it is.",

@@ -36,7 +36,7 @@ describe('Express One direct tracking', () => {
       ['2026-06-03T07:21:09', 'OFD', 'Out for delivery', undefined, 'out_for_delivery'],
       ['2026-06-03T06:30:00', 'E82', 'Delivery schedule updated', undefined, undefined],
       ['2026-06-03T05:58:30', 'DEP', 'Arrived at depot', 'Példafalu, HU', 'in_transit'],
-      ['2026-06-02T18:05:00', 'DLS', 'Shipment (pan) data uploaded', undefined, 'in_transit'],
+      ['2026-06-02T18:05:00', 'DLS', 'Shipment data uploaded', undefined, 'in_transit'],
       ['2026-06-02T18:04:12', 'OUB', 'Departed central hub', 'Mintaváros, HU', 'in_transit'],
       ['2026-06-02T18:03:41', 'INB', 'Arrived at central hub', 'Mintaváros, HU', 'in_transit'],
       ['2026-06-01T22:10:00', 'PRE', 'Shipping details received, shipment not yet handed over to EXOHU', undefined, 'registered'],

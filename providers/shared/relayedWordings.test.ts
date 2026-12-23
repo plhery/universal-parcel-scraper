@@ -17,6 +17,7 @@ describe('whole sentences providers relay', () => {
     ['Insérer envoi dans un sac domestique', 'in_transit'],
     ['On Shipping | Paket diproses di Hub JAKARTA TIMUR', 'in_transit'],
     ['Shipped from New Jersey, USA', 'in_transit'],
+    ['TASK ASSIGNED', 'in_transit'],
     ['International shipment release - Import — Sample City FR', 'in_transit'],
     ['Entered the EU., OTHER', 'in_transit'],
     ['Пратката е в централния склад и ще бъде обработена скоро.', 'in_transit'],
@@ -54,6 +55,8 @@ describe('whole sentences providers relay', () => {
     expect(relayedWordingStage('Parcel added')).toBe('registered');
     expect(relayedWordingStage('Parcel added to the return bag')).toBeUndefined();
     expect(relayedWordingStage('In distribution center')).toBeUndefined();
+    // Paack's step right before its round, not the task Emile makes before it sorts the parcel.
+    expect(relayedWordingStage('Courier assigned')).toBeUndefined();
   });
 
   it.each([

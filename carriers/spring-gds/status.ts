@@ -122,7 +122,7 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   // Observation code X17: weighed at PostNL's exchange office for mail abroad, before the transport there.
   ['shipment weighed and weight determined at imec', 'in_transit'],
   // Observation code J40: sorted into a driver's round, minutes after the sorting centre's scan.
-  ['pre-alerted and sorted on journey', 'in_transit'],
+  ['sorted on the way', 'in_transit'],
   // Observation code J04: scanned into a driver's round the same way, minutes after the sort (J01).
   ['pre-alerted and scanned on journey', 'in_transit'],
   // The sender's drop-off at a PostNL parcel machine, observation code C02, after the pre-advice: PostNL's first scan.
@@ -175,7 +175,7 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['no space in the parcel locker', 'in_transit'],
   // Observation code J30, hours after such a missed delivery: the depot's planning desk keeps the parcel for its next
   // round or a PostNL point. A depot's step that names no problem, in transit, as PostNL's receipt after it.
-  ['shipment held by planning desk', 'in_transit'],
+  ["held by postnl's planning desk", 'in_transit'],
   // A new delivery day, the morning after PostNL received the parcel and before any round: a delay, not an attempt.
   ["sorry, delivery time has been updated. we're unable to deliver your parcel today", 'in_transit'],
   // Observation code A65: the delivery moved to another day, before its round.

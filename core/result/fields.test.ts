@@ -223,7 +223,7 @@ describe('places', () => {
     ['，China', 'China'], ['Canada/ON/Example Town', 'Example Town, ON'], ['lle-de-France, France', 'Île-de-France, France'],
     // One country named twice.
     ['Germany,DEU', 'Germany'], ['Czech republic,CZE', 'Czech republic'], ['CN,China', 'China'], ['BELGIUM, BE', 'BELGIUM'], ['US, US', 'US'],
-    ['Example Town USA US', 'Example Town, US'], ['Example Town IL USA US', 'Example Town, IL, US'],
+    ['EXAMPLE TOWN 0 SE', 'EXAMPLE TOWN SE'], ['Example Town USA US', 'Example Town, US'], ['Example Town IL USA US', 'Example Town, IL, US'],
   ])('reads %s as %s', (location, place) => {
     const shown = (text: string) => normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'In transport', location: text }] }).events![0]!.location ?? null;
     expect(shown(location)).toBe(place);

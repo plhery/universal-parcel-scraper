@@ -103,7 +103,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The sender's order, before DHLink's warehouse has the parcel.
   ['your package is being prepared by the sender and will be handed over to us soon', 'registered'],
   // The trucking between hubs after the last-mile pickup, and the hand-over to the last-mile carrier after the release.
-  ['shipment in transit for trunk transfer to destination hub', 'in_transit'],
+  ['in transit to the destination hub', 'in_transit'],
   ['handed over to last-mile carrier', 'in_transit'],
   // A US line's trucking between its origin and destination hubs, before the last-mile carrier picks the parcel up.
   ['arrived at origin hub', 'in_transit'],
@@ -154,7 +154,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['master airway bill number received', 'in_transit'],
   // The same two steps worded another way.
   ['warehouse scanned & bagged', 'in_transit'],
-  ['mawb received', 'in_transit'],
+  ["the flight's air waybill has been received", 'in_transit'],
   ['leave the warehouse', 'in_transit'],
   ['departed from airport of origin', 'in_transit'],
   ['departed from origin airport', 'in_transit'],
@@ -181,7 +181,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['flight arrived at destination country port', 'in_transit'],
   ['package in transit to destination country', 'in_transit'],
   ['customs released', 'in_transit'],
-  ['flight arrived, pallet breakdown in progress', 'in_transit'],
+  ['the flight has arrived and its cargo is being unloaded', 'in_transit'],
   // DHLink's warehouse taking the parcel in, its departure after it the same day; a later intake is transit.
   ['item inbound in sorting center.', 'accepted'],
   ['item outbound in sorting center.', 'in_transit'],

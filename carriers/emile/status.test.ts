@@ -46,7 +46,7 @@ describe('Emile status vocabulary', () => {
     expect(await track([['ORDER DESTROYED'], ['ARRIVE TRANSITHUB']])).toMatchObject({ current_stage: 'exception' });
     expect(await track([['EXCEPTION NOTIFIED TO SENDER'], ['ARRIVE TRANSITHUB']])).toMatchObject({ current_stage: 'exception' });
     expect(await track([['Task assigned'], ['Waybill generated']])).toMatchObject({
-      current_stage: 'in_transit', events: [{ description: 'Task assigned' }, { description: 'Waybill generated', stage: 'registered' }],
+      current_stage: 'in_transit', events: [{ description: 'Delivery task assigned' }, { description: 'Waybill generated', stage: 'registered' }],
     });
     const delivered = await track([['DELIVERED'], ['OUT FOR DELIVERY']]);
     expect(delivered.events[0]).toMatchObject({ description: 'DELIVERED', stage: 'delivered', stage_source: 'carrier_map' });
