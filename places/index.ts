@@ -1095,6 +1095,16 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const fullName = qualified !== '' && candidates(data, qualified, carriers).some((place) => countries.includes(place.country));
   const fieldPhrases = fields.map((field, index) => fullName ? (index === 0 ? wholeName : [])
     : index === 0 ? [...wholeName, ...phrases(field)] : phrases(field));
+  // "KARANG ANYAR, JAWA TENGAH" is Karanganyar: a name the carrier parts in two is the one town of the joined name where
+  // the text or the parcel is.
+  const [parted, partedRest, ...others] = fieldTokens[0] ?? [];
+  if (parted && partedRest && !others.length && namesMore(parted) && namesMore(partedRest) && !data.keys.has(`${parted.key} ${partedRest.key}`)) {
+    const key = `${parted.key}${partedRest.key}`;
+    const joined = candidates(data, key, []);
+    if (countries.some((code) => joined.filter((place) => place.country === code).length === 1)) {
+      fieldPhrases[0]!.push({ key, text: key, rank: 0, start: parted.start, end: partedRest.end, whole: true });
+    }
+  }
   // Regions named elsewhere in the text ("STERLING - Virginia - USA", "广东省深圳市") tell towns of one name apart.
   const regions = fieldPhrases.flatMap((list, field) => list.flatMap((phrase) =>
     (data.regions.get(phrase.key) ?? []).map((region) => ({ ...region, field, start: phrase.start, end: phrase.end }))));

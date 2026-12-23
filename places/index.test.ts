@@ -730,6 +730,14 @@ describe('locatePlace', () => {
     expect(place('Freiburg im Breisgau', ['DE'])).toMatchObject({ country: 'DE', name: 'Freiburg' });
   });
 
+  it('joins a name the carrier parts in two when one town of the country has the joined name', () => {
+    expect(place('KARANG ANYAR, JAWA TENGAH', ['ID'])).toMatchObject({ country: 'ID', name: 'Karanganyar', latitude: -7.598 });
+    expect(place('TULUNG AGUNG, JAWA TIMUR', ['ID'])).toMatchObject({ country: 'ID', name: 'Tulungagung' });
+    // Several towns are called Longhua, and nothing puts a parcel to Spain in Indonesia.
+    expect(place('LONG HUA', ['CN'])).toBeNull();
+    expect(place('TULUNG AGUNG', ['ES'])).toBeNull();
+  });
+
   it('reads a linking word abbreviated to a letter and a full stop', () => {
     expectPlace('Frankfurt a.d. Oder', { country: 'DE', name: 'Frankfurt a.d. Oder', latitude: 52.35, longitude: 14.55 }, ['DE']);
     expectPlace('Weil a. Rhein', { country: 'DE', name: 'Weil a. Rhein', latitude: 47.59, longitude: 7.62 }, ['DE']);
