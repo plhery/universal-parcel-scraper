@@ -2,6 +2,7 @@ import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
+import { imileRelayedStage } from '../imile/status.js';
 import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -10,14 +11,15 @@ const WORDINGS = statusWordings(statuses.entries);
 /**
  * The stage SXW Express's map gives a row, by its `normalizeStatusWording` wording: the carrier's
  * own, or the English the adapter shows for it. A row's kind code decides nothing. A row copied from J&T
- * Express Mexico is found with its towns, sites, courier and phone as ellipses, and one copied from InPost in
- * Poland takes InPost's stage.
+ * Express Mexico is found with its towns, sites, courier and phone as ellipses. iMile's own, after its centre in
+ * 【】, takes the stage iMile's map gives it when no entry lists it, and one copied from InPost in Poland InPost's.
  */
 export function sxwStage(_code: string | null, wording: string): Stage | undefined {
   const placed = PLACED.find(([pattern]) => pattern.test(wording));
   return WORDINGS.stage(wording) ?? WORDINGS.stage(jtMexicoKey(wording)) ?? WORDINGS.stage(wording.replace(SITE, '【…】'))
     ?? (placed ? WORDINGS.stage(placed[1]) : undefined) ?? WORDINGS.stage(wording.replace(WAREHOUSES, '[…] '))
-    ?? (ARRIVAL_NOTICE.test(wording) || DEPOTS.test(wording) ? 'in_transit' : inpostRelayedStage(wording) ?? undefined);
+    ?? (ARRIVAL_NOTICE.test(wording) || DEPOTS.test(wording) ? 'in_transit' : undefined) ?? imileRelayedStage(wording)
+    ?? inpostRelayedStage(wording) ?? undefined;
 }
 
 // Rows that name a depot, a branch or a reference, each found by the entry that holds them as an ellipsis or without
@@ -61,6 +63,11 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^the parcel has arrived at pakkeboks \S.{0,80}$/, 'the parcel has arrived at pakkeboks ….'],
   // Bring's shop in Denmark, by its name: "The parcel has arrived at Example Shop.". A terminal or depot has an article.
   [/^the parcel has arrived at (?!(?:the|a|an|our|your)\b|.*\b(?:airport|cent(?:er|re)|depot|facility|hub|terminal|warehouse)\b)\S.{0,80}\.$/, 'the parcel has arrived at ….'],
+  // DPD Poland's pickup station with its name, and its parcel sent on to another address under a new number.
+  [/^the parcel has been placed in the dpd pickup station, pickup point: \S.{0,120}$/,
+    'the parcel has been placed in the dpd pickup station, pickup point: …'],
+  [/^parcel readdressed according to instructions, new parcel number: [a-z0-9]{8,20}$/,
+    'parcel readdressed according to instructions, new parcel number: …'],
   // Early Bird's terminal in Sweden taking the parcel in, by its name: "Your package has arrived at the terminal in Early Bird Example.".
   [/^your package has arrived at the terminal in .{1,80}?\.?$/, 'your package has arrived at the terminal in ….'],
 ];

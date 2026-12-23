@@ -16,6 +16,8 @@ can leave uncoded, as it does a customs clearance; only a different code on that
 contradicts it. The separate process diagram is a summary, not extra scans.
 Sending a parcel to a local carrier or processing it at a destination facility is transit.
 Only explicit out-for-delivery wording refines the broad last-mile code.
+iMile's scans on the last mile keep iMile's stage, whatever state the portal gives them: it codes a
+hub's "Received." as signed, a day or more before the delivery.
 
 The field called `carrier` contains a commodity label and does not identify a delivery company.
 The recorded transfer reference stays whole; its issuer can propose a separate confirmation.

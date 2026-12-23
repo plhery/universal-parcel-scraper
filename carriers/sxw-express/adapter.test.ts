@@ -190,6 +190,34 @@ it('maps the rows it copies from J&T Express Mexico, whatever their towns, sites
     ['【Villa Dos】Tu envío ha salido de【CLC-Norte.pdv】con destino a【MEXICO.sc】', 'in_transit'],
     ['【Villa Uno】Tu envío ha llegado a【MEXICO.sc】', 'in_transit'],
     ['【Villa Uno】【SITE-Sur.pdv】El mensajero de J&T Express OTRO1-DPA.pcp está en camino a tu domicilio. Si requieres mayor información, contáctanos al 5500000000', 'out_for_delivery'],
+    ['【Villa Tres】¡Envío entregado! La persona que recibió el envío【】. Si requieres mayor información, contáctanos al 5500000000', 'delivered'],
+  ] as const) {
+    expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+  }
+});
+
+it('reads a parcel that waits at PostNord\'s shop or DPD Poland\'s pickup station as ready to collect', () => {
+  for (const [wording, stage] of [
+    ['The parcel has arrived at Example Store Samplevej.', 'ready_for_pickup'],
+    ['The parcel has arrived at the terminal.', undefined],
+    ['The parcel has arrived at Example Terminal.', undefined],
+    ['The parcel has arrived at our depot in Example.', undefined],
+    ['The Parcel has been placed in the DPD Pickup Station, Pickup Point: Automat DPD Pickup, EXAMPLE', 'ready_for_pickup'],
+    ['Parcel dispatched to be collected by pickup point', 'in_transit'],
+    ['Parcel readdressed according to instructions, new parcel number: 00000000000000', 'in_transit'],
+  ] as const) {
+    expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+  }
+});
+
+it('stages iMile\'s rows as iMile\'s own map does, whatever the centre', () => {
+  for (const [wording, stage] of [
+    ['【Example regional】Dispatch task assigned to DA.', 'in_transit'],
+    ['【Example DC Center】Parcel shipped to【Example regional】.', 'in_transit'],
+    ['【Example regional】Delivered, Receiver Type:【Neighbors】.', 'delivered'],
+    ['【EX Z】Delivered, Receiver Type:【】.', 'delivered'],
+    // No entry of this map: iMile's own gives the stage.
+    ['【Example regional】Back to DS.', 'failed_attempt'],
   ] as const) {
     expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
   }

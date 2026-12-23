@@ -47,6 +47,9 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   Express Malaysia's drop points and transit centres. The status map reads each site as an
   ellipsis, so every site's row takes the same stage. So does it read Packeta's depots and
   branches and PPL's depot, named in the wording of the Czech rows.
+  iMile's rows take the stage iMile's own map gives them.
+- PostNord's and Bring's row that a parcel has arrived at a place it names is the shop the recipient collects it
+  from: PostNord's tracker codes that scan as ready for pickup. A depot or a terminal is not.
 - InPost's note that the parcel goes to the recipient's chosen locker comes before the parcel
   leaves China. It moves nothing; the locker's own arrival says when the parcel can be collected.
 - Australia Post's rows are on the clock of Australia's east coast wherever the suburb lies: SXW's

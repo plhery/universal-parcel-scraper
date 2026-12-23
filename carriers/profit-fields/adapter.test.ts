@@ -119,6 +119,24 @@ describe('Profit Fields guest history', () => {
     expect(parseProfitFields(data, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
+  it('reads iMile\'s scans on the last mile by their words, not by the portal\'s state', () => {
+    const data = fixture(), row = data.data.items[0], scan = row.timeline[0];
+    const imile = (nodeStatus: string | null, eventEn: string, time: string, location: string) =>
+      ({ ...scan, nodeStatus, eventEn, time, location });
+    row.timeline = [
+      imile('SIGNED', 'Delivered, Receiver Type:【Back door】.', '2026-07-05 14:09:00', 'IT, EXAMPLE 02'),
+      imile('LAST_MILE_DELIVERY', 'Shipment out for delivery.', '2026-07-05 07:36:20', 'IT, EXAMPLE 02'),
+      imile(null, 'Arrived.', '2026-07-05 07:36:00', 'IT, EXAMPLE 02'),
+      imile(null, 'Parcel shipped to【EXAMPLE 02】.', '2026-07-04 18:21:00', 'IT, Example center'),
+      imile('SIGNED', 'Received.', '2026-07-04 12:44:00', 'IT, Example center'),
+    ];
+    expect(parseProfitFields(data, NUMBER).events!.map(event => event.stage))
+      .toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit']);
+    // While the hub's receipt is the newest scan, the record itself says signed and delivered.
+    row.timeline = row.timeline.slice(-1);
+    expect(parseProfitFields(data, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'SIGNED' });
+  });
+
   it('validates scans beyond the projection cap and never fabricates timeline rows from the diagram', () => {
     const data = fixture(), row = data.data.items[0];
     row.timeline = Array.from({ length: 101 }, (_, i) => ({ ...row.timeline[0], time: `2026-07-${String(28 - Math.floor(i / 4)).padStart(2, '0')} 10:${String(i % 4).padStart(2, '0')}:00` }));
