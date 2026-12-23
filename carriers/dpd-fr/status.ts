@@ -120,15 +120,20 @@ export function isRecipientNotice(value: string): boolean {
     || isPostponementNotice(value) || isScheduleNotice(value);
 }
 
-export function classifyStatus(description: string): ClassifiedStatus {
-  const value = comparableText(description);
-
-  if (includesAny(value, [
+/** Whether a row says the parcel goes back to its sender, by its `comparableText` form. The delivery that ends the way back is the return. */
+export function startsReturn(value: string): boolean {
+  return includesAny(value, [
     'retour a l expediteur',
     'retourne a l expediteur',
     'sera retourne a l expediteur',
     'colis en retour',
-  ])) return { status: 'exception', stage: 'returned' };
+  ]);
+}
+
+export function classifyStatus(description: string): ClassifiedStatus {
+  const value = comparableText(description);
+
+  if (startsReturn(value)) return { status: 'exception', stage: 'exception' };
 
   if (includesAny(value, [
     'reclamation',

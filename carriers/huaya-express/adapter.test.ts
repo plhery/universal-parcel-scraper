@@ -5,6 +5,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { readLateRegistrations } from '../../core/result/registration.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
@@ -141,7 +142,7 @@ describe('Huaya Express tracking adapter', () => {
     expect(result).toMatchObject({ current_stage: 'accepted' });
   });
 
-  it('dates the rows it copies from DHL on DHL’s clock and reads the way back after a return as returned', () => {
+  it('dates the rows it copies from DHL on DHL’s clock and reads the way back after a return as the return under way until its delivery', () => {
     const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
     const record = reply[0].data[0];
     const template = record.trackDetails.at(-1)!;
@@ -170,9 +171,9 @@ describe('Huaya Express tracking adapter', () => {
       // DHL's rows on its German wall clock: each was written at the platform's next 4-hourly
       // poll, which Beijing time would put seven to ten hours later.
       ['2026-11-04T10:00:00+01:00', 'returned'],
-      ['2026-11-04T04:35:00+01:00', 'returned'],
-      ['2026-11-03T20:37:00+01:00', 'returned'],
-      ['2026-11-02T13:42:00+01:00', 'returned'],
+      ['2026-11-04T04:35:00+01:00', 'exception'],
+      ['2026-11-03T20:37:00+01:00', 'exception'],
+      ['2026-11-02T13:42:00+01:00', 'exception'],
       ['2026-11-02T13:42:00+01:00', 'failed_attempt'],
       ['2026-11-02T09:55:00+01:00', 'out_for_delivery'],
       // Huaya's own rows on the platform's Beijing clock.
@@ -186,6 +187,7 @@ describe('Huaya Express tracking adapter', () => {
     ]);
     expect(result.events!.filter((event) => event.time_zone).map((event) => event.time_zone_basis))
       .toEqual(['destination', 'destination', 'carrier', 'destination', 'destination', 'destination', 'carrier', 'carrier']);
+    expect(withReturnStates(result).events!.slice(0, 5).map((event) => event.return_state)).toEqual([undefined, 'under_way', 'under_way', 'under_way', undefined]);
     // Without a return the delivery is the recipient's.
     record.trackDetails.splice(0, 4);
     record.trackDetails.unshift(row('2026-11-02 13:42:00', '2026-11-02 22:33:02', 'The shipment has been sent directly from the parcel center to the business customer.'));

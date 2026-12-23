@@ -81,7 +81,7 @@ export const lingdongResult = (result: CarrierResult): CarrierResult =>
 // The flight booked for the parcel, before it flies ("Expected flight on Nov. 19th"), and its expected landing once it
 // flies are forecasts, not movements: notices on the stage of the scan before them. The shared reader leaves out a row of
 // punctuation alone, which names nothing.
-export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER, origin: LINGDONG_ORIGIN, stage: lingdongStage,
+export const LINGDONG: HualeiTenant = { carrier: 'lingdong', provider: PROVIDER, origin: LINGDONG_ORIGIN, stage: lingdongStage, returnArrives: true,
   english: (_code, _wording, shown) => lingdongShown(shown), repeats: repeatsLingdongRow, ownNumber: /^SZLD\d{10}$/,
   rowBrand: hualeiDpdRow,
   clock: (row, rows) => hualeiGofoFranceClock(row) ?? hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDpdScan(row, rows) || (!USPS_TOWN.test(row.location.trim())

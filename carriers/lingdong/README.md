@@ -32,9 +32,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   USPS's rows come as its status alone or with its sentence
   after an arrow ("Arrived at USPS Facility -> Your item arrived …"), read by the status. A row
   the tracker echoes after it ("Departed USPS Facility(中文:Departed USPS Facility)") is read by the
-  row before the echo. After a
-  return to the sender, the parcel's way back and its delivery to the original sender read as
-  the return, not as a delivery.
+  row before the echo. After "Returned to Sender", the parcel's way back is the return under way,
+  an exception, and its delivery to the original sender is returned, not a delivery.
 - The tracker lists a USPS scan once for each time the platform wrote it, as its status alone or
   with its sentence: when both come at one clock and place, only the fuller row is kept. USPS's
   "In Transit to Next Facility" comes with its status for the parcel's schedule, whose sentence

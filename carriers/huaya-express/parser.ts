@@ -10,7 +10,7 @@ import { huayaStage, huayaUsStateZone, isHuayaAnnouncement, isHuayaDestinationRo
 export const PROVIDER = 'Huaya Express';
 export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
 export const HUAYA: HualeiTenant = {
-  carrier: 'huaya-express', provider: PROVIDER, origin: HUAYA_ORIGIN, stage: huayaStage,
+  carrier: 'huaya-express', provider: PROVIDER, origin: HUAYA_ORIGIN, stage: huayaStage, returnArrives: true,
   notice: (_code, wording) => isHuayaNotice(wording),
   // The delivering carrier's announcement is copied at the destination's code, where the parcel has not been yet.
   split: (content, location) => ({ content, location: isHuayaAnnouncement(content) ? '' : location }),

@@ -135,7 +135,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Departure transit facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Sorting in hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Transport to destination', { status: 'in_transit', stage: 'in_transit' }],
-  ['Returned (Unclaimed item)', { status: 'exception', stage: 'returned' }],
+  ['Returned (Unclaimed item)', { status: 'exception', stage: 'exception' }],
   // A European post's round in the same form, its state then what it means in brackets, after the postal operator of
   // the destination took the parcel in and before its delivery to the letterbox.
   ['Out for delivery (On the way)', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
@@ -384,10 +384,10 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // A partner line's collection at the shipper's warehouse and its hub's sort.
   ["Pick up at shipper's warehouse", { status: 'in_transit', stage: 'accepted' }],
   ['Package processed in operation hub', { status: 'in_transit', stage: 'in_transit' }],
-  // DPD's missed round, the parcel back at its depot after it, and its return delivered to the sender.
+  // DPD's missed round, the parcel back at its depot after it, and the return it starts.
   ['Unfortunately we have not been able to deliver your parcel.', FAILED_ATTEMPT],
   ['Back at parcel delivery centre after an unsuccessful delivery attempt.', FAILED_ATTEMPT],
-  ['Shipment has been returned to sender.', { status: 'exception', stage: 'returned' }],
+  ['Shipment has been returned to sender.', { status: 'exception', stage: 'exception' }],
   // The shipper's receipt of a parcel sent back from the origin facility, the day after its return, in the feed's
   // own spelling.
   ['Returned parcel has been recieved by shipper', { status: 'exception', stage: 'returned' }],

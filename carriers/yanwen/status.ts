@@ -111,10 +111,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at USPS Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   // The addressee is not known at the address: the round ends without a delivery, as USPS's own map reads it.
   ['Addressee Unknown', { status: 'exception', stage: 'failed_attempt' }],
-  // USPS sending the parcel back to its sender after a delivery it took back, with the reason it gives, as USPS's own
-  // map reads every return to sender.
-  ['Return to Sender', { status: 'exception', stage: 'returned' }],
-  ['Return to Sender Processed, No Mail Receptacle', { status: 'exception', stage: 'returned' }],
+  // USPS sending the parcel back to its sender after a delivery it took back, with the reason it gives: the way back
+  // starts (`yanwenSentBack`), as USPS's own map reads every return to sender.
+  ['Return to Sender', { status: 'exception', stage: 'exception' }],
+  ['Return to Sender Processed, No Mail Receptacle', { status: 'exception', stage: 'exception' }],
   // The post office holding the parcel for the recipient to collect, as the recipient asked, after its arrival there,
   // as USPS's own map reads it.
   ['Held at Post Office, At Customer Request', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
@@ -687,6 +687,12 @@ const PRE_ADVICE_NOTE = "A partner's record of the parcel's electronic pre-advic
 // A forwarder's record, in Chinese, of the last-mile carrier and number booked for the parcel: "已预报. Tracking number：…，Carrier：…".
 const LAST_MILE_BOOKED = /^已预报\. ?tracking number[：:] ?(?:…|[a-z0-9]{6,40})[，,] ?carrier[：:] ?(?:…|[a-z][a-z .-]{1,30})$/;
 const LAST_MILE_NOTE = "A forwarder's record of the last-mile carrier and number booked for the parcel: data, so it keeps the stage the parcel already had.";
+
+// USPS's rows that start the way back to the sender.
+const SENT_BACK = /^return to sender(?: processed, no mail receptacle)?$/;
+
+/** Whether a scan starts the way back to the sender: the scans after it are that way, and its delivery is the sender's. */
+export const yanwenSentBack = (description: string): boolean => SENT_BACK.test(normalizeStatusWording(withoutPrefix(description)));
 
 /** Whether a scan is a notice: it keeps the stage of the scan before it and names no place. */
 export const yanwenNotice = (description: string): boolean => {

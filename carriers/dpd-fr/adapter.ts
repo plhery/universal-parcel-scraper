@@ -16,7 +16,7 @@ import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/tr
 import { DPDTracker } from '../dpd/adapter.js';
 import { isDeliveryStatusCell } from './identity.js';
 import { DPD_FRANCE_LANGUAGES, dpdFranceWorded, dpdFranceWording } from './language.js';
-import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, isScheduleNotice, isSentBack, isSentOn, isTriedAgainNextWorkingDay, statusMap } from './status.js';
+import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, isScheduleNotice, isSentBack, isSentOn, isTriedAgainNextWorkingDay, startsReturn, statusMap } from './status.js';
 
 // Protocol provenance:
 // - DPD France publishes a server-rendered recipient page rather than a
@@ -303,11 +303,16 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     right.timestamp - left.timestamp || left.sourceIndex - right.sourceIndex
   ));
   // Oldest first: the notices to the recipient keep the stage of the scan before them, so they cannot
-  // pull the parcel back.
+  // pull the parcel back. A return starts, and is given up when the parcel is sent on to a recipient after all.
   let previous: Stage | undefined;
+  let returning = false;
   for (const { event } of [...parsedEvents].reverse()) {
-    if (isRecipientNotice(comparableText(event.description ?? ''))) Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
+    const text = comparableText(event.description ?? '');
+    if (isRecipientNotice(text)) Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
     else if (event.stage) previous = event.stage as Stage;
+    if (startsReturn(text)) Object.assign(event, { return_state: 'under_way' });
+    else if (returning && isSentOn(text)) Object.assign(event, { return_state: 'called_off' });
+    returning = startsReturn(text) || (returning && !isSentOn(text));
   }
   for (const row of parsedEvents.slice(0, wayBack(parsedEvents))) {
     if (!row.event.stage) continue;

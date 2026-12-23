@@ -8,6 +8,7 @@ import { sameInstantIdentityPolicy } from './app.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { statusMap, yanwenCategory, yanwenStatus } from './status.js';
 
@@ -950,6 +951,26 @@ describe('Yanwen result projection', () => {
       delivered_at: Boolean(result.delivered_at), delivery_partner: Boolean(partner.delivery_carrier && partner.delivery_tracking_number) };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
+  });
+});
+
+describe('Yanwen returns', () => {
+  it('reads the scans after USPS sends the parcel back as its way back, and the delivery then as the return', () => {
+    const rows: Row[] = [
+      ['2026-12-12', '10:00:00 [GMT-05]', 'EXAMPLE TOWN', 'Delivered by', 'LM40'],
+      ['2026-12-11', '09:00:00 [GMT-05]', 'EXAMPLE CENTRE', 'Arrived at USPS Destination Facility'],
+      ['2026-12-10', '12:01:00 [GMT-05]', 'EXAMPLE CITY', 'Return to Sender Processed, No Mail Receptacle'],
+      ['2026-12-10', '12:00:00 [GMT-05]', 'EXAMPLE CITY', 'Return to Sender'],
+      ['2026-12-09', '08:00:00 [GMT-05]', 'EXAMPLE CITY', 'Out for Delivery'],
+    ];
+    const read = (scans: Row[]) => withReturnStates(history(scans, undefined, 'US'));
+    const home = read(rows);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(home.delivered_at).toBeUndefined();
+    expect(home.events!.map((event) => [event.stage, event.return_state])).toEqual([
+      ['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way'], ['exception', 'under_way'], ['out_for_delivery', undefined],
+    ]);
+    expect(read(rows.slice(1))).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 });
 

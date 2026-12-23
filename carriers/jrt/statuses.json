@@ -513,7 +513,7 @@
     {
       "wording": "shipment will be returned to origin-not ordered",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
       "note": "Copied from DHL: the recipient refused it as not ordered, and it goes back."
@@ -529,7 +529,7 @@
     {
       "wording": "shipment will be returned to origin-bad address",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
       "note": "Copied from DHL: the address could not be found, and it goes back."
@@ -537,7 +537,7 @@
     {
       "wording": "loaded to movement / tour vehicle(return to sender)",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
       "note": "Copied from DHL, on the way back to the sender."
@@ -545,7 +545,7 @@
     {
       "wording": "unloaded from movement / tour vehicle(return to sender)",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
       "note": "Copied from DHL, on the way back to the sender."
@@ -553,7 +553,7 @@
     {
       "wording": "movement / tour vehicle arrived(return to sender)",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
       "note": "Copied from DHL, on the way back to the sender."

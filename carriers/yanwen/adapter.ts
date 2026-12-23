@@ -10,14 +10,15 @@ import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { classifyWording } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus } from '../../core/status/index.js';
+import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { isEmileScan, relaysEmile } from '../js-express/clock.js';
 import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
 import { isYanwenPlaceholder } from './app.js';
-import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenStatus, yanwenWording } from './status.js';
+import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenSentBack, yanwenStatus, yanwenWording } from './status.js';
 
 // This constant is shipped in the public browser script; it is part of the
 // anonymous form protocol, not a customer or account credential.
@@ -384,10 +385,14 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     // The page lists its rows by their digits, whatever their offsets: a Canadian evening under Beijing's morning.
     const ordered = [...clocked].sort((one, other) => Date.parse(other.time!) - Date.parse(one.time!));
     const events = withNotices(ordered.map(onDayAlone));
+    // USPS sending the parcel back moves it on, and delivers it to the sender, with the words of the way out.
+    const back = readReturnLeg(events, (event) => yanwenSentBack(event.description ?? ''));
     const latest = events[0]!;
     // A notice moves nothing: the newest scan before it gives the parcel's status.
     const heading = events.find((event) => !yanwenNotice(event.description ?? '') && !yanwenCodeOnly(event.description ?? '')) ?? latest;
-    const scan = yanwenStatus(heading.description!, heading.provider_code);
+    const read = yanwenStatus(heading.description!, heading.provider_code);
+    const home = back && read?.stage ? returnLegStage(read.stage) : undefined;
+    const scan = home ? { status: languageStageStatus(home), stage: home } : read;
     // The category gives the status when the newest scan's wording is new. A
     // delivery still needs a delivered scan; the category alone never makes one.
     const filed = yanwenCategory(identities.attr('status'));

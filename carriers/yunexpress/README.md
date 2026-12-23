@@ -130,7 +130,8 @@ else when detection gives it to one carrier alone and that carrier delivers in
 the destination country. The feed relays the last-mile carrier's wording
 without codes, so the status map also holds the partner lines seen there.
 A last mile that sends the parcel back ("Returned (Unclaimed item)") moves it on with the words of
-the way out: those scans are the way back, an exception.
+the way out: those scans are the way back, an exception as its start is, and the delivery that ends it
+is the parcel returned.
 iMile's lines, which open with its centre in 【】, read as iMile's map reads them,
 except a run that ended before it reached the parcel ("<Route not completed>"), which
 tried no door and is a delay, as WanbExpress reads it. The parcel back at the station

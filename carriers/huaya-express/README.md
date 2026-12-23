@@ -40,9 +40,9 @@ browser is needed.
   would put it seven to ten hours later. Without a town, DHL's rows from Germany before the parcel
   leaves (the sender's data, the announcement, the parcel centre of origin) are read on DHL's
   German clock and the others on the destination's.
-- DHL's "The shipment is returned to the sender" row starts the way back: a move or a delivery
-  after it reads as returned. DHL's delivery "from the parcel center to the business customer" is
-  then the return delivered to the sender.
+- DHL's "The shipment is returned to the sender" row starts the way back, an exception, as is a move
+  after it. DHL's delivery "from the parcel center to the business customer" is then the return
+  delivered to the sender, and reads as returned.
 - On the line into the United States the delivery partner's rows name the country, town and
   facility ("US, BENSENVILLE, ORD HUB") and come on that town's wall clock: each is written at the
   platform's next 4-hourly poll after its American time, where Beijing time would put the round

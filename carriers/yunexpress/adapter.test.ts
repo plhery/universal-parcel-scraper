@@ -10,6 +10,7 @@ import { adapter, normalizeYunExpressNumber, parse, parseCaptured, YunExpressTra
 import { InvalidInputError } from '../../core/errors/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { isYunExpressDataRecord, isYunExpressNotice, statusMap, withoutRepeatedParts, yunExpressCodeStatus, yunExpressStatus } from './status.js';
 
@@ -221,8 +222,9 @@ describe('YunExpress captured response projection', () => {
     const back: [string, string][] = [['2026-03-28T09:00:00', 'Transport to delivery centre'], ['2026-03-27T09:00:00', 'Returned (Unclaimed item)'], ['2026-03-26T09:00:00', 'Sorting in hub']];
     const moving = payload(...back);
     expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
-    expect(moving.events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'returned', 'in_transit']);
-    expect(payload(...back.slice(1))).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(moving.events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'exception', 'in_transit']);
+    expect(withReturnStates(moving).events!.slice(0, 3).map((event) => event.return_state)).toEqual(['under_way', 'under_way', undefined]);
+    expect(payload(...back.slice(1))).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
   it("names no place for DPD's data record, relayed with the depot that will receive the parcel", () => {
@@ -302,7 +304,7 @@ describe('YunExpress captured response projection', () => {
       .toEqual(['in_transit', 'in_transit', 'out_for_delivery']);
     // A European last-mile carrier's steps after the flight, and its return of an unclaimed item.
     expect(['Departure transit facility', 'Sorting in hub', 'Transport to destination', 'Returned (Unclaimed item)']
-      .map((wording) => statusMap.stage(null, wording.toLowerCase()))).toEqual(['in_transit', 'in_transit', 'in_transit', 'returned']);
+      .map((wording) => statusMap.stage(null, wording.toLowerCase()))).toEqual(['in_transit', 'in_transit', 'in_transit', 'exception']);
     expect(['Arrived at GOFO Regional Hub', 'Loaded on Vehicle', 'Arrived at GOFO Delivery Station', 'Out for Delivery']
       .map((wording) => yunExpressStatus(wording)?.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'out_for_delivery']);
     // Yuntrack's capitals and spacing vary; the wording does not.

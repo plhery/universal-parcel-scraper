@@ -466,9 +466,10 @@ describe('DPD France rendered tracking', () => {
       'in_transit',
       'in_transit',
       'in_transit',
-      'returned',
+      'exception',
       'registered',
     ]);
+    expect(result.events?.at(-2)?.return_state).toBe('under_way');
   });
 
   it('reads the scans after a return as the way back, and the delivery that ends it as the parcel returned', () => {
@@ -483,13 +484,14 @@ describe('DPD France rendered tracking', () => {
     const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows }), TEST_TRACKING_NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
     expect(result.delivered_at).toBeUndefined();
-    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'returned', 'exception', 'out_for_delivery']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'exception', 'out_for_delivery']);
+    expect(result.events?.map((event) => event.return_state)).toEqual([undefined, 'under_way', 'under_way', 'under_way', undefined, undefined]);
 
     // Returned twice on its way: it starts at the first.
     const twice = parseDPDFranceTrackingHtml(trackingFixture({
       outboundRows: [...outboundRows.slice(0, 2), ['10/12/2025', '18:00', 'Votre colis sera retourné à l’expéditeur', 'Centre de tri DPD de Beaune (121)'], ...outboundRows.slice(2)],
     }), TEST_TRACKING_NUMBER);
-    expect(twice.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'exception', 'returned', 'exception', 'out_for_delivery']);
+    expect(twice.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'exception', 'exception', 'out_for_delivery']);
   });
 
   it('keeps a parcel its recipient gets after all out of the way back', () => {
@@ -515,6 +517,7 @@ describe('DPD France rendered tracking', () => {
       const sentOn = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [...elsewhere, ['09/12/2025', clock, words, ''], ...returning] }), TEST_TRACKING_NUMBER);
       expect(sentOn, words).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2025-12-11T10:20:00+01:00' });
       expect(sentOn.events?.[1]?.stage, words).toBe('out_for_delivery');
+      expect(sentOn.events?.map((event) => event.return_state), words).toEqual([undefined, undefined, 'called_off', 'under_way', undefined]);
     }
     // Delivered or handed over by the depot that meant to return it.
     for (const outboundRows of [[...sameDepot, ...returning],
@@ -709,7 +712,7 @@ describe('DPD France rendered tracking', () => {
 describe('DPD France status vocabulary', () => {
   it('checks returns and incidents before the delivery wording', () => {
     expect(classifyStatus('Votre colis sera retourné à l’expéditeur'))
-      .toEqual({ status: 'exception', stage: 'returned' });
+      .toEqual({ status: 'exception', stage: 'exception' });
     expect(classifyStatus('Votre colis est livré'))
       .toEqual({ status: 'delivered', stage: 'delivered' });
     expect(classifyStatus('Votre colis est disponible en relais'))

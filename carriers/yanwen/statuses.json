@@ -2478,7 +2478,7 @@
     {
       "wording": "Return to Sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "USPS sending the parcel back to its sender, relayed the day after its delivery to the mailbox, as USPS's own map reads it."
@@ -2486,7 +2486,7 @@
     {
       "wording": "Return to Sender Processed, No Mail Receptacle",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The same return processed, with USPS's reason, a minute later: USPS's own map reads every return to sender so."

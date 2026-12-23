@@ -2892,7 +2892,7 @@ describe('declared status maps', () => {
       ['lingdong', 'Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE CITY, IL 00000 on January 2, 2026 at 3:04 am. The item is currently in transit to the destination.', 'in_transit'],
       ['lingdong', 'Dispatched from USPS International Service Center', 'in_transit'], ['lingdong', 'Arrived at Military Post Office', 'in_transit'],
       ['lingdong', 'Customs Clearance', 'customs'],
-      ['lingdong', 'Returned to Sender', 'returned'], ['lingdong', 'Return to Sender Processed', 'returned'],
+      ['lingdong', 'Returned to Sender', 'exception'], ['lingdong', 'Return to Sender Processed', 'exception'],
       ['lingdong', 'Delivered, To Original Sender -> Your item was delivered to the original sender at 3:04 am on January 2, 2026 in EXAMPLE TOWN, IL 00000.', 'returned'],
       ['huahan', 'Picked up', 'in_transit'], ['huahan', 'Consignment received at transit point', 'in_transit'], ['huahan', 'Start site transport shipment', 'in_transit'],
       ['huahan', 'Export released', 'in_transit'], ['huahan', 'Flight arrived', 'in_transit'], ['huahan', 'Under clearance', 'customs'],
@@ -2955,7 +2955,7 @@ describe('declared status maps', () => {
     expect(answer('shouwu', null, 'Customs clearance is in progress | Import customs clearance has started.')).toEqual(mapped('customs'));
     expect(answer('yanwen', null, 'Parcel received by UniUni')).toEqual(mapped('in_transit'));
     expect(answer('yunexpress', null, 'Loaded on Truck:Normal Status')).toEqual(mapped('out_for_delivery'));
-    expect(answer('yunexpress', null, 'Shipment has been returned to sender.')).toEqual(mapped('returned'));
+    expect(answer('yunexpress', null, 'Shipment has been returned to sender.')).toEqual(mapped('exception'));
     expect(answer('jetspeed', null, 'Example Town,Example County,UNITED KINGDOM,AA1 1AA,Delivered 1 Example Road')).toEqual(mapped('delivered'));
     expect(answer('jetspeed', null, 'Consignment received at the local warehouse in,USA,EX.')).toEqual(mapped('accepted'));
     expect(answer('bfe-express', null, 'AR, El paquete está en el centro de distribución a la espera de ser recogido.')).toEqual(mapped('ready_for_pickup'));

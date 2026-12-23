@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
@@ -290,8 +291,10 @@ describe('Lingdong International tracking adapter', () => {
         'EXAMPLE DISTRIBUTION CENTER', '2026-03-08 00:00:00'),
       row('Accepted at USPS Facility', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', '2026-03-07 22:00:00'));
     const result = parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-11T00:00:00Z'))!;
-    expect(result.events!.slice(0, 9).map(({ stage }) => stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'customs',
-      'returned', 'in_transit', 'in_transit', 'in_transit']);
+    expect(result.events!.slice(0, 9).map(({ stage }) => stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'exception',
+      'exception', 'in_transit', 'in_transit', 'in_transit']);
+    expect(withReturnStates(result).events!.slice(0, 7).map(({ return_state: state }) => state))
+      .toEqual([undefined, 'under_way', 'under_way', 'under_way', 'under_way', 'under_way', undefined]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
     // USPS's sentence can speak of the package rather than the item: the status before the arrow still decides.
     expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: 'In Transit, Arriving On Time -> Your package is moving within '

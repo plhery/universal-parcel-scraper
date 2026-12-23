@@ -1368,7 +1368,7 @@
     },
     {
       "wording": "Returned (Unclaimed item)",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-09",

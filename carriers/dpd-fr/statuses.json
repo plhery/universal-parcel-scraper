@@ -4,7 +4,7 @@
     {
       "wording": "retour a l expediteur",
       "language": "fr",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "Substring match on the accent-free wording; the result status becomes exception."
@@ -12,7 +12,7 @@
     {
       "wording": "retourne a l expediteur",
       "language": "fr",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
       "note": "Substring match on the accent-free wording; the result status becomes exception."
@@ -20,10 +20,10 @@
     {
       "wording": "sera retourne a l expediteur",
       "language": "fr",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "A future return is already reported as returned; checked before the delivery wording."
+      "note": "The return starts here; checked before the delivery wording."
     },
     {
       "wording": "reclamation",
@@ -379,7 +379,7 @@
     {
       "wording": "colis en retour",
       "language": "fr",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "portal",
       "firstSeen": "2026-10-08",
       "note": "Earlier trace pages: \"Colis en retour vers l'adresse d'expédition\". The result status becomes exception."

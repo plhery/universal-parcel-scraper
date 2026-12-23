@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
@@ -715,7 +716,7 @@ describe('JRT tracking adapter', () => {
     expect(dated('Goods leave the operation center')).toEqual([['2026-03-04T09:40:08+08:00', undefined, undefined]]);
   });
 
-  it('reads DHL’s return as returned, the delivery back to the sender included', () => {
+  it('reads DHL’s return as under way until the delivery back to the sender', () => {
     const payload = fixture('track-dhl') as { data: { trackDetails: Record<string, string>[] }[] }[];
     const rows = payload[0]!.data[0]!.trackDetails;
     const row = (date: string, content: string) => ({ ...rows[0]!, track_content: content, track_createdate: date, track_date: date });
@@ -730,8 +731,9 @@ describe('JRT tracking adapter', () => {
     );
     const result = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-03-15T00:00:00Z'))!;
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
-    expect(result.events?.slice(0, 8).map(({ stage }) => stage)).toEqual(['returned', 'returned', 'returned', 'returned',
-      'returned', 'ready_for_pickup', 'failed_attempt', 'in_transit']);
+    expect(result.events?.slice(0, 8).map(({ stage }) => stage)).toEqual(['returned', 'returned', 'exception', 'exception',
+      'exception', 'ready_for_pickup', 'failed_attempt', 'in_transit']);
+    expect(withReturnStates(result).events!.slice(1, 6).map((event) => event.return_state)).toEqual([undefined, 'under_way', 'under_way', 'under_way', undefined]);
     // A return the shared wording rules read alone starts no return leg.
     rows.splice(0, 7, row('2026-03-14 17:30:00', 'the shipment has been successfully delivered'),
       row('2026-03-14 16:40:00', 'shipment returned to sender'));
@@ -811,7 +813,7 @@ describe('JRT tracking adapter', () => {
     expect(isJrtDhlRow('The shipment is in transit to DHL')).toBe(true);
     // DHL's round that found no such address, and the return it starts, on DHL's clock.
     expect(answer('not delivered-bad address')).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
-    expect(answer('shipment will be returned to origin-bad address')).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(answer('shipment will be returned to origin-bad address')).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(isJrtDhlRow('not delivered-bad address')).toBe(true);
     // The recipient's preferred location is DHL's note at the destination, on its clock there: it moves nothing.
     const preferred = 'A preferred location was designated as a reception option for this shipment.';
