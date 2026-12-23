@@ -10497,6 +10497,14 @@
     "reason": "Forza guías with eight digits are two letters and eight digits, the layout TNT Italy's low rule takes; both rules are low, so recognition asks each carrier."
   },
   {
+    "shape": "FD, eight digits and 1",
+    "carriers": [
+      "forza-delivery",
+      "gls-it"
+    ],
+    "reason": "A Forza piece number is FD, the guía's eight digits and 1, two letters and nine digits as GLS Italy's numbers are; both rules are low, so recognition asks each carrier."
+  },
+  {
     "shape": "FD and seven digits",
     "carriers": [
       "forza-delivery",

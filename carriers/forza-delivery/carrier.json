@@ -93,7 +93,7 @@
   "detection": [
     {
       "id": "forza-delivery-1",
-      "pattern": "^FD\\d{6,8}$",
+      "pattern": "^FD(?:\\d{6,8}|\\d{8}1)$",
       "confidence": "low"
     }
   ]

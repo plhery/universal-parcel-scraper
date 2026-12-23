@@ -212,6 +212,18 @@
       "note": "Made-up number in the shape of JDAP waybills the app tracked: JDAP and eleven digits, mainland parcels that JD's domestic tracker answered with their scans while the international feed held none. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     },
     {
+      "number": "JDVA9999999990111",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-23",
+      "expect": {
+        "carrier": "jd-logistics",
+        "confidence": "high"
+      },
+      "note": "Made-up box number in the layout JD prints on each box (https://github.com/PackingProof/PackingProof-Desktop/blob/main/docs/jd-barcode-recognition.md): the waybill, the box and the total between hyphens, here box 1 of 1. JD's tracker finds the waybill. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "JDW101674921721",
       "role": "shipment",
       "evidence": "public_shipment_report",

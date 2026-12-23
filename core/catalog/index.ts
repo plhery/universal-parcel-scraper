@@ -13,9 +13,11 @@ import { normalizeDexPkNumber } from '../../carriers/dex-pk/number.js';
 import { DJOULDE_LAYOUT, djouldeNumber } from '../../carriers/djoulde-group/number.js';
 import { ecoscootingReference } from '../../carriers/ecoscooting/number.js';
 import { FLIPPOST_ONE_LAYOUT, flippostWaybills } from '../../carriers/flippost/number.js';
+import { forzaPieceGuide } from '../../carriers/forza-delivery/number.js';
 import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js';
 import { HABA_LAYOUT, habaNumber } from '../../carriers/haba-trans/number.js';
 import { inpostUkTrackingUrl } from '../../carriers/inpost/number.js';
+import { jdBoxWaybill } from '../../carriers/jd-logistics/number.js';
 import { KHAZENLY_LAYOUT, normalizeKhazenlyNumber } from '../../carriers/khazenly/number.js';
 import { isTrackYourParcelNumber, TRACK_YOUR_PARCEL_PAGE } from '../../carriers/maersk-ecommerce/number.js';
 import { MHI_LAYOUT, mhiPrintedNumber } from '../../carriers/mhi/number.js';
@@ -101,6 +103,10 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'gofo-fr') return regionalGofoRequestNumber(normalized);
   // Border Express's tracker takes a consignment, not the barcode of one of its units.
   if (carrierId === 'border-express') return borderExpressBarcodeConsignment(normalized) ?? raw;
+  // JD's page finds a waybill, not the number of one of its boxes.
+  if (carrierId === 'jd-logistics') return jdBoxWaybill(normalized) ?? raw;
+  // Forza's page finds a guía only without the 1 a piece carries after its eight digits.
+  if (carrierId === 'forza-delivery') return forzaPieceGuide(normalized) ?? raw;
   // TForce Freight's page takes a PRO, which a PARS number for the Canadian border carries after 2205.
   if (carrierId === 'tforce-freight') return tforceParsPro(normalized) ?? raw;
   // tnt.com's page takes a consignment's nine digits, without the GE and WW a label can print around them.

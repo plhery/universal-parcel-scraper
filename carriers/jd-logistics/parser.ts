@@ -7,6 +7,7 @@ import { classifyWording, languageStageStatus } from '../../core/status/index.js
 import { countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { jdBoxWaybill } from './number.js';
 import { jdLogisticsStatus } from './status.js';
 import { partnerNumber, scanWording, withoutPartnerNumber } from './wording.js';
 
@@ -120,7 +121,7 @@ function scanInstant(node: Record<string, unknown>, wall: string): ParsedTime | 
 export function normalizeJdNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^[A-Z0-9]{8,35}$/.test(number)) throw new InvalidInputError(PROVIDER, 'JD Logistics requires a waybill number');
-  return number;
+  return jdBoxWaybill(number) ?? number;
 }
 
 /**

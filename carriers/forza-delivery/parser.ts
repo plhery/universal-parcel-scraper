@@ -6,6 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { forzaPieceGuide } from './number.js';
 import { forzaStage } from './status.js';
 
 export const PROVIDER = 'Forza Delivery';
@@ -28,11 +29,11 @@ const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])
 // The name in that clause, up to the punctuation or the phone number after it.
 const SIGNER = /\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\s|recibe\s*:)\s*([^,;:.\d]+)/iu;
 
-/** A guía for Forza's tracker, in upper case; anything else is not one Forza issues. */
+/** A guía for Forza's tracker, in upper case and without a piece's `1`; anything else is not one Forza issues. */
 export function normalizeForzaNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
   if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Forza guías are FD and six to nine digits');
-  return number;
+  return forzaPieceGuide(number) ?? number;
 }
 
 /** Whether a reply is a firewall's or bot check's page. */

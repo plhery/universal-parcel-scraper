@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { JdLogisticsTracker } from './adapter.js';
-import { parseJdLogistics } from './parser.js';
+import { normalizeJdNumber, parseJdLogistics } from './parser.js';
 
 const NUMBER = 'JD0000000000001';
 const history = () => ({ code: 1, data: [{ waybillNo: NUMBER, waybillNum: 1,
@@ -408,6 +408,19 @@ describe('JD Logistics international projection', () => {
     expect(String(url)).toBe('https://lop-proxy.ochama.com/WayBillApi/queryOrderTraceBatchV1');
     expect(JSON.parse(String(init?.body))).toEqual([{ magicNoList: [NUMBER], clientIp: '$cooMrdGatewayIp$', lang: 'en', timeZone: 'UTC' }]);
     expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("asks for the waybill of a box's number", async () => {
+    const waybill = 'JDW000000000001';
+    const answer = JSON.stringify(history()).replaceAll(NUMBER, waybill);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(answer));
+    for (const number of [`${waybill}-1-1-`, `${waybill}-3-12-`, `${waybill}11`]) {
+      await expect(new JdLogisticsTracker({ fetcher }).fetch({ number }, { budgetMs: 500 }), number).resolves.toMatchObject({ status: 'delivered' });
+      expect(JSON.parse(String(fetcher.mock.calls.at(-1)![1]?.body)), number).toMatchObject([{ magicNoList: [waybill] }]);
+    }
+    // No box is the second of one, and a waybill of digits alone is not cut.
+    expect(normalizeJdNumber(`${waybill}21`)).toBe(`${waybill}21`);
+    expect(normalizeJdNumber('JD000000000000011')).toBe('JD000000000000011');
   });
 
   it('treats endpoint disappearance as transport failure', async () => {

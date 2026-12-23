@@ -117672,6 +117672,19 @@
     ]
   },
   {
+    "input": "FD999999811",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "forza-delivery",
+      "gls-it"
+    ],
+    "asked": [
+      "gls-it",
+      "forza-delivery"
+    ]
+  },
+  {
     "input": "FDA130288253CA",
     "carrier": "unknown",
     "confidence": "low",
@@ -123571,6 +123584,14 @@
   },
   {
     "input": "JDVA34246758676",
+    "carrier": "jd-logistics",
+    "confidence": "high",
+    "candidates": [
+      "jd-logistics"
+    ]
+  },
+  {
+    "input": "JDVA9999999990111",
     "carrier": "jd-logistics",
     "confidence": "high",
     "candidates": [

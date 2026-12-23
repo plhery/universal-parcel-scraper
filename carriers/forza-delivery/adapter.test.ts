@@ -236,6 +236,17 @@ describe('Forza Delivery tracking adapter', () => {
     expect(() => parseForzaReply(text('delivered'), 'FD-1')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
   });
 
+  it("asks for a piece's guía without the 1 after its eight digits, and binds the reply to that guía", async () => {
+    const answer = edited('delivered', (value) => { Object.assign(value.ObjectValue.order, { id: 'FD99999981', GuideNumber: 99999981 }); });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(encode(answer)));
+    await expect(carrier(fetcher).track({ number: 'FD99999981-1' })).resolves.toMatchObject({ status: 'delivered' });
+    const body = JSON.parse(String(fetcher.mock.calls[0]![1]!.body)) as { data: string };
+    expect(JSON.parse(body.data)).toMatchObject({ Params: { GuideSerie: 'FD', GuideNumber: '99999981' } });
+    await expect(carrier(fetcher).recognize!('FD999999811')).resolves.toMatchObject({ known: true });
+    // Another last digit is no piece's, so the number is asked whole and the reply is another guía's.
+    await expect(carrier(fetcher).track({ number: 'FD999999812' })).rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+
   it('recognizes a known guía and an unknown one from plain HTTP', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(text('delivered'))).mockResolvedValueOnce(reply(text('not-found')));
     // A local clock dates the last activity without an instant.

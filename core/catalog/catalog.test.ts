@@ -77,6 +77,10 @@ describe('the derived CARRIERS record', () => {
     // Border Express's tracker takes the consignment a unit's barcode is read into.
     expect(trackingNumberForLink('border-express', 'ZZZZBX00000010000001')).toBe('ZZZZ010000');
     expect(trackingNumberForLink('border-express', '00000001')).toBe('00000001');
+    expect(trackingNumberForLink('jd-logistics', 'JDVA00000000000-1-1-')).toBe('JDVA00000000000');
+    expect(trackingNumberForLink('jd-logistics', 'JDVA00000000000')).toBe('JDVA00000000000');
+    expect(trackingNumberForLink('forza-delivery', 'FD99999981-1')).toBe('FD99999981');
+    expect(trackingNumberForLink('forza-delivery', 'FD999999812')).toBe('FD999999812');
     expect(trackingNumberForLink('c-chez-vous', 'ABC12345678-75001')).toBe('ABC12345678--75001');
     expect(trackingNumberForLink('the-courier-guy', 'ld 000001')).toBe('LD-000001');
     expect(trackingNumberForLink('the-courier-guy', 'DD-000001')).toBe('DD-000001');

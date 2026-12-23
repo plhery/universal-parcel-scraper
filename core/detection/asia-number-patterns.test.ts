@@ -37,6 +37,15 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it("selects JD Logistics for a lettered waybill's box, whose place is within its count", () => {
+    for (const number of ['JDV000000000000-1-1-', 'JDVA00000000000-2-3-', 'JDV00000000000029', 'JDVA00000000000312']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'jd-logistics', confidence: 'high' });
+    }
+    for (const number of ['JDV00000000000021', 'JDV00000000000001', 'JDVA0000000000010', 'JD000000000000011', 'JDV0000000000001111']) {
+      expect(detectCarrierMatch(number).candidates, number).not.toContain('jd-logistics');
+    }
+  });
+
   it.each([
     ['LP00000000000001', 'aliexpress'],
     ['LP99999999999999980', 'aliexpress'],

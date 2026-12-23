@@ -10,6 +10,13 @@ recognition reads the feed's empty answer as unknown, except for a series the do
 may hold, which it leaves to browser recognition. A series is a route, not evidence: the response must confirm the
 whole identifier.
 
+A label's larger barcode is the number of one box: the waybill, the box's place and the count of
+boxes between hyphens, such as `<waybill>-1-1-`
+([a packing app's notes from JD's open platform](https://github.com/PackingProof/PackingProof-Desktop/blob/main/docs/jd-barcode-recognition.md)).
+JD's trackers find the waybill, so the lookup and the link take it out of the box's number
+([number.ts](number.ts)), with or without the hyphens. This covers the series with a letter after
+`JD`; a box of a `JD0` waybill is all digits after `JD`, as other carriers' numbers are.
+
 ## How it works
 
 One JSON POST queries the website's international tracking proxy. The parent reference must

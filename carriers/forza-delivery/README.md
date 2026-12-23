@@ -71,6 +71,11 @@ customers quote six to eight, often with a space or a dash after `FD`. `forza-de
 overlap the shape. Recognition asks the tracker. [`numbers.json`](numbers.json) has a synthetic
 guía of each length the rule takes.
 
+Some parcels carry their guía with a `1` after its eight digits, as `FD` and nine digits. The
+tracker doesn't know that number, so the lookup and the link leave the `1` out
+([number.ts](number.ts)). Nine digits that end otherwise are asked as they are, and no rule
+claims them.
+
 ## Links
 
 The tracker's home page has a field to enter a guía.
