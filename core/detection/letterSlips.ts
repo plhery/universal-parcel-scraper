@@ -2,8 +2,8 @@
  * Slips in the letters of a waybill whose letters are all one carrier's own.
  *
  * What it is: the forwarders whose waybills open with a code only they use and close with fixed
- * letters, and the reading of such a waybill typed with a slip in those letters, its digits all
- * there. The carriers' trackers know the number only with its letters right.
+ * letters, and the reading of such a waybill typed with a slip in those letters, or with its code typed
+ * twice, its digits all there. The carriers' trackers know the number only with its letters right.
  * What it is not: no digit is added, left out or changed, and no carrier is looked up. A slip is read
  * only where no carrier's rule takes the number as typed, which letterSlips.test.ts checks against the catalog.
  */
@@ -66,6 +66,18 @@ export function withLettersRight(number: string): string | undefined {
     if (whole ? slippedTail(end, layout.tail) : end === layout.tail && slippedCode(start, layout)) {
       return `${whole ? start : layout.code}${digits}${layout.tail}`;
     }
+  }
+  return undefined;
+}
+
+/** 4PX's own numbers, whose code holds a digit: only the code typed twice is read here. */
+const FOUR_PX: Layout = { code: '4PX', digits: 13, tail: 'CN' };
+
+/** The waybill behind its code typed once more, as when it is pasted after a code already typed: GZXHGZXH, 4PX4PX. */
+export function withCodeOnce(number: string): string | undefined {
+  for (const { code, line = 0, digits, tail } of [...LETTER_LAYOUTS, FOUR_PX]) {
+    if (!number.startsWith(code + code)) continue;
+    if (new RegExp(`^[A-Z]{${line}}\\d{${digits}}${tail}$`).test(number.slice(2 * code.length))) return number.slice(code.length);
   }
   return undefined;
 }

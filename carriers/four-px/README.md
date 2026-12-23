@@ -12,6 +12,7 @@ The thirteen digits close with a GS1 check digit, which both rules ask for. Numb
 4PX306 don't close with it, so a low rule without the check takes that series and recognition
 asks 4PX, while a 4PX300 number whose digit fails stays a typo. A number typed without its last
 N reads with it when the digit holds: 4PX's tracker answers only the whole number.
+One with `4PX` typed twice in front reads with it once ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 Emile's barcodes of `EM`, sixteen digits and `CA`, on parcels 4PX hands to Emile in Canada,
 suggest 4PX beside [Emile](../emile/README.md): Emile's history names 4PX as the shipper,
 and 4PX's feed holds the whole journey where Emile's holds the Canadian leg, so recognition

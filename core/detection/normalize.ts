@@ -8,7 +8,7 @@ import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { australiaPostBarcodeArticleId } from './australiaPost.js';
 import { CHECKSUMS } from './checksums.js';
 import { dpdShipmentParcel } from './dpd.js';
-import { withLettersRight } from './letterSlips.js';
+import { withCodeOnce, withLettersRight } from './letterSlips.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
 import { noLimitShipmentNumber } from './noLimit.js';
 import { hasS10CheckDigit } from './s10CheckDigit.js';
@@ -113,7 +113,9 @@ function hasCheckedShape(number: string): boolean {
  * digits and C: it is a 4PX number typed without its last N when its GS1 check digit holds, and
  * 4PX's tracker knows it with the N. A waybill whose
  * letters are all one forwarder's own, as Shouwu's SWECN, twelve digits and YQ, typed with a slip in those
- * letters (SWENC, or Y for YQ) reads with them right (letterSlips.ts). YWE's
+ * letters (SWENC, or Y for YQ) reads with them right (letterSlips.ts), and such a waybill or a 4PX
+ * number with its code typed twice (GZXHGZXH, 4PX4PX) reads with it once: the trackers know neither
+ * otherwise, and no carrier issues a number that opens with one of these codes twice. YWE's
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
  * among them is a zero typed as a letter, and a letter J one of its ones read as a letter: no
  * carrier issues YWE with a letter among fourteen digits, and YWE's tracker knows the number with
@@ -210,7 +212,7 @@ export function normalizeTrackingNumber(raw: string): string {
   const topYouLetter = /^T[IV]ZRB(00\d{8}YQ)$/.exec(value);
   if (topYouLetter) return `TYZRB${topYouLetter[1]}`;
   if (/^4PX\d{13}C$/.test(value) && CHECKSUMS['gs1-digits'](value)) return `${value}N`;
-  const lettersRight = withLettersRight(value);
+  const lettersRight = withLettersRight(value) ?? withCodeOnce(value);
   if (lettersRight) return lettersRight;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;

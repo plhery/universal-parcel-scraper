@@ -37,7 +37,7 @@ GZXH has `GZXH`, ten digits and `YQ`, the layout of forwarders on the Hualei pla
 open their waybills with their own code; the corpus holds a made-up number in that shape. `GZXH`
 is the company's code, the one universal providers file it under, so the rule names Xinghe
 Freight with high confidence. Every Xinghe waybill ends with `YQ`, so one typed with a slip in
-its letters, as `Y` or `YT` for `YQ` or `GXH` for `GZXH`, is read with its letters right
+its letters, as `Y` or `YT` for `YQ`, `GXH` for `GZXH` or `GZXH` typed twice, is read with its letters right
 ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 Readers also type one digit too few or too many. The tracker never holds such a number, so the

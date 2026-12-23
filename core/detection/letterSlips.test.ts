@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { detectCarrierMatch } from './index.js';
-import { LETTER_LAYOUTS, withLettersRight } from './letterSlips.js';
+import { LETTER_LAYOUTS, withCodeOnce, withLettersRight } from './letterSlips.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
 
@@ -30,7 +30,20 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     expect(detectCarrierMatch(typed)).toMatchObject({ carrier, confidence: 'high' });
   });
 
+  it.each<readonly [CarrierId, string, string]>([
+    ['four-px', '4PX4PX3001521662170CN', '4PX3001521662170CN'], ['four-px', '4px 4px 3001 5216 6217 0cn', '4PX3001521662170CN'],
+    ['four-px', '4PX4PX3069999999990CN', '4PX3069999999990CN'],
+    ['xinghe-freight', 'GZXHGZXH9999999970YQ', 'GZXH9999999970YQ'], ['js-express', 'JSEJSEAB9999999970YQ', 'JSEAB9999999970YQ'],
+    ['topyou', 'TYZRTYZRB0099999970YQ', 'TYZRB0099999970YQ'], ['sxw-express', 'SXWSXW999999999970', 'SXW999999999970'],
+  ])('reads as %s\'s, its code typed twice, %s: %s', (carrier, typed, waybill) => {
+    expect(normalizeTrackingNumber(typed)).toBe(waybill);
+    expect(detectCarrierMatch(typed)).toMatchObject({ carrier, confidence: 'high' });
+  });
+
   it.each([
+    // A code typed twice before another length, other closing letters or another code stays.
+    '4PX4PX300152166217CN', '4PX4PX3001521662170', '4PX4XP3001521662170CN', 'GZXHGZXH999999970YQ', 'GZXHSWECN999999999970YQ',
+    'JSEJSE9999999970YQ',
     // A digit too few or too many is never made up.
     'SWECN99999999970Y', 'SWECN9999999999970Y', 'JRT999999970M', 'HYTY99999999970GZ',
     // An O or an I beside the digits, which can be one more digit.
@@ -55,6 +68,16 @@ describe('Letters of a waybill that are one carrier\'s own', () => {
     const serial = '9'.repeat(digits - 2) + '70';
     return new Set([...near(code).map((typed) => typed + 'B'.repeat(line) + serial + tail), ...near(tail).map((typed) => code + 'B'.repeat(line) + serial + typed)]);
   }
+
+  it('reads no code typed twice that a carrier\'s rule takes as typed', () => {
+    const rules = Object.entries(CARRIER_DEFINITIONS).flatMap(([carrier, { detectionRules }]) => detectionRules.map((rule) => ({ carrier, rule })));
+    const waybills = LETTER_LAYOUTS.map(({ code, line = 0, digits, tail }) => ({ code, waybill: `${code}${'B'.repeat(line)}${'9'.repeat(digits - 2)}70${tail}` }));
+    for (const { code, waybill } of [...waybills, { code: '4PX', waybill: '4PX3001521662170CN' }]) {
+      expect(withCodeOnce(code + waybill)).toBe(waybill);
+      expect(withCodeOnce(waybill)).toBeUndefined();
+      expect(rules.filter(({ rule }) => ruleFits(rule, code + waybill, code + waybill)).map(({ carrier, rule }) => `${carrier} ${rule.pattern}`), waybill).toEqual([]);
+    }
+  });
 
   it('reads no number a carrier\'s rule takes as typed, and each as one carrier\'s', () => {
     const rules = Object.entries(CARRIER_DEFINITIONS).flatMap(([carrier, { detectionRules }]) => detectionRules.map((rule) => ({ carrier, rule })));

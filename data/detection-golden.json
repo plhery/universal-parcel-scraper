@@ -65533,6 +65533,14 @@
     ]
   },
   {
+    "input": "4PX4PX3069999999990CN",
+    "carrier": "four-px",
+    "confidence": "high",
+    "candidates": [
+      "four-px"
+    ]
+  },
+  {
     "input": "4PX9999999999980CN",
     "carrier": "unknown",
     "confidence": "none",
@@ -120369,6 +120377,14 @@
   },
   {
     "input": "GZXH9999999980YQ",
+    "carrier": "xinghe-freight",
+    "confidence": "high",
+    "candidates": [
+      "xinghe-freight"
+    ]
+  },
+  {
+    "input": "GZXHGZXH9999999950YQ",
     "carrier": "xinghe-freight",
     "confidence": "high",
     "candidates": [
