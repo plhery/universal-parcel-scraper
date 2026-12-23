@@ -1237,6 +1237,12 @@ describe('La Poste status vocabulary', () => {
     expect(eventStage('ACHIECA', 'ET1', "Une erreur s'est produite dans l'acheminement de votre colis. Nous mettons tout en œuvre pour qu'il reprenne son parcours."))
       .toBe('exception');
     expect(eventStage('ACHNAT', 'ET1', "Votre colis est en cours d'acheminement vers la plate-forme logistique.")).toBe('in_transit');
+    // La Poste's own list of its codes: an item customs holds, one it cannot deliver, a country crossed on the way.
+    expect(statusMap.stage('DO3', 'Retenu en Douane')).toBe('customs');
+    expect(statusMap.stage('ND1', 'Non distribuable')).toBe('exception');
+    expect(statusMap.stage('ET4', 'En cours de traitement dans un pays de transit')).toBe('in_transit');
+    expect(statusMap.stage('DI0', 'Distribué en lot')).toBe('delivered');
+    expect(statusMap.stage('DI3', 'Retardé')).toBe('in_transit');
     const delayed = "Votre envoi n'a pas pu être distribué ce jour en raison d'une situation indépendante de notre volonté. Il sera remis en distribution au plus tôt.";
     expect(eventStatus('DISIRST', 'PB1', delayed, true)).toBe('in_transit');
     expect(eventStage('DISIRST', 'PB1', delayed)).toBe('in_transit');

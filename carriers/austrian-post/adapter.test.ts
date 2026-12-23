@@ -469,13 +469,56 @@ describe('Austrian Post public tracking', () => {
     expect(() => parseAustrianPostResponse(payload, NUMBER)).toThrow('incomplete scan');
   });
 
+  describe("the reasons and words of Austrian Post's list", () => {
+    const stage = (code: string, reason: string, wording: string) => austrianPostEventStatus(code, reason, wording)?.stage;
+
+    it('reads a failed round by its reason under the page\'s vaguer words', () => {
+      for (const reason of ['ND', 'OC', 'SF']) expect(stage('ZUH', reason, 'Sendung in Zustellung'), reason).toBe('failed_attempt');
+      expect(stage('AZT', 'AT', 'Sendung in Zustellung')).toBe('out_for_delivery');
+    });
+
+    it('never reads a notice or a parcel put in a pickup box as a delivery', () => {
+      expect(stage('PKI', 'PD', 'Zweite Benachrichtigung zugestellt')).toBeUndefined();
+      expect(statusMapAnswer({ carrier: 'austrian-post', providerCode: 'PKI', description: 'Zweite Benachrichtigung zugestellt' }))
+        .toMatchObject({ kind: 'intentional_gap' });
+      expect(stage('BNT', '2069', 'in Post-Abholwand eingelegt')).toBe('ready_for_pickup');
+      expect(stage('BNT', '2070', 'aus Post-Abholwand entnommen')).toBe('delivered');
+      expect(stage('PUG', 'UH', 'Sendung in Post-Geschäftsstelle (Postfach)')).toBe('ready_for_pickup');
+    });
+
+    it('reads a problem filed under a code of the way', () => {
+      expect(stage('BEI', 'BUE', 'Paket wurde beschädigt übernommen')).toBe('exception');
+      expect(stage('IMP', 'EDA', 'Verzögerung – Sendung in Klärung')).toBe('exception');
+      expect(stage('ZUH', 'AV', 'Annahme verweigert')).toBe('exception');
+      expect(stage('CUD', 'CK', 'Verzögerung bei Zollstellung wegen mangelhafter Rechnung')).toBe('customs');
+      expect(stage('CUS', 'CR', 'Zollanmeldung abgeschlossen')).toBe('in_transit');
+    });
+
+    it("reads the scans after a return as the way back, and the delivery as the sender's", () => {
+      const payload = fixture();
+      const scans = payload.data.einzelsendung.sendungsEvents;
+      const back = { ...scans[3], status: 'RTS', reasontypecode: 'RN', trackingDesc: 'Rücksendung', timestamp: '2026-03-28T20:00:00.000+00:00' };
+      scans.push(back, { ...scans[1], timestamp: '2026-03-28T22:00:00.000+00:00' });
+      const delivered = parseAustrianPostResponse(payload, NUMBER);
+      expect(delivered).toMatchObject({ status: 'exception', current_stage: 'returned' });
+      expect(delivered).not.toHaveProperty('delivered_at');
+      expect(delivered.events?.slice(0, 3)).toEqual([
+        expect.objectContaining({ stage: 'returned' }), expect.objectContaining({ stage: 'exception', return_state: 'under_way' }),
+        expect.objectContaining({ description: 'Rücksendung', stage: 'exception', return_state: 'under_way' }),
+      ]);
+      payload.data.einzelsendung.status = 'RE';
+      payload.data.einzelsendung.sendungsEvents = scans.filter((scan: { status: string }) => scan.status !== 'IZ');
+      expect(parseAustrianPostResponse(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    });
+  });
+
   describe('a scan without wording', () => {
     // The returned letter's history holds an EXP scan without wording, as the page lists it.
     const wordless = (payload: ReturnType<typeof returned>) => payload.data.einzelsendung.sendungsEvents[2];
 
     it('keeps its code, with no stage and no wording', () => {
       const result = parseAustrianPostResponse(returned(), RETURNED);
-      expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Empfängeradresse ungenügend',
+      expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Empfängeradresse ungenügend',
         last_update: '2026-03-04T08:45:00Z', expected_delivery: null, weight_kg: 0.02 });
       expect(result.events?.map((event) => event.provider_code)).toEqual(['RU', 'AZT', 'BNT', 'EXP', 'IV', 'BNT']);
       expect(result.events?.[3]).toEqual({ time: '2026-03-03T03:10:45Z', provider_code: 'EXP' });
@@ -485,12 +528,12 @@ describe('Austrian Post public tracking', () => {
       const payload = returned();
       wordless(payload).timestamp = '2026-03-05T07:00:00.000+00:00';
       const result = parseAustrianPostResponse(payload, RETURNED);
-      expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Empfängeradresse ungenügend',
+      expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Empfängeradresse ungenügend',
         last_update: '2026-03-05T07:00:00Z' });
       expect(result.events?.[0]).toEqual({ time: '2026-03-05T07:00:00Z', provider_code: 'EXP' });
       for (const scan of payload.data.einzelsendung.sendungsEvents) scan.trackingDesc = null;
       const silent = parseAustrianPostResponse(payload, RETURNED);
-      expect(silent).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: null });
+      expect(silent).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: null });
       expect(silent.events?.some((event) => event.description || event.stage)).toBe(false);
     });
 
@@ -500,7 +543,7 @@ describe('Austrian Post public tracking', () => {
       const result = parseAustrianPostResponse(payload, RETURNED);
       expect(result.events?.[3]).toEqual({ time: '2026-03-03T03:10:45Z', description: 'Sendung im Zielland angekommen',
         stage: 'in_transit', provider_code: 'IMP' });
-      expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Empfängeradresse ungenügend' });
+      expect(result).toMatchObject({ current_stage: 'exception', last_status_text: 'Empfängeradresse ungenügend' });
       wordless(payload).timestamp = '2026-03-05T07:00:00.000+00:00';
       expect(parseAustrianPostResponse(payload, RETURNED).last_status_text).toBe('Sendung im Zielland angekommen');
     });
@@ -518,8 +561,7 @@ describe('Austrian Post public tracking', () => {
     const payload = fixture();
     payload.data.einzelsendung.status = 'NEW';
     payload.data.einzelsendung.sendungsEvents.push({ ...payload.data.einzelsendung.sendungsEvents[4] });
-    payload.data.einzelsendung.sendungsEvents[0].status = 'NEW';
-    payload.data.einzelsendung.sendungsEvents[0].trackingDesc = 'New milestone';
+    Object.assign(payload.data.einzelsendung.sendungsEvents[0], { status: 'NEW', reasontypecode: 'NEW', trackingDesc: 'New milestone' });
     expect(parseAustrianPostResponse(payload, NUMBER)).toMatchObject({ status: 'unknown', events: expect.any(Array) });
     expect(parseAustrianPostResponse(payload, NUMBER).events).toHaveLength(5);
     expect(parseAustrianPostResponse(payload, NUMBER).events?.[4]).not.toHaveProperty('stage');
@@ -619,20 +661,20 @@ describe('Austrian Post public tracking', () => {
     expect(statusMap.stage('RU', 'item will be delivered on appointment')).toBe('in_transit');
     // The parcel undeliverable, its recipient unknown or moved, and going back to its sender: the return under way.
     const back = 'Sendung konnte nicht zugestellt werden, weil Empfänger∗in unbekannt/verzogen ist. Sendung geht zurück an Versender∗in.';
-    expect(austrianPostEventStatus('RU', '', back)?.stage).toBe('returned');
-    expect(statusMap.stage('RU', back.toLowerCase())).toBe('returned');
+    expect(austrianPostEventStatus('RU', '', back)?.stage).toBe('exception');
+    expect(statusMap.stage('RU', back.toLowerCase())).toBe('exception');
     // The arrival's code yields to a return or a delivery round its wording names, as the scan does.
     expect(statusMap.stage('IMP', 'sendung im zielland angekommen')).toBe('in_transit');
     expect(statusMap.stage('IMP', '')).toBe('in_transit');
-    expect(austrianPostEventStatus('IMP', '', 'Rücksendung an den Absender')?.stage).toBe('returned');
-    expect(statusMap.stage('IMP', 'rücksendung an den absender')).toBeUndefined();
+    expect(austrianPostEventStatus('IMP', '', 'Rücksendung an den Absender')?.stage).toBe('exception');
+    expect(statusMap.stage('IMP', 'rücksendung an den absender')).toBe('exception');
     expect(austrianPostEventStatus('IMP', '', 'Sendung in Zustellung')?.stage).toBe('out_for_delivery');
     expect(statusMap.stage('IMP', 'sendung in zustellung')).toBeUndefined();
     // A code alone says nothing the reason could not change.
     expect(statusMap.stage('IZ', 'sendung in zustellung')).toBeUndefined();
     expect(austrianPostEventStatus('IZ', 'BH', '')?.stage).toBe('failed_attempt');
     expect(austrianPostEventStatus('IZ', 'HO', '')?.stage).toBe('ready_for_pickup');
-    expect(austrianPostSummaryStatus('RE')?.stage).toBe('returned');
+    expect(austrianPostSummaryStatus('RE')?.stage).toBe('exception');
   });
 
   it('makes one anonymous bounded query and honors caller cancellation', async () => {

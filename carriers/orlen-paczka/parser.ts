@@ -4,11 +4,12 @@ import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { orlenPaczkaStage } from './status.js';
+import { movesNothing, orlenPaczkaStage, startsOrlenReturn } from './status.js';
 
 export const PROVIDER = 'ORLEN Paczka';
 export const ORLEN_PACZKA_MAX_BYTES = 1_000_000;
@@ -128,11 +129,12 @@ export function parseOrlenPaczka(body: string, rawNumber: string): CarrierResult
     const stage = orlenPaczkaStage(code, description);
     const location = sortingCentre(description);
     const event: CarrierEvent = { ...clock(row.date), description, provider_code: code, ...(location ? { location } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(startsOrlenReturn(code) ? { return_state: 'under_way' as const } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
-  const latest = events[0]!;
+  readReturnLeg(events, (event) => event.return_state === 'under_way');
+  const latest = events.find((event) => !movesNothing(event.provider_code ?? '')) ?? events[0]!;
   const stage = latest.stage as Stage | undefined;
   const delivered = stage === 'delivered' && typeof latest.time === 'string' ? latest.time : null;
   return {

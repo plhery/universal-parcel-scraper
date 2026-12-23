@@ -35,6 +35,12 @@ const SCANS: Readonly<Record<string, Stage>> = {
 /** Wording that names the next branch after it, as in "Departure to destination EXAMPLE 2". */
 const PREFIXES: readonly (readonly [string, Stage])[] = [['departure to destination ', 'in_transit']];
 
+/** A failed delivery with its reason, as the adapter writes it. */
+const UNDELIVERED = 'not delivered (';
+// The reasons ACS lists under its status 1, denial of delivery: the charge refused or not payable, the parcel not
+// accepted, the recipient dead. Another round does not follow them.
+const REFUSED = /^not delivered \((?:refus|denial|αρνηση|μη αποδοχη|αδυναμια πληρωμης|απεβιωσε)/;
+
 /** Messages to the recipient: no movement, so the parcel keeps its stage. */
 const NOTICES = ['SENT NOTIFICATION', 'SENT EMAIL NOTIFICATION', 'New delivery instructions received'];
 // "An update was sent via email, Viber, SMS" names the ways it was sent; the rating invitation follows the delivery.
@@ -46,6 +52,7 @@ const NOTICE_KEYS = new Set(NOTICES.map(normalizeStatusWording));
 /** The stage the wording alone gives a scan, if any. */
 export function acsScanStage(wording: string): Stage | undefined {
   const key = normalizeStatusWording(wording);
+  if (key.startsWith(UNDELIVERED)) return REFUSED.test(key) ? 'exception' : 'failed_attempt';
   return SCAN_KEYS.get(key) ?? PREFIXES.find(([prefix]) => key.startsWith(prefix) && key.length > prefix.length)?.[1];
 }
 

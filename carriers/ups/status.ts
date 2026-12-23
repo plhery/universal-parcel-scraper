@@ -71,14 +71,60 @@ export const UPS_STATUS_TYPE: Readonly<Record<string, CarrierStatus>> = {
   X: 'exception',
 };
 
-/** The damage reported on a parcel its receiver has, which can come weeks after the delivery. */
-export const DAMAGE_REPORTED = 'HE';
+/** Damage or missing contents reported on a parcel its receiver has, which can come weeks after the delivery. */
+export const REPORTED_AFTER_DELIVERY: ReadonlySet<string> = new Set(['HE', '25', '64', 'HD']);
+
+/** A change of address, day, service or access point, among the published codes below: the parcel goes on after it. */
+const PUBLISHED_REQUESTS = '3Q 3R 3S 3U 3V 54 5S 5V 6G 6H 6I 6J 6K 6V 6Y 7C 7D 7Q AH AT HJ IJ LI O2 O5 O6 O7 Y7 ZD ZL';
+/** The way back to the sender, or its announcement, among the published codes below. */
+const PUBLISHED_RETURNS = '3N 4S 6C 7H 90 A1 CS H8 I1 KP O4 PP RV YJ YK';
+/** A call, a message, a claim, a refund or an adjusted bill, among the published codes: it moves nothing. */
+const PUBLISHED_NOTES = '4U 4W BQ BR BT CY D3 D5 D6 DD DT E5 E6 E7 EY FH FJ FQ GE HG K3 K5 K6 KO L9 LA LJ LN LO LQ PB T4 T5 T6 TA TD TK U1 U2 '
+  + 'UH UL UM VH VI VJ Y2 Y3';
+
+/**
+ * UPS's published exception codes (linked in the README) that no reply has shown yet, by stage. Its scans reuse some of
+ * those codes, `AR` or `OF` for instance, so a code seen live keeps the meaning of the replies (`ACTIVITY_STAGES`).
+ * Codes about UPS's own data or measures are left out.
+ */
+const PUBLISHED_CODES: readonly (readonly [Stage, string])[] = [
+  // A delay, a detour or a new plan: a missed transfer or connection, a missort, a transport late, broken down or
+  // cancelled, the weather, a security screening.
+  ['in_transit', '03 06 07 14 15 16 19 1I 1J 20 22 2A 2S 2V 31 3A 6D 6L 6N 6O 6P 6S 7G 7I 7N 7R 7S 7V 7X 7Y 7Z 87 8A 8C 8E 8F '
+    + '96 97 AI CC CD CK CM CT D1 D4 D9 DC DF DG DH DR ED EO G6 GH GI H7 HA K2 LE LF MT RO S8 TH VL YI'],
+  // Moving on: cleared, arrived or left, handed to an agent or a post office, found again, or its exception over.
+  ['in_transit', '75 76 81 82 C1 KG LY UI VO W8 Y9 YG YR Z4 ZN'],
+  // A change of address, day, service or access point: the parcel goes on after it.
+  ['in_transit', PUBLISHED_REQUESTS],
+  // Held for a government agency, a broker, or the papers and details clearance needs.
+  ['customs', '2B 71 7M 7P 7U B3 B4 B6 B8 B9 BB BD BE BG BH BK BV BW BX CX DE E8 E9 EV EW L3 L5 MI NJ NK P9 R1 R5 R6 R7 R9 '
+    + 'RA RB RC RD RE RJ RL RM RR RS RU RX RZ S1 S2 S4 S5 SF SK SL SM SP SR SS SV SY TE TG TT VP VT X1 X2 X3 X4 X5 '
+    + 'X6 X7 X8 XB XC XE XH XJ XK XL XN XO XQ XR XS XT XU XW XY Y1 Y4 YO'],
+  ['out_for_delivery', '84'],
+  // At an access point or a UPS facility until the receiver collects it.
+  ['ready_for_pickup', '5E E2 LZ UE'],
+  // No one there or able to sign or pay, a place closed, or an access point that could not take the parcel.
+  ['failed_attempt', '2X 3L 52 55 5X 5Y 5Z 6Q 6R AY B1 C4 FM G7 G8 HQ KZ L1 YD ZM'],
+  // An address to correct or a receiver who can't be found there.
+  ['exception', 'AA AC AF AK AV AW AX A5 C8 DW E1 FA H1 H2 H3 H4 YF 5U'],
+  // Refused, the charges included.
+  ['exception', '7J AM AN AP AQ AS FE KI KQ KT L2 YE'],
+  // Damaged, incomplete, lost, stolen, seized, abandoned or destroyed.
+  ['exception', '13 24 25 26 27 63 64 65 66 67 69 8D A2 A3 A4 B7 BZ GJ GP GS GT GU GX GY HB HD HR NI R2 S9 TJ TP TU TV UO YL YM'],
+  // Held for instructions or an investigation, or not accepted by UPS or customs.
+  ['exception', '2R 47 4P 5C 5T 6W 6X 73 7O C9 CA CF CV CW ES EX HK HO I2 JD LU LV PD RI UN Y8'],
+  // On its way back to the sender, or about to be.
+  ['exception', PUBLISHED_RETURNS],
+  // Collected where it was held, or handed over without the money due.
+  ['delivered', 'FT HC'],
+];
 
 /**
  * `actCode` on each scan, as seen live. A delay or a delivery instruction keeps
  * the parcel in transit; an unlisted code is left to the wording classifier.
  */
 const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
+  ...PUBLISHED_CODES.flatMap(([stage, codes]) => codes.split(' ').map((code) => [code, stage] as const)),
   // Shipper created a label; UPS does not have the parcel yet.
   ['MP', 'registered'],
   // Drop-off at an access point, the access point readying it for UPS, the label printed and applied to the parcel there
@@ -186,7 +232,7 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Part or all of the contents missing, which UPS tells the sender.
   ['AJ', 'exception'],
   // A damage reported on a parcel left with the receiver. After its delivery or return, it is still delivered or returned.
-  [DAMAGE_REPORTED, 'exception'],
+  ['HE', 'exception'],
   // The sender asked UPS to hold the parcel, in the minute of its request to have it back (78): the delivery stops
   // until the sender says otherwise.
   ['T3', 'exception'],
@@ -214,6 +260,8 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
 const ACTION_CODES: ReadonlyMap<string, RecipientAction> = new Map<string, RecipientAction>([
   ['7F', 'duties'], ['OQ', 'duties'], ['B5', 'tax_id'], ['BJ', 'documents'],
   ['R4', 'documents'], ['SN', 'documents'],
+  // Published codes: the receiver's tax or customs number, a power of attorney, the details of a temporary import.
+  ['RR', 'tax_id'], ['RS', 'tax_id'], ['R7', 'tax_id'], ['XW', 'tax_id'], ['BH', 'documents'], ['SP', 'documents'],
 ]);
 
 /** What a scan's `actCode` asks the receiver to do, whatever the wording beside it, unless that says the hold is over. */
@@ -234,15 +282,17 @@ const SENDER_RETURN_REQUESTED = /\bwe(?:['’]|&#39;)?ve received a request from
 
 // The return under way, as UPS words it under UF, days after a clearance that asked for documents.
 const RETURN_UNDER_WAY = /\bin the process of returning this package to the sender\b/i;
+// The published codes of the way back.
+const RETURN_CODES: ReadonlySet<string> = new Set(PUBLISHED_RETURNS.split(' '));
 
 /**
  * Whether a scan starts the parcel's way back to the sender: the receiver's change under ZC, the sender's request under
- * 78, which UPS first lists without a code, the final attempt under 49, the return under JA or UF, or the notice of it
- * under DL, BA or TI.
+ * 78, which UPS first lists without a code, the final attempt under 49, the return under JA or UF, the notice of it
+ * under DL, BA or TI, or a published code that is one.
  */
 export function isUpsReturnStart(code: string | undefined, description = ''): boolean {
   const normalized = (code ?? '').trim().toUpperCase();
-  return (RETURN_SET_UP.has(normalized) && RETURN_REQUESTED.test(description)) || (normalized === 'UF' && RETURN_UNDER_WAY.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
+  return RETURN_CODES.has(normalized) || (RETURN_SET_UP.has(normalized) && RETURN_REQUESTED.test(description)) || (normalized === 'UF' && RETURN_UNDER_WAY.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
     || ((normalized === '78' || !normalized) && SENDER_RETURN_REQUESTED.test(description));
 }
 
@@ -285,6 +335,11 @@ const PO_BOX_UPDATED = /^ups cannot deliver to p\.o\. boxes\. we(?:['’]|&#39;)
 // receiver, and the parcel goes on.
 const PROCESSING_DELAY = /^a ups processing error has delayed delivery\b/i;
 
+// UPS's published words for a refusal or a lost label, under codes its scans reuse for an arrival (AR) or a facility (DS).
+const REFUSED_OR_UNLABELLED = /\brefused this delivery\b|\baddress label is missing or illegible\b/i;
+// UPS's later scan once it has corrected an address, as it words it under A8: the parcel goes on there.
+const ADDRESS_CORRECTED = /\bcorrected the\b.*\bupdated address\b/i;
+
 /** The stage a scan's `actCode` stands for, or undefined when the code is not mapped. */
 export function upsActivityStage(code: string, description = ''): Stage | undefined {
   if (isUpsReturnStart(code, description)) return 'exception';
@@ -306,7 +361,9 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
   }
   if (normalized === 'EU' && DOCUMENTS_RECEIVED.test(description.trim())) return 'in_transit';
   if (normalized === 'VM' && HELD_FOR_PICKUP.test(description.trim())) return 'ready_for_pickup';
+  if ((normalized === 'AR' || normalized === 'DS') && REFUSED_OR_UNLABELLED.test(description)) return 'exception';
   const stage = ACTIVITY_STAGES.get(normalized);
+  if (stage === 'exception' && ADDRESS_CORRECTED.test(description)) return 'in_transit';
   return stage === 'customs' && (HOLD_OVER.test(description.trim()) || AGENCY_RELEASED.test(description.trim())) ? 'in_transit' : stage;
 }
 
@@ -316,19 +373,21 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
  * round out for delivery and the delivery, the warehouse scan, which UPS
  * writes minutes after a customs hold as the held parcel goes into its
  * warehouse, and the record of a UPS Mobile shipment linked to the number (9C),
- * in the second after the drop-off. A notice keeps the stage of the scan before
- * it, and the newest other scan decides the parcel's.
+ * in the second after the drop-off, and the published codes of a call, a claim
+ * or a refund. A notice keeps the stage of the scan before it, and the newest
+ * other scan decides the parcel's.
  */
-const NOTICE_CODES = new Set(['L0', 'L8', 'WH', '9C']);
+const NOTICE_CODES = new Set(['L0', 'L8', 'WH', '9C', ...PUBLISHED_NOTES.split(' ')]);
 
 /**
  * Requests the map reads in transit because the parcel goes on after them: an address correction, the receiver's
- * changes of address, access point or delivery, and an upgrade or a Saturday delivery asked for. Before UPS has the
- * parcel they move nothing.
+ * changes of address, access point or delivery, and an upgrade or a Saturday delivery asked for. So is the notice that
+ * the package is on its way (DA), which UPS can write a minute after the label, days before its first scan. Before UPS
+ * has the parcel they move nothing.
  */
-const REQUEST_CODES = new Set(['AL', 'A8', 'H6', 'TB', 'VM', '7L', 'ZA', 'ZB', 'ZC', 'RF', 'UD']);
+const REQUEST_CODES = new Set(['AL', 'A8', 'H6', 'TB', 'VM', '7L', 'ZA', 'ZB', 'ZC', 'RF', 'UD', 'DA', ...PUBLISHED_REQUESTS.split(' ')]);
 
-/** Whether a scan's `actCode` is a request rather than a movement. */
+/** Whether a scan's `actCode` is a request or such a notice rather than a movement. */
 export function isUpsRequest(code: string | undefined): boolean {
   return REQUEST_CODES.has((code ?? '').trim().toUpperCase());
 }
@@ -393,6 +452,7 @@ export const statusMap: CarrierStatusMap = {
     ...['L0', 'L8'].map((code) => ({ code, note: "The receiver's delivery instructions, a notice and no scan: it keeps the stage of the scan before it, and the newest other scan decides the parcel's." })),
     { code: 'WH', note: "A warehouse scan, minutes after a customs hold: the held parcel goes into UPS's warehouse and moves nothing, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
     { code: '9C', note: "The record of a UPS Mobile shipment linked to the tracking number, in the second after the drop-off: data, not a scan, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
+    ...PUBLISHED_NOTES.split(' ').map((code) => ({ code, note: 'A call, a message, a claim, a refund or an adjusted bill: it moves nothing, so it keeps the stage of the scan before it.' })),
     ...['VK', '1U'].map((code) => ({ code, note: "A government agency holding the parcel, or releasing it: the code says neither, so the shared rules read the wording, a hold as customs and a release as in transit." })),
     { code: 'DB', note: "UPS preparing the parcel for clearance, or a hold resolved: the code says neither, so the shared rules read the wording, the preparation as customs and the resolved hold as in transit." },
     { code: 'EU', note: "Customs waiting for the customer's documents, or a hold resolved: the code says neither, so the shared rules read the wording, the wait as customs and the resolved hold as in transit." },

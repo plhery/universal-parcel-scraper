@@ -21,7 +21,9 @@ It is not needed for an exact history read, and piece suffixes are never inferre
 
 ## Notes
 
-The feed's fixed scan labels and codes establish progress. Its customer messages,
+The feed's fixed scan labels and codes establish progress. J&T's developer pages list the codes
+its networks share ([Brazil's](https://open.jtjms-br.com/#/apiDoc/logistics/query)): 110 is the
+problem scan and 172 the return scan. The feed's customer messages,
 remarks, staff details and proof links are dropped because they contain personal data.
 `sendCode` describes the delivery service mode rather than a shipment milestone.
 Consignment totals are omitted because a piece's reply can repeat the master's totals.

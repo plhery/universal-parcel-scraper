@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { carrierInfo } from '../../core/catalog/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { SchemaError, InvalidInputError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
@@ -190,6 +191,14 @@ describe('InPost response parsing', () => {
       ['LMD.9013', 'out_for_delivery', 'ready_for_pickup'],
       ['LMD.9008', 'exception', 'failed_attempt'],
       ['LMD.9030', 'exception', 'exception'],
+      // Handed over to a merchant or a new carrier: the code's phase says end of life, the parcel goes on.
+      ['EOL.1009', 'in_transit', 'in_transit'],
+      // Sent to a locker by the courier, which may still be full: nothing to collect yet.
+      ['LMD.3018', 'in_transit', 'in_transit'],
+      ['LMD.3019', 'exception', 'failed_attempt'],
+      ['MMD.1008', 'exception', 'exception'],
+      ['FMD.1009', 'exception', 'exception'],
+      ['FUL.1002', 'pending', 'registered'],
       ['RTS.1002', 'exception', 'returned'],
     ];
     for (const [code, status, stage] of cases) {
@@ -303,6 +312,10 @@ describe('InPost response parsing', () => {
     // A new day for the round is the same kind of notice.
     const moved = parseInpostTrackingResponse(parcel({ status: 'INF.9016', trackingDetails: [{ ...delay, status: 'INF.9016' }, moving] }), TRACKING_NUMBER);
     expect(moved).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // So are a claim opened and the cash on delivery received.
+    for (const code of ['FMD.9001', 'INF.1001']) {
+      expect(statusMapAnswer({ carrier: 'inpost', providerCode: code, description: 'Parcel claimed' }), code).toMatchObject({ kind: 'intentional_gap' });
+    }
   });
 
   it('rewords a scan stored in Polish in place, matched by its stage and place', () => {

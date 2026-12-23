@@ -749,7 +749,7 @@
     {
       "code": "DELFAILFORB",
       "language": "en",
-      "stage": "failed_attempt",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."

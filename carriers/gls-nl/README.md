@@ -30,7 +30,9 @@ with the delivery postcode.
   `local_time` and are read on Amsterdam's clock with `time_zone_basis: carrier`, scans abroad
   too: the reply names a country for each scan but no zone.
 - Each scan's event and reason numbers are its `provider_code`, as `3/0`. A reason the map does
-  not list takes its event's stage.
+  not list takes its event's stage. The numbers are the GLS group's: GLS Poland's
+  [Event Codes Description](https://developer.gls-poland.com/en/trackandtrace/rest/) says what those no parcel has shown
+  mean, such as event 3 for a hand-over to a partner or a post office, which is no delivery.
 - `2/124` is a ParcelShop scan both ways. With the scan's state 4 the parcel was left there for
   the recipient and is ready for pickup; otherwise the sender handed it in, and GLS has accepted
   it. A parcel at a ParcelShop or locker is delivered when the recipient collects it (`3/8960`

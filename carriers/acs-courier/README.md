@@ -54,10 +54,12 @@ waits there or was collected from it.
 
 The reply names the recipient and their address, masked, and each scan's information can hold a
 masked signatory or sender name or a delivery problem's reason. The adapter reads the recipient
-fields, the information on a delivery as its signatory, and the information on a failed
-delivery as its reason after the scan's wording, unless it is an e-mail address. It reads none of
-the notes, which repeat the recipient, the sender or branch phone fields, the progress rail or the
-summary delivery date.
+fields, the information on a delivery as its signatory, and the information on a failed delivery as
+its reason after the scan's wording, unless it is an e-mail address. ACS's [web services
+document](https://www.acscourier.net/media/syoaswsf/acs-web-services.pdf) lists the reasons with
+their status and settles that a charge refused or unpaid and a parcel not accepted are a refusal
+rather than a failed round. The adapter reads none of the notes, which repeat the recipient, the
+sender or branch phone fields, the progress rail or the summary delivery date.
 
 ## Limitations
 

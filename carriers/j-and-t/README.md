@@ -35,7 +35,8 @@ approval.
   Code `490` (the app version is turned away) and HTTP 404 or 410 are transport failures.
   Any other code, such as `500`, is inconclusive.
 - Scan codes map through `status.ts`, which declares its `statusMap`; unknown codes are left
-  to the shared classifier.
+  to the shared classifier. J&T's developer pages list the codes its networks share
+  ([Brazil's](https://open.jtjms-br.com/#/apiDoc/logistics/query)): 172 is the return scan.
 - A scan shows the customer sentence as the router writes it, courier included: an
   out-for-delivery sentence ("Package will be delivered to …") names the courier, whose phone
   follows in brackets, and a hold its reason, with the scan's note (`remark2`) in brackets. The

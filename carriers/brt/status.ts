@@ -63,8 +63,7 @@ const labels: Record<string, ClassifiedStatus> = {
 
 /**
  * The labels BRT's Italian page gives the scans its English page labels so,
- * as both pages show them. The Italian of a locker's scans and of the parcel
- * shop abroad has not been seen.
+ * as both pages show them. The Italian of a locker's scans has not been seen.
  */
 const ITALIAN: Readonly<Record<string, string>> = {
   'DATI SPEDIZ. TRASMESSI A BRT': 'SHIPPING INFO SENT TO BRT',
@@ -80,6 +79,89 @@ const ITALIAN: Readonly<Record<string, string>> = {
   CONSEGNATA: 'DELIVERED',
   'DESTIN.ASSENTE:LASCIATO AVVISO': 'NOTICE OF ATTEMPTED DELIVERY',
   'REINDIRIZZATA A BRT-FERMOPOINT': 'REDIRECT TO BRT-FERMOPOINT',
+  // From BRT's own legend of its events, whose English labels the page has shown.
+  'RIFIUTA SENZA MOTIVAZIONE': 'REFUSED FOR NO REASON',
+  'RIFIUTA:MERCE NON ORDINATA': 'REFUSED: GOODS NOT ORDERED',
+  'DESTINATARIO CHIUSO': 'CONSIGNEE CLOSED',
+  "CESSATA ATTIVITA' DESTINATARIO": 'CONSIGNEE CLOSED DOWN',
+  'INDIRIZ.INESISTENTE/INCOMPLETO': 'NON-EXISTENT/INCOMPLETE ADDRES',
+  'ASSENTE DOPO LASCIATO AVVISO': 'ABSENT AFTER ATTEMPT.DELIVERY',
+  'LOCKER GUASTO': 'LOCKER OUT OF ORDER',
+  'LOCKER PIENO': 'LOCKER NO SPACE AVAILABLE',
+  'CHIUSO PER TURNO': 'CLOSED FOR SHIFT',
+  'CONSEGNATA PARZIALMENTE': 'PARTIAL DELIVERY',
+  'DA RITIRARE AL PARCEL SHOP': 'TO COLLECT AT THE PARCEL SHOP',
+  'DA CONSEGNARE': 'TO BE DELIVERED',
+  'INOLTRO ALTRA FILIALE': 'FORWARD TO OTHER DEPOT',
+  SCIOPERO: 'STRIKE',
+  "FESTIVITA' PATRONALE": 'PATRONAL HOLIDAY',
+  'EVENTO METEOROLOGICO': 'METEOROLOGICAL EVENT',
+  'PREAVVISO DI DANNO': 'DAMAGE WARNING',
+  'PROPOSTA LIQUID.NE TRANSATTIVA': 'TRANS. SETTLEMENT PROPOSAL',
+  'RESO AL MITTENTE': 'RETURNED TO SENDER',
+};
+
+const PROBLEM: ClassifiedStatus = { status: 'exception', stage: 'exception' };
+const FAILED: ClassifiedStatus = { status: 'exception', stage: 'failed_attempt' };
+const CUSTOMS: ClassifiedStatus = { status: 'in_transit', stage: 'customs' };
+const MOVING: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
+
+/** The other labels of BRT's legend of its events, whose English the page has not shown. */
+const LEGEND: Readonly<Record<string, ClassifiedStatus>> = {
+  'RIFIUTA:SPEDITA IN RITARDO': PROBLEM,
+  "RIFIUTA:MERCE GIA' RICEVUTA": PROBLEM,
+  'RIFIUTA:SPEDITA IN ANTICIPO': PROBLEM,
+  'RIFIUTA:RESO NON AUTORIZZATO': PROBLEM,
+  'RIFIUTO PER COLLO DANNEGGIATO': PROBLEM,
+  'RIFIUTA:NON RICEVE C/ASSEGNO': PROBLEM,
+  'RIFIUTA:CHIEDE CONTROLLO MERCE': PROBLEM,
+  'RIFIUTA:NON PAGA TRASPORTO': PROBLEM,
+  'RIFIUTA:NON PAGA DAZI DOGANALI': PROBLEM,
+  'RIFIUTA CONSEGNA TASSATIVA': PROBLEM,
+  'RIFIUTATA DAL BRT-FERMOPOINT': PROBLEM,
+  'RIFIUTATA DAL DESTINATARIO': PROBLEM,
+  // Reasons a round did not deliver.
+  'RIMANDA LA CONSEGNA': FAILED,
+  'CHIESTA CONSEGNA ALTRO INDIR.': FAILED,
+  'DESTINATARIO CHIUSO PER FERIE': FAILED,
+  "ESERCIZIO NON IN ATTIVITA'": FAILED,
+  'PINCODE ERRATO O MANCANTE': FAILED,
+  // Held at the depot ("giacenza") until the sender decides, or about to be.
+  'IN GIACENZA': PROBLEM,
+  'IN ATTESA APERTURA GIACENZA 2G': PROBLEM,
+  'IN ATTESA APERTURA GIACENZA 3G': PROBLEM,
+  'IN ATTESA APERTURA GIACENZA 5G': PROBLEM,
+  'IN ATTESA APERTURA GIACENZA 9G': PROBLEM,
+  // Not collected in time.
+  'FERMO DEPOSITO:NESSUNO RITIRA': PROBLEM,
+  'SCADUTI TERMINI PER IL RITIRO': PROBLEM,
+  'NON RITIRATA AL PARCEL SHOP': PROBLEM,
+  'COLLO/I MANCANTE/I': PROBLEM,
+  'CONTATTARE FILIALE': PROBLEM,
+  'DOCUMENTI INCOMPLETI/MANCANTI': PROBLEM,
+  'DATI MANCANTI PER LA FATTURA': PROBLEM,
+  'NON CONSEGNAB.FORZA MAGGIORE': PROBLEM,
+  'DOCUMENTI DOGANALI MANCANTI': CUSTOMS,
+  'FERMA PER CONTROLLI DOGANALI': CUSTOMS,
+  'DISTRUTTA/REQUISITA DA DOGANA': PROBLEM,
+  'SPEDIZIONE IN TRANSITO': MOVING,
+  // Roads, power or people hold the parcel up, as a strike does.
+  'BLOCCO CIRCOLAZIONE': PROBLEM,
+  'BLOCCO STRADALE': PROBLEM,
+  'CAUSA FORZA MAGGIORE': PROBLEM,
+  'DISAGI DOPO MANIFESTAZIONE': PROBLEM,
+  'INTERRUZIONE ENERGIA ELETTRICA': PROBLEM,
+  'MANIFESTAZIONE SPORTIVA': PROBLEM,
+  'ALLUVIONE/NUBIFRAGIO': PROBLEM,
+  TERREMOTO: PROBLEM,
+  // Weather, a holiday or a slow day, after which it moves on.
+  'ACQUA ALTA': MOVING,
+  'MARE MOLTO MOSSO': MOVING,
+  'NEVICATA ECCEZIONALE': MOVING,
+  'FESTIVITA REGIONALE': MOVING,
+  'GIORNATA SEMI-FESTIVA': MOVING,
+  'RALLENTAMENTI OPERATIVI': MOVING,
+  'RITARDO PER MOTIVI INTERNI': MOVING,
 };
 
 const key = (label: string) => label.replace(/\s+/g, ' ').trim().toUpperCase();
@@ -90,11 +172,16 @@ export function brtEnglishLabel(label: string): string | undefined {
   return Object.hasOwn(ITALIAN, italian) ? ITALIAN[italian] : undefined;
 }
 
+/** Whether a label is one BRT's Italian page gives and this map reads. */
+export function readsBrtItalian(label: string): boolean {
+  return brtEnglishLabel(label) !== undefined || Object.hasOwn(LEGEND, key(label));
+}
+
 const CLAIMS: ReadonlySet<string> = new Set(['DAMAGE WARNING', 'TRANS. SETTLEMENT PROPOSAL']);
 
 /** Whether a label belongs to BRT's claim file, which can open weeks after the delivery. */
 export function isBrtClaim(label: string): boolean {
-  return CLAIMS.has(key(label));
+  return CLAIMS.has(brtEnglishLabel(label) ?? key(label));
 }
 
 /** Whether a label starts the shipment's way back to its sender. */
@@ -105,7 +192,8 @@ export function startsBrtReturn(label: string): boolean {
 /** A label's reading, in English or Italian. */
 export function classifyBrtStatus(label: string): ClassifiedStatus | undefined {
   const english = brtEnglishLabel(label) ?? key(label);
-  return Object.hasOwn(labels, english) ? labels[english] : undefined;
+  if (Object.hasOwn(labels, english)) return labels[english];
+  return Object.hasOwn(LEGEND, english) ? LEGEND[english] : undefined;
 }
 
 /** A scan of BRT's as a universal provider relays it under BRT's name, in English or Italian: its own label, read by this map. */

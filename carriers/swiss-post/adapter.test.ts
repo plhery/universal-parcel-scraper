@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AdapterEnvironment } from '../../core/adapter/index.js';
 import { carrierErrorKind, IndeterminateError, MaintenanceError, NotFoundError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import type { JsonObject } from '../../core/types.js';
@@ -151,6 +152,18 @@ describe('Swiss Post event codes', () => {
   it('leaves unknown codes, enquiry and delay notes and recipient orders to the wording', () => {
     expect(swissPostEventStage('PARCEL.*.1.1003')).toBe(EVENT_STAGE_BY_CODE['1003']);
     for (const code of ['9999', '9112', '1800', '9224', '811', '911', 'LETTER.*.93.9112', 'LETTER.*.83.811']) expect(swissPostEventStage(code)).toBeUndefined();
+  });
+
+  it("reads the events of Swiss Post's list that no parcel has shown", () => {
+    const events: [string, string, string | undefined][] = [
+      ['1502', 'Address clarification', 'exception'], ['3100', 'Unsuccessful collection attempt', 'registered'], ['5100', 'Retained', 'exception'],
+      ['5400', 'given to the military Post', 'in_transit'], ['9106', 'Inquiry complete - Consignment delivered', undefined],
+      ['9202', 'Order triggered by recipient: Second attempted delivery', undefined], ['9250', 'Import costs paid', undefined],
+    ];
+    for (const [code, description, stage] of events) {
+      const answer = statusMapAnswer({ carrier: 'swiss-post', providerCode: `PARCEL.*.1.${code}`, description });
+      expect(answer, code).toMatchObject(stage ? { kind: 'mapped', stage } : { kind: 'intentional_gap' });
+    }
   });
 
   it('reads a parcel held at a post office after a refusal as ready for collection', () => {

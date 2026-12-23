@@ -166,10 +166,10 @@ describe('SF Express public route parsing', () => {
     expect(sfExpressEventStatus('517', '', 'At the recipient’s request, the shipment forwarding application has been submitted and is currently '
       + 'under processing. We have accepted your request.')).toEqual({ stage: 'in_transit', status: 'in_transit' });
     expect(sfExpressEventStatus('517', '', 'Status updated')).toBeUndefined();
-    // Code 125 in a Hive Box locker, to collect with a pickup code, waits for the recipient; its other remarks stay in the round.
+    // Code 125 in a Hive Box locker waits for the recipient, whatever its remark: SF's list says the courier put it there.
     expect(sfExpressEventStatus('125', '', 'The shipment has been delivered to HIVE BOXPlease pick up your shipment at 【示例丰巢柜】 with the pickup code.'))
       .toEqual({ stage: 'ready_for_pickup', status: 'out_for_delivery' });
-    expect(sfExpressEventStatus('125', '', 'Status updated')).toEqual({ stage: 'out_for_delivery', status: 'out_for_delivery' });
+    expect(sfExpressEventStatus('125', '', 'Status updated')).toEqual({ stage: 'ready_for_pickup', status: 'out_for_delivery' });
     // Code 657 at an SF CVS partner store waits there for the recipient; another remark is left unread.
     expect(sfExpressEventStatus('657', '', 'The shipment has been handed over to SF CVS (示例便利店). The CVS will contact you for delivery or '
       + 'self-pickup. Please keep the phone available.')).toEqual({ stage: 'ready_for_pickup', status: 'out_for_delivery' });
@@ -194,8 +194,10 @@ describe('SF Express public route parsing', () => {
     // A failed delivery's remark is a failed attempt, even under a reason the frontend groups with the round.
     expect(sfExpressEventStatus('70', '5', 'Delivery failed (as the receiver could not be reached due to unavailability/power-off/no signal). Delivery to be rescheduled.'))
       .toEqual({ stage: 'failed_attempt', status: 'exception' });
-    // Code 99 needs a known remark, 70 a known reason or remark.
-    for (const [code, reason] of [['99', ''], ['70', ''], ['70', '999'], ['70_5', '']] as const) expect(sfExpressEventStatus(code, reason)).toBeUndefined();
+    // SF's list words code 70 as a delivery that did not succeed, so a reason it gives without a known remark is a failed attempt.
+    expect(sfExpressEventStatus('70', '999')).toEqual({ stage: 'failed_attempt', status: 'exception' });
+    // Code 99 needs a known remark, 70 a reason or a known remark.
+    for (const [code, reason] of [['99', ''], ['70', ''], ['70_5', '']] as const) expect(sfExpressEventStatus(code, reason)).toBeUndefined();
     const value = copy(); value.result[0]!.signed = false; value.result[0]!.routes.pop();
     value.result[0]!.routes.push({ ...value.result[0]!.routes[0]!, scanDateTime: '2026-01-08 18:00:00', opCode: '70', stayWhyCode: '222',
       remark: 'The shipment has been placed at the self-pickup location, waiting for the customer to pick it up' });
@@ -333,6 +335,13 @@ describe('SF Express public route parsing', () => {
     expect(events[4]?.description).toBe('The shipment has been handed over to and is being delivered by 样本人 (contact number: 00000000000. '
       + 'Please answer the call at ease as your privacy is properly protected by "safety call"!)');
     expect(events[4]).not.toHaveProperty('location');
+  });
+
+  it("reads the codes of SF's list the frontend leaves out: an inspection, a store's shelf, a round that failed and a parcel sent back", () => {
+    const stages = Object.fromEntries(['619', '130', '833', '128', '631', '655', '147'].map((code) => [code, sfExpressEventStatus(code, '')?.stage]));
+    expect(stages).toEqual({ 619: 'customs', 130: 'ready_for_pickup', 833: 'failed_attempt', 128: 'delivered', 631: 'exception', 655: 'accepted', 147: 'in_transit' });
+    // A record without a step of the parcel.
+    expect(sfExpressEventStatus('135', '')).toBeUndefined();
   });
 
   it('drops the address and the flight SF leaves empty in a remark, and keeps a flight with one airport', () => {

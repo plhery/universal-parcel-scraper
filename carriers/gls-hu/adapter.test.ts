@@ -201,6 +201,9 @@ describe('GLS Online', () => {
     ]);
     const box = parseGLSOnlinePage('GLS Czech Republic', page(['2026-11-06 10:00:00', '97-Uloženo do Parcel Boxu'], ['2026-11-06 06:14:48', '03-depo vstup']), '1000000001')!;
     expect(box[0]).toMatchObject({ provider_code: '97', stage: 'ready_for_pickup' });
+    // A locker's own three-digit problem code, then the ParcelShop the driver chose instead.
+    expect(parseGLSOnlinePage('GLS Hungary', page(['2026-11-06 11:00:00', '55-Delivery to ParcelShop'], ['2026-11-06 10:00:00', '401-Parcellocker capacity problem'],
+      ['2026-11-06 06:14:48', '04-Delivery list']), '1000000001')!.map((scan) => scan.stage)).toEqual(['ready_for_pickup', 'out_for_delivery', 'out_for_delivery']);
     // The sender's cash-on-delivery data, received with its parcel data, moves nothing: its locker drop is the acceptance.
     const cod = parseGLSOnlinePage('GLS Hungary', page(
       ['2026-12-10 10:00:00', '97-Placed in GLS Locker'], ['2026-12-09 14:09:40', '52-Ügyfeles utánvét adat fogadva'],
@@ -226,7 +229,14 @@ describe('GLS Online', () => {
     // A locker drop's stage depends on whether GLS had moved the parcel, and a notice keeps the stage before it.
     expect(statusMap.stage('97', 'Placed in GLS Locker')).toBeUndefined();
     expect(statusMap.gapNote?.('97', 'Placed in GLS Locker')).toMatch(/locker/);
-    expect(statusMap.gaps.map((gap) => gap.code)).toEqual(['84', '85', '87', '58']);
     expect(statusMap.stage(null, 'Delivered')).toBeUndefined();
+    // The codes of GLS's published list no scan has shown: a round's reasons, a parcel sent back or kept from delivery,
+    // customs, and notices.
+    for (const [code, stage] of [['12', 'failed_attempt'], ['23', 'exception'], ['43', 'exception'], ['56', 'ready_for_pickup'], ['60', 'customs'],
+      ['65', 'in_transit'], ['80', 'in_transit'], ['83', 'registered'], ['92', 'delivered']] as const) expect(statusMap.stage(code, ''), code).toBe(stage);
+    for (const code of ['84', '85', '87', '58', '91', '99', '401']) {
+      expect(statusMap.stage(code, ''), code).toBeUndefined();
+      expect(statusMap.gaps.find((gap) => gap.code === code)?.note, code).toMatch(/keeps the stage/);
+    }
   });
 });

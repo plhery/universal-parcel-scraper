@@ -26,6 +26,13 @@ const statuses: Record<string, ClassifiedStatus> = {
   // The status of a returning shipment that reached the seller's city.
   'REACHED SEL CITY': { status: 'in_transit', stage: 'in_transit' },
   MANIFESTED: { status: 'pending', stage: 'registered' },
+  // Delhivery's list of statuses: a shipment its seller has not handed over, a return pickup asked for, its day set,
+  // the courier on the way to collect it, and one cancelled and closed.
+  'NOT PICKED': { status: 'pending', stage: 'registered' },
+  OPEN: { status: 'pending', stage: 'registered' },
+  SCHEDULED: { status: 'pending', stage: 'registered' },
+  'DISPATCHED FOR PICKUP': { status: 'pending', stage: 'registered' },
+  CLOSED: { status: 'exception', stage: 'exception' },
   // A shipment booked and not yet collected, as a token, with no scan before it.
   'WAITING PICKUP': { status: 'pending', stage: 'registered' },
   'RTO DELIVERED': { status: 'exception', stage: 'returned' },
@@ -45,11 +52,20 @@ export function classifyDelhiveryStatus(value: string): ClassifiedStatus | undef
 
 // A round that ended without a delivery is told by the remark alone: "Delivery attempt missed: Recipient unavailable",
 // "Delivery unsuccessful: Closed establishment".
-const MISSED = /^delivery (?:attempt missed|unsuccessful)\b/i;
+// Delhivery's own list words the reasons shorter: nobody there, a closed office, a wrong address, a payment or a code not
+// ready, another day asked for.
+const MISSED = new RegExp(`^(?:${['delivery attempt missed', 'delivery unsuccessful', 'consignee unavailable', 'consignee moved', 'office/institute closed',
+  'bad address', 'bad/incomplete address', 'address quality issue', 'payment not ready', 'payment mode', 'cheque data incorrect',
+  'consignee asked for card', 'asked to reschedule', 'delivery date rescheduled', 'customer asked for open delivery', 'no id proof',
+  'entry restricted area', 'otp code mismatch', 'otp not available'].join('|')})\\b`, 'i');
+// The recipient refused or cancelled the parcel, or it is damaged or lost: another round will not deliver it.
+const STOPPED = /^(?:customer refused to accept|consignee opened the package and refused|customer cancelled|otp verified cancellation|shipment (?:damaged|lost)$)/i;
 
-/** A scan's status: its label's, and a missed delivery where the remark of a waiting shipment tells one. */
+/** A scan's status: its label's, and a missed or refused delivery where the remark of a waiting shipment tells one. */
 export function classifyDelhiveryScan(label: string, remark: string): ClassifiedStatus | undefined {
-  return label.toUpperCase() === 'PENDING' && MISSED.test(remark) ? { status: 'exception', stage: 'failed_attempt' } : classifyDelhiveryStatus(label);
+  if (label.toUpperCase() !== 'PENDING') return classifyDelhiveryStatus(label);
+  if (STOPPED.test(remark)) return { status: 'exception', stage: 'exception' };
+  return MISSED.test(remark) ? { status: 'exception', stage: 'failed_attempt' } : classifyDelhiveryStatus(label);
 }
 
 const gaps = [

@@ -45,17 +45,18 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   and its other reasons are a failed attempt or a parcel left at a pickup point. With another
   reason, its remark that the parcel waits at a warehouse for inspection and acceptance, or for
   the warehouse's receiving fee to be confirmed or paid in advance, is the delivery round too:
-  the receiving warehouse checks it, or its fee is settled, before it signs. A remark that says the
-  delivery failed is a failed attempt whatever the reason. Unknown
-  combinations stay unclassified. Code
-  `99` is read by its remark: "being returned" is the way back to the sender and "being forwarded" a parcel sent on,
-  and its other remarks stay unclassified. So is `77`: a parcel "queuing up for flight resources",
-  or slowed by public holidays, is on its way. So is `517`: the return the customer asked for, accepted, is an exception, since
-  scans can still follow before SF turns the parcel back. After either, a move or a round is the way back, an exception,
-  and a delivery the parcel returned, whatever the summary says; the recipient's request to send it on to another address, accepted
-  the same way, is a parcel on its way. Code `125`, in the delivery round, is a parcel waiting for collection when its
-  remark says the courier put it in a Hive Box locker with a pickup code. A drone's take-off and landing (`1051`, `1061`) between two stations are in transit,
-  not a flight that tells export clearance from import.
+  the receiving warehouse checks it, or its fee is settled, before it signs. A remark that says the delivery failed is
+  a failed attempt whatever the reason, and so is any other reason: SF's [route code
+  list](https://github.com/yeyong123/express_api/blob/HEAD/express/sf.go), a copy of its open platform's, words `70`
+  as a delivery that did not succeed. The list also settles the codes the frontend leaves out. `8000` with another
+  reason stays unclassified. Code `99` is read by its remark: "being returned" is the way back to the sender and
+  "being forwarded" a parcel sent on, and its other remarks stay unclassified. So is `77`: a parcel "queuing up for
+  flight resources", or slowed by public holidays, is on its way. So is `517`: the return the customer asked for,
+  accepted, is an exception, since scans can still follow before SF turns the parcel back. After either, a move or a
+  round is the way back, an exception, and a delivery the parcel returned, whatever the summary says; the recipient's
+  request to send it on to another address, accepted the same way, is a parcel on its way. Code `125` is a parcel
+  waiting for collection: the courier put it in a Hive Box locker. A drone's take-off and landing (`1051`, `1061`)
+  between two stations are in transit, not a flight that tells export clearance from import.
 - Summary `expressState` `99` is broad transit, so a mapped latest scan wins over it. Other summary
   states win over the scan.
 - `scanDateTime` has no offset. Every scan's clock reads UTC+08:00, the time of mainland China,

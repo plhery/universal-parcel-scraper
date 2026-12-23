@@ -123,6 +123,10 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
 - `ACHIECA` is La Poste correcting its own route: an address it finds incomplete or wrong, or
   "une erreur s'est produite dans l'acheminement", a parcel sent the wrong way. Both are an
   exception; the next scan on the platforms is in transit again.
+- The codes no public parcel has shown yet follow La Poste's
+  [list of its event codes](https://github.com/astrepid/okapi-tracking-api/blob/master/src/main/java/com/astrepid/okapi/tracking/OTEventCode.java),
+  copied there from its tracking API: `DO3` held by customs, `ND1` undeliverable, `ET4` a transit
+  country, `DI0` a bulk delivery and `DI3` a delay. For the others La Poste's sentences decide.
 - `AG1` means ready for pickup whatever its group or sentence. `DO1` is customs
   entry, `DO2` the release and `RE1` the decision to return the item. A release
   under `AARTAXDOU` leaves the duties and taxes to the recipient, so it sets

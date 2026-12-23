@@ -6,6 +6,8 @@
     { "code": "90", "wording": "dalam proses delivery", "language": "id", "stage": "in_transit", "confirmedBy": "live", "note": "Arrival at an operations centre." },
     { "code": "92", "wording": "dalam proses delivery", "language": "id", "stage": "in_transit", "confirmedBy": "live", "note": "Arrival at an outlet." },
     { "code": "94", "wording": "dalam proses distribusi", "language": "id", "stage": "out_for_delivery", "confirmedBy": "live" },
-    { "code": "100", "wording": "Sudah Diterima", "language": "id", "stage": "delivered", "confirmedBy": "live" }
+    { "code": "100", "wording": "Sudah Diterima", "language": "id", "stage": "delivered", "confirmedBy": "live" },
+    { "code": "110", "wording": "Problem scanning", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "J&T's problem scan (问题件扫描), by the scan codes J&T publishes for its networks." },
+    { "code": "172", "wording": "Return scanning", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "J&T's return scan (退回件扫描): on its way back to the sender, by the same list." }
   ]
 }

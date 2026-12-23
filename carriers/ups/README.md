@@ -98,7 +98,9 @@ first, over HTTP.
   ([statuses.json](statuses.json)). One wording can cover two codes: `OR` and `AR` both read
   "Arrived at Facility". One code can cover two steps: `DP` worded "Order Processed: In Transit to
   UPS" is the parcel on its way to UPS before its first scans, read as accepted like `AG`, not a
-  departure. An unmapped code gets no stage; the sync classifies its wording.
+  departure. Codes no reply has shown yet follow UPS's own list of exception codes, as
+  [RocketShipIt's documentation](https://docs.rocketshipit.com/php/1-0/tracking-parameters.html) copies it; UPS's scans
+  reuse some of them, and there the replies decide. An unmapped code gets no stage; the sync classifies its wording.
   A scan UPS sends with an empty code, like the clearing agency's customs note, is read only
   by its whole wording as the map records it.
 - The newest scan's code sets the current stage and status. `progressBarType`, then the
@@ -109,8 +111,8 @@ first, over HTTP.
   delivery stays so. The warehouse scan (`WH`), minutes after a customs hold, is one too: the
   held parcel stays held. So is the record of a UPS Mobile shipment linked to the number (`9C`),
   in the second after a drop-off. So is the label (`MP`) UPS writes hours after the pickup: the label
-  told late, so the origin scan after it is no step back. A request right after the label, such as a service upgrade
-  (`ZA`), keeps the label's stage: the origin scan after it is no step back. The receiver's
+  told late, so the origin scan after it is no step back, and its words no longer say that UPS "has not received the package yet". A request right after the label, such as a service upgrade
+  (`ZA`), and the notice that the package is on its way (`DA`) keep the label's stage: the origin scan after them is no step back. The receiver's
   delivery change that sends the parcel back (`ZC`, "will be returned to the sender") is an
   exception, a return set up; so is the final attempt under `49` that says UPS is returning the
   parcel, and the return UPS words as in process under `UF`, days after a clearance that asked for documents,

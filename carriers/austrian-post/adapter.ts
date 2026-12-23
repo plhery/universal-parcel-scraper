@@ -5,10 +5,12 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { austrianPostPlace } from './identity.js';
+import { startsReturn } from './reasons.js';
 import { austrianPostEventStatus, austrianPostShowsEstimate, austrianPostSummaryStatus } from './status.js';
 
 const PROVIDER = 'Austrian Post';
@@ -198,6 +200,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     parsed.push({ event: {
       time: time.iso, ...(description ? { description } : {}), ...(location ? { location } : {}),
       ...(mapped ? { stage: mapped.stage } : {}), ...(providerCode ? { provider_code: providerCode } : {}),
+      ...(mapped?.stage === 'exception' && startsReturn(code, reason, wording) ? { return_state: 'under_way' as const } : {}),
     }, timestamp: time.timestamp, index, ...(mapped ? { mapped } : {}), ...(wording && wording !== given ? { labelled: true as const } : {}) });
   });
   parsed.sort((a, b) => b.timestamp - a.timestamp || b.index - a.index);
@@ -208,6 +211,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     const before = scan.labelled && !scan.event.stage ? parsed.slice(i + 1).find((older) => older.event.stage)?.event.stage : undefined;
     if (before) Object.assign(scan.event, { stage: before, stage_source: 'none' });
   }
+  const back = readReturnLeg(parsed.map(({ event }) => event), (event) => event.return_state === 'under_way');
   const events = parsed.slice(0, 100).map(({ event }) => event);
   const summary = clean(parcel.status, 32);
   // The summary IZ is the page's whole delivery phase, the round and what follows it. The newest scan after a round,
@@ -220,7 +224,10 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   const fromSummary = austrianPostSummaryStatus(summary);
   const behind = fromSummary && BEFORE_TRANSPORT.has(fromSummary.stage)
     ? parsed.find((scan) => scan.mapped && !BEFORE_TRANSPORT.has(scan.mapped.stage))?.mapped : undefined;
-  const mapped = afterRound ?? behind ?? fromSummary;
+  const forward = afterRound ?? behind ?? fromSummary;
+  // Once a scan sends the parcel back, the delivery the summary or the newest scan gives is its sender's.
+  const reached = forward?.stage === 'delivered' || events.find((event) => event.stage)?.stage === 'returned';
+  const mapped: ClassifiedStatus | undefined = back ? { status: 'exception', stage: reached ? 'returned' : 'exception' } : forward;
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Austrian Post lists the shipment without scans', { reason: 'listed' });
   const estimate = austrianPostShowsEstimate(summary, newestReason) ? estimateOf(parcel.estimatedDelivery) : null;
   // A later scan than the estimate's end leaves it stale.

@@ -138,11 +138,11 @@
     {
       "code": "172",
       "wording": "Em transferencia",
-      "stage": "in_transit",
+      "stage": "exception",
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-11-26",
-      "note": "Worded like the transfers 50 and 90, and came hours after a 50."
+      "note": "J&T's return scan, worded like the transfers 50 and 90 where the page gives no line: the way back to the sender starts."
     },
     {
       "code": "210",
@@ -284,6 +284,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "An arrival on the way back to the sender."
+    },
+    {
+      "code": "130",
+      "wording": "Completion",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "J&T closed the parcel's file (完结件): the list does not say how the parcel ended."
     }
   ]
 }

@@ -32,10 +32,12 @@ that leg's context or the carrier's return flag. A forwarded item (type 4) stays
 single-scan status map leaves delivery codes for the adapter to interpret with that context.
 
 Operations are staged by their type and attribute codes. Every type 1 operation is the acceptance,
-whatever its attribute, and every type 3 one the return. The international exchange codes the
-page has not shown yet are mapped from the operation list of the open-source
+whatever its attribute, and every type 3 one the return. The codes the page has not shown yet are
+mapped from the operation list of the open-source
 [lapaygroup/RussianPost](https://github.com/lapaygroup/RussianPost/blob/master/src/StatusList.php)
-client, which names each operation in Russian.
+client, a copy of Russian Post's own, which names each operation in Russian. It tells apart what the
+page labels alike: an attempted delivery (types 12 and 42) can be an absence, a refusal, a loss or a
+date the addressee asked for.
 
 A delivery to the addressee stays the stage, and heads the status, while only sorting or transport
 scans follow it: a sorting office can scan an item days after it was handed over. Any other scan

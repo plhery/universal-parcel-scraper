@@ -29,22 +29,24 @@ retains every dated milestone and its provider code. Its wall clocks are Brasíl
 the western states included, where scans reach the tracker before their wall clock comes round
 on the local one; they are read on Brasília's clock and kept.
 On the way back to the sender, J&T opens each scan's line with "Retorno-". Those movements read as an exception, not as
-the parcel still coming, and a delivery among them, or directly after one, as returned.
+the parcel still coming, and a delivery among them, or directly after one, as returned. Code 172 is the return scan:
+the scans after it that come without a line are the way back too.
 Each scan is worded with the line the tracking page shows for it, its bracketed city becoming
 the place: J&T's status reads "Em transferencia" for every arrival and departure alike, while the
 line names the centres. The rest of the line is kept as J&T writes it: the courier's masked name,
 the agency's or courier's phone number in the note that can follow, and who took the parcel
 ("Pedido entregue para …"), which is also the result's signer. The stage reads the first sentence
-alone. A scan without a line keeps J&T's status. Code 110, worded "Em transferencia" too, is J&T's problem scan.
-Its line states the problem: a failed delivery reads as a failed attempt; a failed collection, a
-problem in transfer or one on the way back as an exception. The line puts its city in full-width
-brackets or spells J&T's label with dots and its Chinese name, read in words without the name. A
-later scan moves the parcel on, and the problem stays in its history, except a failed collection
-before the courier collected the parcel: the parcel was still its sender's, so it reads registered. Code 608 is its
-pre-clearance scan of a parcel from abroad, also worded "Em transferencia": its line, kept, says
-whether it is the destination's pre-alert, read as transit, or a customs step.
-Staff codes, signature images and proof-of-delivery links are omitted. The browser helper leaves
-the reply's recipient fields and remarks out.
+alone. A scan without a line keeps J&T's status. J&T's developer page [lists the scan
+codes](https://open.jtjms-br.com/#/apiDoc/logistics/query). Code 110, worded "Em transferencia" too,
+is J&T's problem scan. Its line states the problem: a failed delivery reads as a failed attempt; a
+failed collection, a problem in transfer or one on the way back as an exception. The line puts its
+city in full-width brackets or spells J&T's label with dots and its Chinese name, read in words
+without the name. A later scan moves the parcel on, and the problem stays in its history, except a
+failed collection before the courier collected the parcel: the parcel was still its sender's, so it
+reads registered. Code 608 is its pre-clearance scan of a parcel from abroad, also worded "Em
+transferencia": its line, kept, says whether it is the destination's pre-alert, read as transit, or a
+customs step. Staff codes, signature images and proof-of-delivery links are omitted. The browser
+helper leaves the reply's recipient fields and remarks out.
 
 ## Numbers
 

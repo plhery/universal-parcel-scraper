@@ -167,6 +167,62 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The same, at a closed business."
+    },
+    {
+      "wording": "Not Picked",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The seller has not handed the shipment over."
+    },
+    {
+      "wording": "Open",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A return pickup was asked for."
+    },
+    {
+      "wording": "Scheduled",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The day of a return pickup was set."
+    },
+    {
+      "wording": "Dispatched for pickup",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Dispatched with the type PP: the courier is on the way to collect a return."
+    },
+    {
+      "wording": "Closed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A return pickup cancelled and closed."
+    },
+    {
+      "wording": "Pending (Consignee unavailable)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A reason of a missed round; the map reads the others of the list too."
+    },
+    {
+      "wording": "Pending (Customer Refused to accept/Order Cancelled)",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The recipient refused or cancelled the parcel."
     }
   ]
 }

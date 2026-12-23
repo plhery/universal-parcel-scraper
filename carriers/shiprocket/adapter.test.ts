@@ -11,7 +11,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SHIPROCKET_API, ShiprocketTracker, shiprocketTrackingUrl } from './adapter.js';
 import { normalizeShiprocketNumber, parseShiprocket, parseShiprocketEstimate } from './parser.js';
-import { statusMap } from './status.js';
+import { shiprocketStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '8320000000001';
@@ -437,5 +437,13 @@ describe('Shiprocket status vocabulary', () => {
     // RTO, return to origin, is the way back to the merchant.
     expect(statusMap.stage(null, normalizeStatusWording('RTO Shipment Inscan'))).toBe('exception');
     expect(statusMap.stage(null, normalizeStatusWording('Order RTO delivered'))).toBe('returned');
+  });
+
+  it("reads the shipment statuses of Shiprocket's own list", () => {
+    // Neither a cancelled order nor a part of one is a delivery, and the merchant acknowledges a return it has.
+    for (const [wording, stage] of [['Canceled before Dispatched', 'exception'], ['Partial Delivered', 'in_transit'], ['Pickup Error', 'registered'],
+      ['RTO_NDR', 'exception'], ['RTO Acknowledged', 'returned']]) {
+      expect(shiprocketStage(wording!), wording).toEqual({ stage, source: 'carrier_map' });
+    }
   });
 });

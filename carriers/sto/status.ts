@@ -16,6 +16,13 @@ const SCANS: Readonly<Record<string, StoScan>> = {
   派件: { status: 'out_for_delivery', stage: 'out_for_delivery', wording: 'Out for delivery' },
   // The courier of another company delivers STO's parcel; the memo says the round is under way (正在为您派件).
   第三方代派: { status: 'out_for_delivery', stage: 'out_for_delivery', wording: 'Out for delivery with a partner carrier' },
+  // STO's push documentation lists the five below: a stated problem, a parcel kept at its branch for
+  // another day, one put in a locker, one another shop took in, and a changed address.
+  问题件: { status: 'exception', stage: 'exception', wording: 'Problem reported' },
+  留仓件: { status: 'in_transit', stage: 'in_transit', wording: 'Kept at the branch' },
+  派件入柜: { status: 'in_transit', stage: 'ready_for_pickup', wording: 'In a parcel locker for collection' },
+  第三方代收: { status: 'in_transit', stage: 'ready_for_pickup', wording: 'At a collection point for the recipient' },
+  改地址件: { status: 'in_transit', stage: 'in_transit', wording: 'Delivery address changed' },
   驿站代收: { status: 'in_transit', stage: 'ready_for_pickup', wording: 'At a parcel station for collection' },
   柜机代收: { status: 'in_transit', stage: 'ready_for_pickup', wording: 'In a parcel locker for collection' },
   客户签收: { status: 'delivered', stage: 'delivered', wording: 'Delivered' },

@@ -7,7 +7,7 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { brtDatedShipment, brtParcelListPath, brtShipmentYear, groupShipment, normalizeBrtNumber, partnerShipment, readBrt, stagedDpdLeg, withEstimate, withOnwardLeg, withOriginLeg, type BrtOriginPartner } from './parser.js';
-import { brtEnglishLabel } from './status.js';
+import { readsBrtItalian } from './status.js';
 
 const BASE = 'https://vas.brt.it/vas/';
 /** The time kept for BRT's own answer when a partner's lookup runs out. */
@@ -100,8 +100,8 @@ export class BrtTracker {
         return readBrt(detail, number, await page(new URL(brtParcelListPath(detail, number), BASE).href));
       };
       let read = await shipment(language);
-      // An Italian label the map cannot read in English may be a scan only the English labels stage.
-      if (language === 'it' && !read.result.events?.every((event) => brtEnglishLabel(String(event.provider_status)))) {
+      // An Italian label the map cannot read may be a scan only the English labels stage.
+      if (language === 'it' && !read.result.events?.every((event) => readsBrtItalian(String(event.provider_status)))) {
         read = await shipment('en').catch(() => {
           context.signal?.throwIfAborted();
           return read;

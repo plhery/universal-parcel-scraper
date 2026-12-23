@@ -50,7 +50,7 @@ describe('Correios parser', () => {
     expect(result.events?.[5]!.stage).toBe('in_transit');
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
     for (const row of statuses.entries) expect((row.code ? classifyCorreiosStatus(row.code) : classifyCorreiosWording(row.wording))?.stage, row.wording).toBe(row.stage);
-    expect(classifyCorreiosStatus('BDE/98')).toBeUndefined();
+    expect(classifyCorreiosStatus('BDE/97')).toBeUndefined();
   });
 
   it('reads a universal provider\'s copy by the wording Correios gives a recorded code', () => {
@@ -59,7 +59,7 @@ describe('Correios parser', () => {
     expect(answer(null, 'Objeto recebido na unidade de exportação no país de origem')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(answer(null, 'Objeto entregue ao destinatário')).toEqual({ kind: 'mapped', stage: 'delivered' });
     // Correios's own code decides, even an unrecorded one.
-    expect(answer('BDE/98', 'Objeto postado')).toEqual({ kind: 'unknown' });
+    expect(answer('BDE/97', 'Objeto postado')).toEqual({ kind: 'unknown' });
     expect(answer(null, 'Synthetic wording')).toEqual({ kind: 'unknown' });
     // A wording Correios documents without a code reads alike in a copy and under a code not recorded.
     expect(answer(null, 'Aguardando pagamento')).toEqual({ kind: 'mapped', stage: 'customs' });
@@ -71,6 +71,42 @@ describe('Correios parser', () => {
     // Correios withdrawing the scan before it: the history gives its stage, not the map.
     const withdrawn = answer('EST/11', 'Favor desconsiderar a informação anterior');
     expect(withdrawn.kind === 'intentional_gap' && withdrawn.note).toContain('the stage the item had before the scan it withdraws');
+  });
+
+  it("reads the types of Correios's event list, alike for the three units that record an outcome", () => {
+    const listed: [string, string, string][] = [
+      ['BDE/50', 'Objeto roubado dos Correios', 'exception'],
+      ['BDI/80', 'Objeto não localizado no fluxo postal', 'exception'],
+      ['BDE/28', 'Objeto e/ou conteúdo avariado', 'exception'],
+      ['BDE/26', 'Prazo de retirada pelo destinatário encerrado', 'exception'],
+      ['BDE/04', 'Objeto não entregue - cliente recusou-se a receber o objeto', 'exception'],
+      ['BDE/21', 'Objeto não entregue - carteiro não atendido', 'failed_attempt'],
+      ['BDI/77', 'Objeto disponível em locker', 'ready_for_pickup'],
+      ['FC/57', 'Aguardando retirada em locker', 'ready_for_pickup'],
+      ['OEC/02', 'Objeto saiu para entrega em locker', 'out_for_delivery'],
+      ['FC/34', 'Objeto encaminhado para fiscalização - VIGIAGRO', 'customs'],
+      ['PAR/34', 'Liberado sem tributação', 'in_transit'],
+      ['CO/05', '1ª tentativa de coleta sem sucesso', 'registered'],
+      ['BDR/14', 'Objeto entregue ao remetente', 'returned'],
+    ];
+    const answer = (providerCode: string | null, description: string) => statusMapAnswer({ carrier: 'correios-br', providerCode, description });
+    expect(listed.map(([code, wording]) => [code, wording, classifyCorreiosStatus(code)?.stage])).toEqual(listed);
+    // A provider's copy of the words "pickup by the recipient" is no delivery when their term is over.
+    expect(answer(null, 'Prazo de retirada pelo destinatário encerrado')).toEqual({ kind: 'mapped', stage: 'exception' });
+    expect(answer('BDE/79', 'Objeto entregue ao contratante').kind).toBe('intentional_gap');
+    // The number of a missing address the replies gave under BDR/98 stands over the list's lost item.
+    expect([classifyCorreiosStatus('BDE/98')?.stage, classifyCorreiosStatus('BDR/98')?.stage]).toEqual(['exception', 'failed_attempt']);
+
+    const at = (time: string) => ({ date: `2026-01-0${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
+    const back = parseCorreios({ ...fixture, eventos: [
+      scan('RO', '01', 'Objeto em trânsito - por favor aguarde', at('8 09:00:00')),
+      scan('BDE', '05', 'Objeto em devolução', at('7 15:20:00')),
+      scan('EST', '01', 'Favor desconsiderar a informação anterior', at('7 10:00:01')),
+      scan('BDE', '01', 'Objeto entregue ao destinatário', at('7 10:00:00')),
+      scan('OEC', '01', 'Objeto saiu para entrega ao destinatário', at('7 08:00:00')),
+    ] }, NUMBER);
+    expect(back).not.toHaveProperty('delivered_at');
+    expect(back.events!.slice(1, 3)).toMatchObject([{ stage: 'exception', return_state: 'under_way' }, { stage: 'out_for_delivery' }]);
   });
 
   it('names who received a delivered item, as the portal does under its scan', () => {
@@ -201,11 +237,11 @@ describe('Correios parser', () => {
 
   it('keeps newest unknown, malformed and missing clocks before older delivery scans', () => {
     for (const clock of [null, { date: 'Not supplied' }, { date: '2026-02-30 15:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' }]) {
-      const result = parseCorreios({ ...fixture, eventos: [scan('BDE', '98', 'New unmapped scan', clock), ...fixture.eventos] }, NUMBER);
+      const result = parseCorreios({ ...fixture, eventos: [scan('BDE', '97', 'New unmapped scan', clock), ...fixture.eventos] }, NUMBER);
       expect(result).toMatchObject({ status: 'unknown', last_status_text: 'New unmapped scan', last_update: null });
       expect(result.current_stage).toBeUndefined();
       expect(result.delivered_at).toBeUndefined();
-      expect(result.events?.[0]!.provider_code).toBe('BDE/98');
+      expect(result.events?.[0]!.provider_code).toBe('BDE/97');
       expect(result.events?.[0]!.time).toBeUndefined();
       if (clock?.date) expect(result.events?.[0]!.provider_time_text).toBe(clock.date);
     }

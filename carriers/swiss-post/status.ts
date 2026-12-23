@@ -100,14 +100,21 @@ export const EVENT_STAGE_BY_CODE: Record<string, Stage> = {
   '1303': 'in_transit',
   '1304': 'in_transit',
   '1401': 'in_transit',
+  // The item damaged, or its address being looked into.
+  '1500': 'exception',
+  '1502': 'exception',
+  '1900': 'exception',
   // Handed to the recipient at a post office counter.
   '2000': 'delivered',
   // A pickup notice like 910: the item waits at a post office for collection.
   '2100': 'ready_for_pickup',
   '2101': 'ready_for_pickup',
   '2102': 'ready_for_pickup',
+  // The messenger sent to collect the item from its sender came back without it.
+  '3100': 'registered',
   // The item turned back to its sender and the return's own processing: it is under way (`RETURN_STARTS`).
   '3401': 'exception',
+  '3500': 'in_transit',
   '3501': 'in_transit',
   '3502': 'in_transit',
   '3600': 'exception',
@@ -128,8 +135,15 @@ export const EVENT_STAGE_BY_CODE: Record<string, Stage> = {
   // Delivered, worded as 4000 is, and the only delivery scan of a parcel that has it.
   '4200': 'delivered',
   '4600': 'delivered',
+  // Kept back by the post, as its recipient or an address problem asks.
+  '5100': 'exception',
+  '5102': 'exception',
+  // Handed to the military post, which delivers it.
+  '5400': 'in_transit',
   '5500': 'ready_for_pickup',
   '6300': 'ready_for_pickup',
+  // The enquiry ended without a delivery.
+  '9107': 'exception',
   // Held at a post office for the recipient to collect, as poste restante.
   '9400': 'ready_for_pickup',
 };
@@ -202,6 +216,9 @@ export function swissPostRevoked(wording: string): boolean {
   return REVOKED.test(wording.trim());
 }
 
+/** The other orders a recipient can place for an item, in Swiss Post's list of events: an order is no movement. */
+const RECIPIENT_ORDERS = ['9201', '9202', '9203', '9204', '9205', '9208', '9209', '9220', '9221', '9222', '9225'];
+
 /**
  * What the map says about one scan. The map reads the last segment of the
  * dotted event code. A revoked scan takes no stage.
@@ -211,6 +228,11 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code && !swissPostRevoked(wording) ? swissPostEventStage(code) : undefined),
   gaps: [
     { code: '9112', note: 'An enquiry note, not a movement: the shipment summary decides the stage.' },
+    ...['9105', '9108', '9115', '9116'].map((code) => ({ code, note: 'An enquiry note, not a movement: the shipment summary decides the stage.' })),
+    { code: '9106', note: 'An enquiry closed because the item was delivered: the delivery has its own scan, and the shipment summary decides the stage.' },
+    ...RECIPIENT_ORDERS.map((code) => ({ code, note: "The recipient's order for the item, not a movement: the shipment summary decides the stage." })),
+    { code: '9250', note: 'The import costs were paid, not a movement: the shipment summary decides the stage.' },
+    { code: '5200', note: 'A delay notice, not a movement: the shipment summary decides the stage.' },
     { code: '1800', note: 'A delay notice, not a movement: the shipment summary decides the stage.' },
     { code: '1700', note: 'A misrouting notice, not a movement: the item is sent on, and the shipment summary decides the stage.' },
     { code: '9224', note: "The recipient's order to forward the shipment, not a movement: the shipment summary decides the stage." },

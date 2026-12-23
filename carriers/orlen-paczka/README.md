@@ -58,7 +58,9 @@ or its number, and Vinted Go's service does not know a parcel under ORLEN's numb
 customer's return at the merchant's warehouse: ORLEN's
 [API documentation](https://www.orlenpaczka.pl/wp-content/uploads/2026/08/API_ORLENPaczka_v_1_26_004_ENG.pdf)
 gives it only to returns to the sender's warehouse, so it reads as returned under the same short
-category as a recipient's collection. The town a
+category as a recipient's collection. The same list settles the codes no parcel has shown: a parcel not collected in time
+(`709`) or on its way back (`900`) goes to its sender, whose collection at the point then carries the recipient's code
+(`1000`), so it reads as returned. The town a
 sorting-centre scan names becomes its location. A code the map does not know keeps its
 wording without a stage. When the reply says its history is not `full`, the official page
 shows the newest scan alone and the result is marked partial.

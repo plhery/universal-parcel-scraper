@@ -23,7 +23,9 @@ of BRT as the twelve digits. Other numbers open with those letters, so the shape
 The page labels scans in Italian or English, as its `lang` asks, with the same
 dates, times and places. A lookup whose `language` is Italian asks for `lang=it`,
 any other for `lang=en`; recognition reads English. The status map reads both
-labels. An Italian page with a label the map has no English for, such as a
+labels. BRT's [legend of its events](https://wsr.brt.it:10052/web/GetLegendaEventiService/GetLegendaEventi?wsdl),
+a web service that takes only a language, settles the Italian labels no parcel has shown. An
+Italian page with a label the map cannot read, such as a
 locker's scans, is asked for again in English, and stands if that fails. A
 delivery reads `Consegnata` in Italian and `Delivered` in English. A scan stored
 with one language's label takes the other's in place, at the same instant and place.
@@ -148,7 +150,8 @@ scans, COLLECTED (RITIRATA) and DEPARTED (PARTITA), on the hour that ends the
 depot's round, 12:00 or 18:00 for a collection, and can enter them hours
 before. A scan dated more than five minutes after the lookup is held back until
 it is due (`plannedScans`): it comes back then at the same instant, so its key
-does not change, and a shipment with no other scan reads as listed.
+does not change, and a shipment with no other scan reads as listed. A collection
+dated after a scan that moved the parcel is `in_transit`.
 BRT delivers only in Italy, so its catalog zone is Rome's: a host starts such a day there, and a local time no place settles is dated on
 it. The newest scan, when dated, gives the last update
 and, for a delivery, the delivery instant. Source order determines current

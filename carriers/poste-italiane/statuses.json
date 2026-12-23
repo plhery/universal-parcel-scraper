@@ -50,6 +50,11 @@
     {"wording": "consegna non andata a buon fine perché l'indirizzo del destinatario risulta errato o incompleto. Contatta Assistenza", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "wrong_address"},
     {"wording": "Presa in carico da un nostro operatore", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"},
     {"wording": "La spedizione è in attesa di istruzioni a seguito del tentativo di consegna non andato a buon fine per destinatario assente", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round that found nobody in, the parcel waiting for word on the next one. The reason after \"per\" varies."},
-    { "wording": "la spedizione è in gestione per locker non disponibile e sarà consegnata il primo giorno lavorativo utile", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The locker is not available, before any round: the parcel waits for the next working day's." }
+    { "wording": "la spedizione è in gestione per locker non disponibile e sarà consegnata il primo giorno lavorativo utile", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The locker is not available, before any round: the parcel waits for the next working day's." },
+    { "wording": "Resa al mittente", "language": "it", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A parcel Poste could not deliver, on its way back or never given back: the return under way." },
+    { "wording": "In attesa di sdoganamento", "language": "it", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
+    { "wording": "In transito presso il Centro di lavorazione Internazionale", "language": "it", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Out of Italy, for a post abroad to take over." },
+    { "wording": "Ritirata in digitale", "language": "it", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "A letter its recipient opened online." },
+    { "wording": "Sono in corso verifiche sulla spedizione", "language": "it", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" }
   ]
 }

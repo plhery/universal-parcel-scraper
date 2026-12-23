@@ -516,6 +516,46 @@
       "firstSeen": "2026-12-22",
       "note": "The German, for a reader of German.",
       "template": "to_next_facility"
+    },
+    {
+      "code": "ET4",
+      "wording": "En cours de traitement dans un pays de transit",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DO3",
+      "wording": "Retenu en Douane",
+      "language": "fr",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ND1",
+      "wording": "Non distribuable",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DI0",
+      "wording": "Distribué en lot",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DI3",
+      "wording": "Retardé",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
     }
   ]
 }

@@ -9,7 +9,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { hasSeveralClocks, mainZone } from '../../places/zones.js';
-import { CORREIOS_WAY_BACK, classifyCorreiosScan } from './status.js';
+import { CORREIOS_WAITING, CORREIOS_WAY_BACK, CORREIOS_WITHDRAWALS, classifyCorreiosScan } from './status.js';
 
 export function normalizeCorreiosNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -78,15 +78,12 @@ function unitPlace(row: JsonObject): string {
   return [clean(address.cidade, 100), state, STATES.has(state.toUpperCase()) ? 'BR' : ''].filter(Boolean).join(', ');
 }
 
-// An item waiting to be collected: at the address the scan gives, or in a post office box.
-const WAITING = new Set(['LDI/01', 'LDI/02', 'LDI/03']);
-
 /**
  * Where an item waits to be collected, or was collected, as the portal shows it under its newest waiting scan:
  * the unit's name, then its address. Empty when the row names no more than the town, the scan's place already.
  */
 function pickupPoint(rows: readonly unknown[]): string {
-  const row = rows.find((candidate) => isRecord(candidate) && WAITING.has(`${clean(candidate.codigo, 8)}/${clean(candidate.tipo, 8)}`));
+  const row = rows.find((candidate) => isRecord(candidate) && CORREIOS_WAITING.has(`${clean(candidate.codigo, 8)}/${clean(candidate.tipo, 8)}`));
   if (!isRecord(row) || !isRecord(row.unidade)) return '';
   const name = clean(row.unidade.nome, 120);
   const address = isRecord(row.unidade.endereco) ? row.unidade.endereco : {};
@@ -133,13 +130,10 @@ function laterPostingsInTransit(events: CarrierEvent[], declaredAhead: ReadonlyS
   }
 }
 
-// "Favor desconsiderar a informação anterior": the scan before it, a second or so earlier, does not count.
-const WITHDRAWAL = 'EST/11';
-
 /** A withdrawal puts the item back where it was before the scan it withdraws. Events are newest first. */
 function withdrawnScansUndone(events: CarrierEvent[]): void {
   for (let index = events.length - 1; index >= 0; index--) {
-    if (events[index]!.provider_code !== WITHDRAWAL) continue;
+    if (!CORREIOS_WITHDRAWALS.has(events[index]!.provider_code ?? '')) continue;
     const before = events.slice(index + 2).find((event) => event.stage);
     // A withdrawn start of the way back calls the return off.
     const state = before?.return_state ?? (events[index + 1]?.return_state ? 'called_off' : undefined);

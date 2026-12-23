@@ -166,6 +166,8 @@ export function brtParcelListNames(html: string, number: string): boolean {
 // BRT's depots in Italy keep Italian civil time: DPD's tracking of the same
 // parcels gives their scans the same clocks with Italy's offset.
 const HOME_ZONE = 'Europe/Rome';
+/** The stages that show a parcel moved before a scan dated after them. */
+const MOVED: ReadonlySet<string> = new Set(['in_transit', 'customs', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
 // The countries on another clock whose depots BRT's page shows on Italy's: DPD Portugal's tracking gives
 // the same scans an hour earlier, at Lisbon's offset.
 const HOME_CLOCK_ABROAD = new Set(['Europe/Lisbon']);
@@ -397,6 +399,13 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   for (const event of events.slice(0, Math.max(0, sentBack))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
   if (mapped && sentBack > decides) mapped = { status: 'exception', stage: returnLegStage(mapped.stage) };
   for (const event of events.slice(0, decides)) Object.assign(event, { stage: mapped!.stage, stage_source: 'none' });
+  // BRT can date the collection after the departure or an arrival, at the end of the depot's round: the parcel is on its way.
+  const at = (event: CarrierEvent) => Date.parse(event.time ?? '');
+  for (const event of events) {
+    if (event.stage !== 'accepted' || !events.some((other) => at(other) < at(event) && MOVED.has(String(other.stage)))) continue;
+    event.stage = 'in_transit';
+    if (event === decider) mapped = { status: 'in_transit', stage: 'in_transit' };
+  }
   const goodsRows = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Natura merce');
   const weightText = goodsRows.length === 1 ? clean(goodsRows.children('td').last().text(), 300) : '';
   const weightLabels = weightText.match(/\bPeso \(kg\):/g) ?? [];

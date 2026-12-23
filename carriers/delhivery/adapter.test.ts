@@ -419,6 +419,19 @@ describe('Delhivery direct tracking', () => {
       ['Delivered seller', 'returned'], ['Out for Return', 'exception'], ['Undelivered', 'exception'],
       ['Pending (Delivery unsuccessful: Closed establishment)', 'failed_attempt'], ['Pending (Delayed by a holiday)', 'in_transit']]);
   });
+  it('reads the reasons and the return pickup of Delhivery\'s own list', () => {
+    const value = payload();
+    const current = (scanNslRemark: string) => {
+      Object.assign(value.data[0], { currentFlow: 'Forward', currentTrackIndex: 0, hqStatus: 'Pending',
+        status: { status: 'PENDING', statusType: 'UD', statusDateTime: '2026-01-03T14:00:00' },
+        trackingStates: [{ label: 'On the Way', date: '', scans: [{ scan: 'Pending', scanType: 'UD', scanDateTime: '', cityLocation: 'Example City', scanNslRemark }] }] });
+      return parseDelhivery(value, NUMBER).current_stage;
+    };
+    expect(['Consignee unavailable', 'Bad/Incomplete Address', 'Customer Refused to accept/Order Cancelled', 'Not attempted'].map(current))
+      .toEqual(['failed_attempt', 'failed_attempt', 'exception', 'in_transit']);
+    Object.assign(value.data[0], { currentFlow: 'Reverse', hqStatus: 'Dispatched', status: { status: 'DISPATCHED', statusType: 'PP', statusDateTime: '2026-01-03T14:00:00' }, trackingStates: [] });
+    expect(parseDelhivery(value, NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Dispatched for pickup' });
+  });
   it('reads a replacement\'s completed reverse pickup as the parcel collected', () => {
     const value = payload();
     value.data[0].currentFlow = 'Reverse';

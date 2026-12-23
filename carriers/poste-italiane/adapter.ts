@@ -10,6 +10,7 @@ import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/resu
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, EgressPacer, egressesOf, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf, type Egress } from '../../core/transport/index.js';
+import { countryTimeZone } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
@@ -98,6 +99,17 @@ function parsedTime(value: unknown): { iso: string; timestamp: number } | null {
   if (!Number.isFinite(date.getTime())) return null;
   const iso = date.toISOString();
   return { iso, timestamp: millis };
+}
+
+/**
+ * A scan the post of another country made of an item under a UPU number: that post's wall clock, which Poste takes for
+ * Rome's. A country with several clocks, or with Rome's, leaves the instant Poste gives.
+ */
+function abroadTime(time: { iso: string; timestamp: number }, country: string): { iso: string; timestamp: number } {
+  const zone = countryTimeZone(country);
+  const rome = DateTime.fromMillis(time.timestamp, { zone: 'Europe/Rome' });
+  const there = zone ? rome.setZone(zone, { keepLocalTime: true }) : rome;
+  return there.offset === rome.offset ? time : { iso: there.toISO({ includeOffset: true })!, timestamp: there.toMillis() };
 }
 
 /**
@@ -280,15 +292,16 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   }> = [];
   const seen = new Set<string>();
   // Mail from abroad was accepted by its sending post: Poste's intake is its receipt from that post, on the way.
-  const abroad = isValidS10TrackingNumber(requested) && !requested.endsWith('IT');
+  const postal = isValidS10TrackingNumber(requested);
+  const abroad = postal && !requested.endsWith('IT');
   // Movements come oldest first: whether the parcel already waited for its recipient at a pickup point.
   let waited = false;
   let previous: ClassifiedStatus | undefined;
   rawMovements.filter(isRecord).slice(0, 500).forEach((rawEvent, index) => {
     const wording = posteItalianeMovementWording(clean(rawEvent.statoLavorazione, 500), rawEvent.box);
-    const time = parsedTime(rawEvent.dataOra);
-    if (!time || !wording) return;
-    const identity = `${time.iso}\u0000${wording}`;
+    const given = parsedTime(rawEvent.dataOra);
+    if (!given || !wording) return;
+    const identity = `${given.iso}\u0000${wording}`;
     if (seen.has(identity)) return;
     seen.add(identity);
     // A notice, such as changed delivery instructions, keeps the stage of the scan before it.
@@ -302,6 +315,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     const point = pointOf(rawEvent);
     const town = office ? '' : point?.town ?? townLabel(rawEvent.luogo);
     const country = office || town ? null : posteItalianeCountryAbroad(clean(rawEvent.luogo, 60));
+    const time = postal && country ? abroadTime(given, country) : given;
     parsed.push({
       // A post-office scan names its office, which becomes the location with its town and postcode. Other scans keep
       // the town and province luogo is or ends in, or a country abroad.

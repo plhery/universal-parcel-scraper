@@ -112,6 +112,18 @@
       "note": "A drop-off row carries no status code."
     },
     {"code": "231", "wording": "Delivery attempted. We will try again in the next 24-48 hours", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The first missed delivery, with the next attempt announced."},
-    {"code": "232", "wording": "A second delivery was attempted. We will make a third attempt within the next 24-48 hours", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The second missed delivery, with a third attempt announced."}
+    {"code": "232", "wording": "A second delivery was attempted. We will make a third attempt within the next 24-48 hours", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The second missed delivery, with a third attempt announced."},
+    {"code": "180", "wording": "Label not printed, payment not completed", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "DRAFT: the shipper's order, before its label."},
+    {"code": "181", "wording": "Label printed and paid, waiting for customer action", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "PENDING: the parcel waits for a pickup or a drop-off."},
+    {"code": "182", "wording": "Shipment requires manual review", "language": "en", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "PENDING_REVIEW: UniUni checks the order itself, which says nothing of the parcel."},
+    {"code": "183", "wording": "Shipment has been cancelled by user or system", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "CANCELLED."},
+    {"code": "184", "wording": "Shipment is being requested for pickup", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "PICKUP_REQUESTED: UniUni does not have the parcel yet."},
+    {"code": "185", "wording": "The pickup for this shipment was cancelled", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "PICKUP_CANCELLED: the parcel is still its sender's."},
+    {"code": "186", "wording": "Shipment was received at a partner location", "language": "en", "stage": "accepted", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "PARTNER_RECEIVED: the sender dropped it off."},
+    {"code": "187", "wording": "Shipment is being picked up from partner location", "language": "en", "stage": "accepted", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "PICKED_UP."},
+    {"code": "191", "wording": "Shipment was received at a UniUni hub", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "RECEIVED."},
+    {"code": "196", "wording": "Parcel in transit to local UniUni warehouse for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "GATEWAY_TO_GATEWAY_TRANSIT, worded as 255."},
+    {"code": "201", "wording": "Shipment is out for delivery and is the current active task", "language": "en", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "OUT_FOR_DELIVERY."},
+    {"code": "233", "wording": "Second failed delivery attempt", "language": "en", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "FAILED_DELIVERY2, after 231 and 232."}
   ]
 }

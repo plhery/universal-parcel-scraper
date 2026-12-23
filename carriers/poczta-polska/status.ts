@@ -20,6 +20,12 @@ const CODES: Record<string, ClassifiedStatus> = {
   P_WDML: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // An item sent on for another round after an attempt, which its own code records, and its wait at the office.
   P_NDD: { status: 'in_transit', stage: 'in_transit' },
+  // Its event list files these in delivery: made ready for the round, booked at the office to wait for the round, brought
+  // to the point before it can be collected there (P_PWP), and another round asked for by the sender.
+  P_KOD: { status: 'in_transit', stage: 'in_transit' },
+  P_DKAOD: { status: 'in_transit', stage: 'in_transit' },
+  P_DDP: { status: 'in_transit', stage: 'in_transit' },
+  P_ZPD: { status: 'in_transit', stage: 'in_transit' },
   P_PPDN: { status: 'in_transit', stage: 'accepted' },
   P_WPUCWKP: { status: 'in_transit', stage: 'customs' },
   P_ZPUCPP: { status: 'in_transit', stage: 'customs' },
@@ -40,6 +46,7 @@ const CODES: Record<string, ClassifiedStatus> = {
   P_NDZ: { status: 'exception', stage: 'exception' },
   P_ZDUN: { status: 'exception', stage: 'exception' },
   P_ZZPZ: { status: 'exception', stage: 'exception' },
+  P_ZZP: { status: 'exception', stage: 'exception' },
   P_D: { status: 'delivered', stage: 'delivered' },
   P_DS: { status: 'delivered', stage: 'delivered' },
   P_S: { status: 'delivered', stage: 'delivered' },
@@ -50,6 +57,14 @@ const CODES: Record<string, ClassifiedStatus> = {
 };
 // Codes the widget shows as failed deliveries that Poczta Polska's event list does not name.
 const FAILED_DELIVERY = new Set(['P_NDZK', 'P_NDPD', 'P_R', 'P_NDZAP', 'P_NDZKON', 'P_CZDKN', 'P_NDPJ']);
+
+// Rows that move nothing, by Poczta Polska's event list.
+const MOVES_NOTHING: Readonly<Record<string, string>> = {
+  P_ROZL_CEL: 'It books the duty collected at delivery, days after the item has gone: the scan before it stays current.',
+  P_PKN: 'A call to the recipient before the round that nobody answered, not an attempt at the door: the scan before it stays current.',
+  P_PKP: 'A call to the recipient before the round: the scan before it stays current.',
+  P_ADRK: 'A correction of a notice left for another round: the scan before it stays current.',
+};
 
 export function classifyPocztaPolskaStatus(code: string): ClassifiedStatus | undefined {
   if (Object.hasOwn(CODES, code)) return CODES[code];
@@ -62,14 +77,17 @@ export function classifyPocztaPolskaStatus(code: string): ClassifiedStatus | und
  * sender the adapter reads a delivery as the return and a movement as the return under way, which the
  * code alone does not show.
  */
-export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyPocztaPolskaStatus(code)?.stage : undefined), gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (code) => (code ? classifyPocztaPolskaStatus(code)?.stage : undefined),
+  gaps: Object.entries(MOVES_NOTHING).map(([code, note]) => ({ code, note })),
+};
 
 /**
- * A scan that sends the item back to its sender: the return code, or any scan
- * in the returned state (ZW). Everything after it travels back.
+ * A scan that sends the item back to its sender: the return code, the one that
+ * takes it back from a point, or any scan in the returned state (ZW). Everything after it travels back.
  */
 export function startsPocztaPolskaReturn(code: string, state: string): boolean {
-  return code === 'P_NDZ' || state === 'ZW';
+  return code === 'P_NDZ' || code === 'P_ZZP' || state === 'ZW';
 }
 
 /** An item's departure from Poland. */
@@ -82,10 +100,7 @@ export function entersPoland(code: string): boolean {
   return code === 'P_WEPL';
 }
 
-/**
- * A customs settlement books the duty collected at delivery, days after the
- * item has gone. It moves nothing, so it never decides the current status.
- */
-export function settlesPocztaPolskaDuty(code: string): boolean {
-  return code === 'P_ROZL_CEL';
+/** Whether a scan moves nothing, as a customs settlement days after the delivery, so it never decides the current status. */
+export function movesNothing(code: string): boolean {
+  return Object.hasOwn(MOVES_NOTHING, code);
 }

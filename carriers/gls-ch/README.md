@@ -125,10 +125,12 @@ upstream error.
   attempt and keeps the stage of the scan before it too.
 - GLS can record one step twice within seconds, in a short sentence and in one that goes on after it
   ("The parcel has reached the parcel center." and "… and was sorted manually."): the fuller row stays.
-- "The parcel is stored in the parcel center. It cannot be delivered as further
-  address information is needed." is an `exception`: no round went out, and the
-  parcel waits for the details. The parcel centre's daily "The parcel is stored
-  in the parcel center." after it is that hold too; alone it is transit.
+- "The parcel is stored in the parcel center. It cannot be delivered …" is a hold, `exception`: no round went out,
+  whatever the reason GLS gives after it but an absent recipient. The centre's daily rows after it are that hold too.
+- GLS Poland publishes the group's events with these sentences, as its
+  [Event Codes Description](https://developer.gls-poland.com/en/trackandtrace/rest/). It settles the scans no parcel has shown:
+  a drop at a parcel station, a parcel box or a post office waits for the recipient, a parcel forwarded to a partner is in
+  transit, and a collection that failed or was called off is an exception. No event says a parcel sent back reached its sender.
 - Scan date and time arrive as separate offset-less fields and are read in
   `Europe/Zurich` (gls-de relabels the timezone only).
 - The estimate is the `arrivalTime` text: a day, that day's slot ("20-Jun-2026, 09:30 - 11:45")

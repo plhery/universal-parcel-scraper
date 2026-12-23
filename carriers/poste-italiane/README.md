@@ -182,6 +182,9 @@ it is its receipt from that post and reads as transit.
   del mittente", after a refusal for instance) is an exception: only the sender's word sends it
   out again or back.
 - Customs release wording maps to `in_transit`.
+- Poste's [legend of its states](https://www.poste.it/cerca/views/risultati-spedizioni.html) gives the
+  meaning of the page's own words. "Resa al mittente" there is a parcel Poste could not deliver, which
+  it goes on following or does not give back, so it starts the return and is not its end.
 - A post-office scan names its office, which becomes the event location with the office's town,
   province and postcode: `ROMA 99, ROMA (RM), 00100, IT`. Other scans keep `luogo` only when it
   is a town and province, such as `PESCARA (PE)`, a delivery "dalla sede operativa di" that town,
@@ -207,9 +210,13 @@ it is its receipt from that post and reads as transit.
   estimate (`expected_delivery_withdrawn`).
   The day is a deadline ("entro"): once the parcel is out for delivery, it is due on the
   round's day on Italy's clock, which replaces it.
-- `dataOra` is epoch milliseconds, so there is no zone to guess. A local helper renders it
-  with milliseconds (`.000Z`) because those strings are persisted and `core/time`'s
-  `epochMillisTime` would drop them.
+- `dataOra` is epoch milliseconds, right for the scans Poste makes. It takes the wall clock of a
+  foreign post's scan for Rome's, so Royal Mail's of 15:43 in London comes as 14:43 UTC. For a UPU
+  number, a scan placed in a country with one clock of its own is read on that clock. "In transito
+  all'estero" names no country and keeps Poste's instant, as does an international express number,
+  which couriers carry abroad.
+- A local helper renders the epoch with milliseconds (`.000Z`) because those strings are persisted
+  and `core/time`'s `epochMillisTime` would drop them.
 - At most 20 events are returned, newest first. Movements come oldest first, so of two
   sharing an instant the later one is newer.
 - The envelope's addressee (`destinatario`) and their address (`indirizzoDestinatario`) are

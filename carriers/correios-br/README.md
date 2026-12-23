@@ -47,7 +47,10 @@ went through the proxy and when the page loaded, the token arrived and the reply
 ## Notes
 
 The response must echo the requested reference. Scan classification uses both the
-event code and subtype; delivery-related codes also describe failures. A universal
+event code and subtype; delivery-related codes also describe failures. The types the replies
+have not shown yet follow the event list of Correios's tracking webhook
+([copy](https://github.com/marcelofecchio/correios-api/blob/HEAD/doc/referencia/correios-eventos-rastreio.json)),
+which gives `BDE`, `BDI` and `BDR` the same types. A universal
 provider's copy, which carries no Correios code, is read by the wording Correios gives
 a recorded code, unless two codes word it alike with different stages. A wording Correios
 documents without a code, such as its import guide's payment notice, stages a scan whose code is

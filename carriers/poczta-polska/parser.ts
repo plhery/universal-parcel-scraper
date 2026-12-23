@@ -8,7 +8,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { pocztaPolskaPartnerClock, type PocztaPolskaPartnerClock } from './clock.js';
 import { isPocztaPolskaSystemOffice } from './identity.js';
-import { classifyPocztaPolskaStatus, entersPoland, leavesPoland, settlesPocztaPolskaDuty, startsPocztaPolskaReturn } from './status.js';
+import { classifyPocztaPolskaStatus, entersPoland, leavesPoland, movesNothing, startsPocztaPolskaReturn } from './status.js';
 
 export function normalizePocztaPolskaNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/\s/g, '');
@@ -132,7 +132,7 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     if (seen.has(key)) return false;
     seen.add(key); return true;
   });
-  const latest = events.find(event => !settlesPocztaPolskaDuty(event.provider_code!)) ?? events[0]!;
+  const latest = events.find(event => !movesNothing(event.provider_code!)) ?? events[0]!;
   const mapped = classifyPocztaPolskaStatus(latest.provider_code!);
   const current = mapped && latest.stage && latest.stage !== mapped.stage ? { status: 'exception' as const, stage: latest.stage } : mapped;
   const weight = item.weight;

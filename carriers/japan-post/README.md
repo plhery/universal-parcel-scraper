@@ -64,7 +64,9 @@ from Japan. Detection leaves `U`-prefixed numbers ending `JP` out.
   destination post can log its customs system returning the item an hour after its "Final delivery".
   `last_update` still follows the newest row.
 - "Returned to Sender", and "Returned to sender" at an office abroad, say that office sent the item back: an
-  exception, the return under way, not the item with its sender.
+  exception, the return under way, not the item with its sender. Japan Post
+  [says](https://www.post.japanpost.jp/service/send/oversea/information/ems_search_en.html) such a row can also
+  stand for a delivery there after a return entered by mistake, which the row alone does not tell.
 - An item its own post has back is on its way to the sender: from "Return to sender", or its arrival at an
   inward office of exchange in the country that issued its number, the later rows read as that way back and
   the "Final delivery" there as returned. A new dispatch abroad from there, or a delivery or an inward office
@@ -75,6 +77,9 @@ from Japan. Detection leaves `U`-prefixed numbers ending `JP` out.
 ## Limitations
 
 - No estimate for international items.
+- Japan Post [says](https://www.post.japanpost.jp/service/send/oversea/information/ems_search_en.html) its
+  "Final delivery" of an EMS in France, the United Kingdom or Germany can be an item kept at the post office after
+  a missed delivery, or held by customs. Only the destination post's own scans tell.
 - Rows in countries with several clocks, and rows in Spain, Portugal and France other than
   Madrid's office of exchange, keep wall clocks, so such an item's last update can have no
   instant.

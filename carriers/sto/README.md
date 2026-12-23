@@ -18,7 +18,10 @@ adapter signs each request the same way. A missing or refused signature (`VERIFY
 The reply lists the waybill's scans, newest first. Every scan must name the requested
 waybill, or the reply is rejected. The scan type picks the stage and the stored English
 wording; a departure names the next facility when STO gives it, and a round out for delivery
-its courier and their phone. The location is the STO
+its courier and their phone. STO's push documentation, of which a merchant's code keeps [a
+copy](https://github.com/zhengjy/cmhq/blob/HEAD/cmhq-core/src/main/java/com/cmhq/core/api/dto/request/StoPushTraceDto.java),
+lists the scan types; it does not say who takes a parcel out in 快件取出, so that one has no
+stage. The location is the STO
 facility that scanned the parcel, followed by its province and city. Scan types STO adds later
 stay unmapped under their own label. `statusMap` in [status.ts](status.ts) answers the app's
 review queue by scan type and the stored wording, on the way out and back.

@@ -12,7 +12,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { isBrtCarrierDepot } from './depot.js';
 import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withEstimate, withOnwardLeg, withOriginLeg } from './parser.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { classifyBrtStatus, statusMap } from './status.js';
+import { classifyBrtStatus, isBrtClaim, startsBrtReturn, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { IndeterminateError, InvalidInputError, MaintenanceError, UpstreamNetworkError } from '../../core/errors/index.js';
 
@@ -331,6 +331,16 @@ describe('BRT direct tracking', () => {
     expect(collected.events!.map(event => event.time)).toEqual(['2026-09-01T18:00:00+02:00', '2026-08-27T14:31:00+02:00']);
     expect(collected).toMatchObject({ current_stage: 'accepted', last_status_text: 'COLLECTED' });
     expect(at('2026-09-01T19:00:00Z')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'DEPARTED', last_update: '2026-09-01T21:00:00+02:00' });
+  });
+
+  it('reads a collection BRT dates after the departure as a scan on the way', () => {
+    const page = (day: string) => changed(parcelPage, $ => {
+      const rows = $('.table_stato_dati').first().find('tr');
+      rows.eq(7).children('td').first().text(day);
+    });
+    const stage = (day: string) => parseBrt(page(day), SHIPMENT).events!.find(event => event.description === 'COLLECTED')?.stage;
+    expect(stage('01.09.2026')).toBe('accepted');
+    expect(stage('02.09.2026')).toBe('in_transit');
   });
 
   it('keeps wall clocks at the DPD network\'s depots abroad and at places that are not BRT depots', () => {
@@ -730,7 +740,7 @@ describe('BRT in Italian', () => {
     expect(new URLSearchParams(String(init?.body)).get('lang')).toBe('it');
   });
 
-  it('asks again in English when the Italian page has a label the map has no English for', async () => {
+  it('asks again in English when the Italian page has a label the map cannot read', async () => {
     const unread = labelled('NUOVO EVENTO SINTETICO', ...ITALIAN.slice(1));
     const fetcher = vi.fn<typeof fetch>(async (url, init) => response(languageOf(url, init) === 'it' ? unread : english));
     expect(await adapter(environment(fetcher)).track({ number: NUMBER, postcode: null, language: 'it' })).toEqual(parseBrt(english, NUMBER));
@@ -738,6 +748,21 @@ describe('BRT in Italian', () => {
     // Without the English page, the Italian one stands.
     const failing = vi.fn<typeof fetch>(async (url, init) => languageOf(url, init) === 'it' ? response(unread) : new Response('', { status: 503 }));
     expect(await adapter(environment(failing)).track({ number: NUMBER, postcode: null, language: 'it' })).toEqual(parseBrt(unread, NUMBER));
+  });
+
+  it("reads the labels of BRT's legend of its events, without the English page", async () => {
+    const stages: Record<string, string> = { 'CONSEGNATA PARZIALMENTE': 'in_transit', 'RESO AL MITTENTE': 'exception', 'IN GIACENZA': 'exception',
+      'RIFIUTA:NON RICEVE C/ASSEGNO': 'exception', 'DESTINATARIO CHIUSO': 'failed_attempt', 'FERMA PER CONTROLLI DOGANALI': 'customs',
+      'DA RITIRARE AL PARCEL SHOP': 'ready_for_pickup', 'NEVICATA ECCEZIONALE': 'in_transit', SCIOPERO: 'exception' };
+    for (const [label, stage] of Object.entries(stages)) {
+      const page = labelled(label, ...ITALIAN.slice(2), ITALIAN.at(-1)!);
+      const fetcher = vi.fn<typeof fetch>(async () => response(page));
+      const result = await adapter(environment(fetcher)).track({ number: NUMBER, postcode: null, language: 'it' });
+      expect(result.events![0], label).toMatchObject({ stage, provider_status: label });
+      expect(fetcher.mock.calls.map(([url, init]) => languageOf(url, init))).not.toContain('en');
+    }
+    expect(startsBrtReturn('RESO AL MITTENTE')).toBe(true);
+    expect(isBrtClaim('PREAVVISO DI DANNO')).toBe(true);
   });
 
   it('reads the Italian page\'s negative and its not-found-or-processing reply as it reads the English ones', () => {

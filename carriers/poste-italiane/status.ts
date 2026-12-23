@@ -51,9 +51,12 @@ export function posteItalianeMovementWordings(wording: string): string[] {
   return [...BOX_LABELS.keys()].map(box => posteItalianeMovementWording(wording, box)).filter(sentence => sentence !== wording);
 }
 
-/** The movement that sends the parcel back: its sender has it only once a delivery on that way says so. */
+/**
+ * The movement that sends the parcel back: its sender has it only once a delivery on that way says so. Poste's legend
+ * gives "Resa al mittente" for a parcel it could not deliver, still followed on its way back or never given back.
+ */
 export function posteItalianeStartsReturn(wording: string | undefined): boolean {
-  return normalizePosteItalianeWording(wording).startsWith('in restituzione al mittente');
+  return /^(?:in restituzione|resa) al mittente\b/u.test(normalizePosteItalianeWording(wording));
 }
 
 /** The stage and status for one `statoLavorazione`, or undefined when unmapped. */
@@ -84,7 +87,8 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
   }
   // The international processing centre's checks for the customs release, which "completata la fase di verifica per lo
   // svincolo" ends.
-  if (value.startsWith('sono in corso verifiche presso il centro di lavorazione internazionale per lo svincolo')) {
+  if (value === 'in attesa di sdoganamento'
+    || value.startsWith('sono in corso verifiche presso il centro di lavorazione internazionale per lo svincolo')) {
     return { status: 'in_transit', stage: 'customs' };
   }
   // Held at customs: the papers for the clearance are incomplete, and the recipient is to be contacted for them.
@@ -118,6 +122,8 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
     // ASCII-apostrophe variant observed live on a delivered parcel.
     case "la spedizione e' stata consegnata":
     case 'con successo in data':
+    // A letter its recipient opened online, which no post office hands over any more.
+    case 'ritirata in digitale':
       return { status: 'delivered', stage: 'delivered' };
     case 'all’estero':
     case 'all\'estero':
@@ -125,10 +131,13 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
     case 'in data':
     // Registered mail's international processing centre, on its own line.
     case 'presso il centro di lavorazione internazionale':
+    // Out of Italy, for a post abroad to take over.
+    case 'in transito presso il centro di lavorazione internazionale':
     // The delivering office preparing the parcel for a round, with the movement in transit at the same time.
     case 'in lavorazione per la consegna':
       return { status: 'in_transit', stage: 'in_transit' };
     // Held for checks on the parcel, with or without the delivery they hold up. No round failed: they come before any.
+    case 'sono in corso verifiche sulla spedizione':
     case 'sono in corso delle verifiche sulla spedizione. contatta assistenza':
     case 'sono in corso delle verifiche, la spedizione al momento non può essere consegnata':
       return { status: 'exception', stage: 'exception' };

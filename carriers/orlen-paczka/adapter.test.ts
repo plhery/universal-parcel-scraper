@@ -70,6 +70,21 @@ describe('ORLEN Paczka parser', () => {
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([['1200', 'returned'], ['300', 'in_transit'], ['210', 'accepted']]);
   });
 
+  it("reads the codes of ORLEN's list, and what follows an uncollected parcel as its way back", () => {
+    const last = (...codes: string[]) => parseOrlenPaczka(envelope(codes.map((code, index) => scan(`0${index + 1}-03-2026, 10:00`, code, 'Synthetic'))), NUMBER);
+    expect(last('680', '696').current_stage).toBe('ready_for_pickup');
+    expect(last('680', '739').current_stage).toBe('failed_attempt');
+    expect(last('690', '999').current_stage).toBe('exception');
+    // Archived once delivered.
+    expect(last('1000', '888').current_stage).toBe('delivered');
+    // The sender's point: the parcel waits for its sender there, who then has it.
+    expect(last('690', '709', '690')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const back = last('690', '709', '653', '1000');
+    expect(back).toMatchObject({ current_stage: 'returned' });
+    expect(back.delivered_at).toBeUndefined();
+    expect(back.events?.map((event) => event.return_state)).toEqual([undefined, 'under_way', 'under_way', undefined]);
+  });
+
   it('keeps an unknown code visible without a stage, and a newest unknown scan leaves the status unknown', () => {
     const result = parseOrlenPaczka(envelope([scan('03-03-2026, 18:55', '200', 'Twoja paczka jest w trakcie przygotowania przez nadawcę'),
       scan('04-03-2026, 09:00', '777', 'Synthetic unfamiliar wording')]), NUMBER);
@@ -134,7 +149,7 @@ describe('ORLEN Paczka parser', () => {
     for (const entry of statuses.entries) {
       expect(orlenPaczkaStage(entry.code, entry.wording), entry.wording).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'orlen-paczka', providerCode: entry.code, description: entry.wording }))
-        .toEqual({ kind: 'mapped', stage: entry.stage });
+        .toMatchObject(entry.stage ? { kind: 'mapped', stage: entry.stage } : { kind: 'intentional_gap' });
     }
     expect(statusMapAnswer({ carrier: 'orlen-paczka', providerCode: '690', description: 'Twoja paczka czeka na odbiór w punkcie Przykładowo' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });

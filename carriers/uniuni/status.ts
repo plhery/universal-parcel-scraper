@@ -6,11 +6,15 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 const STATES = new Map<number, ClassifiedStatus>([
   [190, { status: 'pending', stage: 'registered' }],
   [1870, { status: 'pending', stage: 'registered' }],
-  ...[199, 1910, 4010, 195, 255, 218, 219, 200].map(code => [code, { status: 'in_transit', stage: 'in_transit' }] as [number, ClassifiedStatus]),
-  [202, { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // UniUni's status reference: the order before UniUni has the parcel, its cancellation, and a partner's counter.
+  ...[180, 181, 184, 185].map(code => [code, { status: 'pending', stage: 'registered' }] as [number, ClassifiedStatus]),
+  [183, { status: 'exception', stage: 'exception' }],
+  ...[186, 187].map(code => [code, { status: 'in_transit', stage: 'accepted' }] as [number, ClassifiedStatus]),
+  ...[191, 196, 199, 1910, 4010, 195, 255, 218, 219, 200].map(code => [code, { status: 'in_transit', stage: 'in_transit' }] as [number, ClassifiedStatus]),
+  ...[201, 202].map(code => [code, { status: 'out_for_delivery', stage: 'out_for_delivery' }] as [number, ClassifiedStatus]),
   // 213, the parcel back at the warehouse after an attempt failed, is in the official client's group of delivery
   // attempts (M4) with 202, 231 and 232, not in its completed return (230).
-  ...[211, 213, 231, 232].map(code => [code, { status: 'exception', stage: 'failed_attempt' }] as [number, ClassifiedStatus]),
+  ...[211, 213, 231, 232, 233].map(code => [code, { status: 'exception', stage: 'failed_attempt' }] as [number, ClassifiedStatus]),
   ...[203, 216, 228].map(code => [code, { status: 'delivered', stage: 'delivered' }] as [number, ClassifiedStatus]),
   ...[204, 217].map(code => [code, { status: 'in_transit', stage: 'in_transit' }] as [number, ClassifiedStatus]),
   ...[206, 207, 209, 215, 222, 229, 235].map(code => [code, { status: 'exception', stage: 'exception' }] as [number, ClassifiedStatus]),
@@ -65,6 +69,9 @@ export const statusMap: CarrierStatusMap = {
     return /^\d{1,9}$/.test(code) ? uniuniStatus(Number(code))?.stage : undefined;
   },
   gaps: [{
+    code: '182',
+    note: 'A manual review of the order itself, which says nothing of the parcel.',
+  }, {
     code: '202',
     note: "Out for delivery in UniUni's own scans; a cross-border shipper's scans carry it on every row until delivery, and their wording decides. The stored row does not say whose it is, except the shipper's notice that its data reached UniUni and its hand-over to UniUni.",
   }],

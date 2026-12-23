@@ -53,6 +53,12 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   // The addressee refused the item, which goes back to its sender from there.
   ['Returned to sender - Item refused by addressee', { status: 'exception', stage: 'exception' }],
   ['The item was successfully returned to the sender.', { status: 'exception', stage: 'returned' }],
+  // Landmark's own facility for returns has the parcel, not its sender yet.
+  ...['Return received at handling facility', 'Return Received']
+    .map(wording => [wording, { status: 'exception', stage: 'exception' }] as [string, ClassifiedStatus]),
+  // The parcel's data sent on to the carrier, and the order's goods set aside for it.
+  ...['Shipment information transmitted to carrier', 'Shipment inventory allocated']
+    .map(wording => [wording, { status: 'pending', stage: 'registered' }] as [string, ClassifiedStatus]),
   // A destination post's copy of the posting, at the minute Landmark processes the parcel.
   ['Posting/Collection', { status: 'in_transit', stage: 'accepted' }],
   ['Transmitted customs information', { status: 'in_transit', stage: 'customs' }],
@@ -65,7 +71,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Customs cleared : awaiting payment', 'Retained at distribution office : awaiting payment - addressee contacted']
     .map(wording => [wording, { status: 'in_transit', stage: 'customs' }] as [string, ClassifiedStatus]),
   ...['Customs cleared', 'Item processed at facility', 'Item processed', 'Received in destination country',
-    'Crossing border and in transit to carrier hub', 'Scanned at Landmark crossdock facility', 'Processed',
+    'Crossing border and in transit to carrier hub', 'Crossing Border', 'Crossing Received', 'Item scanned for crossing', 'Item re-directed to new address',
+    'Scanned at Landmark crossdock facility', 'Processed',
     'Shipment received at originating postal facility', 'Departure to country of destination', 'Shipment has arrived at depot',
     'Received at international processing center', 'Incoming scan at facility', 'Outgoing scan at facility', 'Arrival Scan',
     // A city hub's arrival scan, the two words run together.

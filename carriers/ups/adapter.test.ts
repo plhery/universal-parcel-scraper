@@ -8,8 +8,9 @@ import { readLateRegistrations } from '../../core/result/registration.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { STATUS_HOLD_MS, UPSStatusHeldError, UPSTracker, parseUPSTrackingHtml, parseUPSTrackingResponse, upsTrackingUrl } from './adapter.js';
+import { upsWorded } from './language.js';
 import statuses from './statuses.json' with { type: 'json' };
-import { isUpsReturnStart, UPS_PROGRESS_STATUS, upsActivityStage, upsStatus } from './status.js';
+import { isUpsReturnStart, UPS_PROGRESS_STATUS, upsActivityStage, upsRecipientAction, upsStatus } from './status.js';
 
 // 1Z999AA10123456784 is a made-up number in UPS's published format; it is the
 // same value numbers.json records as synthetic. No real shipment, recipient or
@@ -123,6 +124,30 @@ describe('UPS status vocabulary', () => {
     // The transfer to the export processing site, and the notice that the package is on its way after it.
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'JY', description: 'Transferred to Export Process Site' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'ups', providerCode: '4F', description: 'Your package is in transit.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
+  it("reads UPS's published exception codes by their meaning, not by the words alone", () => {
+    const published: [string, string, string][] = [
+      // Taken back from the access point to be delivered: none yet.
+      ['6I', 'Pkg will be retrieved from UPS Access Point and re-delivered to original address', 'in_transit'],
+      ['25', 'Merchandise missing, balance delivered. UPS will notify sender with details', 'exception'],
+      ['5E', 'Package delivered to UPS Access Point; awaiting customer pickup.', 'ready_for_pickup'],
+      // Announced returns: the sender does not have the parcel yet.
+      ['KP', 'Returned to the sender, the package was not picked up as arranged', 'exception'],
+      ['YK', 'Package returned to sender by local post office, undeliverable as addressed', 'exception'],
+      ['HQ', 'Notice left', 'failed_attempt'],
+      ['FE', 'The receiver disputes or refuses to pay duty or taxes for the package.', 'exception'],
+      ['AA', "The suite number is incorrect. This may delay delivery. We're attempting to update the address.", 'exception'],
+      ['AA', "We've corrected the suite number, and the package is on its way to the updated address.", 'in_transit'],
+      ['XW', "The customer's unique customs number is required before shipment is released", 'customs'],
+      ['XW', 'A hold on your package has been resolved.', 'in_transit'],
+      // A code UPS's scans reuse for an arrival.
+      ['AR', 'The receiver stated the order was too expensive and refused this delivery', 'exception'],
+      ['AR', 'Arrived at Facility', 'in_transit'],
+    ];
+    expect(published.map(([code, words]) => [code, words, upsActivityStage(code, words)])).toEqual(published);
+    expect(upsRecipientAction('XW', "The customer's unique customs number is required")).toBe('tax_id');
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: 'K5', description: 'The freight charges have been refunded' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
   it('maps the progress token, the prose, and nothing else', () => {
@@ -456,6 +481,12 @@ describe('UPS structured response', () => {
     expect(upgraded([request, label]).events?.[0]).toMatchObject({ provider_code: 'ZA', stage: 'registered', stage_source: 'carrier_map' });
     expect(upgraded([scan('OR', 'Arrived at Facility', '20261116 12:56:52'), request, label]).events?.map((event) => event.stage))
       .toEqual(['accepted', 'registered', 'registered']);
+    // So does the notice that the package is on its way, a minute after the label and days before the first scan.
+    const onTheWay = scan('DA', 'Your package is on the way.', '20261114 15:54:44');
+    expect(upgraded([onTheWay, label])).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(upgraded([scan('OR', 'Arrived at Facility', '20261116 12:56:52'), onTheWay, label]).events?.map((event) => event.stage))
+      .toEqual(['accepted', 'registered', 'registered']);
+    expect(upgraded([onTheWay, scan('AR', 'Arrived at Facility', '20261114 10:00:00')]).events?.[0]).toMatchObject({ stage: 'in_transit' });
     // The label UPS writes hours after the pickup is the label told late: a notice on the pickup, so the origin scan
     // after it is no step back.
     const late = upgraded([scan('OR', 'Arrived at Facility', '20261114 21:00:00'),
@@ -464,6 +495,10 @@ describe('UPS structured response', () => {
     expect(late.events?.map((event) => [event.provider_code, event.stage, event.stage_source]))
       .toEqual([['OR', 'accepted', 'carrier_map'], ['MP', 'accepted', 'none'], ['PU', 'accepted', 'carrier_map']]);
     expect(readLateRegistrations(late).events?.[1]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
+    // Its words no longer say that UPS has not received the parcel, in any language it is read in.
+    expect(late.events?.[1]?.description).toBe('Shipper created a label.');
+    expect(upsWorded(late, 'de').events?.[1]?.description).toBe('Versender hat einen Aufkleber erstellt.');
+    expect(upgraded([request, label]).events?.[1]?.description).toBe('Shipper created a label, UPS has not received the package yet.');
     expect(upgraded([scan('MP', 'Shipper created a label, UPS has not received the package yet. ', '20261114 17:30:00', 'United States'),
       scan('PU', 'Pickup Scan', '20261114 14:00:00')])).toMatchObject({ current_stage: 'accepted', last_status_text: 'Pickup Scan' });
     expect(upgraded([scan('PT', 'RFID Confirmed Pickup', '20261114 18:00:00'), label]).events?.[0])
@@ -574,6 +609,20 @@ describe('UPS structured response', () => {
     expect(collected.events?.map((event) => [event.provider_code, event.stage]))
       .toEqual([['VM', 'in_transit'], ['PU', 'in_transit'], ['2Q', 'ready_for_pickup'], ['5R', 'failed_attempt'],
         ['OT', 'out_for_delivery'], ['AR', 'in_transit'], ['PU', 'accepted']]);
+  });
+
+  it('reads what follows an uncollected parcel sent back as its return, and a refund after a delivery as a notice', () => {
+    const back = parseUPSTrackingResponse(withScans([
+      scan('KB', 'DELIVERED', '20261021 15:00:00'),
+      scan('AR', 'Arrived at Facility', '20261020 08:00:00'),
+      scan('3N', 'Package not picked up at UPS Access Point. Returned to shipper.', '20261019 08:00:00'),
+      scan('2Q', 'Delivered to UPS Access Point™', '20261010 08:00:00'),
+    ]), TRACKING_NUMBER, TODAY);
+    expect(back.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'ready_for_pickup']);
+    const refunded = parseUPSTrackingResponse(withScans([
+      scan('K5', 'The freight charges have been refunded', '20261022 09:00:00'), scan('KB', 'DELIVERED', '20261021 15:00:00'),
+    ]), TRACKING_NUMBER, TODAY);
+    expect(refunded).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it('reads the parcel on its way to UPS, under DP, as UPS having it, so its origin scans are no step back', () => {

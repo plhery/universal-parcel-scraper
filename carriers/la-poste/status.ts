@@ -54,6 +54,8 @@ export const GROUP_STATUSES = new Map<string, CarrierStatus>([
  * is routed there, and its arrival there is a later scan. `ET2` and `ET3` are an
  * import's crossing: ready to leave the origin territory (`ACHORI`), then in the
  * destination territory (`DISINTAS`, `ACHFR`), groups the map does not read.
+ * `ET4`, `ND1`, `DI0` and `DI3` are read by La Poste's own list of its codes: a country
+ * crossed on the way, an item it cannot deliver, a bulk delivery and a delay.
  */
 export const CODE_STATUSES = new Map<string, CarrierStatus>([
   ['DR1', 'pending'],
@@ -61,20 +63,24 @@ export const CODE_STATUSES = new Map<string, CarrierStatus>([
   ['ET1', 'in_transit'],
   ['ET2', 'in_transit'],
   ['ET3', 'in_transit'],
+  ['ET4', 'in_transit'],
   ['EP1', 'in_transit'],
   ['MD1', 'out_for_delivery'],
   ['MD2', 'in_transit'],
   ['PB1', 'exception'],
   ['PB2', 'in_transit'],
   ['DO2', 'in_transit'],
+  ['ND1', 'exception'],
   ['RE1', 'exception'],
+  ['DI0', 'delivered'],
   ['DI1', 'delivered'],
+  ['DI3', 'in_transit'],
 ]);
 
 /**
  * `AG1` arrives under several groups (`DISMAD`, `DISINS`, none for Chronopost)
  * and with several sentences, and always means the parcel waits at its pickup
- * point; `DO1` is the entry into customs (`DO2` is the release).
+ * point; `DO1` is the entry into customs, `DO3` an item customs holds (`DO2` is the release).
  */
 const PICKUP_CODE = 'AG1';
 /**
@@ -82,7 +88,9 @@ const PICKUP_CODE = 'AG1';
  * secteur. Votre colis va être acheminé vers votre point de retrait habituel." The parcel is not there yet.
  */
 const ROUTED_TO_POINT = /\b(?:va|vont|sera|seront|doit|doivent) (?:etre )?achemine(?:e|s|es)? vers\b/;
-const CUSTOMS_ENTRY_CODE = 'DO1';
+const CUSTOMS_CODES = new Set(['DO1', 'DO3']);
+/** "Non distribuable": no attempt that a next round follows, so not `PB1`'s failed attempt. */
+const UNDELIVERABLE_CODE = 'ND1';
 const RETURN_CODE = 'RE1';
 /** The parcel back with its sender after a return, under the groups that hand it over (`DESLREXP`, `DESMDREXP`). */
 const BACK_WITH_SENDER_CODE = 'DI2';
@@ -187,7 +195,8 @@ export function eventStage(group: string, code: string, label: string): Stage {
     || ROUTING_ERROR.test(value)) return 'exception';
   if (normalizedGroup === PAID_AT_DELIVERY_GROUP) return 'delivered';
   if (normalizedGroup === PAID_ONLINE_GROUP) return 'in_transit';
-  if (normalizedCode === CUSTOMS_ENTRY_CODE || worded === 'customs') return 'customs';
+  if (CUSTOMS_CODES.has(normalizedCode) || worded === 'customs') return 'customs';
+  if (normalizedCode === UNDELIVERABLE_CODE) return 'exception';
   const status = eventStatus(normalizedGroup, normalizedCode, label, true);
   if (status === 'pending') return 'registered';
   if (status === 'out_for_delivery') return 'out_for_delivery';
@@ -198,7 +207,7 @@ export function eventStage(group: string, code: string, label: string): Stage {
 }
 
 /** The codes the map reads on their own, beside those of `CODE_STATUSES`. */
-const KNOWN_CODES = new Set([...CODE_STATUSES.keys(), PICKUP_CODE, CUSTOMS_ENTRY_CODE, BACK_WITH_SENDER_CODE, ...ACCEPTANCE_CODES]);
+const KNOWN_CODES = new Set([...CODE_STATUSES.keys(), PICKUP_CODE, ...CUSTOMS_CODES, BACK_WITH_SENDER_CODE, ...ACCEPTANCE_CODES]);
 
 /**
  * What the map says about one scan. Its provider code is `GROUP/CODE`, or the

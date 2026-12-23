@@ -5,8 +5,8 @@ import type { Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { LOCKER, NOTICES, STAGES } from './status.js';
 
-/** The two-digit status code and the wording of a status cell ("05-Delivered"). */
-const STATUS = /^(\d{2})-(.+)$/;
+/** The status code, of two digits or a parcel locker's three, and the wording of a status cell ("05-Delivered"). */
+const STATUS = /^(\d{2,3})-(.+)$/;
 const DATE = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 // The depot's number before its town, or 0 before the country of a hub ("51 Svitavy", "0 Czech Republic").
 const DEPOT = /^\d{1,4} (.+)$/;

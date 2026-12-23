@@ -283,6 +283,26 @@ describe('Russian Post anonymous tracking', () => {
     expect(read('2026-12-08T12:29:00.000+08:00')).toMatchObject({ current_stage: 'failed_attempt' });
   });
 
+  it("reads the operation list's codes, whatever the page's one label for their type", () => {
+    const stages = (rows: ReturnType<typeof row>[]) => {
+      const body = fixture();
+      Object.assign(body[0]!.trackingItem, { trackingHistoryItemList: rows });
+      return parseRussianPost(body, NUMBER).events!.map(event => event.stage ?? null);
+    };
+    const at = '2026-12-08T11:29:00.000+03:00';
+    // One label, "Attempted Delivery", for an absence, a refusal, a loss and a delivery put off as the addressee asked.
+    for (const type of [12, 42]) {
+      expect(stages([row(type, 1, 'Attempted Delivery', at), row(type, 6, 'Attempted Delivery', at), row(type, 28, 'Attempted Delivery', at), row(type, 2, 'Attempted Delivery', at)]))
+        .toEqual(['failed_attempt', 'exception', 'exception', 'in_transit']);
+    }
+    // Lost; left in a parcel locker; released by customs with the payment due; the release refused.
+    expect(stages([row(5, 1, 'Unknown label', at), row(8, 74, 'Unknown label', at), row(14, 13, 'Customs clearance', at), row(14, 4, 'Customs clearance', at)]))
+      .toEqual(['exception', 'ready_for_pickup', 'in_transit', 'exception']);
+    // By courier to the addressee, then to the sender against a code; a cancelled operation keeps the stage before it.
+    expect(stages([row(2, 8, 'Delivered', at)])).toEqual(['delivered']);
+    expect(stages([row(26, 2, 'Unknown label', at), row(2, 31, 'Delivered', at)])).toEqual(['returned', 'returned']);
+  });
+
   it('honors cancellation before any request starts', async () => {
     const fetcher = vi.fn<typeof fetch>();
     await expect(new RussianPostTracker({ fetcher }).fetch(NUMBER, { signal: AbortSignal.abort() })).rejects.toThrow();

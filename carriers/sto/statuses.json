@@ -76,6 +76,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Scan type of the getExternalTrace reply; stored as \"Delivered\"."
+    },
+    {
+      "wording": "问题件",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Scan type of STO's push documentation, a problem with the parcel; stored as \"Problem reported\"."
+    },
+    {
+      "wording": "留仓件",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Scan type of STO's push documentation, the parcel kept at its branch; stored as \"Kept at the branch\"."
+    },
+    {
+      "wording": "派件入柜",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Scan type of STO's push documentation, a round that ends in a locker; stored as \"In a parcel locker for collection\"."
+    },
+    {
+      "wording": "第三方代收",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Scan type of STO's push documentation, another shop holding the parcel; stored as \"At a collection point for the recipient\"."
+    },
+    {
+      "wording": "改地址件",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Scan type of STO's push documentation, a changed delivery address; stored as \"Delivery address changed\"."
     }
   ]
 }

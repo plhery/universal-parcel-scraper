@@ -51,6 +51,8 @@ would read a hand-over to a courier as the delivery round. The app's review asks
 map by code (`statusMap`) and leaves 202 open but for those two rows, since a stored row
 does not say whose scan it is. The parcel's
 country, the United States or Canada, is the destination.
+UniUni's [status reference](https://help.ship.uniuni.com/en/api/shipment-status-reference) gives the codes
+of an order it does not hold yet, of a partner's counter and of each delivery round.
 Detection claims the `UUS`, `UUSC`, `4C…US` and `U9999` formats, and `UR` with
 seventeen digits, the tracking ID of UniUni's seller platform, which its tracker
 follows; a `URB` batch ID names no parcel. Cainiao follows the `UUSC` numbers of AliExpress

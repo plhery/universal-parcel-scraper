@@ -595,6 +595,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The destination post's centre for the region, the day before the delivery."
-    }
+    },
+    {"wording": "Return received at handling facility", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Landmark's facility for returns has the parcel, not its sender yet."},
+    {"wording": "Return Received", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "Landmark's facility for returns has the parcel, not its sender yet."},
+    {"wording": "Shipment information transmitted to carrier", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Shipment inventory allocated", "language": "en", "stage": "registered", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Crossing Border", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Crossing Received", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Item scanned for crossing", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
+    {"wording": "Item re-directed to new address", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"}
   ]
 }

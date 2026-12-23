@@ -13,7 +13,10 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  */
 const RULES: readonly (readonly [RegExp, Stage])[] = [
   // "Göndericisine Teslim Edildi": handed back to its sender, the end of every return.
-  [/\bgondericisine teslim edildi\b|\biade teslim edildi\b/, 'returned'],
+  // "İadeten Banka Şubesine Teslim": a bank's item given back to it.
+  [/\bgondericisine teslim edildi\b|\biade teslim edildi\b|\biadeten\b.*\bteslim\b/, 'returned'],
+  // "İade İptal Edildi": the return called off, so the item stays on its way to the recipient.
+  [/\biade iptal edildi\b/, 'in_transit'],
   // "İADE" and its reason, as "Tanınmıyor" or "Bekleme Süresi Bitti": on its way back to the sender.
   [/\biade\b/, 'exception'],
   // "TESLİM EDİLEMEDİ" and the reason, as "Adreste Yok"; abroad, the attempt the foreign post relays.
@@ -23,16 +26,37 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // The round's other results: nobody known by that name there, a wrong or incomplete address, the recipient moved away,
   // or the item refused.
   [/^(?:adreste taninmiyor|adres hatali\b.*|adresten ayrilmis\b.*|kabul edilmedi)$/, 'failed_attempt'],
+  // The other results PTT's own list files under "TESLİM EDİLEMEDİ": nobody in, a notice left, no way into the building,
+  // an unreadable address or name, no identity shown, the weather, or a tax notice not served in its first round.
+  [/^(?:adreste yok\/kapali|(?:2\.kez )?haber kagidi birakildi|(?:dagitim )?binaya girilemedi\b.*|ptt ye teslim (?:adreste yok|binaya girilemedi)\b.*|yerinde yok)$/, 'failed_attempt'],
+  [/^(?:adres okunmuyor|taninmiyor|isim\/soyad hatali|gecici olarak adresten ayrilmis|askerde|sorunlu alici\b.*|kimlik bilgisi alinamadi|hava sartlari\/.*)$/, 'failed_attempt'],
+  [/\bdagitimda teblig edilemedi\b/, 'failed_attempt'],
   // "Teslim İptal Edildi": the delivery recorded before it did not happen. "İptal Edildi": the acceptance cancelled.
   [/^(?:teslim )?iptal edildi$/, 'exception'],
+  // "PTT İşyerine Teslim (Edildi)", also at the recipient's request: handed to the PTT office, where the recipient collects
+  // it. PTT's own list does not count it as delivered.
+  [/^(?:alicinin talebi ile )?ptt isyerine teslim(?: edildi)?$/, 'ready_for_pickup'],
+  // An official notice left with the neighbourhood's headman, council or police, who keep it for the addressee.
+  [/\b(?:muhtara|azaya|zabita amiri\/memura) teslim\b/, 'ready_for_pickup'],
+  // "İhb-Kargomatiğe Bırakıldı": left in a locker, and "Kargomatikten Teslim Alındı", collected from it.
+  [/\bkargomatige birakildi$/, 'ready_for_pickup'],
+  [/^kargomatikten teslim alindi$/, 'delivered'],
   [/\bteslim edildi\b/, 'delivered'],
+  // Handed to the recipient, their family, their workplace or its mail clerk, at whichever of the item's addresses.
+  [/\badreste (?:kendisine|aile bireyine|is yeri yetkilisine) teslim$|\bmuhataba bizzat teslim$|\bayni konutta yakina teslim$/, 'delivered'],
+  [/\bisyerinde (?:amirine|daimi calisana) teslim$|^evrak memuruna teslim$/, 'delivered'],
   // "Banka Şubesine Teslim": a bank card handed to the bank's branch, as instructed. "Sözleşme Teslim (Banka)": the
   // contract its recipient signed, handed to the bank.
   [/^(?:banka subesine teslim|sozlesme teslim \(banka\))$/, 'delivered'],
   // Lost, after PTT opened an inquiry.
   [/^(?:kayip|arastirma baslatildi)$/, 'exception'],
-  // The office waits to be told what to do with an item it could not deliver.
-  [/^talimat bekleniyor$/, 'exception'],
+  [/^(?:kayip \(tasfiye\)|tasfiye edildi|gonderi akibeti (?:arastiriliyor|belirlenemedi\/kayip))$/, 'exception'],
+  // Damaged, seized, a problem item, refused entry by customs, or destroyed.
+  [/^(?:hasar|el koyma|problemli gonderi|gonderinin ithaline gumrukce izin verilmedi|imha|imha-.*)$/, 'exception'],
+  // The recipient died, nobody collected the item in time, or its sender asked for it back.
+  [/^(?:alicisi vefat etmis|suresinde aranilmadi|kargomatta bekleme suresi bitti|geri istendi|banka istegiyle geri cekildi|gonderici talebi ile geri alindi)$/, 'exception'],
+  // The office waits to be told what to do with an item it could not deliver, or holds it as its sender asked.
+  [/^(?:talimat (?:icin )?bekleniyor|gonderici talimati ile bekletiliyor)$/, 'exception'],
   // Out with the postman, or handed to them.
   [/\b(?:dagitimda|dagiticiya verildi)\b|\bsend item out for physical delivery \(inb\)$/, 'out_for_delivery'],
   // "(MEVKUF) Elde Kalmış Gönderi": the office holds an item nobody collected, which it can destroy ("… İmhası").
@@ -75,6 +99,10 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/^koy dagitimina tabi bekliyor$/, 'in_transit'],
   // "İliçi Diğer Adrese Sevk": sent on to another address in the province.
   [/^ilici diger adrese sevk$/, 'in_transit'],
+  // Sent on to another of the item's addresses or outside the province, put on the wrong route, or kept as the recipient asked.
+  [/^(?:(?:ildisi )?diger|ikinci|ucuncu|[23]\.) adrese sevk$|^(?:yanlis cihet|koy dagitimina tabi gonderi|alici talimati ile bekletiliyor)$/, 'in_transit'],
+  // Its bag dispatched, received or opened, and the item received or entered in a centre's register.
+  [/^(?:torbasi sevk edildi|(?:torbasinin|gonderinin) gelis kaydi yapildi|torbadan (?:alindi|cikarildi)|merkez kayit defterine eklendi)$/, 'in_transit'],
   // "PTT İşyerine Girdi Yurtdışına Sevk Edildi": sent abroad from the exchange office.
   [/\byurtdisina sevk edildi$/, 'in_transit'],
   // Abroad, the UPU's "Receive item from customer (Otb)": the sending post accepted the item.
@@ -127,7 +155,7 @@ export function pttStage(wording: string): ClassifiedWording | null {
 // "Talimat Verildi (Bekleme Süresini Değiştirme)": an instruction given for the item, such as a
 // new holding period at the office that keeps it, then "Talimat Etiketi Üretildi (…)", the label
 // printed for it. They move nothing, so the office's store exit after them keeps the stage the item had too.
-const INSTRUCTION = /^talimat (?:verildi|etiketi uretildi)\b/;
+const INSTRUCTION = /^talimat (?:verildi|etiketi uretildi|yerine getirildi|iptal edildi)\b/;
 const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holding period at the office that keeps it: the item does not move, so it keeps the stage of the scan before it.';
 // "Depodan Gönderi Çıkartıldı": the office taking the item out of its store, at the same minute as its wait at
 // the office ("PTT İşyerinde Bekliyor"). The item stays at the office.
@@ -137,7 +165,7 @@ const OUT_OF_STORE_NOTE = 'The office taking the item out of its store, beside i
 // delivery. Money, not a movement.
 const COLLECTED_PAID = /^teslim edilen gonderi ucreti yatirildi\.?$/;
 // A bank card's contract: its label printed at the start, and its check after the recipient signed it.
-const CONTRACT = /^sozlesme (?:etiketi yazdirildi|kontrol edildi)$/;
+const CONTRACT = /^sozlesme (?:etiketi yazdirildi|kontrol edildi|kontrol iptal edildi|imza surecinde|tamamlandi)$/;
 const CONTRACT_NOTE = "A bank card's contract printed or checked: paperwork, so the item keeps the stage of the scan before it.";
 // "Mutemetin Gelmesi Bekleniyor": the office waits for the person who collects an institution's mail, between two rounds.
 const COLLECTOR = /^mutemetin gelmesi bekleniyor$/;
@@ -147,14 +175,27 @@ const OFF_LIST = /^ptb['’]?den cikarildi$/;
 const OFF_LIST_NOTE = 'Taken off a dispatch list at the counter: not a movement.';
 const COLLECTED_PAID_NOTE = 'The amount collected on delivery paid in to the sender, after the delivery: not a movement, so the item keeps the stage of the scan before it.';
 
+// The recipient told by phone, text message or e-mail that the item waits, or not reached that way.
+const TOLD = /^(?:telefon(?:la)?|sms|e-posta)\b.*\b(?:haber|mesaj|gonderilemedi)\b/;
+const TOLD_NOTE = 'A message to the recipient, sent or not: the item does not move, so it keeps the stage of the scan before it.';
+// The item's data or the price asked for it changed, or the signed receipt going back to the sender.
+const RECORD = /^(?:guncelleme yapildi|posta ceki guncellendi|odeme (?:bedeli|sart turu) guncellendi|pal ebay ucret odemesi yapildi|(?:alma haber karti|mazbata) teslimi?)$/;
+const RECORD_NOTE = "The item's data or payment changed, or its signed receipt given back: the item keeps the stage of the scan before it.";
+
 const NOTES: readonly (readonly [RegExp, string])[] = [
   [INSTRUCTION, INSTRUCTION_NOTE], [OUT_OF_STORE, OUT_OF_STORE_NOTE], [COLLECTED_PAID, COLLECTED_PAID_NOTE],
   [CONTRACT, CONTRACT_NOTE], [COLLECTOR, COLLECTOR_NOTE], [OFF_LIST, OFF_LIST_NOTE],
+  [TOLD, TOLD_NOTE], [RECORD, RECORD_NOTE],
 ];
 
 /** Whether PTT's wording starts the return of an item to its sender. */
 export function pttReturnStarts(wording: string): boolean {
-  return /\biade\b|\bgondericisine teslim edildi\b/.test(foldPttWording(wording));
+  return /\biade(?:ten)?\b(?! iptal edildi)|\bgondericisine teslim edildi\b/.test(foldPttWording(wording));
+}
+
+/** Whether PTT's wording calls a return off. */
+export function pttReturnCalledOff(wording: string): boolean {
+  return /\biade iptal edildi\b/.test(foldPttWording(wording));
 }
 
 /** The scans carry wording only. */

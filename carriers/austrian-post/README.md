@@ -57,6 +57,12 @@ to the recipient ("an Empfänger∗in übergeben"), to a colleague at the delive
 ("an Kolleg∗in an Lieferadresse zugestellt") or at the address itself ("an Lieferadresse zugestellt"),
 and of the parcel handed over at a logistics centre ("dem Empfänger übergeben/zum weiteren Transport
 an den Empfänger übergeben").
+Austrian Post publishes the [list of its events and reasons](https://secure.post.at/downloads/EventReasonList.xlsx?modal=0)
+([parcel software page](https://www.post.at/en/g/c/parcel-shipping-software-for-business-clients)). It settles what a
+reason means where the page's words are vaguer, as a failed round worded "Sendung in Zustellung", and which scans are
+a problem, a customs request or a return; a wording seen on parcels keeps the reading their histories gave it. A return
+stays a problem until the parcel is delivered again: post.at's
+[help](https://www.post.at/en/p/c/helpful-information-item-status) says that such a delivery is the sender's.
 A `BEI` scan is processing in a logistics centre, except the parcel's first
 scan "Zum Transport erhalten", which the summary reads as accepted (`AN`).
 A parcel sent abroad goes from the export hub's consolidation to a logistics

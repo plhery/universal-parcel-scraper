@@ -112,10 +112,12 @@
     },
     {
       "code": "125",
-      "stage": "out_for_delivery",
-      "confirmedBy": "bundle",
-      "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "wording": "快递员派件至丰巢",
+      "stage": "ready_for_pickup",
+      "language": "zh",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The courier put the parcel in a Hive Box locker for its recipient."
     },
     {
       "code": "125",
@@ -750,6 +752,688 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "picked_up"
+    },
+    {
+      "code": "131",
+      "wording": "快递员从丰巢收件失败",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The courier could not collect the sender's parcel from the locker."
+    },
+    {
+      "code": "647",
+      "wording": "寄方准备快件中",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "46",
+      "wording": "二程接驳收件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "51",
+      "wording": "一票多件的子件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "127",
+      "wording": "寄件客户将快件放至丰巢",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The sender left the parcel in a locker for SF."
+    },
+    {
+      "code": "129",
+      "wording": "快递员从丰巢收件成功",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "138",
+      "wording": "用户自助寄件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "188",
+      "wording": "KC揽收",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "214",
+      "wording": "星管家收件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "607",
+      "wording": "代理收件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "633",
+      "wording": "港澳台二程接驳收件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "651",
+      "wording": "SLC已揽件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "655",
+      "wording": "合作点收件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "700",
+      "wording": "拍照收件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "701",
+      "wording": "一票多件拍照收件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "850",
+      "wording": "集收",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "851",
+      "wording": "集收",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "951",
+      "wording": "一票多件的子件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "43",
+      "wording": "收件入仓",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "64",
+      "wording": "晨配转出",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "65",
+      "wording": "晨配转入",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "66",
+      "wording": "中转批量滞留",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A backlog between two centres."
+    },
+    {
+      "code": "75",
+      "wording": "混建包复核",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "84",
+      "wording": "重量复核",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "86",
+      "wording": "晨配装车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "87",
+      "wording": "晨配卸车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "96",
+      "wording": "整车发货",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "136",
+      "wording": "落地配装车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "137",
+      "wording": "落地配卸车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "147",
+      "wording": "整车在途",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "186",
+      "wording": "KC装车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "187",
+      "wording": "KC卸车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "189",
+      "wording": "KC快件交接",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "190",
+      "wording": "无人车发车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "211",
+      "wording": "星管家派件交接",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "304",
+      "wording": "离开经停点",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "405",
+      "wording": "船舶离港",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "406",
+      "wording": "船舶到港",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "407",
+      "wording": "接驳点收件出仓",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "571",
+      "wording": "铁路到车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "606",
+      "wording": "清关完成",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "613",
+      "wording": "海关放行待补税",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Customs released it; the tax is still to pay."
+    },
+    {
+      "code": "627",
+      "wording": "寄转第三方快递",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "643",
+      "wording": "门市/顺丰站快件转移",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "656",
+      "wording": "合作点交接给顺丰",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "830",
+      "wording": "出库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "831",
+      "wording": "入库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "843",
+      "wording": "集收入库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "844",
+      "wording": "配送出库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "845",
+      "wording": "快件交接",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "847",
+      "wording": "二程接驳",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "900",
+      "wording": "订舱路由",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "921",
+      "wording": "晨配在途",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "924",
+      "wording": "第三方路由",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "930",
+      "wording": "外配装车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "931",
+      "wording": "外配卸车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "932",
+      "wording": "外配交接",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "933",
+      "wording": "外配出仓",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Left an outside courier's warehouse."
+    },
+    {
+      "code": "3036",
+      "wording": "快件在XXX ,准备送往下一站",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "17",
+      "wording": "海关待查",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "604",
+      "wording": "CFS清关",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "614",
+      "wording": "清关时效延长",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "619",
+      "wording": "检疫查验",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "620",
+      "wording": "检疫待查",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "621",
+      "wording": "检疫扣件",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "623",
+      "wording": "海关数据放行",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The data of the declaration, not yet the parcel."
+    },
+    {
+      "code": "212",
+      "wording": "星管家派送",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "880",
+      "wording": "上门派件",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The courier comes to the door; the list does not say the parcel was handed over."
+    },
+    {
+      "code": "130",
+      "wording": "快件到达顺丰店/站",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The SF store has the parcel for its recipient, after 123."
+    },
+    {
+      "code": "632",
+      "wording": "储物柜交接",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Left in a storage locker."
+    },
+    {
+      "code": "642",
+      "wording": "门市/顺丰站快件上架",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "On the shelves of an SF store."
+    },
+    {
+      "code": "126",
+      "wording": "快递员取消派件将快件取出丰巢",
+      "language": "zh",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The courier took the parcel back out of the locker."
+    },
+    {
+      "code": "833",
+      "wording": "滞留件入仓",
+      "language": "zh",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Back in SF's warehouse after a delivery that failed."
+    },
+    {
+      "code": "215",
+      "wording": "星管家退件给客户",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Handed back to a customer: the list does not say it is the sender."
+    },
+    {
+      "code": "611",
+      "wording": "理货异常",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "631",
+      "wording": "新单退回",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "On its way back under a new number."
+    },
+    {
+      "code": "648",
+      "wording": "快件已退回/转寄,新单号为: XXX",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Sent back or on under a new number, so this number ends here."
+    },
+    {
+      "code": "660",
+      "wording": "合作点退件给客户",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A partner's counter gives it back to a customer: the list does not say it is the sender."
+    },
+    {
+      "code": "934",
+      "wording": "外配异常",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "128",
+      "wording": "客户从丰巢取件成功",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The recipient took the parcel out of the locker."
+    },
+    {
+      "code": "935",
+      "wording": "外配签收",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Signed for at an outside courier's delivery."
+    },
+    {
+      "code": "135",
+      "wording": "信息记录",
+      "language": "zh",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A record without a step of the parcel."
+    },
+    {
+      "code": "140",
+      "wording": "国际件特殊通知",
+      "language": "zh",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A special announcement, without a step of the parcel."
     }
   ]
 }

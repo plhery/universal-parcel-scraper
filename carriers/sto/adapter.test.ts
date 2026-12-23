@@ -164,13 +164,23 @@ describe('STO trace parser', () => {
 
   it('keeps an unknown scan type unmapped with its own label', () => {
     const value = fixture();
-    value.data.unshift({ ...value.data[0], scanType: '问题件', opTime: '2026-01-04 10:00:00' });
+    value.data.unshift({ ...value.data[0], scanType: '快件取出', opTime: '2026-01-04 10:00:00' });
     const result = parseSto(value, NUMBER);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: '问题件', last_update: '2026-01-04T10:00:00+08:00' });
+    expect(result).toMatchObject({ status: 'unknown', last_status_text: '快件取出', last_update: '2026-01-04T10:00:00+08:00' });
     expect(result.current_stage).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
-    expect(result.events?.[0]).toMatchObject({ provider_code: '问题件', description: '问题件' });
+    expect(result.events?.[0]).toMatchObject({ provider_code: '快件取出', description: '快件取出' });
     expect(result.events?.[0]!.stage).toBeUndefined();
+  });
+
+  it('reads the scan types STO documents for problems, lockers and collection points', () => {
+    const value = fixture();
+    for (const [scanType, stage] of [['问题件', 'exception'], ['派件入柜', 'ready_for_pickup'], ['第三方代收', 'ready_for_pickup']] as const) {
+      value.data[0] = { ...value.data[0], scanType };
+      const result = parseSto(value, NUMBER);
+      expect(result.current_stage, scanType).toBe(stage);
+      expect(result.delivered_at, scanType).toBeUndefined();
+    }
   });
 
   it('puts delivery-side scans after a return scan on the way back to the sender', () => {

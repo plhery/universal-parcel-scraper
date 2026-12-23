@@ -115,6 +115,11 @@ describe('J&T Cargo parser', () => {
       const value = payload(); scans(value)[0]![field] = bad;
       expect(() => parseJntCargo(value, MASTER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
+    // J&T's published scan codes for a problem and for a return, whatever label the feed gives them.
+    for (const code of [110, 172]) {
+      const held = payload(); Object.assign(scans(held)[0]!, { code, status: 'dalam proses delivery' });
+      expect(parseJntCargo(held, MASTER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    }
     const value = payload(); Object.assign(scans(value)[0]!, { code: 999, status: 'Unclassified operation' });
     const result = parseJntCargo(value, MASTER);
     expect(result.status).toBe('unknown');

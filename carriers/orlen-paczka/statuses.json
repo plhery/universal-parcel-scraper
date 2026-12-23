@@ -160,6 +160,245 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "arrived_sorting_center"
+    },
+    {
+      "code": "110",
+      "wording": "in transport to central sorting department from dispatch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "193",
+      "wording": "redirect to APM",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "195",
+      "wording": "redirect to pickup point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "201",
+      "wording": "Advised cancelled",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "230",
+      "wording": "between dispatch point and regional sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "241",
+      "wording": "in transport after storage",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "400",
+      "wording": "in central sorting department",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "450",
+      "wording": "departure from central sorting centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "660",
+      "wording": "in transit by courier to the collection point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "665",
+      "wording": "transferred for placement in PUDO",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "677",
+      "wording": "unsuccessful delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "679",
+      "wording": "not handed over to the courier",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "681",
+      "wording": "for storage",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "691",
+      "wording": "storage at the pickup point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "695",
+      "wording": "in the pickup point, SMS sent",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "696",
+      "wording": "storage at the pickup point – SMS sent",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "700",
+      "wording": "incorect regional sorting department",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "708",
+      "wording": "storage at the pickup point – not collected",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "709",
+      "wording": "return - not collected in time",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The parcel goes back to its sender's point."
+    },
+    {
+      "code": "729",
+      "wording": "return to regional sorting centre – incorrect drop point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "739",
+      "wording": "not handed over to the pickup point",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "749",
+      "wording": "claim",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "A claim about the parcel, not a scan of it."
+    },
+    {
+      "code": "790",
+      "wording": "return of parcel to dispatch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Back at the depot; the failed round has its own code."
+    },
+    {
+      "code": "800",
+      "wording": "return to sorting department",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "888",
+      "wording": "the package has been archived",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The parcel archived in the system."
+    },
+    {
+      "code": "900",
+      "wording": "return to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "On its way back: the sender's own collection follows."
+    },
+    {
+      "code": "999",
+      "wording": "destroyed or lost",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1100",
+      "wording": "collected by customer with signature",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Given only to a parcel sent back to the point it came from (attribute POWROT)."
+    },
+    {
+      "code": "1220",
+      "wording": "return to the sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Given only to a parcel sent back to the sending warehouse (attribute 2_POWROT)."
     }
   ]
 }

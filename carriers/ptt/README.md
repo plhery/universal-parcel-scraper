@@ -44,8 +44,12 @@ it only about parcels in Turkey.
 
 Each scan carries PTT's Turkish wording and no code, the status in capitals with a reason or a
 relayed foreign event around it. The adapter maps the wording with Turkish letters folded to
-Latin ones; wording the map does not know goes to the shared wording rules. A delivery names
-after a slash who signed for the item, masked. The scan keeps that name and the map reads the
+Latin ones; wording the map does not know goes to the shared wording rules. PTT's list of
+statuses, each under its group
+([copy](https://github.com/ahmeti/ptt-kargo-api/blob/HEAD/03_PTT_Durum_Kodlari.md)), settles that
+an item handed to a PTT office, "PTT İşyerine Teslim Edildi", is not delivered: the recipient
+collects it there. An official notice left with the neighbourhood's headman waits there too.
+A delivery names after a slash who signed for the item, masked. The scan keeps that name and the map reads the
 wording before it. The reply's masked recipient name is read, and so is the masked name of who
 took a delivered item. Its masked sender name, postage and offices of acceptance and delivery
 are not. An instruction given for the item, "Talimat Verildi" such as a new holding period at

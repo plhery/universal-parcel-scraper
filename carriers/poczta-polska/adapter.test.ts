@@ -226,6 +226,21 @@ describe('Poczta Polska identity-bound scans', () => {
     scan('P_KWD', 'Ready for pick-up at the Post Office', 'ODB', '2026-01-05T16:00:00'),
   ];
 
+  it("reads the codes of Poczta Polska's events list, whose English names can mislead", () => {
+    const after = (code: string, name: string, state: string) => {
+      const value = payload();
+      value.mailInfo.events = [scan('P_WZL', 'In transit', 'TR', '2026-01-08T09:00:00'), scan(code, name, state, '2026-01-09T09:00:00')];
+      return parsePocztaPolska(value, NUMBER).current_stage;
+    };
+    // Booked at the office to wait for the round, not for its recipient, and at a point before it can be collected there.
+    expect(after('P_DKAOD', 'Added to postal notice book - Item can be collected', 'DOR')).toBe('in_transit');
+    expect(after('P_DDP', 'Item arrival at collection point for pickup (by recipient)', 'DOR')).toBe('in_transit');
+    // Taken back from a point, though in the customs state.
+    expect(after('P_ZZP', 'Returned to sender', 'OCP')).toBe('exception');
+    // A call nobody answered is no attempt at the door.
+    expect(after('P_PKN', 'Unsuccessful contact attempt with addressee before delivery', 'DOR')).toBe('in_transit');
+  });
+
   it('waits at the office after a missed delivery and names the office that holds the item', () => {
     const value = payload(); value.mailInfo.events = unclaimed();
     const result = normalizeCarrierResult(parsePocztaPolska(value, NUMBER));

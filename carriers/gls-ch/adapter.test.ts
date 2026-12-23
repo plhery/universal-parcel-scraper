@@ -548,6 +548,33 @@ describe('GLS Switzerland response normalization', () => {
     expect(read.events?.map((event) => event.stage)).toEqual(['exception', 'registered', 'registered']);
   });
 
+  it("reads the sentences of GLS's published list that no parcel has shown", () => {
+    for (const [wording, stage] of [
+      // A locker by its other names, and a post office, keep the parcel for its recipient.
+      ['The parcel has been delivered to the GLS parcel station.', 'ready_for_pickup'],
+      ['The parcel has been delivered to the parcel box.', 'ready_for_pickup'],
+      ['The parcel has been delivered at a post office.', 'ready_for_pickup'],
+      ['The parcel has been delivered to a post office box.', 'delivered'],
+      ['The parcel is stored in the final parcel center to be picked up by the consignee.', 'ready_for_pickup'],
+      ['The parcel has been forwarded to a GLS partner for delivery.', 'in_transit'],
+      // Kept before a round, or after one.
+      ['The parcel is stored in the parcel center. It cannot be delivered due to missing documents.', 'exception'],
+      ['The parcel is stored in the parcel center. It cannot be delivered as the authorised consignee was absent.', 'failed_attempt'],
+      ['The parcel is stored in the final parcel center as it was too big to be placed in the parcel box.', 'failed_attempt'],
+      // A collection GLS never made.
+      ['The pickup request has been cancelled upon shipper´s request.', 'exception'],
+      ['The parcel could not be picked up as the customer was absent.', 'exception'],
+      ['The parcel was disposed upon custom´s request.', 'exception'],
+    ] as const) expect(statusMap.stage(null, wording), wording).toBe(stage);
+    // Paperwork keeps the stage of the scan before it.
+    const result = parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: {}, history: [
+      { date: '2026-06-19', time: '12:00:00', evtDscr: 'A claim has been opened for this parcel.' },
+      { date: '2026-06-19', time: '09:14:16', evtDscr: 'The changed delivery option has been saved in the GLS system and will be implemented as requested.' },
+      { date: '2026-06-19', time: '06:14:16', evtDscr: 'The parcel is expected to be delivered during the day.' },
+    ] }, OFFICIAL_TEST_PARCEL_NUMBER);
+    expect(result.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'out_for_delivery']);
+  });
+
   it('carries a flagged return back to its sender in its scans too', () => {
     const read = (history: JsonObject[], bar: JsonObject = { statusInfo: 'DELIVERED', retourFlag: true }) => parseGLSSwitzerlandTrackingResponse(
       { tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: bar, history }, OFFICIAL_TEST_PARCEL_NUMBER);

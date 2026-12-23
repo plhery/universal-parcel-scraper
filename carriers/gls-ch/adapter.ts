@@ -16,7 +16,7 @@ import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../co
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from './language.js';
 import {
-  ADDRESS_HOLD, ATTEMPT_MAIL, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, SENT_BACK, STORED, statusCode, VEHICLE_NOTE,
+  classifyDescription, GLS_STATUSES, HELD, noticeNote, PARCELSHOP_SCAN, SENT_BACK, STORED, statusCode,
 } from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
@@ -480,17 +480,16 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
   let held = false;
   for (const entry of [...parsed].reverse()) {
     const description = entry.coded ? '' : entry.event.description ?? '';
-    if (ADDRESS_HOLD.test(description)) held = true;
+    if (HELD.test(description)) held = true;
     else if (held && STORED.test(description)) Object.assign(entry, { status: 'exception', event: { ...entry.event, stage: 'exception' } });
     else if (entry.status !== 'unknown') held = false;
   }
   // The note on the vehicle that made a drop keeps the stage of the scan before it: the drop has its own row, the
-  // ParcelShop's included, which a delivery the shared rules read in the note would put a step ahead. So does the
-  // email about an attempt, beside the attempt's own row.
+  // ParcelShop's included, which a delivery the shared rules read in the note would put a step ahead. So do the
+  // email about an attempt, beside the attempt's own row, and GLS's paperwork.
   let before: ParsedEvent | undefined;
   for (const entry of [...parsed].reverse()) {
-    const description = (entry.event.description ?? '').trim();
-    if (VEHICLE_NOTE.test(description) || ATTEMPT_MAIL.test(description)) {
+    if (noticeNote(entry.event.description ?? '')) {
       Object.assign(entry, { status: before?.status ?? 'unknown',
         event: { ...entry.event, stage: before?.event.stage ?? 'registered', stage_source: 'none' } });
     }

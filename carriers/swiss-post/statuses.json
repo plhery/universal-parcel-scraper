@@ -865,6 +865,207 @@
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12",
       "note": "Left without a stage: the event keeps its translated wording and its raw code, and the sync classifies and records it for review."
+    },
+    {
+      "code": "1500",
+      "wording": "Handling of damaged item",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1502",
+      "wording": "Address clarification",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1900",
+      "wording": "Handling of damaged item",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "3100",
+      "wording": "Unsuccessful collection attempt",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The collection from the sender, not the delivery."
+    },
+    {
+      "code": "3500",
+      "wording": "Forwarding order initiated",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "5100",
+      "wording": "Retained",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "5102",
+      "wording": "Retained",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "5200",
+      "wording": "Delay in the delivery process",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "5400",
+      "wording": "given to the military Post",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9105",
+      "wording": "Inquiry triggered",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9106",
+      "wording": "Inquiry complete - Consignment delivered",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "The delivery has its own scan."
+    },
+    {
+      "code": "9107",
+      "wording": "Inquiry complete - Consignment not delivered",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9108",
+      "wording": "Inquiry without result",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9115",
+      "wording": "Customer response received",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9116",
+      "wording": "Enquiry order received",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9201",
+      "wording": "Order triggered by recipient: Forward",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9202",
+      "wording": "Order triggered by recipient: Second attempted delivery",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "An order for another round, not a round that failed."
+    },
+    {
+      "code": "9203",
+      "wording": "Order triggered by recipient: Single authorisation",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9204",
+      "wording": "Order triggered by recipient: Deadline extended",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9205",
+      "wording": "Order triggered by recipient: Depositing at your home",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9208",
+      "wording": "Order triggered by recipient: Delivery to upper floor",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9209",
+      "wording": "Order triggered by recipient: Delivery to neighbour of your choice",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9220",
+      "wording": "Order triggered by recipient: Authorization for delivery",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9221",
+      "wording": "Order triggered by recipient: Desired day / Time window",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9222",
+      "wording": "Order triggered by recipient: Standard delivery",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9225",
+      "wording": "Order triggered by recipient: No depositing",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "9250",
+      "wording": "Import costs paid",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
     }
   ]
 }

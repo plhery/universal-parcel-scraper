@@ -122,7 +122,7 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   // sorting scan is a stray one. A post abroad can log an attempted delivery in the minute of the delivery itself.
   const delivery = kept.findIndex((event) => event.stage === 'delivered');
   const strayAfter = delivery > 0 && kept.slice(0, delivery).every((event) => !event.stage || event.stage === 'in_transit'
-    || (event.stage === 'failed_attempt' && Date.parse(event.time!) === Date.parse(kept[delivery]!.time!)));
+    || (/^(?:12|42)\./.test(event.provider_code ?? '') && Date.parse(event.time!) === Date.parse(kept[delivery]!.time!)));
   const decider = strayAfter ? kept[delivery]! : kept.find((event) => event.stage && event.stage_source !== 'none') ?? newest;
   const recipient = clean(item.recipient, 160);
   const destination = typeof item.destinationCountryName === 'string'

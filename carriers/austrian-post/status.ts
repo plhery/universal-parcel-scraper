@@ -1,5 +1,7 @@
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import type { Stage } from '../../generated/catalog.js';
+import { listedReason, listedWording, NOTICES, startsReturn } from './reasons.js';
 
 // The public website's SendungenApiSchemasExtension distinguishes the summary
 // vocabulary from scan codes: a delivered scan can still carry status IZ.
@@ -9,7 +11,8 @@ const SUMMARY: Record<string, ClassifiedStatus> = {
   IV: { status: 'in_transit', stage: 'in_transit' },
   IZ: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   EB: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
-  RE: { status: 'exception', stage: 'returned' },
+  // The return to the sender under way: post.at's help words an item that reached its sender as delivered (ZU).
+  RE: { status: 'exception', stage: 'exception' },
   ZU: { status: 'delivered', stage: 'delivered' },
 };
 
@@ -102,7 +105,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'zollprozess ist abgeschlossen. in folge wird die sendung zugestellt': SUMMARY.IV,
 };
 // A sentence's closing full stop does not change it.
-const byWording = (text: string) => WORDINGS[text.trim().replace(/\.$/, '').split(/\s+/).join(' ').toLowerCase()];
+const sentence = (text: string) => text.trim().replace(/\.$/, '').split(/\s+/).join(' ').toLowerCase();
+const byWording = (text: string) => WORDINGS[sentence(text)];
 // Customs scans of an item from abroad: the declaration or the customs process under way (CUS), the item
 // stored while an obstacle to the declaration stands (LAG), a delay in customs
 // with its reason after "Grund:" (CUD), and the recipient's reply to the
@@ -111,23 +115,31 @@ const byWording = (text: string) => WORDINGS[text.trim().replace(/\.$/, '').spli
 const CUSTOMS = /^(?:sendung im zollanmeldungsprozess\. weitere info folgt\.|sendung ist im zollprozess\. weitere info folgt\.|lagereingang - zollanmeldungshindernis|sendung ist im zollprozess verzögert\. grund: .+|zollanmeldungshindernis - rückmeldung vom empfänger eingelangt)$/iu;
 const customsScan = (text: string) => CUSTOMS.test(text.trim().split(/\s+/).join(' '));
 const HELD_IN_CUSTOMS: ClassifiedStatus = { status: 'in_transit', stage: 'customs' };
-// A return under way, also the notice that the parcel could not be delivered and goes back to its sender ("Sendung geht
-// zurück an Versender∗in"), which the parcel's own status files under return.
-const RETURNING = /\b(?:rücksendung|zurückgesandt|return to sender|geht zurück an)\b/i;
 const OUT_FOR_DELIVERY = /\b(?:in zustellung|out for delivery)\b/i;
 
+const BY_STAGE: Partial<Record<Stage, ClassifiedStatus>> = {
+  registered: SUMMARY.AV, accepted: SUMMARY.AN, in_transit: SUMMARY.IV, customs: HELD_IN_CUSTOMS, ready_for_pickup: SUMMARY.EB,
+  failed_attempt: { status: 'exception', stage: 'failed_attempt' }, exception: { status: 'exception', stage: 'exception' }, delivered: SUMMARY.ZU,
+};
+
 export function austrianPostEventStatus(code: string, reason: string, text: string): ClassifiedStatus | undefined {
-  if (['BH', 'BN', 'HB', 'NZ', '2055', '2065'].includes(reason)) return { status: 'exception', stage: 'failed_attempt' };
-  if (reason === 'ZA' || reason === 'ZPB' || reason === 'ZAW' || DELIVERED.test(text) || byWording(text)?.stage === 'delivered') return SUMMARY.ZU;
+  const reasoned = listedReason(reason);
+  if (reasoned === 'failed_attempt') return BY_STAGE.failed_attempt;
+  if (reasoned === 'delivered' || DELIVERED.test(text) || byWording(text)?.stage === 'delivered') return SUMMARY.ZU;
   if (['EAW', 'HO', 'UPB', '2034'].includes(reason)) return SUMMARY.EB;
-  if (RETURNING.test(text)) return SUMMARY.RE;
+  if (startsReturn(code, reason, sentence(text))) return SUMMARY.RE;
+  if (NOTICES.has(sentence(text))) return undefined;
+  // The reason says what the list's own words leave out; wordings seen on parcels come first.
+  const stage = reasoned ?? listedWording(sentence(text));
+  const told = byWording(text) ?? (stage && BY_STAGE[stage]);
+  if (told && ['exception', 'customs', 'ready_for_pickup', 'failed_attempt', 'delivered'].includes(told.stage)) return told;
   if (code === 'AZT' || OUT_FOR_DELIVERY.test(text)) return SUMMARY.IZ;
   // IMP is the arrival in the destination country, which the page files under distribution.
-  if (byWording(text)?.stage === 'accepted') return SUMMARY.AN;
+  if (told?.stage === 'accepted') return SUMMARY.AN;
   if (code === 'BEI' || code === 'PUG' || code === 'IMP' || transitScan(code, text)) return SUMMARY.IV;
   if (customsScan(text)) return HELD_IN_CUSTOMS;
   // Unmapped scan codes retain their wording for the host's classifier.
-  return byWording(text) ?? SUMMARY[code];
+  return told ?? SUMMARY[code];
 }
 
 /**
@@ -159,10 +171,13 @@ const PLACEHOLDER_NOTE = "The read's placeholder for a scan without wording: the
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (DELIVERED.test(wording)) return 'delivered';
-    if (code === 'IMP' && !RETURNING.test(wording) && !OUT_FOR_DELIVERY.test(wording)) return 'in_transit';
+    if (startsReturn(code, '', sentence(wording))) return 'exception';
+    const told = byWording(wording)?.stage ?? listedWording(sentence(wording));
+    if (told === 'exception') return told;
+    if (code === 'IMP' && !OUT_FOR_DELIVERY.test(wording)) return 'in_transit';
     if (code && transitScan(code, wording)) return 'in_transit';
     if (customsScan(wording)) return 'customs';
-    return byWording(wording)?.stage;
+    return told;
   },
   gaps: [{
     // post.at's own label for ANI with reason PSP, which the read words "unknown".
@@ -170,5 +185,7 @@ export const statusMap: CarrierStatusMap = {
     note: 'A parcel station abroad taking the parcel in (reason PSP), filed under acceptance after the round: it does not say '
       + 'whether the parcel waits there or goes on, so the parcel keeps the stage the scans before it give.',
   }],
-  gapNote: (_code, wording) => (wording === PLACEHOLDER ? PLACEHOLDER_NOTE : undefined),
+  gapNote: (_code, wording) => (wording === PLACEHOLDER ? PLACEHOLDER_NOTE : NOTICES.get(sentence(wording))),
+  returnTrip: "Once Austrian Post starts a return, its later scans take the parcel back, and it words the sender's delivery like any other.",
+  startsReturn: (code, wording) => startsReturn(code, '', sentence(wording)),
 };

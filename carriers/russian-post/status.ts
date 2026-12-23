@@ -9,7 +9,45 @@ export const russianPostCity = (city: string): string => (/\p{L}/u.test(city) ? 
 /** A location stored with such a city, read again without it: "63, Russia" is "Russia". */
 export const russianPostPlace = (location: string): string => location.replace(/^[^\p{L},]*\d[^\p{L},]*,\s*(?=\S)/u, '');
 
+/**
+ * Operations the page has not shown yet, by the same operation list. Forwarding (type 4), other than to storage, moves the
+ * item on; type 5 is a non-delivery, 6 the wait for collection, 7, 15, 16, 17, 18 and 23 the end of an item nobody
+ * claimed or that was lost, 14 customs, 22 a missed delivery to the letter box and 31 the carrier's legs.
+ */
+const LISTED: readonly (readonly [Stage, string])[] = [
+  ['registered', '27.0 37.0'],
+  ['in_transit', '4.1 4.2 4.4 4.7 4.8 4.9 4.10 4.12 4.13 4.14 4.15 4.16 4.17 4.18 4.19 5.3'],
+  ['in_transit', '8.11 8.12 8.22 8.32 8.44 8.49 8.55 8.64 8.70 8.71 8.72 8.73 8.76 8.77 29.0'],
+  ['in_transit', '31.1 31.5 31.6 31.7 31.23 31.31 31.40 31.41 31.42 31.43 31.48 31.57 31.59 31.74 32.0 61.0'],
+  // Released, some with their payment due at the hand-over.
+  ['in_transit', '14.5 14.6 14.13 14.16 14.26'],
+  ['customs', '8.51 14.3 14.7 14.8 14.10 14.11 14.12 14.15 14.18 14.19 14.21 14.24 19.0 40.1 40.2'],
+  // With the courier, for a locker or a pickup point too.
+  ['out_for_delivery', '8.68 8.69'],
+  // At a parcel locker, a pickup centre or the office, the notices of the term's last days included.
+  ['ready_for_pickup', '6.1 6.2 6.3 6.4 6.5 8.9 8.10 8.14 8.23 8.27 8.28 8.33 8.35 8.42 8.43 8.56 8.57 8.58 8.59 8.60 8.74'],
+  // Nor could the courier leave it in a locker (type 50) or at a pickup point (51).
+  ['failed_attempt', '22.1 22.2 22.3 22.4 22.6 22.7 22.8 22.9 50.1 50.2 50.3 50.4 50.5 50.6 50.7 50.8 51.1 51.2 51.3 51.4'],
+  // An address in doubt, a term that ended, an item missing, examined or stopped, or a hand-over refused.
+  ['exception', '4.6 4.11 5.1 5.2 5.8 7.1 7.2 7.3 7.4 8.21 8.29 8.40 8.41 8.47 8.53 8.65 14.4 14.9 14.14 14.17 14.20 14.22 14.23 14.25'],
+  ['exception', '15.0 16.0 17.0 18.0 22.5 23.0 38.4 38.13 46.0'],
+  ['returned', '2.16 2.20 2.22 2.24 2.28 2.29 2.30 2.31'],
+];
+
+/**
+ * The attributes of a missed delivery (type 12) and of the second one (42), by stage: a round that found nobody or no
+ * such address; one put off as the addressee asked, or missent; one that ends in a refusal, a loss, damage, a payment or
+ * papers missing, or the term over.
+ */
+const MISSED: readonly (readonly [Stage, string])[] = [
+  ['failed_attempt', '1 3 4 5 7 8 9 10 11 16 17 18 21 22 27 30'],
+  ['in_transit', '2 25 29'],
+  ['exception', '6 12 13 14 15 19 20 23 24 26 28'],
+];
+
 const CODES: ReadonlyMap<string, Stage> = new Map([
+  ...LISTED.flatMap(([stage, codes]) => codes.split(' ').map(code => [code, stage] as const)),
+  ...MISSED.flatMap(([stage, attributes]) => attributes.split(' ').flatMap(attribute => [[`12.${attribute}`, stage], [`42.${attribute}`, stage]] as const)),
   ['28.0', 'registered'],
   ['8.0', 'in_transit'], ['8.1', 'in_transit'], ['8.2', 'ready_for_pickup'], ['8.3', 'in_transit'],
   ['8.4', 'in_transit'], ['8.18', 'out_for_delivery'], ['8.20', 'in_transit'], ['4.5', 'exception'],
@@ -31,18 +69,17 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // The carrier's legs abroad after the release from Russia: on the way (31.14 and 31.24, "Transportation") and the
   // arrival in the destination country (31.21), before the hand-over to its post.
   ['31.14', 'in_transit'], ['31.21', 'in_transit'], ['31.24', 'in_transit'],
-  // An attempt the addressee wasn't there for ("Нет адресата"); other attributes of type 12 range from a delay the
-  // addressee asked for to a loss, so only this one is listed.
-  ['12.10', 'failed_attempt'],
   // Hybrid mail, a letter sent in digital form and printed at a hybrid mail centre (ЦГП): forwarded to the centre
   // (8.17), received there (8.30) and leaving it (8.31).
   ['8.17', 'in_transit'], ['8.30', 'in_transit'], ['8.31', 'in_transit'],
   // A hand-over to the sender, at the counter, through a parcel locker, by the postman or by courier, ends a return.
   ['2.2', 'returned'], ['2.4', 'returned'], ['2.7', 'returned'], ['2.9', 'returned'],
 ]);
-// 2.0 is the hand-over with no attribute, worded "Delivered"; 2.1 is the one to the addressee. 2.34, which the
-// operation list does not name, is worded "Delivered" too.
-const DELIVERY = new Set(['2.0', '2.1', '2.6', '2.25', '2.32', '2.34']);
+// 2.0 is the hand-over with no attribute, worded "Delivered"; 2.1 is the one to the addressee, and the others the ones by
+// postman, courier or robot, through a locker or against a code. 2.34, which the operation list does not name, is worded
+// "Delivered" too. Type 21 is a delivery to the letter box, by hand or at a reception.
+const DELIVERY = new Set(['2.0', '2.1', '2.3', '2.6', '2.8', '2.10', '2.11', '2.12', '2.13', '2.15', '2.17', '2.18', '2.19', '2.21', '2.23', '2.25', '2.26', '2.27',
+  '2.32', '2.34', '21.1', '21.2', '21.3']);
 // Operations that move nothing, so each keeps the stage of the scan before it: the office allowing the hand-over
 // ("Вручение разрешено"), which the English feed leaves in Russian, before the item's arrival for collection or its
 // round; and the notice to the addressee sent and delivered ("Направлено извещение", "Доставлено извещение"), at the
@@ -51,6 +88,10 @@ const NEUTRAL: ReadonlyMap<string, string> = new Map([
   ['8.52', 'The office allowing the hand-over, not a movement: it keeps the stage of the scan before it.'],
   ['8.24', 'The notice to the addressee sent, not a movement: it keeps the stage of the scan before it.'],
   ['8.25', 'The notice to the addressee delivered, not a movement: it keeps the stage of the scan before it.'],
+  ['43.0', 'The office allowing the hand-over, not a movement: it keeps the stage of the scan before it.'],
+  ...['8.19', '8.48', '8.62'].map(code => [code, 'The item put in its place at the office, not a movement: it keeps the stage of the scan before it.'] as const),
+  ...['8.36', '8.37', '8.38', '8.61', '8.66', '8.67'].map(code => [code, 'A request about the return, the storage term or the hand-over, not a movement: it keeps the stage of the scan before it.'] as const),
+  ...['26.1', '26.2'].map(code => [code, 'The operation before it cancelled, without saying where the item is: it keeps the stage of the scan before it.'] as const),
 ]);
 
 /** Whether an operation is no movement and keeps the stage of the scan before it. */

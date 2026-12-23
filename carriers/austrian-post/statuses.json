@@ -381,7 +381,7 @@
       "code": "RU",
       "wording": "Sendung konnte nicht zugestellt werden, weil Empfänger∗in unbekannt/verzogen ist. Sendung geht zurück an Versender∗in.",
       "language": "de",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
       "note": "The parcel could not be delivered because the recipient is unknown or moved, and goes back to its sender: the return under way, as the parcel's own status reads it."
@@ -484,6 +484,1806 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "A handling scan whose wording the read did not have."
+    },
+    {
+      "code": "PUP",
+      "wording": "Abholauftrag eingegangen",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANA",
+      "wording": "Sendungsannahme durchgeführt",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "KAM",
+      "wording": "Unvorhergesehenes Zustellhindernis",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Annahme verweigert - Lieferung zu spät",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUP",
+      "wording": "Abholauftrag durchgeführt",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUH",
+      "wording": "Abholauftrag storniert",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Annahme verweigert - beschädigt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANI",
+      "wording": "Sendungsannahme im Ausland",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "LAA",
+      "wording": "Lagerausgang zur Zollanmeldung/Bearbeitung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "LAG",
+      "wording": "Lagerausgang zur Zollanmeldung/Bearbeitung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Annahme verweigert - Teillieferung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "EXP",
+      "wording": "Sendung am Flughafen übergeben",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Annahme verweigert - Nachnahme falsch",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANA",
+      "wording": "Sendungsannahme an AllesPost-Adresse",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Annahme verweigert",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Empfängeradresse ungenügend",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Annahme verweigert",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "AVI",
+      "wording": "Elektronische Auftragsdaten wurden vom Versender storniert",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Annahme verweigert - Ansprechpartner fehlt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Annahme verweigert - nicht bestellt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Anschriftsproblem",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DAM",
+      "wording": "Verzögerung - Schadensprotokoll erstellt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Empfänger nicht angetroffen - benachrichtigt",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung im Postkasten zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DAM",
+      "wording": "Verzögerung wegen Beschädigung - Inhaltsprüfung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DIC",
+      "wording": "Sendung in Verteilung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BEI",
+      "wording": "Paket wurde beschädigt übernommen",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "NNI",
+      "wording": "Nachnahmebetrag intern abgerechnet",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "NNI",
+      "wording": "Nachnahmebetrag zur Überweisung verarbeitet",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUS",
+      "wording": "Sendung im Zollanmeldungsprozess",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CLA",
+      "wording": "Sendung in Klärung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CLA",
+      "wording": "Zur Klärung an Post-Geschäftsstelle",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - fehlende/magelhafte Zollerklärung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUS",
+      "wording": "Sendung zollfrei abgefertigt",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Dem Zoll zur Selbstverzollung übergeben",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen mangelnder Einfuhrinformation",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen fehlender Zolldokumente",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - fehlender Wertnachweis",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung wegen verbotenem Inhalt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen mangelhafter Rechnung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - fehlende Importlizenz",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - fehlende Einfuhrbewilligung Außenhandelsgesetz",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - fehlende Einfuhrgenehmigung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - fehlende Bestätigung betreffend Einfuhrprivilegien",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen Einfuhrverbot im Bestimmungsland",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen fehlender UID/Importnummer",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen fehlendem Ursprungszertifikat",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen mangelhaftem Urspungszertifikat",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Sendung vom Zoll ohne Angabe von Gründen zurückgehalten",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUS",
+      "wording": "Zollanmeldung abgeschlossen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Einfuhrverbot-Absender verständigt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - Sendung unvollständig",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - fehlendes Rücksendezertifikat",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung der Zollanmeldung - unplausibler Warenwert",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Zollabfertigung nicht möglich",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Verzögerung bei Zollstellung wegen fehlender Zollerklärung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BAU",
+      "wording": "Sendung in Verteilung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DKT",
+      "wording": "Sendung in Wunsch-Postfiliale eingelangt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANI",
+      "wording": "Sendung von Zusteller*in im Ausland angenommen",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BEI",
+      "wording": "Sendung in Abholstation eingelangt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PKI",
+      "wording": "e-Benachrichtigung versendet",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "IMP",
+      "wording": "Verzögerung – Sendung in Klärung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BEI",
+      "wording": "Sendung in Post-Geschäftsstelle eingelangt",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Sendung konnte nicht zugestellt werden",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Empfänger unbekannt/verzogen",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Sendung konnte nicht zugestellt werden",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Ausfuhranmeldung übermittelt",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUS",
+      "wording": "Ausfuhranmeldung übermittelt",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Austrittsbescheinigung",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUS",
+      "wording": "Sendung bei Zoll-/ Sicherheitskontrolle",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUS",
+      "wording": "Sendung nach Zoll-/ Sicherheitskontrolle freigegeben",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "EXP",
+      "wording": "Verzögerung – Sendung in Klärung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BEI",
+      "wording": "Sendung in Verteilung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Ausfuhranmeldung - Dokumentenanforderung",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Ausfuhranmeldung - Keine Freigabe",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Ausfuhranmeldung - Kontrollankündigung",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Ausfuhranmeldung - Freigabe",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Empfängeradresse ungenügend",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZSS",
+      "wording": "Rücknahme nach Ausfolgung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Zollanmeldungshindernis - Rückmeldung vom Empfänger eingelangt",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Zollanmeldungshindernis - Rückmeldung vom Empfänger mit Annahmeverweigerung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Firma (vorübergehend) geschlossen",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Verzögerung wegen Fehlverteilung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Verzögerung wegen Fehlleitung von unserem Partner",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Verzögerung wegen lokalem Feiertag",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Empfänger im Urlaub",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PKI",
+      "wording": "Elektronische Ankündigung fehlerhaft (Adressfehler)",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "VEH",
+      "wording": "Verzögerung durch mangelhafte Angaben/Papiere",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Verzögerung durch mangelhafte Angaben/Papiere",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Empfänger nicht angetroffen - brieflich benachrichtigt",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "HIA",
+      "wording": "Sendung im Depot abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Verzögerung - unvorhersehbares Zustellhindernis",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "HIA",
+      "wording": "Sendung in Post-Geschäftsstelle abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - unvorhersehbares Zustellhindernis",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Sendung zur Selbstabholung hinterlegt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "IMP",
+      "wording": "Sendung im Bestimmungsland eingetroffen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "IMP",
+      "wording": "Sendung in Österreich eingetroffen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Elektronische Auftragsdaten wurden vom Versender übermittelt",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "CUD",
+      "wording": "Einfuhrverbot im Bestimmungsland",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Einfuhrverbot",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUH",
+      "wording": "Abholhindernis",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Keine Annahme aufgrund Beschädigung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Verzögerung wegen Zustellhindernis",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANA",
+      "wording": "Sendungsannahme durch Zusteller",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "LAG",
+      "wording": "Sendung im Postlager eingelangt",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DAM",
+      "wording": "Mangelhafte Verpackung ausgebessert",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Sendung noch nicht abgeholt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Zweiter Zustellversuch erfolglos",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Sendung wird nachgesendet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Nachnahmebetrag unklar",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Verzögerung durch fehlende Nachnahmedaten",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "VEH",
+      "wording": "Verzögerung - nicht systemkonform",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DAM",
+      "wording": "Verzögerung - Verpackung ausgebessert",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Sendung wird nochmals zugestellt",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PKI",
+      "wording": "e-Benachrichtigung versendet (Erinnerung)",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PKI",
+      "wording": "Zweite Benachrichtigung zugestellt",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "WLT",
+      "wording": "Sendung an das Postlager weitergeleitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "EXP",
+      "wording": "Sendung am Zielflughafen angekommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANA",
+      "wording": "Sendung in Abholstation eingelegt",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Sendung nicht behoben",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Postfach existiert nicht",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Empfänger unbekannt/verzogen",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung dem Empfänger übergeben/zum weiteren Transport an den Empfänger übergeben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Retour - Sendung beschädigt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "AVI",
+      "wording": "Elektronische Auftragsdaten wurden vom Versender übermittelt",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Zustellhindernis – nochmaliger Zustellversuch",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANI",
+      "wording": "Sendung in Filiale/Shop im Ausland angenommen",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Sendung ist unterwegs",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "VER",
+      "wording": "Sendung in Verteilung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung zugestellt (Digitalisierung)",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "TRA",
+      "wording": "Transitsendung – Beschädigung festgestellt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Zustellung nach Terminvereinbarung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUG",
+      "wording": "Übergabe an Zustellpartner",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "SIN",
+      "wording": "Unterfrankierung Paketmarke",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUG",
+      "wording": "Sendung in Post-Geschäftsstelle (Postfach)",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUG",
+      "wording": "Sendung in Post-Geschäftsstelle eingelangt",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "WLT",
+      "wording": "Sendung wurde umgeleitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUG",
+      "wording": "Sendung in Post-Empfangsbox eingelangt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANA",
+      "wording": "Sendung in Versandstation eingelegt",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung zugestellt - Vertrag unterschrieben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PKI",
+      "wording": "Elektronische Ankündigung fehlerhaft",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "WLT",
+      "wording": "Sendung wurde weitergeleitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "LAG",
+      "wording": "Sendung in Verteilung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "EXP",
+      "wording": "Sendung ins Zielland weitergeleitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Keine Rückmeldung vom Empfänger",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung von Abholstation abgeholt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung an Übernahmsberechtigten übergeben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung an Ersatzabgabestelle zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung an Angestellten/Kollegen übergeben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung an Mitbewohner/in zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung an Nachbarn/in zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung an Empfänger übergeben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung von Post-Empfangsbox abgeholt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung an Postbevollmächtigten übergeben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Postaufgabe",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung avisiert",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung verlässt Österreich",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung im Zielland angekommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung zum Auslandstransport übergeben",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung am internationalen Transport",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung vom Frächter zum Transport erhalten",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Rückgabe der Sendung an den Absender",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung für definierten Service angenommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung vom Frächter in Beladungsplan zugewiesen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung vom Frächter nicht verladen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Ankunft der Sendung am Dock oder Gate",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung in Ziel-Transporteinrichtung angekommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung vom Frächter an Frächter übergeben",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung vom Frächter angenommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung auf dem Weg zur Post",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "retour/rückgesendet",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung an Zoll übergeben",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Verzögerung bei Zollstellung wegen mangelhafter Zollerklärung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Verzögerung wegen fehlender Zollpapiere/Rechnung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Verzögerung bei Zollstellung wegen fehlender Importlizenz",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Verzögerung bei Zollstellung wegen fehlendem Ursprungszertifikat",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sonstiges Zollstellungshindernis",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung unvollständig",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Verzögerung bei Zollstellung wegen fehlendem Rücksendezertifikat",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Verzögerung wegen verbotenem Inhalt",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung im Zollstellungsprozess",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung zollfrei abgefertigt",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung verzollt",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung ins Ausland weitergeleitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Lagerausgang zur Verzollung/Bearbeitung",
+      "language": "de",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Retour - Zollabfertigung nicht möglich",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Annahme verweigert",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Empfänger unbekannt/verzogen",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Empfängeradresse ungenügend",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Keine Rückmeldung vom Empfänger",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "retour - Zustellhindernis",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "retour - nicht behoben",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "an Ersatzempfänger übergeben",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "in der Filiale ausgefolgt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "in Post-Empfangsbox eingelegt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "aus Post-Empfangsbox entnommen",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung von Postbetreiber Zielland übernommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung in Bearbeitung Zielland",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "im Zustellprozess",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "erfolgloser Zustellversuch",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "Sendung in Österreich angekommen",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "in Post-Abholwand eingelegt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "aus Post-Abholwand entnommen",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "erfolgloser Zustellversuch – Empfänger benachrichtigt",
+      "language": "de",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "erfolgloser Zustellversuch – Sendung retour",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "benachrichtigt",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "verweigert",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "kassiert",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "hinterlegt",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BNT",
+      "wording": "angewiesen",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANA",
+      "wording": "Sendung zum Transport erhalten",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUP",
+      "wording": "Sendung zum Transport erhalten",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ANI",
+      "wording": "Sendung zum Transport erhalten",
+      "language": "de",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "RTS",
+      "wording": "Rücksendung",
+      "language": "de",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "DKT",
+      "wording": "Sendung abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "BEI",
+      "wording": "Sendung abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PKI",
+      "wording": "Sendung benachrichtigt",
+      "language": "de",
+      "stage": null,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUS",
+      "wording": "Sendung wurde zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "HIA",
+      "wording": "Sendung abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "ZUH",
+      "wording": "Sendung abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "PUG",
+      "wording": "Sendung abholbereit",
+      "language": "de",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
     }
   ]
 }

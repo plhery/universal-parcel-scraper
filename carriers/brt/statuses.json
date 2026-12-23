@@ -347,6 +347,482 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The settlement BRT offers on a claim: after a delivery or a return the parcel keeps that stage."
+    },
+    {
+      "wording": "RIMANDA LA CONSEGNA",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DESTINATARIO CHIUSO",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DOCUMENTI DOGANALI MANCANTI",
+      "language": "it",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DISTRUTTA/REQUISITA DA DOGANA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:NON PAGA DAZI DOGANALI",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "FERMA PER CONTROLLI DOGANALI",
+      "language": "it",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "INOLTRO ALTRA FILIALE",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "NON RITIRATA AL PARCEL SHOP",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DA RITIRARE AL PARCEL SHOP",
+      "language": "it",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RITARDO PER MOTIVI INTERNI",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "IN GIACENZA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "IN ATTESA APERTURA GIACENZA 2G",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "IN ATTESA APERTURA GIACENZA 3G",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "IN ATTESA APERTURA GIACENZA 5G",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "IN ATTESA APERTURA GIACENZA 9G",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "CONTATTARE FILIALE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "COLLO/I MANCANTE/I",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DA CONSEGNARE",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "CONSEGNATA PARZIALMENTE",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "FESTIVITA' PATRONALE",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "CHIUSO PER TURNO",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "ACQUA ALTA",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "ALLUVIONE/NUBIFRAGIO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "BLOCCO CIRCOLAZIONE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "BLOCCO STRADALE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DISAGI DOPO MANIFESTAZIONE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "INTERRUZIONE ENERGIA ELETTRICA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "EVENTO METEOROLOGICO",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "CAUSA FORZA MAGGIORE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "FESTIVITA REGIONALE",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "MARE MOLTO MOSSO",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "MANIFESTAZIONE SPORTIVA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "NEVICATA ECCEZIONALE",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RALLENTAMENTI OPERATIVI",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "SCIOPERO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "GIORNATA SEMI-FESTIVA",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "TERREMOTO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA SENZA MOTIVAZIONE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:MERCE NON ORDINATA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:SPEDITA IN RITARDO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:MERCE GIA' RICEVUTA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:SPEDITA IN ANTICIPO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:RESO NON AUTORIZZATO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTO PER COLLO DANNEGGIATO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:NON RICEVE C/ASSEGNO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:CHIEDE CONTROLLO MERCE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA:NON PAGA TRASPORTO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "ASSENTE DOPO LASCIATO AVVISO",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "CESSATA ATTIVITA' DESTINATARIO",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "INDIRIZ.INESISTENTE/INCOMPLETO",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DESTINATARIO CHIUSO PER FERIE",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "CHIESTA CONSEGNA ALTRO INDIR.",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "SPEDIZIONE IN TRANSITO",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "ESERCIZIO NON IN ATTIVITA'",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "FERMO DEPOSITO:NESSUNO RITIRA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "NON CONSEGNAB.FORZA MAGGIORE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DOCUMENTI INCOMPLETI/MANCANTI",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTA CONSEGNA TASSATIVA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "PINCODE ERRATO O MANCANTE",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "DATI MANCANTI PER LA FATTURA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTATA DAL BRT-fermopoint",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RIFIUTATA DAL DESTINATARIO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "SCADUTI TERMINI PER IL RITIRO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "LOCKER GUASTO",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "LOCKER PIENO",
+      "language": "it",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "RESO AL MITTENTE",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "PROPOSTA LIQUID.NE TRANSATTIVA",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "wording": "PREAVVISO DI DANNO",
+      "language": "it",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
     }
   ]
 }

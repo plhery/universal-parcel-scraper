@@ -10,7 +10,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { pttReturnStarts, pttStage, statusMap } from './status.js';
+import { pttReturnCalledOff, pttReturnStarts, pttStage, statusMap } from './status.js';
 
 export const PROVIDER = 'PTT';
 // A reply with a long history is a few kilobytes.
@@ -162,7 +162,7 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     returning ||= pttReturnStarts(scan.wording);
     const classified = pttStage(scan.wording);
     // The sender's delivery has a wording of its own: any other is the recipient's, and ends a return that was called off.
-    if (classified?.stage === 'delivered') returning = false;
+    if (classified?.stage === 'delivered' || pttReturnCalledOff(scan.wording)) returning = false;
     if (classified) {
       Object.assign(scan.event, { stage: returning ? returnLegStage(classified.stage) : classified.stage, stage_source: classified.source });
     }

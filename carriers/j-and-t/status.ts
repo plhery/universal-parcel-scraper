@@ -5,7 +5,7 @@
  * English label. The code is the key: one label stands for several codes
  * ("Pick-Up" is both a courier pick-up and a drop-off at a drop point), and
  * the customer sentence varies with the facility and the people involved.
- * Codes read live map to a stage; any other is left to the shared classifier.
+ * Codes read live, or listed on J&T's developer pages, map to a stage; any other is left to the shared classifier.
  */
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -15,11 +15,13 @@ export const JNT_CODES: Readonly<Record<string, ClassifiedStatus>> = {
   10: { status: 'in_transit', stage: 'accepted' },
   210: { status: 'in_transit', stage: 'accepted' },
   50: { status: 'in_transit', stage: 'in_transit' },
+  90: { status: 'in_transit', stage: 'in_transit' }, // Arrival at a sorting centre.
   92: { status: 'in_transit', stage: 'in_transit' },
   94: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   100: { status: 'delivered', stage: 'delivered' },
   110: { status: 'exception', stage: 'exception' },
   111: { status: 'exception', stage: 'exception' }, // A disruption reported on the way, as heavy rain.
+  172: { status: 'exception', stage: 'exception' }, // The return scan: on its way back to the sender.
   174: { status: 'exception', stage: 'returned' }, // Signed for by the sender.
   176: { status: 'exception', stage: 'exception' }, // The return confirmed: on its way back to the sender.
 };

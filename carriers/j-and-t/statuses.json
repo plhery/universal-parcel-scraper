@@ -83,6 +83,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "Indonesian app router. Signed for by the sender (退件签收); its sentence names the sender, so the label stands instead."
+    },
+    {
+      "code": "90",
+      "wording": "Center arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Arrival at a sorting centre (中心到件), by the scan codes J&T publishes for its networks."
+    },
+    {
+      "code": "172",
+      "wording": "Return scanning",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "J&T's return scan (退回件扫描): on its way back to the sender, by the same list."
     }
   ]
 }

@@ -20,6 +20,8 @@ export const UPS_SENTENCES: Readonly<Record<string, Partial<Record<UpsLanguage, 
     de: 'Versender hat einen Aufkleber erstellt, UPS hat das Paket noch nicht erhalten.',
     fr: 'L’expéditeur a créé une étiquette, UPS n’a pas encore reçu le colis.',
   },
+  // The same label written after a scan: the first half of the sentence.
+  'Shipper created a label.': { de: 'Versender hat einen Aufkleber erstellt.', fr: 'L’expéditeur a créé une étiquette.' },
   'UPS printed and applied the shipping label.': { fr: "UPS a imprimé et apposé l'étiquette d'expédition." },
   'A UPS Mobile shipment was created and is linked to this tracking number.': { fr: 'Un envoi UPS mobile a été créé et est associé à ce numéro de suivi.' },
   'Drop-Off': { de: 'Anlieferung', fr: 'Dépôt' },

@@ -78,9 +78,11 @@ function scansOf(rows: readonly unknown[]): Scan[] {
     // The shortened history names the locker in the row's info: "The shipment was placed at ACS Locker, …".
     const location = description ? point : PLACED.exec(clean(row.info, 200))?.[1] ?? '';
     const milestone = !description && Number.isInteger(row.controlPid) ? row.controlPid as number : undefined;
-    const stage = (milestone === undefined ? undefined : acsMilestoneStage(milestone)) ?? acsScanStage(wording);
-    const reason = stage === 'failed_attempt' && description ? failureReason(row.info) : '';
-    const event: CarrierEvent = { local_time: local, description: reason ? `${wording} (${reason})` : wording, ...(location ? { location } : {}),
+    const known = (milestone === undefined ? undefined : acsMilestoneStage(milestone)) ?? acsScanStage(wording);
+    const reason = known === 'failed_attempt' && description ? failureReason(row.info) : '';
+    const told = reason ? `${wording} (${reason})` : wording;
+    const stage = reason ? acsScanStage(told) ?? known : known;
+    const event: CarrierEvent = { local_time: local, description: told, ...(location ? { location } : {}),
       ...(milestone === undefined ? {} : { provider_code: String(milestone) }), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
     if (seen.has(key)) continue;

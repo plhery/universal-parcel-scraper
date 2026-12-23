@@ -27,7 +27,32 @@ const CODES: Readonly<Record<string, Stage>> = {
   // Paczka odebrana on a customer's return: ORLEN's API lists 1200 as a collected return
   // parcel, only for returns to the sender's warehouse (ZWROT), apart from 1000.
   1200: 'returned',
+  // The rest of that list. Cancelled by the sender: there is no parcel to come.
+  201: 'exception',
+  110: 'in_transit', 193: 'in_transit', 195: 'in_transit', 230: 'in_transit', 241: 'in_transit', 400: 'in_transit', 450: 'in_transit',
+  660: 'in_transit', 665: 'in_transit', 681: 'in_transit', 700: 'in_transit',
+  // Back at the depot or the sorting centre after a round that failed, which has its own code, or a wrong drop point.
+  729: 'in_transit', 790: 'in_transit', 800: 'in_transit',
+  // At the point, or kept at one that has room, once the recipient is told by SMS as well.
+  691: 'ready_for_pickup', 695: 'ready_for_pickup', 696: 'ready_for_pickup',
+  // The round failed, or the point did not get the parcel.
+  677: 'failed_attempt', 739: 'failed_attempt',
+  // Missed by the courier, not collected in time, on its way back to the sender, destroyed or lost.
+  679: 'exception', 708: 'exception', 709: 'exception', 900: 'exception', 999: 'exception',
+  // The sender has the parcel back.
+  1100: 'returned', 1220: 'returned',
 };
+
+const MOVES_NOTHING: Readonly<Record<string, string>> = {
+  749: 'A claim about the parcel, not a scan of it: the scan before it stays current.',
+  888: 'The parcel archived in the system: the scan before it stays current.',
+};
+
+/** Whether a scan is a note about the parcel, so it never decides the current status. */
+export const movesNothing = (code: string): boolean => Object.hasOwn(MOVES_NOTHING, code);
+
+/** Whether a scan sends the parcel back: not collected in time, or on its way back. Its sender then collects it under the recipient's code. */
+export const startsOrlenReturn = (code: string): boolean => code === '709' || code === '900';
 
 /**
  * A parcel ORLEN hands to another country's carrier gets code 690 and its
@@ -48,5 +73,5 @@ export function orlenPaczkaStage(code: string, wording: string): Stage | undefin
 /** Every scan carries a code; wording alone gets nothing. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code === null ? undefined : orlenPaczkaStage(code, wording),
-  gaps: [],
+  gaps: Object.entries(MOVES_NOTHING).map(([code, note]) => ({ code, note })),
 };

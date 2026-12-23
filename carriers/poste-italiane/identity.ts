@@ -23,7 +23,8 @@ export function posteItalianeCountryAbroad(place: string): string | null {
 // country after them, and one stored with its office alone gains the office's
 // town and postcode; its wording still names the same scan.
 // A registered-mail movement stored as the bare end of its sentence now reads
-// with its box's label in front.
+// with its box's label in front. A foreign post's scan, once stored with its wall clock on Rome's zone, keeps
+// its row on that post's own clock (`relabelledFrom`).
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const wording = normalized(incoming.description);
   const location = normalized(incoming.location);
@@ -37,4 +38,5 @@ function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
 
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'poste-italiane', storedSources: ['poste-italiane'], requireProviderCode: false, matchEachScan: true, matches,
+  relabelledFrom: 'Europe/Rome',
 };

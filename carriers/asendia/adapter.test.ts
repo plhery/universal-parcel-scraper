@@ -363,6 +363,8 @@ describe('Asendia A1 status vocabulary', () => {
     ['FullTrack API', 'PICKUPREAD', 'Available at pick-up point', 'out_for_delivery', 'ready_for_pickup'],
     ['FullTrack API', 'DELIVSEND', 'Delivered to sender', 'exception', 'returned'],
     ['FullTrack API', 'IMPCUSTRET', 'Customs retention', 'exception', 'exception'],
+    // Prohibited contents: no other round can deliver it.
+    ['FullTrack API', 'DELFAILFORB', 'Delivery attempt (forbidden articles)', 'exception', 'exception'],
     // The customs data sent ahead, before the clearance: no customs at work yet.
     ['FullTrack API', 'CUSTDATASENT', 'Customs data sent', 'in_transit', 'in_transit'],
     ['BROADREACH API', 'B13', 'Delivered', 'delivered', 'delivered'],

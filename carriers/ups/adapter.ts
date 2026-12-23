@@ -19,7 +19,7 @@ import { otherRegionZones, regionZone } from '../../places/zones.js';
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { UPSApiClient, upsApiCredentials, upsApiNotFound, upsApiNotices, type UPSApiCredentials } from './api.js';
-import { DAMAGE_REPORTED, isUpsFacilityScan, isUpsNotice, isUpsRequest, isUpsReturnStart, UPS_PROGRESS_STATUS, UPS_STATUS_TYPE, upsActivityStage, upsBannerStage, upsRecipientAction, upsStatus, upsUncodedScanStage } from './status.js';
+import { REPORTED_AFTER_DELIVERY, isUpsFacilityScan, isUpsNotice, isUpsRequest, isUpsReturnStart, UPS_PROGRESS_STATUS, UPS_STATUS_TYPE, upsActivityStage, upsBannerStage, upsRecipientAction, upsStatus, upsUncodedScanStage } from './status.js';
 import { UPS_LANGUAGES, upsWorded } from './language.js';
 import { decodeEntities } from './text.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -371,6 +371,7 @@ function returnLeg(events: CarrierEvent[]): void {
   }
 }
 
+const NOT_RECEIVED_YET = /,\s*UPS has not received the package yet\.?\s*$/i;
 /** The stages a damage report leaves as they are. */
 const KEPT_THROUGH_DAMAGE: ReadonlySet<string> = new Set(['delivered', 'returned', 'ready_for_pickup', 'failed_attempt']);
 
@@ -378,13 +379,15 @@ const KEPT_THROUGH_DAMAGE: ReadonlySet<string> = new Set(['delivered', 'returned
  * A notice keeps the stage of the scan before it. So does the label (MP) UPS writes after the parcel moved, hours
  * after its pickup: the label told late, no step forward and no step back. So does a damage reported once the parcel
  * was delivered or returned: it has it still. So does one reported while the parcel waits at an access point, or after
- * a missed delivery: it is still to collect, or the round still failed. Events are newest first.
+ * a missed delivery: it is still to collect, or the round still failed. The late label no longer says that UPS "has not
+ * received the package yet": it has. Events are newest first.
  */
 function keepNoticeStages(events: CarrierEvent[]): void {
   let previous: string | undefined;
   for (const event of [...events].reverse()) {
     const lateLabel = (event.provider_code ?? '').trim().toUpperCase() === 'MP' && previous !== undefined && previous !== 'registered';
-    const damageAside = event.provider_code === DAMAGE_REPORTED && KEPT_THROUGH_DAMAGE.has(previous ?? '');
+    const damageAside = REPORTED_AFTER_DELIVERY.has(event.provider_code ?? '') && KEPT_THROUGH_DAMAGE.has(previous ?? '');
+    if (lateLabel && event.description) event.description = event.description.replace(NOT_RECEIVED_YET, '.');
     if (isUpsNotice(event.provider_code) || lateLabel || damageAside) {
       if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
     } else if (event.stage) {
@@ -394,9 +397,9 @@ function keepNoticeStages(events: CarrierEvent[]): void {
 }
 
 /**
- * A request UPS lists while it has only the label ("We have upgraded the package as requested") keeps the label's
- * stage: the parcel has not moved, and the origin scan after it is no step back. UPS's own request codes decide
- * it, so its source stays the carrier's map. Events are newest first.
+ * A request UPS lists while it has only the label ("We have upgraded the package as requested"), or its notice that the
+ * package is on its way, keeps the label's stage: the parcel has not moved, and the origin scan after it is no step
+ * back. UPS's own codes decide it, so its source stays the carrier's map. Events are newest first.
  */
 function requestsBeforeParcel(events: CarrierEvent[]): void {
   let previous: string | undefined;

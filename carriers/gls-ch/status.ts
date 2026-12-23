@@ -58,8 +58,11 @@ export function glsSwitzerlandStatus(value: unknown): ClassifiedStatus['status']
  */
 export const PARCELSHOP_SCAN = /^(?:the )?parcel has reached the parcel ?shop[.!]?$/i;
 
-/** A parcel kept at the parcel centre for address details it lacks: no round went out, and it waits for them. */
-export const ADDRESS_HOLD = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\. it cannot be delivered as further address information is needed\.?$/i;
+/**
+ * A parcel kept at the parcel centre because it "cannot be delivered", as for address details or papers it lacks: no
+ * round went out, and it waits. An absent recipient's is a round's, as are those kept once they "could not be delivered".
+ */
+export const HELD = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\. it cannot (?:be )?delivered\b(?!.*\babsent\b)/i;
 /** The parcel centre's daily row for a parcel it keeps. */
 export const STORED = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\.?$/i;
 
@@ -67,7 +70,7 @@ export const STORED = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\.?
  * GLS's note on the vehicle that made a drop, beside the row of that drop, a ParcelShop's among them ("The parcel has
  * been delivered at the Parcelshop"): no movement of its own, so the parcel keeps the stage of the scan before it.
  */
-export const VEHICLE_NOTE = /^(?:your|the) parcel was delivered with an electric vehicle[.!]?$/i;
+const VEHICLE_NOTE = /^(?:your|the) parcel was delivered with an electric vehicle[.!]?$/i;
 const VEHICLE_NOTE_GAP = "GLS's note on the vehicle that made a drop, beside the row of that drop: not a movement, so the parcel keeps the stage it had.";
 
 /**
@@ -75,13 +78,37 @@ const VEHICLE_NOTE_GAP = "GLS's note on the vehicle that made a drop, beside the
  * could not be delivered as the consignee was absent."): no movement of its own, so the parcel keeps the stage of the
  * scan before it.
  */
-export const ATTEMPT_MAIL = /^(?:the )?consignee was informed by (?:e-?)?mail about the delivery\/pickup attempt[.!]?$/i;
+const ATTEMPT_MAIL = /^(?:the )?consignee was informed by (?:e-?)?mail about the delivery\/pickup attempt[.!]?$/i;
 const ATTEMPT_MAIL_GAP = "GLS's email to the recipient about a delivery or pickup attempt, beside the row of that attempt: not a movement, so the parcel keeps the stage it had.";
+
+// GLS's own paperwork about a parcel, in its published list: a delivery option saved, an evening or same-day delivery
+// ordered or not offered at the address, a claim opened or settled. None moves the parcel.
+const PAPERWORK = /^(?:the changed delivery option has been saved\b|the order for (?:the )?(?:same day|evening) delivery\b|(?:same day|evening) delivery is not possible for the indicated zip code\b|a claim\b.{0,40}\bhas been opened for this parcel\b|the claim has been settled\b)/i;
+const PAPERWORK_GAP = 'A delivery option or a claim GLS recorded: not a movement, so the parcel keeps the stage it had.';
+
+/** Why a sentence that moves nothing has no stage of its own; undefined for any other sentence. */
+export function noticeNote(wording: string): string | undefined {
+  const value = wording.trim();
+  if (VEHICLE_NOTE.test(value)) return VEHICLE_NOTE_GAP;
+  if (ATTEMPT_MAIL.test(value)) return ATTEMPT_MAIL_GAP;
+  return PAPERWORK.test(value) ? PAPERWORK_GAP : undefined;
+}
 
 /** The row that sends a parcel back ("The parcel has been returned to sender."): the rows after it carry it to its sender. */
 export const SENT_BACK = /\breturn(?:ed)?\W+to\W+(?:the\W+)?sender\b/i;
 
-const LOCKER_DROP = /^(?:the )?parcel has been delivered (?:in|into|to|at) the parcel ?locker\b[^.!]{0,80}[.!]?$/i;
+// GLS calls its parcel lockers a parcel station or a parcel box too; a post office keeps the parcel as a ParcelShop does.
+const LOCKER_DROP = /^(?:the )?parcel has been delivered (?:in|into|to|at) (?:the (?:gls )?parcel ?(?:locker|station|box)|a post office(?! box))\b[^.!]{0,80}[.!]?$/i;
+// A parcel the parcel centre keeps for its recipient to come and take.
+const CENTRE_PICKUP = /^(?:the )?parcel is stored in the (?:gls |final )?parcel cent(?:er|re)(?: to be picked up by the consignee|\. the consignee has agreed to collect the goods himself)\b/i;
+// A parcel kept at the last parcel centre after its round, in sentences that say otherwise that it was not delivered.
+const NOT_POSSIBLE = /^(?:the )?parcel is stored in the final parcel cent(?:er|re)(?:\. delivery and exchange were not possible| as delivery in the parcel ?shop was not possible| as it was too big)\b/i;
+// A partner that takes the delivery over has the parcel, not its recipient.
+const PARTNER_HANDOVER = /^(?:the )?parcel has been forwarded to a gls partner for delivery\b/i;
+// A collection that did not happen, or was called off: GLS never had the parcel.
+const COLLECTION_FAILED = /^(?:the )?(?:parcel (?:could not be|has not been) picked up\b|(?:parcel )?pickup (?:attempt )?failed\b|pickup request (?:has been|was) cancell?ed\b)/i;
+// A parcel that will not arrive: disposed of, its sender's or customs' choice, or taken out of GLS's records.
+const WITHDRAWN = /^(?:the )?parcel (?:was disposed\b|data have been deleted from the gls it system\b)/i;
 // A parcel whose locker could not be booked is sent on to a ParcelShop: it has not reached the shop.
 const LOCKER_REDIRECTION = /^failed locker booking: redirection to (?:the )?parcel ?shop[.!]?$/i;
 // GLS's express service: its start centre, hubs and destination centre carry the parcel on, and its delivery vehicle is
@@ -92,7 +119,7 @@ const PICKUP_ORDER = /^(?:the )?(?:parcel label for the pickup has been produced
 
 /** Classify a history row that carries no status code, from its wording alone. */
 export function classifyDescription(description: string): ClassifiedStatus {
-  if (ADDRESS_HOLD.test(description.trim())) return { status: 'exception', stage: 'exception' };
+  if ([HELD, COLLECTION_FAILED, WITHDRAWN].some((rule) => rule.test(description.trim()))) return { status: 'exception', stage: 'exception' };
   // GLS knows of the parcel but does not have it yet: no acceptance. The sender has it ready for
   // GLS to collect, or has not handed it over.
   if (/^(?:the )?parcel (?:has not been handed over to gls|was provided by the sender for collection by gls)[.!]?$/i.test(description.trim())) {
@@ -100,18 +127,15 @@ export function classifyDescription(description: string): ClassifiedStatus {
   }
   // A collection order: GLS prints its label and books a driver before it has the parcel.
   if (PICKUP_ORDER.test(description.trim())) return { status: 'pending', stage: 'registered' };
-  // The collection called off because the driver found nothing to take: GLS never had the parcel, and its
-  // heading reads CANCELED.
-  if (/^(?:the )?pickup request has been cancell?ed as there were no goods to be picked up[.!]?$/i.test(description.trim())) {
-    return { status: 'exception', stage: 'exception' };
-  }
   // INDELIVERY's wording: the parcel is on today's round, not a forecast.
   if (/^(?:the )?parcel is expected to be delivered during the day[.!]?$/i.test(description.trim())) {
     return { status: 'out_for_delivery', stage: 'out_for_delivery' };
   }
   // A drop into a parcel locker, where the parcel waits for its recipient: GLS's heading reads it as its ParcelShop
   // arrival, not as the delivery the wording's first words say.
-  if (LOCKER_DROP.test(description.trim())) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
+  if (LOCKER_DROP.test(description.trim()) || CENTRE_PICKUP.test(description.trim())) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
+  if (NOT_POSSIBLE.test(description.trim())) return { status: 'exception', stage: 'failed_attempt' };
+  if (PARTNER_HANDOVER.test(description.trim())) return { status: 'in_transit', stage: 'in_transit' };
   if (LOCKER_REDIRECTION.test(description.trim()) || EXPRESS_TRANSIT.test(description.trim())) return { status: 'in_transit', stage: 'in_transit' };
   if (EXPRESS_ROUND.test(description.trim())) return { status: 'out_for_delivery', stage: 'out_for_delivery' };
   if (SENT_BACK.test(description)) return { status: 'exception', stage: 'exception' };
@@ -156,13 +180,12 @@ export function classifyDescription(description: string): ClassifiedStatus {
 /** The map's reading of the service's English sentences. */
 const englishMap: CarrierStatusMap = {
   stage: (_code, wording) => {
-    if ([PARCELSHOP_SCAN, VEHICLE_NOTE, ATTEMPT_MAIL].some((rule) => rule.test(wording.trim()))) return undefined;
+    if (PARCELSHOP_SCAN.test(wording.trim()) || noticeNote(wording)) return undefined;
     const classified = classifyDescription(wording);
     return classified.status === 'unknown' ? undefined : classified.stage;
   },
   gaps: [],
-  gapNote: (_code, wording) => (VEHICLE_NOTE.test(wording.trim()) ? VEHICLE_NOTE_GAP
-    : ATTEMPT_MAIL.test(wording.trim()) ? ATTEMPT_MAIL_GAP : undefined),
+  gapNote: (_code, wording) => noticeNote(wording),
 };
 
 /**
@@ -178,8 +201,8 @@ function agreed<T>(wording: string, read: (english: string) => T): T | undefined
  * What the map says about one scan. A history row keeps its event number as its code, not the
  * status code that staged it, so the wording stages it as a row without a status. Wording the
  * rules do not know stays open, and so do a delivery notice and the ParcelShop arrival, which
- * the scans before it read. The vehicle note and the email about an attempt keep the stage of
- * the scan before it. A sentence in the reader's language reads as its English.
+ * the scans before it read. A notice, as the vehicle note or a claim, keeps the stage of the
+ * scan before it. A sentence in the reader's language reads as its English.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (glsEnglish(wording).length

@@ -157,6 +157,10 @@ describe('PTT tracking adapter', () => {
     const kept = parsePtt({ ...back, dongu: [scan(12, '25', 'TESLİM EDİLDİ / Z**** Y****'), ...back.dongu!.slice(1)] }, RETURNED);
     expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(kept.events![0]).not.toHaveProperty('provider_leg');
+    // So was one PTT says is called off: what follows is the way to the recipient again.
+    const resumed = parsePtt({ ...back, dongu: [scan(12, '25', 'Dağıtıcıya Verildi'), scan(11, '24', 'İade İptal Edildi'), ...back.dongu!.slice(2)] }, RETURNED);
+    expect(resumed.events!.slice(0, 3).map(event => [event.stage, event.provider_leg])).toEqual([
+      ['out_for_delivery', undefined], ['in_transit', undefined], ['exception', 'return']]);
   });
 
   it('reads a lost parcel, a cancelled delivery and an item destroyed after nobody collected it as exceptions', () => {
@@ -352,6 +356,19 @@ describe('PTT tracking adapter', () => {
 });
 
 describe('PTT status vocabulary', () => {
+  it("reads the results of PTT's own list by the group it files them under", () => {
+    for (const [wording, stage] of [
+      // Handed to the PTT office, or to the neighbourhood's headman for an official notice: not to the recipient.
+      ['PTT İşyerine Teslim Edildi', 'ready_for_pickup'], ['21.MAD. GORE MUHTARA TESLiM', 'ready_for_pickup'],
+      ['Birinci Adreste Aile Bireyine Teslim', 'delivered'], ['İadeten Banka Şubesine Teslim', 'returned'],
+      // A round that failed, although it names the round, and customs refusing the import.
+      ['Vergi Tebligatı 1. Dağıtımda Tebliğ Edilemedi', 'failed_attempt'], ['Haber Kağıdı Bırakıldı', 'failed_attempt'],
+      ['TESLİM EDİLEMEDİ PTT İşyerine Teslim Edildi', 'failed_attempt'], ['Gönderinin İthaline Gümrükçe İzin Verilmedi', 'exception'],
+      ['Hasar', 'exception'], ['SMS ile Mesaj Gönderildi Bekliyor', undefined]]) {
+      expect(pttScanStage(wording!), wording).toBe(stage);
+    }
+  });
+
   it('records every wording the map knows with the stage it gives', () => {
     for (const entry of statuses.entries) {
       const stage = 'stage' in entry ? entry.stage : undefined;

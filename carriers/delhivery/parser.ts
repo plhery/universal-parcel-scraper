@@ -57,6 +57,9 @@ export function normalizeDelhiveryNumber(raw: string): string {
   return number;
 }
 
+/** A status's words. "Dispatched" of a return pickup (type PP) is the courier on the way to collect the parcel, not to deliver it. */
+const typedLabel = (label: string, type: unknown): string => type === 'PP' && /^dispatched$/i.test(label) ? 'Dispatched for pickup' : label;
+
 /** A status of a parcel sent back to its origin: its movement is the return under way, its delivery the seller's. */
 function sentBack(classified: ClassifiedStatus | undefined): ClassifiedStatus | undefined {
   const stage = classified && returnLegStage(classified.stage);
@@ -79,7 +82,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // RETURNED names a flow, including parcels still travelling to the sender.
   // The separate shipment status establishes movement or completed delivery.
   const snapshotDescription = returning && description.toUpperCase() === 'RETURNED'
-    ? clean(item.hqStatus, 200) : description;
+    ? clean(item.hqStatus, 200) : typedLabel(description, item.status.statusType);
   // A status token reads as its words, "WAITING_PICKUP" as "Waiting pickup", which the map still classifies.
   const snapshotWords = statusWords(snapshotDescription);
   const current = classifyDelhiveryStatus(snapshotDescription);
@@ -131,7 +134,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
     for (const scan of scans.slice(0, 100)) {
       if (!isRecord(scan)) throw new SchemaError('Delhivery', 'Delhivery returned an incomplete scan row');
       if (events.length >= 500) continue;
-      const label = clean(scan.scan, 200);
+      const label = typedLabel(clean(scan.scan, 200), scan.scanType);
       if (!label) throw new SchemaError('Delhivery', 'Delhivery returned a scan with no description');
       const time = scanTime(scan.scanDateTime);
       const timeText = clean(scan.scanDateTime, 64);
@@ -155,8 +158,10 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // nothing else, in the status's stage and leg, shows the status itself: the dated snapshot
   // takes the scan's words and place, rather than the status token alone.
   const only = events.length === 1 && scanEvents === 1 ? events[0]! : undefined;
-  // The status keeps a shipment waiting near its recipient in transit; its one scan says the round missed them.
-  if (only?.stage === 'failed_attempt' && mapped?.stage === 'in_transit') mapped = { status: 'exception', stage: 'failed_attempt' };
+  // The status keeps a shipment waiting near its recipient in transit; its one scan says the round missed them, or was refused.
+  if (only && remarked.has(only) && !returning && (only.stage === 'failed_attempt' || only.stage === 'exception') && mapped?.stage === 'in_transit') {
+    mapped = { status: 'exception', stage: only.stage };
+  }
   const latest = only && updated && mapped && !only.time && !only.provider_time_text && only.stage === mapped.stage
     && (only.provider_leg === 'return') === returning ? only : undefined;
   // "Pending" says less than the status it comes with, "Reached dest city".
@@ -192,7 +197,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const status = { time: updated?.iso, ...(mapped ? { stage: mapped.stage } : {}) };
   const scanDay = ({ time }: { time?: string | null }) => (time ? DateTime.fromISO(time).setZone('Asia/Kolkata').toISODate() : null);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
-    last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(description), instructions), last_update: updated?.iso ?? null,
+    last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(typedLabel(description, item.status.statusType)), instructions), last_update: updated?.iso ?? null,
     expected_delivery: day && isDayAhead(day, [status, ...dated, ...undated], scanDay) ? day : null,
     ...(mapped?.status === 'delivered' && deliveryTime ? { delivered_at: deliveryTime.iso } : {}),
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),

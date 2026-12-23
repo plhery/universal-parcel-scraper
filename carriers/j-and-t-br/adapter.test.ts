@@ -132,6 +132,16 @@ describe('J&T Brazil guest history', () => {
         .toEqual({ kind: 'mapped', stage: 'exception' });
     }
   });
+  it('reads the scans without a page line after the return scan as the way back', () => {
+    const data = fixture();
+    const scan = (code: number, scanTime: string, status = 'Em transferencia') => ({ ...data.data[0].details[0], code, status, customerTracking: '', scanTime });
+    const outbound = data.data[0].details.slice(1);
+    const back = [scan(50, '2026-01-22 09:00:00'), scan(172, '2026-01-21 12:00:00')];
+    data.data[0].details = [...back, ...outbound];
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', provider_code: '50' });
+    data.data[0].details = [scan(100, '2026-01-24 10:00:00', 'Entregue'), ...back, ...outbound];
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
   it("reads the sender's failed collections before J&T collected the parcel as the shipment's record", () => {
     const data = fixture();
     const oldest = data.data[0].details.at(-1);
@@ -198,8 +208,9 @@ describe('J&T Brazil guest history', () => {
     // Worded like the transfers 50 and 90, but before the collection: a record of the shipment.
     d.data[0].details[0].code = 210;
     expect(parseJAndTBr(d, NUMBER).events![0]!.stage).toBe('registered');
+    // J&T's return scan, worded the same.
     d.data[0].details[0].code = 172;
-    expect(parseJAndTBr(d, NUMBER).events![0]!.stage).toBe('in_transit');
+    expect(parseJAndTBr(d, NUMBER).events![0]!.stage).toBe('exception');
   });
   it('uses supplied transport, whole submission binding and remaining browser budget', async () => {
     const h = harness(); await expect(h.tracker.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });

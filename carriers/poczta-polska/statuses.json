@@ -303,6 +303,78 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "delivery_failed"
+    },
+    {
+      "code": "P_KOD",
+      "wording": "Processing for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as made ready for delivery (Przygotowana do doręczenia)."
+    },
+    {
+      "code": "P_DKAOD",
+      "wording": "Added to postal notice book - Item can be collected",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as waiting at the office for its delivery (oczekiwanie na doręczenie), not for collection, in the in-delivery state."
+    },
+    {
+      "code": "P_DDP",
+      "wording": "Item arrival at collection point for pickup (by recipient)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an item brought to the point (Przesyłka dostarczona do Punktu), in the in-delivery state; P_PWP then says it can be collected."
+    },
+    {
+      "code": "P_ZPD",
+      "wording": "Delivery at sender's request - second delivery attempt",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as another delivery at the sender's request (Doręczenie na życzenie - ponowne doręczenie)."
+    },
+    {
+      "code": "P_ZZP",
+      "wording": "Returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an item taken back from the point (Zwrot przesyłki z punktu): the way back to the sender."
+    },
+    {
+      "code": "P_ADRK",
+      "wording": "Unsuccessful (physical) delivery",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as a correction (korekta) of a notice left for another round: it moves nothing."
+    },
+    {
+      "code": "P_PKN",
+      "wording": "Unsuccessful contact attempt with addressee before delivery",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as a contact attempt before the delivery (Nieudana próba kontaktu z adresatem przed doręczeniem): it moves nothing."
+    },
+    {
+      "code": "P_PKP",
+      "wording": "Contact established with addressee before delivery",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as a contact before the delivery (Nawiązano kontakt z adresatem przed doręczeniem): it moves nothing."
     }
   ]
 }

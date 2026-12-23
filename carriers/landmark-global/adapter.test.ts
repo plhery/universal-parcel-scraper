@@ -203,6 +203,11 @@ describe('Landmark Global history', () => {
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
   });
+  it('reads a return at Landmark\'s facility as a problem, and the parcel\'s data sent to the carrier as registered', () => {
+    const cases: [string, string][] = [['Return received at handling facility', 'exception'], ['Return Received', 'exception'],
+      ['Shipment information transmitted to carrier', 'registered'], ['Item re-directed to new address', 'in_transit']];
+    for (const [description, stage] of cases) expect(landmarkStatus(description)?.stage, description).toBe(stage);
+  });
   it('reads a national hub receiving the parcel after its transit as in transit, not a step back to accepted', () => {
     const $ = load(nineDigitFixture());
     const wording = 'Received at national hub';

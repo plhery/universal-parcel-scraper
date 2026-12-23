@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { isJAndTBrFailedCollection, isJAndTBrReturnLeg, jAndTBrLineStage, jAndTBrStage } from './status.js';
+import { isJAndTBrFailedCollection, isJAndTBrReturnLeg, jAndTBrLineStage, jAndTBrStage, JT_BR_RETURN_CODE } from './status.js';
 export const PROVIDER = 'J&T Express Brazil';
 export const JT_BR_PAGE = 'https://www.jtexpress.com.br/trajectoryQuery';
 export const JT_BR_API = 'https://official.jtjms-br.com/official/logisticsTracking/queryPodTracking';
@@ -79,6 +79,7 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'J&T Brazil returned another waybill or changed its history');
   }
   let signedBy = '';
+  const bare = new Set<CarrierEvent>();
   const events: CarrierEvent[] = record.details.map((value: unknown) => {
     if (!isRecord(value) || typeof value.status !== 'string' || !value.status.trim() || value.status.length > 120
       || /[<>@\r\n]|https?:|\d{9,}/i.test(value.status)) throw new SchemaError(PROVIDER, 'J&T Brazil changed a milestone');
@@ -88,8 +89,10 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
     const line = scanLine(value.customerTracking);
     const stage = (line?.description ? jAndTBrLineStage(line.description) : undefined) ?? jAndTBrStage(code);
     if (stage === 'delivered' && line?.takenBy) signedBy ||= line.takenBy;
-    return { ...clock(value.scanTime), provider_code: code, description: line?.description ?? value.status.trim(),
+    const event: CarrierEvent = { ...clock(value.scanTime), provider_code: code, description: line?.description ?? value.status.trim(),
       ...(line?.location ? { location: line.location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    if (!line) bare.add(event);
+    return event;
   });
   if (!events.length) throw new NoHistoryError(PROVIDER, 'J&T Brazil returned a waybill without dated history');
   // A failed collection from the sender is a problem while the parcel waits for one. Once the courier collected it (10),
@@ -98,8 +101,10 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
   if (collected >= 0) {
     for (const event of events.slice(collected + 1)) if (event.description && isJAndTBrFailedCollection(event.description)) event.stage = 'registered';
   }
-  // A scan J&T marks as one of the way back carries the parcel to its sender, and so does a delivery that follows one.
-  const back = events.map((event) => isJAndTBrReturnLeg(event.description ?? ''));
+  // A scan J&T marks as one of the way back carries the parcel to its sender, and so does a delivery that follows one. A
+  // scan without a page line has no mark: after the return scan it is on that way too.
+  const returnScan = events.findIndex((event) => event.provider_code === JT_BR_RETURN_CODE);
+  const back = events.map((event, index) => isJAndTBrReturnLeg(event.description ?? '') || (index < returnScan && bare.has(event)));
   events.forEach((event, index) => {
     if (event.stage && (back[index] || (event.stage === 'delivered' && back[index + 1]))) Object.assign(event, onReturnLeg(event.stage as Stage));
   });

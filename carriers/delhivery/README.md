@@ -51,11 +51,16 @@ reverse flow, stays in transit. Return scans retain their leg, and sender delive
 recipient delivery.
 The parcel app's review (`statusMap`) reads the wording alone, so "Delivered" stays open there,
 since the stored scan does not keep its leg.
-A scan keeps Delhivery's remark in brackets after its label, "Pending (Consignee unavailable)", and the
-status its `instructions`. "Pending" is a shipment waiting near its recipient; a remark that opens with
-"Delivery attempt missed" or "Delivery unsuccessful" makes it a failed round, and the current stage too
-when it is the reply's one scan. The recipient's name and address are read where a reply gives them.
-Coordinates, references and phone fields are excluded.
+A scan keeps Delhivery's remark in brackets after its label, "Pending (Consignee unavailable)", and the status its
+`instructions`. "Pending" is a shipment waiting near its recipient; a remark that opens with "Delivery attempt
+missed" or "Delivery unsuccessful", or that is one of the reasons Delhivery lists for a missed round, makes it a
+failed round, a refusal or a damaged parcel an exception, and the current stage too when it is the reply's one scan.
+The [list of
+statuses](https://github.com/dhirajgiri3/Shipcrowd/blob/HEAD/docs/Resources/API/Courier/Delhivery/B2C/Delhivery_API_2.md)
+in a copy of Delhivery's API documentation settles that "Dispatched" of a return pickup, type `PP`, is the courier
+on the way to collect the parcel; the reasons are in a [seller tool's
+table](https://github.com/spandan9898/somereference_trck/blob/HEAD/src/apps/delhivery/constant.js). The recipient's
+name and address are read where a reply gives them. Coordinates, references and phone fields are excluded.
 
 ## Limitations
 

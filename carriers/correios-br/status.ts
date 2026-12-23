@@ -1,10 +1,41 @@
-import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
+/**
+ * The types of Correios's own event list (linked in the README), by stage. `BD` stands for `BDE`, `BDI` and `BDR`, the same
+ * outcomes recorded by different units. The codes the replies have shown stand below, and decide.
+ */
+const LISTED: readonly (readonly [Stage, string])[] = [
+  // A collection asked for, tried or missed at the sender's: Correios does not have the item yet.
+  ['registered', 'CO/02 CO/05 CO/06 CO/13 CO/14'],
+  ['accepted', 'CO/15 CO/16'],
+  ['in_transit', 'BD/15 BD/32 BD/41 BD/45 BD/53 BD/66 BD/85 BD/87 BLQ/54 BLQ/61 CMT/00 DO/02 FC/02 FC/10 LDI/11 LDI/13 PAR/02 PAR/28 PAR/29 PMT/01 RO/00 TRI/00'],
+  // Customs, a court or the tax review let the import go.
+  ['in_transit', 'BD/31 BD/57 FC/17 FC/28 FC/36 PAR/34 PAR/42'],
+  // An inspection by customs or another agency, and taxes or fees under review, due or not confirmed yet.
+  ['customs', 'BD/44 BD/54 BD/55 BD/58 BD/59 FC/12 FC/13 FC/19 FC/24 FC/27 FC/31 FC/32 FC/33 FC/34 FC/35 FC/37 FC/39 PAR/05 PAR/11 PAR/14 PAR/22 PAR/30 PAR/32 PAR/33'],
+  ['out_for_delivery', 'FC/58 OEC/02 OEC/03'],
+  // A post office box, a locker or the destination's post office.
+  ['ready_for_pickup', 'BD/24 BD/77 FC/26 FC/57 LDI/04'],
+  ['failed_attempt', 'BD/02 BD/06 BD/10 BD/18 BD/20 BD/21 BD/25 BD/35 BD/36 BD/39 BD/46 FC/23'],
+  ['delivered', 'BD/01 BD/67 BD/68 BD/70 CO/08'],
+  // Refused, undeliverable at its address, suspended by its sender, or short of papers or a payment.
+  ['exception', 'BD/04 BD/07 BD/08 BD/19 BD/26 BD/34 BD/38 BD/40 BD/42 BD/47 BD/48 BD/56 BD/63 BD/64 BD/81 BD/82 BD/83 BD/84 BD/89 BLQ/01 BLQ/05 BLQ/21 BLQ/22 BLQ/51 FC/14 FC/41 FC/42 FC/61 PAR/26 PAR/41'],
+  // Stolen, lost, burnt, damaged, seized or destroyed, or its collection cancelled.
+  ['exception', 'BD/13 BD/28 BD/37 BD/43 BD/50 BD/51 BD/52 BD/60 BD/61 BD/71 BD/72 BD/73 BD/74 BD/76 BD/80 BD/86 BD/98 BLQ/31 CO/09 CO/10 CO/11 FC/11 FC/15 FC/29 FC/38 FC/51 IDC/01 IDC/02 IDC/03 IDC/04 IDC/05 IDC/06 IDC/07 PAR/20'],
+  // On its way back to its sender, or left uncollected there.
+  ['exception', 'BD/03 BD/05 BD/12 BD/33 BD/49 BD/62 FC/01 FC/09 FC/47 LDE/00 PAR/13 PAR/23 PAR/40'],
+  ['returned', 'BD/14 BD/23 FC/62'],
+];
+
+/** A code of the list as the replies write it: `BD/01` is `BDE/01`, `BDI/01` and `BDR/01`. */
+const unitCodes = (code: string): string[] => code.startsWith('BD/') ? ['BDE', 'BDI', 'BDR'].map(unit => unit + code.slice(2)) : [code];
+
 // Subtypes distinguish delivery from address problems and cancelled dispatches.
-// BDE, BDI and BDR are the same delivery outcomes recorded by different units.
 const codes: Record<string, ClassifiedStatus> = {
+  ...Object.fromEntries(LISTED.flatMap(([stage, listed]) => listed.split(' ').flatMap(unitCodes)
+    .map(code => [code, { status: languageStageStatus(stage), stage }]))),
   'BDE/01': { status: 'delivered', stage: 'delivered' },
   'BDI/01': { status: 'delivered', stage: 'delivered' },
   'BDR/70': { status: 'delivered', stage: 'delivered' },
@@ -128,7 +159,14 @@ export function classifyCorreiosScan(code: string, wording: string): ClassifiedS
 }
 
 /** The codes of an item on its way back to its sender. */
-export const CORREIOS_WAY_BACK: ReadonlySet<string> = new Set(['OEC/09', 'PAR/24']);
+export const CORREIOS_WAY_BACK: ReadonlySet<string> = new Set(['OEC/09', 'PAR/24',
+  ...['BD/03', 'BD/05', 'BD/12', 'BD/33', 'BD/49', 'BD/62', 'FC/01', 'FC/09', 'FC/47', 'LDE/00', 'PAR/13', 'PAR/40'].flatMap(unitCodes)]);
+
+/** The codes of an item waiting to be collected: at the address the scan gives, or in a post office box or locker. */
+export const CORREIOS_WAITING: ReadonlySet<string> = new Set(['LDI/01', 'LDI/02', 'LDI/03', 'LDI/04', 'FC/26', 'FC/57', ...['BD/24', 'BD/77'].flatMap(unitCodes)]);
+
+/** "Favor desconsiderar a informação anterior": the scan before it, a second or so earlier, does not count. */
+export const CORREIOS_WITHDRAWALS: ReadonlySet<string> = new Set(['01', '02', '03', '04', '05', '06', '09', '11'].map(type => `EST/${type}`));
 
 /** The stage of each recorded wording through its code, left out where two codes word it alike with different stages. */
 const STAGE_BY_WORDING = new Map<string, Stage | undefined>();
@@ -148,8 +186,15 @@ const CORREIOS_CODE = /^[A-Z]{2,4}\/\d{2}$/;
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code && CORREIOS_CODE.test(code) ? classifyCorreiosScan(code, wording)?.stage : STAGE_BY_WORDING.get(wording)),
-  gaps: [{
-    code: 'EST/11',
-    note: 'Correios withdrawing the scan before it ("favor desconsiderar a informação anterior"), a second after a cancelled delivery run or an attempt: no step of its own. The adapter gives it the stage the item had before the scan it withdraws, until the next scan.',
-  }],
+  gaps: [
+    ...[...CORREIOS_WITHDRAWALS].map(code => ({
+      code,
+      note: 'Correios withdrawing the scan before it ("favor desconsiderar a informação anterior"), a second after a cancelled delivery run or an attempt: no step of its own. The adapter gives it the stage the item had before the scan it withdraws, until the next scan.',
+    })),
+    ...unitCodes('BD/79').map(code => ({ code, note: "Delivered to the company under contract with Correios, the recipient of a customer's return or the sender of a parcel: the scan does not say which." })),
+    ...[...unitCodes('BD/22'), 'FC/05'].map(code => ({ code, note: 'Handed back to Correios, without saying why or where the item goes next.' })),
+    ...['FC/59', 'FC/60'].map(code => ({ code, note: "A telegram's delivery receipt sent by e-mail: it moves nothing." })),
+    { code: 'PAR/27', note: 'The despacho postal fee was paid at the origin: a payment, not a step of the item.' },
+    { code: 'BLQ/24', note: 'The block on an item Correios has paid compensation for lifted: nothing says where the item is.' },
+  ],
 };

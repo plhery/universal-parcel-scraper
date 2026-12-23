@@ -304,6 +304,10 @@ describe('GLS Netherlands numbers, postcode and vocabulary', () => {
     // A reason the map does not list takes its event's stage; an event it does not know stays open.
     expect(statusMap.stage('3/1', 'synthetic')).toBe('delivered');
     expect(statusMap.stage('99/0', 'synthetic')).toBeUndefined();
+    // By GLS's published list: event 3 is also a hand-over to a partner, a post office or a customs agent.
+    expect(['3/79', '3/142', '3/131', '3/121'].map((code) => statusMap.stage(code, 'synthetic'))).toEqual(['in_transit', 'ready_for_pickup', 'customs', 'delivered']);
+    // A notice event whose reason holds the parcel is a hold.
+    expect(['12/37', '12/72', '12/83'].map((code) => statusMap.stage(code, 'synthetic'))).toEqual([undefined, 'exception', 'ready_for_pickup']);
     expect(statusMap.stage(null, 'The parcel has been delivered.')).toBeUndefined();
   });
 });

@@ -35,7 +35,7 @@ const SUMMARY = new Map<string, ClassifiedStatus>([['2', EXCEPTION], ['3', TRANS
 const CODES = new Map<string, ClassifiedStatus>([
   ...['80', '980'].map((code) => [code, DELIVERED] as const),
   ...['50', '54', '950'].map((code) => [code, { stage: 'accepted', status: 'in_transit' } as const] as const),
-  ...['44', '34', '122', '123', '630', '640', '83', '47', '634', '125', '204']
+  ...['44', '34', '122', '123', '630', '640', '83', '47', '634', '204', '212', '880']
     .map((code) => [code, { stage: 'out_for_delivery', status: 'out_for_delivery' } as const] as const),
   ...['14', '30', '31', '36', '105', '106', '88', '89', '205', '201', '206', '646', '202', '626']
     .map((code) => [code, TRANSIT] as const),
@@ -56,11 +56,31 @@ const CODES = new Map<string, ClassifiedStatus>([
   ...['1051', '1061'].map((code) => [code, TRANSIT] as const),
   // Under customs clearance, or held there for an inspection (15) before code 14's clearance completed. 612 asks the
   // recipient to wait patiently while it lasts, as 18 does.
-  ...['605', '15', '16', '18', '612'].map((code) => [code, { stage: 'customs', status: 'in_transit' } as const] as const),
+  ...['605', '15', '16', '18', '612', '17', '604', '614', '619', '620', '621', '623']
+    .map((code) => [code, { stage: 'customs', status: 'in_transit' } as const] as const),
+  // The codes below are those of SF's published list that the frontend groups and the routes read so far leave out.
+  // The parcel put in a Hive Box locker (125), on an SF store's shelves (130, 642) or in another locker (632) waits for its recipient.
+  ...['125', '130', '632', '642'].map((code) => [code, { stage: 'ready_for_pickup', status: 'out_for_delivery' } as const] as const),
+  // Taken out of the Hive Box by the recipient (128), or signed for at an outside courier's delivery (935).
+  ...['128', '935'].map((code) => [code, DELIVERED] as const),
+  // The courier took the parcel back out of the locker (126), or brought it back after a delivery that failed (833).
+  ...['126', '833'].map((code) => [code, { stage: 'failed_attempt', status: 'exception' } as const] as const),
+  // Handed back to a customer the list does not name as the sender (215, 660), sent back or on under a new number (631, 648),
+  // a problem at sorting (611) or at an outside courier (934).
+  ...['215', '611', '631', '648', '660', '934'].map((code) => [code, EXCEPTION] as const),
+  // Collected from the sender, a partner's counter or a locker.
+  ...['46', '51', '127', '129', '138', '188', '214', '607', '633', '651', '655', '700', '701', '850', '851', '951']
+    .map((code) => [code, { stage: 'accepted', status: 'in_transit' } as const] as const),
+  // The sender still prepares the parcel (647), or the courier could not collect it from the locker (131).
+  ...['131', '647'].map((code) => [code, { stage: 'registered', status: 'pending' } as const] as const),
+  // Moves, sorts and hand-overs between SF's sites and its partners.
+  ...['43', '64', '65', '66', '75', '84', '86', '87', '96', '136', '137', '147', '186', '187', '189', '190', '211', '304', '405', '406', '407',
+    '571', '606', '613', '627', '643', '656', '830', '831', '843', '844', '845', '847', '900', '921', '924', '930', '931', '932', '933', '3036']
+    .map((code) => [code, TRANSIT] as const),
 ]);
 
 /** The codes that say a shipment is under customs clearance, at origin or at destination alike. */
-export const SF_CUSTOMS_CODES: ReadonlySet<string> = new Set(['605', '15', '16', '18', '612']);
+export const SF_CUSTOMS_CODES: ReadonlySet<string> = new Set(['605', '15', '16', '18', '612', '17', '604', '614', '619', '620', '621', '623']);
 /** The codes of a flight: taken off, at a stopover, or departed from or arrived at a transit place. */
 export const SF_FLIGHT_CODES: ReadonlySet<string> = new Set(['105', '115', '116', '10', '11', '1105', '1106']);
 
@@ -89,9 +109,6 @@ const REQUESTS: readonly (readonly [RegExp, ClassifiedStatus])[] = [
   [/^At the recipient['’]s request, the shipment forwarding application has been submitted\b/i, TRANSIT],
 ];
 
-// Code 125, in the delivery round, is read by its remark when it says the courier put the parcel in a Hive Box
-// (丰巢) locker for the recipient to collect with a pickup code: it waits there, collected or not.
-const LOCKER_REMARK = /^The shipment has been delivered to HIVE ?BOX\s*\.?\s*Please pick up your shipment\b/i;
 const LOCKER: ClassifiedStatus = { stage: 'ready_for_pickup', status: 'out_for_delivery' };
 
 // Code 657 is read by its remark when it says the parcel was handed over to an SF CVS, a partner store that
@@ -116,12 +133,13 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   }
   if (code === '70') {
     if (FAILED_REMARK.test(remark.trim())) return { stage: 'failed_attempt', status: 'exception' };
-    return UNDELIVERED.get(reason) ?? UNDELIVERED_REMARKS.find(([wording]) => wording.test(remark.trim()))?.[1];
+    // SF's list words the code "由于XXX原因 派件不成功": whatever the reason, the delivery did not succeed.
+    return UNDELIVERED.get(reason) ?? UNDELIVERED_REMARKS.find(([wording]) => wording.test(remark.trim()))?.[1]
+      ?? (reason ? { stage: 'failed_attempt', status: 'exception' } : undefined);
   }
   if (code === '99') return NOTICES.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '77' || code === '72') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
   if (code === '517') return REQUESTS.find(([wording]) => wording.test(remark.trim()))?.[1];
-  if (code === '125' && LOCKER_REMARK.test(remark.trim())) return LOCKER;
   if (code === '657') return CVS_REMARK.test(remark.trim()) ? LOCKER : undefined;
   if (code === '658') return CLAIMED_REMARK.test(remark.trim()) ? DELIVERED : undefined;
   if (code === '33') {
@@ -138,13 +156,16 @@ export function sfExpressReturnStarts(code: string, remark: string): boolean {
 }
 
 /**
- * What the map says about one scan by its operation code, and codes 33, 72, 77, 99, 125, 517, 657 and 658
+ * What the map says about one scan by its operation code, and codes 33, 72, 77, 99, 517, 657 and 658
  * by their remark, which is the scan's wording. Codes 8000 and 70 are read by a reason
  * the provider code does not carry, so the code alone gives them no stage.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? sfExpressEventStatus(code, '', wording)?.stage : undefined),
-  gaps: [],
+  gaps: [
+    { code: '135', note: 'A record without a step of the parcel.' },
+    { code: '140', note: 'A special announcement, without a step of the parcel.' },
+  ],
 };
 
 export function sfExpressSummaryStatus(state: string, signed: boolean): ClassifiedStatus | undefined {

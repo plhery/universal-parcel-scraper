@@ -59,6 +59,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   takes the ones no public parcel has shown from there. The hub's wording can say less than the code:
   "Delivery issue, contact us" is a parcel definitively missing (EOL.9001) or damaged (EOL.9002), an
   exception and no attempt.
+  "Handover Delivered" (EOL.1009) is a parcel passed to a merchant or a new carrier, which InPost says it does
+  not mark as delivered.
 - An unmapped code gets no stage: the phase prefix does not decide it. The result is
   `unknown` with the raw wording kept, and the sync records it for review.
 - Scans keep their wording and their code (`provider_code`). The parcel app's review asks the

@@ -290,6 +290,12 @@ describe('Poste Italiane response parsing', () => {
       ['la spedizione è in gestione per locker non disponibile e sarà consegnata il primo giorno lavorativo utile', 'in_transit', 'in_transit'],
       ['sono in corso delle verifiche sulla spedizione. contatta assistenza', 'exception', 'exception'],
       ['Sono in corso delle verifiche, la spedizione al momento non può essere consegnata', 'exception', 'exception'],
+      // The states of Poste's own legend: "Resa al mittente" is a parcel it could not deliver, not one its sender has.
+      ['Resa al mittente', 'exception', 'exception'],
+      ['Sono in corso verifiche sulla spedizione', 'exception', 'exception'],
+      ['In attesa di sdoganamento', 'in_transit', 'customs'],
+      ['In transito presso il Centro di lavorazione Internazionale', 'in_transit', 'in_transit'],
+      ['Ritirata in digitale', 'delivered', 'delivered'],
     ];
     for (const [wording, status, stage] of cases) {
       expect(classifyPosteItalianeStatus(wording)).toEqual({ status, stage });
@@ -629,6 +635,25 @@ describe('Poste Italiane response parsing', () => {
       expect(trackingPlace(location)).toEqual({ country: 'IT', place: location.slice(0, -4) });
       expect(trackingLocationCountry(location)).toBe('IT');
     }
+  });
+
+  it('reads a foreign post’s scan of a UPU number on its own country’s clock, which Poste takes for Rome’s', () => {
+    const scans = (number: string, luogo: string, dataOra = Date.parse('2026-01-14T20:16:00Z')) => {
+      const { events } = parsePosteItalianeTrackingResponse(parcel({
+        idTracciatura: number, stato: '3', listaMovimenti: [{ ...movement('In transito', dataOra), luogo }],
+      }), number);
+      return events?.map((event) => event.time);
+    };
+    // 21:16 in Rome is the wall clock of the scan in London, in Tokyo, in Berlin.
+    expect(scans('RR123456785IT', 'GRAN BRETAGNA')).toEqual(['2026-01-14T21:16:00.000+00:00']);
+    expect(scans('RR123456785IT', 'GRAN BRETAGNA', Date.parse('2026-07-14T19:16:00Z'))).toEqual(['2026-07-14T21:16:00.000+01:00']);
+    expect(scans('LX123456785JP', 'GIAPPONE')).toEqual(['2026-01-14T21:16:00.000+09:00']);
+    expect(scans('RR123456785IT', 'GERMANIA')).toEqual(['2026-01-14T20:16:00.000Z']);
+    // A country with several clocks, a scan in Italy, and a number no post abroad scans.
+    for (const luogo of ['STATI UNITI', 'MILANO (MI)']) expect(scans('RR123456785IT', luogo), luogo).toEqual(['2026-01-14T20:16:00.000Z']);
+    expect(scans(TRACKING_NUMBER, 'GRAN BRETAGNA')).toEqual(['2026-01-14T20:16:00.000Z']);
+    // The row stored on Rome's clock is the same scan.
+    expect(sameInstantIdentityPolicy).toMatchObject({ relabelledFrom: 'Europe/Rome', requireProviderCode: false });
   });
 
   it('places a scan abroad in its country, where an item Poste sent is going', () => {

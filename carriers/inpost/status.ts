@@ -93,6 +93,19 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
     { status: 'exception', stage: 'failed_attempt' }),
   // Goods InPost may not deliver, and a parcel found damaged.
   ...each(['LMD.9027', 'LMD.9030'], { status: 'exception', stage: 'exception' }),
+  // Handed over to a merchant or a new carrier: published as "Not marked as Delivered, since the parcel journey may continue".
+  'EOL.1009': { status: 'in_transit', stage: 'in_transit' },
+  // Still with its sender or in InPost's fulfilment warehouse.
+  ...each(['FUL.1001', 'FUL.1002', 'FMD.1013', 'FMD.1014', 'FMD.9003'], { status: 'pending', stage: 'registered' }),
+  // A collection from the sender that did not happen, a parcel held at the depot, a doubt about its address or about fraud.
+  ...each(['FMD.1008', 'FMD.1009', 'FMD.1011', 'FMD.1012', 'FMD.1016', 'MMD.1006', 'MMD.1008', 'INF.1002', 'INF.1007'],
+    { status: 'exception', stage: 'exception' }),
+  // Moves and stops that leave the parcel on its way: a redirect to a locker (LMD.3018) that may still be full, among them.
+  ...each(['FUL.1003', 'FUL.1004', 'FUL.1005', 'FMD.1015', 'FMD.9002', 'INF.9013', 'LMD.3017', 'LMD.3018'],
+    { status: 'in_transit', stage: 'in_transit' }),
+  ...each(['LMD.3019', 'LMD.9028'], { status: 'exception', stage: 'failed_attempt' }),
+  // Not collected in time: the way back starts, as under LMD.9014.
+  'LMD.9019': { status: 'exception', stage: 'exception' },
 };
 
 /**
@@ -100,12 +113,14 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
  * the event before it. LMD.3013 and LMD.3014 ("Paczka przekierowana") change where it goes
  * and comes straight after creation as well as later; INF.9001 ("Possible
  * delivery delay") is a notice between two moves. The others are the published codes of the same
- * kinds: a redirect ordered, refused or made by InPost, a wish for the round, another delay, a new day.
+ * kinds: a redirect ordered, refused or made by InPost, a wish for the round, another delay, a new day,
+ * a claim opened, the cash on delivery received.
  */
 const STAGE_KEEPERS = new Set(['LMD.3013', 'LMD.3014', 'INF.9001',
-  'LMD.3001', 'LMD.3012', 'LMD.3015', 'LMD.3016', 'INF.1004', 'INF.1005', 'INF.9004', 'INF.9005', 'INF.9014', 'INF.9016', 'INF.9018']);
+  'LMD.3001', 'LMD.3012', 'LMD.3015', 'LMD.3016', 'INF.1004', 'INF.1005', 'INF.9004', 'INF.9005', 'INF.9014', 'INF.9016', 'INF.9018',
+  'INF.1001', 'INF.9010', 'FMD.9001']);
 
-const RETURNS = new Set(['LMD.9014', 'RTS.1001']);
+const RETURNS = new Set(['LMD.9014', 'LMD.9019', 'RTS.1001']);
 
 /** Whether an InPost hub status code says that InPost takes the parcel back to its sender. */
 export function startsInpostReturn(code: string): boolean {

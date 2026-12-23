@@ -3,15 +3,18 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 const STAGES: Readonly<Record<string, Stage>> = {
   // 110, 172 and 210 are worded "Em transferencia" like 50 and 90. 110 is J&T's problem scan (问题件扫描): its page line
-  // states the problem (PROBLEM_LINES). 172 came after a 50; 210 came hours to a day before the collection
-  // scan, 10, so J&T did not have the parcel yet: a record of the shipment, as transit once a scan moved it. 608, worded
-  // the same, is J&T's pre-clearance scan (清关前) of a parcel from abroad: its line tells which step (CUSTOMS_LINES).
-  '10': 'accepted', '50': 'in_transit', '90': 'in_transit', '92': 'in_transit', '110': 'exception', '172': 'in_transit', '210': 'registered',
+  // states the problem (PROBLEM_LINES). 172 is J&T's return scan, which sends the parcel back to its sender. 210 came
+  // hours to a day before the collection scan, 10, so J&T did not have the parcel yet: a record of the shipment, as
+  // transit once a scan moved it. 608, worded the same, is J&T's pre-clearance scan (清关前) of a parcel from abroad:
+  // its line tells which step (CUSTOMS_LINES).
+  '10': 'accepted', '50': 'in_transit', '90': 'in_transit', '92': 'in_transit', '110': 'exception', '172': 'exception', '210': 'registered',
   '608': 'customs',
   // "Em transferencia": the parcel transferred between centres.
   '630': 'in_transit', '680': 'in_transit',
   '94': 'out_for_delivery', '100': 'delivered',
 };
+/** The return scan. The scans after it are the way back; those with a page line say so themselves (`isJAndTBrReturnLeg`). */
+export const JT_BR_RETURN_CODE = '172';
 export const jAndTBrStage = (code: string): Stage | undefined => STAGES[code];
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['retirou a encomenda', 'accepted'], ['Chegada da encomenda expressa', 'in_transit'],
@@ -73,4 +76,6 @@ function wordingStage(wording: string): Stage | undefined {
 export const statusMap: CarrierStatusMap = { stage: (code, wording) => {
   const stage = jAndTBrLineStage(wording) ?? (code === null ? undefined : jAndTBrStage(code)) ?? wordingStage(wording);
   return stage && isJAndTBrReturnLeg(wording) ? returnLegStage(stage) : stage;
-}, gaps: [] };
+}, gaps: [{ code: '130', note: "J&T closed the parcel's file (完结件): the list does not say how the parcel ended." }],
+returnTrip: "After J&T's return scan, 172, the parcel goes back to its sender: the later scans are that way, and a delivery is the sender's.",
+startsReturn: (code, wording) => code === JT_BR_RETURN_CODE || isJAndTBrReturnLeg(wording) };

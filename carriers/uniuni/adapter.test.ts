@@ -347,6 +347,8 @@ describe('UniUni parcel history', () => {
     expect(uniuniStatus(230)).toEqual({ status: 'exception', stage: 'returned' });
     // Back at the warehouse after an attempt failed: the parcel has not gone back to the sender.
     expect(uniuniStatus(213)).toEqual({ status: 'exception', stage: 'failed_attempt' });
+    // Codes of UniUni's status reference that no other scan stands in for: the round, its second failure, a partner's counter.
+    expect([201, 233, 186, 183].map((code) => uniuniStatus(code)?.stage)).toEqual(['out_for_delivery', 'failed_attempt', 'accepted', 'exception']);
     expect(uniuniStatus(99999)).toBeUndefined();
   });
 
