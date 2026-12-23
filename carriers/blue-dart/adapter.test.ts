@@ -58,6 +58,11 @@ describe('Blue Dart direct tracking', () => {
     const result = parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Shipment Arrived At Hub'), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment Arrived At Hub' });
     expect(result.events?.map(e => e.stage)).toEqual(['in_transit', 'exception', 'in_transit']);
+    // The summary can cut the row's last word, which the row then gives.
+    expect(parseBlueDart(delayed('Network Delay, Will Impact', 'Shipment Arrived At Hub'), NUMBER))
+      .toMatchObject({ current_stage: 'in_transit', last_status_text: 'Shipment Arrived At Hub' });
+    expect(parseBlueDart(delayed('Network Delay, Will Impact', 'Network Delay, Will Impact Delivery'), NUMBER))
+      .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
     // The summary stands when it is the newest row's, or when the newest row's wording is unknown.
     expect(parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Network Delay, Will Impact Delivery'), NUMBER))
       .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });

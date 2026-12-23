@@ -97,9 +97,13 @@ export function parseBlueDart(html: string, number: string): CarrierResult {
   if (!events.length) throw new IndeterminateError('Blue Dart', 'Blue Dart returned no scan history');
   const latest = events[0]!;
   // The summary can keep an older row's words after newer scans, as a network delay before the
-  // hub's arrival scan; the newest row then speaks for the parcel when its wording is known.
-  const summary = (onwardTable ? onward : fields)?.get('Status') ?? '';
-  const summaryRow = events.findIndex(event => event.description?.toLowerCase() === summary.toLowerCase());
+  // hub's arrival scan; the newest row then speaks for the parcel when its wording is known. It can
+  // also cut a row's last word, which that row then gives.
+  const told = (onwardTable ? onward : fields)?.get('Status') ?? '';
+  const words = events.map(event => event.description?.toLowerCase() ?? '');
+  const exact = words.indexOf(told.toLowerCase());
+  const summaryRow = exact >= 0 || !told ? exact : words.findIndex(row => row.startsWith(`${told.toLowerCase()} `));
+  const summary = events[summaryRow]?.description ?? told;
   // A shipment on its way has a summary of its own, which no scan repeats: the newest row says where it is.
   const general = /^in transit await delivery information$/i.test(summary);
   const current = latest.stage && latest.description && (summaryRow > 0 || general) ? latest.description : summary;

@@ -216,6 +216,9 @@ describe('Techlink HTTP adapter', () => {
     // The landing is the page's customs clearance, two hours before the courier takes the parcel up.
     expect(result.events!.slice(0, 3).map(({ time, stage, time_zone_basis }) => [time, stage, time_zone_basis])).toEqual([
       ['2026-01-09T07:46:00+13:00', 'out_for_delivery', 'carrier'], ['2026-01-08T15:10:00+13:00', 'in_transit', 'carrier'], ['2026-01-08T13:10:00+13:00', 'in_transit', 'carrier']]);
+    // The area is told, without the courier's number and depot that follow it unspaced.
+    expect(result.events!.slice(0, 2).map(({ description }) => description)).toEqual([
+      'On Board, Scanned in area Example Bay / Example Park', 'Picked up in area Airport']);
     expect(deliveryHandoff('techlink', IN_TRANSIT, result)).toMatchObject({ carrier: 'freightways-global', number: 'PHC999000107' });
     // Another courier's number in New Zealand leaves the landing on Techlink's clock, and the label elsewhere names no carrier.
     expect(normalizeCarrierResult(parseTechlink(bound('RR000000005NZ'), IN_TRANSIT)).events!.find((event) => event.provider_code === 'InTransit_Arrival')!.time)

@@ -38,6 +38,9 @@ const SWIFTX_NUMBER = /^SWX\d{18}$/;
 const SWIFTX_SITE = /^(?:[A-Z]{2,3}_)?([A-Z]{3}) (?:HUB|STATION|WAREHOUSE)$/i;
 // Royal Mail's scan on a parcel to the United Kingdom, in Techlink's words.
 const ROYAL_MAIL_SCAN = /^shipment in transit\.?$/i;
+// A scan of Freightways' couriers in New Zealand, which names the courier and their depot after the area, without a space:
+// "Pickup, Picked up in area Airportby Courier 1.Couriers home branch is Example".
+const FREIGHTWAYS_SCAN = /^(?:Pickup, |Delivery, )?(.{1,20}\bin area \S.{0,120}?) ?by Courier \w{1,8}\. ?Couriers home branch is .+$/i;
 /** The flight's landing, "Arrive at the destination airport", which Techlink records itself. */
 const AIRPORT_ARRIVAL = 'InTransit_Arrival';
 const AIRPORT_DEPARTURE = 'InTransit_Departure';
@@ -112,7 +115,8 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
   if (normalizeTrackingNumber(row.order_num) !== number) throw new IndeterminateError(PROVIDER, 'Techlink answered for another shipment');
   const code = text(row, 'track_sub_code', 64) || text(row, 'track_code', 64);
   if (code && !CODE.test(code)) throw new SchemaError(PROVIDER, 'Techlink returned an invalid scan code');
-  const description = text(row, 'description', 1000) || text(row, 'track_name', 1000);
+  const words = text(row, 'description', 1000) || text(row, 'track_name', 1000);
+  const description = FREIGHTWAYS_SCAN.exec(words)?.[1] ?? words;
   if (!description) throw new SchemaError(PROVIDER, 'Techlink returned a scan without its wording');
   const local = wallClock(text(row, 'actual_time', 40) || text(row, 'create_date', 40));
   const location = text(row, 'location', 120);

@@ -31,8 +31,8 @@ const uspsRelayedStage = (wording: string): Stage | undefined => {
   return label ? uspsStage(label) ?? undefined : undefined;
 };
 
-// The round of Freightways' couriers in New Zealand, as its label is scanned on board: "On Board, Scanned in area …by Courier ….".
-const FREIGHTWAYS_ROUND = /^on ?board[,.] scanned in area .{1,120}?by courier\b/;
+// The round of Freightways' couriers in New Zealand, as its label is scanned on board: "On Board, Scanned in area …".
+const FREIGHTWAYS_ROUND = /^on ?board[,.] scanned in area ./;
 const freightwaysRelayedStage = (wording: string): Stage | undefined =>
   (FREIGHTWAYS_ROUND.test(normalizeStatusWording(wording)) ? 'out_for_delivery' : undefined);
 
