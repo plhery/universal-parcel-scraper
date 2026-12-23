@@ -222,6 +222,22 @@
       "note": "Seen in an archived capture of Japan Post's tracker, at a delivery office, before a request for re-delivery."
     },
     {
+      "wording": "A request for re-delivery was received.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The recipient asked for another delivery, or for the item at another office, which the Details column names."
+    },
+    {
+      "wording": "Redirection",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The office sends the item to the other office the recipient asked for."
+    },
+    {
       "wording": "Absence. Attempted delivery.",
       "language": "en",
       "stage": "failed_attempt",

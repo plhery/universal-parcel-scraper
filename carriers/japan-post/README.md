@@ -69,8 +69,9 @@ from Japan. Detection leaves `U`-prefixed numbers ending `JP` out.
   stand for a delivery there after a return entered by mistake, which the row alone does not tell.
 - An item its own post has back is on its way to the sender: from "Return to sender", or its arrival at an
   inward office of exchange in the country that issued its number, the later rows read as that way back and
-  the "Final delivery" there as returned. A new dispatch abroad from there, or a delivery or an inward office
-  in another country, ends that way back: the item had only gone astray.
+  the "Final delivery" there as returned. An item customs abroad stopped is on it once it leaves that
+  country. A new dispatch abroad from the issuing country, or a delivery or an inward office in another
+  country, ends that way back: the item had only gone astray.
 - Prior art: [BINM7MD/jp-post-api](https://github.com/BINM7MD/jp-post-api) (MIT) uses the same
   endpoint and row pairing.
 

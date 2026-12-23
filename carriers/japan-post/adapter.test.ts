@@ -400,6 +400,14 @@ describe('Japan Post result projection', () => {
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(abroad([['Returned to Sender', 'GERMANY'], ['Dispatch from outward office of exchange', 'GERMANY']]))
       .toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // Refused by customs abroad, it leaves that country for its sender; an item customs did not refuse travels on.
+    expect(abroad([['Import stopped', 'GERMANY'], ['Dispatch from outward office of exchange', 'GERMANY']]))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', events: [{ return_state: 'under_way' }, {}, {}, {}, {}] });
+    expect(abroad([['In Customs', 'GERMANY'], ['Dispatch from outward office of exchange', 'GERMANY']]))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // Its sender has it kept at another office before collecting it.
+    expect(abroad([['Return to sender', 'GERMANY'], ['Arrival at inward office of exchange', 'TOKYO'], ['A request for re-delivery was received.', 'TOKYO'],
+      ['Redirection', 'TOKYO']]).events!.slice(0, 2).map((event) => event.stage)).toEqual(['exception', 'exception']);
     // An office abroad sends the item back; the issuer's own has it back with its sender.
     expect(abroad([['Returned to sender', 'GERMANY']])).toMatchObject({ current_stage: 'exception', events: [{ return_state: 'under_way' }, {}, {}, {}, {}] });
     expect(abroad([['Returned to sender', 'TOKYO']])).toMatchObject({ status: 'exception', current_stage: 'returned' });

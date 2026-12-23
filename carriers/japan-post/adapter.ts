@@ -138,6 +138,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   let destination: string | null = null;
   // Whether the item is on its way back to its sender, in the country that issued its number.
   let back = false;
+  // The country abroad whose customs refused the item.
+  let refusedBy: string | null = null;
   const issuer = /^[A-Z]/.test(number) ? number.slice(-2) : 'JP';
   // Each row's stage and status come from its label, without the details shown after it.
   const labels = new Map<CarrierEvent, string>();
@@ -170,7 +172,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const country = japanPostCountry(region);
     if (country && country !== issuer && DESTINATION_ROW.test(label)) destination = country;
     // The way back starts at its own label, or as the issuer's inward office has the item. A new dispatch from there, as
-    // of an item that had gone astray, or another country's inward office, round, wait or delivery ends it.
+    // of an item that had gone astray, or another country's inward office, round, wait or delivery ends it. An item
+    // customs abroad refused is on it once it leaves that country.
     if (SENT_BACK.test(label)) {
       back = true;
       // The office abroad sends the item back: its sender does not have it yet.
@@ -178,7 +181,9 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
         Object.assign(event, { stage: 'exception', return_state: 'under_way' });
       }
     } else {
+      if (label === 'Import stopped' && country !== issuer) refusedBy = country;
       if (INWARD_OFFICE.test(label) && country) back = country === issuer;
+      else if (country && country === refusedBy && OUTWARD_DISPATCH.test(label)) back = true;
       else if (country === issuer ? OUTWARD_DISPATCH.test(label) : country && AT_RECIPIENT.has(event.stage ?? '')) back = false;
       if (back && event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
     }

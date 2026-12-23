@@ -33,6 +33,9 @@ const STATUS = new Map<string, ClassifiedStatus>([
   // Held at the delivery office: after a missed delivery, for counter
   // collection or until a designated day. The label does not say which.
   ['Retention', { status: 'in_transit', stage: 'in_transit' }],
+  // The recipient asked for another delivery, or for another office, and the office sends the item there.
+  ['A request for re-delivery was received.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Redirection', { status: 'in_transit', stage: 'in_transit' }],
   // These two say why the item is held: the round missed the addressee.
   ['Office closed. Retention.', { status: 'exception', stage: 'failed_attempt' }],
   ['Absence. Attempted delivery.', { status: 'exception', stage: 'failed_attempt' }],
