@@ -357,7 +357,8 @@ describe('Huaya Express tracking adapter', () => {
     // Newest first. Each British row was written at the platform's first or second 4-hourly poll after its British
     // time; on Beijing time the delivery office would say "Due for delivery today" at 23:05 the night before.
     record.trackDetails = [
-      row('2026-12-10 14:20:05', '2026-12-10 23:00:10', 'Delivered', 'Sampleford DO'),
+      row('2026-12-10 19:14:30', '2026-12-11 03:00:10', 'Shipment Data Processed', 'GB'),
+      row('2026-12-10 14:20:05', '2026-12-10 23:00:10', 'Delivered', 'Sampleford EX40 DO'),
       row('2026-12-10 08:30:00', '2026-12-10 19:00:03', 'Shipment Data Processed', 'GB'),
       row('2026-12-10 07:05:44', '2026-12-10 19:00:03', 'Due for delivery today', 'Sampleford DO'),
       row('2026-12-10 03:40:12', '2026-12-10 15:00:02', 'Accepted at', 'Exampleton MC'),
@@ -366,20 +367,21 @@ describe('Huaya Express tracking adapter', () => {
       row('2026-12-04 23:44:41', '2026-12-04 23:44:41', '到达收货点', '广州'),
     ];
     const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;
-    expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-12-10T14:20:05+00:00' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-12-10T19:14:30' });
     expect(result.events!.map(({ time, local_time, time_zone, location, stage, stage_source }) =>
       [time, local_time, time_zone, location, stage, stage_source])).toEqual([
-      ['2026-12-10T14:20:05+00:00', '2026-12-10T14:20:05', 'Europe/London', 'Sampleford DO', 'delivered', 'carrier_map'],
-      [undefined, '2026-12-10T08:30:00', undefined, 'GB', 'in_transit', 'carrier_map'],
+      [undefined, '2026-12-10T19:14:30', undefined, 'GB', 'delivered', 'none'],
+      ['2026-12-10T14:20:05+00:00', '2026-12-10T14:20:05', 'Europe/London', 'Sampleford EX40 DO', 'delivered', 'carrier_map'],
+      [undefined, '2026-12-10T08:30:00', undefined, 'GB', 'out_for_delivery', 'none'],
       ['2026-12-10T07:05:44+00:00', '2026-12-10T07:05:44', 'Europe/London', 'Sampleford DO', 'out_for_delivery', 'carrier_map'],
       ['2026-12-10T03:40:12+00:00', '2026-12-10T03:40:12', 'Europe/London', 'Exampleton MC', 'in_transit', 'carrier_map'],
       ['2026-12-08T18:30:20+00:00', '2026-12-08T18:30:20', 'Europe/London', 'PSC Sampleton', 'in_transit', 'carrier_map'],
-      ['2026-12-08T11:04:41+00:00', '2026-12-08T11:04:41', 'Europe/London', 'Princess Royal Parcel Hub', 'in_transit', 'carrier_map'],
+      ['2026-12-08T11:04:41+00:00', '2026-12-08T11:04:41', 'Europe/London', 'Princess Royal Parcel Hub', 'accepted', 'none'],
       ['2026-12-04T23:44:41+08:00', undefined, undefined, '广州', 'accepted', 'carrier_map'],
     ]);
     // The same rows on a parcel to another country keep their wall clocks, for the place to date.
     record.consigneeCountry = 'IE';
-    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!.events![0]).toMatchObject({ local_time: '2026-12-10T14:20:05' });
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!.events![1]).toMatchObject({ local_time: '2026-12-10T14:20:05' });
     expect(isHuayaUkRow('到达收货点', 'PSC Sampleton')).toBe(false);
     expect(isHuayaUkRow('Delivered', 'Sampleford')).toBe(false);
   });

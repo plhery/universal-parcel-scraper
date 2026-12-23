@@ -70,7 +70,8 @@ browser is needed.
   "<town> DO", "PSC <town>") or parcel hub and come on the UK's clock: each is written at the platform's first
   or second 4-hourly poll after its British time, where Beijing time would put "Due for delivery
   today" at eleven the night before. On a parcel to the United Kingdom they are dated on London's
-  zone; elsewhere they keep their wall clocks for the place to date.
+  zone; elsewhere they keep their wall clocks for the place to date. Royal Mail's record of the
+  parcel's data ("Shipment Data Processed") moves nothing: it can come hours after the delivery.
 - On the line into France the tracker copies GOFO's rows in GOFO's English under the town ("Lille"): the
   sorting centres, the regional depot and, as GOFO words them, the round and the delivery. They come on
   France's clock, the one GOFO's own reply states: each is written at the platform's next 4-hourly poll after

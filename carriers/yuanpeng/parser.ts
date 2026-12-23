@@ -9,8 +9,9 @@ export const YUANPENG_ORIGIN = 'http://www.yuanpeng56.com:8082';
 // The row in which the forwarder names the USPS number the parcel goes on under.
 const HAND_OFF = /^Last Mile Tracking Number ([A-Z0-9]{6,40})$/i;
 
-// Royal Mail's offices on the UK line, where its rows are placed: a mail centre, a delivery office, a parcel hub.
-const ROYAL_MAIL_OFFICE = /^(?:[A-Z][A-Za-z' .-]{0,40} (?:MC|DO)|National Parcel Hub)$/;
+// Royal Mail's offices on the UK line, where its rows are placed: a mail centre, a delivery office, whose name can end
+// with its postcode district ("<town> EX40 DO"), a parcel hub.
+const ROYAL_MAIL_OFFICE = /^(?:[A-Z][A-Za-z' .-]{0,40}(?: [A-Z]{1,2}\d[A-Z\d]?)? (?:MC|DO)|National Parcel Hub)$/;
 // Royal Mail's row of the item's data, which names no office.
 const ROYAL_MAIL_DATA = /^Shipment Data Processed$/i;
 // NZ Post's titles on the New Zealand line, each with its explanation after a comma.

@@ -120,9 +120,9 @@ export const isHuayaItalianRow = (content: string, place: string): boolean => {
 };
 
 // The British last mile's rows the tracker copies with its office as their place, as Royal Mail names them: a mail
-// centre ("<town> MC"), a delivery office ("<town> DO"), a parcel sorting centre ("PSC <town>") or a parcel hub
-// ("Princess Royal Parcel Hub").
-const UK_OFFICE = /^\s*(?:PSC [A-Z][A-Za-z' .-]{1,40}|[A-Z][A-Za-z' .-]{0,40} (?:MC|DO|(?:Parcel|Super) Hub))\s*$/;
+// centre ("<town> MC"), a delivery office ("<town> DO", or with its postcode district, "<town> EX40 DO"), a parcel
+// sorting centre ("PSC <town>") or a parcel hub ("Princess Royal Parcel Hub").
+const UK_OFFICE = /^\s*(?:PSC [A-Z][A-Za-z' .-]{1,40}|[A-Z][A-Za-z' .-]{0,40}(?: [A-Z]{1,2}\d[A-Z\d]?)? (?:MC|DO|(?:Parcel|Super) Hub))\s*$/;
 /** Whether a row is placed at a British mail centre, delivery office, parcel sorting centre or parcel hub, outside the tracker's Chinese steps. */
 export const isHuayaUkRow = (content: string, place: string): boolean => UK_OFFICE.test(place) && !HAN.test(content);
 

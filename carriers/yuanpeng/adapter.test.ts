@@ -81,13 +81,13 @@ describe('Yuanpeng tracking adapter', () => {
         [time, time_zone, location, description, stage]);
     };
     expect(read('GB', [
-      ['2026-11-19 08:50:18', 'Sampleton DO', 'Due for delivery today'],
+      ['2026-11-19 08:50:18', 'Sampleton EX40 DO', 'Due for delivery today'],
       ['2026-11-18 14:53:56', 'Sampleton MC', 'Accepted at'],
       ['2026-11-18 06:22:08', '', 'Shipment Data Processed'],
       ['2026-11-18 06:22:06', 'National Parcel Hub', 'Accepted at'],
       ['2026-11-12 20:45:31', '', 'Last Mile Tracking Number QP000000005GB'],
     ])).toEqual([
-      ['2026-11-19T08:50:18+00:00', 'Europe/London', 'Sampleton DO', 'Due for delivery today', 'out_for_delivery'],
+      ['2026-11-19T08:50:18+00:00', 'Europe/London', 'Sampleton EX40 DO', 'Due for delivery today', 'out_for_delivery'],
       ['2026-11-18T14:53:56+00:00', 'Europe/London', 'Sampleton MC', 'Accepted at', 'in_transit'],
       ['2026-11-18T06:22:08+00:00', 'Europe/London', undefined, 'Shipment Data Processed', 'in_transit'],
       ['2026-11-18T06:22:06+00:00', 'Europe/London', 'National Parcel Hub', 'Accepted at', 'accepted'],
