@@ -640,7 +640,7 @@ describe('Asendia lookup', () => {
   });
 
   it('gives a portal that refused the browser less time and leaves it for a while after three refusals in a row', async () => {
-    const scrape = vi.fn(async (_request: { maxTimeout: number }) => ({ capturedResponses: [] }));
+    const scrape = vi.fn<(request: { maxTimeout: number }) => Promise<{ capturedResponses: unknown[] }>>(async () => ({ capturedResponses: [] }));
     const trawl = { scrape, endpoint: new URL('https://browser.example.test/asendia-refused') } as unknown as TrawlClient;
     for (let lookup = 0; lookup < 5; lookup += 1) {
       const { fetcher } = upstream(a1Unknown());
