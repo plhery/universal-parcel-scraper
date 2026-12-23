@@ -21,7 +21,7 @@ digits of the recipient's or sender's phone the tracker asks for.
 - Code 1350200268 refuses the digits. It is `input_required` with the reason
   `phone_digits_mismatch`, and universal providers answer instead.
 - An unknown waybill is HTTP 200 with code 135020020, which the page reports as not found. A
-  found waybill without scans has no history. Codes 999001010 and 999001030 refuse the request's
+  waybill it lists without scans is a label not collected yet, with no history. Codes 999001010 and 999001030 refuse the request's
   parameters and are schema failures. A 404 or a redirect is a moved route. A page in place
   of JSON is a challenge, and so is the lookup's plain-text "Blocked by …", which it has sent
   with HTTP 200 now and then beside answered lookups, when the retry meets it too.

@@ -61,8 +61,10 @@ const STEPS: readonly { sentence: RegExp; words: (hub: string, next: string) => 
 /** The words of a sentence that says the parcel reached a hub or left it for the next, or null for any other. */
 export function jAndTMxHubSentence(sentence: unknown): string | null {
   if (typeof sentence !== 'string') return null;
+  // The Spanish departures come with no-break spaces between their words, the arrivals with plain ones.
+  const spaced = sentence.replace(/\s/gu, ' ');
   for (const { step, sentence: form, words } of STEPS) {
-    const match = form.exec(sentence);
+    const match = form.exec(spaced);
     if (!match) continue;
     const hub = jAndTMxPlace(match[1], match[2]);
     const next = step === 'departure' ? jAndTMxPlace(match[3], match[4]) : '';

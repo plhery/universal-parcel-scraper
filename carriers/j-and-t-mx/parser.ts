@@ -148,7 +148,7 @@ export function parseJAndTMx(payload: unknown, raw: string): CarrierResult {
     scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event });
     if (scan.signer) signers.set(scan.event, scan.signer);
   }
-  if (!scans.length) throw new NoHistoryError(PROVIDER);
+  if (!scans.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the waybill without a scan yet`, { reason: 'listed' });
   // Newest first, as the page lists them; scans at one instant keep the reply's order.
   scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
   const newestFirst = scans.map(({ event }) => event);

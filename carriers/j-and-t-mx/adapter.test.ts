@@ -140,6 +140,10 @@ describe('J&T Express Mexico HTTP adapter', () => {
       ['Tu envío ha salido de Sample City Hub con destino a Sample City Branch', 'Sample City Hub', 'in_transit', 'En tránsito'],
       ['Tu envío ha llegado a Sample City Hub', 'Sample City Hub', 'in_transit', 'En tránsito'],
     ]);
+    // The tracker's departures have no-break spaces between their words.
+    expect(moves([['2026-05-13 22:24:10', 'En tránsito',
+      '【Sample City Hub】Tu\u00a0envío\u00a0ha salido de【Sample City Hub】con destino a【Sample City Branch】']]))
+      .toEqual([['Tu envío ha salido de Sample City Hub con destino a Sample City Branch', 'Sample City Hub', 'in_transit', 'En tránsito']]);
     expect(moves([
       ['2026-05-14 12:01:00', 'Unusual package', '【Sample City Branch】F#Sample'],
       ['2026-05-14 09:05:33', 'Delivery', '【Sample City Branch】【Sample City Branch】J&T courier Sample Courier Delivering，If there is any excption, contact 5500000000'],
@@ -197,7 +201,9 @@ describe('J&T Express Mexico HTTP adapter', () => {
     await expect(failure({ code: 135000000, msg: 'Too many requests', succ: false })).rejects.toMatchObject({ kind: 'rate_limited' });
     await expect(failure({ code: 135000001, msg: '系统繁忙', succ: false })).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(failure({ data: {} })).rejects.toMatchObject({ kind: 'schema' });
-    await expect(failure(changed('delivered', (body) => { body.data.details = []; }))).rejects.toBeInstanceOf(NoHistoryError);
+    const unscanned = failure(changed('delivered', (body) => { body.data.details = []; }));
+    await expect(unscanned).rejects.toBeInstanceOf(NoHistoryError);
+    await expect(unscanned).rejects.toMatchObject({ reason: 'listed' });
   });
 
   it('refuses an answer for another waybill and malformed scans', () => {
