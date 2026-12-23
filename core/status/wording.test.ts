@@ -58,6 +58,14 @@ describe('classifyWording', () => {
     expect(trackingLanguageStage('The shipment was successfully picked up at the Hermes Parcel Shop Example Kiosk, Sample Str. 1, 12345 Sampleton')).toBe('delivered');
     expect(trackingLanguageStage('Die Sendung wurde im Hermes PaketShop Example Kiosk, Beispielweg 1, 12345 Musterhausen erfolgreich abgeholt.')).toBe('delivered');
     expect(trackingLanguageStage('Die Sendung wurde von Hermes aus dem PaketShop abgeholt.')).toBe('accepted');
+    // Nor is one that failed, that a courier made, or that goes on its way.
+    for (const wording of ['Die Sendung wurde im Hermes PaketShop Example Kiosk nicht erfolgreich abgeholt',
+      'Die Sendung wurde im Hermes PaketShop Example Kiosk noch nicht erfolgreich abgeholt',
+      'Die Sendung wurde im Hermes PaketShop Example Kiosk durch unseren Zusteller erfolgreich abgeholt',
+      'The shipment was successfully picked up at the Hermes ParcelShop by our courier',
+      'The package was successfully picked up at the Hermes ParcelShop and is on its way']) {
+      expect(trackingLanguageStage(wording), wording).not.toBe('delivered');
+    }
     expect(trackingLanguageStage('Parcel can be collected by the courier')).toBeUndefined();
   });
 
@@ -937,6 +945,11 @@ describe('classifyWording', () => {
     ['Die Sendung wird heute nicht zugestellt', 'failed_attempt'],
     ['Sendung konnte nicht an der Lieferadresse zugestellt werden. Weitere Info folgt in Kürze.', 'failed_attempt'],
     ['Die Sendung wurde nicht erfolgreich zugestellt.', 'failed_attempt'],
+    // The recipient away and a neighbour or a substitute handed the parcel is a delivery; the neighbour away too is not.
+    ['Empfänger nicht zu Hause - Sendung wurde beim Nachbarn zugestellt', 'delivered'],
+    ['Empfänger nicht anwesend / Ersatzempfänger zugestellt', 'delivered'],
+    ['Die Sendung konnte nicht beim Nachbarn zugestellt werden', 'failed_attempt'],
+    ['Die Sendung konnte nicht zu Hause zugestellt werden', 'failed_attempt'],
     ['Não será entregue hoje', 'failed_attempt'],
     ['Delivery attempt failed. Your parcel will be delivered again tomorrow', 'failed_attempt'],
     ['Your parcel cannot be delivered', 'failed_attempt'],
@@ -1993,7 +2006,7 @@ it.each([
   ['Customs is preparing to release', 'customs'], ['目的地清关开始', 'customs'], ['清关开始', 'customs'],
   ['航班已到达，实际航班号XX000，实际起飞时间2030-03-05，实际到达时间2030-03-06', 'in_transit'], ['快件途径示例市', 'in_transit'],
   // A failure with a slash between its words, which is no delivery.
-  ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['The shipment cannot be delivered in the destination country /region .Please find more information here', 'exception'],
+  ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['Die Sendung konnte nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['The shipment cannot be delivered in the destination country /region .Please find more information here', 'exception'],
 ] as const)('reads the relayed scan %s', (wording, stage) => {
   expect(classifyWording(wording).stage).toBe(stage);
 });
