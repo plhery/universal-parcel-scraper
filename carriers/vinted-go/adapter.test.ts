@@ -154,6 +154,19 @@ describe('Vinted Go HTTP adapter', () => {
     expect(arrived.events![0]).not.toHaveProperty('return_state');
   });
 
+  it('reads every movement on the disposal leg as an exception, neither a return nor a parcel to collect', () => {
+    for (const [group, message] of [['in_transit', 'At sorting center in Sampleville, FR'], ['in_transit', 'In transit to Sampleville, FR'],
+      ['ready_for_pickup', 'Ready to collect at the locker']]) {
+      const payload = fixture('ready');
+      rows(payload).unshift({ ...rows(payload)[0], id: 9000000060, message, timestamp: '2026-09-30T08:00:00.000Z', group, state: 'dispose' });
+      const result = parseVintedGo(payload, READY);
+      expect(result, message).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: message });
+      expect(result.events![0], message).toMatchObject({ provider_code: `dispose/${group}`, stage: 'exception' });
+      expect(result.events![0]).not.toHaveProperty('return_state');
+      expect(result.pickup_point).toBeUndefined();
+    }
+  });
+
   it('reads a town given with a space before its comma without it', () => {
     const payload = fixture('returned');
     const [first, ...rest] = rows(payload);
@@ -170,6 +183,24 @@ describe('Vinted Go HTTP adapter', () => {
     const result = parseVintedGo(unlinked, HANDOVER);
     expect(result.delivery_tracking_number).toBe('990000000001');
     expect(result.delivery_carrier).toBeUndefined();
+  });
+
+  it('hands a GLS parcel that leaves for Germany to GLS Germany under the same number', () => {
+    const leaving = (message: string) => {
+      const payload = fixture('handover');
+      Object.assign(rows(payload)[0]!, { message, metadata: {} });
+      return payload;
+    };
+    const germany = leaving('Parcel is on the way to Germany');
+    expect(parseVintedGo(germany, '123456789011')).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'gls-de',
+      delivery_tracking_number: '123456789011' });
+    // The scan is read in English whatever the reader's language.
+    expect(parseVintedGo(germany, '123456789011', Date.now(), 'fr')).toMatchObject({ delivery_carrier: 'gls-de' });
+    // A Vinted Go number is not GLS's, and another country says nothing about who carries on there.
+    expect(parseVintedGo(germany, HANDOVER)).not.toHaveProperty('delivery_carrier');
+    expect(parseVintedGo(leaving('Parcel is on the way to Italy'), '123456789011')).not.toHaveProperty('delivery_carrier');
+    // A new code the scan gives stands before the parcel's own number.
+    expect(parseVintedGo(fixture('handover'), '123456789011')).toMatchObject({ delivery_tracking_number: '990000000001', delivery_carrier: 'mondial-relay' });
   });
 
   it('leaves milestones the map does not know to the wording rules and keeps them visible', () => {

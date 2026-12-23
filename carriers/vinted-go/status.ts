@@ -31,19 +31,21 @@ export function vintedGoCode(state: string, group: string): string {
 /**
  * A scan's stage from its leg and milestone. Every movement on the return leg
  * takes the parcel back to its sender, an exception until the return is
- * delivered, which is `returned`. A leg or milestone the map does not know is
- * left to the shared wording rules.
+ * delivered, which is `returned`. Every movement on the disposal leg takes a
+ * parcel that will not arrive away, an exception. A leg or milestone the map
+ * does not know is left to the shared wording rules.
  */
 export function vintedGoStage(state: string, group: string): Stage | undefined {
   if (!LEGS.has(state) || !Object.hasOwn(GROUPS, group)) return undefined;
   const stage = GROUPS[group]!;
+  if (state === 'dispose') return 'exception';
   if (state !== 'return') return stage;
   return stage === 'delivered' || stage === 'returned' ? 'returned' : 'exception';
 }
 
 /** Whether a scan is the return under way: its start, or a movement on the return leg, as against a loss or a cancellation there. */
 export function vintedGoReturning(state: string, group: string): boolean {
-  return vintedGoStage(state, group) === 'exception' && (group === 'return' || GROUPS[group] !== 'exception');
+  return vintedGoStage(state, group) === 'exception' && (group === 'return' || state === 'return' && GROUPS[group] !== 'exception');
 }
 
 /** What the map says about one scan, by its provider code alone. */

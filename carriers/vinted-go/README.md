@@ -26,8 +26,9 @@ Portugal and Finland. Tracked through the service its tracking page's search box
 
 - Each scan names its milestone (`group`) and its leg (`state`: `delivery`, `return` or
   `dispose`). The provider code joins them, as in `return/in_transit`. Every movement on the
-  return leg is an exception, the return under way, until `return/returned`. A milestone the map does not
-  know is left to the shared wording rules.
+  return leg is an exception, the return under way, until `return/returned`. So is every movement on the
+  disposal leg, which takes away a parcel that will not arrive. A milestone the map does not know is left
+  to the shared wording rules.
 - The service words scans in English, French, Spanish, Italian, Portuguese or Dutch, as asked.
   English is always asked: the place rule and the pickup point read English wording, and the
   other languages leave out the point a parcel is on its way to. A reader of one of the other
@@ -62,6 +63,10 @@ Portugal and Finland. Tracked through the service its tracking page's search box
   itself holds one: three letters, then the Poste Italiane code the parcel travels under in
   Italy. The hand-off asks Poste's tracker about that code, which it knows once it has the parcel
   ([Poste Italiane](../poste-italiane/README.md)).
+- A parcel GLS brought to Vinted Go under its own parcel number leaves for Germany under it, at "Parcel is on
+  the way to Germany". The adapter names GLS Germany and that number. GLS shows the scans of a parcel
+  number only with the delivery postcode ([GLS Germany](../gls-de/README.md)), so the hand-off is not
+  followed on its own.
 - The parcel page is rendered on the server and also answers `RSC: 1` with its React Server
   Components rows, but it leaves out some scans the service lists, so it is not used. Vinted's
   own app needs an account.

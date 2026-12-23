@@ -34,6 +34,7 @@ const ON_ITS_WAY = /^The parcel is on its way to the ([a-z ]{3,40}) \((.{1,120})
 const READY_AT = /^Ready to collect at the ([a-z ]{3,40})$/;
 // The milestones whose scan can carry a new tracking code on another network.
 const HANDOVER = new Set(['redirected', 'left_our_network']);
+const LEFT_FOR_GERMANY = 'Parcel is on the way to Germany';
 const MAX_ROWS = 500;
 // A sorting centre's scan can come dated up to hours after the lookup that shows it: not a scan yet.
 const CLOCK_SKEW_MS = 5 * 60_000;
@@ -126,12 +127,18 @@ function pickupPoint(scans: readonly Scan[], stage: Stage | undefined): string {
   return [pointName(scans.slice(ready + 1), kind), address].filter(Boolean).join('\n');
 }
 
-/** The newest new tracking code the parcel was handed over under, with its network when its link names one. */
+/**
+ * The newest new tracking code the parcel was handed over under, with its network when its link names one. A parcel
+ * leaving for Germany under a GLS parcel number goes on with GLS Germany under that number, and its scan names no code.
+ */
 function handover(scans: readonly Scan[], number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   for (const scan of scans) {
     if (scan.state !== 'delivery' || !HANDOVER.has(scan.group)) continue;
     const code = normalizeTrackingNumber(text(scan.metadata, 'tracking_code', 64));
-    if (!/^[A-Z0-9]{4,40}$/.test(code) || code === number) continue;
+    if (!/^[A-Z0-9]{4,40}$/.test(code) || code === number) {
+      if (scan.event.description !== LEFT_FOR_GERMANY || !isValidGlsParcelNumber(number)) continue;
+      return { delivery_tracking_number: number, delivery_carrier: 'gls-de' };
+    }
     const partner = carrierIdFromPartner('', text(scan.metadata, 'external_link', 500));
     return { delivery_tracking_number: code, ...(partner && partner !== 'vinted-go' ? { delivery_carrier: partner } : {}) };
   }
