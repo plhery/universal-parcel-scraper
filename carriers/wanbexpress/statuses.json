@@ -818,6 +818,14 @@
       "note": "The same row as results show it, a full stop after its title."
     },
     {
+      "wording": "En Tránsito",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "CTT Express's parcel on its way in the Iberian Peninsula, in the second of CTT Express's own row."
+    },
+    {
       "wording": "Processing at Designated Facility",
       "language": "en",
       "stage": "in_transit",

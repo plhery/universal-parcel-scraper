@@ -34,6 +34,7 @@
     {"wording": "Awaiting collection at TARALGA LPO", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27"},
     {"wording": "Manifestado,Ya tenemos todos los detalles de tu envío.", "stage": null, "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The Mexican last mile's manifest, saying it has the shipment's details, written at the minute the line's sorting centre processed the parcel: data, not a movement, so the parcel keeps the stage of the scan before it."},
-    {"wording": "Manifestado. Ya tenemos todos los detalles de tu envío.", "stage": null, "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The same row as results show it, a full stop after its title."}
+    {"wording": "Manifestado. Ya tenemos todos los detalles de tu envío.", "stage": null, "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The same row as results show it, a full stop after its title."},
+    {"wording": "Delegación de tránsito. Te entregaremos tu envío lo antes posible.", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "CTT Express's transit branch in Spain, in the second of CTT Express's own row that the parcel is on its way."}
   ]
 }

@@ -38,6 +38,8 @@ const SENTENCES: readonly (readonly [string, Stage])[] = ([
   ['Recibida en sucursal', 'in_transit'],
   // A partner's receipt of the parcel for processing, in its own words, after the distribution centre took it in.
   ['Item received for processing', 'in_transit'],
+  // The parcel leaving that partner's hub.
+  ['Departed from sorting hub', 'in_transit'],
   // The same partner's arrival in the destination country and its import clearance, handing the parcel to the local post.
   ['Received into final destination country', 'in_transit'],
   ['Customs cleared and lodged with local Post', 'in_transit'],

@@ -887,6 +887,14 @@
       "note": "Relayed after the parcel left the facilities of the network that brought it to the courier partner: a hand-over, not the parcel's acceptance."
     },
     {
+      "wording": "Package processed by courier partner",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The courier partner sorting the parcel where it accepted it hours before."
+    },
+    {
       "wording": "Item accepted",
       "stage": "in_transit",
       "language": "en",
