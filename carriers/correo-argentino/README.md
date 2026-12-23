@@ -45,13 +45,15 @@ Libre shipments, for which no live number was found.
 
 The international form's reply holds the item's IPS events, as the origin post and Correo
 Argentino recorded them, and, once the item reached Correo Argentino's network, its national
-history under the domestic number it got there. The adapter joins both into one history ordered by
-wall clock.
+history under the domestic number it got there. The adapter joins both into one history, ordered by
+the wall clock each scan had where it was made.
 
 The national history's scans are read on Buenos Aires' clock: its delivery rounds and branch scans
-fall in Argentina's working hours. The IPS rows carry no zone. For the same scan, Argentina's own
-IPS rows differ from the national history by none or three hours, so they and the foreign posts'
-rows stay local times. The delivery time of an item from abroad comes from the national history.
+fall in Argentina's working hours. The IPS rows carry no zone, and the foreign posts' rows stay local
+times. Argentina's own, marked "(Inb)", are on UTC: an item's customs data and release stand there
+three hours after the same steps of its national history. Before September 2026 some of them
+came on Argentina's clock, so an older row stays a local time. `clock.ts` holds this for the copies China
+Post, 17TRACK and Ship24 give.
 
 The national history splits a delivery visit into "INTENTO DE ENTREGA" and a status column saying
 how it went. The adapter joins them, as in "INTENTO DE ENTREGA: ENTREGADO", because the event alone
@@ -68,8 +70,8 @@ abroad and the label's code of a shop's parcel are not read.
 ## Limitations
 
 The tracker has no estimated delivery date, service name, weight, recipient or proof of delivery,
-and its clocks have no offsets. An item from abroad that has not reached Correo Argentino's
-network has only local times.
+and its clocks have no offsets. An item from abroad that has not reached Argentina has only local
+times.
 
 ## Links
 

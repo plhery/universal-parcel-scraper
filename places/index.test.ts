@@ -366,6 +366,11 @@ describe('locatePlace', () => {
     // Cainiao's sorting centre in Fenggang, Dongguan, which GeoNames gives no population; not Fenggang in Jiangxi.
     expect(place('Fenggang Town')).toEqual({ precision: 'city', country: 'CN', name: 'Fenggang Town', latitude: 22.757, longitude: 114.149 });
     expect(place('FENGGANG TOWN', ['FR'])).toMatchObject({ country: 'CN', name: 'Fenggang', latitude: 22.757 });
+    // Argentina's offices of exchange, not Avion in France.
+    for (const office of ['BUE AVION', 'BUE SAL', 'BUE AVION, Argentina']) {
+      expect(place(office), office).toMatchObject({ country: 'AR', name: 'Buenos Aires', precision: 'city' });
+    }
+    expect(place('Avion, France')).toMatchObject({ country: 'FR', name: 'Avion' });
     // Royal Mail's international hub by Heathrow, in a Langley the gazetteer does not list; not Langley in Canada.
     expect(place('LANGLEY HWDC')).toEqual({ precision: 'city', country: 'GB', name: 'Langley', latitude: 51.497, longitude: -0.532 });
     expect(place('LANGLEY', ['GB'])).toMatchObject({ country: 'GB', latitude: 51.497 });

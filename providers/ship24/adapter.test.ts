@@ -297,6 +297,16 @@ describe('Ship24 result parsing', () => {
     expect(parse('US', '10001', { crawler_code: 'example-tracking', translation: { name: 'Example Courier' } }).local_time).toBe('2026-11-20T09:33:00');
   });
 
+  it('reads an Argentine office\'s scans of an item from abroad on UTC, as that post writes them', () => {
+    const parse = (number: string, location: string) => parseShip24Response({ data: { tracking_number: number,
+      events: [{ timestamp: '2026-12-11T02:39:00', status: 'Arrival at inward office of exchange', location }] } }, number).events![0]!;
+    for (const location of ['BUE SAL', 'BUE AVION', 'ARSTD1']) {
+      expect(parse('ZZ123456785CN', location), location).toMatchObject({ time: '2026-12-11T02:39:00.000Z', time_zone: 'UTC', time_zone_basis: 'carrier' });
+    }
+    expect(parse('ZZ123456785CN', 'ARCATA').time_zone).not.toBe('UTC');
+    expect(parse('ZZ123456785AR', 'BUE AVION').time_zone).not.toBe('UTC');
+  });
+
   it('leaves an unlocated scan of a cross-border parcel a wall time, not on its relay\'s or carrier\'s clock', () => {
     const correos = { couriers: [{ translation: { name: 'Correos de España' } }] };
     expect(noonAt(undefined, correos)).toBe('2026-09-20T10:00:00.000Z');

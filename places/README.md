@@ -436,7 +436,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   Royal Mail's mail centres named after an area ("Thames Valley MC", in Swindon, not Valley
   on Anglesey) count on Royal Mail and Parcelforce parcels, and on any parcel with MC after
   the name. China Post's exchange offices go by the initials of their Chinese names
-  ("BJGJHHJ" is Beijing's 国际互换局, its international exchange office), placed at their city.
+  ("BJGJHHJ" is Beijing's 国际互换局, its international exchange office), placed at their city, and Argentina's
+  by Buenos Aires' code and the mail they take ("BUE AVION", not Avion in France).
   A carrier's site named after the country it serves, without a town, is in that country on
   that carrier's parcels: Mondial Relay's "MR Pays Bas" is its Dutch network.
   A hub with a state (`admin1`) counts where the text writes that state, or no other town has the

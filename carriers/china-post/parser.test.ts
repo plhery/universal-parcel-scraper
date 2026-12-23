@@ -302,6 +302,9 @@ describe('China Post trace projection', () => {
     }), NUMBER)).events?.[0];
     expect(unnamed('487', '到达寄达国')).toMatchObject({ time: '2026-12-18T08:18:00+01:00', local_time: '2026-12-18T08:18:00', location: 'Spain' });
     expect(unnamed('459', '到达寄达地处理中心')).toMatchObject({ time: '2026-12-18T08:18:00+01:00', location: 'Spain' });
+    // Argentina's post writes its scans on UTC.
+    expect(unnamed('459', '到达寄达地处理中心', '阿根廷')).toMatchObject({ time: '2026-12-18T08:18:00Z', local_time: '2026-12-18T08:18:00',
+      time_zone: 'UTC', time_zone_basis: 'carrier', location: 'Argentina' });
     // A transit office can stand in another country, and a reply that names no destination places nothing.
     for (const elsewhere of [unnamed('489', '离开境外经转局'), unnamed('487', '到达寄达国', '')]) {
       expect(elsewhere).toMatchObject({ time: '2026-12-18T08:18:00+08:00' });

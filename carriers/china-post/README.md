@@ -172,7 +172,8 @@ exchange's hold, import customs' presentation, hold, charges to pay and release,
 delivery office, rounds, deliveries, failed attempts, arrivals at and departures from a transit
 office, arrivals at a pickup point and the handover to the carrier that flies the item on (codes
 516, 459 to 463, 485 to 489, 491, 493, 538, 542 and 562). Those keep the wall clock alone, which the shared clock step dates by
-the destination it names. A scan under one of these codes can come without an office first: it is read and placed at the
+the destination it names, except Argentina's, which are on UTC
+([Correo Argentino](../correo-argentino/README.md)). A scan under one of these codes can come without an office first: it is read and placed at the
 destination too, except a transit office's and the handover (488, 489, 538), which another country can write.
 The web preview dates the destination post's scans on China's clock too: on that post's own, a
 delivery or a round would fall after the preview showed it. Because one history mixes these clocks, the catalog

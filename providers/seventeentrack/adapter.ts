@@ -29,6 +29,7 @@ import { mainZone } from '../../places/zones.js';
 import { chinaPostDestinationRows, chinaPostEnglish, chinaPostLabelPlace, chinaPostLandings } from '../../carriers/china-post/status.js';
 import { chronopostOfficeLabel } from './chronopost.js';
 import { agencyIntake, agencyZone, cttSiteZone } from '../../carriers/ctt/clock.js';
+import { argentinaInwardZone } from '../../carriers/correo-argentino/clock.js';
 import { correosDeMexicoClock } from '../../carriers/correos-de-mexico/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { daiPostRelayZone } from '../../carriers/dai-post/clock.js';
@@ -900,10 +901,7 @@ interface OriginRelay { home: string; outward?: RegExp; placed?: true; homeZone?
  * destination post's scans, at that post's wall clocks under the same +00:00: Australia Post's delivery office
  * showed one hours after the lookup that found it. They are read on the clock of the country they are placed in,
  * or the recipient's, and keep their wall clock alone in a country of several. On an item from abroad, the rows it marks
- * "(Inb)" are its own scans, at its offices' wall clocks under the same +00:00: China Post's own reply gives a Chinese
- * item's receipt at Buenos Aires's office of exchange at the same digits as Argentina's wall clock, and read on UTC
- * it came before Correo Argentino's own row of the item's arrival in the country. They are read on the clock of the
- * country they are placed in, or Argentina's.
+ * "(Inb)" are its own scans, which are on UTC as labeled, as its adapter reads them (`argentinaInwardZone`).
  */
 const ORIGIN_RELAYS = new Map<unknown, OriginRelay>([
   [JAPAN_POST, { home: 'JP', outward: OUTWARD_SCAN }],
@@ -1197,7 +1195,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     // digits ParcelsApp gives Russian Post's own rows. Read on China's, a customs scan came five hours before ParcelsApp's.
     // Bound for another country of several clocks, they keep their wall clock: Correios's hold at customs in Curitiba
     // showed at its Brasília digits under +08:00, eleven hours before Correios's own row of it. The US's stay on
-    // 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock.
+    // 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock, and Argentina's are on UTC.
     const chinaPostBound = reported.key === CHINA_POST ? recipientCountry(shipment) : null;
     const inbound = !chinaPostBound ? null : chinaPostBound === 'RU' ? mainZone('RU') : countryTimeZone(chinaPostBound);
     const chinaPostRows = chinaPostBound && chinaPostBound !== 'US' && provider.events.length <= MAX_EVENTS ? provider.events.map((raw: unknown) => (
@@ -1278,10 +1276,11 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // China Post's copy of the destination post's row, placed by its office abroad: that town's clock.
       const postOffice = reported.key === CHINA_POST && !arrived ? chinaPostOfficeAbroadZone(text(raw.location)) : undefined;
       // A post's inward scan: on an item it sends, the destination post's that it relays, on that country's clock, or null for its
-      // wall clock alone; on an item from abroad, its own, on its country's clock.
+      // wall clock alone; on an item from abroad, its own, on UTC, or on its country's clock before its adapter reads them so.
       const inward = relay?.inward && isValidS10TrackingNumber(number) && relay.inward.test(text(raw.description).trim()) ? relay : null;
       const inwardCountry = inward ? locationCountry(raw.location) ?? (number.slice(-2) === inward.home ? recipientCountry(shipment) : inward.home) : null;
-      const copied = !inward ? undefined : inwardCountry === inward.home && inward.homeZone ? inward.homeZone : countryTimeZone(inwardCountry);
+      const copied = !inward ? undefined : inwardCountry === inward.home && inward.homeZone ? argentinaInwardZone(facilityWall(raw) ?? '') ?? inward.homeZone
+        : countryTimeZone(inwardCountry);
       // Korea Post's copy of the destination post's scan: that post's clock, or null for its wall clock alone.
       const korean = koreaAbroad[index] ? koreaPostAbroadZone(text(raw.location), koreaBound) : undefined;
       const own = !salvador ? null : OUTBOUND.test(text(raw.description)) ? sender : 'UTC';
@@ -1373,7 +1372,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, uspsPartner ? 'carrier' : 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
-        : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
+        : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? (chinaPostBound === 'AR' ? at(argentinaInwardZone(wall), 'carrier') : null) ?? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
         : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place') : dhlAbroad !== undefined ? at(dhlAbroad, 'place')
         : polish ? at(polish, left && !beforePoland ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
         : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')

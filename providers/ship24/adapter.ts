@@ -26,6 +26,7 @@ import {
   timeZoneCountry, usStateTimeZone, usZipState,
 } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
+import { argentinaInwardZone, ARGENTINE_OFFICE } from '../../carriers/correo-argentino/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
@@ -562,7 +563,8 @@ function postalZipZone(journey: Journey, scan: Record<string, unknown>, location
  * feed's: it is the scanning carrier's wall clock. Its location's clock comes
  * first (as the feed reads its own sites and stations, then by the names it holds,
  * then a bracketed code its courier's country confirms, then a postal feed's
- * ZIP Code on an item bound for the US), then
+ * ZIP Code on an item bound for the US), but Argentina's post writes an item from
+ * abroad on UTC; then
  * the country of a parcel that never leaves it, then the side of the border a
  * UPU event's words name. A courier name is the feed that relayed the scan,
  * not where it happened: a national post relays the destination's scans under
@@ -571,6 +573,8 @@ function postalZipZone(journey: Journey, scan: Record<string, unknown>, location
  */
 function placedZone(journey: Journey, scan: Record<string, unknown>, wall: string, feed: Feed | null): Placed | null {
   const location = typeof scan.location === 'string' ? scan.location.trim() : '';
+  const argentine = journey.postOrigin !== 'AR' && ARGENTINE_OFFICE.test(location) ? argentinaInwardZone(wall) : null;
+  if (argentine) return { zone: argentine, basis: 'carrier' };
   const located = feed?.place?.(location, journey, typeof scan.status === 'string' ? scan.status : '')
     ?? locationZone(location, journey.northAmerican || northAmericanCourier(scan), feed?.country ?? null)
     ?? courierCountryZone(scan, location) ?? postalZipZone(journey, scan, location, wall);

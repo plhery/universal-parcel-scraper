@@ -103,6 +103,38 @@ describe('Correo Argentino tracking adapter', () => {
     ]);
   });
 
+  it('reads Argentina’s own IPS rows on UTC, beside the same steps of its national history, and older ones as local times', () => {
+    // The fixture's months, February to December.
+    const recent = page('inbound').replaceAll('2026-02-', '2026-12-').replaceAll('-02-2026', '-12-2026');
+    const result = parseCorreoArgentino(recent, INBOUND);
+    expect(rows(result)).toEqual([
+      ['2026-12-19T13:50:00-03:00', 'INTENTO DE ENTREGA: ENTREGA EN SUCURSAL', 'CDD 04 VILLA EJEMPLO', 'delivered'],
+      ['2026-12-19T16:50:00Z', 'Deliver item (Inb)', 'ZONA 9 SINTETICA, Argentina', 'delivered'],
+      ['2026-12-17T10:15:00-03:00', 'INTENTO DE ENTREGA: EN ESPERA EN SUCURSAL', 'CDD 04 VILLA EJEMPLO', 'ready_for_pickup'],
+      ['2026-12-17T09:00:00-03:00', 'LLEGADA AL CENTRO DE PROCESAMIENTO', 'CDD 04 VILLA EJEMPLO', 'in_transit'],
+      ['2026-12-16T17:20:00Z', 'Send item to domestic location (Inb)', 'CIUDAD UNO AVION, Argentina', 'in_transit'],
+      ['2026-12-16T17:10:00Z', 'Return item from customs (Inb)', 'CIUDAD UNO AVION, Argentina', 'in_transit'],
+      ['2026-12-12T11:35:00-03:00', 'EN PROCESO DE IMPORTACIÓN (*)', 'CTP CPI-CIUDAD UNO', 'customs'],
+      ['2026-12-12T11:20:00-03:00', 'LLEGADA DEL PAÍS', 'CTP CPI-CIUDAD UNO', 'in_transit'],
+      ['2026-12-12T14:20:00Z', 'Send item to customs (Inb)', 'CIUDAD UNO AVION, Argentina', 'customs'],
+      ['2026-12-12T14:20:00Z', 'Receive item at office of exchange (Inb)', 'CIUDAD UNO AVION, Argentina', 'in_transit'],
+      ['local 2026-12-04T22:30:00', 'Send item abroad (EDI-received)', 'China', 'in_transit'],
+      ['local 2026-12-03T09:05:00', 'Insert item into bag (Otb)', 'China', 'in_transit'],
+      ['local 2026-12-03T08:40:00', 'Receive item at office of exchange (Otb)', 'China', 'in_transit'],
+      ['local 2026-12-02T10:15:00', 'Receive item from customer (Otb)', 'ORIGENTOWN, China', 'accepted'],
+    ]);
+    expect(result).toMatchObject({ last_update: '2026-12-19T13:50:00-03:00', delivered_at: '2026-12-19T13:50:00-03:00', pickup_point: 'CDD 04 VILLA EJEMPLO' });
+    expect(result.events![1]).toMatchObject({ local_time: '2026-12-19T16:50:00', time_zone: 'UTC', time_zone_basis: 'carrier' });
+    // Another post's "(Inb)" row says no clock.
+    const abroad = recent.replaceAll('<td data-title="Pais:">Argentina</td>', '<td data-title="Pais:">Chile</td>');
+    expect(rows(parseCorreoArgentino(abroad, INBOUND))[0]).toEqual(['local 2026-12-19T16:50:00', 'Deliver item (Inb)', 'ZONA 9 SINTETICA, Chile', 'delivered']);
+    // The office an item waits at is the national history's, not the later IPS row's.
+    const held = recent.replace('Deliver item (Inb)', 'Receive item at collection point for pick-up (Inb)').replace('2026-12-19 16:50', '2026-12-19 16:55')
+      .replace('ENTREGA EN SUCURSAL', 'EN ESPERA EN SUCURSAL');
+    expect(parseCorreoArgentino(held, INBOUND)).toMatchObject({ current_stage: 'ready_for_pickup', last_update: '2026-12-19T16:55:00Z',
+      pickup_point: 'CDD 04 VILLA EJEMPLO' });
+  });
+
   it('posts a shop’s reference whole to the e-commerce form, whose reply names the item by its label’s code', async () => {
     const fetcher = site();
     const result = await carrier(fetcher).track({ number: SHOP.toLowerCase() });

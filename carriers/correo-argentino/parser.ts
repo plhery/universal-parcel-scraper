@@ -1,13 +1,15 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
+import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { calendarDay, zonedTime } from '../../core/time/index.js';
+import { calendarDay, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { argentinaInwardZone, ARGENTINA_ZONE as ZONE } from './clock.js';
 import { correoArgentinoStage, scanWording } from './status.js';
 
 export const PROVIDER = 'Correo Argentino';
@@ -16,13 +18,14 @@ export const CORREO_ARGENTINO_LOOKUP = 'https://www.correoargentino.com.ar/sites
 // A reply with both histories is about 30 kB, most of it the list of foreign posts' sites.
 export const CORREO_ARGENTINO_MAX_BYTES = 1_000_000;
 
-const ZONE = 'America/Argentina/Buenos_Aires';
 const MAX_ROWS = 500;
 // The international form's history: the UPU's IPS events, as each post recorded them.
 const ABROAD = ['Fecha', 'País', 'Oficina', 'Evento', 'Motivo', 'Acción'];
 // Correo Argentino's own history, the only one of an item numbered in Argentina.
 const DOMESTIC = ['Fecha', 'Planta', 'Historia', 'Estado'];
 const ABROAD_CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/;
+// The leg an IPS event's name ends with on Argentina's own scans of an item from abroad.
+const INWARD = /\(Inb\)$/i;
 const DOMESTIC_CLOCK = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})(?::(\d{2}))?$/;
 // The stages of an item's movements, which after its return are the way back.
 const RETURN_LEG = new Set<Stage>(['in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
@@ -76,8 +79,10 @@ export function isCorreoArgentinoBlockPage(html: string): boolean {
 interface Scan {
   /** Its wall clock, `yyyy-MM-ddTHH:mm:ss`. */
   readonly wall: string;
-  /** Whether it is on Argentina's clock. */
+  /** Whether it is from Correo Argentino's own history, on Argentina's clock. */
   readonly domestic: boolean;
+  /** Its instant, when it is one of Argentina's scans in the IPS history, on UTC. */
+  readonly utc?: DateTime;
   readonly location: string;
   readonly description: string;
   /** The IPS columns beside the event: why it happened and what the post does next. */
@@ -107,7 +112,9 @@ function abroadScan(cells: readonly string[]): Scan | null {
   const country = clean(cells[1], 80).replace(/\s*\(the\)$/i, '');
   const location = [clean(cells[2], 120), country].filter(Boolean).join(', ');
   const note = [clean(cells[4], 160), clean(cells[5], 160)].filter(part => /\p{L}/u.test(part)).join('; ');
-  return { wall: wallClock(year!, month!, day!, hour!, minute!), domestic: false, location, description, ...(note ? { note } : {}) };
+  const wall = wallClock(year!, month!, day!, hour!, minute!);
+  const zone = country === 'Argentina' && INWARD.test(description) ? argentinaInwardZone(wall) : null;
+  return { wall, domestic: false, location, description, ...(note ? { note } : {}), ...(zone ? { utc: firstOccurrence(DateTime.fromISO(wall, { zone })) } : {}) };
 }
 
 /** A row of Correo Argentino's own history: its plant, the event and, for a delivery visit, how it went. */
@@ -139,8 +146,19 @@ function tableScans($: CheerioAPI, table: Element, count: string | undefined, do
   return scans.length > 1 && scans[0]!.wall > scans.at(-1)!.wall ? scans.reverse() : scans;
 }
 
-/** When the scan happened: on Argentina's clock for Correo Argentino's own scans, else as a local wall clock. */
-function clockOf(scan: Scan): Pick<CarrierEvent, 'time'> & { local_time?: string } {
+/** The scan's place in the merged histories: its wall clock, an Argentine IPS scan's as Argentina's clock showed it. */
+function sortKey(scan: Scan): string {
+  return scan.utc?.setZone(ZONE).toFormat("yyyy-MM-dd'T'HH:mm:ss") ?? scan.wall;
+}
+
+/**
+ * When the scan happened: on Argentina's clock for Correo Argentino's own history, on UTC for its scans among the IPS
+ * events, else as a local wall clock.
+ */
+function clockOf(scan: Scan): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> {
+  if (scan.utc) {
+    return { local_time: scan.wall, time: scan.utc.toISO({ suppressMilliseconds: true })!, time_zone: 'UTC', time_zone_basis: 'carrier' };
+  }
   if (scan.domestic) {
     const placed = zonedTime(scan.wall, "yyyy-MM-dd'T'HH:mm:ss", ZONE);
     if (placed?.iso.startsWith(scan.wall)) return { time: placed.iso };
@@ -199,8 +217,8 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
   // Both histories in one timeline, by wall clock; equal clocks keep the reply's order.
   const seen = new Set<string>();
   const chronological = scans
-    .map((scan, index) => ({ scan, index }))
-    .sort((left, right) => (left.scan.wall < right.scan.wall ? -1 : left.scan.wall > right.scan.wall ? 1 : left.index - right.index))
+    .map((scan, index) => ({ scan, index, key: sortKey(scan) }))
+    .sort((left, right) => (left.key < right.key ? -1 : left.key > right.key ? 1 : left.index - right.index))
     .map(({ scan }) => scan)
     .filter((scan) => {
       const identity = JSON.stringify([scan.wall, scan.domestic, scan.location, scan.description, scan.note]);
@@ -224,11 +242,12 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
   const latest = events[0]!;
   const staged = events.find(event => event.stage);
   const stage = staged?.stage as Stage | undefined;
-  // The delivery's time comes from Correo Argentino's own scan, as the IPS rows have no zone.
+  // Correo Argentino's own history, which gives an Argentine IPS scan's second telling in the post's words and place.
+  const national = new Set(events.filter((_, index) => chronological.at(-1 - index)!.domestic));
   const zoned = events.find(event => event.time);
   // The post's own scan that leaves the item to be collected names the office it waits at.
   const waited = stage === 'ready_for_pickup' || (stage === 'delivered' && lastMovement(events) === 'ready_for_pickup');
-  const office = waited && events.find(event => event.stage === 'ready_for_pickup' && event.time)?.location;
+  const office = waited && events.find(event => event.stage === 'ready_for_pickup' && national.has(event))?.location;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),

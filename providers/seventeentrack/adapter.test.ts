@@ -1932,6 +1932,11 @@ describe('17TRACK result parsing', () => {
     // hold at customs in Curitiba showed at its Brasília digits under +08:00.
     const local = (recipient: string) => parse17TrackResponse(reply(recipient), number).events?.map((e) => e.time ?? `local ${e.local_time}`);
     expect(local('BR')).toEqual(['local 2026-11-05T09:26:00', 'local 2026-11-05T09:25:00', 'local 2026-11-04T19:37:00', '2026-11-04T05:17:00.000Z']);
+    // Argentina's post writes them on UTC.
+    expect(times('AR')?.slice(0, 2)).toEqual([
+      ['Presented to import customs abroad', '2026-11-05T09:26:00.000Z'],
+      ['Arrival at processing center in the destination country', '2026-11-05T09:25:00.000Z'],
+    ]);
     // The US's keep 17TRACK's reading, as China Post relays USPS's rows on Beijing's clock.
     expect(local('US')?.[1]).toBe('2026-11-05T01:25:00.000Z');
     // Russian Post's copies, which name no office, keep Moscow's clock, as ParcelsApp's copies of its rows do.
@@ -2205,12 +2210,11 @@ describe('17TRACK result parsing', () => {
     expect(events('ZZ123456785AR', 'Australia')).toEqual(['2026-11-20T09:36:00', '2026-11-19T11:22:00', '2026-11-12T06:26:00.000Z']);
     // Spain keeps one on the mainland.
     expect(events('ZZ123456785AR', 'Spain')).toEqual(['2026-11-20T08:36:00.000Z', '2026-11-19T10:22:00.000Z', '2026-11-12T06:26:00.000Z']);
-    // On an item from abroad, its marked inward rows are Correo Argentino's own, on Argentina's clock, and the origin's
+    // On an item from abroad, its marked inward rows are Correo Argentino's own, on UTC, and the origin's
     // outward row keeps China Post's Beijing digits.
-    expect(events('ZZ123456785CN', 'BUENOS AIRES, Argentina')).toEqual(['2026-11-20T12:36:00.000Z', '2026-11-19T14:22:00.000Z',
-      '2026-11-11T19:26:00.000Z']);
-    expect(events('ZZ123456785CN', 'BUENOS AIRES')).toEqual(['2026-11-20T12:36:00.000Z', '2026-11-19T14:22:00.000Z',
-      '2026-11-11T19:26:00.000Z']);
+    for (const location of ['BUENOS AIRES AVION, Argentina', 'BUENOS AIRES RETURN']) {
+      expect(events('ZZ123456785CN', location), location).toEqual(['2026-11-20T09:36:00.000Z', '2026-11-19T11:22:00.000Z', '2026-11-11T19:26:00.000Z']);
+    }
   });
 
   it("reads Mexico Post's rows at the digits Correos de México's tracker shows, which 17TRACK read as UTC", () => {

@@ -6,6 +6,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
+import { argentinaInwardZone } from '../correo-argentino/clock.js';
 import { chinaPostPickupPoint, chinaPostSigner } from './details.js';
 import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
@@ -285,10 +286,11 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     // is that return delivered, not the item reaching its addressee.
     const status = coded?.stage === 'delivered' && returnedAt >= 0 && scans.length - 1 - newerScans > returnedAt
       ? chinaPostStatus(RETURNED_TO_SENDER, '') : coded;
-    // The destination post's own scan keeps its wall clock alone, for its place to date.
+    // The destination post's own scan keeps its wall clock alone, for its place to date; Argentina's are on UTC.
     const time = scanTime(scan.time);
     const landing = landings.get(scans.length - 1 - newerScans);
-    const clock = local && DESTINATION_CLOCK.has(code) ? { local_time: time }
+    const argentine = destination === 'AR' ? argentinaInwardZone(time) : null;
+    const clock = local && DESTINATION_CLOCK.has(code) ? { local_time: time, ...(argentine ? { ...zoned(time, argentine), time_zone_basis: 'carrier' as const } : {}) }
       : landing ? { local_time: time, ...zoned(time, landing), time_zone_basis: 'destination' as const } : chinaClock(time);
     // The label shows in English where one is known; the code and state label stage it.
     const text = clean(scan.operation, 1000);
