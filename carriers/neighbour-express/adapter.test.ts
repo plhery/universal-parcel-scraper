@@ -8,6 +8,7 @@ import { createTracker } from '../../facade/index.js';
 import { universalPlan } from '../../providers/plan.js';
 import { adapter, NeighbourExpressTracker } from './adapter.js';
 import { NEIGHBOUR_SHIPMENT_URL, neighbourLookupUrl, neighbourPageUrl, normalizeNeighbourNumber, parseNeighbour, parseNeighbourShipment } from './parser.js';
+import { neighbourStage } from './status.js';
 
 const NUMBER = 'NR746193820571', OTHER = 'NR746193820572';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -207,6 +208,19 @@ describe('Neighbour Express shipment tracking', () => {
   it('keeps an unknown wording without a stage rather than borrowing an older one', () => {
     const data = shipmentFixture(); data.data[0].track[2] = { ...data.data[0].track[2], code: 777, content: 'Synthetic notice' };
     expect(parseNeighbourShipment(data, SHIPMENT)).toMatchObject({ current_stage: 'unknown', current_stage_source: 'none' });
+  });
+
+  it('reads the words of a code its services use for different steps', () => {
+    const data = shipmentFixture(); const rows = data.data[0].track;
+    rows[1] = { ...rows[1], code: 510, content: 'the shipment is out for delivery' };
+    rows[2] = { ...rows[2], code: 520, content: 'the shipment was delivered to the recipient' };
+    const result = parseNeighbourShipment(data, SHIPMENT);
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-13T16:40:05-05:00' });
+    expect(result.events!.slice(0, 2).map(e => e.stage)).toEqual(['delivered', 'out_for_delivery']);
+    expect(neighbourStage('520', 'The shipment is out for delivery')).toBe('out_for_delivery');
+    expect(neighbourStage('520', 'Synthetic notice')).toBeUndefined();
+    expect(neighbourStage('360', 'Synthetic notice')).toBe('in_transit');
+    expect(neighbourStage('900', 'the shipment is out for delivery')).toBe('delivered');
   });
 
   it('posts the whole reference with an empty postcode through the supplied transport, without the browser', async () => {

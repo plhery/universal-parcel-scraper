@@ -80,6 +80,15 @@
       "note": "With the courier for delivery, after the transit rows."
     },
     {
+      "code": "520",
+      "wording": "the shipment was delivered to the recipient",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The last row of parcels whose round is 510 and whose hub is 500: the code is the delivery there, not the round."
+    },
+    {
       "code": "203",
       "stage": "delivered",
       "language": "en",

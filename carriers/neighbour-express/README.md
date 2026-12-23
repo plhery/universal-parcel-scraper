@@ -13,7 +13,9 @@ and the service does not check. The adapter sends it empty, so no postcode is as
 reply must name the whole reference as the package or its sub-order. An empty list or the
 page's not-found code is a missing shipment; the route's retry-later answer is an outage. The
 page treats a 900 row, or a 203 row in a history without one, as completion; the status map
-reads both codes as delivered. Other rows are read by the map, then by their English wording. Cities are kept as places,
+reads both codes as delivered. Its services number their other steps differently: 520 is the delivery round in one
+history and the delivery in another. So the map reads a row's words before its code, and a code used for two steps
+only by its words. Rows it does not know are read by their English wording. Cities are kept as places,
 and the shipment's destination, a path of country, province and town, gives the destination country;
 scan addresses, photos and signatures are left out.
 
