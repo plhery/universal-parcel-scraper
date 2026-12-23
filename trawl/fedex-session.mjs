@@ -27,6 +27,10 @@ export const FEDEX_HOLD_MAX_AGE_MS = 60 * 60_000;
 // them from the cgroup, above which a browser is not held. Firefox's per-browser
 // memory has no cheap reading; without a readable limit, no browser is held.
 export const FEDEX_HOLD_MAX_MEMORY_SHARE = 0.7;
+// TRAWL's pool replaces a browser that ends a lease while the working set is above 85% of the limit. A replacement
+// starts beside the browser it replaces and adds to that memory, so the next lease to end met the same reading and its
+// browser went too: every verified session was lost within seconds. The last browser with one stays, up to this share.
+export const FEDEX_SPARE_MAX_MEMORY_SHARE = 0.95;
 
 function memoryShare(memoryUsage) {
   let memory;
@@ -92,10 +96,11 @@ export const FEDEX_SESSION_MAX_AGE_MS = 8 * 60 * 60_000;
 // chance gives less than once in a hundred (0.8 ** 22), is a pool it refuses altogether: forty exits were refused
 // for hours, each new context costing a page load through the proxy and the caller thirteen seconds. Past that run
 // one new session is tried per wait, which doubles to the longest with each further refusal; lookups in between are
-// turned away at once, and the first acceptance ends it.
+// turned away at once, and the first acceptance ends it. A spell lasts hours, and each try can set a gateway aside for
+// hours more, so the longest wait is long; the adapter's next step reads meanwhile.
 export const FEDEX_PACE_AFTER = 22;
 export const FEDEX_PACE_MS = 30_000;
-export const FEDEX_PACE_MAX_MS = 5 * 60_000;
+export const FEDEX_PACE_MAX_MS = 30 * 60_000;
 const gatewayPosition = value => Number.isSafeInteger(value) && value >= 1 && value <= 1024 ? value : undefined;
 // The session's gateway for a report, where one is known: by its position, never its address or login.
 const named = session => session.gateway === undefined ? {} : { gateway: session.gateway };
@@ -104,6 +109,8 @@ export class FedExSessions {
   #sessions = new WeakMap();
   #activity = new WeakMap();
   #holds = new WeakMap();
+  // Browsers memory pressure has left alone, each reported once.
+  #spared = new WeakSet();
   // Across browsers: new contexts that ended without an accepted lookup since one was last accepted.
   #unaccepted = 0;
   #acceptedAt;
@@ -113,7 +120,8 @@ export class FedExSessions {
   constructor({ idleMs = FEDEX_SESSION_IDLE_MS, maxAgeMs = FEDEX_SESSION_MAX_AGE_MS, closeMs = 3_000,
     settleMs = 250, incompleteSettleMs = 1_000, onRefusal = reportRefusal, onSessionEnd = reportSessionEnd,
     holdMaxLookups = FEDEX_HOLD_MAX_LOOKUPS, holdMaxAgeMs = FEDEX_HOLD_MAX_AGE_MS,
-    holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, onHold = reportHold, onSession = reportSession,
+    holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, spareMaxMemoryShare = FEDEX_SPARE_MAX_MEMORY_SHARE,
+    onHold = reportHold, onSession = reportSession,
     paceAfter = Infinity, paceMs = FEDEX_PACE_MS, paceMaxMs = FEDEX_PACE_MAX_MS, onGatewayScore = () => {} } = {}) {
     this.idleMs = idleMs;
     this.maxAgeMs = maxAgeMs;
@@ -125,6 +133,7 @@ export class FedExSessions {
     this.holdMaxLookups = holdMaxLookups;
     this.holdMaxAgeMs = holdMaxAgeMs;
     this.holdMaxMemoryShare = holdMaxMemoryShare;
+    this.spareMaxMemoryShare = spareMaxMemoryShare;
     this.onHold = onHold;
     this.onSession = onSession;
     // Off unless the caller sets the run of refusals that starts it, as the retry worker does (`pace`).
@@ -215,6 +224,26 @@ export class FedExSessions {
         this.#holds.set(browser, hold);
         this.#reportHold({ state: 'held', browser: hold.browserId, contexts, sessionLookups: session.lookups,
           sessionAgeMs: Math.max(0, Date.now() - session.created), memoryPercent: Math.round(share * 100) });
+      }
+      return true;
+    } catch { return false; }
+  }
+
+  /**
+   * Whether memory pressure leaves `entry`'s browser alone: it holds a verified FedEx session, and the pool is
+   * `replacing` another browser or none of the other `entries` holds one and stays. A later lease asks again, so the
+   * browser goes once another holds a session, or above `spareMaxMemoryShare` of the limit.
+   */
+  spares(entry, entries, replacing, memory) {
+    try {
+      if (!this.verified(entry?.browser)) return false;
+      const share = memoryShare(() => memory);
+      if (share === null || share > this.spareMaxMemoryShare) return false;
+      if (!replacing && entries.some(other => other !== entry && !other.replacementRequested && !other.restarting
+        && this.verified(other.browser))) return false;
+      if (!this.#spared.has(entry.browser)) {
+        this.#spared.add(entry.browser);
+        this.#reportHold({ state: 'spared', reason: 'memory', browser: slot(entry.id), memoryPercent: Math.round(share * 100) });
       }
       return true;
     } catch { return false; }
@@ -578,24 +607,31 @@ export class FedExSessions {
 export const fedexSessions = new FedExSessions();
 export const preferredFedExEntry = (entries, domain) => fedexSessions.preferred(entries, domain);
 export const holdsFedExEntry = (entry, memoryUsage) => fedexSessions.holds(entry, memoryUsage);
+export const sparesFedExEntry = (entry, entries, replacing, memory) => fedexSessions.spares(entry, entries, replacing, memory);
 
 /**
  * TRAWL's browser pool with FedEx's affinity and hold. Retention only helps if the
  * next lease returns to the working browser, and if a recycle waits while the hold
- * lasts. Recovery replacements never ask about the hold. Throws when the patched
- * lines changed upstream.
+ * lasts. Recovery replacements never ask about the hold, but memory pressure asks for
+ * none of the last browser with a verified session. Throws when the patched lines
+ * changed upstream.
  */
 export function fedexBrowserPool(source) {
   const pick = '    if (domain) {\n      const sticky = available.find';
   const candidate = '        (!candidate.retainedContexts || candidate.replacementRecovery),';
   // Checked again once the replacement is warm and once the current lease ends.
   const warmed = '      if (entry.retainedContexts && !recovery) {';
-  if (source.split(pick).length !== 2 || source.split(candidate).length !== 2 || source.split(warmed).length !== 3) {
+  // At the end of a lease, the reading that asks for the browser's replacement.
+  const pressure = '      (memory.workingSetBytes ?? memory.currentBytes) > memory.limitBytes * 0.85\n    ) {';
+  if (source.split(pick).length !== 2 || source.split(candidate).length !== 2 || source.split(warmed).length !== 3
+    || source.split(pressure).length !== 2) {
     throw new Error('TRAWL browser pool changed: review the FedEx affinity and hold');
   }
-  return 'import { holdsFedExEntry, preferredFedExEntry } from "../../tiers/src/utils/fedex-session.mjs"\n'
+  return 'import { holdsFedExEntry, preferredFedExEntry, sparesFedExEntry } from "../../tiers/src/utils/fedex-session.mjs"\n'
     + source.replace(pick, '    const retained = preferredFedExEntry(available, domain)\n    if (retained) return retained\n' + pick)
       .replace(candidate, '        (candidate.replacementRecovery\n'
         + '          || (!candidate.retainedContexts && !holdsFedExEntry(candidate, this.memoryUsage))),')
-      .replaceAll(warmed, '      if (!recovery && (entry.retainedContexts || holdsFedExEntry(entry, this.memoryUsage))) {');
+      .replaceAll(warmed, '      if (!recovery && (entry.retainedContexts || holdsFedExEntry(entry, this.memoryUsage))) {')
+      .replace(pressure, '      (memory.workingSetBytes ?? memory.currentBytes) > memory.limitBytes * 0.85 &&\n'
+        + '      !sparesFedExEntry(entry, this.entries, this.replacementRunning, memory)\n    ) {');
 }

@@ -282,10 +282,13 @@ more lookups (FedEx's and other carriers' new contexts) or `FEDEX_HOLD_MAX_AGE_M
 hour) after the pool first asked to replace it. No browser is held while the container's
 working set is above `FEDEX_HOLD_MAX_MEMORY_SHARE` (70%) of its memory limit, or while the
 limit is unreadable. That is the cgroup reading TRAWL's pool already takes; Firefox has no
-cheap per-browser figure. Recovery replacements, TRAWL's memory pressure check and other
-browsers keep TRAWL's policy. The constants are in [fedex-session.mjs](fedex-session.mjs).
+cheap per-browser figure. Recovery replacements and other browsers keep TRAWL's policy. Its
+memory pressure check, which replaces a browser that ends a lookup while the working set is
+above 85% of the limit, leaves the last browser with a verified session alone, and any while
+another is being replaced, up to `FEDEX_SPARE_MAX_MEMORY_SHARE` (95%). The constants are in
+[fedex-session.mjs](fedex-session.mjs).
 A `fedex.browser-hold` warning records each hold that starts, ends or is declined, with
-its reason, browser slot, lookups, age and memory share.
+its reason, browser slot, lookups, age and memory share, and each browser spared this way.
 
 USPS reads go through named TRAWL sessions, `usps-tracking-<n>`, which keep their context and
 their browser. USPS refuses each session's first read and lets only some sessions through,
@@ -630,7 +633,7 @@ holding a verified FedEx session, else to any browser; either way, to the one us
 recently. Verified browsers thus take turns, and none idles out.
 FedEx's edge accepts about one new session in five while it works. Once 22 in a row end
 unaccepted, a run that chance gives less than once in a hundred, the worker treats its exits as
-refused altogether and paces new sessions: one per wait, from thirty seconds doubling to five
+refused altogether and paces new sessions: one per wait, from thirty seconds doubling to thirty
 minutes with each further refusal. A lookup that would need a new session in between is
 answered 403 at once, with no context and no tunnel. The consumer receives it as an
 `UpstreamHttpError` of kind `challenge` ("TRAWL while fetching FedEx returned HTTP 403"), which

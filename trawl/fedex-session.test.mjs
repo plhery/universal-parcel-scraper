@@ -945,6 +945,19 @@ export class BrowserPool {
       this.replacementRunning = false
     }
   }
+
+  finishRelease(entry: PoolBrowser): void {
+    const memory = this.memoryUsage?.()
+    if (
+      memory?.limitBytes != null &&
+      memory.currentBytes != null &&
+      (memory.workingSetBytes ?? memory.currentBytes) > memory.limitBytes * 0.85
+    ) {
+      entry.replacementRequested = "container memory pressure"
+      entry.replacementRecovery = true
+    }
+    if (entry.replacementRequested) void this.runNextRollingReplacement()
+  }
 }
 `;
 
@@ -1000,7 +1013,56 @@ test('the patched pool rechecks the hold once the replacement is warm', async t 
   assert.equal(entry.replaced, '8 temporary contexts created');
 });
 
+test('memory pressure never takes the last browser with a verified session, until the memory is nearly spent', async t => {
+  const reports = []; t.mock.method(console, 'warn', text => { reports.push(JSON.parse(text)); });
+  const BrowserPool = await patchedPool(t);
+  const first = fixture([], { sessions: fedexSessions }), second = fixture([], { sessions: fedexSessions });
+  const cold = fixture([], { sessions: fedexSessions });
+  await first.run(); await second.run();
+  const a = { id: 0, browser: first.browser }, b = { id: 1, browser: second.browser };
+  let used = 3.5 * GIB, warm;
+  const pool = new BrowserPool({ entries: [a, b], memoryUsage: () => memory(used)() });
+  pool.warming = () => new Promise(resolve => { warm = resolve; });
+  const settled = () => new Promise(resolve => setTimeout(resolve, 5));
+  // Both hold a session: the first lease to end above 85% has its browser replaced, and the other's ends meanwhile.
+  pool.finishRelease(b);
+  pool.finishRelease(a);
+  assert.equal(a.replacementRequested, undefined);
+  warm(); await settled();
+  assert.equal(b.replaced, 'container memory pressure');
+  // The new browser has no session yet, so the other stays, on every lease; it is reported once.
+  b.browser = cold.browser;
+  pool.finishRelease(a); pool.finishRelease(a);
+  assert.equal(a.replaced, undefined);
+  assert.deepEqual(reports.filter(row => row.state === 'spared').map(row => [row.reason, row.browser, row.memoryPercent]), [['memory', 0, 88]]);
+  // Once the new browser holds a session, or once the memory is nearly spent, the other goes.
+  used = 3.9 * GIB;
+  pool.finishRelease(a);
+  warm(); await settled();
+  assert.equal(a.replaced, 'container memory pressure');
+  a.replaced = undefined; used = 3.5 * GIB;
+  await cold.run();
+  pool.finishRelease(a);
+  warm(); await settled();
+  assert.equal(a.replaced, 'container memory pressure');
+  await first.close(); await second.close(); await cold.close();
+});
+
+test('memory pressure takes a browser without a verified session as before', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const BrowserPool = await patchedPool(t);
+  const refused = fixture([{ status: 403 }], { sessions: fedexSessions });
+  await refused.run();
+  const entry = { id: 0, browser: refused.browser };
+  const pool = new BrowserPool({ entries: [entry], memoryUsage: memory(3.5 * GIB) });
+  pool.finishRelease(entry);
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.equal(entry.replaced, 'container memory pressure');
+  await refused.close();
+});
+
 test('the pool patch refuses an upstream pool whose patched lines changed', () => {
+  assert.throws(() => fedexBrowserPool(upstreamPool.replace('memory.limitBytes * 0.85', 'memory.limitBytes * 0.8')), /TRAWL browser pool changed/);
   assert.throws(() => fedexBrowserPool(upstreamPool.replace('(!candidate.retainedContexts || candidate.replacementRecovery)',
     '!candidate.retainedContexts')), /TRAWL browser pool changed/);
   assert.throws(() => fedexBrowserPool(upstreamPool.replace('      if (entry.retainedContexts && !recovery) {', '      if (!recovery) {')),
