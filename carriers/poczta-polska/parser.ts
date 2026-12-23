@@ -6,6 +6,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { pocztaPolskaPartnerClock, type PocztaPolskaPartnerClock } from './clock.js';
 import { isPocztaPolskaSystemOffice } from './identity.js';
 import { classifyPocztaPolskaStatus, entersPoland, leavesPoland, movesNothing, startsPocztaPolskaReturn } from './status.js';
@@ -103,6 +104,10 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
   // Missent, it can come back on its way out: only what follows its last departure is the way back.
   const departure = item.events.reduce((last: number, raw, index) => (isRecord(raw) && leavesPoland(clean(raw.code, 40)) ? index : last), -1);
   const partner = pocztaPolskaPartnerClock(requested, item.recipientCountryCode);
+  // Past its departure, a scan that names no place in a country of several clocks is on the one most of its people live
+  // on, not on Poland's, which the scans before it would lend.
+  const farZone = sentAbroad && hasSeveralClocks(item.recipientCountryCode as string) ? mainZone(item.recipientCountryCode as string) : null;
+  const abroad: PocztaPolskaPartnerClock | null = partner ?? (farZone ? { zone: farZone, basis: 'destination' } : null);
   const offices = new Map<CarrierEvent, unknown>();
   const projected = item.events.map((raw, index): CarrierEvent => {
     if (!isRecord(raw)) throw new SchemaError('poczta-polska');
@@ -117,7 +122,7 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
       || (sentAbroad && left && index > departure && entersPoland(code))) returning = true;
     left ||= leavesPoland(code);
     const stage = returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
-    const event: CarrierEvent = { ...eventClock(raw.time, polishOffice(raw.postOffice), partner), description, provider_code: code,
+    const event: CarrierEvent = { ...eventClock(raw.time, polishOffice(raw.postOffice), left && !returning && !location ? abroad : partner), description, provider_code: code,
       ...(location ? { location } : {}), ...(stage ? { stage } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
     offices.set(event, raw.postOffice);
     return event;

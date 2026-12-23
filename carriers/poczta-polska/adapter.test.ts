@@ -127,6 +127,21 @@ describe('Poczta Polska identity-bound scans', () => {
     for (const country of ['ES', 'US']) expect(item('RR000000005PL', country).events?.[1]).not.toHaveProperty('time');
   });
 
+  it('reads a scan without a place past the departure on the destination’s main clock, where it has several', () => {
+    const value = payload();
+    Object.assign(value.mailInfo, { dispatchCountryCode: 'PL', recipientCountryCode: 'US' });
+    const event = (code: string, name: string, time: string, postOffice: object) => ({ ...scan(code, name, 'TR', time), postOffice });
+    value.mailInfo.events = [event('P_NAD', 'Posting/collection', '2026-11-18T12:00:00', { name: 'Example', officeType: 'UP' }),
+      event('P_WYOC', 'Item departure', '2026-11-19T01:00:00', {}),
+      event('P_WYPL', 'Departure from Poland', '2026-11-20T02:00:00', { name: 'Example Exchange Office', officeType: 'CP WER' }),
+      event('P_WEOC', 'Arrival at the office of exchange', '2026-11-21T00:15:00', {}),
+      event('P_WD', 'In delivery', '2026-11-24T08:00:00', { name: 'CHICAGO' })];
+    const events = parsePocztaPolska(value, NUMBER).events!;
+    expect(events.map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis])).toEqual([
+      [undefined, undefined, undefined], ['2026-11-21T00:15:00-05:00', 'America/New_York', 'destination'],
+      ['2026-11-20T02:00:00+01:00', undefined, undefined], [undefined, undefined, undefined], ['2026-11-18T12:00:00+01:00', undefined, undefined]]);
+  });
+
   it('needs an office type, since a relayed office code can be a foreign postcode', () => {
     const value = payload(); value.mailInfo.events.at(-1).postOffice = { code: '000004', name: 'Example Foreign Office' };
     const result = parsePocztaPolska(value, NUMBER);

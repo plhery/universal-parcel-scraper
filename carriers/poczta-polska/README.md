@@ -77,9 +77,11 @@ scanning office's wall clock. On an item another country's post numbered they
 are read on that country's clock, and on one Poczta Polska numbered for abroad
 on the destination's: a Latvian item's relayed posting and departure match
 Latvijas Pasts's own instants that way. They keep their wall clock and say the
-zone was deduced. Relayed scans from a country with several clocks (Spain and
-Portugal count, for their islands), other office-less scans, and wall clocks
-that a daylight-saving change skips or repeats keep their local digits. Scans keep the
+zone was deduced. In a destination with several clocks (Spain and Portugal
+count, for their islands), a scan past the departure that names no place is read
+on the clock most of the country lives on. Its other relayed scans, other
+office-less scans, and wall clocks that a daylight-saving change skips or
+repeats keep their local digits. Scans keep the
 provider's order. See [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md) for
 unresolved history handling. A number that has been used more than once (`mailStatus` 1) is
 answered with one item, which the page shows like any other, and so does the adapter.
