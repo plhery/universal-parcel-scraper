@@ -74,6 +74,18 @@ describe('Nova Poshta movement parser', () => {
     const waiting = history(); waiting.tracking = waiting.tracking.slice(0, 2); waiting.tracking[1].event_status = 'now';
     expect(parseNovaPoshtaHistory(waiting, NUMBER).expected_delivery).toBeUndefined();
   });
+  it('drops a schedule whose day has passed on Kyiv’s clock, or whose round failed', () => {
+    const value = history();
+    const scan = (date: string, code: string, event_name: string) => ({ ...value.tracking[0], date, code, event: 'Departure', event_name, event_status: 'now' });
+    const expected = (...rows: object[]) => parseNovaPoshtaHistory({ ...value, tracking: [value.tracking[0], ...rows] }, NUMBER).expected_delivery;
+    // Scheduled for 3 January at 14:00 in Kyiv: still ahead that evening, and passed at midnight there, 22:00 UTC.
+    expect(expected(scan('2026-01-03T21:30:00Z', '5', 'Left the branch'))).toBe('2026-01-03T12:00:00Z');
+    expect(expected(scan('2026-01-03T22:30:00Z', '5', 'Left the branch'))).toBeUndefined();
+    expect(expected(scan('2026-01-03T09:00:00Z', '101', 'The courier has left for the recipient'))).toBe('2026-01-03T12:00:00Z');
+    expect(expected(scan('2026-01-03T10:00:00Z', '111', 'Unsuccessful delivery attempt'))).toBeUndefined();
+    value.scheduled_delivery_date = '2026-01-04T12:00:00Z';
+    expect(expected(scan('2026-01-03T10:00:00Z', '111', 'Unsuccessful delivery attempt'))).toBe('2026-01-04T12:00:00Z');
+  });
   it('names the branch or locker the parcel waits at or was collected from', () => {
     const value = history();
     for (const row of value.tracking) row.division_name = 'parcel locker 2';

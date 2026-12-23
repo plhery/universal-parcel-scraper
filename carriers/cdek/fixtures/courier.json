@@ -23,7 +23,7 @@
     "senderAddress": "Пробное, ул. Черновая, 9",
     "senderOffice": null,
     "status": { "id": 5, "code": "COURIER_IN_PROGRESS", "name": "Доставляет курьер", "comment": null, "timestamp": "2026-06-04T06:30:00.000Z", "showStatuses": true, "future": false },
-    "agreedCourierDate": "2026-06-05",
+    "agreedCourierDate": "05.06.2026",
     "agreedCourierStartTime": "10:00",
     "agreedCourierEndTime": "14:00",
     "trackingDetails": [

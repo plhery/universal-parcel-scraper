@@ -1,7 +1,9 @@
+import { DateTime } from 'luxon';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import type { Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -28,6 +30,10 @@ function movementTime(value: unknown): string | undefined {
   // Luxon normalizes impossible offsets; those must remain unresolved.
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.test(text)
     ? explicitOffsetTime(text)?.iso : undefined;
+}
+/** The day an instant falls on in Kyiv, whose clock the result names. */
+function kyivDay(time: string | undefined): string | null {
+  return time ? DateTime.fromISO(time).setZone('Europe/Kyiv').toISODate() : null;
 }
 function statusOf(stage: string | undefined): CarrierStatus {
   return stage === 'delivered' ? 'delivered' : stage === 'out_for_delivery' ? 'out_for_delivery'
@@ -155,9 +161,11 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
   const status = statusOf(latest.stage);
   const back = unique.some(event => event.stage === 'returned' || event.return_state || event.provider_leg === 'return');
   // The schedule is the arrival at the recipient's branch or door; it has
-  // passed once the parcel waits there, is collected or goes back.
+  // passed once the parcel waits there, is collected or goes back. The feed
+  // keeps it after a later day's scan too, and after a round that failed that day.
   const settled = back || latest.stage === 'ready_for_pickup' || latest.stage === 'delivered';
-  const expected = settled ? undefined : movementTime(payload.scheduled_delivery_date);
+  const scheduled = settled ? undefined : movementTime(payload.scheduled_delivery_date);
+  const expected = scheduled && isDayAhead(kyivDay(scheduled)!, unique, ({ time }) => kyivDay(time)) ? scheduled : undefined;
   const weight = typeof payload.total_weight === 'number' && Number.isFinite(payload.total_weight) && payload.total_weight > 0 ? payload.total_weight : undefined;
   const pickupPoint = latest.stage === 'ready_for_pickup' || latest.stage === 'delivered' ? points.get(latest) : undefined;
   // A return names the sender's country and town as the recipient's.

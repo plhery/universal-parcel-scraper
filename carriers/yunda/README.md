@@ -34,9 +34,9 @@ A scan shows its short status wording, placed at the bracketed city. Its sentenc
 name the courier and their phone, who signed and where the parcel waits, is kept whole in
 `original_description`, without a pickup code. The station or locker that sentence names, with its
 address, is `pickup_point` while the parcel waits there and once it is collected; a courier taking
-the parcel out again ends the wait. The person a delivery's sentence names after 签收人 is
-`signed_by`, and the order's recipient address and city are `receiver_address`. The sender, the
-recipient's phone, signature images and unlabelled weights are not read.
+the parcel out again ends the wait. The person a delivery's sentence names after 签收人, or
+after 已投递，收件人：, is `signed_by`, and the order's recipient address and city are `receiver_address`.
+The sender, the recipient's phone, signature images and unlabelled weights are not read.
 
 ## Limitations
 

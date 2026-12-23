@@ -47,6 +47,12 @@ describe('Yunda domestic history', () => {
       rows(value).at(-1).trackRecord = mark;
       expect(parseYunda(value, NUMBER), mark).not.toHaveProperty('signed_by');
     }
+    // A delivery can name who took it as the recipient. A masked name stays as written, and a phone is no name.
+    for (const [taken, name] of [['同事', '同事'], ['示*', '示*'], ['*例', '*例'], ['同事 13000000000', '同事'], ['示*130****0000', '示*'],
+      ['13000000000', undefined], ['130****0000', undefined], ['退回', undefined]] as const) {
+      rows(value).at(-1).trackRecord = `【示例市】您的快件已投递，收件人：${taken}，如有疑问请电联快递员：示例员(13000000001)`;
+      expect(parseYunda(value, NUMBER).signed_by, taken).toBe(name);
+    }
   });
 
   it('names the station or locker the parcel waits at, and the one it was collected from', () => {

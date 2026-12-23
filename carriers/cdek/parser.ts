@@ -102,7 +102,8 @@ function estimateOf(scans: readonly Scan[], data: JsonObject): WindowEstimate {
   const wall = (time: string) => DateTime.fromISO(time).toUTC(offset).toFormat('yyyy-MM-dd HH:mm');
   const events = scans.map(({ event }) => event);
   const dayOf: DayOf = ({ time }) => (time ? wall(time) : null);
-  const day = clean(data.agreedCourierDate, 10);
+  // The agreed day is written 05.06.2026.
+  const day = clean(data.agreedCourierDate, 10).replace(/^(\d{2})\.(\d{2})\.(\d{4})$/, '$3-$2-$1');
   const slot = windowEstimate(`${day} ${clean(data.agreedCourierStartTime, 8)}`.trim(), `${day} ${clean(data.agreedCourierEndTime, 8)}`.trim());
   if (!slot.expected_delivery || !isAhead(events, day, dayOf)) return { expected_delivery: cdekTariffDay(events, data.tariffDateEnd, dayOf) };
   return { expected_delivery: openSlot(slot.expected_delivery, wall(events[0]!.time!)) };

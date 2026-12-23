@@ -111,6 +111,9 @@ describe('CDEK tracking adapter', () => {
       parseCdek(edited(name, payload => { Object.assign(payload.data, change); }), number);
     expect(parseCdek(fixture('courier'), COURIER).expected_delivery).toBe('2026-06-05 10:00–14:00');
     expect(estimate('courier', COURIER, { agreedCourierStartTime: null }).expected_delivery).toBe('2026-06-05');
+    expect(estimate('courier', COURIER, { agreedCourierDate: '06.06.2026', agreedCourierStartTime: null, agreedCourierEndTime: null, tariffDateEnd: '2026-06-05' })
+      .expected_delivery).toBe('2026-06-06');
+    expect(estimate('courier', COURIER, { agreedCourierDate: '2026-06-05' }).expected_delivery).toBe('2026-06-05 10:00–14:00');
     expect(estimate('courier', COURIER, { agreedCourierDate: null }).expected_delivery).toBeNull();
     expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-06' }).expected_delivery).toBe('2026-06-06');
     expect(estimate('courier', COURIER, { agreedCourierDate: null, tariffDateEnd: '2026-06-06T00:00:00Z' }).expected_delivery).toBe('2026-06-06');

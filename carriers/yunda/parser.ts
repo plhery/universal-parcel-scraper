@@ -60,9 +60,13 @@ function pickupPoint(sentence: string, ...layouts: RegExp[]): string {
   return address.startsWith(name) ? address : [name, address].filter(Boolean).join('\n');
 }
 
-/** Who signed for a parcel, "签收人：<name>"; a mark that it was signed for or went back names nobody. */
+/**
+ * Who took a parcel, "签收人：<name>" or "已投递，收件人：<name>", without a phone written after the name; a mark that it
+ * was signed for or went back names nobody.
+ */
 function signerOf(detail: string): string {
-  const signer = /签收人(?:是|为|[:：])\s*([^，,。；;、！!【】（）()]{1,60})/u.exec(detail)?.[1]!.trim() ?? '';
+  const signer = /(?:签收人(?:是|为|[:：])|已投递[，,]\s*收件人\s*[:：])\s*([^，,。；;、！!【】（）()]{1,60})/u.exec(detail)?.[1]!
+    .replace(/\d[\d*-]{5,}.*$/u, '').trim() ?? '';
   return /\p{L}/u.test(signer) && !/^(?:寄件人|发件人|退回|(?:已|正常)?签收)/u.test(signer) ? signer : '';
 }
 
