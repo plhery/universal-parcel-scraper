@@ -310,6 +310,8 @@ describe('Packeta response parsing', () => {
   it('reads a delivery that failed or was called off, and leaves Packeta\'s notices unstaged', () => {
     expect(packetaEventStage('We were unable to deliver the parcel to your Z-BOX. We will try again.')).toBe('failed_attempt');
     expect(packetaEventStage('A delivery attempt was made')).toBe('failed_attempt');
+    // A parcel looked for is no round.
+    expect(packetaEventStage('We are currently investigating the status of the parcel.')).toBe('exception');
     expect(packetaEventStage('The delivery has been cancelled')).toBe('exception');
     expect(packetaEventStage('We are waiting for the package. Once we receive it, we will be returning it to the sender.')).toBe('registered');
     expect(packetaEventStage('Carrier tracking code added: 0000000000')).toBeNull();

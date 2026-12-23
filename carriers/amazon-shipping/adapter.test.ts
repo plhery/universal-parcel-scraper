@@ -117,11 +117,22 @@ describe('Amazon Shipping France status normalization', () => {
     ['UNDELIVERABLE_UNABLE_TO_LOCATE', 'exception'],
     ['UNDELIVERABLE_ON_RETURN_UNDELIVERABLE', 'exception'],
     ['UNDELIVERABLE_DAMAGED', 'exception'],
-    // The parcel goes back, or has gone back, to its sender.
-    ['RETURNING_UNDELIVERABLE', 'returned'],
-    ['RETURNING_REJECTED', 'returned'],
+    // The parcel goes back to its sender, who has it only once it is returned.
+    ['RETURNING_UNDELIVERABLE', 'exception'],
+    ['RETURNING_REJECTED', 'exception'],
+    ['ReadyForReturn', 'exception'],
     ['RETURNED_DAMAGED', 'returned'],
-    ['ReadyForReturn', 'returned'],
+    ['RETURNED_TO_SENDER', 'returned'],
+    // Lost on the way back: the sender never gets it.
+    ['LOST_ON_RETURN', 'exception'],
+    // The event codes and statuses of Amazon Shipping's own list.
+    ['ReadyForReceive', 'registered'],
+    ['PreTransit', 'registered'],
+    ['PickupDone', 'accepted'],
+    ['ArrivedAtCarrierFacility', 'in_transit'],
+    ['AvailableForPickup', 'ready_for_pickup'],
+    ['AwaitingCustomerPickup', 'ready_for_pickup'],
+    ['PickupCancelled', 'exception'],
   ] as const)('stages %s %s', (value, stage) => {
     expect(classifyStatus(value).stage).toBe(stage);
   });
@@ -320,14 +331,14 @@ describe('Amazon Shipping France response normalization', () => {
 
     const returning = parseAmazonShippingTrackingResponse(goingBack('RETURNING_UNDELIVERABLE', 'Undeliverable'));
     expect(returning).toMatchObject({
-      status: 'exception', current_stage: 'returned', last_status_text: 'Returning to sender', expected_delivery: null,
+      status: 'exception', current_stage: 'exception', return_state: 'under_way', last_status_text: 'Returning to sender', expected_delivery: null,
     });
     const read = (code: string) => returning.events?.filter((event) => event.provider_code === code)
-      .map(({ time, description, stage }) => [time, description, stage]);
+      .map(({ time, description, stage, return_state }) => [time, description, stage, ...(return_state ? [return_state] : [])]);
     expect(read('DeliveryAttempted')).toEqual([['2026-08-11T16:00:00Z', 'Delivery issue', 'failed_attempt']]);
     // Amazon gives the delivery up once; on the way back the word is the return's reason.
     expect(read('Undeliverable')).toEqual([
-      ['2026-08-13T21:00:00Z', 'Undeliverable', 'returned'],
+      ['2026-08-13T21:00:00Z', 'Undeliverable', 'exception', 'under_way'],
       ['2026-08-12T18:00:00Z', 'Undeliverable', 'exception'],
     ]);
     // The first of each repeat stands for it.
@@ -336,14 +347,16 @@ describe('Amazon Shipping France response normalization', () => {
     expect(since12('Received')).toEqual(['2026-08-12T19:00:00Z', '2026-08-12T18:00:00Z']);
     // The return is a scan of its own, beside the arrival it shares a second and a place with.
     expect(read('ReadyForReturn')).toEqual([
-      ['2026-08-12T19:00:00Z', 'Returning to sender', 'returned'],
-      ['2026-08-12T18:00:00Z', 'Returning to sender', 'returned'],
+      ['2026-08-12T19:00:00Z', 'Returning to sender', 'exception', 'under_way'],
+      ['2026-08-12T18:00:00Z', 'Returning to sender', 'exception', 'under_way'],
     ]);
     expect(returning.events?.some((event) => event.description === 'Amazon Shipping update')).toBe(false);
 
+    expect(read('Departed')?.[0]).toEqual(['2026-08-13T20:59:57Z', 'Departed facility', 'exception', 'under_way']);
+
     // A summary saying undeliverable after the return names why the parcel goes back.
     expect(parseAmazonShippingTrackingResponse(goingBack('UNDELIVERABLE', 'Undeliverable'))).toMatchObject({
-      status: 'exception', current_stage: 'returned', last_status_text: 'Returning to sender', expected_delivery: null,
+      status: 'exception', current_stage: 'exception', return_state: 'under_way', last_status_text: 'Returning to sender', expected_delivery: null,
     });
     // Before any return, it is Amazon giving the delivery up.
     expect(parseAmazonShippingTrackingResponse(outForDeliveryWith({
@@ -358,6 +371,30 @@ describe('Amazon Shipping France response normalization', () => {
     expect(parseAmazonShippingTrackingResponse(goingBack('DELIVERY_ATTEMPTED', 'DeliveryAttempted'))).toMatchObject({
       status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery issue', expected_delivery: '2026-08-11',
     });
+  });
+
+  it("reads the delivery that ends a return as the sender's", () => {
+    const back = (...later: Record<string, unknown>[]) => parseAmazonShippingTrackingResponse(outForDeliveryWith({
+      status: 'Delivered', metadata: { trackingStatus: { stringValue: 'DELIVERED' } },
+    },
+    scan('Undeliverable', 'swa_rex_detail_undeliverable', 'Aug 12, 2026, 6:00:00 PM'),
+    { eventCode: 'ReadyForReturn', statusSummary: {}, eventTime: 'Aug 12, 2026, 6:00:00 PM', location: PARIS }, ...later));
+    const delivery = scan('Delivered', 'swa_rex_detail_delivered', 'Aug 14, 2026, 9:00:00 AM', { city: 'Lyon', countryCode: 'FR' });
+    const returned = back(delivery);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to sender', expected_delivery: null });
+    expect(returned).not.toHaveProperty('delivered_at');
+    expect(returned.events?.[0]).toMatchObject({ stage: 'returned', description: 'Returned to sender', provider_code: 'Delivered' });
+    // Delivered from the station it never left, the parcel reached its recipient.
+    expect(back({ ...delivery, location: PARIS })).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-08-14T09:00:00Z' });
+  });
+
+  it('takes a return label for no movement', () => {
+    const summary = { status: 'Delivered', metadata: { trackingStatus: { stringValue: 'DELIVERED' } } };
+    const result = parseAmazonShippingTrackingResponse(outForDeliveryWith(summary,
+      scan('Delivered', 'swa_rex_detail_delivered', 'Aug 11, 2026, 11:20:00 AM'),
+      { eventCode: 'ReturnInitiated', statusSummary: {}, eventTime: 'Aug 13, 2026, 9:00:00 AM', location: {} }));
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-08-11T11:20:00Z' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Return label created', stage: 'delivered', stage_source: 'none' });
   });
 
   it('takes a delivered summary only when a scan says delivered', () => {

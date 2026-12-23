@@ -89,7 +89,8 @@ const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   // The round that found nobody, with its rank: "The first delivery attempt was made".
   ['delivery attempt was made', 'failed_attempt'],
   ['the parcel is with you', 'delivered'],
-  ['investigating the status of the parcel', 'failed_attempt'],
+  // Packeta's status list calls it a packet under investigation: a parcel looked for, not a round.
+  ['investigating the status of the parcel', 'exception'],
   ['we were unable to deliver the parcel to your z-box', 'failed_attempt'],
   ['you did not collect the parcel within the storage period', 'exception'],
   ['delivery has been cancelled', 'exception'],

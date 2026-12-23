@@ -45,6 +45,9 @@ after nine digits is CDL's order number.
   worded "We are waiting for the package handover": the parcel is registered. The script
   names `21` LOST_OR_UNKNOWN, but its live wording is "Return (on the way back)", so it maps to
   an exception, as the other returns under way do: only `5` is the parcel back with its sender. An unmapped id is treated as schema drift: `unknown`, no guessed stage.
+- Packeta's [status list](https://docs.packeta.com/docs/packet-tracking/status-codes) numbers the
+  statuses of its shipping API, not those of the page's reply. It settles that a parcel under
+  investigation is a problem, not a missed round.
 - Times are naive and read as `Europe/Prague`, the zone the backend stamps. The result
   carries `timezone: Europe/Prague` so clients render them correctly. Stamping UTC would
   shift every event by one or two hours.

@@ -39,11 +39,18 @@ export const UNDELIVERABLE: ClassifiedStatus = {
   description: 'Undeliverable',
 };
 
-/** The parcel goes back, or has gone back, to its sender. */
+/** The parcel is on its way back to its sender. */
 export const RETURNING: ClassifiedStatus = {
   status: 'exception',
-  stage: 'returned',
+  stage: 'exception',
   description: 'Returning to sender',
+};
+
+/** The sender has the parcel back. */
+export const RETURNED: ClassifiedStatus = {
+  status: 'exception',
+  stage: 'returned',
+  description: 'Returned to sender',
 };
 
 /**
@@ -55,6 +62,13 @@ export const CUSTOMER_UPDATE: ClassifiedStatus = {
   status: 'unknown',
   stage: 'registered',
   description: 'Updated by the customer',
+};
+
+/** A return label was made (`ReturnInitiated`): no movement either, before or after the delivery. */
+export const RETURN_LABEL: ClassifiedStatus = {
+  status: 'unknown',
+  stage: 'registered',
+  description: 'Return label created',
 };
 
 /** A late delivery: no exception, and no movement of its own. */
@@ -83,18 +97,21 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
     'returnedtomerchant',
     'returnedtoshopper',
     'returnedtoshipper',
-    'returntosender',
-    'returningtosender',
     'returnedtosender',
-    'lostonreturn',
-    // The tracker's statuses for a parcel going back, or gone back, after it could not be delivered,
-    // was damaged or was refused (RETURNING_UNDELIVERABLE: "Returning to sender").
-    'returningundeliverable',
-    'returningdamaged',
-    'returningrejected',
+    // The tracker's statuses for a parcel gone back after it could not be delivered, was damaged or was refused.
     'returnedundeliverable',
     'returneddamaged',
     'returnedrejected',
+  ])) {
+    return RETURNED;
+  }
+  if (includesAny(key, [
+    'returntosender',
+    'returningtosender',
+    // The same parcel still going back (RETURNING_UNDELIVERABLE: "Returning to sender").
+    'returningundeliverable',
+    'returningdamaged',
+    'returningrejected',
     // The scan that sends an undeliverable parcel back.
     'readyforreturn',
   ])) {
@@ -128,6 +145,7 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
     'readyforpickup',
     'readyforcollection',
     'holdforpickup',
+    'availableforpickup',
     'awaitingcustomerpickup',
   ])) {
     return {
@@ -155,6 +173,7 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
   ])) {
     return { status: 'in_transit', stage: 'accepted', description: 'Shipment picked up' };
   }
+  if (includesAny(key, ['returninitiated', 'returnlabelcreated'])) return RETURN_LABEL;
   if (includesAny(key, [
     'creationconfirmed',
     'labelcreated',
@@ -162,6 +181,9 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
     'shipmentcreated',
     'informationreceived',
     'registered',
+    // The parcel waits at the shipper's for its pickup.
+    'readyforreceive',
+    'pretransit',
   ])) {
     return {
       status: 'pending',
@@ -185,6 +207,9 @@ export function classifyStatus(...values: unknown[]): ClassifiedStatus {
   return UNKNOWN_STATUS;
 }
 
+/** Whether a scan's event code sends the parcel back to its sender. */
+export const startsReturn = (code: string | null | undefined): boolean => statusKey(code) === 'readyforreturn';
+
 export function amazonShippingStatus(value: unknown): CarrierStatus {
   return classifyStatus(value).status;
 }
@@ -199,5 +224,10 @@ export const statusMap: CarrierStatusMap = {
     const classified = classifyStatus(wording);
     return classified.status === 'unknown' ? undefined : classified.stage;
   },
-  gaps: [{ code: 'CustomerUpdate', note: "A customer's change to the shipment, not a movement: the parcel keeps the stage of the scan before it." }],
+  gaps: [
+    { code: 'CustomerUpdate', note: "A customer's change to the shipment, not a movement: the parcel keeps the stage of the scan before it." },
+    { code: 'ReturnInitiated', note: 'A return label was made, not a movement: the parcel keeps the stage of the scan before it.' },
+  ],
+  returnTrip: "Amazon's scans after the one that sends the parcel back carry it to its sender, whose delivery ends the return.",
+  startsReturn: (code, wording) => startsReturn(code) || classifyStatus(wording) === RETURNING,
 };

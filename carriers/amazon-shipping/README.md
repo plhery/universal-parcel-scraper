@@ -59,12 +59,16 @@ Checks, before any history is read:
   attempts: `exception`, worded "Undeliverable" as Amazon's tracker does. Its summary reads "We
   couldn't deliver your package", and the
   [getTracking reference](https://developer-docs.shipping.amazon.com/apis/reference/gettracking)
-  says the parcel goes back to the seller. `ReadyForReturn` starts that return: `returned`, worded
-  "Returning to sender", a scan of its own beside the arrival it shares a second with. So are the
-  summary's `RETURNING_*` and `RETURNED_*` statuses, ahead of the undeliverable, damaged or
-  refused parcel they carry back.
-  Once the return has started, Amazon still marks the scans and the summary "Undeliverable" on the
-  way back: that is the reason it goes back, so they keep `returned`.
+  says the parcel goes back to the seller. `ReadyForReturn` starts that return: the way back,
+  worded "Returning to sender", a scan of its own beside the arrival it shares a second with. So are
+  the summary's `RETURNING_*` statuses, ahead of the undeliverable, damaged or refused parcel they
+  carry back, and the scans after it. "Undeliverable" on the way back is the reason it goes back.
+- Amazon Shipping's
+  [event list](https://developer-docs.shipping.amazon.com/apis/changelog/launch-announcement-amazon-shipping-tracking-enhancement-ww)
+  settles that a delivery on the way back is the parcel returned to its shipper, as the summary's
+  `RETURNED_*` statuses are: only then is it `returned`. A delivery before the parcel has
+  left the place that sent it back is the recipient's. The list also says that `ReturnInitiated` is only a label being made: it
+  keeps the stage of the scan before it, like a customer's update.
 - Amazon lists a scan again seconds later, at the same place with the same code and wording (an
   arrival and its return three times in 90 seconds). The first within two minutes stands for them.
 - A scan's wording follows its event code. Out-for-delivery scans carry the string id of the
