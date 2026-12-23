@@ -258,6 +258,9 @@ describe('TopYou HTTP adapter', () => {
     // TopYou's own scans start "Shipment", without an article.
     expect(['Shipment arrived in the destination country', 'Shipment completed the customs clearance process at destination',
       'Parcel in transit', 'Parcel Data Received', 'Signed for'].some(isRelayed)).toBe(false);
+    // PostNL's and PostNord's scans in English are the delivery carrier's too.
+    expect(['The item is pre-advised to PostNL', 'Consignment received at the PostNL Acceptance Centre', 'Item is nested to commercial bag',
+      'The parcel has arrived at Sample Butik.'].every(isRelayed)).toBe(true);
     // The delivery comes without an offset at times, on a UTC wall clock all the same, at its country.
     const delivered = changed('in-transit', (track) => {
       track.status = 30;
@@ -484,6 +487,11 @@ describe('TopYou status vocabulary', () => {
       + `If you have any questions, please contact the pickup point at ${point}.`;
     expect(topyouStage('20', notice('【】'))).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
     expect(topyouStage('20', notice('【Sample Point】'))).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
+  });
+
+  it('reads PostNord’s shop that keeps the parcel, by its name, as waiting there, and its terminal as on the way', () => {
+    expect(topyouStage('20', 'The parcel has arrived at Sample Butik.')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
+    expect(topyouStage('20', 'The parcel has arrived at the terminal.')?.stage).toBe('in_transit');
   });
 
   it('reads DPD’s relayed scans in Austria, up to a parcel left uncollected at a Pickup parcelshop', () => {

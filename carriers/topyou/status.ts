@@ -37,6 +37,8 @@ const imileRelayStage = imileLabelledStage;
 // has been delivered to 【…】. Please collect your parcel promptly at 【…】 using your pickup code."
 // The tracker leaves the point's name out or fills it in; without one, a result keeps the second sentence alone.
 const AT_PICKUP_POINT = /^arrived, (?:the parcel has been delivered to 【[^】]*】\. )?please collect your parcel\b/i;
+// PostNord's shop that keeps the parcel, by its name, as HuaHan relays it too; its terminals and the country open with "the".
+const AT_SHOP = /^the parcel has arrived at (?!(?:the|a|an|our|your)\b)\S.{0,80}\.$/i;
 
 // The delivery carrier's number, which the tracker appends to the first-mile
 // warehouse's outbound scan on a line a post delivers: "…, Lastmile Number:LM…CN".
@@ -70,9 +72,11 @@ const GOFO_RELAY = new RegExp(`^(?:${[
 export const isGofoRelay = (wording: string): boolean => GOFO_RELAY.test(wording.trim());
 
 // Other delivery carriers' scans TopYou relays: DHL's sentences in English or German, La Poste's in French,
-// CTT Express's label and sentence in Spanish, Landmark Global's in Belgium and a pickup point's notice. TopYou's own say "Shipment …", without an article.
+// CTT Express's label and sentence in Spanish, Landmark Global's in Belgium, PostNL's and PostNord's in English and a
+// pickup point's notice. TopYou's own say "Shipment …", without an article.
 const CARRIER_RELAY = new RegExp(`^(?:${[
-  '(?:the|your) shipment\\b.*', 'shipment ready for collection from packstation\\.?', 'a preferred location was designated\\b.*',
+  '(?:the|your) shipment\\b.*', 'the (?:item|parcel)\\b.*', 'consignment received at the postnl acceptance centre', 'item is nested to commercial bag',
+  'shipment ready for collection from packstation\\.?', 'a preferred location was designated\\b.*',
   '(?:die|ihre) sendung\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*', '(?:enviado|en reparto|entregado), (?:tu|el) envío\\b.*',
   'grouped at landmark facility', 'outgoing scan at facility', 'in transit', 'out for delivery \\(on the way\\)',
 ].join('|')})$`, 'i');
@@ -94,7 +98,7 @@ export const isRelayedDelivery = (wording: string): boolean => RELAYED_DELIVERY.
  */
 export function topyouStage(code: string, wording: string): ClassifiedWording | null {
   const decided = WORDINGS.stage(normalizeStatusWording(wording.replace(LASTMILE, '')))
-    ?? (AT_PICKUP_POINT.test(wording.trim()) ? 'ready_for_pickup' : undefined)
+    ?? (AT_PICKUP_POINT.test(wording.trim()) || AT_SHOP.test(wording.trim()) ? 'ready_for_pickup' : undefined)
     ?? (DECISIVE.has(code) ? CODES.get(code) : undefined);
   const relayed = decided ? undefined : imileRelayStage(wording);
   if (relayed === null) return null;
