@@ -133,6 +133,12 @@ describe('YSD Post tracking adapter', () => {
     expect(ysdPostClock(issue, [issue])).toBe('wall');
     const cleared = { clock: '2026-06-10 12:15:37', written: '2026-06-11 11:00:07', content: 'Released from customs: customs cleared.', location: '', code: '' };
     expect(ysdPostClock(cleared, [cleared, station])).toBe('wall');
+    // iMile's rows in Germany, without a place, are on Beijing's clock; the landing's airport keeps its own.
+    const centre = { clock: '2026-06-17 08:00:03', written: '2026-06-18 10:05:58', content: 'Delivery, Your order has arrived at 【DEU Z】', location: '', code: '' };
+    const round = { ...centre, clock: '2026-06-17 21:45:05', content: 'Out of delivery' };
+    const landing = { ...centre, clock: '2026-06-11 13:55:00', content: 'Customs cleared', location: 'AMS' };
+    expect([centre, round, landing].map((row) => ysdPostClock(row, [round, centre, landing]))).toEqual(['platform', 'platform', 'wall']);
+    expect(ysdPostClock(round, [round, landing])).toBe('wall');
   });
 
   it('maps every wording it lists, and the app reads the map', () => {

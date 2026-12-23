@@ -25,6 +25,9 @@ const CANADA_POST_PICKUP = /^(?:[^,]*,)?Shipment picked up by Canada Post$/;
 // after midnight, and Straightship's record of the shipper's data would come eight hours before the line's pickup in China
 // rather than seconds after it.
 const STRAIGHTSHIP_STATION = /\bstraightship station\b/i;
+// On the line to Germany through iMile, the line writes iMile's rows without a place, on Beijing's clock: on Germany's, each
+// came seven hours after iMile's own scan. A row names iMile's centre in 【】, or iMile as the last mile.
+const IMILE_ROW = /【[^【】]+】|^imile\/ /i;
 
 /**
  * A row's clock. The line's rows in China and at Hong Kong, and any row the platform wrote as it
@@ -32,12 +35,14 @@ const STRAIGHTSHIP_STATION = /\bstraightship station\b/i;
  * rows, which the platform imports hours or days later, keep their wall clocks: the airport's and
  * the delivery network's, USPS's in the United States. Canada Post's pickup keeps the UTC digits
  * Canada Post gives it, which on the city's clock would fall hours after Canada Post's instant,
- * and so do Straightship's rows on a record a Straightship station scanned.
+ * and so do Straightship's rows on a record a Straightship station scanned. iMile's rows, which
+ * have no place, are on Beijing's clock.
  */
 export function ysdPostClock(row: HualeiRow, rows: readonly HualeiRow[] = []): 'platform' | 'wall' | HualeiOffsetClock {
   if (CANADA_POST_PICKUP.test(row.content.trim())) return { offset: '+00:00' };
   if (straightshipMappedStage(row.content) && rows.some((other) => STRAIGHTSHIP_STATION.test(other.content))) return { offset: '+00:00' };
   if (ORIGIN_PLACE.test(row.location.trim())) return 'platform';
+  if (!row.location.trim() && rows.some((other) => IMILE_ROW.test(other.content.trim()))) return 'platform';
   const clock = naive(row.clock);
   const written = naive(row.written);
   return clock !== undefined && written !== undefined && written >= clock && written - clock <= LIVE_MS ? 'platform' : 'wall';

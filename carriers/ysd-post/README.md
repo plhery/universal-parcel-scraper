@@ -29,6 +29,9 @@ reads as [GZYL's README](../gzyl/README.md) describes. The site's own tracking b
   Straightship's rows are another: its page states UTC, and on a record a Straightship station
   scanned, the rows Straightship's map knows are read as UTC. On Ontario's clock its round's
   address problems would fall after midnight.
+- iMile's rows on the line to Germany come without a place, on Beijing's clock: on Germany's, each
+  came seven hours after iMile's own scan. A record is iMile's when a row names iMile's centre in
+  【】 or iMile as the last mile.
 - A record keeps YSD's number in its invoice field and the delivery network's in its tracking
   number. Once the delivery network's number has taken over, the tracker can still find a record
   by YSD's number without naming it anywhere: a lone record then answers it, unless its tracking
