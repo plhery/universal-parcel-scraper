@@ -21,6 +21,6 @@
     {"wording": "Shipment in transit-To the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Handed to the airline in China."},
     {"wording": "Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The flight leaves China."},
     {"wording": "Flight arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The flight lands in the destination country."},
-    {"wording": "Parcel electronic information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel's data, minutes after the warehouse's receipt."}
+    {"wording": "Parcel electronic information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The parcel's data, minutes after the warehouse's receipt."}
   ]
 }

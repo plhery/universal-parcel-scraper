@@ -800,6 +800,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "dhl-ecommerce": {
     wordings: {
+      "delivered, in/at mailbox": ["delivered_mailbox","en"],
       "forwarded to delivery agent": ["handed_to_local_carrier","en"],
       "package received at dhl ecommerce distribution center": ["received_by_carrier","en"],
       "processed": ["processing_at_facility","en"],
@@ -1056,6 +1057,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "dpdex": {
     wordings: {
       "flight arrived": ["flight_landed","en"],
+      "order details received": ["shipment_info_received","en"],
       "presented to customs": ["in_customs","en"],
       "released from customs": ["customs_cleared","en"],
     },
@@ -1818,6 +1820,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "en ruta de entrega": ["out_for_delivery","es"],
       "recolectado": ["picked_up","es"],
       "已揽件": ["picked_up","zh"],
+      "派件中": ["out_for_delivery","zh"],
     },
   },
   "j-and-t-pe": {
@@ -1898,6 +1901,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "departed from warehouse.": ["departed_facility","en"],
       "last mile-out for delivery": ["out_for_delivery","en"],
+      "locker - first reminder sent": ["pickup_reminder","en"],
+      "parcel scanned into locker": ["ready_at_locker","en"],
       "您的快件正在派送中，请您准备签收": ["out_for_delivery","zh"],
     },
   },
@@ -2885,7 +2890,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "speedpak": {
     wordings: {
+      "item in delivery": ["out_for_delivery","en"],
       "ready for pickup": ["ready_for_pickup","en"],
+      "等待自提": ["ready_for_pickup","zh"],
     },
   },
   "speedx": {
@@ -3122,6 +3129,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "tipsa": {
     wordings: {
+      "dirección incorrecta": ["wrong_address","es"],
       "pendiente de entregar a tipsa": ["awaiting_carrier_pickup","es"],
       "pendiente de recoger en tipsa": ["ready_for_pickup","es"],
       "reparto": ["out_for_delivery","es"],
@@ -3397,6 +3405,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "航班已到达/the flight has arrived": ["flight_landed","zh"],
     },
   },
+  "wokexp": {
+    wordings: {
+      "parcel electronic information received": ["shipment_info_received","en"],
+    },
+  },
   "xinghe-freight": {
     wordings: {
       "order information received": ["shipment_info_received","en"],
@@ -3515,6 +3528,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment is in transit to next facility": ["to_next_facility","en"],
       "shipment is ready for outbound": ["ready_for_transport","en"],
       "shipment picked up": ["picked_up","en"],
+      "shipping label created - carrier awaiting item": ["label_created","en"],
       "start customs clearance": ["import_customs_started","en"],
       "the country of origin commences customs declaration.": ["export_customs_started","en"],
       "the driver is out for delivery": ["out_for_delivery","en"],
@@ -4408,6 +4422,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "loaded on vehicle": ["loaded_on_vehicle","en"],
   "loading into delivery vehicle": ["out_for_delivery","en"],
   "local courier has received the parcel": ["handed_to_local_carrier","en"],
+  "locker - first reminder sent": ["pickup_reminder","en"],
   "los datos de las parcelas se introducen en el sistema gls; el paquete aún no fue entregado a gls": ["shipment_info_received","es"],
   "mail notification": ["recipient_notified","en"],
   "making parcel progress": ["on_the_way","en"],
@@ -4455,6 +4470,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "order created": ["shipment_info_received","en"],
   "order created: label generated": ["label_created","en"],
   "order data transmitted": ["shipment_info_received","en"],
+  "order details received": ["shipment_info_received","en"],
   "order dispatched from warehouse": ["departed_facility","en"],
   "order information received": ["shipment_info_received","en"],
   "order information received. we're expecting your parcel to arrive with us": ["shipment_info_received","en"],
@@ -4599,6 +4615,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel received by distributor": ["handed_to_local_carrier","en"],
   "parcel received by dpd depot": ["arrived_facility","en"],
   "parcel received by transit facility": ["arrived_facility","en"],
+  "parcel scanned into locker": ["ready_at_locker","en"],
   "parcel successfully delivered": ["delivered","en"],
   "parcel was collected by the recipient": ["collected_by_recipient","en"],
   "parcel was delivered by courier to pickup point": ["ready_at_shop","en"],
@@ -4847,6 +4864,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "shipped from sending depot. in transit": ["departed_facility","en"],
   "shipping info sent to brt": ["shipment_info_received","en"],
   "shipping label created": ["label_created","en"],
+  "shipping label created - carrier awaiting item": ["label_created","en"],
   "shipping order created": ["shipment_info_received","en"],
   "sie haben ihr paket abgeholt": ["collected_by_recipient","de"],
   "signed for": ["delivered","en"],
@@ -5297,6 +5315,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "目的国进口清关中（ currently undergoing customs clearance in the destination country ）": ["in_customs","zh"],
   "目的地清关中(customs clearance in progress at destination)": ["in_customs","zh"],
   "站点收到货": ["received_by_carrier","zh"],
+  "等待自提": ["ready_for_pickup","zh"],
   "航班已到达,清关拆板中 the flight has arrived, customs clearance and unpacking are underway": ["in_customs","zh"],
   "航班已到达/the flight has arrived": ["flight_landed","zh"],
   "航班已启运/package in transit to destination country": ["to_destination_country","zh"],

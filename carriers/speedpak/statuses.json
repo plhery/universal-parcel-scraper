@@ -150,6 +150,7 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
+      "template": "out_for_delivery",
       "note": "A destination post's round, as Landmark Global reads the same words."
     },
     {
@@ -385,6 +386,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup",
       "note": "SpeedPAK's own label (eventDescCn), also beside a last-mile carrier's wording."
     },
     {

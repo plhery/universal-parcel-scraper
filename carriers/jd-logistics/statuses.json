@@ -434,6 +434,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
+      "template": "ready_at_locker",
       "note": "The courier left the parcel in a locker during the round. Read by its words: the code has shown nothing else so far."
     },
     {
@@ -443,6 +444,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
+      "template": "pickup_reminder",
       "note": "The reminder to collect the parcel, which still waits in the locker. Read by its words."
     },
     {
