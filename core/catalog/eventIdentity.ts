@@ -124,6 +124,7 @@ import { sameInstantIdentityPolicy as ztoInternational } from '../../carriers/zt
 import { sameInstantIdentityPolicy as universal } from '../../providers/shared/app.js';
 import { namesEmail, withoutEmail } from '../result/email.js';
 import { plainWords, scanWords } from '../result/plainWords.js';
+import { isJAndTGermanySite } from '../result/jAndTSites.js';
 import { shownPlace } from '../result/noPlace.js';
 import { sameImileSentence } from '../result/repeats.js';
 import { sameUspsRound, sameUspsTransit } from '../result/round.js';
@@ -249,13 +250,18 @@ function namesOffice(incoming: SameInstantScan, stored: SameInstantScan): boolea
   return country !== undefined && incoming.location.endsWith(`, ${country}`) && sameScan({ ...incoming, location: stored.location }, stored);
 }
 
+/** Whether a scan names the town of the J&T Express Germany site a stored row was placed at by its code alone: "Sampletown, DE" and "C.BAW000". */
+function namesSite(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  return isJAndTGermanySite(stored.location) && incoming.location.endsWith(', DE') && sameScan({ ...incoming, location: stored.location }, stored);
+}
+
 /**
  * Results drop the HTML and the e-mail addresses scan words and places hold, a place such as "null", and the sentence
  * after a copied USPS scan's label. A scan takes over the row an earlier release stored with one when it
  * has the row's wording and place without it, or as its source's policy would match the row without it. A copied
  * USPS round takes over the row stored with another delivery promised, or with none, and a copied USPS transit step the
  * row stored with another forecast, or with none. A copy of iMile's sentence takes over the row stored under another heading,
- * and a scan in an office of exchange's town the row stored with the office's code.
+ * and a scan in the town of an office of exchange or of a J&T Express Germany site the row stored with its code.
  */
 function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   const matches = policy?.matches;
@@ -264,7 +270,7 @@ function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstan
     ...policy,
     matches: (incoming, stored) => {
       const sameStep = (row: SameInstantScan) => sameUspsRound(incoming, row) || sameUspsTransit(incoming, row)
-        || sameImileSentence(incoming, row) || namesOffice(incoming, row);
+        || sameImileSentence(incoming, row) || namesOffice(incoming, row) || namesSite(incoming, row);
       if (matches(incoming, stored) || sameStep(stored)) return true;
       const read = asResultsRead(stored, incoming.stage);
       return read !== undefined && (sameScan(incoming, read) || sameStep(read) || matches(incoming, read));

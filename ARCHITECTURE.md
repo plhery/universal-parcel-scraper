@@ -507,7 +507,9 @@ Consumers with their own router can call `trackCarrier` from `/node` with an
 carrier lookup and leaves scheduling and provider choice to the caller. It runs the adapter as
 `createTracker()` runs its direct lookup and a delivery partner's
 ([run.ts](core/adapter/run.ts)): a single-step adapter runs in `runSteps`, which records the
-lookup, and the answer is normalized, then its planned scans are held back until due, lost
+lookup, and the answer is normalized (J&T Express Germany's site codes, which lines that copy its
+scans give as places, become the town a row of the same answer names beside the code, or no
+place), then its planned scans are held back until due, lost
 letters restored, local clocks dated, a UPU office of exchange's code ("DEFRAA") shown as its
 town, repeats read once, late registrations and an unstaged newest scan read as no step back, and a
 USPS partner's rows written ahead of the parcel read as its pre-advice

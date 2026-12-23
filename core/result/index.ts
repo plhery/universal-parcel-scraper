@@ -16,6 +16,7 @@ import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../detection/usps.j
 import { endEstimate, isFinalStage } from './final.js';
 import { deliveredToDoor, isPickupDeadline } from './pickup.js';
 import { namesEmail, withoutEmail } from './email.js';
+import { jAndTGermanyTowns } from './jAndTSites.js';
 import { shownPlace } from './noPlace.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
@@ -417,6 +418,7 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   if (!Array.isArray(rawEvents)) {
     throw new TypeError('The carrier adapter returned invalid tracking events');
   }
+  const towns = jAndTGermanyTowns(rawEvents.filter(isRecord));
   normalized.events = rawEvents.map((rawEvent) => {
     if (!isRecord(rawEvent)) {
       throw new TypeError('The carrier adapter returned an invalid tracking event');
@@ -435,9 +437,9 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     }
     if (event.original_description === '') delete event.original_description;
     if (event.location && namesEmail(event.location)) delete event.location;
-    // A blank place or a placeholder is no place, and a label beside a town goes.
+    // A blank place or a placeholder is no place, and a label beside a town goes. A site's code is its town.
     if (typeof event.location === 'string') {
-      const place = shownPlace(event.location);
+      const place = towns.get(event.location.trim()) ?? shownPlace(event.location);
       if (place) event.location = place;
       else delete event.location;
     }

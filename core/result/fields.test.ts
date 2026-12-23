@@ -212,6 +212,23 @@ describe('places', () => {
     ] as const) expect(shown(location), location).toBe(place);
   });
 
+  it('name J&T Express Germany\'s sites by the town its rows give beside the code, and give an unnamed site no place', () => {
+    const shown = (rows: readonly (readonly [string, string])[]) => normalizeCarrierResult({ status: 'in_transit', events: rows.map(([description, location]) =>
+      ({ time: '2026-01-02T10:00:00Z', description, location })) }).events!.map((event) => event.location ?? null);
+    expect(shown([
+      ['Ihr Paket wurde erfolgreich zugestellt.', 'C.BAW000'],
+      ['Ihre Sendung ist zu [C.BAW000] zurückgekehrt.', 'C.BAW000'],
+      ['【Sampletown, Stadtkreis】[C.BAW000] [Recipient not found]', 'C.BAW000'],
+      ['Die Sendung von 【C.HES000】 in 【Region Exampletown】 ist unterwegs zur Zustellung.', 'C.HES000'],
+      ['【Exampletown】Die Sendung hat【C.HES000】verlassen. Weiterversand nach【Sample HUB】.', 'C.HES000'],
+      ['Die Rücksendung wurde bei 【Exampletown】【BAY000】 erfasst.', 'BAY000'],
+      // J&T UK's rows, in English, name no German site.
+      ['【Exampletown】Parcel arrived at【C.LON000】.', 'C.LON000'],
+      ['【Exampletown】Die Sendung ist bei【Sample HUB】 angekommen.', 'Sample HUB'],
+      ['Out for delivery', 'C.NRW000'], ['Out for delivery', 'D.MEL000'], ['Out for delivery', 'ABC000'],
+    ])).toEqual(['Sampletown, DE', 'Sampletown, DE', 'Sampletown, DE', 'Exampletown, DE', 'Exampletown, DE', 'Exampletown, DE', null, 'Sample HUB', null, 'D.MEL000', 'ABC000']);
+  });
+
   it.each([
     // SwiftX's site codes, without or with the town they stand in, and the country Ship24 brackets.
     ['LA_IRV Warehouse', null], ['EWR_CT_Warehouse', null], ['ORDC Warehouse', null], ['LA_POT Warehouse 00000', null], ['LA_COI Warehouse, US', 'US'],

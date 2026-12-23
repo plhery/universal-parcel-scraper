@@ -1460,6 +1460,16 @@ describe('same-instant identity policies', () => {
     }
   });
 
+  it('lets a scan in the town of a J&T Express Germany site, or without a place, take over the row stored with the site\'s code', () => {
+    for (const source of ['js-express', 'ydh', 'prd', 'shouwu']) {
+      const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true })!;
+      const stored = { stage: 'in_transit', description: '【Sampletown】Die Sendung ist bei【C.BAW000】 angekommen.', location: 'C.BAW000', providerCode: 'A1' };
+      expect(policy.matches!({ ...stored, location: 'Sampletown, DE' }, stored), source).toBe(true);
+      expect(policy.matches!({ ...stored, location: '' }, stored), source).toBe(true);
+      expect(policy.matches!({ ...stored, location: 'Sampletown, DE', description: 'Other words', providerCode: 'B2' }, stored), source).toBe(false);
+    }
+  });
+
   it('lets a USPS scan whose delivery window or transit forecast USPS rewrote take over its row, and a place-less one by wall clock', () => {
     expect(sameInstantIdentityPolicy('usps')).toBeUndefined();
     const policy = sameInstantIdentityPolicy('usps', { supportsScanMatching: true });
