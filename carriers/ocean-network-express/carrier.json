@@ -63,5 +63,16 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "ocean-network-express-1",
+      "pattern": "^ONEY(?=(?:[0-9]*[A-Z]){4})[A-Z0-9]{7}\\d{5}$",
+      "confidence": "high"
+    },
+    {
+      "id": "ocean-network-express-2",
+      "pattern": "^ONEU\\d{7}$",
+      "confidence": "high"
+    }
+  ]
 }

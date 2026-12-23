@@ -101782,7 +101782,16 @@
     "trackingSearchUrl": "https://www.one-line.com/one-ecom/manage-shipment/cargo-tracking",
     "helpUrl": "https://www.one-line.com/en/contact-us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^ONEY(?=(?:[0-9]*[A-Z]){4})[A-Z0-9]{7}\\d{5}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^ONEU\\d{7}$",
+        "confidence": "high"
+      }
+    ]
   },
   "ock-cn": {
     "displayName": "OCK",

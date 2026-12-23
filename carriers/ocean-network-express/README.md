@@ -47,7 +47,11 @@ challenge page as a challenge.
 
 ONE tracks containers by their ISO 6346 numbers, bookings by twelve or thirteen letters and
 digits, and bills of lading as `ONEY`, its carrier code, and the booking. The adapter takes those
-three shapes. Detection has no rule. The samples and their sources are in
+three shapes. `ocean-network-express-1` claims the bills whose booking ends in five digits, as the
+samples' do. `ocean-network-express-2` claims containers under `ONEU`, the owner code ONE
+registered for its own boxes: ONE carries its own boxes, and its tracker answers for them. A leased
+box, under a lessor's code, sails with any line, and a booking alone looks like many carriers'
+numbers, so no rule claims them. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links
