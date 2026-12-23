@@ -22,9 +22,9 @@ channel: nine digits starting with 9 for `92` and the legacy `91`, six digits
 starting with 0 to 8 for `93`. A 26-digit PIC on channel `92` selects USPS by the
 same test; one on `93` stays a suggestion. Austrian Post and Estafeta also issue 22-digit
 numbers, but none known starts with a USPS channel. DHL eCommerce tracks the `9261`
-and `9361` families as well, so those stay suggestions; a 26-digit `9261` barcode also suggests
-UPS, whose Mail Innovations service prints it. That barcode, and the two families behind a routing
-code, are those carriers' more often than not, so neither puts USPS first. A routing barcode selects USPS
+and `9361` families as well, so those stay suggestions; a 26-digit `9261` barcode, or a `92419` one with a 5 behind
+its Mailer ID, also suggests UPS, whose Mail Innovations service prints both. Those barcodes, and the two families behind a routing
+code, are those carriers' more often than not, so none puts USPS first. A routing barcode selects USPS
 when its PIC would, unless a ZIP+4 add-on starting with 92 to 94 could also open a
 26-digit PIC. Other matching IMpb rules prioritize USPS as a candidate. None of them
 establish shipment existence.

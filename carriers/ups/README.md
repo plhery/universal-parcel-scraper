@@ -8,14 +8,15 @@ still reported from the UPS record.
 ## How it works
 
 The adapter accepts `1Z` numbers, the 18-digit sequence numbers UPS Mail Innovations and
-WorldShip assign, and the 26-digit USPS package barcodes of the `9261` family whose USPS check
-digit passes, which Mail Innovations (Ground Saver) prints. UPS's tracker answers both kinds as
-Mail Innovations shipments. Anything else is rejected before any request. Detection selects UPS
+WorldShip assign, and the 26-digit USPS package barcodes of the `9261` and `92419` families whose USPS check
+digit passes, which Mail Innovations (Ground Saver) prints. On `92419`, UPS's
+[own code](https://www.barcodefaq.com/usps-postal/ups-mail-innovations/) behind the mailer's nine digits has to
+start with 5. UPS's tracker answers both kinds as Mail Innovations shipments. Anything else is rejected before any request. Detection selects UPS
 only when the last digit matches the check digit over the 15 characters after `1Z` (a letter
 counts as its ASCII code minus 63, mod 10; weights 1, 2 from the left); a mismatch stays a
 suggestion. A letter O typed for a zero, which fails that check and holds once read as the zero, is
-read as the zero, the number UPS's tracker knows. A `9261` barcode suggests UPS beside USPS, since other shippers' USPS parcels carry
-the family too. Eighteen digits from `80`, the sequence numbers Mail Innovations prints, suggest UPS
+read as the zero, the number UPS's tracker knows. Such a barcode suggests UPS beside USPS, since other shippers' USPS parcels carry
+`9261` too. Eighteen digits from `80`, the sequence numbers Mail Innovations prints, suggest UPS
 first ([a public report](https://github.com/sailrish/shipit/issues/38)); other carriers write
 eighteen digits too, so the number stays a suggestion. Other sequence numbers reach UPS when a
 provider names UPS for them. UPS's
@@ -58,10 +59,11 @@ In practice Akamai holds `GetStatus` open until the timeout (20 s direct) for an
 browser did not establish. A deployment without a browser service therefore gets only the
 rendered status, after that wait.
 
-Recognition, for `9261` barcodes and sequence numbers from `80` only, asks the Track API alone:
+Recognition, for these barcodes and sequence numbers from `80` only, asks the Track API alone:
 one request, whose not-found is UPS's answer, so it never opens the browser. Without the API's
 credentials it fails. USPS's recognition needs the browser, so for these barcodes UPS answers
-first, over HTTP.
+first, over HTTP. UPS can have the whole history of a parcel
+that USPS's page does not find.
 
 ## Notes
 

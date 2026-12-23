@@ -31,10 +31,11 @@ export function isValidOnTracTrackingNumber(value: string): boolean {
 }
 
 /**
- * A 26-digit USPS package barcode of the `9261` family whose USPS check digit passes. UPS Mail
- * Innovations (Ground Saver) prints such barcodes, and UPS's Track API answers them as Mail
- * Innovations shipments; other shippers' USPS parcels carry the family too.
+ * A 26-digit USPS package barcode of the `9261` or `92419` family whose USPS check digit passes. UPS Mail
+ * Innovations (Ground Saver) prints such barcodes with its own code, from 5, behind the mailer's nine
+ * digits, and UPS's Track API answers them as Mail Innovations shipments. Other shippers' USPS parcels
+ * carry the `9261` family too, and `92419` with another digit there.
  */
 export function isUpsMailInnovationsBarcode(value: string): boolean {
-  return /^9261\d{22}$/.test(value) && isValidUspsPackageBarcode(value);
+  return /^(?:9261\d{22}|92419\d{9}5\d{11})$/.test(value) && isValidUspsPackageBarcode(value);
 }

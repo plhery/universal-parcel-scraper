@@ -77,13 +77,18 @@ describe('USPS whole package barcodes', () => {
     // Channel 93 at 26 digits has too few public examples, so it stays a suggestion.
     expect(detectCarrierMatch('93001000000001234567890125')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['usps'] });
     expect(detectCarrierMatch('92055900000000000123456787')).toMatchObject({ carrier: 'unknown', confidence: 'none' });
-    // The 9261 family stays a suggestion, as at 22 digits. UPS Mail Innovations prints it at 26 digits too: UPS's
+    // The 9261 family stays a suggestion, as at 22 digits. UPS Mail Innovations prints it at 26 digits too, and 92419: UPS's
     // API is asked over HTTP, while USPS's page waits for the browser, and neither is preferred.
-    const mailInnovations = '92612900000000000123456781';
-    expect(detectCarrierMatch(mailInnovations)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: [], candidates: expect.arrayContaining(['usps', 'ups']) });
-    expect(recognitionCandidates(mailInnovations).map(({ carrier }) => carrier)).toEqual(['ups']);
-    expect(recognitionCandidates(mailInnovations, { phase: 'browser' }).map(({ carrier }) => carrier)).toEqual(['usps']);
-    expect(detectCarrierMatch(`${mailInnovations.slice(0, -1)}2`)).toMatchObject({ confidence: 'none' });
+    for (const mailInnovations of ['92612900000000000123456781', '92419900000000500012345677']) {
+      expect(detectCarrierMatch(mailInnovations)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: [], candidates: expect.arrayContaining(['usps', 'ups']) });
+      expect(recognitionCandidates(mailInnovations).map(({ carrier }) => carrier)).toEqual(['ups']);
+      expect(recognitionCandidates(mailInnovations, { phase: 'browser' }).map(({ carrier }) => carrier)).toEqual(['usps']);
+      expect(detectCarrierMatch(`${mailInnovations.slice(0, -1)}2`)).toMatchObject({ confidence: 'none' });
+    }
+    // 92419 is USPS's own at 22 digits, and at 26 without the 5 that opens UPS's code behind the mailer.
+    for (const own of ['9241990000000123456786', '92419900000000000012345672']) {
+      expect(detectCarrierMatch(own)).toMatchObject({ carrier: 'usps', confidence: 'high' });
+    }
   });
 
   it('reads the retail and legacy channels only as 22-digit PICs', () => {

@@ -1378,6 +1378,54 @@
         "confidence": "high"
       },
       "note": "A public complaint gives this number. UPS's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "92419901047916583212840353",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230224005733/https://tools.usps.com/go/TrackConfirmAction?tLabels=92419901047916583212840353",
+        "date": "2023-02-24",
+        "access": "full_page",
+        "dateKind": "capture"
+      },
+      "context": {
+        "service": "UPS Mail Innovations",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ups",
+          "usps"
+        ]
+      },
+      "note": "USPS's archived page for this number names UPS Mail Innovations as the shipping partner."
+    },
+    {
+      "number": "92419999955771553013225071",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220503200315/https://www.ups-mi.net/packageID/PackageID.aspx?PID=92419999955771553013225071",
+        "date": "2022-05-03",
+        "access": "full_page",
+        "dateKind": "capture"
+      },
+      "context": {
+        "service": "UPS Mail Innovations",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ups",
+          "usps"
+        ]
+      },
+      "note": "UPS Mail Innovations' own former tracking page, archived, shows this number as processed by it."
     }
   ]
 }

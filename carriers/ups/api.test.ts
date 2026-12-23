@@ -18,6 +18,8 @@ const BAD_CHECK_DIGIT = '1Z999AA10123456785';
 const POSTAL_PIC = '92612900000000000000123454';
 // A made-up Mail Innovations barcode: the USPS 9261 family, with a valid check digit.
 const MAIL_INNOVATIONS = '92612999999999999999999996';
+// The same for its other family, 92419.
+const MAIL_INNOVATIONS_419 = '92419999999999599999999993';
 const CREDENTIALS: UPSApiCredentials = { id: 'test-client-id', secret: 'test-client-secret', url: UPS_API_URL };
 const TOKEN_URL = `${UPS_API_URL}/security/v1/oauth/token`;
 const TRACK_URL = `${UPS_API_URL}/api/track/v1/details/${TRACKING_NUMBER}`;
@@ -197,6 +199,13 @@ describe('UPS Mail Innovations barcodes', () => {
     expect(records).toEqual(['api:ok', 'lookup:api:ok']);
   });
 
+  it('looks up and recognizes a barcode of the 92419 family the same way', async () => {
+    const reply = () => JSON.parse(JSON.stringify(mailInnovationsReply(MAIL_INNOVATIONS_SCANS)).replaceAll(MAIL_INNOVATIONS, MAIL_INNOVATIONS_419)) as unknown;
+    await expect(api(fetchSequence(tokenReply(), Response.json(reply())).fetcher).fetch(MAIL_INNOVATIONS_419))
+      .resolves.toMatchObject({ status: 'delivered', tracking_url: upsTrackingUrl(MAIL_INNOVATIONS_419) });
+    await expect(api(fetchSequence(tokenReply(), Response.json(reply())).fetcher).recognize(MAIL_INNOVATIONS_419)).resolves.toMatchObject({ known: true });
+  });
+
   it('recognizes the barcode from the API alone, never the browser', async () => {
     const known = fetchSequence(tokenReply(), Response.json(mailInnovationsReply(MAIL_INNOVATIONS_SCANS.slice(5))));
     await expect(api(known.fetcher).recognize(MAIL_INNOVATIONS)).resolves.toMatchObject({ known: true });
@@ -216,8 +225,9 @@ describe('UPS Mail Innovations barcodes', () => {
     const { calls, fetcher } = fetchSequence();
     const browserOnly = new UPSTracker({ timeoutMs: 5_000, trawl: new TrawlClient(TRAWL_URL), fetcher });
     await expect(browserOnly.recognize(MAIL_INNOVATIONS)).rejects.toMatchObject({ kind: 'indeterminate' });
-    // A check digit that fails, and the 22-digit family DHL eCommerce tracks.
-    for (const number of [`${MAIL_INNOVATIONS.slice(0, -1)}7`, '9261290000000012345677']) {
+    // Check digits that fail, the 22-digit family DHL eCommerce tracks, 92419 at 22 digits and without UPS's 5, and another 26-digit USPS family.
+    for (const number of [`${MAIL_INNOVATIONS.slice(0, -1)}7`, `${MAIL_INNOVATIONS_419.slice(0, -1)}2`, '9261290000000012345677', '9241990000000123456786', '92419900000000000012345672',
+      '92055900000000000123456786']) {
       await expect(api(fetcher).recognize(number)).resolves.toEqual({ known: false });
       await expect(api(fetcher).fetch(number)).rejects.toMatchObject({ kind: 'invalid_input' });
     }
