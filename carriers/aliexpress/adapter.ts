@@ -27,7 +27,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { validTrackingNumber } from '../../core/detection/valid.js';
-import { CarrierError, ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paused } from '../../core/runner/pause.js';
@@ -52,12 +52,7 @@ import { placedWording, placeName } from './place.js';
 
 const PROVIDER = 'Cainiao';
 const UPSTREAM = 'Cainiao tracking';
-const DETAIL_HOST = 'global.cainiao.com';
-/**
- * The same feed on another public host of Cainiao's, in China and slower. Cainiao flags an address
- * on each host by itself: this one answers the JSON while the first serves its slider.
- */
-const SECOND_DETAIL_HOST = 'slw16.global.cainiao.com';
+const DETAIL_URL = 'https://global.cainiao.com/global/detail.json';
 const DETAIL_PAGE = 'https://global.cainiao.com/newDetail.htm';
 const EXPRESS_URL = 'https://track.cainiao.com/coe/trace/queryDetail';
 /** Cainiao Express's French home-delivery numbers, which partners' parcels carry too. */
@@ -560,14 +555,6 @@ function minuteCap(waitMs: number): RateLimitedError {
     { reason: 'self_paced' });
 }
 
-/** What a read brought: the JSON, or why there is none, Cainiao's slider, its redirect or our pause after a slider. */
-interface CainiaoReply { json?: unknown; refusal?: Error }
-
-function answered(reply: CainiaoReply): unknown {
-  if (reply.refusal) throw reply.refusal;
-  return reply.json;
-}
-
 export class CainiaoTracker {
   private readonly fetcher: typeof fetch | undefined;
   private readonly timeoutMs: number;
@@ -613,41 +600,20 @@ export class CainiaoTracker {
     return this.feed(trackingNumber, lookupBudget(context, this.timeoutMs));
   }
 
-  /**
-   * The global feed's reply, from its second host when the first shows its slider, redirects the
-   * read or is in its pause after a slider. The first host's refusal stands when the second cannot
-   * answer either. During the first one's pause a second host out of reach leaves the pause and its
-   * wait, any other failure of the second is the lookup's, and with both paused the shorter wait is.
-   */
   private async feed(trackingNumber: string, budget: LookupBudget): Promise<unknown> {
-    const ask = (host: string) => this.ask(`https://${host}/global/detail.json?${new URLSearchParams({ mailNos: trackingNumber, lang: 'en-US' })}`,
-      // The feed refuses a request another site refers ("uri is null or empty").
-      DETAIL_PAGE, budget);
-    const first = await ask(DETAIL_HOST);
-    if (!first.refusal) return first.json;
-    if (!(first.refusal instanceof RateLimitedError)) {
-      if (budget.remainingMs() < READ_RESERVE_MS) throw first.refusal;
-      const second = await ask(SECOND_DETAIL_HOST).catch(() => first);
-      return answered(second.refusal ? first : second);
-    }
-    // Out of reach, as when its name no longer resolves, the second says nothing the wait does not.
-    const second = await ask(SECOND_DETAIL_HOST).catch((error: unknown) => {
-      if (error instanceof CarrierError && error.kind === 'transport') return first;
-      throw error;
-    });
-    const bothPaused = second.refusal instanceof RateLimitedError && (second.refusal.retryAfterMs ?? 0) > (first.refusal.retryAfterMs ?? 0);
-    return answered(bothPaused ? first : second);
+    // The feed refuses a request another site refers ("uri is null or empty").
+    return this.ask(`${DETAIL_URL}?${new URLSearchParams({ mailNos: trackingNumber, lang: 'en-US' })}`, DETAIL_PAGE, budget);
   }
 
   private async read(url: string, referer: string, trackingNumber: string, budget: LookupBudget): Promise<CarrierResult> {
-    return parseCainiaoTrackingResponse(answered(await this.ask(url, referer, budget)), trackingNumber);
+    return parseCainiaoTrackingResponse(await this.ask(url, referer, budget), trackingNumber);
   }
 
-  /** One read within its host's pace. A read past the minute's cap, or one that fails, throws. */
-  private async ask(url: string, referer: string, budget: LookupBudget): Promise<CainiaoReply> {
+  /** One read within its host's pace: its JSON. */
+  private async ask(url: string, referer: string, budget: LookupBudget): Promise<unknown> {
     const pace = cainiaoPace(this.fetcher, new URL(url).host);
     const pause = sliderPause(pace);
-    if (pause) return { refusal: pause };
+    if (pause) throw pause;
     const now = Date.now();
     const turn = nextTurn(pace, now);
     if (turn > now && turn - now > budget.remainingMs() - READ_RESERVE_MS) throw minuteCap(turn - now);
@@ -656,7 +622,7 @@ export class CainiaoTracker {
       // A wait the lookup's end cuts short leaves the pacing as the answer; the turn stays taken.
       if (!await paused(turn - now, budget.signal)) throw minuteCap(Math.max(1, turn - Date.now()));
       const since = sliderPause(pace);
-      if (since) return { refusal: since };
+      if (since) throw since;
     }
     const { bytes, response } = await fetchBounded(
       url,
@@ -664,12 +630,12 @@ export class CainiaoTracker {
       { provider: UPSTREAM, timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()), fetcher: this.fetcher,
         redirect: 'manual', allowHttpStatuses: REDIRECTS },
     );
-    if (REDIRECTS.includes(response.status)) return { refusal: redirected(response.status, response.headers.get('location'), url) };
+    if (REDIRECTS.includes(response.status)) throw redirected(response.status, response.headers.get('location'), url);
     if (sliderPage(decodeText(bytes))) {
       pace.until = Math.max(pace.until, Date.now() + SLIDER_PAUSE_MS);
-      return { refusal: new ChallengeError(PROVIDER) };
+      throw new ChallengeError(PROVIDER);
     }
-    return { json: parseJsonBytes(bytes, UPSTREAM) };
+    return parseJsonBytes(bytes, UPSTREAM);
   }
 }
 
