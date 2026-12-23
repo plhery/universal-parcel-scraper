@@ -19,8 +19,9 @@
   },
   "capabilities": [],
   "portal": {
-    "searchUrl": "https://bbmlogistica.com.br/",
-    "canaryUrl": "https://bbmlogistica.com.br/",
+    "searchUrl": "https://dialogologistica.com.br/rastreio/",
+    "helpUrl": "https://dialogologisticahelp.zendesk.com/hc/pt-br",
+    "canaryUrl": "https://dialogologistica.com.br/rastreio/",
     "shows": [],
     "scraped": [],
     "discarded": [],

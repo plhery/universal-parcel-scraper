@@ -988,7 +988,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"dhx":"https://www.dhx.com/quicktrack.aspx"',
   '"diakinisis":"https://pod.diakinisis.gr/tnt.php"',
   '"diakon":"https://diakon.homedeliverycentral.com/Home/Login"',
-  '"dialogo-logistica":"https://bbmlogistica.com.br/"',
+  '"dialogo-logistica":"https://dialogologistica.com.br/rastreio/"',
   '"diamond-eurogistics":"https://www.diamondeurogistics.co.uk/"',
   '"diamond-line":"https://www.dlds.com/manage/track-shipment/"',
   '"dicargo":"https://portal.dicargo.pt/pt/tracking"',

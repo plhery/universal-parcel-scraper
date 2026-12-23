@@ -39390,8 +39390,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://bbmlogistica.com.br/",
-    "trackingSearchUrl": "https://bbmlogistica.com.br/",
+    "canaryUrl": "https://dialogologistica.com.br/rastreio/",
+    "trackingSearchUrl": "https://dialogologistica.com.br/rastreio/",
+    "helpUrl": "https://dialogologisticahelp.zendesk.com/hc/pt-br",
     "linkRules": [],
     "detectionRules": []
   },

@@ -1057,7 +1057,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"dhx":{"trackingSearchUrl":"https://www.dhx.com/quicktrack.aspx","helpUrl":"https://www.dhx.com/contact-help.aspx"}',
   '"diakinisis":{"trackingSearchUrl":"https://pod.diakinisis.gr/tnt.php","helpUrl":"https://www.diakinisis.gr/epikoinonia-diakinisis.html"}',
   '"diakon":{"trackingSearchUrl":"https://diakon.homedeliverycentral.com/Home/Login"}',
-  '"dialogo-logistica":{"trackingSearchUrl":"https://bbmlogistica.com.br/"}',
+  '"dialogo-logistica":{"trackingSearchUrl":"https://dialogologistica.com.br/rastreio/","helpUrl":"https://dialogologisticahelp.zendesk.com/hc/pt-br"}',
   '"diamond-eurogistics":{"helpUrl":"https://www.diamondeurogistics.co.uk/contact-us"}',
   '"diamond-line":{"trackingSearchUrl":"https://www.dlds.com/manage/track-shipment/"}',
   '"dicargo":{"trackingSearchUrl":"https://portal.dicargo.pt/pt/tracking"}',
