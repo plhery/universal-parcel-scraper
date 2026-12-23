@@ -130,6 +130,8 @@ describe('plainWords', () => {
       'Echec de tentative de livraison (Inb). Raison : Paiement des frais. Mesure : Envoi gardé, le destinataire a été avisé'],
     ['EN PROCESO DE IMPORTACIÓN (*)', 'EN PROCESO DE IMPORTACIÓN'], ['Flight arrival[Local time]', 'Flight arrival'],
     ['begin cleance', 'Customs clearance started'],
+    ['Parcel received by ABC01.', 'Parcel received by Transit Facility.'],
+    ['Parcel received by in ABC01.', 'Parcel received in ABC01.'],
     // Ekart's label ahead of a round's outcome, and its mark of a return.
     ['Unsuccessful Undelivered. (Rescheduled to: 2026-01-04)', 'Not delivered. (Rescheduled to: 2026-01-04)'],
     ['Unsuccessful Unable to attempt delivery due to operational issues', 'Unable to attempt delivery due to operational issues'],

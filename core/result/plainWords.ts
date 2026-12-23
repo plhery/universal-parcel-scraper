@@ -112,6 +112,8 @@ const BAD_ENDING = /(?<=[^\s.,])(?!\s*\.{3,}$)(?:[\s,.]*,[\s,.]*|\.?\s+\.[\s.]*)
 const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
   [/^ustoms Clearance in Progress$/, 'Customs clearance in progress'],
   [/^begin cleance$/, 'Customs clearance started'],
+  // YWE's hub by its code, in its own words for one it leaves unnamed: "Parcel received by DFW01."
+  [/^(Parcel received by) [A-Z]{3}\d{2}(?=\.?$)/, '$1 Transit Facility'],
   [/(?<=^(?:【[^【】]{1,60}】 ?)?)back to ds(?=\.?$)/i, 'Back at the delivery station'],
   [/^(?:Hldfr8|Redel) item(?= has been )/i, 'Item'],
   [/^Unsuccessful Undelivered(?=\. \(Rescheduled to: )/, 'Not delivered'],
