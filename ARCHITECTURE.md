@@ -287,8 +287,10 @@ The tracker then tries the carrier's
 dedicated adapter, and after that the fallbacks the caller enabled, in the coverage order.
 Detection can list `origins` beside the carrier its high-confidence rule names: carriers that
 follow some parcels under that carrier's number from an earlier leg, as Cainiao follows GOFO's
-GFUS waybills. While the carrier's answer holds only the label, the tracker asks them first;
-movement files the parcel under the origin, and the hand-off proposes the carrier.
+GFUS waybills and SXW Express Aramex New Zealand's `MX` labels. While the carrier's answer holds
+only the label, or the carrier knows nothing of the parcel, the tracker asks them before the
+fallbacks; movement files the parcel under the origin, and the hand-off proposes the carrier. An
+origin that cannot answer leaves the carrier's own failure standing.
 A direct answer marked `summary_only` or `history_truncated` asks them too. The first
 fallback with more scans that names no other carrier and is not behind the carrier's state
 replaces it; another network of the carrier's brand (`gofo` for `gofo-fr`) is not another

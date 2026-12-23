@@ -108,6 +108,11 @@
       "id": "sxw-express-1",
       "pattern": "^SXW\\d{12}$",
       "confidence": "high"
+    },
+    {
+      "id": "sxw-express-aramex-nz",
+      "pattern": "^MX\\d{10}$",
+      "confidence": "low"
     }
   ]
 }

@@ -1013,6 +1013,47 @@ describe('standalone tracker', () => {
     });
   });
 
+  describe('beside an issuer that has not scanned the parcel yet', () => {
+    // Aramex New Zealand's label, under which SXW Express follows the parcels it brings from China.
+    const label = 'MX9999999980';
+    const moving: CarrierResult = { status: 'in_transit', events: [{ time: '2026-01-02T09:00:00Z', description: 'International flight has departed', stage: 'in_transit' }] };
+    const registered: CarrierResult = { status: 'in_transit', current_stage: 'registered', events: [{ time: '2026-01-01T09:00:00Z', description: 'Order created', stage: 'registered' }] };
+    const asked = async (issuer: () => Promise<CarrierResult>, origin: () => Promise<CarrierResult>, input = {}) => {
+      const lookups = { aramex: vi.fn(issuer), sxw: vi.fn(origin) };
+      const tracker = createTracker({ providers: [], registry: new AdapterRegistry({ factories: {
+        'aramex-nz': () => ({ id: 'aramex-nz', steps: ['direct'], track: lookups.aramex }),
+        'sxw-express': () => ({ id: 'sxw-express', steps: ['direct'], track: lookups.sxw }),
+      }, carriers: { 'aramex-nz': 'aramex-nz', 'sxw-express': 'sxw-express' } }, environment) });
+      return { ...lookups, answer: await tracker.track({ number: label, ...input }).catch((error: unknown) => error) };
+    };
+    const unknown = async () => { throw new NotFoundError('Aramex New Zealand'); };
+
+    it.each([['does not know the number', unknown], ['holds no history', async () => { throw new NoHistoryError('Aramex New Zealand'); }],
+      ['shows the label alone', async () => registered]])('takes the forwarder\'s movement when the issuer %s', async (_, issuer) => {
+      const { answer } = await asked(issuer, async () => moving);
+      expect(answer).toMatchObject({ carrier: 'sxw-express', source: 'sxw-express', result: { current_stage: 'in_transit' } });
+    });
+
+    it('fails as the issuer did when the forwarder does not hold the parcel either, or cannot say', async () => {
+      for (const [error, kind] of [[new NotFoundError('SXW Express'), 'not_found'], [new RateLimitedError('SXW Express', 60_000), 'rate_limited']] as const) {
+        const { answer } = await asked(unknown, async () => { throw error; });
+        expect(answer).toBeInstanceOf(TrackingError);
+        expect(answer).toMatchObject({ hint: { kind: 'not_found' }, attempts: [{ source: 'aramex-nz', kind: 'not_found' }, { source: 'sxw-express', kind }] });
+        expect((answer as TrackingError).hint).not.toHaveProperty('retryAfterMs');
+      }
+      expect((await asked(unknown, async () => registered)).answer).toMatchObject({ hint: { kind: 'not_found' } });
+    });
+
+    it('leaves the forwarder out when the issuer holds the parcel, could not be reached, or was named by the caller', async () => {
+      const held = await asked(async () => moving, async () => moving);
+      expect(held.answer).toMatchObject({ carrier: 'aramex-nz', source: 'aramex-nz' });
+      const down = await asked(async () => { throw new UpstreamNetworkError('Aramex New Zealand', new Error('reset')); }, async () => moving);
+      const named = await asked(unknown, async () => moving, { carrier: 'aramex-nz' });
+      expect(named.answer).toMatchObject({ hint: { kind: 'not_found' } });
+      for (const { sxw } of [held, down, named]) expect(sxw).not.toHaveBeenCalled();
+    });
+  });
+
   describe('after an answer without history that names the delivery partner', () => {
     const handedOver = new NoHistoryError('ups', undefined, { reason: 'listed', deliveryCarrier: 'posti', deliveryTrackingNumber: 'LOCAL12345' });
     const delivered: CarrierResult = { status: 'delivered', events: [{ time: '2026-01-04T09:00:00Z', description: 'Delivered', stage: 'delivered' }] };

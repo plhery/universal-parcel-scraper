@@ -339,22 +339,28 @@ export function createTracker(options: TrackerOptions = {}) {
       ...(fields.phoneDigits ? { phoneDigits: fields.phoneDigits } : {}), ...(fields.houseNumber ? { houseNumber: fields.houseNumber } : {}), ...language };
     const directBudget = () => Math.min(remaining() + DEADLINE_SLACK_MS, 60_000);
     /** One adapter's lookup on the budget left, its answer finished as `trackCarrier` finishes it. */
-    const lookUp = (id: string, registered: CarrierAdapter, lookupInput: TrackingInput, knownEstimate?: TrackingContext['knownEstimate']) => {
-      const budgetMs = directBudget();
+    const lookUp = (id: string, registered: CarrierAdapter, lookupInput: TrackingInput, knownEstimate?: TrackingContext['knownEstimate'], share = Infinity) => {
+      const budgetMs = Math.min(directBudget(), share);
       return runAdapter(registered, { carrier: id, input: lookupInput, signal, budgetMs, runnerBudgetMs: budgetMs, knownEstimate, recorder: environment.recorder });
     };
     let result = adapter ? await attempt(carrier, () => lookUp(carrier, adapter, directInput, context.knownEstimate)) : null;
     let source: string = carrier;
     // A carrier's answer without history can name the partner that delivers the parcel, as a result would.
-    const handedOver = result || !adapter ? null : noHistoryHandoff(carrier, number, lastError);
-    // While the issuer shows only the label, a carrier that follows the parcel under its number
-    // from an earlier leg holds the history: Cainiao under GOFO's GFUS waybills. Its movement
-    // files the parcel under it, and the hand-off below proposes the issuer.
-    if (result && !input.carrier && !input.source && labelAlone(result)) {
+    const ownError = lastError;
+    const handedOver = result || !adapter ? null : noHistoryHandoff(carrier, number, ownError);
+    // While the issuer shows only the label or knows nothing of the parcel yet, a carrier that follows it
+    // under its number from an earlier leg holds the history: Cainiao under GOFO's GFUS waybills, SXW Express
+    // under Aramex New Zealand's labels. Its movement files the parcel under it, and the hand-off below
+    // proposes the issuer. One that cannot answer adds its attempt, not its failure, and beside an issuer
+    // that knows nothing leaves the providers most of the time.
+    const silent = !result && (failures.at(-1)?.kind === 'not_found' || ownError instanceof NoHistoryError);
+    if (!input.carrier && !input.source && (silent || (result && labelAlone(result)))) {
+      const own = failures.length;
       for (const origin of detectCarrierMatch(input.number).origins ?? []) {
         const followed = registry.for(origin);
         if (!followed || signal.aborted) continue;
-        const answer = await attempt(origin, () => lookUp(origin, followed, { number, ...language }));
+        const answer = await attempt(origin, () => lookUp(origin, followed, { number, ...language }, undefined, result ? undefined : Math.floor(ms / 3)));
+        failures.length = own;
         if (answer && !labelAlone(answer)) {
           carrier = origin;
           result = answer;
@@ -365,8 +371,8 @@ export function createTracker(options: TrackerOptions = {}) {
     }
     // Rows the carrier holds back as written ahead of their clocks are no scans when a provider relays them;
     // the steps the carrier wrote stay beside the provider's scans.
-    const ahead = result ? [] : writtenAheadClocks(lastError);
-    const planned = result ? [] : plannedEventsOf(lastError);
+    const ahead = result ? [] : writtenAheadClocks(ownError);
+    const planned = result ? [] : plannedEventsOf(ownError);
     const scansOf = (candidate: UniversalSource, answer: ResolvedResult) => {
       const kept = withoutWrittenAhead(answer, ahead);
       if (!kept) throw new NoHistoryError(candidate, `${candidate} relays only rows the carrier wrote ahead`, { reason: 'written_ahead', writtenAhead: ahead, plannedEvents: planned });

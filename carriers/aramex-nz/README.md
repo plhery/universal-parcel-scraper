@@ -63,8 +63,10 @@ does not offer it.
 ## Limitations
 
 Labels with a letter and a digit reach the adapter only when the carrier is chosen. Parcels
-YunExpress hands over carry an `MX` label from China, but this tracker shows nothing until they
-reach New Zealand; YunExpress's adapter answers the same label for that leg.
+SXW Express and YunExpress hand over carry an `MX` label from China, but this tracker shows nothing
+until they reach New Zealand. Both answer the same label for that leg. Tracking asks SXW, over plain
+HTTP, while this tracker has nothing. YunExpress's lookup needs a browser, and universal providers
+know its parcels, so it is asked only once one of them names it.
 
 ## Links
 

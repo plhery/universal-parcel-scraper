@@ -133248,6 +133248,10 @@
       {
         "pattern": "^SXW\\d{12}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^MX\\d{10}$",
+        "confidence": "low"
       }
     ]
   },

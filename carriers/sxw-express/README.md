@@ -24,7 +24,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
 - On the line to New Zealand the tracking number is Aramex New Zealand's (`MX` and ten digits).
   Aramex knows the parcel only from its customs clearance on, whose rows SXW copies, so the number
   is passed on as the delivery carrier's once a row places the parcel outside China. Before that,
-  asking Aramex about it finds nothing.
+  asking Aramex about it finds nothing, and universal providers do not know the parcel either, so
+  detection lists SXW as an origin of the label and tracking asks it while Aramex has nothing.
 - The tracker writes the line's English rows beside the platform's Chinese ones; the status map
   reads both. The platform's Chinese rows show the English the platform's other tenants give
   them, such as "Arrived at the receiving point".
@@ -110,7 +111,8 @@ HTTP recognition does not ask it.
 
 No public source shows a whole SXW Express number. Its waybills have `SXW` and twelve digits;
 the corpus holds a made-up number in that shape. `SXW` is the company's own code, the one
-17TRACK files it under, so the rule names SXW Express with high confidence.
+17TRACK files it under, so the rule names SXW Express with high confidence. The low rule for
+Aramex New Zealand's `MX` labels only lists SXW beside Aramex, whose numbers they are.
 A letter typed after the twelve digits is left out ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 ## Links

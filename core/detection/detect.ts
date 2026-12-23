@@ -20,7 +20,7 @@
 import { DETECTION_RULE_IDS, type CarrierId } from '#catalog';
 import type { DetectionRule } from '../catalog/types.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
-import { followsPartnerNumbers } from '../catalog/origins.js';
+import { followsPartnerNumbers, followsPartnerShape } from '../catalog/origins.js';
 import { CHECKSUMS } from './checksums.js';
 import { isCttExpressTrackingNumber } from './cttExpress.js';
 import { normalizeTrackingNumber } from './normalize.js';
@@ -126,9 +126,9 @@ function detect(raw: string, inText = false): { detection: CarrierDetection; rej
     .map(({ carrier, id, rule }) => ({ carrier, rule: id, checksum: rule.checksum! }));
   if (highConfidence.length === 1) {
     const issuer = highConfidence[0]!.carrier;
-    // Cainiao following GOFO's GFUS waybills holds the legs before the issuer's.
+    // Cainiao following GOFO's GFUS waybills holds the legs before the issuer's, as SXW Express does under Aramex New Zealand's MX labels.
     const origins = matches.filter((match) => match.confidence === 'low' && match.carrier !== issuer
-      && followsPartnerNumbers(match.carrier)).map((match) => match.carrier);
+      && (followsPartnerNumbers(match.carrier) || followsPartnerShape(match.carrier, trackingNumber))).map((match) => match.carrier);
     return { detection: { carrier: issuer, confidence: 'high', candidates, preferred, ...(origins.length ? { origins } : {}) }, rejections };
   }
   return {

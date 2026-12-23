@@ -297,6 +297,9 @@ describe('SXW Express tracking adapter', () => {
     const payload = JSON.parse(own('track.json'));
     Object.assign(payload[0].data[0], { trackingNumber: ARAMEX_NZ_NUMBER, consigneeCountry: 'NZ' });
     expect(detectCarrierMatch(ARAMEX_NZ_NUMBER)).toMatchObject({ carrier: 'aramex-nz', confidence: 'high' });
+    // Aramex stays the label's carrier, and SXW is asked while Aramex has nothing.
+    expect(detectCarrierMatch(ARAMEX_NZ_NUMBER)).toMatchObject({ candidates: ['aramex-nz'], origins: ['sxw-express'] });
+    for (const number of ['MX999999980', 'MX99999999980', 'MQ9999999980']) expect(detectCarrierMatch(number).origins, number).toBeUndefined();
     const onWay = parseHualeiTrack(payload, NUMBER, SXW, READ_AT)!;
     expect(onWay.events?.length).toBeGreaterThan(0);
     expect(onWay).not.toHaveProperty('delivery_tracking_number');
