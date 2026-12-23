@@ -82,6 +82,8 @@ export function classifyIndiaPostEvent(...values: unknown[]): ClassifiedStatus {
     'readyforcollection',
     'awaitingcollection',
   ])) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
+  // The bag of many items leaving a hub for the next office, on the second day of a journey of two weeks: no round.
+  if (includesAny(key, ['bulkbagoutfordelivery'])) return { status: 'in_transit', stage: 'in_transit' };
   if (includesAny(key, [
     'outfordelivery',
     'itemoutfordelivery',

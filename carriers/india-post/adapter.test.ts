@@ -170,6 +170,12 @@ it('reads the movement codes seen since as transit, no longer unknown', () => {
   ]) expect(classifyIndiaPostEvent(code, wording)).toEqual({ status: 'in_transit', stage: 'in_transit' });
 });
 
+it('reads a bulk bag sent out to an office as transit, and the item sent out as the round', () => {
+  expect(classifyIndiaPostEvent('OutForDelivery', 'Bulk Bag Out For Delivery')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+  expect(statusMap.stage('OutForDelivery', 'bulk bag out for delivery')).toBe('in_transit');
+  expect(classifyIndiaPostEvent('OutForDelivery', 'Out For Delivery').stage).toBe('out_for_delivery');
+});
+
 it("reads track91's prose for the destination post's delivery and movement", () => {
   expect(classifyIndiaPostEvent('Delivered', 'Delivered')).toEqual({ status: 'delivered', stage: 'delivered' });
   expect(classifyIndiaPostEvent('Dispatched', 'Dispatched')).toEqual({ status: 'in_transit', stage: 'in_transit' });
