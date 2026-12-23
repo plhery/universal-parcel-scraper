@@ -60,6 +60,8 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   // The post abroad could not deliver to the address it was given: the item goes back next.
   'Irregularity item : problem address': { status: 'exception', stage: 'exception' },
   'Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days': { status: 'in_transit', stage: 'in_transit' },
+  // A round that found nobody home, with another one to follow.
+  'New delivery foreseen : delivery was impossible - addressee absent': { status: 'exception', stage: 'failed_attempt' },
   'Your item has been sorted': { status: 'in_transit', stage: 'in_transit' },
   // The sorting machine putting the item aside without saying why, minutes before the same center sorts it.
   'Not sorted, reason unknown': { status: 'in_transit', stage: 'in_transit' },

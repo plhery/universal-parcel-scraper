@@ -29,6 +29,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrived at destination airport', 'in_transit'],
   ['import customs clearance completed', 'in_transit'],
   ['has been given to local carrier', 'in_transit'],
+  // The Spanish last mile's first station, its label and its sentence without a space between.
+  ['aceptación de envíoenvío recibido en estación por primera vez', 'in_transit'],
   // PostNord's scan on the way after the hand-off, relayed under IA, as PostNord words it with or without a full stop.
   ['the shipment item is under transportation', 'in_transit'],
   ['the shipment item is under transportation.', 'in_transit'],

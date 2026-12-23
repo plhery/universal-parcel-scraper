@@ -554,6 +554,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
       "note": "The recipient booked another delivery address, like EDL_BOOKED_DROPOFF; deliberately not mapped and dropped from the history, so it cannot move the parcel backwards."
+    },
+    {
+      "code": "EDL_BOOKED_NEIGHBOUR",
+      "wording": "Für die Sendung wurde ein WunschNachbar gebucht.",
+      "language": "de",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The recipient chose a neighbour to take the parcel, like EDL_BOOKED_DROPOFF; deliberately not mapped and dropped from the history, so it cannot move the parcel backwards."
     }
   ]
 }

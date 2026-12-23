@@ -793,6 +793,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "No attempt: seen after a month held at customs for the recipient's information."
+    },
+    {
+      "code": "I08",
+      "wording": "Shipment available at PostNL outlet",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A label of PostNL's domestic tracker: the parcel at the PostNL point or its locker, just before that point's own notice (J23)."
+    },
+    {
+      "code": "A80",
+      "wording": "Signature for parcel receipt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A label of PostNL's domestic tracker, in the second of the delivery or of the collection at a point: the proof of it, not a scan."
     }
   ]
 }

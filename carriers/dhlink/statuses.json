@@ -185,6 +185,8 @@
     {"wording": "快件到达作业中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel at an operation centre."},
     {"wording": "快件离开作业中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its departure."},
     {"wording": "Soliciting investment and distribution", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The load planned for its flight (配载), after the warehouse took the package in."},
-    {"wording": "Receiving by airlines", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The airline taking the package (航司收货), after the hand-over to it."}
+    {"wording": "Receiving by airlines", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The airline taking the package (航司收货), after the hand-over to it."},
+    {"wording": "【广州市国际互换局】退回，备注:安检退回", "language": "zh", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "China Post's exchange office sent the item back after a security check, any office and remark, as China Post's own map reads it: the office deals with it and sends it on."},
+    {"wording": "邮件已乘机由【广州市】飞往【北京市】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "China Post's flight within China, any two cities."}
   ]
 }

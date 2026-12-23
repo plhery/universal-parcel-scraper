@@ -223,6 +223,14 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23",
       "note": "The recipient refused or cancelled the parcel."
+    },
+    {
+      "wording": "Reversal reached sel city (Shipment Received at Facility)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A product collected from the customer in exchange, back in its seller's city."
     }
   ]
 }

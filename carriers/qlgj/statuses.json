@@ -860,6 +860,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "Landed at the destination's airport, its pallet still to be broken down."
+    },
+    {
+      "wording": "航班落地,待清关Flight has landed, awaiting customs clearance",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "english": "Flight has landed, awaiting customs clearance",
+      "note": "The import clearance to come after the landing, in both languages without a space between."
+    },
+    {
+      "wording": "清关中Clear the Guanzhong region",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "english": "Customs clearance is underway",
+      "note": "The import clearance under way (\"清关中\"), which the line's own English reads as a place name."
     }
   ]
 }

@@ -292,6 +292,15 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23",
       "note": "J&T closed the parcel's file (完结件): the list does not say how the parcel ended."
+    },
+    {
+      "code": "612",
+      "wording": "Carga recebida da companhia aérea na unidade da J&T no Brasil.",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "J&T collecting the load from the airline in Brazil, before its next scan in the country (680)."
     }
   ]
 }

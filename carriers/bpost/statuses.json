@@ -351,6 +351,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The end of a wait at a pick-up point, before the way back to the sender. A post abroad's \"Item delivered\" before it was its delivery to that point."
+    },
+    {
+      "wording": "New delivery foreseen : delivery was impossible - addressee absent",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "recipient_absent",
+      "note": "bpost's round, or a post's abroad, that found nobody home: another one follows."
     }
   ]
 }

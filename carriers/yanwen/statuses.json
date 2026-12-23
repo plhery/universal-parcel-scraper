@@ -3116,6 +3116,117 @@
       "firstSeen": "2026-12-22",
       "template": "arrived_delivery_depot",
       "note": "A delivering post's office receiving the item, before its round or its pickup notice."
+    },
+    {
+      "wording": "Consolidated",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Matkahuolto's sorting terminal, relayed: the parcel gathered for its pickup point."
+    },
+    {
+      "wording": "Received at destination terminal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Matkahuolto's terminal taking the parcel in after the flight, which the shared rules read as an acceptance."
+    },
+    {
+      "wording": "Waiting to be loaded for parcel point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The same terminal, before the van leaves for the pickup point."
+    },
+    {
+      "wording": "Loaded for delivery to parcel point",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The van leaving for the pickup point, as Matkahuolto's own map reads its scan of that minute."
+    },
+    {
+      "wording": "Delivered to parcel point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The van leaving the parcel at the pickup point, not the recipient's delivery: the point takes it in and calls the recipient later."
+    },
+    {
+      "wording": "Received at parcel point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The pickup point taking the parcel in, in the minute it is ready to be collected."
+    },
+    {
+      "wording": "Ready to be collected",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The parcel waiting for the recipient at the pickup point."
+    },
+    {
+      "wording": "First arrival notification sent",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Matkahuolto's message to the recipient that the parcel waits at the pickup point: not a scan, so it keeps the stage the parcel already had."
+    },
+    {
+      "wording": "In transit - Arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A last mile in the United States taking the parcel in at the next site."
+    },
+    {
+      "wording": "facility.arrived",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A destination partner's bare label, between the batch hand-over and the customs declaration."
+    },
+    {
+      "wording": "Loading,Carrier dispatch error",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A last mile in Canada, relayed: the parcel put on the wrong truck at its terminal, before the round."
+    },
+    {
+      "wording": "Loading,Mis - sort",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The same terminal finding the parcel sorted wrongly, before the round."
+    },
+    {
+      "wording": "Shipment Delayed,Incorrect Address",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The same last mile stopped by a wrong address on its round."
+    },
+    {
+      "wording": "Shipment Delayed,Held for Consignee",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The same last mile keeping the parcel at its terminal after a missed delivery, until the recipient answers."
     }
   ]
 }

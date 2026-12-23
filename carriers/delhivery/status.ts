@@ -25,6 +25,8 @@ const statuses: Record<string, ClassifiedStatus> = {
   'OUT FOR RETURN': { status: 'exception', stage: 'exception' },
   // The status of a returning shipment that reached the seller's city.
   'REACHED SEL CITY': { status: 'in_transit', stage: 'in_transit' },
+  // The same for a product collected in exchange ("Prod replaced"), on its way to the seller.
+  'REVERSAL REACHED SEL CITY': { status: 'in_transit', stage: 'in_transit' },
   MANIFESTED: { status: 'pending', stage: 'registered' },
   // Delhivery's list of statuses: a shipment its seller has not handed over, a return pickup asked for, its day set,
   // the courier on the way to collect it, and one cancelled and closed.

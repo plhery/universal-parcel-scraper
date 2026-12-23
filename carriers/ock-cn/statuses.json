@@ -12,6 +12,16 @@
     {"wording": "Custom Clearance in process - Import", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The import clearance after the landing."},
     {"wording": "Customs Clearance Completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The import release, before the hand-over to the destination's warehouse."},
     {"wording": "Warehouse handover, awaiting scanning, extraction, and internet access", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination's warehouse taking the parcel in after the import release, before the hand-over to the delivery company."},
-    {"wording": "Your package has been handed over to the courier supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the delivery company in the destination country, placed by a town of its network; the row can come again a day later from another of its towns."}
+    {"wording": "Your package has been handed over to the courier supplier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the delivery company in the destination country, placed by a town of its network; the row can come again from another of its towns."},
+    {"wording": "Airport shipment pickup", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The shipment collected at the destination airport after the landing, before the import release."},
+    {"wording": "Customs clearance started", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The import clearance starting, at times before the landing."},
+    {"wording": "On the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivery company's scan between its sites."},
+    {"wording": "Arrive Transithub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivery company's hub taking the parcel in."},
+    {"wording": "Arriving at the self pickup point and waiting for self pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The parcel waiting at the pickup point until the recipient collects it."},
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivery, or the collection at the pickup point."},
+    {"wording": "EXPECTED DELIVERY DATE UPDATED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivery company's new estimate: not a scan, so the parcel keeps the stage it had."},
+    {"wording": "DELIVERY MAY BE DELAYED", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivery company's warning that the delivery may be late: not a scan, so the parcel keeps the stage it had."},
+    {"wording": "Estimated Time of Departure…", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The booked flight's departure, its day and time after the label: a forecast, so the parcel keeps the stage it had."},
+    {"wording": "Estimated Time of Arrival…", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The booked flight's arrival, the same way."}
   ]
 }

@@ -314,6 +314,9 @@
     {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's row, copied: the parcel between its facilities."},
     {"wording": "Item out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's round, copied."},
     {"wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Canada Post's delivery to a shared mailbox or parcel locker, copied, hours after its round."},
-    {"wording": "Your parcel has arrived at customs inbound warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "customs_warehouse", "note": "The bonded warehouse in the destination country, before the clearance."}
+    {"wording": "Your parcel has arrived at customs inbound warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "customs_warehouse", "note": "The bonded warehouse in the destination country, before the clearance."},
+    {"wording": "Delivery assigned to drivers.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (510), copied: the parcel given to a driver, before the round."},
+    {"wording": "Driver has scanned the parcel and it is waiting to be loaded.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (370), copied: at the depot, before the round."},
+    {"wording": "the shipment arrived at NB last-mile dispatch facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (515), copied: the depot that dispatches the round."}
   ]
 }

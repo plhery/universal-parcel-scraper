@@ -201,6 +201,7 @@ describe('Evri UK anonymous history', () => {
     ['6_INFO', 'DELAY_ASAP', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_ONEDAY', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_ONEDAY_B', 'in_transit', 'in_transit'],
+    ['6_INFO', 'DELAY_ONEDAY_F', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_FIX_NWD', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_WORKING_ON_IT', 'in_transit', 'in_transit'],
     ['6_INFO', 'RE_ATTEMPT_NOT_WITHIN_GEOFENCE', 'in_transit', 'in_transit'],

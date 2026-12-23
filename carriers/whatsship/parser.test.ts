@@ -371,7 +371,10 @@ describe('WhatsShip public order-reference parser', () => {
       expect(statusMap.stage(entry.code ?? null, entry.wording.toLowerCase())).toBe(entry.stage);
     }
     expect(statusMap.stage('UNSEEN_CODE', 'Delivered')).toBeUndefined();
-    expect(statusMap.stage(null, 'Delivered')).toBeUndefined();
+    // A partner's rows without a code: the parcel at its pickup point, then collected there.
+    expect(statusMap.stage(null, 'ARRIVED AT PICKUP POINT')).toBe('ready_for_pickup');
+    expect(statusMap.stage(null, 'Delivered')).toBe('delivered');
+    expect(statusMap.stage(null, 'Delivered to the forwarder')).toBeUndefined();
     // The loading for the next station reads whatever place it names in brackets.
     expect(statusMap.stage('30', '[ example business point, , ] express has been loaded and ready to be sent to the next station.')).toBe('in_transit');
     // The flight's departure stays in transit when the place in brackets is a customs declaration group.

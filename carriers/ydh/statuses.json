@@ -396,6 +396,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-05",
       "note": "The delivering courier's new day and window, relayed without a code the morning after its missed delivery and the parcel's return to its depot (NN): a notice that moves nothing, so the parcel keeps the stage it had."
+    },
+    {
+      "code": "SWS",
+      "wording": "The shipment is in transit to DHL.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "YDH's code for DHL's row on its way to DHL's first centre, before the flight."
     }
   ]
 }

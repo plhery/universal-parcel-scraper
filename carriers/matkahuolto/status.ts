@@ -36,6 +36,8 @@ export const MATKAHUOLTO_SCAN_OPENINGS: Readonly<Record<string, Stage>> = {
 const NOTICE_OPENINGS = [
   'We have sent the recipient a message about the arrival of the consignment',
   'The recipients phone number is missing or incorrect',
+  // The recipient's own choice, before the parcel reaches a point; the new point's name follows.
+  'You have changed the pickup point for your shipment',
 ];
 
 /** The notices seen whole, which the status map leaves without a stage. */
@@ -79,11 +81,14 @@ export function matkahuoltoStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+const NOTICE_NOTE = 'A message to the recipient, not a movement: the parcel keeps the stage it had.';
+
 /** The scans carry wording only; notices are left without a stage on purpose. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : stageOfKey(wording)),
   gaps: MATKAHUOLTO_NOTICES.map(wording => ({
     wording: normalizeStatusWording(wording),
-    note: 'A message to the recipient, not a movement: the parcel keeps the stage it had.',
+    note: NOTICE_NOTE,
   })),
+  gapNote: (code, wording) => (!code && NOTICE_KEYS.some(opening => opens(wording, opening)) ? NOTICE_NOTE : undefined),
 };

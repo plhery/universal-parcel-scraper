@@ -224,6 +224,9 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/已收取邮件$/, 'accepted'],
   [/^已出库$/, 'in_transit'],
   [/^邮件(?:到达|离开)/, 'in_transit'],
+  // A flight within China, and an office sending the item back after a security check, which it then sends on.
+  [/^邮件已乘机由【[^【】]+】飞往【[^【】]+】$/u, 'in_transit'],
+  [/^【[^【】]+】退回(?:[，,]\s?备注[:：].+)?$/u, 'exception'],
   // The goods sent on to a city or airport, and their arrival there, after the warehouse's departure.
   [/^货物(?:发往|到达)[\u4e00-\u9fff]{1,20}$/, 'in_transit'],
   [/完成分拣/, 'in_transit'],

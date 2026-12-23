@@ -555,6 +555,14 @@
     {"code": "DELIVERY_FAILURE", "wording": "The parcel could not be delivered as the consignee was absent.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent", "note": "GLS's round that found nobody home."},
     {"wording": "Parcel is leaving Airport, Parcel Leaving Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The code-less partner feed's flight out, after its transit facility sent the parcel on."},
     {"code": "AWAITING_PICKUP", "wording": "Prepared for Self-collecting by Consignee", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "DPD's pickup point holding the parcel for the recipient, after its round."},
-    {"code": "DELIVERED", "wording": "The package has been Arrived at the mailbox.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A last mile's delivery into the mailbox, under WhatsShip's delivery code."}
+    {"code": "DELIVERED", "wording": "The package has been Arrived at the mailbox.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A last mile's delivery into the mailbox, under WhatsShip's delivery code."},
+    {"wording": "The package is being submitted for customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The code-less partner feed after its landing: the import clearance starting."},
+    {"wording": "The package has been cleared through customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same feed: the import clearance done."},
+    {"wording": "The package has been transferred to the service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same feed: the hand-over to the last mile."},
+    {"wording": "The package is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same feed: the last mile moving the parcel to its processing center."},
+    {"wording": "Arrived processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same feed: the last mile's processing center, before the pickup point."},
+    {"wording": "ARRIVED AT PICKUP POINT", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same feed: the parcel at its pickup point, where the recipient collects it."},
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same feed: the parcel collected at that point."},
+    {"code": "DELIVERED", "wording": "The parcel has been delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "GLS's delivery, under the code DELIVERED."}
   ]
 }

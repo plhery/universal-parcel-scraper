@@ -478,6 +478,24 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Undeliverable - Apartment No Answer', { status: 'exception', stage: 'failed_attempt' }],
   ['Undeliverable - Business Not Open', { status: 'exception', stage: 'failed_attempt' }],
   ['Out for Delivery Second Attempt', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // Another last mile there: a parcel on the wrong truck or sorted wrongly at its terminal, a round stopped by a wrong
+  // address, and the parcel kept at the terminal until the recipient answers.
+  ['Loading,Carrier dispatch error', { status: 'in_transit', stage: 'in_transit' }],
+  ['Loading,Mis - sort', { status: 'in_transit', stage: 'in_transit' }],
+  ['Shipment Delayed,Incorrect Address', { status: 'exception', stage: 'exception' }],
+  ['Shipment Delayed,Held for Consignee', { status: 'exception', stage: 'exception' }],
+  // Matkahuolto's rows in Finland: its terminal, the van to the pickup point, and the point. "Delivered to parcel point"
+  // is the van's stop there, not the recipient's delivery: the point takes the parcel in and calls the recipient later.
+  ['Consolidated', { status: 'in_transit', stage: 'in_transit' }],
+  ['Received at destination terminal', { status: 'in_transit', stage: 'in_transit' }],
+  ['Waiting to be loaded for parcel point', { status: 'in_transit', stage: 'in_transit' }],
+  ['Loaded for delivery to parcel point', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Delivered to parcel point', { status: 'in_transit', stage: 'in_transit' }],
+  ['Received at parcel point', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['Ready to be collected', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // A last mile's arrival in the United States, and a destination partner's bare label before the customs declaration.
+  ['In transit - Arrival', { status: 'in_transit', stage: 'in_transit' }],
+  ['facility.arrived', { status: 'in_transit', stage: 'in_transit' }],
   ['On Hold', { status: 'exception', stage: 'exception' }],
   // A delivering post's office receiving the item, before its round or its pickup notice.
   ['Arrival at the collection/delivery point', { status: 'in_transit', stage: 'in_transit' }],
@@ -662,6 +680,7 @@ const NOTICES = new Map([
   ['Shipment created', "A destination partner's order, written after Yanwen's facility scans and before the parcel leaves China: not a scan, so it keeps the stage the parcel already had."],
   ['Forsendelse er oprettet, afventer registrering', "DAO's order in Danish, written before the parcel leaves China, like Shipment created: not a scan, so it keeps the stage the parcel already had."],
   ['Initial item information received', "A delivering post's record of the item's data reaching it, relayed between Yanwen's export scans with \"In Transit\" as its place: not a scan, so it keeps the stage the parcel already had."],
+  ['First arrival notification sent', "Matkahuolto's message to the recipient that the parcel waits at the pickup point: not a scan, so it keeps the stage the parcel already had."],
   ['EXPECTED DELIVERY DATE UPDATED', "A delivering post's new delivery estimate, relayed with its hub as the place while Yanwen still has the parcel in China: not a scan, so it keeps the stage the parcel already had."],
   ['We are aware of your parcel and are waiting for the sender to hand it over to us.', "A last mile's record of the parcel's data, relayed in the minute of Yanwen's data entry after its pickup: not a scan, so it keeps the stage the parcel already had."],
   ['Order Confirmed', "BUFFALO's record of the order, relayed after Yanwen's pickup: not a scan, so it keeps the stage the parcel already had."],
@@ -680,7 +699,7 @@ const SCHEDULED_DAY = /^scheduled to <\d{4}-\d{2}-\d{2}> ?\.$/;
 const SCHEDULED_NOTE = "iMile's delivery day booked, between its delivery centre's scans: it moves nothing, so it keeps the stage the parcel already had.";
 // A line's estimated departure or arrival, its day and time glued to the label: "Estimated Time of Departure11/30 03:35".
 // The map lists it as "…".
-const ESTIMATED_TIME = /^estimated time of (?:departure|arrival) ?(?:…|\d{1,2}\/\d{1,2} \d{1,2}:\d{2})$/;
+const ESTIMATED_TIME = /^estimated time of (?:departure|arrival) ?(?:…|(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}) \d{1,2}:\d{2}(?::\d{2})?)$/;
 const ESTIMATED_NOTE = "A line's estimated departure or arrival, a forecast rather than a movement: it keeps the stage the parcel already had.";
 
 // A partner's record, in Chinese, of the minute the parcel's electronic pre-advice reached it, written between Yanwen's

@@ -113,7 +113,7 @@ export const STATUSES: Record<string, Milestone> = {
 
 // Delivery preference bookings (a safe place, a ParcelShop, a delivery day, another address) record the
 // recipient's wish, not a movement, and must never move the parcel backwards.
-export const IGNORED_BOOKING_STATUS = new Set(['EDL_BOOKED_DROPOFF', 'EDL_BOOKED_PARCELSHOP', 'EDL_BOOKED_DAY', 'EDL_BOOKED_NEW_ADDRESS']);
+export const IGNORED_BOOKING_STATUS = new Set(['EDL_BOOKED_DROPOFF', 'EDL_BOOKED_PARCELSHOP', 'EDL_BOOKED_DAY', 'EDL_BOOKED_NEW_ADDRESS', 'EDL_BOOKED_NEIGHBOUR']);
 
 /**
  * A parcel abroad its recipient did not collect from the parcel shop goes back: a later

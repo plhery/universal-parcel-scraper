@@ -462,6 +462,54 @@
       "confirmedBy": "live",
       "note": "Yodel's round, with the hours it gives for the delivery read as ellipses.",
       "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Your package is being prepared by the sender and will be handed over to us soon",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "GOFO's order data in France, before the line has the parcel."
+    },
+    {
+      "wording": "Arrived at sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "GOFO's sorting center in France, after the import clearance."
+    },
+    {
+      "wording": "The package left sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The same center sending the parcel on."
+    },
+    {
+      "wording": "Arrived at GOFO Regional Destination Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "GOFO's depot, before its round."
+    },
+    {
+      "wording": "The driver is out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "GOFO's round."
+    },
+    {
+      "wording": "Delivered by Mailbox. If you have any questions, please contact GOFO FR（www.gofo.com/fr）",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "GOFO's delivery into the mailbox."
     }
   ]
 }

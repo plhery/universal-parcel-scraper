@@ -110,4 +110,6 @@ const IN_CONTEXT = new Set([DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_RETURNED]
 export const statusMap: CarrierStatusMap = {
   stage: (code) => code && !IN_CONTEXT.has(code) ? dpdPtMappedStage(code) : undefined,
   gaps: [...NOTICES].map(([code, note]) => ({ code, note })),
+  gapNote: (code) => code && IN_CONTEXT.has(code.toUpperCase())
+    ? 'Its stage comes from the scans around it: the recipient, the pickup point or the sender took the parcel.' : undefined,
 };

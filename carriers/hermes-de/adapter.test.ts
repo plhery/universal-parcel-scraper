@@ -489,6 +489,7 @@ describe('Hermes Germany', () => {
   it('drops a booked ParcelShop, delivery day or address like a booked safe place', () => {
     for (const [parcelStatus, historyText] of [
       ['EDL_BOOKED_PARCELSHOP', 'Für die Sendung wurde ein WunschPaketShop gebucht.'],
+      ['EDL_BOOKED_NEIGHBOUR', 'Für die Sendung wurde ein WunschNachbar gebucht.'],
       ['EDL_BOOKED_NEW_ADDRESS', 'For this delivery a desired address was booked. The shipment will be redirected there.'],
       // Its wording names the delivery, which the wording fallback would read as out for delivery.
       ['EDL_BOOKED_DAY', 'Ein WunschTag für die Zustellung wurde gebucht.'],

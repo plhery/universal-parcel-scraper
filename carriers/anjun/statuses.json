@@ -82,6 +82,7 @@
     {"code": "returns_to_warehouse", "wording": "O pacote foi devolvido ao centro de trânsito", "language": "pt", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "The tracker spells the code Returns_to_warehouse. Back at the transit centre after a delivery that failed because the parcel was intercepted, hours before the return to the sender's address: not on its way to the recipient."},
     {"code": "clearance_successful", "wording": "despacho aduaneiro", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "customs_cleared"},
     {"code": "delivery_failed", "wording": "A entrega falhou: Cliente ausente", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
-    {"code": "delivery_failed", "wording": "A entrega falhou: Endereço de destinário errado", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "wrong_address"}
+    {"code": "delivery_failed", "wording": "A entrega falhou: Endereço de destinário errado", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "wrong_address"},
+    {"code": "reverse_signing", "wording": "O pacote foi assinado [devolução assinada]", "language": "pt", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The tracker spells the code \"reverse_ signing\": the sender signed for the parcel sent back."}
   ]
 }

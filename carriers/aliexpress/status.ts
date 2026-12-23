@@ -180,6 +180,8 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['GTMS_RE_DELIVERING', 'exception'],
   // "Delivered to PUDO Failure": the courier could not leave it at the pickup point (closed): a failed attempt, below.
   ['PUDO_DELIVERY_FAILURE', 'exception'],
+  // "PUDO Overdue": nobody collected the parcel from the pickup point in time.
+  ['PUDO_OVERDUE', 'exception'],
   // "Delivery Failed": the last-mile gateway's failed round, with the reason in its longer wording: a failed attempt, below.
   ['LM_DELIVERY_FAILURE', 'exception'],
   // The delivery closed as failed after its attempts.

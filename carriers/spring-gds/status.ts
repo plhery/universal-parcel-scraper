@@ -168,6 +168,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['transferred to pick-up location', 'ready_for_pickup'],
   // Observation codes J02 and J12, minutes after that hand-over: the parcel waits there for the recipient.
   ['shipment to be collected at postnl outlet', 'ready_for_pickup'],
+  // Observation code I08, just before the locker's or the point's own notice.
+  ['shipment available at postnl outlet', 'ready_for_pickup'],
   // Observation code X05, after the round that took it there: the same wait at a pick-up location PostNL does not run.
   ['shipment to be collected at pick-up location', 'ready_for_pickup'],
   // Observation code J42, before the day's round: the parcel locker the recipient chose has no free compartment, so the
@@ -211,6 +213,7 @@ export function postNLDomesticNotice(description: string): boolean {
  * label (P12), in the second of a sorting, after which it goes on under its original number.
  */
 const DOMESTIC_NOTES = new Map<string, string>([
+  ['signature for parcel receipt', "PostNL's record of the signature (observation code A80), in the second of the delivery or of the collection at a point: a proof, not a scan, so it keeps the stage of the scan before it."],
   ['pios notice', "PostNL's PIOS notice (observation code A04), in the second of its receipt of the parcel: it names no step, so it keeps the stage of the scan before it."],
   ['rcs notice', "PostNL's RCS notice (observation code K50), seconds after its receipt of the parcel at the depot: it names no step, so it keeps the stage of the scan before it."],
   ['empty', 'An observation PostNL labels "empty" (observation code K33), seconds after its receipt of the parcel at the depot: it names no step, so it keeps the stage of the scan before it.'],

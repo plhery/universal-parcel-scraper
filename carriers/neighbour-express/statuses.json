@@ -137,6 +137,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "A delay on the way."
+    },
+    {
+      "code": "510",
+      "wording": "Delivery assigned to drivers.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The parcel given to a driver, before the round's 520."
+    },
+    {
+      "code": "370",
+      "wording": "Driver has scanned the parcel and it is waiting to be loaded.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The driver's scan at the depot, just before the round's 520."
     }
   ]
 }

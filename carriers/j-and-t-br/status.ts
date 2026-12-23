@@ -9,6 +9,8 @@ const STAGES: Readonly<Record<string, Stage>> = {
   // its line tells which step (CUSTOMS_LINES).
   '10': 'accepted', '50': 'in_transit', '90': 'in_transit', '92': 'in_transit', '110': 'exception', '172': 'exception', '210': 'registered',
   '608': 'customs',
+  // The load collected from the airline in Brazil, before 680.
+  '612': 'in_transit',
   // "Em transferencia": the parcel transferred between centres.
   '630': 'in_transit', '680': 'in_transit',
   '94': 'out_for_delivery', '100': 'delivered',

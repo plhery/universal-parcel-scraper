@@ -2703,6 +2703,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The last mile sends the parcel back up its own line, before the sender has it."
+    },
+    {
+      "code": "PUDO_OVERDUE",
+      "wording": "PUDO Overdue",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The pickup point kept the parcel past its collection time: it goes back unless someone acts."
     }
   ]
 }

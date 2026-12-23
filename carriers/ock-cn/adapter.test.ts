@@ -11,6 +11,7 @@ import { classifyEvent } from '../../providers/shared/result.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { adapter, OCK_PAGE, OckTracker } from './adapter.js';
 import { normalizeOckNumber, ockPlace, parseOck } from './parser.js';
+import { ockStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = 'OCK99999999971';
@@ -218,9 +219,15 @@ describe('OCK status vocabulary', () => {
   it('records every wording the map knows with the stage it gives', () => {
     for (const entry of statuses.entries) {
       expect(statusMapAnswer({ carrier: 'ock-cn', providerCode: null, description: entry.wording }), entry.wording)
-        .toEqual({ kind: 'mapped', stage: entry.stage });
+        .toEqual('stage' in entry ? { kind: 'mapped', stage: entry.stage } : { kind: 'intentional_gap', note: entry.note });
     }
     expect(statusMapAnswer({ carrier: 'ock-cn', providerCode: null, description: 'Sample note' })).toEqual({ kind: 'unknown' });
+  });
+
+  it('gives forecasts and warnings no stage, and a parcel at its pickup point its own', () => {
+    for (const wording of ['Estimated Time of Departure11/30 03:35', 'Estimated Time of Arrival2026-12-17 03:35:10', 'EXPECTED DELIVERY DATE UPDATED',
+      'DELIVERY MAY BE DELAYED']) expect(ockStage(wording), wording).toBeNull();
+    expect(ockStage('Arriving at the self pickup point and waiting for self pickup')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
   });
 
   it('reads the hand-over to the delivery company in a provider’s copy as transit, not as the round', () => {

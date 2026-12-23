@@ -465,7 +465,7 @@ describe('DPD Portugal status vocabulary', () => {
       const answer = statusMapAnswer({ carrier: 'dpd-pt', providerCode: entry.code, description: entry.wording });
       if (stage === undefined) expect(answer, entry.code).toMatchObject({ kind: 'intentional_gap' });
       // A collection and a delivery take their stage from the scans before them, a parcel sent back from the scans after it.
-      else if (['COL', 'POD', '611'].includes(entry.code)) expect(answer, entry.code).toEqual({ kind: 'unknown' });
+      else if (['COL', 'POD', '611'].includes(entry.code)) expect(answer, entry.code).toMatchObject({ kind: 'intentional_gap' });
       else expect(answer, entry.code).toEqual({ kind: 'mapped', stage });
     }
     expect(statusMap.stage(null, 'prova de entrega')).toBeUndefined();

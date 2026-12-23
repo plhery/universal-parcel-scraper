@@ -14,15 +14,17 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['registered', /^the posting of the item was announced to deutsche post by the customer on \d{1,2}\.\d{1,2}\.\d{4}$/],
   // Hermes before it has the parcel, as it says itself.
   ['registered', /^the shipment will be forwarded to hermes\. more information will follow as soon as we receive the shipment$/],
+  // A courier on its way to the sender, before it has the parcel.
+  ['registered', /^out for collection$/],
   // Royal Mail's collection booked for an item, spelt as Royal Mail writes it.
   ['registered', /^collection request succ?ess?fully booked for item$/],
   // Joom Logistics' warehouse in China checking an order in, then receiving it, as Joom's own map reads both.
   ['accepted', /^order\(s\) \S{1,60} updated to status ['‘](?:checkin|received)['’]$/],
   // A courier's collection from the sender, whoever the courier, with the hotline JD's partner adds; Israel Post's and
-  // Correo Uruguayo's intake; China Post's receipt with its name cut; and a post's collection in UPU's French.
+  // Correo Uruguayo's and Correo Argentino's intake; China Post's receipt with its name cut; and a post's collection in UPU's French.
   ['accepted', /^揽收员\S{1,20}?已取件(?:[(（].*[)）])?$/u],
   ['accepted', /^国邮政已收取邮件$/u],
-  ['accepted', /^(?:the item was received for shipping|ingreso a correo uruguayo|recevoir les envois du client \(otb\))$/],
+  ['accepted', /^(?:the item was received for shipping|ingreso a(?:l correo| correo uruguayo)|recevoir les envois du client \(otb\))$/],
   // The line's pickup at the sender's warehouse, with the place Ship24 adds after four dashes.
   ['accepted', /^pick up at shipper['’]s warehouse(?:-{4}.{1,60})?$/],
   // Its notice of arrival at the destination, then the last mile's receipt of the parcel from the line, as YunExpress's own
@@ -30,8 +32,11 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['in_transit', /^(?:noa received|order received from the sender|scheduled for delivery)(?:-{4}.{1,60})?$/],
   // The post's offices at work on an item, in UPU's French, in PTT's Turkish translated, and Israel Post's dispatch with the
   // bag's office before it.
-  ['in_transit', /^(?:inserer envoi dans (?:le sac \(otb\)|un sac domestique)|recevoir envoi au bureau echange \(inb\)|outbound item des?patched|sent from the outward office of exchange|added to the bag|the bag was closed|the recipient opened the center bag|[a-z ]{2,30} bag - item shipped|bundling scan|bag received(?: for forwarding)?|item received at destination|acceptance at destination(?:, [a-z .'-]{1,40}, [a-z]{2})?)$/],
+  ['in_transit', /^(?:inserer envoi dans (?:le sac \(otb\)|un sac domestique)|recevoir envoi au bureau echange \(inb\)|outbound item des?patched|sent from the outward office of exchange|added to the bag|the bag was closed|the recipient opened the center bag|[a-z][a-z\d ]{1,29} - item shipped|bundling scan|bag received(?: for forwarding)?|item received at destination|acceptance at destination(?:, [a-z .'-]{1,40}, [a-z]{2})?)$/],
   ['in_transit', /^(?:the shipment was sent abroad \(outgoing\) the item was forwarded to the destination country \(outgoing\)|the bag was closed, and it left the ptt workplace and was sent to the ptt workplace|entered ptt workplace overseas reception shipment registration was completed)$/],
+  // A line's freight: the air waybill it goes under, its notice of arrival, the cargo terminal's intake and the last mile's
+  // collection there; and a last mile's hub.
+  ['in_transit', /^(?:the item is tied to a mawb and ready for shipment|received noa|inbound|local courier pickup|hub scan)$/],
   // POS Indonesia's step with the scan after it: the parcel leaving, reaching or handled at a hub or a branch.
   ['in_transit', /^on shipping \| paket (?:keluar dari|tiba di|diproses di) \S.{0,60}$/],
   // The line haul, the release at the border and the carrier that takes over: FedEx International Connect's hand-over in
@@ -50,9 +55,9 @@ const RELAYED: ReadonlyArray<readonly [stage: Stage, wording: RegExp]> = [
   ['customs', /^(?:到达海关指定机构|境外海关批准进口[，,]但需转关清关|regulatory warehouse inbound)$/u],
   // DPD's courier in the Baltics and Finland scanning the parcel on the way out of the terminal, as YunExpress's map reads it.
   ['out_for_delivery', /^parcel was scanned by courier before going out of terminal for delivery to consignee$/],
-  // The round: InPost's driver in the UK, the parcel entered into the courier's scanner, DPD Portugal's "Em distribuição"
-  // and Sameday's courier in Bulgarian.
-  ['out_for_delivery', /^(?:your parcel is with one of our drivers for delivery|entered into handheld device of the courier|in distribution|куриерът ще достави пратката скоро(?:\. .*)?)$/u],
+  // The round: InPost's driver in the UK, the parcel entered into the courier's scanner, DPD Portugal's "Em distribuição",
+  // Correo Argentino's postman and Sameday's courier in Bulgarian.
+  ['out_for_delivery', /^(?:en poder del cartero|your parcel is with one of our drivers for delivery|entered into handheld device of the courier|in distribution|куриерът ще достави пратката скоро(?:\. .*)?)$/u],
   ['failed_attempt', /^delivery not attempted$/],
   // A pickup point: SpeedX's parcel shop, and a French relay's countdown.
   ['ready_for_pickup', /^(?:waiting for collection from parcelshop|\d{1,2} days? left to pick up the parcel from the pudo)$/],

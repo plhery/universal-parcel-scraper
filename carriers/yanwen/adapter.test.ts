@@ -972,6 +972,14 @@ describe('Yanwen result projection', () => {
   it('reads a listed sentence with its closing full stop or without it', () => {
     expect(yanwenStatus('ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.')?.stage).toBe('customs');
     expect(yanwenStatus('Item has been presented to Canada Border Services Agency for customs review')?.stage).toBe('customs');
+    // Matkahuolto's van leaves the parcel at the pickup point: the point calls the recipient, who collects it later.
+    for (const [description, stage] of [['Loaded for delivery to parcel point', 'out_for_delivery'], ['Delivered to parcel point', 'in_transit'],
+      ['Received at parcel point', 'ready_for_pickup'], ['Shipment Delayed,Incorrect Address', 'exception']] as const) {
+      expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+    for (const description of ['First arrival notification sent', 'Estimated Time of Departure2026-12-17 03:35:10']) {
+      expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toMatchObject({ kind: 'intentional_gap' });
+    }
     expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description: 'item has been presented to canada border services agency for customs review.' }))
       .toEqual({ kind: 'mapped', stage: 'customs' });
   });

@@ -40,6 +40,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // On its way back to the sender's address ("O pacote está devolvendo ao endereço do remetente"), after the transit
   // centre took the return: the return under way, as the shared rules read one.
   ['reverse_delivery', 'exception'],
+  ['reverse_signing', 'returned'], // The sender signed for it ("O pacote foi assinado [devolução assinada]").
   ['delivered', 'delivered'],
   ['transport', 'in_transit'],
   ['clearance_start', 'customs'],

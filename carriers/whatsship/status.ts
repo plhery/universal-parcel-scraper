@@ -129,6 +129,15 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['hand over to airline', 'in_transit'],
   ['next stop, airport of destination', 'in_transit'],
   ['arrived at destination airport', 'in_transit'],
+  // Its import clearance, started and done, the hand-over to the last mile, that carrier's processing center, then the
+  // pickup point holding the parcel until the recipient collects it.
+  ['the package is being submitted for customs clearance', 'customs'],
+  ['the package has been cleared through customs', 'in_transit'],
+  ['the package has been transferred to the service provider', 'in_transit'],
+  ['the package is in transit', 'in_transit'],
+  ['arrived processing center', 'in_transit'],
+  ['arrived at pickup point', 'ready_for_pickup'],
+  ['delivered', 'delivered'],
   // A sorting centre's feed in China, as Lianyu's: the centre sending the parcel on, then the export declaration done
   // before any flight, as "export customs declaration completed" above.
   ['parcel departure in sorting centre.', 'in_transit'],
@@ -181,8 +190,8 @@ export function whatsShipStage(code: string | null, wording: string): Stage | un
     return undefined;
   }
   if (code === 'DELIVERED') {
-    // One last mile words its delivery by the mailbox.
-    return /^(?:delivered(?:[,.]|$)|your (?:shipment|parcel|package) has been delivered(?: successfully)?[.!]?$|the package has been arrived at the mailbox\.?$)/i.test(text) ? 'delivered' : undefined;
+    // One last mile words its delivery by the mailbox; GLS says "The parcel has been delivered."
+    return /^(?:delivered(?:[,.]|$)|(?:your|the) (?:shipment|parcel|package) has been delivered(?: successfully)?[.!]?$|the package has been arrived at the mailbox\.?$)/i.test(text) ? 'delivered' : undefined;
   }
   return STAGES.get(code);
 }
