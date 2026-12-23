@@ -217,6 +217,20 @@ describe('CNE response projection', () => {
     expect(portugal.get('Enviado,Te entregaremos tu envío lo antes posible.')).toBe('2026-11-15T08:49:06+02:00');
   });
 
+  it('gives the day CTT Express names for the delivery, until a later scan or the delivery', () => {
+    const parse = (...rows: Array<[string, string, string]>) => {
+      const payload = handoffFixture();
+      payload.Response_Info.status = '2';
+      payload.trackingEventList.push(...rows.map(([date, details, state]) => ({ date, place: 'EXAMPLE CITY', details, state })));
+      return parseCne(payload, HANDOFF_NUMBER);
+    };
+    const named: [string, string, string] = ['2026-12-03 13:36:20', 'Enviado,Te entregaremos tu envío en el día lunes, 7 de diciembre de 2026.', '2'];
+    expect(parse(named)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-07' });
+    expect(parse(named, ['2026-12-07 09:10:00', 'En reparto,Hoy te entregaremos tu envío.', '2'])).toMatchObject({ expected_delivery: '2026-12-07' });
+    expect(parse(named, ['2026-12-08 09:10:00', 'Enviado,Te entregaremos tu envío lo antes posible.', '2'])).not.toHaveProperty('expected_delivery');
+    expect(parse(named, ['2026-12-06 12:10:00', 'Entregado,Ya hemos entregado tu envío.', '3'])).not.toHaveProperty('expected_delivery');
+  });
+
   it("reads the rows at InPost's sites in Britain an hour after InPost's instants", () => {
     const payload = handoffFixture();
     payload.trackingEventList.push(

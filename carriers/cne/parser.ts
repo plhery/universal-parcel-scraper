@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
@@ -188,6 +188,22 @@ function scan(raw: unknown, portugal: boolean, imile: boolean): CarrierEvent {
     ...(code ? { provider_code: code } : {}) };
 }
 
+// CTT Express's transit scan in Spain can name the day of the delivery: "Enviado,Te entregaremos tu envío en el día lunes, 7 de diciembre de 2026."
+const CTT_DAY = /\bte entregaremos tu envío en el día \p{L}+, (\d{1,2}) de (\p{L}+) de (\d{4})\.?$/iu;
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** The day the newest row that names one gives for the delivery, unless the parcel has a later scan. */
+function announcedDay(events: readonly CarrierEvent[]): string | null {
+  for (const { description } of events) {
+    const match = CTT_DAY.exec(description ?? '');
+    if (!match) continue;
+    const day = calendarDay(Number(match[3]), MONTHS.indexOf(match[2]!.toLowerCase()) + 1, Number(match[1]));
+    const seen = (events[0]!.local_time ?? events[0]!.time ?? '').slice(0, 10);
+    return day && day >= seen ? day : null;
+  }
+  return null;
+}
+
 // DHL's row that starts the way back: "Unfortunately delivery of the shipment was not possible. The shipment is returned to
 // the sender." Its later rows carry the parcel to the return address, and "Delivery successful" there is the return's.
 const RETURN_STARTS = /\bthe shipment is returned to the sender\.?$/i;
@@ -252,11 +268,13 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const supplier = isRecord(payload.lastMileSupplier) ? clean(payload.lastMileSupplier.code, 64) : '';
   const partner = supplier ? PARTNERS[supplier] : undefined;
   const handoff = supplier && echoed === transfer && transfer !== number && /^[A-Z0-9]{4,40}$/.test(transfer) ? transfer : '';
+  const expected = stage === 'in_transit' || stage === 'out_for_delivery' ? announcedDay(events) : null;
   // The supplier tracks its transfer number, not CNE's: without one, nobody is named to ask.
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),
+    ...(expected ? { expected_delivery: expected } : {}),
     ...(stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(partner && handoff ? { delivery_carrier: partner } : {}), ...(handoff ? { delivery_tracking_number: handoff } : {}),
