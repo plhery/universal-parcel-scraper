@@ -508,6 +508,29 @@ describe('Huaya Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: transit })).toEqual({ kind: 'mapped', stage: 'registered' });
   });
 
+  it("dates CTT Express's notices on Madrid's clock and PostNL's rows on the Netherlands', whichever country they are copied at", () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const read = (country: string, rows: readonly (readonly [string, string, string, string])[]) => {
+      record.consigneeCountry = country;
+      record.trackDetails = rows.map(([date, written, content, place]) => ({ ...template, track_date: date, track_createdate: written, track_content: content,
+        track_location: place, track_kind: '' }));
+      return parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-24T00:00:00Z'))!;
+    };
+    const receipt = ['2026-12-08 00:33:56', '2026-12-08 00:33:56', '到达收货点', '广州'] as const;
+    for (const country of ['ES', 'PT']) {
+      const result = read(country, [['2026-12-07 18:58:41', '2026-12-08 04:15:03',
+        'Pendiente de recepción en CTT Express, Ya tenemos todos los detalles de tu envío.Te lo entregaremos muy pronto', country], receipt]);
+      expect(result.events![0], country).toMatchObject({ time: '2026-12-07T18:58:41+01:00', time_zone: 'Europe/Madrid', time_zone_basis: 'carrier', stage: 'registered' });
+      // After the receipt it is no step back.
+      expect(readLateRegistrations(result), country).toMatchObject({ current_stage: 'in_transit' });
+    }
+    expect(read('AR', [['2026-12-22 20:07:00', '2026-12-23 04:15:04', 'THE NETHERLANDS, Consignment received at the PostNL Acceptance Centre', 'THE NETHERLANDS'],
+      ['2026-12-14 09:40:00', '2026-12-14 20:22:03', 'The item is pre-advised to PostNL', 'AR'], receipt]).events!.map((event) => event.time))
+      .toEqual(['2026-12-22T20:07:00+01:00', '2026-12-14T09:40:00+01:00', '2026-12-08T00:33:56+08:00']);
+  });
+
   it('holds back a row dated after the lookup', () => {
     const result = parseHuayaTrack(fixture('track'), NUMBER, Date.parse('2026-03-10T00:00:00Z'))!;
     expect(result).toMatchObject({ last_status_text: 'Customs import clearance completed, awaiting pickup by local carrier' });

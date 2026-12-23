@@ -93,6 +93,19 @@ export const isHuayaDestinationRow = (content: string, place: string): boolean =
   return country !== undefined && country !== 'CN' && countryCode(country) === country && !HAN.test(content);
 };
 
+// CTT Express's notices of a parcel it awaits, copied at the destination's code, Spain's or Portugal's: on Madrid's clock each
+// comes an hour and a half after the receipt in China, on Beijing's hours before it.
+const CTT_EXPRESS_NOTICE = /\bpendiente de recepción en ctt express\b/i;
+/** Whether a row is CTT Express's notice of a parcel it awaits, on Madrid's clock wherever the parcel goes. */
+export const isHuayaCttExpressNotice = (content: string): boolean => CTT_EXPRESS_NOTICE.test(content.normalize('NFC'));
+
+// PostNL's rows on its lines beyond Europe: its scans at "THE NETHERLANDS", and its two notices copied at the destination's
+// code ("AR"). Each was written at the platform's next 4-hourly poll after its Dutch time.
+const POSTNL_NOTICE = /^(?:the item is pre-advised to postnl|the item is at the shippers warehouse)$/i;
+/** Whether a row is one of PostNL's in the Netherlands or its notice of the parcel, on the Netherlands' clock. */
+export const isHuayaPostnlRow = (content: string, place: string): boolean => !HAN.test(content)
+  && (/^\s*the netherlands\s*$/i.test(place) || POSTNL_NOTICE.test(content.trim()));
+
 // The last mile's pickup and delivery on the line into Norway, which name no place.
 const LAST_MILE_END = /^\s*(?:ready for pickup|delivered)\s*$/i;
 /**

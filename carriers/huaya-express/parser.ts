@@ -4,8 +4,8 @@ import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { dateWallClocks } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows, isJtMexicoRow } from '../gzyl/jt-mexico-rows.js';
-import { huayaStage, huayaUsStateZone, isHuayaAnnouncement, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow, isHuayaItalianRow,
-  isHuayaLastMileEnd, isHuayaNotice, isHuayaUkRow, isHuayaUsRow } from './status.js';
+import { huayaStage, huayaUsStateZone, isHuayaAnnouncement, isHuayaCttExpressNotice, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow,
+  isHuayaItalianRow, isHuayaLastMileEnd, isHuayaNotice, isHuayaPostnlRow, isHuayaUkRow, isHuayaUsRow } from './status.js';
 
 export const PROVIDER = 'Huaya Express';
 export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
@@ -14,7 +14,8 @@ export const HUAYA: HualeiTenant = {
   notice: (_code, wording) => isHuayaNotice(wording),
   // The delivering carrier's announcement is copied at the destination's code, where the parcel has not been yet.
   split: (content, location) => ({ content, location: isHuayaAnnouncement(content) ? '' : location }),
-  clock: ({ content, location }) => (isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
+  clock: ({ content, location }) => (isHuayaCttExpressNotice(content) ? { zone: 'Europe/Madrid', basis: 'carrier' }
+    : isHuayaPostnlRow(content, location) ? { zone: 'Europe/Amsterdam', basis: 'carrier' } : isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
     || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)
     || isHuayaGofoRow(content, location) || isHuayaLastMileEnd(content, location) ? 'wall' : 'platform'),
 };
