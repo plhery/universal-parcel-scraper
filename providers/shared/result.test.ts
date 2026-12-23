@@ -343,7 +343,7 @@ describe('shared provider result', () => {
   });
 
   it("reads Sagawa's status column behind its arrows and GLS Italy's delivery booked for the next business day, relayed by a provider", () => {
-    for (const [wording, stage] of [['↓集荷', 'accepted'], ['集荷', 'accepted'], ['配達完了', 'delivered'], ['↓輸送中', 'in_transit'], ['↓配達中', 'out_for_delivery'], ['⇒配達完了', 'delivered'],
+    for (const [wording, stage] of [['↓集荷', 'accepted'], ['集荷', 'in_transit'], ['配達完了', 'delivered'], ['↓輸送中', 'in_transit'], ['↓配達中', 'out_for_delivery'], ['⇒配達完了', 'delivered'],
       ['⇒輸送中', 'in_transit'], ['Delivery scheduled for first next business day.', 'in_transit']] as const) {
       expect(classifyEvent(wording).stage, wording).toBe(stage);
       expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });

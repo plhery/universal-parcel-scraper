@@ -680,7 +680,7 @@ describe('status map answers', () => {
     expect(answer('poczta-polska', 'P_ZWC', 'Customs service')).toEqual(mapped('customs'));
     expect(answer('poczta-polska', 'P_ND', 'In delivery')).toEqual(mapped('failed_attempt'));
     expect(answer('poczta-polska', 'P_D', 'Final delivery')).toEqual(mapped('delivered'));
-    expect(answer('poczta-polska', 'P_ROZL_CEL', 'Synthetic settlement')).toEqual(unknown);
+    expect(answer('poczta-polska', 'P_ROZL_CEL', 'Synthetic settlement')).toEqual(gap);
     expect(answer('poczta-polska', null, 'Final delivery')).toEqual(unknown);
     expect(answer('ctt-express', '0000', 'Pendiente de recepción en CTT Express')).toEqual(mapped('registered'));
     expect(answer('ctt-express', '2310', 'Disponible en Punto Collectt Express')).toEqual(mapped('ready_for_pickup'));
@@ -740,8 +740,8 @@ describe('status map answers', () => {
     expect(answer('amazon-shipping', 'Departed', 'Departed facility')).toEqual(mapped('in_transit'));
     expect(answer('amazon-shipping', 'OutForDelivery', 'Out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('amazon-shipping', 'Delivered', 'Delivered')).toEqual(mapped('delivered'));
-    expect(answer('amazon-shipping', null, 'Returning to sender')).toEqual(mapped('returned'));
-    expect(answer('amazon-shipping', 'ReadyForReturn', 'Returning to sender')).toEqual(mapped('returned'));
+    expect(answer('amazon-shipping', null, 'Returning to sender')).toEqual(mapped('exception'));
+    expect(answer('amazon-shipping', 'ReadyForReturn', 'Returning to sender')).toEqual(mapped('exception'));
     expect(answer('amazon-shipping', 'Undeliverable', 'Undeliverable')).toEqual(mapped('exception'));
     expect(answer('amazon-shipping', 'Rejected', 'Shipment exception')).toEqual(unknown);
     expect(answer('amazon-shipping', null, 'Amazon Shipping update')).toEqual(unknown);

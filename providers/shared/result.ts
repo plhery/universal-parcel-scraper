@@ -753,7 +753,8 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^retention[.!]?$/i.test(value)) return 'in_transit';
   // Sagawa's status column, each step behind its arrow at times, "↓" for those done and "⇒" for the last: the collection, the
   // transport, the round and the delivery done.
-  const sagawa = /^[↓⇒]?(集荷|輸送中|配達中|配達完了)$/u.exec(value)?.[1];
+  // A bare collection can also be the last leg's, after the landing: it is read further down.
+  const sagawa = /^(?:[↓⇒](?=集荷)|[↓⇒]?(?!集荷))(集荷|輸送中|配達中|配達完了)$/u.exec(value)?.[1];
   if (sagawa) return ({ 集荷: 'accepted', 輸送中: 'in_transit', 配達中: 'out_for_delivery', 配達完了: 'delivered' } as const)[sagawa];
   // GLS Italy's receiving depot booking the delivery for the next business day, as its own map reads it: the parcel
   // waits there.

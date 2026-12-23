@@ -284,7 +284,7 @@ describe('DayOne HTTP adapter', () => {
     const landed = await createTracker({ fetcher, providers: [], env: {} }).track({ number: ERP }, { budgetMs: 3000 });
     expect(Object.fromEntries(landed.result.events.map(({ time, description }) => [description, time?.slice(5)]))).toEqual({
       'Arrived at sort facility': '04-18T09:10:00-07:00', 'International flight has departed': '04-16T22:30:00+08:00',
-      'Start Customs Clearence': '04-16T21:15:00-07:00', 'Clearence processing completed - Export': '04-16T20:40:00+08:00',
+      'Start Customs Clearance': '04-16T21:15:00-07:00', 'Clearance processing completed - Export': '04-16T20:40:00+08:00',
       'International flight has arrived': '04-16T19:20:00-07:00', 'Arrived at the origin international airport': '04-14T18:50:00+08:00',
     });
   });

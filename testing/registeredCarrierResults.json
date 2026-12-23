@@ -364,7 +364,7 @@
         },
         {
           "local_time": "2026-03-14T14:30:03",
-          "description": "Customs clearance agent received the shipment in destnation country.",
+          "description": "Customs clearance agent received the shipment in destination country.",
           "location": "Example facility 14",
           "provider_code": "FPX_M_CRSD",
           "stage": "customs",
@@ -801,7 +801,7 @@
         },
         {
           "local_time": "2026-03-17T13:39:00",
-          "description": "Start Customs Clearence",
+          "description": "Start Customs Clearance",
           "location": "Example facility",
           "stage": "customs",
           "time": "2026-03-17T13:39:00-04:00",
@@ -828,7 +828,7 @@
         },
         {
           "local_time": "2026-03-14T13:39:00",
-          "description": "Clearence processing completed - Export",
+          "description": "Clearance processing completed - Export",
           "location": "Example facility",
           "stage": "in_transit",
           "time": "2026-03-14T13:39:00+08:00",
