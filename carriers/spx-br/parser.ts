@@ -39,6 +39,8 @@ const PLACED = [
 ];
 // The agency pickup, the one scan away from SPX's facilities whose wording names its place.
 const AT_AGENCY = 'F601';
+// The checks of Brazilian customs, whose finding the reply gives in the scan's reason.
+const AT_CUSTOMS = new Set(['F366', 'F370', 'F380']);
 
 // A posting names the town of the point where the seller dropped the parcel off after its
 // wording: "Pedido postado Cidade Exemplo - SP".
@@ -120,6 +122,17 @@ function withReason(description: string, reason: string): string {
     ? `${description.replace(/\.$/, '')}. Motivo: ${reason}` : description;
 }
 
+/** A customs scan's wording with what customs found, after a colon as SPX words some of them itself. */
+function withFinding(description: string, finding: string): string {
+  return /\p{L}/u.test(finding) && !NO_REASON.test(finding) && !description.toLowerCase().includes(finding.toLowerCase())
+    ? `${description}: ${finding}` : description;
+}
+
+/** Whether a customs scan's wording is another one of the same scan with what customs found. */
+export function isSpxBrFindingOf(code: string, wording: string, bare: string): boolean {
+  return AT_CUSTOMS.has(code) && bare !== '' && wording.startsWith(`${bare}: `);
+}
+
 /** A failed delivery's wording without the reason `withReason` adds. */
 export function spxBrUnreasoned(description: string): string {
   return description.replace(/\. Motivo: [^:]{1,120}$/, '');
@@ -142,8 +155,9 @@ function projectRow(row: Record<string, unknown>): Scan | null {
   const code = text(row, 'tracking_code').trim().toUpperCase();
   if (code && !CODE.test(code)) throw new SchemaError(PROVIDER, 'SPX Express Brazil returned an invalid tracking code');
   // A few scans have no line of their own; their English tracking name stands in.
-  const description = spxBrWording(text(row, 'description')) || clean(text(row, 'tracking_name'), 200);
-  if (!description) throw new SchemaError(PROVIDER, 'SPX Express Brazil returned a scan without wording');
+  const line = spxBrWording(text(row, 'description')) || clean(text(row, 'tracking_name'), 200);
+  if (!line) throw new SchemaError(PROVIDER, 'SPX Express Brazil returned a scan without wording');
+  const description = AT_CUSTOMS.has(code) ? withFinding(line, clean(text(row, 'reason_desc'), 120)) : line;
   const clock = row.actual_time;
   const time = typeof clock === 'number' && Number.isSafeInteger(clock) && clock >= 1_000_000_000 && clock < 10_000_000_000
     ? epochSecondsTime(clock)?.iso : undefined;
@@ -216,7 +230,20 @@ export function parseSpxBr(payload: unknown, raw: string): CarrierResult {
     const scan = projectRow(row);
     if (scan) scans.push(scan);
   }
-  return { ...summarize(scans), ...recipient(tracking, 'receiver_name') };
+  const result = summarize(scans);
+  return { ...result, ...agency(rows, result), ...recipient(tracking, 'receiver_name') };
+}
+
+/** The agency that holds the parcel for its recipient, or handed it over: its name and address, while no round has followed. */
+function agency(rows: readonly unknown[], { events = [], current_stage: stage }: CarrierResult): Pick<CarrierResult, 'pickup_point'> {
+  if (stage !== 'ready_for_pickup' && stage !== 'delivered') return {};
+  const last = events.find((event) => event.provider_code === AT_AGENCY || event.stage === 'out_for_delivery');
+  if (last?.provider_code !== AT_AGENCY) return {};
+  const row = rows.filter(isRecord).filter((scan) => scan.tracking_code === AT_AGENCY)
+    .sort((a, b) => Number(b.actual_time) - Number(a.actual_time))[0];
+  const place = isRecord(row?.current_location) ? row.current_location : {};
+  const point = [clean(text(place, 'location_name'), 120), clean(text(place, 'full_address'), 300)].filter(Boolean).join('\n');
+  return point ? { pickup_point: point } : {};
 }
 
 /** The result for a history's scans, each once and newest first, with who took a delivered parcel. */

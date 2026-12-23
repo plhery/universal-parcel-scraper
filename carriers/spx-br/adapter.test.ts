@@ -100,6 +100,42 @@ describe('SPX Express Brazil HTTP adapter', () => {
     }), DELIVERED).events![0]!.description).toBe('Insucesso na entrega por endereço incorreto.');
   });
 
+  it('says what customs found, and reads its release as transit', () => {
+    const at = (reason_desc: string, over: Record<string, unknown> = {}) => parseSpxBr(changed('in-transit', (tracking) => {
+      Object.assign(tracking.records[0]!, { tracking_code: 'F380', description: 'Pedido em inspeção na alfândega de importação',
+        reason_desc, ...over });
+    }), IN_TRANSIT).events!.find((event) => event.description!.startsWith(String(over.description ?? 'Pedido em inspeção')))!;
+    const inspection = 'Pedido em inspeção na alfândega de importação';
+    const cancelled = at('Em Devolução/Declaração Cancelada');
+    expect(cancelled).toMatchObject({ description: `${inspection}: Em Devolução/Declaração Cancelada`, stage: 'customs' });
+    expect(at('')).toMatchObject({ description: inspection, stage: 'customs' });
+    expect(at('R00')).toMatchObject({ description: inspection });
+    // SPX's own line can give it already.
+    expect(at('Em Fiscalização', { description: `${inspection}: Em Fiscalização` })).toMatchObject({ description: `${inspection}: Em Fiscalização` });
+    const processing = 'Pedido está sendo processado pela alfândega de importação';
+    expect(at('Liberada', { tracking_code: 'F370', description: processing }))
+      .toMatchObject({ description: `${processing}: Liberada`, stage: 'in_transit', stage_source: 'carrier_map' });
+    // A check stored without it keeps its row.
+    const policy = sameInstantIdentityPolicy('spx-br', { supportsScanMatching: true })!;
+    const stored = { stage: 'customs', description: inspection, location: '', providerCode: 'F380' };
+    expect(policy.matches?.({ ...stored, description: cancelled.description! }, stored)).toBe(true);
+    expect(policy.matches?.({ ...stored, description: cancelled.description!, providerCode: 'F979' }, { ...stored, providerCode: 'F979' })).toBe(false);
+  });
+
+  it('gives the agency a parcel waits at, and no longer once a round takes it on', () => {
+    const place = { location_name: 'Agência Exemplo', full_address: 'Rua Exemplo, 1, Cidade Exemplo - SP', lat: '-23.5', lng: '-46.6' };
+    const at = (...newer: Record<string, unknown>[]) => parseSpxBr(changed('delivered', (tracking) => {
+      const base = tracking.records.find((record) => record.tracking_code === 'F600')!;
+      const clock = Number(base.actual_time);
+      tracking.records = [...newer.map((row, index) => ({ ...base, ...row, actual_time: clock + 7200 * (newer.length - index) })),
+        { ...base, tracking_code: 'F601', description: 'Pedido deve ser retirado na agência: Cidade Exemplo - SP', current_location: place, actual_time: clock }];
+    }), DELIVERED);
+    expect(at()).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Agência Exemplo\nRua Exemplo, 1, Cidade Exemplo - SP' });
+    expect(at({ tracking_code: 'F980', description: 'Pedido entregue' })).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringContaining('Agência') });
+    expect(at({ tracking_code: 'F600' })).not.toHaveProperty('pickup_point');
+    expect(at({ tracking_code: 'F680', description: 'Pedido em devolução' })).not.toHaveProperty('pickup_point');
+  });
+
   it('files a parcel from abroad under customs, newest scan first by its clock', () => {
     const result = parseSpxBr(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map',

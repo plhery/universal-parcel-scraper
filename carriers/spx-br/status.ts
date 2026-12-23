@@ -97,10 +97,14 @@ export function isSpxBrReturn(code: string): boolean {
   return key === 'F988' || SPX_RETURN_CODES.has(key) || returnLegStage(key) !== undefined;
 }
 
+// Customs' finding "Liberada" after a check's wording: the parcel is released and goes on.
+const CUSTOMS_RELEASE = /: liberad[oa]$/i;
+
 /** The stage SPX's order code or fleet status gives a scan with this wording. */
 export function spxBrMappedStage(code: string, wording: string): Stage | undefined {
   const key = code.toUpperCase();
   if (key === 'A106' && STILL_WITH_COURIER.test(wording.trim())) return 'out_for_delivery';
+  if (CUSTOMS_RELEASE.test(wording.trim()) && CODES.get(key) === 'customs') return 'in_transit';
   if (key === 'DELIVERING' && !ROUND.test(wording.trim())) return 'in_transit';
   return CODES.get(key) ?? FLEET.get(key) ?? returnLegStage(key);
 }

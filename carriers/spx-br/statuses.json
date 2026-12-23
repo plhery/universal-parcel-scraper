@@ -223,7 +223,16 @@
       "language": "pt",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Hidden on the public page."
+      "note": "Hidden on the public page. What customs found, from the scan's reason, follows after a colon."
+    },
+    {
+      "code": "F370",
+      "wording": "Pedido está sendo processado pela alfândega de importação: Liberada",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Customs released the parcel, often before it lands. Hidden on the public page."
     },
     {
       "code": "F380",
@@ -231,7 +240,7 @@
       "language": "pt",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Some checks add the customs reason after a colon."
+      "note": "What customs found follows after a colon, in SPX's own line or from the scan's reason: \"Em Fiscalização\", \"Em Devolução/Declaração Cancelada\"."
     },
     {
       "code": "F399",
