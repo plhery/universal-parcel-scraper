@@ -91,7 +91,7 @@ describe.each(cases)('$carrier bounded guest transport', entry => {
     expect(response.result.events.every(event => event.local_time ? (!event.time || (event.time_zone && event.time_zone_basis)) : Boolean(event.time))).toBe(true);
     if (entry.carrier === 'expedico') expect(response.handoff).toBeUndefined();
     if (entry.carrier === 'profit-fields') {
-      expect(response.handoff).toMatchObject({ carrier: 'speedx', number: 'SPXABC974682510368142731', basis: 'reference', confirmed: false });
+      expect(response.handoff).toMatchObject({ carrier: 'speedx', number: 'SPXABC974682510368142731', basis: 'partner', confirmed: false });
     }
     expect(fetcher).toHaveBeenCalledTimes(entry.carrier === 'profit-fields' ? 2 : 1);
   });
