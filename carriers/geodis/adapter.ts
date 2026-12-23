@@ -10,9 +10,11 @@
  */
 
 import { createHash } from 'node:crypto';
+import { DateTime } from 'luxon';
 import { lookupBudget, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import { openSlot, windowEstimate } from '../../core/result/window.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -108,6 +110,23 @@ function expectedDelivery(value: unknown): string | null {
       ? raw
       : '';
   return date && dateTimestamp(date) !== null ? date : null;
+}
+
+// "Livraison estimée aujourd'hui entre 13h20 et 15h50.", compared without accents or punctuation.
+const ROUND_WINDOW = /\baujourd hui entre (\d{1,2})h(\d{2})? et (\d{1,2})h(\d{2})?\b/;
+
+/**
+ * The window of the day's round, which the page prints as a sentence, on the day of the lookup in
+ * Paris; its day alone once the window has passed.
+ */
+function roundWindow(content: JsonObject, now: number): string | null {
+  if (content.isCreneauPassage !== true) return null;
+  const match = ROUND_WINDOW.exec(comparableText(clean(content.libellePassage, 300)));
+  if (!match) return null;
+  const today = DateTime.fromMillis(now, { zone: TIMEZONE });
+  const at = (hour: string, minute = '00') => `${today.toISODate()} ${hour.padStart(2, '0')}:${minute}`;
+  const window = windowEstimate(at(match[1]!, match[2]), at(match[3]!, match[4])).expected_delivery;
+  return window && openSlot(window, today.toFormat('yyyy-MM-dd HH:mm'));
 }
 
 /** A scan's sentence, with the information GEODIS adds to it in brackets. */
@@ -259,6 +278,7 @@ export function geodisServiceHeader(
 export function parseGeodisTrackingResponse(
   payload: unknown,
   rawTrackingNumber: string,
+  now = Date.now(),
 ): CarrierResult {
   const trackingNumber = normalizeGeodisTrackingNumber(rawTrackingNumber);
   if (!isRecord(payload) || typeof payload.ok !== 'boolean') {
@@ -315,7 +335,8 @@ export function parseGeodisTrackingResponse(
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     expected_delivery: isFinal
       ? null
-      : expectedDelivery(content.dateLivraisonPrevue)
+      : roundWindow(content, now)
+        ?? expectedDelivery(content.dateLivraisonPrevue)
         ?? expectedDelivery(content.dateLivraisonSouhaitee),
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver.name ? { receiver_name: receiver.name } : {}),

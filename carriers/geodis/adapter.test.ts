@@ -187,6 +187,22 @@ describe('GEODIS response normalization', () => {
     }
   });
 
+  it('gives the round’s window as the page’s sentence states it, on the day of the lookup in Paris', () => {
+    const at = (libellePassage: unknown, now = '2026-08-29T09:00:00Z', more = {}) => parseGeodisTrackingResponse(
+      successPayload({ isCreneauPassage: true, libellePassage, ...more }), OFFICIAL_SYNTHETIC_NUMBER, Date.parse(now)).expected_delivery;
+    const sentence = "Livraison estimée aujourd'hui entre 13h20 et 15h50.";
+    expect(at(sentence)).toBe('2026-08-29 13:20–15:50');
+    expect(at('Livraison estimée aujourd’hui entre 8h et 12h.')).toBe('2026-08-29 08:00–12:00');
+    // The window has passed: its day stays.
+    expect(at(sentence, '2026-08-29T14:00:00Z')).toBe('2026-08-29');
+    // Without a window the planned day stands, and a delivered parcel has none.
+    expect(at(sentence, undefined, { isCreneauPassage: false })).toBe('2026-08-30');
+    expect(at('Livraison estimée demain.')).toBe('2026-08-30');
+    expect(at("Livraison estimée aujourd'hui entre 25h20 et 26h50.")).toBe('2026-08-30');
+    expect(at(null)).toBe('2026-08-30');
+    expect(at(sentence, undefined, { etatLivre: true })).toBeNull();
+  });
+
   it('takes the current stage from the active timeline step, then the newest mapped scan', () => {
     const timeline = (libelle: string) => ({ listTimesteps: [{ actif: true, libelle }] });
     expect(parseGeodisTrackingResponse(successPayload({
