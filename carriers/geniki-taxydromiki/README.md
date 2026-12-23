@@ -33,11 +33,13 @@ not found.
   Cloudflare page is a challenge.
 - Checkpoints are mapped by code in [status.ts](status.ts). The wordings come from live
   replies; C_SC and C_S2 are named only by the tracking page's own code, which files them as
-  a customer's voucher and a delivery. Two of the page's error codes (`C_EA_*`) report an
-  attempted delivery. C_EA_DP, "Delivery in 2-3 days", and C_EA_DD, "Not Distributed", come at
-  the service point with no courier run before them, so they keep the stage before them rather
-  than reading as an attempt. Its other error codes, cancellations and in-progress codes have no
-  settled meaning, keep no stage and fall to the shared wording rules.
+  a customer's voucher and a delivery. Four of the page's error codes (`C_EA_*`) report an
+  attempted delivery. C_EA_AS, an absent recipient, always is one. C_EA_KS, "Delivery
+  Rescheduled", C_EA_DP, "Delivery in 2-3 days", and C_EA_DD, "Not Distributed", are one only
+  after a courier's round (C_A3): a service point also records them on a parcel that just arrived,
+  which nobody took to the door, and there they keep the stage before them. Its other error codes,
+  cancellations and in-progress codes have no settled meaning, keep no stage and fall to the
+  shared wording rules.
 - C_KK, a service point registering a shipment it was handed, can follow the parcel's
   departure scan. The page shows it as the collection by Geniki, so it is accepted, not
   registered.

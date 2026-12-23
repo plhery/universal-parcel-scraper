@@ -26,15 +26,24 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['C_L1', 'in_transit'],
   // Handed to a courier for delivery ("Χρέωση σε κούριερ").
   ['C_A3', 'out_for_delivery'],
-  // Two of the page's error codes say a delivery was attempted: the recipient was
-  // absent, or the delivery was put off to another day.
+  // The recipient was absent.
   ['C_EA_AS', 'failed_attempt'],
+  // The delivery was put off: a failed one only after a courier's round (`PUT_OFF`).
   ['C_EA_KS', 'failed_attempt'],
+  ['C_EA_DP', 'failed_attempt'],
+  ['C_EA_DD', 'failed_attempt'],
   ['C_W2', 'delivered'],
   // The delivery recorded at the service point, with the parcel marked delivered.
   ['C_P1', 'delivered'],
   ['C_S2', 'delivered'],
 ]);
+
+/**
+ * "Attempted Delivery - Delivery Rescheduled", "Delivery in 2-3 days" and "Not Distributed". Without a courier's round
+ * before them, a service point records them on the parcel's arrival or later that day: nobody took it to the door, so
+ * the adapter keeps the stage before them.
+ */
+export const PUT_OFF: ReadonlySet<string> = new Set(['C_EA_KS', 'C_EA_DP', 'C_EA_DD']);
 
 /** The stage of one checkpoint code, if the map gives it one. */
 export function genikiStage(code: string): Stage | undefined {
@@ -43,21 +52,11 @@ export function genikiStage(code: string): Stage | undefined {
 
 /**
  * What the map says about one scan. Every scan carries its code, so wording
- * alone gets nothing. C_EA_DP, "Attempted Delivery - Delivery in 2-3 days", and
- * C_EA_DD, "Attempted Delivery - Not Distributed", keep the stage before it. The page's other error codes (C_EA_*), cancellations (C_E2,
+ * alone gets nothing. The page's other error codes (C_EA_*), cancellations (C_E2,
  * C_L2, C_K9, C_P4, C_S5, C_S8) and the other codes it counts as in progress
  * have no wording any source settles, so they stay unknown, open for review.
  */
 export const statusMap: CarrierStatusMap = {
   stage: code => (code ? genikiStage(code) : undefined),
-  gaps: [{
-    code: 'C_EA_DP',
-    note: 'Filed with the attempts, but recorded at the service point with no courier run before it: the delivery is '
-      + 'put off two or three days, as on a route that serves an area on set days. It keeps the stage before it.',
-  }, {
-    code: 'C_EA_DD',
-    note: 'Filed with the attempts, but recorded at the service point hours after the parcel arrived there, with no '
-      + 'courier run before it: the parcel was left out of that day\'s distribution, not taken to the door. It keeps the '
-      + 'stage before it.',
-  }],
+  gaps: [],
 };

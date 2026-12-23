@@ -64,6 +64,14 @@ const SUMMARIES: Readonly<Record<string, Stage>> = {
 /** Waiting at an office: ready for pickup once the reply names the office storing it. */
 const AT_OFFICE = new Set(['в офис', 'пристигнала в офис']);
 
+// Econt's office directory names each office's hub "… НЛЦ …" or "… ЛЛЦ …" and lists none of them as an office open to customers.
+const HUB = /(?<!\p{L})[НЛ]?ЛЦ(?!\p{L})/u;
+
+/** Whether an office's Bulgarian name is a logistics centre's, where a parcel is sorted and not collected. */
+export function isEcontHub(office: string): boolean {
+  return HUB.test(office);
+}
+
 /** The stage a summary status settles, given whether the reply names the office storing the parcel. */
 export function econtSummaryStage(summary: string, stored: boolean): Stage | undefined {
   const key = normalizeStatusWording(summary);

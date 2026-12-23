@@ -15,7 +15,7 @@
     { "code": "info", "wording": "Information", "language": "en", "confirmedBy": "portal", "note": "A label of the tracker's page text, without a milestone." },
     { "code": "receipt", "wording": "Return receipt: Delivered", "language": "en", "confirmedBy": "official-doc", "note": "The reply flags scans of the return receipt, which Econt's API documentation describes; the adapter files them under this code without a stage, whatever their kind." },
     { "wording": "Доставена", "language": "bg", "stage": "delivered", "confirmedBy": "live", "note": "A shipment's summary status; its Latin form reads \"Delivered\"." },
-    { "wording": "В офис", "language": "bg", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Summary status, Latin form \"At office\". Ready for pickup when the reply names the office storing the parcel; otherwise the newest scan decides." },
+    { "wording": "В офис", "language": "bg", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Summary status, Latin form \"At office\". Ready for pickup when the reply names the office storing the parcel, unless that is a logistics centre; otherwise the newest scan decides." },
     { "wording": "Очаква предаване към Еконт", "language": "bg", "stage": "registered", "confirmedBy": "live", "note": "Summary status, Latin form \"Awaiting delivery to Econt\"." },
     { "wording": "Подготвена в eEcont", "language": "bg", "stage": "registered", "confirmedBy": "official-doc", "note": "A summary status Econt's API documentation lists." },
     { "wording": "Приета в Еконт", "language": "bg", "stage": "accepted", "confirmedBy": "official-doc" },

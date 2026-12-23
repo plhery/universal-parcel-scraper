@@ -92,6 +92,8 @@ const REFERENCES_LOOKED_UP: Readonly<Record<string, (number: string) => boolean>
   'blue-dart': (number) => /^\d{11}$/.test(number),
   // Speedy and DPD Romania name ACS for the leg it delivers, by whatever reference they hold.
   'acs-courier': isAcsVoucherNumber,
+  // Skroutz's own numbers; ACS names it for the parcels it hands over, by ACS's voucher.
+  'skroutz-last-mile': (number) => /^[A-Z0-9]{13}$/.test(number),
   'correos-chile': isCorreosChileLookup,
   'qatar-post': isValidS10TrackingNumber,
   // Colis Privé opens a parcel only with its own number and the recipient's postcode, which no partner names.

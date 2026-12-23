@@ -7,7 +7,7 @@ import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { econtCourierStage, econtScan, econtSummaryStage, RECEIPT_CODE } from './status.js';
+import { econtCourierStage, econtScan, econtSummaryStage, isEcontHub, RECEIPT_CODE } from './status.js';
 
 export const PROVIDER = 'Econt';
 export const ECONT_MAX_BYTES = 256_000;
@@ -137,8 +137,8 @@ export function parseEcont(payload: unknown, rawNumber: string): CarrierResult {
 
   const summary = clean(track.shortDeliveryStatus, 120);
   const storage = clean(track.storage, 200);
-  // The office storing the parcel, named as one of its own office scans.
-  const store = storage ? ordered.find(scan => !scan.receipt && scan.code === 'office' && scan.office === storage) : undefined;
+  // The office storing the parcel, named as one of its own office scans. A logistics centre sorts it and hands it to nobody.
+  const store = storage && !isEcontHub(storage) ? ordered.find(scan => !scan.receipt && scan.code === 'office' && scan.office === storage) : undefined;
   const stated = summary ? econtSummaryStage(summary, Boolean(store)) : undefined;
   // After `return` the parcel is on its way to the sender, unless the summary says the recipient has it.
   if (stated !== 'delivered') readReturnLeg(events, (event) => event.return_state === 'under_way');

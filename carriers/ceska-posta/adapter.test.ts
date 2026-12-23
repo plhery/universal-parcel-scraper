@@ -78,6 +78,7 @@ describe('Česká pošta tracking adapter', () => {
   it('names the country an item sent abroad goes to, by its code or as the service writes it', () => {
     const sentTo = (country: string | null) => parseCeskaPosta(edited('collected', item => { item.attributes.zemeUrceni = country; }), COLLECTED);
     expect(sentTo('Spain')).toMatchObject({ destination_country: 'ES' });
+    expect(sentTo("China (People's Rep)")).toMatchObject({ destination_country: 'CN' });
     expect(sentTo('Exampleland')).toMatchObject({ destination_country_name: 'Exampleland' });
     expect(sentTo('Exampleland').destination_country).toBeUndefined();
     expect(sentTo(null)).not.toHaveProperty('destination_country_name');

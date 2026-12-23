@@ -332,6 +332,14 @@ describe('a label around one of Poste Italiane\'s parcel codes', () => {
   });
 });
 
+describe('delivery partners named without their number', () => {
+  it('asks Skroutz Last Mile only about a number of its own shape', () => {
+    // ACS names it for a parcel it hands over, by ACS's own ten digits.
+    expect(deliveryHandoff('acs-courier', '0000000001', { delivery_carrier: 'skroutz-last-mile' })).toBeNull();
+    expect(hasDirectHandoffAdapter('skroutz-last-mile', '0000000000001')).toBe(true);
+  });
+});
+
 describe('delivery partners with an optional input', () => {
   it('hands DPD only a reference of its own shape, and never its postcode', () => {
     expect(hasDirectHandoffAdapter('dpd', '06080000000002')).toBe(true);

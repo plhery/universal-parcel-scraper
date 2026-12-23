@@ -100,6 +100,19 @@ describe('Econt HTTP adapter', () => {
     expect(parseEcont(later, READY).events!.map(event => event.stage)).not.toContain('ready_for_pickup');
   });
 
+  it('keeps a parcel stored at a logistics centre on its way', () => {
+    for (const [name, nameLatin] of [['Образцово НЛЦ', 'Obraztsovo NLC'], ['Образцово ЛЛЦ Запад', 'Obraztsovo LLC Zapad'], ['Образцово ЛЦ', 'Obraztsovo LC']]) {
+      const sorted = fixture('ready');
+      const rows = track(sorted).trace.slice(0, 3);
+      Object.assign(rows[2]!, { name, nameLatin });
+      Object.assign(track(sorted), { trace: rows, storage: name });
+      const result = parseEcont(sorted, READY);
+      expect(result, name).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'At office' });
+      expect(result.events![0], name).toMatchObject({ location: nameLatin, stage: 'in_transit' });
+      expect(result.pickup_point, name).toBeUndefined();
+    }
+  });
+
   it('reads a printed label as registered, and a found shipment without scans as a summary', () => {
     expect(parseEcont(fixture('prepared'), PREPARED)).toMatchObject({ status: 'pending', current_stage: 'registered',
       last_status_text: 'Awaiting delivery to Econt', events: [{ time: '2026-10-05T10:30:00+03:00', provider_code: 'prepared',

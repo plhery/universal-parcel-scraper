@@ -23,6 +23,8 @@ const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const INFO = '-1';
 const NO_RECORD = '-3';
 const WITHHELD = '-4';
+// The postal union's name for China, which the service writes and `countryCode` does not read.
+const CHINA = "China (People's Rep)";
 
 /**
  * Česká pošta's domestic numbers are two letters, ten digits and a letter
@@ -131,7 +133,7 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
     ? attributes.weight : null;
   // The country an item goes to, by its English name.
   const country = clean(attributes.zemeUrceni, 80);
-  const destination = countryCode(country);
+  const destination = country === CHINA ? 'CN' : countryCode(country);
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

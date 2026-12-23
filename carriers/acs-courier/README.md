@@ -37,14 +37,23 @@ ten-digit one.
 
 ## Notes
 
-The adapter sends the Cypriot site's `X-Country: CY`, which brings every scan with its branch.
-The Greek site's `GR` brings a shortened history of five milestones instead, some dated by day
-only. `Accept-Language: en-US` gives English wording and Latin place names. The parser also
-reads the shortened history, staging its milestones by their ids, and the round by its wording.
+The adapter sends the Cypriot site's `X-Country: CY`, and `Accept-Language: en-US` for English
+wording. Both sites get a shortened history, without branches, whose steps are sometimes dated by
+day only. The parser also reads the full history, every scan with its branch. The hundreds of a
+step's `controlPid` count the parcel's steps, so 600 is a delivery on one parcel and a wait at a
+pickup point on another: the wording gives the stage, and the id only that of an unknown wording on
+the first three steps.
 
 The parcel's summary status settles a delivery, a return or a delivery problem. While it says
 the parcel is on its way or awaiting resolution, the newest scan gives the stage, such as out for
-delivery, waiting at a SmartPoint locker or a failed delivery. Messages to the recipient keep the stage of the scan before them.
+delivery, waiting at a SmartPoint locker or a failed delivery. Messages to the recipient keep the
+stage of the scan before them. "Delivery pending" is a failed attempt after a courier's round, as
+the tracker gives it the reason the parcel was not delivered; without a round before it, it keeps
+the stage before it. After "Returning to the sender", the scans are the way back and "Shipment
+delivery" is the one to the sender, unless the summary says the recipient got the parcel.
+
+ACS hands some parcels to Skroutz Last Mile, which then is the delivering carrier. The reply gives
+no number for the parcel there.
 
 Scan clocks are wall clocks without an offset; the tracker shows them in the viewer's own zone.
 They stay local times. A pickup or delivery dated midnight exactly is a day without a clock.

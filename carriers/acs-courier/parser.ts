@@ -4,9 +4,10 @@ import { InvalidInputError, IndeterminateError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { acsMilestoneStage, acsScanStage, acsSummary, isAcsNotice } from './status.js';
+import { acsMilestoneStage, acsScanStage, acsSummary, isAcsNotice, isAcsPending, namesSkroutz, startsAcsReturn } from './status.js';
 
 export const PROVIDER = 'ACS Courier';
 export const ACS_MAX_BYTES = 512_000;
@@ -38,9 +39,16 @@ function wallClock(value: unknown): string | null {
   return seconds === '00:00:00' ? day : `${day}T${seconds}`;
 }
 
+// The summary statuses for a parcel its recipient has, one back at its sender and one awaiting resolution.
+const DELIVERED = 4;
+const RETURNED = 7;
+const UNRESOLVED = 9;
+
 interface Scan {
   event: CarrierEvent;
   local: string;
+  /** The scan's words, without the reason the event adds to a failed delivery. */
+  wording: string;
   notice: boolean;
   /** The row's information: on a delivery, who signed for the parcel. */
   info: string;
@@ -48,9 +56,9 @@ interface Scan {
 
 /**
  * The rows of a full history: a branch or hub as `controlPoint` and the scan's
- * wording as `description`. A shortened history (the Greek site's) puts its
- * milestone wording in `controlPoint` with a `controlPid` and no description,
- * and lists the milestones still to come without a date; those are skipped.
+ * wording as `description`. A shortened history puts the wording of its step in
+ * `controlPoint` with a `controlPid` and no description, and lists the steps
+ * still to come without a date; those are skipped.
  * `info` holds a signatory's or sender's name on some rows, so it is read only
  * as the reason on a failed delivery and as the signatory on a delivery.
  */
@@ -63,7 +71,7 @@ function failureReason(info: unknown): string {
 // The address ends the sentence, which a full stop closes.
 const PLACED = /^The shipment was placed at (ACS Locker, .*?)\.?$/i;
 
-function scansOf(rows: readonly unknown[]): Scan[] {
+function scansOf(rows: readonly unknown[], summaryId: number): Scan[] {
   const scans: Scan[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
@@ -78,7 +86,7 @@ function scansOf(rows: readonly unknown[]): Scan[] {
     // The shortened history names the locker in the row's info: "The shipment was placed at ACS Locker, …".
     const location = description ? point : PLACED.exec(clean(row.info, 200))?.[1] ?? '';
     const milestone = !description && Number.isInteger(row.controlPid) ? row.controlPid as number : undefined;
-    const known = (milestone === undefined ? undefined : acsMilestoneStage(milestone)) ?? acsScanStage(wording);
+    const known = acsScanStage(wording) ?? (milestone === undefined ? undefined : acsMilestoneStage(milestone));
     const reason = known === 'failed_attempt' && description ? failureReason(row.info) : '';
     const told = reason ? `${wording} (${reason})` : wording;
     const stage = reason ? acsScanStage(told) ?? known : known;
@@ -88,13 +96,21 @@ function scansOf(rows: readonly unknown[]): Scan[] {
     if (seen.has(key)) continue;
     seen.add(key);
     const info = clean(row.info, 120);
-    scans.push({ event, local, notice: isAcsNotice(wording), info: info === '-' ? '' : info });
+    scans.push({ event, local, wording, notice: isAcsNotice(wording), info: info === '-' ? '' : info });
   }
-  // Oldest first, as listed: a notice keeps the stage of the scan before it.
+  // Oldest first, as listed: a notice keeps the stage of the scan before it, and so does a delivery pending without a round.
   let previous: Stage | undefined;
-  for (const { event, notice } of scans) {
-    if (notice) Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
-    else if (event.stage) previous = event.stage as Stage;
+  let back = false;
+  for (const { event, wording, notice } of scans) {
+    if (notice || (isAcsPending(wording) && previous !== 'out_for_delivery')) {
+      Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
+    } else if (event.stage) {
+      // After the return starts, the scans are the way back, unless the summary says the recipient got the parcel.
+      if (back) Object.assign(event, onReturnLeg(event.stage as Stage));
+      else if (event.stage === 'delivered' && summaryId === RETURNED) event.stage = 'returned';
+      previous = event.stage as Stage;
+    }
+    back ||= summaryId !== DELIVERED && startsAcsReturn(wording);
   }
   // The history lists scans oldest first; a day without a clock keeps its place.
   return scans.reverse();
@@ -118,7 +134,7 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
   const statusId = item.shipmentStatusId;
   if (!Number.isInteger(statusId) || (statusId as number) < 0) throw new SchemaError(PROVIDER, 'ACS Courier returned a parcel without a status');
 
-  const scans = scansOf(rows);
+  const scans = scansOf(rows, statusId as number);
   if (statusId === 0 && !rows.length) {
     // The search answers every number; one it does not know comes back empty with this note.
     if (NOT_FOUND_NOTES.has(clean(item.notes, 80)) && item.isDelivered !== true && item.isReturned !== true) {
@@ -131,9 +147,13 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
   const summary = acsSummary(statusId as number);
   const scansDecide = !summary || summary.scansDecide === true;
   const newest = scans.find(({ notice }) => !notice)?.event;
-  const stage = (scansDecide ? newest?.stage as Stage | undefined : undefined) ?? summary?.stage;
-  // The newest scan words the status when it set it, or when the summary only says the parcel is on its way.
-  const worded = newest && (newest.stage === stage || (scansDecide && !newest.stage)) ? newest.description : undefined;
+  // A parcel awaiting resolution is a problem when its newest scan only keeps the stage before it.
+  const decides = scansDecide && !(statusId === UNRESOLVED && newest?.stage_source === 'none');
+  const stage = (decides ? newest?.stage as Stage | undefined : undefined) ?? summary?.stage;
+  // The newest scan words the status when it set it, or when the summary only says the parcel is on its way. A round or
+  // delivery on the way back reads as the recipient's, so a summary that settles the stage words it.
+  const wayBack = !scansDecide && (newest?.stage === 'returned' || newest?.return_state !== undefined);
+  const worded = newest && !wayBack && (newest.stage === stage || (scansDecide && (!newest.stage || !decides))) ? newest.description : undefined;
   const text = worded ?? summary?.wording ?? newest?.description ?? null;
 
   // The SmartPoint the parcel waits at, or was collected from.
@@ -166,6 +186,8 @@ export function parseAcs(payload: unknown, raw: string): CarrierResult {
     ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
+    // The reply gives no number for the parcel at Skroutz.
+    ...(scans.some(({ wording }) => namesSkroutz(wording)) ? { delivery_carrier: 'skroutz-last-mile' } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

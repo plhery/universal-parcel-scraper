@@ -64,6 +64,27 @@ describe('Geniki Taxydromiki checkpoints', () => {
     expect(() => parseGeniki(cancelledOnly, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it("reads a delivery put off as a failed one only after a courier's round", () => {
+    const putOff = (...codes: string[]) => {
+      const value = fixture();
+      const arrival = checkpoints(value)[4]!;
+      // An arrival and the delivery put off can share their second, and the reply lists the arrival first.
+      reply(value).Checkpoints = { Checkpoint: codes.map(code => ({ ...arrival, Status: `Synthetic ${code}`, StatusCode: code })) };
+      return parseGeniki(value, NUMBER);
+    };
+    for (const code of ['C_EA_KS', 'C_EA_DP', 'C_EA_DD']) {
+      const missed = putOff('C_A1', 'C_A3', code);
+      expect(missed, code).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+      expect(missed.events![0], code).toMatchObject({ provider_code: code, stage: 'failed_attempt' });
+      expect(missed.events![0], code).not.toHaveProperty('stage_source');
+      const waiting = putOff('C_K8', 'C_A1', code);
+      expect(waiting, code).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+      expect(waiting.events![0], code).toMatchObject({ provider_code: code, stage: 'in_transit', stage_source: 'none' });
+    }
+    // An absent recipient needs no round to be a failed attempt, and the delivery then put off keeps it.
+    expect(putOff('C_A1', 'C_EA_AS', 'C_EA_KS').events!.map(({ stage }) => stage)).toEqual(['failed_attempt', 'failed_attempt', 'in_transit']);
+  });
+
   it('reads a single checkpoint the web service sends as an object', () => {
     const value = fixture();
     reply(value).Checkpoints = { Checkpoint: checkpoints(value)[0] };
@@ -137,14 +158,10 @@ describe('Geniki Taxydromiki checkpoints', () => {
     // The error codes that report an attempted delivery.
     expect(statusMap.stage('C_EA_AS', 'attempted delivery - absent recipient')).toBe('failed_attempt');
     expect(statusMap.stage('C_EA_KS', 'attempted delivery - delivery rescheduled')).toBe('failed_attempt');
-    // The delivery put off at the service point with no courier run before it keeps the stage before it.
-    expect(statusMap.stage('C_EA_DP', 'attempted delivery - delivery in 2-3 days')).toBeUndefined();
-    expect(statusMap.gaps).toContainEqual(expect.objectContaining({ code: 'C_EA_DP' }));
     expect(statusMapAnswer({ carrier: 'geniki-taxydromiki', providerCode: 'C_EA_DP', description: 'Attempted Delivery - Delivery in 2-3 days' }))
-      .toMatchObject({ kind: 'intentional_gap' });
-    // So does the parcel left out of the day's distribution there.
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'geniki-taxydromiki', providerCode: 'C_EA_DD', description: 'Attempted Delivery - Not Distributed' }))
-      .toMatchObject({ kind: 'intentional_gap', note: expect.stringMatching(/left out of that day's distribution/) });
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     const statuses = JSON.parse(readFileSync(new URL('./statuses.json', import.meta.url), 'utf8')).entries as { code: string; stage?: string }[];
     for (const entry of statuses) expect(genikiStage(entry.code), entry.code).toBe(entry.stage);
   });

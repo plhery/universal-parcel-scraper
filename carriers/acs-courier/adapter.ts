@@ -66,7 +66,7 @@ export class AcsCourierTracker {
     const { response, bytes } = await fetchBounded(`${ACS_SEARCH}${number}`, { signal: step.signal, headers: {
       Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent), Origin: ORIGIN,
       'X-Encrypted-Key': key,
-      // The Cypriot site's country header brings every scan; the Greek one, five milestones.
+      // The country of the site whose tracker the adapter loads.
       'X-Country': 'CY', 'Accept-Language': 'en-US',
     } }, { provider: PROVIDER, timeoutMs: timeoutMs(), maxBytes: ACS_MAX_BYTES, fetcher: this.options.fetcher,
       allowHttpStatuses: [404, 406], retryTransient: true, deadline });

@@ -189,7 +189,7 @@ describe('ACS Courier HTTP adapter', () => {
     expect(result.events![0]).toEqual({ local_time: '2030-03-05T10:00:00', description: 'Synthetic new scan', location: 'SAMPLEVILLE' });
   });
 
-  it("reads the Greek site's shortened history by milestone, without the steps still to come", () => {
+  it("reads the shortened history without the steps still to come", () => {
     const result = parseAcs(fixture('compact'), COMPACT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'At the ACS point',
       last_update_local: '2030-03-06T09:09:32', expected_delivery: '2030-03-06' });
@@ -214,6 +214,63 @@ describe('ACS Courier HTTP adapter', () => {
     expect(result.events!.slice(0, 4).map(({ provider_code, stage, stage_source, location }) => [provider_code, stage, stage_source, location])).toEqual([
       ['501', 'delivered', 'none', undefined], ['500', 'delivered', 'carrier_map', undefined], ['401', 'ready_for_pickup', 'none', undefined],
       ['400', 'ready_for_pickup', 'carrier_map', 'ACS Locker, 36 SAMPLE STREET, SAMPLEVILLE']]);
+  });
+
+  // The rows of a shortened history, by the day of March 2030 each came, with the summary's id.
+  const steps = (summary: number, ...rows: (readonly [day: number, id: number, wording: string])[]) => {
+    const payload = fixture('compact');
+    Object.assign(payload.items[0]!, { shipmentStatusId: summary, statusHistory: rows.map(([day, controlPid, controlPoint]) =>
+      ({ controlPointDate: `2030-03-${String(day).padStart(2, '0')}T10:20:30`, controlPoint, controlPid, info: '' })) });
+    return parseAcs(payload, COMPACT);
+  };
+  const stages = (result: ReturnType<typeof steps>) => result.events!.map(({ stage, stage_source }) => [stage, stage_source]);
+
+  it("reads a step by its wording, as its id only counts the parcel's steps", () => {
+    const waiting = steps(8, [4, 100, 'Picked up from the sender'], [5, 200, 'At the Athens sorting hub'], [6, 300, 'At the responsible ACS store for delivery'],
+      [7, 400, 'With the courier'], [7, 500, 'Delivery pending'], [8, 600, 'Ready for pickup']);
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Ready for pickup' });
+    expect(stages(waiting)).toEqual([['ready_for_pickup', 'carrier_map'], ['failed_attempt', 'carrier_map'], ['out_for_delivery', 'carrier_map'],
+      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map']]);
+  });
+
+  it("reads a pending delivery as a failed one only after a courier's round", () => {
+    const missed = [[6, 300, 'At the responsible ACS store for delivery'], [7, 400, 'With the courier'], [7, 500, 'Delivery pending']] as const;
+    for (const summary of [8, 9]) {
+      expect(steps(summary, ...missed), `${summary}`).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery pending' });
+    }
+    const early = [[6, 300, 'At the responsible ACS store for delivery'], [7, 400, 'Delivery pending']] as const;
+    expect(stages(steps(8, ...early))[0]).toEqual(['in_transit', 'none']);
+    expect(steps(8, ...early)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Delivery pending' });
+    // The summary says that the parcel awaits a resolution, and no scan says why.
+    expect(steps(9, ...early)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery pending' });
+  });
+
+  it("reads the steps after a return starts as the way back, and the delivery as the sender's", () => {
+    const back = [[7, 400, 'With the courier'], [7, 500, 'Delivery pending'], [8, 600, 'Returning to the sender'], [9, 700, 'At the Athens sorting hub'],
+      [10, 800, 'With the courier']] as const;
+    const going = steps(6, ...back);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return in transit to sender' });
+    expect(going.events!.slice(0, 3).map(({ stage, return_state }) => [stage, return_state])).toEqual([
+      ['exception', 'under_way'], ['exception', 'under_way'], ['exception', undefined]]);
+    expect(steps(6, ...back.slice(0, 3))).toMatchObject({ current_stage: 'exception', last_status_text: 'Returning to the sender' });
+    const returned = steps(7, ...back, [11, 900, 'Shipment delivery'], [11, 901, 'A service rating invitation was sent via Viber']);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to sender' });
+    expect(stages(returned).slice(0, 2)).toEqual([['returned', 'none'], ['returned', 'carrier_map']]);
+    expect(returned).not.toHaveProperty('signed_by');
+    // The summary alone says whose delivery it was.
+    expect(stages(steps(7, [7, 400, 'With the courier'], [8, 500, 'Shipment delivery']))[0]).toEqual(['returned', 'carrier_map']);
+    const calledOff = steps(4, ...back, [11, 900, 'Shipment delivery']);
+    expect(calledOff).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment delivery' });
+    expect(stages(calledOff).slice(0, 2)).toEqual([['delivered', 'carrier_map'], ['out_for_delivery', 'carrier_map']]);
+  });
+
+  it('names Skroutz Last Mile as the delivering carrier of a parcel handed to it, without a number', () => {
+    const handed = [[4, 100, 'Picked up from the sender'], [5, 200, 'At the Athens sorting hub'], [6, 300, 'Handed over to Skroutz Last Mile']] as const;
+    expect(steps(8, ...handed)).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'skroutz-last-mile' });
+    const delivered = steps(4, ...handed, [7, 400, 'Delivered by Skroutz Last Mile']);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', delivery_carrier: 'skroutz-last-mile', last_status_text: 'Delivered by Skroutz Last Mile' });
+    expect(delivered).not.toHaveProperty('delivery_tracking_number');
+    expect(steps(8, handed[0], handed[1])).not.toHaveProperty('delivery_carrier');
   });
 
   it('answers a summary without scans, and reads an empty unknown reply as not found only with its note', () => {
@@ -332,6 +389,11 @@ describe('ACS Courier status vocabulary', () => {
     // The shortened history gives its round, its second hub and its messages an id too.
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '400', description: 'With the courier' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '201', description: 'Synthetic hub' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The id only counts steps, so it stages no wording from the fourth on.
+    expect(statusMap.stage('600', 'ready for pickup')).toBe('ready_for_pickup');
+    expect(statusMap.stage('600', 'synthetic step')).toBeUndefined();
+    expect(statusMap.startsReturn!('700', 'returning to the sender')).toBe(true);
+    expect(statusMap.startsReturn!('500', 'shipment delivery')).toBe(false);
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '401', description: 'An update was sent via Viber' })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: '8', description: 'In Transit' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'acs-courier', providerCode: null, description: 'Synthetic scan' })).toEqual({ kind: 'unknown' });

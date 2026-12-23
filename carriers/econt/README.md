@@ -44,7 +44,9 @@ as the return receipt's are filed under `receipt` without a stage.
 The shipment's Bulgarian summary status sets the current stage when it settles one, and the
 newest scan does otherwise. A shipment "В офис" is ready for pickup when the reply names the
 office storing it, and that office's scan names the pickup point. When that scan is the newest
-move, it is read as the parcel becoming ready for pickup, so the stage has its clock.
+move, it is read as the parcel becoming ready for pickup, so the stage has its clock. A logistics
+centre ("НЛЦ" or "ЛЛЦ" in its name) can be the storing office too: Econt's office directory lists
+them as the offices' hubs, not as offices, so a parcel stored there is still on its way.
 
 ## Limitations
 

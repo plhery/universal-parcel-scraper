@@ -2,10 +2,10 @@ import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
- * The English wording of the scans in ACS's full history. Scans carry no
- * code. A label printed by the sender's software or the branch's pickup list
- * records data, not the parcel; the courier's collection is the pickup from
- * the sender. "On delivery" is the parcel handed to a courier for delivery,
+ * The English wording of ACS's scans, in the full history, whose scans carry
+ * no code, and in the shortened one. A label printed by the sender's software
+ * or the branch's pickup list records data, not the parcel; the courier's
+ * collection is the pickup from the sender. "On delivery" is the parcel handed to a courier for delivery,
  * and SmartPoint is ACS's network of lockers and partner points.
  */
 const SCANS: Readonly<Record<string, Stage>> = {
@@ -21,15 +21,25 @@ const SCANS: Readonly<Record<string, Stage>> = {
   // The same wording as shown, without the branch it leaves out.
   'Arrival': 'in_transit',
   'On delivery': 'out_for_delivery',
-  // The fourth milestone of the shortened history, on the morning of the round.
-  'With the courier': 'out_for_delivery',
   'Shipment placed in SmartPoint': 'ready_for_pickup',
-  // The fourth milestone as a locker, and the delivery that ends the shortened history, from a courier or a locker.
-  'At the ACS Locker': 'ready_for_pickup',
-  'Shipment delivery': 'delivered',
   'Not delivered': 'failed_attempt',
   'Delivery to consignee': 'delivered',
   'Delivery via SmartPoint': 'delivered',
+  // The shortened history.
+  'Picked up from the sender': 'accepted',
+  'At the Athens sorting hub': 'in_transit',
+  'At the Thessaloniki sorting hub': 'in_transit',
+  'At the responsible ACS store for delivery': 'in_transit',
+  'With the courier': 'out_for_delivery',
+  'At the ACS Locker': 'ready_for_pickup',
+  'Ready for pickup': 'ready_for_pickup',
+  // A failed delivery only after a courier's round (`isAcsPending`).
+  'Delivery pending': 'failed_attempt',
+  'Returning to the sender': 'exception',
+  'Shipment delivery': 'delivered',
+  'Delivered': 'delivered',
+  'Handed over to Skroutz Last Mile': 'in_transit',
+  'Delivered by Skroutz Last Mile': 'delivered',
 };
 
 /** Wording that names the next branch after it, as in "Departure to destination EXAMPLE 2". */
@@ -57,16 +67,34 @@ export function acsScanStage(wording: string): Stage | undefined {
 }
 
 /**
- * The milestones of the shortened history the Greek site shows, by their
- * `controlPid`: 200 and 201 are ACS's hubs in Athens and Thessaloniki. The
- * fourth is a courier's round or a locker, which only its wording tells apart,
- * 401, 402 and 501 are messages, and 500 is the delivery or the recipient's new
- * instructions.
+ * The first steps of the shortened history by their `controlPid`, for a wording
+ * the map does not know: 200 and 201 are ACS's hubs in Athens and
+ * Thessaloniki. The hundreds count the parcel's steps, so 500 is a delivery, a
+ * pending one or the recipient's new instructions, and from 400 on only the
+ * wording says what happened.
  */
-const MILESTONES = new Map<number, Stage>([[100, 'accepted'], [200, 'in_transit'], [201, 'in_transit'], [300, 'in_transit'], [600, 'delivered']]);
+const MILESTONES = new Map<number, Stage>([[100, 'accepted'], [200, 'in_transit'], [201, 'in_transit'], [300, 'in_transit']]);
 
 export function acsMilestoneStage(id: number): Stage | undefined {
   return MILESTONES.get(id);
+}
+
+/**
+ * "Delivery pending" ends a courier's round on the tracker, with the reason the parcel was not delivered. Before any
+ * round nobody took the parcel to the door, so the adapter keeps the stage before it.
+ */
+export function isAcsPending(wording: string): boolean {
+  return normalizeStatusWording(wording) === 'delivery pending';
+}
+
+/** Whether the wording starts the parcel's way back to its sender. */
+export function startsAcsReturn(wording: string): boolean {
+  return normalizeStatusWording(wording) === 'returning to the sender';
+}
+
+/** Whether the wording names Skroutz Last Mile as the carrier that delivers the parcel. */
+export function namesSkroutz(wording: string): boolean {
+  return /^(?:handed over to|delivered by) skroutz last mile$/.test(normalizeStatusWording(wording));
 }
 
 export function isAcsNotice(wording: string): boolean {
@@ -111,16 +139,20 @@ export function acsSummary(id: number): AcsSummary | undefined {
 
 /**
  * Full-history scans carry wording only, and notices are left without a stage
- * on purpose. A milestone of the shortened history carries its three-digit id;
- * a summary status is the provider code of a parcel without scans.
+ * on purpose. A step of the shortened history carries its three-digit id, which
+ * its wording outranks; a summary status is the provider code of a parcel
+ * without scans.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code === null ? acsScanStage(wording)
-    : /^\d{3}$/.test(code) ? MILESTONES.get(Number(code)) ?? acsScanStage(wording)
+    : /^\d{3}$/.test(code) ? acsScanStage(wording) ?? MILESTONES.get(Number(code))
       : /^\d$/.test(code) ? SUMMARIES.get(Number(code))?.stage : undefined,
   gaps: [
-    { code: '400', note: "The fourth milestone is a courier's round or a SmartPoint locker, which only its wording tells apart." },
+    { code: '400', note: "The fourth step is a courier's round, a SmartPoint locker or another carrier's delivery, which only its wording tells apart." },
   ],
-  // A message comes with a milestone's id in the shortened history and without one in the full history.
+  // A message comes with a step's id in the shortened history and without one in the full history.
   gapNote: (_code, wording) => (isAcsNotice(wording) ? 'A message to the recipient or from them, not a movement: the parcel keeps the stage it had.' : undefined),
+  returnTrip: 'After "Returning to the sender", the movements are the parcel on its way back and the delivery is the one to the '
+    + 'sender, as the adapter reads them.',
+  startsReturn: (_code, wording) => startsAcsReturn(wording),
 };

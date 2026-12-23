@@ -2,10 +2,10 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { genikiStage } from './status.js';
+import { genikiStage, PUT_OFF } from './status.js';
 
 export const PROVIDER = 'Geniki Taxydromiki';
 
@@ -99,15 +99,22 @@ export function parseGeniki(payload: unknown, raw: string): CarrierResult {
   // Newest first; equal clocks keep the reply's order.
   for (const [index, scan] of [...scans.entries()].reverse()) {
     if (hidden.has(index)) continue;
-    const stage = genikiStage(scan.code);
     const event: CarrierEvent = { description: scan.description, provider_code: scan.code, ...scan.time,
-      ...(scan.location ? { location: scan.location } : {}), ...(stage ? { stage } : {}) };
+      ...(scan.location ? { location: scan.location } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
+  let before: Stage | undefined;
+  for (const event of [...events].reverse()) {
+    // A delivery put off ends a courier's round; without one it keeps the stage before it.
+    const kept = PUT_OFF.has(event.provider_code!) && before !== 'out_for_delivery';
+    const stage = kept ? before : genikiStage(event.provider_code!);
+    if (stage) Object.assign(event, { stage, ...(kept ? { stage_source: 'none' } : {}) });
+    before = stage ?? before;
+  }
   if (!events.length) throw new IndeterminateError(PROVIDER, 'Geniki Taxydromiki returned only cancelled checkpoints');
   const latest = events[0]!;
-  const stage = genikiStage(latest.provider_code!);
+  const stage = latest.stage as Stage | undefined;
   const consignee = stage === 'delivered' ? clean(reply.Consignee, 120) : '';
   const signer = /\p{L}/u.test(consignee) ? consignee : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
