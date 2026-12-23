@@ -465,16 +465,31 @@ describe('DHL public tracking normalization', () => {
     // Live shape: China Post's export customs scan, which DHL's German history repeats at China's wall clock under Germany's offset.
     const payload = shipment({ zielland: 'Deutschland' });
     const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
-    timeline.datumAktuellerStatus = '2026-11-22T07:55:00+01:00';
+    timeline.datumAktuellerStatus = '2026-11-20T10:30:00+01:00';
     timeline.events.push(
-      { datum: '2026-11-22T07:54:00+01:00', ort: 'China VR', status: 'Die Sendung ist im Exportland abgangsbereit.' },
-      { datum: '2026-11-22T07:55:00+01:00', ort: 'China VR', status: 'Die Sendung wurde zur Verzollung im Exportland angemeldet.' },
+      { datum: '2026-11-20T10:00:00+01:00', ort: 'China VR', status: 'Die Sendung ist im Exportland abgangsbereit.' },
+      { datum: '2026-11-20T10:30:00+01:00', ort: 'China VR', status: 'Die Sendung wurde zur Verzollung im Exportland angemeldet.' },
     );
     const dated = dateLocalClocks('dhl', parseDHLTrackingResponse(payload, NUMBER));
     expect(dated.events?.slice(0, 2)).toEqual([
-      expect.objectContaining({ location: 'China VR', time: '2026-11-22T07:55:00+08:00', time_zone: 'Asia/Shanghai' }),
-      expect.objectContaining({ location: 'China VR', time: '2026-11-22T07:54:00+08:00', time_zone: 'Asia/Shanghai' }),
+      expect.objectContaining({ location: 'China VR', time: '2026-11-20T10:30:00+08:00', time_zone: 'Asia/Shanghai' }),
+      expect.objectContaining({ location: 'China VR', time: '2026-11-20T10:00:00+08:00', time_zone: 'Asia/Shanghai' }),
     ]);
+  });
+
+  it.each([
+    ['Großbritannien', '2026-11-20T10:30:00+00:00', 'Europe/London'],
+    ['Korea Süd', '2026-11-20T10:30:00+09:00', 'Asia/Seoul'],
+    ['Russische Föderation', '2026-11-20T10:30:00+03:00', 'Europe/Moscow'],
+    ['Slowakische Republik', '2026-11-20T10:30:00+01:00', 'Europe/Bratislava'],
+  ])('reads the origin post’s scan DHL places in "%s" on that country’s clock', (ort, time, time_zone) => {
+    // Korea Post, Royal Mail and Russian Post give the same scans the same wall clocks in their own zones.
+    const payload = shipment({ zielland: 'Deutschland' });
+    payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push(
+      { datum: '2026-11-20T10:30:00+01:00', ort, status: 'Die Sendung ist im Export-Paketzentrum eingetroffen.' },
+    );
+    const { events } = dateLocalClocks('dhl', parseDHLTrackingResponse(payload, NUMBER));
+    expect(events?.find((event) => event.location === ort)).toMatchObject({ time, local_time: '2026-11-20T10:30:00', time_zone, time_zone_basis: 'place' });
   });
 
   it("reads China Post's steps in China, which DHL relays without a place under Germany's offset, on Beijing's clock", () => {

@@ -202,6 +202,9 @@ describe('time policies', () => {
     }
     for (const name of ['États-Unis', 'ETATS-UNIS', 'Stati Uniti', 'Estados  Unidos', 'Verenigde Staten']) expect(countryCode(name), name).toBe('US');
     for (const name of ['China VR', 'VR China', 'Volksrepublik China']) expect(countryCode(name), name).toBe('CN');
+    for (const [name, code] of [['Korea Süd', 'KR'], ['Russische Föderation', 'RU'], ['Slowakische Republik', 'SK'], ['Tschechische Republik', 'CZ']]) {
+      expect(countryCode(name), name).toBe(code);
+    }
     expect(countryCode('Südafrika')).toBe('ZA');
     expect(countryCode('Afrique du Sud')).toBe('ZA');
     expect(countryCode('Nederland')).toBe('NL');

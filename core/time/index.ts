@@ -247,14 +247,15 @@ function regionNames(): Regions {
     }
   }
   // Full, former or abbreviated names carriers print, which Intl writes otherwise: Cainiao names
-  // the United States "USA", DHL's German scans name the United Kingdom "Großbritannien" and the
-  // People's Republic of China "China VR", Poste Italiane's scans abroad name the United Kingdom
-  // "Gran Bretagna", USPS's scans abroad name the United Kingdom in full, and
-  // the posts' IPS scans name Russia as ISO does. Intl now names Turkey Türkiye. Intl names Hong Kong
+  // the United States "USA", DHL's German scans name the United Kingdom "Großbritannien", the
+  // People's Republic of China "China VR" and South Korea "Korea Süd", and give three more countries
+  // their official names, Poste Italiane's scans abroad name the United Kingdom "Gran Bretagna", USPS's
+  // name it in full, and the posts' IPS scans name Russia as ISO does. Intl now names Turkey Türkiye. Intl names Hong Kong
   // and Macao "… SAR China", which carriers drop.
   for (const [name, code] of [['United States of America', 'US'], ['USA', 'US'], ['Czech Republic', 'CZ'], ['Turkey', 'TR'], ['Großbritannien', 'GB'],
     ['Gran Bretagna', 'GB'],
     ['China VR', 'CN'], ['VR China', 'CN'], ['Volksrepublik China', 'CN'],
+    ['Korea Süd', 'KR'], ['Russische Föderation', 'RU'], ['Slowakische Republik', 'SK'], ['Tschechische Republik', 'CZ'],
     ['United Kingdom of Great Britain and Northern Ireland', 'GB'], ['Russian Federation', 'RU'],
     ['Hong Kong', 'HK'], ['Hongkong', 'HK'], ['Hong Kong SAR', 'HK'], ['Macao', 'MO'], ['Macau', 'MO'], ['Macao SAR', 'MO']] as const) {
     byName.set(regionKey(name), code);

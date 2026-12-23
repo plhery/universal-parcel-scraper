@@ -72,8 +72,10 @@ const carrierSpellings = new Map([
   ['gran bretagna', 'GB'],
   ['united kingdom of great britain and northern ireland', 'GB'], ['czech republic', 'CZ'], ['holland', 'NL'],
   ['mainland china', 'CN'], ["people's republic of china", 'CN'],
-  // German "Volksrepublik China", which DHL writes "China VR".
+  // German "Volksrepublik China", which DHL writes "China VR", and DHL's other German names Intl words otherwise.
   ['volksrepublik china', 'CN'], ['vr china', 'CN'], ['china vr', 'CN'],
+  ['großbritannien', 'GB'], ['grossbritannien', 'GB'], ['korea sud', 'KR'], ['russische foderation', 'RU'],
+  ['slowakische republik', 'SK'], ['tschechische republik', 'CZ'],
   ['hong kong', 'HK'], ['macau', 'MO'], ['macao', 'MO'], ['turkey', 'TR'], ['russian federation', 'RU'],
   ['korea', 'KR'], ['republic of korea', 'KR'],
 ]);
