@@ -13,6 +13,9 @@ const HUB_REFERENCES = /(?<=\bBag\/Pallet)\s*\[[^\]]*\]\s*(?=is\b)|[\s,.，。]*
 // The flight booked for the parcel with its planned clocks, alone or after the scan it follows.
 const FLIGHT_SCHEDULE = /(?:^|\s*[,，;；]\s*)Flight Schedule ETD\b[\s\S]*$/i;
 
+/** The parcel back at its delivery station after a round that never reached it, as results word iMile's "Back To DS.". */
+export const IMILE_AT_STATION = 'Back at the delivery station.';
+
 // The driver's phone after the round out for delivery: "You can contact him by clicking +966 …".
 const CONTACT = /\s*You can contact\b[\s\S]*$/i;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens

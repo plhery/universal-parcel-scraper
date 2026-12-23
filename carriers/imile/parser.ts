@@ -10,8 +10,8 @@ import { isRecord } from '../../core/types.js';
 import { placesForEvents } from '../../places/index.js';
 import { mainZone } from '../../places/zones.js';
 import { imileCountryClock } from './clock.js';
-import { IMILE_SUPPORT, imileReturnStart, imileStage, imileVendor } from './status.js';
-import { DESK_RECEIVER, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
+import { IMILE_SUPPORT, imilePutOff, imileReturnStart, imileStage, imileVendor } from './status.js';
+import { DESK_RECEIVER, IMILE_AT_STATION, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
 
 export const PROVIDER = 'iMile';
 // A long history is a few kilobytes.
@@ -163,13 +163,17 @@ const ATTEMPT_END = /^delivery attempt (?:finished|failure)\b/i;
 
 /**
  * Reads the end of an attempt after the driver's reason for it, a history newest first, as the
- * same attempt: it keeps the failed attempt's stage rather than count as another.
+ * same attempt: it keeps the failed attempt's stage rather than count as another. After a round put
+ * off before it reached the parcel nothing was attempted, and it is the parcel back at the station.
  */
 function readAttemptEnds(events: readonly CarrierEvent[]): void {
   let previous: CarrierEvent | undefined;
   for (const event of [...events].reverse()) {
     if (ATTEMPT_END.test(event.description ?? '') && event.stage === 'failed_attempt' && previous?.stage === 'failed_attempt') {
       event.stage_source = 'none';
+    } else if (ATTEMPT_END.test(event.description ?? '') && imilePutOff(previous?.description ?? '')) {
+      event.stage = 'in_transit';
+      event.description = IMILE_AT_STATION;
     }
     if (event.stage) previous = event;
   }

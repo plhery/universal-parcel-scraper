@@ -128,10 +128,9 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "Kağıdı Bırakıldı\"): a missed delivery. Elsewhere an address not found is a problem with the address.",
   },
   {
-    carrier: 'imile', wording: 'route not completed', stage: 'failed_attempt',
-    note: "iMile's driver's reason on a delivery run, as its tracker shows it under the delivery code and providers relay it "
-      + "without the code: after the round out for delivery, followed by the attempt's end, as iMile's own map reads it. "
-      + "On another line's tracker the same words can be a run that never reached the parcel.",
+    carrier: 'imile', wording: 'route not completed', stage: 'in_transit',
+    note: "iMile's driver's round that ended before it reached the parcel, as its tracker shows it under the delivery code and "
+      + "providers relay it without the code: no door was tried, as iMile's own map reads it.",
   },
   {
     carrier: 'correios-br', wording: 'objeto em correção de rota', stage: 'in_transit',

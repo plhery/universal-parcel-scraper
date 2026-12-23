@@ -2068,7 +2068,7 @@ describe("universal providers' answers", () => {
     for (const [wording, stage] of [
       ['Delivery, Your order has been shipped from iMile Example DC Center.', 'in_transit'],
       ['Delivery, Your order has assigned delivery driver.', 'in_transit'],
-      ['Delivery, Route not completed', 'failed_attempt'],
+      ['Delivery, Route not completed', 'in_transit'],
       ['Delivery, Traffic, strike, bad weather', 'failed_attempt'],
       ['Return Handling Process, Shipment received.', 'exception'],
       ['Return Handling Process, Example01 shipment return to Example RC', 'exception'],

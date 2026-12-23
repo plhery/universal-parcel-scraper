@@ -1,7 +1,7 @@
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { respelled } from '../../core/status/spelling.js';
 import { cainiaoSentence } from '../aliexpress/language.js';
-import { driverContact, PLACE_RECEIVER } from './wording.js';
+import { driverContact, IMILE_AT_STATION, PLACE_RECEIVER } from './wording.js';
 
 /**
  * The languages besides English iMile's tracker words its scans in when the request's `lang` header
@@ -71,6 +71,8 @@ export const IMILE_SENTENCES: readonly Worded[] = [
   { en: 'Delivery attempt finished,return to Local logistics company warehouse.', es: 'Su paquete ha sido devuelto al depósito de despacho',
     it: 'Tentativo di consegna terminato, restituire al magazzino della società logistica locale.',
     pt: 'Tentativa de entrega concluída, retorne ao armazém da empresa de logística local.' },
+  // iMile's Spanish for that end says only that the parcel is back at the station, so it also words the adapter's own.
+  { en: IMILE_AT_STATION, es: 'Su paquete ha sido devuelto al depósito de despacho' },
   { en: 'Your order has been delivered successfully.', es: 'Su paquete ha sido entregado con éxito.', it: 'Il tuo ordine è stato consegnato con successo.',
     pt: 'Seu pedido foi entregue com sucesso.' },
   { en: 'Your order has been delivered successfully, Receiver Type: {type}.', es: 'Su paquete ha sido entregado con éxito.',

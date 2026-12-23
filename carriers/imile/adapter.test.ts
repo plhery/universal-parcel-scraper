@@ -5,7 +5,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -18,7 +18,7 @@ import { IMILE_LANGUAGES, IMILE_RECEIVERS, IMILE_SENTENCES, imileEnglish, imileS
 import { imileReceiver, imileSummary, imileWording, normalizeImileNumber, parseImile } from './parser.js';
 import { imileRelayedStage, imileStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
-import { imileDisplayWording } from './wording.js';
+import { IMILE_AT_STATION, imileDisplayWording } from './wording.js';
 
 const DELIVERED = '6000000000001';
 const IN_TRANSIT = '6000000000002';
@@ -184,6 +184,20 @@ describe('iMile HTTP adapter', () => {
     expect(after.events!.slice(0, 2).map((event) => event.stage_source)).toEqual(['none', 'carrier_map']);
     const alone = upTo('Delivery attempt finished', (rows) => rows.splice(1, 1));
     expect(alone.events![0]).toMatchObject({ stage: 'failed_attempt', stage_source: 'carrier_map' });
+    // A round that ended before it reached the parcel tried no door: the end after it is the parcel back at the station,
+    // the same row as the one stored in iMile's words.
+    const reason = after.events![1]!;
+    for (const wording of ['Route not completed', 'DA Lack of capacity', 'Unforeseen circumstances']) {
+      const putOff = upTo('Delivery attempt finished', (rows) => { rows[1]!.content = wording; });
+      expect(putOff, wording).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Back at the delivery station.' });
+      expect(putOff.events!.slice(0, 2).map(({ stage, description, time }) => [stage, description, time])).toEqual([
+        ['in_transit', 'Back at the delivery station.', after.events![0]!.time], ['in_transit', wording, reason.time]]);
+      const row = (event: CarrierEvent) => ({ description: event.description!, providerCode: event.provider_code ?? '',
+        location: typeof event.location === 'string' ? event.location : '', stage: event.stage ?? '' });
+      const same = sameInstantIdentityPolicy('imile', { supportsScanMatching: true })!.matches!;
+      expect(same(row(putOff.events![0]!), row(after.events![0]!))).toBe(true);
+      expect(same(row(putOff.events![0]!), row(reason))).toBe(false);
+    }
   });
 
   it('keeps the delivery, who took it and the driver’s phone, without its proof or the repeated scan', () => {
@@ -1309,8 +1323,10 @@ describe('iMile in the reader\u2019s language', () => {
         if (!sentence[language]) continue;
         const english = filled(sentence.en);
         const wording = filled(sentence[language], language);
-        // A delivery whose receiver type the language leaves out reads back as the delivery without one.
-        const twin = english.replace(/, Receiver Type: Self\.$/, '.');
+        // A delivery whose receiver type the language leaves out reads back as the delivery without one, and the
+        // parcel back at the station, which the Spanish says of every attempt's end, as that end.
+        const twin = english.replace(/, Receiver Type: Self\.$/, '.')
+          .replace(IMILE_AT_STATION, 'Delivery attempt finished,return to Local logistics company warehouse.');
         if (seen.has(wording)) expect(seen.get(wording), wording).toBe(twin);
         seen.set(wording, twin);
         expect(imileSentence(english, SLOTS.station, language), english).toBe(wording);

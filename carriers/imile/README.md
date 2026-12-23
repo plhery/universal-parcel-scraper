@@ -99,7 +99,7 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   relay iMile's sentences without its codes, and the map reads those sentences whole, as on
   iMile's page. "Shipment received." after a centre's name comes only under the return code, so
   without a code it is the return under way. A rule scoped to iMile reads its driver's reason
-  "Route not completed", relayed bare after the round, as the failed attempt the map reads.
+  "Route not completed", relayed bare after the round, as the delay the map reads.
 - The order record (`1001`) is on the recipient's clock too. On a parcel with Cainiao's leg it
   lands seconds after Cainiao's last sorting-centre dispatch, when Cainiao notifies iMile; read
   on China's clock it would come hours before that dispatch.
@@ -128,7 +128,9 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   code. "Traffic, Strike, Bad weather" is a failed attempt on a delivery run and a delay under In
   Transit, before the parcel reaches its delivery office. The end of an attempt ("Delivery attempt
   finished") after the driver's reason is that attempt, not another, and keeps its stage; alone
-  it is the failed attempt.
+  it is the failed attempt. A round that ended before it reached the parcel ("Route not completed",
+  "DA Lack of capacity") tried no door: it is a delay, and the attempt's end after it shows as the
+  parcel back at the delivery station.
 - Delivery runs keep the driver's phone ("You can contact him by clicking +966 …"), in brackets after a
   sentence worded in another language, and lose iMile's customer service hotline or bracketed contact ("(iMile Customer Service, Tel: …)"), Brazilian deliveries and returns lose iMile's
   support contacts, and a hub's handling scans ("Bag/Pallet[…]is offloaded.Trunk UUID …") lose

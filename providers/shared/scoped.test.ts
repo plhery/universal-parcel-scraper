@@ -190,9 +190,9 @@ describe('carrier-scoped wording', () => {
     expect(listed('Ship24')).toBe('pending');
   });
 
-  it("reads iMile's driver's reason after its round, relayed without its code, as iMile's own map reads it", () => {
-    expect(scopedWordingStage('Route not completed', { carrier: 'imile', provider: 'Ship24' })).toBe('failed_attempt');
-    expect(statusMapAnswer({ carrier: 'imile', description: 'Route not completed' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+  it("reads iMile's round that ended before it reached the parcel, relayed without its code, as the delay iMile's own map reads", () => {
+    expect(scopedWordingStage('Route not completed', { carrier: 'imile', provider: 'Ship24' })).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'imile', description: 'Route not completed' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // A line relaying iMile's leg reads it by its own map.
     expect(scopedWordingStage('Route not completed', { carrier: 'js-express', provider: 'Ship24' })).toBeUndefined();
     const read = withScopedWording({
@@ -203,8 +203,8 @@ describe('carrier-scoped wording', () => {
         { time: '2026-03-03T09:16:00.000Z', description: 'Our delivery associate is out for delivery.', stage: 'out_for_delivery', stage_source: 'wording:provider' },
       ],
     }, 'Ship24');
-    expect(read.events?.[0]).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
-    expect(read).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'wording:provider' });
+    expect(read.events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(read).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'wording:provider' });
   });
 
   it("reads SpeedX's drop at a parcelshop, relayed without its code, as SpeedX's map reads the code, whatever spot follows", () => {
