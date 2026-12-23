@@ -45,7 +45,10 @@ own but use the same tracker. Tracked through the lookup its tracking page makes
   wording, which is staged without them, and the recipient who signed gives `signed_by`.
 - The page hides action `-2` unless the waybill carries its exception flag, and the adapter does
   the same.
-- Sites are Speedaf's own names and codes inside the wording, so scans have no location.
+- Sites are Speedaf's own names and codes inside the wording, so scans have no location. The
+  Chinese warehouses' rows open with labels in square brackets, the warehouse and then a
+  department cut at a fixed length: the adapter takes the city as the scan's place and leaves
+  the labels out of the wording.
 - The reply's duty payment link, proof-of-delivery photo and scanning device are not kept.
 - A multi-piece waybill lists its pieces under other numbers. Only scans carrying the number
   asked are read; the pieces are not followed.

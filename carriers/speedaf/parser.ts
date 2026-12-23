@@ -57,6 +57,19 @@ const SIGNER = /(?:received by|signed by|签收人是|签收人)\s*[:：]?\s*(?:
 // between them, as phone numbers are written; a date stays.
 const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 
+// The Chinese warehouses' rows open with labels in square brackets: the warehouse, then a department cut at a fixed
+// length or the warehouse again, "[Guangzhou warehouse] [InternationalLogistics] [InternationalLo] processing, …".
+const WAREHOUSE_LABELS = /^\s*\[([^[\]]{1,60})\]\s*(?:\[[^[\]]{1,60}\]\s*)*(?=[^\s[])/;
+const WAREHOUSE_CITY = /^(\p{Lu}[\p{L} '-]*?) warehouse$/u;
+
+/** A warehouse row's wording without its labels, and the city its first label names; null for any other row. */
+function warehouseRow(wording: string): { description: string; location: string | null } | null {
+  const labels = WAREHOUSE_LABELS.exec(wording);
+  if (!labels) return null;
+  const rest = wording.slice(labels[0].length);
+  return { description: rest.charAt(0).toUpperCase() + rest.slice(1), location: WAREHOUSE_CITY.exec(labels[1]!.trim())?.[1] ?? null };
+}
+
 /** Spaces before punctuation, empty brackets and separators at either end removed. */
 function tidy(text: string): string {
   return clean(text.replace(/【\s*】/g, '').replace(/\s+([,，;；.。])/g, '$1')).replace(/^[\s,，;；]+|[\s,，;；]+$/g, '');
@@ -143,13 +156,16 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const code = speedafCode(row);
   // English, else Chinese: the two wordings whose person clauses are known. `msgLoc`,
   // the destination country's language, can be one whose labels are not.
-  const description = speedafWording(text(row, 'msgEng') || text(row, 'message') || text(row, 'actionName', 200));
+  const wording = speedafWording(text(row, 'msgEng') || text(row, 'message') || text(row, 'actionName', 200));
+  const warehouse = warehouseRow(wording);
+  const description = warehouse?.description ?? wording;
   if (!description) throw new SchemaError(PROVIDER, 'Speedaf returned a scan without wording');
   const when = scanTime(row);
   const staged = speedafStage(code, speedafStageWording(description));
   const event: CarrierEvent = {
     ...when,
     description,
+    ...(warehouse?.location ? { location: warehouse.location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(isSpeedafReturning(code) ? { return_state: 'under_way' as const } : {}),

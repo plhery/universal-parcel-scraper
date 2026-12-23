@@ -58,8 +58,10 @@ describe('Speedaf HTTP adapter', () => {
       ['2026-05-02T11:01:20+08:00', '181', 'in_transit'],
       ['2026-05-01T15:36:41+08:00', '150', 'accepted'],
     ]);
-    expect(result.events!.at(-1)!.description).toBe('[Guangzhou warehouse] [InternationalLogistics] processing, order has been inbounded');
-    expect(result.events!.every((event) => event.local_time === undefined && event.location === undefined)).toBe(true);
+    // The warehouse's labels in square brackets give the city and leave the wording.
+    expect(result.events!.at(-1)).toMatchObject({ description: 'Processing, order has been inbounded', location: 'Guangzhou' });
+    expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
+    expect(result.events!.map((event) => event.location).filter(Boolean)).toEqual(['Guangzhou', 'Guangzhou', 'Guangzhou']);
   });
 
   it('gives the day a rescheduled delivery moves to until the next round', () => {
@@ -100,7 +102,7 @@ describe('Speedaf HTTP adapter', () => {
       ['220', 'in_transit', 'Cargo flight departured'],
       ['191', 'in_transit', 'Delivery to the airport'],
       ['402', 'in_transit', 'clearance in progress'],
-      ['150', 'accepted', '[Guangzhou warehouse] [InternationalLogistics] processing, order has been inbounded'],
+      ['150', 'accepted', 'Processing, order has been inbounded'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/Problem|pod\/view|topay|Android/);
   });

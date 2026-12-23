@@ -115,6 +115,12 @@ describe('same-instant identity policies', () => {
     expect(sameInstantIdentityPolicy('nova-global')).toBeUndefined();
   });
 
+  it('lets a Speedaf warehouse row take over the one stored with its labels in the wording, by the code', () => {
+    expect(sameInstantIdentityPolicy('speedaf')).toEqual({
+      sourceCarrierId: 'speedaf', storedSources: ['speedaf'], requireProviderCode: true, matchWallClock: true,
+    });
+  });
+
   it('requires Amazon Shipping scans to retain their event code', () => {
     // A scan stored on a local clock shows the same wall clock under +00:00.
     expect(sameInstantIdentityPolicy('amazon-shipping')).toEqual({
