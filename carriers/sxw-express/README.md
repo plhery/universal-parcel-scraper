@@ -89,7 +89,9 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   clock from DHL's first scan in a parcel centre on, whatever their place: read on Beijing's clock
   when no row before them places the parcel abroad, they came seven hours before DHL's own scans
   of the same steps. Its notices before that scan, such as the sender's data ahead of the line's
-  flight, are on Germany's clock too when they name no place.
+  flight, are on Germany's clock too when they name no place. On the line whose parcels are
+  "received at Shenzhen Sorting Centre", DHL's rows are on Beijing's clock: Lianyu International's
+  tracker has the same line's, and its round there comes in Germany's working day only when read so.
 - Some lines run through CNE Express, whose rows SXW copies ("Departure Scan", "Arrived At The
   Delivery Company"). CNE's tracker does not know SXW's numbers, and SXW's record gives the last
   mile's number rather than CNE's, so there is no hand-off to CNE to follow.

@@ -676,6 +676,15 @@ describe('JCEX HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ time: '2026-04-08T12:01:25+08:00', provider_code: 'InfoReceived' });
   });
 
+  it('reads DHL Paket\'s notice of the sender\'s data on Germany\'s clock, though JCEX writes China\'s offset over its digits', () => {
+    const read = (description: string, countryCode: string | null = null) => parseJcex(changed('delivered', (content) => {
+      content.trackDetails.push({ eventTime: '2026-04-08 14:20:00', timeZone: '+08:00', location: null, countryCode, platformEventCode: 'InfoReceived',
+        eventDetailEn: description, eventDetailCn: null });
+    }), NUMBER, READ).events!.find((event) => event.description === description)!.time;
+    expect(read('The instruction data for this shipment have been provided by the sender to DHL electronically')).toBe('2026-04-08T14:20:00+02:00');
+    expect(read('Parcel Data Received')).toBe('2026-04-08T14:20:00+08:00');
+  });
+
   it("reads a delivering partner's row without a code or a country on the destination's clock, when it states its offset", () => {
     const dated = (timeZone: string, location: string | null, destination = 'CZ') => {
       const result = parseJcex(changed('delivered', (content) => {

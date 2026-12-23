@@ -54,7 +54,9 @@ Tracked through the lookup its tracking page makes.
   bare place `CN`, sometimes under another code; that row is dropped and the source's words
   stay. The order data, filed under neither a country nor a place, is on Beijing's clock
   whatever offset it carries, but a row that has no code either and states the offset the
-  destination keeps then is the delivering post's, as Česká pošta's and Colis Privé's, on that clock; its notice, listed twice at one second in two wordings, is kept
+  destination keeps then is the delivering post's, as Česká pošta's and Colis Privé's, on that clock. DHL Paket's
+  notice of the sender's data comes there too, under China's offset with DHL's digits, so it is read on Germany's
+  clock, as in the other lines that relay it. JCEX's notice, listed twice at one second in two wordings, is kept
   once, in the first. A delivering partner's scan can also come in its short words and
   again with its sentence after " -> ", at one clock and place, each under the code JCEX gives
   its words: the fuller row stays. It lists the partner's scan again to the minute too, at the

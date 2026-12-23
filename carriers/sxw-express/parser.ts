@@ -119,9 +119,12 @@ const ARAMEX_NZ_CLOCKS: Readonly<Record<string, HualeiZoneClock>> = {
 // DHL Paket's rows, which SXW copies in DHL's English for a parcel to Germany, are on DHL's wall clock, Germany's: read
 // so, its parcel centres', delivery base's, round's and delivery's rows fall on DHL's own scans of the same steps, which
 // Beijing's clock put seven hours earlier. From DHL's first scan in a parcel centre on, every row is DHL's; before it, the
-// rows without a place in DHL's own words, its notice of the sender's data ahead of the line's flight.
+// rows without a place in DHL's own words, its notice of the sender's data ahead of the line's flight. The line whose
+// parcels pass a "Sorting Centre" in Shenzhen writes DHL's rows on Beijing's clock: Lianyu International's tracker has the
+// same line's, whose load for the round and whose round come in the morning only when read so.
 const DHL_PAKET_CLOCK: HualeiZoneClock = { zone: DHL_PAKET_ZONE, basis: 'carrier' };
 const DHL_PAKET_SCAN = /^The shipment (?:has been processed in the parcel center of origin|arrived in the region of recipient)\b/;
+const SORTING_CENTRE_LINE = /^Parcel (?:received|processed) at \S.* Sorting Centre\.?$/;
 
 // Swiss Post's rows, which SXW copies without a place, its notice of the posting before the line's flight, are at Swiss
 // Post's wall clock: Beijing's clock put them seven hours before Swiss Post's own scans of the same words.
@@ -140,7 +143,7 @@ const postnordSweden = (row: HualeiRow, destination: string): boolean => /\bBREV
 const EMILE_WAYBILL: HualeiOffsetClock = { offset: '+00:00' };
 const EMILE_WAYBILL_ROW = /^Waybill Generated for\b/i;
 
-const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; jAndTAu: boolean; dpdPl: boolean }>();
+const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; sortingCentre: boolean; jAndTAu: boolean; dpdPl: boolean }>();
 const earliest = (rows: readonly HualeiRow[], test: (row: HualeiRow) => boolean) => rows.filter(test).map((row) => row.clock).sort()[0] ?? null;
 
 /** The zone of the earliest row from GOFO's first on that a Canadian station places, if any. */
@@ -165,19 +168,20 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
   if (!arrivals.has(rows)) {
     const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
     arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other) && !HERMES_SITE.test(other.location.trim())), gofo, canada: canadianStation(rows, gofo),
-      dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)),
+      dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())),
+      sortingCentre: rows.some((other) => SORTING_CENTRE_LINE.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)),
       dpdPl: relaysDpdPl(rows.map((other) => other.content)) });
   }
   if (HERMES_SITE.test(row.location.trim())) return 'platform';
   if (!row.location.trim() && SWISS_POST_ROW.test(row.content.trim())) return SWISS_POST_CLOCK;
   if (postnordSweden(row, destination)) return POSTNORD_SWEDEN_CLOCK;
   if (row.location.trim() === 'CA' && EMILE_WAYBILL_ROW.test(row.content.trim())) return EMILE_WAYBILL;
-  if (!row.location.trim() && DHL_PAKET_ROW.test(row.content.trim())) return DHL_PAKET_CLOCK;
   const arrival = arrivals.get(rows)!;
+  if (!row.location.trim() && DHL_PAKET_ROW.test(row.content.trim())) return arrival.sortingCentre ? 'platform' : DHL_PAKET_CLOCK;
   if (arrival.gofo && row.clock >= arrival.gofo) {
     return arrival.canada ? canadianClock(canadianZone(row.location) ?? arrival.canada) : gofoClock(row);
   }
-  if (arrival.dhl && row.clock >= arrival.dhl) return DHL_PAKET_CLOCK;
+  if (arrival.dhl && row.clock >= arrival.dhl) return arrival.sortingCentre ? 'platform' : DHL_PAKET_CLOCK;
   const notice = ARAMEX_NZ_NOTICE.test(row.content.trim()) ? ARAMEX_NZ_CLOCKS[row.location.trim().toUpperCase()] : undefined;
   if (notice) return notice;
   if (!arrival.abroad || row.clock < arrival.abroad || (arrival.jAndTAu && jAndTAuRow(row))

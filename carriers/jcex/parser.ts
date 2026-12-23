@@ -13,6 +13,7 @@ import { unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { withoutGofoSupportLine } from '../gofo/support.js';
 import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
+import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { jcexPlace, OFFSET_PLACE, shownPlace } from './place.js';
 import { jcexStage } from './status.js';
 import { subStatusWords } from './wording.js';
@@ -104,6 +105,16 @@ function labelledTime(local: string, label: string): ParsedTime | null {
   const placed = DateTime.fromISO(`${local}${label}`, { setZone: true });
   if (!placed.isValid || placed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) return null;
   return { iso: placed.toISO({ suppressMilliseconds: true }), timestamp: placed.toMillis() };
+}
+
+/**
+ * DHL Paket's notice of the sender's data and its other rows of `DHL_PAKET_ROW`, filed under neither a country nor a place:
+ * JCEX writes China's offset over DHL's digits, which are Germany's (`carriers/dhl/paket-rows.ts`).
+ */
+function dhlTime(row: Row): ParsedTime | null {
+  if (row.country || row.location || !DHL_PAKET_ROW.test(row.description)) return null;
+  const placed = firstOccurrence(DateTime.fromISO(row.local, { zone: DHL_PAKET_ZONE }));
+  return { iso: placed.toISO({ suppressMilliseconds: true })!, timestamp: placed.toMillis() };
 }
 
 /** A wall clock's instant under an offset, when that is the offset the zone keeps at that time. */
@@ -317,7 +328,8 @@ function partnerClockRows(rows: readonly Row[]): Set<Row> {
  * A row's clock. A row filed under neither a country nor a place is JCEX's
  * own order data, on Beijing's clock whatever offset it carries, but for a
  * scan without a code or a country under the offset the destination keeps
- * then: the delivering partner's own, as Česká pošta's, on that clock. A row under
+ * then: the delivering partner's own, as Česká pošta's, on that clock, and for
+ * DHL Paket's notice, on Germany's (`dhlTime`). A row under
  * a relaying source's offset keeps it, and so does a row of a partner's one
  * clock and a US row on Beijing's clock. Others take their instant where their
  * place settles it, else keep their wall clock.
@@ -325,7 +337,7 @@ function partnerClockRows(rows: readonly Row[]): Set<Row> {
 function clockOf(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<string, string>, partner: ReadonlySet<Row>,
   home: ReadonlySet<number>, destination: string): { clock: { time: string } | { local_time: string }; at: number; order: number } {
   const delivering = row.country || row.code ? null : keptTime(row.local, row.label, countryTimeZone(destination));
-  const time = delivering ?? (!row.country && !row.location ? labelledTime(row.local, HOME_OFFSET)
+  const time = dhlTime(row) ?? delivering ?? (!row.country && !row.location ? labelledTime(row.local, HOME_OFFSET)
     : offsets.has(row.label) || partner.has(row) || home.has(row.index) ? labelledTime(row.local, row.label)
       : placedTime(row.local, row.label, row.location, row.country, row.written));
   if (time) return { clock: { time: time.iso }, at: time.timestamp, order: time.timestamp };

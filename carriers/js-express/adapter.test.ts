@@ -910,6 +910,21 @@ describe('JS Express tracking adapter', () => {
     expect(unstated.events?.[0]).toMatchObject({ local_time: '2026-11-04T12:00:00' });
   });
 
+  it("dates DHL Paket's rows without a place on Germany's clock, its notice before the flight included, whatever offset they carry", () => {
+    const stated = (date: string, address: string, status: string, timeZone: string, code = 'OIT') => ({ ...row(date, address, status), timeZone, code });
+    const result = parseJsExpress(waybill([
+      stated('2026-11-06 05:10:00', 'AMS', 'Item Flight landing', '+01:00'),
+      stated('2026-11-04 03:20:00', '', 'The shipment is in transit to DHL', '+08:00'),
+      stated('2026-11-04 02:41:16', 'Sample Center', 'Item outbound in sorting center.', '+08:00'),
+      stated('2026-11-03 20:35:00', '', 'A preferred location was designated as a reception option for this shipment.', '+08:00'),
+      stated('2026-11-03 20:05:00', '', 'The instruction data for this shipment have been provided by the sender to DHL electronically', '+08:00'),
+    ], { country: 'Germany' }), DELIVERED);
+    const time = (wording: string) => result.events?.find((event) => event.description?.startsWith(wording))?.time;
+    expect(time('The instruction data')).toBe('2026-11-03T20:05:00+01:00');
+    expect(time('A preferred location')).toBe('2026-11-03T20:35:00+01:00');
+    expect(time('The shipment is in transit to DHL')).toBe('2026-11-04T03:20:00+01:00');
+  });
+
   it("names the neighbour J&T Express Germany's delivery left the parcel with, and stages it without them", () => {
     const wording = 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Nachbar】 . Der Name des Nachbarn ist 【SAMPLE】.';
     const result = parseJsExpress(withList([{ ...row('2026-11-04 12:17:18', 'SMP001', wording), code: 'DSD' } as Row,

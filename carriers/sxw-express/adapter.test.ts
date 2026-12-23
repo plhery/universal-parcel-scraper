@@ -499,6 +499,23 @@ describe('SXW Express tracking adapter', () => {
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-11-20T13:45:45', time_zone_basis: 'carrier', stage: 'delivered' });
   });
 
+  it("keeps DHL Paket's rows on Beijing's clock on the line that passes a Sorting Centre in Shenzhen", () => {
+    // A synthetic record shaped like that line's: on Germany's clock its round would start in the evening.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-11-21 08:00:00', track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'DE', trackDetails: [
+      row('2026-11-20 16:05:00', 'The shipment has been loaded onto the delivery vehicle.', ''),
+      row('2026-11-20 03:15:00', 'The shipment has been processed in the parcel center of origin.', ''),
+      row('2026-11-10 04:25:00', 'The shipment is in transit to DHL.', ''),
+      row('2026-11-09 18:40:00', 'Parcel processed at Shenzhen Sorting Centre.', 'Shenzhen'),
+    ] });
+    const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-21T00:00:00Z'))!;
+    expect(result.events?.map((event) => event.time)).toEqual([
+      '2026-11-20T16:05:00+08:00', '2026-11-20T03:15:00+08:00', '2026-11-10T04:25:00+08:00', '2026-11-09T18:40:00+08:00',
+    ]);
+  });
+
   it("dates Swiss Post's rows without a place on Switzerland's clock, its notice of the posting before the line's flight", () => {
     // A synthetic record shaped like a parcel to Switzerland: SXW copies the rows at the wall clock Swiss Post gives them.
     const payload = JSON.parse(own('track.json'));

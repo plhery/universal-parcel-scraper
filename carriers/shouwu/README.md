@@ -105,7 +105,9 @@ numbers `shouwu-1` offers.
   any delivery, so it reads as in transit; the round's own row names its place. These rows give
   `time` on Beijing's clock. The airline's rows under an airport's code (`TRACE_TYPE_HEAD`) and the
   delivering partners' rows are wall clocks: a flight from Shanghai to Amsterdam would otherwise
-  last five hours, and La Poste's and DHL's rounds would start at night.
+  last five hours, and La Poste's and DHL's rounds would start at night. DHL's notice of the
+  sender's data and its other rows before the flight name the recipient's town on most parcels and
+  no place on some; they are on Germany's clock either way.
 - Another agent's flight, clearance and hand-over rows, under an airport's code or without a place,
   are wall clocks that go into the back office like the airline's, and it writes them a day later.
   Its flight gives it away: read at the epochs, it leaves Guangzhou at 03:23 and lands at Amsterdam

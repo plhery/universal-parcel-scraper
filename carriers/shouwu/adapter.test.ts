@@ -573,6 +573,21 @@ describe('Shouwu International HTTP adapter', () => {
     ]);
   });
 
+  it('dates DHL’s notice without a place on Germany’s clock, though the parcel is still in China', () => {
+    const noticed = changed((traces, order) => {
+      order.countryCodeTwo = 'DE';
+      traces.splice(0, traces.length, trace(1775930400, 'Departed from export airport', 'Shanghai'),
+        trace(1775850000, 'The shipment is in transit to DHL.'),
+        trace(1775820000, 'The instruction data for this shipment have been provided by the sender to DHL electronically'),
+        trace(1775790000, 'Shipment information received', 'CN'));
+    });
+    const events = parseShouwu(noticed, DELIVERED).events!;
+    expect(events.find((event) => event.description!.startsWith('The instruction data')))
+      .toMatchObject({ time: '2026-04-10T19:20:00+02:00', time_zone: 'Europe/Berlin', time_zone_basis: 'carrier' });
+    expect(events.find((event) => event.description!.startsWith('The shipment is in transit')))
+      .toMatchObject({ time: '2026-04-11T03:40:00+02:00', time_zone: 'Europe/Berlin' });
+  });
+
   it('keeps the epoch as the instant of an agent’s note, iMile’s rows and an agent’s rows under an airport, but not the airline’s', async () => {
     const abroad = changed((traces, order) => {
       order.countryCodeTwo = 'IT';

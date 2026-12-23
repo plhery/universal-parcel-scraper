@@ -10,6 +10,7 @@ import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones, otherRegionZones } from '../../places/zones.js';
+import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
 import {
@@ -253,6 +254,18 @@ function onUtc(wall: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zo
   return { time: DateTime.fromISO(wall, { zone: 'UTC' }).toISO({ suppressMilliseconds: true })!, time_zone: 'UTC', time_zone_basis: 'carrier' };
 }
 
+/**
+ * DHL Paket's rows in its own words without a place, its notice of the sender's data before the line's flight among them:
+ * their digits are Germany's, as on the rows of the same words that name the recipient's town, unless the back office
+ * wrote the row before that clock. Null for another row.
+ */
+function onDhlPaket(row: Record<string, unknown>, clock: { seconds: number; wall: string }, description: string, location: string,
+  destination: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> | null {
+  if (location || !DHL_PAKET_ROW.test(description) || writtenBeforeWallClock(row, clock, 'DE', destination)) return null;
+  return { time: firstOccurrence(DateTime.fromISO(clock.wall, { zone: DHL_PAKET_ZONE })).toISO({ suppressMilliseconds: true })!,
+    time_zone: DHL_PAKET_ZONE, time_zone_basis: 'carrier' };
+}
+
 /** A row read at its epoch, on the back office's clock. */
 function onBackOffice(seconds: number): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> {
   return { time: DateTime.fromSeconds(seconds, { zone: BACK_OFFICE }).toISO({ suppressMilliseconds: true })!,
@@ -324,7 +337,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
     scans.push({ timestamp: clock.seconds, clockPlace, event: {
       local_time: clock.wall,
-      ...(onOffset(place, clock.wall) ?? (onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
+      ...(onOffset(place, clock.wall) ?? onDhlPaket(row, clock, description, location, destination) ?? (onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
         : (onEpoch(row, description, clockPlace) && !(clock.seconds >= landed && isAgents(description) && !writtenBeforeWallClock(row, clock, '', destination)))
           || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {})),
       ...(location ? { location } : {}),
