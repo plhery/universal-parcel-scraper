@@ -139,6 +139,8 @@ describe('YSD Post tracking adapter', () => {
     const landing = { ...centre, clock: '2026-06-11 13:55:00', content: 'Customs cleared', location: 'AMS' };
     expect([centre, round, landing].map((row) => ysdPostClock(row, [round, centre, landing]))).toEqual(['platform', 'platform', 'wall']);
     expect(ysdPostClock(round, [round, landing])).toBe('wall');
+    // A name in 【】 in another carrier's words is not iMile's.
+    expect(ysdPostClock(round, [round, { ...centre, content: '【Shenzhen】Parcel departed' }])).toBe('wall');
   });
 
   it('maps every wording it lists, and the app reads the map', () => {

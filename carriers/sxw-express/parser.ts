@@ -118,11 +118,12 @@ const DHL_PAKET_SCAN = /^The shipment (?:has been processed in the parcel center
 const SWISS_POST_CLOCK: HualeiZoneClock = { zone: mainZone('CH') ?? 'Europe/Zurich', basis: 'carrier' };
 const SWISS_POST_ROW = /^(?:Time at which your consignment was mailed|Arrival in destination country|Completion of customs clearance process|Sorting - forwarding)$/i;
 
-// PostNord's rows in Sweden, in its words for a shipment item or at one of its letter terminals, are at PostNord's wall
-// clock: on Beijing's clock they came seven hours before PostNord's own scans, to the second. Its rows in Denmark, in
-// other words, are on Beijing's.
+// PostNord's rows in Sweden, in its words for a shipment item on a parcel to Sweden or at one of its letter terminals, are
+// at PostNord's wall clock: on Beijing's clock they came seven hours before PostNord's own scans, to the second. Its rows
+// in Denmark are on Beijing's.
 const POSTNORD_SWEDEN_CLOCK: HualeiZoneClock = { zone: mainZone('SE') ?? 'Europe/Stockholm', basis: 'carrier' };
-const postnordSweden = (row: HualeiRow): boolean => /^The shipment item\b/i.test(row.content.trim()) || /\bBREVTERMINAL$/i.test(row.location.trim());
+const postnordSweden = (row: HualeiRow, destination: string): boolean => /\bBREVTERMINAL$/i.test(row.location.trim())
+  || (destination === 'SE' && /^The shipment item\b/i.test(row.content.trim()));
 
 // Emile's waybill row in Canada, which SXW places at "CA" while the parcel is still in China, keeps Emile's UTC digits: on
 // Beijing's clock it came eight hours before Emile's own row of it, ahead of the scan at the sorting centre it follows by a minute.
@@ -150,7 +151,7 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Germany's, Swiss Post's rows without a place on Switzerland's and PostNord's rows in Sweden on Sweden's; Emile's
  * waybill row is in UTC. J&T Express Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's.
  */
-function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
+function sxwClock(row: HualeiRow, rows: readonly HualeiRow[], destination: string): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   if (!arrivals.has(rows)) {
     const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
     arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other) && !HERMES_SITE.test(other.location.trim())), gofo, canada: canadianStation(rows, gofo),
@@ -159,7 +160,7 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wal
   }
   if (HERMES_SITE.test(row.location.trim())) return 'platform';
   if (!row.location.trim() && SWISS_POST_ROW.test(row.content.trim())) return SWISS_POST_CLOCK;
-  if (postnordSweden(row)) return POSTNORD_SWEDEN_CLOCK;
+  if (postnordSweden(row, destination)) return POSTNORD_SWEDEN_CLOCK;
   if (row.location.trim() === 'CA' && EMILE_WAYBILL_ROW.test(row.content.trim())) return EMILE_WAYBILL;
   const arrival = arrivals.get(rows)!;
   if (arrival.gofo && row.clock >= arrival.gofo) {

@@ -26,8 +26,9 @@ const CANADA_POST_PICKUP = /^(?:[^,]*,)?Shipment picked up by Canada Post$/;
 // rather than seconds after it.
 const STRAIGHTSHIP_STATION = /\bstraightship station\b/i;
 // On the line to Germany through iMile, the line writes iMile's rows without a place, on Beijing's clock: on Germany's, each
-// came seven hours after iMile's own scan. A row names iMile's centre in 【】, or iMile as the last mile.
-const IMILE_ROW = /【[^【】]+】|^imile\/ /i;
+// came seven hours after iMile's own scan. A row says so in iMile's words, its centre in 【】, or names
+// iMile as the last mile.
+const IMILE_ROW = /\byour order has arrived at ?【[^【】]+】|^imile\/ /i;
 
 /**
  * A row's clock. The line's rows in China and at Hong Kong, and any row the platform wrote as it

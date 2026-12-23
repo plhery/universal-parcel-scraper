@@ -531,6 +531,7 @@ describe('SXW Express tracking adapter', () => {
     ])).toEqual([['2026-12-15T10:12:13+01:00', 'in_transit'], ['2026-12-15T04:05:27+01:00', 'in_transit'],
       ['2026-12-14T20:45:22+01:00', 'in_transit'], ['2026-12-11T12:00:00+08:00', 'in_transit']]);
     expect(read('DK', [row('2026-12-15 07:38:33', 'We have now received your parcel.', 'Exampleby')])).toEqual([['2026-12-15T07:38:33+08:00', 'in_transit']]);
+    expect(read('DK', [row('2026-12-15 07:38:33', 'The shipment item is under transportation.', 'Exampleby')])).toEqual([['2026-12-15T07:38:33+08:00', 'in_transit']]);
   });
 
   it("reads Emile's waybill row in UTC, a minute after the scan at the sorting centre in China", () => {
