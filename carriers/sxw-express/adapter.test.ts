@@ -514,6 +514,22 @@ describe('SXW Express tracking adapter', () => {
     ]);
   });
 
+  it("reads Emile's waybill row in UTC, a minute after the scan at the sorting centre in China", () => {
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-08 08:00:00', track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'CA', trackDetails: [
+      row('2026-12-05 11:48:10', 'Item outbound in sorting center.', 'Example Warehouse-Operation Center'),
+      row('2026-12-04 07:16:11', 'Item inbound in sorting center.', 'Example Warehouse-Operation Center'),
+      row('2026-12-03 23:17:06', 'Waybill Generated for XY0000-00AB00', 'CA'),
+      row('2026-12-03 22:13:27', 'The electronic cargo information has been received', ''),
+    ] });
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-08T08:00:00Z'))!.events?.map((event) => [event.time, event.stage])).toEqual([
+      ['2026-12-05T11:48:10+08:00', 'in_transit'], ['2026-12-03T23:17:06Z', 'registered'], ['2026-12-04T07:16:11+08:00', 'in_transit'],
+      ['2026-12-03T22:13:27+08:00', 'registered'],
+    ]);
+  });
+
   it('reads the rows after the shipper took the parcel back as the parcel sent again', () => {
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, content: string, location: string) =>

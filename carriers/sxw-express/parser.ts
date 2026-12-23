@@ -5,7 +5,7 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { GOFO_CLOCK_ZONE } from '../gofo/parser.js';
 import { DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { isDpdPlWording, relaysDpdPl } from '../dpd-pl/status.js';
-import { HUALEI_ZONE, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
+import { HUALEI_ZONE, type HualeiOffsetClock, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { sxwEnglish, sxwStage } from './status.js';
@@ -118,6 +118,11 @@ const DHL_PAKET_SCAN = /^The shipment (?:has been processed in the parcel center
 const SWISS_POST_CLOCK: HualeiZoneClock = { zone: mainZone('CH') ?? 'Europe/Zurich', basis: 'carrier' };
 const SWISS_POST_ROW = /^(?:Time at which your consignment was mailed|Arrival in destination country|Completion of customs clearance process|Sorting - forwarding)$/i;
 
+// Emile's waybill row in Canada, which SXW places at "CA" while the parcel is still in China, keeps Emile's UTC digits: on
+// Beijing's clock it came eight hours before Emile's own row of it, ahead of the scan at the sorting centre it follows by a minute.
+const EMILE_WAYBILL: HualeiOffsetClock = { offset: '+00:00' };
+const EMILE_WAYBILL_ROW = /^Waybill Generated for\b/i;
+
 const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; jAndTAu: boolean; dpdPl: boolean }>();
 const earliest = (rows: readonly HualeiRow[], test: (row: HualeiRow) => boolean) => rows.filter(test).map((row) => row.clock).sort()[0] ?? null;
 
@@ -136,9 +141,10 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Post's rows are on Australia's east coast clock, whatever their place. GOFO's
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
- * Germany's, and Swiss Post's rows without a place on Switzerland's. J&T Express Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's.
+ * Germany's, and Swiss Post's rows without a place on Switzerland's; Emile's waybill row is in UTC. J&T Express
+ * Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's.
  */
-function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
+function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   if (!arrivals.has(rows)) {
     const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
     arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other) && !HERMES_SITE.test(other.location.trim())), gofo, canada: canadianStation(rows, gofo),
@@ -147,6 +153,7 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wal
   }
   if (HERMES_SITE.test(row.location.trim())) return 'platform';
   if (!row.location.trim() && SWISS_POST_ROW.test(row.content.trim())) return SWISS_POST_CLOCK;
+  if (row.location.trim() === 'CA' && EMILE_WAYBILL_ROW.test(row.content.trim())) return EMILE_WAYBILL;
   const arrival = arrivals.get(rows)!;
   if (arrival.gofo && row.clock >= arrival.gofo) {
     return arrival.canada ? canadianClock(canadianZone(row.location) ?? arrival.canada) : gofoClock(row);
