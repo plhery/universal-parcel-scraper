@@ -314,6 +314,27 @@ describe('SXW Express tracking adapter', () => {
     }
   });
 
+  it('lists a site’s receipt before what it did with the parcel at the same second, whatever order the reply has them in', () => {
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, kind = '') =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: date, track_content: content, track_location: 'Shenzhen', track_kind: kind });
+    const rows = [
+      row('2026-11-12 02:07:00', 'Parcel received at Shenzhen Sorting Centre.'), row('2026-11-12 02:07:00', 'Parcel processed at Shenzhen Sorting Centre.'),
+      row('2026-11-11 14:58:00', 'Arrived at the receiving point', 'ARRIVAL'), row('2026-11-11 14:58:00', 'Goods leave the operation center', 'SHIPMENT'),
+    ];
+    const listed = (trackDetails: unknown[]) => {
+      Object.assign(payload[0].data[0], { trackDetails });
+      return parseHualeiTrack(payload, NUMBER, SXW, READ_AT)!.events!.map((event) => event.description);
+    };
+    const inOrder = ['Parcel processed at Shenzhen Sorting Centre.', 'Parcel received at Shenzhen Sorting Centre.',
+      'Goods leave the operation center', 'Arrived at the receiving point'];
+    expect(listed(rows)).toEqual(inOrder);
+    expect(listed([rows[1], rows[0], rows[3], rows[2]])).toEqual(inOrder);
+    // With another row at the second, the reply's order stands.
+    expect(listed([rows[2], row('2026-11-11 14:58:00', 'Shipment is in transit to next facility'), rows[3]]))
+      .toEqual(['Arrived at the receiving point', 'Shipment is in transit to next facility', 'Goods leave the operation center']);
+  });
+
   it('keeps the wall clock of the rows from the destination, from the first one placed abroad', () => {
     // A synthetic record shaped like a parcel to the UK: SXW copies the partner's rows and Royal Mail's acceptance on UK time.
     const payload = JSON.parse(own('track.json'));

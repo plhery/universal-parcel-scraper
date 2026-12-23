@@ -383,6 +383,17 @@ export interface HualeiZoneClock {
  */
 export interface HualeiOffsetClock { readonly offset: string; readonly zone?: string }
 
+/**
+ * Where a row stands among a site's steps: the parcel is taken in, handled, then sent on. SXW lists the receipt and the
+ * dispatch of one second in either order.
+ */
+function siteStep({ provider_code: code, description }: CarrierEvent): number | null {
+  if (code === 'ARRIVAL') return 0;
+  if (code === 'SHIPMENT') return 2;
+  const step = /^parcel (received|processed) at .+ sorting cent(?:er|re)\.?$/i.exec(description ?? '')?.[1]?.toLowerCase();
+  return step ? (step === 'received' ? 0 : 1) : null;
+}
+
 const isOffsetClock = (clock: unknown): clock is HualeiOffsetClock => typeof clock === 'object' && clock !== null && 'offset' in clock;
 
 /** A wall clock's instant under an offset, when the offset reads it back unchanged. */
@@ -584,9 +595,12 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
   const deliveries = copies.filter(({ event }) => event.stage === 'delivered').map(({ clock }) => Date.parse(`${clock}Z`));
   const unique = tenant.departure ? copies.filter(({ clock, event }) => event.provider_code !== tenant.departure
     || !deliveries.some((at) => Date.parse(`${clock}Z`) - at >= 86_400_000)) : copies;
-  // Rows come newest first; rows on one clock keep the reply's order.
+  // Rows come newest first; rows on one clock keep the reply's order, unless they are a site's steps in the wrong one.
   const order = new Map(unique.map((row) => [row, listedAt(row, unique)]));
-  unique.sort((a, b) => (order.get(a) === order.get(b) ? a.index - b.index : order.get(a)! < order.get(b)! ? 1 : -1));
+  const steps = new Map(unique.map((row) => [row, siteStep(row.event)]));
+  const unstepped = new Set(unique.filter((row) => steps.get(row) === null).map((row) => order.get(row)));
+  unique.sort((a, b) => (order.get(a) !== order.get(b) ? (order.get(a)! < order.get(b)! ? 1 : -1)
+    : (unstepped.has(order.get(a)) ? 0 : steps.get(b)! - steps.get(a)!) || a.index - b.index));
   const returns = returnStages(unique.map(({ event }) => event), tenant);
   const events: CarrierEvent[] = unique.map(({ event, english, index: row }, index) => {
     const { shown } = read[row]!;
