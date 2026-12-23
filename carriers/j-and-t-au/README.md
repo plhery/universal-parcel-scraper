@@ -50,7 +50,7 @@ Express Germany and J&T Express UK make the same lookup on their own hosts, so
 
 Its waybills are `JTAU` and twelve digits, `JT` and the country code, and its tracker answers
 for them. The shape is fixed and no other carrier's rule takes it, so `j-and-t-au-1` has high
-confidence. No public number has been found, so the corpus holds a synthetic one.
+confidence. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
