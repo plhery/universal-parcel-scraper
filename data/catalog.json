@@ -72387,7 +72387,7 @@
     "timezone": "Europe/Ljubljana",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "intereuropa"
     },
     "canaryUrl": "https://orders.intereuropa.si/ietracking/",
     "trackingUrlTemplate": "https://www.intereuropa.si/si/tracking?pg=tracking&code={trackingNumber}",
@@ -72403,11 +72403,20 @@
         "params": [
           "code"
         ]
+      },
+      {
+        "domains": [
+          "orders.intereuropa.si"
+        ],
+        "pathPattern": "^/ietracking/GetPaketInfo\\.aspx$",
+        "params": [
+          "Input"
+        ]
       }
     ],
     "detectionRules": [
       {
-        "pattern": "^NRSI\\d{9}$",
+        "pattern": "^NR(?:SI|HR)\\d{9}$",
         "confidence": "high"
       }
     ]

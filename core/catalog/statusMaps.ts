@@ -607,6 +607,7 @@ import { statusMap as integralPack } from '../../carriers/integral-pack/status.j
 import { statusMap as intelValley } from '../../carriers/intel-valley/status.js';
 import { statusMap as intelcom } from '../../carriers/intelcom/status.js';
 import { statusMap as internetExpress } from '../../carriers/internet-express/status.js';
+import { statusMap as intereuropa } from '../../carriers/intereuropa/status.js';
 import { statusMap as interrapidisimo } from '../../carriers/interrapidisimo/status.js';
 import { statusMap as intexPaketdienst } from '../../carriers/intex-paketdienst/status.js';
 import { statusMap as islandwideExpress } from '../../carriers/islandwide-express/status.js';
@@ -2057,7 +2058,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   hanjin, 'happy-post': happyPost, haypost, hcrd, 'hct-logistics': hctLogistics, hdgj, helthjem, heppner, hepsijet, hermes, 'hermes-at': hermesAt, 'hermes-de': hermesDe, hhh, hitch, hispapost, hjyt, 'home-delivery-team': homeDeliveryTeam, homexpress, 'hongkong-post': hongkongPost, 'hongtai-logistics': hongtaiLogistics, 'horche-global': horcheGlobal,
   horoz, 'hound-express': houndExpress, 'houng-ah-loun': houngAhLoun, hovership, 'hr-parcel': hrParcel, 'hrvatska-posta': hrvatskaPosta, huahan, 'huanyi-international': huanyiInternational, 'huaqi-express': huaqiExpress, 'huaya-express': huayaExpress, huiyu, 'hunter-express': hunterExpress, hytd, hywl,
   'icc-worldwide': iccWorldwide, 'ics-courier': icsCourier, idexpress: idExpress, 'ids-logistik': idsLogistik, iflow, 'ilyang-logis': ilyangLogis, imile,
-  'indah-logistik': indahLogistik, 'india-post': indiaPost, inpost, instabox, budbee, instapack, 'integral-pack': integralPack, 'intel-valley': intelValley, intelcom, 'internet-express': internetExpress, interrapidisimo,
+  'indah-logistik': indahLogistik, 'india-post': indiaPost, inpost, instabox, budbee, instapack, 'integral-pack': integralPack, 'intel-valley': intelValley, intelcom, intereuropa, 'internet-express': internetExpress, interrapidisimo,
   'intex-paketdienst': intexPaketdienst, 'islandwide-express': islandwideExpress, 'israel-post': israelPost, 'j-and-t': jAndT, 'j-and-t-au': jAndTAu, 'j-and-t-de': jAndTDe, 'j-and-t-uk': jAndTUk, 'j-and-t-co': jAndTCo, 'j-and-t-pe': jAndTPe, 'j-and-t-cargo': jntCargo,
   'j-and-t-eg': jAndTEg, 'j-and-t-middle-east': jAndTMiddleEast, 'j-and-t-mx': jAndTMx, 'j-and-t-cn': jAndTCn, jadlog, janio, 'japan-post': japanPost, jcex, jch, 'jd-logistics': jdLogistics, jeebly, 'jersey-post': jerseyPost, 'jet-logistic': jetLogistic, 'jetline-couriers': jetlineCouriers, jetizz, jetspeed,
   jgex, jhgj, jiayang, jiayou, jifan, 'jingguang-logistics': jingguangLogistics, jitsu, jne, 'joom-logistics': joomLogistics, 'jordan-post': jordanPost, jthq, 'jrs-express': jrsExpress, jrt, 'js-express': jsExpress, 'dingxin-yuntong': dingxinYuntong, junhe, jumppoint, 'jumppoint-international': jumppointInternational, 'just-ship-sg': justShipSg, 'flash-courier': flashCourier, 'kanga-services': kangaServices, kazpost, 'kec-ecommerce': kecEcommerce, kex, 'kex-express-hk': kexExpressHk,

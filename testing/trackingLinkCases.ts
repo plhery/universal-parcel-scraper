@@ -1941,6 +1941,10 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/apmlogistics\.id\/cek-resi\?resi=0000000000$/,
     marker: /Lacak Pengiriman Anda|Resi saya tidak ditemukan/ },
   // The page prefills its field with the number in its address and posts it once reCAPTCHA gives a token.
+  { carrier: 'intereuropa', number: 'NRSI000000199',
+    route: /^https:\/\/www\.intereuropa\.si\/si\/tracking\?pg=tracking&code=NRSI000000199$/,
+    marker: /Sledenje pošiljkam/ },
+  // The page prefills its field with the number in its address and posts it once reCAPTCHA gives a token.
   { carrier: 'depo', number: '0000000000000',
     route: /^https:\/\/depo\.sk\/sledovanie-zasielky\/\?number=0000000000000$/,
     marker: /Sledovanie zásielky|sme nenašli/ },

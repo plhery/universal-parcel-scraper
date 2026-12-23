@@ -1397,6 +1397,7 @@ import { adapter as intelcom } from '../carriers/intelcom/adapter.js';
 import { adapter as intelligentLogistik } from '../carriers/intelligent-logistik/adapter.js';
 import { adapter as interCompanyDespatch } from '../carriers/inter-company-despatch/adapter.js';
 import { adapter as interCourier } from '../carriers/inter-courier/adapter.js';
+import { adapter as intereuropa } from '../carriers/intereuropa/adapter.js';
 import { adapter as interlogistica } from '../carriers/interlogistica/adapter.js';
 import { adapter as intermountainExpress } from '../carriers/intermountain-express/adapter.js';
 import { adapter as internationalBridge } from '../carriers/international-bridge/adapter.js';
@@ -4736,6 +4737,7 @@ export const REGISTRY: RegistryDefinition = {
     "intelligent-logistik": intelligentLogistik,
     "inter-company-despatch": interCompanyDespatch,
     "inter-courier": interCourier,
+    "intereuropa": intereuropa,
     "interlogistica": interlogistica,
     "intermountain-express": intermountainExpress,
     "international-bridge": internationalBridge,
@@ -8958,7 +8960,7 @@ export const REGISTRY: RegistryDefinition = {
     "inter-global-kargo": "universal",
     "interasia-lines": "universal",
     "intercontinental-cargo-movers": "universal",
-    "intereuropa": "universal",
+    "intereuropa": "intereuropa",
     "interfjord": "universal",
     "interlet": "universal",
     "interlogistica": "interlogistica",

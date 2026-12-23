@@ -347,9 +347,11 @@ describe('wave six European prefixes', () => {
     for (const number of ['BCM0000001', 'BCMAB00000', 'BCMABCD0000000']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('citymail');
   });
 
-  it('names Intereuropa only for NRSI and nine digits', () => {
-    expect(detectCarrierMatch('NRSI000000001')).toMatchObject({ carrier: 'intereuropa', confidence: 'high' });
-    for (const number of ['NRSI00000001', 'NRSI0000000001', 'NRSIA00000001', 'NRSE000000001']) {
+  it('names Intereuropa only for NRSI or NRHR and nine digits', () => {
+    for (const number of ['NRSI000000001', 'NRHR000000001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'intereuropa', confidence: 'high' });
+    }
+    for (const number of ['NRSI00000001', 'NRSI0000000001', 'NRSIA00000001', 'NRHR00000001', 'NRSE000000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('intereuropa');
     }
   });
