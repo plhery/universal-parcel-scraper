@@ -62,9 +62,14 @@ describe('the shipping service', () => {
   });
 
   it('drops a service name that is empty, too long or not text', () => {
-    for (const service_name of ['', '   ', 'x'.repeat(81), 7, null, { name: 'Example Ground' }]) {
+    for (const service_name of ['', '   ', 'e', 'x'.repeat(81), 7, null, { name: 'Example Ground' }]) {
       expect(normalizeCarrierResult({ service_name })).not.toHaveProperty('service_name');
     }
+  });
+
+  it('keeps no weight or size nobody measured: a gram, or one unit a side', () => {
+    expect(normalizeCarrierResult({ weight_kg: 0.001, dimensions_text: '1 × 1 × 1 cm' })).toMatchObject({ weight_kg: null, dimensions_text: null });
+    expect(normalizeCarrierResult({ weight_kg: 0.002, dimensions_text: '1 × 1 × 10 cm' })).toMatchObject({ weight_kg: 0.002, dimensions_text: '1 × 1 × 10 cm' });
   });
 });
 

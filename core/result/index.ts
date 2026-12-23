@@ -20,7 +20,7 @@ import { namesNoPlace } from './noPlace.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
-import { windowOpens, writtenWindow } from './window.js';
+import { isEmptyDate, windowOpens, writtenWindow } from './window.js';
 import { MAX_UNREAD_ESTIMATES, UNREAD_ESTIMATE_FIELD, unreadEstimateValue } from './unread.js';
 import { plannedEvents, type PlannedEvent } from './planned.js';
 import { withPlainWords } from './plainWords.js';
@@ -313,6 +313,8 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     }
   }
   if (normalized.last_status_text) normalized.last_status_text = withoutEmail(normalized.last_status_text);
+  if (isEmptyDate(normalized.expected_delivery)) normalized.expected_delivery = null;
+  if (isEmptyDate(normalized.expected_delivery_from)) delete normalized.expected_delivery_from;
   // A window across days written as one text gives both its ends, and a start that opens no
   // window with the estimate, alone or after it, says nothing.
   const written = writtenWindow(normalized.expected_delivery);
@@ -329,7 +331,11 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   if (weight != null && (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0)) {
     throw new TypeError('The carrier adapter returned an invalid parcel weight');
   }
-  if (typeof normalized.service_name !== 'string' || !normalized.service_name.trim() || normalized.service_name.length > 80) {
+  // A form's smallest values, a gram and one unit a side, stand for a parcel nobody weighed or measured.
+  if (weight === 0.001) normalized.weight_kg = null;
+  if (/^1 × 1 × 1(?!\d|[.,])/.test(normalized.dimensions_text ?? '')) normalized.dimensions_text = null;
+  // A single letter names no service (SF Express's "e").
+  if (typeof normalized.service_name !== 'string' || !/\S.*\S/.test(normalized.service_name) || normalized.service_name.length > 80) {
     delete normalized.service_name;
   }
   const charges = importCharges(normalized.import_charges);

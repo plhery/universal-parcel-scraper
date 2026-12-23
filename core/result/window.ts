@@ -74,6 +74,11 @@ export function windowEstimate(start: unknown, end: unknown): WindowEstimate {
   return { expected_delivery_from: first.instant ?? first.day, expected_delivery: last.instant ?? last.day };
 }
 
+/** Whether an estimate is a database's empty date ("0001-01-01", "1900-01-01", "1901-01-01"), not a day the carrier planned. */
+export function isEmptyDate(value: unknown): boolean {
+  return typeof value === 'string' && /^[01]\d{3}-\d{2}-\d{2}(?!\d)/.test(value.trim());
+}
+
 /**
  * Whether `from` opens a window that `to` closes: both are days or times, or `to` a day's slot,
  * and `from` comes first.

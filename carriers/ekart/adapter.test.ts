@@ -20,6 +20,9 @@ describe('Ekart parser', () => {
     expect(result.events?.[2]).toMatchObject({ stage: 'registered', stage_source: 'carrier_map', description: 'Pickup Requested' });
     const moving = fixture(); moving[NUMBER].shipmentTrackingDetails.pop();
     expect(parseEkart(moving, NUMBER)).toMatchObject({ status: 'out_for_delivery', expected_delivery: '2026-01-03T16:00:00Z' });
+    // The last second of a day in India is that day, at no hour.
+    moving[NUMBER].expectedDeliveryDate = Date.parse('2026-01-04T23:59:59+05:30');
+    expect(parseEkart(moving, NUMBER).expected_delivery).toBe('2026-01-04');
   });
   it('maps scan codes and follows the return leg back to the seller', () => {
     const result = parseEkart(load('return'), RETURN);

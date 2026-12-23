@@ -290,6 +290,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
     expect(spxBrWording('[LM Hub_SP_Exemplo] Seu pacote foi entregue a [Pessoa Exemplo] ')).toBe('[LM Hub_SP_Exemplo] Seu pacote foi entregue a [Pessoa Exemplo]');
     expect(spxBrStageWording('[LM Hub_SP_Exemplo] Seu pacote foi entregue a [Pessoa Exemplo]')).toBe('[LM Hub_SP_Exemplo] Seu pacote foi entregue');
     expect(spxBrSigner('[LM Hub_SP_Exemplo] Seu pacote foi entregue a [Pessoa Exemplo]')).toBe('Pessoa Exemplo');
+    expect(spxBrSigner('Pedido entregue. Recebido por: Entregue')).toBe('');
     // A partner carrier's delivery leaves the name empty.
     expect(spxBrWording('[00000] Pacote foi entregue a  ')).toBe('[00000] Pacote foi entregue');
     expect(spxBrWording('Pacote [TO0000] está sendo transportado para [SoC_SP_Exemplo]'))

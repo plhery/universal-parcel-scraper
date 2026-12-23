@@ -15,6 +15,12 @@ export function normalizeEkartNumber(raw: string): string {
   return number;
 }
 
+/** Ekart's estimate: an instant, or a day alone when it is the last second of that day in India. */
+function estimate(millis: number): string | undefined {
+  const india = epochMillisTime(millis + 5.5 * 3600_000)?.iso;
+  return india && /T23:59:/.test(india) ? india.slice(0, 10) : epochMillisTime(millis)?.iso;
+}
+
 // One round's outcome is told twice, "Undelivered. (Rescheduled to: …)" then its reason, an hour or two apart.
 const SAME_ROUND_MS = 12 * 3600_000;
 
@@ -72,7 +78,7 @@ export function parseEkart(payload: unknown, raw: string): CarrierResult {
   // a cancelled pickup ends the outward delivery it estimated.
   const active = !returning && !['delivered', 'returned', 'exception'].includes(latest.stage ?? '');
   const eta = active && typeof shipment.expectedDeliveryDate === 'number' && shipment.expectedDeliveryDate >= 1_000_000_000_000
-    ? epochMillisTime(shipment.expectedDeliveryDate)?.iso : undefined;
+    ? estimate(shipment.expectedDeliveryDate) : undefined;
   return { status, last_status_text: latest.description, last_update: latest.time ?? null, timezone: 'Asia/Kolkata',
     // A round's outcome told again keeps the stage the round's first report gave, and its source.
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: unique.find(row => row.stage_source !== 'none')?.stage_source } : {}),

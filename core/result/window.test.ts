@@ -41,6 +41,15 @@ describe('a delivery window', () => {
 });
 
 describe('a result estimate', () => {
+  it("is nothing when the carrier's database holds an empty date", () => {
+    for (const empty of ['1901-01-01', '1900-01-01T00:00:00Z', '0001-01-01']) {
+      expect(normalizeCarrierResult({ status: 'in_transit', expected_delivery: empty }).expected_delivery, empty).toBeNull();
+      const alone = normalizeCarrierResult({ status: 'in_transit', expected_delivery: '2026-11-06', expected_delivery_from: empty });
+      expect(alone.expected_delivery, empty).toBe('2026-11-06');
+      expect(alone.expected_delivery_from, empty).toBeUndefined();
+    }
+  });
+
   it('keeps a start that opens a window with the estimate and drops one alone or after it', () => {
     expect(normalizeCarrierResult({ expected_delivery_from: '2026-11-04', expected_delivery: '2026-11-06' }))
       .toMatchObject({ expected_delivery_from: '2026-11-04', expected_delivery: '2026-11-06' });

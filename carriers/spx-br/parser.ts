@@ -93,7 +93,8 @@ export function spxBrStageWording(text: string): string {
 export function spxBrSigner(text: string): string {
   const match = TAKEN_BY.exec(text);
   const name = clean(match?.[1] ?? match?.[2] ?? '', 100).replace(/[\s.,;:]+$/, '');
-  return /\p{L}/u.test(name) ? name : '';
+  // A courier who types "entregue" ("delivered") as the receiver names nobody.
+  return /\p{L}/u.test(name) && !/^entregue$/i.test(name) ? name : '';
 }
 
 /**
