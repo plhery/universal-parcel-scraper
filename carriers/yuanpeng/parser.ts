@@ -1,4 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
+import { usStateTimeZone } from '../../core/time/index.js';
+import { writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { kunExpressClock, repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
 import { isYuanpengNotice, yuanpengStage } from './status.js';
@@ -15,7 +17,7 @@ const ROYAL_MAIL_OFFICE = /^(?:[A-Z][A-Za-z' .-]{0,40}(?: [A-Z]{1,2}\d[A-Z\d]?)?
 // Royal Mail's row of the item's data, which names no office.
 const ROYAL_MAIL_DATA = /^Shipment Data Processed$/i;
 // NZ Post's titles on the New Zealand line, each with its explanation after a comma.
-const NZ_POST_ROW = /(?:^|, )(?:Tracking number allocated to parcel, The sender|Shipment data submitted, The shipment|International arrival, Your item|Cleared for import, Your item|In transit to local depot, Your item|(?:Processed at|At local\/regional|Ready for|With) [a-z ]{4,30}, Your (?:item|parcel))\b/;
+const NZ_POST_ROW = /(?:^|, )(?:Tracking number allocated to parcel, The sender|Shipment data submitted, The shipment|International arrival, Your item|Cleared for import, Your item|In transit to local depot, Your item|Delivered, Your parcel|(?:Processed at|At local\/regional|Ready for|With) [a-z ]{4,30}, Your (?:item|parcel))\b/;
 
 /**
  * The clock of a row copied from the post delivering the parcel: Royal Mail's on the UK's and NZ Post's on New
@@ -28,16 +30,29 @@ function yuanpengPostClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZo
   return NZ_POST_ROW.test(row.content) ? { zone: 'Pacific/Auckland', basis: 'carrier' } : null;
 }
 
+// The place of SpeedX's scans on the US line: a town, its state's code and its ZIP code ("EXAMPLE TOWN, IL, 00000").
+const US_TOWN_ZIP = /^[^,]+,\s*([A-Z]{2}),?\s*\d{5}(?:-\d{4})?$/;
+
+/**
+ * The clock of a row on the US line: Kun Express's reading, but SpeedX's scans, to the second, are on their town's
+ * wall clock too, as BYT's copies of them are.
+ */
+function yuanpengUsClock(row: HualeiRow): ReturnType<typeof kunExpressClock> {
+  const clock = kunExpressClock(row);
+  return clock === 'platform' && usStateTimeZone(US_TOWN_ZIP.exec(row.location.trim())?.[1]) !== null
+    && !writtenBeforeUsScan(row.clock, row.written) ? 'wall' : clock;
+}
+
 /**
  * Yuanpeng's US line copies USPS's scans the way Kun Express's does: after their place, with
  * USPS's explanation after an arrow, and more than once. Its own rows come to the second on the
  * platform's Beijing clock, USPS's to the minute on the facility's, so the rows are read as Kun
- * Express reads them, but for the posts' that the other lines copy to the second.
+ * Express reads them, but for SpeedX's and the posts' that the other lines copy to the second.
  */
 export const YUANPENG: HualeiTenant = {
   carrier: 'yuanpeng', provider: PROVIDER, origin: YUANPENG_ORIGIN, stage: yuanpengStage,
   notice: (_code, wording) => isYuanpengNotice(wording),
-  split: splitKunExpressRow, clock: (row, rows) => yuanpengPostClock(row, rows) ?? kunExpressClock(row), repeats: repeatsKunExpressRow,
+  split: splitKunExpressRow, clock: (row, rows) => yuanpengPostClock(row, rows) ?? yuanpengUsClock(row), repeats: repeatsKunExpressRow,
   handOff: (content) => HAND_OFF.exec(content)?.[1], unlabelledPartners: ['usps'],
 };
 

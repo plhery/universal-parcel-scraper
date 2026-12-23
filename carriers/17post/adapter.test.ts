@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter } from './adapter.js';
+import { parseKingtransRecord } from '../yinghui/kingtrans.js';
+import { adapter, TENANT } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'TEST0000000001';
@@ -40,6 +42,31 @@ describe('17Post', () => {
     ]);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ headers: { Cookie: 'JSESSIONID=SYNTHETIC0123456789ABCDEF' } });
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+  });
+
+  it('reads the export papers written at the destination as no movement, and lends their clock to no scan', () => {
+    const number = 'EQTGH9999999901';
+    const finished = (rows: [string, string, string][]) => finishAdapterAnswer('17post', parseKingtransRecord(
+      `<xdoc><xout><track billid="${number}" transbillid="${number}" countryEn="GHANA">${rows.map(([date, place, text]) =>
+        `<trackitem sdate="${date}" place="${place}" intro="${text}" />`).join('')}</track></xout></xdoc>`, number, TENANT));
+    const rows: [string, string, string][] = [
+      ['2026-10-12 13:40:00', '', 'Flight departed'],
+      ['2026-10-07 16:15:00', '', 'Waiting for flight arrangements'],
+      ['2026-10-03 11:25:00', 'Accra - GHANA', 'Shipment Finalised'],
+      ['2026-10-03 11:25:00', 'Accra - GHANA', 'Documentation Prepared'],
+      ['2026-10-03 09:00:00', 'ShenZhen Hub', 'Left Shenzhen Warehouse'],
+      ['2026-10-02 20:00:00', 'ShenZhen Hub', 'Received in Shenzhen Warehouse'],
+    ];
+    expect(finished(rows).events!.map(({ time, time_zone_basis, description, stage }) => [time, time_zone_basis, description, stage])).toEqual([
+      ['2026-10-12T13:40:00+08:00', 'neighbour', 'Flight departed', 'in_transit'],
+      ['2026-10-07T16:15:00+08:00', 'neighbour', 'Waiting for flight arrangements', 'in_transit'],
+      ['2026-10-03T11:25:00+00:00', 'place', 'Shipment Finalised', 'in_transit'],
+      ['2026-10-03T11:25:00+00:00', 'place', 'Documentation Prepared', 'in_transit'],
+      ['2026-10-03T09:00:00+08:00', 'place', 'Left Shenzhen Warehouse', 'in_transit'],
+      ['2026-10-02T20:00:00+08:00', 'place', 'Received in Shenzhen Warehouse', 'accepted'],
+    ]);
+    // As the newest scans, they leave the parcel in transit.
+    expect(finished(rows.slice(2))).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

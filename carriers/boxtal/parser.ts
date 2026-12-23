@@ -22,6 +22,8 @@ const WALL_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 const STATE = /^[A-Z]$/;
 // The collecting carrier's number beside its tracking link.
 const PARTNER_NUMBER = /^[A-Z0-9]{6,40}$/;
+// FedEx's kind of place where a site belongs: "FEDEX_FACILITY", "DELIVERY_LOCATION", "VEHICLE".
+const PLACE_KIND = /^(?:VEHICLE|[A-Z]+(?:_[A-Z]+)+)$/;
 const MAX_PACKAGES = 50;
 const MAX_LINES = 500;
 
@@ -69,8 +71,8 @@ function scan(line: Record<string, unknown>, index: number): Scan {
   if (!description) throw new SchemaError(PROVIDER, 'Boxtal returned an event without a text');
   const site = text(line, 'localization', 160);
   // Chronopost's scans name its services where a site belongs, "Web Services", or the sender.
-  const location = isChronopostService(site) || isChronopostSender(description, site) ? '' : site;
-  const staged = boxtalStage(state || null, description);
+  const location = isChronopostService(site) || isChronopostSender(description, site) || PLACE_KIND.test(site) ? '' : site;
+  const staged = boxtalStage(state || null, description, line.boxtalSubStatus);
   const event: CarrierEvent = {
     local_time: clock,
     description,

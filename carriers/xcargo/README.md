@@ -1,21 +1,16 @@
 # X-Cargo
 
 Guest tracking for X-Cargo's Fontylink group consignments in Colombia, through
-the Big Smart platform used by its official widget.
+the Big Smart platform its own tracking page asks.
 
 ## Retrieval and scope
 
-The adapter reads the shared visitor bearer from the public widget script at
-`x-cargo.co/wp-content/uploads/BigTracking/big-tracker.min.js`, then requests
-`GET api.bigsmart.mx/api/order-logs/{number}?populate=true&language=es` with the
-widget's origin. No account or recipient input is needed. Fresh configuration
-avoids copying an expiring credential into the adapter.
+The adapter sends the page's own request, `GET api.bigsmart.mx/api/web-tracking/{number}?language=es`,
+with the site's origin. No account, key or recipient input is needed.
 
-Both canonical tracking identities and every scan's order binding must agree.
-The record must belong to Fontylink, which X-Cargo names as part of its
-[holding group](https://x-cargo.co/about-us/). Other clients on the shared platform
-do not establish X-Cargo ownership, so recognition knows only a Fontylink record.
-An operating-carrier label is not converted into a guessed catalog handoff.
+Both canonical tracking identities must agree. The record must belong to Fontylink, which
+X-Cargo names as part of its [holding group](https://x-cargo.co/about-us/). Other clients on the
+shared platform do not establish X-Cargo ownership, so recognition knows only a Fontylink record.
 
 ## Numbers
 
@@ -27,7 +22,7 @@ Colombian lookups have found its references.
 
 Only the exact HTTP404 missing-record envelope establishes absence. An empty
 history, unsupported group, refusal or malformed reply remains a separate failure.
-One network-only retry restarts the two-request flow inside the caller's deadline.
+A read that fails to reach the platform is tried once more inside the caller's deadline.
 
 ## History and clocks
 
@@ -36,14 +31,14 @@ station's later receipt stays in transit. Assignment to a route stays in transit
 the operator's actual dispatch establishes out for delivery. A return to the
 delivery station is not a return to sender. All source rows are validated before
 deduplication and the output cap. Unmapped scans keep their carrier codes.
-A scan's `notes` follow its wording in brackets, and the order's `customer_municipality` and
-`customer_state` are the recipient's town. Proof, employees, contact details and GPS are omitted.
+The order's `customer_municipality` and `customer_state` are the recipient's town. Proof of
+delivery, contact details and GPS are omitted, and so are the scans' stations: the platform files
+one of the last-mile stations of Medellín under Bogotá.
 
-Scan clocks retain their stated GMT offsets, including offsets on Colombian
-records that differ from the catalog's Bogota zone. The country does not justify
-replacing an explicit source offset. Equal-time scans retain their source order.
-Driver estimates and map data are not parcel delivery promises, so no ETA is
-inferred from them.
+The reply states no offset. Its clocks are GMT-6, not Colombia's GMT-5: the platform's former
+reply gave the same digits for the public sample with `GMT-06:00` on every scan. The reply runs
+oldest first, so of the scans of one second the last is the newest. `estimated_delivery_date` is
+the day the order was created, so no estimate is read from it.
 
 ## Testing
 

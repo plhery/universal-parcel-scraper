@@ -9,7 +9,7 @@ import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { adapter, SagawaTracker } from './adapter.js';
 import { SAGAWA_APP_KEY, SAGAWA_APP_USER_AGENT, SAGAWA_WIDGET_API, sagawaUserAgent } from './app.js';
 import { normalizeSagawaNumber, parseSagawaWidget, sagawaRejection } from './parser.js';
-import { sagawaState, statusMap } from './status.js';
+import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '399999999980';
@@ -56,7 +56,24 @@ describe('Sagawa Express widget reply', () => {
     // provider_code is a declared result field, so normalization keeps it only as text.
     expect(() => normalizeCarrierResult({ ...result, provider_code: 51 })).toThrow(TypeError);
     expect(parseSagawaWidget(widget(info => { info.trackingNo = '3999-9999-9980'; }), NUMBER).status).toBe('delivered');
-    for (const entry of statuses.entries) expect(sagawaState(entry.code)?.stage).toBe(entry.stage);
+  });
+
+  it('reads a parcel on the way to the delivery office as in transit, still without a scan or a time', () => {
+    const result = parseSagawaWidget(widget(info => { info.state = '0011'; info.stateMassage = '【輸送中】 ただいま配達営業所へ輸送中です。'; }), NUMBER);
+    expect(normalizeCarrierResult(result)).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      provider_code: '0011', last_status_text: '【輸送中】 ただいま配達営業所へ輸送中です。',
+      last_update: null, expected_delivery: null, timezone: 'Asia/Tokyo', summary_only: true, events: [] });
+  });
+
+  it('reads another code by the word that opens its sentence', () => {
+    const read = (stateMassage: string) => parseSagawaWidget(widget(info => Object.assign(info, { state: '0099', stateMassage })), NUMBER);
+    expect(read('【集荷】 出荷人様よりお荷物をお預かりいたしました。')).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
+    expect(read('【配達中】 お届け先へ配達中です。')).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(read('【保管中】 配達営業所（サービスセンター等）にてお荷物をお預かりしております。').current_stage).toBe('in_transit');
+    // Sagawa's words the page keeps for a row of its history are left to the shared rules.
+    expect(read('【ご不在】')).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: expect.stringMatching(/^wording:/) });
+    // The word alone counts, not what the sentence mentions.
+    for (const message of ['【お知らせ】 お荷物は配達中です。', '輸送中のお荷物について担当店までご連絡ください。']) expect(read(message).current_stage, message).toBeUndefined();
   });
 
   it('refuses a reply about another waybill or without a usable state', () => {
@@ -75,11 +92,10 @@ describe('Sagawa Express widget reply', () => {
     ]) expect(() => parseSagawaWidget(payload, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('answers the app by the state code alone, and leaves the unexplained codes unknown', () => {
+  it('answers the app by the state code, or the word of its sentence, and leaves the unexplained codes unknown', () => {
     const answer = (providerCode: string | null, description: string) => statusMapAnswer({ carrier: 'sagawa', providerCode, description });
     for (const entry of statuses.entries) {
-      expect(answer(entry.code, entry.wording)).toEqual({ kind: 'mapped', stage: entry.stage });
-      expect(answer(null, entry.wording)).toEqual({ kind: 'unknown' });
+      for (const code of [entry.code ?? null, null]) expect(answer(code, entry.wording)).toEqual({ kind: 'mapped', stage: entry.stage });
     }
     for (const code of ['0052', '0055', '0061']) expect(answer(code, '【お知らせ】 状態を確認中です。')).toEqual({ kind: 'unknown' });
     expect(statusMap.gaps).toEqual([]);

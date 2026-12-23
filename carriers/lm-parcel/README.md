@@ -9,11 +9,13 @@ their issuer's detection and can propose a separate confirmation lookup. Ship24 
 Liumai Express, the pinyin of 六脉速运, so that name is an alias.
 
 The numeric scan values encode facility wall digits through the China clock. The parser reads
-those digits with each row's stated offset, then orders known instants. Missing offsets stay
-local and preserve source order. Facility processing and local-courier handoff are transit;
+those digits with each row's stated offset, then orders known instants. A row in China that
+states none is on China's clock, as rows with the same code that state it show. Other missing
+offsets stay local and preserve source order. Facility processing and local-courier handoff are transit;
 assigning a last-mile reference is an administrative notice. The clearance agent's receipt is
 customs, except after the clearance is complete, where the agent takes the parcel to hand it on and
-the scan keeps the stage before it. A scan's words keep what they say of
+the scan keeps the stage before it. The local courier's rows carry that courier's own words, so
+the shared wording rules read the ones the map doesn't know. A scan's words keep what they say of
 who took the parcel and where it was left ("Position: …"), without links or coordinates, and its
 place keeps its postcode. The staff member's name and the row's own postcode field are not read.
 There is no ETA in the observed reply.

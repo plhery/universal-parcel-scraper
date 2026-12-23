@@ -18,6 +18,9 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 - Rows keep their wall clocks with no instant, as the platform gives no zone. Rows are staged by the
   wordings `statuses.json` records, then by the shared wording rules; a row neither reads has no stage.
+- "Documentation Prepared" and "Shipment Finalised" are papers of the export shipment, written at the destination's
+  office while the parcel is still between Shenzhen and Hong Kong. They are read as registrations, so the rows without
+  a place around them take the clock of the scan before, not that office's. After a movement they keep the parcel in transit.
 - The weekly canary probes the tracker page.
 
 ## Limitations

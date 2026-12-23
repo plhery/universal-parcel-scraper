@@ -25,9 +25,12 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   copies: the place they lead with and USPS's explanation after an arrow are cut, a wording
   that ends with another's at one clock and place counts once, and rows to the
   minute keep USPS's wall clock while the forwarder's rows, to the second, are on Beijing time.
+- SpeedX's scans on the US line come to the second, at a town, its state's code and its ZIP code, on
+  the town's clock.
 - The lines to the United Kingdom and New Zealand copy Royal Mail's and NZ Post's rows to the
   second, on the post's own clock, which NZ Post's tracking of the same parcel confirms: they are
-  dated in London and Auckland, not Beijing.
+  dated in London and Auckland, not Beijing. NZ Post's note that the shipment's data was submitted
+  keeps the stage of the scan before it, as the parcel has not landed yet.
 - A row names the USPS number as `Last Mile Tracking Number …`; the result gives it with USPS as
   the delivery carrier, as USPS's own rule claims it. The row itself moves nothing and keeps the
   stage of the scan before it.

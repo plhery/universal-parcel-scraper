@@ -18376,6 +18376,7 @@
       "browserRecognitionRank": 125,
       "browserRecognitionPattern": "^\\d{8}$",
       "localClocks": true,
+      "dateOnlyScans": true,
       "browser": true
     },
     "canaryUrl": "https://www.azullogistica.com.br/",
@@ -75518,8 +75519,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "jersey-post",
-      "recognitionRank": 832,
-      "localClocks": true
+      "recognitionRank": 832
     },
     "canaryUrl": "https://www.jerseypost.com/tools/outbound-tracking/",
     "trackingUrlTemplate": "https://www.jerseypost.com/tools/outbound-tracking/?tq={trackingNumber}",

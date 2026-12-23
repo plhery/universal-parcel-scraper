@@ -146,6 +146,26 @@ describe('Pos Malaysia response parsing', () => {
     for (const event of result.events!) expect(statusMap.stage(event.provider_code!, event.description!.toLowerCase()), event.description).toBe(event.stage);
   });
 
+  it('gives a scan the sentence below its label where the label does not name the step', () => {
+    const abroad = { sender_data: { sender_country: 'MY' }, recipient_data: { receipient_country: 'BD' }, process_status: '' };
+    const rows: [label: string, summary: string, code: string, office: string, words: string][] = [
+      ['Transfer in progress', 'Your parcel has arrived at destination facility for Processing', 'TN030', '', 'Your parcel has arrived at destination facility for Processing'],
+      ['Transfer in progress', 'Your parcel is being transported to destination country', 'TN008', '', 'Your parcel is being transported to destination country'],
+      ['Sorting in progress', 'Your parcel arrived at our hub for sorting Test Hub Shah Alam', 'hip_inbound', 'Test Hub Shah Alam', 'Your parcel arrived at our hub for sorting'],
+      // The label says as much, or the map does not know the sentence.
+      ['Preparing to deliver', 'Your parcel is being prepared for delivery', 'delivery_assigned', '', 'Preparing to deliver'],
+      ['Transfer in progress', 'Your parcel is on a new kind of trip', 'TN099', '', 'Transfer in progress'],
+    ];
+    for (const [label, summary, code, office, words] of rows) {
+      const { description, ...scan } = parsePosMalaysiaTrackingResponse(payload([item({ ...abroad,
+        tracking_data: [detail(summary, label, '23 Feb 2026, 01:40:28 PM', code, office)] })]), TRACKING_NUMBER).events![0]!;
+      expect(description).toBe(words);
+      expect(statusMapAnswer({ carrier: 'pos-malaysia', providerCode: code, description: words })).toEqual({ kind: 'mapped', stage: scan.stage });
+      // The words are all that change, so the row stored under the label is found again by the rest.
+      expect(scan).toEqual({ local_time: '2026-02-23T13:40:28', location: office, stage: 'in_transit', provider_code: code });
+    }
+  });
+
   it('keeps scans of one instant in the carrier’s order', () => {
     const result = parsePosMalaysiaTrackingResponse(payload([item({
       process_status: 'IN TRANSIT',

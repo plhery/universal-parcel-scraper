@@ -97,6 +97,13 @@ describe('Boxtal HTTP adapter', () => {
       expect(substitute).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: `Replace Relais - ${detail}` });
       expect(substitute.events![0]).toMatchObject({ provider_code: state, stage: 'in_transit', stage_source: 'carrier_map' });
     }
+    // Under E, only the text stages a scan whose sub-status is OTHER; any other is an attempt.
+    const attempt = (boxtalSubStatus: string, message: string) => parseBoxtal(line((row) => {
+      Object.assign(row, { boxtalState: 'E', boxtalSubStatus, message, description: null });
+    }), REFERENCE).events![0]!;
+    expect(attempt('OTHER', 'Instruction de livraison reçue')).toMatchObject({ provider_code: 'E', stage: 'in_transit', stage_source: 'wording:language' });
+    expect(attempt('OTHER', 'Information transmise')).not.toHaveProperty('stage');
+    expect(attempt('FAILED_ATTEMPT', 'Information transmise')).toMatchObject({ stage: 'failed_attempt', stage_source: 'carrier_map' });
     // Any other scan under D stays an exception.
     const incident = parseBoxtal(line((row) => { row.boxtalState = 'D'; row.message = 'Colis endommagé'; row.description = null; }), REFERENCE);
     expect(incident).toMatchObject({ status: 'exception', current_stage: 'exception' });
@@ -116,6 +123,12 @@ describe('Boxtal HTTP adapter', () => {
       row.message = "Colis en cours de préparation chez l'expéditeur"; row.description = null; row.localization = 'EXAMPLE SHOP SARL';
     }), REFERENCE).events![0]!;
     expect(preparation).not.toHaveProperty('location');
+  });
+
+  it('takes FedEx\'s kind of place for no place', () => {
+    const located = (localization: string) => parseBoxtal(line((row) => { row.localization = localization; }), REFERENCE).events![0]!.location;
+    expect(['VEHICLE', 'FEDEX_FACILITY', 'DESTINATION_FEDEX_FACILITY'].map(located)).toEqual([undefined, undefined, undefined]);
+    expect(['EXAMPLEVILLE', 'EXAMPLEVILLE NORD - CHRONOPOST'].map(located)).toEqual(['EXAMPLEVILLE', 'EXAMPLEVILLE NORD - CHRONOPOST']);
   });
 
   it('hands off only one parcel whose carrier link names its number', () => {
@@ -297,5 +310,8 @@ describe('Boxtal status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'C', description: 'Prise en charge par agence' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'D', description: 'Replace Relais / Forçage du relais de substitution' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'D', description: 'Colis endommagé' })).toEqual({ kind: 'mapped', stage: 'exception' });
+    // Under letter E the sub-status can decide, which the map is not told: a text the rules don't read is unknown to it.
+    expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'E', description: "Echec de livraison suite à l'absence du destinataire." })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'E', description: 'Information transmise' })).toEqual({ kind: 'unknown' });
   });
 });

@@ -11,9 +11,9 @@ describe('Jersey Post live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'jersey-post', source: 'jersey-post' });
     expect(answer.attempts[0]).toMatchObject({ source: 'jersey-post', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan keeps the reply's wall clock, without an offset.
-    expect(answer.result.events.every((event) => event.description && !event.time
-      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
+    // Every scan is the instant the reply's UTC clock names.
+    expect(answer.result.events.every((event) => event.description
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(String(event.time)))).toBe(true);
   }, 30_000);
 
   it.skipIf(!process.env.JERSEY_POST_TRACKING_NUMBER)('recognizes the requested item', async () => {

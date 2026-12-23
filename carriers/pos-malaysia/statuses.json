@@ -26,7 +26,7 @@
     {"wording": "Your parcel arrived at our hub for sorting", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The summary goes on with the hub, which the scan names as its office."},
     {"wording": "Your parcel has arrived at our facility for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivering branch taking the parcel in, before its round; the summary goes on with the branch."},
     {"wording": "Processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The label of that arrival."},
-    {"wording": "Transfer in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The label of a parcel on its way to the next facility."},
+    {"wording": "Transfer in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The label of a parcel on its way to the next facility or the destination country, and of one that arrived there; the adapter keeps the summary instead."},
     {"wording": "Your parcel is being prepared for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Given to a courier at the delivering branch, minutes before the round starts."},
     {"wording": "Preparing to deliver", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The label of that scan."},
     {"wording": "Your parcel is with our courier and is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22"},

@@ -83,8 +83,9 @@ describe('Aramex Australia tracking adapter', () => {
 
   it('gives the page’s delivery estimate only while the parcel moves, and keeps a label notice after pickup from setting it back', () => {
     const transit = parseAramexAu(fixture('in-transit'), TRANSIT);
-    expect(transit).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Consignment Information Submitted',
-      last_update_local: '2026-03-10T19:30:00', expected_delivery: null, service_name: 'Priority Delivery' });
+    expect(transit).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Parcel In Transit',
+      last_update_local: '2026-03-10T18:55:30', expected_delivery: null, service_name: 'Priority Delivery' });
+    expect(transit.events![0]).toMatchObject({ description: 'Consignment Information Submitted', stage: 'registered' });
     // The newest scan is the label notice, so the page shows no estimate; without it, it does.
     const moving = edited('in-transit', (result) => { result.Scans.pop(); });
     expect(parseAramexAu(moving, TRANSIT)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Parcel In Transit',
@@ -102,6 +103,17 @@ describe('Aramex Australia tracking adapter', () => {
     expect(parseAramexAu(today, TRANSIT).expected_delivery).toBe('2026-03-13');
     const undated = edited('in-transit', (result) => { result.Scans.pop(); result.PickupFranchiseCurrentDate = null; });
     expect(parseAramexAu(undated, TRANSIT).expected_delivery).toBe('2026-03-13');
+  });
+
+  it('keeps the delivery as the latest news when its label is written again weeks later', () => {
+    const relabelled = edited('delivered', (result) => {
+      const label = result.Scans.find((scan: Reply) => scan.Status === 'PP8');
+      result.Scans.push({ ...label, RealDateTime: '2026-04-20 12:08:48', Status: 'PP2', Description: 'Tracking number allocated' },
+        { ...label, RealDateTime: '2026-04-20 12:08:49', Status: 'PP7' });
+    });
+    const result = parseAramexAu(relabelled, DELIVERED);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-03-05T13:09:14' });
+    expect(result.events!.slice(0, 3).map((event) => event.stage)).toEqual(['registered', 'registered', 'delivered']);
   });
 
   it('names the collection point while the parcel waits there, and keeps the reason of a missed delivery', () => {

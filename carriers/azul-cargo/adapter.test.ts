@@ -32,13 +32,19 @@ function heading(name: string): string {
   return `<div class="cardDetalhado titulo sucesso"><div class="dataStatus"></div><div class="descricaoStatus"><p class="tituloDescricao">${name}</p></div></div>`;
 }
 
-function card(options: { id?: string; status?: string; due?: string; scans?: Scan[] } = {}): string {
+/** The progress rail: a day under each phase the parcel reached. */
+function rail(phases: [name: string, day: string][]): string {
+  return `<div class="body"><div class="dadosStatus">${phases.map(([name, day]) => `<div class="cardStatus ${day ? 'sucesso' : ''}">
+    <div class="imagemStatus"></div>${day ? `<p class="dataStatus">${day}</p>` : ''}<p class="descricaoStatus">${name}</p><div class="circuloStatus"></div></div>`).join('')}</div></div>`;
+}
+
+function card(options: { id?: string; status?: string; due?: string; scans?: Scan[]; phases?: [string, string][] } = {}): string {
   const scans = options.scans ?? DELIVERED;
   const status = options.status ?? 'Entrega Realizada';
   // The reversed list repeats the scans without their terminals, oldest first; it is not read.
   return `<div class="cardRastreio bg-light status-6" id="${options.id ?? NUMBER}"><div class="resumido">
     <div class="header d-none d-md-flex"><p class="previsaoEntrega">Entrega até: <span>${options.due ?? '19/11/2026'}</span></p>
-    <p class="tipoEntrega"><span>ECOMM</span> - Envio Doméstico</p></div>
+    <p class="tipoEntrega"><span>ECOMM</span> - Envio Doméstico</p></div>${rail(options.phases ?? [])}
     <div class="detalhado" style="display: none;"><div class="dadosDetalhados detalhadoNormal">${heading(status)}${scans.map(scan).join('')}${heading('Preparação')}</div>
     <div class="dadosDetalhados detalhadoInvertido">${heading('Preparação')}${[...scans].reverse().map(row => scan({ clock: row.clock, title: row.title.split(',')[0]! })).join('')}</div></div>
     <div class="rodape"><div class="infosRodape exibir">
@@ -151,6 +157,37 @@ describe('Azul Cargo Express tracking page', () => {
     expect(parseAzulCargo(page(card({ status: 'Saiu para Entrega', scans: scans.slice(2) })), NUMBER, NOW))
       .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Saiu para Entrega' });
     expect(statusMapAnswer({ carrier: 'azul-cargo', description: 'Tentativa de Entrega 10' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+  });
+
+  it('dates the delivery round by the day the rail puts under it, which no scan gives', () => {
+    const round = (scans: Scan[], status: string, days: [string, string]) => parseAzulCargo(page(card({ status, scans, phases: [['Preparação', '13/11/2026'],
+      ['Trânsito', '13/11/2026'], ['Em Separação no Destino', '14/11/2026'], ['Saiu para Entrega', days[0]], ['Entrega Realizada', days[1]]] })), NUMBER, NOW);
+    const step = { local_time: '2026-11-14', description: 'Saiu para Entrega', stage: 'out_for_delivery', stage_source: 'carrier_map' };
+    // Above the day's other scans while the parcel is out.
+    const out = round(DELIVERED.slice(1), 'Saiu para Entrega', ['14/11/2026', '']);
+    expect(out).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Saiu para Entrega', last_update_local: '2026-11-14' });
+    expect(out.events).toHaveLength(DELIVERED.length);
+    expect(out.events?.[0]).toEqual(step);
+    // Below the day's delivery, or its missed one, afterwards.
+    const delivered = round(DELIVERED, 'Entrega Realizada', ['14/11/2026', '14/11/2026']);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-11-14T17:13:00' });
+    expect(delivered.events?.slice(0, 3).map(event => event.description)).toEqual(['Encomenda entregue no destino', 'Saiu para Entrega', 'Base de Destino']);
+    const missed = round([{ clock: '15 de novembro - 10:20', title: 'Tentativa de Entrega 2' }, { clock: '14 de novembro - 16:05', title: 'Tentativa de Entrega 1' },
+      ...DELIVERED.slice(1)], 'Saiu para Entrega', ['14/11/2026', '']);
+    expect(missed.current_stage).toBe('failed_attempt');
+    expect(missed.events?.slice(0, 4).map(event => event.description)).toEqual(['Tentativa de Entrega 2', 'Tentativa de Entrega 1', 'Saiu para Entrega', 'Base de Destino']);
+    // The day written like the scans' own, without a year.
+    expect(round(DELIVERED.slice(1), 'Saiu para Entrega', ['14 de novembro', '']).events?.[0]).toEqual(step);
+    // A phase without a day, or past the parcel's own, gives no row.
+    for (const [status, day] of [['Saiu para Entrega', ''], ['Saiu para Entrega', '31/02/2026'], ['Trânsito', '14/11/2026']] as const) {
+      expect(round(DELIVERED.slice(1), status, [day, '']).events, `${status} ${day}`).toHaveLength(DELIVERED.length - 1);
+    }
+  });
+
+  it('dates the wait for collection the same way', () => {
+    const result = parseAzulCargo(page(card({ status: 'Disponível para Retirada', scans: DELIVERED.slice(1),
+      phases: [['Trânsito', '13/11/2026'], ['Disponível para Retirada', '14/11/2026'], ['Entrega Realizada', '']] })), NUMBER, NOW);
+    expect(result.events?.[0]).toEqual({ local_time: '2026-11-14', description: 'Disponível para Retirada', stage: 'ready_for_pickup', stage_source: 'carrier_map' });
   });
 
   it('dates December scans read in January in the year before', () => {

@@ -78,12 +78,16 @@ interface Scan {
   readonly order: string;
 }
 
+// A remark SPS's machines wrote: the name of a data file, or fields joined by tildes under tags such as "[H10]",
+// which can hold the recipient's address, phone and email.
+const MACHINE_REMARK = /~|@tif-|\[[A-Z]\d{1,3}\]/i;
+
 const TAKER = /^received by\s*:?\s*(.+)$/i;
 
 /**
  * One row of `statuses`. Its remark follows the wording in brackets on a scan
- * that moves the parcel; a payment or notice step's remark, the references and
- * the handheld's coordinates are not read.
+ * that moves the parcel; a machine's remark, a payment or notice step's, the
+ * references and the handheld's coordinates are not read.
  */
 function scanOf(row: unknown): Scan {
   if (!isRecord(row)) invalid();
@@ -102,7 +106,7 @@ function scanOf(row: unknown): Scan {
   const stage = spsStage(code);
   const local = `${day[1]}-${day[2]}-${day[3]}T${clock[1]}:${clock[2]}:${clock[3] ?? '00'}`;
   const remark = stage ? text(row, 'remark', 200) : '';
-  const note = /\p{L}{2}/u.test(remark) && remark !== description ? remark : '';
+  const note = /\p{L}{2}/u.test(remark) && remark !== description && !MACHINE_REMARK.test(remark) ? remark : '';
   const taker = stage === 'delivered' ? clean(TAKER.exec(note)?.[1] ?? '', 120) : '';
   return {
     event: { description: note ? `${description} (${note})` : description, local_time: local, ...(location ? { location } : {}), provider_code: String(code),

@@ -13,11 +13,16 @@ export const PROVIDER = 'Azul Cargo Express';
 export const AZUL_CARGO_MAX_BYTES = 3_000_000;
 export const AZUL_CARGO_ZONE = 'America/Sao_Paulo';
 const MAX_ROWS = 200;
+const NO_SCAN: ReadonlySet<Stage> = new Set(['out_for_delivery', 'ready_for_pickup']);
+// On the day of a round, these scans follow it.
+const AFTER_ROUND: ReadonlySet<string | undefined> = new Set(['failed_attempt', 'delivered', 'returned']);
 // A leap day needs up to four years back.
 const YEARS_BACK = 4;
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 // "14 de novembro - 17:13": a day, a month and a clock, without a year.
 const CLOCK = /^(\d{1,2}) de ([a-zç]+) - (\d{1,2}):(\d{2})$/i;
+// The progress rail dates a phase by its day, "14/11/2026"; one written like the scans' clocks, without a year, reads too.
+const RAIL_DAY = /^(\d{1,2})(?:\/| de )(\d{1,2}|[a-zç]+)(?:(?:\/| de )(\d{4}))?$/i;
 // Every scan counts the volumes it moved, "Volume(s): 1/1".
 const VOLUMES = /^Volume\(s\):\s*\d+\s*\/\s*\d+$/i;
 const BLOCKED = /<title>\s*(?:Access Denied|Request Rejected|403 Forbidden)\s*<\/title>|errors\.edgesuite\.net/i;
@@ -38,24 +43,55 @@ export function azulCargoTrackingUrl(raw: string): string {
   return `https://www.azullogistica.com.br/Rastreio/Rastrear?${new URLSearchParams({ awb: normalizeAzulCargoNumber(raw) })}`;
 }
 
-/** The year is the latest that puts the clock no later than the day after the read in Brasília. */
+/** A date without a year, in the latest that puts it no later than the day after the read in Brasília. */
+function latestDate(date: { month: number; day: number; hour?: number; minute?: number }, now: number): DateTime | null {
+  const latest = DateTime.fromMillis(now, { zone: AZUL_CARGO_ZONE }).plus({ days: 1 });
+  for (let year = latest.year; year >= latest.year - YEARS_BACK; year -= 1) {
+    const wall = firstOccurrence(DateTime.fromObject({ year, ...date }, { zone: AZUL_CARGO_ZONE }));
+    if (wall.isValid && wall.toMillis() <= latest.toMillis()) return wall;
+  }
+  return null;
+}
+
 function wallClock(text: string, now: number): string {
   const match = CLOCK.exec(text);
   const month = match ? MONTHS.indexOf(match[2]!.toLowerCase()) + 1 : 0;
   if (!match || !month) throw new SchemaError(PROVIDER, 'Azul Cargo Express returned a scan clock it cannot read');
   const [day, hour, minute] = [match[1], match[3], match[4]].map(Number) as [number, number, number];
   if (hour > 23) throw new SchemaError(PROVIDER, 'Azul Cargo Express returned an invalid scan clock');
-  const latest = DateTime.fromMillis(now, { zone: AZUL_CARGO_ZONE }).plus({ days: 1 });
-  for (let year = latest.year; year >= latest.year - YEARS_BACK; year -= 1) {
-    const wall = firstOccurrence(DateTime.fromObject({ year, month, day, hour, minute }, { zone: AZUL_CARGO_ZONE }));
-    if (wall.isValid && wall.toMillis() <= latest.toMillis()) return wall.toFormat("yyyy-MM-dd'T'HH:mm:ss");
-  }
-  throw new SchemaError(PROVIDER, 'Azul Cargo Express returned an invalid scan clock');
+  const wall = latestDate({ month, day, hour, minute }, now);
+  if (!wall) throw new SchemaError(PROVIDER, 'Azul Cargo Express returned an invalid scan clock');
+  return wall.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+}
+
+function railDay(text: string, now: number): string | null {
+  const match = RAIL_DAY.exec(text);
+  const month = match ? MONTHS.indexOf(match[2]!.toLowerCase()) + 1 || Number(match[2]) : 0;
+  if (!match || !month) return null;
+  const day = Number(match[1]);
+  const date = match[3] ? DateTime.fromObject({ year: Number(match[3]), month, day }, { zone: 'UTC' }) : latestDate({ month, day }, now);
+  return date?.isValid ? date.toFormat('yyyy-MM-dd') : null;
 }
 
 function field(card: Cheerio<AnyNode>, $: CheerioAPI, label: string): string {
   const row = card.find('.rodape .grupo').filter((_index, element) => clean($(element).children('.labelDados').text()) === label);
   return row.length ? clean(row.first().children('.dados').text(), 120) : '';
+}
+
+/**
+ * The delivery round and the wait for collection, which no scan gives: the rail dates each phase up to the
+ * parcel's own by its day alone. A phase left undated gives no row.
+ */
+function railSteps(card: Cheerio<AnyNode>, $: CheerioAPI, phase: string, now: number): CarrierEvent[] {
+  const steps: CarrierEvent[] = [];
+  card.find('.dadosStatus').first().children('.cardStatus').each((_index, element) => {
+    const description = clean($(element).children('.descricaoStatus').text(), 120);
+    const day = railDay(clean($(element).children('.dataStatus').text(), 40), now);
+    const step = description && day ? azulCargoStage(description) : null;
+    if (step && NO_SCAN.has(step.stage)) steps.push({ local_time: day!, description, stage: step.stage, stage_source: step.source });
+    return description !== phase;
+  });
+  return steps;
 }
 
 /** The share link's server-rendered page: one card per requested AWB, its full history kept hidden. */
@@ -106,8 +142,14 @@ export function parseAzulCargo(html: string, raw: string, now = Date.now()): Car
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // The page lists the newest first; equal clocks keep that order.
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
-  const newest = events[0]!;
   const phase = field(card, $, 'Último Status');
+  for (const step of railSteps(card, $, phase, now)) {
+    if (events.some(event => event.stage === step.stage)) continue;
+    const older = events.findIndex(({ local_time: clock, stage }) => clock!.slice(0, 10) < step.local_time!
+      || clock!.startsWith(step.local_time!) && !AFTER_ROUND.has(stage));
+    events.splice(older < 0 ? events.length : older, 0, step);
+  }
+  const newest = events[0]!;
   // The rail has no phase for a missed delivery: its "Saiu para Entrega" keeps the first round's day and
   // covers every attempt after it, so the newest attempt is the parcel's latest state.
   const attempted = newest.stage === 'failed_attempt' && (phase ? azulCargoStage(phase) : null)?.stage === 'out_for_delivery';

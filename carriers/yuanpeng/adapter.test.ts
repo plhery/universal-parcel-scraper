@@ -69,13 +69,13 @@ describe('Yuanpeng tracking adapter', () => {
     for (const value of ['->', 'Your item', 'SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
   });
 
-  it('reads the rows it copies from Royal Mail and NZ Post on their own clocks', () => {
-    const read = (country: string, rows: [string, string, string][]) => {
+  it('reads the rows it copies from Royal Mail, NZ Post and SpeedX on their own clocks', () => {
+    const read = (country: string, rows: [date: string, place: string, content: string, written?: string][]) => {
       const reply = fixture('track');
       const record = reply[0].data[0];
       const model = record.trackDetails.at(-1);
       record.consigneeCountry = country;
-      record.trackDetails = rows.map(([date, place, content]) => ({ ...model, track_kind: '', track_date: date, track_createdate: date,
+      record.trackDetails = rows.map(([date, place, content, written = date]) => ({ ...model, track_kind: '', track_date: date, track_createdate: written,
         track_location: place, track_content: place ? `${place}, ${content}` : content }));
       return parseYuanpengTrack(reply, NUMBER, READ_AT)!.events!.map(({ time, time_zone, location, description, stage }) =>
         [time, time_zone, location, description, stage]);
@@ -94,14 +94,31 @@ describe('Yuanpeng tracking adapter', () => {
       ['2026-11-12T20:45:31+08:00', undefined, undefined, 'Last Mile Tracking Number QP000000005GB', undefined],
     ]);
     expect(read('NZ', [
+      ['2026-11-20 15:20:29', 'Sampleton 2104', 'Delivered, Your parcel has been delivered by your local courier driver based at Sampleton Depot.'],
+      ['2026-11-20 10:24:45', 'Sampleton 2104', 'With courier for delivery, Your item is with our courier for delivery. It should be with you today'],
       ['2026-11-20 02:27:12', 'Sampleton 2104', 'Processed at depot, Your parcel has been processed'],
       ['2026-11-19 21:50:03', 'Auckland', 'Cleared for import, Your item has been cleared for import into its destination country'],
+      ['2026-11-19 11:39:52', '', 'Shipment data submitted, The shipment is undergoing pre-arrival clearance processing'],
       ['2026-11-19 04:45:10', '', 'Tracking number allocated to parcel, The sender has allocated a tracking number to your parcel.'],
     ]).map(([time, zone, , , stage]) => [time, zone, stage])).toEqual([
+      ['2026-11-20T15:20:29+13:00', 'Pacific/Auckland', 'delivered'],
+      ['2026-11-20T10:24:45+13:00', 'Pacific/Auckland', 'out_for_delivery'],
       ['2026-11-20T02:27:12+13:00', 'Pacific/Auckland', 'in_transit'],
       ['2026-11-19T21:50:03+13:00', 'Pacific/Auckland', 'in_transit'],
+      ['2026-11-19T11:39:52+13:00', 'Pacific/Auckland', 'registered'],
       ['2026-11-19T04:45:10+13:00', 'Pacific/Auckland', 'registered'],
     ]);
+    // SpeedX's scans are on the clock of their town, unless the platform wrote one down too soon after its digits for that.
+    const speedx = (written: string) => {
+      const reply = fixture('track');
+      const record = reply[0].data[0];
+      record.trackDetails = [{ ...record.trackDetails.at(-1), track_kind: '', track_date: '2026-11-18 09:10:11', track_createdate: written,
+        track_location: 'Example Town, IL, 00000', track_content: 'Example Town, IL, 00000, Out for delivery' }];
+      const [event] = parseYuanpengTrack(reply, NUMBER, READ_AT)!.events!;
+      return [event!.time ?? null, event!.local_time ?? null, event!.location, event!.stage];
+    };
+    expect(speedx('2026-11-19 00:30:00')).toEqual([null, '2026-11-18T09:10:11', 'Example Town, IL, 00000', 'out_for_delivery']);
+    expect(speedx('2026-11-18 09:30:00')).toEqual(['2026-11-18T09:10:11+08:00', null, 'Example Town, IL, 00000', 'out_for_delivery']);
   });
 
   it('finds the parcel by the shipper’s reference and names its own number', () => {

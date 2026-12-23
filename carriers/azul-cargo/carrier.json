@@ -22,6 +22,7 @@
       "trawl"
     ],
     "localClocks": true,
+    "dateOnlyScans": true,
     "browser": true,
     "browserRecognition": {
       "rank": 125,
@@ -57,13 +58,13 @@
       "eta",
       "signatory",
       "weight",
-      "service_name"
+      "service_name",
+      "progress_rail"
     ],
     "discarded": [
       "parcel_count",
       "origin",
-      "destination",
-      "progress_rail"
+      "destination"
     ],
     "unavailable": [
       "offset_timestamps",

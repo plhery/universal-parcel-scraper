@@ -35,36 +35,35 @@ function text(row: Record<string, unknown>, key: string, maxLength: number): str
 }
 
 /**
- * A scan's clock: `eventDate` and `eventTime` to the second, with no zone. The
- * reply names none for Jersey's scans or the ones relayed from abroad, so the
- * clock stays local.
+ * A scan's clock: `eventDate` and `eventTime` to the second. The reply names no
+ * zone, but Jersey's scans and the ones relayed from abroad are all in UTC. The
+ * offset is written `+00:00`, as Jersey's own winter clock has it.
  */
 function scanClock(row: Record<string, unknown>): string {
   const date = text(row, 'eventDate', 16);
   const time = text(row, 'eventTime', 16);
   const local = `${date}T${time}`;
-  // Parsing in UTC checks the calendar digits only; the wall clock keeps no offset.
   const parsed = DateTime.fromISO(local, { zone: 'UTC' });
   // Luxon rolls 24:00 over to the next day; only a clock that reads back unchanged is kept.
   if (!DATE.test(date) || !CLOCK.test(time) || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) {
     throw new SchemaError(PROVIDER, 'Jersey Post returned an invalid scan time');
   }
-  return local;
+  return `${local}+00:00`;
 }
 
 function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
   const description = text(row, 'eventDesc', 300);
   if (!description) throw new SchemaError(PROVIDER, 'Jersey Post returned a scan without wording');
-  const local = scanClock(row);
+  const time = scanClock(row);
   const location = text(row, 'eventLocation', 120);
   const staged = jerseyPostStage(description);
   const event: CarrierEvent = {
-    local_time: local,
+    time,
     ...(location ? { location } : {}),
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, description, location]), event };
+  return { key: JSON.stringify([time, description, location]), event };
 }
 
 /** The shipment's scans, newest first, as the page lists them. */
@@ -83,7 +82,7 @@ function history(item: Record<string, unknown>): CarrierResult {
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first; an oldest-first reply is turned round.
-  const newestFirst = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
+  const newestFirst = (events[0]!.time as string) < (events.at(-1)!.time as string) ? events.reverse() : events;
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
@@ -93,8 +92,7 @@ function history(item: Record<string, unknown>): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
-    last_update: null,
-    last_update_local: newest.local_time,
+    last_update: newest.time!,
     ...(signedBy ? { signed_by: signedBy } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

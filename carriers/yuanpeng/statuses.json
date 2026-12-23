@@ -8,6 +8,8 @@
     {"wording": "Accepted at", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Royal Mail taking the parcel at one of its offices on the line to Britain, after Yuanpeng's own receipt in China."},
     {"wording": "Accepted", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same row as results show it, its office beside it."},
     {"wording": "Shipment Data Processed", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Royal Mail's record of the parcel's data on the line to Britain, seconds after its first acceptance; it writes it again after the round and the delivery. It moves nothing, so the parcel keeps the stage of the scan before it."},
-    {"wording": "Processing at Origin Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's first facility: the origin of its own leg."}
+    {"wording": "Processing at Origin Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The last mile's first facility: the origin of its own leg."},
+    {"wording": "With courier for delivery, Your item is with our courier for delivery. It should be with you today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "NZ Post's round on the line to New Zealand, as NZ Post's own map reads its title.", "template": "out_for_delivery_today"},
+    {"wording": "Shipment data submitted, The shipment is undergoing pre-arrival clearance processing", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "NZ Post's record of the shipment's data, hours before the parcel lands: not customs holding it. It moves nothing, so the parcel keeps the stage of the scan before it."}
   ]
 }

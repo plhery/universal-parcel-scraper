@@ -12,7 +12,7 @@ import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isPosMalaysiaStatusOffice } from './identity.js';
-import { classifyPosMalaysiaStatus } from './status.js';
+import { classifyPosMalaysiaStatus, posMalaysiaWording } from './status.js';
 
 // Protocol provenance:
 // - The consumer request builder is shipped by https://tracking.pos.com.my:
@@ -24,7 +24,7 @@ import { classifyPosMalaysiaStatus } from './status.js';
 // - Event vocabulary from the vendor's own shipped demo parcel (delivered):
 //   six process_summary values with fixed English wordings, mapped in
 //   status.ts with those of live replies, where the sentence is the summary
-//   and the short label the process. Only process_status "DELIVERED" is a closed overall value;
+//   and the short label the process. The page shows both. Only process_status "DELIVERED" is a closed overall value;
 //   anything else derives from the latest event.
 const TRACKING_ENDPOINT = 'https://ttu-svc.pos.com.my/api/trackandtrace/v1/request';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -101,7 +101,8 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     if (rawEvent.type === 'Error') throw new IndeterminateError('Pos Malaysia', 'Pos Malaysia returned a tracking error');
     if (rawEvent.type !== 'Valid') throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned an unknown scan type');
     const summary = clean(rawEvent.process_summary, 200);
-    const wording = clean(rawEvent.process, 500) || summary;
+    const office = clean(rawEvent.office, 160);
+    const wording = posMalaysiaWording(summary, clean(rawEvent.process, 500), office);
     if (!wording) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned a scan with no status');
     // Why a delivery failed, beside the scan's own words.
     const reason = clean(rawEvent.reason, 200).replace(/[()]/g, '');
@@ -111,7 +112,6 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     const time = domestic ? parsedTime(clock) : null;
     const local = time || !clock ? null : wallClock(clock);
     const eventType = clean(rawEvent.event_type, 32);
-    const office = clean(rawEvent.office, 160);
     const location = isPosMalaysiaStatusOffice(office) ? '' : office;
     const identity = JSON.stringify([time?.iso ?? clock, summary, description, eventType, location]);
     if (seen.has(identity)) return;

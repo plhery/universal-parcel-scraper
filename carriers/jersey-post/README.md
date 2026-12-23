@@ -25,9 +25,9 @@ post abroad.
 
 - Jersey Post's own scans have no place and a clock to the second. Relayed scans name the country
   they happened in, which is kept as their place.
-- The reply names no zone. Against another feed for the same item, Jersey's clocks and the
-  relayed ones alike matched UTC rather than the scanning office's wall clock, so neither Jersey's
-  zone nor the scanning country's applies. Every clock stays in `local_time`.
+- The reply names no zone. Against other feeds for the same item, Jersey's clocks and the relayed
+  ones alike are in UTC rather than on the scanning office's wall clock, as the UPU's local time of
+  a delivery abroad shows, so every scan is given as an instant in UTC.
 - The status codes are `1` on every scan and on the summary, delivered or not, so only the wording
   stages a scan. A failed delivery can carry its reason after a dash; the wording before it gives
   the stage. "Item received at inbound office of exchange" is the destination's office of
@@ -39,7 +39,7 @@ post abroad.
 
 ## Limitations
 
-- No delivery estimate, service, weight or scan instant.
+- No delivery estimate, service or weight.
 - The adapter does not answer the tracker's question whether an item was posted in Jersey.
 
 ## Numbers

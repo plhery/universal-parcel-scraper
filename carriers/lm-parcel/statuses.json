@@ -9,6 +9,15 @@
       "confirmedBy": "portal"
     },
     {
+      "code": "1300",
+      "wording": "Parcel has been delivered.(Other secured locations)",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The US last mile's second wording of its delivery, with where the parcel was left in brackets."
+    },
+    {
       "code": "1215",
       "wording": "Out for Delivery",
       "stage": "out_for_delivery",
@@ -75,6 +84,49 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
       "note": "The US last mile's second wording of its round."
+    },
+    {
+      "code": "1215",
+      "wording": "Out for Delivery, Expected Delivery Between 10:45am and 2:45pm",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "USPS's round with the delivery window it expects; read with any hours."
+    },
+    {
+      "code": "1215",
+      "wording": "Accepted at USPS Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "USPS taking the parcel in after the hand-over to the local courier: a movement, not the parcel's first acceptance."
+    },
+    {
+      "code": "1215",
+      "wording": "Arrived at USPS Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1215",
+      "wording": "Departed USPS Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1215",
+      "wording": "Arrived at Hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "USPS's delivering hub, before the round."
     },
     {
       "code": "1150",

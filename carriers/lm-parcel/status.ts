@@ -17,14 +17,20 @@ export function lmParcelStage(code: string | null, wording: string): Stage | und
     // The US last mile's own scans, in two wordings: with a closing period, its facilities name the kind of
     // facility or its code ("Parcel received by Local Facility.").
     const scan = text.replace(DETAIL, '').replace(/\.$/, '');
-    if (scan === 'out for delivery' || scan === 'parcel is out for delivery') return 'out_for_delivery';
+    // USPS adds its delivery window: "Out for Delivery, Expected Delivery Between 9:00am and 1:00pm".
+    if (/^(?:parcel is )?out for delivery(?:, expected delivery (?:by|between) .+)?$/.test(scan)) return 'out_for_delivery';
     if (scan === 'processing at designated facility' || scan === 'processing at origin facility'
       || scan === 'in transit to destination facility' || scan === 'in transit to next facility'
-      || /^parcel (?:received by|departed from) \S.*$/.test(scan)) return 'in_transit';
+      || /^parcel (?:received by|departed from) \S.*$/.test(scan)
+      // USPS accepting the parcel follows the hand-over, so it is a movement too.
+      || scan === 'arrived at hub' || /^(?:accepted at|arrived at|departed) usps (?:.+ )?facility$/.test(scan)) return 'in_transit';
   }
-  if (code === '1300' && /^delivered(?:[., ]|$)/.test(text)) return 'delivered';
+  if (code === '1300' && /^(?:parcel has been )?delivered(?:[., ]|$)/.test(text)) return 'delivered';
   return undefined;
 }
+
+/** The last mile's codes, whose wording is the delivering carrier's own: what the map doesn't know is left to the shared rules. */
+export const isLastMileCode = (code: string): boolean => code === '1215' || code === '1300';
 
 /**
  * The clearance agent can record the parcel after customs has let it go: the agent taking it to hand it on, not a new

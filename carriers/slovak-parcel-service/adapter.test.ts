@@ -89,6 +89,19 @@ describe('Slovak Parcel Service HTTP adapter', () => {
     expect(parseSpsShipment(plain, DELIVERED)).toMatchObject({ receiver_name: 'Jana Example', receiver_address: '99999' });
   });
 
+  it('leaves out a remark SPS’s machines wrote, whose fields can hold the recipient’s details', () => {
+    const remarked = (remark: string) => {
+      const reply = fixture('delivered') as { statuses: Record<string, unknown>[] };
+      reply.statuses.find((row) => Number(row.statusCodeX) === 30)!.remark = remark;
+      return parseSpsShipment(reply, DELIVERED).events!.find((event) => event.provider_code === '30')!.description;
+    };
+    const words = remarked('');
+    for (const remark of ['@tif-example.csv~[H10](Jana Example, Example Street 1, jana@example.invalid)', '~1.25 [D0]~[H4](Example)', '([V7]: cif-example) Jana Example']) {
+      expect(remarked(remark), remark).toBe(words);
+    }
+    expect(remarked('Example driver remark')).toBe(`${words} (Example driver remark)`);
+  });
+
   it('reads a refused parcel’s depots and its return, which a later delivery to the sender keeps', () => {
     const result = parseSpsShipment(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Návrat odosielateľovi',

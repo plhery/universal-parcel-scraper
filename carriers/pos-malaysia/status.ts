@@ -49,10 +49,23 @@ const SUMMARY_STATUS: Record<string, ClassifiedStatus> = {
   'We have delivered your parcel. Thank you!': { status: 'delivered', stage: 'delivered' },
 };
 
+// Labels that do not name the step: "Transfer in progress" is a parcel on its way to the destination country and one that arrived there.
+const SHARED_LABELS: ReadonlySet<string> = new Set(['Transfer in progress', 'Sorting in progress', 'Processing']);
+
+/** A domestic summary ends with the scan's office. */
+function withoutOffice(summary: string, office: string): string {
+  return office && summary.endsWith(` ${office}`) ? summary.slice(0, -office.length - 1).trimEnd() : summary;
+}
+
+/** A scan's words: its label, which heads it on the page, or the known summary shown below a label that does not name the step. */
+export function posMalaysiaWording(summary: string, label: string, office: string): string {
+  const plain = withoutOffice(summary, office);
+  return SHARED_LABELS.has(label) && Object.hasOwn(SUMMARY_STATUS, plain) ? plain : label || summary;
+}
+
 /** Only an explicit summary, with or without the scan's office after it, or a known label establishes a stage. */
 export function classifyPosMalaysiaStatus(summary: string, label = '', office = ''): ClassifiedStatus | null {
-  const plain = office && summary.endsWith(` ${office}`) ? summary.slice(0, -office.length - 1).trimEnd() : summary;
-  const known = [plain, label].find((text) => Object.hasOwn(SUMMARY_STATUS, text));
+  const known = [withoutOffice(summary, office), label].find((text) => Object.hasOwn(SUMMARY_STATUS, text));
   return known === undefined ? null : SUMMARY_STATUS[known]!;
 }
 
@@ -64,7 +77,7 @@ export function isMappedPosMalaysiaSummary(summary: string): boolean {
 const SUMMARY_STAGE = new Map<string, Stage>(Object.entries(SUMMARY_STATUS).map(([summary, { stage }]) => [normalizeStatusWording(summary), stage]));
 
 /**
- * What the map says about one scan. The stored scan keeps the row's label, or its summary when it has none;
+ * What the map says about one scan. The stored scan keeps the row's label or its summary (`posMalaysiaWording`);
  * the delivery the parcel's status adds reads "Delivered". The adapter appends a scan's reason in brackets.
  */
 export const statusMap: CarrierStatusMap = {

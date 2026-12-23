@@ -44,29 +44,29 @@ describe('Jersey Post HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the delivered history with its places and wall clocks, who signed and not the repeated scan', () => {
+  it('keeps the delivered history with its places and UTC clocks, who signed and not the repeated scan', () => {
     const result = parseJerseyPost(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Item delivered to customer', last_update: null, last_update_local: '2026-03-12T10:41:00',
+      last_status_text: 'Item delivered to customer', last_update: '2026-03-12T10:41:00+00:00',
       signed_by: 'SAMPLE SIGNER' });
-    expect(result.events!.map((event) => [event.local_time, event.stage ?? null, event.location ?? null])).toEqual([
-      ['2026-03-12T10:41:00', 'delivered', 'Sampleland'],
-      ['2026-03-11T09:05:00', 'ready_for_pickup', 'Sampleland'],
-      ['2026-03-11T07:30:00', 'failed_attempt', 'Sampleland'],
-      ['2026-03-10T16:12:00', 'in_transit', 'Sampleland'],
+    expect(result.events!.map((event) => [event.time, event.stage ?? null, event.location ?? null])).toEqual([
+      ['2026-03-12T10:41:00+00:00', 'delivered', 'Sampleland'],
+      ['2026-03-11T09:05:00+00:00', 'ready_for_pickup', 'Sampleland'],
+      ['2026-03-11T07:30:00+00:00', 'failed_attempt', 'Sampleland'],
+      ['2026-03-10T16:12:00+00:00', 'in_transit', 'Sampleland'],
       // The office of exchange abroad is no acceptance, and its repeated scan is kept once.
-      ['2026-03-10T08:47:00', 'in_transit', 'Sampleland'],
-      ['2026-03-08T21:03:00', 'in_transit', 'Sampleland'],
-      ['2026-03-05T15:20:00', 'in_transit', 'Jersey'],
-      ['2026-03-05T11:58:00', 'in_transit', 'United Kingdom of Great Britain and Northern Ireland'],
+      ['2026-03-10T08:47:00+00:00', 'in_transit', 'Sampleland'],
+      ['2026-03-08T21:03:00+00:00', 'in_transit', 'Sampleland'],
+      ['2026-03-05T15:20:00+00:00', 'in_transit', 'Jersey'],
+      ['2026-03-05T11:58:00+00:00', 'in_transit', 'United Kingdom of Great Britain and Northern Ireland'],
       // Jersey Post's own scans have no place and keep their seconds.
-      ['2026-03-04T17:26:33', 'in_transit', null],
-      ['2026-03-04T12:09:51', 'registered', null],
-      ['2026-03-02T19:44:07', 'registered', null],
+      ['2026-03-04T17:26:33+00:00', 'in_transit', null],
+      ['2026-03-04T12:09:51+00:00', 'registered', null],
+      ['2026-03-02T19:44:07+00:00', 'registered', null],
     ]);
     expect(result.events![2]).toMatchObject({ description: 'Unsuccessful Delivery Attempt - Incorrect/illegible/incomplete address' });
-    // The reply names no zone, so no clock becomes an instant.
-    expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
+    // The tracker's clocks are in UTC, abroad too.
+    expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/podDate|carrierLogo|base64/i);
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
@@ -75,7 +75,7 @@ describe('Jersey Post HTTP adapter', () => {
   it('keeps a history relayed for an untracked-service number held by customs abroad', () => {
     const result = parseJerseyPost(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Item Held By Customs',
-      last_update_local: '2026-05-19T06:14:00' });
+      last_update: '2026-05-19T06:14:00+00:00' });
     expect(result.events!.map((event) => event.description)).toEqual(['Item Held By Customs', 'Item Received', 'Item being sent to customer']);
     expect(result).not.toHaveProperty('signed_by');
     // A proof of delivery counts only once the item is delivered.
@@ -84,7 +84,7 @@ describe('Jersey Post HTTP adapter', () => {
 
   it('reads a history listed oldest first newest first, as the page shows it', () => {
     const result = parseJerseyPost(changed('delivered', (item) => { item.events.reverse(); }), DELIVERED);
-    expect(result).toMatchObject({ last_update_local: '2026-03-12T10:41:00', current_stage: 'delivered' });
+    expect(result).toMatchObject({ last_update: '2026-03-12T10:41:00+00:00', current_stage: 'delivered' });
     expect(result.events!.at(-1)).toMatchObject({ description: 'Awaiting Item from sender' });
   });
 
@@ -169,8 +169,7 @@ describe('Jersey Post HTTP adapter', () => {
   it('recognizes a known number and the unknown-number answer, and asks nothing for a number Jersey Post does not issue', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('delivered')))
       .mockResolvedValueOnce(reply(fixture('not-found')));
-    // A local clock dates the last activity without an instant.
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-12T10:41:00', finished: true });
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-12T10:41:00.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('LX000000014GB')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);

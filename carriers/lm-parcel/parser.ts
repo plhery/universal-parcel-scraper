@@ -4,11 +4,11 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { Recognition } from '../../core/adapter/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { keepAgentAfterClearance, lmParcelStage } from './status.js';
+import { isLastMileCode, keepAgentAfterClearance, lmParcelStage } from './status.js';
 
 export const PROVIDER = 'LM Parcel';
 export const LM_PARCEL_BASE = 'https://www.lmparcel.com/route-soa/route/';
@@ -68,14 +68,15 @@ function code(value: unknown): string {
   return String(value);
 }
 
-function clock(value: unknown, rawZone: unknown): Pick<CarrierEvent, 'time' | 'local_time'> {
+function clock(value: unknown, rawZone: unknown, country?: unknown): Pick<CarrierEvent, 'time' | 'local_time'> {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) throw new SchemaError(PROVIDER, 'LM Parcel returned an invalid scan clock');
   // The API encodes facility wall digits as a China-clock epoch. The row's offset
   // belongs to those digits, not to that epoch (confirmed against the delivering carrier).
   const decoded = DateTime.fromMillis(value, { zone: 'Asia/Shanghai' });
   if (!decoded.isValid || decoded.year < 2000 || decoded.year > 2100) throw new SchemaError(PROVIDER, 'LM Parcel returned an invalid scan date');
   const wall = decoded.toFormat("yyyy-MM-dd'T'HH:mm:ss");
-  const zone = empty(rawZone) ? '' : text(rawZone, 64);
+  // The first scans in China can come without their offset.
+  const zone = !empty(rawZone) ? text(rawZone, 64) : country === 'CN' ? '+08:00' : '';
   if (/^[+-]\d{2}:\d{2}$/.test(zone)) {
     if (!/^[+-](?:0\d|1[0-4]):[0-5]\d$/.test(zone) || /^[+-]14:(?!00)/.test(zone)) throw new SchemaError(PROVIDER, 'LM Parcel returned an invalid scan offset');
     const instant = explicitOffsetTime(wall + zone);
@@ -83,6 +84,13 @@ function clock(value: unknown, rawZone: unknown): Pick<CarrierEvent, 'time' | 'l
     return { time: instant.iso };
   }
   return { local_time: wall };
+}
+
+function staged(providerCode: string, description: string): Pick<CarrierEvent, 'stage' | 'stage_source'> {
+  const mapped = lmParcelStage(providerCode, description);
+  if (mapped) return { stage: mapped, stage_source: 'carrier_map' };
+  const classified = isLastMileCode(providerCode) ? classifyWording(description) : undefined;
+  return classified && classified.source !== 'none' ? { stage: classified.stage, stage_source: classified.source } : {};
 }
 
 function wording(row: JsonObject, references: Set<string>): string {
@@ -122,9 +130,9 @@ export function parseLmParcel(summaryPayload: unknown, detailsPayload: unknown, 
   const summaryEvents = new Set<string>(), summarySecond = second(summary.occurTime);
   for (const row of rows) {
     if (!isRecord(row) || identity(row.waybillNo) !== number) throw new SchemaError(PROVIDER, 'LM Parcel returned another parcel in its history');
-    const providerCode = code(row.routeType), description = wording(row, references), stage = lmParcelStage(providerCode, description), place = location(row);
-    const event: CarrierEvent = { ...clock(row.occurTime, row.timeZone), description, provider_code: providerCode,
-      ...(place ? { location: place } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    const providerCode = code(row.routeType), description = wording(row, references), place = location(row);
+    const event: CarrierEvent = { ...clock(row.occurTime, row.timeZone, row.occurCountry), description, provider_code: providerCode,
+      ...(place ? { location: place } : {}), ...staged(providerCode, description) };
     const key = JSON.stringify(event);
     if (row.routeType === summary.routeType && summarySecond !== undefined && second(row.occurTime) === summarySecond) summaryEvents.add(key);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
@@ -136,7 +144,9 @@ export function parseLmParcel(summaryPayload: unknown, detailsPayload: unknown, 
   const newest = events[0]!, summaryIsNewest = summaryEvents.has(JSON.stringify(newest));
   keepAgentAfterClearance(events);
   const stage = newest.stage as Stage | undefined;
-  if (summaryIsNewest && stage && ((summary.status === 4 && stage !== 'delivered') || (summary.status !== 4 && stage === 'delivered'))) {
+  // A stage the shared rules read from the words is no statement of the carrier's.
+  if (summaryIsNewest && stage && !newest.stage_source?.startsWith('wording:')
+    && ((summary.status === 4 && stage !== 'delivered') || (summary.status !== 4 && stage === 'delivered'))) {
     throw new SchemaError(PROVIDER, 'LM Parcel returned contradictory delivery states');
   }
   const origin = countryCode(empty(summary.originCountry) ? '' : text(summary.originCountry, 100));

@@ -4146,7 +4146,6 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at airport of the original country": ["arrived_origin_airport","en"],
       "arrived at the first mile sorting center": ["received_by_carrier","en"],
       "carrier received the shipment": ["received_by_carrier","en"],
-      "delivery failed": ["delivery_failed","en"],
       "delivery, our delivery associate is out for delivery.": ["out_for_delivery","en"],
       "delivery, your order has assigned delivery driver.": ["driver_assigned","en"],
       "departed from airport to destination country": ["flight_departed","en"],
@@ -4160,7 +4159,6 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment completed the customs clearance process at destination": ["import_customs_cleared","en"],
       "shipment delivered to customer": ["delivered","en"],
       "shipment is out for delivery": ["handed_to_local_carrier","en"],
-      "shipment is undeliverable and will be destroyed": ["delivery_failed","en"],
       "shipment started the customs clearance process at destination": ["import_customs_started","en"],
       "shipment started the customs clearance process at origin": ["export_customs_started","en"],
       "the driver is out for delivery": ["out_for_delivery","en"],
@@ -4621,6 +4619,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "签收成功": ["delivered","zh"],
       "装件入车扫描": ["loaded_on_vehicle","zh"],
       "运输中": ["on_the_way","zh"],
+    },
+  },
+  "yuanpeng": {
+    wordings: {
+      "with courier for delivery, your item is with our courier for delivery. it should be with you today": ["out_for_delivery_today","en"],
     },
   },
   "yuansuhy": {
@@ -6091,7 +6094,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "shipment is ready for outbound": ["ready_for_transport","en"],
   "shipment is ready for pickup at the post office": ["ready_for_pickup","en"],
   "shipment is ready for transport to the country of destination": ["ready_for_transport","en"],
-  "shipment is undeliverable and will be destroyed": ["delivery_failed","en"],
   "shipment left to local route for final delivery": ["out_for_delivery","en"],
   "shipment of flight departure": ["flight_departed","en"],
   "shipment on the way": ["on_the_way","en"],
@@ -6421,6 +6423,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "wird zugestellt": ["out_for_delivery","de"],
   "with courier": ["out_for_delivery","en"],
   "with courier for delivery": ["out_for_delivery","en"],
+  "with courier for delivery, your item is with our courier for delivery. it should be with you today": ["out_for_delivery_today","en"],
   "wydana do doręczenia": ["out_for_delivery","pl"],
   "wydanie przesyłki do doręczenia": ["out_for_delivery","pl"],
   "wysłana z sortowni": ["departed_sorting_center","pl"],

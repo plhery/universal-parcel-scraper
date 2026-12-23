@@ -22,7 +22,10 @@ stage is the card's last phase, except after a missed delivery: the rail has no 
 and its "Saiu para Entrega" keeps the first round's day through every numbered attempt, so the
 newest attempt gives the stage. An attempt gives its reason on the line below its wording, kept
 after the wording. The delivery scan names who took the parcel, kept as its signatory; the
-phases' headings are not scans.
+phases' headings are not scans. No scan gives the delivery round or the wait for collection, so
+the rail's "Saiu para Entrega" and "Disponível para Retirada" become rows of their own, on the day
+the rail puts under them. The rail shows no time, so the row has none. A phase without a day gives
+the parcel's stage and no row.
 
 ## Numbers
 

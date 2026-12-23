@@ -220,6 +220,8 @@ export function parseAramex(payload: unknown, raw: string, network: AramexNetwor
   // A label notice after pickup is no step back.
   const current = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  // Nor is it the parcel's latest news: a label can be written again weeks after the delivery.
+  const headline = events.find((event) => event.stage !== 'registered') ?? newest;
   const original = network.sscc ? normalizeTrackingNumber(text(result, 'OriginalLabelNumber', provider, 64)) : number;
   const priority = network.priority ? result.IsPriorityParcel : undefined;
   // A scan up to the pickup could name the sender.
@@ -231,8 +233,8 @@ export function parseAramex(payload: unknown, raw: string, network: AramexNetwor
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
-    last_status_text: newest.description!,
-    ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time! }),
+    last_status_text: headline.description!,
+    ...(headline.time ? { last_update: headline.time } : { last_update: null, last_update_local: headline.local_time! }),
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     expected_delivery: etaOf(result, newest, rows, network),
     ...(typeof priority === 'boolean' ? { service_name: priority ? 'Priority Delivery' : 'Economy Delivery' } : {}),

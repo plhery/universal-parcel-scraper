@@ -1,276 +1,233 @@
 {
-  "id": 1001,
   "tracking_number": "9000000000000017",
   "reference_tracking_number": "9000000000000017",
-  "alternative_tracking_number": "SYNTHETIC_PRIVATE_REFERENCE",
   "primary_client_name": "Fontylink",
-  "carrier_name": "SYNTHETIC_OPERATOR",
+  "use_carriers_phone": 0,
+  "logo_carrier": "",
+  "logo_primary_client": "data:image/jpg;base64,SYNTHETIC",
+  "phone_primary_client": null,
+  "phone_carrier": "SYNTHETIC_PHONE",
+  "email_1": "contact@example.invalid",
+  "email_2": null,
+  "suport_phone_number": null,
+  "suport_email": null,
+  "estimated_delivery_date": "2040-01-02 00:00:00",
   "customer_municipality": "Example Town",
   "customer_state": "Example State",
-  "phone_carrier": "SYNTHETIC_PHONE",
-  "estimated_delivery_date": "2040-01-02",
-  "tracking_summary": null,
-  "tracking_summary_details": {
-    "contact": "SYNTHETIC_CONTACT"
+  "last_mile_facility": {
+    "name": "SYNTHETIC_STATION",
+    "municipality": "SYNTHETIC_STATION_TOWN",
+    "state": "SYNTHETIC_STATION_STATE",
+    "country": "Colombia"
   },
+  "estimated_time": null,
+  "estimated_distance": null,
+  "driver_route_point": null,
+  "package_route_point": null,
+  "evidence_url": "https://example.invalid/private-proof",
   "data": [
     {
-      "id": 2001,
-      "order_id": 1001,
-      "status": null,
-      "status_code": {
-        "id": 3101,
-        "code": 101,
-        "code_type": "line_haul",
-        "activity": "SYNTHETIC_FREE_WORDING",
-        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
-      },
+      "id": 1,
       "created_at": "2026-05-01 08:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
-      },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
-      "latitude": 0,
-      "longitude": 0
-    },
-    {
-      "id": 2002,
-      "order_id": 1001,
-      "status": null,
       "status_code": {
-        "id": 3199,
-        "code": 199,
-        "code_type": "line_haul",
+        "code": 101,
         "activity": "SYNTHETIC_FREE_WORDING",
         "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
       },
+      "origin_facility": null,
+      "destiny_facility": null,
+      "location": {
+        "state": null,
+        "municipality": null
+      },
+      "incidence": false,
+      "latitude": null,
+      "longitude": null
+    },
+    {
+      "id": 2,
       "created_at": "2026-05-02 09:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
-      },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
-      "latitude": 0,
-      "longitude": 0
-    },
-    {
-      "id": 2003,
-      "order_id": 1001,
-      "status": null,
       "status_code": {
-        "id": 3301,
-        "code": 301,
-        "code_type": "last_mile",
+        "code": 199,
         "activity": "SYNTHETIC_FREE_WORDING",
         "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
       },
+      "origin_facility": null,
+      "destiny_facility": {
+        "name": "SYNTHETIC_STATION",
+        "municipality": "SYNTHETIC_STATION_TOWN",
+        "state": "SYNTHETIC_STATION_STATE",
+        "country": "Colombia"
+      },
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
+      },
+      "incidence": false,
+      "latitude": null,
+      "longitude": null
+    },
+    {
+      "id": 3,
       "created_at": "2026-05-03 10:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
+      "status_code": {
+        "code": 301,
+        "activity": "SYNTHETIC_FREE_WORDING",
+        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
       },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
+      "origin_facility": null,
+      "destiny_facility": null,
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
+      },
+      "incidence": false,
       "latitude": 0,
       "longitude": 0
     },
     {
-      "id": 2004,
-      "order_id": 1001,
-      "status": null,
-      "status_code": {
-        "id": 3303,
-        "code": 303,
-        "code_type": "last_mile",
-        "activity": "SYNTHETIC_FREE_WORDING",
-        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
-      },
+      "id": 4,
       "created_at": "2026-05-03 11:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
-      },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
-      "latitude": 0,
-      "longitude": 0
-    },
-    {
-      "id": 2005,
-      "order_id": 1001,
-      "status": null,
       "status_code": {
-        "id": 3310,
-        "code": 310,
-        "code_type": "last_mile",
-        "activity": "SYNTHETIC_FREE_WORDING",
-        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
-      },
-      "created_at": "2026-05-03 12:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
-      },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
-      "latitude": 0,
-      "longitude": 0
-    },
-    {
-      "id": 2006,
-      "order_id": 1001,
-      "status": null,
-      "status_code": {
-        "id": 3311,
-        "code": 311,
-        "code_type": "last_mile",
-        "activity": "SYNTHETIC_FREE_WORDING",
-        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
-      },
-      "created_at": "2026-05-03 12:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": "Nobody at home, courier 000 000 0000, office@example.invalid",
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
-      },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
-      "latitude": 0,
-      "longitude": 0
-    },
-    {
-      "id": 2007,
-      "order_id": 1001,
-      "status": null,
-      "status_code": {
-        "id": 3206,
-        "code": 206,
-        "code_type": "last_mile",
-        "activity": "SYNTHETIC_FREE_WORDING",
-        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
-      },
-      "created_at": "2026-05-03 13:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
-      },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
-      "latitude": 0,
-      "longitude": 0
-    },
-    {
-      "id": 2008,
-      "order_id": 1001,
-      "status": null,
-      "status_code": {
-        "id": 3207,
-        "code": 207,
-        "code_type": "last_mile",
-        "activity": "SYNTHETIC_FREE_WORDING",
-        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
-      },
-      "created_at": "2026-05-03 14:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
-      },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
-      "latitude": 0,
-      "longitude": 0
-    },
-    {
-      "id": 2009,
-      "order_id": 1001,
-      "status": null,
-      "status_code": {
-        "id": 3303,
         "code": 303,
-        "code_type": "last_mile",
         "activity": "SYNTHETIC_FREE_WORDING",
         "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
       },
-      "created_at": "2026-05-04 09:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": null,
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
+      "origin_facility": null,
+      "destiny_facility": null,
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
       },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
+      "incidence": false,
+      "latitude": null,
+      "longitude": null
+    },
+    {
+      "id": 5,
+      "created_at": "2026-05-03 12:00:00",
+      "status_code": {
+        "code": 310,
+        "activity": "SYNTHETIC_FREE_WORDING",
+        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
+      },
+      "origin_facility": null,
+      "destiny_facility": null,
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
+      },
+      "incidence": false,
       "latitude": 0,
       "longitude": 0
     },
     {
-      "id": 2010,
-      "order_id": 1001,
-      "status": null,
+      "id": 6,
+      "created_at": "2026-05-03 12:00:00",
       "status_code": {
-        "id": 3360,
-        "code": 360,
-        "code_type": "last_mile",
+        "code": 311,
         "activity": "SYNTHETIC_FREE_WORDING",
         "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
       },
-      "created_at": "2026-05-04 10:00:00",
-      "gmt_offset": "GMT-06:00",
-      "notes": "Left with Jane Example",
-      "employee": {
-        "name": "SYNTHETIC_PERSON"
+      "origin_facility": null,
+      "destiny_facility": null,
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
       },
-      "details": "SYNTHETIC_DETAILS",
-      "evidences": [
-        {
-          "url": "https://example.invalid/private-proof"
-        }
-      ],
+      "incidence": true,
+      "latitude": 0,
+      "longitude": 0
+    },
+    {
+      "id": 7,
+      "created_at": "2026-05-03 13:00:00",
+      "status_code": {
+        "code": 206,
+        "activity": "SYNTHETIC_FREE_WORDING",
+        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
+      },
+      "origin_facility": {
+        "name": "SYNTHETIC_STATION",
+        "municipality": "SYNTHETIC_STATION_TOWN",
+        "state": "SYNTHETIC_STATION_STATE",
+        "country": "Colombia"
+      },
+      "destiny_facility": {
+        "name": "SYNTHETIC_STATION",
+        "municipality": "SYNTHETIC_STATION_TOWN",
+        "state": "SYNTHETIC_STATION_STATE",
+        "country": "Colombia"
+      },
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
+      },
+      "incidence": false,
+      "latitude": null,
+      "longitude": null
+    },
+    {
+      "id": 8,
+      "created_at": "2026-05-03 14:00:00",
+      "status_code": {
+        "code": 207,
+        "activity": "SYNTHETIC_FREE_WORDING",
+        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
+      },
+      "origin_facility": {
+        "name": "SYNTHETIC_STATION",
+        "municipality": "SYNTHETIC_STATION_TOWN",
+        "state": "SYNTHETIC_STATION_STATE",
+        "country": "Colombia"
+      },
+      "destiny_facility": {
+        "name": "SYNTHETIC_STATION",
+        "municipality": "SYNTHETIC_STATION_TOWN",
+        "state": "SYNTHETIC_STATION_STATE",
+        "country": "Colombia"
+      },
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
+      },
+      "incidence": false,
+      "latitude": null,
+      "longitude": null
+    },
+    {
+      "id": 9,
+      "created_at": "2026-05-04 09:00:00",
+      "status_code": {
+        "code": 303,
+        "activity": "SYNTHETIC_FREE_WORDING",
+        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
+      },
+      "origin_facility": null,
+      "destiny_facility": null,
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
+      },
+      "incidence": false,
+      "latitude": null,
+      "longitude": null
+    },
+    {
+      "id": 10,
+      "created_at": "2026-05-04 10:00:00",
+      "status_code": {
+        "code": 360,
+        "activity": "SYNTHETIC_FREE_WORDING",
+        "description": "SYNTHETIC_PRIVATE_DESCRIPTION"
+      },
+      "origin_facility": null,
+      "destiny_facility": null,
+      "location": {
+        "state": "SYNTHETIC_STATION_STATE",
+        "municipality": "SYNTHETIC_STATION_TOWN"
+      },
+      "incidence": false,
       "latitude": 0,
       "longitude": 0
     }

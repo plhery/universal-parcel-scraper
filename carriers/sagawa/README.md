@@ -37,9 +37,14 @@ lead for a history.
 - The result has `summary_only: true`, no events, the four-digit state code as
   `provider_code` and the state sentence as `last_status_text`. `last_update` and
   `expected_delivery` stay null: the reply has no time at all, and none is invented.
-- Only the delivered code is mapped, from live replies. The app declares three more codes
-  but never uses or explains them, so they and any other code stay `unknown` with no
-  stage.
+- Two codes are mapped, from live replies: on the way to the delivery office and delivered.
+  The app declares three more but never uses or explains them.
+- For any other code, the word in brackets that opens the sentence gives the stage. The words
+  are those of the inquiry page, whose results the
+  [Wayback Machine keeps](https://web.archive.org/web/*/https://k2k.sagawa-exp.co.jp/p/web/okurijosearch.do*).
+  保管中 is a parcel kept at the delivery office for the day asked for or until a new round is
+  arranged, as [Sagawa's questions and answers](https://www.sagawa-exp.co.jp/faq/) explain, so it
+  is in transit. A word the shared rules do not know leaves the state `unknown` with no stage.
 - The sentence stays whole, with the branch and phone number it can name. Nothing else in the
   reply is projected.
 

@@ -2,12 +2,55 @@
   "carrier": "sagawa",
   "entries": [
     {
+      "code": "0011",
+      "wording": "【輸送中】 ただいま配達営業所へ輸送中です。",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "State code and message of the official app's widget reply: on the way to the delivery office."
+    },
+    {
       "code": "0051",
       "wording": "【配達完了】 お荷物のお届けが完了致しました。ご利用頂きありがとうございました。",
       "language": "ja",
       "stage": "delivered",
       "confirmedBy": "live",
       "note": "State code and message of the official app's widget reply."
+    },
+    {
+      "wording": "【集荷】",
+      "language": "ja",
+      "stage": "accepted",
+      "confirmedBy": "portal",
+      "note": "The word Sagawa's inquiry page gives this state, with the sentence 「出荷人様よりお荷物をお預かりいたしました。」: collected from the sender. The widget puts the word in brackets."
+    },
+    {
+      "wording": "【輸送中】",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "note": "The word Sagawa's inquiry page gives this state, with the sentence 「ただいま配達営業所へ輸送中です。」."
+    },
+    {
+      "wording": "【配達中】",
+      "language": "ja",
+      "stage": "out_for_delivery",
+      "confirmedBy": "portal",
+      "note": "The word Sagawa's inquiry page gives this state, with the sentence 「お届け先へ配達中です。」."
+    },
+    {
+      "wording": "【保管中】",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "note": "The word Sagawa's inquiry page gives this state, with the sentence 「配達営業所（サービスセンター等）にてお荷物をお預かりしております。」: kept at the delivery office until the day asked for, or until a new round is arranged."
+    },
+    {
+      "wording": "【配達完了】",
+      "language": "ja",
+      "stage": "delivered",
+      "confirmedBy": "portal",
+      "note": "The word Sagawa's inquiry page gives this state, with the sentence 「お荷物のお届けが完了致しました。」."
     }
   ]
 }

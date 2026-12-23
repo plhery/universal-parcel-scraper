@@ -1,9 +1,10 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { sagawaState } from './status.js';
+import { sagawaStage } from './status.js';
 
 export const PROVIDER = 'Sagawa Express';
 /** The widget's answer for a waybill it has no data for: unknown, not registered yet or past the inquiry period. */
@@ -31,9 +32,10 @@ export function parseSagawaWidget(payload: unknown, raw: string): CarrierResult 
   if (typeof code !== 'string' || !/^\d{4}$/.test(code) || typeof message !== 'string' || message.length > 1_000 || !clean(message)) {
     throw new SchemaError(PROVIDER, 'Sagawa Express returned an invalid state');
   }
-  const mapped = sagawaState(code);
-  return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
-    provider_code: code, last_status_text: clean(message, 300), last_update: null, expected_delivery: null,
+  const wording = clean(message, 300);
+  const read = sagawaStage(code, wording);
+  return { status: read ? languageStageStatus(read.stage) : 'unknown', ...(read ? { current_stage: read.stage, current_stage_source: read.source } : {}),
+    provider_code: code, last_status_text: wording, last_update: null, expected_delivery: null,
     timezone: 'Asia/Tokyo', summary_only: true, events: [] };
 }
 

@@ -43,7 +43,8 @@ Australia. `MX` labels are Aramex New Zealand's, so the rule leaves them out.
 - A scan's heading decides its stage in [status.ts](status.ts). For a heading the map does not
   know, the page script's groups of codes decide, then the shared wording rules. The script's
   problem group mixes failures with customs clearance, so those codes are left to their wording.
-  A label notice after pickup is no step back.
+  A label notice after pickup is no step back: it stays in the history, and the parcel's status and
+  last update are those of the newest other scan.
 - The estimate is the day the page shows: only between pickup and the delivering courier's round,
   and while that day has not passed at the pickup depot. The service is "Priority Delivery" or
   "Economy Delivery", as on the page.

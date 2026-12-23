@@ -98,6 +98,39 @@ describe('LM Parcel guest history', () => {
     expect(statusMapAnswer({ carrier: 'lm-parcel', providerCode: '430', description: 'Last mile tracking number assigned' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it('reads the last mile in USPS\'s words, and by the shared rules in words the map doesn\'t know', () => {
+    const read = (routeType: number, routeContent: string) => {
+      const p = fixture(); p.details.data.shift();
+      Object.assign(p.details.data[0], { routeType, routeContent });
+      Object.assign(p.summary.data[0], { status: 3, routeType, occurTime: p.details.data[0].occurTime });
+      return parseLmParcel(p.summary, p.details, NUMBER);
+    };
+    expect(read(1215, 'Out for Delivery, Expected Delivery Between 9:00am and 1:00pm')).toMatchObject({ status: 'out_for_delivery',
+      current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+    for (const wording of ['Accepted at USPS Facility', 'Arrived at USPS Facility', 'Departed USPS Facility', 'Arrived at Hub']) {
+      expect(lmParcelStage('1215', wording), wording).toBe('in_transit');
+    }
+    expect(lmParcelStage('1300', 'Parcel has been delivered.(Other secured locations)')).toBe('delivered');
+    expect(read(1215, 'Available for Pickup')).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'wording:language' });
+    // The search's own state decides nothing against words only the shared rules read.
+    expect(read(1300, 'Your item was delivered at the front door')).toMatchObject({ current_stage: 'delivered', current_stage_source: expect.stringMatching(/^wording:/) });
+    expect(read(1215, 'Synthetic wording')).toMatchObject({ status: 'unknown' });
+    expect(read(1215, 'Synthetic wording')).not.toHaveProperty('current_stage');
+  });
+
+  it('dates a scan in China that states no offset on China\'s clock, and leaves one without a country local', () => {
+    const p = fixture(), first = p.details.data.at(-1);
+    expect(first).toMatchObject({ routeType: 100 });
+    const time = parseLmParcel(p.summary, p.details, NUMBER).events!.at(-1)!.time!;
+    expect(time).toMatch(/\+08:00$/);
+    Object.assign(first, { timeZone: null, occurCountry: 'CN' });
+    expect(parseLmParcel(p.summary, p.details, NUMBER).events!.at(-1)).toMatchObject({ provider_code: '100', time });
+    first.occurCountry = null;
+    const local = parseLmParcel(p.summary, p.details, NUMBER).events!.at(-1)!;
+    expect(local).toMatchObject({ provider_code: '100', local_time: time.slice(0, 19) });
+    expect(local).not.toHaveProperty('time');
+  });
+
   it('leaves customs once the clearance is complete, whenever the agent records the parcel', () => {
     const received = 'Customs clearance agent received the shipment in destnation country';
     const read = (...rows: [number, string, number][]) => {
