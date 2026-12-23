@@ -52,7 +52,8 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
 - Each scan's `date` is a wall clock to the second. A scan whose `extraData` states its offset,
   `srcOffset` in seconds with `dateInSourceZone` 1, is dated on it. One history goes from China's
   clocks to Brazil's, so the other clocks stay `local_time`, except for the scans in Brazil: those
-  placed in a town and a Brazilian state (`Town / UF`), and the Brazilian line's, from the flight's
+  placed in a town and a Brazilian state (`Town / UF`, or the state spelled out, which is read as its
+  two letters), and the Brazilian line's, from the flight's
   arrival to the release to the last mile, which are worded in Portuguese and placed nowhere. They
   are on Brasília's clock, São Paulo's, wherever the site is: the tracker states that offset in
   states an hour behind too. On Anjun's clock in China, the courier terminal's receipt fell

@@ -20,6 +20,13 @@ const WALL_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const DAY_FIRST = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}:\d{2}:\d{2})$/;
 // A scan's place in Anjun Express's replies: the town and the state's two letters.
 const TOWN_STATE = /^[^\d,;]{1,80} \/ [A-Z]{2}$/;
+// Brazil's states by name, as some places spell them: "Town / Distrito Federal".
+const STATES: ReadonlyMap<string, string> = new Map(Object.entries({
+  Acre: 'AC', Alagoas: 'AL', Amapá: 'AP', Amazonas: 'AM', Bahia: 'BA', Ceará: 'CE', 'Distrito Federal': 'DF', 'Espírito Santo': 'ES',
+  Goiás: 'GO', Maranhão: 'MA', 'Mato Grosso': 'MT', 'Mato Grosso do Sul': 'MS', 'Minas Gerais': 'MG', Pará: 'PA', Paraíba: 'PB',
+  Paraná: 'PR', Pernambuco: 'PE', Piauí: 'PI', 'Rio de Janeiro': 'RJ', 'Rio Grande do Norte': 'RN', 'Rio Grande do Sul': 'RS',
+  Rondônia: 'RO', Roraima: 'RR', 'Santa Catarina': 'SC', 'São Paulo': 'SP', Sergipe: 'SE', Tocantins: 'TO',
+}).map(([name, code]) => [plainLetters(name), code]));
 // The same after a street, as a collection names the sender's place: "Street 100, Town / UF".
 const STREET_TOWN_STATE = /,\s*([^\d,;]{1,80} \/ ([A-Z]{2}))$/;
 // A service's tag in upper case joined by underscores, as Anjun Express's `CROSS_BORDER`.
@@ -41,6 +48,18 @@ export function normalizeAnjunNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
   if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Anjun numbers are AJ and fifteen digits, or KW, thirteen digits and BR');
   return number;
+}
+
+function plainLetters(value: string): string {
+  return value.normalize('NFD').replace(/\p{Mn}/gu, '').trim().toLowerCase();
+}
+
+/** A scan's place, with a state spelled out as its two letters. */
+function placeOf(row: Record<string, unknown>): string {
+  const place = text(row, 'address', 120);
+  const [, town, state = ''] = /^(.+) \/ ([^/]+)$/.exec(place) ?? [];
+  const code = STATES.get(plainLetters(state));
+  return code ? `${town} / ${code}` : place;
 }
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -170,7 +189,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const details = extra ? [text(extra, 'problemType', 120), text(extra, 'statusDetail', 200)] : [];
   const local = scanClock(row);
   const scan = projectScan({ code: cleanScalar(row.stateCode, 80), status: text(row, 'status', 500), details,
-    remark: text(row, 'remark', 1000), local, location: text(row, 'address', 120) });
+    remark: text(row, 'remark', 1000), local, location: placeOf(row) });
   const time = statedTime(extra ?? null, local);
   if (!time) return scan;
   // The offset Brasília keeps then names its zone, as on the scans whose offset the tracker leaves out.
@@ -185,7 +204,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
  * another place in Brazil does.
  */
 function projectNode(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
-  const place = text(row, 'address', 120);
+  const place = placeOf(row);
   const local = nodeClock(row);
   // A parcel from abroad has every row tagged with its line, `CROSS_BORDER`, which the page does not show.
   const details = [text(row, 'problemType', 120), text(row, 'statusDetail', 200)].filter((detail) => !LINE_TAG.test(detail));

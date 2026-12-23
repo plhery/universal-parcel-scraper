@@ -585,6 +585,14 @@ describe('Anjun HTTP adapter', () => {
     expect(() => parseAnjunExpress(fixture('express-unknown'), UNKNOWN)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
   });
 
+  it('reads a state spelled out as its two letters, and dates the scan as another in Brazil', () => {
+    const at = (address: string) => parseAnjun(changed('delivered', (rows) => { rows[0]!.address = address; }), DELIVERED).events![0]!;
+    expect(at('Sample Town / Distrito Federal')).toMatchObject({ location: 'Sample Town / DF', time_zone: 'America/Sao_Paulo' });
+    expect(at('Sample Town / Distrito Federal')).toEqual(at('Sample Town / DF'));
+    expect(at('Sample Town / São Paulo').location).toBe('Sample Town / SP');
+    expect(at('Sample Town / Elsewhere').location).toBe('Sample Town / Elsewhere');
+  });
+
   it('dates an Anjun Express scan without a place on Brazil\'s clock, not on Anjun\'s in China', () => {
     // A parcel collected from its sender, with no other scan yet: the collection names the sender's street, which is not kept,
     // and after it the town and state, which are, and which date the scan on Brasília's clock.
