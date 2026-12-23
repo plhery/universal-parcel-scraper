@@ -46,7 +46,7 @@ import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTim
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { postnlDestinationZone } from './clock.js';
+import { postnlCustomsZone, postnlDestinationZone } from './clock.js';
 import { categoryKey, postNLCode, postNLDomesticNote, postNLDomesticNotice, postNLDomesticStage, postNLLockerReminder, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -131,7 +131,7 @@ const UTC_RECORDS = new Set(['2001', '3033']);
 export function postnlRecordZone(code: string | undefined): string {
   return UTC_RECORDS.has(code ?? '') ? 'UTC' : HOME_ZONE;
 }
-// Customs and bagging records carry seven fraction digits and a real "Z".
+// Customs and bagging records carry seven fraction digits and a real "Z", but for two customs stamps (`postnlCustomsZone`).
 const PRECISE_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{4,7}Z$/;
 
 function siteHeaders(userAgent: string): Record<string, string> {
@@ -186,7 +186,11 @@ type ScanClock = FeedClock & { local_time?: string; provider_time_text?: string 
 function scanClock(event: JsonObject): ScanClock {
   const raw = text(event.datetime_local).trim().slice(0, 64);
   if (!raw) return {};
-  if (PRECISE_UTC.test(raw)) return { known: explicitOffsetTime(raw), provider_time_text: raw };
+  if (PRECISE_UTC.test(raw)) {
+    const digits = raw.slice(0, 23);
+    const customs = postnlCustomsZone(text(event.status_description), digits) === HOME_ZONE ? wallInZone(digits, HOME_ZONE) : null;
+    return { known: customs ?? explicitOffsetTime(raw), provider_time_text: raw };
+  }
   // The observed local-clock quirk uses Z. An unexpected nonzero offset
   // cannot be converted to UTC digits and assigned a second country offset.
   const wall = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]00:?00)?$/.test(raw) ? mislabeledWallTime(raw) : null;

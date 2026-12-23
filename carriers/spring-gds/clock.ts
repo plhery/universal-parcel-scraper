@@ -1,10 +1,27 @@
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 
+/** PostNL's customs stamps, which its own feed dates to the fraction of a second and ends with "Z" (adapter.ts). */
+const POSTNL_CUSTOMS_STAMP = /^(?:pre-declaration of the item has been received|item is cleared|duties and taxes confirmed) by customs$/i;
+
 /**
- * PostNL's customs stamps, which its own feed dates as UTC instants to the fraction of a second wherever it dates
- * its other scans locally (adapter.ts). Universal providers that copy them give their UTC digits.
+ * The two customs stamps whose digits are Amsterdam's since August 2026, whatever the "Z": the pre-declaration's receipt
+ * and the duties' confirmation. The confirmation came five minutes after the clearance in July, two hours and five
+ * minutes after it in August and an hour after it in winter, on every item, and replies gave both before the instant
+ * the "Z" makes of them. The clearance keeps real UTC.
  */
-export const POSTNL_CUSTOMS_STAMP = /^(?:pre-declaration of the item has been received|item is cleared|duties and taxes confirmed) by customs$/i;
+const POSTNL_LOCAL_CUSTOMS_STAMP = /^(?:pre-declaration of the item has been received|duties and taxes confirmed) by customs$/i;
+const LOCAL_CUSTOMS_SINCE = '2026-08-03';
+
+/**
+ * The clock of a customs stamp of PostNL's, by its words and its digits, or null for any other scan. Universal providers
+ * that copy these stamps give PostNL's digits.
+ */
+export function postnlCustomsZone(words: string, digits: unknown): 'UTC' | 'Europe/Amsterdam' | null {
+  const wording = words.trim();
+  if (!POSTNL_CUSTOMS_STAMP.test(wording)) return null;
+  return POSTNL_LOCAL_CUSTOMS_STAMP.test(wording) && typeof digits === 'string' && digits.slice(0, 10) >= LOCAL_CUSTOMS_SINCE
+    ? 'Europe/Amsterdam' : 'UTC';
+}
 
 /**
  * PostNL's acceptance and bagging stamps. Its own feed dates them as UTC instants to the fraction of a second when its

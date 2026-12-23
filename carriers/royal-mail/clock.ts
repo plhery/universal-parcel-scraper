@@ -9,9 +9,12 @@ import { locatePlace } from '../../places/index.js';
  * UK's offset ahead of UTC: on British Summer Time they are Central European
  * time, as the destination posts' own scans show, and on Greenwich Mean Time they
  * are UTC, as La Poste's, Poste Italiane's and Poczta Polska's own scans of the
- * same items show to the minute.
+ * same items show to the minute. Swiss Post's keep Swiss time all year: its own
+ * scans of an item in November came an hour before the UTC reading, and Royal
+ * Mail gave one before that reading's instant.
  */
-export function royalMailRelayClock(wall: string): string {
+export function royalMailRelayClock(wall: string, country: string | null = null): string {
+  if (country === 'CH') return 'Europe/Zurich';
   return firstOccurrence(DateTime.fromISO(wall, { zone: 'Europe/London' })).offset ? 'Europe/Brussels' : 'Europe/London';
 }
 

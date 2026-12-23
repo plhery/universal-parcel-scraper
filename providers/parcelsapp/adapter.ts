@@ -37,7 +37,7 @@ import { countryName, militaryPostOffice } from '../../places/trackingLocation.j
 import { countryZones, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
 import { captureFailure, capturedBodies, loadCapture, type CaptureSpec } from '../shared/capture.js';
 import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE, CAINIAO_HUB_EUROPE } from '../../carriers/aliexpress/clock.js';
-import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
+import { POSTNL_ACCEPTANCE_STAMP, POSTNL_UTC_RECORD, postnlCustomsZone } from '../../carriers/spring-gds/clock.js';
 import { morningGlobalOffset, morningGlobalPlace } from '../../carriers/morning-global/clock.js';
 import { OMNIPARCEL_DEFAULT_CLOCK, OMNIPARCEL_NUMBER } from '../../carriers/seko/clock.js';
 import { muserTown, muserTrailingPlace } from '../../carriers/muser/parser.js';
@@ -1053,7 +1053,7 @@ const HOME_COUNTRIES: Readonly<Record<string, string>> = {
  * Poste's own scans, Paris time; on one to Portugal, its "Item Received" and
  * customs scans came an hour after CTT's own digits, Lisbon time, at the same
  * minute. In winter, La Poste's, Poste Italiane's and Poczta Polska's own scans
- * came an hour after Royal Mail's digits. A scan
+ * came an hour after Royal Mail's digits, but Swiss Post's own at the same ones. A scan
  * located in another European country is such a relay, and so is one in Royal
  * Mail's words for the destination ("Your item is currently with Customs in the
  * destination country.") on a parcel bound there, with no place or a partner's
@@ -1875,19 +1875,20 @@ function postnlUtcStampDates(payload: Record<string, unknown>): Set<string> {
     const name = stateCarrierName(payload, raw);
     const status = raw.status.trim();
     return typeof name === 'string' && carrierIdFromName(name) === 'spring-gds' && /T\d{2}:\d{2}:(?!00)\d{2}/.test(raw.date)
-      && (POSTNL_CUSTOMS_STAMP.test(status) || POSTNL_ACCEPTANCE_STAMP.test(status)) ? [raw.date.slice(0, 19)] : [];
+      && (postnlCustomsZone(status, raw.date) === 'UTC' || POSTNL_ACCEPTANCE_STAMP.test(status)) ? [raw.date.slice(0, 19)] : [];
   }));
 }
 /**
- * Whether a state is one of PostNL's UTC stamps, whose date is the instant: its customs stamps under any name or none,
- * and Cainiao's copy of one of the reply's UTC stamps (`postnlUtcStampDates`). A Chinese line that relays PostNL's
- * pre-declaration gives its UTC digits to the minute: read on the line's own Chinese clock, it came eight hours before
- * PostNL's own stamp of it.
+ * The clock of a state that is one of PostNL's stamps, or null: a customs stamp's own under any name or none
+ * (`postnlCustomsZone`), and UTC for Cainiao's copy of one of the reply's UTC stamps (`postnlUtcStampDates`). A Chinese
+ * line that relays PostNL's pre-declaration gives its digits to the minute: read on the line's own Chinese clock, it
+ * came eight hours before PostNL's own stamp of it.
  */
-function postnlStampCopy(payload: Record<string, unknown>, name: unknown, date: unknown, status: string): boolean {
-  if (POSTNL_CUSTOMS_STAMP.test(status.trim())) return true;
+function postnlStampZone(payload: Record<string, unknown>, name: unknown, date: unknown, status: string): 'UTC' | 'Europe/Amsterdam' | null {
+  const customs = postnlCustomsZone(status, date);
+  if (customs) return customs;
   return typeof name === 'string' && /^cainiao\b/i.test(name.trim()) && typeof date === 'string'
-    && /T\d{2}:\d{2}:(?!00)\d{2}/.test(date) && postnlUtcStampDates(payload).has(date.slice(0, 19));
+    && /T\d{2}:\d{2}:(?!00)\d{2}/.test(date) && postnlUtcStampDates(payload).has(date.slice(0, 19)) ? 'UTC' : null;
 }
 
 /** An airline's status for an air waybill as ParcelsApp words it, alone or naming the flight: "Departed. Flight KE0313". */
@@ -1972,9 +1973,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // Chronopost gives a partner depot's scan at the depot's wall clock, as its own tracker does (carriers/chronopost).
   const depot = carrier === 'chronopost' ? chronopostDepotZone(scanLocation(name, state.location)) : undefined;
   if (depot) return depot;
-  // PostNL's customs stamps, whose own feed states a real UTC instant to the fraction of a second (carriers/spring-gds):
-  // read on Dutch time, the clearance came an hour before Cainiao's copy of it, stated +01:00.
-  if (postnlStampCopy(payload, name, state.date, status)) return null;
+  // PostNL's customs clearance, whose own feed states a real UTC instant to the fraction of a second (carriers/spring-gds):
+  // read on Dutch time, it came an hour before Cainiao's copy of it, stated +01:00.
+  const stamp = postnlStampZone(payload, name, state.date, status);
+  if (stamp) return stamp === 'UTC' ? null : stamp;
   if (typeof name === 'string' && ASENDIA_USA.test(name.trim())) {
     const place = scanLocation(name, state.location);
     return asendiaUspsScan(name, status, place) ? uspsScanZone(place) : null;
@@ -2027,7 +2029,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // So do the rest of its feed's rows: its own tracker dates the same acceptance and departure at the same minutes on
   // their airports' clocks. Read on Istanbul's clock, each copy came three hours before Turkish Cargo's own row.
   if (turkishCargoFeedRow(name, status)) return null;
-  // PostNL's scans in Britain have their UTC instants, as its customs stamps do (`postnlStampCopy`): FIC shows the same
+  // PostNL's scans in Britain have their UTC instants, as its customs clearance does (`postnlStampZone`): FIC shows the same
   // scans on Dutch time. Its scans in another country are that country's wall clock, as in PostNL's own feed. In
   // countries with several clocks the city or region dates the scan.
   // Its acceptance and bagging stamps that keep their seconds have their UTC instants too: read on Dutch time, they came an hour
@@ -2076,7 +2078,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (carrier === 'swiftx' && SWIFTX_LABEL.test(status.trim())) return SWIFTX_LABEL_CLOCK;
   if (carrier === 'swiftx' && swiftxSiteZone(payload, state, scanLocation(name, state.location))) return undefined;
   if (carrier === 'muser' && muserTownZone(scanLocation(name, state.location), destination)) return undefined;
-  if (ROYAL_MAIL_NAMES.has(key) && royalMailRelay(scanLocation(name, state.location), status, destination)) return royalMailRelayClock(mislabeledWallTime(state.date) ?? '');
+  if (ROYAL_MAIL_NAMES.has(key) && royalMailRelay(scanLocation(name, state.location), status, destination)) {
+    return royalMailRelayClock(mislabeledWallTime(state.date) ?? '', countryCode(lastPlace(scanLocation(name, state.location))) ?? countryCode(destination));
+  }
   if (key === '1st') {
     const location = scanLocation(name, state.location);
     return !location || firstLineInChina(location) ? FIRST_LINE_CHINA_ZONE : undefined;
@@ -2524,8 +2528,8 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const location = scanLocation(name, raw.location);
   const labeled = labeledOffsetClock(raw.date, raw.location);
   const offset = ownOffset(name, raw.date, location) ?? labeled?.offset ?? null;
-  // PostNL's UTC stamp is its instant whoever relays it, or nobody does (`postnlStampCopy`).
-  const stamp = postnlStampCopy(payload, name, raw.date, status);
+  // PostNL's stamp is on its own clock whoever relays it, or nobody does (`postnlStampZone`).
+  const stamp = postnlStampZone(payload, name, raw.date, status);
   const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !stamp;
   const partner = royalMailPartnerRelay(payload, name, raw.date, raw.location);
   const mexican = correosDeMexicoRelay(name, raw.date, location, status, origin, destination);

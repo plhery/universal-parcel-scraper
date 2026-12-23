@@ -729,6 +729,19 @@ describe('Royal Mail structured response', () => {
     } }, IN_TRANSIT_NUMBER);
     expect(result.events?.map(event => event.time)).toEqual(['2026-11-05T17:54:00+00:00', '2026-10-26T11:40:00+00:00', '2026-10-24T03:31:09+01:00']);
     expect(result.last_update).toBe('2026-11-05T17:54:00+00:00');
+    // Swiss Post's own scans come at Royal Mail's digits, on Swiss time, placed with the country or by the office alone.
+    const swiss = parseRoyalMailTrackingResponse({ mailPieces: { mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'In transit', statusDescription: 'In transit', destinationCountryCode: 'CH' },
+      events: [
+        { eventCode: 'EVJIA', eventName: 'Released from Customs', eventDateTime: '2026-11-06T09:30:00+00:00', locationName: 'Switzerland' },
+        { eventCode: 'EVJAP', eventName: 'Your item is currently with Customs in the destination country', eventDateTime: '2026-11-05T21:00:00+00:00', locationName: 'EXAMPLE 1' },
+        { eventCode: 'EVJOE', eventName: 'Item Received', eventDateTime: '2026-11-05T11:15:00+00:00', locationName: 'EXAMPLE 1, Switzerland' },
+        { eventCode: 'EVHOE', eventName: 'Item Leaving the UK', eventDateTime: '2026-11-03T05:40:00+00:00', locationName: 'Example HWDC' },
+      ],
+    } }, IN_TRANSIT_NUMBER);
+    expect(swiss.events?.map(event => event.time)).toEqual([
+      '2026-11-06T09:30:00+01:00', '2026-11-05T21:00:00+01:00', '2026-11-05T11:15:00+01:00', '2026-11-03T05:40:00Z',
+    ]);
   });
 
   it('reads a European partner\'s facility named without its country on the partner\'s clock', () => {

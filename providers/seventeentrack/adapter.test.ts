@@ -1410,7 +1410,8 @@ describe('17TRACK result parsing', () => {
     const clocks = (payload: Payload) => parse17TrackResponse(payload, number).events
       ?.map((event) => [event.time ?? `local ${event.local_time}`, event.time_zone, event.time_zone_basis]);
 
-    // PostNL's customs stamps, wherever they are, and its label record without a place keep UTC; 17TRACK labels them with Amsterdam's offset.
+    // PostNL's customs clearance, wherever it is, and its label record without a place keep UTC; 17TRACK labels them with Amsterdam's
+    // offset, which is right for the pre-declaration's receipt since August 2026.
     expect(clocks(reply({ key: 14044, name: 'PostNL International Mail', country: 'NL' }, [
       row('+01:00', '2026-11-03', '10:20:00', 'Item is cleared by customs', 'Netherlands'),
       row('+01:00', '2026-11-02', '15:30:00', 'Pre-declaration of the item has been received by customs', ''),
@@ -1419,7 +1420,7 @@ describe('17TRACK result parsing', () => {
       row('+01:00', '2026-11-01', '08:10:00', 'The shipping label has been created', 'Sample City', 'InfoReceived'),
     ]))).toEqual([
       ['2026-11-03T10:20:00.000Z', undefined, undefined],
-      ['2026-11-02T15:30:00.000Z', undefined, undefined],
+      ['2026-11-02T14:30:00.000Z', undefined, undefined],
       ['2026-11-01T09:10:00.000Z', undefined, undefined],
       ['2026-11-01T07:10:00.000Z', undefined, undefined],
     ]);

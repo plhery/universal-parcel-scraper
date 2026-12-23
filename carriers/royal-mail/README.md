@@ -105,7 +105,8 @@ errors and confirmed answers. An unavailable browser fails fast.
 - A scan abroad names its country as, or after, the place. A European partner's
   scans carry a clock twice the UK's offset ahead of UTC under the UK's offset,
   whatever the country's own clock: Central European time in summer and UTC in
-  winter, as the destination posts' own scans show. So does an unplaced scan "in
+  winter, as the destination posts' own scans show. Swiss Post's keep Swiss time all
+  year. So does an unplaced scan "in
   the destination country" bound for Europe; they are read on that clock, and
   the summary's copy of the newest scan follows. A partner's facility can go by
   its bare name: it is abroad when the wording puts it in the destination, when

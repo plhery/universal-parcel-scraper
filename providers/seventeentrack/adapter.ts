@@ -50,7 +50,7 @@ import {
 } from '../../carriers/huahan/clock.js';
 import { placedInIndia } from '../../carriers/shiprocket/clock.js';
 import { koreanLeg, officeCountry } from '../../carriers/korea-post/clock.js';
-import { POSTNL_CUSTOMS_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
+import { POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlCustomsZone, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { uspsPartnerZone, uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
 import { ytoRelayedWording } from '../../carriers/yto/wording.js';
@@ -543,14 +543,15 @@ function correiosAbroadZone(location: string): string | null | undefined {
  * 17TRACK's carriers 14041 and 14044, PostNL and PostNL International Mail, show PostNL's digits and label them
  * with Amsterdam's offset. PostNL keeps its label record without a place and its customs stamps on UTC, as the
  * other providers' copies read them (carriers/spring-gds/clock.ts): read on Amsterdam's clock, a customs
- * clearance came an hour before PostNL's own row. Those rows are read on UTC. Its copies of the destination post's
+ * clearance came an hour before PostNL's own row. Those rows are read on UTC, but for the customs stamps PostNL
+ * writes on Amsterdam's clock (`postnlCustomsZone`). Its copies of the destination post's
  * arrival and customs scans show that post's wall clock, and are read on the destination's clock as PostNL's own
  * adapter reads them: read on Amsterdam's clock, Russian Post's arrival came two hours late.
  */
 const POSTNL_KEYS = new Set<unknown>([14041, 14044]);
 function postnlUtcRecord(raw: Record<string, unknown>): boolean {
   const wording = text(raw.description).trim();
-  return POSTNL_CUSTOMS_STAMP.test(wording) || (!text(raw.location).trim() && POSTNL_UTC_RECORD.test(wording));
+  return postnlCustomsZone(wording, raw.time_iso) === 'UTC' || (!text(raw.location).trim() && POSTNL_UTC_RECORD.test(wording));
 }
 
 /**

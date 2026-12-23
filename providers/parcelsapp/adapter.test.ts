@@ -1860,17 +1860,19 @@ describe('ParcelsApp result parsing', () => {
     expect(result.events?.map((scan) => scan.time)).toEqual(['2026-03-05T10:15:42.000Z', '2026-03-05T09:10:00.000Z', '2026-03-03T09:31:18.000Z']);
   });
 
-  it('keeps the UTC instants of PostNL\'s customs stamps that another carrier relays, or none', () => {
-    // A Chinese line relayed PostNL's pre-declaration at its UTC digits, to the minute: read on the line's Chinese clock
-    // it came eight hours before PostNL's own stamp, and Cainiao's copy, read on routing's Dutch clock, an hour before.
+  it('reads PostNL\'s customs stamps that another carrier relays, or none, on their own clock', () => {
+    // A Chinese line relayed PostNL's pre-declaration at its digits, to the minute: read on the line's Chinese clock
+    // it came eight hours before PostNL's own stamp. The clearance is in UTC, and since August 2026 the receipt of the
+    // pre-declaration and the duties' confirmation are on Dutch time, an hour ahead of it on one moment.
     // The pre-declaration is the item's data, as Spring GDS's own map reads it.
     for (const name of ['Wanb Express', 'Cainiao', undefined]) {
       const result = parseParcelsAppResponse({ carriers: name ? ['PostNL', name] : ['PostNL'], states: [
-        { date: '2026-11-26T19:02:00Z', status: 'Duties and taxes confirmed by customs', ...(name ? { carrier: 1 } : {}) },
+        { date: '2026-11-27T10:18:00Z', status: 'Duties and Taxes confirmed by customs', ...(name ? { carrier: 1 } : {}) },
+        { date: '2026-11-27T09:17:00Z', status: 'Item is cleared by customs', ...(name ? { carrier: 1 } : {}) },
         { date: '2026-11-26T18:43:00Z', status: 'Pre-declaration of the item has been received by customs', ...(name ? { carrier: 1 } : {}) },
       ] }, number, identity(), 'Europe/Amsterdam');
-      expect(result.events?.map((scan) => [scan.time, scan.time_zone, scan.stage]), name).toEqual([
-        ['2026-11-26T19:02:00.000Z', undefined, 'in_transit'], ['2026-11-26T18:43:00.000Z', undefined, 'registered']]);
+      expect(result.events?.map((scan) => [scan.time, scan.stage]), name).toEqual([
+        ['2026-11-27T09:18:00.000Z', 'in_transit'], ['2026-11-27T09:17:00.000Z', 'in_transit'], ['2026-11-26T17:43:00.000Z', 'registered']]);
     }
   });
 
@@ -4734,6 +4736,9 @@ describe('ParcelsApp result parsing', () => {
     expect(times('FR', [scan('2026-07-21T19:30:00Z', 'Item has left the overseas International Processing Centre', 'EXAMPLE IPC, France')]))
       .toEqual(['2026-07-21T17:30:00.000Z']);
     expect(times('FR', [scan('2026-11-05T17:54:00Z', 'Item Received', 'EXAMPLE IPC, France')])).toEqual(['2026-11-05T17:54:00.000Z']);
+    // Swiss Post's scans keep Swiss time in winter too.
+    expect(times('CH', [scan('2026-11-05T21:00:00Z', 'Your item is currently with Customs in the destination country', 'EXAMPLE 1'),
+      scan('2026-11-05T11:15:00Z', 'Item Received', 'EXAMPLE 1, Switzerland')])).toEqual(['2026-11-05T20:00:00.000Z', '2026-11-05T10:15:00.000Z']);
     expect(parseParcelsAppResponse({ carriers: ['Parcelforce'], originCode: 'GB', destinationCode: 'FR',
       states: [scan('2026-07-21T19:30:00Z', 'Item Received', 'EXAMPLE IPC, France')] }, number, identity()).events?.[0]?.time)
       .toBe('2026-07-21T17:30:00.000Z');

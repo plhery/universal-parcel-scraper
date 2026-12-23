@@ -10,7 +10,7 @@
  */
 import { CAINIAO_CHINA_CUSTOMS_START, CAINIAO_CHINA_ZONE, CAINIAO_HUB_EUROPE, cainiaoInChina } from '../../carriers/aliexpress/clock.js';
 import { royalMailLabelsPartners, royalMailPartnerWall } from '../../carriers/royal-mail/clock.js';
-import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
+import { POSTNL_ACCEPTANCE_STAMP, POSTNL_DESTINATION_SCAN, POSTNL_UTC_RECORD, postnlCustomsZone, postnlDestinationZone } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { uspsPartnerZone, uspsScanZone } from '../../carriers/usps/clock.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
@@ -97,7 +97,7 @@ const SPRING_GDS = 'Spring GDS';
 /**
  * On a Spring GDS item Postal Ninja also names PostNL's scans from that feed "PostNL", at the feed's
  * digits alike: the pre-advice at 15:49 Dutch time came at 15:49. The stamps the feed dates in UTC
- * to the fraction of a second, customs' and the acceptance centre's, come with their UTC digits and
+ * to the fraction of a second, customs' (`postnlCustomsZone`) and the acceptance centre's, come with their UTC digits and
  * seconds, as ParcelsApp gives them: the acceptance at 07:53:24Z came at 07:53:24. An acceptance
  * dated to the minute is a local scan.
  */
@@ -146,7 +146,7 @@ function berlinCopyZone(service: string, location: string): string | null {
 function feedUtcStamp(service: string, dt: string, location: string, description: string): boolean {
   const wording = description.trim();
   if (!location.trim() && POSTNL_UTC_RECORD.test(wording)) return true;
-  return service === POSTNL && (POSTNL_CUSTOMS_STAMP.test(wording)
+  return service === POSTNL && (postnlCustomsZone(wording, dt) === 'UTC'
     || ((POSTNL_ACCEPTANCE_STAMP.test(wording) || POSTNL_EXPORT_STAMP.test(wording)) && !TO_THE_MINUTE.test(dt)));
 }
 

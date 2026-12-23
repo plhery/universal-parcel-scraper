@@ -129,7 +129,10 @@ it; everything user-facing says PostNL.
   Portugal included, gives the wall clock alone, and Spain keeps the label, which is its
   mainland's clock. The crossing of the border is PostNL's scan and keeps the label.
 - Stamps with seven fraction digits (customs, bagging) carry a real `Z`: read as local
-  times, they would break the list's order.
+  times, they would break the list's order. Two customs stamps dated since August 2026 are
+  the exception, the pre-declaration's receipt (6010) and the duties' confirmation (6061):
+  their digits are Amsterdam's. The confirmation comes with the clearance, and read as UTC it
+  came two hours after it in summer and one in winter, in replies given before that instant.
 - The domestic tracker's labels carry no category. The shared wording rules stage them,
   except three they read as in transit: PostNL's announcement, its receipt and the driver's
   round.

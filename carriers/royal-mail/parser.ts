@@ -74,7 +74,7 @@ const placeCountry = (location: string) => countryCode(/(?:^|,)\s*([^,]+)$/.exec
 /**
  * A scan abroad names its country as, or after, the place. A European partner's
  * scan, and an unplaced one in a European destination country, carries a
- * clock twice the UK's offset ahead of UTC under the UK's offset, and is read on
+ * clock twice the UK's offset ahead of UTC under the UK's offset, or Swiss time in Switzerland, and is read on
  * that clock (`royalMailRelayClock`). A partner's facility can go by its bare
  * name, without a country: it is in the destination when the wording says so or when it comes after the
  * scan that leaves the UK on mail bound for a European country (`leftUk`), and in
@@ -95,14 +95,14 @@ function abroadClock(raw: string, location: string, description: string, destina
   if (partner) return { local_time: partner };
   const country = placeCountry(location);
   const bare = partnerPlace(location) && Boolean(location);
+  const sent = bare && departure !== null && Date.parse(label) < departure;
   const relayed = country ? europeanAbroad(country)
-    : destinationRelay(location, description, destination)
-      || bare && departure !== null && Date.parse(label) < departure
+    : destinationRelay(location, description, destination) || sent
       || bare && leftUk !== null && Date.parse(label) > leftUk && europeanAbroad(destination);
   if (!relayed) return null;
   const wall = DateTime.fromISO(raw, { setZone: true }).toISO({ includeOffset: false, suppressMilliseconds: true });
   if (!wall) return null;
-  const placed = isoTime(wall, royalMailRelayClock(wall));
+  const placed = isoTime(wall, royalMailRelayClock(wall, country ?? (sent ? null : destination)));
   return placed ? { time: placed.iso } : { local_time: wall };
 }
 

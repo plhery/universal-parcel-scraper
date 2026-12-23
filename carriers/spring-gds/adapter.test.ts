@@ -684,6 +684,29 @@ describe('PostNL ambiguity and clock safety', () => {
     expect(summer).toMatchObject({ last_update: '2026-09-14T15:20:00+02:00', current_stage: 'registered' });
   });
 
+  it('reads the pre-declaration\'s receipt and the duties\' confirmation on Amsterdam time since August 2026', () => {
+    // Two public items: in July the confirmation came five minutes after the clearance, in August two hours and five.
+    const customs = (rows: [string, number, string][]) => parsePostNLTrackingResponse(payload(rows.map(([datetime_local, status, status_description]) =>
+      ({ category: 'Transit', country_code: 'NL', status, datetime_local, status_description }))), number).events?.map((event) => event.time);
+    expect(customs([
+      ['2026-07-21T13:49:25.9962531Z', 6061, 'Duties and Taxes confirmed by customs'],
+      ['2026-07-21T13:44:33.9043161Z', 6060, 'Item is cleared by customs'],
+      ['2026-07-19T17:09:50.698231Z', 6010, 'Pre-declaration of the item has been received by customs'],
+    ])).toEqual(['2026-07-21T13:49:25.996Z', '2026-07-21T13:44:33.904Z', '2026-07-19T17:09:50.698Z']);
+    expect(customs([
+      ['2026-08-05T20:46:56.021551Z', 6061, 'Duties and Taxes confirmed by customs'],
+      ['2026-08-05T18:42:03.8244883Z', 6060, 'Item is cleared by customs'],
+      ['2026-08-02T01:36:15.3964228Z', 6010, 'Pre-declaration of the item has been received by customs'],
+    ])).toEqual(['2026-08-05T20:46:56.021+02:00', '2026-08-05T18:42:03.824Z', '2026-08-02T01:36:15.396Z']);
+    // In winter the pre-declaration's receipt, thirteen minutes after the item is ready, is an hour ahead too.
+    expect(customs([
+      ['2026-12-02T15:20:10.1234567Z', 3178, 'Item is nested to commercial bag'],
+      ['2026-12-02T10:31:12.7654321Z', 6061, 'Duties and Taxes confirmed by customs'],
+      ['2026-12-02T09:31:02.1234567Z', 6060, 'Item is cleared by customs'],
+      ['2026-11-24T14:20:30.7654321Z', 6010, 'Pre-declaration of the item has been received by customs'],
+    ])).toEqual(['2026-12-02T15:20:10.123Z', '2026-12-02T10:31:12.765+01:00', '2026-12-02T09:31:02.123Z', '2026-11-24T14:20:30.765+01:00']);
+  });
+
   it('reads the label\'s creation and the processing record without a country as UTC', () => {
     const result = parsePostNLTrackingResponse(payload([
       { category: 'Transit', country_code: 'NL', status: 101, datetime_local: '2026-03-12T16:12:00Z', status_description: 'The item is processed at the PostNL sorting center' },
