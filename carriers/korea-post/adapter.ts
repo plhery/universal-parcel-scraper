@@ -44,26 +44,33 @@ function eventTime(raw: string): string {
   return parsed.toISO({ suppressMilliseconds: true, includeOffset: false });
 }
 
+// The inward office of exchange is the destination post's, named by its UPU code ("USJECS"), whose first two letters
+// are its country.
+const INWARD = new Set(['Arrival at inward office of exchange', 'Departure from inward office of exchange']);
+
+// Canada Post gives other posts its offices' scans on Eastern time, Vancouver's too: its own tracker has the arrival at
+// CAYVRA and the departure from it at Korea Post's digits on Toronto's clock.
+const CANADA_POST_ZONE = 'America/Toronto';
+
 /**
  * Dates an item's scans in Korea, given newest first, on Korea's one clock: those of an item posted
  * in Korea until it leaves, before any scan of the post that delivers it, and those of an item posted
  * abroad from its arrival in Korea on (clock.ts). Korean offices'
  * names can be a namesake's abroad, such as a township's that a district of Dhaka shares, so the place
- * does not date them.
+ * does not date them. The scans at an office of exchange in Canada are on Eastern time.
  */
 function dateKoreanLeg(events: CarrierEvent[], number: string): void {
   const korean = koreanLeg(events.map((event) => event.description!), number);
   events.forEach((event, index) => {
-    if (!korean[index]) return;
-    const clock = firstOccurrence(DateTime.fromISO(event.local_time!, { zone: KOREA_ZONE }));
-    // Korea's own offset, as the facade would date the wall clock, so a scan it dated before keeps its time as written.
-    Object.assign(event, { time: clock.toISO({ suppressMilliseconds: true })!, time_zone: KOREA_ZONE, time_zone_basis: 'carrier' });
+    const canadian = INWARD.has(event.description!) && officeCountry(event.location ?? '') === 'CA';
+    if (!korean[index] && !canadian) return;
+    const zone = korean[index] ? KOREA_ZONE : CANADA_POST_ZONE;
+    const clock = firstOccurrence(DateTime.fromISO(event.local_time!, { zone }));
+    // The zone's own offset, as the facade would date the wall clock, so a scan it dated before keeps its time as written.
+    Object.assign(event, { time: clock.toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: 'carrier' });
   });
 }
 
-// The inward office of exchange is the destination post's, named by its UPU code ("USJECS"), whose first two letters
-// are its country.
-const INWARD = new Set(['Arrival at inward office of exchange', 'Departure from inward office of exchange']);
 
 /**
  * The destination country an inward office of exchange names, for the clock of the scans there: its scans abroad carry

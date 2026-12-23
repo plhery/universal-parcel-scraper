@@ -987,17 +987,18 @@ describe('PostNL domestic tracker', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
   });
 
-  it('keeps the stage of the scan before a notice that names no step, also when it is the newest observation', () => {
+  it('leaves out the marks that say nothing to a reader and keeps the stage of the scan before a notice that names no step', () => {
     const result = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 2, message: 'Synthetic phase' }, observations: [
+      { observationDate: '2026-05-12T09:10:00+02:00', observationCode: 'Y07', description: 'Sorry, delivery time has been updated' },
       { observationDate: '2026-05-12T08:21:30+02:00', observationCode: 'K50', description: 'RCS notice' },
       { observationDate: '2026-05-12T08:21:25+02:00', observationCode: 'K33', description: 'empty' },
       { observationDate: '2026-05-12T08:20:49+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
       { observationDate: '2026-05-12T06:33:23+02:00', observationCode: 'J42', description: 'No space in the parcel locker' },
       { observationDate: '2026-05-11T22:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
     ] })), barcode);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'RCS notice' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Sorry, delivery time has been updated' });
     expect(result.events?.map((event) => [event.provider_code, event.stage]))
-      .toEqual([['K50', undefined], ['K33', undefined], ['B01', 'in_transit'], ['J42', 'in_transit'], ['B01', 'accepted']]);
+      .toEqual([['Y07', undefined], ['B01', 'in_transit'], ['J42', 'in_transit'], ['B01', 'accepted']]);
     for (const [providerCode, description] of [['K50', 'RCS notice'], ['K33', 'empty'], ['Y07', 'Sorry, delivery time has been updated'], ['A04', 'PIOS notice'],
       ['A18', 'Initial calculation of ETA'], ['A94', 'Delivery changed by customer'],
       ['P12', 'Shipment to be relabelled due to incorrect data. Please use the original (3S) tracking code only']] as const) {

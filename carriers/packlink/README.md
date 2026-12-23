@@ -28,6 +28,10 @@ Tracked through the lookup its tracking pages make.
 - Packlink's offsets hold for some collecting carriers and are hours off for others, so a scan
   keeps only the wall clock the page shows a visitor in Spain, as `local_time`. Packlink's own
   milestones, read only while no parcel has a scan, are instants of its own clock.
+- Correos's and Poste Italiane's scans are stamped an hour early while Spain keeps winter time: those
+  carriers date the same scans an hour later. Their wall clock in Spain is then the scan's time in UTC and
+  is read so. The reply does not name the carrier, so a label only one of the two writes ("Salida de oficina
+  de cambio") tells whose scans a parcel has. Their summer scans keep the wall clock alone.
 - Packlink files some scans under a family's catch-all code that the label contradicts, such as
   a depot's receipt under `READY_FOR_COLLECTION` or a notice that the parcel has yet to reach
   the destination depot under `OUT_FOR_DELIVERY_INCIDENT`. Under those codes the label stages

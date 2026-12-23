@@ -100,7 +100,8 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   transit at US,TX,TOWN, please wait"), read town first as `TOWN, TX, US` so its country ends it as
   elsewhere, or the operation centre an unbracketed departure (302) or
   arrival (305) names: SF gives no other. A flight's take-off, "on 【a flight from A to B, with a stopover at C】",
-  is placed at A, and nowhere when SF leaves A empty and gives only C's site code. A Chinese name stays as SF
+  is placed at A, and nowhere when SF leaves A empty. One with neither A nor B reads "on a flight", and the "Address："
+  SF leaves empty after a service point abroad goes from the remark. A Chinese name stays as SF
   writes it, apart from the airport cities and airports abroad its flight remarks name only in Chinese, such
   as 安克雷奇 for Anchorage, which read in English in the remark and the place. A remark about a courier or a signature
   may name a person there, so it gets none, and neither does a delivered scan, a country code

@@ -496,7 +496,21 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
     }
     before = entry;
   }
-  return parsed.slice(0, MAX_EVENTS_TO_RETURN);
+  return withoutShorterRows(parsed).slice(0, MAX_EVENTS_TO_RETURN);
+}
+
+// GLS writes the two rows of one step at the same second or a few seconds apart.
+const FULLER_ROW_MS = 60_000;
+
+/**
+ * GLS can record one step twice, in a short sentence and then in one that goes on after it: the arrival at a parcel
+ * center and the arrival "and was sorted manually", a collection and the collection "from the ParcelShop". The fuller
+ * row stays, with the same place and stage.
+ */
+function withoutShorterRows(rows: readonly ParsedEvent[]): ParsedEvent[] {
+  const sentence = ({ event }: ParsedEvent) => (event.description ?? '').trim().replace(/\.$/, '');
+  return rows.filter((row) => !rows.some((other) => other.event.location === row.event.location && other.event.stage === row.event.stage
+    && other.timestamp >= row.timestamp && other.timestamp - row.timestamp < FULLER_ROW_MS && sentence(other).startsWith(`${sentence(row)} `)));
 }
 
 /**

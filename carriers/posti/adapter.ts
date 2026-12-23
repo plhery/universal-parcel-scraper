@@ -125,10 +125,11 @@ function measurement(raw: unknown, units: Record<string, number>): number | null
 // Posti's copies of the origin post's scans in the country of origin carry
 // that post's wall clock under Helsinki's offset, an hour before a European
 // post's own scans and hours after China Post's. Poczta Polska's, La Poste's,
-// Posta Shqiptare's and China Post's own scans confirm it to the minute; items
-// from other posts keep the time Posti states.
+// Posta Shqiptare's, China Post's and Deutsche Post's own scans confirm it to
+// the minute, and bpost's as JS Express relays them; items from other posts
+// keep the time Posti states.
 const ORIGIN_POST_ZONES: Readonly<Record<string, string>> = {
-  AL: 'Europe/Tirane', CN: 'Asia/Shanghai', FR: 'Europe/Paris', PL: 'Europe/Warsaw',
+  AL: 'Europe/Tirane', BE: 'Europe/Brussels', CN: 'Asia/Shanghai', DE: 'Europe/Berlin', FR: 'Europe/Paris', PL: 'Europe/Warsaw',
 };
 const IN_COUNTRY_OF_ORIGIN = /\bcountry of origin\b/i;
 

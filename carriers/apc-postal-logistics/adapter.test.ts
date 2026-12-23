@@ -155,6 +155,19 @@ describe('APC Postal Logistics HTTP adapter', () => {
     }
   });
 
+  it('reads Hermes’s scans in Germany at the UTC instants they are labelled with, the flight’s and customs’ on their wall clocks', () => {
+    const hermes = parseApcPostalLogistics(changed('delivered', (reply) => {
+      reply.finalMileCarrier = 'Hermes';
+      reply.externalTrackingUrl = 'https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#00000000000000';
+    }), DELIVERED);
+    expect(hermes).toMatchObject({ delivery_carrier: 'hermes-de', delivered_at: '2026-03-12T13:30:43Z', last_update: '2026-03-12T13:30:43Z' });
+    expect(hermes.events!.map((event) => [event.provider_code, event.time ?? null])).toEqual([
+      ['11', '2026-03-12T13:30:43Z'], ['08', '2026-03-12T07:48:02Z'], ['04', '2026-03-11T22:47:00Z'], ['04', '2026-03-11T06:12:00Z'],
+      ['03', null], ['02', null], ['914', null], ['915', null], ['340', null], ['912', '2026-03-09T14:23:42Z'],
+      ['911', '2026-03-09T14:13:38Z'], ['50', '2026-03-09T10:42:53Z'], ['DR', '2026-03-02T17:31:34Z'],
+    ]);
+  });
+
   it('keeps a partner number that is APC’s own, or not a number, out of the result', () => {
     expect(parseApcPostalLogistics(changed('delivered', (reply) => { reply.carrierTrackingNumber = DELIVERED; reply.packageNumber = DELIVERED; }), DELIVERED))
       .not.toHaveProperty('delivery_tracking_number');

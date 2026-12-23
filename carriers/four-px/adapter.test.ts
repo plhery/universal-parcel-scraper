@@ -234,6 +234,10 @@ describe('4PX result projection', () => {
       tkLocation: 'EXAMPLE BRANCH (AKL)' }, ...tracks.slice(1)];
     expect(parse(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(fourPxStatus('FPX_M_IT', 'Your parcel is in transit to delivery depot')).toMatchObject({ stage: 'in_transit' });
+    // Its event code goes from the words, and the map reads them alike.
+    const shown = normalizeCarrierResult(parse(payload, NUMBER));
+    expect(shown.last_status_text).toBe('Item has been held in the depot. please contact your local branch');
+    expect(fourPxStatus('FPX_M_IT', shown.last_status_text!)).toMatchObject({ stage: 'exception' });
   });
 
   it("names a US partner's postcode once where 4PX writes it twice", () => {
@@ -591,6 +595,29 @@ describe('4PX result projection', () => {
     expect(fourPxStatus('FPX_I_PTCW', 'Released by custom house')).toMatchObject({ stage: 'customs', source: 'carrier_map' });
     expect(statusMap.stage(null, normalizeStatusWording('Shipment received in Example warehouse'))).toBeUndefined();
     expect(statusMap.stage('FPX_NEW', 'manifest created')).toBeUndefined();
+  });
+
+  it("reads iMile's rows after its station's name as iMile's own map does", () => {
+    const track = (tkCode: string, tkDesc: string, tkDateStr: string) => ({ ...fixture().data[0].tracks[0], tkCode, tkDesc, tkDateStr });
+    const stages = (...tracks: unknown[]) => {
+      const payload = fixture();
+      payload.data[0].tracks = [...tracks, ...payload.data[0].tracks.slice(-1)];
+      const result = parse(payload, NUMBER);
+      return { current: result.current_stage, events: result.events?.slice(0, tracks.length).map(({ stage, stage_source }) => [stage, stage_source]) };
+    };
+    const back = track('FPX_O_RR', '【Sample Station】 back to ds.', '2026-03-29 20:00:00');
+    const round = track('FPX_D_SD', '【Sample Station】shipment out for delivery.', '2026-03-29 08:00:00');
+    // The evening before the round, its driver is given the parcel: not out yet.
+    const assigned = track('FPX_D_SD', '【Sample Station】dispatch task assigned to da.', '2026-03-28 21:00:00');
+    const arrived = track('FPX_O_RR', '【Sample Station】arrived.', '2026-03-28 20:00:00');
+    expect(stages(back, round, assigned, arrived)).toEqual({ current: 'failed_attempt', events: [['failed_attempt', 'carrier_map'],
+      ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']] });
+    // After the attempt it is that attempt told again, and with no round before it no attempt at all.
+    const missed = track('FPX_D_BH', 'Your shipment delivery attempt failed [parcel cannot be delivered outside business hours]', '2026-03-29 18:00:00');
+    expect(stages(back, missed, round).events?.slice(0, 2)).toEqual([['failed_attempt', 'none'], ['failed_attempt', 'carrier_map']]);
+    expect(stages(back, arrived)).toEqual({ current: 'in_transit', events: [['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']] });
+    // Shown in words, the map reads it alike.
+    expect(fourPxStatus('FPX_O_RR', '【Sample Station】 Back at the delivery station.')).toMatchObject({ stage: 'failed_attempt' });
   });
 
   it("keeps the stage before Correios's rows relayed while the parcel is still in China", () => {

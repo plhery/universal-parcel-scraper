@@ -71,7 +71,7 @@ function wayBack(events: CarrierEvent[]): void {
     const event = events[index]!;
     const stage = event.stage && returnLegStage(event.stage as Stage);
     events[index] = { ...event, ...(stage !== event.stage ? { stage, stage_source: 'carrier_map' } : {}),
-      ...(event.stage === 'delivered' ? { description: 'Returned to the sender' } : {}), provider_leg: 'return' };
+      ...(event.stage === 'delivered' || event.stage === 'returned' ? { description: 'Returned to the sender' } : {}), provider_leg: 'return' };
   }
 }
 

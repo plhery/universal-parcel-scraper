@@ -31,6 +31,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
   // Its delivery office's round, before the LM40 delivery, as Royal Mail's map reads its EVGPD.
   ['Due to be delivered today by', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Due to be delivered today', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // The Norwegian last mile's receipt and loading after the batch's hand-over to it: on the way, not Yanwen's acceptance.
   ['Parcel has been received', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel is being loaded for transport', { status: 'in_transit', stage: 'in_transit' }],
@@ -175,7 +176,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Oversea Warehouse - Inbound', { status: 'in_transit', stage: 'in_transit' }],
   // A line's rows from the posting to the last mile: the parcel mailed, the posting list closed, the facility's
   // departure to the line, the international airport's arrival and the airport's pickup after the flight, the
-  // destination's clearance begun (in the line's own spelling) and completed, the warehouse's handover, the hand-over to
+  // destination's clearance begun (in the line's own spelling, and as results show it) and completed, the warehouse's handover, the hand-over to
   // the delivering courier, which is no round yet, and the courier's own scans on the way.
   ['Time at which your consignment was mailed', { status: 'in_transit', stage: 'accepted' }],
   ['Closure posting list', { status: 'in_transit', stage: 'in_transit' }],
@@ -183,6 +184,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at the International airport', { status: 'in_transit', stage: 'in_transit' }],
   ['Airport shipment pickup', { status: 'in_transit', stage: 'in_transit' }],
   ['begin cleance', { status: 'in_transit', stage: 'customs' }],
+  ['Customs clearance started', { status: 'in_transit', stage: 'customs' }],
   ['Customs Clearance Completed', { status: 'in_transit', stage: 'in_transit' }],
   ['Warehouse handover, awaiting scanning, extraction, and internet access', { status: 'in_transit', stage: 'in_transit' }],
   ['Your package has been handed over to the courier supplier', { status: 'in_transit', stage: 'in_transit' }],
@@ -450,8 +452,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['The freight handler received the notification of arrival of the shipment', { status: 'in_transit', stage: 'in_transit' }],
   ['The freight handler collected the shipment at the airport', { status: 'in_transit', stage: 'in_transit' }],
   ['In transit along Poste Italiane’s logistic network', { status: 'in_transit', stage: 'in_transit' }],
-  ['Packet has arrived at the final destination.', { status: 'in_transit', stage: 'in_transit' }],
-  ['A notification of shipment arrival has been sent', { status: 'in_transit', stage: 'in_transit' }],
+  // The parcel at the point it is collected from: Packeta's branch or Z-BOX and Omniva's parcel machine, at the second
+  // each one's own scan says it is ready to collect.
+  ['Packet has arrived at the final destination.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['A notification of shipment arrival has been sent', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Scheduled for delivery', { status: 'in_transit', stage: 'in_transit' }],
   // Canada Post putting a missorted item back on its way, as its own map reads it, and another courier's round.
   ['Item re-routed due to processing error; possible delay', { status: 'in_transit', stage: 'in_transit' }],

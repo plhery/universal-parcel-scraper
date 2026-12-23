@@ -30,8 +30,9 @@ Macedonia, through the lookup its tracking page on posta.com.mk makes.
 - Each row has a day and a clock to the minute, without a zone. Foreign rows may carry the
   sending post's clock, and no offset could be verified for the post's own, so every scan keeps
   its wall clock as `local_time`. Recognition therefore gives no last-activity instant.
-- The service writes its notes in Latin letters with some replaced by symbols, `~` for č and `}`
-  for ќ; the adapter keeps them as written. The page shows a delivered item's note in Cyrillic.
+- The service writes its notes in Latin letters with some replaced by symbols, `~` or `!` for č,
+  `{` for š and `}` for ḱ. Results show the letters, from this adapter and from an aggregator that
+  relays the notes. Office names stay as written. The page shows a delivered item's note in Cyrillic.
 - An arrival at an inward office of exchange gives the destination country.
 - For some items the service gives a delivery record instead of scans, which reads as known
   without history. The record's recipient name and address, and the postman's name on newer

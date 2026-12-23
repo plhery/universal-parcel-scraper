@@ -386,6 +386,28 @@ describe('GLS Switzerland response normalization', () => {
     expect(read('DELIVERED').current_stage).toBe('delivered');
   });
 
+  it('reads a step GLS records in a short sentence and in a fuller one once, in the fuller words', () => {
+    const arrived = 'The parcel has reached the parcel center.';
+    const sorted = 'The parcel has reached the parcel center and was sorted manually.';
+    const row = (time: string, evtDscr: string, city = 'Sampleville') => ({ date: '2030-01-20', time, evtDscr, address: { city, countryName: 'Germany' } });
+    const read = (history: JsonObject[]) => parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: { statusInfo: 'INTRANSIT' }, history },
+      OFFICIAL_TEST_PARCEL_NUMBER).events!.map(({ time, description }) => `${time!.slice(11, 19)} ${description}`);
+    const rest = [row('08:30:10', 'The parcel was handed over to GLS.'), row('07:00:00', 'The parcel has reached the Parcelshop.')];
+    const kept = ['08:30:10 The parcel was handed over to GLS.', '07:00:00 The parcel has reached the Parcelshop.'];
+    // At one second, in either order, or a few seconds apart.
+    expect(read([row('10:13:05', arrived), row('10:13:05', sorted), ...rest])).toEqual([`10:13:05 ${sorted}`, ...kept]);
+    expect(read([row('10:13:05', sorted), row('10:13:05', arrived), ...rest])).toEqual([`10:13:05 ${sorted}`, ...kept]);
+    expect(read([row('10:13:08', sorted), row('10:13:05', arrived), ...rest])).toEqual([`10:13:08 ${sorted}`, ...kept]);
+    expect(read([row('08:20:14', 'The parcel has been picked up from the ParcelShop.'), row('08:20:00', 'The parcel has been picked up.'), ...rest]))
+      .toEqual([kept[0], '08:20:14 The parcel has been picked up from the ParcelShop.', kept[1]]);
+    // Another centre, another step or a later arrival keeps both rows.
+    for (const [first, second] of [
+      [row('10:13:05', sorted), row('10:13:05', arrived, 'Example Town')],
+      [row('10:13:05', 'The parcel has left the parcel center.'), row('10:13:05', arrived)],
+      [row('10:15:05', sorted), row('10:13:05', arrived)],
+    ] as [JsonObject, JsonObject][]) expect(read([first, second, ...rest]), JSON.stringify([first, second])).toHaveLength(4);
+  });
+
   it('reads a parcel the parcel centre keeps for its address details as that hold, through its daily rows', () => {
     const stored = 'The parcel is stored in the parcel center.';
     const history = [

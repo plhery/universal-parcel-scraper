@@ -123,6 +123,8 @@ upstream error.
   ParcelShop drop does not read as the delivery. "The consignee was informed by
   mail about the delivery/pickup attempt." is GLS's email beside the row of an
   attempt and keeps the stage of the scan before it too.
+- GLS can record one step twice within seconds, in a short sentence and in one that goes on after it
+  ("The parcel has reached the parcel center." and "… and was sorted manually."): the fuller row stays.
 - "The parcel is stored in the parcel center. It cannot be delivered as further
   address information is needed." is an `exception`: no round went out, and the
   parcel waits for the details. The parcel centre's daily "The parcel is stored

@@ -168,6 +168,23 @@ function onDestinationClock(events: CarrierEvent[], country: string): CarrierEve
   });
 }
 
+// iMile's network in Australia dates every scan on Brisbane's clock, Melbourne's and Sydney's too: Yanwen states its scans
+// with the place in 【】 at +10:00. In plain words the same digits come at +00:00, ten hours after China Post's relay of
+// the same round. The hand-over to its courier tells the plain rows from another line's.
+const IMILE_AU_ZONE = 'Australia/Brisbane';
+const IMILE_AU_SITE = /\S (?:Center|Station)$/;
+const IMILE_AU_HANDOVER = /^your package has been handed over to the courier supplier\b/i;
+
+/** iMile's plain rows at its Australian sites, stated in UTC, on the clock its network keeps. */
+function onImileAustraliaClock(events: CarrierEvent[], country: string): CarrierEvent[] {
+  const plain = (event: CarrierEvent) => Boolean(event.time && IMILE_AU_SITE.test(event.location ?? '')
+    && DateTime.fromISO(event.time, { setZone: true }).offset === 0);
+  if (country !== 'AU' || !events.some((event) => plain(event) && IMILE_AU_HANDOVER.test(event.description ?? ''))) return events;
+  return events.map((event) => plain(event)
+    ? { ...event, time: DateTime.fromISO(event.time!, { setZone: true }).setZone(IMILE_AU_ZONE, { keepLocalTime: true }).toISO({ suppressMilliseconds: true })! }
+    : event);
+}
+
 // The delivering posts' own notices, which name no place: Canada Post's, DHL's and Swiss Post's. Each post's tracker
 // gives the same notice at the same wall clock an hour behind the offset Yanwen states in winter, on Ottawa's clock for
 // Canada Post's.
@@ -381,7 +398,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const country = clean(columns.eq(3).text(), 8).toUpperCase();
     const local = withoutBeijingCopies(withoutUtcCopies(scanned), country);
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
-    const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(local, country), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
+    const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(onImileAustraliaClock(local, country), country), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
     // The page lists its rows by their digits, whatever their offsets: a Canadian evening under Beijing's morning.
     const ordered = [...clocked].sort((one, other) => Date.parse(other.time!) - Date.parse(one.time!));
     const events = withNotices(ordered.map(onDayAlone));

@@ -95,6 +95,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['prerregistrado', 'registered'], // Correos: the label, before the parcel is handed in.
   ['pickup scan', 'accepted'], // UPS collected the parcel.
   ['ritirata', 'accepted'], // BRT collected the parcel, under Packlink's ready-for-collection code.
+  ['la spedizione e\' stata ritirata presso il mittente', 'accepted'], // Poste Italiane collected it from the sender, under the same code.
   ['in consegna', 'out_for_delivery'], // BRT: the round, hours before its outcome, under Packlink's transit code.
   ['en reparto internacional', 'out_for_delivery'], // SEUR: the round abroad, hours before its outcome.
   // Correos Express's delivery partner: a round's outcome, and the parcel back at its depot. Packlink reads neither.

@@ -25,12 +25,12 @@ it; everything user-facing says PostNL.
      the crossing of the border of a parcel bound abroad, its weighing at the exchange office,
      a second receipt and the delivery. The adapter reads both lists, once each scan, unless
      the analytics list has another shape, and leaves out the notes on whether the delivery
-     can still be changed and on a new estimate. The check of the postage paid, in the
-     receipt's second, reads as the acceptance; the PIOS notice there names no step and has no
-     stage. Neither have the RCS notice, an observation labelled `empty`, the notice of a new delivery
-     time, the recipient's change of the delivery (`A94`), which can come while PostNL still expects the
-     parcel, and a parcel locker's, machine's or outlet's reminder to collect the parcel, and the summary keeps
-     the stage of the scan before them. `isDelivered` says the delivery happened and
+     can still be changed and on a new estimate, and the PIOS notice, the RCS notice and an
+     observation labelled `empty`, which say nothing to a reader. The check of the postage paid,
+     in the receipt's second, reads as the acceptance. The notice of a new delivery time, the
+     recipient's change of the delivery (`A94`), which can come while PostNL still expects the
+     parcel, and a parcel locker's, machine's or outlet's reminder to collect the parcel have no
+     stage, and the summary keeps the stage of the scan before them. `isDelivered` says the delivery happened and
      `deliveryDate`, when present, dates it: the observation at that instant reports it, or
      the adapter adds one. The status phase alone is not read as delivered, because it
      already reads so while a parcel waits at a pick-up point. The driver taking a parcel to a

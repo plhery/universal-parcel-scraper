@@ -190,9 +190,12 @@ export function postNLDomesticStage(description: string): Stage | undefined {
 
 /**
  * The domestic tracker's notes on whether the recipient can still change the delivery (codes A95
- * and A96) and on a new estimate (A19, in the same second as the driver's scan): not scans.
+ * and A96) and on a new estimate (A19, in the same second as the driver's scan), and its system's own
+ * marks, which say nothing to a reader: the PIOS notice (A04) in the second of PostNL's receipt of the
+ * parcel, and the RCS notice (K50) and an observation labelled "empty" (K33), seconds after a receipt
+ * at the depot. Not scans.
  */
-const DOMESTIC_NOTICES = new Set(['delivery can be changed', 'delivery cannot be changed', 'eta changed']);
+const DOMESTIC_NOTICES = new Set(['delivery can be changed', 'delivery cannot be changed', 'eta changed', 'pios notice', 'rcs notice', 'empty']);
 
 /** Whether a domestic tracker observation is one of its notes rather than a scan. */
 export function postNLDomesticNotice(description: string): boolean {
@@ -200,10 +203,9 @@ export function postNLDomesticNotice(description: string): boolean {
 }
 
 /**
- * The domestic tracker's notices that name no step, which the adapter keeps without a stage: the PIOS notice
- * (observation code A04) in the second of PostNL's receipt of the parcel, the RCS notice (K50) and an observation
- * labelled "empty" (K33), seconds after a receipt at the depot, the apology for a new delivery time (Y07), at the
- * minute of the round, the first estimate of the delivery time (A18), seconds after the sorting, the recipient's
+ * The domestic tracker's notices that name no step. The adapter leaves out the PIOS and RCS notices and the
+ * observation labelled "empty", which rows stored before still show, and keeps the others without a stage: the apology
+ * for a new delivery time (Y07), at the minute of the round, the first estimate of the delivery time (A18), seconds after the sorting, the recipient's
  * change of the delivery (A94), which can come before PostNL has the parcel, and the note that the parcel gets a new
  * label (P12), in the second of a sorting, after which it goes on under its original number.
  */

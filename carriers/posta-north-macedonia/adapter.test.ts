@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -84,6 +85,21 @@ describe('Pošta na Severna Makedonija tracking adapter', () => {
       ['2026-07-10T14:47:00', 'Primerovo', 'in_transit'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(PRIVATE);
+  });
+
+  it("shows a note's symbols as the letters they stand for, stages it alike and takes over the row stored with them", async () => {
+    const tracker = createTracker({ fetcher: service(text('delivered.json')), providers: [], env: {} });
+    const { result } = await tracker.track({ number: DELIVERED, carrier: 'posta-north-macedonia' }, { budgetMs: 3000 });
+    expect(result.last_status_text).toBe('Isporačana');
+    expect(result.events!.map(({ description }) => description)).toEqual(['Isporačana', 'Za Dost./ Ispor.', 'Vo Posta', 'Vo Posta',
+      'Pristignata vo Naizmenična pošta (Vlez)', 'Pristignata vo Naizmenična pošta (Izlez)', 'Pratkata e stavena vo vreḱa (Izlez)', 'Pratkata se prima od Ispraḱač']);
+    for (const { description, stage } of result.events!) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
+    const row = (description: string) => ({ providerCode: '', stage: 'in_transit', description, location: 'DE330' });
+    for (const source of ['posta-north-macedonia', 'unknown']) {
+      const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });
+      expect(policy?.matches?.(row('Pratkata e stavena vo vreḱa (Izlez)'), row('Pratkata e stavena vo vre}a (Izlez)')), source).toBe(true);
+      expect(policy?.matches?.(row('Pratkata e stavena vo vreḱa (Izlez)'), row('Pristignata vo Naizmeni!na po{ta (Izlez)')), source).toBe(false);
+    }
   });
 
   it('keeps a day without a clock, a note the map does not know and an office code that names no country', () => {

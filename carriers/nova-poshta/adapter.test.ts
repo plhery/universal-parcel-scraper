@@ -110,6 +110,17 @@ describe('Nova Poshta movement parser', () => {
     expect(statusMap.stage('5', 'the courier picked up the parcel')).toBe('accepted');
     expect(statusMap.stage('5', 'left the depot')).toBe('in_transit');
   });
+  it('reads the courier who sets out to the sender as the order still, under the round\'s code', () => {
+    const value = history();
+    const row = (hour: number, code: string, event_name: string) => ({ ...value.tracking[0], code, event: 'SyntheticEvent', event_name,
+      event_status: 'passed', date: `2026-01-03 ${String(hour).padStart(2, '0')}:00:00` });
+    const round = 'The courier has left for the recipient';
+    value.tracking = [row(8, '1', 'Registered and being prepared'), row(9, '101', round), row(10, '1', 'Pickup order has been created'), row(11, '101', round)];
+    expect(parseNovaPoshtaHistory(value, NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    value.tracking.push(row(12, '5', 'The courier picked up the parcel'), row(13, '101', round));
+    expect(parseNovaPoshtaHistory(value, NUMBER).events!.map((event) => event.stage))
+      .toEqual(['out_for_delivery', 'accepted', 'registered', 'registered', 'registered', 'registered']);
+  });
   it('reads one parcel\'s size, the destination country and a partner abroad', () => {
     const value = history();
     value.parcels[0] = { ...value.parcels[0], length: 40, width: 30, height: 20.5 };

@@ -12,6 +12,7 @@ import { countryCode, countryTimeZone, firstOccurrence, isoTime } from '../../co
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.js';
+import { readImileStationReturns } from '../imile/status.js';
 import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
 import { fourPxStatus } from './status.js';
 
@@ -332,9 +333,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
   const scans = collectedByPartner(onOwnWinterClock(events, country));
+  readImileStationReturns(scans);
   const latest = scans[0];
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
-  const classified = latest.provider_code === PICKED_UP && latest.stage === 'in_transit'
+  // A pickup by the next partner, or iMile's parcel back at its station with no attempt before.
+  const classified = latest.stage === 'in_transit' && (latest.provider_code === PICKED_UP || latest.provider_code === 'FPX_O_RR')
     ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
     : DELIVERED.has(latest.provider_code ?? '') && latest.stage === AT_POINT.stage ? AT_POINT
     : fourPxStatus(latest.provider_code ?? '', latest.description);

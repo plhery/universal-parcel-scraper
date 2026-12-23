@@ -22,7 +22,8 @@ country. Ship24's copy of these rows is read the same way. `last_update` is the 
 one of those, and otherwise stays empty so providers can supply dated history.
 The destination is the country of the inward office of exchange the item reached,
 by its UPU code, such as US for USJECS, and the scans there keep that country's
-clock rather than borrowing Korea's. Until then it is the one the posting's
+clock rather than borrowing Korea's; those at an office in Canada, Vancouver's too, are on
+Eastern time, on which Canada Post gives other posts its scans. Until then it is the one the posting's
 details name ("Transit or Destination country"), except Korea, which stands on
 items that left Korea too. 17TRACK labels those scans with
 Korea's offset; its copies are read on the destination's clock instead.

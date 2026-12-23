@@ -19,6 +19,8 @@ const NUMBER = /^(?:\d{5}P\d{16}|\d{5}A\d{9,10}|\d{16})$/;
 const ISO_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const UTC_LABEL = /(?:Z|[+-]00:00)$/;
 const CODE = /^[0-9A-Z]{1,8}$/;
+// The flight's scans, customs' and the hand-over, before the delivery partner's first.
+const BEFORE_PARTNER = /^(?:9\d\d|0[23]|340)$/;
 // A facility, town, country or address as the tracker names it.
 const PLACE = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’()&/#-]{0,79}$/u;
 // Scans where the partner's own words say who took the parcel, or why nobody did.
@@ -45,14 +47,15 @@ function identifier(parcel: Record<string, unknown>, key: string): string {
 /**
  * The clock of a scan. APC stamps its own facility scans in UTC; it labels
  * the scans of airlines and delivery partners `+00:00` too, over their local
- * wall clock, so only that wall clock is kept. A scan with another offset
- * keeps it.
+ * wall clock, so only that wall clock is kept. Hermes's in Germany are in UTC
+ * as labelled: Hermes's own tracker gives the same second. A scan with another
+ * offset keeps it.
  */
-function scanClock(value: unknown, code: string): { time: string } | { local_time: string } {
+function scanClock(value: unknown, code: string, carrier: string | undefined): { time: string } | { local_time: string } {
   const text = clean(value, 40);
   const parsed = ISO_CLOCK.test(text) ? explicitOffsetTime(text) : null;
   if (!parsed) throw new SchemaError(PROVIDER, 'APC returned an invalid scan time');
-  if (apcOwnScan(code) || !UTC_LABEL.test(text)) return { time: parsed.iso };
+  if (apcOwnScan(code) || !UTC_LABEL.test(text) || (carrier === 'hermes-de' && !BEFORE_PARTNER.test(code))) return { time: parsed.iso };
   return { local_time: mislabeledWallTime(text)!.replace(/\.\d+$/, '') };
 }
 
@@ -63,7 +66,7 @@ function place(value: unknown, code: string, stage: Stage | undefined): string {
   return PLACE.test(text) ? text : '';
 }
 
-function scan(row: unknown, partner: string | undefined): CarrierEvent {
+function scan(row: unknown, partner: string | undefined, carrier: string | undefined): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'APC returned an invalid scan');
   const code = cleanScalar(row.code, 16).toUpperCase();
   if (code && !CODE.test(code)) throw new SchemaError(PROVIDER, 'APC returned an invalid event code');
@@ -81,7 +84,7 @@ function scan(row: unknown, partner: string | undefined): CarrierEvent {
   const partnerWords = clean(row.carrierMetaDescription, 300);
   const noted = partnerWords && partnerWords !== description && AT_ADDRESS.includes(worded);
   return {
-    ...scanClock(row.eventDateTimeISOFormat, code),
+    ...scanClock(row.eventDateTimeISOFormat, code, carrier),
     description: noted ? `${description} (${partnerWords})` : description,
     ...(partnerWords ? { original_description: partnerWords } : {}),
     ...(location ? { location } : {}),
@@ -141,12 +144,13 @@ export function parseApcPostalLogistics(payload: unknown, raw: string): CarrierR
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'APC returned an oversized history');
   if (!rows.length) throw new NoHistoryError(PROVIDER, 'APC has no scans for the parcel yet', { reason: 'listed' });
   const delivery = handedOver ? partnerNumber(handedOver, [number, own]) : undefined;
+  const partner = carrierIdFromPartner(clean(payload.finalMileCarrier, 64), clean(payload.externalTrackingUrl, 300));
 
   // Partner clocks are not instants, so the reply's order, newest first, stands.
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of rows) {
-    const event = scan(row, delivery);
+    const event = scan(row, delivery, partner);
     const key = JSON.stringify(event);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -162,7 +166,6 @@ export function parseApcPostalLogistics(payload: unknown, raw: string): CarrierR
   const service = clean(payload.serviceName, 80);
   const country = destination(payload.shipToAddress);
   const address = shipTo(payload.shipToAddress, country);
-  const partner = carrierIdFromPartner(clean(payload.finalMileCarrier, 64), clean(payload.externalTrackingUrl, 300));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),

@@ -109,6 +109,10 @@ posting list at the same digits, are on the sender's Beijing clock, as in
 PostNL's sentences about a parcel on its way through the Netherlands, wherever
 it is bound, come at +00:00 with the digits PostNL gives on Amsterdam's clock,
 and are read there.
+iMile dates every scan of its Australian network on Brisbane's clock, and Yanwen
+states the ones with the place in 【】 so. The plain ones ("Out for delivery" at
+"Coffs Harbour Station") come at +00:00 with the same digits, ten hours after
+China Post's relay of the same round, and are read on Brisbane's clock too.
 Emile's scans keep Toronto's offset, which its feed states for every depot, and
 Ecoscooting's hub near Madrid, on the way to Portugal, comes under Lisbon's
 offset with the digits of Madrid's clock.

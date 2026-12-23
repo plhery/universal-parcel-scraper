@@ -390,6 +390,21 @@ describe('dateLocalClocks', () => {
     }
   });
 
+  it("dates An Post's scans after an item arrived abroad on the destination's clock", () => {
+    // DHL dates the same scans an hour before Dublin's clock would.
+    const scans = (destination_country?: string) => dateLocalClocks('an-post', { status: 'in_transit', destination_country, events: [
+      { local_time: '2026-11-11T09:29:00', description: 'Your item is out for delivery' },
+      { local_time: '2026-11-10T19:24:00', description: 'Your item is being sorted by the local delivery provider' },
+      { local_time: '2026-11-10T19:22:00', description: 'Your item arrived abroad. We will aim to show tracking information from the receiving post, but would recommend tracking the item further on their site' },
+      { time: '2026-11-08T01:37:00+00:00', local_time: '2026-11-08T01:37:00', description: 'Your item is being sent internationally. We will aim to show tracking updates as they become available, or visit the site' },
+    ] }).events!.map(dated).slice(0, 3);
+    expect(scans('DE')).toEqual([
+      ['2026-11-11T09:29:00+01:00', 'Europe/Berlin', 'destination'],
+      ['2026-11-10T19:24:00+01:00', 'Europe/Berlin', 'destination'],
+      ['2026-11-10T19:22:00+01:00', 'Europe/Berlin', 'destination'],
+    ]);
+  });
+
   it('keeps a flight that took off and awaits its arrival on the clock of the leg it left', () => {
     // HuaHan's US line in its words, a synthetic history: the takeoff is no landing; the arrival is.
     const result = dateLocalClocks('huahan', { status: 'in_transit', destination_country: 'US', events: [

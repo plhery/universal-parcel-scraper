@@ -180,6 +180,12 @@ describe('Korea Post international history', () => {
       ['08:06 20-Apr-2026', 'Arrival at inward office of exchange', 'USJECS']]);
     expect(landed.destination_country).toBe('US');
     expect(dateLocalClocks('korea-post', landed).events?.[0]).toMatchObject({ time: '2026-04-20T08:06:00-04:00', time_zone: 'America/New_York' });
+    // Canada Post gives its offices' scans on Eastern time, Vancouver's too.
+    const vancouver = history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:15 02-Mar-2026', 'Ready for dispatch', 'SAMPLE I.P.O'],
+      ['22:14 20-Apr-2026', 'Arrival at inward office of exchange', 'CAYVRA'], ['08:37 21-Apr-2026', 'Departure from inward office of exchange', 'CAYVRA']]);
+    expect(vancouver.destination_country).toBe('CA');
+    expect(dateLocalClocks('korea-post', vancouver).events?.slice(0, 2).map((event) => [event.time, event.time_zone]))
+      .toEqual([['2026-04-21T08:37:00-04:00', 'America/Toronto'], ['2026-04-20T22:14:00-04:00', 'America/Toronto']]);
     expect(sailing.destination_country).toBeUndefined();
   });
 

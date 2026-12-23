@@ -316,7 +316,7 @@ describe('SF Express public route parsing', () => {
       ['Shipment loaded at 【安克雷奇样本店】, prepare to send to 【Rockford】', '安克雷奇样本店'],
       ['The package is on 【a flight from Hong Kong International Airport to Miami International Airport, with a stopover at '
         + 'Anchorage International Airport 】and has already taken off.', 'Hong Kong International Airport'],
-      ['The package is on 【a flight from to , with a stopover at ANC01R 】and has already taken off.', undefined],
+      ['The package is on a flight and has already taken off.', undefined],
       ['The shipment flight temporary stopped in【Anchorage】, and it will departure to 【Rockford】 soon.', 'Anchorage'],
     ]);
   });
@@ -333,6 +333,20 @@ describe('SF Express public route parsing', () => {
     expect(events[4]?.description).toBe('The shipment has been handed over to and is being delivered by 样本人 (contact number: 00000000000. '
       + 'Please answer the call at ease as your privacy is properly protected by "safety call"!)');
     expect(events[4]).not.toHaveProperty('location');
+  });
+
+  it('drops the address and the flight SF leaves empty in a remark, and keeps a flight with one airport', () => {
+    const value = copy(); const routes = value.result[0]!.routes;
+    routes[1]!.remark = 'The shipment has arrived at【样本营业部05S（US Sampleville Business Station05S），Address：】';
+    routes[2]!.remark = 'The shipment has arrived at【 Sample service point ，Address：】';
+    routes[3]!.remark = 'The package is on 【a flight from to , with a stopover at ANC01R 】and has already taken off.';
+    routes[4]!.remark = 'The package is on 【a flight from Sample Airport to , with a stopover at ANC01R 】and has already taken off.';
+    expect(parse(value, NUMBER).events!.slice(1, 5).map((event) => [event.description, event.location])).toEqual([
+      ['The package is on 【a flight from Sample Airport to , with a stopover at ANC01R 】and has already taken off.', 'Sample Airport'],
+      ['The package is on a flight and has already taken off.', undefined],
+      ['The shipment has arrived at【 Sample service point】', 'Sample service point'],
+      ['The shipment has arrived at【US Sampleville Business Station05S】', 'US Sampleville Business Station05S'],
+    ]);
   });
 
   it('names no place for a remark about a person, a number or a time in brackets or a delivery', () => {

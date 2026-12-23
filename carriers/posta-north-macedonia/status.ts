@@ -1,19 +1,20 @@
+import { plainWords } from '../../core/result/plainWords.js';
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
- * A wording without case or spaces: the service writes "vre}a (Izlez)" and
- * "vre}a(Izlez)" for the same note.
+ * A wording without case or spaces, in the letters results show: the service writes "vre}a (Izlez)" and
+ * "vre}a(Izlez)" for the same note, shown as "vreḱa (Izlez)".
  */
 export function wordingKey(wording: string): string {
-  return normalizeStatusWording(wording).replace(/\s+/g, '');
+  return normalizeStatusWording(plainWords(wording.trim())).replace(/\s+/g, '');
 }
 
 /**
  * The service's notes, which carry no codes. They come in Latin letters with
- * some replaced by symbols (`~` for č, `}` for ќ, `{` for š), and are kept so.
- * Only notes seen from the service, or from clients of it, are mapped; another
- * falls to the wording rules.
+ * some replaced by symbols (`~` for č, `}` for ḱ, `{` for š), which results
+ * write as letters (`plainWords`). Only notes seen from the service, or from
+ * clients of it, are mapped; another falls to the wording rules.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // Taken in from the sender, at the sending post.

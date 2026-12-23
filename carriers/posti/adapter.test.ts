@@ -153,7 +153,7 @@ describe('Posti projection', () => {
     expect(waiting('RECEIVED', [])).toMatchObject({ current_stage: 'accepted' });
   });
 
-  it('reads its copies of a Polish, French, Albanian or Chinese post\'s scans in the country of origin on that post\'s clock', () => {
+  it('reads its copies of a Polish, French, Albanian, German, Belgian or Chinese post\'s scans in the country of origin on that post\'s clock', () => {
     const data = fixture();
     const times = (number: string, events: object[]) => parse({ data: { consumerSearchShipments: { totalHits: 1, hits: [{
       ...hit(data), displayId: number, packages: [], events,
@@ -174,8 +174,11 @@ describe('Posti projection', () => {
     // 09:12 Helsinki time: read as Posti states them, the departure came hours after it happened.
     expect(times('RD123456785CN', [{ ...departed, timestamp: '2026-11-26T07:12:00Z' }, { ...mailed, timestamp: '2026-11-24T12:05:00Z' }]))
       .toEqual(['2026-11-26T09:12:00+08:00', '2026-11-24T14:05:00+08:00']);
+    // DHL's processing in the origin parcel centre an hour after Posti's instant for it, bpost's departure as JS Express has it.
+    expect(times('CW123456785DE', [{ ...mailed, timestamp: '2026-11-24T15:05:00Z' }])).toEqual(['2026-11-24T17:05:00+01:00']);
+    expect(times('CW123456785BE', [{ ...departed, timestamp: '2026-11-24T15:05:00Z' }])).toEqual(['2026-11-24T17:05:00+01:00']);
     // Another post's item, Posti's own number, and a scan naming a place keep Posti's time.
-    expect(times('CW123456785DE', [departed])).toEqual(['2026-10-23T09:44:00Z']);
+    expect(times('CW123456785SE', [departed])).toEqual(['2026-10-23T09:44:00Z']);
     expect(times('JJFI12345678901234567', [departed])).toEqual(['2026-10-23T09:44:00Z']);
     expect(times('CW123456785PL', [{ ...departed, city: 'EXAMPLE CITY' }])).toEqual(['2026-10-23T09:44:00Z']);
   });

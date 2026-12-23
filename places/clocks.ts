@@ -26,16 +26,16 @@ const PAPERWORK = new Set(['registered', 'pending']);
 const ROUND_ENDS = new Set(['delivered', 'failed_attempt', 'ready_for_pickup']);
 
 const text = (value: unknown): string => typeof value === 'string' ? value.trim() : '';
-// Wording that says the parcel came off a crossing: it landed, reached its destination or
-// an import office, or arrived in the country. Not a forecast, nor the country of origin, nor a
-// flight that took off and awaits its arrival (HuaHan's "航班，待抵达。—The flight has taken off and
-// is awaiting arrival", written in China). Yanwen's line, as Shouwu relays it, names the port first
-// ("Port of destination - Arrival") and has the parcel picked up there ("Pick up by local carrier at
-// destination port"). A scan in the country of destination is past it ("CANADA, The item has been processed in the
-// country of destination", as Hualei's lines write it), and in Russian one of or in it, as Kazpost's "Прибыло в учреждение
-// обмена страны назначения—Arrived at the destination country's office of exchange", or one that arrived in it;
-// not one sent to it ("Отправлено в страну назначения") or on the way to its border.
-const LANDED = /\b(?:landed|landing|import(?:ed)?|inward)\b|\bflight\b.*\barriv|\barriv(?:e|ed|es|al)\b.*\b(?:destination|clearance port|discharge port|in country)\b|\bdestination\b.*\barriv(?:e|ed|es|al)\b|\bat (?:the )?destination (?:port|airport)\b|\bin (?:the )?(?:country of destination|destination country)\b|到达境外|寄达|寄達|目的地|目的国|目的國|进口|進口|落地|(?:в стране|страны) назначения|(?:прибыл|привез|поступил)\S*\s+в страну назначения/i;
+// Wording that says the parcel came off a crossing: it landed, reached its destination or an import office, or arrived
+// in the country or, as An Post says of a parcel it sent, abroad. Not a forecast, nor the country of origin, nor a
+// flight that took off and awaits its arrival (HuaHan's "航班，待抵达。—The flight has taken off and is awaiting arrival",
+// written in China). Yanwen's line, as Shouwu relays it, names the port first ("Port of destination - Arrival") and
+// has the parcel picked up there ("Pick up by local carrier at destination port"). A scan in the country of
+// destination is past it ("CANADA, The item has been processed in the country of destination", as Hualei's lines write
+// it), and in Russian one of or in it, as Kazpost's "Прибыло в учреждение обмена страны назначения—Arrived at the
+// destination country's office of exchange", or one that arrived in it; not one sent to it ("Отправлено в страну
+// назначения") or on the way to its border.
+const LANDED = /\b(?:landed|landing|import(?:ed)?|inward)\b|\bflight\b.*\barriv|\barriv(?:e|ed|es|al)\b.*\b(?:destination|clearance port|discharge port|in country)\b|\bdestination\b.*\barriv(?:e|ed|es|al)\b|\barrived abroad\b|\bat (?:the )?destination (?:port|airport)\b|\bin (?:the )?(?:country of destination|destination country)\b|到达境外|寄达|寄達|目的地|目的国|目的國|进口|進口|落地|(?:в стране|страны) назначения|(?:прибыл|привез|поступил)\S*\s+в страну назначения/i;
 const NOT_LANDED = /\b(?:estimated|expected|scheduled|planned|eta|will arrive|origin|export)\b|\bawait(?:s|ing)?(?: the| its)? arrival\b|\b(?:taken|took|takes) off\b|预计|預計|出口|始发|待抵达|起飞|на пути/i;
 const landed = (event: CarrierEvent): boolean => {
   const description = text(event.description);

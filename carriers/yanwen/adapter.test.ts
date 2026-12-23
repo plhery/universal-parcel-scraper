@@ -306,6 +306,17 @@ describe('Yanwen result projection', () => {
       '2026-12-06T07:20:00-05:00', '2026-12-04T05:18:09-05:00']);
     expect(times('DE', [['2026-12-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL'],
       ['2026-07-16', '12:45:19 [GMT+02]', '', 'The shipment is in transit to DHL']])).toEqual(['2026-12-16T12:45:19+01:00', '2026-07-16T12:45:19+02:00']);
+    // iMile's plain rows in Australia come at +00:00 with the digits of Brisbane's clock, on which its bracketed rows are stated.
+    const imile: Row[] = [
+      ['2026-12-17', '22:31:17 [GMT+00]', 'Coffs Harbour Station', 'Out for delivery'],
+      ['2026-12-17', '15:43:31 [GMT+00]', 'Brisbane Center', 'On the way'],
+      ['2026-12-17', '09:36:17 [GMT+00]', 'Brisbane Center', 'Your package has been handed over to the courier supplier'],
+      ['2026-12-16', '15:36:00 [GMT+00]', '', 'Airport shipment pickup', 'LH30'],
+    ];
+    expect(times('AU', imile)).toEqual(['2026-12-17T22:31:17+10:00', '2026-12-17T15:43:31+10:00', '2026-12-16T15:36:00Z', '2026-12-17T09:36:17+10:00']
+      .sort((one, other) => Date.parse(other) - Date.parse(one)));
+    // Without iMile's hand-over in it, the history is another line's.
+    expect(times('AU', imile.slice(0, 2))).toEqual(['2026-12-17T22:31:17Z', '2026-12-17T15:43:31Z']);
     // Swiss Post's scans of a letter to Switzerland too. Its notice of the letter, and the close of the posting list at the
     // same digits, are on the sender's Beijing clock, before the posting they announce.
     const letter: Row[] = [
@@ -897,6 +908,12 @@ describe('Yanwen result projection', () => {
       'Your parcel has arrived at the depot Example, Street 4. We’re now preparing it for delivery.',
       'Packet has been prepared to be dispatched from depo, Example - Town, Street 5/6 to Z-BOX Example Town 7, Street, Example 8/9.']) {
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');
+    }
+  });
+
+  it("reads the parcel at Packeta's branch and Omniva's notice of the parcel in its machine as ready to collect", () => {
+    for (const description of ['Packet has arrived at the final destination.', 'A notification of shipment arrival has been sent']) {
+      expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     }
   });
 

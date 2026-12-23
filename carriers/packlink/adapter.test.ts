@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -59,6 +60,31 @@ describe('Packlink HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
     // The places, the parcel numbers and the page's public id are not kept.
     expect(JSON.stringify(result)).not.toMatch(/Sample|"00001"|0\.5|SyntheticPublicId|30000000000001010000001/);
+  });
+
+  it('dates a winter scan of Correos or Poste Italiane at its instant, an hour after Packlink’s stamp', () => {
+    const history = (...scans: Array<[time: string, label: string]>) => {
+      const body = fixture('in-transit');
+      body.parcels[0]!.checkpoints = scans.map(([occurred_at, description]) =>
+        ({ status: 'IN_TRANSIT', occurred_at, raw_carrier_status: { code: null, description } }));
+      return parsePacklink(body, IN_TRANSIT);
+    };
+    const correos = history(['2026-10-23T08:00:00Z', 'Prerregistrado'], ['2026-11-10T01:15:30Z', 'En oficina de cambio'],
+      ['2026-11-10T02:00:40Z', 'Salida de oficina de cambio']);
+    expect(correos).toMatchObject({ last_update: '2026-11-10T03:00:40Z' });
+    expect(correos).not.toHaveProperty('last_update_local');
+    expect(correos.events!.map(({ time, local_time }) => [time, local_time])).toEqual([
+      ['2026-11-10T03:00:40Z', undefined], ['2026-11-10T02:15:30Z', undefined], [undefined, '2026-10-23T10:00:00']]);
+    // One label of Poste Italiane's own dates the parcel's other scans.
+    expect(history(['2026-12-01T13:00:00Z', "LA SPEDIZIONE E' STATA RITIRATA PRESSO IL MITTENTE"], ['2026-12-02T03:05:00Z', 'IN TRANSITO']).events!
+      .map(({ time }) => time)).toEqual(['2026-12-02T04:05:00Z', '2026-12-01T14:00:00Z']);
+    // Another carrier's scans keep the wall clock.
+    expect(history(['2026-12-02T03:05:00Z', 'EN ARRASTRE']).events!.map(({ time, local_time }) => [time, local_time])).toEqual([[undefined, '2026-12-02T04:05:00']]);
+    // The row stored on Spain's clock shows the same wall clock under another offset, so the scan takes it over.
+    const row = { stage: 'in_transit', description: 'En oficina de cambio', location: '', providerCode: 'IN_TRANSIT' };
+    const policy = sameInstantIdentityPolicy('packlink', { supportsScanMatching: true });
+    expect(policy).toMatchObject({ matchWallClock: true });
+    expect(policy?.matches?.(row, row)).toBe(true);
   });
 
   it('reads a carrier’s wording under Packlink’s catch-all codes and passes on the parcel’s own number', () => {

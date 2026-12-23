@@ -14,6 +14,7 @@ const PROVIDER = 'Nova Poshta';
 // Code 9 also closes a return at the sending branch, and code 102 opens it.
 const RETURN_OPENED = 'OrderCargoReturn';
 const RETURN_CODE = '102';
+const ROUND_CODE = '101';
 const EVENT_STAGES: Readonly<Record<string, Stage>> = { [RETURN_OPENED]: 'exception', ShipmentReturnReceived: 'returned' };
 // Arrival at, and collection from, the branch or locker the recipient chose.
 const PICKUP_EVENTS = new Set(['ArrivalRecipientWarehouse', 'ArrivalRecipientPostomat', 'ReceivedWarehouse']);
@@ -148,6 +149,7 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
   events.reverse();
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   const unique = events.filter((event, index) => events.findIndex(other => JSON.stringify(other) === JSON.stringify(event)) === index);
+  collectionRounds(unique);
   const latest = current ?? unique[0]!;
   const status = statusOf(latest.stage);
   const back = unique.some(event => event.stage === 'returned' || event.return_state || event.provider_leg === 'return');
@@ -171,6 +173,18 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}), ...(town ? { receiver_address: town } : {}),
     ...(partner ?? {}),
     timezone: 'Europe/Kyiv', events: unique.slice(0, 100) };
+}
+/**
+ * The courier who sets out to collect the parcel at the sender's door comes under the round's code and words, "The courier
+ * has left for the recipient". While Nova Poshta only has the order, nothing has moved. Events are newest first.
+ */
+function collectionRounds(events: CarrierEvent[]): void {
+  let ordered = false;
+  for (const event of [...events].reverse()) {
+    if (event.stage === 'registered') ordered = true;
+    else if (ordered && event.provider_code === ROUND_CODE) event.stage = 'registered';
+    else return;
+  }
 }
 /** A single parcel's declared size; a multi-piece waybill has no one size. */
 function dimensionsOf(parcels: unknown): { dimensions_text: string } | undefined {

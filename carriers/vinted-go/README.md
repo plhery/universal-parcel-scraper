@@ -53,6 +53,10 @@ Portugal and Finland. Tracked through the service its tracking page's search box
 - The page shows a "New tracking code" with a link to another network on a redirected or
   left-our-network scan. The adapter reads that code as the delivery tracking number, and the
   network from the link when the catalog knows its host. No reply showed one.
+- GLS can bring a seller's parcel to Vinted Go's sorting centre, and calls that drop a delivery. In a
+  universal provider's copy of GLS's history on a parcel filed under Vinted Go, a GLS delivery
+  without a round or a pickup before it is therefore read as on the way
+  ([hubDrop.ts](../../providers/shared/hubDrop.ts)).
 - Parcels for Italy leave Vinted Go's network for Poste Italiane. Vinted Go's history then stops,
   at "Parcel is on the way to Italy" or at the last sorting centre, and names no code. The number
   itself holds one: three letters, then the Poste Italiane code the parcel travels under in

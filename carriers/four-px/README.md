@@ -79,7 +79,9 @@ wording. "Shipment received in … systems (not arrive in …)", whatever partne
 place it names, is that partner's pre-advice, read as transit once the parcel has
 moved. A partner's "In transit" under the delivery code `FPX_D_SD` is a move
 toward the office that delivers, days before the round, so it reads as in
-transit. 4PX's "Shipment picked up" (`FPX_C_SPLS`) is its pickup from the seller, an
+transit. iMile's rows come under the same codes after its station's name and read as iMile's own:
+a driver given the parcel is not a round yet, and the parcel back at the station is the failed
+attempt, unless the driver's attempt before it says so already. 4PX's "Shipment picked up" (`FPX_C_SPLS`) is its pickup from the seller, an
 acceptance; listed after its facility sent the parcel on to the partner ("Depart from facility
 to service provider"), it is the partner collecting the parcel there, so it reads as transit.
 ParcelsApp relays that collection as "Pickup completed" and "Shipment picked", and the order
@@ -96,7 +98,8 @@ the pickup point. NZ Post's internal record, relayed with its event code first
 ("Cbin internal code only"), is no scan either and is left out, so it never
 stands as the last status. Its parcel held at the depot until the recipient
 contacts the branch ("Hldfr8 …"), which 4PX files under its in-transit code
-(`FPX_M_IT`), reads as a problem, as the delivering partner's own copy does.
+(`FPX_M_IT`), reads as a problem, as the delivering partner's own copy does. Its
+event codes ahead of a sentence ("Hldfr8", "Redel") are left out of the words.
 GLS Spain's delivery row ends with who signed and their identity document: the
 name is the signer and the document's number is left out. A row signed by a GLS
 point (`PS`, its number and name) is the parcel waiting there, though 4PX files

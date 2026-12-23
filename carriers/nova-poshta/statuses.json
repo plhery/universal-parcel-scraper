@@ -80,7 +80,7 @@
       "wording": "The courier has left for the recipient",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "Status code in the current public movement feed."
+      "note": "Status code in the current public movement feed. While Nova Poshta only has the order, the courier goes to collect the parcel at the sender's door: registered."
     },
     {
       "code": "102",

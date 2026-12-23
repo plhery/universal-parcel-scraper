@@ -1783,6 +1783,14 @@
       "note": "The line's own spelling of the destination's clearance beginning: customs."
     },
     {
+      "wording": "Customs clearance started",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-07",
+      "note": "The same row as results show it."
+    },
+    {
       "wording": "Customs Clearance Completed",
       "language": "en",
       "stage": "in_transit",
@@ -2290,6 +2298,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "Royal Mail's round from its delivery office, before the LM40 delivery, as Royal Mail's map reads its EVGPD."
+    },
+    {
+      "wording": "Due to be delivered today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-15",
+      "note": "The same round as a reader is shown it, without the \"by\" whose office is missing."
     },
     {
       "wording": "In Transit to Next Facility, Arriving Late",
@@ -2882,18 +2898,19 @@
     {
       "wording": "Packet has arrived at the final destination.",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "ready_for_pickup",
+      "template": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The parcel at the destination depot, before it is ready to collect."
+      "note": "Packeta's branch or Z-BOX the parcel was dispatched to has it, at the second Packeta's own scan says it is ready for pickup."
     },
     {
       "wording": "A notification of shipment arrival has been sent",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "A last mile's notice of the arrival, beside its scans."
+      "note": "Omniva telling the recipient that the parcel waits in a parcel machine. Yanwen relays this notice and not Omniva's own scan of the parcel in the machine, which comes at the same second."
     },
     {
       "wording": "Arrived at transit station",

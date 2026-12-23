@@ -97,8 +97,9 @@ const CODES = new Map<string, ClassifiedStatus>([
 // delivers as "In transit" under 4PX's delivery code, days before the round. Sagawa's round in Japan, "配達中"
 // from the branch that delivers, comes under FPX_D_FAD, and so does a Swedish partner's round in English. DHL's
 // record of the parcel on its way to DHL, relayed without a code beside it, also comes under FPX_O_MSCAN and FPX_O_TD.
-// NZ Post's depot holding a parcel until the recipient gets in touch, its event code ("Hldfr8") leading the sentence,
-// comes under FPX_M_IT: a problem the recipient has to act on, as the delivering partner's own copy reads it.
+// NZ Post's depot holding a parcel until the recipient gets in touch, its event code ("Hldfr8") leading the sentence
+// (results leave it out), comes under FPX_M_IT: a problem the recipient has to act on, as the delivering partner's own
+// copy reads it.
 // GLS Spain's agency that delivers comes under 4PX's delivery code the evening before its round, and the round itself
 // under FPX_D_FAD. Evri's gateway and its pickup from the line's partner come under FPX_O_IRD and FPX_O_IRO, after 4PX
 // carried the parcel: hand-overs, not its acceptance. Ecoscooting's courier leaving the parcel at the pickup point
@@ -109,6 +110,7 @@ const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit
   ['FPX_D_SD\u0000en plataforma de destino', 'in_transit'], ['FPX_D_FAD\u0000en reparto', 'out_for_delivery'],
   ['FPX_O_IRD\u0000accepted by evri gateway', 'in_transit'], ['FPX_O_IRO\u0000collected by evri', 'in_transit'],
   ['FPX_M_IT\u0000hldfr8 item has been held in the depot. please contact your local branch', 'exception'],
+  ['FPX_M_IT\u0000item has been held in the depot. please contact your local branch', 'exception'],
   ['FPX_D_SASPS\u0000your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'out_for_delivery']]);
 // Colissimo's record of the label for the last mile in France, copied hours before 4PX's pickup: the parcel is still
 // with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.
@@ -222,8 +224,9 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // After the landing: the parcels collected from the airline's terminal, then handed to the delivering partner's
   // warehouse (FPX_D_AAD).
   ['packages have been picked up （包裹已陆续提取）', 'in_transit'],
-  // NZ Post's depot sending a parcel it held out again, its event code ("Redel") leading the sentence.
+  // NZ Post's depot sending a parcel it held out again, its event code ("Redel") leading the sentence 4PX gives.
   ['redel item has been sent for redelivery', 'in_transit'],
+  ['item has been sent for redelivery', 'in_transit'],
   // The destination's customs release, relayed without a code beside the delivering post's own copy ("Item was
   // released by Customs"): the parcel goes on.
   ['cleared customs', 'in_transit'],
@@ -253,9 +256,16 @@ const PRE_ADVICE = /^shipment received in \S+ systems \(not arrive in [^)]+\)$/;
 const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
 const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
   ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : undefined);
+// iMile's rows after its station's name, "【Sample Station】": the parcel back at the station after a run, as iMile's own
+// map reads it (`readImileStationReturns` settles it against the row before), and its driver being given the parcel, the
+// evening before the round.
+const IMILE_BACK = /^【[^】]{1,60}】 ?back (?:to ds|at the delivery station)\.?$/;
+const IMILE_ASSIGNED = /^【[^】]{1,60}】 ?dispatch task assigned to da\.?$/;
 // The same pre-advice also comes under FPX_D_TDS, before the pickup and again after the hand-over to the airline.
 const codedPattern = (code: string, wording: string): Stage | undefined => (code === 'FPX_D_TDS' && PRE_ADVICE.test(wording) ? 'registered'
-  : code === 'FPX_D_FAD' && ABSENT.test(wording) ? 'failed_attempt' : undefined);
+  : code === 'FPX_D_FAD' && ABSENT.test(wording) ? 'failed_attempt'
+  : code === 'FPX_O_RR' && IMILE_BACK.test(wording) ? 'failed_attempt'
+  : code === 'FPX_D_SD' && IMILE_ASSIGNED.test(wording) ? 'in_transit' : undefined);
 
 export interface FourPxStatus extends ClassifiedStatus {
   source: string;

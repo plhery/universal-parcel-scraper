@@ -283,7 +283,7 @@
       "unmapped": true,
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "A label of PostNL's domestic tracker, with observation code A04, in the second of PostNL's receipt of the parcel, after the pre-advice and before the sorting: a notice that names no step, so it keeps the stage of the scan before it."
+      "note": "A label of PostNL's domestic tracker, with observation code A04, in the second of PostNL's receipt of the parcel, after the pre-advice and before the sorting: a notice that says nothing to a reader, so the adapter leaves it out."
     },
     {
       "code": "A18",
@@ -666,7 +666,7 @@
       "unmapped": true,
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "A label of PostNL's domestic tracker, seconds after its receipt of the parcel at the depot and before the RCS notice: it names no step, so it keeps the stage of the scan before it."
+      "note": "A label of PostNL's domestic tracker, seconds after its receipt of the parcel at the depot and before the RCS notice: it says nothing to a reader, so the adapter leaves it out."
     },
     {
       "code": "K50",
@@ -675,7 +675,7 @@
       "unmapped": true,
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
-      "note": "A label of PostNL's domestic tracker, seconds after its receipt of the parcel at the depot, before the sort into a round: a notice that names no step, so it keeps the stage of the scan before it."
+      "note": "A label of PostNL's domestic tracker, seconds after its receipt of the parcel at the depot, before the sort into a round: a notice that says nothing to a reader, so the adapter leaves it out."
     },
     {
       "code": "Y07",

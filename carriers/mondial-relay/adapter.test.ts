@@ -616,8 +616,14 @@ describe('Mondial Relay response normalization', () => {
     (expedition.Evenements as Record<string, string>[]).push({ Date: '2026-09-02T09:00:00', Libelle: 'Colis livré au destinataire' });
     expedition.SuiviContextuel = 'Colis livré au destinataire';
     expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    for (const wording of ['Sollicitation Client pour replace colis', 'Relais de substitution choisi']) {
+    // The parcel waits for the customer to choose another relay, then goes on to it. A search for the parcel is a problem too.
+    for (const wording of ['Relais de substitution choisi', 'Redirection vers relais de substitution']) {
       expect(classifyStatus(wording)).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    }
+    for (const wording of ['Sollicitation Client pour replace colis',
+      'Une recherche est en cours concernant votre colis, nous reviendrons vers vous dès que possible avec des informations complémentaires.',
+      'Une enquête est actuellement en cours.', 'Des investigations complémentaires sont en cours. Une réponse définitive vous sera apportée sous 20 jours.']) {
+      expect(classifyStatus(wording), wording).toEqual({ status: 'exception', stage: 'exception' });
     }
   });
 

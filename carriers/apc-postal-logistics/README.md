@@ -35,8 +35,8 @@ post. Tracked through the lookup its tracker page makes.
   export and departure) are UTC: archived pages captured shortly after such scans already show
   them, which only UTC allows. Flight and partner scans carry their local wall clock under that label: partner
   deliveries fall in local working hours and flights only take plausible times on local clocks.
-  They are kept as `local_time`, and the reply's order stands. A scan with another offset keeps
-  it.
+  They are kept as `local_time`, and the reply's order stands. Hermes's in Germany and beyond are in UTC as labelled, to
+  the second of Hermes's own tracker. A scan with another offset keeps it.
 - Codes are APC's own and mean the same for every partner. The map reads the code; the wording
   is APC's. A scan that comes without its code is read by that wording, when the catalog files it
   under one stage whatever the code.

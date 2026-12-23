@@ -8,8 +8,8 @@ const key = (wording: string): string => wording.replace(FACILITY_CODE, '$1….'
 
 const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 // GOFO's delivery, which says where the parcel was left and then how to reach GOFO's support:
-// "Delivered, Door/Yard. For delivery issues & tracking support, contact GOFO at …".
-const GOFO_DELIVERED = /^delivered, [^.]{1,60}\. for delivery issues & tracking support, contact gofo\b/;
+// "Delivered, Door/Yard. For delivery issues & tracking support, contact GOFO at …". A reader is shown the first sentence.
+const GOFO_DELIVERED = /^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/;
 // The delivery naming where the parcel was left: "Delivered. Position: Front Door".
 const LEFT_AT = /^delivered\. position: \S[^.]{0,59}$/;
 // USPS's delivery, naming where it left the parcel: "Delivered, In/At Mailbox", "Delivered, Parcel Locker". One back at

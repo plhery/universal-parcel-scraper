@@ -116,6 +116,12 @@ function withoutAddresses(text: string): string {
   });
 }
 
+// What SF's template leaves of a remark whose fields are empty: an address after a service point abroad, "【<name>，Address：】",
+// and a flight without its airports, "on 【a flight from to , with a stopover at XXX01R 】and has already taken off".
+const EMPTY_ADDRESS = /\s*[，,]\s*(?:address|地址)\s*[:：]\s*(?=[)）]?】)/giu;
+const EMPTY_FLIGHT = /\s*【\s*a flight from\s+to\s*(?:[,，][^【】]*)?】\s*/iu;
+const withoutEmptyFields = (text: string): string => text.replace(EMPTY_ADDRESS, '').replace(EMPTY_FLIGHT, ' a flight ');
+
 // Where a parcel waits for its recipient: the Hive Box locker a remark names (125), "… to HIVE BOXPlease pick up your
 // shipment at 【<locker>】 with the pickup code.", or the partner store (657), "… handed over to SF CVS (<store>).".
 const PICKUP_SITES: ReadonlyMap<string, RegExp> = new Map([
@@ -228,9 +234,9 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     const reason = clean(raw.stayWhyCode, 64);
     if (!/^[A-Z0-9_-]{1,64}$/.test(code)) throw new SchemaError(PROVIDER, 'SF Express returned an invalid operation code');
     const status = sfExpressEventStatus(code, reason, text);
-    // The remark keeps SF's wording, with the English name of a site it also names in Chinese or of an airport city
-    // abroad, and the English of a remark SF words in Chinese only.
-    const remark = englishRemark(englishFlightPlaces(englishSites(text)));
+    // The remark keeps SF's wording without its empty fields, with the English name of a site it also names in Chinese or
+    // of an airport city abroad, and the English of a remark SF words in Chinese only.
+    const remark = englishRemark(englishFlightPlaces(englishSites(withoutEmptyFields(text))));
     const signer = status?.status === 'delivered' ? DELIVERED_TO.exec(remark)?.[1] : undefined;
     const description = signer ? 'Delivered' : remark;
     const site = status?.status === 'delivered' ? undefined : scanSite(withoutContact(englishFlightPlaces(englishSites(withoutAddresses(text)))), code);

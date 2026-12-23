@@ -65,6 +65,20 @@ function instant(value: string): DateTime {
 
 const wallClock = (time: DateTime) => time.setZone(ZONE).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 
+// Labels only Correos ("Salida de oficina de cambio") or Poste Italiane writes: they tell whose scans a parcel has.
+const HOUR_EARLY = /^(?:prerregistrado|alta en la unidad de reparto|.* oficina de cambio|la spedizione e' stata ritirata presso il mittente|destin\. assente-svincola online per nuova consegna)$/i;
+
+/**
+ * When a scan was: Correos's and Poste Italiane's are stamped an hour early while Spain keeps winter time, as those
+ * carriers' own times of the same scans show, so the wall clock in Spain is their time in UTC. Other scans, and those of
+ * summer, keep the wall clock alone.
+ */
+function scanTime(at: DateTime, hourEarly: boolean): { at: number; clock: { time: string } | { local_time: string } } {
+  const clock = wallClock(at);
+  if (!hourEarly || at.setZone(ZONE).offset !== 60) return { at: at.toMillis(), clock: { local_time: clock } };
+  return { at: at.plus({ hours: 1 }).toMillis(), clock: { time: `${clock}Z` } };
+}
+
 const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/gi;
 // A Spanish identity number and its check letter, which some couriers write before the name of who signed.
 const IDENTITY = /(?<![A-Z\d])([XYZ]\d{7}|\d{8})([A-Z])(?![A-Z\d])\s*/gi;
@@ -86,16 +100,21 @@ function scanEvent(status: string, wording: string, time: Record<string, string>
   return { ...time, description, provider_code: status, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
 }
 
-/** A parcel's scans as Packlink read them from the collecting carrier: its code, the carrier's label and the time. */
-function checkpoint(row: Record<string, unknown>): Scan | null {
-  const status = code(row, 'status');
+/** The collecting carrier's label for a scan. */
+function label(row: Record<string, unknown>): string {
   const raw = row.raw_carrier_status ?? {};
   if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Packlink returned an invalid carrier status');
+  return carrierWording(text(raw, 'description'));
+}
+
+/** A parcel's scans as Packlink read them from the collecting carrier: its code, the carrier's label and the time. */
+function checkpoint(row: Record<string, unknown>, hourEarly: boolean): Scan | null {
+  const status = code(row, 'status');
   const stamp = text(row, 'occurred_at', 40);
   // An undated scan has no place in the history.
   if (!stamp) return null;
-  const at = instant(stamp);
-  return { at: at.toMillis(), event: scanEvent(status, carrierWording(text(raw, 'description')), { local_time: wallClock(at) }) };
+  const { at, clock } = scanTime(instant(stamp), hourEarly);
+  return { at, event: scanEvent(status, label(row), clock) };
 }
 
 /**
@@ -177,7 +196,8 @@ export function parsePacklink(payload: unknown, raw: string): CarrierResult {
     const checkpoints = rows(parcel, 'checkpoints', MAX_ROWS);
     total += checkpoints.length;
     if (total > MAX_ROWS) throw new SchemaError(PROVIDER, 'Packlink returned an oversized history');
-    keep(newestFirst(checkpoints.map(checkpoint).filter((scan) => scan !== null)));
+    const hourEarly = checkpoints.some((row) => HOUR_EARLY.test(label(row)));
+    keep(newestFirst(checkpoints.map((row) => checkpoint(row, hourEarly)).filter((scan) => scan !== null)));
   }
   if (!scans.length) keep(newestFirst(rows(payload, 'status_history', MAX_ROWS).map(milestone)));
   if (!scans.length) throw new NoHistoryError(PROVIDER);

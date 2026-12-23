@@ -45,6 +45,10 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
     phrases: [
       'anomalie', 'incident', 'adresse incorrecte', 'colis endommage',
       'colis refuse', 'colis perdu',
+      // The relay could not take the parcel, which waits for the customer to choose another one.
+      'sollicitation client pour replace',
+      // Mondial Relay looks for the parcel.
+      'une recherche est en cours concernant votre colis', 'une enquete est actuellement en cours', 'des investigations complementaires sont en cours',
     ],
     classified: { status: 'exception', stage: 'exception' },
   },
@@ -103,8 +107,8 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
       'en cours d acheminement', 'en transit', 'arrive sur l agence', 'arrive a l agence',
       'arrive au centre', 'depart de l agence', 'expedie vers', 'achemine vers',
       'expedie depuis', 'en cours de traitement sur le site', 'en route vers le point de livraison',
-      // The relay could not take the parcel and it goes on to another one.
-      'sollicitation client pour replace', 'relais de substitution',
+      // The other relay the customer chose: the parcel goes on to it.
+      'relais de substitution',
     ],
     classified: { status: 'in_transit', stage: 'in_transit' },
   },
