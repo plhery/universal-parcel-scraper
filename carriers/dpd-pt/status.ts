@@ -65,13 +65,17 @@ export const DPD_PT_RETURNED = '611';
 export const DPD_PT_POINT_RECEIPT = '002';
 /** The message giving the recipient the delivery's hour on its day; the comment column holds the window. */
 export const DPD_PT_WINDOW = '706';
+/** The message naming the expected delivery day, which its comment holds as YYYYMMDD. */
+export const DPD_PT_EXPECTED_DAY = '700';
+/** The rows that leave the expected day standing: DPD's other messages, and the depots' and hubs' scans before the round. */
+export const DPD_PT_BEFORE_ROUND: ReadonlySet<string> = new Set(['706', '709', 'INB', 'HUB', 'PEC']);
 /** The notice that DPD set an expected delivery day, dated then and naming no day: the history leaves it out. */
 export const DPD_PT_FORECAST = '714';
 
 // Messages to the recipient and requests for a new delivery or address: no
 // movement, so the parcel keeps its stage.
 const NOTICES: ReadonlyMap<string, string> = new Map([
-  ['700', "DPD's interactive message to the recipient about the coming delivery, the evening after the depot scan; it moves nothing."],
+  ['700', "DPD's interactive message naming the expected delivery day, the evening after the depot scan; it moves nothing."],
   ['706', 'A message giving the recipient a delivery window; it moves nothing.'],
   ['709', 'A message telling the recipient of the next delivery; it moves nothing.'],
   ['714', 'DPD set an expected delivery day, which the row does not name; the history leaves it out and it moves nothing.'],

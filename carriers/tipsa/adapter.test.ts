@@ -180,6 +180,12 @@ describe('TIPSA shipment page', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Solicitada en otra dirección' });
   });
 
+  it('reads a wrong address found on the round as a failed attempt', () => {
+    const result = parseTipsaDetail(DETAIL.replaceAll('>ENTREGADO<', '>Dirección incorrecta<'), NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Dirección incorrecta' });
+    expect(result.events?.[0]).toMatchObject({ stage: 'failed_attempt' });
+  });
+
   it('leaves unknown labels to the shared wording rules', () => {
     expect(tipsaStatus('DEVUELTO')).toEqual({ status: 'exception', stage: 'returned' });
     expect(tipsaStatus('Devolver a Origen')).toEqual({ status: 'exception', stage: 'exception' });

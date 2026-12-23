@@ -59,7 +59,10 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   kept, as the pickup point of a parcel that waits there or was collected there, and the
   hour the delivery-day message (706) gives the recipient, as the expected delivery window on
   that message's day. It holds while only the van's scans and other messages follow it that
-  day; a failed attempt, a return to the depot or a later scan day ends it. The name on the
+  day; a failed attempt, a return to the depot or a later scan day ends it. Before it, the
+  interactive message (700) sent in the evening after the depot scan names the expected day. That
+  day holds while only messages, depot scans up to it and its own round follow; a round on another
+  day, a failed attempt or a request from the recipient ends it. The name on the
   proof of delivery that delivered the parcel is its signatory; a return's to the sender, or
   one that later scans take back, gives none.
 - The map links give coordinates, which for a delivery or a failed attempt point at the
@@ -68,8 +71,8 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
 
 ## Limitations
 
-- No places, weight, sender or service, and no delivery estimate before the delivery-day
-  message.
+- No places, weight, sender or service, and no delivery estimate before DPD's first message to
+  the recipient.
 - Older parcels drop out of the tracker, which then gives its not-found notice for them.
 
 ## Numbers

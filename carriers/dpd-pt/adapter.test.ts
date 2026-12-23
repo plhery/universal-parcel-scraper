@@ -337,6 +337,29 @@ describe('DPD Portugal tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
+  it('gives the day the interactive message names as the expected delivery, while it still stands', () => {
+    const message = (day: string) => ['700', '19-10-2026', '20:05', 'INFORMAÇÃO INTERACTIVA DE PREVISÃO DE ENTREGA', day] as const;
+    const depot = ['PEC', '19-10-2026', '19:10', 'ENTRADA EM ARMAZÉM'] as const;
+    const van = ['OFD', '20-10-2026', '07:40', 'EM DISTRIBUIÇÃO'] as const;
+    const expected = (...rows: Parameters<typeof history>) => parseDpdPt(history(...rows), DELIVERED).expected_delivery;
+    expect(expected(message('20261020'), depot)).toBe('2026-10-20');
+    expect(expected(['HUB', '20-10-2026', '03:10', 'PASSAGEM POR HUB'], message('20261020'), depot)).toBe('2026-10-20');
+    expect(expected(van, message('20261020'), depot)).toBe('2026-10-20');
+    // The window of the delivery-day message says more.
+    expect(expected(['706', '20-10-2026', '08:55', 'HORÁRIO DE ENTREGA ENVIADA AO DESTINATÁRIO', '12:20 - 13:20'], van, message('20261020'), depot))
+      .toBe('2026-10-20 12:20–13:20');
+    for (const rows of [
+      // A round on another day, a failed attempt, a depot scan past the day, a request for another delivery, the delivery itself.
+      [van, message('20261021'), depot],
+      [['402', '20-10-2026', '18:30', 'RETORNO ARMAZÉM PARA ENTREGA'], ['506', '20-10-2026', '11:50', 'AUSÊNCIA DO DESTINATÁRIO'], van, message('20261020'), depot],
+      [['PEC', '21-10-2026', '03:00', 'ENTRADA EM ARMAZÉM'], message('20261020'), depot],
+      [['741', '19-10-2026', '21:00', 'PEDIDO DE NOVA ENTREGA'], message('20261020'), depot],
+      [['POD', '20-10-2026', '11:30', 'PROVA DE ENTREGA'], van, message('20261020'), depot],
+      // No day, no real day, or one already past when the message was sent.
+      [message(''), depot], [message('20261320'), depot], [message('20261018'), depot],
+    ] satisfies Parameters<typeof history>[]) expect(expected(...rows), JSON.stringify(rows[0])).toBeNull();
+  });
+
   it('keeps the tracker’s rate limit with its retry window', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('Too many requests',
       { status: 429, headers: { 'Content-Type': 'text/plain', 'Retry-After': '30' } }));

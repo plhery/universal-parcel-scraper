@@ -5,6 +5,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resultTimezone } from '../../core/time/result.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { MrwTracker, adapter } from './adapter.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { normalizeMrwNumber, parseMrwBootstrap, parseMrwHistory, parseMrwSummary } from './parser.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { classifyMrwStatus, statusMap } from './status.js';
@@ -116,6 +117,24 @@ describe('MRW anonymous tracking', () => {
       .toMatchObject({ time: '2026-09-07T14:03:00+02:00', location: 'Ejemplo (Plataforma)' });
     const loose = html.replace('title="Desglose de bultos"', 'title="Otro"');
     expect(() => parseMrwHistory(loose, NUMBER, summary())).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('names an unknown recipient a failed attempt and a collection put off an order, on the rows once stored under the neutral label', () => {
+    const unknown = fixture('history').replace('10/09/2026</td><td>19:29</td><td>Envío entregado',
+      '10/09/2026</td><td>19:29</td><td>Destinatario desconocido');
+    const result = parseMrwHistory(unknown, NUMBER, { ...summary(), status: 'Destinatario desconocido' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Destinatario desconocido' });
+    expect(classifyMrwStatus('Emisor aplaza la recogida')).toEqual({ status: 'pending', stage: 'registered' });
+    const matches = sameInstantIdentityPolicy.matches!;
+    const stored = { stage: 'in_transit', description: 'Actualización de seguimiento', location: 'Ejemplo', providerCode: '' };
+    const shown = { ...stored, stage: 'failed_attempt', description: 'Destinatario desconocido' };
+    expect(matches(shown, stored)).toBe(true);
+    expect(matches({ ...shown, description: 'Emisor aplaza la recogida' }, stored)).toBe(true);
+    expect(matches(shown, { ...stored, location: 'Muestra' })).toBe(false);
+    expect(matches({ ...shown, location: 'Ejemplo (Plataforma)' }, { ...stored, location: '' })).toBe(false);
+    // A status the map knew all along was never stored under the label.
+    expect(matches({ ...shown, description: 'En tránsito' }, stored)).toBe(false);
+    expect(matches(shown, { ...stored, description: 'En tránsito' })).toBe(false);
   });
 
   it('keeps an agreed delivery in transit', () => {

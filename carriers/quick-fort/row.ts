@@ -2,12 +2,13 @@
 import { countryCode } from '../../core/time/index.js';
 import { jetspeedRow, type JetspeedRow } from '../jetspeed/row.js';
 
-// A place's parts: a postcode, a two-letter region or country code, or a name of at most three words.
+// A place's parts: a postcode, a two-letter region or country code, or a name of at most four words, as La Fare les Oliviers has:
+// the fifth word of a sentence can be a town's name ("Out for delivery in <town>").
 const POSTCODE = /^(?=[A-Z0-9 -]*\d)[A-Z0-9][A-Z0-9 -]{1,9}$/;
 const CODE = /^[A-Z]{2}$/;
-const NAME = /^\p{L}[\p{L}\p{M}'’-]*(?: [\p{L}\p{M}'’-]+){0,2}$/u;
+const NAME = /^\p{L}[\p{L}\p{M}'’-]*(?: [\p{L}\p{M}'’-]+){0,3}$/u;
 // A town written after its postcode in the same part: "03195 Alicante".
-const POSTCODE_TOWN = /^(\d{3,6}) (\p{L}[\p{L}\p{M}'’-]*(?: [\p{L}\p{M}'’-]+){0,2})$/u;
+const POSTCODE_TOWN = /^(\d{3,6}) (\p{L}[\p{L}\p{M}'’-]*(?: [\p{L}\p{M}'’-]+){0,3})$/u;
 
 /** A comma-separated place, its names first and its postcode before the country's or the only code; undefined when it holds no code or postcode, or a part of no place. */
 function placeOf(text: string): string | undefined {

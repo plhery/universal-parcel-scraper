@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { UniversalTracker } from '../../providers/universal.js';
 import { adapter, QUICK_FORT_ENDPOINT, QuickFortTracker } from './adapter.js';
 import { parseQuickFort } from './parser.js';
-import { quickFortDestination, quickFortRow } from './row.js';
+import { quickFortAddress, quickFortDestination, quickFortRow } from './row.js';
 import { quickFortStage, statusMap } from './status.js';
 
 const NUMBER = 'QFT900000000017';
@@ -92,6 +92,16 @@ describe('Quick Fort parser', () => {
     const row = quickFortRow('Arrived at the delivery station Sampleburg,West Exampleshire,XX1 0XX');
     expect(row).toEqual({ description: 'Arrived at the delivery station', location: 'Sampleburg, West Exampleshire, XX1 0XX' });
     expect(quickFortStage(row.description)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+  });
+
+  it('takes out a town whose name has several words, and gives it with the recipient\'s street', () => {
+    const row = quickFortRow('Le Bain les Exemples,00000,FR,Delivered 8 rue Exemple');
+    expect(row).toEqual({ description: 'Delivered 8 rue Exemple', location: 'Le Bain les Exemples, 00000, FR' });
+    expect(quickFortAddress(row)).toBe('8 rue Exemple\nLe Bain les Exemples, 00000, FR');
+    expect(quickFortRow('Out for delivery in 00000 Sample de los Ejemplos,ES'))
+      .toEqual({ description: 'Out for delivery', location: 'Sample de los Ejemplos, 00000, ES' });
+    // The words before a town of one word are the sentence's.
+    expect(quickFortRow('Out for delivery in Springfield,00000,ES')).toEqual({ description: 'Out for delivery', location: 'Springfield, 00000, ES' });
   });
 
   it('takes the place out of a sentence, before or after it, with its postcode', () => {

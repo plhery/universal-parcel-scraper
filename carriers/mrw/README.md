@@ -30,7 +30,8 @@ padded before they are compared.
 
 A history row whose status the map does not know reads "Actualización de
 seguimiento", without a stage, and keeps MRW's own words as its original
-description. The status map leaves that label out on purpose.
+description. The status map leaves that label out on purpose. A status the map learns later is
+listed in [identity.ts](identity.ts), so that its row takes over the one stored under the label.
 
 Some history rows are followed by a breakdown of each parcel's own scans. Only
 the shipment's rows are read. Hub offices keep their bracketed kind, such as

@@ -6,6 +6,8 @@ const LABELS: Record<string, ClassifiedStatus> = {
   // Packlink's guide to MRW's statuses (https://www.packlink.com/ca-ES/blog/estados-envio-mrw/): registered but not yet handed over,
   // held by customs, and waiting at the franchise nearest the address for the recipient to collect it.
   'PENDIENTE DE RECOGER EN ORIGEN': { status: 'pending', stage: 'registered' },
+  // The sender put the collection off: MRW has no parcel yet.
+  'EMISOR APLAZA LA RECOGIDA': { status: 'pending', stage: 'registered' },
   'RETENIDO EN ADUANA': { status: 'in_transit', stage: 'customs' },
   'PENDIENTE DE RECOGER EN FRANQUICIA DESTINO': { status: 'in_transit', stage: 'ready_for_pickup' },
   'ENVIO RECOGIDO EN ORIGEN': { status: 'in_transit', stage: 'accepted' },
@@ -28,6 +30,8 @@ const LABELS: Record<string, ClassifiedStatus> = {
   // A delivery undone: the parcel goes back out.
   'ENVIO REABIERTO PARA ENTREGAR': { status: 'in_transit', stage: 'in_transit' },
   'DIRECCION ENTREGA INCORRECTA': { status: 'exception', stage: 'failed_attempt' },
+  // Nobody at the address knew the recipient: another round follows, or the franchise keeps the parcel.
+  'DESTINATARIO DESCONOCIDO': { status: 'exception', stage: 'failed_attempt' },
   'DEVUELTO AL REMITENTE': { status: 'exception', stage: 'returned' },
   // www.mrw.pt renders the same history in Portuguese.
   'PENDENTE DE RECOLHER': { status: 'pending', stage: 'registered' },

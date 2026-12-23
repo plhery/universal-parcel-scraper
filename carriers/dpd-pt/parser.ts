@@ -9,8 +9,8 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
 import {
-  DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_FORECAST, DPD_PT_POINT_RECEIPT, DPD_PT_RETURN, DPD_PT_RETURNED, DPD_PT_WINDOW, dpdPtStage,
-  isDpdPtNotice,
+  DPD_PT_BEFORE_ROUND, DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_EXPECTED_DAY, DPD_PT_FORECAST, DPD_PT_POINT_RECEIPT, DPD_PT_RETURN,
+  DPD_PT_RETURNED, DPD_PT_WINDOW, dpdPtStage, isDpdPtNotice,
 } from './status.js';
 
 export const PROVIDER = 'DPD Portugal';
@@ -98,6 +98,23 @@ function deliveryWindow(newestFirst: readonly Scan[], stage: Stage | undefined):
   if (!hours || hours[2]! <= hours[1]! || newestFirst[0]!.event.local_time!.slice(0, 10) !== day) return null;
   const ahead = newestFirst.slice(0, at).every(({ event }) => event.stage_source === 'none' || event.stage === 'out_for_delivery');
   return ahead ? `${day} ${hours[1]}–${hours[2]}` : null;
+}
+
+/**
+ * The day DPD's interactive message (code 700) announces the delivery for, while it still stands: only other
+ * messages, depot scans up to that day and that day's own round follow it. A round on another day proves it wrong.
+ */
+function expectedDay(newestFirst: readonly Scan[], stage: Stage | undefined): string | null {
+  if (stage !== 'in_transit' && stage !== 'out_for_delivery') return null;
+  const at = newestFirst.findIndex(scan => scan.code === DPD_PT_EXPECTED_DAY);
+  if (at < 0) return null;
+  const parsed = DateTime.fromFormat(newestFirst[at]!.comment, 'yyyyMMdd', { zone: 'UTC' });
+  const day = parsed.isValid ? parsed.toFormat('yyyy-MM-dd') : '';
+  const dayOf = (scan: Scan) => scan.event.local_time!.slice(0, 10);
+  if (!day || dayOf(newestFirst[at]!) > day) return null;
+  const stands = newestFirst.slice(0, at).every(scan => (scan.event.stage === 'out_for_delivery' && scan.event.stage_source !== 'none'
+    ? dayOf(scan) === day : DPD_PT_BEFORE_ROUND.has(scan.code) && dayOf(scan) <= day));
+  return stands ? day : null;
 }
 
 /**
@@ -205,7 +222,7 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     last_status_text: (decider ?? events[0]!).description!,
     last_update: null,
     last_update_local: events[0]!.local_time,
-    expected_delivery: deliveryWindow(scans, stage),
+    expected_delivery: deliveryWindow(scans, stage) ?? expectedDay(scans, stage),
     ...(point ? { pickup_point: point } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
     events: events.slice(0, MAX_EVENTS),
