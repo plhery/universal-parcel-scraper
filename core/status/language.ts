@@ -7,7 +7,7 @@ const ORIGIN = String.raw`(?:the |its |their )?(?:sender|shipper|origin)\b`;
  * A return to come, under way, negated or uncertain. A UPU unsuccessful delivery names its reason, then
  * after a slash the action decided, which a later round can still overtake.
  */
-const ENGLISH_RETURN_UNDER_WAY = new RegExp(String.raw`\bunsuccessful (?:item )?delivery\b[^/]*/ ?item returned to ${ORIGIN}|\breturn(?:ing)? (?:back )?to ${ORIGIN}|\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) returned (?:back )?to ${ORIGIN}|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*returned (?:back )?to ${ORIGIN}|\bbeing returned(?! (?:back )?to (?!${ORIGIN}))|\ben ?route (?:back )?to (?:the )?(?:sender|shipper)\b|\bto be returned[.!]?$|\b(?:on (?:its|the) way|in transit|en route) back to ${ORIGIN}|\bback to ${ORIGIN}:? (?:in transit|on (?:its|the) way|en route)\b|\breturn (?:has been |was |is )?(?:initiated|requested|started|in progress|under ?way)\b|\b(?:start(?:s|ed|ing)?|begin(?:s|ning)?|began) (?:the |a )?return(?:ing)?\b`);
+const ENGLISH_RETURN_UNDER_WAY = new RegExp(String.raw`\bunsuccessful (?:item )?delivery\b[^/]*/ ?item returned to ${ORIGIN}|\breturn(?:ing)? (?:(?:the |your |this )?(?:package|parcel|shipment|item) )?(?:back )?to ${ORIGIN}|\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) returned (?:back )?to ${ORIGIN}|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*returned (?:back )?to ${ORIGIN}|\bbeing returned(?! (?:back )?to (?!${ORIGIN}))|\ben ?route (?:back )?to (?:the )?(?:sender|shipper)\b|\bto be returned[.!]?$|\b(?:on (?:its|the) way|in transit|en route) back to ${ORIGIN}|\bback to ${ORIGIN}:? (?:in transit|on (?:its|the) way|en route)\b|\breturn (?:has been |was |is )?(?:initiated|requested|started|in progress|under ?way)\b|\b(?:start(?:s|ed|ing)?|begin(?:s|ning)?|began) (?:the |a )?return(?:ing)?\b`);
 
 /** Instructions, uncertainty and a return in progress do not prove sender delivery. */
 export function nonterminalEnglishReturn(description: string): boolean {
@@ -16,7 +16,7 @@ export function nonterminalEnglishReturn(description: string): boolean {
     .replace(/\bcan't\b|\bcannot\b/g, 'can not').replace(/\b([a-z]+)n't\b/g, '$1 not');
   // Bind the negative or modal to this sender-delivery phrase. A previous
   // failed recipient delivery does not negate an affirmative sender return.
-  if (/\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) delivered (?:back )?to (?:the )?(?:sender|shipper|return address)\b|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*delivered (?:back )?to (?:the )?(?:sender|shipper|return address)\b|\bbeing delivered (?:back )?to (?:the )?(?:sender|shipper|return address)\b/.test(text)) return true;
+  if (/\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|return address)\b|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|return address)\b|\bbeing delivered (?:back )?to (?:the )?(?:original )?(?:sender|shipper|return address)\b/.test(text)) return true;
   return ENGLISH_RETURN_UNDER_WAY.test(text);
 }
 
@@ -55,6 +55,8 @@ const DELIVERY_FORECAST = new RegExp(`${[
   String.raw`\bif(?: (?:the|your|this|it|its|[a-z]+))?(?: (?:parcel|package|shipment|item|order|consignment))? (?:has|is|was)(?:n't| not)(?: yet)?(?: been)? delivered\b`,
   String.raw`\b(?:sera|seront|serait|seraient|va etre|vont etre|doit etre|doivent etre|devrait etre|devraient etre|pourra etre|pourront etre|pourrait etre)(?: \w+){0,2}? livree?s?\b(?! a (?:l'|son |leur |votre )expediteur)`,
   String.raw`\b(?:wird|werden|soll|sollte|sollen|sollten)\b(?!${GERMAN_SENTENCE}*?\babsender\b)${GERMAN_SENTENCE}*?(?<!\bnicht )\bzugestellt\b`,
+  // Its verb at the end of the clause: "Wir informierten Sie per E-Mail, dass Ihr Paket zugestellt wird zwischen …".
+  String.raw`\bdass\b(?!${GERMAN_SENTENCE}*?\babsender\b)${GERMAN_SENTENCE}*?(?<!\bnicht )\bzugestellt (?:wird|werden (?:wird|soll|kann))\b`,
   String.raw`\b(?:voraussichtlich|wahrscheinlich)\w*\b(?:(?!\bwurden?\b)${GERMAN_SENTENCE})*?\b(?:zugestellt|zustellung)\b|\b(?:zustellung|zustelltermin) (?:(?:ist|erfolgt) )?(?:voraussichtlich|geplant)\b`,
   // Readiness at a pickup point still to come: "We will notify you when it is ready for pickup at the point", "We will send
   // you a collection code when your parcel can be collected".
@@ -144,6 +146,16 @@ const NOT_HANDED_TO_CARRIER = [
  * GLS"), from the negation to the end of its sentence.
  */
 const NOT_YET = new RegExp(String.raw`(?:\bnot (?:yet (?:been )?${CARRIER_STEP}|(?:been )?${CARRIER_STEP}(?: \w+){0,3}? yet\b)|(?:\bnot|n't)(?: been)? ${HANDED_TO_CARRIER}|(?:\bnot|n't) yet(?: been)? ${HANDED_TO_CARRIER}(?!(?:the |a |an |your )?(?:[\w-]+ )?${CARRIER_PLACE})|${NOT_HANDED_TO_CARRIER})${SENTENCE}*`, 'g');
+
+/**
+ * A parcel its sender has not given to a carrier yet, with the verb that also
+ * says delivered, as GLS writes it in Spanish ("el paquete aún no fue
+ * entregado a GLS"), Portuguese ("A encomenda não foi ainda entregue à GLS")
+ * and Italian ("non è stato ancora consegnato a GLS").
+ */
+const NOT_YET_WITH_CARRIER = new RegExp(String.raw`\b(?:(?:aun|todavia) no (?:(?:ha|han|sido|fue) )+entregad[oa]s? a|no (?:(?:ha|han|sido|fue) )+(?:aun|todavia) entregad[oa]s? a|(?:ainda nao (?:foi|foram)|nao (?:foi|foram) ainda) entregues? (?:a|ao)|non (?:(?:e|sono|stat[oaie]) )*ancora (?:stat[oaie] )?consegnat[oaie] (?:a|ad|alla)) ${CARRIER_BRAND}$`);
+/** The parcel's data given to a carrier by its brand, in German. */
+const PARCEL_DATA_GIVEN = new RegExp(String.raw`^(?:(?:die|ihre) )?(?:paket|sendungs)(?:daten|infos?|informationen) (?:wurden? )?(?:elektronisch )?an (?:die )?${CARRIER_BRAND} (?:ubergeben|ubermittelt|ubertragen)$`);
 
 /** A handover the carrier made, not a pickup order passed on or the sender's own hand-in. */
 const HANDED_TO = String.raw`(?<!\b(?:(?:pick ?up|collection) (?:order|request)|sender|shipper|seller|merchant|consignor)(?: has| have)?(?: been)? )\bhanded (?:over )?to `;
@@ -432,7 +444,7 @@ const SENDER_READY = /^and (?:the |your )?(?:package|parcel|shipment|item) is (?
  * language and Turkish ("İptal Edildi"), or with Česká pošta's reason after it. A cancelled return, pickup or hold,
  * which lets the parcel go on, is not one.
  */
-const CANCELLED = new RegExp(String.raw`^(?:(?:the |your |this )?(?:shipment|parcel|package|order|consignment|item|delivery|(?:shipping )?label|envoi|colis|commande|livraison|sendung|paket|auftrag|bestellung|lieferung|spedizione|pacco|ordine|consegna|envio|paquete|pedido|entrega|encomenda|objeto|przesylka|paczka|zamowienie|gonderi|kargo|siparis) )?(?:(?:has been|was|is|a ete|est|wurde|ist|e stat[oa]|e|ha sido|fue|foi|zostal[ao]?) )?(?:cancell?ed|annulee?s?|storniert|annulliert|annullat[oa]|cancelad[oa]|anulad[oa]|anulowan[aeoy]|iptal edildi)(?: expired time limit for data acceptance)?$`);
+const CANCELLED = new RegExp(String.raw`^(?:(?:the |your |this )?(?:shipment|parcel|package|order|consignment|item|delivery|(?:shipping )?label|envoi|colis|commande|livraison|sendung|paket|auftrag|bestellung|lieferung|spedizione|pacco|ordine|consegna|envio|paquete|pedido|entrega|encomenda|objeto|przesylka|paczka|zamowienie|gonderi|kargo|siparis) )?(?:(?:has been|was|is|a ete|est|wurde|ist|e stat[oa]|e|ha sido|fue|foi|zostal[ao]?) )?(?:cancell?ed(?: by (?:the )?(?:sender|shipper|merchant|seller|customer))?|annulee?s?|storniert|annulliert|annullat[oa]|cancelad[oa]|anulad[oa]|anulowan[aeoy]|iptal edildi)(?: expired time limit for data acceptance)?$`);
 
 // The goods JD names before its parcels: fresh food (生鲜) and cold-chain medicines (医药冷链).
 const ZH_GOODS = String.raw`(?:生[鲜鮮]|[医醫][药藥]冷[链鏈])`;
@@ -637,6 +649,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // it for a GLS parcel before the first sorting scan.
   if (/^shipment was created\. waiting for (?:the )?carrier to deliver (?:it )?to our network$/.test(text)) return 'registered';
   // InPost's lines on a UK parcel, as universal providers relay them without their codes: the parcel on its way to
+  // USPS's labels as its list of scan events explains them: an item it could neither deliver nor return, the round after a
+  // missed one, the collection from a locker, and the item back from customs.
+  if (/\bmail recovery center\b/.test(text)) return 'exception';
+  if (/^out for redelivery$/.test(text)) return 'out_for_delivery';
+  if (/^picked up, smart parcel locker$/.test(text)) return 'delivered';
+  if (/^received by u\.s\. postal service from u\.s\. customs$/.test(text)) return 'in_transit';
   // InPost, before InPost or the sender's first carrier has it, then the parcel in InPost's hands.
   if (/^your parcel is on its way to inpost\. please check back for updates$/.test(text)) return 'registered';
   // Its Polish network's receipt at a branch on the way, "The parcel has been delivered to an InPost branch, from where it will soon set off…".
@@ -647,9 +665,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Magyar Posta's first row in English, both registered in their carriers' own maps.
   if (/^la spedizione (?:e'|e) stata creata dal mittente, attendiamo che ci venga affidata(?: per l'invio a destinazione)?$/.test(text)) return 'registered';
   if (/^the shipment has been predicted by the sender, we will start the processing after the handover$/.test(text)) return 'registered';
-  // GLS's in Spanish: "Los datos del paquete se ingresaron en el sistema informático de GLS; el paquete aún no fue
-  // entregado a GLS".
-  if (/\bel paquete aun no (?:fue|ha sido) entregado a gls$/.test(text)) return 'registered';
+  if (NOT_YET_WITH_CARRIER.test(text)) return 'registered';
   // A return delivered is back with the sender ("RTO Delivered", "Return delivered") unless it names a hub or a carrier,
   // and one on its way there is not the recipient's round ("In consegna al mittente"). A return that failed is no
   // failed delivery to the recipient.
@@ -658,6 +674,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Part of a shipment delivered leaves the rest on its way, unless the scan says what became of the rest; "Partially
   // Delivered - Final" does not.
   if (/^(?:(?:the |your )?(?:shipment|parcel|package|order|consignment) (?:was |has been )?)?partially delivered\b(?!.*\b(?:final|refused|rejected|returned|damaged|lost|missing|cancell?ed|(?:remaining|remainder|rest|other|balance)\b.*\bdelivered)\b)/.test(text)) return 'in_transit';
+  // FedEx's holds for the recipient, as its developer guide words them: the request, one no facility can keep, and the
+  // parcel there. A trailer or truck its shipper loaded has not been picked up yet.
+  if (/\bhold at location request (?:accepted|received)\b/.test(text)) return 'in_transit';
+  if (/\bunable to hold at .*\bfor (?:recipient|customer) pick ?up\b/.test(text)) return 'exception';
+  if (/\bheld at (?:[a-z]+ ){1,4}for (?:recipient|customer) pick ?up\b/.test(text)) return 'ready_for_pickup';
+  if (/\bloaded in(?:to)? (?:an? |the )?(?:trailer|truck) by (?:the )?shipper\b/.test(text)) return 'registered';
   // The last call for a parcel that waits at its pickup point: "Final Notice; Item will be returned to sender if not
   // collected within 10 days".
   if (/^final notice\b.*\breturned to (?:the )?sender if not (?:collected|picked up) within\b/.test(text)) return 'ready_for_pickup';
@@ -725,7 +747,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Spanish and Portuguese returns still under way, announced or negated.
   if (/\b(?:en|em) (?:proceso de |processo de )?devolu(?:cion|cao)\b|^devolu(?:cion|cao)$|\bdevolu(?:cion|cao) (?:en curso|em curso|iniciada|solicitada|en transito|em transito)\b|\b(?:devolu(?:cion|cao)|retorno) (?:al|ao|a la|a) (?:remitente|remetente|origen|origem)\b(?! (?:completad|finalizad|concluid|entregad|entregue|realizad|efectuad|efetuad))|\ben camino (?:de vuelta |de regreso )?(?:al|hacia el) remitente\b|\b(?:a caminho (?:de volta )?(?:do|ao)|em transito para o) remetente\b|\b(?:siendo|sendo|a ser) (?:(?:devuelt|devolvid)[oa]s?|entregad[oa]s? al remitente|entregues? ao remetente)\b|\b(?:no|nao) (?:(?:ha|han|se|fue|foi|foram|sido|ser|sera|puede|pode|pudo|podido|todavia|aun|ainda|ya|ja) )*(?:(?:devuelt|devolvid)[oa]s?|entregad[oa]s? al remitente|entregues? ao remetente)\b|\b(?:sera|seran|serao|va a ser|vai ser|puede ser|pode ser|debe ser|deve ser|devera ser) (?:(?:pronto|proximamente|en breve|em breve|brevemente) )?(?:(?:devuelt|devolvid)[oa]s?|entregad[oa]s? al remitente|entregues? ao remetente)\b|\bse (?:le )?devolvera\b/.test(text)) return 'exception';
   if (RETURN_COMPLETED.test(text) || /\breturn (?:was |has been )?(?:successfully )?(?:handed (?:over|back)|delivered) to (?:the )?(?:sender|shipper)\b/.test(text)) return 'returned';
-  if (/returned to (?:the )?sender|retour(?:ne)? a l'expediteur|zuruck an (?:den )?absender|an (?:den )?absender zuruck|retour a l'expediteur|reso al mittente|^resa al mittente$|restituit[oa] al mittente|delivered (?:back )?\(?to (?:the )?(?:sender|shipper|return address)/.test(text)) return 'returned';
+  if (/returned to (?:the )?sender|retour(?:ne)? a l'expediteur|zuruck an (?:den )?absender|an (?:den )?absender zuruck|retour a l'expediteur|reso al mittente|^resa al mittente$|restituit[oa] al mittente|delivered,? (?:back )?\(?to (?:the )?(?:original )?(?:sender|shipper|return address)/.test(text)) return 'returned';
   if (/^(?:(?:envio|paquete|pedido|objeto|encomenda|pacote|remessa) )?(?:devuelt|devolvid)[oa]$|\b(?:devuelt|devolvid|retornad)[oa]s? (?:al|ao|a la|a) (?:remitente|remetente|origen|origem)\b|\bentregad[oa]s? al? remitente\b|\bentregues? ao remetente\b|\bdevolu(?:cion|cao) (?:(?:al|ao|a la|a) (?:remitente|remetente|origen|origem) )?(?:completad|finalizad|concluid|entregad|entregue|realizad|efectuad|efetuad)/.test(text)) return 'returned';
   // A new attempt announced on its own reschedules the round; with the reason
   // the last one failed ("No payment, new delivery attempt") it stays a failed attempt.
@@ -742,7 +764,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // DHL's import its customs stopped, in the minute of the origin post's "Stop item import": no round went out, and the parcel
   // leaves the country again.
   if (/\bcannot be delivered in the destination country\b|\bk(?:ann|onnte) nicht im zielland\b[^.]*\bzugestellt werden\b/.test(text)) return 'exception';
-  if (/not (?:yet )?delivered|(?:\bnot|n't) been delivered\b(?! to (?!(?:the |its |your |this )?(?:recipient|addressee|consignee|customer|receiver|you|address|home|door)\b)| by (?:the )?(?:sender|shipper|seller|merchant)\b)|\b(?:have|has|had) not been able to deliver\b|\bun ?delivered\b|undelivered|notdelivered|(?:could not|couldn't).*deliver|\bfailed to be delivered\b|\bdelivered to [^.;,]*\bfailure$|\bcan(?: ?not|'t) be delivered\b|unable to deliver|delivery (?:attempt|failed)|\bdelivery (?:was |is )?(?:not possible|impossible)\b|non livre|n'(?:a|avons) (?:pas )?pu.*(?:remis|remettre)|\bn'?a pas pu etre (?:distribue|livre)|\bne (?:peut|pourra|pourrait|pouvait) (?:pas )?etre (?:distribue|livre)|livraison (?:impossible|echouee)|\bechec (?:de (?:la )?)?livraison|tentative de livraison|nicht (?!(?:anwesend|da|zu ?hause|angetroffen|erreich(?:t|bar))\b[^.]*\b(?:nachbar|ersatzempfanger))(?:(?!(?:-|wurde) )(?:[\w-]+|\/) ){0,6}zugestellt|zustellung.*(?:fehlgeschlagen|nicht moglich)|zustellversuch|\bnon (?:(?:e|sono|stat[oaie]|ancora|mai|puo|possono|potra|potranno|potuto|potrebbe|essere|al|momento|oggi) )*consegnat[oaie]\b(?! al mittente)|\bmancata consegna\b|non e stato possibile (?:consegnare|effettuare la consegna)|consegna (?:fallita|non riuscita)|tentativo di consegna/.test(text)) return 'failed_attempt';
+  if (/not (?:yet )?delivered|(?:\bnot|n't) been delivered\b(?! to (?!(?:the |its |your |this )?(?:recipient|addressee|consignee|customer|receiver|you|address|home|door)\b)| by (?:the )?(?:sender|shipper|seller|merchant)\b)|\b(?:have|has|had) not been able to deliver\b|\bun ?delivered\b|undelivered|notdelivered|(?:could not|couldn't)(?! (?:send|e ?mail|text|notify|inform|tell) (?:you|(?:a |the |your )?(?:notification|message|e ?mail|sms|text))\b).*deliver|\bfailed to be delivered\b|\bdelivered to [^.;,]*\bfailure$|\bcan(?: ?not|'t) be delivered\b|unable to deliver|delivery (?:attempt|failed)|\bdelivery (?:was |is )?(?:not possible|impossible)\b|non livre|n'(?:a|avons) (?:pas )?pu.*(?:remis|remettre)|\bn'?a pas pu etre (?:distribue|livre)|\bne (?:peut|pourra|pourrait|pouvait) (?:pas )?etre (?:distribue|livre)|livraison (?:impossible|echouee)|\bechec (?:de (?:la )?)?livraison|tentative de livraison|nicht (?!(?:anwesend|da|zu ?hause|angetroffen|erreich(?:t|bar))\b[^.]*\b(?:nachbar|ersatzempfanger))(?:(?!(?:-|wurde) )(?:[\w-]+|\/) ){0,6}zugestellt|zustellung.*(?:fehlgeschlagen|nicht moglich)|zustellversuch|\bnon (?:(?:e|sono|stat[oaie]|ancora|mai|puo|possono|potra|potranno|potuto|potrebbe|essere|al|momento|oggi) )*consegnat[oaie]\b(?! al mittente)|\bmancata consegna\b|non e stato possibile (?:consegnare|effettuare la consegna)|consegna (?:fallita|non riuscita)|tentativo di consegna/.test(text)) return 'failed_attempt';
   if (/\bno (?:(?:ha|han|hemos|se|le|lo|la|fue|sido|ser|es|era|pudo|puede|podido|posible|todavia|aun) )*(?:entregad[oa]s?|entregar(?:lo|la|le|se)?|repartid[oa]s?|realizar la entrega|efectuar la entrega)\b|\bsin entregar\b|\b(?:intentamos|hemos intentado|se ha intentado|se intento) (?:entregar|realizar la entrega|efectuar la entrega)\b[^.;]*\b(?:pero|sin exito|no (?:fue|ha sido) posible)\b|\b(?:entrega|reparto) (?:fallid[oa]|imposible|no (?:(?:ha|han|se|fue|sido|ser|pudo|puede|podido) )*(?:realizad[oa]|efectuad[oa]|completad[oa]|posible|conseguid[oa]))\b|\bimposible (?:entregar|realizar la entrega|efectuar la entrega)\b|\bfallo (?:en la|de) entrega\b|\bintento fallido\b|\bintento de (?:entrega|reparto)\b(?! (?:programad|previst|para (?:hoy|manana|el)|manana|hoy))|\bnao (?:(?:foi|foram|ser|sera|pode|podemos|conseguimos|conseguiu|se|possivel|e|ainda|tem sido|esta|estava) )*(?:entregues?|entregar|efetuar a entrega|efectuar a entrega|realizar a entrega)\b|\bentrega (?:falhada|sem sucesso|impossivel|nao (?:(?:foi|pode|ser|sera|tem sido) )*(?:efetuada|efectuada|realizada|conseguida|concretizada|possivel))\b|\bfalha (?:na|de) entrega\b|\btentativa (?:de entrega|sem sucesso)\b(?! (?:agendada|prevista|programada|para (?:hoje|amanha)|amanha|hoje))|\bcarteiro nao atendido\b/.test(text)) return 'failed_attempt';
   // A recipient the round could not reach, as ParcelsApp relays a destination post's "Recipent uncontactable" (its
   // spelling) after the post received the item.
@@ -841,7 +863,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (!collected && /(?<!\b(?:sera|seran|serao|ser|sea|seja|for|siendo|sendo) )\bentregad[oa]s? (?:en|a|al) (?:el |la |un |una |su |tu )?(?:punto (?:de )?(?:recogida|conveniencia)|punto concertado|pudo|punto (?:pack|celeritas|collectt|nacex|inpost|dpd|gls|seur|mrw|ups|correos)|locker|taquilla|consigna|citypaq|parcel ?shop|buzon inteligente)\b|(?<!\b(?:sera|serao|ser|seja|for|sendo) )\bentregues? (?:no|num|na|numa|em|ao|a) (?:ponto (?:de )?(?:recolha|levantamento|pickup|entrega|conveniencia)|pudo|ponto (?:ctt|dpd|gls|inpost|ups|payshop)|cacifo|locker|loja ctt|payshop)\b/.test(text)) return 'ready_for_pickup';
   // USPS's delivery to a mail agent, which it files as delivered ("Delivered to Agent, Left with Individual").
   if (/^delivered to agent,? left with individual\b/.test(text)) return 'delivered';
-  if (/delivered to (?:the |a |an |our )?(?:local |destination |final |next |onward |(?:last|final) mile )?(?:carrier|courier|service provider|last mile (?:supplier|provider|partner)|airline|air carrier|airport|hub|depot|terminal|forwarder|(?:handling )?agent|(?:logistics|transport(?:ation)?|shipping|delivery|courier) (?:company|provider|partner|agent|service)|sorting (?:center|centre|facility)|(?:processing |distribution |transit |delivery |logistics )?(?:center|centre|facility)|post office(?! box)|postal (?:operator|service|office|agent)|destination country)\b|delivered to (?:the )?(?:\w+ )?(?:post|poste|posta)\b(?! box| office box)|delivered to (?:dhl|dpd|gls|ups|fedex|usps|tnt|hermes|evri|colissimo|chronopost|quickpac|planzer)\b|handed (?:over )?to (?:the |a |an |our )?(?:local |last mile )?delivery partner|handed (?:over )?to (?:the |an )?(?:airline|air carrier)s?\b|en cours de livraison (?:au|en|vers (?:le|un|votre)) (?:point (?:de )?retrait|point relais|relais|consigne)|livre au transporteur|remis au transporteur local|an den lokalen zusteller ubergeben|consegnat[oa] al (?:corriere|vettore|trasportatore)/.test(text)) return 'in_transit';
+  if (/delivered to (?:the |a |an |our |another )?(?:local |destination |final |next |onward |interline |connecting |(?:last|final) mile )?(?:carrier|courier|broker|partner(?! (?:shop|store|point|locker|kiosk|outlet))|service provider|last mile (?:supplier|provider|partner)|airline|air carrier|airport|hub|depot|terminal|forwarder|(?:handling )?agent|(?:logistics|transport(?:ation)?|shipping|delivery|courier) (?:company|provider|partner|agent|service)|sorting (?:center|centre|facility)|(?:processing |distribution |transit |delivery |logistics )?(?:center|centre|facility)|post office(?! box)|postal (?:operator|service|office|agent)|destination country)\b|delivered to (?:the )?(?:\w+ )?(?:post|poste|posta)\b(?! box| office box)|delivered to (?:dhl|dpd|gls|ups|fedex|usps|tnt|hermes|evri|colissimo|chronopost|quickpac|planzer)\b|handed (?:over )?to (?:the |a |an |our )?(?:local |last mile )?delivery partner|handed (?:over )?to (?:the |an )?(?:airline|air carrier)s?\b|en cours de livraison (?:au|en|vers (?:le|un|votre)) (?:point (?:de )?retrait|point relais|relais|consigne)|livre au transporteur|remis au transporteur local|an den lokalen zusteller ubergeben|consegnat[oa] al (?:corriere|vettore|trasportatore)/.test(text)) return 'in_transit';
   // A hand-over to the last-mile partner's regional centre, as 4PX relays iMile's: "Shipment delivered to iMile RDC or
   // lastmile vendor".
   if (/delivered to (?:the |a |an |our )?(?:[\w-]+ )?(?:rdc|regional distribution cent(?:er|re)|last[ -]?mile (?:vendor|carrier|courier|partner|provider|agent))\b/.test(text)) return 'in_transit';
@@ -927,6 +949,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Post Haste relays it ("Customs Data received – shipment on route to destination country"): paperwork, not customs
   // holding the parcel. Four PX's map leaves NZ Post's rows to the scan before them, a transit scan.
   if (/^(?:electronic )?customs (?:declaration (?:data )?|data |information |info )(?:(?:has|have) been |was |were )?(?:sent|submitted|transmitted)(?: electronically)?(?: to (?:the )?(?:destination |import )?customs)?$|^customs data (?:received|processed) shipment on route to (?:the )?destination country$/.test(text)) return 'in_transit';
+  // The sender's data given to a carrier, not the parcel: "Paketinfo an DPD übergeben".
+  if (PARCEL_DATA_GIVEN.test(text)) return 'registered';
   // Pre-advice can contain "data delivered", a recipient or a carrier handoff, and comes abbreviated:
   // "Elec Advice recd by carrier".
   if (/label (?:created|printed)|(?:created|generated) a (?:new )?(?:shipment |shipping )?label|etiquette.*(?:cree|imprime)|cree une etiquette|versandetikett.*(?:erstellt|gedruckt)|etikett erstellt|etichetta.*(?:creata|stampata)|\betiqueta (?:de envio )?(?:creada|generada|impresa)\b|creato un'etichetta|elektronisch|electroni(?:c|que|sch)|\belec advice\b|elettronic|pre.?advi[cs]|preannunciat|vorangemeldet|preannonce|data.*entered|donnees.*saisies|daten.*erfasst|dati.*inseriti|\bpre ?(?:registered|registration|registr?ad[oa]s?|registrat[oa]|enregistree?s?)\b|\bprerregistr(?:ad[oa]s?|o)\b|\bvorregistriert\b|\bwstepnie zarejestrowan[aey]\b/.test(text)) return 'registered';

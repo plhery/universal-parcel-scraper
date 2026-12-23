@@ -71,6 +71,17 @@ describe('USPS status vocabulary', () => {
   it('maps the wording, and nothing else', () => {
     expect(uspsStage('Delivered, In/At Mailbox')).toBe('delivered');
     expect(uspsStage('Tendered to Agent for Final Delivery, SAMPLE CITY, FL 00000')).toBe('delivered');
+    expect(uspsStage('Delivered, To Original Sender')).toBe('returned');
+    // Labels of USPS's list of scan events, by the status category it files them under.
+    for (const [label, stage] of [['Out for Redelivery', 'out_for_delivery'], ['Prepared for Redelivery', 'in_transit'], ['Redelivery Scheduled', 'in_transit'],
+      ['Picked Up, Smart Parcel Locker', 'delivered'], ['Received by U.S. Postal Service from U.S. Customs', 'in_transit'],
+      ['Undeliverable to Recipient by Agent', 'failed_attempt'], ['Disposed by Post Office', 'exception'], ['Arrived at Mail Recovery Center', 'exception'],
+      ['Intercepted', 'exception'], ['Item Overweight, Pick up at Facility', 'exception'], ['Oversize / Overweight item picked up by customer', 'exception']] as const) {
+      expect(uspsStage(label), label).toBe(stage);
+    }
+    for (const notice of ['Reminder to Schedule Redelivery of your item before March 12, 2025', 'Missing Mail Search Request Closed']) {
+      expect(statusMapAnswer({ carrier: 'usps', description: notice }), notice).toMatchObject({ kind: 'intentional_gap' });
+    }
     expect(uspsStage('Tendered to Postal Service')).toBe('accepted');
     expect(uspsStage('Out for Delivery')).toBe('out_for_delivery');
     expect(uspsStage('Notice Left')).toBe('failed_attempt');
@@ -254,6 +265,11 @@ describe('USPS rendered page', () => {
     expect(home.events?.[0]).toMatchObject({ description: 'Returned to the sender', original_description: 'Delivered, To Original Sender',
       stage: 'returned', provider_leg: 'return' });
     expect(home).not.toHaveProperty('signed_by');
+    // The same words are the return's end on a page without the scan that started it.
+    const alone = parseUSPSTrackingHtml(page('Delivered', 'Delivered, To Original Sender').replace(scan('Refused', 'March 12, 2025 12:40 PM'), '')
+      .replace(scan('Return to Sender Processed', 'March 12, 2025 12:13 PM'), ''), DELIVERED_NUMBER);
+    expect(alone).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
+    expect(alone.events?.slice(0, 2).map(event => event.stage)).toEqual(['returned', 'out_for_delivery']);
     const long = page('Delivered', 'Delivered').replace(scan('Refused', 'March 12, 2025 12:40 PM'),
       scan('Arrived at USPS Facility', 'March 13, 2025 10:00 AM').repeat(100));
     const capped = parseUSPSTrackingHtml(long, DELIVERED_NUMBER);
@@ -342,9 +358,11 @@ describe('USPS rendered page', () => {
     expect(uspsPartnerZone('92612900000000000000000007', departed, [departed, 'Arrived Shipping Partner Facility'])).toBeNull();
   });
 
-  it("reads Canada Post's scans placed in Canada alone on Eastern time", () => {
-    const page = TIMELINE_PAGE.replace('EXAMPLE CITY, NY 00000', 'CANADA').replace(/(<p class="tb-status-detail">)[^<]*/, '$1Acceptance');
-    expect(parseUSPSTrackingHtml(page, DELIVERED_NUMBER).events?.[0]).toMatchObject({ location: 'CANADA', time: '2025-03-14T12:17:00-04:00' });
+  it("reads Canada Post's scans on Eastern time, placed in Canada alone or at an office of its", () => {
+    for (const [place, words] of [['CANADA', 'Acceptance'], ['VANCOUVER PACIFIC PROCESSING CENTRE, CANADA', 'Processed Through Facility']] as const) {
+      const page = TIMELINE_PAGE.replace('EXAMPLE CITY, NY 00000', place).replace(/(<p class="tb-status-detail">)[^<]*/, `$1${words}`);
+      expect(parseUSPSTrackingHtml(page, DELIVERED_NUMBER).events?.[0]).toMatchObject({ location: place, time: '2025-03-14T12:17:00-04:00' });
+    }
   });
 
   it('reads a town of Florida\'s Panhandle on Central time, and the rest of the state on Eastern', () => {

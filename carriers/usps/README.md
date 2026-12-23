@@ -172,10 +172,10 @@ Parsing, in order:
   order is kept rather than re-sorted. USPS writes its international service centre at JFK as
   "JAMAICA" alone; the [place reader](../../places/README.md) puts it in Jamaica, New York,
   unless the parcel goes to Jamaica. A scan abroad names its country, the United Kingdom by
-  its official name, and is read on that country's clock. One placed in "CANADA" alone is on
-  Eastern time wherever Canada Post made it: an acceptance in Alberta or British Columbia, and
-  customs at Richmond, come at Canada Post's own minutes on that clock. A step USPS dates by its day
-  alone, as it does pre-shipment info, keeps that day as `local_time`.
+  its official name, and is read on that country's clock. One placed in "CANADA", alone or after
+  its office, is on Eastern time wherever Canada Post made it: an acceptance in Alberta or British
+  Columbia, customs at Richmond and the dispatch from Vancouver's processing centre come at Canada
+  Post's own minutes on that clock. A step USPS dates by its day alone, as it does pre-shipment info, keeps that day as `local_time`.
 - UPS dates the one facility scan it sends USPS for a Ground Saver parcel ("Departed Shipping
   Partner Facility") on Eastern time wherever it happens: its own tracker has a parcel's scan
   in Texas an hour, and one in California three hours, before their digits on the town's
@@ -239,12 +239,16 @@ Parsing, in order:
   once a later row shows it: the partner arriving at the town again at least 12 hours after its
   departure, or, in a relay's copy, a scan in another country while the rows are in the
   destination. Every adapter's and provider's answer is read so.
+- USPS's [list of domestic scan events](https://postalpro.usps.com/mnt/glusterfs/2024-02/PTR%20Event%20Descriptions_Feb_2024.pdf)
+  gives each label its status category, which settles the ones whose words mislead: "Picked Up,
+  Smart Parcel Locker" is a delivery and "Out for Redelivery" a round, while "Redelivery Scheduled
+  for Next Business Day" ends one.
 - A return starts with "Return to Sender", "Refused", "Forward Expired" or "Moved, Left no
   Address": the addressee refused the item, or their mail-forwarding order has expired, or they
   moved without one, so USPS cannot forward the item. From that scan the history is the trip
   back (`provider_leg` `return`): that scan, its movements and a missed delivery to the sender are
-  the return under way, an `exception`, and the delivery to the sender is `returned`. The parcel's
-  stage follows the newest scan.
+  the return under way, an `exception`, and the delivery to the sender is `returned`, as "Delivered,
+  To Original Sender" is without one of them. The parcel's stage follows the newest scan.
   USPS keeps naming them "Arrived at USPS Facility" and "Redelivery Scheduled for Next Business
   Day", so without this the parcel would read as on its way to the recipient again. The status map declares this (`returnTrip`), so a universal provider's copy
   of a USPS history reads its return the same way.

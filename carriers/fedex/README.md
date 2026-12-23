@@ -150,7 +150,14 @@ fallback')`.
 - `DE` (delivery exception) is a failed attempt, except when its wording asks for a later delivery
   day ("Future delivery requested", "A request was made to change this delivery date"): nobody
   tried to deliver, so the scan is in transit and the parcel keeps its newest scan's stage, in
-  transit at most.
+  transit at most. A parcel rerouted or handed to an agent under `DE` goes on in transit too, and one
+  held at the facility for papers, a payment or an inspection is an exception.
+- The scan codes and their details follow Appendix Q of FedEx's [Web Services developer
+  guide](https://web.archive.org/web/20211004104757/https://www.fedex.com/us/developer/downloads/pdfs/2021/FedEx_WebServices_DevelopersGuide_v2021.pdf).
+  `TR` "Delivered to interline carrier" is a hand-over to another airline, not a delivery.
+- `RS` (returning package to shipper) starts the way back: the movements after it are the return
+  under way, an `exception`, and the delivery after it, or a `DL` that says "Package returned to
+  shipper", is `returned`.
 - Hold at location: `HL` and `HP` (FedEx's "Ready for pickup (Hold at Location)") are
   `ready_for_pickup`; `RR` (delivery option requested) and `HA` (hold accepted) stay in
   transit, and an `RR` after the delivery moves nothing. A hold for a problem, such as clearance or a wrong address, carries another code

@@ -3,6 +3,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { comparablePlace } from '../../core/result/repeats.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
@@ -10,7 +11,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { airportTimeZone, locatePlace } from '../../places/index.js';
 import { keepsZone } from '../../places/zones.js';
-import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, RETURNED_TO_SENDER, SIGNATURE_CODE, statusForStage } from './status.js';
+import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, RETURNED_TO_SENDER, SIGNATURE_CODES, statusForStage } from './status.js';
 
 export function normalizeCanadaPostNumber(raw: string): string {
   const value = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -294,7 +295,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     const location = isRecord(raw.locationAddr)
       ? [scanTown(code, country, region, city), region, postcode(raw.locationAddr.postCd)].filter(Boolean).join(', ') : '';
     // The signature row can come without its type.
-    const signature = type === 'Signature' || code === SIGNATURE_CODE;
+    const signature = type === 'Signature' || SIGNATURE_CODES.has(code);
     const stage = signature ? null : canadaPostScanStage(code, description) ?? canadaPostStage(description);
     const relayed = relayedClock(code, country, region, city);
     const clock = eventClock(raw.datetime, relayed, relayed || (country && country !== 'CA') ? '' : region.toUpperCase());
@@ -321,6 +322,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     if (returning) {
       row.event.provider_leg = 'return';
       if (row.event.stage === 'delivered') { row.event.stage = 'returned'; row.event.original_description = row.event.description; row.event.description = RETURNED_TO_SENDER; }
+      else if (row.event.stage) Object.assign(row.event, onReturnLeg(row.event.stage as Stage));
     }
   }
   const latest = rows[0]!;

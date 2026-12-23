@@ -8,7 +8,9 @@
  *
  * Wording provenance: the official Tracking API vocabulary and its published
  * examples (DELIVERED, OUT FOR DELIVERY, IN TRANSIT, PRE-SHIPMENT, ALERT,
- * NOTICE LEFT, ARRIVED, DEPARTED, ACCEPTED, PICKED UP — prior art).
+ * NOTICE LEFT, ARRIVED, DEPARTED, ACCEPTED, PICKED UP — prior art), and USPS's
+ * list of its domestic scan events, whose status categories tell a label's
+ * stage where its words mislead a keyword (`OFFICIAL_LABELS`).
  * `statuses.json` holds the full list.
  */
 import type { CarrierStatus } from '../../core/result/index.js';
@@ -22,6 +24,9 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // delivers the item to its sender.
 const RETURN_TERMS = ['return to sender', 'returned to sender', 'returning to sender', 'refused', 'forward expired',
   'moved, left no address'];
+// The item back with its sender, whether or not the history has the scan that started its return: "Delivered, To Original
+// Sender", which USPS files under Delivered like a delivery to the recipient.
+const SENT_HOME = /\bdelivered,? to (?:the |its )?original sender\b/;
 // An address the carrier could not deliver to ("Insufficient Address", "No Such Number", "Addressee Unknown") ends the round;
 // the item can go out again once the address is resolved. A destination post abroad reports its own
 // unsuccessful delivery as "Attempted Delivery Abroad", or its round finding nobody as "Addressee not available - Will
@@ -75,6 +80,24 @@ const IN_TRANSIT_TERMS = [
   'en route', 'in route', 'forwarded', 'transferred', 'tendered to', 'dispatch', 'address being verified',
 ];
 
+/**
+ * Labels of USPS's list of scan events that the terms above misread or miss, by what the list says of them: a round
+ * after a missed one, an item collected from a locker, one back from customs, and one USPS holds, disposed of or sent
+ * to its recovery center, which reaches nobody without a new step.
+ */
+const OFFICIAL_LABELS: ReadonlyArray<readonly [RegExp, Stage]> = [
+  [/^out for redelivery\b/, 'out_for_delivery'],
+  // The office preparing the next round, and the recipient's request for one. The round that ends in a new day says
+  // "Redelivery Scheduled for Next Business Day".
+  [/^(?:prepared for redelivery\b|redelivery scheduled\b(?! for next business day))/, 'in_transit'],
+  [/^picked up, smart parcel locker\b/, 'delivered'],
+  [/^received by u\.s\. postal service from u\.s\. customs\b/, 'in_transit'],
+  [/^undeliverable to recipient by agent\b/, 'failed_attempt'],
+  [/^(?:disposed by post office|(?:sent to|arrived at) mail recovery center|held for mailability determination|intercepted)\b/, 'exception'],
+  [/^(?:potentially hazardous or otherwise unmailable item held|item (?:overweight|oversize|damaged), pick ?up at facility)\b/, 'exception'],
+  [/^oversize ?\/ ?overweight item picked up by customer\b/, 'exception'],
+];
+
 /** Whether USPS's wording starts the item's way back to its sender. */
 export function uspsStartsReturn(text: string): boolean {
   const value = text.toLocaleLowerCase('en-US');
@@ -90,6 +113,9 @@ export function uspsStartsReturn(text: string): boolean {
 export function uspsStage(text: string): Stage | null {
   const value = text.toLocaleLowerCase('en-US');
   if (!value || isUspsRedeliveryReminder(text)) return null;
+  if (SENT_HOME.test(value)) return 'returned';
+  const official = OFFICIAL_LABELS.find(([label]) => label.test(value.trim()));
+  if (official) return official[1];
   if (uspsStartsReturn(text)) return 'exception';
   if (FAILED_ATTEMPT_TERMS.some((term) => value.includes(term))) return 'failed_attempt';
   if (DELIVERED_TERMS.some((term) => value.includes(term))) return 'delivered';
@@ -128,12 +154,12 @@ export function uspsStatus(text: string, hasEvents = false): CarrierStatus {
  * waits: a notice, not a scan, so it keeps the stage of the scan before it.
  */
 export const isUspsRedeliveryReminder = (wording: string): boolean =>
-  /^reminder to schedule redelivery of your item[.!]?$/i.test(wording.replace(/\s+/g, ' ').trim());
+  /^reminder to schedule redelivery of your item(?: before .{1,40})?[.!]?$/i.test(wording.replace(/\s+/g, ' ').trim());
 
 const REMINDER_NOTE = "USPS's reminder to book a redelivery, sent days after its notice of a missed delivery: a notice, not a scan, so it keeps the stage of the scan before it.";
 
-// The request to look for an item, with its number: a request, not a scan.
-const MISSING_MAIL = /^missing mail search request initiated, missing mail search request id\b/;
+// The request to look for an item, with its number, and the notices about it: no scan.
+const MISSING_MAIL = /^missing mail search request (?:initiated|notice|reminder|closed)\b/;
 
 /** What the map says about one scan: USPS's scans carry no code, and their wording alone stages them. */
 export const statusMap: CarrierStatusMap = {
@@ -141,7 +167,8 @@ export const statusMap: CarrierStatusMap = {
   gaps: [{ wording: 'reminder to schedule redelivery of your item', note: REMINDER_NOTE },
     { wording: 'delivery delay, local weather issue', note: "A notice that local weather delays the delivery, after the round began: not a scan, so the item keeps the stage of the scan before it." }],
   gapNote: (_code, wording) => (MISSING_MAIL.test(wording)
-    ? 'A request to look for the item, not a scan, so the item keeps the stage of the scan before it.' : undefined),
+    ? 'A request to look for the item, not a scan, so the item keeps the stage of the scan before it.'
+    : isUspsRedeliveryReminder(wording) ? REMINDER_NOTE : undefined),
   returnTrip: "After Return to Sender Processed, Refused, Forward Expired or Moved, Left no Address, USPS's facility, out-for-delivery, missed-delivery and delivery scans are "
     + 'the item on its way back to the sender, as the adapter reads them.',
   startsReturn: (_code, wording) => uspsStartsReturn(wording),

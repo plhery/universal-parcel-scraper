@@ -23,6 +23,7 @@ import {
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { STAGES } from '../../core/status/index.js';
+import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, outcomeOf, type StepRecorder } from '../../core/telemetry/index.js';
 import {
   calendarDay,
@@ -38,7 +39,7 @@ import { clean, cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } fr
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { FedExApiClient, fedexApiCredentials, type FedExApiCredentials } from './api.js';
 import { readInBrowser, type TrackingReply } from './browser.js';
-import { FEDEX_CODE_STAGE, fedexDateRequest, fedexScanStage, fedexStage, fedexStatus, statusForStage } from './status.js';
+import { fedexDateRequest, fedexScanStage, fedexStage, fedexStartsReturn, fedexStatus, statusForStage } from './status.js';
 
 /**
  * FedEx, through its official Track API when the deployment has keys for it
@@ -528,7 +529,10 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   // It can also list a scan bare and again with its detail after " — ": the detailed line stays.
   const fuller = new Set(withoutShortenedScans(listed.map(({ event }) => event), ' — '));
   const kept = listed.filter(({ event }) => (event.description !== GENERIC_TRANSIT || !specific.has(at(event))) && fuller.has(event));
-  const trimmed = newestFirst(kept).slice(0, MAX_EVENTS_TO_RETURN);
+  const ordered = newestFirst(kept);
+  // From "Returning package to shipper" on, the movements take the parcel back and its delivery is the shipper's.
+  const goingBack = readReturnLeg(ordered, (event) => fedexStartsReturn(event.provider_code ?? null, event.description ?? ''));
+  const trimmed = ordered.slice(0, MAX_EVENTS_TO_RETURN);
   const newest = trimmed[0];
   const { statusText: keyStatus, statusDetails } = shipment;
   const keyStatusCD = shipment.statusCode.toUpperCase();
@@ -545,8 +549,10 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     : dateRequested ? STAGES.find((value) => value === newest?.stage && BEFORE_TRANSIT.has(value)) ?? 'in_transit' : undefined;
   // A summary whose code and wording the map does not know leaves the newest scan to lead: "We have your package"
   // beside an "In FedEx possession" scan, before the pickup.
-  const stage = standing ?? FEDEX_CODE_STAGE[keyStatusCD] ?? wording ?? STAGES.find((value) => value === newest?.stage);
-  const status = standing ? statusForStage(standing) : fedexStatus(keyStatusCD, `${keyStatus} ${statusDetails}`, trimmed.length > 0);
+  const told = standing ?? fedexScanStage(keyStatusCD || null, `${keyStatus} ${statusDetails}`) ?? STAGES.find((value) => value === newest?.stage);
+  const stage = goingBack && told ? returnLegStage(told) : told;
+  const status = stage && (standing || goingBack) ? statusForStage(stage)
+    : fedexStatus(keyStatusCD, `${keyStatus} ${statusDetails}`, trimmed.length > 0);
   const delivered = stage === 'delivered';
   // FedEx can answer a status without listing a single scan. The summary then keeps FedEx's own clock of the
   // step it states, the delivery, else the newest scan: without a date, recognition cannot tell the shipment

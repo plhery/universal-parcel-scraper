@@ -11,7 +11,9 @@
  * Code provenance: `DE` and `DY` drive the page's own delivery-exception and
  * delay flags, `DL`/`OD`/`OC`/`PU`/`AR`/`DP` come from the page bundle and
  * FedEx's tracking documentation; `IT`/`SE`/`CA` match the official Track API
- * vocabulary (prior art). `statuses.json` holds the full list.
+ * vocabulary (prior art). `AC` to `TR`, and what a detail changes under a
+ * code, come from the scan codes in FedEx's Web Services developer guide
+ * (linked in the README). `statuses.json` holds the full list.
  *
  * Hold at location: FedEx documents `HP` as "Ready for pickup (Hold at
  * Location)", and the page puts an `HL` package on its "Ready for pickup"
@@ -37,6 +39,23 @@ export const FEDEX_CODE_STAGE: Readonly<Record<string, Stage>> = {
   HA: 'in_transit',
   // FedEx corrected the address at a facility, at the instant of an arrival there; the parcel goes on.
   AS: 'in_transit',
+  // FedEx's own facilities, the posts it hands parcels to, and another carrier's or unit's leg.
+  AC: 'in_transit',
+  AF: 'in_transit',
+  AX: 'in_transit',
+  CC: 'in_transit',
+  FD: 'in_transit',
+  IX: 'in_transit',
+  LO: 'in_transit',
+  OF: 'in_transit',
+  SF: 'in_transit',
+  TR: 'in_transit',
+  IP: 'accepted',
+  PX: 'accepted',
+  OX: 'registered',
+  CD: 'customs',
+  CP: 'customs',
+  CU: 'customs',
   OD: 'out_for_delivery',
   HL: 'ready_for_pickup',
   HP: 'ready_for_pickup',
@@ -45,9 +64,18 @@ export const FEDEX_CODE_STAGE: Readonly<Record<string, Stage>> = {
   DY: 'exception',
   SE: 'exception',
   CA: 'exception',
+  RS: 'exception',
 };
 
-const RETURNED_TERMS = ['return to sender', 'returned to shipper', 'returning to shipper'];
+// The shipper has the parcel again: "Delivered — Package returned to shipper", or an undeliverable one
+// FedEx sends back under another number, whose own scans end here ("… - Returned to shipper").
+const RETURNED = /\breturned to (?:the )?(?:shipper|sender)\b/i;
+// The way back: "Returning package to shipper" (RS), and the reasons that end in "Returning to shipper".
+const WAY_BACK = /\breturn(?:ing)? (?:(?:the )?(?:package|shipment) )?to (?:the )?(?:shipper|sender)\b|\bbeing returned to (?:the )?(?:shipper|sender)\b/i;
+/** Whether a scan starts the parcel's way back to its shipper, by its code or its words. */
+export function fedexStartsReturn(code: string | null, wording: string): boolean {
+  return WAY_BACK.test(wording) || (code === 'RS' && !RETURNED.test(wording));
+}
 // A later delivery day asked for, as FedEx words it under its delivery-exception code (DE) too: nobody
 // tried to deliver, so the parcel goes on in transit, as it does after a delivery option requested (RR).
 const DATE_REQUEST_TERMS = ['future delivery requested', 'a request was made to change this delivery date'];
@@ -57,6 +85,10 @@ export function fedexDateRequest(text: string): boolean {
   const value = text.toLocaleLowerCase('en-US');
   return DATE_REQUEST_TERMS.some((term) => value.includes(term));
 }
+// What FedEx lists under its delivery-exception code though no round failed: the parcel goes on to another
+// address, a pickup location or an agent, a day is set, or something holds it at the facility.
+const STILL_COMING = /\b(?:rerouted to|redirecting shipment|redirected as requested|hold at location request accepted|tendered to authorized agent|appointment date .*\bset)\b/i;
+const HELD_BACK = /^delivery delay\b|\b(?:unable to hold at|returned to facility for inspection|retrieved shipment|package held for|payment or package not ready|awaiting (?:additional|further)|delivery delayed|delay beyond our control|handling per shipper)\b/i;
 const FAILED_ATTEMPT_TERMS = [
   'delivery exception',
   'delivery attempted',
@@ -78,8 +110,13 @@ const EXCEPTION_TERMS = [
   'held',
   'action required',
   'clearance delay',
+  'shipment cancelled',
+  'order cancelled',
 ];
-const READY_FOR_PICKUP_TERMS = ['ready for pickup'];
+const READY_FOR_PICKUP_TERMS = ['ready for pickup', 'for recipient pickup', 'held at delivery office'];
+// Another carrier's hands, or a broker's, not the recipient's.
+const TO_CARRIER = /\bdelivered to (?:the )?interline carrier\b/i;
+const FOR_BROKER = /\bready for pickup by\b.*\bbroker\b/i;
 const DELIVERED_TERMS = ['delivered', 'signed for', 'left at', 'received by'];
 const CUSTOMS_TERMS = ['clearance', 'customs'];
 const OUT_FOR_DELIVERY_TERMS = ['out for delivery', 'on fedex vehicle for delivery', 'on vehicle for delivery'];
@@ -123,8 +160,11 @@ const IN_TRANSIT_TERMS = [
 export function fedexStage(text: string): Stage | null {
   const value = text.toLocaleLowerCase('en-US');
   if (!value) return null;
-  if (RETURNED_TERMS.some((term) => value.includes(term))) return 'returned';
-  if (fedexDateRequest(value)) return 'in_transit';
+  if (WAY_BACK.test(value)) return 'exception';
+  if (RETURNED.test(value)) return 'returned';
+  if (fedexDateRequest(value) || TO_CARRIER.test(value)) return 'in_transit';
+  if (FOR_BROKER.test(value)) return 'customs';
+  if (value.includes('unable to hold at')) return 'exception';
   if (FAILED_ATTEMPT_TERMS.some((term) => value.includes(term))) return 'failed_attempt';
   if (READY_FOR_PICKUP_TERMS.some((term) => value.includes(term))) return 'ready_for_pickup';
   if (DELIVERED_TERMS.some((term) => value.includes(term))) return 'delivered';
@@ -152,17 +192,20 @@ export function statusForStage(stage: Stage): CarrierStatus {
  * wording on a shipment that already has scans reads as moving.
  */
 export function fedexStatus(code: string, text: string, hasEvents = false): CarrierStatus {
-  const stage = FEDEX_CODE_STAGE[code.toUpperCase()];
+  const stage = fedexScanStage(code.toUpperCase() || null, text);
   if (stage) return statusForStage(stage);
-  const wording = fedexStage(text);
-  if (wording) return statusForStage(wording);
   // Unrecognized wording only means "moving" once the shipment has scans.
   return hasEvents ? 'in_transit' : 'unknown';
 }
 
 /** A scan's stage: its code's, else its wording's, or undefined when neither gives one. */
 export function fedexScanStage(code: string | null, wording: string): Stage | undefined {
-  if (code === 'DE' && fedexDateRequest(wording)) return 'in_transit';
+  if (fedexStartsReturn(code, wording)) return 'exception';
+  if (RETURNED.test(wording)) return 'returned';
+  if (code === 'DE' && (fedexDateRequest(wording) || STILL_COMING.test(wording))) return 'in_transit';
+  if (code === 'DE' && HELD_BACK.test(wording)) return 'exception';
+  // The parcel handed to customs carries the code of any movement: "On the way — Package available for clearance".
+  if (code === 'IT' && /\bpackage available for clearance\b/i.test(wording)) return 'customs';
   return (code && Object.hasOwn(FEDEX_CODE_STAGE, code) ? FEDEX_CODE_STAGE[code] : undefined) ?? fedexStage(wording) ?? undefined;
 }
 
@@ -173,6 +216,8 @@ export function fedexScanStage(code: string | null, wording: string): Stage | un
  */
 export const statusMap: CarrierStatusMap = {
   stage: fedexScanStage,
+  returnTrip: "After Returning package to shipper, FedEx's movements are the parcel on its way back to its shipper, and its delivery is the shipper's.",
+  startsReturn: fedexStartsReturn,
   gaps: [{
     wording: 'we have your package',
     note: "FedEx's package summary, which a host can store as a row without a code: its code stages it, in transit under IT, else the newest scan, In FedEx possession or the pickup.",

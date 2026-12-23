@@ -432,18 +432,19 @@ function backStage<Read extends string | undefined>(stage: Read): Read | 'return
 /**
  * From the scan that starts a return ("Return to Sender Processed", "Refused", "Forward Expired", "Moved, Left no
  * Address"), the scans are the trip back (`backStage`), not a delivery to the recipient: they carry `provider_leg`
- * `return`. Events are newest first.
+ * `return`, as does a delivery to the original sender without such a scan. Events are newest first.
  */
 function returnLeg(events: CarrierEvent[]): CarrierEvent[] {
   const result = [...events];
   let returning = false;
   for (let index = result.length - 1; index >= 0; index--) {
     const event = result[index]!;
-    returning ||= uspsStartsReturn(event.description ?? '');
+    const home = event.stage === 'delivered' || event.stage === 'returned';
+    returning ||= event.stage === 'returned' || uspsStartsReturn(event.description ?? '');
     if (!returning) continue;
     const stage = backStage(event.stage);
     result[index] = { ...event, ...(stage ? { stage } : {}),
-      ...(event.stage === 'delivered' ? { description: 'Returned to the sender',
+      ...(home ? { description: 'Returned to the sender',
         ...(event.description !== 'Delivered' ? { original_description: event.description } : {}) } : {}), provider_leg: 'return' };
   }
   return result;
@@ -543,7 +544,7 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   return {
     status,
     ...(stage ? { current_stage: stage } : {}),
-    last_status_text: delivered ? delivery ?? (detail || 'Delivered') : returning && moving === 'delivered' ? 'Returned to the sender' : statusText,
+    last_status_text: delivered ? delivery ?? (detail || 'Delivered') : stage === 'returned' ? 'Returned to the sender' : statusText,
     last_update: events[0]?.time || null,
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     ...(signer ? { signed_by: signer } : {}),

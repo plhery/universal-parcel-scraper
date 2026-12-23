@@ -59,7 +59,7 @@
       "code": "2600",
       "wording": "Item has been returned and is enroute to the Sender",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live"
     },
     {
@@ -564,6 +564,942 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "picked_up"
+    },
+    {
+      "code": "0102",
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0106",
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0113",
+      "wording": "Item arrived at partner facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0114",
+      "wording": "Item departed partner facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0115",
+      "wording": "Item transferred to partner",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0116",
+      "wording": "Item transferred to partner",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0117",
+      "wording": "Item on Hold.Documentation irregularity.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0118",
+      "wording": "Item held. Recipient outside partner service area",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0120",
+      "wording": "Item on hold. Incorrect or incomplete address",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0121",
+      "wording": "Item on hold. Refused or unclaimed by recipient",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0127",
+      "wording": "Item held at customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0130",
+      "wording": "International item released from Customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0150",
+      "wording": "Hold period expired; Item has been disposed of",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0159",
+      "wording": "Delivery may be delayed due to extreme weather conditions",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0160",
+      "wording": "Delivery may be delayed due to public authority or demonstration",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0161",
+      "wording": "Delivery may be delayed due to labour disruption",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0163",
+      "wording": "Delivery may be delayed due to power outage",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0167",
+      "wording": "International item being returned to sender. Insufficient postage.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0168",
+      "wording": "Item being returned to sender. Does not meet product requirements.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0169",
+      "wording": "International item being returned to sender. Incorrect or missing shipping label",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0171",
+      "wording": "Verifying recipient's address; Possible delay",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0173",
+      "wording": "Customer addressing error found; attempting to correct. Possible delay",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0179",
+      "wording": "Item cannot be delivered; more details to be provided",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0181",
+      "wording": "Shipping label invalid. International Item being returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0182",
+      "wording": "Documentation incomplete or illegible. Item being returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0183",
+      "wording": "Service suspended to country. Item being returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0184",
+      "wording": "Itemis considered non-mailable matter. Item being returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0400",
+      "wording": "Item arrived",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0622",
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0623",
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0624",
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0625",
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0626",
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0627",
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0628",
+      "wording": "Delivery delayed to next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0629",
+      "wording": "Locker pickup expired; Post office pickup details to follow",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0630",
+      "wording": "Unable to deliver to locker; Post office pickup details to follow",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0701",
+      "wording": "Item has arrived in Canada and will be presented for review",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0710",
+      "wording": "Item arrived in Canada damaged. Sent for further processing.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0810",
+      "wording": "Item held by Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0815",
+      "wording": "International Item being prepared for export",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "0900",
+      "wording": "International item released from Customs for processing by Canada Post",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1100",
+      "wording": "Refused by Customs. Unacceptable sender info. Item being returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1240",
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1241",
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1244",
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1303",
+      "wording": "Return item accepted at Post Office",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1405",
+      "wording": "Delivered to automated parcel locker",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1406",
+      "wording": "Item picked up from automated parcel locker",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1407",
+      "wording": "Item available for pick-up",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1408",
+      "wording": "Delivered; Contact customer service for copy of signature",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1409",
+      "wording": "Delivered; Contact customer service for copy of signature",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1411",
+      "wording": "Business closed for the day. Item on hold for second delivery attempt.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1412",
+      "wording": "Verifying recipient's address; Possible delay",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1415",
+      "wording": "Item being returned to Sender. Incomplete address.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1416",
+      "wording": "Recipient not located at address provided. Item being returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1417",
+      "wording": "Item refused by recipient. Item being returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1418",
+      "wording": "Item being returned to Sender. Valid proof of age identification not provided.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1419",
+      "wording": "Item was unclaimed by recipient. Item being returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1420",
+      "wording": "Item being returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1421",
+      "wording": "Delivered to recipient's front door",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1422",
+      "wording": "Delivered to recipient's side door",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1423",
+      "wording": "Delivered to recipient's back door",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1424",
+      "wording": "Delivered at or in recipient's garage",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1425",
+      "wording": "Delivered to superintendent, security or concierge",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1426",
+      "wording": "Delivered to recipient's parcel box",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1427",
+      "wording": "Delivered to recipient's safe drop location",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1428",
+      "wording": "Delivered to recipient's front door",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1429",
+      "wording": "Delivered to recipient's side door",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1430",
+      "wording": "Delivered to recipient's back door",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1431",
+      "wording": "Delivered at or in recipient's garage",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1432",
+      "wording": "Delivered to building superintendent or security agent",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1433",
+      "wording": "Delivered to recipient's parcel box",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1435",
+      "wording": "Notice card left indicating where and when to pick up item",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1436",
+      "wording": "Notice card left indicating where and when to pick up item",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1437",
+      "wording": "Notice card left indicating where and when to pick up item",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1438",
+      "wording": "Notice card left indicating where and when to pick up item",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1443",
+      "wording": "Attempted delivery. Item rescheduled for delivery next business day.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1444",
+      "wording": "Delivery scheduled for next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1450",
+      "wording": "Item on hold at a secure facility; contact Customer Service",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1461",
+      "wording": "Delivered to your concierge or building manager",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1463",
+      "wording": "Delivered to mailroom",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1465",
+      "wording": "Delivered to mailroom",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1467",
+      "wording": "Delivered to mailroom",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1468",
+      "wording": "Delivered to mailroom",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1469",
+      "wording": "Delivered to mailroom",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1471",
+      "wording": "Delivered to recipient's delivery partner",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1472",
+      "wording": "Delivered to recipient's delivery partner",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1473",
+      "wording": "Delivered to mailroom",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1475",
+      "wording": "Delivered to mailroom",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1476",
+      "wording": "Delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1480",
+      "wording": "Item redirected to recipient's new address",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1482",
+      "wording": "Item refused by recipient. Item being returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1483",
+      "wording": "Item cannot be delivered; more details to be provided",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1484",
+      "wording": "Item on hold",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1487",
+      "wording": "Item being returned to Canadian Customs for appeal of duties",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1490",
+      "wording": "Item redirected to recipient's new address",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1491",
+      "wording": "Recipient not located at address provided. Item being returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1492",
+      "wording": "Item refused by recipient. Item being returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1493",
+      "wording": "Item cannot be delivered; more details to be provided",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1494",
+      "wording": "Item on hold",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1495",
+      "wording": "Item being returned to Canadian Customs for appeal of duties",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "1705",
+      "wording": "Item in transit to automated parcel locker",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2410",
+      "wording": "Item on hold at recipient's request",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2411",
+      "wording": "Business temporarily closed; item on hold",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2412",
+      "wording": "Verifying recipient's address; Possible delay",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2414",
+      "wording": "Item rescheduled for delivery next business day.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2500",
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2501",
+      "wording": "Item processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2601",
+      "wording": "Item is en route to Canadian Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "2802",
+      "wording": "International item was undeliverable. Item being returned to sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "3001",
+      "wording": "Item being returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "3002",
+      "wording": "Return label created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "4550",
+      "wording": "In Transit to Delivery Office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "4650",
+      "wording": "Item cannot be delivered; more details to be provided",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "4900",
+      "wording": "International item has arrived at transit destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
+    },
+    {
+      "code": "5201",
+      "wording": "International item released from Customs for processing by Canada Post",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "official-doc",
+      "firstSeen": "2026-12-23"
     }
   ]
 }

@@ -16,17 +16,18 @@ const FACILITY_STATE = new RegExp(String.raw`\s([A-Z]{2})\s*${USPS_FACILITY_KIND
 // A place that gives only its ZIP code, after its town or alone: "EXAMPLE CITY 10001", "10001".
 const ZIP_ONLY = /^(?:[A-Z][A-Z .'-]*?,?\s+)?(\d{5}(?:-\d{4})?)$/i;
 
-// Canada Post's scans in USPS's feed, placed in the country alone.
-const CANADA = /^CANADA$/i;
+// Canada Post's scans in USPS's feed, placed in the country alone or at an office of its ("VANCOUVER PACIFIC PROCESSING CENTRE, CANADA").
+const CANADA = /(?:^|,\s*)CANADA$/i;
 
 /**
  * The zone of a USPS scan's wall clock: that of the state its place names,
  * the facility's own, or else the state its ZIP code is in, in the state's
  * majority zone, or the town's where part of the state keeps another clock
- * (Florida's Panhandle keeps Central time). A scan placed in "CANADA" alone is
- * on Eastern time wherever Canada Post made it: an acceptance in Alberta or
- * British Columbia and customs at Richmond come at Canada Post's own minutes
- * on it. Null when the place gives neither.
+ * (Florida's Panhandle keeps Central time). A scan placed in Canada is on
+ * Eastern time wherever Canada Post made it: an acceptance in Alberta or
+ * British Columbia, customs at Richmond and the dispatch from Vancouver's
+ * processing centre come at Canada Post's own minutes on it. Null when the
+ * place gives neither.
  */
 export function uspsScanZone(location: string): string | null {
   if (CANADA.test(location.trim())) return 'America/Toronto';

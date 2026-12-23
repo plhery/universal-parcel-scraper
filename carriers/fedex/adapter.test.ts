@@ -13,6 +13,7 @@ import {
   parseFedExTrackingResponse,
 } from './adapter.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { FEDEX_CODE_STAGE, fedexScanStage, fedexStage, fedexStatus, statusMap } from './status.js';
 import { readInBrowser } from './browser.js';
@@ -104,11 +105,16 @@ describe('FedEx status vocabulary', () => {
     expect(FEDEX_CODE_STAGE.DE).toBe('failed_attempt');
     expect(FEDEX_CODE_STAGE.OC).toBe('registered');
     expect(fedexStage('Customer not available or business closed')).toBe('failed_attempt');
-    expect(fedexStage('Returning to shipper')).toBe('returned');
+    // The way back is an exception until the shipper has the parcel.
+    expect(fedexStage('Returning to shipper')).toBe('exception');
+    expect(fedexStage('Returning package to shipper')).toBe('exception');
+    expect(fedexStage('Unable to deliver shipment - Returned to shipper')).toBe('returned');
     expect(fedexStage('Clearance in progress')).toBe('customs');
     expect(fedexStage('Cleared customs')).toBe('in_transit');
     expect(fedexStage('In FedEx possession — At FedEx location')).toBe('accepted');
     expect(fedexStage('In FedEx possession — Package available for clearance')).toBe('customs');
+    expect(fedexScanStage('IT', 'On the way — Package available for clearance')).toBe('customs');
+    expect(fedexScanStage('IT', 'On the way')).toBe('in_transit');
     expect(fedexStage('International shipment release - Import')).toBe('in_transit');
     expect(fedexStage('International shipment release - Export')).toBe('in_transit');
     expect(fedexStage('At FedEx origin facility')).toBe('in_transit');
@@ -133,6 +139,56 @@ describe('FedEx status vocabulary', () => {
     // The package summary stored as a row without a code: its code or the newest scan stages it, not its words.
     expect(fedexStage('We have your package')).toBeNull();
     expect(statusMapAnswer({ carrier: 'fedex', providerCode: null, description: 'We have your package' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
+  it("reads the scan codes of FedEx's developer guide, and the details that change what a code says", () => {
+    // Appendix Q of the Web Services developer guide lists each scan code with its messages and exception details.
+    const guide: [string, string, string][] = [
+      ['RS', 'Returning package to shipper', 'exception'],
+      ['RS', 'Returning package to shipper — Incorrect address or recipient moved', 'exception'],
+      ['DL', 'Delivered — Package returned to shipper', 'returned'],
+      ['DL', 'Delivered — Delivered to address other than recipient', 'delivered'],
+      ['TR', 'Delivered to interline carrier — Airline', 'in_transit'],
+      ['AF', 'At local facility — On trailer 1 Manifest Number 2', 'in_transit'],
+      ['CD', 'Clearance delay — Ready for pickup by Mexico broker', 'customs'],
+      ['CD', 'Clearance delay — A completed Tax Exception Form is Required', 'customs'],
+      ['CD', 'Clearance delay — Shipment being returned to shipper', 'exception'],
+      ['HP', 'Held at local facility for recipient pickup', 'ready_for_pickup'],
+      ['DE', 'Delivery exception — Rerouted to revised delivery address', 'in_transit'],
+      ['DE', 'Delivery exception — Unable to hold at FedEx facility for recipient pickup', 'exception'],
+      ['DE', 'Delivery exception — Returned to facility for inspection', 'exception'],
+      ['DE', 'Delivery exception — Refused by recipient', 'failed_attempt'],
+      ['DE', 'Delivery Delay — Destination weather', 'exception'],
+      ['OX', 'Shipment information sent to U.S. Postal Service', 'registered'],
+    ];
+    expect(guide.map(([code, words]) => [code, words, fedexScanStage(code, words)])).toEqual(guide);
+    // Stored or relayed without their code.
+    expect(fedexStage('Delivered to interline carrier')).toBe('in_transit');
+    expect(fedexStage('Held at local facility for recipient pickup')).toBe('ready_for_pickup');
+    expect(fedexStage('Unable to hold at FedEx facility for recipient pickup')).toBe('exception');
+    expect(fedexStage('Clearance delay — Ready for pickup by Mexico broker')).toBe('customs');
+    expect(fedexStage('Shipment cancelled by sender')).toBe('exception');
+  });
+
+  it('reads the scans after "Returning package to shipper" as the way back, and its delivery as the return', () => {
+    const payload = inTransitFixture();
+    const shipment = (payload.output as { packages: { scanEventList: Record<string, string>[] }[] }).packages[0]!;
+    const [last, ...earlier] = shipment.scanEventList;
+    const scan = (hour: string, statusCD: string, status: string, scanDetails = '') => ({ ...last!, time: `${hour}:00:00`, statusCD, status, scanDetails });
+    shipment.scanEventList = [scan('21', 'DP', 'Departed FedEx hub'), scan('20', 'RS', 'Returning package to shipper', 'Shipment refused by recipient'), ...earlier];
+    const back = withReturnStates(parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER));
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events!.slice(0, 2).map(({ description, stage, return_state }) => [description, stage, return_state])).toEqual([
+      ['Departed FedEx hub', 'exception', 'under_way'],
+      ['Returning package to shipper — Shipment refused by recipient', 'exception', 'under_way'],
+    ]);
+    expect(back.events![2]!.return_state).toBeUndefined();
+    shipment.scanEventList.unshift(scan('22', 'DL', 'Delivered'));
+    Object.assign(shipment, { keyStatus: 'Delivered', keyStatusCD: 'DL' });
+    const home = parseFedExTrackingResponse(payload, IN_TRANSIT_NUMBER);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(home.events![0]).toMatchObject({ stage: 'returned' });
+    expect(home).not.toHaveProperty('delivered_at');
   });
 
   it('reads a hold at location as ready for pickup only once the parcel waits there', () => {

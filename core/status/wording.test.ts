@@ -1884,8 +1884,19 @@ it.each([
   ['Ihre Sendung wird voraussichtlich am 12.12. zugestellt', undefined], ['Once delivered, you can rate the courier', undefined],
   ['Label created. The shipment has not yet been delivered to GLS by the sender', 'registered'],
   ['Los datos del paquete se ingresaron en el sistema informático de GLS; el paquete aún no fue entregado a GLS', 'registered'],
+  ['El paquete todavía no ha sido entregado a GLS.', 'registered'],
+  ['Os dados da encomenda foram registados no sistema informático da GLS; A encomenda não foi ainda entregue à GLS.', 'registered'],
+  ['I dati del pacco sono stati inseriti nel sistema informatico GLS; il pacco non è stato ancora consegnato a GLS.', 'registered'],
+  ['A encomenda ainda não foi entregue ao destinatário', 'failed_attempt'], ['El paquete no ha sido entregado a DHL Packstation', 'failed_attempt'],
+  // USPS's labels, as its list of scan events explains them.
+  ['Arrived at Mail Recovery Center', 'exception'], ['Out for Redelivery', 'out_for_delivery'], ['Received by U.S. Postal Service from U.S. Customs', 'in_transit'],
+  // The sender's data given to the carrier, before the parcel is.
+  ['Paketinfo an DPD übergeben', 'registered'], ['Sendungsdaten wurden an DHL übermittelt', 'registered'], ['Paket an DPD übergeben', 'accepted'],
+  // A message about the delivery, not the delivery.
+  ['Wir informierten Sie per E-Mail dass Ihr Paket zugestellt wird zwischen 10:00 und 11:00', undefined],
+  ["We couldn't send a notification with your delivery details", undefined], ["We couldn't deliver your parcel", 'failed_attempt'],
   // One made to the sender, or to who carries the parcel on.
-  ['Finished: Delivered to return address', 'returned'], ['Delivered (to the sender)', 'returned'], ['ENTREGADO A REMITENTE', 'returned'],
+  ['Finished: Delivered to return address', 'returned'], ['Delivered (to the sender)', 'returned'], ['Delivered, To Original Sender', 'returned'], ['ENTREGADO A REMITENTE', 'returned'],
   ['Delivered to service provider', 'in_transit'],
 ] as const)('does not read %s as the delivery to the recipient', (wording, stage) => {
   expect(trackingLanguageStage(wording)).toBe(stage);
@@ -2025,6 +2036,18 @@ it.each([
   // A failure with a slash between its words, which is no delivery.
   ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['Die Sendung konnte nicht im Zielland / Zielgebiet zugestellt werden', 'exception'], ['The shipment cannot be delivered in the destination country /region .Please find more information here', 'exception'],
 ] as const)('reads the relayed scan %s', (wording, stage) => {
+  expect(classifyWording(wording).stage).toBe(stage);
+});
+
+it.each([
+  // FedEx's messages and exception details, as Appendix Q of its Web Services developer guide lists them, relayed without a code.
+  ['Returning package to shipper', 'exception'],
+  ['Unable to deliver shipment – Returning package to shipper – Please contact shipper/merchant for details', 'exception'],
+  ['Delivered to interline carrier', 'in_transit'], ['Delivered to local partner for final delivery', 'in_transit'], ['Delivered to broker', 'in_transit'],
+  ['Hold at Location request accepted', 'in_transit'], ['Unable to hold at FedEx facility for recipient pickup', 'exception'],
+  ['Held at local facility for recipient pickup', 'ready_for_pickup'], ['Shipment cancelled by sender', 'exception'],
+  ['Package loaded into trailer by shipper, awaiting pickup', 'registered'],
+] as const)("reads FedEx's scan %s", (wording, stage) => {
   expect(classifyWording(wording).stage).toBe(stage);
 });
 

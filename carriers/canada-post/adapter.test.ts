@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adapter, CanadaPostTracker, canadaPostTrackingUrl, parseCanadaPostTrackingResponse } from './adapter.js';
 import { canadaPostLookupKind, normalizeCanadaPostNumber, resolveCanadaPostPin } from './parser.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, canadaPostStatus, isKnownCanadaPostScan, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { parseTrackingInput } from '../../core/detection/index.js';
@@ -83,7 +85,7 @@ describe('Canada Post native history', () => {
     expect(canadaPostStatus('5', 'In transit')).toBe('out_for_delivery');
     expect(canadaPostStage('Item available for pick-up')).toBe('ready_for_pickup');
     expect(canadaPostStage('Notice left')).toBe('failed_attempt');
-    expect(canadaPostStage('Item has been returned and is enroute to the Sender')).toBe('in_transit');
+    expect(canadaPostStage('Item has been returned and is enroute to the Sender')).toBe('exception');
   });
 
   it.each(['constructor', '__proto__', 'Unrecognized'])('keeps an unknown latest label without inherited status mapping (%s)', label => {
@@ -124,11 +126,37 @@ describe('Canada Post native history', () => {
   });
 });
 
+describe("Canada Post's published event identifiers", () => {
+  it('reads each by its description', () => {
+    const published: [string, string, string][] = [
+      ['0179', 'Item cannot be delivered; more details to be provided', 'exception'],
+      ['1483', 'Item cannot be delivered; more details to be provided', 'exception'],
+      ['0700', 'Unable to deliver to locker; Post office pickup details to follow', 'failed_attempt'],
+      ['0700', 'Item has arrived in Canada and will be presented for review', 'customs'],
+      ['1405', 'Delivered to automated parcel locker', 'ready_for_pickup'],
+      ['1406', 'Item picked up from automated parcel locker', 'delivered'],
+      ['1420', 'Item being returned to sender', 'exception'],
+      ['1487', 'Item being returned to Canadian Customs for appeal of duties', 'customs'],
+      ['0400', 'Item arrived', 'in_transit'],
+      ['0161', 'Delivery may be delayed due to labour disruption', 'in_transit'],
+      ['0150', 'Hold period expired; Item has been disposed of', 'exception'],
+    ];
+    expect(published.map(([code, words]) => [code, words, canadaPostScanStage(code, words)])).toEqual(published);
+    // Words without a code this adapter knows: a denied delivery is none.
+    expect(canadaPostStage('Item cannot be delivered; more details to be provided')).toBe('exception');
+    expect(canadaPostStage('Item refused by recipient. Item being returned to sender.')).toBe('exception');
+    expect(canadaPostStage('Item returned to sender')).toBe('returned');
+    expect(statusMapAnswer({ carrier: 'canada-post', providerCode: '1210', description: 'Duty and taxes paid online' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(statusMapAnswer({ carrier: 'canada-post', providerCode: '21', description: 'Signature unavailable; verbal signature.' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+});
+
 describe('Canada Post return continuity', () => {
   it('retains return progress without turning the native returned flag into completion', () => {
     const result = parse(returning(), RETURN_NUMBER);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: null });
-    expect(result.events?.[0]).toMatchObject({ stage: 'in_transit', provider_leg: 'return', provider_code: '2600' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(result.events?.[0]).toMatchObject({ stage: 'exception', provider_leg: 'return', provider_code: '2600' });
+    expect(withReturnStates(result).events!.slice(0, 3).map(event => event.return_state ?? null)).toEqual(['under_way', 'under_way', null]);
     expect(result.events?.[1]).toMatchObject({ stage: 'exception', provider_leg: 'return' });
     expect(result.events?.[2]).toMatchObject({ stage: 'ready_for_pickup' });
     expect(result.events?.[2]).not.toHaveProperty('provider_leg');
@@ -143,7 +171,7 @@ describe('Canada Post return continuity', () => {
     const result = parse(p, RETURN_NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to sender', expected_delivery: null });
     expect(result.events?.[0]).toMatchObject({ description: 'Returned to sender', original_description: 'Delivered to mailroom', stage: 'returned', provider_leg: 'return' });
-    expect(result.events?.[1]).toMatchObject({ stage: 'in_transit', provider_leg: 'return' });
+    expect(result.events?.[1]).toMatchObject({ stage: 'exception', provider_leg: 'return', return_state: 'under_way' });
     expect(result).not.toHaveProperty('delivered_at');
   });
 
