@@ -214,8 +214,8 @@ describe('DTDC tracking page', () => {
     expect(result.events?.map(event => [event.description, event.stage])).toEqual([
       // A remark has no label: its line names the centre receiving the parcel on its way.
       ['Delivered', 'delivered'], ['Shipment is out for Delivery', 'out_for_delivery'], ['Received at Example Delivery Centre', 'in_transit'],
-      // The label goes first: this scan's line names an earlier failed delivery.
-      ['Undelivered due to', 'in_transit'], ['On its way between EXAMPLE and SAMPLE', 'in_transit'], ['Undelivered due to', undefined], ['Pick up done', 'accepted']]);
+      // The label goes first: this scan's line names an earlier failed delivery, whose reason DTDC left empty.
+      ['Undelivered', 'in_transit'], ['On its way between EXAMPLE and SAMPLE', 'in_transit'], ['Undelivered', undefined], ['Pick up done', 'accepted']]);
     expect(JSON.stringify(result)).not.toContain('Stale copy');
   });
 
