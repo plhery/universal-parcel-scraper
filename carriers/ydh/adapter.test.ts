@@ -128,6 +128,26 @@ describe('YDH HTTP adapter', () => {
     expect(unstaged.events![0]).not.toHaveProperty('location');
   });
 
+  it("reads a USPS step at a facility copied twice at one clock and place once, as the row that names the facility's kind", () => {
+    const hub = 'EXAMPLE NY DISTRIBUTION CENTER';
+    const events = (details: Row[]) => parseYdh(changed((item) => { item.details = details; }), DELIVERED).events!
+      .map((event) => [event.description, event.stage]);
+    expect(events([
+      scan('2026-03-19 20:31:00', 'Arrived at USPS Facility', '', hub), scan('2026-03-19 20:31:00', 'Arrived at USPS Regional Destination Facility', '', hub),
+      scan('2026-03-18 21:07:00', 'Departed USPS Regional Facility', '', hub), scan('2026-03-18 21:07:00', 'Departed USPS Facility', '', hub),
+      scan('2026-03-17 09:04:00', 'Accepted at USPS Facility', '', 'SAMPLE CITY, CA 00002'), scan('2026-03-17 09:04:00', 'Accepted at USPS Origin Facility', '', 'SAMPLE CITY, CA 00002'),
+      scan('2026-03-13 19:22:12', 'Shipment arrived at facility', 'AF'),
+    ])).toEqual([
+      ['Arrived at USPS Regional Destination Facility', 'in_transit'], ['Departed USPS Regional Facility', 'in_transit'],
+      ['Accepted at USPS Origin Facility', 'in_transit'], ['Shipment arrived at facility', 'in_transit'],
+    ]);
+    // Another step, place or clock is another scan.
+    expect(events([
+      scan('2026-03-18 21:07:00', 'Departed USPS Regional Facility', '', hub), scan('2026-03-18 21:07:00', 'Arrived at USPS Facility', '', hub),
+      scan('2026-03-18 21:07:00', 'Departed USPS Facility', '', 'OTHER NY DISTRIBUTION CENTER'), scan('2026-03-18 19:42:00', 'Departed USPS Facility', '', hub),
+    ])).toHaveLength(4);
+  });
+
   it('reads only the tracker’s unknown-number answer as not found and a parcel without scans as no history, and rejects a changed reply', () => {
     expect(() => parseYdh(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseYdh({ success: 0, cnmessage: '参数错误', enmessage: 'Parameter error' }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'schema' }));

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { normalizeOmgoNumber, parseOmgoNonce, parseOmgoTrackingJson } from './parser.js';
 import { omgoStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -100,6 +101,24 @@ describe('OMGO tracking parser', () => {
       last_status_text: 'Your shipment has been accepted by delivery carrier' });
     expect(result.events!.map(event => [event.stage, event.stage_source])).toEqual([['in_transit', 'carrier_map'],
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map'], ['registered', 'carrier_map']]);
+  });
+
+  it("dates GOFO's row at its site code on the clock of a destination that keeps one, not on an airport's", () => {
+    const parcel = (country: string, message = 'Arrived at GOFO Regional Destination Facility') => {
+      const value = payload();
+      Object.assign(value.data.tracking_data[0], { destinationCountry: country, trackHistory: [
+        { location: '', time: '2026-02-03 22:00', message: 'The package left sorting center' },
+        { location: 'MSL', time: '2026-02-03 21:00', message },
+      ] });
+      return parse(value);
+    };
+    // The row beside it, at no place, takes its clock.
+    expect(finishAdapterAnswer('omgo', parcel('FR')).events!.map(event => [event.local_time, event.time, event.time_zone_basis])).toEqual([
+      ['2026-02-03T22:00', '2026-02-03T22:00:00+01:00', 'neighbour'], ['2026-02-03T21:00', '2026-02-03T21:00:00+01:00', 'place'],
+    ]);
+    // The United States keep several clocks, and a row that does not name GOFO is not at GOFO's site.
+    expect(parcel('US').events!.some(event => event.time)).toBe(false);
+    expect(parcel('FR', 'Arrived at Terminal Location').events!.some(event => event.time)).toBe(false);
   });
 
   it.each(statuses.entries)('maps the observed wording $wording', entry => {

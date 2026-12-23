@@ -43,7 +43,7 @@ Tracked through the lookup its mobile tracking page makes.
   bag numbers and staff given by a number alone; the stage is read without any of them. A round
   whose English line names no courier gives the Chinese line's courier and phone in brackets. The place is the station a delivery
   was signed at, else the first bracket of the Chinese line: a station, warehouse, city or
-  country.
+  country. An order's bracket (`[订单创建成功]`, order created) is no place.
 - The signer a delivery's Chinese line names in brackets (`签收人[…]`) becomes `signed_by`, and the
   station or locker that took the parcel in (`已被[…]代收`) `pickup_point`.
 - Code 16's English line says Delivered, but its Chinese line has a parcel station or someone
@@ -51,6 +51,8 @@ Tracked through the lookup its mobile tracking page makes.
   adapter words it "Received on the recipient's behalf" and stages it ready for pickup.
 - The `status` code stages each scan. A code the map does not know is staged by its wording
   when the shared rules read it.
+- Code 1 is ZTO's domestic pickup, which an import gets after its flight and customs. An
+  acceptance after the parcel has moved is in transit.
 - The tracker also finds a waybill under the number of its first leg (`startNo`) and answers
   with the waybill. The adapter asks only for waybill numbers, so an answer under another
   number is another waybill and the lookup is inconclusive.

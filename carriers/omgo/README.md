@@ -25,7 +25,9 @@ the map reads as ellipses.
 
 Detection covers the observed shipment-number shape, OMGO and thirteen digits; a zero
 typed for its letter O reads as the letter, which is how OMGO's tracker knows the number. Facility clocks have no
-verified offsets and stay local, including on cross-border histories. Unloading
+verified offsets and stay local, including on cross-border histories. GOFO's rows at a site's
+three-letter code, such as its agency in Marseille ("MSL"), are the exception: on a parcel to a
+country of one clock they are on that clock, since the code is GOFO's, not an airport's. Unloading
 at a delivery location does not establish recipient delivery, and a handover
 before export does not establish a last-mile delivery run. A delivery partner
 remains separate from the OMGO number.

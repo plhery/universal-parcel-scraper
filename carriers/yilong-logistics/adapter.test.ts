@@ -79,6 +79,21 @@ describe('Yilong Logistics tracking adapter', () => {
     expect(policy?.matches?.(scan, { ...scan, location: 'SYSTEM', description: 'Out for Delivery' })).toBe(false);
   });
 
+  it('reads DHL’s repackaging, copied in German and in English at one clock, once, in English', () => {
+    const german = 'Die Sendung wurde in der Nachverpackung von DHL bearbeitet und wird an den Empf nger weitergeleitet.';
+    const english = 'Due to a slight damage of the outer packaging, the shipment was repackaged by DHL. It is now on its way to the recipient.';
+    const read = (rows: [clock: string, wording: string][]) => {
+      const reply = structuredClone(fixture('track')) as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+      const { trackDetails } = reply[0].data[0];
+      trackDetails.unshift(...rows.map(([clock, wording]) => ({ ...trackDetails[0]!, track_date: clock, track_createdate: clock, track_content: wording })));
+      return parseYilongTrack(reply, NUMBER, READ_AT)!.events!.slice(0, -4).map((event) => event.description);
+    };
+    expect(read([['2026-03-05 20:15:00', german], ['2026-03-05 20:15:00', english]])).toEqual([english]);
+    // The German row alone stays, as does one at another clock.
+    expect(read([['2026-03-05 20:15:00', german]])).toEqual([german]);
+    expect(read([['2026-03-05 21:40:00', german], ['2026-03-05 20:15:00', english]])).toEqual([german, english]);
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });

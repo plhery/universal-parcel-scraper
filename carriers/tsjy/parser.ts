@@ -113,15 +113,20 @@ function projectRow(row: unknown, readAt: number, seventeenFeia: boolean): { key
 }
 
 /**
- * FedEx's announcement of the label it holds for the order, as TSJY relays it with the origin's place before it
- * ("US, 00000, Shipment information sent to FedEx"), right after the order is entered.
+ * FedEx's rows that name it, as TSJY relays them in English or Chinese: the announcement of the label it holds for
+ * the order, with the origin's place before it ("US, 00000, Shipment information sent to FedEx"), its receipt after
+ * the cut-off time and its departure from the origin station.
  */
-const FEDEX_LABEL = /(?:^|, )shipment information sent to fedex\.?$/;
+const FEDEX_ROW = new RegExp([
+  '(?:^|, )(?:shipment information sent to fedex|货件信息已发送给 fedex)\\.?$',
+  '^已收取, fedex 截止时间过后收到包裹$',
+  '^已离开 fedex 始发地服务站$',
+].join('|'));
 
 /**
  * The line's number, when a line in the table or one carrier's high-confidence rule claims it. Twelve digits are
  * no one carrier's, so they go to FedEx only when FedEx's check digit holds and the order's rows (`wordings`)
- * carry FedEx's announcement of its label.
+ * carry one of FedEx's that names it.
  */
 export function tsjyHandoff(channelNumber: string, number: string, wordings: readonly string[] = []):
   { delivery_carrier: string; delivery_tracking_number: string } | null {
@@ -129,7 +134,7 @@ export function tsjyHandoff(channelNumber: string, number: string, wordings: rea
   if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === number) return null;
   const line = TSJY_LINES.find((candidate) => candidate.accepts(reference));
   if (line) return { delivery_carrier: line.carrier, delivery_tracking_number: reference };
-  if (isValidFedExTrackingNumber(reference) && wordings.some((wording) => FEDEX_LABEL.test(normalizeStatusWording(wording)))) {
+  if (isValidFedExTrackingNumber(reference) && wordings.some((wording) => FEDEX_ROW.test(normalizeStatusWording(wording)))) {
     return { delivery_carrier: 'fedex', delivery_tracking_number: reference };
   }
   const detected = detectCarrierMatch(reference);

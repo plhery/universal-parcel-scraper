@@ -190,6 +190,12 @@ describe('TSJY HTTP adapter', () => {
       order.trackList.push({ ...order.trackList.at(-1)!, event: announced[0], loc: 'US, 00000' });
     }), AT_LINE, LATER);
     expect(fedex).toMatchObject({ delivery_carrier: 'fedex', delivery_tracking_number: '999900000005' });
+    // FedEx's rows in Chinese name it as well; a receipt that names no one does not.
+    for (const row of ['货件信息已发送给 FedEx', '已收取, FedEx 截止时间过后收到包裹', '已离开 FedEx 始发地服务站']) {
+      expect(tsjyHandoff('999900000005', AT_LINE, [row])).toEqual({ delivery_carrier: 'fedex', delivery_tracking_number: '999900000005' });
+      expect(tsjyHandoff('999900000004', AT_LINE, [row])).toBeNull();
+    }
+    expect(tsjyHandoff('999900000005', AT_LINE, ['已收取', '国际货物放行 - 出口'])).toBeNull();
   });
 
   it('names TSJY from its order search link only for its own numbers', () => {

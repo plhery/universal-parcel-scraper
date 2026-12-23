@@ -41,8 +41,12 @@ CAPTCHA or browser is needed.
 - The tracker can copy one USPS scan three times: alone, after its place, and with USPS's
   explanation after an arrow, which can add the scan's category before the wording. The place
   and the explanation are cut, and at one clock and place a wording that ends with another after
-  a comma counts once, as the shorter. A place keeps its ZIP code. A row copied without USPS's status before the arrow
-  keeps the explanation as its wording, its only words: the map reads USPS's note that the item
+  a comma counts once, as the shorter. A place keeps its ZIP code. A step at a facility copied
+  again with the facility's kind ("Departed USPS Facility" and "Departed USPS Regional Facility")
+  counts once, as the longer ([copies.ts](copies.ts)). USPS's step between two facilities has a
+  forecast only while it is the newest scan ("On the Way, In Transit, Arriving On Time"): copied
+  again as "In Transit to Next Facility", it counts once, as that. A row copied without USPS's
+  status before the arrow keeps the explanation as its wording, its only words: the map reads USPS's note that the item
   goes to the Mail Recovery Center as an exception.
 - The record's product name is the service name. Records name no channel or transfer number,
   so no delivery carrier or USPS number is handed over.

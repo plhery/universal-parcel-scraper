@@ -48,6 +48,7 @@
     {"wording": "已收到包裹 PACKAGE RECEIVED", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A line's warehouse taking the parcel in after TSJY's dispatch, in Chinese and English."},
     {"wording": "已离开 FedEx 始发地服务站", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "FedEx's departure from its station in China, relayed in Chinese after TSJY's dispatch."},
     {"wording": "已收取", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "FedEx takes the parcel over from TSJY: a hand-over on the way."},
-    {"wording": "已收取, FedEx 截止时间过后收到包裹", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same after FedEx's cut-off time: the parcel leaves with the next departure."}
+    {"wording": "已收取, FedEx 截止时间过后收到包裹", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same after FedEx's cut-off time: the parcel leaves with the next departure."},
+    {"wording": "国际货物放行 - 出口", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "FedEx's export release, relayed in Chinese: the parcel goes on."}
   ]
 }

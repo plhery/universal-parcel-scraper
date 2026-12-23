@@ -25,6 +25,8 @@ Hualei interface behind it instead, and portal links open the Hualei tracker's p
   delivery rows, which take the stages [SwiftX's](../swiftx/README.md) own map gives them. Only
   the warehouse rows carry a kind code (`ARRIVAL`, `SHIPMENT`) and a place; the stage comes from
   the wording in [status.ts](status.ts).
+- DHL's repackaging of a parcel comes in German and in English at one clock. It is one scan, in
+  English.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back.

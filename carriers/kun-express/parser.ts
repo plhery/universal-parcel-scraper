@@ -2,6 +2,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { escapeRegExp } from '../../core/transport/index.js';
 import { dateHualeiGofoRows, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
+import { repeatsUspsFacilityStep } from './copies.js';
 import { kunExpressStage } from './status.js';
 
 export const PROVIDER = 'Kun Express';
@@ -58,9 +59,16 @@ export function kunExpressClock({ clock, content, location, written }: HualeiRow
  */
 export const repeatsKunExpressRow = (wording: string, other: string): boolean => wording.endsWith(`, ${other}`);
 
+// USPS's step between two facilities under its category, with the forecast it has while it is the newest scan.
+const FORECAST_STEP = /^on the way, in transit(?: to next facility)?, arriving (?:on time|late)$/i;
+
+/** Copied again after a later scan, that step has no forecast: the row without one is the scan as USPS keeps it. */
+const repeatsForecastStep = (wording: string, other: string): boolean => FORECAST_STEP.test(wording) && BETWEEN_SITES.test(other);
+
 // The departure from its origin warehouse, which a record can carry again weeks after USPS's delivery.
 export const KUN_EXPRESS: HualeiTenant = { carrier: 'kun-express', provider: PROVIDER, origin: KUN_EXPRESS_ORIGIN, stage: kunExpressStage,
-  split: splitKunExpressRow, clock: kunExpressClock, repeats: repeatsKunExpressRow, departure: 'SHIPMENT' };
+  split: splitKunExpressRow, clock: kunExpressClock, departure: 'SHIPMENT',
+  repeats: (wording, other) => repeatsKunExpressRow(wording, other) || repeatsUspsFacilityStep(wording, other) || repeatsForecastStep(wording, other) };
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export const parseKunExpressTrack = (payload: unknown, number: string, readAt?: number): CarrierResult | null => {

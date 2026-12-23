@@ -1,10 +1,11 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
-import { yilongStage } from './status.js';
+import { repeatsYilongRow, yilongStage } from './status.js';
 
 export const PROVIDER = 'Yilong Logistics';
 export const YILONG_ORIGIN = 'http://www.yxhlexpress.com:8082';
-export const YILONG: HualeiTenant = { carrier: 'yilong-logistics', provider: PROVIDER, origin: YILONG_ORIGIN, stage: yilongStage };
+export const YILONG: HualeiTenant = { carrier: 'yilong-logistics', provider: PROVIDER, origin: YILONG_ORIGIN, stage: yilongStage,
+  repeats: repeatsYilongRow };
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export const parseYilongTrack = (payload: unknown, number: string, readAt?: number): CarrierResult | null =>

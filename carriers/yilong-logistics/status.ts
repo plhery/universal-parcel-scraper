@@ -14,4 +14,11 @@ export function yilongStage(_code: string | null, wording: string): Stage | unde
   return WORDINGS.get(wording) ?? (FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : undefined);
 }
 
+// DHL's repackaging of a parcel, in German and in English.
+const REPACKAGED_DE = /^Die Sendung wurde in der Nachverpackung von DHL bearbeitet\b/;
+const REPACKAGED_EN = /\bthe shipment was repackaged by DHL\b/;
+
+/** The tracker copies DHL's repackaging in both languages at one clock: the German row repeats the English one. */
+export const repeatsYilongRow = (wording: string, other: string): boolean => REPACKAGED_DE.test(wording) && REPACKAGED_EN.test(other);
+
 export const statusMap: CarrierStatusMap = { stage: yilongStage, gaps: [] };

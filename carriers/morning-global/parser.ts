@@ -163,7 +163,7 @@ export function parseMorningGlobal(payload: unknown, raw: string): CarrierResult
     seen.add(scan.key);
     scans.push(scan);
   }
-  if (!scans.length) throw new NoHistoryError(PROVIDER);
+  if (!scans.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   // The reply lists the scans oldest first; the result lists them newest first.
   const clockOf = (event: CarrierEvent) => String(event.time ?? event.local_time).slice(0, 16);
   if (clockOf(scans[0]!.event) <= clockOf(scans.at(-1)!.event)) scans.reverse();

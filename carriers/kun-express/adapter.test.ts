@@ -57,7 +57,7 @@ describe('Kun Express tracking adapter', () => {
       ['2026-03-10T08:30:00', 'Out for Delivery', 'SAMPLETOWN, NY, 00001', undefined, 'out_for_delivery', 'carrier_map'],
       ['2026-03-09', 'In Transit to Next Facility', undefined, undefined, 'in_transit', 'carrier_map'],
       ['2026-03-08T21:07:00', 'Arrived at USPS Regional Facility', 'EXAMPLE NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
-      ['2026-03-07T09:04:00', 'Accepted at USPS Origin Facility', 'SAMPLE CITY, CA, 00002', undefined, 'in_transit', 'wording:language'],
+      ['2026-03-07T09:04:00', 'Accepted at USPS Origin Facility', 'SAMPLE CITY, CA, 00002', undefined, 'in_transit', 'carrier_map'],
       ['2026-03-07T02:24:00', 'custom clearance completed', 'US', undefined, 'in_transit', 'carrier_map'],
       ['2026-03-06T05:06:55+08:00', 'arrived at airport of destination', 'LAX', undefined, 'in_transit', 'carrier_map'],
       ['2026-03-05T15:16:01+08:00', 'departed from airport of origin', 'PVG', undefined, 'in_transit', 'carrier_map'],
@@ -158,6 +158,33 @@ describe('Kun Express tracking adapter', () => {
     // Another place or another clock is another scan, so a lone category stays.
     expect(parseKunExpressTrack(payload, NUMBER, READ_AT)!.events!.map((event) => event.description))
       .toEqual(['On the Way, Departed USPS Facility', 'Departed USPS Facility', 'Departed USPS Facility']);
+  });
+
+  it('reads a USPS step copied twice at one clock and place once', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const copies = (rows: [clock: string, place: string, wording: string][]) => {
+      record.trackDetails = rows.map(([track_date, track_location, track_content], index) => (
+        { ...record.trackDetails[0], track_id: String(2000100 + index), track_kind: '', track_date, track_location, track_content }));
+      return parseKunExpressTrack(payload, NUMBER, READ_AT)!.events!.map(({ description, stage }) => [description, stage]);
+    };
+    const hub = 'EXAMPLE NY DISTRIBUTION CENTER';
+    expect(copies([
+      ['2026-03-09 20:31:00', hub, 'Arrived at USPS Regional Destination Facility'], ['2026-03-09 20:31:00', hub, 'Arrived at USPS Facility'],
+      // The forecast goes once a later scan came.
+      ['2026-03-09 11:06:00', 'US', 'On the Way, In Transit, Arriving On Time -> Your package is on track.'], ['2026-03-09 11:06:00', 'US', 'In Transit to Next Facility'],
+      ['2026-03-08 21:07:00', hub, 'On the Way, Departed USPS Facility'], ['2026-03-08 21:07:00', hub, 'Departed USPS Regional Facility'],
+      ['2026-03-07 09:04:00', 'SAMPLE CITY, CA 00002', 'Accepted at USPS Facility'], ['2026-03-07 09:04:00', 'SAMPLE CITY, CA 00002', 'Accepted at USPS Origin Facility'],
+    ])).toEqual([
+      ['Arrived at USPS Regional Destination Facility', 'in_transit'], ['In Transit to Next Facility', 'in_transit'],
+      ['Departed USPS Regional Facility', 'in_transit'], ['Accepted at USPS Origin Facility', 'in_transit'],
+    ]);
+    // Another step, place or clock is another scan, and a lone forecast stays.
+    expect(copies([
+      ['2026-03-09 11:06:00', 'US', 'On the Way, In Transit, Arriving On Time'], ['2026-03-08 21:07:00', hub, 'Departed USPS Regional Facility'],
+      ['2026-03-08 21:07:00', hub, 'Arrived at USPS Facility'], ['2026-03-08 21:07:00', 'OTHER NY DISTRIBUTION CENTER', 'Departed USPS Facility'],
+      ['2026-03-08 19:42:00', hub, 'Departed USPS Facility'],
+    ])).toHaveLength(5);
   });
 
   it('reads the page’s unknown-number answer as not found', async () => {

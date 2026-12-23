@@ -3,9 +3,10 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { omgoStage } from './status.js';
 
 export const OMGO_MAX_BYTES = 1_000_000;
@@ -47,6 +48,17 @@ function clock(value: unknown): { time?: string; local_time?: string; provider_t
   return raw ? { provider_time_text: clean(raw, 64) } : {};
 }
 
+/**
+ * GOFO's rows at a site's three-letter code, such as "MSL" for its agency in Marseille: the code is GOFO's, not the
+ * airport's in Alabama. On a parcel to a country of one clock the row is on that clock, as GOFO France's own scans are.
+ */
+function gofoSiteClock(event: CarrierEvent, country: string | null): Partial<CarrierEvent> {
+  if (!country || hasSeveralClocks(country) || !/\bGOFO\b/i.test(event.description ?? '') || !/^[A-Z]{3}$/.test(event.location ?? '')) return {};
+  const zone = mainZone(country);
+  const time = zone && event.local_time ? isoTime(event.local_time, zone)?.iso : undefined;
+  return time ? { time, time_zone: zone!, time_zone_basis: 'place' } : {};
+}
+
 export function parseOmgoTrackingJson(json: string, rawNumber: string): CarrierResult {
   const number = normalizeOmgoNumber(rawNumber);
   if (challenge(json)) throw new ChallengeError(PROVIDER);
@@ -76,6 +88,7 @@ export function parseOmgoTrackingJson(json: string, rawNumber: string): CarrierR
   if (!Array.isArray(parcel.trackHistory)) throw new SchemaError(PROVIDER, 'OMGO returned invalid tracking history');
   if (!parcel.trackHistory.length) throw new IndeterminateError(PROVIDER, 'OMGO returned no parcel history');
   if (parcel.trackHistory.length > 500) throw new SchemaError(PROVIDER, 'OMGO returned excessive tracking history');
+  const country = countryCode(parcel.destinationCountry);
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   // The public client uses the feed's newest-first sequence directly. Preserve
@@ -90,13 +103,13 @@ export function parseOmgoTrackingJson(json: string, rawNumber: string): CarrierR
     const event: CarrierEvent = { description, ...clock(scan.time),
       ...(clean(scan.location) ? { location: clean(scan.location) } : {}),
       ...(stage ? { stage, stage_source: mapped ? 'carrier_map' : wording!.source } : {}) };
+    Object.assign(event, gofoSiteClock(event, country));
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   const latest = events[0]!;
   const milestone = events.find(event => event.stage && event.stage !== 'pending');
   const stage = milestone?.stage as Stage | undefined;
-  const country = countryCode(parcel.destinationCountry);
   const destination = clean(parcel.destinationCountry, 100);
   const service = clean(parcel.shippingMethod, 80);
   return { status: stage ? languageStageStatus(stage) : 'unknown',

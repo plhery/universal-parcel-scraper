@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -65,7 +66,8 @@ describe('ZTO International HTTP adapter', () => {
       ['2026-05-19T13:46:32', '3', 'in_transit', 'Arrival at inward office of exchange.', '样例东区'],
       ['2026-05-19T08:29:17', '2', 'in_transit', 'Departure from inward office of exchange.', '样例中转部'],
       ['2026-05-19T08:29:17', '3', 'in_transit', 'Arrival at inward office of exchange.', '样例中转部'],
-      ['2026-05-18T19:58:11', '1', 'accepted', 'Parcel scanned by site', '样例口岸部'],
+      // ZTO's domestic pickup, after the flight and customs.
+      ['2026-05-18T19:58:11', '1', 'in_transit', 'Parcel scanned by site', '样例口岸部'],
       ['2026-05-18T14:32:27', '371', 'in_transit', 'clearance finish', '中国'],
       ['2026-05-16T14:47:12', '373', 'customs', 'Customs inspection', '中国'],
       ['2026-05-15T09:00:00', '360', 'customs', 'Import customs in progress.', '中国'],
@@ -131,6 +133,33 @@ describe('ZTO International HTTP adapter', () => {
     expect(result.last_update).toBe('2026-06-05T14:08:56+08:00');
     // Code 100 copies the last-mile carrier's round under an arrival's English words; its Chinese line says 派件中.
     expect(result).toMatchObject({ current_stage: 'out_for_delivery' });
+  });
+
+  it('reads a pickup as the acceptance only before the parcel has moved', () => {
+    const scan = (time: string, status: string, message: string, messageEng: string) => ({ time, status, message, messageEng, timeStr: null });
+    const review = scan('2026-06-01 09:12:00', '30', '[订单创建成功]', 'The order has been reviewed');
+    const pickup = (time: string) => scan(time, '1', '[样例口岸部]已揽收', 'Parcel scanned by site');
+    const landed = scan('2026-06-03 11:05:00', '230', '干线航班落地', 'Flight arrived');
+    const stages = (tracks: Row[]) => {
+      const result = parseZtoInternational(changed('in-transit', (waybill) => { waybill.tracks = tracks; }), IN_TRANSIT);
+      return { current: result.current_stage, events: result.events!.map((event) => [event.provider_code, event.stage, event.location ?? null]) };
+    };
+    expect(stages([pickup('2026-06-02 10:30:00'), review])).toEqual({ current: 'accepted', events: [
+      ['1', 'accepted', '样例口岸部'],
+      // The bracket of an order's row says it was created.
+      ['30', 'registered', null],
+    ] });
+    expect(stages([pickup('2026-06-04 18:20:00'), landed, pickup('2026-06-02 10:30:00'), review])).toEqual({ current: 'in_transit', events: [
+      ['1', 'in_transit', '样例口岸部'], ['230', 'in_transit', null], ['1', 'accepted', '样例口岸部'], ['30', 'registered', null],
+    ] });
+  });
+
+  it('finds the row of an order stored with "order created" as its place', () => {
+    const matches = sameInstantIdentityPolicy('zto-international', { supportsScanMatching: true })!.matches!;
+    const order = { description: 'The order has been reviewed', location: '', providerCode: '30', stage: 'registered' };
+    expect(matches(order, { ...order, location: '订单创建成功' })).toBe(true);
+    expect(matches(order, { ...order, location: '样例口岸部' })).toBe(false);
+    expect(matches({ ...order, description: 'Parcel scanned by site' }, { ...order, location: '订单创建成功' })).toBe(false);
   });
 
   it('reads the bare reply, which an unknown waybill and an unread request share, as inconclusive', async () => {

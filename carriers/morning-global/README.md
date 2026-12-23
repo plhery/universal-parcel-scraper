@@ -19,7 +19,7 @@ through the lookup its tracker page makes.
    time out.
 
 - An unknown number is HTTP 200 with a result marked `found: false`, which the page reports as
-  not found. A known parcel without scans has no history.
+  not found. A known parcel without scans has no history yet (`listed`).
 - WordPress answers a nonce it does not accept with HTTP 403 and `-1`, which is inconclusive
   (`nonce_expired`), and an action no plugin registers with HTTP 400 and `0`, a moved lookup.
   The plugin's own refusals carry `success: false` and are inconclusive.

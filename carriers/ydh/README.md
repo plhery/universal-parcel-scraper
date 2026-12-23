@@ -43,6 +43,9 @@ parcel abroad gives it its own number, which the tracker shows beside YDH's.
   after its centre's name in 【】 are read as iMile's own map reads them.
 - A partner's feed can repeat one of YDH's own scans without its code or English wording, at
   the same clock. That copy is dropped.
+- USPS's step at a facility can come twice at one clock and place, once naming the facility's
+  kind ("Arrived at USPS Facility" and "Arrived at USPS Regional Facility"). The row that names
+  it stays, by [Kun Express's rule](../kun-express/copies.ts).
 - A label or electronic information recorded after the parcel moved is no step back.
 - The partner's pickup worded as an acceptance ("The shipment has been successfully picked up")
   comes after YDH's scans moved the parcel, so it reads in transit. Only a first acceptance

@@ -43,7 +43,7 @@ const NUMBERS = /[\s,，;；]*(?:and\s+)?the\s+(?:package number|scanner|dispatc
 const LEAD = /^\s*[[【][^\]】]*[\]】]\s*/;
 const THANKS = /[，,。]?\s*感谢使用[\s\S]*$/;
 // Bracketed words that are not a place.
-const NOT_PLACE = /已签收|已揽件|已揽收|操作员|海外|\d{4}|@/;
+const NOT_PLACE = /已签收|已揽件|已揽收|订单创建成功|操作员|海外|\d{4}|@/;
 
 /** A ZTO International waybill number; anything else is a number its tracker is not asked for. */
 export function normalizeZtoInternationalNumber(raw: string): string {
@@ -189,6 +189,13 @@ export function parseZtoInternational(payload: unknown, raw: string): CarrierRes
     point ||= clean(HELD_BY.exec(chinese)?.[1], 100);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'ZTO International has no scans for the waybill yet', { reason: 'listed' });
+
+  // ZTO's domestic network picks an import up after its flight and customs: only a pickup before any move is the acceptance.
+  let moved = false;
+  for (const event of [...events].reverse()) {
+    if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
+    if (event.stage && !['registered', 'accepted', 'exception'].includes(event.stage)) moved = true;
+  }
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);

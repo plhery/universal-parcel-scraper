@@ -4,6 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { jAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
+import { repeatsUspsFacilityStep } from '../kun-express/copies.js';
 import { isPosteOrderNotice, posteOrderNoticeTime } from '../poste-italiane/relay.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { readLateAcceptances } from '../../providers/shared/acceptance.js';
@@ -44,8 +45,11 @@ export function parseYdh(payload: unknown, raw: string): CarrierResult {
   const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
   const channel = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
   const toPoste = country === 'IT' || (!country && detectCarrierMatch(channel).carrier === 'poste-italiane');
-  const scans = rtb56Scans(rows, PROVIDER, ydhStage, { offsets: false, codes: true }).map(jAndTGermanyCopyClock)
+  const relayed = rtb56Scans(rows, PROVIDER, ydhStage, { offsets: false, codes: true }).map(jAndTGermanyCopyClock)
     .map((event) => (toPoste && event.local_time && isPosteOrderNotice(event.description ?? '') ? { ...event, ...posteOrderNoticeTime(event.local_time) } : event));
+  // A USPS step at a facility comes twice at one clock and place, once naming the facility's kind: that row stays.
+  const scans = relayed.filter((event) => !relayed.some((other) => repeatsUspsFacilityStep(event.description ?? '', other.description ?? '')
+    && other.time === event.time && other.local_time === event.local_time && other.location === event.location));
   const events = readLateAcceptances({ status: 'unknown', events: scans }).events ?? scans;
   const newest = events[0]!;
   // A label or electronic information recorded after the parcel moved is no step back.

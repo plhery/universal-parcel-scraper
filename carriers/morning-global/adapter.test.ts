@@ -166,7 +166,7 @@ describe('Morning Global HTTP adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Morning Global answered for another number' }));
     expect(() => parseMorningGlobal({ success: false, data: { message: 'Shipment information is temporarily unavailable. Please try again later.' } }, UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Morning Global did not complete the lookup' }));
-    expect(() => parseMorningGlobal(fixture('no-history'), NO_HISTORY)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+    expect(() => parseMorningGlobal(fixture('no-history'), NO_HISTORY)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' }));
   });
 
   it('keeps only the result that names the whole number asked', () => {

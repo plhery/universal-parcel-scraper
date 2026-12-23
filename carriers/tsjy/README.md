@@ -24,8 +24,8 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
 - Recognition makes the same request.
 - `channelNo` hands the order to the line that owns it: a 17FEIA number, or another carrier's
   number its high-confidence rule claims. Twelve digits fit several carriers, so they go to
-  FedEx only when FedEx's check digit holds and the order's rows carry FedEx's announcement of
-  its label ("US, 00000, Shipment information sent to FedEx").
+  FedEx only when FedEx's check digit holds and one of the order's rows names FedEx, in English
+  ("US, 00000, Shipment information sent to FedEx") or in Chinese (已离开 FedEx 始发地服务站).
 
 ## Notes
 

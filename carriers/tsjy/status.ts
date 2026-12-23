@@ -65,6 +65,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['已收取', 'in_transit'],
   ['已收取, fedex 截止时间过后收到包裹', 'in_transit'],
   ['已离开 fedex 始发地服务站', 'in_transit'],
+  // FedEx's export release, on the way, as YFHEX relays it too.
+  ['国际货物放行 - 出口', 'in_transit'],
   // 17FEIA's export declaration under way, a routine step before the flight, not a customs hold.
   ['export declaration in progress.', 'in_transit'],
   ['flight has departed.', 'in_transit'],
