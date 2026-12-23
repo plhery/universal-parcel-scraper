@@ -218,6 +218,16 @@ describe('Canada Post clock and estimate boundaries', () => {
     expect(result.events?.map(event => event.time)).toEqual([
       '2026-03-17T06:10:00-05:00', '2026-03-15T22:41:00-05:00', '2026-03-12T09:30:00-05:00', '2026-03-11T01:11:00-05:00',
     ]);
+    // An office of exchange named by its airport is on that town's clock; one whose code names no airport of the country isn't.
+    const offices = moving();
+    offices.events.push(
+      relayed('4600', '2026-03-11', '20:20:00', '-06:00', { city: 'USLAXA', regionCd: '', countryCd: 'US' }),
+      relayed('4400', '2026-03-10', '20:10:00', '-06:00', { city: 'USJFKA', regionCd: '', countryCd: 'US' }),
+      relayed('4400', '2026-03-09', '20:00:00', '-06:00', { city: 'USLHRA', regionCd: '', countryCd: 'US' }),
+    );
+    expect(parse(offices, MOVING_NUMBER).events?.slice(-3).map(event => event.time)).toEqual([
+      '2026-03-11T20:20:00-07:00', '2026-03-10T20:10:00-04:00', '2026-03-09T20:00:00-06:00',
+    ]);
     // Such a guess does not reorder the newest-first history.
     out.events[0].datetime.date = '2026-03-15'; out.events[0].datetime.time = '22:00:00';
     expect(parse(out, MOVING_NUMBER).events?.[0]?.provider_code).toBe('0174');

@@ -7,6 +7,8 @@ import { collectByDay } from '../../core/result/pickup.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { airportTimeZone } from '../../places/index.js';
+import { keepsZone } from '../../places/zones.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, RETURNED_TO_SENDER, SIGNATURE_CODE, statusForStage } from './status.js';
 
 export function normalizeCanadaPostNumber(raw: string): string {
@@ -98,18 +100,29 @@ const DATE_NOTICE = '1200';
  * Post's own page, a Korean one is on Korea Post's clock, a Montana delivery
  * office's "05:05 -05:00" is 05:05 MDT on USPS's page, and the Toronto
  * exchange office's "01:11 -05:00" fell in summer time (checked 2026-10-10).
- * Such a scan is read on its country's single clock; elsewhere it keeps
- * Canada Post's offset, the last guess: hours off, but the reply keeps its
- * instant. Null for a scan whose offset stands.
+ * Such a scan is read on its country's single clock, or on that of the town
+ * an office of exchange names by its airport: Canada Post labels every such
+ * office in the US with Central time's offset, where USPS's page has the same
+ * digits on Pacific time in Los Angeles ("USLAXA") and on Eastern time in New
+ * York ("USJFKA"). Elsewhere it keeps Canada Post's offset, the last guess:
+ * hours off, but the reply keeps its instant. Null for a scan whose offset
+ * stands.
  *
  * The notice of a new delivery date is written in Ottawa just after midnight there, under the
  * offset of the parcel's place: at Richmond's label it came two hours after it was first read.
  */
-function relayedClock(code: string, country: string, region: string): { zone: string | null } | null {
+function relayedClock(code: string, country: string, region: string, city: string): { zone: string | null } | null {
   if (code === DATE_NOTICE) return { zone: 'America/Toronto' };
   const abroad = country !== '' && country !== 'CA';
   if (!abroad && (!EXCHANGE_SCANS.has(code) || (country === 'CA' && region))) return null;
-  return { zone: abroad ? countryTimeZone(country) : null };
+  return { zone: abroad ? countryTimeZone(country) ?? officeZone(country, city) : null };
+}
+
+/** The zone of a UPU office of exchange in a country of several clocks, by the airport its code names after the country's: "USLAXA". */
+function officeZone(country: string, office: string): string | null {
+  const [, home, airport] = /^([A-Z]{2})([A-Z]{3})[A-Z0-9]$/.exec(office) ?? [];
+  const zone = home === country && airport ? airportTimeZone(airport) : null;
+  return zone && keepsZone(country, zone) ? zone : null;
 }
 
 // The clocks a province or territory keeps, its main one first: Alberta, Manitoba, the Maritimes and
@@ -260,7 +273,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     // The signature row can come without its type.
     const signature = type === 'Signature' || code === SIGNATURE_CODE;
     const stage = signature ? null : canadaPostScanStage(code, description) ?? canadaPostStage(description);
-    const relayed = relayedClock(code, country, region);
+    const relayed = relayedClock(code, country, region, isRecord(raw.locationAddr) ? textField(raw.locationAddr, 'city', 160) : '');
     const clock = eventClock(raw.datetime, relayed, relayed || (country && country !== 'CA') ? '' : region.toUpperCase());
     const event: CarrierEvent = { ...clock, description: stage === 'delivered' && PLAIN_DELIVERY.test(description) ? 'Delivered' : description,
       provider_code: code, ...(stage ? { stage } : {}), ...(location ? { location } : {}) };
