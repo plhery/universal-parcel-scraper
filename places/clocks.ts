@@ -158,8 +158,9 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   // The zone a carrier read from the scan's place itself, as Techlink does for a SwiftX site the gazetteer has no town for.
   const stated = (event: CarrierEvent) => text(event.time_zone_basis) === 'place' && instant(event.time) !== null
     && IANAZone.isValidZone(text(event.time_zone)) ? text(event.time_zone) : null;
-  // A scan's own zone: its place's, an airport's its code alone names, or the one its carrier read from its place.
-  const own = places.map((place, at) => (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))) ?? stated(scans[at]!));
+  // A scan's own zone: the one its carrier read from its place, which dates it already, else its place's, or an airport's
+  // its code alone names. Read apart from its carrier, GOFO's hub in Vernon, California, was Vernon in British Columbia.
+  const own = places.map((place, at) => stated(scans[at]!) ?? (place ? zoneOf(place) : airportTimeZone(text(scans[at]!.location))));
   // A registration in a country where the carrier does not work, the parcel's destination when it is known, is the
   // carrier that delivers there recording the parcel ahead of it, as DHL's record of the sender's data that lines from
   // China copy before the parcel leaves: that office's clock, which the paperwork it files beside it shares (UPS's note

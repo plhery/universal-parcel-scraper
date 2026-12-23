@@ -160,6 +160,16 @@ describe('dateLocalClocks', () => {
     expect(dated(returned[2])).toEqual(['2026-05-21T10:26:00+08:00', 'Australia/Perth', 'neighbour']);
   });
 
+  it("lends the zone a carrier read from a scan's place itself before the one the gazetteer finds for it", () => {
+    // A universal provider's result names no carrier or destination, so a bare "Vernon", GOFO's hub in California, is
+    // the town in British Columbia; the provider dated its scans on Los Angeles's clock.
+    const hub = { location: 'Vernon', time_zone: 'America/Los_Angeles', time_zone_basis: 'place' };
+    expect(dateLocalClocks('unknown', { status: 'in_transit', events: [
+      { ...hub, time: '2026-12-20T16:08:49.000Z', description: 'Departed GOFO Regional Hub' },
+      { local_time: '2026-12-20T08:08:39', description: 'Loaded on Vehicle' },
+      { ...hub, time: '2026-12-19T10:22:22.000Z', description: 'Arrived at GOFO Regional Hub' },
+    ] }).events![1]).toMatchObject({ time: '2026-12-20T08:08:39-08:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'neighbour' });
+  });
   it('dates USPS\'s bare "JAMAICA", its international centre at JFK, and the place-less scan after it on New York\'s clock', () => {
     // A parcel sent back from Spain: USPS's rows abroad name the country, its own the centre in Jamaica, New York.
     const events = (destination_country: string): CarrierEvent[] => dateLocalClocks('usps', { status: 'in_transit', destination_country, events: [

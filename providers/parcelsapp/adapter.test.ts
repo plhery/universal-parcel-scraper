@@ -4266,6 +4266,11 @@ describe('ParcelsApp result parsing', () => {
     ])?.map(([time]) => time)).toEqual([
       '2026-11-12T21:20:11.000Z', '2026-11-12T14:02:45.000Z', '2026-11-12T03:30:05.000Z', '2026-11-11T15:14:40.000Z',
     ]);
+    // So are the warehouse in Bensenville, beside its ORD hub, and a delivery that names the ZIP code alone.
+    expect(times([
+      { date: '2026-12-22T08:03:00Z', status: 'Delivery failed', carrier: 0, location: '60000' },
+      { date: '2026-12-19T20:02:57Z', status: 'Out for Delivery', carrier: 0, location: 'US, BENSENVILLE, ORDC Warehouse' },
+    ])?.map(([time]) => time)).toEqual(['2026-12-22T14:03:00.000Z', '2026-12-20T02:02:57.000Z']);
     // A delivery with no listed site before it keeps SwiftX's Pacific time.
     expect(times([
       { date: '2026-10-23T11:12:29Z', status: 'Delivered', carrier: 0, location: 'US, Example Village' },

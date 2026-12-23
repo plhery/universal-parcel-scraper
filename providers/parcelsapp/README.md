@@ -335,9 +335,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   which DHLink dates on China's clock, and
   the New Jersey warehouse's those of SwiftX's own tracker. The ORD hub, at Chicago O'Hare,
   is on Central time, where KTD's copies under the hub's town and state put the same
-  digits. The DFW hub and warehouses, in the Dallas and Fort Worth area and Austin, are on
+  digits, and so is the warehouse beside it, in Bensenville. The DFW hub and warehouses, in the Dallas and Fort Worth area and Austin, are on
   Central time too. A delivery names the recipient's
-  town and no site; SwiftX's tracker gives it the offset of the warehouse that sent it out,
+  town, or its ZIP code alone, and no site; SwiftX's tracker gives it the offset of the warehouse that sent it out,
   so it takes the newest listed site's zone before it. Other sites keep SwiftX's catalog
   zone, Pacific, in step 1. Its labels ("Shipping Label
   Created") take GMT-07:00, which its own tracker gives them in every season. The rendered

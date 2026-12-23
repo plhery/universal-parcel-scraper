@@ -859,18 +859,19 @@ function speedafZone(payload: Record<string, unknown>, date: unknown, destinatio
  * DHLink's copies of the same scans, which DHLink dates on China's clock, and
  * its New Jersey warehouse's those SwiftX's own tracker gives. Its ORD hub,
  * at Chicago O'Hare, is on Central time: KTD files its scans at the same
- * digits under the hub's town and state. Its DFW hub and warehouses, under
+ * digits under the hub's town and state, and so is the warehouse beside it,
+ * in Bensenville. Its DFW hub and warehouses, under
  * towns around Dallas and Fort Worth and in Austin, send out deliveries in
  * Texas, all on Central time. A delivery or
- * failed delivery names the recipient's town and no site ("US, EXAMPLE TOWN"):
- * SwiftX's tracker gives it the offset of the warehouse that sent the parcel
+ * failed delivery names the recipient's town and no site ("US, EXAMPLE TOWN"),
+ * or the ZIP code alone: SwiftX's tracker gives it the offset of the warehouse that sent the parcel
  * out, so it takes the zone of the newest listed site scanned before it.
  * Other sites keep SwiftX's catalog zone, Pacific. Its labels ("Shipping Label
  * Created", at "US, SYSTEM, SYSTEM") carry GMT-07:00 in every season in its
  * own tracker, and keep that clock wherever they are.
  */
 const SWIFTX_SITES: ReadonlyMap<string, string> = new Map([
-  ['EWR HUB', 'America/New_York'], ['EWR_NJ WAREHOUSE', 'America/New_York'], ['ORD HUB', 'America/Chicago'],
+  ['EWR HUB', 'America/New_York'], ['EWR_NJ WAREHOUSE', 'America/New_York'], ['ORD HUB', 'America/Chicago'], ['ORDC WAREHOUSE', 'America/Chicago'],
   ['DFW HUB', 'America/Chicago'], ['DFW_DC WAREHOUSE', 'America/Chicago'], ['DFW_AUS WAREHOUSE', 'America/Chicago'],
 ]);
 const SWIFTX_LABEL = /^shipping label created$/i;
@@ -884,7 +885,7 @@ function swiftxListedZone(location: string): string | null {
 }
 function swiftxSiteZone(payload: Record<string, unknown>, state: Record<string, unknown>, location: string): string | null {
   const listed = swiftxListedZone(location);
-  if (listed || location.split(',').length !== 2) return listed;
+  if (listed || (location.split(',').length !== 2 && !/^\d{5}$/.test(location))) return listed;
   const at = Date.parse(String(state.date));
   let newest: { at: number; zone: string } | null = null;
   for (const raw of Array.isArray(payload.states) ? payload.states : []) {
