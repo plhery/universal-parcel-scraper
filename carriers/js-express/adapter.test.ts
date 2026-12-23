@@ -514,6 +514,8 @@ describe('JS Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DZW', description: address })).toEqual({ kind: 'mapped', stage: 'exception' });
     const english = 'Address incomplete/incorrect, delivery failed. Fees per invoice. Recipient to contact local office, Phone:000/000';
     expect(jsExpressStage(english, 'DZW')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    const insufficient = 'The address is insufficient. Could you please ask the recipient to contact their local phone number:000';
+    expect(jsExpressStage(insufficient, 'DDE')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
 
   it("reads USPS's status before its sentence about the item or the package by the status's own entry, and USPS's row between facilities", () => {

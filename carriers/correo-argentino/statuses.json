@@ -30,6 +30,8 @@
     {"wording": "Send item to customs (Inb)", "stage": "customs", "language": "en", "confirmedBy": "live"},
     {"wording": "Return item from customs (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Customs handed the item back; logged again before each delivery round."},
     {"wording": "Send item to domestic location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Receive item at delivery office (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The national history's \"LLEGADA AL CENTRO DE PROCESAMIENTO\" in the posts' words: the office that sends the item out."},
+    {"wording": "Hold item at point of delivery (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The office keeps the item for its round, not for collection, which has an event of its own."},
     {"wording": "Unsuccessful item delivery attempt (Inb)", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
     {"wording": "Receive item at collection point for pick-up (Inb)", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
     {"wording": "Deliver item (Inb)", "stage": "delivered", "language": "en", "confirmedBy": "live"}
