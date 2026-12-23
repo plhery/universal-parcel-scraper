@@ -36,6 +36,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "3pe-express": {
     wordings: {
+      "arrived at destination facility": ["arrived_delivery_depot","en"],
+      "delivery failed": ["delivery_failed","en"],
+      "in transit": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
       "processing at sort facility": ["processed_sorting_center","en"],
       "shipment information received": ["label_created","en"],
     },
@@ -279,6 +283,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "bestfulfill": {
     wordings: {
       "arrived at destination country/region sorting center, carrier note: at destination country/region sorting center": ["at_sorting_center","en"],
+      "arrived export airport.": ["arrived_origin_airport","en"],
       "arrived in transit country/region, carrier note: arrive at transit country or district.": ["arrived_transit_country","en"],
       "departed from transit country/region, carrier note: depart from transit country or district": ["departed_transit_country","en"],
       "export released": ["export_customs_cleared","en"],
@@ -404,6 +409,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel processed at ciblex facility": ["processing_at_facility","en"],
     },
   },
+  "cj-packet": {
+    wordings: {
+      "handed over to the last-mile carrier, awaiting pickup": ["handed_to_local_carrier","en"],
+      "in transit to next facility.": ["to_next_facility","en"],
+      "parcel departed from facility.": ["departed_facility","en"],
+      "parcel departed from transit facility.": ["departed_facility","en"],
+      "parcel received by transit facility.": ["arrived_facility","en"],
+    },
+  },
   "cmt-express": {
     wordings: {
       "the electronic cargo information has been received": ["shipment_info_received","en"],
@@ -432,6 +446,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment processed": ["processing_at_facility","en"],
       "votre colis a été livré": ["delivered","fr"],
       "votre colis est en cours de distribution par le livreur": ["out_for_delivery","fr"],
+    },
+    patterns: {
+      "【.+】arrived\\.": ["arrived_delivery_depot","en"],
+      "【.+】delivered, receiver type:【mail box】\\.": ["delivered_mailbox","en"],
+      "【.+】shipment out for delivery\\.": ["out_for_delivery","en"],
     },
   },
   "colis-prive": {
@@ -732,6 +751,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "passagem por hub": ["at_sorting_center","pt"],
     },
   },
+  "dpdex": {
+    wordings: {
+      "flight arrived": ["flight_landed","en"],
+      "presented to customs": ["in_customs","en"],
+      "released from customs": ["customs_cleared","en"],
+    },
+  },
   "dsv": {
     wordings: {
       "arrived": ["arrived_facility","en"],
@@ -778,6 +804,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "epost-global": {
     wordings: {
       "data received": ["shipment_info_received","en"],
+      "parcel is delivered successfully or that the parcel is collected successfully from a dpd parcel shop.": ["delivered","en"],
       "parcel received and processing": ["received_by_carrier","en"],
     },
   },
@@ -798,8 +825,10 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "clearance started": ["import_customs_started","en"],
       "customs released": ["import_customs_cleared","en"],
       "handover to last mile": ["handed_to_local_carrier","en"],
+      "in clearance processing-import": ["import_customs_started","en"],
       "in transit": ["on_the_way","en"],
       "in transit to destination": ["on_the_way","en"],
+      "international flight has arrived": ["flight_landed","en"],
       "out for delivery": ["out_for_delivery","en"],
       "received by last mile provider": ["handed_to_local_carrier","en"],
       "recipient absent": ["recipient_absent","en"],
@@ -850,6 +879,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrive in transit center": ["arrived_facility","en"],
       "depart from facility to service provider.": ["departed_facility","en"],
       "departure from the original airport": ["flight_departed","en"],
+      "entregado": ["delivered","es"],
+      "entregado con firma:": ["delivered","es"],
       "hand over to airline.": ["handed_to_airline","en"],
       "in transit, cargo is handed over to delivery network.": ["handed_to_local_carrier","en"],
       "parcel information received": ["shipment_info_received","en"],
@@ -857,6 +888,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment arrived at facility and measured.": ["arrived_facility","en"],
       "shipment picked up.": ["picked_up","en"],
       "user not at home": ["recipient_absent","en"],
+      "your shipment delivery attempt failed [recipient address unknown/incorrect]": ["wrong_address","en"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
@@ -869,6 +901,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "package departed from the warehouse": ["departed_facility","en"],
       "package received and scanned at warehouse": ["received_by_carrier","en"],
       "the electronic information of the goods has been received.": ["shipment_info_received","en"],
+      "the shipment has arrived in the destination country/destination area.": ["arrived_destination_country","en"],
     },
   },
   "geodis-pl": {
@@ -1066,6 +1099,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "huaya-express": {
     wordings: {
+      "votre colis est arrivé sur notre agence régionale de distribution.": ["arrived_delivery_depot","fr"],
+      "votre colis est pris en charge par colis privé. il va être expédié vers notre agence régionale de distribution.": ["handed_to_local_carrier","fr"],
       "到达收货点": ["received_by_carrier","zh"],
       "国内清关完成": ["export_customs_cleared","zh"],
       "已交仓": ["handed_to_local_carrier","zh"],
@@ -1253,6 +1288,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "j-and-t-mx": {
     wordings: {
       "recolectado": ["picked_up","es"],
+      "已揽件": ["picked_up","zh"],
     },
   },
   "j-and-t-pe": {
@@ -1340,6 +1376,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "package has been sorted and is ready to be sent \\[.+\\]": ["processed_sorting_center","en"],
       "package leaves processing center \\[.+\\]": ["departed_facility","en"],
       "the shipment leaves the international processing center \\[.+\\]": ["departed_facility","en"],
+    },
+  },
+  "jiayou": {
+    wordings: {
+      "your parcel has arrived at customs inbound warehouse": ["customs_warehouse","en"],
     },
   },
   "jrt": {
@@ -1435,6 +1476,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "landmark-global": {
     wordings: {
+      "package has been delivered.": ["delivered","en"],
+      "package is out for delivery.": ["out_for_delivery","en"],
       "processed": ["processing_at_facility","en"],
       "shipment data uploaded": ["shipment_info_received","en"],
     },
@@ -1760,9 +1803,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     wordings: {
       "arrived at the receiving point": ["received_by_carrier","en"],
       "goods leave the operation center": ["departed_facility","en"],
+      "leave processing center": ["departed_facility","en"],
       "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "the shipment has arrived in the destination country/destination area.": ["arrived_destination_country","en"],
       "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.": ["out_for_delivery","en"],
       "the shipment has been successfully delivered": ["delivered","en"],
+      "the shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.": ["to_destination_country","en"],
       "到达收货点": ["received_by_carrier","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
@@ -2011,6 +2057,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the parcel has been placed in the dpd pickup station, pickup point: .+": ["ready_at_locker","en"],
     },
   },
+  "takesend": {
+    patterns: {
+      "美国时间.+清关已放行": ["import_customs_cleared","zh"],
+    },
+  },
   "techlink": {
     wordings: {
       "arrive at the destination airport": ["arrived_destination_airport","en"],
@@ -2020,6 +2071,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel electronic information received": ["shipment_info_received","en"],
       "parcel has been packed and is ready for outbound shipping": ["ready_for_transport","en"],
       "parcel has been received and processed at original facility": ["received_by_carrier","en"],
+    },
+  },
+  "temu-order": {
+    wordings: {
+      "being checked at customs": ["in_customs","en"],
+      "checked and approved by us customs and border protection": ["import_customs_cleared","en"],
     },
   },
   "thhy": {
@@ -2464,6 +2521,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrived at destination country/region sorting center": ["arrived_sorting_center","en"],
   "arrived at destination country/region sorting center, carrier note: at destination country/region sorting center": ["at_sorting_center","en"],
   "arrived at destination depot": ["arrived_delivery_depot","en"],
+  "arrived at destination facility": ["arrived_delivery_depot","en"],
   "arrived at destination office": ["arrived_facility","en"],
   "arrived at destination transportation center": ["arrived_facility","en"],
   "arrived at domestic terminal station": ["arrived_facility","en"],
@@ -2518,9 +2576,11 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "awaiting pickup, arrived at pickup point": ["ready_at_shop","en"],
   "bearbeitung im sortierzentrum": ["at_sorting_center","de"],
   "bearbeitung in ups einrichtung": ["processing_at_facility","de"],
+  "being checked at customs": ["in_customs","en"],
   "bordereau d'envoi créé": ["shipment_info_received","fr"],
   "cargo delivered to airport, pending flight arrangement": ["arrived_origin_airport","en"],
   "cargo handed over to the airline": ["handed_to_airline","en"],
+  "checked and approved by us customs and border protection": ["import_customs_cleared","en"],
   "chegou ao centro operacional": ["arrived_facility","pt"],
   "chegou ao país/região de trânsito": ["arrived_transit_country","pt"],
   "clearance event": ["in_customs","en"],
@@ -2759,6 +2819,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "entrega fallida": ["delivery_failed","es"],
   "entrega realizada": ["delivered","pt"],
   "entregado": ["delivered","es"],
+  "entregado con firma:": ["delivered","es"],
   "entregado. su envío está entregado": ["delivered","es"],
   "entregue": ["delivered","pt"],
   "entry to station for customs processing": ["in_customs","en"],
@@ -2808,6 +2869,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "hand over to last mile": ["handed_to_local_carrier","en"],
   "handed over to the customs": ["in_customs","en"],
   "handed over to the delivery carrier": ["handed_to_local_carrier","en"],
+  "handed over to the last-mile carrier, awaiting pickup": ["handed_to_local_carrier","en"],
   "handover to exoshop": ["ready_at_shop","en"],
   "handover to last mile": ["handed_to_local_carrier","en"],
   "handover to lastmile": ["handed_to_local_carrier","en"],
@@ -2853,6 +2915,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "import customs cleared": ["import_customs_cleared","en"],
   "import customs release": ["customs_cleared","en"],
   "in air transportation": ["on_the_way","en"],
+  "in clearance processing-import": ["import_customs_started","en"],
   "in consegna": ["out_for_delivery","it"],
   "in customs": ["in_customs","en"],
   "in customs clearance": ["in_customs","en"],
@@ -2937,6 +3000,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "le colis ne peut pas être livré - destinataire absent": ["recipient_absent","fr"],
   "le colis que vous avez déposé est en cours de traitement dans notre réseau pickup": ["dropped_off_shop","fr"],
   "le retour du colis a commencé": ["returning_to_sender","fr"],
+  "leave processing center": ["departed_facility","en"],
   "leave the transit hub, transport to the destination city": ["departed_facility","en"],
   "leaving from departure country/region": ["departed_origin_country","en"],
   "leaving transit country/region": ["departed_transit_country","en"],
@@ -3013,9 +3077,11 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "package departed from the warehouse": ["departed_facility","en"],
   "package departed from warehouse": ["departed_facility","en"],
   "package departed transfer hub": ["departed_facility","en"],
+  "package has been delivered": ["delivered","en"],
   "package has been packed and delivered to airport": ["arrived_origin_airport","en"],
   "package in ground transit": ["on_the_way","en"],
   "package is being transferred locally": ["on_the_way","en"],
+  "package is out for delivery": ["out_for_delivery","en"],
   "package is received at a straightship station": ["arrived_facility","en"],
   "package left sorting center of transit": ["departed_sorting_center","en"],
   "package on the way to delivery office": ["to_next_facility","en"],
@@ -3073,6 +3139,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel delivered": ["delivered","en"],
   "parcel departed from facility": ["departed_facility","en"],
   "parcel departed from the transit facility": ["departed_facility","en"],
+  "parcel departed from transit facility": ["departed_facility","en"],
   "parcel departure in shenzhen sorting centre": ["departed_sorting_center","en"],
   "parcel departure in yiwu sorting centre": ["departed_sorting_center","en"],
   "parcel dispatched to be delivered": ["out_for_delivery","en"],
@@ -3089,6 +3156,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel has been released for delivery": ["out_for_delivery","en"],
   "parcel in transit": ["on_the_way","en"],
   "parcel information received": ["shipment_info_received","en"],
+  "parcel is delivered successfully or that the parcel is collected successfully from a dpd parcel shop": ["delivered","en"],
   "parcel is leaving the airport": ["flight_departed","en"],
   "parcel is out for delivery": ["out_for_delivery","en"],
   "parcel left the warehouse": ["departed_facility","en"],
@@ -3102,6 +3170,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel received at yiwu sorting centre": ["received_by_carrier","en"],
   "parcel received by distributor": ["handed_to_local_carrier","en"],
   "parcel received by dpd depot": ["arrived_facility","en"],
+  "parcel received by transit facility": ["arrived_facility","en"],
   "parcel was collected by the recipient": ["collected_by_recipient","en"],
   "parcel was dropped off at the locker": ["dropped_off_locker","en"],
   "parcel was dropped off at the parcel shop": ["dropped_off_shop","en"],
@@ -3132,6 +3201,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "port of destination - arrival": ["arrived_destination_airport","en"],
   "pre-registered": ["shipment_info_received","en"],
   "presa in carico da un nostro operatore": ["received_by_carrier","it"],
+  "presented to customs": ["in_customs","en"],
   "prêt à être retiré": ["ready_for_pickup","fr"],
   "procesando en el centro de distribución": ["at_sorting_center","es"],
   "processed": ["processing_at_facility","en"],
@@ -3185,6 +3255,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "registered parcel data, parcel not dispatched yet": ["shipment_info_received","en"],
   "registration in the delivery unit": ["arrived_facility","en"],
   "registrato presso il centro di trasferimento": ["arrived_facility","it"],
+  "released from customs": ["customs_cleared","en"],
   "released from customs for further delivery": ["import_customs_cleared","en"],
   "released from customs: customs cleared": ["import_customs_cleared","en"],
   "released from export customs": ["export_customs_cleared","en"],
@@ -3445,6 +3516,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "votre colis est livré": ["delivered","fr"],
   "votre colis est livré dans votre boite aux lettres": ["delivered_mailbox","fr"],
   "votre colis est prêt à être transporté vers la prochaine agence": ["ready_for_transport","fr"],
+  "votre colis est pris en charge par colis privé. il va être expédié vers notre agence régionale de distribution": ["handed_to_local_carrier","fr"],
   "votre colis est pris en charge sur le réseau gls": ["received_by_carrier","fr"],
   "votre colis est remis à gls": ["received_by_carrier","fr"],
   "votre colissimo est en cours de traitement sur le site de tri local": ["at_sorting_center","fr"],
@@ -3488,6 +3560,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "your package is being prepared by the sender and will be handed over to us soon": ["sender_preparing","en"],
   "your package is ready to be picked up": ["ready_for_pickup","en"],
   "your parcel arrived at our delivery depot": ["arrived_facility","en"],
+  "your parcel has arrived at customs inbound warehouse": ["customs_warehouse","en"],
   "your parcel has arrived at its delivery hub. we are preparing its delivery": ["arrived_delivery_depot","en"],
   "your parcel has been delivered": ["delivered","en"],
   "your parcel has been delivered in your letter box": ["delivered_mailbox","en"],
@@ -3537,7 +3610,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "已出口－資料詳如右方": ["departed_origin_country","zh-Hant"],
   "已出库,货物离开操作中心": ["departed_facility","zh"],
   "已取件": ["picked_up","zh"],
-  "已揽件": ["received_by_carrier","zh"],
   "已揽收": ["received_by_carrier","zh"],
   "已签收": ["delivered","zh"],
   "抵达目的地分拣中心": ["arrived_sorting_center","zh"],
