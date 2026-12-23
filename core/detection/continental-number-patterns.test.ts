@@ -534,12 +534,18 @@ describe('FedEx Poland domestic numbers', () => {
       'https://www.fedex.com/apps/fedextrack/index.html?action=track&tracknumbers=6230000000005&cntry_code=pl',
       'https://www.fedex.com/wtrk/track/?trknbr=7230000000004',
       'https://www.fedex.com/fedextrack/?tracknumbers=6230000000005,6010000000003',
+      'https://www.fedex.com/fedextrack?action=track&trackingnumber=6230000000005',
     ]) {
       expect(parseTrackingInput(url), url).toMatchObject({ carrier: 'fedex-pl', confidence: 'high', source: 'link' });
     }
     for (const url of ['https://www.fedex.com/fedextrack/?trknbr=999999999999', 'https://www.fedex.com/fedextrack/?trknbr=62300000000005']) {
       expect(parseTrackingInput(url).carrier, url).not.toBe('fedex-pl');
     }
+  });
+
+  it('reads the number out of a fedex.com link that names it `trackingnumber`', () => {
+    expect(parseTrackingInput('https://www.fedex.com/fedextrack?action=track&trackingnumber=999999999999'))
+      .toMatchObject({ trackingNumber: '999999999999', carrier: 'fedex', source: 'link' });
   });
 
   it('suggests FedEx Poland first for its 623 series with a passing check digit', () => {

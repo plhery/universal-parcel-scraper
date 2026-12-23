@@ -101,7 +101,7 @@
         "fedex.com"
       ],
       "pathPattern": "^/(?:(?:apps/)?fedextrack|wtrk/track)(?:/|$)",
-      "query": "(?:^|&)(?:trknbr|tracknumbers)=(\\d{13})(?=[&,|]|$)"
+      "query": "(?:^|&)(?:trknbr|tracknumbers|trackingnumber)=(\\d{13})(?=[&,|]|$)"
     },
     {
       "domains": [

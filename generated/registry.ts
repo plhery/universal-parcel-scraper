@@ -1562,6 +1562,7 @@ import { adapter as jumppoint } from '../carriers/jumppoint/adapter.js';
 import { adapter as jumppointInternational } from '../carriers/jumppoint-international/adapter.js';
 import { adapter as junceFreight } from '../carriers/junce-freight/adapter.js';
 import { adapter as junfengInternational } from '../carriers/junfeng-international/adapter.js';
+import { adapter as junhe } from '../carriers/junhe/adapter.js';
 import { adapter as junsunFreight } from '../carriers/junsun-freight/adapter.js';
 import { adapter as junweiFreight } from '../carriers/junwei-freight/adapter.js';
 import { adapter as junya } from '../carriers/junya/adapter.js';
@@ -4899,6 +4900,7 @@ export const REGISTRY: RegistryDefinition = {
     "jumppoint-international": jumppointInternational,
     "junce-freight": junceFreight,
     "junfeng-international": junfengInternational,
+    "junhe": junhe,
     "junsun-freight": junsunFreight,
     "junwei-freight": junweiFreight,
     "junya": junya,
@@ -9220,6 +9222,7 @@ export const REGISTRY: RegistryDefinition = {
     "jumstc": "universal",
     "junce-freight": "junce-freight",
     "junfeng-international": "junfeng-international",
+    "junhe": "junhe",
     "junsun-freight": "junsun-freight",
     "junteng-international": "universal",
     "junwei-freight": "junwei-freight",

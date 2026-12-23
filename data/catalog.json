@@ -1188,7 +1188,8 @@
         ],
         "params": [
           "trknbr",
-          "tracknumbers"
+          "tracknumbers",
+          "trackingnumber"
         ]
       }
     ],
@@ -39722,6 +39723,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "dingxin-yuntong",
+      "recognitionRank": 116,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://193.112.129.164:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -39737,7 +39739,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^FF\\d{8}A\\d{4}$",
+        "confidence": "low"
+      }
+    ]
   },
   "dir-mensajeria": {
     "displayName": "DIR Mensajería",
@@ -51820,7 +51827,7 @@
           "fedex.com"
         ],
         "pathPattern": "^/(?:(?:apps/)?fedextrack|wtrk/track)(?:/|$)",
-        "query": "(?:^|&)(?:trknbr|tracknumbers)=(\\d{13})(?=[&,|]|$)"
+        "query": "(?:^|&)(?:trknbr|tracknumbers|trackingnumber)=(\\d{13})(?=[&,|]|$)"
       },
       {
         "domains": [
@@ -79309,6 +79316,10 @@
       {
         "pattern": "^(?=[A-Z0-9]{17}$)[A-Z]{6}\\d[A-Z]{2}\\d{2,3}[A-Z]{5,6}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^JM\\d{16}$",
+        "confidence": "low"
       }
     ]
   },
@@ -80113,6 +80124,45 @@
       }
     ],
     "detectionRules": []
+  },
+  "junhe": {
+    "displayName": "Junhe",
+    "color": "#249cc0",
+    "aliases": [
+      "骏和国际",
+      "Junhe Guoji",
+      "Junhe International"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "junhe",
+      "recognitionRank": 105,
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.gghjtd.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.gghjtd.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "gghjtd.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^JHE\\d{10}CN$",
+        "confidence": "low"
+      }
+    ]
   },
   "junsun-freight": {
     "displayName": "Junsun Freight",
@@ -129063,7 +129113,8 @@
       "IE",
       "AL",
       "ME",
-      "RS"
+      "RS",
+      "AO"
     ],
     "selectable": true,
     "timezone": "Africa/Lagos",
@@ -129099,7 +129150,7 @@
         "confidence": "high"
       },
       {
-        "pattern": "^(?:AE|EG|GH|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{9}[ER]$",
+        "pattern": "^(?:AE|AO|EG|GH|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{9}[ER]$",
         "confidence": "high"
       }
     ]

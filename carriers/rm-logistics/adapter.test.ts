@@ -36,7 +36,7 @@ describe('RM Logistics tracking adapter', () => {
   it('reads every row on its wall clock, without the shipper’s details', () => {
     const result = parseRmLogisticsTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
-      status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_status_text: 'Delivered. Position: Front door', last_update: null, last_update_local: '2026-09-15T13:07:41', service_name: '美国标准商派专线-特货', destination_country: 'US',
+      status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_status_text: 'Delivered. Position: Front door', last_update: null, last_update_local: '2026-09-15T13:07:41', service_name: 'US Standard Commercial Delivery Line-Special Goods', destination_country: 'US',
     });
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([

@@ -29,7 +29,6 @@ Recognition asks the same lookup: a row says SZST holds the number.
 
 ## Limitations
 
-- The product name is shown as the tracker writes it.
 - DHL's rows carry no place.
 
 ## Numbers

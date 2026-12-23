@@ -74,7 +74,8 @@ Speedaf numbers start with the destination country's code. Its tracker answers t
 
 The rules take only a prefix for a country where Speedaf numbers have been seen. `speedaf-r`
 detects the second layout with high confidence: no other carrier's numbers in the corpus or the
-harvested pages end in a letter after nine digits. `speedaf-12` only suggests
+harvested pages end in a letter after nine digits. It takes `AO` for the Angolan numbers its tracker
+answers; no public page shows one, so the corpus holds a made-up one. `speedaf-12` only suggests
 Speedaf, because the same country-and-digits shape turns up in Instabox and Bring samples. It
 takes `IE`, `CV`, `CH` and `GP` too: Speedaf's site lists a customer service in Ireland, its tracker
 answers numbers in that layout with Cabo Verde or Switzerland as their destination and a Guadeloupe

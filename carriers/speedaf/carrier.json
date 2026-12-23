@@ -30,7 +30,8 @@
       "IE",
       "AL",
       "ME",
-      "RS"
+      "RS",
+      "AO"
     ]
   },
   "brand": {
@@ -125,7 +126,7 @@
     },
     {
       "id": "speedaf-r",
-      "pattern": "^(?:AE|EG|GH|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{9}[ER]$",
+      "pattern": "^(?:AE|AO|EG|GH|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{9}[ER]$",
       "confidence": "high"
     }
   ]

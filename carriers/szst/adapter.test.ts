@@ -53,7 +53,7 @@ describe('SZST tracking adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'The shipment has been successfully delivered', last_update: '2026-04-14T16:14:36+08:00',
-      service_name: '标准-欧洲普货', destination_country: 'DE',
+      service_name: 'Standard-Europe General Goods', destination_country: 'DE',
     });
     // DHL's scans are copied without its number: no hand-off.
     expect(result).not.toHaveProperty('delivery_carrier');

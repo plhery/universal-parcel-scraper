@@ -2191,6 +2191,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"jumstc":{"trackingSearchUrl":"https://www.jumstc.com/"}',
   '"junce-freight":{"trackingSearchUrl":"http://junce56.jiyunamei.com:5903/track/ViewTrack"}',
   '"junfeng-international":{"trackingSearchUrl":"https://www.junfengfast.com/tracking.html","helpUrl":"https://www.junfengfast.com/contact-us.html"}',
+  '"junhe":{"trackingSearchUrl":"http://www.gghjtd.com:8082/trackIndex.htm"}',
   '"junsun-freight":{"trackingSearchUrl":"https://802592.ollogistic.com/tracking"}',
   '"junteng-international":{"trackingSearchUrl":"http://jt.kingtrans.cn/WebTrack","helpUrl":"http://www.hnjtexp.com/html/contact/"}',
   '"junwei-freight":{"trackingSearchUrl":"https://jwgj-logistics.ollogistic.com/tracking"}',

@@ -54,7 +54,7 @@ describe('SHENGTU tracking adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your express has been delivered', last_update: null, last_update_local: '2026-07-28T13:57:39',
-      service_name: 'ST英国普货专线', destination_country: 'GB',
+      service_name: 'ST UK General Goods Line', destination_country: 'GB',
     });
     // No row names a hand-off: the line copies the last-mile carrier's scans without its number.
     expect(result).not.toHaveProperty('delivery_carrier');

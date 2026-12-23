@@ -48,7 +48,7 @@ describe('Shengyue tracking adapter', () => {
     const result = parseShengyue(json('delivered-royal-mail.json'), ROYAL_MAIL, READ_AT);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
-      last_update_local: '2026-03-18T13:08:09', service_name: '欧洲标准专线—服装普货', destination_country: 'GB',
+      last_update_local: '2026-03-18T13:08:09', service_name: 'Europe Standard Line — Apparel General Goods', destination_country: 'GB',
     });
     for (const field of ['canonical_tracking_number', 'delivery_carrier', 'delivery_tracking_number']) expect(result).not.toHaveProperty(field);
     const events = result.events!;

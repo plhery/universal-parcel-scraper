@@ -48,7 +48,7 @@ describe('Xinshu Logistics tracking adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, In/At Mailbox', last_update: null, last_update_local: '2022-09-07T11:12:00',
-      service_name: '美国专线挂号(经济带电)', destination_country: 'US', delivery_carrier: 'usps', delivery_tracking_number: USPS,
+      service_name: 'US Line Registered(Economy Battery)', destination_country: 'US', delivery_carrier: 'usps', delivery_tracking_number: USPS,
     });
     const events = result.events!;
     expect(events).toHaveLength(17);

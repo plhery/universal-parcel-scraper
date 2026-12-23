@@ -18,10 +18,11 @@ README](../gzyl/README.md) describes.
 
 ## Notes
 
-- No Dingxin Yuntong parcel has been seen. The tenant answers an unknown number with the platform's own
-  no-row reply and bare echo page, which the shared reader reads unchanged; a found record is read
-  in the layout the platform's other tenants give. Its own wordings have not been seen, so the
-  shared wording rules stage the rows they read, and the rest keep no stage.
+- A record on the line to Germany keeps Dingxin Yuntong's number as its invoice number and DHL's as
+  its tracking number, without a channel. The result hands the parcel to DHL under that number when
+  DHL's own rule claims it whole.
+- The line writes its rows in English with the Chinese in brackets, the forwarder in Chinese alone.
+  The adapter shows both in English.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
@@ -29,15 +30,14 @@ README](../gzyl/README.md) describes.
 
 ## Limitations
 
-- No number shape is known, so a delivery carrier's number in the record is not told from the
-  forwarder's own and no delivery carrier is named.
+- DHL is the only delivery carrier seen; another line's carrier is not named.
 - No delivery estimate or weight.
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a
-universal provider's carrier name.
+Its numbers are `FF`, eight digits, `A` and four digits. No public page shows one, so the corpus
+holds a made-up one. The rule is low; recognition asks the tracker, which files the parcel when it
+knows it.
 
 ## Links
 

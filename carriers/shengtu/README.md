@@ -32,7 +32,6 @@ Recognition asks the same lookup: a row says SHENGTU holds the number.
 
 - The rows in the United Kingdom have no instant: the tracker gives their wall clock without its
   zone.
-- The product name is shown as the tracker writes it.
 
 ## Numbers
 

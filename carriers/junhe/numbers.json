@@ -1,0 +1,21 @@
+{
+  "carrier": "junhe",
+  "gap": "No public page shows a Junhe tracking number.",
+  "records": [
+    {
+      "number": "JHE9999999990CN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-23",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "junhe"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked, which Junhe's tracker answers. Its serial sits far beyond the range in use."
+    }
+  ]
+}

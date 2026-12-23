@@ -23,7 +23,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 116
+    }
   },
   "capabilities": [
     "history",
@@ -31,7 +34,9 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "http://193.112.129.164:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -54,7 +59,8 @@
       "signatory",
       "signature",
       "proof_of_delivery",
-      "payment_details"
+      "payment_details",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
@@ -67,7 +73,9 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "parcel_count",
@@ -95,5 +103,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "dingxin-yuntong-1",
+      "pattern": "^FF\\d{8}A\\d{4}$",
+      "confidence": "low"
+    }
+  ]
 }
