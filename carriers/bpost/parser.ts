@@ -7,7 +7,7 @@ import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { classifyBpostStatus, NOT_COLLECTED } from './status.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import type { Stage } from '../../core/status/index.js';
 
 /** Barcodes, postal S10 numbers, and bpost's `JJBE` licence plate, as on a registered letter or a parcel. */
@@ -218,7 +218,7 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
   }
   // Once its wait at the point is over, an item bpost calls a return is on its way to the sender.
   const uncollected = item.retourOrBackToSender === true ? events.findIndex((event) => event.description === NOT_COLLECTED) : -1;
-  for (const event of events.slice(0, Math.max(uncollected, 0))) if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+  for (const event of events.slice(0, Math.max(uncollected, 0))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
   const latest = events.find((event) => event.stage !== 'delivered' || event.stage_source !== 'none')!;
   const notice = latest.stage_source === 'none';
   const mapped = notice ? { status: 'pending' as const, stage: 'registered' as const } : classifyBpostStatus(latest.description!);

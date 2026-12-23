@@ -201,6 +201,7 @@ export function parseLietuvosPastas(payload: unknown, rawNumber: string): Carrie
     const classified = lietuvosPastasStage(row.code, row.text);
     const stage = classified?.stage === 'delivered' && returning ? 'returned' : classified?.stage;
     if (stage) Object.assign(event, { stage, stage_source: classified!.source });
+    if (RETURN_STARTS.has(row.code)) event.return_state = 'under_way';
     previous = stage;
   }
   const events = scans.map(scan => scan.event);

@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, mislabeledLocalTime, mislabeledWallTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -230,10 +230,10 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
       continue;
     }
     const classified = slovenskaPostaStage(code, event.description!);
-    const stage = !classified ? undefined
-      : returning || (sentBack && classified.stage === 'delivered') ? returnLegStage(classified.stage) : classified.stage;
-    if (stage) Object.assign(event, { stage, stage_source: classified!.source });
-    previous = stage;
+    const back = returning || (sentBack && classified?.stage === 'delivered');
+    if (classified) Object.assign(event, back ? onReturnLeg(classified.stage) : { stage: classified.stage }, { stage_source: classified.source });
+    if (isReturnEvent(code) && event.stage === 'exception') event.return_state = 'under_way';
+    previous = event.stage as Stage | undefined;
   }
 
   const decider = scans.find(scan => !isSlovenskaPostaNotice(scan.code)) ?? scans[0]!;

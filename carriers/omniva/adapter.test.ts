@@ -136,6 +136,7 @@ describe('Omniva tracking adapter', () => {
       payload.events.splice(3, 0, { eventCode: 'TRT_SHIPMENT_RETURN_CANCELLED', eventName: 'Shipment return has been cancelled', eventDate: '2026-02-10T12:00:00Z' });
     }), RETURNED);
     expect(resumed).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-02-12T16:00:00.600Z', pickup_point: 'Sample Square parcel machine\n30003' });
+    expect(resumed.events!.flatMap((event) => event.return_state ?? [])).toEqual(['called_off', 'under_way']);
   });
 
   it('marks an old item’s history that keeps only its delivery as truncated, and caps long histories', () => {

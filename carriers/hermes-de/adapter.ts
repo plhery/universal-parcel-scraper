@@ -284,8 +284,8 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
     else if ((uncollected && entry.event.provider_code === DELIVERED_ABROAD) || (sentBack && RETURN_LEG.has(String(entry.event.provider_code)))
       || (goingBack && entry.metadata?.stage === 'in_transit')) {
       entry.metadata = RETURN_HANDOVER;
-      entry.event.stage = RETURN_HANDOVER.stage;
-    }
+      Object.assign(entry.event, { stage: RETURN_HANDOVER.stage, return_state: 'under_way' });
+    } else if (entry.metadata?.stage === 'exception' && GOING_BACK.has(String(code))) entry.event.return_state = 'under_way';
     sentBack ||= SENT_BACK.has(entry.metadata?.stage ?? '');
     // The fourth missed round announces the return, yet Hermes can take the parcel out to its recipient again.
     if (code === 'DELIVERY_TOUR_STARTED') goingBack = false;

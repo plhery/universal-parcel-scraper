@@ -102,6 +102,7 @@ describe('Slovenská pošta tracking adapter', () => {
     expect(result.pickup_point).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
     expect(result.destination_country).toBeUndefined();
+    expect(result.events!.map((event) => event.return_state).slice(0, 5)).toEqual([undefined, 'under_way', 'under_way', 'under_way', undefined]);
     expect(rows(result)).toEqual([
       ['2026-05-15T13:30:00', 'IPS_EMI_BACK', 'returned', 'United States'],
       ['2026-05-04T09:10:00+02:00', 'IPS_EMC_BACK', 'exception', null],

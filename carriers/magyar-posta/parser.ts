@@ -6,7 +6,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -190,11 +190,10 @@ function withoutPlacelessTwins<T extends { event: CarrierEvent }>(scans: readonl
 function stageScans(events: CarrierEvent[]): void {
   let returning = false;
   for (const event of [...events].reverse()) {
-    let stage = magyarPostaStage(event.provider_code ?? null, event.description!);
+    const stage = magyarPostaStage(event.provider_code ?? null, event.description!);
     if (!stage) continue;
-    if (returning) stage = returnLegStage(stage);
-    if (stage === 'returned') returning = true;
-    Object.assign(event, { stage, stage_source: 'carrier_map' });
+    Object.assign(event, returning ? onReturnLeg(stage) : { stage }, { stage_source: 'carrier_map' });
+    if (event.stage === 'returned') returning = true;
   }
 }
 

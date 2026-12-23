@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, isoTime, sharedClockZone } from '../../core/time/index.js';
@@ -394,7 +394,7 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   // BRT writes RETURNED TO SENDER as the way back starts: the scans above it carry the shipment back, and its
   // DELIVERED there is the sender's.
   const sentBack = events.map((event) => event.stage).lastIndexOf('returned');
-  for (const event of events.slice(0, Math.max(0, sentBack))) if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+  for (const event of events.slice(0, Math.max(0, sentBack))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
   if (mapped && sentBack > decides) mapped = { status: 'exception', stage: returnLegStage(mapped.stage) };
   for (const event of events.slice(0, decides)) Object.assign(event, { stage: mapped!.stage, stage_source: 'none' });
   const goodsRows = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Natura merce');

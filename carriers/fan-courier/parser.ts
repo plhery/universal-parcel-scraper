@@ -81,7 +81,9 @@ export function parseFanCourier(payload: unknown, raw: string): CarrierResult {
   for (const scan of kept.reverse()) {
     const stage = fanCourierStage(scan.code);
     const event: CarrierEvent = { description: scan.description, provider_code: scan.code, ...scan.time,
-      ...(scan.location ? { location: scan.location } : {}), ...(stage ? { stage } : {}) };
+      ...(scan.location ? { location: scan.location } : {}), ...(stage ? { stage } : {}),
+      // Its word, "Return", is also what couriers call a parcel brought back to the depot.
+      ...(scan.code === 'S43' ? { return_state: 'under_way' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }

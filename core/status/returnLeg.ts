@@ -1,4 +1,5 @@
 import type { Stage } from './index.js';
+import type { ReturnState } from './returnState.js';
 
 const RETURN_MOVEMENT: ReadonlySet<Stage> = new Set<Stage>(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'ready_for_pickup']);
 
@@ -11,16 +12,29 @@ export function returnLegStage(stage: Stage): Stage {
   return stage === 'delivered' ? 'returned' : RETURN_MOVEMENT.has(stage) ? 'exception' : stage;
 }
 
+/** `returnLegStage` with what it says of the return: a movement or a missed round on the way back is the return under way. */
+export function onReturnLeg(stage: Stage): { stage: Stage; return_state?: ReturnState } {
+  const back = returnLegStage(stage);
+  return { stage: back, ...(back === 'failed_attempt' || (back === 'exception' && stage !== back) ? { return_state: 'under_way' } : {}) };
+}
+
+interface LegScan { stage?: string; return_state?: ReturnState }
+
+/** Reads one staged scan after the start of the way back as that way, in place. */
+function readBack(scan: LegScan): void {
+  if (scan.stage) Object.assign(scan, onReturnLeg(scan.stage as Stage));
+}
+
 /**
  * Reads the staged scans after the first that starts the way back as that way (`returnLegStage`), in place, of a list
  * newest first. Returns whether the way back started.
  */
-export function readReturnLeg<Scan extends { stage?: string }>(newestFirst: readonly Scan[], starts: (scan: Scan) => boolean): boolean {
+export function readReturnLeg<Scan extends LegScan>(newestFirst: readonly Scan[], starts: (scan: Scan) => boolean): boolean {
   let back = false;
   for (let index = newestFirst.length - 1; index >= 0; index--) {
     const scan = newestFirst[index]!;
     if (!back) back = starts(scan);
-    else if (scan.stage) scan.stage = returnLegStage(scan.stage as Stage);
+    else readBack(scan);
   }
   return back;
 }
@@ -64,9 +78,9 @@ export function announcedReturn<Scan extends { stage?: string; location?: string
 }
 
 /** Reads the scans after an announced return that stands (`announcedReturn`) as the way back, in place. Returns whether one stands. */
-export function readAnnouncedReturn<Scan extends { stage?: string; location?: string }>(newestFirst: readonly Scan[], rules: AnnouncedReturn<Scan>): boolean {
+export function readAnnouncedReturn<Scan extends LegScan & { location?: string }>(newestFirst: readonly Scan[], rules: AnnouncedReturn<Scan>): boolean {
   const leg = announcedReturn(newestFirst, rules);
   if (!leg) return false;
-  for (const scan of newestFirst.slice(0, leg.start)) if (scan.stage) scan.stage = returnLegStage(scan.stage as Stage);
+  for (const scan of newestFirst.slice(0, leg.start)) readBack(scan);
   return true;
 }

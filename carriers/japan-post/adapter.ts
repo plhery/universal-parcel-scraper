@@ -11,7 +11,7 @@ import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { japanPostCountry, japanPostRegionZone } from './clock.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import type { Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { japanPostStatus } from './status.js';
 
 const PROVIDER = 'Japan Post';
@@ -175,7 +175,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     else {
       if (INWARD_OFFICE.test(label) && country) back = country === issuer;
       else if (country === issuer ? OUTWARD_DISPATCH.test(label) : country && AT_RECIPIENT.has(event.stage ?? '')) back = false;
-      if (back && event.stage) event.stage = returnLegStage(event.stage as Stage);
+      if (back && event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
     }
   }
   // The carrier presents oldest first. Preserve its sequence when some scans

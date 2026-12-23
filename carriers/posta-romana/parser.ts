@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -91,14 +91,15 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
     let stage: Stage = classified.stage;
     if (stage === 'accepted' && moved) stage = 'in_transit';
     if (inbound && (stage === 'out_for_delivery' || stage === 'ready_for_pickup')) returning = false;
-    if (returning) stage = returnLegStage(stage);
+    const back = returning ? onReturnLeg(stage) : { stage };
+    stage = back.stage;
     // The processing keeps the stage of the notice before it, with no source of its own.
     const kept = waitingAt !== undefined && waitingAt === event.location && isPostaRomanaProcessing(event.description!);
     if (kept) stage = 'ready_for_pickup';
     if (stage !== 'accepted') moved = true;
     if (stage === 'returned') returning = true;
     waitingAt = stage === 'ready_for_pickup' ? event.location : undefined;
-    Object.assign(event, { stage, stage_source: kept ? 'none' : classified.source });
+    Object.assign(event, back, { stage, stage_source: kept ? 'none' : classified.source });
   }
   const events = scans.reverse().map(({ event }) => event);
 

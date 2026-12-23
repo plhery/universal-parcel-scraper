@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { speedafStage } from './status.js';
+import { isSpeedafReturning, speedafStage } from './status.js';
 
 export const PROVIDER = 'Speedaf';
 // A long history is a few dozen kilobytes.
@@ -152,6 +152,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(isSpeedafReturning(code) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([when, code, description]), event };
 }

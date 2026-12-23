@@ -119,6 +119,7 @@ export function parseSamedayHistory(payload: Record<string, unknown>, requested:
       : samedayStage(row.state, row.status, row.inReturn, row.wording, row.stateWording);
     const stage = mapped ?? { stage: current?.stage.stage ?? 'pending', source: 'none' };
     Object.assign(row.event, { stage: stage.stage, stage_source: stage.source });
+    if (row.inReturn && (stage.stage === 'exception' || stage.stage === 'failed_attempt')) row.event.return_state = 'under_way';
     if (mapped) current = { scan: row, stage: mapped };
     before = stage.stage;
   }

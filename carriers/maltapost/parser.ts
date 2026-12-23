@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -156,9 +156,8 @@ export function parseMaltaPost(payload: unknown, rawNumber: string): CarrierResu
     }
     if (returnsToSender(code)) returning = true;
     const classified = maltaPostStage(code, event.description!);
-    const stage = classified && returning ? returnLegStage(classified.stage) : classified?.stage;
-    if (stage) {
-      Object.assign(event, { stage, stage_source: classified!.source });
+    if (classified) {
+      Object.assign(event, returning ? onReturnLeg(classified.stage) : { stage: classified.stage }, { stage_source: classified.source });
       scan.origin = scan;
       previous = scan;
     } else {

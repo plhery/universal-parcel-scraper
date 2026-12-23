@@ -5,7 +5,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -260,8 +260,8 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   let back = false;
   for (const scan of [...scans].reverse()) {
     if (back && scan.status) {
+      Object.assign(scan.event, onReturnLeg(scan.status.stage));
       scan.status = onTheWayBack(scan.status);
-      scan.event.stage = scan.status.stage;
     } else if (scan.status?.stage === 'returned') back = true;
   }
   const latest = scans[0]!;

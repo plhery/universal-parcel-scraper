@@ -528,6 +528,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
       if (event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
       else if (RETURN_LEG_STAGES.has(event.stage ?? '')) Object.assign(event, { stage: 'exception', stage_source: 'carrier_map' });
     }
+    // The return code, which the parcel back at its sender's shares.
+    if (event.provider_code === 'DRS' && event.stage === 'exception') event.return_state = 'under_way';
     if (SENDS_BACK.test(wording)) {
       noted = RETURN_NOTE.test(wording) && (noted || !returning);
       returning = true;

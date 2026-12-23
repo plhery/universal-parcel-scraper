@@ -2,7 +2,7 @@ import { isJAndTBrReference } from '../../core/detection/jAndTBr.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { isJAndTBrFailedCollection, isJAndTBrReturnLeg, jAndTBrLineStage, jAndTBrStage } from './status.js';
@@ -101,7 +101,7 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
   // A scan J&T marks as one of the way back carries the parcel to its sender, and so does a delivery that follows one.
   const back = events.map((event) => isJAndTBrReturnLeg(event.description ?? ''));
   events.forEach((event, index) => {
-    if (event.stage && (back[index] || (event.stage === 'delivered' && back[index + 1]))) event.stage = returnLegStage(event.stage as Stage);
+    if (event.stage && (back[index] || (event.stage === 'delivered' && back[index + 1]))) Object.assign(event, onReturnLeg(event.stage as Stage));
   });
   if (!events.some((event) => event.stage === 'delivered')) signedBy = '';
   const newest = events[0]!, stage = newest.stage as Stage | undefined;

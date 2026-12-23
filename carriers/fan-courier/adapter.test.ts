@@ -36,6 +36,7 @@ describe('FAN Courier events', () => {
     const result = parseFanCourier(fixture('returned'), NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return' });
     expect(result.events).toHaveLength(8);
+    expect(result.events?.[0]).toMatchObject({ provider_code: 'S43', return_state: 'under_way' });
     expect(result.events?.[1]).toMatchObject({ provider_code: 'H17', stage: 'in_transit' });
     expect(result.events?.[2]).toMatchObject({ provider_code: 'S6', stage: 'exception' });
     expect(JSON.stringify(result)).not.toContain('4000000000058');

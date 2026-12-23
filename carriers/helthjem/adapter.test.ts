@@ -145,6 +145,10 @@ describe('Helthjem tracking adapter', () => {
     const returning = parseHelthjem(edited('pickup', parcel => { parcel.status = 'RETURN_TO_STORE'; }), PICKUP);
     expect(returning).toMatchObject({ current_stage: 'exception' });
     expect(returning.pickup_point).toBeUndefined();
+    const left = parseHelthjem(edited('pickup', parcel => {
+      parcel.events.push({ apiKey: '', status: 'RETURN_TO_STORE', createdAt: '2026-06-14T16:00:00+02:00', location: null, message: null });
+    }), PICKUP);
+    expect(left.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
   });
 
   it('hands a PostNord parcel’s shipment number on for PostNord’s tracker', () => {

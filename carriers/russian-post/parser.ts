@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -108,6 +108,8 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     const held = !staged && russianPostKeepsStage(code) ? previous : undefined;
     const event: CarrierEvent = { time, description, provider_code: code, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : held ? { stage: held, stage_source: 'none' as const } : {}) };
+    if (read && returnLeg) Object.assign(event, onReturnLeg(read.stage));
+    if (row.operationType === 3 && event.stage === 'exception') event.return_state = 'under_way';
     if (event.stage) previous = event.stage;
     const key = JSON.stringify({ ...event, location: place });
     if (!seen.has(key)) { seen.add(key); events.push(event); places.set(event, place); }

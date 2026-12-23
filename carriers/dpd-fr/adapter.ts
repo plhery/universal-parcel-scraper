@@ -8,7 +8,7 @@ import { eventPoint, type CarrierEvent, type CarrierResult, type CarrierStatus, 
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
@@ -310,10 +310,11 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     else if (event.stage) previous = event.stage as Stage;
   }
   for (const row of parsedEvents.slice(0, wayBack(parsedEvents))) {
-    const stage = row.event.stage && returnLegStage(row.event.stage as Stage);
-    if (!stage || stage === row.event.stage) continue;
-    row.event.stage = stage;
-    if (row.status !== 'unknown') row.status = 'exception';
+    if (!row.event.stage) continue;
+    const back = onReturnLeg(row.event.stage as Stage);
+    const moved = back.stage !== row.event.stage;
+    Object.assign(row.event, back);
+    if (moved && row.status !== 'unknown') row.status = 'exception';
   }
   const events = parsedEvents.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   const latest = parsedEvents.find((event) => event.status !== 'unknown');

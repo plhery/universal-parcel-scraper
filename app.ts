@@ -18,6 +18,7 @@ export { capabilityUrlAddress, capabilityUrlFromAddress, capabilityUrlTakesAddre
 export { recognitionAskedCarriers } from './core/catalog/recognition.js';
 export { relayedWordingStage, statusMapAnswer, type ObservedStatus, type StatusMapAnswer } from './core/catalog/statusMaps.js';
 export { normalizeStatusWording } from './core/status/statusMap.js';
+export { returnState, type ReturnScan, type ReturnState } from './core/status/returnState.js';
 export { scanTemplate, type ScanTemplate, type TemplatedScan } from './core/status/templates.js';
 export { scopedWordingStage, type WordingScope } from './core/status/scoped.js';
 export { withoutMinuteCopies, withoutPlacelessCopies } from './core/result/repeats.js';

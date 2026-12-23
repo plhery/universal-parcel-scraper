@@ -9,7 +9,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import type { Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -505,7 +505,7 @@ function markReturnLeg(newestFirst: ParsedEvent[]): void {
   const start = newestFirst.reduce((oldest, { event }, index) => (event.stage === 'returned' ? index : oldest), -1);
   const leg = start < 0 ? newestFirst.filter(({ event }) => event.stage === 'delivered').slice(0, 1) : newestFirst.slice(0, start);
   for (const entry of leg) {
-    if (entry.event.stage) Object.assign(entry, { status: 'exception', event: { ...entry.event, stage: returnLegStage(entry.event.stage as Stage) } });
+    if (entry.event.stage) Object.assign(entry, { status: 'exception', event: { ...entry.event, ...onReturnLeg(entry.event.stage as Stage) } });
   }
 }
 

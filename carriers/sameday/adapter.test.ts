@@ -98,6 +98,7 @@ describe('Sameday history', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events?.slice(0, 5).map((event) => event.stage)).toEqual(['returned', ...Array(4).fill('exception')]);
+    expect(result.events?.map((event) => event.return_state).slice(0, 6)).toEqual([undefined, ...Array(4).fill('under_way'), undefined]);
     expect(result.events?.[5]).toMatchObject({ stage: 'in_transit' });
     expect(samedayStage('5', '46', false, 'Synthetic', '')).toEqual({ stage: 'returned', source: 'carrier_map' });
     expect(samedayStage('6', '74', false, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });

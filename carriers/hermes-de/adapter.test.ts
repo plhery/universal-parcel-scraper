@@ -220,6 +220,8 @@ describe('Hermes Germany', () => {
     for (const code of ['DELIVERY_FAILED_NOT_MET_4X', 'RETURN_TO_SENDER']) {
       expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'SORTED', code, 'SORTED', 'SORTED'), NUMBER).events!.map((event) => event.stage))
         .toEqual(['exception', 'exception', code === 'RETURN_TO_SENDER' ? 'exception' : 'failed_attempt', 'in_transit', 'accepted']);
+      expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'SORTED', code, 'SORTED'), NUMBER).events!.map((event) => event.return_state))
+        .toEqual(['under_way', code === 'RETURN_TO_SENDER' ? 'under_way' : undefined, undefined, undefined]);
     }
     // Hermes takes the parcel out again after the fourth round: what follows is no return.
     expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'DELIVERY_FAILED_NOT_MET_4X', 'DELIVERY_TOUR_STARTED', 'DELIVERY_FAILED_MISROUTED'), NUMBER))

@@ -834,6 +834,7 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressMappedStage('【Sample District】Die Sendung wurde umgeleitet.')).toBeUndefined();
     // Its return to a hub, named in square brackets, under the return code: the parcel goes back.
     expect(jsExpressStage('Ihre Sendung ist zu [Sample HUB] zurückgekehrt.', 'DRS')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(parseJsExpress(withList([{ ...row('2026-05-07 16:05:00', '', 'Ihre Sendung ist zu [Sample HUB] zurückgekehrt.'), code: 'DRS' } as Row]), DELIVERED).events![0]!.return_state).toBe('under_way');
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DRS', description: 'Ihre Sendung ist zu [Other HUB] zurückgekehrt.' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(jsExpressMappedStage('Ihre Sendung ist zu Sample HUB zurückgekehrt.')).toBeUndefined();

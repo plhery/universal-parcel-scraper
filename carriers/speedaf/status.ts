@@ -70,6 +70,9 @@ export function speedafMappedStage(code: string): Stage | undefined {
   return ISSUES.get(code) ?? ACTIONS.get(code.replace(/:.*$/, ''));
 }
 
+/** Whether a scan's code says that the parcel goes back to its sender, which its words ("Transported to the warehouse，【Return Overdue】") do not. */
+export const isSpeedafReturning = (code: string): boolean => code.replace(/:.*$/, '') === '-710';
+
 /** A scan's stage: its code, else the shared wording rules, else nothing. */
 export function speedafStage(code: string, wording: string): ClassifiedWording | null {
   if (NOTICES.has(code)) return null;

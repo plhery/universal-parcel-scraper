@@ -197,7 +197,7 @@ describe('Russian Post anonymous tracking', () => {
     const waiting = parseRussianPost(body, NUMBER);
     expect(waiting).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(waiting).not.toHaveProperty('pickup_deadline');
-    expect(waiting.events!.map((event) => event.stage)).toEqual(['exception', 'exception', 'exception', 'exception']);
+    expect(waiting.events!.map((event) => [event.stage, event.return_state])).toEqual(Array(4).fill(['exception', 'under_way']));
     body[0]!.trackingItem.trackingHistoryItemList.unshift(row(2, 25, 'Delivered', '2026-03-13T10:00:00.000+03:00'));
     expect(parseRussianPost(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(parseRussianPost(body, NUMBER).delivered_at).toBeUndefined();

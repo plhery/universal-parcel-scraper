@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -140,9 +140,11 @@ export function parseOmniva(payload: unknown, rawNumber: string): CarrierResult 
       continue;
     }
     const mapped = omnivaEventStage(scan.code);
-    const stage = mapped && (returning || (flagOnly && mapped === 'delivered') ? returnLegStage(mapped) : mapped);
-    if (stage) Object.assign(scan.event, { stage, stage_source: 'carrier_map' });
-    previous = stage;
+    const back = returning || (flagOnly && mapped === 'delivered');
+    if (mapped) Object.assign(scan.event, back ? onReturnLeg(mapped) : { stage: mapped }, { stage_source: 'carrier_map' });
+    if (RETURN_STARTS.has(scan.code)) scan.event.return_state = 'under_way';
+    else if (scan.code === RETURN_CANCELLED) scan.event.return_state = 'called_off';
+    previous = scan.event.stage as Stage | undefined;
   }
   const events = scans.map(scan => scan.event);
 

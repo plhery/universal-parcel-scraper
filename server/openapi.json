@@ -928,6 +928,14 @@
                   ],
                   "description": "Set when the scan is a position the carrier's system posts on a timer while the parcel rides a vehicle, not a handling of the parcel, so a steady rhythm among such scans is the carrier's schedule. Adapters set it from a carrier code that says so, as SF Express's 310."
                 },
+                "return_state": {
+                  "type": "string",
+                  "enum": [
+                    "under_way",
+                    "called_off"
+                  ],
+                  "description": "What the scan says of a return to the sender: `under_way` when the carrier takes the parcel back, whatever the scan's stage, `called_off` when it no longer does. Absent on a refusal, a missed delivery, a return somebody only asked for, and a scan that is `returned`: the sender has the parcel."
+                },
                 "reporting_carrier": {
                   "type": "string",
                   "description": "The carrier a universal provider says reported the scan, by the name the provider gives it, or the catalog's where the provider's key for the carrier says more than its name."

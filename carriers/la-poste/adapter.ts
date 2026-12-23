@@ -7,7 +7,7 @@ import { CarrierError, InvalidInputError, SchemaError, UpstreamHttpError } from 
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { explicitOffsetTime, firstOccurrence, isoTime } from '../../core/time/index.js';
@@ -436,7 +436,7 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     if (event.stage && event.stage !== 'registered') takenOn = true;
   }
   const goingBack = returnScans(events);
-  for (const event of events.slice(0, goingBack)) if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+  for (const event of events.slice(0, goingBack)) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
 
   const timeline = records(shipment.timeline)
     .filter((step) => step.status === true)

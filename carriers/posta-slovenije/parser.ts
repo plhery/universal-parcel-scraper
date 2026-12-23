@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/e
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -204,9 +204,8 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
     const classified = postaSlovenijeStage(scan.code, description);
     if (startsReturn(scan.code, description)) returning = true;
     if (!classified) continue;
-    const stage: Stage = returning ? returnLegStage(classified.stage) : classified.stage;
-    Object.assign(scan.event, { stage, stage_source: classified.source });
-    previous = stage;
+    Object.assign(scan.event, returning ? onReturnLeg(classified.stage) : { stage: classified.stage }, { stage_source: classified.source });
+    previous = scan.event.stage as Stage;
   }
   const events = scans.map(scan => scan.event);
 

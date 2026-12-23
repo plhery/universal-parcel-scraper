@@ -7,7 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SPEEDAF_API, SPEEDAF_PIECE_API, SpeedafTracker } from './adapter.js';
 import { normalizeSpeedafNumber, parseSpeedaf, speedafCode, speedafListsPiece, speedafSigner, speedafStageWording, speedafWording } from './parser.js';
-import { speedafStage, statusMap } from './status.js';
+import { isSpeedafReturning, speedafStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = 'ZA000000002R';
@@ -367,6 +367,7 @@ describe('Speedaf status vocabulary', () => {
     // A sub-action the map does not name takes its action's stage, apart from an issue scan's reason.
     expect(speedafStage('401:9999', 'Clearance Exception')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(speedafStage('-1:IP99', 'Issue Parcel Reason【Synthetic reason】')).toBeNull();
+    expect(['-710', '-710:1', '710', '730'].map(isSpeedafReturning)).toEqual([true, true, false, false]);
     // Self pick-up is the recipient's choice, before the site's notice: it keeps the stage of the scan before it.
     expect(speedafStage('-1:IP08', 'Issue Parcel Reason【Self Pick-up】')).toBeNull();
     expect(statusMapAnswer({ carrier: 'speedaf', providerCode: '-1:IP08', description: 'Issue Parcel Reason【Self Pick-up】' })).toMatchObject({ kind: 'intentional_gap' });

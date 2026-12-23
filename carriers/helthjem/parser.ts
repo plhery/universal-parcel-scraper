@@ -139,7 +139,7 @@ export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResul
     const location = clean(row.location, 80);
     const stage = helthjemStage(rowState, code);
     const event: CarrierEvent = { time: at.iso, description, ...(location ? { location } : {}), provider_code: providerCode,
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(rowState === 'RETURN_TO_STORE' ? { return_state: 'under_way' as const } : {}) };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;
     seen.add(identity);

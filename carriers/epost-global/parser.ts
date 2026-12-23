@@ -6,7 +6,7 @@ import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -226,7 +226,7 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
     const stage = event.stage as Stage | undefined;
     if (stage === 'accepted' && moved) Object.assign(event, { stage: 'in_transit', stage_source: 'carrier_map' });
     if (stage && !['registered', 'accepted', 'exception'].includes(stage)) moved = true;
-    if (stage && index >= outbound) Object.assign(event, { stage: returnLegStage(stage), stage_source: 'carrier_map' });
+    if (stage && index >= outbound) Object.assign(event, { ...onReturnLeg(stage), stage_source: 'carrier_map' });
     if (event.stage) before = event.stage as Stage;
   }
   const newest = events[0]!;

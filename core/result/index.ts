@@ -18,6 +18,7 @@ import { deliveredToDoor, isPickupDeadline } from './pickup.js';
 import { namesEmail, withoutEmail } from './email.js';
 import { namesNoPlace } from './noPlace.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
+import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
 import { windowOpens, writtenWindow } from './window.js';
 import { MAX_UNREAD_ESTIMATES, UNREAD_ESTIMATE_FIELD, unreadEstimateValue } from './unread.js';
@@ -82,6 +83,12 @@ export interface CarrierEvent extends JsonObject {
    * such scans is the carrier's schedule. Only `true`; adapters set it from a carrier code that says so.
    */
   timed_position?: true;
+  /**
+   * What the scan says of a return to the sender: `under_way` from the first scan on which the carrier takes the parcel
+   * back, `called_off` when it no longer does (`returnState`). Absent on a refusal, a missed delivery or a return
+   * somebody only asked for, and on a scan that is `returned`: the sender has the parcel.
+   */
+  return_state?: ReturnState;
 }
 
 export interface EventPoint extends JsonObject {
@@ -430,6 +437,7 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     if (action) event.recipient_action = action;
     else delete event.recipient_action;
     if (event.timed_position !== true) delete event.timed_position;
+    if (!isReturnState(event.return_state)) delete event.return_state;
     return event;
   });
   withTieOrder(normalized.events);

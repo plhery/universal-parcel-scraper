@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -106,9 +106,9 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
       continue;
     }
     const classified = ceskaPostaStage(row.code, row.text);
-    const stage = classified && returning ? returnLegStage(classified.stage) : classified?.stage;
-    if (stage) Object.assign(event, { stage, stage_source: classified!.source });
-    previous = stage;
+    if (classified) Object.assign(event, returning ? onReturnLeg(classified.stage) : { stage: classified.stage }, { stage_source: classified.source });
+    if (RETURN_STARTS.has(row.code)) event.return_state = 'under_way';
+    previous = event.stage as Stage | undefined;
   }
   const events = scans.map(scan => scan.event);
 

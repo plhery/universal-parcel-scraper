@@ -415,6 +415,17 @@ Express's long-distance truck (`310`) every four hours to the second, so a check
 scans that looks for a regular rhythm leaves them out. An adapter sets it from a carrier code
 that says so; `normalizeCarrierResult` keeps only `true`.
 
+A scan's `return_state` says that the carrier takes the parcel back to its sender (`under_way`) or
+no longer does (`called_off`). The way back is an `exception`, like any other problem, until the
+sender has the parcel (`returned`): the state tells the two apart. `withReturnStates`
+([core/status/returnState.ts](core/status/returnState.ts)) reads it into every carrier's and
+provider's answer, from the return leg an adapter follows and from wordings that say it with any
+carrier; an adapter sets it from a code whose words do not (`onReturnLeg` for the scans of a leg). A
+refusal, a missed delivery, a hold or a return somebody asked for sets nothing until the carrier
+says that the parcel goes back, and neither does a scan its carrier's map calls `returned`. A later scan without it that is another movement goes on
+with the return; a round, a wait or a delivery to the recipient ends it. `returnState` in `/app`
+reads one stored scan the same way.
+
 A result's `receiver_name`, `receiver_address`, `signed_by` and `pickup_code` hold what the
 carrier shows about the recipient: the name the parcel is addressed to, the delivery address,
 who signed for or took the parcel, and the code that releases it at a locker or point. Adapters
