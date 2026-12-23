@@ -170,6 +170,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   Express's warehouses on a parcel to the United States are no China in Maine. A state written
   after the name keeps the town ("China, ME"). A part of China by a point of the compass, or its
   mainland, is China too ("South China Transit Center"), except before a state ("East China, MI").
+- A country before the postcode that closes the text is the text's country, as one that ends it is:
+  "Example Town, Bulgaria, 0000" is in Bulgaria. A code that is a state's or a province's too
+  ("CA", "NL") is not read so, nor "Georgia".
 - A country's code that opens the text, before a town or a region of that country in title case,
   is that country: SF Express's "CN Guangdong Province Yanbu Distribution Center" is not in
   Yanbu, Saudi Arabia.

@@ -695,6 +695,10 @@ describe('JCEX HTTP adapter', () => {
       { ...scan, providerCode: 'InTransit_Other' }]) {
       expect(policy?.matches?.(scan, other)).toBe(false);
     }
+    // Its flight rows misspell Hong Kong; the row stored so is the same scan.
+    const landed = { stage: 'in_transit', description: 'Arrived at Hong Kong Airport (HKG)', location: 'HONGKONG', providerCode: 'InTransit_Other' };
+    expect(parseJcex(changed('delivered', (content) => { content.trackDetails[0]!.location = 'HONGKONGN'; }), NUMBER, READ).events!.map((event) => event.location)).toContain('HONGKONG');
+    expect(policy?.matches?.(landed, { ...landed, location: 'HONGKONGN' })).toBe(true);
     // A partner's scan stored with its place as JCEX writes it is the same scan read as a place.
     const partner = { stage: 'out_for_delivery', description: 'Out for Delivery', location: 'IL, US', providerCode: '' };
     expect(policy?.matches?.(partner, { ...partner, location: ';IL;;-06:00' })).toBe(true);

@@ -18,6 +18,8 @@ const PARTNER_NUMBER = /^[A-Z0-9]{6,40}$/;
 // The query parameter of that link holding the recipient's postcode, and a postcode's shape.
 const POSTCODE_PARAMETER = /^(?:zip|zip_?code|post_?code|postal_?code|plz)$/i;
 const POSTCODE = /^[A-Z0-9](?:[A-Z0-9 -]{0,8}[A-Z0-9])?$/i;
+// Only Canada writes its postcodes in this shape: "A1A 1A1".
+const CANADIAN_POSTCODE = /^[A-Z]\d[A-Z] ?\d[A-Z]\d$/i;
 const UNKNOWN = /^No details found for Tracking Code, or Tracking Code not recognised\b/;
 // "24 Oct 2026" and "08:36": the event's day and minute.
 const CLOCK_FORMAT = 'd MMM yyyy HH:mm';
@@ -171,7 +173,7 @@ export function parseMhi(html: string, raw: string): CarrierResult {
   const service = text($, $('.tracking-type-container .bg').first());
   const courier = onwardCourier($, number);
   const postcode = linkPostcode($);
-  const arrival = arrivalCountry(events);
+  const destination = arrivalCountry(events) ?? (CANADIAN_POSTCODE.test(postcode) ? 'CA' : null);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest!.stage_source! } : {}),
@@ -179,7 +181,7 @@ export function parseMhi(html: string, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(/^(?:TRACKED|UNTRACKED)$/.test(service) ? { service_name: service === 'TRACKED' ? 'Tracked' : 'Untracked' } : {}),
-    ...(arrival ? { destination_country: arrival } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(courier.delivery_carrier ? courier : localPostNumber($)),
     ...(postcode ? { receiver_address: postcode } : {}),
     events,

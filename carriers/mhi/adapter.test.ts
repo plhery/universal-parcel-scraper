@@ -107,6 +107,15 @@ describe('MHI HTTP adapter', () => {
     expect(arrived('')).not.toHaveProperty('destination_country');
   });
 
+  it("reads Canada from a postcode of its shape in the courier's link", () => {
+    const posted = (postcode: string) => parseMhi(linked(`https://courier.example/track/${COURIER}?postcode=${postcode}`), PARCEL);
+    for (const postcode of ['A0A 0A0', 'A0A0A0']) {
+      expect(posted(postcode.replace(' ', '%20'))).toMatchObject({ destination_country: 'CA', receiver_address: postcode });
+    }
+    // A British or a Dutch one is of another shape.
+    for (const postcode of ['ZZ0A%200AA', '0000AA']) expect(posted(postcode)).not.toHaveProperty('destination_country');
+  });
+
   it('reads an item at the courier\'s shop as ready to collect', () => {
     const waiting = parseMhi(newest((row) => row.replace('Successfully delivered', 'Arrived at Parcel Shop')
       .replace('<div class="itemdetail">Delivery</div>', '<div class="itemdetail">Out for delivery</div>')), 'MHI999W000000000017');

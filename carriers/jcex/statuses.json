@@ -109,6 +109,7 @@
     {"code": "InTransit_Other", "wording": "SCHEDULE DEPARTURE TIME", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The ship's departure as planned, written again at each new plan: nothing has moved, and the sailing is \"SHIP START SAILING\"."},
     {"code": "InTransit_Other", "wording": "SCHEDULE ARRIVAL TIME", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The ship's arrival as planned, written again at each new plan: nothing has moved, and the arrival is \"Ocean arrived\"."},
     {"wording": "启运【GUANGDONG】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The departure from China, after the hand-over to the carrier, without a code: the province in brackets."},
-    {"wording": "Arrived at sorting warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "JCEX's second warehouse in China taking the parcel in, two days after the first sent it on."}
+    {"wording": "Arrived at sorting warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "JCEX's second warehouse in China taking the parcel in, two days after the first sent it on."},
+    {"code": "Delivered_Other", "wording": "Delivered, Left with Individual", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"}
   ]
 }

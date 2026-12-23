@@ -927,10 +927,22 @@ function usCentre(text: string, hints: PlaceHints): Located | null {
   return inside.place.precision === 'city' || stateOnly ? inside : null;
 }
 
+// A country with its postcode after it: "EXAMPLE TOWN, Bulgaria, 0000", "EXAMPLE TOWN, NJ, US, 00000-0000".
+const COUNTRY_THEN_POSTCODE = /^(.*[^\s,;])\s*[,;]\s*([^\d,;|()[\]]+?)\s*[,;]\s*((?=[^,;]*\d)[A-Z\d][A-Z\d -]{2,9})$/u;
+
+/** The text with its country last, where a postcode follows it: "EXAMPLE TOWN, 0000, Bulgaria". */
+function countryLast(text: string): string {
+  const [, before, country, postcode] = COUNTRY_THEN_POSTCODE.exec(text) ?? [];
+  // A code that is also a state's or a province's is the town's: "EXAMPLE TOWN, CA, 00000". So is Georgia.
+  if (!country || ambiguousAddressCodes.has(country) || nameKey(country) === 'georgia') return text;
+  const named = trackingPlace(country);
+  return named.country && !named.place ? `${before}, ${postcode}, ${country}` : text;
+}
+
 /** `split` reads a country the text names apart from its town; without it the whole text is the town's. */
 function locate(location: string | null | undefined, hints: PlaceHints, split = true): Located | null {
   // Chinese feeds part a place with a full-width comma ("，China"): read as a comma, not as a town's name (China, Maine).
-  const text = location?.replace(/，/gu, ',').trim();
+  const text = countryLast(location?.replace(/，/gu, ',').trim() ?? '');
   // A military post office's base can be anywhere in its region (`militaryPostOffice`).
   if (!text || militaryPostOffice(text)) return null;
   const facility = facilityPlace(text);

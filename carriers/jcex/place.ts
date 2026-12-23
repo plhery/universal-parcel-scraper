@@ -1,6 +1,8 @@
 // A US place as JCEX writes the delivering partner's scans: the town, state and postcode with the offset
 // of the place's clock after them, "TOWN;ST;00000;-05:00", the town or postcode at times left empty.
 export const OFFSET_PLACE = /^([^;]{0,80});([A-Z]{2});([^;]{0,12});([+-]\d{2}:\d{2})$/;
+// Hong Kong's airport as JCEX's flight rows misspell it.
+const MISSPELT_HONG_KONG = /^HONGKONGN$/;
 const POSTCODE = /^\d{4,6}(?:-\d{4})?$/;
 
 /**
@@ -9,6 +11,7 @@ const POSTCODE = /^\d{4,6}(?:-\d{4})?$/;
  * with its offset reads as its town, its state, its postcode and the US.
  */
 export function shownPlace(location: string): string {
+  if (MISSPELT_HONG_KONG.test(location)) return 'HONGKONG';
   const written = OFFSET_PLACE.exec(location);
   if (written) return [written[1]!.trim(), written[2], written[3]!.trim(), 'US'].filter(Boolean).join(', ');
   const parts: string[] = [];

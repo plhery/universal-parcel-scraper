@@ -305,6 +305,19 @@ describe('locatePlace', () => {
     expect(place('China, Maine', ['US'])).toMatchObject({ precision: 'city', country: 'US', name: 'China' });
   });
 
+  it('reads a country written before the postcode as the country of the text', () => {
+    // Not Paris in Texas, Mansfield in Ohio, Surrey in British Columbia, nor Moscow.
+    expect(place('Paris, France, 75001', ['US'])).toMatchObject({ precision: 'city', country: 'FR', name: 'Paris' });
+    expect(place('MANSFIELD, GB, ZZ00 0ZZ', ['US'])).toMatchObject({ precision: 'city', country: 'GB', name: 'Mansfield' });
+    expect(place('Weybridge, Surrey, GB, ZZ00 0ZZ')).toMatchObject({ precision: 'city', country: 'GB', name: 'Weybridge' });
+    expect(place('Moscow, Bulgaria, 0000')).toMatchObject({ precision: 'country', country: 'BG' });
+    expect(place('Example Terminal, Meppel, Netherlands, 0000AA')).toMatchObject({ precision: 'city', country: 'NL', name: 'Meppel' });
+    expect(place('DALLAS, TX, US, 75261-0000')).toMatchObject({ precision: 'city', country: 'US', name: 'Dallas' });
+    // A code that is a state's too is the town's state, and so is Georgia before a ZIP code.
+    expect(place('Ontario, CA, 91761')).toMatchObject({ precision: 'city', country: 'US', name: 'Ontario' });
+    expect(place('Norcross, Georgia, 30071', ['US'])).toMatchObject({ precision: 'city', country: 'US', name: 'Norcross' });
+  });
+
   it('places the cities Toronto absorbed, which Canada Post still addresses', () => {
     const scarborough = { country: 'CA', name: 'Scarborough', latitude: 43.77, longitude: -79.25 };
     expectPlace('SCARBOROUGH - ONTARIO - CANADA', scarborough);
@@ -691,6 +704,19 @@ describe('locatePlace', () => {
     expect(place('Thames Valley MC', ['GB'])).toMatchObject({ country: 'GB', name: 'Swindon' });
     // MRW's platform in Meres, Asturias, a village too small for the gazetteer, not Meres in Turkey.
     expect(locatePlace('00099 Meres (Plataforma)', { carriers: ['mrw'], countries: ['ES'] })).toMatchObject({ country: 'ES', name: 'Meres', latitude: 43.376 });
+    // DPD France's centre in Le Coudray-Montceaux, south of Paris, not in Le Coudray by Chartres, on any line's parcel.
+    for (const hints of [{}, { countries: ['FR'] }, { carriers: ['dpd-de'], countries: ['DE'] }]) {
+      expect(locatePlace('Centre de tri DPD de Le Coudray (175)', hints))
+        .toMatchObject({ country: 'FR', name: 'Le Coudray-Montceaux', latitude: 48.567, longitude: 2.474 });
+    }
+    // The warehouses in Logan Township, New Jersey, not Logan in Utah; another state's is not theirs.
+    for (const location of ['LOGAN TOWNSHIP, USA', 'LOGAN TOWNSHIP, NJ, US']) {
+      expect(locatePlace(location, { carriers: ['aliexpress'] }), location).toMatchObject({ country: 'US', name: 'Logan Township', latitude: 39.795 });
+    }
+    expect(locatePlace('LOGAN TOWNSHIP, PA, US', { carriers: ['aliexpress'] })).not.toMatchObject({ latitude: 39.795 });
+    // Bulgaria's Dimitrovgrad in Cyrillic, on its post's parcels; elsewhere it is Russia's.
+    expect(locatePlace('ДИМИТРОВГРАД', { carriers: ['bulgarian-posts'] })).toMatchObject({ country: 'BG', name: 'Dimitrovgrad' });
+    expect(locatePlace('ДИМИТРОВГРАД', { carriers: ['russian-post'] })).toMatchObject({ country: 'RU', name: 'Dimitrovgrad' });
     // InPost's sorting centres in villages, by Wrocław, Poznań and Siedlce, and Amazon's station in Bobes, Asturias.
     expect(locatePlace('MOKRONOS DOLNY (PL)', { carriers: ['inpost'], countries: ['PL'] })).toMatchObject({ country: 'PL', name: 'Mokronos Dolny', latitude: 51.071 });
     expect(locatePlace('SZYMANÓW (PL)', { carriers: ['inpost'], countries: ['PL'] })).toMatchObject({ country: 'PL', name: 'Szymanów', latitude: 50.999 });
@@ -848,7 +874,7 @@ describe('locatePlace', () => {
     expectPlace('Agence DPD de La Crau (283)', { country: 'FR', name: 'La Crau', latitude: 43.15, longitude: 6.07 });
     expectPlace('AGENCE PARIS', { country: 'FR', name: 'Paris', latitude: 48.85, longitude: 2.35 });
     expectPlace('Zürich-Mülligen', { country: 'CH', name: 'Zürich', latitude: 47.37, longitude: 8.55 });
-    expect(place('Centre de tri DPD de Le Coudray (175)', ['FR'])).toMatchObject({ country: 'FR', name: 'Le Coudray' });
+    expect(place('Agence DPD de Le Coudray (000)', ['FR'])).toMatchObject({ country: 'FR', name: 'Le Coudray' });
     expect(place('TrondheimSorter', ['NO'])).toMatchObject({ country: 'NO', name: 'Trondheim' });
   });
 

@@ -32,7 +32,8 @@ through its tracking page.
   own export scan; the second is on the Continent's clock and is left out.
 - The courier the tracking link's address names becomes the delivery carrier, with the number
   beside the link. The link is not kept; the recipient's postcode it carries is read as their
-  address.
+  address. One in Canada's shape ("A1A 1A1") names Canada as the destination country, so that a
+  town scanned there without its country, "Richmond", is Canada's.
 - An untracked item can show the number the destination's post gives it, kept as the delivery
   tracking number when it passes its check. The suffix of that number names the post's country,
   kept as the destination country, so the hand-off asks that post even when the reader is there.
