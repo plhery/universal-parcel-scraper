@@ -50,10 +50,11 @@ nothing, it borrows a country, a guess: that of the nearest earlier scan after
 the departure whose depot names one, an airline's included ("China"), else of
 the nearest later one. NZ Post names no destination. The borrowed country can
 be a transit hub's, but Hong Kong, Singapore and China all keep `+08:00`, and
-the guess beats Auckland's clock, 4 to 17 hours off abroad. When the country
-has several clocks, or none is named, the scan keeps NZ Post's Auckland
-reading, the last guess: hours off, but the reply keeps its instant, and the
-history keeps NZ Post's order. Airline scans ("In transit with airline") are
+the guess beats Auckland's clock, 4 to 17 hours off abroad. In a country of
+several clocks the town the depot names gives the clock, else the zone most of
+the country lives on. When no country is named, the scan keeps NZ Post's
+Auckland reading, the last guess: hours off, but the reply keeps its instant,
+and the history keeps NZ Post's order. Airline scans ("In transit with airline") are
 taken as sent: their clocks were not checked.
 
 On an item from abroad (an S10 number another post issued), NZ Post relays the
@@ -62,8 +63,8 @@ origin post's scans on the same Auckland reading: China Post's acceptance at
 departure gets its wall clock back, unless the item is already in New Zealand
 (a depot there, its arrival or its border clearance). It is read on the clock
 of the country its depot names, else of the nearest scan before the departure
-that names one, else of the post that issued the number. A country with several
-clocks keeps the Auckland reading. The app identity policy in
+that names one, else of the post that issued the number, chosen the same way in
+a country of several clocks. The app identity policy in
 [identity.ts](identity.ts) (`relabelledFrom: 'Pacific/Auckland'`) lets a scan
 on its own clock take over the row stored under Auckland's reading, by wall
 clock, provider code and location, and a scan placed in another country than an

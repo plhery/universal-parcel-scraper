@@ -136,12 +136,14 @@ describe('NZ Post exact-reference projection', () => {
     const china = parse(events.map(scan => scan.edifact_code === '5015' ? { ...scan, depot_name: 'EXAMPLE CITY' }
       : scan.edifact_code === '5283' ? { ...scan, depot_name: 'China' } : scan));
     expect(china.events?.[0]?.time).toBe('2026-08-14T12:47:00+08:00');
-    // A country with several clocks, or none named after the departure, keeps NZ Post's Auckland reading.
-    for (const depot of ['United States', undefined]) {
+    // A country with several clocks gives the one most of it lives on. With none named after the departure, the scans keep
+    // NZ Post's Auckland reading.
+    for (const [depot, arrival, processed] of [['United States', '2026-08-14T12:47:00-04:00', '2026-08-09T09:05:00-04:00'],
+      [undefined, '2026-08-14T00:47:00Z', '2026-08-08T21:05:00Z']] as const) {
       const unplaced = parse(events.map(scan => scan.edifact_code === '5015' ? { ...scan, depot_name: 'EXAMPLE CITY' }
         : scan.edifact_code.startsWith('5') && scan.edifact_code !== '5007' && scan.edifact_code !== '5019' ? { ...scan, depot_name: depot } : scan));
-      expect(unplaced.events?.slice(0, 2).map(event => event.time)).toEqual(['2026-08-14T00:47:00Z', '2026-08-08T21:05:00Z']);
-      expect(unplaced).toMatchObject({ last_update: '2026-08-14T00:47:00Z' });
+      expect(unplaced.events?.slice(0, 2).map(event => event.time)).toEqual([arrival, processed]);
+      expect(unplaced).toMatchObject({ last_update: arrival });
     }
     // An item arriving from abroad is scanned in New Zealand after its departure.
     const inbound = 'ZZ123456785CH';
@@ -196,10 +198,14 @@ describe('NZ Post exact-reference projection', () => {
     expect(parse('ZZ123456785CN').events?.map(event => [event.time, event.stage])).toEqual([
       ['2026-10-13T23:50:32Z', 'delivered'], ['2026-10-12T05:38:00Z', 'in_transit'], ['2026-10-12T00:07:13Z', 'in_transit'],
       ['2026-10-09T09:57:00+08:00', 'in_transit'], ['2026-10-09T09:34:00+08:00', 'in_transit'], ['2026-10-01T14:51:00+08:00', 'accepted']]);
-    // A depot naming its country outranks the issuer, and a country of several clocks keeps the Auckland reading.
+    // A depot naming its country outranks the issuer.
     const named = parse('ZZ123456785CN', events.map(event => event.edifact_code === '5002' ? { ...event, depot_name: 'Japan' } : event));
     expect(named.events?.slice(3).map(event => event.time)).toEqual(['2026-10-09T09:57:00+09:00', '2026-10-09T09:34:00+09:00', '2026-10-01T14:51:00+09:00']);
-    expect(parse('ZZ123456785US').events?.slice(3).map(event => event.time)).toEqual(['2026-10-08T20:57:00Z', '2026-10-08T20:34:00Z', '2026-10-01T01:51:00Z']);
+    // In a country of several clocks the depot's town gives the clock, else the zone most of the country lives on.
+    const american = parse('ZZ123456785US', events.map(event => event.edifact_code === '5007' ? { ...event, depot_name: 'LOS ANGELES' } : event));
+    expect(american.events?.slice(3).map(event => event.time)).toEqual(['2026-10-09T09:57:00-07:00', '2026-10-09T09:34:00-04:00', '2026-10-01T14:51:00-04:00']);
+    expect(parse('ZZ123456785BR', events.map(event => event.depot_name === 'EXAMPLE CITY' ? { ...event, depot_name: 'SAO PAULO' } : event))
+      .events?.slice(3).map(event => event.time)).toEqual(['2026-10-09T09:57:00-03:00', '2026-10-09T09:34:00-03:00', '2026-10-01T14:51:00-03:00']);
     // Without a departure, the origin's leg ends where New Zealand's scans begin.
     expect(parse('ZZ123456785CN', events.filter(event => event.edifact_code !== '5007')).events?.[2]?.time).toBe('2026-10-12T00:07:13Z');
   });

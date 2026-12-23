@@ -7,7 +7,9 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
+import { mainZone } from '../../places/zones.js';
 import { isNzPostPlaceholderLocation, withoutContactLink } from './identity.js';
 import { classifyNzPostStatus, RETURNED_TO_ORIGIN } from './status.js';
 
@@ -52,7 +54,7 @@ const ARRIVED = new Set(['5015', '5057', '5016', '5019', '5208']);
 const EXCHANGES = new Map([['MILANO CSI', 'IT']]);
 
 /** A scan abroad: its index in the source and the country its depot names, if any but New Zealand. */
-interface Abroad { index: number; country: string | null; wall: string | null }
+interface Abroad { index: number; country: string | null; depot: string; wall: string | null }
 
 /**
  * NZ Post reads the wall clock of a scan abroad as New Zealand's: a Guangzhou
@@ -76,13 +78,19 @@ function abroadWall(clocked: ReturnType<typeof clock>): string | null {
  * destination post's or the flight's to it; a transit hub's country can be
  * wrong, but Hong Kong, Singapore and China keep one clock. Before an item
  * from abroad leaves its origin, the fallback is the post that issued its
- * number. Null when that country has several clocks or none is named: the
- * scan keeps NZ Post's Auckland reading, the last guess.
+ * number. In a country of several clocks it is that of the town the depot
+ * names there, else the one most of the country lives on. Null when no country
+ * is named: the scan keeps NZ Post's Auckland reading, the last guess.
  */
 function abroadZone(scans: readonly Abroad[], position: number, fallback: string | null = null): string | null {
   const country = scans[position]!.country ?? scans.slice(0, position).reverse().find(other => other.country)?.country
     ?? scans.slice(position + 1).find(other => other.country)?.country ?? fallback;
-  return country ? countryTimeZone(country) : null;
+  if (!country) return null;
+  const only = countryTimeZone(country);
+  if (only) return only;
+  const { depot } = scans[position]!;
+  const place = depot ? locatePlace(depot, { countries: [country] }) : null;
+  return (place?.country === country ? placeTimeZone(place) : null) ?? mainZone(country);
 }
 
 /** Who signed, by name: neither a dash nor a link to the signature's picture. */
@@ -150,11 +158,11 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
     }
     const clocked = clock(raw.date_time);
     if (departed && country !== 'NZ') {
-      afterDeparture.push({ index, country, wall: AIRLINE.test(code) ? null : abroadWall(clocked) });
+      afterDeparture.push({ index, country, depot: location, wall: AIRLINE.test(code) ? null : abroadWall(clocked) });
     }
     if (outbound && code === INTERNATIONAL_DEPARTURE) departed = true;
     if (leaving && (country === 'NZ' || ARRIVED.has(code))) leaving = false;
-    if (leaving) beforeDeparture.push({ index, country, wall: AIRLINE.test(code) ? null : abroadWall(clocked) });
+    if (leaving) beforeDeparture.push({ index, country, depot: location, wall: AIRLINE.test(code) ? null : abroadWall(clocked) });
     if (code === INTERNATIONAL_DEPARTURE) leaving = false;
     return { ...clocked, description, provider_code: code,
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}), ...(pending ? { stage_source: 'none' as const } : {}) };
