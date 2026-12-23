@@ -35,8 +35,10 @@ post. Tracked through the lookup its tracker page makes.
   export and departure) are UTC: archived pages captured shortly after such scans already show
   them, which only UTC allows. Flight and partner scans carry their local wall clock under that label: partner
   deliveries fall in local working hours and flights only take plausible times on local clocks.
-  They are kept as `local_time`, and the reply's order stands. Hermes's in Germany and beyond are in UTC as labelled, to
-  the second of Hermes's own tracker. A scan with another offset keeps it.
+  They are kept as `local_time`, and the reply's order stands. Hermes's in Germany and beyond and DAI Post's, its
+  customs scans included, are in UTC as labelled, to the second of their own trackers. A scan with another offset keeps it.
+- The catalog clock is UTC, the clock of APC's own scans. Universal trackers copy APC's digits without a
+  zone, so its home clock, New York's, would date those scans hours late.
 - Codes are APC's own and mean the same for every partner. The map reads the code; the wording
   is APC's. A scan that comes without its code is read by that wording, when the catalog files it
   under one stage whatever the code.
@@ -52,7 +54,7 @@ post. Tracked through the lookup its tracker page makes.
 
 ## Limitations
 
-- No delivery time: partner deliveries have no instant.
+- No delivery time, except from Hermes and DAI Post: the other partners' deliveries have no instant.
 - No weight or sender. Who took the parcel is only in the partner's words.
 
 ## Numbers
@@ -64,8 +66,9 @@ and TrackingMore's APC page add sixteen-digit numbers, `PF` and thirteen digits,
 `apc-postal-logistics-1` claims the `P` layout and `apc-postal-logistics-2` the `A` layout,
 whose ten-digit form also fits Royal Mail's broad hexadecimal shape. Sixteen and ten digits are
 shared by many carriers, and the `PF` layout has only aggregator samples, so no rule claims them.
-The adapter sends the `P`, `A` and sixteen-digit layouts and refuses anything else without a
-request. The samples, the ones the lookup answers and their sources are in
+None claims thirteen digits either, which the lookup answers too: EAN-13 barcodes have as many.
+The adapter sends the `P`, `A`, thirteen-digit and sixteen-digit layouts and refuses anything else
+without a request. The samples, the ones the lookup answers and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links

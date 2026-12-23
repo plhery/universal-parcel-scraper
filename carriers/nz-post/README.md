@@ -24,13 +24,16 @@ carry their own EDIFACT codes; the border agency's hold is customs and its
 release resumes transit. Pending border clearance comes hours before an item
 from abroad reaches the office of exchange, so it is a notice that keeps the
 transit stage and does not take that office as its place; the item's
-presentation to the border agency after its arrival is customs. The depot placeholder for a scan with no place is
+presentation to the border agency after its arrival is customs. So are the codes
+the tracking page's script labels as held for clearance, an import entry required or import
+duty. The depot placeholder for a scan with no place is
 dropped. A delivery, a missed one, a parcel ready to collect and the authority to
 leave keep their longer description in brackets after the short status,
 "Delivered (Signed for by …)", and the [identity policy](identity.ts) lets such a
 scan take over the row stored under the short status. `signed_by` is the name NZ Post
-gives beside a delivery, or the one its description names. Signature pictures and
-courier run names are left out.
+gives beside a delivery, or the one its description names. Nobody signed when that name
+ends in `ATL`, the authority to leave, or `PHOTO`, a photo of the delivery. Signature
+pictures and courier run names are left out.
 The receiver's authority to leave the parcel (`203`) is a notice that keeps the
 stage of the scan before it, and so is a flight the airline reports after the
 delivery. Pickup requests remain pre-advice until a collection scan occurs. Empty history

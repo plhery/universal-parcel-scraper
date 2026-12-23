@@ -51,6 +51,9 @@ export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
   ['F999', 'returned'], // Back with the seller.
 ]);
 
+// The delivery hub taking a parcel back in after a round that did not reach it, under the code of its arrival there (F599).
+const REATTEMPT = /^sorry, we will re-attempt the delivery\b/i;
+
 /** The codes of a parcel on its way back to the seller, and of one back there. */
 export const SPX_RETURN_CODES: ReadonlySet<string> = new Set(['F668', 'F671', 'F672', 'F673', 'F674', 'F677', 'F680', 'F699', 'F999']);
 
@@ -103,16 +106,17 @@ export interface SpxStatusMap extends CarrierStatusMap {
   readonly classify: (code: string, wording: string) => ClassifiedWording | null;
 }
 
-/** A status map that reads codes, with the codes it leaves without a stage on purpose. */
+/** A status map that reads codes, and the wording of a round the delivery hub ends, with the codes it leaves without a stage on purpose. */
 export function spxStatusMap(codes: ReadonlyMap<string, Stage>, gaps: readonly (IntentionalStatusGap & { code: string })[] = []): SpxStatusMap {
   const unstaged = new Set(gaps.map((gap) => gap.code));
   const mapped = (code: string) => codes.get(code);
+  const staged = (code: string, wording: string) => (code === 'F599' && REATTEMPT.test(wording) ? 'failed_attempt' : mapped(code));
   return {
-    stage: (code) => (code ? mapped(code) : undefined),
+    stage: (code, wording) => (code ? staged(code, wording) : undefined),
     gaps,
     mapped,
     classify: (code, wording) => {
-      const stage = mapped(code);
+      const stage = staged(code, wording);
       if (stage) return { stage, source: 'carrier_map' };
       if (unstaged.has(code)) return null;
       const worded = classifyWording(wording, 'in_transit');

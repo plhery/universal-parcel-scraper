@@ -348,7 +348,7 @@
           "sending"
         ]
       },
-      "note": "A customer review gives this number. Shiprocket's own tracker shows the parcel as delivered."
+      "note": "A customer review gives this number. Shiprocket's own tracker gives the status \"RTO Delivered\": Amazon's courier gave the delivery up and the merchant has the parcel back."
     }
   ]
 }

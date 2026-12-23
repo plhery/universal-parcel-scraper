@@ -72,7 +72,7 @@ it("reads APC's own facility scans on their UTC label and a partner's scan it re
     { date: '2026-02-02T03:20:00Z', status: 'Departed APC facility, on the way.', carrier: 0, location: 'Bell, CA, US' },
     { date: '2026-02-01T18:05:00Z', status: 'Arrived at APC.', carrier: 0, location: 'Bell, CA, US' },
   ] }, apc, identity(apc));
-  // APC stamps its facility scans in UTC and a partner's +00:00 over its wall clock; read on APC's New York clock, each
+  // APC stamps its facility scans in UTC and a partner's +00:00 over its wall clock; read on New York's clock, APC's home, each
   // came five hours late.
   expect(result).toMatchObject({ discovered_carrier: 'apc-postal-logistics' });
   expect(result.events).toMatchObject([

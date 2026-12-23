@@ -41,6 +41,9 @@ the five Southeast Asian order lookups share.
 - Tracking codes give the stages. Assigning a driver is still in transit. A return's scans
   are the return leg, an exception until the seller has the parcel, unless a delivery round
   follows them.
+- The hub's arrival code (F599) is a failed attempt when its line says SPX will re-attempt the
+  delivery. The hub can book such a scan after the parcel's delivery: the delivery stands until
+  a return or another problem follows it.
 
 ## Limitations
 

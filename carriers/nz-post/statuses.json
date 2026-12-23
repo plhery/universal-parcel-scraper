@@ -428,6 +428,165 @@
       "language": "en",
       "stage": "exception",
       "confirmedBy": "live"
+    },
+    {
+      "code": "6070",
+      "wording": "Transferred to next flight",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "An item for abroad changing flights at a transit airport."
+    },
+    {
+      "code": "587",
+      "wording": "Presented for Border Agency assessment",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "5187",
+      "wording": "Presented for Border Agency assessment",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "6008",
+      "wording": "Held for Border Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "585",
+      "wording": "Held for Border Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "6059",
+      "wording": "Held for Border Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "589",
+      "wording": "Held for Border Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "6027",
+      "wording": "Held for Border Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "81",
+      "wording": "Held for Border Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "6060",
+      "wording": "NZ Customs Import Entry required",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "596",
+      "wording": "NZ Customs Import Entry required",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "597",
+      "wording": "MPI import entry required",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "6061",
+      "wording": "MPI import entry required",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "5192",
+      "wording": "Import duty and tax assessment",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "5370",
+      "wording": "Import duty & tax payable",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "580",
+      "wording": "Your item is being held for collection",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "portal",
+      "firstSeen": "2026-12-23",
+      "note": "The label the tracking page's script gives this code.",
+      "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
     }
   ]
 }

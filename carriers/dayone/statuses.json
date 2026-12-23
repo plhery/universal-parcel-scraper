@@ -61,6 +61,10 @@
     {"wording": "Courier is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO's courier on the round."},
     {"wording": "Delivered by Hand to Recipient, PIN: No, Door NO: -. If you have any questions, please contact GOFO IT（www.gofo.com/it）", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO Italy's delivery by hand, with its note that no PIN or door number was used and its contact line."},
     {"wording": "Delivered by Hand to Recipient.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The same row as results show it, without GOFO's note and contact line."},
-    {"wording": "Preparing for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO's depot preparing the parcel before the courier's round."}
+    {"wording": "Preparing for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "GOFO's depot preparing the parcel before the courier's round."},
+    {"wording": "The goods have been packaged", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The merchant's order packed, before the first facility has the parcel."},
+    {"wording": "Sender goods issue", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivering carrier's data record of the sender's goods issue, relayed while the parcel is still in China: no step back."},
+    {"wording": "Pick up by local carrier at destination port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line's partner writes it days before the export, the parcel still in China."},
+    {"wording": "Delivery of goods to service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The hand-over to the line's next partner, before the airport of departure: no delivery."}
   ]
 }

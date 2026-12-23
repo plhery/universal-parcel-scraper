@@ -35,7 +35,8 @@
     "delivered_at",
     "offset_timestamps",
     "eta",
-    "service_name"
+    "service_name",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://shiprocket.co/tracking/{trackingNumber}",
@@ -48,6 +49,7 @@
       "location",
       "eta",
       "service_name",
+      "delivery_partner",
       "sender_name",
       "order_reference",
       "recipient_address"
@@ -58,6 +60,7 @@
       "location",
       "eta",
       "service_name",
+      "delivery_partner",
       "delivered_at",
       "offset_timestamps",
       "recipient_address"

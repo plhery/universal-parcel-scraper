@@ -14,13 +14,17 @@ export const CARRIER = 'apc-postal-logistics';
 // A long history is a few kilobytes.
 export const APC_MAX_BYTES = 256 * 1024;
 // The layouts of APC's own numbers: five digits, P and sixteen digits; five
-// digits, A and nine or ten digits; or sixteen digits.
-const NUMBER = /^(?:\d{5}P\d{16}|\d{5}A\d{9,10}|\d{16})$/;
+// digits, A and nine or ten digits; or thirteen or sixteen digits.
+const NUMBER = /^(?:\d{5}P\d{16}|\d{5}A\d{9,10}|\d{13}|\d{16})$/;
 const ISO_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const UTC_LABEL = /(?:Z|[+-]00:00)$/;
 const CODE = /^[0-9A-Z]{1,8}$/;
-// The flight's scans, customs' and the hand-over, before the delivery partner's first.
-const BEFORE_PARTNER = /^(?:9\d\d|0[23]|340)$/;
+// The partners whose scans are in UTC as labelled, each with the scans before its first: the flight's and the
+// hand-over, and customs' where the partner does not clear the parcel itself, as DAI Post does.
+const UTC_PARTNERS: ReadonlyMap<string, RegExp> = new Map([
+  ['hermes-de', /^(?:9\d\d|0[23]|340)$/],
+  ['dai-post', /^(?:9\d\d|340)$/],
+]);
 // A facility, town, country or address as the tracker names it.
 const PLACE = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’()&/#-]{0,79}$/u;
 // Scans where the partner's own words say who took the parcel, or why nobody did.
@@ -32,7 +36,7 @@ const MAX_EVENTS = 100;
 /** An APC number as its tracker looks it up, upper case and without separators. */
 export function normalizeApcNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'APC numbers are five digits, P or A and more digits, or sixteen digits');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'APC numbers are five digits, P or A and more digits, or thirteen or sixteen digits');
   return number;
 }
 
@@ -47,15 +51,16 @@ function identifier(parcel: Record<string, unknown>, key: string): string {
 /**
  * The clock of a scan. APC stamps its own facility scans in UTC; it labels
  * the scans of airlines and delivery partners `+00:00` too, over their local
- * wall clock, so only that wall clock is kept. Hermes's in Germany are in UTC
- * as labelled: Hermes's own tracker gives the same second. A scan with another
- * offset keeps it.
+ * wall clock, so only that wall clock is kept. Hermes's in Germany and DAI
+ * Post's are in UTC as labelled: their own trackers give the same second. A
+ * scan with another offset keeps it.
  */
 function scanClock(value: unknown, code: string, carrier: string | undefined): { time: string } | { local_time: string } {
   const text = clean(value, 40);
   const parsed = ISO_CLOCK.test(text) ? explicitOffsetTime(text) : null;
   if (!parsed) throw new SchemaError(PROVIDER, 'APC returned an invalid scan time');
-  if (apcOwnScan(code) || !UTC_LABEL.test(text) || (carrier === 'hermes-de' && !BEFORE_PARTNER.test(code))) return { time: parsed.iso };
+  const beforePartner = UTC_PARTNERS.get(carrier ?? '');
+  if (apcOwnScan(code) || !UTC_LABEL.test(text) || (beforePartner && !beforePartner.test(code))) return { time: parsed.iso };
   return { local_time: mislabeledWallTime(text)!.replace(/\.\d+$/, '') };
 }
 

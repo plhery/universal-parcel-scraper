@@ -15,7 +15,7 @@
     "color": "#2e2d77"
   },
   "selectable": true,
-  "timezone": "America/New_York",
+  "timezone": "UTC",
   "tracking": {
     "mode": "automatic",
     "adapter": "apc-postal-logistics",

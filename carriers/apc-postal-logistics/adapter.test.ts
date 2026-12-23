@@ -168,6 +168,18 @@ describe('APC Postal Logistics HTTP adapter', () => {
     ]);
   });
 
+  it('reads DAI Post’s scans at the UTC instants they are labelled with, its customs’ included, the flight’s on their wall clocks', () => {
+    const dai = parseApcPostalLogistics(changed('delivered', (reply) => {
+      reply.finalMileCarrier = 'DAI';
+      reply.externalTrackingUrl = 'https://daipost.com/track?tracknbr=00000000000000000000';
+    }), DELIVERED);
+    expect(dai).toMatchObject({ delivery_carrier: 'dai-post', delivered_at: '2026-03-12T13:30:43Z', last_update: '2026-03-12T13:30:43Z' });
+    expect(dai.events!.filter((event) => !event.time).map((event) => event.provider_code)).toEqual(['914', '915', '340']);
+    expect(dai.events!.filter((event) => event.provider_code?.startsWith('0')).map((event) => event.time)).toEqual([
+      '2026-03-12T07:48:02Z', '2026-03-11T22:47:00Z', '2026-03-11T06:12:00Z', '2026-03-10T10:46:00Z', '2026-03-10T10:45:00Z',
+    ]);
+  });
+
   it('keeps a partner number that is APC’s own, or not a number, out of the result', () => {
     expect(parseApcPostalLogistics(changed('delivered', (reply) => { reply.carrierTrackingNumber = DELIVERED; reply.packageNumber = DELIVERED; }), DELIVERED))
       .not.toHaveProperty('delivery_tracking_number');
@@ -250,13 +262,15 @@ describe('APC Postal Logistics HTTP adapter', () => {
   it('rejects numbers APC does not issue, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     for (const number of ['00000P000000000000000', '00000P00000000000000001', '00000X0000000000000001', '00000A00000000', '00000A00000000001',
-      '000000000000000', '00000000000000001', 'PF0000000000000', '0000000000', '', `00000P${'0'.repeat(70)}`]) {
+      '000000000000', '00000000000000', '000000000000000', '00000000000000001', 'PF0000000000000', '0000000000', '', `00000P${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeApcNumber('00000p 0000-0000 0000 0001')).toBe(DELIVERED);
     expect(normalizeApcNumber('0000 0000 0000 0003')).toBe('0000000000000003');
     expect(normalizeApcNumber('00000a000000002')).toBe('00000A000000002');
+    // Thirteen digits, which the lookup answers and no rule claims.
+    expect(normalizeApcNumber('0000 0000 0000 4')).toBe('0000000000004');
   });
 
   it('ends a hanging read inside the budget', async () => {

@@ -42,6 +42,12 @@ describe('NZ Post exact-reference projection', () => {
     for (const name of ['-', 'https://example.invalid/signature.png', 7]) {
       expect(last({ description: 'Delivered', signed_by: { name } })).not.toHaveProperty('signed_by');
     }
+    // Nobody signed: the authority to leave, or a photo, stands in the signer's place.
+    for (const name of ['ACP000 ATL', '# PHOTO']) {
+      expect(last({ description: 'Delivered', signed_by: { name } }), name).not.toHaveProperty('signed_by');
+      expect(last({ description: `Signed for by: ${name}` }), name).not.toHaveProperty('signed_by');
+    }
+    expect(last({ description: 'Delivered', signed_by: { name: 'A MATLOCK' } }).signed_by).toBe('A MATLOCK');
     expect(last({ description: 'Delivered' }).last_status_text).toBe('Delivered');
     const missed = last({ status: 'Delivery attempted - refer to card', edifact_code: '52', description: 'No one was home at Example Town' });
     expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery attempted - refer to card (No one was home at Example Town)' });
@@ -275,9 +281,15 @@ describe('NZ Post courier labels and international mail', () => {
     expect(classifyNzPostStatus('5188')).toEqual({ status: 'in_transit', stage: 'customs' });
     // Presented for border assessment, after that assessment and a second presentation for clearance.
     expect(classifyNzPostStatus('5186')).toEqual({ status: 'in_transit', stage: 'customs' });
+    // The codes the tracking page's script labels: assessment, clearance, an import entry, import duty; then an item held for collection.
+    for (const code of ['587', '5187', '6008', '585', '6059', '589', '6027', '81', '6060', '596', '597', '6061', '5192', '5370']) {
+      expect(classifyNzPostStatus(code), code).toEqual({ status: 'in_transit', stage: 'customs' });
+    }
+    expect(classifyNzPostStatus('580')).toEqual({ status: 'in_transit', stage: 'ready_for_pickup' });
     expect(classifyNzPostStatus('6908')).toEqual({ status: 'pending', stage: 'registered' });
-    // An item for abroad: picked up, at the outbound depot, its flight planned, then sent back to its sender.
-    expect(['6022', '6057', '6058', '6043'].map(code => classifyNzPostStatus(code)?.stage)).toEqual(['accepted', 'in_transit', 'in_transit', 'exception']);
+    // An item for abroad: picked up, at the outbound depot, its flight planned, moved to the next flight, then sent back to its sender.
+    expect(['6022', '6057', '6058', '6070', '6043'].map(code => classifyNzPostStatus(code)?.stage))
+      .toEqual(['accepted', 'in_transit', 'in_transit', 'in_transit', 'exception']);
     // A carded parcel handed over to an outlet is not yet ready for collection.
     expect(classifyNzPostStatus('144')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });

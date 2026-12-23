@@ -93,10 +93,13 @@ function abroadZone(scans: readonly Abroad[], position: number, fallback: string
   return (place?.country === country ? placeTimeZone(place) : null) ?? mainZone(country);
 }
 
+/** What NZ Post writes for the signer when nobody signed, and its page reads so: the authority to leave, "ACP000 ATL", or a photo, "# PHOTO". */
+const UNSIGNED = /(?:^| )(?:ATL|PHOTO)$/;
+
 /** Who signed, by name: neither a dash nor a link to the signature's picture. */
 function person(value: unknown): string {
   const name = clean(value, 121);
-  return name.length <= 120 && /\p{L}/u.test(name) && !/^(?:https?:|data:|\/|n\/a$)/i.test(name) ? name : '';
+  return name.length <= 120 && /\p{L}/u.test(name) && !/^(?:https?:|data:|\/|n\/a$)/i.test(name) && !UNSIGNED.test(name) ? name : '';
 }
 
 /** The scans whose longer description says who took the parcel, where it was left or waits, or why it was not delivered. */

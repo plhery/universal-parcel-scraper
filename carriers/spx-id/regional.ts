@@ -117,6 +117,18 @@ function projectRow(network: SpxNetwork, row: Record<string, unknown>): CarrierE
   };
 }
 
+/** What takes back a delivery scanned before it: a return, or another problem with the parcel. */
+const UNDOES: ReadonlySet<string | undefined> = new Set<Stage>(['exception', 'returned']);
+
+/**
+ * The scan that sets the parcel's stage, of scans newest first: the newest that has one. A delivery stands over the
+ * scans booked after it, such as the delivery hub closing the round, unless one of them undoes it.
+ */
+function headline(events: readonly CarrierEvent[]): CarrierEvent | undefined {
+  const last = events.find((event) => event.stage === 'delivered' || UNDOES.has(event.stage));
+  return last?.stage === 'delivered' ? last : events.find((event) => event.stage);
+}
+
 /** The numbers a reply names: its tracking object's, and a standalone order's own. */
 function identities(provider: string, data: Record<string, unknown>, tracking: Record<string, unknown>) {
   const order = data.order_info;
@@ -188,7 +200,7 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
   markSpxReturn(events);
 
   const newest = events[0]!;
-  const staged = events.find((event) => event.stage);
+  const staged = headline(events);
   const stage = staged?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? staged!.time : undefined;
   const signer = stage === 'delivered' ? spxSigner(staged!.description!) : '';
@@ -196,7 +208,7 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
-    last_status_text: newest.description!,
+    last_status_text: (delivered && newest.stage ? staged! : newest).description!,
     last_update: newest.time!,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),

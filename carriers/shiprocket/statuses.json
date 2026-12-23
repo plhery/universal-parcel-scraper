@@ -39,6 +39,7 @@
     {"wording": "AWB Handed over to Flight", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The export hub hands the parcel to the airline; not the first acceptance."},
     {"wording": "In Flight", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "CUSTOM CLEARED OVERSEAS", "stage": "customs", "language": "en", "confirmedBy": "portal"},
+    {"wording": "ON HOLD CUSTOM OVERSEAS", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The destination's customs hold the parcel."},
     {"wording": "Acceptance at Destination", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The destination's carrier receives the parcel from ShiprocketX."},
     {"wording": "Received by carrier", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The destination's carrier receives the parcel from ShiprocketX."},
     {"wording": "Send item to domestic location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination post's IPS event 35: the item sent on within the destination country."},
@@ -110,6 +111,10 @@
     {"wording": "RTO_NDR", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "On the way back to the merchant."},
     {"wording": "RTO_LOCK", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "On the way back to the merchant."},
     {"wording": "REACHED_BACK_AT_SELLER_CITY", "language": "en", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "On the way back to the merchant."},
-    {"wording": "RTO Acknowledged", "language": "en", "stage": "returned", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The merchant confirms that it has the parcel back."}
+    {"wording": "RTO Acknowledged", "language": "en", "stage": "returned", "confirmedBy": "official-doc", "firstSeen": "2026-12-23", "note": "The merchant confirms that it has the parcel back."},
+    {"wording": "ReadyForReceive", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Amazon's courier: the label is made, the parcel not with it yet."},
+    {"wording": "PickupDone", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Amazon's courier."},
+    {"wording": "OutForDelivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Amazon's courier."},
+    {"wording": "Undeliverable", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Amazon's courier gives the delivery up; the rows after it are the way back to the merchant."}
   ]
 }

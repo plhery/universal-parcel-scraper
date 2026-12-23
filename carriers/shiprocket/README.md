@@ -13,7 +13,7 @@ Tracked through the tracking page Shiprocket serves for an AWB.
    service, its rows newest first, each with an activity, often a place, and a day with a
    24-hour clock, and the courier's delivery estimate. Pages that render the rows in their
    markup instead give the courier or service, the AWB, the order's day and the rows with a day
-   and month and a twelve-hour clock; while the parcel is not delivered, one
+   and month and a twelve-hour clock; while a delivery is still to come, one
    `GET https://apiv2.shiprocket.co/pocx/tracking-order-edd/{order id}` follows for their
    delivery estimate, by the order id the page holds in a hidden field. An estimate that fails
    or says nothing leaves the history without one.
@@ -56,11 +56,17 @@ Tracked through the tracking page Shiprocket serves for an AWB.
   ShiprocketX parcel to Shiprocket's export hub, not to the buyer. The export hub's rows,
   such as "Received At DC" and "AWB Handed over to Flight", are transit, not the first
   acceptance. Wording that starts with RTO, return to origin, is the way back to the merchant.
+  So are the rows after Amazon's "Undeliverable": its courier writes no RTO, and its last
+  "Delivered" is then the merchant's. Its "ReturnInitiated" is only a return label being made
+  ([Amazon Shipping](../amazon-shipping/README.md)) and gets no stage. A parcel on its way back
+  keeps no delivery estimate, though the page still gives the old one.
   The map in `statuses.json` stages the rows seen and the shipment statuses of [Shiprocket's
   own list](https://www.shiprocket.in/knowledgebase/order-shipment-manifest-statuses/) and of its
   API's ([copy](https://github.com/amrahulsaini/casebuddy/blob/HEAD/lib/shiprocket-status.ts)),
   which settle that a pickup scheduled or in error is still to come and that "RTO Acknowledged"
   is the merchant with its parcel back. Other rows fall to the shared wording rules.
+- A row that names UniUni, a partner of ShiprocketX abroad, gives it as the delivery carrier. The
+  page does not give its number.
 - The service the page names beside the AWB, such as "SRX Economy", is the service name.
 - An older shipment's page is an archived view: its last status, the day of that status, its
   service and its AWB, without rows, which only the buyer sees after a code sent to their

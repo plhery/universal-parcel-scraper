@@ -133,6 +133,7 @@ function wallClock(row: Row, after: number | null, readAt: number): DateTime {
   throw new SchemaError(PROVIDER, 'Shiprocket returned an invalid scan date');
 }
 
+const UNIUNI = /\buniuni\b/i;
 const wording = (description: string) => description.toLowerCase().split(/\s+/).join(' ');
 
 /**
@@ -164,6 +165,9 @@ interface Recipient {
   readonly name?: string;
   readonly address?: string;
 }
+
+/** Whether no delivery is left to expect: the buyer has the parcel, or it goes back to the merchant. */
+export const shiprocketSettled = (result: CarrierResult): boolean => result.current_stage === 'delivered' || result.events?.[0]?.provider_leg === 'return';
 
 /**
  * The history and status of a shipment's rows, newest first, for the service
@@ -205,6 +209,8 @@ function historyOf(scans: readonly Scan[], service: string, readAt: number, reci
     expected_delivery: null,
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(service ? { service_name: service } : {}),
+    // ShiprocketX names its partner abroad in the partner's own rows, without its number.
+    ...(events.some((event) => UNIUNI.test(event.description ?? '')) ? { delivery_carrier: 'uniuni' } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
@@ -361,7 +367,7 @@ function embeddedOf(data: Record<string, unknown>, number: string, readAt: numbe
   if (activities.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Shiprocket returned an oversized history');
   if (!activities.length) throw new NoHistoryError(PROVIDER);
   const result = historyOf(activities.map(embeddedScan), clean(shipment.courier_name, 80), readAt, recipientOf(data.order, shipment));
-  const estimate = result.current_stage === 'delivered' ? null : stampDay(shipment.edd);
+  const estimate = shiprocketSettled(result) ? null : stampDay(shipment.edd);
   return estimate ? { ...result, expected_delivery: estimate } : result;
 }
 

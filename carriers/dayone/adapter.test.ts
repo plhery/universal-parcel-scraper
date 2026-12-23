@@ -351,6 +351,20 @@ describe('DayOne numbers', () => {
 });
 
 describe('DayOne status vocabulary', () => {
+  it('reads the packing as the order’s, the hand-over to the line’s partner as transit, and the delivering carrier’s record as no step back', () => {
+    const body = JSON.parse(text('erp')) as Reply;
+    const rows = [['2026-04-15T09:00:00Z', 'Delivery of goods to service provider'], ['2026-04-14T10:00:00Z', 'Sender goods issue'],
+      ['2026-04-13T15:10:00Z', 'Arrived at origin facility'], ['2026-04-13T08:00:00Z', 'The goods have been packaged']];
+    const read = (from: number) => {
+      body.data[0]!.details = rows.slice(from).map(([date, wording]) =>
+        ({ ...body.data[0]!.details[0]!, track_occur_date: date, track_description: wording, track_description_en: wording }));
+      return parseDayone(body, ERP, { erp: true });
+    };
+    expect(read(0).events!.map(({ stage }) => stage)).toEqual(['in_transit', 'registered', 'in_transit', 'registered']);
+    expect(read(1)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Sender goods issue' });
+    expect(read(3)).toMatchObject({ current_stage: 'registered' });
+  });
+
   it('maps every wording and summary status it recorded to the stage recorded for it, and leaves the ones without a milestone out', () => {
     for (const entry of statuses.entries as { code?: string; wording?: string; stage?: string; unmapped?: boolean }[]) {
       if (entry.code) {

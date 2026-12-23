@@ -34,7 +34,8 @@ also without a cookie or account. Its JSON has the same shape as `Service.ashx`'
   destination post's. They are staged by DayOne's recorded wording, then the shared rules.
   The first scan's code describes another milestone than the summary's, so scan codes are
   not read. The parcel's summary status is a code, read only when no scan has a stage.
-- The destination post's manifest, relayed after the parcel moved, is no step back.
+- The destination post's manifest and the delivering carrier's "Sender goods issue", relayed
+  after the parcel moved, are no step back.
 - `channel_hawbcode`, the network's number, becomes `delivery_tracking_number`. Nothing names
   the network, so the hand-off decides who is asked: for an S10 number, the destination's post.
   A parcel handed to YunExpress has one scan here, and its YunExpress number carries the rest.

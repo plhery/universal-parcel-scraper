@@ -16,12 +16,15 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
 
 /** RTO, return to origin: the parcel on its way back to the merchant. */
 const RTO = /^rto\b|\bfor rto$|\border rto\b/;
+/** Amazon's courier gives the delivery up: from there the parcel goes back to the merchant, without a row that says RTO. */
+const GIVEN_UP = 'undeliverable';
 /** The merchant has it back: "MU - ORDER RTO DELIVERED MIS". */
 const RTO_DELIVERED = /\brto\b.*\bdelivered\b/;
 
 /** Whether a row says the parcel goes back to the merchant, so that the rows after it are the return's. */
 export function shiprocketReturning(wording: string): boolean {
-  return RTO.test(normalizeStatusWording(wording));
+  const normalized = normalizeStatusWording(wording);
+  return normalized === GIVEN_UP || RTO.test(normalized);
 }
 
 /** The stage the map gives a row's wording, if it knows it. A return under way is an exception, a completed one is returned. */
@@ -44,5 +47,5 @@ export function shiprocketStage(description: string): ClassifiedWording | null {
 /** The rows carry wording only. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : shiprocketScanStage(wording)),
-  gaps: [],
+  gaps: [{ wording: normalizeStatusWording('ReturnInitiated'), note: 'Amazon makes a return label, before a delivery or after it: no movement.' }],
 };

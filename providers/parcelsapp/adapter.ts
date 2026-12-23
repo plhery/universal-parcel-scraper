@@ -2137,7 +2137,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // with no place, the booking, which myDSV dates by its day alone, keeps its wall clock.
   if (carrier === 'dsv') return scanLocation(name, state.location) ? undefined : null;
   // APC stamps its own facility scans in UTC and labels a partner's scan +00:00 over the partner's wall clock
-  // (carriers/apc-postal-logistics); ParcelsApp keeps both labels. Read on APC's catalog zone, New York's, its departure from
+  // (carriers/apc-postal-logistics); ParcelsApp keeps both labels. Read on New York's clock, APC's home, its departure from
   // its Californian facility came five hours late, and so did a partner's scan in England that Royal Mail's own row dates.
   // Its own scans keep the label's instant; a partner's scan takes its place's clock, or keeps its wall clock without one.
   if (carrier === 'apc-postal-logistics') return !APC_OWN_SCAN.test(status.trim()) && scanLocation(name, state.location) ? undefined : null;

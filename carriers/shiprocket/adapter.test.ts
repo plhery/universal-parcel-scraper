@@ -277,6 +277,37 @@ describe('Shiprocket tracking page', () => {
     expect(read(4)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'IN TRANSIT' });
   });
 
+  it('reads the rows after Amazon’s “Undeliverable” as the way back, and its return label as no movement', () => {
+    const rows = [['14 10:00', 'Delivered'], ['14 08:00', 'OutForDelivery'], ['13 09:00', 'Departed'], ['13 09:00', 'ReturnInitiated'], ['12 18:00', 'Undeliverable'],
+      ['12 08:00', 'ArrivedAtCarrierFacility'], ['11 07:00', 'ReturnInitiated'], ['10 09:00', 'PickupDone'], ['09 20:00', 'ReadyForReceive']];
+    const read = (from: number, to?: number) => parseShiprocket(reshape((data) => {
+      data.tracking_data.shipment_track[0]!.courier_name = 'Amazon Shipping Surface';
+      data.tracking_data.shipment_track_activities = rows.slice(from, to).map(([time, activity]) => ({ date: `2026-02-${time}:00`, activity, location: '' }));
+    }), '8320000000005', Date.parse('2026-02-15T00:00:00Z')).result;
+    const result = read(0);
+    // The page still gives the estimate of the delivery that failed.
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result.events!.map((event) => [event.description, event.stage, event.provider_leg])).toEqual([
+      ['Delivered', 'returned', 'return'], ['OutForDelivery', 'exception', 'return'], ['Departed', 'exception', 'return'], ['ReturnInitiated', undefined, 'return'],
+      ['Undeliverable', 'exception', 'return'], ['ArrivedAtCarrierFacility', 'in_transit', undefined], ['ReturnInitiated', undefined, undefined],
+      ['PickupDone', 'accepted', undefined], ['ReadyForReceive', 'registered', undefined],
+    ]);
+    expect(read(4)).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    // A return label alone leaves the parcel on its way to the buyer.
+    expect(read(6)).toMatchObject({ current_stage: 'accepted', expected_delivery: '2026-02-16' });
+    expect(statusMapAnswer({ carrier: 'shiprocket', providerCode: '', description: 'ReturnInitiated' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
+  it('gives UniUni as the delivery carrier once a row names it', () => {
+    const abroadRow = reshape((data) => {
+      data.tracking_data.shipment_track_activities.unshift({ date: '2026-02-13 08:00:00', activity: 'parcel received at uniuni sorting hub.', location: '' });
+    });
+    const read = (body: string) => normalizeCarrierResult(parseShiprocket(body, '8320000000005', Date.parse('2026-02-14T00:00:00Z')).result);
+    expect(read(abroadRow)).toMatchObject({ delivery_carrier: 'uniuni', current_stage: 'in_transit' });
+    expect(read(embedded)).not.toHaveProperty('delivery_carrier');
+  });
+
   it('counts the page’s data only for its one shipment, the AWB asked', () => {
     const number = '8320000000005';
     const other = '8320000000006';
@@ -351,6 +382,12 @@ describe('Shiprocket HTTP adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     await expect(carrier(vi.fn<typeof fetch>().mockResolvedValue(page(embedded))).recognize!('8320000000005')).resolves.toMatchObject({ known: true });
     await expect(carrier(vi.fn<typeof fetch>().mockResolvedValue(page(absent, 400))).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
+  });
+
+  it('asks for no estimate for a parcel on its way back to the merchant', async () => {
+    const fetcher = site(edit(transit, ($) => { $('.delievery_list_wrap li activity').first().text('RTO IN TRANSIT'); }));
+    await expect(carrier(fetcher).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('asks for no estimate without the order’s id', async () => {

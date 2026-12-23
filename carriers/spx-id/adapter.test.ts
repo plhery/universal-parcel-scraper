@@ -200,6 +200,31 @@ describe('SPX Express Indonesia HTTP adapter', () => {
       ['F600', 'out_for_delivery', undefined], ['F980', 'delivered', undefined]]);
   });
 
+  it('keeps a delivery under the hub’s scans booked after it, unless the parcel goes back', () => {
+    const sorry = 'Sorry, we will re-attempt the delivery tomorrow. Our driver was not able to complete your delivery due to insufficient time';
+    const after = (...scans: [code: string, description: string][]) => parseSpxId(changed('delivered', (tracking) => {
+      const last = tracking.records[0]!;
+      tracking.records.unshift(...scans.map(([code, description], index) => ({ ...last, tracking_code: code, description,
+        display_flag: 1, actual_time: 1_779_300_000 + index * 3_600 })).reverse());
+    }), DELIVERED);
+    const plain = parseSpxId(fixture('delivered'), DELIVERED);
+    const closed = after(['F599', sorry]);
+    expect(closed).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: plain.delivered_at, signed_by: plain.signed_by,
+      last_status_text: plain.last_status_text, last_update: '2026-05-20T18:00:00Z' });
+    expect(closed.events![0]).toMatchObject({ provider_code: 'F599', stage: 'failed_attempt', stage_source: 'carrier_map' });
+    expect(after(['F599', 'Pesanan diproses di lokasi transit']).events![0]).toMatchObject({ stage: 'in_transit' });
+    expect(after(['F599', 'Pesanan diproses di lokasi transit'])).toMatchObject({ current_stage: 'delivered' });
+    // A return after the delivery, under way and then over.
+    expect(after(['F599', sorry], ['F671', 'Synthetic'], ['F510', 'Synthetic'])).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const returned = after(['F671', 'Synthetic'], ['F999', 'Synthetic']);
+    expect(returned).toMatchObject({ current_stage: 'returned' });
+    expect(returned).not.toHaveProperty('delivered_at');
+    // Without a delivery, the hub's words are the round's failed end.
+    expect(parseSpxId(changed('in-transit', (tracking) => {
+      tracking.records.unshift({ ...tracking.records[0]!, tracking_code: 'F599', description: sorry, display_flag: 1, actual_time: 1_779_300_000 });
+    }), IN_TRANSIT)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: sorry });
+  });
+
   it('reads whoever received the parcel from a delivery’s wording', () => {
     expect(spxSigner('Pesanan tiba di alamat tujuan. diterima oleh Yang bersangkutan.')).toBe('Yang bersangkutan');
     expect(spxSigner('[Hub Contoh] Your parcel has been delivered [Orang Contoh] ')).toBe('Orang Contoh');

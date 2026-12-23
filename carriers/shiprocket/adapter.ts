@@ -7,7 +7,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import {
   isShiprocketNotFound, normalizeShiprocketNumber, parseShiprocket, parseShiprocketEstimate, PROVIDER,
-  SHIPROCKET_CHALLENGE, SHIPROCKET_MAX_BYTES, SHIPROCKET_ORIGIN,
+  SHIPROCKET_CHALLENGE, SHIPROCKET_MAX_BYTES, SHIPROCKET_ORIGIN, shiprocketSettled,
 } from './parser.js';
 
 /** The API the tracking page asks for its delivery estimate. */
@@ -43,7 +43,7 @@ export class ShiprocketTracker {
       }
       const { result, orderId } = parseShiprocket(html, number);
       const left = deadline - Date.now();
-      if (!estimate || !orderId || result.current_stage === 'delivered' || left < 500) return result;
+      if (!estimate || !orderId || shiprocketSettled(result) || left < 500) return result;
       // The page asks for its estimate once it has loaded; a lookup without it still stands.
       try {
         const estimate = await fetchBounded(`${SHIPROCKET_API}/pocx/tracking-order-edd/${orderId}`, { signal, headers: {
