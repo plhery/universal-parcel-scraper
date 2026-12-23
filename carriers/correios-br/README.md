@@ -45,6 +45,17 @@ restarts. Fixed `correios.verification` diagnostics
 record token receipt or refusal, submission, response counts, HTTP statuses, widget clicks, whether the read
 went through the proxy and when the page loaded, the token arrived and the reply came, without the number, token or response body. A response diagnostic is not a claim that its history parsed.
 
+## Mobile app lead
+
+The [official Android app](https://play.google.com/store/apps/details?id=br.com.correios.preatendimento)
+uses `https://proxyapp.correios.com.br`: `POST /v4/app-validation/liberacao` with a `requestToken`
+for app validation, and `GET /v1/sro-rastro/{object}` for history. Current builds check Google Play
+licensing at startup, encrypt the validation token with `libjwt_security.so`, and persist a
+`hotp_sequence` in secure storage. Subsequent calls carry a changing `app-correios-check-token`
+header derived from the returned token and install state. These are install-local requirements, not
+a shared anonymous credential, so the app is not a drop-in replacement for the portal flow. Customer
+accounts and recipient phone/PIN remain separate access requirements.
+
 ## Notes
 
 The response must echo the requested reference. Scan classification uses both the
