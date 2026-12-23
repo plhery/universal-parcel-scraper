@@ -183,13 +183,15 @@ describe('Cainiao wrong-number handling', () => {
     now += SLIDER_PAUSE_MS - 1;
     await expect(new CainiaoTracker({ fetcher }).detail(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ module: [{ mailNo: CAINIAO_WRONG_NUMBER }] });
     expect(fetcher.mock.calls.slice(2).map(hostOf)).toEqual([SECOND_HOST]);
-    // While it lasts, a failure of the second host is the lookup's.
+    // While it lasts, a second host out of reach leaves the pause and its wait, and any other failure of it is the lookup's.
     fetcher.mockRejectedValueOnce(new TypeError('fetch failed'));
-    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 1 });
+    fetcher.mockResolvedValueOnce(new Response('', { status: 500 }));
+    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
     now += 1;
     fetcher.mockImplementation(async () => pending());
     await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
-    expect(fetcher.mock.calls.slice(4).map(hostOf)).toEqual([FIRST_HOST]);
+    expect(fetcher.mock.calls.slice(5).map(hostOf)).toEqual([FIRST_HOST]);
   });
 
   it('sends no read for a while after both hosts show the slider, through any tracker on the same transport', async () => {

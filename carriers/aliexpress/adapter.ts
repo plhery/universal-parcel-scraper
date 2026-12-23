@@ -27,7 +27,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { validTrackingNumber } from '../../core/detection/valid.js';
-import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { CarrierError, ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paused } from '../../core/runner/pause.js';
@@ -616,8 +616,8 @@ export class CainiaoTracker {
   /**
    * The global feed's reply, from its second host when the first shows its slider, redirects the
    * read or is in its pause after a slider. The first host's refusal stands when the second cannot
-   * answer either; during the first one's pause the second's own failure does, and with both paused
-   * the shorter wait.
+   * answer either. During the first one's pause a second host out of reach leaves the pause and its
+   * wait, any other failure of the second is the lookup's, and with both paused the shorter wait is.
    */
   private async feed(trackingNumber: string, budget: LookupBudget): Promise<unknown> {
     const ask = (host: string) => this.ask(`https://${host}/global/detail.json?${new URLSearchParams({ mailNos: trackingNumber, lang: 'en-US' })}`,
@@ -630,7 +630,11 @@ export class CainiaoTracker {
       const second = await ask(SECOND_DETAIL_HOST).catch(() => first);
       return answered(second.refusal ? first : second);
     }
-    const second = await ask(SECOND_DETAIL_HOST);
+    // Out of reach, as when its name no longer resolves, the second says nothing the wait does not.
+    const second = await ask(SECOND_DETAIL_HOST).catch((error: unknown) => {
+      if (error instanceof CarrierError && error.kind === 'transport') return first;
+      throw error;
+    });
     const bothPaused = second.refusal instanceof RateLimitedError && (second.refusal.retryAfterMs ?? 0) > (first.refusal.retryAfterMs ?? 0);
     return answered(bothPaused ? first : second);
   }

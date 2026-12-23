@@ -248,7 +248,8 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   itself, so the read goes to the second host in the same lookup, and so do all reads of the next
   fifteen minutes; the first read after them tries the first host again. When both hosts show the
   slider the read is a `challenge`, and until the shorter of the two pauses ends a read fails as
-  `rate_limited` with the reason `self_paced` and the wait, without a request.
+  `rate_limited` with the reason `self_paced` and the wait, without a request. So does a read
+  during the first host's pause when the second is out of reach.
 - A transport sends a host at most six reads in any minute: a read past that waits for its turn when
   the lookup has the time, and otherwise fails as `self_paced` too. The pauses and the cap hold for
   every tracker sending through the same fetcher, recognition and iMile's reads of Cainiao's leg
