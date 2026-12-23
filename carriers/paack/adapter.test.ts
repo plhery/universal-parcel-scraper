@@ -358,10 +358,9 @@ describe('Paack response normalization', () => {
       ],
     }), OFFICIAL_EXAMPLE_POSTCODE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', expected_delivery: null });
-    expect(result.events?.slice(0, 2)).toEqual([
-      { time: '2024-07-29T07:45:03.000Z', description: 'Shipment update', provider_code: 'SP021' },
-      { time: '2024-07-28T13:02:00.000Z', description: 'Delivered', stage: 'delivered' },
-    ]);
+    expect(result.events?.[0]).toEqual({ time: '2024-07-28T13:02:00.000Z', description: 'Delivered', stage: 'delivered' });
+    // Neither that step nor one without a label says anything: they are left out, and read as gaps where they are stored.
+    expect(result.events?.map((event) => event.description)).not.toContain('Shipment update');
     // The courier of the delivery run itself, before the delivery, is still one.
     expect(result.events).toContainEqual({ time: '2024-07-28T10:05:00.000Z', description: 'Courier assigned', stage: 'out_for_delivery' });
     for (const code of ['SP021', 'SP016']) {

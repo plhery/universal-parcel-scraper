@@ -34,11 +34,12 @@ import { collectBy } from '../../core/result/pickup.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs } from '../../core/runner/networkRetry.js';
+import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, decodeText, fetchBounded, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { PAACK_EVRI_NUMBER, trackPaackThroughEvri } from './evri.js';
-import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT, PAACK_RESCHEDULED, PAACK_RETURNING } from './status.js';
+import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT, PAACK_RESCHEDULED, PAACK_RETURNING, statusMap } from './status.js';
 
 const TRACKING_ENDPOINT = 'https://mydeliveries.paack.app/tracking/order';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -332,6 +333,9 @@ export function parsePaackTrackingResponse(
     const { event, timestamp } = parsedEvents[index]!;
     if (event.description === PAACK_NEW_ATTEMPT && failedAt.has(timestamp)) parsedEvents.splice(index, 1);
   }
+  // A step the page gives no label and shows nothing for, and a courier assigned after the delivery, tell a reader nothing.
+  const told = parsedEvents.filter(({ event }) => !event.provider_code || !statusGapNote(statusMap, event.provider_code, normalizeStatusWording(event.description!)));
+  if (told.length) parsedEvents.splice(0, parsedEvents.length, ...told);
   parsedEvents.sort((left, right) => (
     right.timestamp - left.timestamp || left.sourceIndex - right.sourceIndex
   ));

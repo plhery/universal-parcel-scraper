@@ -751,6 +751,22 @@
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-22",
       "note": "Paack's label for droppedInPudo."
+    },
+    {
+      "wording": "Ready for pickup",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "Delivery rescheduled",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "delivery_failed_retry"
     }
   ]
 }

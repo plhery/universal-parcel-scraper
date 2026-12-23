@@ -301,10 +301,11 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Scheduled for delivery', { status: 'in_transit', stage: 'in_transit' }],
   // DPD's rows after the hand-over, in its English: the courier taking the parcel out of the terminal, then a parcel
   // locker or a Parcel shop taking it in and the courier's drop at that pickup point, where it waits for the recipient,
-  // who collects it there later ("Parcel was picked up by consignee from Pickup point.", a delivery).
+  // who collects it there later.
   ['Parcel was scanned by courier before going out of terminal for delivery to consignee.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Parcel was inserted in Parcel locker or parcel was collected from courier by Parcel shop.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Parcel was delivered by courier to pickup point.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['Parcel was picked up by consignee from Pickup point.', { status: 'delivered', stage: 'delivered' }],
   // DPD's drop at a pickup point in the Baltics, and the parcel waiting there, as DPD's own map reads them.
   ['Your parcel has been delivered to the retrieval point, it will soon be available for collection', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Your parcel is available at the retrieval point', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],

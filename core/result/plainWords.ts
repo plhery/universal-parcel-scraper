@@ -47,6 +47,9 @@ const COPY = /(?<=\S)\s*[(（]中文\s*[:：].*$/su;
 // point's name, address and telephone in "The parcel has been delivered to 【】. Please collect your parcel promptly at 【】 …".
 const EMPTY_CLAUSE = /\s*,\s*(?:PIN\s*:\s*No|(?:Door No|Numéro de porte|Numero civico|Deurnummer)\s*:\s*-)\s*(?=[,.]|$)|(?<=\S)\s*[,，]\s*Receiver Type\s*[:：]\s*(?:【\s*】)?\s*\.?\s*$/gi;
 const EMPTY_PICKUP = /\bThe parcel has been delivered to\s*(?:【\s*】)?\s*\.\s*(Please collect your parcel promptly) at\s*(?:【\s*】)?\s*(using your pickup code\.)(?:\s*If you have any questions, please contact the pickup point(?:\s*at\s*【\s*】\s*\.?)?\s*$)?/i;
+// iMile's next site and its number for questions, when the sentence names none: "【Example DS】Parcel shipped to【】.", and
+// the airport of an arrival agents write in Chinese.
+const EMPTY_NAME = /(?:\s*\bto\s*|(?<=到达))【\s*】(?=\s*\.?\s*$)|(?<=[.!?])\s*If you have any questions, please contact\s*【\s*】\s*\.?\s*$/i;
 // J&T Mexico's sentence about who received the parcel, when it names nobody; copies can have a lost character after it.
 const EMPTY_RECIPIENT = /\s*La persona que recibió el envío\s*【\s*】\s*\.?(?:[?？\s]*(\p{L}))?/giu;
 // An air agent's flight rows, whose day comes with a lost character after the month: "Flight ETD Dec? 10.".
@@ -113,6 +116,8 @@ const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
   [/^(?:Hldfr8|Redel) item(?= has been )/i, 'Item'],
   [/^Unsuccessful Undelivered(?=\. \(Rescheduled to: )/, 'Not delivered'],
   [/^Unsuccessful (?=Unable to attempt delivery\b|Delivery attempt failed\b)/, ''],
+  // CNE's sorting machine, with its number and its own reason in Chinese, or nothing, in brackets.
+  [/^(Sorting failed)(?: ?\[[^[\]]*\])+$/, '$1'],
   [/^Marked RTO: ORDER_REJECT$/, 'Return to the seller: order refused'],
   [/^(Departed from pro carrier hub)\. Departed from hub$/, '$1'],
   [/(?<=\bRaison : \S[^.:]*\p{Ll})(?=Mesure : \S)/u, '. '],
@@ -153,7 +158,7 @@ export function plainWords(text: string): string {
     if (read !== text) words = read.replace(/[^\S\n]+/g, ' ').trim();
   }
   words = words.replace(DHL_TRACKER, '').replace(ANNOUNCED, '').replace(TEMPLATE_FLIGHT, '$1').replace(LOST_CHARACTER, '$1 ')
-    .replace(COPY, '').replace(EMPTY_CLAUSE, '').replace(EMPTY_PICKUP, '$1 $2')
+    .replace(COPY, '').replace(EMPTY_CLAUSE, '').replace(EMPTY_PICKUP, '$1 $2').replace(EMPTY_NAME, '')
     .replace(EMPTY_RECIPIENT, (_, next?: string) => (next ? ` ${next}` : '')).replace(CORRECTED, '$1')
     .replace(GOFO_SUPPORT_LINE, '').replace(GERMAN_HOTLINE, '').replace(GERMAN_METHOD, '$1 $2.')
     .replace(FAREWELL, '.').replace(LIST_NUMBER, '').replace(CUT_ENDING, '').replace(NO_GIVER, '').replace(OWN_CLOCK, '')

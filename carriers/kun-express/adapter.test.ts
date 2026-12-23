@@ -124,7 +124,7 @@ describe('Kun Express tracking adapter', () => {
     expect(splitKunExpressRow('In Transit to Next Facility, Arriving On Time ->', 'US'))
       .toEqual({ content: 'In Transit to Next Facility, Arriving On Time', location: 'US' });
     expect(splitKunExpressRow('U.S. Postal Service, The goods are in transit', 'JFK'))
-      .toEqual({ content: 'U.S. Postal Service, The goods are in transit', location: 'JFK' });
+      .toEqual({ content: 'The goods are in transit', location: 'JFK' });
     expect(splitKunExpressRow('', 'KUN Warehouse')).toEqual({ content: '', location: 'KUN Warehouse' });
     // A row copied without USPS's status reads as its explanation, with its place or without.
     const explanation = 'Your item could not be delivered or returned to sender. As of 9:00 am on March 9, 2026, it is being forwarded to the USPS Mail Recovery Center where it will be processed. Please initiate a missing mail search on your item.';

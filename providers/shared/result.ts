@@ -523,6 +523,10 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/will be transported to the destination country/i.test(description)) return 'in_transit';
   // ParcelsApp's whole rows for parcels under no carrier map. The shipment's data, before the parcel enters the network.
   if (/^pending entry into network\.?$/i.test(description)) return 'registered';
+  // CTT Express's incidents, read as its own map reads them: a round that did not reach the recipient, and a delivery put
+  // off by a local holiday.
+  if (/^incidence\. recipient does not respond\.?$/i.test(description)) return 'failed_attempt';
+  if (/^incidence\. local holiday\.?$/i.test(description)) return 'exception';
   // LX Pantos's export warehouse in and out and its flight, and a line's waits at origin for its export declaration and flight: on the way, no hold.
   if (/^(?:origin distribution center (?:in|out)|origin onboard|package waiting for export declaration|the package is waiting for the flight to load)\.?$/i
     .test(description)) return 'in_transit';

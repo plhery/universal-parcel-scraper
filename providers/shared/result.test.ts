@@ -127,6 +127,7 @@ describe('shared provider result', () => {
   it('reads whole rows ParcelsApp relays for parcels under no carrier map, and leaves a near miss of each unread', () => {
     for (const [wording, stage] of [
       ['PENDING ENTRY INTO NETWORK', 'registered'],
+      ['INCIDENCE. RECIPIENT DOES NOT RESPOND', 'failed_attempt'], ['INCIDENCE. LOCAL HOLIDAY', 'exception'],
       ['Origin Distribution Center In', 'in_transit'], ['Origin Distribution Center Out', 'in_transit'], ['Origin Onboard', 'in_transit'],
       ['Package waiting for export declaration', 'in_transit'], ['The package is waiting for the flight to load.', 'in_transit'],
       ['Freight on Hand', 'in_transit'], ['Consignee Notified. Flight KE0313', 'in_transit'], ['Cargo Delivered. Flight KE0313', 'in_transit'],

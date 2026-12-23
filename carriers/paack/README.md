@@ -108,9 +108,9 @@ them, so that shape only suggests Paack as well.
   delivery. Before any run it repeats the registration.
 - Paack can assign a courier to a parcel it has already delivered, collected at a PaackGo Point
   for instance, while its banner stays on "Delivered" and no run follows. Such a step reads
-  "Shipment update" with its code and moves nothing. `SI014`, `SP016`, `SP031` (beside the first
+  "Shipment update" with its code and moves nothing. So do `SI014`, `SP016`, `SP031` (beside the first
   scan at origin) and `SP043` (just after a delivery issue), history steps with no label that the
-  page shows nothing for, keep the stage before them too.
+  page shows nothing for. The adapter leaves all of them out, unless the history has nothing else.
 - `activeEvent` decides the overall status when it maps: the banner can be ahead of the
   timeline. It stays on "Out for delivery" after a failed attempt, so a newer failed attempt,
   courier run, drop-off, delivery or return in the history replaces it. Scheduling notes do not. The history keeps its own per-event stages.
