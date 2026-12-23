@@ -46,7 +46,10 @@ Scans are staged by their code, and an unknown code by its description through t
 wording rules. The newest staged scan sets the parcel's stage; a reply without scans stands on
 the shipment's current status, as a summary, when the map knows it. The map holds the sample's
 codes and those the page's script names. A shipment ready again after its collection is a
-delivery put off for later; the shared rules read that registration as in transit.
+delivery put off for later; the shared rules read that registration as in transit. While the
+parcel is out, the tracker may write its collection again between two scans of the round; that
+scan keeps the round's stage. `canceled` is the page's "Exception", a parcel paused until it goes
+out again.
 
 ## Estimate
 

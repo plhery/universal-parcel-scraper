@@ -90,6 +90,21 @@ function scan(row: unknown, index: number, note: string): { index: number; at: n
   } };
 }
 
+/**
+ * While a parcel is out, the tracker may write its collection again between two scans of the
+ * round, without another collection from the shop: such a scan keeps the round's stage, until the
+ * shipment is ready again or paused.
+ */
+function withinRound(newestFirst: CarrierEvent[]): CarrierEvent[] {
+  let out = false;
+  for (let index = newestFirst.length - 1; index >= 0; index -= 1) {
+    const event = newestFirst[index]!;
+    if (event.provider_code !== 'pickup_confirmed') out = event.stage === 'out_for_delivery';
+    else if (out) newestFirst[index] = { ...event, stage: 'out_for_delivery', stage_source: 'none' };
+  }
+  return newestFirst;
+}
+
 /** Newest first; scans of one instant keep their order in the reply, which lists the oldest first. */
 function newestFirst(rows: { index: number; at: number; event: CarrierEvent }[]): CarrierEvent[] {
   const oldestFirst = rows.length < 2 || rows[0]!.at <= rows.at(-1)!.at;
@@ -148,7 +163,7 @@ export function parseObibox(payload: unknown, raw: string): CarrierResult {
   // The page reads the last milestone as the current one; its copy of the shipment holds the current status.
   const [current, milestone] = milestones.at(-1) ?? [];
   const shipment = (milestone?.shipment ?? records[0]) as Record<string, unknown>;
-  const events = newestFirst(rows.map((row, index) => scan(row, index, text(shipment.delivery_note, 1000).slice(0, 300))));
+  const events = withinRound(newestFirst(rows.map((row, index) => scan(row, index, text(shipment.delivery_note, 1000).slice(0, 300)))));
   const sender = text(shipment.shipper_name, 120);
   const recipient = text(shipment.recipients_name, 160);
   const address = text(shipment.to_address, 400);

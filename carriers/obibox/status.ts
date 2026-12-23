@@ -20,6 +20,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['delivered', 'delivered'],
   ['delivered_recipient_here', 'delivered'],
   ['delivered_recipient_not_here', 'delivered'],
+  // The page's "Exception": the parcel is paused, and Obibox says it will be out again.
+  ['canceled', 'exception'],
 ]);
 // "delivery_attempt_2", which the page shows as the second delivery attempt.
 const ATTEMPT = /^delivery_attempt_\d{1,2}$/;

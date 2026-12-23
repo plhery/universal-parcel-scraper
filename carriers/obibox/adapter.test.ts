@@ -169,6 +169,27 @@ describe('Obibox tracking adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('keeps a round out while its collection is written again, until the shipment is ready again or paused', () => {
+    const moved = (...codes: string[]) => parseObibox(edited((reply) => {
+      reply.tracking_statuses = [...reply.tracking_statuses.slice(0, 4), ...codes.map((status, index) => (
+        { status, timestamp: `2026-05-14T1${index}:00:00+00:00`, description: null, location: null }))];
+      delete reply.delivered_recipient_here;
+      currently(reply, codes.at(-1)!);
+    }), ITEM);
+    const again = moved('pickup_confirmed', 'on_delivery', 'pickup_confirmed');
+    expect(again).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(again.events!.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['pickup_confirmed', 'out_for_delivery', 'none'], ['on_delivery', 'out_for_delivery', 'carrier_map'],
+      ['pickup_confirmed', 'out_for_delivery', 'none'], ['on_delivery', 'out_for_delivery', 'carrier_map'],
+      ['pickup_confirmed', 'accepted', 'carrier_map'], ['shipment_ready_engaged', 'registered', 'carrier_map'],
+      ['shipment_ready_pending', 'registered', 'carrier_map'],
+    ]);
+    expect(moved('canceled')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    for (const code of ['canceled', 'shipment_ready_pending']) {
+      expect(moved(code, 'pickup_confirmed').events![0], code).toMatchObject({ stage: 'accepted', stage_source: 'carrier_map' });
+    }
+  });
+
   it('stages an unknown code by its description, and lets a newer unstaged scan stand over a collection but not a delivery', () => {
     const noted = (status: string, description: string) => parseObibox(edited((reply) => {
       reply.tracking_statuses.push({ status, timestamp: '2026-05-14T12:00:00+00:00', description, location: null });

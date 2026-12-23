@@ -87,6 +87,14 @@
       "language": "en",
       "confirmedBy": "bundle",
       "note": "The page's label for the code, which counts the attempts: delivery_attempt_2 is the second."
+    },
+    {
+      "code": "canceled",
+      "wording": "We have encountered an exception",
+      "stage": "exception",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The page's label is Exception, with a note that the shipment is paused for now and will be out for delivery again."
     }
   ]
 }
