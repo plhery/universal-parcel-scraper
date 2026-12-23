@@ -49,7 +49,9 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   hours later than those at Atlantic sites. A site whose code is no airport's and a recipient's
   town follow the scans around them. The scans in New Zealand of an import Freightways Global clears,
   labelled `NZC` or `PHC` and nine digits, are on New Zealand's clock, the landing too: they are the
-  rows of its page, whose customs clearance is what Techlink calls the arrival. Any other scan keeps `local_time`.
+  rows of its page, whose customs clearance is what Techlink calls the arrival. Royal Mail's scans in the United Kingdom, all
+  "Shipment in Transit", are an hour behind UTC: each has the second of one of Royal Mail's own, an hour later.
+  Any other scan keeps `local_time`.
 - The last-mile number is returned as `delivery_tracking_number` with the destination country.
   The reply does not name the carrier; the shared hand-off proposes the destination's post or
   the carrier whose numbers have that shape. An `NZC` or `PHC` label bound for New Zealand goes to

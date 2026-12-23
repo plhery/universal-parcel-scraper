@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { isFreightwaysGlobalLabel } from '../../core/detection/freightwaysGlobal.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -28,12 +29,15 @@ const NO_ORDER = '无订单信息';
 const BEIJING = 'Asia/Shanghai';
 const SYDNEY = 'Australia/Sydney';
 const AUCKLAND = 'Pacific/Auckland';
+const LONDON = 'Europe/London';
 // A scan abroad worded with its centre in brackets: "【Example center】Received.".
 const BRACKETED = /^【[^】]+】/;
 // SwiftX's numbers, and its own sites as Techlink relays them: "LAX HUB", "SFO STATION", "LA_SFO Warehouse", a hub's
 // code before the site's own. The site's code is its airport's.
 const SWIFTX_NUMBER = /^SWX\d{18}$/;
 const SWIFTX_SITE = /^(?:[A-Z]{2,3}_)?([A-Z]{3}) (?:HUB|STATION|WAREHOUSE)$/i;
+// Royal Mail's scan on a parcel to the United Kingdom, in Techlink's words.
+const ROYAL_MAIL_SCAN = /^shipment in transit\.?$/i;
 /** The flight's landing, "Arrive at the destination airport", which Techlink records itself. */
 const AIRPORT_ARRIVAL = 'InTransit_Arrival';
 const AIRPORT_DEPARTURE = 'InTransit_Departure';
@@ -98,8 +102,9 @@ function swiftxSiteZone(location: string): string | null {
  * SwiftX's scans at its own sites in the United States are on the site's clock, as on SwiftX's
  * tracker, which states each site's offset: read on one clock, its scans at Pacific sites reached
  * Techlink's tracker three hours later than those at Atlantic sites. The scans in New Zealand of an
- * import Freightways Global clears are its page's, landing included, on New Zealand's clock. A scan
- * anywhere else keeps its wall clock.
+ * import Freightways Global clears are its page's, landing included, on New Zealand's clock. Royal
+ * Mail's scans in the United Kingdom, all "Shipment in Transit", are an hour behind UTC: each has the
+ * second of one of Royal Mail's own, an hour later. A scan anywhere else keeps its wall clock.
  */
 function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
   if (!isRecord(row) || typeof row.order_num !== 'string') throw new SchemaError(PROVIDER, 'Techlink returned an invalid scan');
@@ -120,9 +125,11 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
   const site = !own && text(row, 'receive_country', 8) === 'US' && SWIFTX_NUMBER.test(lastMile)
     ? swiftxSiteZone(location) : null;
   const sited = site ? isoTime(local, site)?.iso : null;
+  const royalMail = location === 'GB' && ROYAL_MAIL_SCAN.test(description) ? DateTime.fromISO(`${local}-01:00`, { zone: LONDON }) : null;
   const staged = techlinkStage(code, description);
   return {
-    ...(time ? { time } : freightways ? { local_time: local, time: freightways, time_zone: AUCKLAND, time_zone_basis: 'carrier' } : sydney ? { local_time: local, time: sydney, time_zone: SYDNEY, time_zone_basis: 'carrier' }
+    ...(royalMail ? { local_time: royalMail.toFormat("yyyy-MM-dd'T'HH:mm:ss"), time: royalMail.toISO({ suppressMilliseconds: true })!, time_zone: LONDON, time_zone_basis: 'carrier' }
+      : time ? { time } : freightways ? { local_time: local, time: freightways, time_zone: AUCKLAND, time_zone_basis: 'carrier' } : sydney ? { local_time: local, time: sydney, time_zone: SYDNEY, time_zone_basis: 'carrier' }
       : sited ? { local_time: local, time: sited, time_zone: site!, time_zone_basis: 'place' } : { local_time: local }),
     description,
     ...(location ? { location: place(location) } : {}),

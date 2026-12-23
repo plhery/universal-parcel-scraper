@@ -380,6 +380,7 @@
       "scopedWordingStage",
       "sentBack",
       "statusMapAnswer",
+      "timetabled",
       "trackingLocationCountries",
       "trackingLocationCountry",
       "trackingPlace",

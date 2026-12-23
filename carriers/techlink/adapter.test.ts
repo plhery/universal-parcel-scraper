@@ -85,6 +85,15 @@ describe('Techlink HTTP adapter', () => {
     expect(result.events!.map((event) => event.provider_code)).toEqual(['Delivered', 'Warehousing_Packed', 'Warehousing_Received', 'InfoReceived']);
   });
 
+  it('dates Royal Mail’s scans in the United Kingdom, which it words alike and writes an hour behind UTC', () => {
+    const at = (clock: string) => normalizeCarrierResult(parseTechlink(changed((scans) => {
+      scans.unshift({ ...scans[0], track_code: 'InTransit', track_sub_code: 'InTransit_Other_01', track_name: '',
+        actual_time: clock, create_date: clock, location: 'GB', description: 'Shipment in Transit' });
+    }), IN_TRANSIT)).events![0];
+    expect(at('2026-01-09 13:36:28')).toMatchObject({ time: '2026-01-09T14:36:28+00:00', time_zone: 'Europe/London', location: 'United Kingdom', stage: 'in_transit' });
+    expect(at('2026-07-09 13:36:28')).toMatchObject({ time: '2026-07-09T15:36:28+01:00', local_time: '2026-07-09T15:36:28' });
+  });
+
   it('dates a scan abroad that names its centre in brackets on Beijing’s clock', () => {
     const relayed = changed((scans) => {
       scans.unshift({ ...scans[0], track_code: 'InfoReceived', track_sub_code: 'InfoReceived_Online', track_name: '',
