@@ -142,6 +142,8 @@ const ADMIN_CODES: Record<string, Record<string, string>> = {
     QT: '22', QR: '23', SL: '24', SI: '25', SO: '26', TB: '27', TM: '28', TL: '29', VE: '30', YU: '31', ZA: '32',
   },
 };
+// An Australian state of three letters at the end of a field, after a town or alone, before a postcode at most.
+const AUSTRALIAN_STATE = /(?:^|\s)(ACT|NSW|QLD|TAS|VIC|Act|Nsw|Qld|Tas|Vic)(?:\s+\d{4})?$/;
 // A place nothing else confirms has to be a known town, not a hamlet with the same name.
 const UNCONFIRMED_MIN_THOUSANDS = 15;
 // A carrier's own point for a scan has to agree with the town its text names.
@@ -1105,13 +1107,16 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   for (const match of rest.matchAll(/(?:\b[A-Z]{1,2}-)?\b(\d{4,5})\b/g)) postcodes.push(match[1]!);
   // French departments and Italian provinces in brackets: "Sausheim 68 (68)", "Cologne (BS)".
   for (const match of rest.matchAll(/\((\d{2}|[A-Z]{2})\)|(?:^|\s)(\d{2})(?=\s|$)/g)) admin.push(match[1] ?? match[2]!);
+  const australian = country === 'AU' || (!country && hinted.includes('AU'));
   // A state, province or canton written where one belongs, as a field of its own or at the
   // end of one, before a facility's words at most ("Earth City, MO", "Buchs AG", "LAUREL, MD
   // 20707", "EXAMPLE NY DISTRIBUTION CENTER"): the town is in it.
   const stated = text.split(/[,;|()]/).flatMap((field) => {
     const words = field.trim().split(/\s+/);
     while (words.length > 1 && FACILITY_WORDS.has(nameKey(words.at(-1)!))) words.pop();
-    return /(?:^|\s)([A-Z]{2})(?:\s+\d{4,5}(?:-\d{4})?)?$/.exec(words.join(' '))?.[1] ?? [];
+    return /(?:^|\s)([A-Z]{2})(?:\s+\d{4,5}(?:-\d{4})?)?$/.exec(words.join(' '))?.[1]
+      // Where the parcel is in Australia, most of its states have three letters: "EXAMPLE TOWN QLD" is in Queensland.
+      ?? (australian ? AUSTRALIAN_STATE.exec(words.join(' '))?.[1]!.toUpperCase() : undefined) ?? [];
   });
 
   // Postcodes only confirm a name, and only in a country the scan or the parcel

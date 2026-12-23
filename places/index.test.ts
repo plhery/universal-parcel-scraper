@@ -1155,6 +1155,24 @@ describe('placesForEvents', () => {
     expect(route(['EINDHOVEN,NL', 'grâce-hollogne,NL'], { destinationCountry: 'NL' })).toEqual(['Eindhoven, NL', 'Grâce-Hollogne, BE']);
   });
 
+  it("reads an Australian state after its town, and keeps a town nobody lists in that state", () => {
+    const post = { destinationCountry: 'AU', carriers: ['australia-post'] };
+    expect(route(['CHULLORA NSW', 'REGENCY PARK SA', 'WELSHPOOL WA', 'PINKENBA QLD 4008'], post))
+      .toEqual(['Chullora, AU', 'Regency Park, AU', 'Welshpool, AU', 'Pinkenba, AU']);
+    // Example Bay is no town the gazetteer has, and the Gilberton it has is in South Australia.
+    expect(placesForEvents(['EXAMPLE BAY QLD', 'GILBERTON QLD'], post).map((found) => [found?.precision, found?.country, found?.region]))
+      .toEqual([['country', 'AU', 'QLD'], ['country', 'AU', 'QLD']]);
+    // Elsewhere the letters are no state.
+    expect(route(['Example Bay ACT'], { destinationCountry: 'GB' })).toEqual([null]);
+  });
+
+  it("places France's overseas departments and Gibraltar by their names, and their codes only where they are no region's", () => {
+    expect(route(['Réunion', 'MQ', 'Guadeloupe', 'Gibraltar'], { carriers: ['la-poste'] }).map((label) => label?.slice(-2))).toEqual(['RE', 'MQ', 'GP', 'GI']);
+    // Reggio Emilia's province and Yukon.
+    expect(route(['CORREGGIO RE'], { destinationCountry: 'IT' })).toEqual(['Correggio, IT']);
+    expect(route(['WHITEHORSE, YT'], { destinationCountry: 'CA' })).toEqual(['Whitehorse, CA']);
+  });
+
   it("places a carrier's own site by its whole name on that carrier's parcels", () => {
     expect(route(['Planta Logistica Postal', 'Chuy'], { destinationCountry: 'UY', carriers: ['correo-uruguayo'] })).toEqual(['Pando, UY', 'Chuy, UY']);
     expect(route(['Palau - solità i Plegamans'], { carriers: ['mondial-relay'] })).toEqual(['Palau-solità i Plegamans, ES']);

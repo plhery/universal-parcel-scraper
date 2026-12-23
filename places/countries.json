@@ -1887,6 +1887,54 @@
         -63.07,
         18.04
       ]
+    },
+    {
+      "code": "GF",
+      "name": "French Guiana",
+      "label": [
+        -53.07,
+        4
+      ]
+    },
+    {
+      "code": "GI",
+      "name": "Gibraltar",
+      "label": [
+        -5.35,
+        36.13
+      ]
+    },
+    {
+      "code": "MQ",
+      "name": "Martinique",
+      "label": [
+        -61.06,
+        14.71
+      ]
+    },
+    {
+      "code": "GP",
+      "name": "Guadeloupe",
+      "label": [
+        -61.43,
+        16.3
+      ]
+    },
+    {
+      "code": "RE",
+      "name": "Réunion",
+      "label": [
+        55.54,
+        -21.11
+      ]
+    },
+    {
+      "code": "YT",
+      "name": "Mayotte",
+      "label": [
+        45.15,
+        -12.77
+      ]
     }
   ]
 }
