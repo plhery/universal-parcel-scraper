@@ -182,9 +182,14 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const header = clean(item.status.header, 500);
   // EN_ROUTE's heading, "The shipment item is under transportation", labels every
   // milestone of the code, a drop-off by the sender among them: the newest scan
-  // names the milestone.
-  const newest = code === 'EN_ROUTE' && header.replace(/\.$/, '') === 'The shipment item is under transportation'
-    && scans[0]!.mapped && EN_ROUTE_STAGES.has(scans[0]!.mapped.stage) ? scans[0]!.mapped : undefined;
+  // names the milestone. STOPPED's, "The shipment item has been stopped during
+  // transport", labels a hold for a booked delivery like a real trouble: its
+  // scan says which.
+  const heading = header.replace(/\.$/, '');
+  const newest = (code === 'EN_ROUTE' && heading === 'The shipment item is under transportation'
+    && scans[0]!.mapped && EN_ROUTE_STAGES.has(scans[0]!.mapped.stage))
+    || (code === 'STOPPED' && heading === 'The shipment item has been stopped during transport' && scans[0]!.event.provider_code === code)
+    ? scans[0]!.mapped : undefined;
   const mapped: ClassifiedStatus | undefined = back ? { status: 'exception', stage: 'returned' } : newest ?? classifyPostnordStatus(code, header);
   const measurements = Array.isArray(item.measurements) ? item.measurements.filter(isRecord) : [];
   const measured = (name: string, units: string[]) => {

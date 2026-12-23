@@ -105,6 +105,23 @@ describe('PostNord direct tracking', () => {
     expect(parsePostnord(ready, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'The shipment item is under transportation' });
   });
 
+  it("takes the reason of the newest scan under STOPPED's heading", () => {
+    const stopped = (eventDescription: string, status = 'STOPPED') => {
+      const value = payload();
+      value.items[0].events = value.items[0].events.slice(0, 2);
+      value.items[0].events.push({ eventDescription, eventTime: '2026-01-09T08:00:00Z', status });
+      value.items[0].status = { code: 'STOPPED', header: 'The shipment item has been stopped during transport' };
+      return parsePostnord(value, NUMBER);
+    };
+    const booked = 'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.';
+    expect(stopped(booked)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: booked });
+    expect(stopped('The shipment item is being customs cleared by us.')).toMatchObject({ current_stage: 'customs' });
+    expect(stopped('The shipment item has been stored.')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // No scan of the code says why: the heading stands.
+    expect(stopped('The shipment item is under transportation.', 'OTHER')).toMatchObject({ current_stage: 'exception',
+      last_status_text: 'The shipment item has been stopped during transport' });
+  });
+
   it('rejects missing, mismatched, ambiguous and group identities', () => {
     const noShipment = payload(); delete noShipment.shipmentId;
     const wrongSelected = payload(); wrongSelected.actualReturnedId = OTHER_NUMBER;
@@ -286,6 +303,7 @@ describe('PostNord direct tracking', () => {
     ['EN_ROUTE', 'Customs VAT has been paid.', 'in_transit', 'customs'],
     ['OTHER', 'Import Charge sent to recipient.', 'in_transit', 'customs'],
     ['STOPPED', 'The shipment item is being customs cleared by us.', 'in_transit', 'customs'],
+    ['STOPPED', 'Shipment item undergoing clearance process', 'in_transit', 'customs'],
     ['STOPPED', 'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.', 'in_transit', 'in_transit'],
     ['STOPPED', 'Your parcel is in our international sorting process and will soon be on its way to the recipient.', 'in_transit', 'in_transit'],
     ['STOPPED', 'The shipment item has been stored.', 'exception', 'exception'],

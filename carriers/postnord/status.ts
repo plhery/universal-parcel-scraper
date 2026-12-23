@@ -50,6 +50,8 @@ const milestones = byWording({
 /** STOPPED wordings for a parcel held on purpose rather than in trouble. */
 const holds = byWording({
   'The shipment item is being customs cleared by us.': customs,
+  // The item's own state in the header, over that scan.
+  'Shipment item undergoing clearance process': customs,
   'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.': moving,
   'Your parcel is in our international sorting process and will soon be on its way to the recipient.': moving,
 });
