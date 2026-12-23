@@ -56,7 +56,14 @@ found it when read on Germany's clock, and its import clearance and release, its
 warehouse's entry and exit and its cargo handling's end on lines into Germany, which read so came
 after Ship24 had found them. So does "Parcel in transit", which TopYou writes two days
 after the scan before it when no other came: its wall clock follows that scan's by two days and a
-few minutes, and read on Israel's clock it came after the lookup that found it. A reply with no
+few minutes, and read on Israel's clock it came after the lookup that found it.
+
+Most of TopYou's steps between its warehouse and the delivery are its timetable, not scans: each comes a whole number of
+hours after the row before it, plus one to ten minutes. They stay in the history, since nothing in TopYou's reply
+contradicts them, but the delivery carrier can scan the parcel before TopYou writes the end of the customs clearance.
+[`timetabled`](../../core/status/timetable.ts) names them for a consumer that holds both carriers' scans.
+
+A reply with no
 scans and no destination is the page's "查询不到" (not found); one with a destination and no scans
 is an order announced but not received, and the number's own entry with `success: "false"` is the
 page's "暂无轨迹信息" (no tracking yet): both are known numbers without history. A reply whose
