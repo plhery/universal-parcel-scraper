@@ -39,7 +39,7 @@ numbers `shouwu-1` offers.
   country, so the newest staged scan refines a status within what it covers. Undelivered with
   another newest scan than a round, failure, pickup, return or problem, as while USPS still moves the
   parcel between facilities before its first round or once it left the depot days after a failed one,
-  is behind them or ahead of them: the scans decide. A status without
+  is behind them or ahead of them: the scans decide, unless one of them sent the parcel back. A status without
   scans is a summary. Scans have no code; the status map stages the wording seen on them, such as
   the warehouse's intake and processing as accepted, and the shared rules stage the rest.
   A last mile's sentence that Shouwu relays between the country's code and its own Chinese label,
