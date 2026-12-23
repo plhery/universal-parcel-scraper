@@ -24,6 +24,27 @@ describe('plainWords', () => {
     [`${ARRIVED} (Homepage / online shipment tracking: https://post.example/?id=1 )`, ARRIVED],
     [`${ARRIVED} (Homepage / online shipment tracking: )`, ARRIVED],
     ['Your shipment will be delivered by our logistics partner CTT. You can check the delivery status here:', 'Your shipment will be delivered by our logistics partner CTT.'],
+    // DHL's own page links these words; what its feed gives, and its copies, have no link.
+    ['The aircraft has landed at the airport. Please find more information here.', 'The aircraft has landed at the airport.'],
+    ['The shipment cannot be delivered in the destination country /region .Please find more information here.', 'The shipment cannot be delivered in the destination country /region'],
+    ['The shipment has departed on flight %XX1234%. Please find more information here.', 'The shipment has departed on flight XX1234.'],
+    // A copy of the words in brackets, whole or cut short.
+    ['Out for Delivery(中文:Out for Delivery)', 'Out for Delivery'],
+    ['Arrived at the sorting center (中文：到达分拨中', 'Arrived at the sorting center'],
+    // Clauses with nothing in them.
+    ['Delivered by Mailbox, PIN: No, Door NO: -.', 'Delivered by Mailbox.'],
+    ['Consegnato, Numero civico: -.', 'Consegnato.'],
+    ['Delivered, Receiver Type:【】.', 'Delivered'],
+    ['The parcel has been delivered to 【】. Please collect your parcel promptly at 【】 using your pickup code. If you have any questions, please contact the pickup point at 【】.',
+      'Please collect your parcel promptly using your pickup code.'],
+    ['Entregado (¡Envío entregado! La persona que recibió el envío【】.?Si requieres mayor información, contáctanos)',
+      'Entregado (¡Envío entregado! Si requieres mayor información, contáctanos)'],
+    ['【Villa Tres】¡Envío entregado! La persona que recibió el envío【】.', '【Villa Tres】¡Envío entregado!'],
+    // A character lost after the month.
+    ['Flight ETD Dec? 10.', 'Flight ETD Dec 10.'],
+    ['The flight has departed Dec? 3.', 'The flight has departed Dec 3.'],
+    // The address a recipient corrected is theirs.
+    ['Client Correct the Information：{City: Example Town}>>{City: Sample Town}', 'Client Correct the Information'],
   ])('reads %j', (text, expected) => {
     expect(plainWords(text)).toBe(expected);
     expect(plainWords(expected)).toBe(expected);
@@ -33,6 +54,9 @@ describe('plainWords', () => {
     '<wrong address>', '<Route Diversion>', '<User refused>', '<A wrong address>', '【<BOG>】 AirPlane clearance finish', 'ETA【<BR>】<<2026-12-01 17:55:54>',
     '<DEL> <TR> <B>', 'Weight < 5 kg > 2 kg', 'Handed to J&T, H&M  and B&Q;', 'AT&T; &lt without its end', 'Scan&unknown;', '&#0; &#133; &#xD800; &#9999999;',
     'Example Shop\n1 Example Street\n00000 Example Town', 'You can check the delivery status here:', 'Held (tracking: https://post.example/?a=1&b=2)',
+    'Please find more information here.', 'Discount of 20% on 5% of parcels', '(中文:派送中)', 'Delivered by Mailbox, PIN: Yes, Door NO: 12.', 'Delivered, Receiver Type:【Neighbour】.',
+    '¡Envío entregado! La persona que recibió el envío【Sample Recipient】.', 'Flight ETD Dec 10.', 'Did you order in Dec? 10 parcels are left',
+    'The parcel has been delivered to 【Example Shop】. Please collect your parcel promptly at 【1 Example Street】 using your pickup code.',
   ])('leaves %j as it is', (text) => {
     expect(plainWords(text)).toBe(text);
   });

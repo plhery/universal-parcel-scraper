@@ -76,7 +76,7 @@ describe('Starlinks Global HTTP adapter', () => {
       ['2026-03-12T06:55:03', 'In Transit, with delivery partner', undefined, 'in_transit'],
       ['2026-03-11T12:32:56', 'In Transit, with delivery partner', undefined, 'in_transit'],
       ['2026-03-10T12:51:37', 'Processed in carrier facility at EXAMPLEBURG, US', 'EXAMPLEBURG, US', 'in_transit'],
-      ['2026-03-08T15:40:00', 'Customs Cleared', undefined, 'customs'],
+      ['2026-03-08T15:40:00', 'Customs Cleared', undefined, 'in_transit'],
       ['2026-03-07T21:50:53', 'Linehaul Export to Destination at Sampleton, GB', 'Sampleton, GB', 'in_transit'],
       ['2026-03-06T18:25:21', 'Accepted at Processing Hub', undefined, 'accepted'],
     ]);

@@ -35,8 +35,8 @@ const imileRelayStage = imileLabelledStage;
 
 // A pickup point's notice that the parcel waits there for its pickup code: "Arrived, The parcel
 // has been delivered to 【…】. Please collect your parcel promptly at 【…】 using your pickup code."
-// The tracker leaves the point's name out or fills it in.
-const AT_PICKUP_POINT = /^arrived, the parcel has been delivered to 【[^】]*】\. please collect your parcel\b/i;
+// The tracker leaves the point's name out or fills it in; without one, a result keeps the second sentence alone.
+const AT_PICKUP_POINT = /^arrived, (?:the parcel has been delivered to 【[^】]*】\. )?please collect your parcel\b/i;
 
 // The delivery carrier's number, which the tracker appends to the first-mile
 // warehouse's outbound scan on a line a post delivers: "…, Lastmile Number:LM…CN".

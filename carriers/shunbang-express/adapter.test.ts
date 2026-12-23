@@ -33,7 +33,7 @@ describe('ShunBang Express pages', () => {
       ['2026-05-25T00:05:00', 'Parcel is leaving Airport, Parcel Leaving Port', 'in_transit'],
       ['2026-05-24T20:07:00', 'The shipment is in transit to DHL.', 'in_transit'],
       ['2026-05-24T19:00:00', 'Parcel departure in Transit Facility, Parcel Departure Linehaul Agent', 'in_transit'],
-      ['2026-05-24T15:59:00', 'Customs declaration completed', 'customs'],
+      ['2026-05-24T15:59:00', 'Customs declaration completed', 'in_transit'],
       ['2026-05-23T13:15:30', 'Parcel dispatched from Sorting Centre', 'in_transit'],
       ['2026-05-22T22:57:17', 'Parcel processed at Sorting Centre', 'in_transit'],
       ['2026-05-22T22:07:14', 'Parcel received at Sorting Centre', 'in_transit'],

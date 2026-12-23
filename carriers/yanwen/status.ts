@@ -72,7 +72,6 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // number among them: the parcel is in Yanwen's hands and has not moved yet.
   ['Processing information input', { status: 'in_transit', stage: 'accepted' }],
   ['Shipment data received', { status: 'in_transit', stage: 'accepted' }],
-  ['shipping label created', { status: 'in_transit', stage: 'accepted' }],
   ['Tracking number allocated & order ready', { status: 'in_transit', stage: 'accepted' }],
   ['Shipment order created', { status: 'in_transit', stage: 'accepted' }],
   ['Order processed by shipper', { status: 'pending', stage: 'registered' }],
@@ -650,6 +649,7 @@ const listedStage = (wording: string): Stage | undefined => STAGE_BY_WORDING.get
 // item's data and of its new delivery estimate: notices that move nothing and name no place the parcel has been.
 const NOTICES = new Map([
   ['LABEL CREATED', "USPS's label relayed in capitals after Yanwen's pickup and data entry: not a scan, so it keeps the stage the parcel already had."],
+  ['shipping label created', "A last mile's label, relayed after Yanwen's pickup scan, at times days after the parcel left China: not a scan, so it keeps the stage the parcel already had."],
   ['Shipping Label Created, USPS Awaiting Item', "USPS's record of the label Yanwen made for it, relayed while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."],
   ['The recipient has selected a Packstation as the new delivery address.', "DHL's record of the recipient's choice of a Packstation, relayed while the parcel can still be in China: not a scan, so it keeps the stage the parcel already had."],
   ['Pre-shipment Info sent to carrier', "InPost's record of the sender's data reaching it, relayed while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."],

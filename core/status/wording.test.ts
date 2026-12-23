@@ -465,6 +465,10 @@ describe('classifyWording', () => {
     expect(trackingLanguageStage('Sendung liegt in der Filiale zur Abholung bereit')).toBe('ready_for_pickup');
     // Ready for the sender to collect at the post office: a return under way.
     expect(trackingLanguageStage("a breve disponibile per il ritiro da parte del mittente presso l'Ufficio Postale")).toBe('exception');
+    // iMile's pickup point, named, left blank or left out.
+    for (const point of ['The parcel has been delivered to 【Example Shop】. Please collect your parcel promptly at 【1 Example Street】 using your pickup code.',
+      'The parcel has been delivered to . Please collect your parcel promptly at using your pickup code. If you have any questions, please contact the pickup point',
+      'Please collect your parcel promptly using your pickup code.']) expect(trackingLanguageStage(point), point).toBe('ready_for_pickup');
     // Signed for with the pickup code: the collection itself.
     expect(trackingLanguageStage('包裹已签收！（凭取件码）')).toBe('delivered');
   });
@@ -645,6 +649,8 @@ describe('classifyWording', () => {
       'Customs Data received – shipment on route to destination country', 'Customs Data processed– shipment on route to destination country',
       // 17TRACK's entry allowed after an inspection hold.
       'Import allowed by destination customs', 'Import has been allowed by destination customs',
+      // A line's export declaration, without its side, and customs handing the parcel back.
+      'Customs declaration completed', 'Return item from customs (Otb)', 'Renvoyer envoi de la douane (Srt)', 'Parcel picked up from customs',
       'Problème douanier résolu, colis en cours d’acheminement', 'Colis dédouané', 'Dédouanement effectué', 'Sorti de la douane',
       'Verzollung abgeschlossen', 'Sendung verzollt', 'Zollfreigabe erfolgt', 'Die Sendung hat den Zoll verlassen',
       'Spedizione sdoganata', 'Sdoganamento effettuato', 'Svincolo avvenuto', 'Uscito dalla dogana',
@@ -663,7 +669,7 @@ describe('classifyWording', () => {
       'Customs clearance in progress, documents completed', 'The shipment item is being customs cleared by us.',
       'Awaiting release from customs', 'Released to customs broker', 'Held for export customs inspection', 'Submitted to customs',
       'Customs data missing', 'Customs information processed',
-      'Import customs declaration completed', 'Customs declaration completed',
+      'Import customs declaration completed', 'Customs declaration completed, awaiting inspection', 'Will be picked up from customs',
       'Destination customs: Released to customs broker',
       'Import not allowed by destination customs', "Shipment wasn't allowed by customs",
       'Waiting to be allowed by customs', 'Import to be allowed by destination customs',

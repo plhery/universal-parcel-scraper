@@ -198,6 +198,18 @@ describe('places', () => {
     const events = normalizeCarrierResult({ status: 'in_transit', events: places.map((location) => ({ time: '2026-01-02T10:00:00Z', description: 'In transport', location })) }).events!;
     expect(events.map((event) => event.location ?? null)).toEqual([...Array<null>(11).fill(null), 'Null Town', '4', 'B-1', 'System Street']);
   });
+
+  it('drop the labels a line writes for a place, alone or beside a town or a country', () => {
+    const shown = (location: string) => normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'In transport', location }] }).events![0]!.location ?? null;
+    for (const [location, place] of [
+      ['Delivery Location', null], ['Linehaul Agent', null], ['InPost', null], ['Available after logging in', null], ['null, unknown', null],
+      ['US, Example Town, Delivery Location', 'US, Example Town'], ['Delivery Location Example Town', 'Example Town'], ['IT, Linehaul Agent', 'IT'],
+      ['US, SYSTEM', 'US'], ['Example Town, N/A, ES', 'Example Town, ES'], ['Example Airport -', 'Example Airport'],
+      ['Example Town, NJ 00000 NJ 00000', 'Example Town, NJ 00000'],
+      // A place that only holds one of those words stays whole.
+      ['Example Town InPost', 'Example Town InPost'], ['Example Town - North', 'Example Town - North'], ['Delivery Locations Ltd', 'Delivery Locations Ltd'],
+    ] as const) expect(shown(location), location).toBe(place);
+  });
 });
 
 describe('recipient actions', () => {

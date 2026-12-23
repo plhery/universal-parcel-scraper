@@ -179,9 +179,9 @@
     {
       "wording": "shipping label created",
       "language": "en",
-      "stage": "accepted",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-17"
+      "firstSeen": "2026-10-17",
+      "note": "A last mile's label, relayed after Yanwen's pickup scan, at times days after the parcel left China: not a scan, so it keeps the stage the parcel already had."
     },
     {
       "wording": "Shipment order created",

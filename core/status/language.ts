@@ -252,13 +252,17 @@ const CUSTOMS_RELEASED = new RegExp([
   // Verb first: "Shipment completed the customs clearance process at destination".
   String.raw`\b(?:completed|finished) (?:the |its )?${CUSTOMS_SIDE}customs clearance\b`,
   String.raw`\b(?:import|export) (?:procedures|formalities)\b${SENTENCE}*?\b(?:are|were|have been|has been) (?:now )?(?:complete|completed|finished|done)\b`,
-  // An export declaration done, the parcel cleared to leave: "Export customs declaration completed". An import or
-  // unsided declaration only lodges the entry.
-  String.raw`\bexport customs declaration (?:(?:has been|was|is) )?(?:complete|completed|finished|done|successful|passed)\b`,
+  // An export declaration done, the parcel cleared to leave: "Export customs declaration completed". The same words
+  // without a side are that step where lines write them, before the parcel leaves for its flight; an import declaration
+  // only lodges the entry.
+  String.raw`\bexport customs declaration (?:(?:has been|was|is) )?(?:complete|completed|finished|done|successful|passed)\b|^customs declaration completed$`,
   String.raw`(?:leaving|departed from|left|exited|exiting|out of|passed(?: through)?) (?:the )?${CUSTOMS_SIDE}customs\b(?! (?:to|for) (?:the )?(?:sender|shipper)\b)`,
   // An entry allowed: 17TRACK's "Import allowed by destination customs" after the parcel is held for inspection.
   String.raw`\ballowed by (?:the )?${CUSTOMS_SIDE}customs\b`,
   String.raw`completion of customs|released by (?:(?:the )?${CUSTOMS_SIDE}customs|(?:the |a )?government agency|(?:the |a )?clearing agen(?:cy|t))|\breleased (?:from|out of|at) (?:the )?${CUSTOMS_SIDE}customs\b|\breturned from (?:the )?${CUSTOMS_SIDE}customs\b(?! to\b)`,
+  // The parcel handed back by customs, the postal operators' own event, and picked up from them, as providers relay both:
+  // "Return item from customs (Otb)", "Renvoyer envoi de la douane (Srt)", "Parcel picked up from customs".
+  String.raw`^return item from customs(?: \([a-z]{3}\))?$|^renvoyer envoi de la douane(?: \([a-z]{3}\))?$|^(?:(?:parcel|shipment|item|package) )?(?:(?:was|has been) )?picked up from (?:the )?${CUSTOMS_SIDE}customs$`,
   // A release as a bare label, China Post's "出口海关/放行" in English: "Export customs release", "Export customs/release [City]".
   String.raw`^(?:(?:import|export) )?customs ?\/? ?release(?: ?(?:\[[^[\]]{1,60}\]|【[^【】]{1,60}】))?$`,
   // The label of the clearance and the release that ends it, as TopYou words the step: "Import customs clearance and customs release".
@@ -624,6 +628,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // DPD Poland's locker holding the parcel for the recipient, as lines relay it with the locker behind it, and GLS's
   // collection in Italian, each as its own map reads it; and Israel Post's delivery unit taking the parcel in before the round.
   if (/^the parcel has been placed in the dpd pickup station(?:, pickup point: .{1,80})?$/.test(text)) return 'ready_for_pickup';
+  // iMile's notice of a parcel at a pickup point, which may name neither the point nor its address: "The parcel has been
+  // delivered to … Please collect your parcel promptly at … using your pickup code."
+  if (/(?:^|\. ?)please collect your parcel promptly\b.* using your pickup code\b/.test(text)) return 'ready_for_pickup';
   if (/^spedizione ritirata da gls$/.test(text)) return 'accepted';
   if (/^item received at delivery unit$/.test(text)) return 'in_transit';
   // A network's record of a shipment the sender created, waiting for the carrier that brings it, as ParcelsApp relays

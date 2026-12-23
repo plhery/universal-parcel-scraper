@@ -17,8 +17,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Linehaul Export to Destination Country', 'in_transit'],
   ['Arrived at Destination Hub', 'in_transit'],
   ['Received in Destination Country', 'in_transit'],
-  ['Customs cleared', 'customs'],
-  ['Customs Clearance - Complete', 'customs'],
+  ['Customs cleared', 'in_transit'],
+  ['Customs Clearance - Complete', 'in_transit'],
   // The last-mile courier has the parcel.
   ['Received by carrier', 'in_transit'],
   ['Received by Final Mile Carrier', 'in_transit'],

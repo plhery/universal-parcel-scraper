@@ -211,6 +211,8 @@ describe('YDH status vocabulary', () => {
         scan('2026-03-20 07:33:34', 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】Der Name des Nachbarn ist 【Sample Neighbour】'),
         scan('2026-03-20 06:19:04', 'Die Sendung von 【S.SMP001】 in 【Sample Town】 ist unterwegs zur Zustellung.'),
         scan('2026-03-20 03:16:07', '【Sample Town】Die Sendung hat【Sample HUB】verlassen. Weiterversand nach【S.SMP001】'),
+        scan('2026-03-19 12:44:05', 'Ihre Sendung ist zu [C.SMP001] zurückgekehrt.'),
+        scan('2026-03-19 10:02:41', '【Sample Town】[C.SMP001] [Recipient not found]'),
         scan('2026-03-18 09:15:00', '交付当地快递'),
       ];
     }), DELIVERED);
@@ -218,6 +220,8 @@ describe('YDH status vocabulary', () => {
       ['2026-03-20T09:33:34+01:00', undefined, 'delivered'],
       ['2026-03-20T08:19:04+01:00', undefined, 'out_for_delivery'],
       ['2026-03-20T05:16:07+01:00', undefined, 'in_transit'],
+      ['2026-03-19T14:44:05+01:00', undefined, 'in_transit'],
+      ['2026-03-19T12:02:41+01:00', undefined, 'failed_attempt'],
       [undefined, '2026-03-18T09:15:00', undefined]]);
     expect(copied.events![0]!.description).toContain('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】');
     expect(copied.signed_by).toBe('Sample Neighbour');

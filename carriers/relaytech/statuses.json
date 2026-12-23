@@ -9,7 +9,7 @@
     {"code": "driver_collected_parcel_from_pitstop", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "A courier took the parcel from the drop-off shop."},
     {"code": "received_from_shipper", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "At Relay's sorting warehouse."},
     {"code": "scheduled", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Given a delivery route."},
-    {"code": "preparing_customer_collection", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Collection chosen; the parcel is on its way to the shop."},
+    {"code": "preparing_customer_collection", "language": "en", "unmapped": true, "confirmedBy": "bundle", "note": "The collection the recipient chose, as soon as the order's data or once the parcel is at Relay's warehouse; it is where its previous scan put it."},
     {"code": "collection_expired_converted_to_delivery", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Not collected in time; the parcel goes to the recipient's address instead."},
     {"code": "out_for_delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "bundle"},
     {"code": "delivered", "language": "en", "stage": "delivered", "confirmedBy": "bundle"},

@@ -14,7 +14,6 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['driver_collected_parcel_from_pitstop', 'in_transit'], // A courier took it from that shop.
   ['received_from_shipper', 'in_transit'], // At Relay's sorting warehouse.
   ['scheduled', 'in_transit'], // Given a delivery route.
-  ['preparing_customer_collection', 'in_transit'], // Collection chosen; on its way to the shop.
   ['collection_expired_converted_to_delivery', 'in_transit'], // Not collected in time; it goes to the recipient's address instead.
   ['out_for_delivery', 'out_for_delivery'],
   ['delivered', 'delivered'],
@@ -34,8 +33,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['rts_failed', 'exception'], // The return did not reach the sender.
 ]);
 
-// A delay leaves the parcel where its previous scan put it.
-const DELAYS: ReadonlySet<string> = new Set(['delayed', 'customer_collection_delayed']);
+// A delay and the recipient's choice of a collection leave the parcel where its previous scan put it.
+const NOTICES: ReadonlySet<string> = new Set(['delayed', 'customer_collection_delayed', 'preparing_customer_collection']);
 
 // Why Relay sends a parcel back (`rts_reason`), in the words its tracking app gives each code.
 const RETURN_REASONS: ReadonlyMap<string, string> = new Map([
@@ -69,11 +68,11 @@ export function relaytechMappedStage(code: string): Stage | undefined {
   return CODES.get(code.toLowerCase());
 }
 
-/** A scan's stage: its code, else the shared wording rules, else nothing. A delay has none. */
+/** A scan's stage: its code, else the shared wording rules, else nothing. A notice has none. */
 export function relaytechStage(code: string, wording: string): ClassifiedWording | null {
   const mapped = relaytechMappedStage(code);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (DELAYS.has(code.toLowerCase())) return null;
+  if (NOTICES.has(code.toLowerCase())) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -81,6 +80,7 @@ export function relaytechStage(code: string, wording: string): ClassifiedWording
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? relaytechMappedStage(code) : undefined),
   gaps: [
+    { code: 'preparing_customer_collection', note: 'The collection the recipient chose; the parcel is where its previous scan put it.' },
     { code: 'delayed', note: 'A delay notice; the parcel is where its previous scan put it.' },
     { code: 'customer_collection_delayed', note: 'A delay before the parcel reaches its collection shop; it is where its previous scan put it.' },
   ],

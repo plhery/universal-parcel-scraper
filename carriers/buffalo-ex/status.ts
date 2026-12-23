@@ -53,9 +53,9 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
 
 /**
  * BUFFALO recording an address the seller or the recipient corrected, each part as `{City: old}>>{new}`: the delivery's
- * details change and the parcel does not move, so its row keeps the stage it had.
+ * details change and the parcel does not move, so its row keeps the stage it had. A result keeps the words ahead of the colon.
  */
-const CORRECTED = normalizeStatusWording('Client Correct the Information：');
+const CORRECTED = normalizeStatusWording('Client Correct the Information');
 const CORRECTED_NOTE = 'The delivery address corrected, with its old and new parts after the colon: the parcel did not move, so it keeps the stage it had.';
 
 function mapped(wording: string): Stage | undefined {

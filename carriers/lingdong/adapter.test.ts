@@ -155,6 +155,19 @@ describe('Lingdong International tracking adapter', () => {
     }
   });
 
+  it('reads an air agent\'s flight rows whose day comes with a question mark after the month', () => {
+    const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, date: string) => ({ ...details[0]!, track_content: content, track_kind: '', track_location: '',
+      track_date: date, track_createdate: date });
+    details.unshift(row('Flight ETA Mar? 6.', '2026-03-05 10:00:00'), row('The flight has departed Mar? 5.', '2026-03-05 09:30:00'),
+      row('Flight ETD Mar? 5.', '2026-03-05 09:00:00'));
+    const events = parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-05T06:00:00Z'))!.events ?? [];
+    expect(events.slice(0, 3).map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
+      ['in_transit', 'none'], ['in_transit', 'carrier_map'], ['in_transit', 'none'],
+    ]);
+  });
+
   it('leaves out a row of punctuation alone, which names nothing', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;

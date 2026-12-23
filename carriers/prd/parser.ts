@@ -3,7 +3,7 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { jAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
+import { isJAndTGermanyCopy, jAndTGermanyCopyClock, onJAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { prdStage } from './status.js';
 
@@ -36,8 +36,11 @@ export function parsePrd(payload: unknown, raw: string): CarrierResult {
   const number = normalizePrdNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
   // J&T Express Germany's rows, copied in German once the parcel is handed to it, keep their wall clock on the offset
-  // those copies keep, an hour behind UTC, not on the clock of the German place they name.
-  const events = rtb56Scans(rows, PROVIDER, prdStage, { offsets: false }).map(jAndTGermanyCopyClock);
+  // those copies keep, an hour behind UTC, not on the clock of the German place they name. Among them the delivery can
+  // be in English ("Shipment delivered"), on the same offset.
+  const scans = rtb56Scans(rows, PROVIDER, prdStage, { offsets: false });
+  const copied = scans.some((event) => isJAndTGermanyCopy(event.description ?? ''));
+  const events = scans.map((event) => (copied && event.description === 'Shipment delivered' ? onJAndTGermanyCopyClock(event) : jAndTGermanyCopyClock(event)));
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;

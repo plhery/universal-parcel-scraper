@@ -904,6 +904,14 @@ describe('JS Express tracking adapter', () => {
     // The instant the stated offset gives, which J&T Express Germany's own tracker gives too.
     expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse('2026-11-04T12:17:18-01:00'));
     expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-11-04T14:17:18+01:00', last_update: '2026-11-04T14:17:18+01:00' });
+    // A missed round, the parcel back at a depot or hub and the record of its return state that offset too.
+    const back = parseJsExpress(waybill([
+      stated('2026-11-05 09:31:01', 'Sample HUB', 'Die Rücksendung wurde bei 【Sample District】【Sample HUB】 erfasst.', '-01:00', 'DRS'),
+      stated('2026-11-05 02:16:04', 'Sample HUB', 'Ihre Sendung ist zu [Sample HUB] zurückgekehrt.', '-01:00', 'DRS'),
+      stated('2026-11-04 13:16:16', 'C.SMP001', 'Ihre Sendung ist zu [C.SMP001] zurückgekehrt.', '-01:00', 'DRS'),
+      stated('2026-11-04 10:09:01', 'C.SMP001', '【Sample District】[C.SMP001] [address not found]', '-01:00', 'DDF'),
+    ], { country: 'Germany' }), DELIVERED);
+    expect(back.events?.map((event) => event.time)).toEqual(['2026-11-05T11:31:01+01:00', '2026-11-05T04:16:04+01:00', '2026-11-04T15:16:16+01:00', '2026-11-04T12:09:01+01:00']);
     // iMile's rows open with a centre in 【】 too, in English: they keep their wall clock whatever offset they state.
     const imile = parseJsExpress(waybill([stated('2026-11-04 12:00:00', 'Sample DS', '【Sample DS】Arrived.', '-01:00')], { country: 'Germany' }), DELIVERED);
     expect(imile.events?.[0]).toMatchObject({ local_time: '2026-11-04T12:00:00' });

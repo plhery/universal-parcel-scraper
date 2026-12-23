@@ -173,6 +173,8 @@ describe('Relay HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null,
       pickup_point: 'Example Collection Shop\n12 Sample Parade, Sampletown\nZZ8 8ZZ', pickup_deadline: '2026-05-12T18:00:00+01:00',
       destination_country: 'GB' });
+    // The collection the recipient chose is no scan: the parcel is where the scan before it put it.
+    expect(result.events!.find((event) => event.provider_code === 'preparing_customer_collection')).not.toHaveProperty('stage');
     // A midnight, or a clock without an offset, says the day alone.
     for (const stated of ['2026-05-12T00:00:00+01:00', '2026-05-12T18:00:00', '2026-05-12']) {
       expect(parseRelaytech(changed('collection', (shipment) => { shipment.collection_deadline_at = stated; }), COLLECTION).pickup_deadline).toBe('2026-05-12');

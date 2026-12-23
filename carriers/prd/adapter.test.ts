@@ -83,6 +83,13 @@ describe('Prime Express HTTP adapter', () => {
       expect.objectContaining({ time: '2030-03-13T20:09:46+01:00', stage: 'in_transit', stage_source: 'carrier_map' }),
       expect.objectContaining({ local_time: '2030-03-12T15:41:00', description: 'Prepared for last mile handover' }),
     ]);
+    // Its delivery can come in English among them, on the same offset; on a parcel without them, "Shipment delivered" is another courier's.
+    const delivered = copied('2030-03-14 14:34:38', 'Shipment delivered');
+    expect(parsePrd(changed((item) => { item.details.unshift(delivered); }), PARCEL).events![0])
+      .toEqual({ time: '2030-03-14T16:34:38+01:00', location: 'Beispiel', description: 'Shipment delivered', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(parsePrd(changed((item) => {
+      item.details = [delivered, ...item.details.filter((row) => !String(row.track_description).includes('J&T Express'))];
+    }), PARCEL).events![0]).toMatchObject({ local_time: '2030-03-14T14:34:38', description: 'Shipment delivered' });
   });
 
   it('names who took a delivered parcel, or the neighbour J&T Express Germany names', () => {

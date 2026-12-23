@@ -83,6 +83,12 @@ describe('PostNet tracking adapter', () => {
       scan('03:00 PM', 'Shipment delivered to Example Person(Shipment delivered to Example Person.)')]), 'aramex'));
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment delivered to Example Person',
       signed_by: 'Example Person', events: [{ description: 'Shipment delivered to Example Person', stage: 'delivered', stage_source: 'carrier_map' }] });
+    // Brought to the PostNet its recipient collects it from, the parcel is not with them yet, and nobody signed for it.
+    for (const taker of ['PostNet', 'PostNet Example Mall']) {
+      const waiting = postNetResult(parsePostNetEvents(JSON.stringify([scan('03:00 PM', `Shipment delivered to ${taker}(Shipment delivered to ${taker}.)`)]), 'aramex'));
+      expect(waiting, taker).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: `Shipment delivered to ${taker}` });
+      expect(waiting, taker).not.toHaveProperty('signed_by');
+    }
   });
 
   it('reads Courier IT\'s events for an older waybill, with who took the parcel and why a delivery failed, after the networks before it answer without it', async () => {

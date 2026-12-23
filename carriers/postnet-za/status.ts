@@ -22,6 +22,9 @@ const NAMES: ReadonlyMap<string, Stage> = new Map([
 /** A waybill created at a PostNet, which takes the parcel in there. */
 const CREATED_AT_POSTNET = /^shipment created\s*\(\s*shipment created at postnet\b/i;
 
+/** The courier's delivery to a PostNet, not to a person. */
+const AT_POSTNET = /^shipment delivered to\s+postnet\b/i;
+
 /** The event name of a description: what comes before its bracketed detail. */
 export function postNetEventName(description: string): string {
   return description.replace(/\s*\(.*\)\s*$/, '');
@@ -32,6 +35,8 @@ export function postNetStage(name: string): Stage | undefined {
   const stage = NAMES.get(normalizeStatusWording(postNetEventName(name)));
   // A business sender's waybill is only registered until the courier picks the parcel up.
   if (stage === 'accepted' && /^shipment created\s*\(/i.test(name) && !CREATED_AT_POSTNET.test(name)) return 'registered';
+  // The courier brings the parcel to the PostNet its recipient collects it from: "Shipment delivered to PostNet".
+  if (!stage && AT_POSTNET.test(name)) return 'ready_for_pickup';
   // The delivery names who took the parcel: "Shipment delivered to Example Person".
   if (!stage && /^shipment delivered to\s+\S/i.test(name)) return 'delivered';
   return stage ?? courierItStage(name);

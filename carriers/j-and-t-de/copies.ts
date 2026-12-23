@@ -4,10 +4,11 @@ import { explicitOffsetTime } from '../../core/time/index.js';
 
 /**
  * J&T Express Germany's rows in German, as the trackers of lines into Germany copy them once it is their
- * destination courier: its scans opening with the district in 【】, its round, its delivery and its record of
- * the order's data.
+ * destination courier: its scans opening with the district in 【】, its round, its delivery, its record of the order's
+ * data, a missed round at a depot named by its code with the reason in English ("【Sampletown】[C.BAW000] [address not
+ * found]"), and a parcel back at a depot or hub, or sent back from it.
  */
-const COPIED_ROW = /^【[^】]*】.*\b(?:Sendung|Paket)\b|^Die Sendung von 【[^】]*】 in 【[^】]*】 ist unterwegs zur Zustellung\b|^Ihr Paket wurde erfolgreich zugestellt\b|^Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt\b/u;
+const COPIED_ROW = /^【[^】]*】.*\b(?:Sendung|Paket)\b|^【[^】]*】\s*\[[A-Z]\.[A-Z]{3}\d{3}\]\s*\[|^Ihre Sendung ist zu ?\[[^\]]*\] ?zurückgekehrt\b|^Die Rücksendung wurde bei 【|^Die Sendung von 【[^】]*】 in 【[^】]*】 ist unterwegs zur Zustellung\b|^Ihr Paket wurde erfolgreich zugestellt\b|^Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt\b/u;
 
 /** Whether a row a line's tracker shows is J&T Express Germany's, copied in German. */
 export const isJAndTGermanyCopy = (description: string): boolean => COPIED_ROW.test(description);
@@ -32,8 +33,12 @@ export function jAndTGermanyCopyTime(local: string, offset: string = J_AND_T_GER
  * A scan a line's tracker gives as a wall clock without an offset: when it is J&T Express Germany's row copied in
  * German, its instant at the copies' offset, shown on Berlin's clock, in place of the wall clock.
  */
-export function jAndTGermanyCopyClock(event: CarrierEvent): CarrierEvent {
-  const time = event.local_time && isJAndTGermanyCopy(event.description ?? '') ? jAndTGermanyCopyTime(event.local_time) : undefined;
+export const jAndTGermanyCopyClock = (event: CarrierEvent): CarrierEvent =>
+  (isJAndTGermanyCopy(event.description ?? '') ? onJAndTGermanyCopyClock(event) : event);
+
+/** A scan known to be one of those copies, whatever its words, as `jAndTGermanyCopyClock` dates one. */
+export function onJAndTGermanyCopyClock(event: CarrierEvent): CarrierEvent {
+  const time = event.local_time ? jAndTGermanyCopyTime(event.local_time) : undefined;
   if (!time) return event;
   const dated: CarrierEvent = { time, ...event };
   delete dated.local_time;

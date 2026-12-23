@@ -30,12 +30,30 @@ const CUT_LINK = /<a\s+[a-z][\w:-]*\s*=\s*(?:"[^"]*|'[^']*)$/i;
 // Links the words announce and the page shows elsewhere, as DHL writes them and other carriers copy them: the destination
 // post's tracker in brackets, and the delivering partner's, which its feed gives in a field of its own.
 const DHL_TRACKER = /\s*\(homepage \/ online shipment tracking:[^()]*\)/gi;
-const ANNOUNCED = /(?<=\S)\s+You can check the delivery status here:\s*$/i;
+const ANNOUNCED = /(?<=\S)(?:\s+You can check the delivery status here:|(?:\s+\.(?=Please))?\s*Please find more information here\.?)\s*$/i;
+// The marks DHL's template leaves around a flight's number: "departed on flight %LH1348%".
+const TEMPLATE_FLIGHT = /%([A-Z\d]{2}\d{1,4})%/g;
+
+// A row's copy in Chinese, or the same words again, that some trackers add in brackets, at times cut short: "Out for
+// Delivery(中文:Out for Delivery)".
+const COPY = /(?<=\S)\s*[(（]中文\s*[:：].*$/su;
+// The clauses GOFO's and iMile's sentences keep when they have nothing to put in them, as their own feeds and the lines
+// that copy them give them: "Delivered by Mailbox, PIN: No, Door NO: -.", "Delivered, Receiver Type:【】.", and the pickup
+// point's name, address and telephone in "The parcel has been delivered to 【】. Please collect your parcel promptly at 【】 …".
+const EMPTY_CLAUSE = /\s*,\s*(?:PIN\s*:\s*No|(?:Door No|Numéro de porte|Numero civico|Deurnummer)\s*:\s*-)\s*(?=[,.]|$)|(?<=\S)\s*[,，]\s*Receiver Type\s*[:：]\s*(?:【\s*】)?\s*\.?\s*$/gi;
+const EMPTY_PICKUP = /\bThe parcel has been delivered to\s*(?:【\s*】)?\s*\.\s*(Please collect your parcel promptly) at\s*(?:【\s*】)?\s*(using your pickup code\.)(?:\s*If you have any questions, please contact the pickup point(?:\s*at\s*【\s*】\s*\.?)?\s*$)?/i;
+// J&T Mexico's sentence about who received the parcel, when it names nobody; copies can have a lost character after it.
+const EMPTY_RECIPIENT = /\s*La persona que recibió el envío\s*【\s*】\s*\.?(?:[?？\s]*(\p{L}))?/giu;
+// An air agent's flight rows, whose day comes with a lost character after the month: "Flight ETD Dec? 10.".
+const LOST_CHARACTER = /(\b(?:flight et[ad]|the flight has departed) [a-z]{3,9})[?？] ?(?=\d{1,2}\b)/gi;
+// BUFFALO's record of a corrected delivery address, the old and the new one in braces.
+const CORRECTED = /^(Client Correct the Information)\s*[:：].*$/is;
 
 /**
  * A carrier's words without HTML: entities read once, the tags that dress text taken out and a break read as a space.
  * Anything else in angle brackets is the carrier's own ("<Route Diversion>", or a country as "<BR>"), and so is an "&"
- * that opens no entity. A link the words only announce goes with its announcement.
+ * that opens no entity. A link the words only announce goes with its announcement, and so do a copy of the words, a clause
+ * with nothing in it and the address a correction names.
  */
 export function plainWords(text: string): string {
   let words = text;
@@ -47,7 +65,9 @@ export function plainWords(text: string): string {
     // A pickup point's lines stay lines.
     if (read !== text) words = read.replace(/[^\S\n]+/g, ' ').trim();
   }
-  return words.replace(DHL_TRACKER, '').replace(ANNOUNCED, '');
+  return words.replace(DHL_TRACKER, '').replace(ANNOUNCED, '').replace(TEMPLATE_FLIGHT, '$1').replace(LOST_CHARACTER, '$1 ')
+    .replace(COPY, '').replace(EMPTY_CLAUSE, '').replace(EMPTY_PICKUP, '$1 $2')
+    .replace(EMPTY_RECIPIENT, (_, next?: string) => (next ? ` ${next}` : '')).replace(CORRECTED, '$1');
 }
 
 const RESULT_WORDS = ['last_status_text', 'sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point', 'service_name'];

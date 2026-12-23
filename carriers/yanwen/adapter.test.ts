@@ -559,6 +559,16 @@ describe('Yanwen result projection', () => {
     expect(noticed).toMatchObject({ current_stage: 'accepted', last_status_text: 'Shipping Label Created, USPS Awaiting Item' });
     expect(statusMap.stage(null, normalizeStatusWording('Shipping Label Created, USPS Awaiting Item'))).toBeUndefined();
     expect(statusMap.gaps?.map((gap) => gap.wording)).toContain(normalizeStatusWording('Shipping Label Created, USPS Awaiting Item'));
+    // So is a last mile's label, written days after the flight at times: the parcel is not back at its acceptance.
+    const labelled = history([
+      ['2026-03-09', '08:30:00 [GMT+08]', '', 'shipping label created'],
+      ['2026-03-08', '19:05:00 [GMT+08]', '', 'Port of departure - Departure'],
+      ['2026-03-03', '11:45:30 [GMT+08]', '', 'shipping label created'],
+      ['2026-03-03', '11:44:30 [GMT+08]', '', 'Yanwen Pickup Scan'],
+    ], '运输途中', 'US');
+    expect(labelled).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(labelled.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted', 'accepted']);
+    expect(history([['2026-03-03', '11:45:30 [GMT+08]', '', 'shipping label created']], '运输途中', 'US').events?.map((event) => event.stage)).toEqual(['registered']);
     // DHL's record of the recipient's Packstation choice moves nothing either.
     const redirected = history([
       ['2026-03-03', '19:41:00 [GMT+01]', '', 'The recipient has selected a Packstation as the new delivery address.'],

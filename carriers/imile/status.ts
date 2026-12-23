@@ -179,8 +179,9 @@ const OPENINGS: readonly (readonly [RegExp, Stage | null])[] = [
   // The driver could not book the delivery with the recipient, with the reason: "failed to schedule due to [noanswer]".
   [/^failed to schedule due to\b/, 'failed_attempt'],
   // The parcel waits at a pickup point the sentence names, for the recipient's code. The page writes
-  // the point and its address in 【】, which the phrase leaves out; a stored wording keeps them.
-  [/^the parcel has been delivered to\b.*\. please collect your parcel\b.* using your pickup code$/, 'ready_for_pickup'],
+  // the point and its address in 【】, which the phrase leaves out; a stored wording keeps them, and one that names
+  // neither keeps its second sentence alone.
+  [/^(?:the parcel has been delivered to\b.*\. )?please collect your parcel\b.* using your pickup code$/, 'ready_for_pickup'],
 ];
 
 // iMile's support footer or hotline after the sentence, which the adapter drops and a stored wording may keep: "If you

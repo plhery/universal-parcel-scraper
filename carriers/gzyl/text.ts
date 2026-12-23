@@ -74,8 +74,9 @@ export const hualeiWholeText = (value: string, maxLength = 500, options: HualeiT
 // What some trackers print in a row's place when it has none: the platform's "SYSTEM", alone or after a
 // country's code as a relayed label row gives it ("US, SYSTEM, SYSTEM"), a form's "Delivery Location",
 // "海关", Chinese for customs, on a customs row, and "Linehaul Agent", the role of whoever moves the
-// parcel between airports, on the departure from a transit facility that SXW Express and Shengao write.
-const NO_PLACE = /^(?:(?:[A-Z]{2}, ?)?system(?:, ?system)*|delivery location|linehaul agent|海关)$/i;
+// parcel between airports, on the departure from a transit facility that SXW Express and Shengao write,
+// and "KJ", 跨境 for cross-border, on Shengao's own rows.
+const NO_PLACE = /^(?:(?:[A-Z]{2}, ?)?system(?:, ?system)*|delivery location|linehaul agent|海关|kj)$/i;
 
 // The line-haul partner that SZST's and Xinshu's lines to Europe hand parcels to writes most of its rows twice: once as
 // written, once after its kind of event, as "InTransit,  Parcel departure in Shenzhen Sorting Centre." or "Delivered The
