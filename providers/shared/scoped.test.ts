@@ -102,6 +102,9 @@ describe('carrier-scoped wording', () => {
       expect(scopedWordingStage('Dispatching', { carrier: 'buffalo-ex', provider })).toBe('in_transit');
     }
     expect(scopedWordingStage('Dispatching', { carrier: 'la-poste', provider: 'ParcelsApp' })).toBeUndefined();
+    // The point where Yimi's shipper hands the parcel over, not the recipient's.
+    expect(scopedWordingStage('Arrived at the pickup point', { carrier: 'yimi-supply-chain', provider: '17TRACK' })).toBe('accepted');
+    expect(scopedWordingStage('Arrived at the pickup point', { carrier: 'la-poste', provider: '17TRACK' })).toBeUndefined();
     expect(classifyEvent('Dispatching')).toMatchObject({ stage: 'pending', stage_source: 'none' });
     // The courier's trip between the cage scan and the delivery.
     expect(scopedWordingStage('In trip', { carrier: 'buffalo-ex', provider: 'ParcelsApp' })).toBe('out_for_delivery');

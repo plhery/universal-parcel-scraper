@@ -55,6 +55,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "into the vehicle's cage and before the delivery. Elsewhere a trip can run between depots.",
   },
   {
+    carrier: 'yimi-supply-chain', wording: 'arrived at the pickup point', stage: 'accepted',
+    note: "Yimi's first scan after the order's data, at the point in China where the shipper hands the parcel over, before "
+      + 'it leaves the operation centre: the 到达收货点 of its platform. Elsewhere the point is the recipient\'s.',
+  },
+  {
     carrier: 'ock-cn', wording: 'your package has been handed over to the courier supplier', stage: 'in_transit',
     note: "OCK's hand-over to the delivery company in the destination country, after the import release and the warehouse's "
       + 'hand-over: the row can come again a day later from another town of that company. Elsewhere a hand-over to a courier '
