@@ -1,5 +1,6 @@
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
+import { mainZone } from '../../places/zones.js';
 
 /** Correos's own clock: mainland Spain's. */
 export const CORREOS_HOME_ZONE = 'Europe/Madrid';
@@ -33,14 +34,15 @@ function foreignOrigin(number: string): string | null {
 /**
  * The clock of a Correos scan of `number`, known by its code or, from a relay,
  * by its wording, when it is the origin post's on an item from abroad: the
- * zone of the country the S10 code's suffix names, or null when that country
- * keeps several clocks and the scan keeps its wall clock. Undefined for any
- * other scan, which is on Madrid's clock.
+ * zone of the country the S10 code's suffix names, the one most of its people
+ * live on when it keeps several: the exchange office in Miami has the minutes of
+ * USPS's own scan there on Eastern time. Undefined for any other scan, which is
+ * on Madrid's clock.
  */
 export function correosOriginZone(number: string, scan: { code: string } | { wording: string }): string | null | undefined {
   const origin = 'code' in scan ? ORIGIN_CODE.test(scan.code) : ORIGIN_WORDING.test(scan.wording);
   const country = origin ? foreignOrigin(number) : null;
-  return country ? countryTimeZone(country) : undefined;
+  return country ? mainZone(country) : undefined;
 }
 
 /**

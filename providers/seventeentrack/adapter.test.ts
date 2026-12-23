@@ -2245,8 +2245,8 @@ describe('17TRACK result parsing', () => {
         ] }] } } }] });
     const times = (requested: string) => parse17TrackResponse(reply(requested), requested).events?.map((e) => e.time ?? `local ${e.local_time}`);
     expect(times('RR123456785IN')).toEqual(['2026-10-05T07:11:05.000Z', '2026-09-30T03:30:00.000Z', '2026-09-29T11:31:00.000Z', '2026-09-29T11:26:00.000Z']);
-    // An origin on several clocks leaves the wall clock, and Spain's own items keep Madrid's.
-    expect(times('RR123456785US')).toEqual(['2026-10-05T07:11:05.000Z', 'local 2026-09-30T09:00:00', 'local 2026-09-29T17:01:00', 'local 2026-09-29T16:56:00']);
+    // An origin on several clocks gives its main one, and Spain's own items keep Madrid's.
+    expect(times('RR123456785US')).toEqual(['2026-10-05T07:11:05.000Z', '2026-09-30T13:00:00.000Z', '2026-09-29T21:01:00.000Z', '2026-09-29T20:56:00.000Z']);
     expect(times('RR123456785ES')).toEqual(['2026-10-05T07:11:05.000Z', '2026-09-30T07:00:00.000Z', '2026-09-29T15:01:00.000Z', '2026-09-29T14:56:00.000Z']);
   });
 

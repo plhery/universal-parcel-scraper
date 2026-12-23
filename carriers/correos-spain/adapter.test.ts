@@ -287,9 +287,8 @@ describe('Correos Spain response parsing', () => {
       ['B170000V', '2026-09-29T17:01:00+05:30'],
       ['B030000V', '2026-09-29T16:56:00+05:30'],
     ]);
-    // An origin of several clocks keeps the wall clock, and Spain's own items Madrid's.
-    expect(times('RR123456785US')?.slice(2)).toEqual([['B170000V', 'local 2026-09-29T17:01:00'], ['B030000V', 'local 2026-09-29T16:56:00']]);
-    expect(parse('RR123456785US', eventos.slice(0, 1))).toMatchObject({ last_update: null, last_update_local: '2026-09-29T16:56:00' });
+    // An origin of several clocks gives its main one, and Spain's own items keep Madrid's.
+    expect(times('RR123456785US')?.slice(2)).toEqual([['B170000V', '2026-09-29T17:01:00-04:00'], ['B030000V', '2026-09-29T16:56:00-04:00']]);
     expect(times('RR123456785ES')?.slice(2)).toEqual([['B170000V', '2026-09-29T17:01:00+02:00'], ['B030000V', '2026-09-29T16:56:00+02:00']]);
     // A stored row on the Madrid reading is taken over by its code and wall clock.
     expect(sameInstantIdentityPolicy('correos-spain', { supportsScanMatching: true })).toMatchObject({ relabelledFrom: 'Europe/Madrid' });
@@ -326,7 +325,7 @@ describe('Correos Spain response parsing', () => {
     expect(zone('En oficina de cambio')).toBe('Asia/Kolkata');
     expect(zone('In the exchange office')).toBe('Asia/Kolkata');
     expect(zone('Admisión, En aduana de origen, El envío está en la aduana del país de origen')).toBe('Asia/Kolkata');
-    expect(zone('En aduana de origen', 'RR123456785US')).toBeNull();
+    expect(zone('En aduana de origen', 'RR123456785US')).toBe('America/New_York');
     // The origin customs' release shares its summary with Correos's own customs: its details tell it.
     expect(zone('EN CAMINO, Finalizada tramitación aduanera, El envío ha finalizado el proceso aduanero de exportación en origen')).toBe('Asia/Kolkata');
     expect(zone('Customs processing completed. The shipment has completed the customs export process at origin')).toBe('Asia/Kolkata');

@@ -112,8 +112,8 @@ describe('Ship24 result parsing', () => {
     expect(times('RR123456785IN')).toEqual(['2026-09-29T11:31:00.000Z', '2026-09-29T11:26:00.000Z']);
     expect(times('RR123456785IN', { origin_country_code: 'IN', destination_country_code: 'ES' }))
       .toEqual(['2026-09-29T11:31:00.000Z', '2026-09-29T11:26:00.000Z']);
-    // An origin on several clocks leaves the wall clock.
-    expect(times('RR123456785US')).toEqual(['local 2026-09-29T17:01:00', 'local 2026-09-29T16:56:00']);
+    // An origin on several clocks gives its main one.
+    expect(times('RR123456785US')).toEqual(['2026-09-29T21:01:00.000Z', '2026-09-29T20:56:00.000Z']);
   });
 
   it('reads SDA\'s offset-less scans beside Poste Italiane\'s instants on Rome\'s clock', () => {

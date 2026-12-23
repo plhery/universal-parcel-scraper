@@ -141,7 +141,7 @@ it('keeps scan locations from the API while excluding a delivery-service label a
   }
   // Labels that name no place, and the words before a depot's town.
   for (const location of ['US, SYSTEM, SYSTEM', 'SYSTEM', 'SYSTEM, US', 'SYSTEM, [US]', 'UNI DATA CENTER', 'Linehaul Agent', 'Centro Di Smistamento - Hub',
-    'International Postal System', '目的国']) {
+    'International Postal System', '目的国', 'Aramex Update', 'PostNord', 'Web Services', 'CHRONOPOST NETWORKS']) {
     expect(parse(location), location).not.toHaveProperty('location');
   }
   // Singapore Post's status titles, given where the place belongs with the country they concern.
@@ -923,6 +923,13 @@ describe('ParcelsApp result parsing', () => {
       identity()).events?.[0]?.description).toBe('Released by Customs');
   });
 
+  it('keeps the Spanish of CTT Express\'s transit, relayed in Spanish and French at once', () => {
+    const parsed = parseParcelsAppResponse({ states: [
+      { date: '2026-05-01T10:00:00Z', status: 'EN TRANSITO = EN TRANSIT', location: 'C.O. SAMPLEVILLE A00' },
+    ] }, number, identity());
+    expect(parsed.events?.map(({ description, stage }) => [description, stage])).toEqual([['EN TRANSITO', 'in_transit']]);
+  });
+
   it('collapses only a label made of two identical halves', () => {
     const parsed = parseParcelsAppResponse({ states: [
       { date: '2026-05-02T10:00:00Z', status: 'ENTREGADOENTREGADA' },
@@ -1389,8 +1396,8 @@ describe('ParcelsApp result parsing', () => {
     }, item, identity(item)).events?.map((scan) => scan.time ?? `local ${scan.local_time}`);
     // The S10 code's suffix names the origin; Correos's own scans stay on Madrid's clock.
     expect(times('RR123456785IN')).toEqual(['2026-10-05T07:11:05.000Z', '2026-09-30T03:30:00.000Z', '2026-09-29T11:31:00.000Z', '2026-09-29T11:26:00.000Z']);
-    // An origin on several clocks leaves the wall clock, and Spain's own items keep Madrid's.
-    expect(times('RR123456785US')).toEqual(['2026-10-05T07:11:05.000Z', 'local 2026-09-30T09:00:00.000', 'local 2026-09-29T17:01:00.000', 'local 2026-09-29T16:56:00.000']);
+    // An origin on several clocks gives its main one, and Spain's own items keep Madrid's.
+    expect(times('RR123456785US')).toEqual(['2026-10-05T07:11:05.000Z', '2026-09-30T13:00:00.000Z', '2026-09-29T21:01:00.000Z', '2026-09-29T20:56:00.000Z']);
     expect(times('RR123456785ES')).toEqual(['2026-10-05T07:11:05.000Z', '2026-09-30T07:00:00.000Z', '2026-09-29T15:01:00.000Z', '2026-09-29T14:56:00.000Z']);
     // The rendered page gives the same instants.
     const page = identity('RR123456785IN').replace('</table>', `</table><ul class="events">${

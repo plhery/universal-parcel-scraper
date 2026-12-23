@@ -166,11 +166,10 @@ describe('Track123 public courier history', () => {
     // In summer, Madrid's clock is two hours ahead of UTC.
     expect(parseTrack123Response(correos(['2026-07-06 12:43:13', '2026-07-06 04:43:13', 'Shipment has been pre-registered in the Correos systems, pending deposit']),
       item, 'correos-spain').events).toMatchObject([{ time: '2026-07-06T10:43:13.000Z' }]);
-    // From a country on several clocks, the origin post's scan keeps its wall clock alone.
+    // From a country on several clocks, the origin post's scan is on its main one.
     const american = correos(['2026-01-05 10:00:00', '2026-01-05 02:00:00', 'In the exchange office']);
     american.data.landWaybillLists[0]!.trackingNo = 'RR904712385US'; american.data.landWaybillLists[0]!.localDetails[0]!.trackingNo = 'RR904712385US';
-    const [kept] = parseTrack123Response(american, 'RR904712385US', 'correos-spain').events!;
-    expect(kept).toMatchObject({ local_time: '2026-01-05T10:00:00' }); expect(kept).not.toHaveProperty('time');
+    expect(parseTrack123Response(american, 'RR904712385US', 'correos-spain').events).toMatchObject([{ time: '2026-01-05T15:00:00.000Z', local_time: '2026-01-05T10:00:00' }]);
   });
   it("reads China Post's copies of the destination post's scans on the country they name, or on their wall clock alone", () => {
     const china = (...rows: [string, string, string][]) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER,

@@ -2090,7 +2090,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (carrier === 'hrvatska-posta' && !scanLocation(name, state.location)) return null;
   const abroad = carrier === 'hrvatska-posta' ? hrvatskaPostaForeignZone(scanLocation(name, state.location)) : undefined;
   if (abroad !== undefined) return abroad;
-  // Correos relays an origin post's scans on an item from abroad on that post's clock, or keeps their wall clock (null).
+  // Correos relays an origin post's scans on an item from abroad on that post's clock.
   const sent = carrier === 'correos-spain' ? correosOriginZone(number, { wording: status }) : undefined;
   if (sent !== undefined) return sent;
   // HayPost dates the despatch it has from the sending post's data on its own clock, as its tracker does.
@@ -3226,6 +3226,9 @@ const summaryRow = (name: unknown, status: string) => nameKey(name) === 'pekaes'
 // An HTML tag: Bring Denmark's label links the parcel shop it names, which ParcelsApp relays as markup.
 const MARKUP = /<\/?[a-z][a-z0-9]*(?:\s[^<>]*)?\/?>/gi;
 
+// CTT Express's label with its French beside the Spanish: "EN TRANSITO = EN TRANSIT".
+const FRENCH_BESIDE = /^(en tr[aá]nsito) = en transit$/i;
+
 /**
  * ParcelsApp relays some carriers' labels twice over, TIPSA's as
  * "ENTREGADOENTREGADO", and some Chinese rows with themselves in brackets after
@@ -3233,7 +3236,8 @@ const MARKUP = /<\/?[a-z][a-z0-9]*(?:\s[^<>]*)?\/?>/gi;
  * echo in other capitals: "Released by Customs(Released by customs)". Only a label
  * made of two identical halves, or followed by itself in brackets whatever its
  * capitals (`withoutEcho`), is collapsed, to its first copy.
- * A label's markup is left out and the text it marks kept.
+ * A label's markup is left out and the text it marks kept, and CTT Express's
+ * transit, which comes in Spanish and French at once, keeps its Spanish.
  */
 function relayedLabel(value: unknown): string {
   const text = typeof value === 'string' ? value : '';
@@ -3241,7 +3245,7 @@ function relayedLabel(value: unknown): string {
   const label = (unmarked === text ? text : unmarked.replace(/\s+/g, ' ')).trim();
   const half = label.length / 2;
   if (Number.isInteger(half) && label.slice(0, half) === label.slice(half)) return label.slice(0, half);
-  return withoutEcho(label);
+  return withoutEcho(label.replace(FRENCH_BESIDE, '$1'));
 }
 
 /**

@@ -1256,7 +1256,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : rongding ? rongdingUspsZone(text(raw.location)) : null;
       // A USPS row on the clock of the town the gazetteer finds, abroad that country's, or its wall clock alone where the country keeps several.
       const located = usps && !facility ? uspsPlaceZone(text(raw.location), uspsBound) : undefined;
-      // Correos's copy of the origin post's scan on an item from abroad: that post's zone, or null for its wall clock.
+      // Correos's copy of the origin post's scan on an item from abroad: that post's zone.
       const sent = correos ? correosOriginZone(number, { wording: text(raw.description) }) : undefined;
       // Correos de México's scan, at the tracker's digits: the clock its adapter reads them on, or null for its wall clock.
       const mexican = mexico ? mexicoPostClock(raw, colombianRoute) : undefined;

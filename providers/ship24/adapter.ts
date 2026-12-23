@@ -498,9 +498,8 @@ function eltaRelayZone(scan: Record<string, unknown>): string | null {
 
 /**
  * Correos's copy of the origin post's scan on an item from abroad
- * (carriers/correos-spain/clock.ts): that post's zone, or null for a country on
- * several clocks, whose wall clock it keeps. Undefined for any other scan. The
- * courier is the scan's, else the reply's only one.
+ * (carriers/correos-spain/clock.ts): that post's zone. Undefined for any other
+ * scan. The courier is the scan's, else the reply's only one.
  */
 function correosOriginCopy(scan: Record<string, unknown>, journey: Journey): string | null | undefined {
   const named = isRecord(scan.courier) && isRecord(scan.courier.translation) ? scan.courier.translation.name : undefined;

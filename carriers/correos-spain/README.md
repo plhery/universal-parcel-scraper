@@ -109,8 +109,8 @@ Correos de Chile (`correos-chile`) are separate carriers.
 - On an item from abroad, the origin post's scans, at its outward office of exchange
   (`B030000V`) and in its customs (`B170000V`, released `B180000V`), carry that post's wall clock: India Post's own
   scans have the same minutes on Kolkata time, and Japan Post's on Tokyo time, where Madrid's
-  put them hours late. The country the S10 code's suffix names gives their zone, or they keep
-  `local_time` when it has several. The identity policy in [identity.ts](identity.ts)
+  put them hours late. The country the S10 code's suffix names gives their zone, the main one
+  when it has several: the exchange office in Miami has the minutes of USPS's own scan there. The identity policy in [identity.ts](identity.ts)
   (`relabelledFrom: 'Europe/Madrid'`) lets such a scan take over the row stored under the
   Madrid reading, by wall clock and code. `C010000V` and the later codes stay on Madrid's
   clock: on an item from abroad, the departure from the exchange office came after the
