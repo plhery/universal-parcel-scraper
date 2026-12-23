@@ -89,6 +89,40 @@ describe('DHL Express projection', () => {
     expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: null, description: partial }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
+  it('reads a delivery beside a piece delivery, with the courier out again after it, as the delivery of some pieces', () => {
+    const partial = 'Partial delivery of one or more pieces of a multi-piece shipment', out = 'Shipment is out with courier for delivery';
+    const day = 'Monday, October 05, 2026';
+    const web = payload(), [shipment] = web.results;
+    const rows = [
+      { description: out, date: day, time: '15:09', location: 'EXAMPLE TOWN - CANADA' },
+      { description: 'Delivered', date: day, time: '15:06', location: 'EXAMPLE CITY - CANADA' },
+      { description: partial, date: day, time: '15:06', location: 'EXAMPLE CITY - CANADA' },
+      { description: 'Arrived at DHL Delivery Facility EXAMPLE TOWN - CANADA', date: day, time: '11:12', location: 'EXAMPLE TOWN - CANADA' },
+    ];
+    // DHL's own headline stays on the delivery.
+    Object.assign(shipment!, { description: `Delivered : ${day} at 15:06`, checkpoints: rows });
+    const read = parse(web, number);
+    expect(read).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: out, last_update_local: '2026-10-05T15:09:00' });
+    expect(read.signed_by).toBeUndefined();
+    expect(read.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'in_transit']);
+    // The other pieces' delivery is the shipment's.
+    Object.assign(shipment!, { description: `Delivered : ${day} at 17:20`, checkpoints: [
+      { ...rows[1]!, time: '17:20' }, { ...rows[2]!, time: '17:20' }, ...rows] });
+    expect(parse(web, number)).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: 'A SAMPLE' });
+    expect(parse(web, number).events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit']);
+    // Nothing but a note after it, or no piece delivery beside it: the shipment is delivered.
+    const note = 'Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.';
+    for (const checkpoints of [[{ ...rows[0]!, description: note }, ...rows.slice(1)], [rows[0]!, rows[1]!, rows[3]!]]) {
+      Object.assign(shipment!, { description: `Delivered : ${day} at 15:06`, checkpoints });
+      expect(parse(web, number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    }
+    const unified = unifiedPayload(), [, courier, pickup] = unified.shipments[0]!.events;
+    unified.shipments[0]!.events = [{ ...courier!, timestamp: '2026-10-05T15:09:00-04:00' }, unified.shipments[0]!.events[0]!,
+      { ...courier!, description: partial, statusCode: 'delivered', status: 'PD', timestamp: '2026-10-05T15:06:00-04:00' }, pickup!];
+    const page = parseUnified(unified, number);
+    expect(page).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: out });
+    expect(page.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'accepted', 'accepted', 'accepted']);
+  });
   it('reads a delivery after the return to the shipper as the return, in every feed', () => {
     const web = payload();
     web.results[0]!.checkpoints = [

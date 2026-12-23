@@ -30,6 +30,8 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   // The missed delivery cycle: at the delivery facility, minutes after the parcel arrived and before any round, its
   // delivery put off to a later one. No attempt at the door.
   ['shipment delivery to be re-scheduled.', 'in_transit'],
+  // The hand-over to an agent that delivers for DHL, without its code (FD).
+  ['forwarded to a third party agent', 'in_transit'],
   ['shipment is out with courier for delivery', 'out_for_delivery'],
   ['shipment is on hold', 'exception'],
   // DHL needs more of the consignee's details, such as a fuller address, before it can deliver.
@@ -98,18 +100,44 @@ export function isDhlExpressNotice(description: string): boolean {
   return isDhlExpressPieceDelivery(description) || isDhlExpressClearanceAhead(description);
 }
 
+type Checkpoint = { description?: string; stage?: string; stage_source?: string; time?: string; local_time?: string };
+
+const minute = (event: Checkpoint) => (event.time ?? event.local_time)?.slice(0, 16);
+
 /**
- * Events newest first, each piece delivery and clearance note on the stage of the staged scan before it.
+ * Whether a delivery is that of some pieces only: DHL writes "Delivered" and the piece delivery in one minute for them
+ * too, and a courier takes the others out, or moves them, after it.
+ */
+function deliversPieces(events: readonly Checkpoint[], index: number): boolean {
+  const at = minute(events[index]!);
+  return events[index]!.stage === 'delivered' && at !== undefined
+    && events.some((event) => isDhlExpressPieceDelivery(event.description ?? '') && minute(event) === at)
+    && ['out_for_delivery', 'in_transit', 'failed_attempt'].includes(
+      events.slice(0, index).reverse().find((event) => !isDhlExpressNotice(event.description ?? ''))?.stage ?? '');
+}
+
+/**
+ * Events newest first, each delivery of some pieces and clearance note on the stage of the staged scan before it.
  * Run it after withCustomsHolds, so a note never takes a customs hold's raw problem stage.
  */
-export function withPieceDeliveries<T extends { description?: string; stage?: string; stage_source?: string }>(events: T[]): T[] {
+export function withPieceDeliveries<T extends Checkpoint>(events: T[]): T[] {
   const read = [...events];
+  const keeps = events.map((event, index) => isDhlExpressNotice(event.description ?? '') || deliversPieces(events, index));
   for (let index = read.length - 1; index >= 0; index--) {
-    if (!isDhlExpressNotice(read[index]!.description ?? '')) continue;
-    const previous = read.slice(index + 1).find((event) => !isDhlExpressNotice(event.description ?? ''))?.stage ?? 'registered';
+    if (!keeps[index]) continue;
+    const previous = read.find((_, older) => older > index && !keeps[older])?.stage ?? 'registered';
     read[index] = { ...read[index]!, stage: previous, stage_source: 'none' };
   }
   return read;
+}
+
+/**
+ * Whether DHL's headline, which stays "Delivered", names a delivery of some pieces that `withPieceDeliveries` read as
+ * such: the newest scan is then where the shipment stands.
+ */
+export function isPiecesHeadline(headline: Checkpoint, events: readonly Checkpoint[]): boolean {
+  return headline.stage === 'delivered' && !isDhlExpressNotice(headline.description ?? '') && !events.some((event) => event.stage === 'delivered')
+    && events.some((event) => event.stage_source === 'none' && event.description === headline.description && minute(event) === minute(headline));
 }
 
 /** Whether a checkpoint starts the way back to the shipper, by DHL's code or its wording. */

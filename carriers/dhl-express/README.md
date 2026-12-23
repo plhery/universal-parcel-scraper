@@ -161,7 +161,10 @@ match on their start. Other wording goes to the shared classifier.
 clearance still under way stays in customs. Only the stage changes, so stored
 scans keep their identity. A partial delivery of a multi-piece shipment hands over
 some pieces while others are still on the way, and DHL writes it again in the minute
-the last piece is delivered, so it keeps the stage of the scan before it. So does the
+the last piece is delivered, so it keeps the stage of the scan before it. A "Delivered"
+beside it with the courier out again, or the shipment moving, after them is the delivery of
+those pieces: it keeps that stage too, and the newest scan is where the shipment stands,
+although DHL's headline stays "Delivered". So does the
 note that the clearance "may start while the shipment is in transit to the destination",
 which DHL writes at the destination's facilities from the pickup on. A hold
 written in the same minute as a "Clearance Event", a pair DHL repeats each day the
