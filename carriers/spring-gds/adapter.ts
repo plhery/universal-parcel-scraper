@@ -102,7 +102,10 @@ const READABLE_3S = /^3S[A-Z]{4}\d{9}$/;
 const SENDING_NUMBER = /^78\d{10}$/;
 // Spring's barcodes for Spain. The tracker holds those that cross PostNL's network, not those Spring's own hub hands
 // to the delivering carrier, which only Spring's portal shows: "not found" there says nothing about the parcel.
+// Such a barcode starts with Sending's number for the parcel, twelve digits, and the label adds ten.
 const SPRING_SPAIN = /^78\d{20}$/;
+/** The hand-over a barcode for Spain names by itself: Sending, under the barcode's first twelve digits. */
+const sendingNumber = (number: string): string | undefined => SPRING_SPAIN.test(number) ? number.slice(0, 12) : undefined;
 // The 3S barcodes the domestic tracker may hold, and the Dutch postcode it takes them with.
 const THREE_S = /^(?:(?=.{13}$|.{15}$)3S[A-Z]{1,4}\d+|3S[A-Z]{4}\d{8})$/;
 /** The numbers the domestic tracker holds: PostNL's 3S barcodes, and the S10 number of a postal item PostNL delivers. */
@@ -276,8 +279,10 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
     // for abroad, under PostNL's own S10 number.
     throw new InputRequiredError(PROVIDER, 'postcode', DOMESTIC_MESSAGE);
   }
-  if (rawEvents.length === 0 && NOT_FOUND_MESSAGE.test(message) && SPRING_SPAIN.test(requested)) {
-    throw new IndeterminateError(PROVIDER, 'PostNL does not list every parcel Spring sends to Spain', { reason: 'tracker_not_listed' });
+  const sending = sendingNumber(requested);
+  if (rawEvents.length === 0 && NOT_FOUND_MESSAGE.test(message) && sending) {
+    throw new NoHistoryError(PROVIDER, 'PostNL does not list every parcel Spring sends to Spain',
+      { reason: 'tracker_not_listed', deliveryCarrier: 'sending', deliveryTrackingNumber: sending });
   }
   if (rawEvents.length === 0 && (NOT_FOUND_MESSAGE.test(message) || (INCORRECT_MESSAGE.test(message) && READABLE_3S.test(requested)))) {
     // The rest of `message` can carry provider prose; only the recognized
@@ -288,7 +293,8 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   // It lists Sending's twelve digits from 78 so too, and only Sending's tracker holds their scans.
   if (rawEvents.length === 0) {
     throw new NoHistoryError(PROVIDER, 'PostNL lists the item without scans',
-      { reason: 'listed', ...(SENDING_NUMBER.test(requested) ? { deliveryCarrier: 'sending' } : {}) });
+      { reason: 'listed', ...(sending || SENDING_NUMBER.test(requested) ? { deliveryCarrier: 'sending' } : {}),
+        ...(sending ? { deliveryTrackingNumber: sending } : {}) });
   }
   const clocks = rawEvents.slice(0, 100).map(scanClock);
   const times = settleGuessedClocks(clocks, readAt.getTime());
@@ -330,6 +336,7 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
     expected_delivery: null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
+    ...(sending ? { delivery_carrier: 'sending', delivery_tracking_number: sending } : {}),
     events,
   };
 }
@@ -924,8 +931,10 @@ export const adapter: AdapterFactory = (environment) => {
     steps: ['domestic', 'direct'],
     track: (input, context) => tracker.fetch(input.number, context, input.postcode, input.postcodeCountry),
     // Only the series the catalog's recognition pattern names: a 3S barcode PostNL
-    // does not find may still be on the domestic tracker, behind a postcode.
+    // does not find may still be on the domestic tracker, behind a postcode. The hand-over a barcode for Spain names
+    // by its digits says nothing about whether the parcel exists.
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
-      () => RECOGNIZED.test(comparableIdentifier(number))),
+      () => RECOGNIZED.test(comparableIdentifier(number)),
+      { inconclusive: (error) => error instanceof IndeterminateError && error.reason === 'tracker_not_listed' }),
   };
 };

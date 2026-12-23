@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RateLimitedError, retryAfterMsOf } from '../../core/errors/index.js';
-import { noHistoryHandoff } from '../../core/catalog/handoff.js';
+import { deliveryHandoff, noHistoryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -313,6 +313,15 @@ describe('PostNL recognition', () => {
     await expect(instance.recognize!(SERIES)).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(4);
   });
+
+  it('settles nothing about a barcode for Spain it does not list, whatever its digits say of Sending', async () => {
+    const spain = '7899999999999999999917';
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 'visitor-token' }))
+      .mockResolvedValueOnce(jsonResponse({ data: { items: [{ item: spain, message: 'The shipment barcode was not found.', events: [] }] } }));
+    const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    await expect(instance.recognize!(spain)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'tracker_not_listed' });
+  });
 });
 
 describe('PostNL visitor token', () => {
@@ -590,11 +599,24 @@ describe('PostNL ambiguity and clock safety', () => {
   it("keeps PostNL's not found inconclusive for Spring's barcodes for Spain, which its tracker lists only through PostNL's network", () => {
     const response = (item: string) => ({ status: 'success', data: { items: [{ item, message: 'The shipment barcode was not found.', events: [] }] } });
     const spain = '7899999999999999999917';
-    expect(() => parsePostNLTrackingResponse(response(spain), spain))
-      .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'tracker_not_listed' }));
+    let missed: unknown;
+    try { parsePostNLTrackingResponse(response(spain), spain); } catch (caught) { missed = caught; }
+    expect(missed).toMatchObject({ kind: 'indeterminate', reason: 'tracker_not_listed' });
+    // Sending holds the parcel under the barcode's first twelve digits.
+    expect(noHistoryHandoff('spring-gds', spain, missed)).toEqual({ carrier: 'sending', number: '789999999999', basis: 'partner' });
     // Another twenty-two digits stay not found.
     expect(() => parsePostNLTrackingResponse(response('7799999999999999999917'), '7799999999999999999917'))
       .toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+
+  it("names Sending and its number for a barcode for Spain that PostNL's tracker shows or lists", () => {
+    const spain = '7899999999999999999917';
+    const answer = (events: object[]) => ({ data: { items: [{ item: spain, destination_code: 'ES', events }] } });
+    const result = parsePostNLTrackingResponse(answer([{ category: 'Processing', country_code: 'ES' }]), spain);
+    expect(result).toMatchObject({ status: 'in_transit', delivery_carrier: 'sending', delivery_tracking_number: '789999999999' });
+    expect(deliveryHandoff('spring-gds', spain, result)).toEqual({ carrier: 'sending', number: '789999999999', basis: 'partner' });
+    expect(() => parsePostNLTrackingResponse(answer([]), spain))
+      .toThrow(expect.objectContaining({ reason: 'listed', deliveryCarrier: 'sending', deliveryTrackingNumber: '789999999999' }));
   });
 
   it('hands a listed Sending number from 78 to Sending, and keeps other listed items without a partner', () => {

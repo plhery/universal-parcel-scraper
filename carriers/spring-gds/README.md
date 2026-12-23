@@ -186,6 +186,10 @@ it; everything user-facing says PostNL.
   The international tracker holds such a parcel only when it crosses PostNL's network. One that
   Spring's own hub hands to Sending is on Spring's portal alone, so "barcode was not found" for
   this series stays inconclusive (`tracker_not_listed`).
+- The first twelve digits of such a barcode are Sending's number for the parcel, and Sending's
+  tracker answers them, not the whole barcode. Every answer about one, a miss included, names
+  Sending and that number, so the lookup goes on there. Recognition does not count that as a sign
+  that the parcel exists.
 - For a parcel Sending delivers in mainland Spain, Spring's portal shows Sending's own twelve-digit
   number from `78` beside the barcode. The endpoint lists that number without scans, so the
   answer names Sending as the delivery carrier, and Sending's tracker supplies the history.
