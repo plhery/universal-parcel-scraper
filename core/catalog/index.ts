@@ -14,6 +14,7 @@ import { DJOULDE_LAYOUT, djouldeNumber } from '../../carriers/djoulde-group/numb
 import { ecoscootingReference } from '../../carriers/ecoscooting/number.js';
 import { FLIPPOST_ONE_LAYOUT, flippostWaybills } from '../../carriers/flippost/number.js';
 import { forzaPieceGuide } from '../../carriers/forza-delivery/number.js';
+import { fsqhWaybill } from '../../carriers/fsqh/number.js';
 import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js';
 import { HABA_LAYOUT, habaNumber } from '../../carriers/haba-trans/number.js';
 import { inpostUkTrackingUrl } from '../../carriers/inpost/number.js';
@@ -123,6 +124,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'yandex-delivery' && YANDEX_DELIVERY_LAYOUT.test(normalized)) return yandexDeliveryRequestNumber(normalized);
   // Ecoscooting's page finds a Cainiao reference only with its CN.
   if (carrierId === 'ecoscooting' && ecoscootingReference(normalized) !== normalized) return ecoscootingReference(normalized);
+  // Foshan Qianhe's tracker finds a waybill only with its FS.
+  if (carrierId === 'fsqh') return fsqhWaybill(raw);
   // Rhenus Italia's page finds a home-delivery number only with the hyphen before its suffix.
   if (carrierId === 'rhenus-it' && RHENUS_IT_HOME_LAYOUT.test(normalized)) return rhenusItalyNumber(normalized);
   // Sway's tracker finds an SWY number only with its hyphen, and an older Swyft id only in lowercase.

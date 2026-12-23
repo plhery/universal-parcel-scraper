@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { CARRIERS } from '../../core/catalog/index.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -39,6 +40,19 @@ describe('Foshan Qianhe numbers', () => {
 });
 
 describe('Foshan Qianhe tracking adapter', () => {
+  it('finds a waybill given without its FS, names it whole and links it', async () => {
+    const typed = NUMBER.slice(0, -2);
+    expect(detectCarrierMatch(typed)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['fsqh'], preferred: ['fsqh'] });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(own('track.json')));
+    const tracker = new FsqhTracker({ fetcher, recorder: NOOP_RECORDER });
+    const result = await tracker.fetch(` ${typed.toLowerCase()}`);
+    expect(String(fetcher.mock.calls[0]![0])).toBe(`${FSQH_ORIGIN}/selectTrack.htm?documentCode=${NUMBER}`);
+    expect(result).toMatchObject({ canonical_tracking_number: NUMBER, current_stage: 'in_transit', delivery_carrier: 'gofo' });
+    expect(await tracker.fetch(NUMBER)).not.toHaveProperty('canonical_tracking_number');
+    expect(await tracker.recognize(typed)).toMatchObject({ known: true });
+    expect(CARRIERS.fsqh.trackingUrl?.(typed)).toBe(`${FSQH_ORIGIN}/trackIndex.htm?documentCode=${NUMBER}`);
+  });
+
   it('asks its own Hualei tracker for the whole number and names GOFO’s number for the last leg', async () => {
     vi.useFakeTimers({ now: READ_AT, toFake: ['Date'] });
     try {

@@ -55429,7 +55429,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^QH\\d{12}FS$",
+        "pattern": "^QH\\d{12}(?:FS)?$",
         "confidence": "low",
         "preferred": true
       },
