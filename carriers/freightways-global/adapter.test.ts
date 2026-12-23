@@ -76,6 +76,14 @@ describe('Freightways Global inbound history', () => {
     expect(after).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', last_update: '2026-12-15T09:47:00+13:00' });
     // The courier takes the parcel up after customs and the hand-over to it: no acceptance.
     expect(after.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'registered']);
+    // Post Haste is the delivery carrier from its first scan on, asked about the label whichever alias was given.
+    expect(result).not.toHaveProperty('delivery_carrier');
+    expect(after).toMatchObject({ delivery_carrier: 'post-haste' }); expect(after).not.toHaveProperty('delivery_tracking_number');
+    for (const asked of [LABEL, 'GSS99900010700001', '0004321PHC999000107']) {
+      expect(deliveryHandoff('freightways-global', asked, parseFreightwaysGlobal(delivered, asked)), asked).toEqual({ carrier: 'post-haste', number: LABEL, basis: 'partner' });
+    }
+    const handed = delivered.replaceAll('>Post Haste</a>', '></a>');
+    expect(parseFreightwaysGlobal(handed, LABEL)).not.toHaveProperty('delivery_carrier');
     expect(JSON.stringify(after)).not.toContain('PRIVATE'); expect(JSON.stringify(after)).not.toContain('example.invalid');
     expect(() => parseFreightwaysGlobal(html.replace('PHC99900010701', 'PHC99900010801'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseFreightwaysGlobal(html.replace('<br>0004321-PHC999000107', '<br>0004321-NZC999000107'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));

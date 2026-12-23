@@ -61,6 +61,15 @@ function dropoffOf(raw: JsonObject): string {
   return isRecord(raw.dropoff) && isRecord(raw.dropoff.label) ? labelText(raw.dropoff.label.en) : '';
 }
 
+/**
+ * Why a round did not deliver the parcel, from the service's sentence: "We attempted to deliver your package today but
+ * the business was closed. Don't worry! …". One that "didn’t go as planned" gives no reason.
+ */
+function failureReason(sentence: string): string {
+  const reason = /^We attempted to deliver your (?:package|parcel) today but (?:were )?(?!it didn[’']t go as planned)([^.!]+)/i.exec(sentence)?.[1]?.trim() ?? '';
+  return reason && reason[0]!.toUpperCase() + reason.slice(1);
+}
+
 /** The town, state and postcode a scan's address gives. */
 function townOf(raw: JsonObject): { town: string; state: string; postcode: string } {
   const address = isRecord(raw.package_location) && isRecord(raw.package_location.address) ? raw.package_location.address : {};
@@ -85,10 +94,12 @@ function scan(raw: unknown, service: DragonflyService, latest: unknown = raw): C
   const same = isRecord(latest) && latest.timestamp === raw.timestamp && latest.status === raw.status ? latest : raw;
   const dropoff = mapped.stage === 'delivered' ? dropoffOf(raw) || dropoffOf(same) : '';
   // "Great news! Your package has been delivered today. It was left at your porch or outdoor entrance. Happy unboxing!"
-  const note = dropoff.replace(/^Great news! Your (?:package|parcel) has been delivered today\.\s*/i, '').replace(/\s*Happy unboxing!$/i, '').replace(/\.$/, '');
+  const left = dropoff.replace(/^Great news! Your (?:package|parcel) has been delivered today\.\s*/i, '').replace(/\s*Happy unboxing!$/i, '').replace(/\.$/, '');
+  const attempt = mapped.stage === 'failed_attempt' && isRecord(labels.longLabel) ? labelText(labels.longLabel.en) : '';
+  const note = left || failureReason(attempt);
   const { town, state, postcode } = townOf(raw);
   const location = town ? [town, state, postcode].filter(Boolean).join(', ') : '';
-  return { description: note ? `${description} (${note})` : description, ...(note ? { original_description: dropoff } : {}),
+  return { description: note ? `${description} (${note})` : description, ...(note ? { original_description: dropoff || attempt } : {}),
     ...(location ? { location } : {}), provider_code: code, ...(time ? { time: time.iso } : { provider_time_text: cleanScalar(raw.timestamp) || undefined }),
     ...(mapped.source !== 'none' ? { stage: mapped.stage, stage_source: mapped.source } : {}) };
 }

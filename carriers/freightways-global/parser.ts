@@ -83,7 +83,7 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
   if (tables.length !== 1) throw new SchemaError(PROVIDER, 'Freightways Global returned no unique history');
   const rows = tables.find('tbody').children('tr');
   if (rows.length > 1000) throw new SchemaError(PROVIDER, 'Freightways Global returned too many history rows');
-  const events: CarrierEvent[] = [], seen = new Set<string>(); let day = '', signedBy = '', scans = 0, clearance = false, handover = false;
+  const events: CarrierEvent[] = [], seen = new Set<string>(); let day = '', signedBy = '', scans = 0, clearance = false, handover = false, delivers = false;
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
     if (cells.length === 1 && cells.attr('colspan') === '5') {
@@ -104,6 +104,8 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
     const { description, staged, signer } = wording(cells.eq(2).text());
     signedBy ||= signer;
     const stage = freightwaysGlobalStage(null, staged), location = place(cells.eq(3).text());
+    // The network that made the scan: Post Haste's own lookup knows its import labels from its pickup on.
+    delivers ||= postHaste && clean(cells.eq(4).text(), 80) === 'Post Haste';
     clearance ||= description === 'Customs cleared in NZ'; handover ||= description === 'Handed over to final mile carrier.';
     const instant = firstOccurrence(DateTime.fromISO(time.toFormat("yyyy-MM-dd'T'HH:mm:ss"), { zone: PAGE_ZONE })).toISO({ suppressMilliseconds: true });
     if (!instant) throw new SchemaError(PROVIDER, 'Freightways Global returned an invalid local clock');
@@ -124,5 +126,6 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     service_name: service, weight_kg: Number(weight[1]), destination_country: 'NZ',
     ...(number !== labels[0] ? { canonical_tracking_number: labels[0] } : {}),
+    ...(delivers ? { delivery_carrier: 'post-haste', ...(number !== labels[0] ? { delivery_tracking_number: labels[0] } : {}) } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

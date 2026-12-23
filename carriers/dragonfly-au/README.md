@@ -20,7 +20,8 @@ start with `DRNFLY`.
   station for another day (610) are failed attempts.
 - Scan times are epoch milliseconds, so events keep their instants.
 - Where a delivered parcel was left, or that somebody took it (`dropoff`), follows the scan's label
-  in brackets.
+  in brackets, and so does the reason a round failed, when the long label gives one. The service's
+  whole sentence is the scan's `original_description`.
 - `dragonfly-au-drnfly` offers Dragonfly Australia for `DRNFLY` and twelve digits, the shape of
   every public sample, with low confidence: Dragonfly documents no format and the brand also
   delivers in Canada and the Netherlands. Recognition asks the service, the same request as

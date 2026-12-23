@@ -48,6 +48,9 @@ describe('Dragonfly Australia response', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Your parcel is being prepared for delivery!',
       expected_delivery: '2026-04-29' });
     expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'failed_attempt', 'failed_attempt', 'out_for_delivery', 'in_transit', 'accepted', 'registered']);
+    // The attempt says why it failed; the return to the station gives no reason.
+    expect(result.events?.slice(1, 3).map(event => [event.provider_code, event.description])).toEqual([
+      ['610', 'We’ll try again soon!'], ['590', 'We’ll try again soon! (Unable to access the property, or no one answered the door)']]);
     expect(result).not.toHaveProperty('delivered_at');
   });
 

@@ -19,7 +19,8 @@ delivers carry `AMZNL` numbers.
   (590) and a parcel brought back to the depot for another day (610) are failed attempts.
 - Scan times are epoch milliseconds, so events keep their instants.
 - Where a delivered parcel was left, or that somebody took it (`dropoff`), follows the scan's label
-  in brackets, and the service's whole sentence is the scan's `original_description`.
+  in brackets, and the service's whole sentence is the scan's `original_description`. A round that
+  "didn't go as planned" gives no reason, so a failed attempt keeps its label alone.
 - The hour window the page shows once a driver has the parcel is the delivery estimate.
 - `dragonfly-nl-amznl` offers Dragonfly for `AMZNL` and twelve digits with low confidence, as
   Amazon also hands parcels to other networks, so recognition asks the service, the same request

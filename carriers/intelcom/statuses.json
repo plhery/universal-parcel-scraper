@@ -11,6 +11,7 @@
     { "code": "155", "wording": "Your package is being prepared for delivery!", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen in archived replies of the tracking service, with the same label as 108." },
     { "code": "300", "wording": "On our way to you!", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery" },
     { "code": "590", "wording": "We’ll try again soon!", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "Hours after a round that did not deliver the parcel; another round follows." },
+    { "code": "590", "wording": "We’ll try again soon! (The business was closed)", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The label with the reason the service's sentence gives." },
     { "code": "610", "wording": "We’ll try again soon!", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal", "note": "The parcel back at the depot undelivered, as the Dutch and Australian services code it." },
     { "code": "200", "wording": "We're on our way!", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "A return pickup: the driver is on the way to collect it from the customer." },
     { "code": "601", "wording": "Hooray! Your package is here", "language": "en", "stage": "delivered", "confirmedBy": "live", "template": "delivered" },

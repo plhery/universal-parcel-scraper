@@ -27,7 +27,14 @@ describe('Canadian Intelcom / Dragonfly response', () => {
     // A round that did not deliver the parcel.
     payload.data.result.last_status.status = 590; payload.data.result.last_status.statusCode = 590;
     payload.data.result.last_status.labels.shortLabel.en = 'We’ll try again soon!';
-    expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'We’ll try again soon!' });
+    // The sentence beside the label says why.
+    const sentence = "We attempted to deliver your package today but the business was closed. Don't worry! The driver will give it another go very soon.";
+    payload.data.result.last_status.labels.longLabel = { en: sentence };
+    payload.data.result.status_list.unshift(structuredClone(payload.data.result.last_status));
+    const closed = parseIntelcom(payload, NUMBER);
+    expect(closed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'We’ll try again soon! (The business was closed)' });
+    expect(closed.events?.[0]).toMatchObject({ description: closed.last_status_text, original_description: sentence });
     // A parcel given up, then sent back: code 850 with the label of a delivery that failed, not of a collected return.
     for (const [code, label, stage] of [[825, "Your package couldn't be delivered", 'exception'],
       [850, 'Your package is on its way back to the merchant', 'exception']] as const) {

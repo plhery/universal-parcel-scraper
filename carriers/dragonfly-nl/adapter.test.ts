@@ -34,6 +34,9 @@ describe('Dragonfly Netherlands response', () => {
     const result = parseDragonflyNl(fixture('lost-after-attempt'), LOST);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: "Uh-oh! We're unable to locate your package" });
     expect(result.events?.map(event => event.stage)).toEqual(['exception', 'failed_attempt', 'out_for_delivery', 'accepted', 'registered']);
+    // Its sentence says only that the attempt "didn’t go as planned".
+    expect(result.events?.[1]).toMatchObject({ description: 'We tried to deliver your package' });
+    expect(result.events?.[1]).not.toHaveProperty('original_description');
     expect(result).not.toHaveProperty('delivered_at');
   });
 

@@ -24,8 +24,9 @@ and the customs data it places at the sender's town abroad too: Yanwen and Techl
 instants. The delivering courier's pickup follows customs and the hand-over to it, so it is transit. Service duration
 and the page's delivery date are not an ETA. Account links, per-parcel barcodes and freeform
 references are omitted: these imported labels need sender-account context at NZ Couriers, so no
-bare-number partner lookup is inferred. Empty search results remain inconclusive because histories
-expire.
+bare-number partner lookup is inferred. A `PHC` label is the exception: once a scan's Carrier column
+names Post Haste, which knows the label from its pickup on, Post Haste is the delivery carrier. Empty
+search results remain inconclusive because histories expire.
 
 Retrieval uses the caller's transport, cancellation and aggregate budget, with one network-only
 retry. The first read gets half of the budget and at least three seconds, which the page can take:

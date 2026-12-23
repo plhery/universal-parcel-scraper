@@ -36,7 +36,9 @@
     "canonical_tracking_number",
     "service_name",
     "weight_kg",
-    "destination_country"
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",
@@ -49,7 +51,9 @@
       "canonical_tracking_number",
       "service_name",
       "weight_kg",
-      "destination_country"
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
@@ -57,7 +61,9 @@
       "canonical_tracking_number",
       "service_name",
       "weight_kg",
-      "destination_country"
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "account_reference",
