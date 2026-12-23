@@ -349,6 +349,27 @@
         "confidence": "none"
       },
       "note": "The public source names a service outside the catalog; this identifier must not identify another national network by brand or shape alone."
+    },
+    {
+      "number": "DET2141541093",
+      "role": "quarantined",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20200801114025/http://parcelsapp.com/en/tracking/DET2141541093",
+        "date": "2020-08-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review",
+        "reportedRole": "unresolved_reference"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "An archived lookup of it on ParcelsApp, which names no carrier. No public source found says who issues DET and ten digits.",
+      "quarantine": true
     }
   ]
 }

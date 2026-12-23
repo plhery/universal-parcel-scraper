@@ -113369,6 +113369,12 @@
     ]
   },
   {
+    "input": "DET2141541093",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
     "input": "DFD02GG193029",
     "carrier": "unknown",
     "confidence": "low",
