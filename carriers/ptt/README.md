@@ -64,13 +64,18 @@ as PTT sends its own scans to the postal union, and gives it on Turkey's clock. 
 copies of its scans and PTT's website give the wall clock, which the adapter keeps. The country of
 an incoming event abroad, "(Gelen)" or "(Inb)", is the one the item is sent to.
 
+An item its destination sends back is delivered to its sender with the recipient's wording, "Teslim
+Edildi". For an S10 number the adapter follows the countries: the return starts when the country that
+could not deliver the item sends it abroad, or at the first scan back in the country that issued the
+number, and ends if the item is sent out again. An item passing through a third country is on its way.
+
 A scan's place names the office, its unit, the province and the district. A centre's own scans
 give the centre as their unit, whose name ends the centre's, and a district PTT does not have
 reads "null": the unit is kept once and the "null" left out.
 
 The pickup point is the office named by "PTT İŞYERİNDE", where an item waits after a failed
-delivery, while it waits there or once it was collected there; abroad a scan names only the country,
-so there is none. An office holding an item nobody
+delivery, while it waits there or once it was collected there; abroad and in relayed events a scan
+names only the country, so there is none. An office holding an item nobody
 collected, "(MEVKUF)", is an exception. The weight is given in grams and kept in kilograms.
 
 17TRACK relays PTT's statuses in its own English, such as "PTT in the workplace" for "PTT
@@ -85,8 +90,7 @@ The app's service accepts connections only from Turkish networks, and so does th
 `api.ptt.gov.tr`: elsewhere the connection times out or is reset, which stays a network failure
 rather than a missing item. Tracking from outside Turkey needs a Turkish egress.
 
-Items from abroad by their foreign S10 code have not been seen with live history. The reply has
-no estimated delivery date or service name.
+The reply has no estimated delivery date or service name.
 
 ## Links
 

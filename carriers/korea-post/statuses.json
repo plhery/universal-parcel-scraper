@@ -141,6 +141,14 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "wording": "Return to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The item goes back after a failed delivery abroad: Korea Post then delivers it to its sender as \"Delivery complete\"."
+    },
+    {
       "wording": "Delivery complete",
       "language": "en",
       "stage": "delivered",

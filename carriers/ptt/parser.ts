@@ -10,7 +10,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { pttReturnCalledOff, pttReturnStarts, pttStage, statusMap } from './status.js';
+import { pttReturnCalledOff, pttReturnStarts, pttSentAbroad, pttStage, pttTakenIn, statusMap } from './status.js';
 
 export const PROVIDER = 'PTT';
 // A reply with a long history is a few kilobytes.
@@ -30,6 +30,10 @@ const ABROAD = /\(\s*yurt\s*d[ıi][şs][ıi]\s*\)/giu;
 const ABROAD_MARK = /\(\s*yurt\s*d[ıi][şs][ıi]\s*\)/iu;
 // The leg of a relayed event, "incoming" in Turkish or in the postal union's English: the destination's post makes those.
 const INBOUND = /\((?:gelen|inb)\)/iu;
+// A relayed event in Türkiye names the country alone, without that mark.
+const TURKEY_ALONE = /^(?:türkiye|turkey)$/iu;
+// What shows that the item was at its destination, not passing through a country on its way.
+const TRIED: ReadonlySet<Stage | undefined> = new Set<Stage>(['failed_attempt', 'out_for_delivery', 'ready_for_pickup', 'exception']);
 /**
  * PTT's app gives a foreign post's scan three hours after that post's wall clock: it reads the wall clock as UTC, as
  * PTT sends its own scans to the postal union, and gives it on Turkey's clock (UTC+3 all year). Kazpost's own copies
@@ -100,6 +104,42 @@ function name(raw: unknown): string {
   return typeof raw === 'string' ? clean(raw, 120) : '';
 }
 
+interface Scan { event: CarrierEvent; order: number; wording: string; abroad: boolean; inbound: boolean; country: string | null }
+
+/**
+ * Follows an S10 item between countries, one scan at a time, oldest first. Says true for a scan on the way back to the
+ * sender, false for one that sends the item out again, and null for the rest. The country that took the item in and
+ * could not deliver it sends it back; one it only passes sends it on. Seen after either in the country that issued its
+ * number, the item is back.
+ */
+function wayBack(issuer: string): (scan: Scan, stage: Stage | undefined) => boolean | null {
+  // The last country that took the item in, whether it tried to deliver it there, and whether it sent it abroad since.
+  let host: string | null = null;
+  let tried = false;
+  let left = false;
+  return ({ wording, inbound, country }, stage) => {
+    if (!country) return null;
+    const sent = pttSentAbroad(wording);
+    if (country === issuer) {
+      if (!sent) return left || null;
+      host = null;
+      tried = left = false;
+      return false;
+    }
+    let turn: boolean | null = null;
+    if (country !== host ? inbound || pttTakenIn(wording) : left && pttTakenIn(wording)) {
+      if (left) turn = false;
+      host = country;
+      tried = left = false;
+    }
+    if (country !== host) return null;
+    tried ||= TRIED.has(stage);
+    if (!sent) return turn;
+    left = true;
+    return tried || null;
+  };
+}
+
 /**
  * The tracking service's reply for one barcode: its movements, newest first,
  * each with PTT's wording, office and wall clock, the recipient's masked name
@@ -132,7 +172,7 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'PTT returned an invalid item history');
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'PTT returned no movements for the barcode');
 
-  const scans: { event: CarrierEvent; order: number; wording: string; abroad: boolean; inbound: string | null }[] = [];
+  const scans: Scan[] = [];
   const seen = new Set<string>();
   rows.forEach((row, index) => {
     if (!isRecord(row) || typeof row.ISLEM !== 'string') throw new SchemaError(PROVIDER, 'PTT returned an invalid movement');
@@ -150,19 +190,24 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     seen.add(identity);
     // The service numbers its movements in the order it recorded them.
     const sequence = typeof row.siraNo === 'number' && Number.isFinite(row.siraNo) ? row.siraNo : rows.length - index;
-    scans.push({ event, order: sequence, wording: staged, abroad, inbound: abroad && INBOUND.test(description) ? countryCode(location) : null });
+    scans.push({ event, order: sequence, wording: staged, abroad, inbound: INBOUND.test(description),
+      country: abroad ? countryCode(location) : location ? 'TR' : null });
   });
   // Newest first; equal clocks keep the order PTT recorded them in.
   scans.sort((left, right) => right.event.local_time! > left.event.local_time! ? 1
     : right.event.local_time! < left.event.local_time! ? -1 : right.order - left.order);
   const events = scans.map(({ event }) => event);
   // Oldest first: once PTT sends the item back, its further movements are the return's.
+  const issuer = isValidS10TrackingNumber(number) ? number.slice(-2) : null;
+  const back = issuer ? wayBack(issuer) : () => null;
   let returning = false;
   for (const scan of [...scans].reverse()) {
-    returning ||= pttReturnStarts(scan.wording);
     const classified = pttStage(scan.wording);
-    // The sender's delivery has a wording of its own: any other is the recipient's, and ends a return that was called off.
-    if (classified?.stage === 'delivered' || pttReturnCalledOff(scan.wording)) returning = false;
+    const turn = back(scan, classified?.stage);
+    returning = turn ?? (returning || pttReturnStarts(scan.wording));
+    // The sender's delivery has a wording of its own, except where the item came back from abroad: any other is the
+    // recipient's, and ends a return that was called off.
+    if ((classified?.stage === 'delivered' && !turn) || pttReturnCalledOff(scan.wording)) returning = false;
     if (classified) {
       Object.assign(scan.event, { stage: returning ? returnLegStage(classified.stage) : classified.stage, stage_source: classified.source });
     }
@@ -181,11 +226,11 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     : stage === 'delivered' && lastMovement(earlier) === 'ready_for_pickup'
       ? earlier.find(event => event.stage === 'ready_for_pickup')
       : undefined;
-  // Abroad a scan names the country alone.
-  const point = scans.some(scan => scan.event === waiting && !scan.abroad) ? waiting!.location ?? '' : '';
+  // Abroad, and in a relayed event, a scan names the country alone.
+  const point = scans.some(scan => scan.event === waiting && !scan.abroad) && !TURKEY_ALONE.test(waiting!.location ?? '')
+    ? waiting!.location ?? '' : '';
   // The country whose post took in an item sent abroad; the issuer's own is where one sent back arrives.
-  const issuer = isValidS10TrackingNumber(number) ? number.slice(-2) : null;
-  const destination = scans.find(({ inbound }) => inbound && inbound !== issuer)?.inbound;
+  const destination = scans.find(({ abroad, inbound, country }) => abroad && inbound && country && country !== issuer)?.country;
   const weight = weightKg(payload.GR);
   const recipient = name(payload.ALICI);
   const signer = stage === 'delivered' ? name(payload.TESALAN) : '';

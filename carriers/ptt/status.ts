@@ -70,8 +70,9 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // Abroad, the UPU's arrival at the point where the recipient collects the item (EDH), relayed with the English beside
   // PTT's "Gönderi teslim merkezine alindi (Gelen)": the item waits there, as the destination post's own rows say.
   [/\breceive item at collection point for pick-?up\b/, 'ready_for_pickup'],
-  // Abroad, the foreign post's customs events.
-  [/\bgumrukten cikti\b/, 'in_transit'],
+  // Abroad, the foreign post's customs events. "Gonderi gumrukten geri alindi (Giden) Return item from customs (Otb)":
+  // the sending country's customs gave the item back to its post, which sends it abroad.
+  [/\bgumrukten (?:cikti|geri alindi)\b/, 'in_transit'],
   [/\bgumru[gk]/, 'customs'],
   // Also "Yurtdışı Kabul Edildi", accepted from abroad.
   [/\bkabul edildi\b/, 'accepted'],
@@ -191,6 +192,19 @@ const NOTES: readonly (readonly [RegExp, string])[] = [
 /** Whether PTT's wording starts the return of an item to its sender. */
 export function pttReturnStarts(wording: string): boolean {
   return /\biade(?:ten)?\b(?! iptal edildi)|\bgondericisine teslim edildi\b/.test(foldPttWording(wording));
+}
+
+/**
+ * Whether the scan sends an item out of the country it is in. The exchange office taking it in for that, "(Giden) alip
+ * verme merkezinde alindi", does not: an item can still be delivered after it.
+ */
+export function pttSentAbroad(wording: string): boolean {
+  return /\byurt ?disina sevk edildi\b/.test(foldPttWording(wording));
+}
+
+/** Whether the scan is a country's exchange office taking in an item from abroad. */
+export function pttTakenIn(wording: string): boolean {
+  return /\(gelen\) alip verme merkezinde alindi\b|\byurtdisi kabul (?:gelis kaydi yapildi|edildi)\b/.test(foldPttWording(wording));
 }
 
 /** Whether PTT's wording calls a return off. */

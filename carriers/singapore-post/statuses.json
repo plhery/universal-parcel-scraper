@@ -99,6 +99,15 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "code": "AC",
+      "wording": "Item collected by SingPost courier",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "Speedpost: the courier takes the item from the sender, before its processing in Singapore."
+    },
+    {
       "code": "IR",
       "wording": "SingPost has received your order information, but not your item yet",
       "language": "en",

@@ -22,6 +22,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // The delivering office's morning scan, minutes or hours before the delivery, as 배달준비 is on the domestic page.
   ['Delivery preparation', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Unsuccessful delivery', { status: 'exception', stage: 'failed_attempt' }],
+  // The item goes back: the scans after it are the way to its sender.
+  ['Return to sender', { status: 'exception', stage: 'exception' }],
   ['Delivery complete', { status: 'delivered', stage: 'delivered' }],
   // Domestic wording.
   ['운송장출력', { status: 'pending', stage: 'registered' }],

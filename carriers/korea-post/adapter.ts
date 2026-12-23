@@ -6,10 +6,12 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { announcedReturn, returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { KOREA_ZONE, koreanLeg, koreanOffice, officeCountry } from './clock.js';
+import { DEPARTURES, KOREA_ZONE, koreanLeg, koreanOffice, officeCountry, RETURN } from './clock.js';
 import { isKoreaPostNotice, koreaPostStatus } from './status.js';
 
 const ENDPOINT = 'https://trace.epost.go.kr/xtts/servlet/kpl.tts.common.svl.SttSVL';
@@ -54,13 +56,13 @@ const CANADA_POST_ZONE = 'America/Toronto';
 
 /**
  * Dates an item's scans in Korea, given newest first, on Korea's one clock: those of an item posted
- * in Korea until it leaves, before any scan of the post that delivers it, and those of an item posted
- * abroad from its arrival in Korea on (clock.ts). Korean offices'
+ * in Korea until it leaves, before any scan of the post that delivers it, and again once it is sent back
+ * there, and those of an item posted abroad from its arrival in Korea on (clock.ts). Korean offices'
  * names can be a namesake's abroad, such as a township's that a district of Dhaka shares, so the place
  * does not date them. The scans at an office of exchange in Canada are on Eastern time. An office in Korea gets its place (`koreanOffice`).
  */
 function dateKoreanLeg(events: CarrierEvent[], number: string): void {
-  const korean = koreanLeg(events.map((event) => event.description!), number);
+  const korean = koreanLeg(events.map((event) => event.description!), number, events.map((event) => event.location ?? ''));
   events.forEach((event, index) => {
     const canadian = INWARD.has(event.description!) && officeCountry(event.location ?? '') === 'CA';
     if (!korean[index] && !canadian) return;
@@ -72,6 +74,17 @@ function dateKoreanLeg(events: CarrierEvent[], number: string): void {
   });
 }
 
+/**
+ * Reads an item's scans, given newest first, from its return to the sender on as the way back. A delivery where the
+ * return was announced is still the recipient's, and an item posted in Korea that leaves it again is sent out again.
+ */
+function readReturn(events: CarrierEvent[], number: string): void {
+  const leg = announcedReturn(events, { starts: (event) => event.description === RETURN,
+    toRecipient: (event) => number.endsWith('KR') && event.time_zone === KOREA_ZONE && DEPARTURES.has(event.description!) });
+  for (const event of leg ? events.slice(0, leg.start + 1) : []) {
+    Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+  }
+}
 
 /**
  * The destination country an inward office of exchange names, for the clock of the scans there: its scans abroad carry
@@ -153,6 +166,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     events.push(event);
   }
   dateKoreanLeg(events, number);
+  readReturn(events, number);
   // A notice, newest first, takes the stage of the scan before it with no source of its own.
   events.forEach((event, index) => {
     if (!isKoreaPostNotice(event.description!)) return;
@@ -162,8 +176,10 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   const latest = events[0]!;
   const current = events.find((event) => !isKoreaPostNotice(event.description!)) ?? latest;
   const classified = classes.get(current);
-  const signedBy = classified?.stage === 'delivered' ? recipients.get(current) : undefined;
-  return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
+  // On the way back the scan's own stage counts, not its label's.
+  const stage = current.stage as Stage | undefined;
+  const signedBy = stage === 'delivered' ? recipients.get(current) : undefined;
+  return { status: stage && stage !== classified?.stage ? languageStageStatus(stage) : classified?.status ?? 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, ...destinationOf(events, stated),
     ...(addressee ? { receiver_name: addressee } : {}), ...(signedBy ? { signed_by: signedBy } : {}), events: events.slice(0, 100) };
 }

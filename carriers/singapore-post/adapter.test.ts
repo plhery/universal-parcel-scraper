@@ -28,6 +28,16 @@ describe('Singapore Post result projection', () => {
     expect(result.timezone).toBeUndefined();
   });
 
+  it('reads Speedpost’s collection from the sender as the item accepted', () => {
+    const payload = fixture('speedpost');
+    const [scan] = payload.items[0].events;
+    payload.items[0].events = [{ ...scan, statusDescription: 'Item collected by SingPost courier', date: '2026-03-07T10:15:00', aceStatusCode: 'AC' },
+      payload.items[0].events.at(-1)];
+    const result = normalizeCarrierResult(parse(payload, 'CZ000000005SG'));
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([['AC', 'accepted'], ['IR', 'registered']]);
+  });
+
   it('rejects wrong and duplicate identities even when the outer request is echoed', () => {
     const payload = fixture();
     payload.items[0].trackingNumber = 'RR000000014SG';

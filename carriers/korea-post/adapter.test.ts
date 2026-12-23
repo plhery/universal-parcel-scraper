@@ -137,6 +137,50 @@ describe('Korea Post international history', () => {
     expect(parse($.html(), NUMBER).events?.map((event) => event.location)).toEqual(['EXAMPLE, KR', 'EXAMPLE, KR']);
   });
 
+  it('reads an item sent back as returned once its sender has it, on Korea’s clock from its own office of exchange on', () => {
+    const history = (number: string, ...scans: string[][]) => {
+      const $ = load(fixture());
+      const body = $('table').last().find('tbody');
+      const template = body.find('tr').first();
+      body.empty();
+      for (const [clock, status, office, details = ''] of scans) {
+        const row = template.clone();
+        for (const [index, text] of [clock, status, office, details].entries()) row.find('td').eq(index).text(text!);
+        body.append(row);
+      }
+      return parse($.html().replaceAll(NUMBER, number), number);
+    };
+    const read = (result: ReturnType<typeof parse>) => result.events!.map((event) => [event.description!.replace(/ \(.*/, ''), event.stage, event.provider_leg, event.time_zone]).reverse();
+    const abroad = [['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['15:00 02-Mar-2026', 'Departure from the Airport', 'INCHEON'],
+      ['09:00 04-Mar-2026', 'Arrival at inward office of exchange', 'DEFRAA'], ['12:20 06-Mar-2026', 'Unsuccessful delivery', '10000', 'Reason : Unclaimed by addressee']];
+    const home = [['13:40 20-Mar-2026', 'Arrival at inward office of exchange', 'INTERNATIONAL POST OFFICE'], ['08:26 22-Mar-2026', 'Delivery preparation', 'SAMPLE OFFICE'],
+      ['11:05 22-Mar-2026', 'Delivery complete', 'INCHEON', 'Recipient : SAMPLE SIGNER']];
+    // Sent back by the office abroad, whose scan stays on its own clock.
+    const returned = history(NUMBER, ...abroad, ['10:00 16-Mar-2026', 'Return to sender', '10000'], ...home);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', destination_country: 'DE', last_update: '2026-03-22T11:05:00+09:00' });
+    expect(returned.signed_by).toBeUndefined();
+    expect(read(returned).slice(3)).toEqual([['Unsuccessful delivery', 'failed_attempt', undefined, undefined], ['Return to sender', 'exception', 'return', undefined],
+      ['Arrival at inward office of exchange', 'exception', 'return', 'Asia/Seoul'], ['Delivery preparation', 'exception', 'return', 'Asia/Seoul'],
+      ['Delivery complete', 'returned', 'return', 'Asia/Seoul']]);
+    // The scan made at Korea's own office of exchange is on Korea's clock.
+    const recorded = ['13:40 20-Mar-2026', 'Return to sender', 'INTERNATIONAL POST OFFICE'];
+    expect(read(history(NUMBER, ...abroad, recorded, home[2]!)).slice(4)).toEqual([['Return to sender', 'exception', 'return', 'Asia/Seoul'],
+      ['Delivery complete', 'returned', 'return', 'Asia/Seoul']]);
+    // Delivered where the return was announced: the recipient has it.
+    expect(history(NUMBER, ...abroad, ['10:00 16-Mar-2026', 'Return to sender', '10000'], ['16:00 16-Mar-2026', 'Delivery complete', '10000']))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // Sent out again from Korea.
+    const again = history(NUMBER, ...abroad, recorded, ['18:00 23-Mar-2026', 'Departure from the Airport', 'INCHEON'], ['09:00 25-Mar-2026', 'Arrival at inward office of exchange', 'DEFRAA'],
+      ['12:00 26-Mar-2026', 'Delivery complete', '10000']);
+    expect(again).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null });
+    expect(read(again).slice(4)).toEqual([['Return to sender', 'exception', undefined, 'Asia/Seoul'], ['Departure from the Airport', 'in_transit', undefined, 'Asia/Seoul'],
+      ['Arrival at inward office of exchange', 'in_transit', undefined, undefined], ['Delivery complete', 'delivered', undefined, undefined]]);
+    // One from abroad goes back by leaving Korea.
+    expect(read(history('EE000000005CN', home[0]!, ['10:00 24-Mar-2026', 'Return to sender', 'SAMPLE OFFICE'], ['18:00 25-Mar-2026', 'Departure from the Airport', 'INCHEON'],
+      ['12:00 28-Mar-2026', 'Delivery complete', '100000'])).slice(1)).toEqual([['Return to sender', 'exception', 'return', 'Asia/Seoul'],
+      ['Departure from the Airport', 'exception', 'return', 'Asia/Seoul'], ['Delivery complete', 'returned', 'return', undefined]]);
+  });
+
   it('reads a forwarder taking the item over and its loadings as transit, and sea mail’s sailing schedule as notices that keep the stage', () => {
     const $ = load(fixture());
     const body = $('table').last().find('tbody');

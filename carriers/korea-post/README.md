@@ -18,7 +18,10 @@ KR, is at Korean offices until its last scan leaving Korea that comes before any
 scan of the post that delivers it, and those scans are dated in Korean time. The
 adapter dates them rather than their places because some Korean offices share a
 name with a town abroad, and some are written as codes whose letters name another
-country: such an office is shown by its town and Korea. Ship24's copy of these rows is read the same way. `last_update` is the newest scan's instant when it is
+country: such an office is shown by its town and Korea. An item sent back, "Return to sender", is in
+Korea again from its first scan at one of Korea's own offices of exchange, which the portal names in
+words where it gives the UPU code of one
+abroad. Ship24's copy of these rows is read the same way. `last_update` is the newest scan's instant when it is
 one of those, and otherwise stays empty so providers can supply dated history.
 The destination is the country of the inward office of exchange the item reached,
 by its UPU code, such as US for USJECS, and the scans there keep that country's
@@ -34,7 +37,9 @@ The basic-information table's addressee becomes `receiver_name`. The details
 column mixes routing notes with the delivery's result; the adapter reads the
 status and facility columns, who took the parcel from a delivery's details
 (`signed_by`), and a failed delivery's details, which follow its words in
-brackets. On the domestic page the basic table's addressee and receiver are read
+brackets. An item sent back is delivered to its sender with the recipient's
+wording: from "Return to sender" on, the scans are the return's and that delivery
+is `returned`, unless the item leaves Korea again. On the domestic page the basic table's addressee and receiver are read
 and its sender is not. The status cell goes on with the courier's name and phone
 before a delivery, and with who took the parcel on the delivery: a scan keeps
 the cell's whole wording.

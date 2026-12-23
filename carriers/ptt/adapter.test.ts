@@ -163,6 +163,58 @@ describe('PTT tracking adapter', () => {
       ['out_for_delivery', undefined], ['in_transit', undefined], ['exception', 'return']]);
   });
 
+  // The scans as "country or office: wording", oldest first, a day apart.
+  const FOREIGN = 'ZZ000000005DE';
+  const OFFICE = 'DEMO ULUSLARARASI PKİM DEMOİL-LİMAN';
+  const OUT = 'Gonderi yurt disina sevk edildi (Giden) The item was forwarded to the destination country (Otb)';
+  const IN = 'Gonderi (Gelen) alip verme merkezinde alindi Receive item at office of exchange (Inb)';
+  const between = (number: string, ...scans: [place: string, wording: string][]) => parsePtt(edited('abroad', payload => {
+    payload.BARNO = number;
+    payload.dongu = scans.map(([place, wording], index) => ({ IMERK: /^[A-Z][a-zü]/.test(place) ? `-  ${place}${place === 'Türkiye' ? '' : ' (Yurt Disi)'}--` : place,
+      ISAAT: '12:00:00', ISLEM: ` ${wording}`, ITARIH: `${String(index + 1).padStart(2, '0')}/03/2026`, siraNo: index + 1 }));
+  }), number);
+  const legs = (result: ReturnType<typeof parsePtt>) => result.events!.map(event => `${event.stage}${event.provider_leg ? ' back' : ''}`).reverse();
+
+  it('reads an item its destination sent back as returned once its sender has it, and one passing through as on its way', () => {
+    const refused: [string, string][] = [[OFFICE, 'KABUL EDİLDİ'], ['Türkiye', OUT], ['Germany', IN], ['Germany', 'Stop item import (Inb)'], ['Germany', OUT]];
+    const home: [string, string][] = [[OFFICE, 'PTT İşyerine Girdi Yurtdışı Kabul Geliş Kaydı Yapıldı'], [OFFICE, 'PTT İşyerine Girdi Gümrüğe Sevk Edildi'], [OFFICE, 'TESLİM EDİLDİ']];
+    expect(legs(between(ABROAD, ...refused))).toEqual(['accepted', 'in_transit', 'in_transit', 'exception', 'exception back']);
+    const returned = between(ABROAD, ...refused, ...home);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', destination_country: 'DE' });
+    expect(returned).not.toHaveProperty('signed_by');
+    expect(legs(returned).slice(4)).toEqual(['exception back', 'exception back', 'exception back', 'returned back']);
+    // Sent back without a word of why: known once the item is in Türkiye again.
+    expect(legs(between(ABROAD, ...refused.filter(([, wording]) => !wording.startsWith('Stop')), ...home)).slice(3))
+      .toEqual(['in_transit', 'exception back', 'exception back', 'returned back']);
+    // Passing through Austria, then delivered in Germany.
+    const through: [string, string][] = [['Türkiye', OUT], ['Austria', IN], ['Austria', OUT], ['Germany', IN], ['Germany', 'Gonderi teslim edildi (Gelen) Deliver item (Inb)']];
+    expect(legs(between(ABROAD, ...through))).toEqual(['in_transit', 'in_transit', 'in_transit', 'in_transit', 'delivered']);
+    // Sent back, sent out again and delivered.
+    expect(legs(between(ABROAD, ...refused, home[0]!, ...through.slice(0, 1), ...through.slice(3))).slice(4))
+      .toEqual(['exception back', 'exception back', 'in_transit', 'in_transit', 'delivered']);
+  });
+
+  it('reads an item from abroad as PTT sends it back, and as delivered when it stays', () => {
+    const arrived: [string, string][] = [['Germany', 'Gonderi yurtdisina sevk edildi Send item abroad (EDI-received)'], ['Türkiye', IN]];
+    const back = between(FOREIGN, ...arrived, [OFFICE, 'PTT İŞYERİNDE (MEVKUF) Elde Kalmış Gönderi'], ['Türkiye', OUT],
+      [OFFICE, 'PTT İşyerine Girdi Yurtdışına Sevk Edildi'], ['Germany', IN], ['Germany', 'Gonderi teslim edildi (Gelen) Deliver item (Inb)']);
+    expect(back).toMatchObject({ current_stage: 'returned' });
+    expect(legs(back)).toEqual(['in_transit', 'in_transit', 'exception', 'exception back', 'exception back', 'exception back', 'returned back']);
+    // The exchange office taking an item in for abroad does not send it: this one went out for delivery.
+    const kept = between(FOREIGN, ...arrived, [OFFICE, 'TESLİM EDİLEMEDİ Adreste Yok'],
+      ['Türkiye', 'Gonderi (Giden) alip verme merkezinde alindi Receive item at office of exchange (Otb)'], [OFFICE, 'DAĞITIMDA'], [OFFICE, 'TESLİM EDİLDİ']);
+    expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(legs(kept)).toEqual(['in_transit', 'in_transit', 'failed_attempt', 'in_transit', 'out_for_delivery', 'delivered']);
+  });
+
+  it('gives no pickup point where a relayed event names Türkiye alone', () => {
+    const waiting: [string, string][] = [['Türkiye', IN], ['Türkiye', 'Gönderi teslim merkezine alindi (Gelen) Receive item at collection point for pick-up (Inb)']];
+    const relayed = between(FOREIGN, ...waiting);
+    expect(relayed).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(relayed).not.toHaveProperty('pickup_point');
+    expect(between(FOREIGN, ...waiting, [OFFICE, 'PTT İşyerinde Bekliyor'])).toMatchObject({ pickup_point: OFFICE });
+  });
+
   it('reads a lost parcel, a cancelled delivery and an item destroyed after nobody collected it as exceptions', () => {
     for (const wording of ['Kayıp', 'Araştırma Başlatıldı', 'Teslim İptal Edildi', 'Talimat Bekleniyor', 'Elde Kalmış Gönderi İmhası']) {
       const result = parsePtt(edited('delivered', payload => {
