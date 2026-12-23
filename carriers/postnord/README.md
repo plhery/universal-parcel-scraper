@@ -43,9 +43,10 @@ instant wherever the clock is Sweden's, as at the parcel terminals and in German
 off by the hours between the two clocks. A country of several clocks keeps the wall clock, and a twin
 labelled with the instant counts once. A post delivering abroad relays instants, and without a
 destination a foreign post's scan stays as labelled. PostNord's own scans carry seconds. A foreign
-post's scan placed in no country (`999`) and no named place, to the minute, is on the clock of the
-PostNord country receiving the item: a Ukrainian item's departure steps for Denmark each came an
-hour after Ukrposhta's own scan.
+post's scan placed in no country (`999`) and no named place, to the minute, had the sender's wall clock
+taken for Sweden's the same way, the sender's country being the one the postal number ends with: a Ukrainian item's
+departure steps each came an hour after Ukrposhta's own scan, and a Polish or a German item's label is Poczta Polska's
+or DHL's instant. With any other number the label stands.
 A scan whose place is PostNord's own name, or "Ukendt" ("unknown"), comes without one.
 Each event uses its own code and, where the code covers several milestones, exact portal wording.
 The parcel app's review asks the same map (`statusMap`); a copy without a code gets a stage only

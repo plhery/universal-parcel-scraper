@@ -96,17 +96,22 @@ interface RelayedScan { country: string; wall: string }
  *
  * A post delivering abroad relays instants, and with no destination a foreign post's scan stays as labelled.
  */
-function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string, description: string, destination: string | null): RelayedScan | null {
+function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string, description: string,
+  { origin, destination }: { origin: string | null; destination: string | null }): RelayedScan | null {
   const location = isRecord(raw.location) ? raw.location : null;
   const country = location ? clean(location.countryCode, 8) : '';
   if (!location || !WHOLE_MINUTE_UTC.test(rawTime)) return null;
   const digits = mislabeledWallTime(rawTime);
   if (!digits) return null;
   const place = clean(location.name, 160);
-  // A foreign post's scan PostNord places in no country ("999") and no named place carries the clock of
-  // the PostNord country receiving the item: a Ukrainian item's departure steps for Denmark at 16:18, 15:05
-  // and 05:09 under a Z, each an hour after Ukrposhta's own scan at 15:18, 14:05 and 04:09 UTC.
-  if (country === '999' && !place) return destination && POSTNORD_COUNTRIES.has(destination) ? { country: destination, wall: digits } : null;
+  const swedish = (scanned: string): RelayedScan | null => {
+    const wall = DateTime.fromISO(rawTime, { setZone: true }).setZone(POSTNORD_CLOCK).toISO({ includeOffset: false });
+    return wall ? { country: scanned, wall } : null;
+  };
+  // A foreign post's scan PostNord places in no country ("999") and no named place had the sender's wall clock taken for
+  // Sweden's: a Ukrainian item's departure steps at 16:18, 15:05 and 05:09 under a Z came an hour after Ukrposhta's own
+  // scan, and a Polish or a German item's label is Poczta Polska's or DHL's instant.
+  if (country === '999' && !place) return origin && destination && !POSTNORD_COUNTRIES.has(origin) ? swedish(origin) : null;
   if (!/^[A-Z]{2}$/.test(country)) return null;
   const own = POSTNORD_COUNTRIES.has(country);
   const letter = code === 'OTHER' || DROPPED_OFF.test(description);
@@ -117,8 +122,7 @@ function relayedScan(raw: Record<string, unknown>, rawTime: string, code: string
     if (location.locationType !== 'UNDEF' || !(own || (destination && country !== destination))) return null;
     if (letter || !destination || !POSTNORD_COUNTRIES.has(destination) || (own && country !== destination)) return { country, wall: digits };
   }
-  const wall = DateTime.fromISO(rawTime, { setZone: true }).setZone(POSTNORD_CLOCK).toISO({ includeOffset: false });
-  return wall ? { country, wall } : null;
+  return swedish(country);
 }
 
 export function parsePostnord(payload: unknown, number: string): CarrierResult {
@@ -151,6 +155,8 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const destination = isRecord(payload.receiver) && isRecord(payload.receiver.address)
     && typeof payload.receiver.address.countryCode === 'string' && /^[A-Z]{2}$/.test(payload.receiver.address.countryCode)
     ? payload.receiver.address.countryCode : null;
+  // The sender's country, which a postal number ends with.
+  const origin = isValidS10TrackingNumber(requested) ? requested.slice(-2) : null;
   const rows: { raw: Record<string, unknown>; description: string; code: string; labelled: ParsedTime;
     wall: (RelayedScan & { time: ParsedTime | null }) | null }[] = [];
   for (const raw of item.events) {
@@ -164,7 +170,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
     // These confirmed notices describe messages or recipient choices rather
     // than parcel movement. A notification "delivered" is not a delivery scan.
     if (isPostnordAdministrativeEvent(code, description)) continue;
-    const scan = relayedScan(raw, rawTime, code, description, destination);
+    const scan = relayedScan(raw, rawTime, code, description, { origin, destination });
     const zone = scan ? countryTimeZone(scan.country) : null;
     const time = scan && zone ? mislabeledLocalTime(scan.wall, zone) : null;
     // A clock that agrees with the label leaves it.

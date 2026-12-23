@@ -205,21 +205,25 @@ describe('PostNord direct tracking', () => {
     expect(parsePostnord(value, NUMBER)).toMatchObject({ last_update: null, events: [{ local_time: '2026-10-24T21:19:00.000' }, { time: '2026-10-23T09:00:00+02:00' }] });
   });
 
-  it("reads a foreign post's scan placed in no country on the clock of the PostNord country receiving it", () => {
+  it("reads a foreign post's scan placed in no country as the sender's wall clock taken for Sweden's", () => {
     const unplaced = (eventTime: string, name?: string) => ({ eventDescription: 'The shipment item is under transportation.', eventTime,
       status: 'EN_ROUTE', location: { countryCode: '999', locationType: 'HUB', ...(name ? { name } : {}) } });
-    const value = payload();
-    value.items[0].events = [unplaced('2026-11-19T15:05:00.000Z'), unplaced('2026-11-22T05:09:00.000Z'), unplaced('2026-11-23T08:00:12.345Z')];
-    value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation.' };
-    value.receiver.address.countryCode = 'DK';
-    const times = () => parsePostnord(value, NUMBER).events?.map((event) => event.time);
+    const times = (number: string, destination = 'DK', name?: string) => {
+      const value = payload();
+      Object.assign(value, { shipmentId: number, actualReturnedId: number });
+      value.items[0].itemId = number;
+      value.items[0].events = [unplaced('2026-11-19T15:05:00.000Z', name), unplaced('2026-11-22T05:09:00.000Z'), unplaced('2026-11-23T08:00:12.345Z')];
+      value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation.' };
+      value.receiver.address.countryCode = destination;
+      return parsePostnord(value, number).events?.map((event) => event.time);
+    };
     // To the millisecond: an instant.
-    expect(times()).toEqual(['2026-11-23T08:00:12.345Z', '2026-11-22T05:09:00+01:00', '2026-11-19T15:05:00+01:00']);
-    // A named place, or a destination outside PostNord's countries, leaves the label.
-    value.items[0].events[1] = unplaced('2026-11-22T05:09:00.000Z', 'SYNTHETIC HUB');
-    expect(times()?.[1]).toBe('2026-11-22T05:09:00Z');
-    value.receiver.address.countryCode = 'DE';
-    expect(times()?.[2]).toBe('2026-11-19T15:05:00Z');
+    expect(times('RR000000005UA')).toEqual(['2026-11-23T08:00:12.345Z', '2026-11-22T06:09:00+02:00', '2026-11-19T16:05:00+02:00']);
+    // Poland's clock is Sweden's, and a number that names no country leaves the label, as does a named place.
+    const labelled = ['2026-11-23T08:00:12.345Z', '2026-11-22T05:09:00Z', '2026-11-19T15:05:00Z'];
+    expect(times('RR000000005PL')).toEqual(labelled);
+    expect(times(NUMBER)).toEqual(labelled);
+    expect(times('RR000000005UA', 'DK', 'SYNTHETIC HUB')?.[2]).toBe('2026-11-19T15:05:00Z');
   });
 
   it('keeps the stage an item had when PostNord puts it in store', () => {
