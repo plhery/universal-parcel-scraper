@@ -65,3 +65,11 @@ it("asks France about a shopping agent's reference first, and files the parcel t
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(body));
   expect(await createTracker({ providers: [], fetcher }).track({ number })).toMatchObject({ carrier: 'gofo-fr', source: 'gofo-fr' });
 });
+
+it("is asked about Hipobuy's waybill, which names Hipobuy, whose parcels show only in the buyer's account", () => {
+  const number = 'Y2601150000000019W1';
+  expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'hipobuy', confidence: 'high' });
+  expect(carrierAdapter('hipobuy')).toBeNull();
+  expect(recognitionCandidates(number).map(({ carrier }) => carrier)).toEqual(['gofo-fr']);
+  expect(recognitionCandidates(number, { phase: 'browser' })).toEqual([]);
+});

@@ -120,11 +120,12 @@ export function recognitionCandidates(
   if (isPhoneNumber(number, options.countryHint)) return [];
   const detected = detectCarrierMatch(number);
   const unknownPostalCarrier = detected.carrier === 'intl-post';
-  // A carrier that only universal providers track names its own numbers, but
-  // a carrier carrying some of them under that number can still know one:
-  // DHLink, on four of Juxi Express's lines.
+  // A carrier that only universal providers track, or that shows its parcels only
+  // on its own site, names its own numbers, but a carrier carrying some of them
+  // under that number can still know one: DHLink, on four of Juxi Express's lines,
+  // and GOFO France, of Hipobuy's parcels.
   const untrackedIssuer = detected.confidence === 'high' && !unknownPostalCarrier
-    && carrierAdapter(detected.carrier) === 'universal';
+    && ['universal', null].includes(carrierAdapter(detected.carrier));
   if (detected.confidence !== 'low' && !unknownPostalCarrier && !untrackedIssuer) return [];
   // The high-confidence S10 fallback hides low-confidence carrier rules from
   // detection. Recover those candidates without assigning the issuer's
