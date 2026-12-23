@@ -606,10 +606,10 @@
       "code": "INT-0076",
       "wording": "Import stopped - Documentation issue",
       "language": "en",
-      "stage": "customs",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "Filed under the in-transit milestone; customs wants papers before it lets the item in."
+      "note": "Filed under the in-transit milestone; the import is stopped until customs has the papers it wants, a problem for the recipient to solve."
     },
     {
       "code": "AFP-ER4",

@@ -224,14 +224,14 @@ describe('Australia Post status codes and places', () => {
     }
   });
 
-  it('files a customs stop and a carded item by code, not by the in-transit milestone above them', () => {
+  it('files an item customs holds or stops and a carded item by code, not by the in-transit milestone above them', () => {
     const events = [
       scan('DD-ER4', 'Awaiting collection at EXAMPLE LPO', 'EXAMPLE VIC', '2026-06-12T15:10:00+10:00', 'Awaiting collection'),
       scan('AFP-ER4', 'Unable to deliver - Item carded and transferred to post office for collection', 'EXAMPLE VIC', '2026-06-12T15:00:00+10:00'),
       scan('INT-0076', 'Import stopped - Documentation issue', 'EXAMPLE VIC', '2026-06-10T09:00:00+10:00'),
       scan('INT-0070', 'Held by Customs', 'EXAMPLE VIC', '2026-06-09T09:00:00+10:00'),
     ];
-    expect(journey('AU', events).events?.map((event) => event.stage)).toEqual(['ready_for_pickup', 'failed_attempt', 'customs', 'customs']);
+    expect(journey('AU', events).events?.map((event) => event.stage)).toEqual(['ready_for_pickup', 'failed_attempt', 'exception', 'customs']);
   });
 
   it('reads the post abroad on its own clock and files its scans by code', () => {

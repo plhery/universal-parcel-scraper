@@ -15,11 +15,12 @@ const CODES: Record<string, ClassifiedStatus> = {
   ...filed(['AFP-ER37', 'AFP-ER59', 'AFP-ER73', 'AFP-ER87', 'NSS-ER42', 'NSS-ER46', 'TDD-ER37', 'TTP-ER8', 'TTP-ER14',
     'TTP-ER21', 'TTP-ER37', 'TTP-ER81', 'DOM-0033', 'DOM-0035', 'DOM-0046', 'INT-0008', 'INT-0032', 'INT-0035',
     'INT-0071', 'INT-2164', 'INT-2165', 'INT-2170', 'INT-2171', 'INT-2177', 'INT-2180', 'INT-2185'], 'in_transit', 'in_transit'),
-  ...filed(['INT-0030', 'INT-0031', 'INT-0044', 'INT-0070', 'INT-0076'], 'customs', 'in_transit'),
+  ...filed(['INT-0030', 'INT-0031', 'INT-0044', 'INT-0070'], 'customs', 'in_transit'),
   ...filed(['AFP-ER13', 'INT-0074'], 'out_for_delivery', 'out_for_delivery'),
   ...filed(['AFP-ER4', 'DD-ER5', 'DD-ER11', 'INT-0036'], 'failed_attempt', 'exception'),
-  // Turned back at the sender's request: sorting scans follow, so the sender does not have it yet.
-  ...filed(['TTP-ER24'], 'exception', 'exception'),
+  // Turned back at the sender's request: sorting scans follow, so the sender does not have it yet. And an import stopped
+  // for want of papers.
+  ...filed(['TTP-ER24', 'INT-0076'], 'exception', 'exception'),
   ...filed(['DD-ER4', 'NT-ER4', 'INT-0075'], 'ready_for_pickup', 'in_transit'),
   ...filed(['DD-ER13', 'DD-ER14', 'DD-ER15', 'DD-ER37', 'DD-ER38', 'INT-0037'], 'delivered', 'delivered'),
 };
