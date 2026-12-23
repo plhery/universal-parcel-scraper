@@ -398,6 +398,8 @@ export const NEXT_HUB_WORDS = 'In Transit to Next Facility';
  * come as "Shipment has delivered". The adapter reads it beside the parcel's other scans.
  */
 export const DELIVERED_NODE = 'DE001';
+/** What is shown for that node, by its stage, when the scans around it show it was no delivery: not DHLink's "Shipment has delivered". */
+export const NO_DELIVERY_WORDS: Readonly<Record<string, string>> = { in_transit: 'In transit', ready_for_pickup: 'Ready for pickup' };
 
 /** Whether a pending delivery comes after the round: an older scan already reads out for delivery. */
 export function dhlinkRound(older: readonly { stage?: string | null }[]): boolean {

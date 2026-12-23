@@ -93,7 +93,8 @@ page makes.
   one, the first `DE001` after DHL's attempt that announces a pickup is the shop and the next the
   collection, and one followed by a round or an attempt, or by any scan more than a day later when no
   round led to it, is transit; closer scans can be earlier ones on another feed's clock, so the
-  delivery stands. DHLink's delivered count is not trusted over a `DE001` read so.
+  delivery stands. DHLink's delivered count is not trusted over a `DE001` read so, and one read so shows
+  "In transit" or "Ready for pickup" instead of DHLink's words.
 - USPS's record of the label a US line makes ("USPS Awaiting Item, Shipping Label Created"),
   relayed with the label's town first while DHLink's warehouse in China still has the parcel, is a
   notice: it keeps the stage of the scan before it, with no source of its own, and has no place, so

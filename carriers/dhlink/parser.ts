@@ -13,7 +13,7 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { DHLINK_RECORD_ZONE as RECORD_ZONE, usClockReadings } from './clock.js';
-import { CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, NEXT_HUB_WORDS, PENDING_DELIVERY,
+import { CONTACT, DELIVERED_NODE, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, NEXT_HUB_WORDS, NO_DELIVERY_WORDS, PENDING_DELIVERY,
   PENDING_SHOWN, withoutPostcodes } from './status.js';
 
 export const PROVIDER = 'DHLink';
@@ -705,7 +705,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   // Without that row, the scans around a delivery's node can show that it was none.
   for (const { event, stage } of events.map((event, index) => ({ event, stage: worded.has(event) || partnerRows.get(kept[index]!.scan.stamp)?.event.stage === 'delivered'
     ? null : earlyDelivery(events, index) }))) {
-    if (stage) Object.assign(event, { stage, stage_source: 'carrier_map' });
+    if (stage) Object.assign(event, { description: NO_DELIVERY_WORDS[stage] ?? event.description, original_description: event.description, stage, stage_source: 'carrier_map' });
   }
 
   const newest = events[0]!;

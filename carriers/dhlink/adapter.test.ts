@@ -216,7 +216,7 @@ describe('DHLink HTTP adapter', () => {
     expect(read(node, row('2026-03-05 09:00:00', 'The parcel was delivered'))).toMatchObject({ current_stage: 'delivered', last_status_text: 'Shipment has delivered' });
     // DHL's attempt that sends the parcel to a shop: the shop has it, until the recipient collects it or a new round delivers it.
     const attempt = row('2026-03-05 07:00:00', 'DELIVERY NOT POSSIBLE. PICKUP INFORMATION WILL FOLLOW BY MAIL');
-    expect(read(node, attempt)).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(read(node, attempt)).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Ready for pickup' });
     expect(stages(row('2026-03-07 15:00:00', 'THE RECIPIENT HAS PICKED UP THE SHIPMENT FROM THE RETAIL OUTLET'), node, attempt))
       .toEqual(['delivered', 'ready_for_pickup', 'failed_attempt']);
     expect(stages(node, row('2026-03-05 08:00:00', 'Courier is out for delivery'), attempt)).toEqual(['delivered', 'out_for_delivery', 'failed_attempt']);
@@ -231,7 +231,8 @@ describe('DHLink HTTP adapter', () => {
     // A scan more than a day later, or a later round when both clocks are known: DHLink's count is of a delivery that was none.
     const moving = read(row('2026-03-06 10:00:00', 'Package departed from the warehouse'), node);
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
-    expect(moving.events![1]).toMatchObject({ description: 'Shipment has delivered', stage: 'in_transit' });
+    // It shows the step it was, not DHLink's words for a delivery.
+    expect(moving.events![1]).toMatchObject({ description: 'In transit', original_description: 'Shipment has delivered', stage: 'in_transit' });
     const round = '2026-03-05 09:10:00';
     expect(read(row(round, 'Courier is out for delivery', null, '2026-03-05 09:15:00'), { ...node, createDate: '2026-03-05 09:05:00' }))
       .toMatchObject({ current_stage: 'out_for_delivery' });
