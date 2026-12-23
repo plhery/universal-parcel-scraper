@@ -47,6 +47,7 @@ export function cxcPicture(body: string): { id: string; image: Uint8Array } {
   } catch (cause) {
     throw new SchemaError(PROVIDER, `${PROVIDER} returned a picture reply that is not JSON`, { cause });
   }
+  if (isRecord(payload) && Number(payload.code) === 429) throw new RateLimitedError(PROVIDER);
   const data = isRecord(payload) && payload.code === 1 && isRecord(payload.data) ? payload.data : {};
   const id = typeof data.captchaId === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(data.captchaId) ? data.captchaId : '';
   const match = typeof data.image === 'string' && data.image.length <= MAX_PICTURE_CHARS

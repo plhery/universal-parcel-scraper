@@ -8,6 +8,7 @@ import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.j
 import { BudgetExceededError, ChallengeError, RateLimitedError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
+import { paused } from '../../core/runner/pause.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -27,7 +28,9 @@ export const CXC_SEARCH = `${ORIGIN}/api/track/order_track`;
 const ANSWER = /^[A-Za-z0-9]{4}$/;
 // Pictures per lookup. Each code answers one search, and the shared model reads most pictures.
 const PICTURES = 4;
-// Time one more picture needs: the picture, reading it and the search.
+// The tracker refuses a right code sent back within about half a second of its picture.
+const ANSWER_AFTER_MS = 1_000;
+// Time one more picture needs: the picture, reading it, the wait and the search.
 const PICTURE_MS = 4_000;
 const DEFAULT_BUDGET_MS = 25_000;
 type Solver = (image: Uint8Array, signal: AbortSignal) => Promise<string>;
@@ -64,9 +67,11 @@ export class CxcExpressTracker {
       for (let picture = 0; picture < PICTURES; picture++) {
         if (picture && left() < PICTURE_MS) break;
         const { id, image } = cxcPicture(await request(CXC_CAPTCHA));
+        const shown = performance.now();
         const code = await (this.options.solveCaptcha ?? this.ocr.solve.bind(this.ocr))(image, signal);
         // A reading that is not four characters is not sent: a new picture costs less than a refused search.
         if (!ANSWER.test(code)) { unread++; continue; }
+        await paused(ANSWER_AFTER_MS - (performance.now() - shown), signal);
         const reply = await request(CXC_SEARCH, JSON.stringify({ orderCodes: [number], orderCode: number, captchaId: id, captcha: code }));
         if (cxcCodeRefused(reply)) { refused++; continue; }
         return parseCxcReply(reply, number);

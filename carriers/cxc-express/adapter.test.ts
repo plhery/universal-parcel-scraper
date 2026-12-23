@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -43,6 +43,8 @@ function site(options: { body?: string; accepted?: string; picture?: string } = 
 }
 
 describe('CXC Express', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
   it('takes the firm’s names, claims no shape and reads the number out of a link to its tracker', () => {
     for (const name of ['CXC Express', 'CXC快遞中心有限公司', 'CXC Express Limited']) expect(carrierIdFromName(name), name).toBe('cxc-express');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('cxc-express');
@@ -101,22 +103,45 @@ describe('CXC Express', () => {
       expect(() => parseCxcReply(body, UNKNOWN), body).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
     expect(() => cxcPicture('{"code":1,"data":{"captchaId":"x"}}')).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => cxcPicture('{"code":429,"info":"request too frequent"}')).toThrow(expect.objectContaining({ kind: 'rate_limited' }));
+  });
+
+  it('sends a code a second after its picture, as the tracker refuses a faster one', async () => {
+    vi.useFakeTimers();
+    let shown = 0;
+    const answer = site(), fetcher = vi.fn<typeof fetch>(async (url, init) => {
+      if (String(url) === CXC_CAPTCHA) shown = Date.now();
+      else if (Date.now() - shown < 600) return new Response(REFUSED);
+      return answer(url, init);
+    });
+    const lookup = expect(new CxcExpressTracker({ fetcher, solveCaptcha: async () => 'y99h' }).fetch(UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
+    await vi.advanceTimersByTimeAsync(1_000);
+    await lookup;
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('reads a picture, posts the code with its id, and takes a new picture after a refused or unread code', async () => {
+    vi.useFakeTimers();
     const fetcher = site();
     const answers = ['abc', 'zzzz', 'y99h'];
     const solveCaptcha = vi.fn(async (image: Uint8Array) => { expect(Buffer.from(image).equals(PICTURE)).toBe(true); return answers.shift()!; });
-    await expect(new CxcExpressTracker({ fetcher, solveCaptcha }).fetch(` ${UNKNOWN} `)).rejects.toMatchObject({ kind: 'not_found' });
+    const unknown = expect(new CxcExpressTracker({ fetcher, solveCaptcha }).fetch(` ${UNKNOWN} `)).rejects.toMatchObject({ kind: 'not_found' });
+    await vi.advanceTimersByTimeAsync(2_000);
+    await unknown;
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([CXC_CAPTCHA, CXC_CAPTCHA, CXC_SEARCH, CXC_CAPTCHA, CXC_SEARCH]);
-    const found = await new CxcExpressTracker({ fetcher: site({ body: FOUND }), solveCaptcha: async () => 'y99h' }).fetch(UNKNOWN);
-    expect(found.current_stage).toBe('delivered');
+    const found = expect(new CxcExpressTracker({ fetcher: site({ body: FOUND }), solveCaptcha: async () => 'y99h' }).fetch(UNKNOWN))
+      .resolves.toMatchObject({ current_stage: 'delivered' });
+    await vi.advanceTimersByTimeAsync(1_000);
+    await found;
   });
 
   it('gives up as a challenge after its pictures, and sends nothing for a bad number', async () => {
+    vi.useFakeTimers();
     const fetcher = site({ accepted: 'none' });
-    await expect(new CxcExpressTracker({ fetcher, solveCaptcha: async () => 'zzzz' }).fetch(UNKNOWN, { budgetMs: 60_000 }))
+    const lookup = expect(new CxcExpressTracker({ fetcher, solveCaptcha: async () => 'zzzz' }).fetch(UNKNOWN, { budgetMs: 60_000 }))
       .rejects.toMatchObject({ kind: 'challenge' });
+    await vi.advanceTimersByTimeAsync(4_000);
+    await lookup;
     expect(fetcher.mock.calls.filter(([url]) => String(url) === CXC_SEARCH)).toHaveLength(4);
     const unused = vi.fn<typeof fetch>();
     const environment = { fetcher: unused, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null };

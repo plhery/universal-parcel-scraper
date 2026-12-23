@@ -10,7 +10,8 @@ cxc.com.hk; cxc.hk, its older address, redirects there.
    (`core/transport/text-captcha-worker.mjs`, profile `cxc-express`) reads its four characters, and
    `POST https://cxc.com.hk/api/track/order_track` sends the number with the code and its id, as the tracking page does.
    The reply is a stream: one `event: track` message for the number, then `event: done`. A refused or unread code takes
-   a new picture, up to four.
+   a new picture, up to four. The tracker refuses a right code sent back within about half a second of its picture, so
+   the adapter sends it a second after.
 
 No account, cookie or browser is needed.
 
