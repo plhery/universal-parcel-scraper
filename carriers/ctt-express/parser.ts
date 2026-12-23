@@ -100,14 +100,15 @@ function deliveryAddress(contact: unknown): string {
 export function parseCttExpress(payload: unknown, number: string): CarrierResult {
   const requested = normalizeCttExpressNumber(number);
   if (!isRecord(payload)) throw new SchemaError('CTT Express');
-  // CTT's tracker answers Invalid token for every shipment while its own credential for the
-  // history service has lapsed, in spells of about an hour: the tracker is unavailable, not the
-  // shipment. No error signature has established a reliable parcel-negative response.
+  // CTT's tracker answers one of these for every shipment while its own credential for the
+  // history service has lapsed or is missing, in spells of up to an hour or so: the tracker is
+  // unavailable, not the shipment. No error signature has established a reliable parcel-negative response.
   if (payload.error != null) {
     const error = payload.error;
     const text = isRecord(error) ? error.errorDescription ?? error.message : error;
-    if (text === 'Invalid token.') {
-      throw new CttExpressErrorReply('CTT Express', 'CTT Express returned an inconclusive tracking response (invalid token)', { reason: 'carrier_unavailable' });
+    if (text === 'Invalid token.' || text === 'JWT Token is required.') {
+      const named = text === 'Invalid token.' ? 'invalid token' : 'missing token';
+      throw new CttExpressErrorReply('CTT Express', `CTT Express returned an inconclusive tracking response (${named})`, { reason: 'carrier_unavailable' });
     }
     throw new CttExpressErrorReply('CTT Express', 'CTT Express returned an inconclusive tracking response (carrier error)', { reason: 'carrier_error' });
   }

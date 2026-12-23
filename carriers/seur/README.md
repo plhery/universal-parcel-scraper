@@ -83,6 +83,9 @@ covers recent or out-of-range identifiers. They remain inconclusive, with the re
 without a reason. The firewall's script page is a challenge, never a missing
 parcel.
 
+The public lookup drops a shipment about 15 days after its first scan, delivered or not, and then
+gives that same answer: a parcel still under way by then goes on through the universal providers.
+
 Links to seur.com's home page, its `miseur/mis-envios` pages, in Spanish or
 English, and its `livetracking` page name SEUR; its other pages name none.
 

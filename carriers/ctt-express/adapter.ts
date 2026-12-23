@@ -48,8 +48,8 @@ export class CttExpressTracker {
       return parseCttExpress(payload, number);
     };
     // A body that is not JSON, like a request that fails to reach the service, is read once
-    // more. An error reply is not: CTT repeats it for that shipment for a quarter of an hour
-    // or more while other shipments read, and the parcel reads normally on a later poll.
+    // more. An error reply is not: CTT gives the same one to every shipment for a quarter of an
+    // hour or more, and the parcel reads normally on a later poll.
     return runSteps({ carrier: 'ctt-express', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, remainingMs * FIRST_READ_SHARE) },

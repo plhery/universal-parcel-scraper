@@ -107,7 +107,9 @@ describe('CTT Express direct tracking', () => {
     await expect(new CttExpressTracker({ fetcher: lapsed }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate',
       reason: 'carrier_unavailable', message: 'CTT Express returned an inconclusive tracking response (invalid token)' });
     expect(lapsed).toHaveBeenCalledTimes(1);
-    // CTT repeats an error reply for the shipment, so it is not read again at once; its description names the error.
+    expect(() => parseCttExpress({ error: 'JWT Token is required.' }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate',
+      reason: 'carrier_unavailable', message: 'CTT Express returned an inconclusive tracking response (missing token)' }));
+    // Another error reply is not read again at once either; its description names none of its words.
     const fetcher = vi.fn(async () => json({ data: null, error: { errorDescription: 'Envío 0012345 no disponible: a@b.es' } })) as unknown as typeof fetch;
     await expect(new CttExpressTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate',
       message: 'CTT Express returned an inconclusive tracking response (carrier error)' });
