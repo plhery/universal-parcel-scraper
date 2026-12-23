@@ -24,7 +24,7 @@ export function projectMailamericas(payload) {
   const pick = (row, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(row, key))
     .map(key => [key, record(row[key]) || Array.isArray(row[key]) ? null : row[key]]));
   const projected = pick(data, ['trackingNumber', 'status', 'origin', 'destination', 'state', 'service',
-    'estimatedDelivery', 'isRetainedAtOrigin', 'isCustomsIntervention']);
+    'estimatedDelivery', 'isRetainedAtOrigin', 'isCustomsIntervention', 'lastMileProviderName']);
   projected.events = Array.isArray(data.events) && data.events.length <= 500 ? data.events.map(row => {
     if (!record(row)) return null;
     const scan = pick(row, ['date', 'time', 'code', 'status', 'description', 'location']);

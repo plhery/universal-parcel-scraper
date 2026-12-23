@@ -114,6 +114,19 @@ describe('SkyPostal sealed lookup', () => {
     expect(commented('--').events![0]!.description).toBe('DELIVERED');
   });
 
+  it('takes the destination from the country of the steps after the flight, not of a stop between flights', () => {
+    expect(readSkypostal(fixture('delivered'), DELIVERED).result).toMatchObject({ destination_country: 'BR' });
+    const moved = (codes: Record<string, string>) => readSkypostal(changed('in-transit', (rows) => {
+      for (const row of rows) row.country_iso_code = codes[row.track_cdg as string] ?? 'US';
+    }), IN_TRANSIT).result;
+    expect(moved({ ATC: 'CO', CEN: 'CO', DTP: 'CO' })).toMatchObject({ destination_country: 'CO' });
+    // Miami's own scans name no destination, nor do steps that disagree.
+    expect(readSkypostal(changed('in-transit', (rows, reply) => {
+      reply.shipmentSearchSingle.data = rows.filter((row) => row.country_iso_code === 'US');
+    }), IN_TRANSIT).result).not.toHaveProperty('destination_country');
+    expect(moved({ ATC: 'CO', CEN: 'EC', DTP: 'CO' })).not.toHaveProperty('destination_country');
+  });
+
   it('follows a failed attempt with the courier’s comment, its stage read from the code', () => {
     const { result } = readSkypostal(changed('delivered', (rows) => {
       Object.assign(rows.find((row) => row.track_cdg === 'DEL')!, { track_cdg: 'CNA', track_description: 'CONSIGNEE NOT AVAILABLE', track_obs: 'Nadie en casa, aviso en la puerta' });

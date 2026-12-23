@@ -4,7 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isFarPlaceholder } from './identity.js';
 import { farStage } from './status.js';
@@ -49,6 +49,9 @@ function scanTime(clock: string, zone: string): Pick<CarrierEvent, 'time' | 'loc
 
 // Buenos Aires's airport, where FAR's import steps in Argentina stand by its code alone: every other place names its country.
 const BARE_AIRPORT = new Map([['EZE', 'EZE, AR']]);
+
+// FAR's steps where the parcel lands: its import, and the hand-over to the last-mile carrier.
+const LANDED = /^(?:Picked up by Customs clearance company|In clearance processing-import|Handover To Last Mile|Received by Last Mile Provider)$/i;
 
 /** "【San Francisco,CA,US】" as "San Francisco, CA, US"; a place of one letter is none. */
 function place(text: string): string {
@@ -142,6 +145,9 @@ export function parseFar(html: string, raw: string): CarrierResult {
   // The last-mile label, listed after the parcel has reached the departure hub, is no step back.
   const staged = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  // The place of those steps ends in the destination's country.
+  const landed = events.find((event) => event.location && LANDED.test(event.description!));
+  const country = countryCode(landed?.location?.split(', ').at(-1));
   const signedBy = stage === 'delivered' ? signers.get(staged!) : undefined;
   const onward = entry.find('.search_resulttop > h2').toArray().map((line) => $(line))
     .filter((line) => clean(line.children('span').first().text(), 20) === '尾程单号：')
@@ -154,6 +160,7 @@ export function parseFar(html: string, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(stage === 'delivered' && staged!.time ? { delivered_at: staged!.time } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...(onward && onward !== number && ONWARD.test(onward) ? { delivery_tracking_number: onward } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     events: events.slice(0, MAX_EVENTS),

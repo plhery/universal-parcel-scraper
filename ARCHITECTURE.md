@@ -374,7 +374,9 @@ high-confidence rule claims it, else the only carrier serving that same country 
 and whose adapter can look it up, such as iMile for its dated waybills on a forwarder's parcel to
 Germany. Of several, it is the only one number evidence backs, then the only one at home there. An
 importer's labels go to its own page, which follows them before the courier that delivers them. A
-bare run of up to twelve digits proposes nobody that way, as too many carriers count that far.
+bare run of up to twelve digits proposes nobody that way, as too many carriers count that far. When
+the first of these works in the destination the answer reports, a carrier's own answer already names
+it as `delivery_carrier` ([partners.ts](core/catalog/partners.ts)).
 AliExpress follows some parcels under the delivery carrier's own number and
 names no partner for them. The partner is then the carrier that delivers in the destination
 country Cainiao reports: the one whose high-confidence rule claims the number, unless it is an

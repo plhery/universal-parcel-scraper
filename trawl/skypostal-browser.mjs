@@ -11,7 +11,7 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,40}$/;
 const SEALED = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+$/;
 const CHALLENGE = /_cf_chl_opt|cf-chl-|cf-turnstile|<title>\s*(?:Just a moment|Access Denied|Attention Required)/i;
 // The fields of a scan the adapter reads.
-const SCAN = ['trck_nmr_fol', 'entry_date_str', 'event_locality', 'iata_code', 'order_label', 'track_cdg', 'track_description', 'track_obs'];
+const SCAN = ['trck_nmr_fol', 'entry_date_str', 'event_locality', 'country_iso_code', 'iata_code', 'order_label', 'track_cdg', 'track_description', 'track_obs'];
 // The fields of a summary row the adapter reads: the waybill and the numbers it names.
 const SUMMARY = ['trck_nmr_fol', 'external_tracking', 'order_label'];
 const MAX_ROWS = 501;

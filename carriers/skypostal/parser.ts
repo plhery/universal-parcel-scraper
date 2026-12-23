@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { isoTime } from '../../core/time/index.js';
+import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { skypostalStage } from './status.js';
@@ -33,6 +33,8 @@ const BEFORE_DELIVERY = new Set<Stage>(['pending', 'registered', 'accepted', 'in
 // lands eight hours later by it, and customs start minutes after.
 const LINE_CODES = new Set(['FDP', 'ATT', 'ATC', 'DTP', 'PCN', 'CEN', 'CAC', 'CCH', 'DTL', 'TTC']);
 const HOME_ZONE = 'America/New_York';
+// Of those, the steps that stand in the country the parcel goes to: not the flight, nor a stop between flights.
+const ARRIVAL_CODES = new Set(['ATC', 'DTP', 'PCN', 'CEN', 'CAC', 'CCH', 'DTL', 'TTC']);
 
 /** A number for SkyPostal's tracker, in capitals; anything else is not one it issues. */
 export function normalizeSkypostalNumber(raw: string): string {
@@ -73,7 +75,7 @@ function waybillOf(row: Record<string, unknown>): number {
   return value;
 }
 
-interface Scan { key: string; label: string; event: CarrierEvent; signer: string }
+interface Scan { key: string; label: string; event: CarrierEvent; signer: string; destination?: string }
 
 /** Who took the parcel, as a delivery's comment names them. */
 function signerOf(comment: string): string {
@@ -107,7 +109,8 @@ function scanOf(row: Record<string, unknown>): Scan {
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, code, description, location]), label: text(row, 'order_label', 64).toUpperCase(), event,
+  const destination = ARRIVAL_CODES.has(code) ? countryCode(text(row, 'country_iso_code', 8)) : null;
+  return { ...(destination ? { destination } : {}), key: JSON.stringify([local, code, description, location]), label: text(row, 'order_label', 64).toUpperCase(), event,
     signer: staged?.stage === 'delivered' ? signerOf(comment) : '' };
 }
 
@@ -174,6 +177,7 @@ export function readSkypostal(payload: unknown, raw: string): SkypostalReading {
   const delivered = events.find((event) => event.stage === 'delivered');
   const current = delivered && BEFORE_DELIVERY.has(staged?.stage as Stage) ? delivered : staged;
   const stage = current?.stage as Stage | undefined;
+  const destinations = new Set(scans.flatMap((scan) => scan.destination ?? []));
   const signer = stage === 'delivered' ? scans.find((scan) => scan.event === current)?.signer : '';
   return {
     waybill,
@@ -185,6 +189,7 @@ export function readSkypostal(payload: unknown, raw: string): SkypostalReading {
       last_update: newest.time ?? null,
       ...(newest.time ? {} : { last_update_local: newest.local_time }),
       expected_delivery: null,
+      ...(destinations.size === 1 ? { destination_country: [...destinations][0]! } : {}),
       ...(signer ? { signed_by: signer } : {}),
       events: events.slice(0, MAX_EVENTS),
       ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -75,7 +75,8 @@ Tracked through the lookup its tracking page makes.
   the recipient's, and the recipient's town and state are their address. The buyer's tax ID, the
   merchant and the proof of delivery in the reply are not kept.
 - The reply names the courier that delivers, which can be MailAmericas' own arm in the country,
-  but not that courier's tracking number, so there is no hand-off.
+  but not that courier's tracking number, so there is no hand-off. A name the catalog knows in the
+  destination is `delivery_carrier`.
 
 ## Limitations
 

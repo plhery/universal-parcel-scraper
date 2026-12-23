@@ -48,7 +48,8 @@
     "eta",
     "delivered_at",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://mailamericas.com/tracking?number_id={trackingNumber}",
@@ -83,13 +84,13 @@
       "service_name",
       "destination_country",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "delivery_partner"
     ],
     "discarded": [
       "origin_country",
       "sender_name",
       "recipient_id",
-      "delivery_partner",
       "proof_of_delivery",
       "payment_details"
     ],

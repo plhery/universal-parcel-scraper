@@ -16,7 +16,7 @@ function seal(value) {
 }
 const lookup = (trackingSearch = number, action = 'asyncSingleTracking') =>
   seal({ action, userInfo: { userCode: 'x', userKey: 'x', appKey: 'x' }, trackingSearch, lngCode: 'ENG' });
-const scan = { trck_nmr_fol: 1, entry_date_str: '2026-01-02 03:04:05', event_locality: '', iata_code: 'MIA', order_label: number,
+const scan = { trck_nmr_fol: 1, entry_date_str: '2026-01-02 03:04:05', event_locality: '', country_iso_code: 'US', iata_code: 'MIA', order_label: number,
   track_cdg: 'DEL', track_description: 'DELIVERED', track_obs: '', pod_image: 'PRIVATE', consignee: { name: 'PRIVATE' } };
 const reply = seal({ shipmentSearchSingle: { error: null, data: [scan], consignee: 'PRIVATE' },
   shipmentSearchSingleCargo: [{ awb: 'PRIVATE' }], visitor: 'PRIVATE' });
@@ -80,6 +80,7 @@ test('keeps the scans the adapter reads and nothing else', () => {
   assert.equal(projected.shipmentSearchSingle.error, 'error');
   assert.deepEqual(projected.shipmentSearchSingle.data[1], { error: { error_code: '10001' } });
   assert.equal(projected.shipmentSearchSingle.data[0].track_cdg, 'DEL');
+  assert.equal(projected.shipmentSearchSingle.data[0].country_iso_code, 'US');
   assert.deepEqual(projected.shipmentSearchSingleCargo, [{}]);
   assert.equal(projectSkypostalReply({ other: 1 }), 'null');
 });

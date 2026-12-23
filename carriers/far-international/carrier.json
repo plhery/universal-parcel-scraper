@@ -32,7 +32,8 @@
     "location",
     "delivered_at",
     "offset_timestamps",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.far800.com/logistics/result?key={trackingNumber}",
@@ -46,7 +47,8 @@
       "offset_timestamps",
       "delivered_at",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -55,14 +57,14 @@
       "offset_timestamps",
       "delivered_at",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": [
       "eta",
       "weight",
       "service_name",
-      "destination_country",
       "delivery_partner",
       "sender_name",
       "recipient_name",

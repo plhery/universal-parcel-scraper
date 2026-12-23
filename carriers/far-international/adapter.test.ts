@@ -101,6 +101,17 @@ describe('FAR International HTTP adapter', () => {
     expect(airport.events!.map((event) => event.location)).toEqual(['EZE, AR', 'HKG']);
   });
 
+  it('takes the destination from the country the parcel lands in, not from its departure', () => {
+    const departed = row('2026-03-06 10:00:00', '【Shenzhen,GD,CN】', '', 'International flight has departed');
+    expect(parseFar(rows(departed), PARCEL)).not.toHaveProperty('destination_country');
+    for (const [place, wording, country] of [['EZE', 'Picked up by Customs clearance company', 'AR'], ['EZE', 'Handover To Last Mile', 'AR'],
+      ['EZE', 'Received by Last Mile Provider', 'AR'], ['London,GB', 'In clearance processing-import', 'GB']] as const) {
+      expect(parseFar(rows(row('2026-03-09 16:27:40', `【${place}】`, '', wording), departed), PARCEL)).toMatchObject({ destination_country: country });
+    }
+    // A place without its country names none.
+    expect(parseFar(rows(row('2026-03-09 16:27:40', '【H】', '', 'Handover To Last Mile'), departed), PARCEL)).not.toHaveProperty('destination_country');
+  });
+
   it('keeps a wall clock beside instants in the page’s order', () => {
     const mixed = parseFar(rows(row('2026-03-07 03:13:00', '【HKG】', 'GMT+08:00', 'Flight has departed'),
       row('2026-03-06 16:27:40', '【ORD】', '', '开始清关')), PARCEL);

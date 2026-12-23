@@ -156,6 +156,14 @@ describe('MailAmericas HTTP adapter', () => {
     expect(named).toMatchObject({ destination_country_name: 'Sampleland' });
   });
 
+  it('names the courier that delivers when the catalog knows it in the destination, and no other', () => {
+    const named = (name: unknown) => parseMailamericas(changed('mexico', (data) => { data.lastMileProviderName = name; }), MEXICO, READ_AT);
+    expect(named('qualitypost')).toMatchObject({ delivery_carrier: 'quality-post' });
+    expect(named('qualitypost')).not.toHaveProperty('delivery_tracking_number');
+    // An unknown name, MailAmericas' own arm, a carrier of another country, none.
+    for (const name of ['Sample Courier', 'MailAmericas MX', 'UES', null]) expect(named(name)).not.toHaveProperty('delivery_carrier');
+  });
+
   it('reads a history listed oldest first newest first, as the page shows it', () => {
     const result = parseMailamericas(changed('in-transit', (data) => { data.events.reverse(); }), IN_TRANSIT, READ_AT);
     expect(result).toMatchObject({ last_update: '2026-05-21T09:15:00-05:00', current_stage: 'customs' });

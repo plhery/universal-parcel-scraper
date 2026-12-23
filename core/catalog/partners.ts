@@ -67,6 +67,12 @@ export function carrierOfPartnerNumber(reference: string, country: string): stri
   return confidence === 'high' && carrier !== 'unknown' && serves(carrier, country) ? carrier : undefined;
 }
 
+/** The last-mile carrier a reply names without its number: the one the catalog knows by the name, if it works in `country`. */
+export function namedCarrier(origin: string, name: string, country: string): string | undefined {
+  const carrier = carrierIdFromPartner(name);
+  return carrier && carrier !== origin && serves(carrier, country) ? carrier : undefined;
+}
+
 /**
  * The last-mile carrier a forwarder's reply names beside the number it gives there. The catalog must know the name or
  * the site, and one of that carrier's rules must offer the number. Forwarders also name the post they export through,

@@ -60,6 +60,8 @@ on its tracker. Tracked through the lookup its tracking page makes.
 - The location is the partner's town when the scan gives one, otherwise SkyPostal's station code,
   such as `MIA`, in capitals as the reply writes places: a town a partner wrote in lower case, an
   airport code for one, is put in capitals.
+- The country SkyPostal gives the landing, the customs and the hand-over abroad is
+  `destination_country`. A stop between flights is not.
 - The comment of a delivery, of a failed attempt or another problem, and of a parcel waiting for
   collection follows the wording in brackets, and a delivery's that names the person who took the
   parcel, as in `Entregue a …` or `Recibido por …`, gives `signed_by`. The other scans' comments are

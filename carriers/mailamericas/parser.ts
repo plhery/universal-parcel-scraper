@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { namedCarrier } from '../../core/catalog/partners.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -162,6 +163,8 @@ export function parseMailamericas(payload: unknown, raw: string, readAt = new Da
   // The buyer the marketplace ships to, and the town and state the parcel goes to.
   const recipient = label(data, 'buyerName');
   const address = [label(data, 'city'), label(data, 'state')].filter(Boolean).join(', ');
+  // Who delivers it: MailAmericas' own branch or a carrier it hands over to, by name, without a number.
+  const partner = country ? namedCarrier('mailamericas', label(data, 'lastMileProviderName'), country) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -173,6 +176,7 @@ export function parseMailamericas(payload: unknown, raw: string, readAt = new Da
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(service ? { service_name: service } : {}),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
+    ...(partner ? { delivery_carrier: partner } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),

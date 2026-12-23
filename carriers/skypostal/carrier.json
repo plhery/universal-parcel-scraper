@@ -40,7 +40,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://tracking.skypostal.com/?trck_number={trackingNumber}&lng_code=ENG",
@@ -55,14 +56,16 @@
       "delivery_tracking_number",
       "related_tracking_numbers",
       "comments",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "comments"
+      "comments",
+      "destination_country"
     ],
     "discarded": [
       "delivery_tracking_number",
