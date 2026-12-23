@@ -52,7 +52,8 @@ whole of one that opens with a contact, are its label. Its clock is China time: 
 gives the same instant to the second.
 
 Relayed Chinese labels and their ParcelsApp translations use the same vocabulary as
-direct scans. ParcelsApp's UTC-labelled China clocks are read in the catalog timezone.
+direct scans. ParcelsApp's UTC-labelled China clocks are read in the catalog timezone, except
+on YTO's line to Japan, whose scans with a place are UTC.
 17TRACK relays the expanded description instead; its copy is read without YTO's hotline.
 
 ## Limitations

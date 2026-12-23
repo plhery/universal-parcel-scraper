@@ -754,17 +754,32 @@ describe('ParcelsApp YTO scans', () => {
     const parcel = (states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['YTO Express'],
       originCode: 'CN', destinationCode: 'JP', states }, number, identity());
     const cleared = parcel([
-      { date: '2026-11-18T08:04:00Z', status: 'Shipment received for sorting', carrier: 0, location: 'Example Center, Japan' },
-      { date: '2026-11-18T03:12:49Z', status: 'Delivered to your doorstep', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
-      { date: '2026-11-18T03:10:53Z', status: 'Move out', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
-      { date: '2026-11-18T03:09:00Z', status: 'Customs cleared', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
+      { date: '2026-11-18T09:20:00Z', status: 'Shipment received for sorting', carrier: 0, location: 'Example Center, Japan' },
+      { date: '2026-11-18T05:41:30Z', status: 'Delivered to your doorstep', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
+      { date: '2026-11-18T05:36:10Z', status: 'Move out', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
+      { date: '2026-11-18T05:30:00Z', status: 'Customs cleared', carrier: 0, location: 'Example Customs Cargo Station, Japan' },
     ]);
     expect(cleared).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(cleared.events?.[1]).toMatchObject({ description: 'Delivered to your doorstep', stage: 'in_transit', stage_source: 'carrier_map' });
     for (const location of ['Example Town, Japan', undefined]) {
-      expect(parcel([{ date: '2026-11-19T03:12:49Z', status: 'Delivered to your doorstep', carrier: 0, ...(location ? { location } : {}) }]))
+      expect(parcel([{ date: '2026-11-19T05:41:30Z', status: 'Delivered to your doorstep', carrier: 0, ...(location ? { location } : {}) }]))
         .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     }
+  });
+
+  it("reads the placed scans of YTO's line to Japan as the instants they are, and a domestic waybill's on China's clock", () => {
+    const times = (states: Record<string, unknown>[], destinationCode: string) => parseParcelsAppResponse({ carriers: ['YTO Express'],
+      originCode: 'CN', destinationCode, states }, number, identity()).events?.map((scan) => [scan.time, scan.time_zone]);
+    const line = [
+      { date: '2026-11-19T06:25:10Z', status: 'Delivered', carrier: 0, location: 'Example Center, Japan' },
+      { date: '2026-11-19T00:50:00Z', status: 'On the way to be delivered', carrier: 0, location: 'Example Center, Japan' },
+      { date: '2026-11-17T04:40:20Z', status: 'Collected', carrier: 0, location: "Example Warehouse, People's Republic of China" },
+    ];
+    expect(times(line, 'JP')?.map(([time]) => time)).toEqual(['2026-11-19T06:25:10.000Z', '2026-11-19T00:50:00.000Z', '2026-11-17T04:40:20.000Z']);
+    expect(parseParcelsAppResponse({ carriers: ['YTO Express'], originCode: 'CN', destinationCode: 'JP', states: line.slice(1) }, number, identity()))
+      .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out for delivery' });
+    expect(times([{ date: '2026-11-17T04:40:20Z', status: 'Collected', carrier: 0 }], 'JP')).toEqual([['2026-11-16T20:40:20.000Z', 'Asia/Shanghai']]);
+    expect(times(line.slice(2), 'CN')).toEqual([['2026-11-16T20:40:20.000Z', 'Asia/Shanghai']]);
   });
 
   it("reads ZTO International's lines on a parcel to Hong Kong by the steps its tracker files them under, in ParcelsApp's English", () => {

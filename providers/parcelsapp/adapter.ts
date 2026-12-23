@@ -2175,6 +2175,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // hub arrival, round and delivery came at the minutes of the courier's own pickup, loading and delivery read on
   // Auckland's clock. Read on Singapore's, they came eight hours early, as a second round and delivery before the real ones.
   if (carrier === 'dpex') return 'UTC';
+  // So are the placed scans of YTO's line to Japan: its clearance and its rounds came at the minutes 17TRACK states with
+  // China's offset. Read on China's clock, the catalog's, they came eight hours early, the delivery before the round.
+  // A domestic waybill's rows name no place there and are on China's clock.
+  if (carrier === 'yto' && countryCode(destination) === 'JP' && scanLocation(name, state.location)) return 'UTC';
   // Passport's page labels every clock UTC (carriers/passport): its own steps and the partner scans it converts
   // (`passportUtcRow`) are instants, the other partners' scans their wall clocks. ParcelsApp keeps its digits: read on New
   // York's clock, the catalog's, its copies of Parcel Right's landing in Brisbane and customs clearance came five hours after

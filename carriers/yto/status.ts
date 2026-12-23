@@ -96,7 +96,7 @@ export interface YtoScan {
 }
 
 // English is ParcelsApp's translation of the label, where one was seen.
-const SCANS: ReadonlyArray<readonly [chinese: string, english: string | null, stage: Stage, wording: string]> = [
+const SCANS: ReadonlyArray<readonly [chinese: string | null, english: string | null, stage: Stage, wording: string]> = [
   ['揽收扫描', 'Pickup scan', 'accepted', 'Picked up'],
   // The courier's own pickup, under the same code as the pickup scan.
   ['业务员收件', null, 'accepted', 'Picked up'],
@@ -108,6 +108,8 @@ const SCANS: ReadonlyArray<readonly [chinese: string, english: string | null, st
   ['入柜|入库', 'In cabinet | In storage', 'ready_for_pickup', 'In a parcel locker or pickup station'],
   // The courier took the parcel back out of the locker or station.
   ['小件员取出', 'Small item handler takes out.', 'in_transit', 'Taken out of the locker by the courier'],
+  // The Japanese partner's round on YTO's line to Japan: 17TRACK files both rounds of one parcel as out for delivery at the same minutes.
+  [null, 'On the way to be delivered', 'out_for_delivery', 'Out for delivery'],
   ['PDA正常签收扫描', 'PDA normal delivery scan', 'delivered', 'Delivered'],
   // A security check in the network for a winter sports event: the parcel moves on.
   ['冬运会安检', null, 'in_transit', 'Security check'],
