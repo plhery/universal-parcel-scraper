@@ -52,6 +52,13 @@ describe('Emile status vocabulary', () => {
     expect(delivered.events[0]).toMatchObject({ description: 'DELIVERED', stage: 'delivered', stage_source: 'carrier_map' });
   });
 
+  it('reads a courier not let into the building as a failed attempt, and any other delivery exception as one', () => {
+    expect(emileScan('DELIVERY EXCEPTION (Exampleville; APARTMENT ENTRY FAILED)')?.stage).toBe('failed_attempt');
+    for (const label of ['DELIVERY EXCEPTION', 'DELIVERY EXCEPTION (Exampleville)', 'DELIVERY EXCEPTION (Exampleville; SAMPLE REMARK)']) {
+      expect(emileScan(label)?.stage, label).toBe('exception');
+    }
+  });
+
   it('reads a return as finished, without rewording the scans after it', async () => {
     const result = await track([['DELIVERED'], ['OUT FOR DELIVERY'], ['RETURNED TO SENDER'], ['DELIVERY EXCEPTION']]);
     expect(result).toMatchObject({ current_stage: 'delivered' });

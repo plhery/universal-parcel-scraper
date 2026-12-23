@@ -66,7 +66,8 @@ describe('RAM HTTP adapter', () => {
   it('keeps the delivery with its receiver and the staff notes, without the reference', () => {
     const result = parseRam(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'POD CAPTURED', last_update_local: '2026-03-05T19:30:00', expected_delivery: null,
+      // The proof of delivery, filed hours later, leaves the delivery the status line.
+      last_status_text: 'DELIVERED, RECEIVED BY SAMPLE PERSON', last_update_local: '2026-03-05T10:30:00', expected_delivery: null,
       signed_by: 'SAMPLE PERSON' });
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage ?? null])).toEqual([
       ['2026-03-05T19:30:00', 'POD CAPTURED', null],
@@ -132,12 +133,47 @@ describe('RAM HTTP adapter', () => {
       // Not a delivery attempt: the sender still has the parcel.
       ['COLLECTION NOT COLLECTED: Postponed - Sender Not Available', null, 'registered', 'carrier_map'],
       ['COLLECTION ASSIGNED TO SAMPLE, COURIER (XX00XXXX)', null, 'registered', 'carrier_map'],
-      ['COLLECTION REQUESTED BY SAMPLE SENDER (SAMPLE ESTATE )', null, 'registered', 'carrier_map'],
+      // The sender's premises are left out.
+      ['COLLECTION REQUESTED BY SAMPLE SENDER', null, 'registered', 'carrier_map'],
       ['CONSIGNED', null, 'registered', 'carrier_map'],
     ]);
     // The wording alone, without the names that follow it, is no collection.
     expect(ramMappedStage('COLLECTION REQUESTED BY ')).toBeUndefined();
     expect(ramMappedStage('RAMMobile Collected')).toBeUndefined();
+  });
+
+  it('reads the lines after a waybill closed for its return as the way back, whose delivery is the sender\'s', () => {
+    const back = (...events: { time: string; description: string }[]) => parseRam({ waybillNo: IN_TRANSIT, groups: [
+      { date: '10 June 2026', events: [
+        { time: '08:00', description: 'CONSIGNED IN Client Site.' },
+        { time: '08:00', description: 'COLLECTION REQUESTED BY SAMPLE SENDER' },
+        { time: '09:00', description: 'OUT FOR DELIVERY IN Exampleville, Sampleton.' },
+        { time: '17:00', description: 'UNSUCCESSFULL DELIVERY IN Exampleville, Sampleton - Incorrect Address - No such person at the address.' },
+      ] },
+      { date: '12 June 2026', events: [
+        { time: '11:00', description: 'CLOSED IN Exampleville, Sampleton, RETURN TO SENDER ON PUD0000001.' },
+        { time: '11:00', description: 'CONSIGNED IN Exampleville, Sampleton (Returned on PUD0000001).' },
+        { time: '15:00', description: 'DEPARTED BY ROAD TO Client Site FROM Exampleville, Sampleton (Returned on PUD0000001).' }, ...events,
+      ] },
+    ] }, IN_TRANSIT);
+    expect(back()).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const result = back({ time: '18:00', description: 'DELIVERED, RECEIVED BY SAMPLE SENDER (Returned on PUD0000001).' },
+      { time: '20:00', description: 'POD CAPTURED IN Client Site (Returned on PUD0000001).' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'DELIVERED, RECEIVED BY SAMPLE SENDER',
+      last_update_local: '2026-06-12T18:00:00' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(result.events!.map((event) => [event.description, event.location ?? null, event.stage ?? null])).toEqual([
+      ['POD CAPTURED', null, null],
+      ['DELIVERED, RECEIVED BY SAMPLE SENDER', null, 'returned'],
+      ['DEPARTED BY ROAD TO Client Site', 'Exampleville, Sampleton', 'exception'],
+      ['CONSIGNED', 'Exampleville, Sampleton', 'exception'],
+      ['CLOSED, RETURN TO SENDER', 'Exampleville, Sampleton', 'exception'],
+      ['UNSUCCESSFULL DELIVERY - Incorrect Address - No such person at the address', 'Exampleville, Sampleton', 'failed_attempt'],
+      ['OUT FOR DELIVERY', 'Exampleville, Sampleton', 'out_for_delivery'],
+      ['COLLECTION REQUESTED BY SAMPLE SENDER', null, 'registered'],
+      ['CONSIGNED', null, 'registered'],
+    ]);
+    expect(JSON.stringify(result)).not.toContain('PUD');
   });
 
   it('reads the not-found line as not found, with or without its clock, and a reply without lines as no history', () => {

@@ -28,6 +28,10 @@ const OFFSETS: Readonly<Record<string, string>> = {
 const PLACE = /^(\p{L}[\p{L} .'-]{0,59}), ([A-Z]{2})(?: ([A-Z]\d[A-Z] ?\d[A-Z]\d|\d{5}(?:-\d{4})?))?$/u;
 // Rows whose time column holds a value for the row above them, not a time.
 const COMPANIONS = new Set(['Status', 'Delivered To']);
+// The row whose third column holds the reason, such as "Short Cartons", where a scan names its place.
+const REASONED = 'Exception';
+// The third column of a scan the tracker's own system made.
+const SYSTEM = /^system$/i;
 // The estimates the tracker can put above the history, such as "December 21"; not events.
 const ESTIMATES = new Set(['Expected By', 'Estimated Delivery Date']);
 // Firewall and bot check pages, which could stand in for the tracker's page.
@@ -91,10 +95,12 @@ function historyOf($: CheerioAPI, rows: readonly Element[], now: Date): CarrierE
       if (above && value) above.description += ` (${value})`;
       continue;
     }
-    const place = PLACE.exec(column($, row, 2));
+    const third = column($, row, 2);
+    const place = PLACE.exec(third);
+    const reason = description === REASONED && !place && !SYSTEM.test(third) ? third : '';
     const stage = tforceStage(description);
     events.push({
-      time: instantOf(value, now), description,
+      time: instantOf(value, now), description: reason ? `${description} (${reason})` : description,
       ...(place ? { location: place.slice(1).filter(Boolean).join(', ') } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     });

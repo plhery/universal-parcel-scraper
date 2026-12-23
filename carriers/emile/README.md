@@ -28,7 +28,8 @@ reverse the oldest-first feed, including equal-time scans. The operation code
 is retained; the history's sequential row number is not a status code.
 Driver assignment stays in transit until the delivery-round scan. Completed
 returns remain distinct from delivery. Notification and billing entries leave
-the preceding milestone in place.
+the preceding milestone in place. A delivery exception is an exception, except under the
+remark that the courier was not let into the building: that visit is a failed attempt.
 
 The same vocabulary stages scans a universal provider files under Emile's name.
 Scans filed under the consolidator's name use the provider's shared wording rules.

@@ -209,6 +209,15 @@
       "confirmedBy": "bundle"
     },
     {
+      "wording": "DELIVERY EXCEPTION (APARTMENT ENTRY FAILED)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The round's courier was not let into the building; a RE-DELIVERY ATTEMPT follows. The remark follows the milestone in brackets, after the town where the scan names one.",
+      "code": "63"
+    },
+    {
       "wording": "DELIVERY EXCEPTION, WAIT FOR INFORMATION CONFIRMATION",
       "language": "en",
       "stage": "exception",

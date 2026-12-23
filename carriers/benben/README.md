@@ -24,17 +24,22 @@ reads as [GZYL's README](../gzyl/README.md) describes.
   delivery point" means where the shipper hands the parcel over, and its departure (`SHIPMENT`),
   the line's own rows up to the destination airport, the row naming the last-mile number as a
   notice that moves nothing, and the rows it copies from SwiftX, from its first hub to the
-  delivery. Other delivering carriers' rows go through the shared rules.
+  delivery. USPS's and GOFO's rows go through the shared rules.
 - The forwarder's rows are on the platform's Beijing clock, in the United States too, where they name
-  the country alone: it has written the landing within the hour of its clock. SwiftX's scans, under its
-  site's town, keep that town's wall clock. Its label, which the tracker lists before the warehouse's
-  receipt, is made as the warehouse takes the parcel in and is on -07:00, in winter too.
+  the country alone: it has written the landing within the hour of its clock. SwiftX's and GOFO's scans,
+  under their site's town, keep that town's wall clock. SwiftX's label, which the tracker lists before the
+  warehouse's receipt, is made as the warehouse takes the parcel in and is on -07:00, in winter too.
+  GOFO's is on Pacific time, where GOFO's own reply gives it the same digits.
+- The line from a warehouse in the United States copies USPS's scans on the facility's clock, as the
+  explanation after their arrow says, also where the place is a distribution center or `US` alone. It
+  can copy one scan twice, alone and under USPS's category with that explanation: the scan counts once,
+  and the explanation is cut, as [Kun Express](../kun-express/README.md)'s are.
 - Rows written well before their own clocks, such as the flight's, are named as written ahead
   rather than kept as scans.
 - The record's product name is the service name. Records name no channel or transfer number. A
-  US line parcel's row `Last Mile Tracking Number:` names the SwiftX number that delivers it,
-  without naming SwiftX, and the parcel is handed to SwiftX under it. The tracker also finds a
-  parcel by the shipper's reference, and then names the BEN number.
+  US line parcel's row `Last Mile Tracking Number:` names the number that delivers it without naming
+  its carrier, and the parcel is handed to SwiftX or GOFO, whose own rule claims it. The tracker also
+  finds a parcel by the shipper's reference, and then names the BEN number.
 
 ## Limitations
 

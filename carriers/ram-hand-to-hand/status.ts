@@ -1,6 +1,9 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
+/** The line that closes a waybill whose parcel goes back to its sender, without its branch and the waybill of the way back. */
+export const RAM_RETURN = 'CLOSED, RETURN TO SENDER';
+
 /**
  * RAM's scan wording, in `normalizeStatusWording` form, as the parser gives it:
  * the place a scan names after `IN` is its location, so `OUT FOR DELIVERY IN
@@ -19,6 +22,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['delivered', 'delivered'],
   // The driver's app recording the same delivery.
   ['rammobile delivered', 'delivered'],
+  // The way back under a waybill of its own: the lines after it are the return's.
+  [normalizeStatusWording(RAM_RETURN), 'exception'],
 ]);
 
 /**

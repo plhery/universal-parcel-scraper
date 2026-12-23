@@ -85,6 +85,53 @@ describe('Benben tracking adapter', () => {
     for (const other of ['SUY1000000000', 'SUY100000000001', 'SUX10000000001']) expect(detectCarrierMatch(other).candidates, other).not.toContain('benben');
   });
 
+  it('hands a parcel to GOFO under its number, with GOFO’s scans on their town’s clock and its label on Pacific time', () => {
+    const suy = 'SUY10000000001', gofo = 'GFUS01000000000000';
+    const reply = fixture('track');
+    const record = reply[0].data[0];
+    record.trackingNumber = suy;
+    const scan = (track_date: string, track_content: string, track_location: string, track_createdate: string) =>
+      ({ ...record.trackDetails[0], track_date, track_content, track_location, track_createdate });
+    record.trackDetails = [scan('2026-11-19 08:31:53', 'Arrived at GOFO Regional Hub', 'Exampleton,IL', '2026-11-20 01:20:00'), ...record.trackDetails,
+      scan('2026-11-12 15:20:00', `Last Mile Tracking Number: ${gofo}`, '', '2026-11-12 15:20:00'),
+      scan('2026-11-11 11:41:18', 'Shipping Label Created', '', '2026-11-12 13:26:20')];
+    const result = parseBenbenTrack(reply, suy, READ_AT)!;
+    expect(result).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: gofo });
+    const clock = (words: string) => result.events!.filter((event) => event.description === words).map(({ time, local_time }) => time ?? local_time);
+    expect(clock('Arrived at GOFO Regional Hub')).toEqual(['2026-11-19T08:31:53']);
+    expect(clock('Shipping Label Created')).toEqual(['2026-11-11T11:41:18-08:00']);
+  });
+
+  it('reads USPS’s scans once each, on the facility’s clock, wherever they place them', () => {
+    const reply = fixture('track');
+    const record = reply[0].data[0];
+    const scan = (track_date: string, track_content: string, track_location: string, track_createdate: string) =>
+      ({ ...record.trackDetails[0], track_date, track_content, track_location, track_createdate });
+    const moving = 'Your package is moving within the USPS network and is on track to be delivered to its final destination.';
+    const facility = (step: string, when: string) => `On the Way, ${step} USPS Facility -> Your item ${step.toLowerCase()} our USPS facility in EXAMPLETON NJ DISTRIBUTION CENTER on ${when}.`;
+    record.trackDetails = [
+      scan('2026-11-19 09:41:00', 'Out for Delivery, Expected Delivery by 5:45pm -> Your item is out for delivery on November 19, 2026 at 9:41 am in SAMPLETOWN, NJ 00000.', 'SAMPLETOWN, NJ 00000', '2026-11-19 23:14:08'),
+      scan('2026-11-19 09:41:00', 'Out for Delivery', 'SAMPLETOWN, NJ 00000', '2026-11-20 07:28:07'),
+      scan('2026-11-18 17:05:00', facility('Arrived at', 'November 18, 2026 at 5:05 pm'), 'EXAMPLETON NJ DISTRIBUTION CENTER', '2026-11-19 07:14:07'),
+      scan('2026-11-18 17:05:00', 'Arrived at USPS Facility', 'EXAMPLETON NJ DISTRIBUTION CENTER', '2026-11-19 19:14:10'),
+      scan('2026-11-17 13:28:00', `On the Way In Transit to Next Facility -> ${moving} As of November 17, 2026 at 1:28 pm, it is currently in transit to the next facility.`, 'US', '2026-11-18 19:14:07'),
+      scan('2026-11-17 13:28:00', 'In Transit to Next Facility', 'US', '2026-11-19 07:14:07'),
+      scan('2026-11-16 20:10:00', `On the Way In Transit, Arriving On Time -> ${moving} As of November 16, 2026 at 8:10 pm, it is currently in transit to the next facility.`, 'US', '2026-11-18 03:14:17'),
+      scan('2026-11-16 20:10:00', 'In Transit to Next Facility', 'US', '2026-11-18 19:14:07'),
+      scan('2026-11-16 01:15:00', facility('Departed', 'November 16, 2026 at 1:15 am'), 'EXAMPLETON NJ DISTRIBUTION CENTER', '2026-11-16 19:28:13'),
+      record.trackDetails.at(-1),
+    ];
+    expect(parseBenbenTrack(reply, NUMBER, READ_AT)!.events!.map(({ time, local_time, description, location, stage }) => [time ?? local_time, description, location, stage])).toEqual([
+      ['2026-11-19T09:41:00', 'Out for Delivery', 'SAMPLETOWN, NJ, 00000', 'out_for_delivery'],
+      ['2026-11-18T17:05:00', 'Arrived at USPS Facility', 'EXAMPLETON NJ DISTRIBUTION CENTER', 'in_transit'],
+      ['2026-11-17T13:28:00', 'In Transit to Next Facility', 'US', 'in_transit'],
+      ['2026-11-16T20:10:00', 'In Transit to Next Facility', 'US', 'in_transit'],
+      // A scan copied once keeps USPS's category.
+      ['2026-11-16T01:15:00', 'On the Way, Departed USPS Facility', 'EXAMPLETON NJ DISTRIBUTION CENTER', 'in_transit'],
+      ['2026-11-09T21:44:16+08:00', 'Parcel Data Received,Label Created', undefined, 'registered'],
+    ]);
+  });
+
   it('finds the parcel by the shipper’s reference and names its own number', () => {
     expect(parseBenbenTrack(fixture('track'), REFERENCE, READ_AT)?.canonical_tracking_number).toBe(NUMBER);
   });

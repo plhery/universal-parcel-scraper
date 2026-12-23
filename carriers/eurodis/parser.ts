@@ -276,12 +276,14 @@ export function parseEurodis(html: string, raw: string): CarrierResult {
   // An arrangement for the delivery keeps the stage of the scan before it.
   const current = events.find((event) => !eurodisQuiet(event.description ?? ''));
   const stage = current?.stage as Stage | undefined;
+  // Written once the parcel is delivered or back, it concerns a delivery already made: the outcome stays the status line.
+  const shown = stage === 'delivered' || stage === 'returned' ? current! : newest;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
-    last_status_text: newest.description!,
-    last_update: newest.time ?? null,
-    ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
+    last_status_text: shown.description!,
+    last_update: shown.time ?? null,
+    ...(typeof shown.local_time === 'string' ? { last_update_local: shown.local_time } : {}),
     ...(stage === 'delivered' && current?.time ? { delivered_at: current.time } : {}),
     ...common,
     events: events.slice(0, MAX_EVENTS),

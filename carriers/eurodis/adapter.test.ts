@@ -137,6 +137,12 @@ describe('EURODIS direct tracking', () => {
     expect(arranged).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'special delivery agreement',
       last_update: '2026-10-25T02:30:00+02:00' });
     expect(arranged.events?.[0]).not.toHaveProperty('stage');
+    // Written after the delivery, it leaves the outcome the status line.
+    const delivered = parseEurodis(timeline(scan('special delivery agreement', '2026-03-18, 15:20 / Mintaváros / HU'),
+      scan('delivered', '2026-03-18, 11:05 / Mintaváros / HU')), BARCODE);
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'delivered',
+      last_update: '2026-03-18T11:05:00+01:00', delivered_at: '2026-03-18T11:05:00+01:00' });
+    expect(delivered.events?.[0]).toMatchObject({ description: 'special delivery agreement' });
     const unknown = parseEurodis(timeline(scan('teleported', '2026-03-18, 10:00 / HU')), BARCODE);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'teleported' });
   });

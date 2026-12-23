@@ -43,7 +43,7 @@ page without a parcel number.
   scans are read in that country's zone. Any other scan without a country keeps its wall clock
   in `local_time`.
 - Stages come from the wording, since the tracker has no codes. A "special delivery agreement"
-  moves nothing.
+  moves nothing; written after the delivery, it leaves the delivery the status line.
 - Once a shipment reaches the destination country, the page names the member the recipient
   should contact. When that is Express One or Austrian Post and the page gives the collo's, or
   the shipment's, delivery-partner number in a form that member's rules accept, the result

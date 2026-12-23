@@ -109,8 +109,9 @@ function describe(row: Record<string, unknown>, code: string, label: string, sys
   const text = clean(clean(row.customerTracking, 500).replace(LINK, '')).replace(/[,.\s]+$/, '');
   if (!text || /^return/i.test(label) || (system && FACILITY.test(text))) return label;
   const words = /^Package has been delivered to$/.test(text) ? 'Package has been delivered' : text;
+  // A hold's note can be a lone figure, the router's own mark.
   const note = code === ROUND ? clean(row.staffContact, 40) : code === HOLD ? clean(clean(row.remark2, 300).replace(LINK, '')) : '';
-  return /[\p{L}\d]/u.test(note) && !words.includes(note) ? `${words} (${note})` : words;
+  return (code === ROUND ? /\d/ : /\p{L}/u).test(note) && !words.includes(note) ? `${words} (${note})` : words;
 }
 
 function project(row: unknown, number: string): CarrierEvent {
@@ -171,6 +172,9 @@ export function parseJnt(payload: unknown, raw: string): CarrierResult {
   // Scans come newest first. Wall clocks from different zones cannot be
   // sorted, so the router's order stands unless it is plainly reversed.
   if (String(events[0]!.local_time) < String(events.at(-1)!.local_time)) events.reverse();
+  // A hold before any other scan is on a parcel J&T has yet to pick up: the pick-up follows it.
+  const first = events.at(-1)!;
+  if (first.provider_code === HOLD) first.stage = 'registered';
   // Oldest first: from the confirmed return on, the scans are those of the way back.
   let returning = false;
   for (const event of [...events].reverse()) {

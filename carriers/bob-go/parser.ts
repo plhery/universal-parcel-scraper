@@ -92,6 +92,9 @@ export function bobGoMissing(body: string, raw: string): boolean {
   }
 }
 
+// The courier's report of the delivery: "Delivered, received by Sample Person at 2026-01-05 10:15".
+const RECEIVED_BY = /\breceived by (\S.*?)(?: at \d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)?$/i;
+
 interface Checkpoint { event: CarrierEvent; timestamp: number; order: number }
 
 function checkpointOf(row: unknown, order: number): Checkpoint {
@@ -169,6 +172,8 @@ export function parseBobGo(body: string, raw: string): CarrierResult {
   const byState = stated !== undefined && scanned?.stage !== stated;
   const label = text(shipment, 'status_friendly', 80);
   const deliveredAt = stage === 'delivered' ? deliveryTime(events) : null;
+  const signer = deliveredAt === null ? '' : clean(events.filter((event) => event.stage === 'delivered')
+    .map((event) => RECEIVED_BY.exec(event.description!)?.[1]).find(Boolean), 120);
   const window = estimate(shipment);
   const merchant = text(shipment, 'merchant_name', 120);
   const service = text(shipment, 'service_level', 120);
@@ -181,6 +186,7 @@ export function parseBobGo(body: string, raw: string): CarrierResult {
     // A delivered parcel's estimate is spent.
     ...(window && stage !== 'delivered' ? window : { expected_delivery: null }),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(merchant ? { sender_name: merchant } : {}),
     ...(service ? { service_name: service } : {}),
     ...(window ? {} : unreadEstimates({

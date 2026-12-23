@@ -6,9 +6,10 @@ import statuses from './statuses.json' with { type: 'json' };
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(statuses.entries.flatMap((entry) =>
   'stage' in entry && entry.stage ? [[normalizeStatusWording(entry.wording), entry.stage as Stage] as const] : []));
 
-/** The stage the map gives a history row's wording, if it knows it. */
+/** The stage the map gives a history row's wording, with or without the reason the parser puts after it in brackets, if it knows it. */
 export function tforceStage(wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording));
+  const key = normalizeStatusWording(wording);
+  return WORDINGS.get(key) ?? WORDINGS.get(key.replace(/ \([^()]*\)$/, ''));
 }
 
 /** What the map says about one row; the tracker gives no codes. */

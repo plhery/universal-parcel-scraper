@@ -17,7 +17,7 @@
     {"wording": "Status", "language": "en", "confirmedBy": "portal", "note": "Companion row whose time column holds a reason, such as Not Performed: RTS after a return to sender; shown in brackets after the row above it, not an event."},
     {"wording": "No Access", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "The driver could not reach the delivery point."},
     {"wording": "Shortage", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The package was expected but missing from the load."},
-    {"wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "A generic exception row; the reason, such as short cartons, is printed in its location column."},
+    {"wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "A generic exception row; the reason, such as short cartons, is printed in its location column and shown after it in brackets."},
     {"wording": "Expected By", "language": "en", "confirmedBy": "portal", "note": "Delivery estimate shown at the top of the history, not an event."},
     {"wording": "Estimated Delivery Date", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Delivery estimate shown at the top of the history, a month and day without a time; not an event."},
     {"wording": "Delivery Delayed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The delivery put off that evening, after a round that did not deliver: the package waits for a later round, a delay rather than an attempt or an exception, as UPS's map reads its delays."}

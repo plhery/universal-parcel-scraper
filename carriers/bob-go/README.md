@@ -28,6 +28,7 @@ reference. Tracked through the service behind that tracker.
   before a city code, and is not read: it would read as a place in another country.
 - The merchant is the sender and the service level the service. The courier is not kept as a
   delivery partner: the reply gives no number of the courier's own.
+- Who took the parcel is `signed_by` where the courier's delivery report names them ("received by …").
 - A pickup or delivery PIN, which the tracker shows for some parcels, is never read.
 
 ## Limitations

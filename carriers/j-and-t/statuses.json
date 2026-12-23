@@ -55,7 +55,7 @@
       "language": "en",
       "stage": "exception",
       "confirmedBy": "live",
-      "note": "Indonesian app router. Problem shipment (问题件); the sentence gives the reason in Indonesian."
+      "note": "Indonesian app router. Problem shipment (问题件); the sentence gives the reason in Indonesian. Before any other scan the parser reads it as registered: J&T has yet to pick the parcel up."
     },
     {
       "code": "111",

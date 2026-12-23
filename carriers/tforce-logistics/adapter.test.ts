@@ -69,6 +69,19 @@ describe('TForce Logistics final mile tracker', () => {
       .toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it('keeps the reason an exception prints in its place column, and no system or place as a reason', () => {
+    const row = (third: string) => `<div class="row listable"><div class="col-xs-5 col-sm-3"><span>Exception</span></div>`
+      + `<div class="col-xs-7 col-sm-3"><span>Sep 2 - 6:05 PM EDT</span></div><div class="col-xs-12 col-sm-3"><span>${third}</span></div></div>`;
+    const newest = (third: string) => rows(parseTForce(RETURNED.replace('<div class="row listable">', `${row(third)}<div class="row listable">`), NUMBER, NOW))[0];
+    expect(newest('Short Cartons')).toEqual(['2026-09-02T18:05:00-04:00', 'Exception (Short Cartons)', null, 'exception']);
+    expect(newest('System')).toEqual(['2026-09-02T18:05:00-04:00', 'Exception', null, 'exception']);
+    expect(newest('Edmonton, AB T6B 3E3')).toEqual(['2026-09-02T18:05:00-04:00', 'Exception', 'Edmonton, AB, T6B 3E3', 'exception']);
+    expect(newest('')).toEqual(['2026-09-02T18:05:00-04:00', 'Exception', null, 'exception']);
+    for (const [description, stage] of [['Exception (Short Cartons)', 'exception'], ['Return to Sender (Not Performed: RTS)', 'returned']] as const) {
+      expect(statusMapAnswer({ carrier: 'tforce-logistics', providerCode: null, description })).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('answers an unknown number with not found and keeps other answers and changed pages apart', async () => {
     const missing = named(NOT_FOUND);
     await expect(tracker(answering(() => reply(NOT_FOUND))).fetch(missing)).rejects.toMatchObject({ kind: 'not_found' });

@@ -73,6 +73,19 @@ describe('Bob Go HTTP adapter', () => {
     });
   });
 
+  it('names who took the parcel from the courier\'s report of the delivery', () => {
+    const signed = (message: string) => parseBobGo(changed((shipment) => {
+      shipment.checkpoints.find((checkpoint) => checkpoint.status === 'delivered')!.message = message;
+    }), DELIVERED);
+    expect(signed('Delivered, received by SAMPLE PERSON at 2025-10-10 12:30')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE PERSON',
+      last_status_text: 'Delivered: Delivered, received by SAMPLE PERSON at 2025-10-10 12:30' });
+    expect(signed('Delivered, received by Sample at the Gate')).toMatchObject({ signed_by: 'Sample at the Gate' });
+    expect(signed('Recipient received parcel(s) successfully')).not.toHaveProperty('signed_by');
+    // Another state's report names nobody who signed.
+    expect(parseBobGo(changed((shipment) => { shipment.checkpoints.at(-1)!.message = 'Request received by SAMPLE PERSON'; }), DELIVERED))
+      .not.toHaveProperty('signed_by');
+  });
+
   it('never reads a PIN or the courier\'s phone, and names a filled estimate it does not read', () => {
     const result = parseBobGo(changed((shipment) => {
       shipment.pin = '4321';

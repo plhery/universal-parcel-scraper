@@ -39,9 +39,12 @@ approval.
   ([Brazil's](https://open.jtjms-br.com/#/apiDoc/logistics/query)): 172 is the return scan.
 - A scan shows the customer sentence as the router writes it, courier included: an
   out-for-delivery sentence ("Package will be delivered to …") names the courier, whose phone
-  follows in brackets, and a hold its reason, with the scan's note (`remark2`) in brackets. The
+  follows in brackets, and a hold its reason, with the scan's note (`remark2`) in brackets where it
+  has words. The
   name a delivered sentence gives is the signatory. The scan's English label takes the place of
   a missing sentence and of a returned parcel's, which names the sender.
+- A hold that opens the history is registered: J&T has yet to pick the parcel up. After any other
+  scan a hold is an exception.
 - A scan's location is its town and province. A departure's town fields name the next stop,
   so departures keep only their sentence. Scans from the router's own system network
   (`SISTEM` codes, `_AUTO` names) carry its registered town, not the parcel's, so they keep

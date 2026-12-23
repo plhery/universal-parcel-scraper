@@ -3,9 +3,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { RAM_RECEIVER, ramStage } from './status.js';
+import { RAM_RECEIVER, RAM_RETURN, ramStage } from './status.js';
 
 export const PROVIDER = 'RAM Hand-to-Hand Couriers';
 // A long history is a few kilobytes.
@@ -42,6 +43,11 @@ const DEPARTURE = /^(DEPARTED BY [A-Z]+ TO .+?) FROM (.+)$/;
 const ARRIVAL = /^(ARRIVED BY [A-Z]+ FROM .+?) TO (.+)$/;
 // The tracker's capitalized wording, then IN and the place of the scan.
 const PLACED = /^([A-Z]+(?: [A-Z]+)*?) IN (\S.*)$/;
+// The line that ends the way out, with the waybill of the way back, and the mark each line after it carries.
+const CLOSED = /^CLOSED IN (\S.*), RETURN TO SENDER ON [A-Z0-9]+$/;
+const ON_RETURN = /\s*\(Returned on [A-Z0-9]+\)[\s.]*$/i;
+// A collection's line names who asked for it, then the premises, which are the sender's address.
+const COLLECTION_PREMISES = /^(COLLECTION REQUESTED BY [^(]*[^(\s])\s*\([^()]*\)$/;
 // RAM's word for the sender's premises and the platform a shop books RAM through, which name no place.
 const NO_PLACE = /^(?:client site|bob go)$/i;
 
@@ -49,10 +55,13 @@ const NO_PLACE = /^(?:client site|bob go)$/i;
  * A line of the tracker as a scan's wording and place: the place after `IN`
  * or at the scanning end of a road leg moves to the location, and the line
  * keeps what follows it, such as a reason, a staff note or who took the
- * parcel, which is given apart too.
+ * parcel, which is given apart too. The premises of a collection's sender and
+ * the waybill of a return are left out.
  */
 export function ramLine(raw: string): { description: string; location?: string; signer?: string } {
-  const line = clean(raw, 2000).replace(/[\s.]+$/, '');
+  const line = clean(raw, 2000).replace(ON_RETURN, '').replace(/[\s.]+$/, '').replace(COLLECTION_PREMISES, '$1');
+  const closed = CLOSED.exec(line)?.[1];
+  if (closed) return { description: RAM_RETURN, ...(NO_PLACE.test(closed) ? {} : { location: clean(closed, 120) }) };
   const receiver = RAM_RECEIVER.exec(line)?.[0] ?? '';
   const [head = '', ...details] = line.slice(0, line.length - receiver.length).split(' - ')
     .map((part) => part.trim().replace(/[\s.]+$/, ''));
@@ -148,20 +157,23 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
       local_time: local,
       ...(location ? { location } : {}),
       description,
-      ...(staged ? { stage: collected && description === 'CONSIGNED' ? 'registered' : staged.stage, stage_source: staged.source } : {}),
+      ...(staged ? { stage: collected && description === 'CONSIGNED' && !ON_RETURN.test(said) ? 'registered' : staged.stage, stage_source: staged.source } : {}),
     });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
+  // The scans after a waybill closed for its return are the way back, and its delivery is to the sender.
+  readReturnLeg(events, (event) => event.description === RAM_RETURN);
 
-  const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  // The proof of delivery is filed hours after the delivery it records: the outcome stays the status line.
+  const shown = stage === 'delivered' || stage === 'returned' ? scanned! : events[0]!;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
-    last_status_text: newest.description!,
+    last_status_text: shown.description!,
     last_update: null,
-    last_update_local: newest.local_time,
+    last_update_local: shown.local_time,
     expected_delivery: null,
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     events: events.slice(0, MAX_EVENTS),

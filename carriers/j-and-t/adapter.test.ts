@@ -127,6 +127,21 @@ describe('J&T Indonesia router reply', () => {
     }
   });
 
+  it('reads a hold before any other scan as registered, and a hold note without words as none', () => {
+    const early = parseJnt(edited((payload) => {
+      const list = rows(payload);
+      const [hold, pickUp] = [list[2]!, list[6]!];
+      const scanTime = { ...pickUp.scanTime, date: { year: 2026, month: 1, day: 1 }, time: { hour: 0, minute: 15, second: 0, nano: 0 } };
+      list.splice(0, list.length, pickUp, { ...hold, scanTime, customerTracking: 'Shipment process is being delayed', remark2: '1' });
+    }), NUMBER);
+    expect(early.events!.map((event) => [event.provider_code, event.stage, event.description])).toEqual([
+      ['10', 'accepted', 'Package has been processed at KOTA ASAL Drop Point by PRIVATE COURIER'],
+      ['110', 'registered', 'Shipment process is being delayed'],
+    ]);
+    const alone = parseJnt(edited((payload) => { rows(payload).splice(0, 9, rows(payload)[2]!); }), NUMBER);
+    expect(alone).toMatchObject({ status: 'pending', current_stage: 'registered' });
+  });
+
   it("gives a scan from the router's own system network no place", () => {
     const result = parseJnt(edited((payload) => {
       Object.assign(rows(payload)[2]!, { scanNetworkCode: 'SISTEM01', scanNetworkName: 'DP_AUTO',

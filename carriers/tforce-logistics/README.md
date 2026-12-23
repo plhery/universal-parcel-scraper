@@ -39,7 +39,8 @@ Each scan's time carries a North American zone abbreviation, which gives its off
 year: the year is the one that puts the scan no later than a day after the lookup. Places keep
 their town, province or state and postal code. Rows labelled "Status" or "Delivered To" hold a
 value for the row above them, such as a return's reason or where the package was left: it goes
-in brackets after that row's wording. The town, province or state and postal code under "To" are
+in brackets after that row's wording, and so does the reason an "Exception" row prints in its place
+column. The town, province or state and postal code under "To" are
 the recipient's. The "Expected By" and "Estimated Delivery Date" estimates are not read, nor are
 the origin, pieces and weight.
 
