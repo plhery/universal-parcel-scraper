@@ -457,8 +457,8 @@ const ZH_SIGNED = String.raw`(?:已[经經]?被?|已由|已在【[^【】]{0,80}
 // Sent back to the sender's side: the sender, its office or the seller, with or without "处".
 const ZH_RETURN_TARGET = String.raw`(?:原?寄件人|[发發]件人|寄件方|寄件(?:网点|網點)|原寄地|原寄局|[卖賣]家|商家)(?:处|處)?`;
 // YTO's arrival at a centre and its departure to the next, with the arrival it expects after a long way: "您的快件已经到达【…】",
-// "您的快件离开【…】，已发往【…】。预计【…】到达【…】，因运输距离较远".
-const YTO_MOVE = new RegExp(String.raw`^(?:[您你]的)?快件(?:已[经經]到[达達] ?【(?![^【】]*${ZH_PICKUP_PLACE})[^【】]{1,80}】|[离離][开開] ?【[^【】]{1,80}】[，,] ?已[发發]往 ?【[^【】]{1,80}】(?:。 ?[预預][计計] ?【[^【】]{1,20}】 ?到[达達] ?【[^【】]{1,80}】(?:[，,][^，,。]{1,20})?)?)[。，,]?$`);
+// "您的快件离开【…】，已发往【…】。预计【…】到达【…】，因运输距离较远". The arrival can end with the hotline: "【物流问题请致电（…）更快解决】".
+const YTO_MOVE = new RegExp(String.raw`^(?:[您你]的)?快件(?:已[经經]到[达達] ?【(?![^【】]*${ZH_PICKUP_PLACE})[^【】]{1,80}】(?:【[^【】]{0,20}(?:致[电電]|[热熱][线線])[^【】]{0,40}】)?|[离離][开開] ?【[^【】]{1,80}】[，,] ?已[发發]往 ?【[^【】]{1,80}】(?:。 ?[预預][计計] ?【[^【】]{1,20}】 ?到[达達] ?【[^【】]{1,80}】(?:[，,][^，,。]{1,20})?)?)[。，,]?$`);
 /** China Post's and other Chinese carriers' final scans, as forwarders and providers relay them with no code. */
 const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Returned to the sender ("已退回", "已退回寄件人"), delivered back to it ("退回妥投", "退件签收"),

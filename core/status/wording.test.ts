@@ -1528,7 +1528,7 @@ describe('classifyWording', () => {
       ['您的快件已到达，准备装车', 'in_transit'], ['您的快件已到达', 'in_transit'], ['您的快件已到达【示例营业部】，准备装车', 'in_transit'], ['您的快件已到达【示例驿站】', 'ready_for_pickup'],
       ['您的快件已离开的路上', 'in_transit'], ['您的快件已离开，正在发往下一站的路上', 'in_transit'], ['您的快件已离开【示例分拣中心】，正在发往【示例营业部】', 'in_transit'],
       // YTO's, with the arrival it expects after a long way, and the parcel collected from the point that kept it.
-      ['您的快件已经到达【示例转运中心】', 'in_transit'], ['您的快件已经到达【示例驿站】', 'ready_for_pickup'], ['您的快件离开【示例转运中心】，已发往【样例转运中心】', 'in_transit'],
+      ['您的快件已经到达【示例转运中心】', 'in_transit'], ['您的快件已经到达【示例转运中心】【物流问题请致电（专属热线:95554）更快解决】', 'in_transit'], ['您的快件已经到达【示例驿站】', 'ready_for_pickup'], ['您的快件离开【示例转运中心】，已发往【样例转运中心】', 'in_transit'],
       ['您的快件离开【示例转运中心】，已发往【样例转运中心】。预计【01月02日】到达【样例市】，因运输距离较远', 'in_transit'],
       ['您的快件已领取，收件人在[代收点](示例驿站)取件', 'delivered'], ['您的快件已被领取', 'delivered'],
       // The same for fresh food, the site's phones after the arrival, masked or not.
