@@ -222,10 +222,11 @@ const RUSSIAN_POST_LABELS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['упрощенныи предоплаченныи', 'accepted'], ['присвоен трек номер', 'registered'],
 ]);
 /**
- * And its export's preparation (10) and the destination country's registration of the item (9), which name the
- * country: "Подготовлено к отправке из России", "Прошло регистрацию в Китае".
+ * And its export's preparation (10), the destination country's registration of the item (9) and the start of its
+ * processing there, which name the country: "Подготовлено к отправке из России", "Прошло регистрацию в Китае",
+ * "Начата обработка в Нидерландах".
  */
-const RUSSIAN_POST_BORDER = /^(?:подготовлено к отправке из|прошло регистрацию в) [а-я]+(?: [а-я]+)?$/;
+const RUSSIAN_POST_BORDER = /^(?:подготовлено к отправке из|(?:прошло регистрацию|начата обработка) во?) [а-я]+(?: [а-я]+)?$/;
 
 /**
  * Kazpost's labels as Ship24 relays them for an item it delivers, without their codes: the wait at the pickup point in

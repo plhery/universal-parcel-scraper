@@ -2541,6 +2541,10 @@ describe('declared status maps', () => {
       ['huaya-express', '货物已安排航班，预计23号航班The goods have been arranged for shipment. The flight is scheduled for the 23rd.', 'in_transit'],
       ['huaya-express', '航班起飞，预计24号落地The flight has taken off and is expected to land on the 24th.', 'in_transit'],
       ['huaya-express', '查验已放行Check the items that have been released', 'customs'],
+      ['huaya-express', 'Accepted at USPS Facility', 'in_transit'], ['huaya-express', 'Departed USPS Facility', 'in_transit'],
+      ['js-express', 'Parcel received by Destination Facility.', 'in_transit'], ['dpdex', 'Item distributed', 'in_transit'],
+      ['takesend', 'Registered parcel data, parcel not dispatched yet', 'registered'], ['takesend', 'Custom clearance completed', 'in_transit'],
+      ['freightways-global', 'RZDEL Item is for a rural address. Please allow an extra 24 hours for delivery', 'in_transit'],
       // A Chinese forwarder's rows ParcelsApp relays for a DHL parcel, two without their first character.
       ['unknown', '达收货点', 'accepted'], ['unknown', '物离开操作中心', 'in_transit'],
       ['unknown', '[Currently passing through the port]过港中', 'in_transit'],

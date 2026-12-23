@@ -1838,8 +1838,9 @@ describe('classifyWording', () => {
       ['Сортировка', 'in_transit'], ['Покинуло место приёма', 'in_transit'], ['Покинуло сортировочный центр', 'in_transit'],
       ['Прибыло в место вручения', 'ready_for_pickup'], ['Упрощенный предоплаченный', 'accepted'], ['Присвоен трек-номер', 'registered'],
       ['Подготовлено к отправке из России', 'in_transit'], ['Прошло регистрацию в Китае', 'in_transit'],
+      ['Начата обработка в Нидерландах', 'in_transit'], ['Начата обработка во Франции', 'in_transit'],
     ] as const) expect(trackingLanguageStage(wording), wording).toBe(stage);
-    for (const wording of ['Регистрация адресной почты', 'Неизвестный атрибут', 'Подготовлено к отправке']) {
+    for (const wording of ['Регистрация адресной почты', 'Неизвестный атрибут', 'Подготовлено к отправке', 'Начата обработка']) {
       expect(trackingLanguageStage(wording), wording).toBeUndefined();
     }
   });

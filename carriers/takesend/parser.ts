@@ -25,7 +25,7 @@ const NO_PLACE = /^(?:take ?send(?: logistics)?|null|-|linehaul agent)$/i;
 // The rows another line's tracker words, from its data to the hand-over abroad, which Take Send copies on UTC: the
 // record of the data came eight hours to the second before Take Send's own row of it, and the delivering carrier's
 // acceptance at the digits its own tracker's +01:00 gives in UTC.
-const RELAYED_ON_UTC = /^(?:parcel data received|parcel (?:received|processed|departure) (?:at|in) .{1,40} sorting centre\.?|customs declaration completed|custom clearance completed|parcel (?:departure in transit facility|is leaving airport|arrives at airport)\b.{0,40}|your shipment has been accepted by delivery carrier)$/i;
+const RELAYED_ON_UTC = /^(?:parcel data received|registered parcel data, parcel not dispatched yet|parcel (?:received|processed|departure) (?:at|in) .{1,40} sorting centre\.?|customs declaration completed|custom clearance completed|parcel (?:departure in transit facility|is leaving airport|arrives at airport)\b.{0,40}|your shipment has been accepted by delivery carrier)$/i;
 
 /** A Take Send number: TS and thirteen digits, in capitals. */
 export function normalizeTakesendNumber(raw: string): string {

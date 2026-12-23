@@ -384,6 +384,8 @@
     {"wording": "美国时间…清关已放行", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "Cleared in the United States on the day named as month/day."},
     {"wording": "航班已抵达，待拆板理货", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Landed, its pallet still to be broken down."},
     {"wording": "已催促拆板理货，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The line presses the airport's terminal to break the pallet down, after the landing."},
-    {"wording": "拆板理货中，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airport's terminal is breaking the pallet down, after the landing."}
+    {"wording": "拆板理货中，待提货更新", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airport's terminal is breaking the pallet down, after the landing."},
+    {"wording": "Registered parcel data, parcel not dispatched yet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The delivering carrier's record of the data, seconds after \"Parcel Data Received\"."},
+    {"wording": "Custom clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "import_customs_cleared", "note": "The import clearance done, two days after the landing."}
   ]
 }

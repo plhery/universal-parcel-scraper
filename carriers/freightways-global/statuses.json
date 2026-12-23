@@ -48,6 +48,14 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "portal"
+    },
+    {
+      "wording": "RZDEL Item is for a rural address. Please allow an extra 24 hours for delivery",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The delivering courier's rural depot, the day after the hand-over: the parcel is on its way, a day longer."
     }
   ]
 }

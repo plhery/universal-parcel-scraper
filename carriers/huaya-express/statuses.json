@@ -115,6 +115,9 @@
     {"wording": "Votre colis est arrivé sur notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_delivery_depot", "note": "Colis Privé's delivering depot, relayed."},
     {"wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "handed_to_local_carrier", "note": "Colis Privé takes the parcel over from the line, after the flight: a hand-over on the way."},
     {"wording": "Processing at Origin Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from SpeedX on the line into the US, under its facility's town: its first one there."},
-    {"wording": "Die Sendung wurde im Briefzentrum bearbeitet.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "processed_sorting_center", "note": "Copied from Deutsche Post."}
+    {"wording": "Die Sendung wurde im Briefzentrum bearbeitet.", "language": "de", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "processed_sorting_center", "note": "Copied from Deutsche Post."},
+    {"wording": "Accepted at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from USPS on the line into the US: USPS takes the parcel over from the line, a hand-over on the way."},
+    {"wording": "Arrived at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "arrived_facility", "note": "Copied from USPS."},
+    {"wording": "Departed USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "departed_facility", "note": "Copied from USPS."}
   ]
 }

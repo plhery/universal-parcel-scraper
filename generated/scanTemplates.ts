@@ -1971,7 +1971,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "huaya-express": {
     wordings: {
+      "arrived at usps facility": ["arrived_facility","en"],
       "clearance has been completed and it is awaiting transfer.": ["customs_cleared","en"],
+      "departed usps facility": ["departed_facility","en"],
       "die sendung wurde im briefzentrum bearbeitet.": ["processed_sorting_center","de"],
       "the goods have arrived at the airport and are awaiting the arrangement of flights.": ["arrived_origin_airport","en"],
       "votre colis est arrivé sur notre agence régionale de distribution.": ["arrived_delivery_depot","fr"],
@@ -2560,6 +2562,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "local courier has received the parcel": ["handed_to_local_carrier","en"],
       "order placed": ["shipment_info_received","en"],
       "out for delivery": ["out_for_delivery","en"],
+      "parcel departed from transit facility.": ["departed_facility","en"],
+      "parcel received by destination facility.": ["arrived_delivery_depot","en"],
+      "parcel received by transit facility.": ["arrived_facility","en"],
       "placed in parcelshop/parcel locker": ["ready_for_pickup","en"],
       "please collect your parcel promptly using your pickup code.": ["ready_for_pickup","en"],
       "released from export customs": ["export_customs_cleared","en"],
@@ -4034,9 +4039,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "takesend": {
     wordings: {
+      "custom clearance completed": ["import_customs_cleared","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
       "flight dispatched": ["flight_departed","en"],
       "flight dispatched（航班已飞）": ["flight_departed","en"],
+      "registered parcel data, parcel not dispatched yet": ["shipment_info_received","en"],
       "出口海关/放行": ["export_customs_cleared","zh"],
       "报关已放行": ["export_customs_cleared","zh"],
       "航空公司接收": ["handed_to_airline","zh"],
@@ -5842,6 +5849,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel processed at yiwu sorting centre": ["processed_sorting_center","en"],
   "parcel received and processing": ["received_by_carrier","en"],
   "parcel received at yiwu sorting centre": ["received_by_carrier","en"],
+  "parcel received by destination facility": ["arrived_delivery_depot","en"],
   "parcel received by distributor": ["handed_to_local_carrier","en"],
   "parcel received by dpd depot": ["arrived_facility","en"],
   "parcel received by transit facility": ["arrived_facility","en"],

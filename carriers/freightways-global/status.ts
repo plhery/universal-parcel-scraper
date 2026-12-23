@@ -7,6 +7,8 @@ const WORDS = new Map<string, Stage>([
   ['your parcel is in transit to delivery depot', 'in_transit'], ['picked up', 'in_transit'], ['cbin internal code only', 'in_transit'],
   ['handed over to final mile carrier.', 'in_transit'], ['customs cleared in nz', 'in_transit'],
   ['tracking number allocated & order ready', 'registered'],
+  // The rural depot's scan of a parcel that takes a day longer.
+  ['rzdel item is for a rural address. please allow an extra 24 hours for delivery', 'in_transit'],
 ]);
 const DATA = /^customs data (?:processed|received)\s*[–—-]\s*shipment on route to destination country$/;
 export function freightwaysGlobalStage(_code: string | null, wording: string): Stage | undefined {

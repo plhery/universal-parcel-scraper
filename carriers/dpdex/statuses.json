@@ -72,6 +72,7 @@
     {"code": "QG", "wording": "Released from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "customs_cleared"},
     {"wording": "已成功下单", "language": "zh", "english": "Order placed", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The booking, a second before its English row."},
     {"wording": "起运港已收货，预计<2026-03-02 13:00:00>起飞，预计<2026-03-02 18:30:00>到达【】", "language": "zh", "english": "Received at the airport of departure, planned departure 2026-03-02 13:00:00, planned arrival 2026-03-02 18:30:00", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The cargo at the airport of departure, with the flight's planned times."},
-    {"wording": "Order details received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The order's data, before the line has the parcel."}
+    {"wording": "Order details received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The order's data, before the line has the parcel."},
+    {"wording": "Item distributed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from Austrian Post under code PU, hours after its logistics centre processed the parcel: sorted on to its delivery base, before the round."}
   ]
 }
