@@ -203,7 +203,8 @@ it is its receipt from that post and reads as transit.
 - `tipoProdotto` names the product, such as Poste Delivery Standard. Letter-post items echo
   their own number there, which is not kept.
 - `oneri` lists what an import owes, in euro cents, as `import_charges`: customs duty and VAT,
-  the postal fee on delivery and its lower online price. `statoOneri` `PAGATO` marks them paid.
+  the postal fee on delivery and its lower online price. `statoOneri` `PAGATO`, or
+  `PAGATO_ONLINE`, marks them paid.
   `FINESTRA_PAGAMENTO_CHIUSA` says the online window shut: the online price is left out, as
   what is left is paid on delivery. Every code stays in `status_code`.
 - `dataPrevistaConsegna` is Italian prose ("Consegna prevista entro Venerdì 2 Gennaio 2026"),

@@ -481,6 +481,8 @@ describe('Poste Italiane response parsing', () => {
     const oneri = { importoDirittiDoganali: '1234', importoDirittiPostali: '2100', importoDirittiPostaliSmart: '1800' };
     expect(parsePosteItalianeTrackingResponse({ ...FROM_ABROAD, oneri: { ...oneri, statoOneri: 'PAGATO' } }, 'LX123456785JP').import_charges)
       .toEqual({ currency: 'EUR', customs: 12.34, carrier_fee: 21, carrier_fee_online: 18, paid: true, status_code: 'PAGATO' });
+    expect(parsePosteItalianeTrackingResponse({ ...FROM_ABROAD, oneri: { ...oneri, statoOneri: 'PAGATO_ONLINE' } }, 'LX123456785JP').import_charges)
+      .toMatchObject({ paid: true, status_code: 'PAGATO_ONLINE' });
     // A closed payment window leaves the price on delivery, and says nothing sure about payment.
     expect(parsePosteItalianeTrackingResponse({ ...FROM_ABROAD, oneri: { ...oneri, statoOneri: 'FINESTRA_PAGAMENTO_CHIUSA' } }, 'LX123456785JP')
       .import_charges).toEqual({ currency: 'EUR', customs: 12.34, carrier_fee: 21, status_code: 'FINESTRA_PAGAMENTO_CHIUSA' });
