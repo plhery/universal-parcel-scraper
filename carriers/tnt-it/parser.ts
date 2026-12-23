@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -28,6 +29,8 @@ const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 // Left the origin depot.
 const DEPARTED = '07';
+// The stages at which a delivery is still ahead.
+const AHEAD: ReadonlySet<Stage | undefined> = new Set<Stage | undefined>(['registered', 'accepted', 'in_transit', 'out_for_delivery', 'failed_attempt']);
 
 function children(node: XmlNode, name: string): XmlNode[] {
   return node.children.filter((child) => child.name === name && !child.uri);
@@ -81,6 +84,17 @@ function recipient(consignment: XmlNode): Pick<CarrierResult, 'receiver_name' | 
   return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
+/**
+ * The due date, which the page shows as the planned delivery ("Data prevista consegna") of a parcel on its way until that
+ * day has passed. A parcel without one has no such field.
+ */
+function dueDay(consignment: XmlNode, stage: Stage | undefined, events: readonly CarrierEvent[], readAt: number): string | null {
+  const end = zonedTime(`${field(consignment, 'DueDate', 32).replaceAll('.', '/')} 23:59`, 'd/M/yyyy H:mm', ZONE);
+  if (!end || end.timestamp < readAt || !AHEAD.has(stage)) return null;
+  const day = end.iso.slice(0, 10);
+  return isDayAhead(day, events, (event) => event.time) ? day : null;
+}
+
 /** Why the tracker answered without a shipment. */
 function refusal(error: XmlNode): never {
   const code = field(error, 'Code', 16);
@@ -100,9 +114,10 @@ function replyShape(body: string): string {
 /**
  * The XML tnt.it's tracking page reads for one waybill. A number it does not
  * know is error 00015. Waybills are reused: every consignment with the number
- * is listed, and the one with the most recent scan is the parcel.
+ * is listed, and the one with the most recent scan is the parcel. `readAt` is
+ * when the reply was read, in milliseconds.
  */
-export function parseTntItaly(xml: string, raw: string): CarrierResult {
+export function parseTntItaly(xml: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeTntItalyNumber(raw);
   // Its page gets the same blank reply for every waybill while the tracker is down, as in its night maintenance.
   if (!xml.trim()) throw new IndeterminateError(PROVIDER, 'TNT Italy returned an empty reply');
@@ -143,7 +158,7 @@ export function parseTntItaly(xml: string, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
-    expected_delivery: null,
+    expected_delivery: dueDay(consignment, stage, events, readAt),
     ...(delivered ? { delivered_at: delivered.iso } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...recipient(consignment),

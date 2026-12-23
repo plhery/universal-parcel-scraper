@@ -31,6 +31,8 @@ still link to.
 - Stages come from the status type. `DELIVERY` covers the delivery depot's work, so its
   wording decides: XDP's newer page counts a parcel out for delivery from the scheduled round,
   and the depot scan and the van allocation before it as being prepared.
+- A row can wrap its status in the name of the system that scanned it, `DriverX Status: "Delivered"`, a
+  delivery partner's among them. The name is left out.
 - The scheduled round's wording gives its two-hour window ("ETA: 11:25am to 1:25pm"). While the parcel is out for
   delivery, the newest round's window on its own day is the expected delivery, unless the round was scanned after it or
   a scan is on a later day.

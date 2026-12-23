@@ -108,7 +108,8 @@ signal.
   (`DOPKY`) as transit.
 - A proof-of-delivery bookkeeping entry is omitted when the actual delivery
   scan exists, so it cannot shift the delivery time. Delivery estimates are
-  omitted after completion or an exception.
+  omitted after completion or an exception, and while the parcel waits at a
+  pickup point, where DPD still sends the day it was due.
 - Verified scans include notices that state the delivery day, and DPD's email
   notice adds a window. One that names the window alone, sent on the morning of the
   round, holds for that day while the parcel is out for delivery. The newest notice supplies a missing estimate or the

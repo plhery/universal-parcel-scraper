@@ -93,6 +93,23 @@ describe('TNT Italy HTTP adapter', () => {
     expect(unnamed).not.toHaveProperty('receiver_address');
   });
 
+  it('expects the parcel on its due date while it is on its way, never on a day that has passed', () => {
+    const due = (day: string, { readAt = '2026-10-10T08:00:00Z', name = 'in-transit', number = IN_TRANSIT, code = '12' } = {}) =>
+      parseTntItaly(fixture(name).replace('CDATA[12]', `CDATA[${code}]`).replace('<DeliveryDate>', `<DueDate><![CDATA[${day}]]></DueDate><DeliveryDate>`),
+        number, Date.parse(readAt)).expected_delivery;
+    expect(due('12.10.2026')).toBe('2026-10-12');
+    expect(due('12/10/2026')).toBe('2026-10-12');
+    // Until the end of that day in Italy.
+    expect(due('10.10.2026', { readAt: '2026-10-10T21:30:00Z' })).toBe('2026-10-10');
+    expect(due('10.10.2026', { readAt: '2026-10-10T22:30:00Z' })).toBeNull();
+    expect(due('9.10.2026', { readAt: '2026-10-09T08:00:00Z' })).toBeNull();
+    // After a missed round only a later day is still ahead.
+    expect(due('10.10.2026', { code: '70' })).toBeNull();
+    expect(due('12.10.2026', { code: '70' })).toBe('2026-10-12');
+    for (const day of ['', '31.02.2027', 'In aggiornamento']) expect(due(day), day).toBeNull();
+    expect(due('12.10.2026', { name: 'delivered', number: DELIVERED })).toBeNull();
+  });
+
   it('follows the newest shipment when a waybill was used again', () => {
     const older = consignment(fixture('delivered')).replace(DELIVERED, IN_TRANSIT);
     const other = consignment(fixture('delivered'));

@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -202,19 +203,25 @@ type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_fro
  * The page's ETA, a slot from `EtaFrom` to `EtaTo` that the driver's position on the
  * delivery round sets, else the planned delivery day; nothing once the shipment is settled.
  * The slot's ends are instants, written in the zone of the newest row. A slot that ends
- * before that row is a round already gone, and one without both ends in order is not read.
+ * before that row, or that a failed delivery or another problem ended, is a round already
+ * gone, and one without both ends in order is not read. The planned day is gone once a row is
+ * on a later day, or when the delivery failed on it.
  */
-function estimate(shipment: Entity, stage: Stage | undefined, newest: Scan | undefined): Estimate {
+function estimate(shipment: Entity, stage: Stage | undefined, scans: readonly Scan[]): Estimate {
   // Each field is read first, so a changed reply fails even for a settled shipment.
   const from = epoch(shipment, 'EtaFrom');
   const to = epoch(shipment, 'EtaTo');
   const planned = plannedDay(shipment);
   if (stage && SETTLED.has(stage)) return { expected_delivery: null };
-  if (from !== null && to !== null && from <= to && to >= (newest?.at ?? 0)) {
+  const newest = scans[0];
+  const failed = stage === 'failed_attempt' || stage === 'exception';
+  if (!failed && from !== null && to !== null && from <= to && to >= (newest?.at ?? 0)) {
     const zone = newest?.zone ?? 'utc';
     return { expected_delivery: instant(to, zone), ...(from < to ? { expected_delivery_from: instant(from, zone) } : {}) };
   }
-  return { expected_delivery: planned };
+  // A round the weather or the truck stopped is an exception, and a missed one all the same.
+  const rounds = scans.map(({ event }) => ({ stage: event.stage === 'exception' ? 'failed_attempt' : event.stage, day: event.time ?? event.local_time }));
+  return { expected_delivery: planned && isDayAhead(planned, rounds, ({ day }) => day) ? planned : null };
 }
 
 /**
@@ -274,7 +281,7 @@ export function parseRaben(payload: unknown, raw: string): CarrierResult {
       last_status_text: description,
       provider_code: code,
       last_update: null,
-      ...estimate(shipment, staged?.stage, undefined),
+      ...estimate(shipment, staged?.stage, []),
       ...(weight ? { weight_kg: weight } : {}),
       summary_only: true,
       events: [],
@@ -290,7 +297,7 @@ export function parseRaben(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
-    ...estimate(shipment, stage, scans[0]),
+    ...estimate(shipment, stage, scans),
     ...(stage === 'delivered' ? { delivered_at: decider!.time ?? decider!.local_time! } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     events,

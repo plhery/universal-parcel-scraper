@@ -62,7 +62,8 @@ reason is a delivery date the consignee changed: the delivery is then still to c
 product's delivery to the terminal is the truck reaching the shop, before the shop has the parcel
 ready to collect. The reply gives most clocks an offset and labels some local clocks Z;
 the page prints each clock as written, and the adapter keeps them as wall clocks. The agreed
-delivery day, else the estimated one, is the delivery estimate until the shipment is delivered.
+delivery day, else the estimated one, is the delivery estimate until the shipment is delivered or
+the day has passed: the newest scan is on a later day, or a round failed that day.
 The recipient's name and address come from the delivery address, or from the consignee's postcode
 and town when there is none, the country of either is the destination, and the name a delivery row
 gives is kept as who signed. The sender, references, goods and the packages' own rows are not read.

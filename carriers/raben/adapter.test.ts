@@ -206,6 +206,22 @@ describe('Raben tracking adapter', () => {
       expect(planned, `${from} ${to}`).toMatchObject({ expected_delivery: '2026-03-11' });
       expect(planned).not.toHaveProperty('expected_delivery_from');
     }
+    // A failed delivery, for the recipient's reasons or the road's, ends the slot and the planned day it falls on; a later day stands.
+    const changed = (status: string, day: number | null = null) => eta('in-transit', FROM, TO, payload => {
+      rows(payload)[0]!.DisplayShipmentStatus = { value: status };
+      if (day) shipment(payload).DeliveryDate = { value: day };
+    });
+    const DAY = 1773097200000; // 10 March in Warsaw, the newest row's day.
+    for (const [status, stage] of [['E13_The_shipment_not_delivered', 'failed_attempt'], ['E12_The_shipment_not_delivered', 'exception']] as const) {
+      const failed = parseRaben(changed(status), IN_TRANSIT);
+      expect(failed, status).toMatchObject({ current_stage: stage, expected_delivery: '2026-03-11' });
+      expect(failed, status).not.toHaveProperty('expected_delivery_from');
+      expect(parseRaben(changed(status, DAY), IN_TRANSIT), status).toMatchObject({ current_stage: stage, expected_delivery: null });
+    }
+    // The planned day stands on its own day, and is gone once a row is on a later one.
+    const planned = (day: number) => parseRaben(edited('in-transit', payload => { shipment(payload).DeliveryDate = { value: day }; }), IN_TRANSIT);
+    expect(planned(DAY)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-03-10' });
+    expect(planned(DAY - 86_400_000)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
     // A shipment without rows writes the slot in UTC; a delivered one expects nothing.
     const summary = parseRaben(eta('in-transit', FROM, TO, payload => {
       payload.objects = payload.objects.filter(object => object.objectType !== 'Anonymous.StatusHistory');

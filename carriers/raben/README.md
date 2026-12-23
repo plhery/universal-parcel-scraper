@@ -45,9 +45,10 @@ across Central and Eastern Europe. Tracked through the lookup its myRaben tracki
   delivery round after it is a change of plan, staged by its own rows.
 - The ETA, a slot of two hours either way that the driver's position on the delivery round sets,
   gives `expected_delivery_from` and `expected_delivery`. Its ends are instants, written in the
-  zone of the newest row. A slot that ended before the newest row belongs to a round already
-  gone and is not read. Without a slot, the planned delivery day, a date without a time, is read
-  as a calendar day in Warsaw. Neither is kept once the shipment is delivered.
+  zone of the newest row. A slot that ended before the newest row, or that a failed delivery or
+  another problem ended, belongs to a round already gone and is not read. Without a slot, the
+  planned delivery day, a date without a time, is read as a calendar day in Warsaw, until a row is
+  on a later day or the delivery failed on it. Neither is kept once the shipment is delivered.
 - A row's remark (`CustomerInfoDescription`) follows its caption in brackets and sets no stage.
 - The gross weight is kept. Colli, volume, the progress rail and the customer-service depot with
   its phone numbers are not.

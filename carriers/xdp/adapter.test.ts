@@ -101,6 +101,19 @@ describe('XDP direct tracking', () => {
     expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered signed by Jo Person', signed_by: 'Jo Person' });
   });
 
+  it('reads the status a partner’s system reports without the system’s name', () => {
+    const result = parseXdp(history([at('5 Mar 2026', '14:20PM'), 'All Barcodes', 'DELIVERED', 'Beatties Status: "Delivered"'],
+      [at('5 Mar 2026', '09:00AM'), 'All Barcodes', 'DELIVERY', 'Beatties Status: "Out for Delivery"'],
+      [at('5 Mar 2026', '06:00AM'), 'All Barcodes', 'DELIVERY', 'Sample &amp; Co. Status: "At Delivery Depot"']), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered' });
+    expect(result.events?.map(event => [event.description, event.stage])).toEqual([
+      ['Delivered', 'delivered'], ['Out for Delivery', 'out_for_delivery'], ['At Delivery Depot', 'in_transit'],
+    ]);
+    // A sentence that ends on a quoted status is no system's name.
+    const sentence = 'The depot rang the customer about the parcel, Status: "Waiting"';
+    expect(parseXdp(history([at('5 Mar 2026', '14:20PM'), 'All Barcodes', 'CALLBACK', sentence]), NUMBER).last_status_text).toBe(sentence);
+  });
+
   it('leaves an unknown type unstaged and keeps a name in its wording', () => {
     const result = parseXdp(history([at('5 Mar 2026', '10:00AM'), 'All Barcodes', 'CALLBACK', 'Callback booked by phone sent to Jo Person'],
       [at('5 Mar 2026', '09:00AM'), `${NUMBER}001`, 'DELIVERY', 'Spirit Status: "At Delivery Depot"']), NUMBER);

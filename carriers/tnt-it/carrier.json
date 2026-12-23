@@ -31,6 +31,7 @@
     "history",
     "location",
     "provider_code",
+    "eta",
     "delivered_at",
     "destination_country"
   ],
@@ -56,6 +57,7 @@
       "status",
       "history",
       "location",
+      "eta",
       "delivered_at",
       "provider_code",
       "destination",

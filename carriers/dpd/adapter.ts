@@ -690,7 +690,8 @@ export function parseDPDTrackingApi(
       '',
       current.eventDateAndTimeZoneId,
     ) || null,
-    expected_delivery: status === 'delivered' || status === 'exception' ? null
+    // While the parcel waits at a pickup point, DPD still sends the day it was due.
+    expected_delivery: status === 'delivered' || status === 'exception' || currentStage === 'ready_for_pickup' ? null
       : listed && listed !== forecast?.slice(0, 10) ? listed : forecast ?? listed,
     events: timeline,
     source: 'mydpd_guest_api',

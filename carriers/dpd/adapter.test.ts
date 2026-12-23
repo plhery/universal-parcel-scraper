@@ -82,8 +82,10 @@ describe('DPD guest API projection', () => {
   it('returns every declared capability across the fixtures', () => {
     const collection = parseDPDTrackingApi(READY_FOR_COLLECTION, TRACKING_NUMBER, true);
     const delivered = parseDPDTrackingApi(DELIVERED_VERIFIED, TRACKING_NUMBER, true);
+    const round = parseDPDTrackingApi({ ...READY_FOR_COLLECTION, status: { ...(READY_FOR_COLLECTION.status as object), description: 'OUT_FOR_DELIVERY' },
+      parcelEvents: (READY_FOR_COLLECTION.parcelEvents as unknown[]).slice(1) }, TRACKING_NUMBER, true);
     const produced = new Set<string>();
-    for (const result of [collection, delivered]) {
+    for (const result of [collection, delivered, round]) {
       if (result.events?.length) produced.add('history');
       if (result.events?.some((event) => event.location)) produced.add('location');
       if (result.expected_delivery) produced.add('eta');
@@ -96,7 +98,8 @@ describe('DPD guest API projection', () => {
     }
 
     expect([...produced].sort()).toEqual([...CAPABILITIES].sort());
-    expect(collection.expected_delivery).toBe('2026-07-16 09:00–12:00');
+    expect(round.expected_delivery).toBe('2026-07-16 09:00–12:00');
+    expect(collection.expected_delivery).toBeNull();
     expect(collection.sender_name).toBe('Example Webshop AG');
     expect(collection.pickup_point).toBe('Pickup parcelshop Zürich Wiedikon');
   });
@@ -797,6 +800,15 @@ describe('DPD delivery notices', () => {
     expect(notices([DEPOT, CHANGED, OUT, EMAILED], { deliveryDate: '2026-07-16', deliveryTimeFrom: '12:00:00', deliveryTimeTo: '14:00:00' }).expected_delivery)
       .toBe('2026-07-16 12:00–14:00');
     expect(notices([DEPOT, ESTIMATED], { deliveryDate: '2026-07-18' }).expected_delivery).toBe('2026-07-18');
+  });
+
+  it('drops the payload estimate while the parcel waits at a pickup point, as the status or the newest scan says', () => {
+    const waiting: Scan = ['2026-07-16', '11:20:00', 'DEHDY', 'Your parcel has been delivered to the retrieval point'];
+    const day = { deliveryDate: '2026-07-16', deliveryTimeFrom: '09:00:00', deliveryTimeTo: '12:00:00' };
+    expect(notices([DEPOT, OUT], day, 'OUT_FOR_DELIVERY').expected_delivery).toBe('2026-07-16 09:00–12:00');
+    for (const status of ['AVAILABLE_FOR_COLLECTION', 'OUT_FOR_DELIVERY']) {
+      expect(notices([DEPOT, OUT, waiting], day, status), status).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: null });
+    }
   });
 
   it('drops a notice once delivered, returned, at a pickup point or overtaken by a later day', () => {

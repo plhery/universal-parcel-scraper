@@ -561,6 +561,15 @@ describe('DSV former DB Schenker tracker', () => {
     // Without an agreed day, the estimated one.
     const estimated = land(payload => { payload.deliveryDate = { estimated: '2026-05-15T00:00:00Z', agreed: null }; });
     await expect(carrier(former('schenker-search', estimated)).track({ number: STT })).resolves.toMatchObject({ expected_delivery: '2026-05-15' });
+    // A day the newest scan has passed, or on which the round failed, is no estimate.
+    const later = (date: string, deliveryDate: Record<string, unknown>) => carrier(former('schenker-search', land(payload => {
+      payload.events.push({ ...payload.events[5], date });
+      payload.deliveryDate = deliveryDate;
+    }))).track({ number: STT });
+    const agreed = (date: string) => ({ estimated: null, agreed: `${date}T00:00:00+02:00` });
+    await expect(later('2026-05-14T06:10:00+02:00', agreed('2026-05-14'))).resolves.toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-05-14' });
+    await expect(later('2026-05-15T06:10:00+02:00', agreed('2026-05-14'))).resolves.toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+    await expect(later('2026-05-13T18:10:00+02:00', agreed('2026-05-13'))).resolves.toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
     const unstaged = land(payload => {
       payload.events.push({ ...payload.events[6], code: 'ZZZ', date: '2026-05-14T08:00:00Z', comment: 'Documents checked', reasons: null });
     });

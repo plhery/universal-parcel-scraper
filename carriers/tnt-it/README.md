@@ -32,6 +32,8 @@ consignments belong to [TNT](../tnt/README.md). Tracked through the lookup its t
   parcel left at a FedEx Location has no depot until the courier collects it.
 - A courier's collection has no scan of its own. The origin depot's departure (`07`) right
   after the booking is the acceptance; after a drop-off at a FedEx Location it is in transit.
+- The due date is the expected delivery while the parcel is on its way and the day has not passed,
+  as on the page. Only some replies have one.
 - Code `65` is a delay at the destination depot, not a delivery attempt, so it stays in transit.
 - The recipient's name, address and country, the destination, are kept, and the signatory of a delivered parcel. The sender, the
   sender's reference, the parcel count and the weights are not.
@@ -39,7 +41,6 @@ consignments belong to [TNT](../tnt/README.md). Tracked through the lookup its t
 
 ## Limitations
 
-- No expected delivery: the reply's due date comes back empty.
 - A parcel released from storage under a new waybill is not followed to that waybill.
 - The tracker also takes a parcel's 15-digit reference (NCOL), which the adapter does not: the
   reply names only the waybill, so it cannot show that the parcel is the one asked.

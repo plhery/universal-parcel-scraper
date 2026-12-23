@@ -3,6 +3,7 @@ import { isValidSscc } from '../../core/detection/index.js';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { isDayAhead } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -200,7 +201,9 @@ export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id
   const events = scans.map(scan => scan.event);
   const latest = events[0]!;
   const stage = latest.stage as Stage | undefined;
-  const expected = stage === 'delivered' ? null : estimateOf(payload.deliveryDate);
+  const day = stage === 'delivered' ? null : estimateOf(payload.deliveryDate);
+  // The tracker keeps the day once it has passed.
+  const expected = day && isDayAhead(day, events, event => event.local_time) ? day : null;
   const signatory = scans.find(scan => scan.signatory)?.signatory;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
