@@ -25,17 +25,22 @@ interface its tracking page asks.
 Every clock is labelled UTC (`Z`), but only Joom Logistics' own scans are UTC. The scans it relays
 from flights, lines, posts and couriers carry their local wall clock under the Z.
 
-- Instants: the order and warehouse check-in codes (`informationReceived`, `parcelCheckIn`), and
-  `originCountry` and `inTransit` scans whose country is not the destination. The order system
-  stamps a warehouse's check-in and its own status change, to the millisecond, 3.7 seconds apart.
-  Joom's backend records the marketplace's data one to four minutes after the Hong Kong centre's
-  scans. One of these dated after the reply's `successUpdatedTime` keeps its wall clock: a carrier's
-  departure from Hong Kong after the hand-over came with a country and an origin code, hours after
-  that update under the Z.
+- Instants: the order and warehouse check-in codes (`informationReceived`, `parcelCheckIn`), the
+  parcel's departure from the warehouse ("Package left the warehouse", `inTransit` with no country
+  and no place), and `originCountry` and `inTransit` scans with seconds whose country is not the
+  destination. The order system stamps a warehouse's check-in and its own status change, to the
+  millisecond, 3.7 seconds apart, and the departure to the millisecond too. Read on China's clock,
+  the departure would come before the order system's own record of the parcel's receipt. Joom's
+  backend records the marketplace's data one to four minutes after the Hong Kong centre's scans. One
+  of these dated after the reply's `successUpdatedTime` keeps its wall clock.
+- A line's scan before the border can name its country under the same codes, "Package left the
+  facility" at Hong Kong for instance, but keeps to the minute, where Joom Logistics' own centres
+  write seconds. It is a wall clock: the tracker lists such a departure hours before its digits are
+  reached in UTC.
 - Wall clocks, kept as `local_time`: every other scan. USPS delivers at 13:50 and starts its round at
   06:10 under the Z, and its code-less rows match Pitney Bowes' rows in California to the minute.
   SEKO's flight from Hong Kong to Liège takes 12h15 between the two wall clocks, the real flight
-  time, against 5h15 read as UTC. Relayed scans before the border name no country.
+  time, against 5h15 read as UTC.
 - Russian Post's scans are kept as wall clocks, though they may be UTC: its own service could not be
   compared, and one collection at 06:00 under the Z would come before a Moscow office opens.
 

@@ -88,7 +88,7 @@ describe('Joom Logistics HTTP adapter', () => {
       ['2024-02-29T13:35:34', 'Dongguan', 'inTransit', 'in_transit'],
       ['2024-02-18T09:44:01', 'China', 'originCountry', 'in_transit'],
       ['2024-02-18T07:44:01', 'China', 'originCountry', 'in_transit'],
-      ['2024-02-18T01:12:34', null, 'inTransit', 'in_transit'],
+      ['2024-02-18T01:12:34Z', null, 'inTransit', 'in_transit'],
       ['2024-02-16T07:49:04Z', 'Dongguan, CN', 'parcelCheckIn', 'accepted'],
       ['2024-02-03T12:25:31Z', 'Shenzhen, CN', 'informationReceived', 'registered'],
     ]);
@@ -149,9 +149,19 @@ describe('Joom Logistics HTTP adapter', () => {
       parcel.successUpdatedTime = '2023-03-09T12:00:00.000Z';
       parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:00.250Z', time: '2023-03-09T10:00:00.250Z', message: 'Sample scan', ...row });
     }), US).events![0]!;
+    const minute = '2023-03-09T10:00:00Z';
     expect(scan({ event: 'inTransit', country: 'CN' })).toMatchObject({ time: '2023-03-09T10:00:00Z', location: 'CN' });
     expect(scan({ event: 'originCountry', country: 'JP', location: 'Osaka' })).toMatchObject({ time: '2023-03-09T10:00:00Z', location: 'Osaka, JP' });
-    expect(scan({ event: 'parcelCheckIn' })).toMatchObject({ time: '2023-03-09T10:00:00Z' });
+    expect(scan({ event: 'parcelCheckIn', operationTime: minute })).toMatchObject({ time: '2023-03-09T10:00:00Z' });
+    // The order system's record of the departure from its warehouse, to the minute or not, with no country and no place.
+    expect(scan({ event: 'inTransit', operationTime: minute, message: 'Package left the warehouse' })).toMatchObject({ time: '2023-03-09T10:00:00Z' });
+    // Another warehouse's departure, and a line's scan that names its country but keeps to the minute.
+    for (const row of [{ event: 'inTransit', message: 'Package left the warehouse', location: 'Dongguan' }, { event: 'inTransit', message: 'Depart from warehouse' },
+      { event: 'inTransit', country: 'CN', location: 'HONG KONG', operationTime: minute, message: 'Package left the facility' },
+      { event: 'originCountry', country: 'CN', location: 'CNSZX', operationTime: '2023-03-09T10:00:00.000Z', message: 'Package arrived at sorting centre' }]) {
+      expect(scan(row), JSON.stringify(row)).toMatchObject({ local_time: '2023-03-09T10:00:00' });
+      expect(scan(row), JSON.stringify(row)).not.toHaveProperty('time');
+    }
     for (const row of [{ event: 'inTransit', country: 'US' }, { event: 'inTransit' }, { event: 'originCountry', location: 'Hong Kong' },
       { country: 'CN' }, { event: 'destinationCountry', country: 'CN' }, { event: 'internationalTransit', country: 'CN' }]) {
       expect(scan(row), JSON.stringify(row)).toMatchObject({ local_time: '2023-03-09T10:00:00' });
@@ -159,14 +169,15 @@ describe('Joom Logistics HTTP adapter', () => {
     }
     // A scan dated after the tracker's own last update is no instant, whatever its code and country.
     expect(parseJoomLogistics(changed((parcel) => {
-      parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:00Z', event: 'inTransit', country: 'CN', location: 'HONG KONG', message: 'Package left the facility' });
-    }), US).events![0]).toEqual(expect.objectContaining({ local_time: '2023-03-09T10:00:00', location: 'HONG KONG, CN' }));
+      parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:12Z', event: 'inTransit', country: 'CN', location: 'HONG KONG', message: 'Package left the facility' });
+    }), US).events![0]).toEqual(expect.objectContaining({ local_time: '2023-03-09T10:00:12', location: 'HONG KONG, CN' }));
     // Without a destination, a country before the border cannot be told from one after it.
     const undirected = parseJoomLogistics(changed((parcel) => {
       delete parcel.destinationCountry;
-      parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:00Z', event: 'inTransit', country: 'CN', message: 'Sample scan' });
+      parcel.successUpdatedTime = '2023-03-09T12:00:00.000Z';
+      parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:12Z', event: 'inTransit', country: 'CN', message: 'Sample scan' });
     }), US);
-    expect(undirected.events![0]).toMatchObject({ local_time: '2023-03-09T10:00:00' });
+    expect(undirected.events![0]).toMatchObject({ local_time: '2023-03-09T10:00:12' });
     expect(undirected).not.toHaveProperty('destination_country');
   });
 
@@ -431,6 +442,9 @@ describe('Joom Logistics status vocabulary', () => {
     expect(joomLogisticsMappedStage(null, 'sample note')).toBeUndefined();
     expect(joomLogisticsStage(null, 'Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(joomLogisticsStage(null, 'Sample note')).toBeNull();
+    // A partner's courier on its round, under the code of a point that hands parcels over.
+    expect(joomLogisticsStage('issuingPoint', 'Out for delivery - sample step')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
+    expect(joomLogisticsStage('issuingPoint', 'Sample step')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
     // A code the map knows stages a wording it does not.
     expect(joomLogisticsStage('destinationCountry', 'Sample note')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'joom-logistics', providerCode: 'sampleCode', description: 'Sample note' })).toEqual({ kind: 'unknown' });

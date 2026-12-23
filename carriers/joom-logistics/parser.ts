@@ -24,6 +24,10 @@ const MAX_NUMBERS = 20;
 const OWN_EVENTS: ReadonlySet<string> = new Set(['informationReceived', 'parcelCheckIn']);
 /** The codes of scans before the parcel leaves, which Joom Logistics' sorting centres write with their country. */
 const ORIGIN_EVENTS: ReadonlySet<string> = new Set(['originCountry', 'inTransit']);
+/** The order system's record of the parcel leaving its warehouse, under `inTransit` with no country and no place. */
+const LEFT_WAREHOUSE = /^Package (?:left|sent from) the warehouse$/i;
+/** A clock kept to the minute, as the lines and airports write theirs. Joom Logistics' centres write seconds. */
+const WHOLE_MINUTE = /:00(?:\.0+)?Z$/;
 
 // The order system's record of its own status change, "Order(s) ABC123 updated to status 'checkIn'", beside the warehouse's check-in.
 const ORDER_LOG = /^Order\(s\) \S+ updated to status '[^']*'$/i;
@@ -56,23 +60,27 @@ function text(row: Record<string, unknown>, key: string, maxLength = 200): strin
   return clean(value, maxLength);
 }
 
+/** What tells who wrote a scan, and so on which clock. */
+interface Origin { written: string; event: string; country: string | null; place: string; description: string }
+
 /**
- * Whether a scan is Joom Logistics' own, its Z a true UTC instant: the order
- * and warehouse check-in, and its sorting centres' scans before the parcel
- * leaves, which carry their country. The carriers it relays, flights and
- * lines before the border and posts and couriers after it, write their wall
- * clock under the Z and name no country before the border, and the scans
- * after it come with codes of their own. Without the destination, a country
- * cannot be placed before the border, and the scan keeps its wall clock.
+ * Whether a scan is Joom Logistics' own, its Z a true UTC instant: the order,
+ * the warehouse's check-in and the parcel's departure from it, and its sorting
+ * centres' scans before the parcel leaves, which carry their country and their
+ * seconds. The carriers it relays, lines and flights before the border and
+ * posts and couriers after it, write their wall clock under the Z: before the
+ * border without a country or to the minute, after it under codes of their
+ * own. Without the destination, a country cannot be placed before the border,
+ * and the scan keeps its wall clock.
  */
-function ownScan(event: string, country: string | null, destination: string | null): boolean {
-  return OWN_EVENTS.has(event) || (ORIGIN_EVENTS.has(event) && country !== null && destination !== null && country !== destination);
+function ownScan({ written, event, country, place, description }: Origin, destination: string | null): boolean {
+  if (OWN_EVENTS.has(event) || (event === 'inTransit' && !country && !place && LEFT_WAREHOUSE.test(description))) return true;
+  return ORIGIN_EVENTS.has(event) && country !== null && destination !== null && country !== destination && !WHOLE_MINUTE.test(written);
 }
 
 /**
  * A scan's clock: an instant for Joom Logistics' own scan, the wall clock under the Z for a relayed one. A scan
- * the tracker dates after its own last update is no instant: a carrier's departure from Hong Kong after the
- * hand-over came with a country and an origin code, its wall clock under the Z hours after that update.
+ * the tracker dates after its own last update is no instant.
  */
 function clockOf(raw: string, own: boolean, updated: number | null): Pick<CarrierEvent, 'time' | 'local_time'> {
   const match = CLOCK.exec(raw);
@@ -131,11 +139,11 @@ function scansOf(data: Record<string, unknown>, destination: string | null): Car
     const written = text(row, 'operationTime', 40);
     const code = text(row, 'event', 40);
     const country = countryCode(text(row, 'country', 8));
-    const clock = clockOf(written, ownScan(code, country, destination), updated);
     const description = text(row, 'message', 300);
-    if (!description) throw new SchemaError(PROVIDER, 'Joom Logistics returned a scan without wording');
     // The page shows the place after the country; the country alone when that is all the scan names.
     const place = text(row, 'location', 120);
+    const clock = clockOf(written, ownScan({ written, event: code, country, place, description }, destination), updated);
+    if (!description) throw new SchemaError(PROVIDER, 'Joom Logistics returned a scan without wording');
     const location = place && country && !place.toUpperCase().endsWith(`, ${country}`) ? `${place}, ${country}` : place || country || '';
     const identity = JSON.stringify([clock, code, description, location]);
     if (seen.has(identity)) return;

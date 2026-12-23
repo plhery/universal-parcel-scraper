@@ -46,9 +46,13 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['package processed at depot', 'in_transit'],
 ]);
 
+// A partner's courier writes its round in two parts, "out for delivery - out for delivery-loaded onto vehicle" and
+// "out for delivery - delivery scheduled", under the code of a point that hands parcels over.
+const ROUND = /^out for delivery - /;
+
 /** The stage the map gives a scan's event code (null without one) and wording in `normalizeStatusWording` form. */
 export function joomLogisticsMappedStage(code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(wording) ?? (code ? EVENTS.get(code) : undefined);
+  return WORDINGS.get(wording) ?? (ROUND.test(wording) ? 'out_for_delivery' : code ? EVENTS.get(code) : undefined);
 }
 
 /** Every code and wording seen is mapped, except a note of Joom Logistics' own that moves nothing. */
