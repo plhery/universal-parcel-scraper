@@ -56,6 +56,11 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
   Amazon's LOST page and its passed estimate (`EDD_IN_THE_PAST_PRE_FRD`) withdraw an earlier one.
   Languages whose months the engine names with digits, as Japanese, are read from the day's marks
   ("12月23日").
+- A delivered parcel's line gives the delivery by its day ("Delivered 31 October", "Heute zugestellt"),
+  never its time. That day is `last_update_local`, with the clock it is counted on as `timezone`. It
+  is read as a promise's day is: "28 December" read in January is last year's. A line without a day,
+  with several, with a day still to come or with a weekday alone gives none. The line changes from
+  "today" to the date the next day, and from one lookup's language to the next's, so the day is no scan.
 - A parcel waiting in a locker or at a pickup point has the status `AVAILABLE_FOR_PICKUP`, while the
   page's progress bar and promise line already say delivered. The status decides, and the text is
   "Ready for pickup" in place of the line. The page doesn't say where the parcel waits.
@@ -68,7 +73,8 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
 
 ## Limitations
 
-- There are no scans, places or times: the result is a summary, with the promised day.
+- There are no scans, places or times: the result is a summary, with the promised day or the day of the
+  delivery.
 - A link stops working some weeks after delivery.
 - No shared page from before shipping has been seen; its codes come from open-source order
   trackers.

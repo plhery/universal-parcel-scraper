@@ -8,7 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { amazonPromiseDays, type AmazonPromiseWindow } from './promise.js';
+import { amazonDeliveryDay, amazonPromiseDays, type AmazonPromiseWindow } from './promise.js';
 import { amazonOrderStage } from './status.js';
 
 export const PROVIDER = 'Amazon';
@@ -74,20 +74,29 @@ const PROMISED: ReadonlySet<Stage> = new Set(['registered', 'in_transit', 'out_f
 // Amazon's own codes for an estimate that no longer holds: the late parcel it apologises for, and the estimate passed.
 const WITHDRAWN = new Set(['LOST', 'EDD_IN_THE_PAST_PRE_FRD']);
 
+/** The page's own clock: its `timezone`, else the store's country's when it keeps one. */
+function pageZone(state: Record<string, unknown>, store: string): string | null {
+  const stated = typeof state.timezone === 'string' && IANAZone.isValidZone(state.timezone) ? state.timezone : null;
+  return stated ?? countryTimeZone(AMAZON_STORE_COUNTRIES[store]);
+}
+
+/** The languages a page's line is read in: its `locale`, else English. */
+function pageLocales(state: Record<string, unknown>): ReadonlySet<string> {
+  const own = typeof state.locale === 'string' && /^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(state.locale) ? state.locale.replace('_', '-') : null;
+  return new Set([own ?? 'en', 'en']);
+}
+
 /**
- * The delivery day the promise line names, on the page's own clock (its `timezone`, else the store's country's
- * when it keeps one) and in its language (its `locale`, else English). Nothing on a page with an exception, or
- * a stage past delivery; a withdrawn estimate where Amazon says its estimate no longer holds.
+ * The delivery day the promise line names, on the page's own clock and in its language. Nothing on a page with an
+ * exception, or a stage past delivery; a withdrawn estimate where Amazon says its estimate no longer holds.
  */
 function promisedDays(line: string, state: Record<string, unknown>, store: string, stage: Stage | undefined,
   exception: string | undefined, readAt: number): AmazonPromiseWindow & Pick<CarrierResult, 'expected_delivery_withdrawn'> {
   if (exception) return WITHDRAWN.has(exception) ? { expected_delivery_withdrawn: true } : {};
   if (!line || !stage || !PROMISED.has(stage)) return {};
-  const stated = typeof state.timezone === 'string' && IANAZone.isValidZone(state.timezone) ? state.timezone : null;
-  const zone = stated ?? countryTimeZone(AMAZON_STORE_COUNTRIES[store]);
+  const zone = pageZone(state, store);
   if (!zone) return {};
-  const own = typeof state.locale === 'string' && /^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(state.locale) ? state.locale.replace('_', '-') : null;
-  for (const locale of new Set([own ?? 'en', 'en'])) {
+  for (const locale of pageLocales(state)) {
     const read = amazonPromiseDays(line, locale, zone, readAt);
     if (read.found) return read.window ?? {};
   }
@@ -95,8 +104,23 @@ function promisedDays(line: string, state: Record<string, unknown>, store: strin
 }
 
 /**
+ * The day a delivered parcel's line names ("Delivered 31 October"), as the day alone, with the clock it is counted on.
+ * Nothing on a page with an exception, whose line is not a delivery Amazon saw.
+ */
+function deliveredDay(line: string, state: Record<string, unknown>, store: string, stage: Stage | undefined,
+  exception: string | undefined, readAt: number): { last_update_local?: string; timezone?: string } {
+  const zone = pageZone(state, store);
+  if (exception || stage !== 'delivered' || !line || !zone) return {};
+  for (const locale of pageLocales(state)) {
+    const { found, day } = amazonDeliveryDay(line, locale, zone, readAt);
+    if (found) return day ? { last_update_local: day, timezone: zone } : {};
+  }
+  return {};
+}
+
+/**
  * Amazon's shared tracking page for one parcel of an order: its status and the
- * promise line, read for the delivery day it names, without scans. The page names a third-party carrier but never
+ * promise line, read for the delivery day it names or, once delivered, the day of the delivery, without scans. The page names a third-party carrier but never
  * its tracking number.
  */
 export function parseAmazonOrder(html: string, token: string, store: string, readAt = Date.now()): CarrierResult {
@@ -122,6 +146,7 @@ export function parseAmazonOrder(html: string, token: string, store: string, rea
     ...(code ? { provider_code: code } : {}),
     summary_only: true,
     last_update: null,
+    ...deliveredDay(headline, state, store, stage, exception, readAt),
     ...promisedDays(headline, state, store, stage, exception, readAt),
     ...(carrier ? { delivery_carrier: carrier } : {}),
     events: [],

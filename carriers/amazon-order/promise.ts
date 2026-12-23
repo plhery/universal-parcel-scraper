@@ -7,6 +7,8 @@ export type AmazonPromiseWindow = Pick<CarrierResult, 'expected_delivery' | 'exp
 
 // The furthest ahead a promise is read: a seller's parcel from abroad is promised some weeks out.
 const MAX_DAYS_AHEAD = 120;
+// The furthest back a delivery is read: a shared link stops working some weeks after it.
+const MAX_DAYS_BACK = 120;
 // The most a weekday and the date it names may stand apart ("Monday, 22 December", "lunes 22 de diciembre").
 const BESIDE = 3;
 
@@ -141,6 +143,13 @@ function marksOf(text: string, words: Words, today: DateTime): Mark[] {
   return marks.sort((a, b) => a.start - b.start);
 }
 
+/** Whether a date stands beside a weekday, and is that weekday's. */
+function datedWeekday(mark: Mark, marks: readonly Mark[]): { dated: boolean; agrees: boolean } {
+  const date = marks.find((other) => other.weekday === undefined && other.days.length === 1
+    && (Math.abs(other.start - mark.end) <= BESIDE || Math.abs(mark.start - other.end) <= BESIDE));
+  return { dated: !!date, agrees: date?.days[0]?.weekday === mark.weekday };
+}
+
 /**
  * The days Amazon's promise line ("Arriving tomorrow", "Llega el lunes", "Arriving 4 September - 9 September") names,
  * counted from the read's day on the page's clock, in the page's language. A day and month without a year is the one
@@ -162,12 +171,9 @@ export function amazonPromiseDays(line: string, locale: string, zone: string, re
       continue;
     }
     // A weekday beside a date names that date.
-    const dated = marks.find((other) => other.weekday === undefined && other.days.length === 1
-      && (Math.abs(other.start - mark.end) <= BESIDE || Math.abs(mark.start - other.end) <= BESIDE));
-    if (dated) {
-      if (dated.days[0]?.weekday !== mark.weekday) return { found: true, window: null };
-      continue;
-    }
+    const { dated, agrees } = datedWeekday(mark, marks);
+    if (dated && !agrees) return { found: true, window: null };
+    if (dated) continue;
     // A weekday is the next one to come; today's own would have been "today".
     const ahead = (mark.weekday - today.weekday + 7) % 7;
     if (!ahead) return { found: true, window: null };
@@ -181,4 +187,25 @@ export function amazonPromiseDays(line: string, locale: string, zone: string, re
   const ended = !last || last < today.toISODate() || last > today.plus({ days: MAX_DAYS_AHEAD }).toISODate();
   if (!first || !last || distinct.length > 2 || ended) return { found: true, window: null };
   return { found: true, window: { expected_delivery: last, ...(first < last ? { expected_delivery_from: first } : {}) } };
+}
+
+/**
+ * The one day Amazon's line gives a delivery ("Delivered today", "Zugestellt: 9. Dezember"), read as a promise's days
+ * are: a day and month without a year is the one nearest the read, so "28 December" read in January is last year's.
+ * Null when the line names no day in that language (`found` false), and when what it names is unclear (several days, a
+ * weekday that disagrees with its date or stands alone), still to come or too far back (`found` true).
+ */
+export function amazonDeliveryDay(line: string, locale: string, zone: string, readAt: number): { found: boolean; day: string | null } {
+  const words = wordsOf(locale);
+  const today = DateTime.fromMillis(readAt, { zone }).startOf('day');
+  const marks = words && today.isValid ? marksOf(fold(line), words, today) : [];
+  if (!marks.length) return { found: false, day: null };
+  const days = new Set<string | null>();
+  for (const mark of marks) {
+    if (mark.weekday === undefined) for (const day of mark.days) days.add(day?.toISODate() ?? null);
+    else if (!datedWeekday(mark, marks).agrees) days.add(null);
+  }
+  const [day] = days;
+  const read = days.size === 1 && day && day <= today.toISODate()! && day >= today.minus({ days: MAX_DAYS_BACK }).toISODate()!;
+  return { found: true, day: read ? day : null };
 }

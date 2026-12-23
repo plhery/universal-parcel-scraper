@@ -9,7 +9,7 @@ import { createTracker } from '../../facade/index.js';
 import { universalPlan } from '../../providers/plan.js';
 import { adapter, RECHECK_PAUSE_MS, UNAVAILABLE_PAUSE_MS } from './adapter.js';
 import { parseAmazonOrder } from './parser.js';
-import { amazonPromiseDays } from './promise.js';
+import { amazonDeliveryDay, amazonPromiseDays } from './promise.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 // Saturday 19 December 2026 at noon in London.
@@ -183,6 +183,48 @@ describe('Amazon shared tracking pages', () => {
     expect(read('Arriving December 21, December 23 or December 26')).toEqual({ found: true, window: null });
     // Weekdays written out of order run across a weekend that the line does not settle.
     expect(read('Arriving Monday - Sunday')).toEqual({ found: true, window: null });
+  });
+
+  it("gives a delivered parcel its line's day on the page's clock, and no time", () => {
+    const at = Date.parse('2026-12-20T02:00:00Z');
+    // Two in the morning in UTC is still the 19th in New York.
+    expect(parse('usps-delivered', 'com', at)).toMatchObject({
+      last_status_text: 'Delivered today', last_update: null, last_update_local: '2026-12-19', timezone: 'America/New_York', summary_only: true, events: [],
+    });
+    expect(parse('delivered-by-amazon', 'co.uk')).toMatchObject({ last_update: null, last_update_local: '2026-10-31', timezone: 'Europe/London' });
+    // Read across New Year, and long after: the day a link that old would name is another year's.
+    expect(parse('delivered-by-amazon', 'co.uk', Date.parse('2027-01-20T12:00:00Z'))).toMatchObject({ last_update_local: '2026-10-31' });
+    expect(parse('delivered-by-amazon', 'co.uk', Date.parse('2026-10-30T12:00:00Z'))).not.toHaveProperty('last_update_local');
+    for (const [name, store] of [['refused', 'co.jp'], ['lost', 'es'], ['ctt-es', 'es']] as const) expect(parse(name, store), name).not.toHaveProperty('last_update_local');
+    const read = (status: string, exception: string) => parseAmazonOrder(fixture('delivered-by-amazon').replace('"shortStatus":"DELIVERED"', `"shortStatus":"${status}"`)
+      .replace('"exceptionStateIdentifier":"NOT_APPLICABLE"', `"exceptionStateIdentifier":"${exception}"`), UK, 'co.uk', READ_AT);
+    expect(read('PICKED_UP', 'NOT_APPLICABLE')).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-10-31' });
+    // The line of a parcel still waiting at its pickup point, and of one Amazon only supposes delivered, is no delivery's.
+    expect(read('AVAILABLE_FOR_PICKUP', 'NOT_APPLICABLE')).not.toHaveProperty('last_update_local');
+    expect(read('DELIVERED', 'UNTRACKABLE_STILL_EXPECTED_DELIVERED')).not.toHaveProperty('last_update_local');
+  });
+
+  it('reads the day of a delivery in the languages of the share page, in the year nearest the read', () => {
+    const read = (line: string, locale: string, at = '2026-12-19T12:00:00Z') => amazonDeliveryDay(line, locale, 'Europe/London', Date.parse(at)).day;
+    for (const [line, locale] of [['Delivered 9 December', 'en-GB'], ['Delivered December 9', 'en-US'], ['Collected on 9 December', 'en-GB'],
+      ['Zugestellt: 9. Dezember', 'de-DE'], ['Livré : 9 décembre', 'fr-FR'], ['Entregado el 9 de diciembre', 'es-ES'], ['Recogido el 9 de diciembre', 'es-ES'],
+      ['Consegnato 9 dicembre', 'it-IT'], ['Ritirato 9 dicembre', 'it-IT'], ['Bezorgd op 9 december', 'nl-NL'], ['Entregue 9 de dezembro', 'pt-BR'],
+      ['Dostarczono 9 grudnia', 'pl-PL'], ['Levererades 9 december', 'sv-SE'], ['9 Aralık tarihinde teslim edildi', 'tr-TR'], ['12月9日に配達済み', 'ja-JP'],
+      ['Delivered Wednesday, 9 December', 'en-GB']] as const) expect(read(line, locale), line).toBe('2026-12-09');
+    for (const [line, locale] of [['Delivered today', 'en-US'], ['Picked up today', 'en-US'], ['Heute zugestellt', 'de-DE'], ["Livré aujourd'hui", 'fr-FR'],
+      ['Retiré aujourd’hui', 'fr-FR'], ['Entregado hoy', 'es-ES'], ['Consegnato oggi', 'it-IT'], ['Vandaag bezorgd', 'nl-NL'], ['Entregue hoje', 'pt-BR'],
+    ] as const) expect(read(line, locale), line).toBe('2026-12-19');
+    expect(read('Delivered yesterday', 'en-GB')).toBe('2026-12-18');
+    expect(read('Delivered 28 December', 'en-GB', '2027-01-04T12:00:00Z')).toBe('2026-12-28');
+    expect(read('Delivered yesterday', 'en-GB', '2027-01-01T12:00:00Z')).toBe('2026-12-31');
+    expect(read('Delivered 2 January', 'en-GB', '2027-01-04T12:00:00Z')).toBe('2027-01-02');
+  });
+
+  it('gives a delivery no day from a line without one, one still to come, several, a weekday alone or one that disagrees', () => {
+    const read = (line: string) => amazonDeliveryDay(line, 'en-GB', 'Europe/London', Date.parse('2026-12-19T12:00:00Z'));
+    expect(read('Delivered')).toEqual({ found: false, day: null });
+    for (const line of ['Delivered 20 December', 'Delivered tomorrow', 'Delivered 9 December, 10 December', 'Delivered 9 - 10 December', 'Delivered Monday',
+      'Delivered Monday, 9 December', 'Delivered 30 June', 'Delivered 31 February']) expect(read(line), line).toEqual({ found: true, day: null });
   });
 
   it("reads a gift's page as a parcel's", () => {
