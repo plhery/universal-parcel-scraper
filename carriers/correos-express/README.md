@@ -83,7 +83,7 @@ never an hour before it. The form writes a depot as its town with a number or
 one more word (`BARCELONA2`, `VALENCIA SUR`), and a sender's town with its
 province (`DOS HERMANAS - SEVILLA`). The head office (`CENTRAL`), which records
 the pre-advice, keeps Madrid's clock for a parcel bound for Portugal too: its row
-shows before Lisbon's clock reaches its time. The form can name the pre-advice
+shows before Lisbon's clock reaches its time. It names no town and is left out. The form can name the pre-advice
 after the destination depot instead; when every depot of the parcel is Spain's,
 that row keeps the head office's clock, as a pre-advice for an island depot shows
 before the islands' clock reaches its time. A change of

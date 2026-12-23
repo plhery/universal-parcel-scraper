@@ -463,13 +463,15 @@ describe('Correos Express scan clocks', () => {
   });
 
   it('dates the head office scans on Madrid\'s clock, whatever depots the parcel passes', () => {
-    expect(newest('BARCELONA2').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
-    expect(newest('TENERIFE').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
+    expect(newest('BARCELONA2').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00' });
+    // It names no town, so it is no place.
+    expect(newest('BARCELONA2').events?.[6]).not.toHaveProperty('location');
+    expect(newest('TENERIFE').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00' });
     // An admission names the sender's town and does not decide it.
     const sender = parseCorreosExpress(edit($ => $('tbody tr').eq(5).find('td').eq(1).text('LOCALIDAD SINTETICA')), NUMBER);
     expect(sender.events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00' });
     for (const place of ['PORTO', 'PONTA DELGADA', 'LOCALIDAD SINTETICA']) {
-      expect(newest(place).events?.[6], place).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
+      expect(newest(place).events?.[6], place).toMatchObject({ time: '2025-12-30T13:15:00+01:00' });
     }
   });
 
@@ -525,7 +527,7 @@ describe('Correos Express history from the Correos localizador', () => {
       ['2026-01-01T06:03:00+01:00', 'X020000V', 'MADRID'],
       // The localizador has no admission; the uncoded scan in its minute is not paired with it.
       ['2025-12-31T13:15:00+01:00', undefined, 'OVIEDO'],
-      ['2025-12-30T13:15:00+01:00', 'X010000V', 'CENTRAL'],
+      ['2025-12-30T13:15:00+01:00', 'X010000V', undefined],
     ]);
     expect(result.events?.filter(event => event.local_time).map(event => event.location)).toEqual([undefined]);
     // Form rows that keep their wall clock keep the form's minute too: a consumer dates it, and the

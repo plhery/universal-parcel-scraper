@@ -1886,8 +1886,7 @@
           "description": "INFORMADO. Ya hemos recibido la información de su envío.",
           "time": "2025-12-30T13:15:00+01:00",
           "provider_status": "INFORMADO",
-          "stage": "registered",
-          "location": "CENTRAL"
+          "stage": "registered"
         }
       ]
     }

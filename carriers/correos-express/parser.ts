@@ -458,6 +458,12 @@ function dated(scans: Scan[]): Scan[] {
   });
 }
 
+/** A scan without the head office for its place: `CENTRAL` names no town. */
+function withoutHeadOffice(event: CarrierEvent): CarrierEvent {
+  const { location, ...rest } = event;
+  return placeKey(location ?? '') === HEAD_OFFICE ? rest : event;
+}
+
 const latestStatus = (event: CarrierEvent) => classifyCorreosExpressStatus(typeof event.provider_status === 'string' ? event.provider_status : '');
 
 /** The result for scans newest first: the newest scan's instant is the last update, and the delivery's when it delivered. */
@@ -561,7 +567,7 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
       ...(mapped ? { note: failed && note.replace(FAILED_NOTE, '').replace(/[.\s]/g, '') === '' ? '' : note } : { wording: rawStatus }),
       event: { ...(mapped ? { provider_status: label, stage: mapped.stage } : {}), ...clock, ...(location ? { location } : {}) } });
   }
-  const events = dated(bound ? enrich(scans, feed, language) : scans).map(described);
+  const events = dated(bound ? enrich(scans, feed, language) : scans).map(described).map(withoutHeadOffice);
   const latest = events[0]!;
   const mapped = latestStatus(latest);
   // "Martes, 22 Dic 2026", or "Terça-feira, 22 Dez 2026" on the Portuguese page.
