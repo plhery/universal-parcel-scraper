@@ -417,7 +417,7 @@ describe('Mondial Relay response normalization', () => {
     expedition.SuiviContextuel = 'Livré';
     expedition.Evenements = [handed, leaves, site];
     const left = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
-    expect(left).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Colis livré au destinataire' });
+    expect(left).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: leaves.Libelle });
     expect(left).not.toHaveProperty('delivered_at');
     expedition.Evenements = [abroad, handed, leaves, site];
     expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'in_transit', last_status_text: abroad.Libelle });
@@ -427,6 +427,14 @@ describe('Mondial Relay response normalization', () => {
     expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
     // It keeps the stage of the scan before it: the map reads these words as the delivery.
     expect(result.events!.map((event) => event.stage_source === 'none')).toEqual([false, false, false, true, false, false]);
+    // A second one, right after a departure too, is that network's delivery.
+    expedition.Evenements = [delivered, { ...leaves, Date: '2026-09-05T18:18:00' }, { ...abroad, Date: '2026-09-05T17:50:00' }, handed, leaves, site];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-09-05T18:19:00+02:00' });
+    // A headline that says the recipient has the parcel repeats no hand-over.
+    expedition.SuiviContextuel = 'Votre colis a été retiré par le destinataire';
+    expedition.Evenements = [handed, leaves, site];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'delivered' });
+    expedition.SuiviContextuel = 'Livré';
     // Hours after the departure, or with no site in the hour before it, the delivery is one.
     expedition.Evenements = [{ ...handed, Date: '2026-09-02T14:39:00' }, leaves, site];
     expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'delivered' });

@@ -177,16 +177,18 @@ const SITE_MS = 60 * 60_000;
  * A parcel for another network's last mile leaves its hub with "Colis en route vers le point de livraison" and, by
  * the next minute, "Colis livré au destinataire": the hand-over to that network, which goes on listing its own sites
  * and its delivery days later. Nobody receives a parcel two minutes after it left a site that took it in within the
- * hour, so that scan is a move. On a home delivery the departure is the round and is left alone.
+ * hour, so that scan is a move, the first of the parcel's only: a later one is that network's delivery. On a home
+ * delivery the departure is the round and is left alone.
  */
 export function readHandovers(
   scans: readonly { event: Pick<CarrierEvent, 'description' | 'stage' | 'stage_source'>; classified: ClassifiedStatus; timestamp: number }[],
 ): void {
   const before = (at: number, within: number, matches: (description: string, stage: string) => boolean) => scans
     .some(({ event, classified, timestamp }) => timestamp <= at && at - timestamp <= within && matches(event.description ?? '', classified.stage));
-  for (const scan of scans) {
-    if (comparableText(scan.event.description ?? '') !== DELIVERY) continue;
-    if (before(scan.timestamp, HANDOVER_MS, (text, stage) => comparableText(text) === LAST_LEG && stage === 'in_transit')
+  const deliveries = scans.filter(({ event }) => comparableText(event.description ?? '') === DELIVERY);
+  const first = Math.min(...deliveries.map(({ timestamp }) => timestamp));
+  for (const scan of deliveries) {
+    if (scan.timestamp - first <= HANDOVER_MS && before(scan.timestamp, HANDOVER_MS, (text, stage) => comparableText(text) === LAST_LEG && stage === 'in_transit')
       && before(scan.timestamp, SITE_MS, (text) => scanSite(text) !== '')) {
       scan.classified = HANDOVER;
       // The stage of the departure before it, not the map's for these words.
@@ -195,9 +197,15 @@ export function readHandovers(
   }
 }
 
-/** Whether a headline that reads the parcel delivered only repeats a hand-over (`readHandovers`), no scan being a delivery. */
-export const closesHandover = (headline: string, scans: readonly ClassifiedStatus[]): boolean => scans.includes(HANDOVER)
-  && classifyStatus(headline).stage === 'delivered' && !scans.some((scan) => scan.stage === 'delivered' || scan.stage === 'returned');
+/** Whether a scan's status is the hand-over's (`readHandovers`), whose words say delivered. */
+export const isHandover = (classified: ClassifiedStatus): boolean => classified === HANDOVER;
+
+/**
+ * Whether the headline, "Livré" or the scan's own words, only repeats a hand-over (`readHandovers`), no scan being a
+ * delivery. Another one that reads the parcel delivered, as collected by its recipient, says more and stands.
+ */
+export const closesHandover = (headline: string, scans: readonly ClassifiedStatus[]): boolean => scans.some(isHandover)
+  && [DELIVERED_HEADLINE, DELIVERY].includes(comparableText(headline)) && !scans.some((scan) => scan.stage === 'delivered' || scan.stage === 'returned');
 const LAST_LEG_NOTE = 'Out for delivery when the out-for-delivery milestone is dated at it, as on a home delivery, else movement: the stored scan does not keep the milestone.';
 const OUT_FOR_DELIVERY: ClassifiedStatus = { status: 'out_for_delivery', stage: 'out_for_delivery' };
 

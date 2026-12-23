@@ -21,7 +21,7 @@ import { inpostSpainTrackingUrl, isInpostSpainNumber, readInpostSpain } from './
 import { MONDIAL_RELAY_LANGUAGES, mondialRelayWorded } from './language.js';
 import { mayHaveInpostLastMile, readInpostHub, withInpostLastMile } from './lastMile.js';
 import {
-  classifyScan, classifyStatus, closesHandover, headlineStatus, isRequestNotice, milestoneNumberStatus, readHandovers, scanSite, scanWording,
+  classifyScan, classifyStatus, closesHandover, headlineStatus, isHandover, isRequestNotice, milestoneNumberStatus, readHandovers, scanSite, scanWording,
 } from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
@@ -356,7 +356,9 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
   const events = parsedEvents.map(({ event }) => event);
   const contextual = plainText(expedition.SuiviContextuel);
   const scans = parsedEvents.filter(({ event }) => event.stage).map(({ classified }) => classified);
-  const statusText = (closesHandover(contextual, scans) ? '' : contextual) || events[0]?.description || 'Tracking information received';
+  // A hand-over's own words would say delivered: the scan before it names the move.
+  const statusText = (closesHandover(contextual, scans) ? '' : contextual)
+    || parsedEvents.find(({ classified }) => !isHandover(classified))?.event.description || 'Tracking information received';
   const headline = headlineStatus(statusText, scans);
   const current = headline.status !== 'unknown'
     ? headline

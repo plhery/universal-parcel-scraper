@@ -159,8 +159,8 @@ shipment → `SchemaError`.
   over a return the scans started it reads as returned, as the merchant's receipt does.
 - A parcel another network delivers abroad leaves its hub with "Colis en route vers le point de livraison"
   and, by the next minute, "Colis livré au destinataire": the hand-over to that network, whose sites and
-  delivery follow. That scan is a move when a site took the parcel in within the hour before it, and the
-  headline "Livré" over it alone gives way to the newest scan.
+  delivery follow. The first such scan is a move when a site took the parcel in within the hour before it, and
+  the headline "Livré" over it alone gives way to the newest scan.
 - On a home delivery the website dates the "Colis en cours de livraison"
   milestone at the scan that sends the parcel "en route vers le point de
   livraison". That scan, and no other at that instant, reads out for delivery;
