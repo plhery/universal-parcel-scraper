@@ -28,8 +28,9 @@ tenant of the rtb56 tracking platform.
   tracker's order. The export, airport and flight rows are filed in batches, a few hours apart
   to the second.
 - DpdEx's own scans carry a code, mapped in [`statuses.json`](statuses.json); the delivering
-  carrier's come in English without one and go through the shared wording rules unless the map
-  names them.
+  carrier's come without one, at times after its site in 【】, and go through the shared wording
+  rules unless the map names them. A failed delivery that says the parcel goes back is a return
+  under way, and "派送失败-已退回海外仓" is its end, at the forwarder's overseas warehouse.
 - `channel_hawbcode` is the delivering carrier's number, kept as the onward number. Who
   signed is `signed_by` once the parcel is delivered. The merchant's reference is not
   kept.

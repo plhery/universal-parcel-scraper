@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, DPDEX_API, DPDEX_CALLBACK, DPDEX_PAGE, DpdexTracker, dpdexLookupUrl } from './adapter.js';
@@ -121,5 +122,15 @@ describe('DpdEx tracking lookup', () => {
     expect(dpdexStage('起运港已收货，预计<2026-04-01 09:15:00>起飞，预计<2026-04-01 14:40:00>到达【】')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMap.stage(null, '起运港已收货，预计<2026-04-01 09:15:00>起飞，航班取消')).toBeUndefined();
     expect(statusMap.stage('HBQF', 'Flight departure')).toBe('in_transit');
+  });
+
+  it('reads a failed delivery that goes back to the sender as the return, with or without the site before it', () => {
+    for (const site of ['', '【Example Transit Center】']) {
+      expect(dpdexStage(`${site}包裹派送失败，正在退回发件人。`)).toEqual({ stage: 'exception', source: 'carrier_map' });
+      expect(dpdexStage(`${site}派送失败-已退回海外仓`)).toEqual({ stage: 'returned', source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'dpdex', description: `${site}包裹派送失败，正在退回发件人。` })).toEqual({ kind: 'mapped', stage: 'exception' });
+      // A failed round alone stays an attempt.
+      expect(dpdexStage(`${site}包裹派送失败`)).toMatchObject({ stage: 'failed_attempt' });
+    }
   });
 });

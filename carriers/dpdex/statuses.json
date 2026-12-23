@@ -65,6 +65,8 @@
       "note": "Evri's label, relayed when DpdEx books a parcel for the United Kingdom."
     },
     {"wording": "Manifestado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The Portuguese line's label data, before the receipt."},
+    {"wording": "包裹派送失败，正在退回发件人。", "language": "zh", "english": "Delivery failed, on its way back to the sender", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivering carrier's start of the return, after its site in 【】.", "template": "returning_to_sender"},
+    {"wording": "派送失败-已退回海外仓", "language": "zh", "english": "Delivery failed, returned to the overseas warehouse", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The end of the return, after the delivering carrier's own rows for it."},
     {"code": "HBDD", "wording": "Flight arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "flight_landed"},
     {"wording": "The sender has provided electronic shipment information", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "DHL's label in Germany, relayed."},
     {"code": "DC", "wording": "NOA received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The airline's notice that the cargo has arrived and can be collected."},

@@ -46,8 +46,8 @@ const REPEATED_END = /^(.*?)(\S(?:.*\S)?)\s+\2$/;
 // What the ERP writes for a scan made in its system, with no zone either: no place.
 const NO_PLACE = /^online$/i;
 // An origin airport's city by its pinyin initials: "NJ international airport" is Nanjing's.
-const CHINESE_AIRPORT = /^(NJ|EZ)(?= international airport$)/i;
-const CHINESE_CITIES: Readonly<Record<string, string>> = { NJ: 'Nanjing', EZ: 'Ezhou' };
+const CHINESE_AIRPORT = /^(NJ|EZ|GZ)(?= international airport$)/i;
+const CHINESE_CITIES: Readonly<Record<string, string>> = { NJ: 'Nanjing', EZ: 'Ezhou', GZ: 'Guangzhou' };
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : typeof value === 'number' ? String(value) : '');
 const first = (max: number, ...values: unknown[]) => values.map((value) => text(value, max)).find(Boolean) ?? '';

@@ -37,7 +37,7 @@
         "carrier": "xs-express",
         "confidence": "high"
       },
-      "note": "A Trustpilot review of 17TRACK gives this number. Xinshu Logistics's tracker shows the parcel in transit."
+      "note": "A Trustpilot review of 17TRACK gives this number. Xinshu Logistics's tracker answers it with a script: 13 rows up to a delivery, all written in one second, with the steps and most intervals of XSECN2600878736YQ's. The adapter shows none as a scan."
     },
     {
       "number": "XSECN2600878736YQ",
@@ -56,7 +56,7 @@
         "carrier": "xs-express",
         "confidence": "high"
       },
-      "note": "A customer review gives this number. Xinshu Logistics's own tracker shows the parcel as delivered after a stay at customs."
+      "note": "A customer review gives this number. Xinshu Logistics's own tracker answers it with a script: 13 rows up to a delivery, all written in one second. The adapter shows none as a scan."
     }
   ]
 }

@@ -181,6 +181,29 @@ describe('TopYou HTTP adapter', () => {
     ]);
   });
 
+  it('reads its "undeliverable and will be destroyed" beside iMile’s failed round as that round, on China’s clock', () => {
+    const relayed = changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(
+        { ...last, id: '900010', changeDate: '2026/04/18 12:10:20', location: null, record: 'Delivery, Route not completed', status: '20' },
+        { ...last, id: '900011', changeDate: '2026/04/18 20:10:20', location: null, record: 'Shipment is undeliverable and will be destroyed', status: '35' },
+      );
+    });
+    const result = parseTopyou(relayed, IN_TRANSIT);
+    expect(result.current_stage).toBe('failed_attempt');
+    const failed = result.events!.find((event) => event.provider_code === '35')!;
+    expect(failed).toEqual({ time: '2026-04-18T20:10:20+08:00', description: 'Delivery failed',
+      original_description: 'Shipment is undeliverable and will be destroyed', provider_code: '35', stage: 'failed_attempt', stage_source: 'carrier_map' });
+    const relay = result.events!.find((event) => event.description === 'Delivery, Route not completed')!;
+    expect(relay.stage).toBe('failed_attempt');
+    expect(Date.parse(failed.time!)).toBe(Date.parse(relay.time!));
+    // It takes over the row stored in TopYou's words as an exception, and no other failed round.
+    const policy = sameInstantIdentityPolicy('topyou', { supportsScanMatching: true })!;
+    const incoming = { providerCode: '35', stage: 'failed_attempt', description: failed.description!, location: '' };
+    expect(policy.matches!(incoming, { ...incoming, stage: 'exception', description: 'Shipment is undeliverable and will be destroyed' })).toBe(true);
+    expect(policy.matches!(incoming, { ...incoming, providerCode: '20', description: 'Delivery, Route not completed' })).toBe(false);
+  });
+
   it('reads CTT Express’s label and sentence it relays stated +08:00 on a UTC wall clock', () => {
     // CTT Express dates its "Enviado" 01:15:20.487Z; TopYou relays it as 01:15:20 "+08:00".
     const relayed = changed('in-transit', (track) => {
@@ -526,6 +549,8 @@ describe('TopYou status vocabulary', () => {
     expect(topyouStage('15', 'Out for delivery, Out for delivery with the U.S. Postal Service'))
       .toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     expect(topyouStage('25', 'Synthetic note')).toEqual({ stage: 'customs', source: 'carrier_map' });
+    // A parcel that was destroyed stays a problem.
+    expect(topyouStage('35', 'Shipment has been destroyed')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(topyouStage('99', 'Synthetic note')).toBeNull();
     expect(statusMapAnswer({ carrier: 'topyou', providerCode: '99', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
   });

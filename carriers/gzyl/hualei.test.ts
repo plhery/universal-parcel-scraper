@@ -247,6 +247,28 @@ describe('Hualei track interface', () => {
     expect(descriptions(edited((record) => { for (const row of record.trackDetails) row.track_createdate = ''; }))).toHaveLength(7);
   });
 
+  it('holds back a whole record written in one second with its delivery, for a tenant that writes such scripts', () => {
+    const after = Date.parse('2026-03-20T00:00:00Z');
+    const scripting: HualeiTenant = { ...GZYL, scriptedDelivery: undefined, oneBatch: undefined, scriptedRecord: true };
+    // Every row in one second after the days they date, a delivery on top; `change` edits the record then.
+    const record = (change: (record: Reply) => void = () => {}) => edited((entry) => {
+      entry.trackDetails.unshift({ ...entry.trackDetails[0], track_content: 'Delivered', track_date: '2026-03-07 10:00:00' });
+      for (const row of entry.trackDetails) row.track_createdate = '2026-03-09 22:41:56';
+      change(entry);
+    });
+    expect(() => parseHualeiTrack(record(), NUMBER, scripting, after)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
+      writtenAhead: expect.arrayContaining(['2026-03-01T22:36:51+08:00', '2026-03-07T10:00:00+08:00']) }));
+    // Another tenant's is read as its scans.
+    expect(parseHualeiTrack(record(), NUMBER, { ...scripting, scriptedRecord: undefined }, after)).toMatchObject({ current_stage: 'delivered' });
+    // Without a delivery, with a row of another second or an unknown one, or within a day, the rows stand.
+    for (const [change, count] of [[(entry: Reply) => { entry.trackDetails.shift(); }, 7],
+      [(entry: Reply) => { entry.trackDetails[0].track_createdate = '2026-03-09 22:41:57'; }, 8],
+      [(entry: Reply) => { entry.trackDetails[3].track_createdate = ''; }, 8],
+      [(entry: Reply) => { entry.trackDetails.forEach((row: Reply, index: number) => { row.track_date = `2026-03-07 1${7 - index}:00:00`; }); }, 8]] as const) {
+      expect(parseHualeiTrack(record(change), NUMBER, scripting, after)?.events).toHaveLength(count);
+    }
+  });
+
   it("holds back the delivery row GZYL's script ends in, written on its day, and names its clock", () => {
     const after = Date.parse('2026-03-10T00:00:00Z');
     // The script written at the order's creation, then its delivery row, in the evening of its day.

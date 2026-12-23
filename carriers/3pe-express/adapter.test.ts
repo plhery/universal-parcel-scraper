@@ -92,8 +92,8 @@ describe('3PE Express', () => {
     expect(['BUD BUD', 'Example City, NJ 00000 NJ 00000', 'EXAMPLE CITY,TX,US EXAMPLE CITY,TX,US', 'JAMAICA United States ', 'New York NY 00000'].map(place))
       .toEqual(['BUD', 'Example City, NJ 00000', 'EXAMPLE CITY,TX,US', 'JAMAICA United States', 'New York NY 00000']);
     // An airport named by its city's pinyin initials.
-    expect(['NJ international airport', 'EZ international airport', 'Example international airport'].map(place))
-      .toEqual(['Nanjing international airport', 'Ezhou international airport', 'Example international airport']);
+    expect(['NJ international airport', 'EZ international airport', 'GZ international airport', 'Example international airport'].map(place))
+      .toEqual(['Nanjing international airport', 'Ezhou international airport', 'Guangzhou international airport', 'Example international airport']);
     // A scan made in the system names no place.
     expect(place('Online ')).toBeUndefined();
   });

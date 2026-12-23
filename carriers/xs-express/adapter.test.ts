@@ -153,4 +153,19 @@ describe('Xinshu Logistics tracking adapter', () => {
     expect(events.map(({ description }) => description)).toEqual(['Parcel is leaving Airport, Parcel Leaving Port', 'Parcel Data Received']);
     expect(events[1]).toMatchObject({ time: '2026-11-10T14:15:30+08:00', stage: 'registered' });
   });
+
+  it('shows no scan of a record written in one second with its delivery, and keeps rows written together without one', () => {
+    // Synthetic rows in the layout of the two public records written so.
+    const reply = (delivery: string, written = '2026-11-20 12:00:00') => [{ ack: 'true', data: [{ trackingNumber: NUMBER, business_seqinvoicecode: NUMBER, consigneeCountry: 'US',
+      trackDetails: ([['2026-11-18 15:20:10', delivery, written], ['2026-11-16 08:05:40', 'Out for delivery'],
+        ['2026-11-09 10:12:25', 'Shipment arrived in the destination country'], ['2026-11-05 09:30:15', 'Consignment Received At Transit Point']] as const)
+        .map(([track_date, track_content, track_createdate = '2026-11-20 12:00:00'], index) => ({ business_id: '1', system_id: '1', track_id: `${9 - index}`,
+          track_date, track_createdate, track_content })) }] }];
+    expect(() => parseXsExpressTrack(reply('Delivered, Left with Individual.'), NUMBER, READ_AT)).toThrow(expect.objectContaining({
+      name: 'NoHistoryError', reason: 'written_ahead', writtenAhead: expect.arrayContaining(['2026-11-18T15:20:10+08:00', '2026-11-05T09:30:15+08:00']),
+      plannedEvents: expect.arrayContaining([expect.objectContaining({ stage: 'delivered' })]) }));
+    expect(parseXsExpressTrack(reply('Arrival at the Facility'), NUMBER, READ_AT)).toMatchObject({ current_stage: 'in_transit', events: { length: 4 } });
+    // A delivery written on its own day is a scan, and so are the rows before it.
+    expect(parseXsExpressTrack(reply('Delivered, Left with Individual.', '2026-11-18 15:20:30'), NUMBER, READ_AT)).toMatchObject({ current_stage: 'delivered', events: { length: 4 } });
+  });
 });

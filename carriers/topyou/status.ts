@@ -53,9 +53,14 @@ export const lastmileNumber = (wording: string): string | undefined => LASTMILE.
 // TopYou's words for its hand-over to the delivery carrier, whose round can come days later.
 const HANDED_OVER = /^shipment is out for delivery\.?$/i;
 export const HANDOVER_WORDS = 'Handed over to the delivery carrier';
+// TopYou's words for a round of the delivery carrier that ended without the delivery, at the second of iMile's
+// "Route not completed": iMile brings the parcel on a later round, and nothing is destroyed.
+const ROUND_FAILED = /^shipment is undeliverable and will be destroyed\.?$/i;
+const FAILED_WORDS = 'Delivery failed';
 
-/** A scan's wording as shown: TopYou's hand-over, which it words as the delivery round, says what it is. */
-export const shownWording = (wording: string): string => (HANDED_OVER.test(wording.trim()) ? HANDOVER_WORDS : wording);
+/** A scan's wording as shown: TopYou's hand-over, which it words as the delivery round, and its failed round say what they are. */
+export const shownWording = (wording: string): string => (HANDED_OVER.test(wording.trim()) ? HANDOVER_WORDS
+  : ROUND_FAILED.test(wording.trim()) ? FAILED_WORDS : wording);
 
 /** Whether TopYou relays the scan from iMile: iMile's step label and a sentence iMile's map knows. */
 export const isImileRelay = (wording: string): boolean => imileRelayStage(wording) !== undefined;

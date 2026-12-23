@@ -13,8 +13,9 @@ carries online orders, Temu's among them, to South African buyers. ParcelsApp na
 
 - Only `code` 0 with the message 运单不存在 ("the waybill does not exist") is not found. Other refusals and malformed
   replies are errors.
-- The reply names the parcel's order number and the transfer number it went to the South African courier under. The
-  tracker answers for the transfer number too; a reply that names neither as the number asked is rejected.
+- The reply names the parcel's order number and the transfer number it went to the last-mile courier under. The
+  tracker answers for the transfer number too; a reply that names neither as the number asked is rejected. The transfer
+  number is the onward number, unless it is the number asked.
 - Each row states the offset of its scan time, `GMT+02:00` for scans in South Africa, and the time keeps it. A row
   without one is read on the page's label, GMT +08:00.
 - A scan's status and its detail are joined as its description, and its address is its place, except 接口对接 ("API
@@ -24,8 +25,8 @@ carries online orders, Temu's among them, to South African buyers. ParcelsApp na
 
 ## Limitations
 
-- The transfer number is not given as a partner's: the reply does not name the courier that holds it. Those seen are
-  Fastway South Africa labels, which detection offers Fastway for.
+- The reply does not name the last-mile courier, so the onward number comes without a carrier. In South Africa it is a
+  Fastway label, which detection offers Fastway for.
 - No delivery estimate or weight.
 
 ## Numbers

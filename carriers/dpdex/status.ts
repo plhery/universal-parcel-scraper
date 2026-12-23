@@ -17,11 +17,13 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 
 // The airport of departure has the cargo: the row gives the flight's planned departure and arrival, new on every flight.
 const AT_DEPARTURE_AIRPORT = /^起运港已收货，预计[<>\d :-]{1,24}起飞，预计[<>\d :-]{1,24}到达(?:【[^】]{0,60}】)?$/u;
+// The site a relayed scan names before its words: "【Example Transit Center】包裹已退回。".
+const SITE = /^【[^】]{0,80}】\s*/u;
 
-/** The stage the map holds for a scan, by its code, else by its wording. */
+/** The stage the map holds for a scan, by its code, else by its wording, with or without the site before it. */
 function mappedStage(code: string | null, wording: string): Stage | undefined {
   const worded = normalizeStatusWording(wording);
-  return (code ? CODES.get(code) : undefined) ?? WORDINGS.get(worded) ?? (AT_DEPARTURE_AIRPORT.test(worded) ? 'in_transit' : undefined);
+  return (code ? CODES.get(code) : undefined) ?? WORDINGS.get(worded.replace(SITE, '')) ?? (AT_DEPARTURE_AIRPORT.test(worded) ? 'in_transit' : undefined);
 }
 
 /** A scan's stage: its code, else its wording in the map, else the shared wording rules, else nothing. */

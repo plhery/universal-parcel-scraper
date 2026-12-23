@@ -69,7 +69,8 @@ function scanTime(value: unknown, offset: string): string {
 /**
  * The reply for one number. `code` 0 with the not-found message is a number the firm does not hold; any other refusal
  * is not read as not found. A known number with no scans has no history. Each scan keeps its status as its
- * description with the detail after it, its place, and its time on the offset its row names.
+ * description with the detail after it, its place, and its time on the offset its row names. The transfer number is the
+ * onward number, without a carrier, since the reply names none.
  */
 export function parseCnExpressReply(body: string, raw: string): CarrierResult {
   const number = normalizeCnExpressNumber(raw);
@@ -92,7 +93,8 @@ export function parseCnExpressReply(body: string, raw: string): CarrierResult {
   }
   // The reply repeats the parcel's order number and the transfer number it went on under; a lookup by either answers.
   // A reply that names neither as the number asked is never this parcel's.
-  const answered = [data.order_no, data.transfer_no].map((value) => text(value, 64).toUpperCase()).filter(Boolean);
+  const [order, transfer] = [data.order_no, data.transfer_no].map((value) => text(value, 64).toUpperCase()) as [string, string];
+  const answered = [order, transfer].filter(Boolean);
   if (answered.length && !answered.includes(number)) throw new SchemaError(CARRIER, `${PROVIDER} answered for another number`);
 
   const seen = new Set<string>();
@@ -126,6 +128,7 @@ export function parseCnExpressReply(body: string, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(NUMBER.test(transfer) && transfer !== number && transfer !== order ? { delivery_tracking_number: transfer } : {}),
     events,
   };
 }

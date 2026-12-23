@@ -165,6 +165,12 @@ export interface HualeiTenant {
    */
   readonly oneBatch?: true;
   /**
+   * The tenant can write a whole record at once, its delivery included: when every row was written in one second,
+   * one of them a delivery, and their clocks are more than a day apart, no row is a scan and all are held back. A
+   * record written together without a delivery stands.
+   */
+  readonly scriptedRecord?: true;
+  /**
    * The code of the tenant's origin warehouse departure. The parcel leaves it before any delivery,
    * so such a row dated a day or more after a delivery row is a stray written late, not movement,
    * and goes.
@@ -457,6 +463,14 @@ function oneBatchForecasts(rows: readonly HualeiRow[], clocks: readonly string[]
   return rows.map((row, index) => writtenAhead(row, clocks[index]!) || !registrations[index] && script.has(row.written));
 }
 
+/** Whether a whole record is a script that ends in its delivery (`scriptedRecord`). */
+function scriptedRecord(rows: readonly HualeiRow[], clocks: readonly string[], delivered: boolean): boolean {
+  const written = rows[0]?.written;
+  if (!delivered || !written || !CLOCK.test(written) || rows.some((row) => row.written !== written)) return false;
+  const dated = clocks.map((clock) => DateTime.fromISO(clock, { zone: 'UTC' }).toMillis());
+  return Math.max(...dated) - Math.min(...dated) > ONE_BATCH_SPAN_MS;
+}
+
 function stageOf(tenant: HualeiTenant, code: string, description: string): { stage: Stage; source: string } | undefined {
   const mapped = tenant.stage(code || null, normalizeStatusWording(description));
   if (mapped) return { stage: mapped, source: 'carrier_map' };
@@ -521,8 +535,9 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
       shown: { description: wording ? hualeiShownWording(parts.content, parts.location, tenant) : shownPlace, location: wording ? shownPlace : '' },
       staged: description && !notice ? stageOf(tenant, row.code, description) : undefined };
   });
-  const forecast = tenant.oneBatch
-    ? oneBatchForecasts(rows, clocks, read.map(({ staged }) => staged?.stage === 'registered')) : forecasts(rows, clocks);
+  const forecast = tenant.scriptedRecord && scriptedRecord(rows, clocks, read.some(({ staged }) => staged?.stage === 'delivered'))
+    ? rows.map(() => true) : tenant.oneBatch ? oneBatchForecasts(rows, clocks, read.map(({ staged }) => staged?.stage === 'registered'))
+      : forecasts(rows, clocks);
   // The page shows no creation times, so it cannot tell a script's delivery row from a scan: there
   // every delivery row of such a tenant is held back, as the track interface holds a script's.
   const scripted = tenant.scriptedDelivery === true && (page || forecast.some(Boolean));

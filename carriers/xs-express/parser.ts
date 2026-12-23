@@ -35,11 +35,13 @@ export function splitXsExpressRow(content: string, location: string): { content:
  * name. The tracker copies USPS's scans the way Kun Express's does: to the minute on the facility's
  * clock, while the line's own rows come to the second on the platform's Beijing clock. The tenant
  * serves no tracking page any more (`trackIndex.htm` answers 404), so the interface's no-row answer
- * is the not-found, for an order without scans too.
+ * is the not-found, for an order without scans too. A record can be a script, every row written in one
+ * second with the delivery among them, which shows no scan (`scriptedRecord`).
  */
 export const XS_EXPRESS: HualeiTenant = {
   carrier: 'xs-express', provider: PROVIDER, origin: XS_EXPRESS_ORIGIN, stage: xsExpressStage,
   split: splitXsExpressRow, clock: kunExpressClock, ownNumber: /^XSECN\d+YQ$/, unlabelledPartners: ['usps'], trackOnly: true,
+  scriptedRecord: true,
 };
 
 /** The track interface's reply, or null when it holds no row for the number. */

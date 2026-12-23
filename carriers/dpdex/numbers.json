@@ -87,7 +87,7 @@
         "carrier": "dpdex",
         "confidence": "high"
       },
-      "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 35 scans to a failed delivery, past a return and customs."
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 35 scans to its return to the overseas warehouse after failed deliveries."
     },
     {
       "number": "DPE00020394539",

@@ -37,6 +37,10 @@ order without scans too.
 - ParcelsApp names the carrier XD Express, the name of a Melbourne courier, under this carrier's
   own slug; it reads the rows as this carrier's, on the same clocks
   ([parcelsapp](../../providers/parcelsapp/README.md)).
+- Some records are scripts: all their rows, the delivery among them, were written in one second and
+  span days. The two public ones have the same steps, most of them at the same intervals to the
+  second. Such a record shows no scan; its rows are given as planned steps. Rows written together
+  without a delivery stay, since the tracker can copy real scans late.
 - The record's product name is the service name and its destination the destination country.
 
 ## Limitations
