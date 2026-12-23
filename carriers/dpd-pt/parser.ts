@@ -9,7 +9,7 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
 import {
-  DPD_PT_BEFORE_ROUND, DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_EXPECTED_DAY, DPD_PT_FORECAST, DPD_PT_POINT_RECEIPT, DPD_PT_RETURN,
+  DPD_PT_BEFORE_ROUND, DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_EXPECTED_DAY, DPD_PT_FORECAST, DPD_PT_POINT_HANDOVER, DPD_PT_POINT_RECEIPT, DPD_PT_RETURN,
   DPD_PT_RETURNED, DPD_PT_WINDOW, dpdPtStage, isDpdPtNotice,
 } from './status.js';
 
@@ -194,6 +194,8 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     if (!staged) return;
     let stage = staged.stage;
     if (code === DPD_PT_COLLECTION && previous && previous !== 'registered') stage = 'in_transit';
+    // The pickup point's hand-over with no drop-off listed before it is the first DPD has the parcel.
+    if (code === DPD_PT_POINT_HANDOVER && (!previous || previous === 'registered')) stage = 'accepted';
     if (code === DPD_PT_RETURNED && movedOn) stage = 'exception';
     const sentBack = code === DPD_PT_RETURN || code === DPD_PT_RETURNED;
     // The scans after the return are the way back, whose delivery is the sender's.

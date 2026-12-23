@@ -44,6 +44,7 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   so they stay wall clocks.
 - The codes are mapped in [status.ts](status.ts). A courier's collection accepts the parcel
   unless an earlier scan already moved it, as at the pickup point where the sender dropped it.
+  The point's hand-over to DPD (012) does the same when the tracker lists no drop-off before it.
   Once a return to the sender is ordered (424) or reported (611), the scans on the way back are
   exceptions, a return under way, and the proof of delivery is the delivery back to the sender,
   so the parcel is returned. The report alone, with no later scan

@@ -168,6 +168,10 @@ describe('DPD Portugal tracking adapter', () => {
 
   it('stages collections by the scans before them and a delivery after an ordered return as returned', () => {
     expect(stages(history(['COL', '14-10-2026', '16:11', 'ENCOMENDA RECOLHIDA', 'REF0000002']))).toEqual([['COL', 'accepted']]);
+    // The point's hand-over with no drop-off listed before it accepts the parcel, and the collection at the same visit follows.
+    const handedOver = history(['HUB', '15-10-2026', '02:00', 'PASSAGEM POR HUB', 'ZZ'], ['COL', '14-10-2026', '17:05', 'ENCOMENDA RECOLHIDA'],
+      ['012', '14-10-2026', '17:04', 'ENTREGUE À DPD PELO PONTO DE ENTREGA']);
+    expect(stages(handedOver)).toEqual([['HUB', 'in_transit'], ['COL', 'in_transit'], ['012', 'accepted']]);
     // Nobody collected the parcel at the point, so it went back to the sender.
     const returned = history(['POD', '14-08-2026', '15:33', 'PROVA DE ENTREGA', 'SENDER'], ['OFD', '14-08-2026', '08:24', 'EM DISTRIBUIÇÃO'],
       ['424', '13-08-2026', '10:58', 'DEVOLUÇÃO AO EXPEDIDOR'], ['012', '12-08-2026', '10:16', 'ENTREGUE À DPD PELO PONTO DE ENTREGA'],
@@ -487,8 +491,8 @@ describe('DPD Portugal status vocabulary', () => {
       expect(isDpdPtNotice(entry.code), entry.code).toBe(stage === undefined);
       const answer = statusMapAnswer({ carrier: 'dpd-pt', providerCode: entry.code, description: entry.wording });
       if (stage === undefined) expect(answer, entry.code).toMatchObject({ kind: 'intentional_gap' });
-      // A collection and a delivery take their stage from the scans before them, a parcel sent back from the scans after it.
-      else if (['COL', 'POD', '611'].includes(entry.code)) expect(answer, entry.code).toMatchObject({ kind: 'intentional_gap' });
+      // A collection, a point's hand-over and a delivery take their stage from the scans before them, a parcel sent back from the scans after it.
+      else if (['COL', '012', 'POD', '611'].includes(entry.code)) expect(answer, entry.code).toMatchObject({ kind: 'intentional_gap' });
       else expect(answer, entry.code).toEqual({ kind: 'mapped', stage });
     }
     expect(statusMap.stage(null, 'prova de entrega')).toBeUndefined();

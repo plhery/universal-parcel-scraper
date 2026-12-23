@@ -2,7 +2,7 @@
   "carrier": "dpd-pt",
   "entries": [
     {"code": "007", "wording": "DEPOSITADO PELO CLIENTE/EXPEDIDOR", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "The sender dropped the parcel at a pickup point."},
-    {"code": "012", "wording": "ENTREGUE À DPD PELO PONTO DE ENTREGA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The pickup point handed the parcel to DPD."},
+    {"code": "012", "wording": "ENTREGUE À DPD PELO PONTO DE ENTREGA", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "The pickup point handed the parcel to DPD; with no drop-off before it, it accepts the parcel."},
     {"code": "COL", "wording": "ENCOMENDA RECOLHIDA", "stage": "accepted", "language": "pt", "confirmedBy": "live", "note": "Collected by the courier; after a pickup-point drop-off or a depot scan it is a hand-over in transit."},
     {"code": "INB", "wording": "ENTRADA EM ARMAZÉM", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Scanned in at a depot on the way.", "template": "arrived_facility"},
     {"code": "PEC", "wording": "ENTRADA EM ARMAZÉM", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "note": "Scanned in at the depot before delivery."},

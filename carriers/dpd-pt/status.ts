@@ -55,6 +55,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 
 /** A courier's collection: it accepts the parcel, unless an earlier scan already did or moved it. */
 export const DPD_PT_COLLECTION = 'COL';
+/** The pickup point handed the parcel to DPD: it accepts the parcel when no scan before it did. */
+export const DPD_PT_POINT_HANDOVER = '012';
 /** The proof of delivery. After a return to the sender is ordered, it is the delivery back to the sender. */
 export const DPD_PT_DELIVERY = 'POD';
 /** The return to the sender, ordered. */
@@ -103,9 +105,9 @@ export function dpdPtStage(code: string, wording: string): ClassifiedWording | n
   return worded.source === 'none' ? null : worded;
 }
 
-// A collection and a proof of delivery take their stage from the scans before
-// them, and a parcel sent back from the scans after it.
-const IN_CONTEXT = new Set([DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_RETURNED]);
+// A collection, a point's hand-over and a proof of delivery take their stage from
+// the scans before them, and a parcel sent back from the scans after it.
+const IN_CONTEXT = new Set([DPD_PT_COLLECTION, DPD_PT_POINT_HANDOVER, DPD_PT_DELIVERY, DPD_PT_RETURNED]);
 
 /**
  * What the map says about one scan. It does not know the stage of a scan that
