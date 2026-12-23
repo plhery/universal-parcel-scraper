@@ -117,9 +117,10 @@ Domestic recovery needs the TRAWL image with the JD helper. Its conservative mat
 one observed image geometry and declines other puzzles; it does not promise verification on
 every lookup. Public unattended history has been observed for JDJ and JDAZ on the older page;
 the current page asked a guest for the last four digits of a phone for every waybill tried, so
-the step answers only with the digits, or for a waybill its check passes. A waybill the page asked them for gets that
-answer again without a browser read for a day, so the providers that can still answer are asked at
-once; the digits given for it are tried all the same, and refused ones rest for a day too. JD does not say
+the step answers only with the digits, or for a waybill its check passes. Once the page asked them of one waybill,
+every waybill without digits gets that answer without a browser read for a day, so the reader and the providers
+that can still answer are asked at once. The first lookup after that day reads the page again, which shows when JD
+stops asking. A lookup with digits always reads the page; refused ones rest for a day. JD does not say
 whether refused digits are wrong or the waybill is not in its network yet. Domestic clocks without a stated offset remain unresolved. Other domestic service variants
 can require recipient inputs and are not followed. The international feed's empty
 answer remains inconclusive with `portal_not_found`, never proof that a parcel does not exist.

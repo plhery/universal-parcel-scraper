@@ -148,17 +148,20 @@ const phoneAsked = () => new IndeterminateError(PROVIDER, 'JD Logistics shows th
 const digitsRefused = () => new InputRequiredError(PROVIDER, 'phoneDigits',
   'JD Logistics shows nothing for this waybill with these phone digits: they are the last four of the recipient’s or sender’s phone', { reason: 'phone_digits_mismatch' });
 
-/** How long a waybill the page asked phone digits for, or refused some for, goes without a browser read. */
+/** How long the page's demand for phone digits, or its refusal of some, stands without a browser read. */
 export const JD_PHONE_REST_MS = 24 * 3_600_000;
-/** The most waybills kept; the oldest goes first. */
+/** The most answers kept; the oldest goes first. */
 const PHONE_RESTS_KEPT = 10_000;
+/** Names the page's demand among the answers kept: it is made of every guest, whatever the waybill. */
+const EVERY_GUEST = 'every guest';
 
 /**
- * Until when each waybill the page asked phone digits for gets that answer again without a browser read, by its
- * `serviceTag`: the page goes on asking them, each read costs a session and a puzzle, and the providers that can still
- * answer wait for its end. A waybill with digits rests apart, by the tag of both, once the page refused them. A
- * restart forgets them unless the host keeps adapters' holds (`keepAdapterHolds`), whose store then holds no tracking
- * number and no digits; a waybill that shares a tag waits that rest out.
+ * Until when the page's answers about phone digits are given again without a browser read, by `serviceTag`. The page
+ * asks every guest for them, even about a number JD never issued, and each read costs the reader a session and a puzzle
+ * before the digits or another source can be asked: once it asked them of one waybill, every waybill without digits gets
+ * that answer, and the first lookup after the rest reads the page again. Digits the page refused rest by the tag of the
+ * waybill and them. A restart forgets both unless the host keeps adapters' holds (`keepAdapterHolds`), whose store then
+ * holds no tracking number and no digits; a waybill that shares a tag waits that rest out.
  */
 const phoneRests = new Map<string, number>();
 const phoneHolds = new HoldKind('jd-logistics-phone-asked', rest);
@@ -169,10 +172,10 @@ function rest(tag: string, until: number): void {
   if (phoneRests.size > PHONE_RESTS_KEPT) phoneRests.delete(phoneRests.keys().next().value!);
 }
 
-/** The domestic page's answer, without a browser read while the page's last one asked for phone digits or refused these. */
+/** The domestic page's answer, without a browser read while the page asks every guest for phone digits or has refused these. */
 export async function jdDomesticLookup(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number,
   digits?: string): Promise<CarrierResult> {
-  const tag = serviceTag(digits ? `${number} ${digits}` : number);
+  const tag = serviceTag(digits ? `${number} ${digits}` : EVERY_GUEST);
   if ((phoneRests.get(tag) ?? 0) > Date.now()) throw digits ? digitsRefused() : phoneAsked();
   try {
     return await jdDomesticBrowser(trawl, number, signal, remainingMs, digits);

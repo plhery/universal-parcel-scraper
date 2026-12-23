@@ -309,8 +309,8 @@ describe('JD domestic recovery boundaries', () => {
       .rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
   });
 
-  it('gives the phone dialog\'s answer again without a browser read for a day, after a restart too', async () => {
-    const asked = 'JDK146283975062', kept = 'JDK257394086173';
+  it('gives the phone dialog\'s answer to every waybill without digits for a day, after a restart too', async () => {
+    const asked = 'JDK146283975062', another = 'JDV257394086173';
     const { trawl, scrape } = client();
     scrape.mockResolvedValue({ tier: 3, statusCode: 200, capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status: 200,
       body: null, headers: {}, truncated: false, base64Encoded: false, error: 'jd-domestic-phone_required' }] } as never);
@@ -319,18 +319,23 @@ describe('JD domestic recovery boundaries', () => {
     try {
       const start = Date.UTC(2026, 3, 3);
       now.mockReturnValue(start);
-      // A waybill whose rest the host kept across a restart, by its tag alone.
-      await keepAdapterHolds({ load: async () => [{ key: `jd-logistics-phone-asked/${serviceTag(kept)}`, until: start + 60_000 }],
-        save: async hold => { saved.push(hold); } });
+      const key = `jd-logistics-phone-asked/${serviceTag('every guest')}`;
+      // The page's demand, kept by the host across a restart.
+      now.mockReturnValue(start - 60_000);
+      await keepAdapterHolds({ load: async () => [{ key, until: start }], save: async hold => { saved.push(hold); } });
       const tracker = new JdLogisticsTracker({ trawl, fetcher: async () => empty() });
-      await expect(tracker.fetch({ number: kept })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+      const refused = (number: string) => expect(tracker.fetch({ number })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+      await refused(asked);
       expect(scrape).not.toHaveBeenCalled();
       for (const [at, reads] of [[start, 1], [start + JD_PHONE_REST_MS - 1, 1], [start + JD_PHONE_REST_MS, 2]] as const) {
         now.mockReturnValue(at);
-        await expect(tracker.fetch({ number: asked })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+        await refused(asked); await refused(another);
         expect(scrape).toHaveBeenCalledTimes(reads);
       }
-      expect(saved[0]).toEqual({ key: `jd-logistics-phone-asked/${serviceTag(asked)}`, until: start + JD_PHONE_REST_MS });
+      expect(saved).toEqual([{ key, until: start + JD_PHONE_REST_MS }, { key, until: start + 2 * JD_PHONE_REST_MS }]);
+      // The digits a reader gives are tried at once.
+      await expect(tracker.fetch({ number: asked, phoneDigits: '4821' })).rejects.toMatchObject({ reason: 'phone_required' });
+      expect(scrape).toHaveBeenCalledTimes(3);
     } finally { now.mockRestore(); resetAdapterHolds(); }
   });
 
