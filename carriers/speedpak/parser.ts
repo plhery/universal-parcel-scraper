@@ -8,7 +8,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { brandCarrierForNumber } from '../../providers/shared/hints.js';
 import { HANDOFF, shownHandoff, speedpakEnglish, speedpakNotice, speedpakScanStatus, withoutHandoffReference } from './status.js';
-import { speedpakPlace, withoutRoutingPrefix } from './wording.js';
+import { DESTINATION_ARRIVAL, speedpakPlace, withoutRoutingPrefix } from './wording.js';
 
 const PROVIDER = 'SpeedPAK';
 // A partner's departure for the destination country, which a scan with no city of its own places in that country.
@@ -73,14 +73,21 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
   }
   const partners = new Set(handoffs.values());
   const utc = partners.size > 0 && [...partners].every(name => UTC_RELAYS.has(carrierIdFromPartner(name) ?? ''));
+  const country = countryCode(shipment.consigneeCountryCode);
   for (const row of traces as Record<string, unknown>[]) {
     const description = withoutRoutingPrefix(clean(row.eventDesc));
     if (!description) throw new SchemaError(PROVIDER, 'SpeedPAK returned an empty scan description');
     const mapped = speedpakScanStatus(description, clean(row.eventDescCn));
     const place = speedpakPlace(clean(row.oprCity), clean(row.oprCountry));
     // That country is where the parcel goes, not where it was.
-    const location = DEPARTURE_TO_DESTINATION.test(description) && place === clean(row.oprCountry) ? '' : place;
-    const time = scanTime(row, location, utc);
+    const stated = DEPARTURE_TO_DESTINATION.test(description) && place === clean(row.oprCountry) ? '' : place;
+    const time = scanTime(row, stated, utc);
+    // PostNL's line places the arrival in the country of destination in the Netherlands, which the parcel left.
+    const arrived = country && DESTINATION_ARRIVAL.test(description) && stated && stated !== country && stated === clean(row.oprCountry);
+    // The reply can list that scan at both places.
+    if (arrived && (traces as Record<string, unknown>[]).some(other => clean(other.oprCountry) === country
+      && clean(other.eventDesc) === clean(row.eventDesc) && clean(other.oprTime) === clean(row.oprTime))) continue;
+    const location = arrived ? country : stated;
     const shown = shownHandoff(description);
     const event: CarrierEvent = { description: speedpakEnglish(description) ?? shown,
       ...(shown !== description ? { original_description: withoutHandoffReference(description) } : {}), ...(time ?? { provider_time_text: clean(row.oprTime) || undefined }),
@@ -107,7 +114,6 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
     ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
     ...(mapped?.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     events: events.slice(0, 100) };
-  const country = countryCode(shipment.consigneeCountryCode);
   if (country) output.destination_country = country;
   const postcode = clean(shipment.consigneeZipCode, 16);
   if (/\d/.test(postcode)) output.receiver_address = postcode;

@@ -44,13 +44,23 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   'NOT DELIVERED - TO KEEP DURING THE PRESCRIBED TERM BECAUSE THE ADDRESSEE IS NOT AT HOME LEFT MESSAGE IN THE LETTERBOX': { status: 'exception', stage: 'failed_attempt' },
   // The same post's round that could not deliver to an incomplete address; its irregularity scan follows an hour later.
   'NOT DELIVERED - ADDRESS INCOMPLETE': { status: 'exception', stage: 'failed_attempt' },
+  // The parcel waiting at the destination post's counter.
+  'Ready for pickup': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'Out for delivery': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // A destination post's round, as Landmark Global reads the same words.
+  'ITEM IN DELIVERY': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // The depot passing the parcel to its courier, before the round, as on Landmark Global's lines.
+  'Out For Delivery To Courier': { status: 'in_transit', stage: 'in_transit' },
   // SpeedX's last-mile wording, relayed without its Chinese label.
   'Attempted Delivery: No access': { status: 'exception', stage: 'failed_attempt' },
   // PF Logistics' driver has the parcel on board, relayed in quotes under the label 尝试派送.
   '"Onboard ready for delivery"': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // A hold on the shipment, with no reason given and nothing saying it moves on.
   'Shipment is on hold': { status: 'exception', stage: 'exception' },
+  // The round failed for a reason the last-mile carrier does not give; another one follows.
+  'DELIVERY_EXCEPTION': { status: 'exception', stage: 'exception' },
+  // DHL Express's hold until the recipient pays the duties or fees, customs at work as on DHL Express's own tracker.
+  'On hold awaiting for payment of shipment related fees': { status: 'in_transit', stage: 'customs' },
 };
 
 const MOVING: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
@@ -86,6 +96,8 @@ const LABELS: Readonly<Record<string, ClassifiedStatus>> = {
   离开分拨站点: MOVING,
   目的国小包收货确认: MOVING,
   开始派送: { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  等待自提: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  其他异常: { status: 'exception', stage: 'exception' },
   派送完成: { status: 'delivered', stage: 'delivered' },
   // The labels it gives DHL Express's scans on the parcels DHL carries all the way.
   已取件: { status: 'in_transit', stage: 'accepted' },
@@ -98,6 +110,7 @@ const LABELS: Readonly<Record<string, ClassifiedStatus>> = {
   由递送快递员携带: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   无人在家: { status: 'exception', stage: 'failed_attempt' },
   等待收货人取货: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  '暂停/扣留等待付款': { status: 'in_transit', stage: 'customs' },
 };
 
 const DELIVERED = /^Delivered(?:$|\. \()/;

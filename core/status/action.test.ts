@@ -117,6 +117,7 @@ describe('recipient actions', () => {
       'saudi-post duties: Waiting for customs payment',
       'smsa-express duties: Shipment On Hold At Customs - Waiting To Complete Payment To Customs',
       'smsa-express documents: Delivery on Hold - Waiting Customs Info/Invoice Completion',
+      'speedpak duties: On hold awaiting for payment of shipment related fees',
       'ups documents: Customs requires additional information or documents for clearance. Awaiting information from the customer.',
       'usps duties: Payment of charges - Item being held, addressee being notified',
     ]);

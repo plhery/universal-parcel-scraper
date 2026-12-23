@@ -136,6 +136,47 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Ready for pickup",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "template": "ready_for_pickup",
+      "note": "The parcel at the destination post's counter, beside SpeedPAK's label 等待自提."
+    },
+    {
+      "wording": "ITEM IN DELIVERY",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A destination post's round, as Landmark Global reads the same words."
+    },
+    {
+      "wording": "Out For Delivery To Courier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The depot passing the parcel to its courier, before the round, under SpeedPAK's label for the round."
+    },
+    {
+      "wording": "DELIVERY_EXCEPTION",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The last-mile carrier's round failed for a reason it does not give; another one follows."
+    },
+    {
+      "wording": "On hold awaiting for payment of shipment related fees",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "DHL Express's hold until the recipient pays the duties or fees, on the parcels DHL carries all the way: customs at work, as on DHL Express's own tracker."
+    },
+    {
       "wording": "Attempted Delivery: No access",
       "language": "en",
       "stage": "failed_attempt",
@@ -339,6 +380,22 @@
       "note": "SpeedPAK's own label (eventDescCn), also beside a last-mile carrier's wording."
     },
     {
+      "wording": "等待自提",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "SpeedPAK's own label (eventDescCn), also beside a last-mile carrier's wording."
+    },
+    {
+      "wording": "其他异常",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "SpeedPAK's own label (eventDescCn) for another problem, beside DELIVERY_EXCEPTION."
+    },
+    {
       "wording": "派送完成",
       "language": "zh",
       "stage": "delivered",
@@ -413,6 +470,14 @@
       "language": "zh",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
+      "note": "The label beside DHL Express's scans (eventDescCn) on the parcels DHL carries all the way."
+    },
+    {
+      "wording": "暂停/扣留等待付款",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
       "note": "The label beside DHL Express's scans (eventDescCn) on the parcels DHL carries all the way."
     },
     {"wording": "ARRIVED_AT_CUSTOMS", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A partner's code relayed as it is for the parcel reaching customs, before the import clearance is completed."},

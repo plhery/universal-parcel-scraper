@@ -23,3 +23,6 @@ export function speedpakPlace(city: string, country: string): string {
   if (/^[A-Z]{2}$/.test(city) && countryCode(city) === city) return city;
   return [city, country].filter(Boolean).join(', ');
 }
+
+/** A destination post's arrival row: it happens in the country the parcel goes to, whichever country SpeedPAK places it in. */
+export const DESTINATION_ARRIVAL = /^(?:the consignment has arrived in the country of destination|arrival at destination countries)$/i;

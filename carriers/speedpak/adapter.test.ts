@@ -177,6 +177,64 @@ describe('SpeedPAK response projection', () => {
     expect(sameInstantIdentityPolicy('speedpak', { supportsScanMatching: true })).toMatchObject({ relabelledFrom: 'UTC' });
   });
 
+  it("places the arrival in the country of destination in the consignee's country, at the instant it had, and once when the reply lists it at both", () => {
+    const payload = fixture();
+    const trace = (oprTime: string, eventDesc: string, oprCountry: string) =>
+      ({ eventDesc, oprCountry, oprTime, oprTimeZone: '0', oprTimestamp: Date.parse(`${oprTime.replace(' ', 'T')}Z`) });
+    payload.result.waybills[0].consigneeCountryCode = 'PT';
+    payload.result.waybills[0].traces = [
+      trace('2026-03-10 09:20:00', 'Arrival at Destination Countries', 'NL'),
+      trace('2026-03-10 09:15:00', 'Arrival at Destination Countries', 'NL'),
+      trace('2026-03-10 09:15:00', 'Arrival at Destination Countries', 'PT'),
+      trace('2026-03-10 09:15:00', 'The consignment has arrived in the country of destination', 'NL'),
+      trace('2026-03-06 07:30:00', 'Departed from Destination DC', 'NL'),
+    ];
+    payload.result.waybills[0].lastStatus = 'Arrival at Destination Countries';
+    expect(parseSpeedpak(payload, NUMBER).events?.map(({ time, location, description }) => [time, location, description])).toEqual([
+      ['2026-03-10T09:20:00+01:00', 'PT', 'Arrival at Destination Countries'],
+      ['2026-03-10T09:15:00+00:00', 'PT', 'Arrival at Destination Countries'],
+      ['2026-03-10T09:15:00+01:00', 'PT', 'The consignment has arrived in the country of destination'],
+      ['2026-03-06T07:30:00+01:00', 'NL', 'Departed from Destination DC'],
+    ]);
+    // Without the consignee's country, the scan keeps the place it states.
+    delete payload.result.waybills[0].consigneeCountryCode;
+    expect(parseSpeedpak(payload, NUMBER).events?.[0]).toMatchObject({ location: 'NL' });
+    // The row stored in the Netherlands takes the destination, and no other scan does.
+    const policy = sameInstantIdentityPolicy('speedpak', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: 'Arrival at Destination Countries', location: 'NL', providerCode: '' };
+    expect(policy?.matches?.({ ...stored, location: 'PT' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'PT' }, { ...stored, location: 'Example City, NL' })).toBe(false);
+    const leaving = { ...stored, description: 'Departed from Destination DC' };
+    expect(policy?.matches?.({ ...leaving, location: 'PT' }, leaving)).toBe(false);
+  });
+
+  it("stages a parcel waiting at the post, a failed round, DHL Express's payment hold, a post's round and the depot's hand-over to its courier", () => {
+    for (const [description, label, stage] of [
+      ['Ready for pickup', '等待自提', 'ready_for_pickup'], ['Synthetic wording of a parcel to collect', '等待自提', 'ready_for_pickup'],
+      ['DELIVERY_EXCEPTION', '其他异常', 'exception'],
+      ['On hold awaiting for payment of shipment related fees', '暂停/扣留等待付款', 'customs'],
+      ['ITEM IN DELIVERY', '尾程转运中', 'out_for_delivery'], ['Out For Delivery To Courier', '开始派送', 'in_transit'],
+    ] as const) {
+      const payload = fixture();
+      payload.result.waybills[0].traces[0] = { eventDesc: description, eventDescCn: label, oprTimestamp: 1767362400000 };
+      Object.assign(payload.result.waybills[0], { lastStatus: description, lastStatusCn: label });
+      const result = parseSpeedpak(payload, NUMBER);
+      expect(result, description).toMatchObject({ current_stage: stage });
+      expect(result.events?.[0], description).toMatchObject({ stage, stage_source: 'carrier_map' });
+      if (!description.startsWith('Synthetic')) {
+        expect(statusMapAnswer({ carrier: 'speedpak', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+      }
+    }
+  });
+
+  it("names PF Logistics by the name SpeedPAK misspells", () => {
+    const payload = fixture();
+    for (const trace of payload.result.waybills[0].traces) {
+      if (String(trace.eventDesc).startsWith('LM Carrier')) trace.eventDesc = 'LM Carrier: [Parcel Freight Logistics Pty Ltc] , LM tracking No.: [NEXAU9999999980YQ]';
+    }
+    expect(parseSpeedpak(payload, NUMBER)).toMatchObject({ delivery_carrier: 'pflogistics', delivery_tracking_number: 'NEXAU9999999980YQ' });
+  });
+
   it("keeps the instant SpeedPAK gives a scan of bpost's, or of La Poste's after it, relayed under a zero offset", () => {
     const payload = fixture();
     const trace = (oprTime: string, oprTimeZone: string, oprTimestamp: number, eventDesc: string, oprCity: string, oprCountry: string) =>
