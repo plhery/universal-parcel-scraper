@@ -158,7 +158,8 @@ delivered parcel has none, collected there or not. A delivery point no scan says
 how to collect from is the recipient's address (`receiver_address`).
 
 Chronopost's comment on a scan (`Commentaire`) and the reason of a return (`Motif`) follow its label
-in brackets, in French whatever the reader's language. The label alone gives the stage.
+in brackets, in French whatever the language asked for. A reader of English gets the known comments
+in our English (`COMMENTS` in [`language.ts`](language.ts)). The label alone gives the stage.
 
 A checked `GEO/` parcel reference with an explicit German or Portuguese delivery
 country proposes DPD Germany or DPD Portugal: Chronopost's European service runs

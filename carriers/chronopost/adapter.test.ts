@@ -16,7 +16,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { adapter, ChronopostTracker } from './adapter.js';
-import { chronopostWorded } from './language.js';
+import { chronopostSentence, chronopostWorded } from './language.js';
 import { normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
 import { chronopostRelayedScan, chronopostStage, statusMap } from './status.js';
 
@@ -86,9 +86,12 @@ describe('Chronopost direct tracking', () => {
     expect(statusMap.stage('S', normalizeStatusWording('Colis bloqué : documents manquants (facture ou documents douaniers) (Synthetic comment)'))).toBe('exception');
     expect(statusMap.gapNote?.('CL', normalizeStatusWording('Instruction de livraison reçue (Synthetic comment)'))).toBeTruthy();
     const worded = chronopostWorded(parseChronopostTrackingXml(fixture, number), 'en');
-    expect(worded.events?.[2]?.description).toBe('Outbound linehaul scan (Acheminé sur une liaison internationale)');
+    expect(worded.events?.[2]?.description).toBe('Outbound linehaul scan (Carried on an international line)');
     const matches = sameInstantIdentityPolicy('chronopost', { supportsScanMatching: true })!.matches!;
     const stored = { stage: 'in_transit', description: plain, location: 'EXAMPLE HUB', providerCode: 'O' };
+    expect(chronopostSentence('O', commented, 'en')).toBe('Outbound linehaul scan (Carried on an international line)');
+    expect(chronopostSentence('O', `${plain} (Synthetic comment)`, 'en')).toBe('Outbound linehaul scan (Synthetic comment)');
+    expect(matches({ ...stored, description: chronopostSentence('O', commented, 'en') }, stored)).toBe(true);
     expect(matches({ ...stored, description: commented }, stored)).toBe(true);
     expect(matches({ ...stored, description: commented }, { ...stored, description: 'Outbound linehaul scan' })).toBe(true);
     expect(matches({ ...stored, description: commented }, { ...stored, providerCode: 'TS' })).toBe(false);

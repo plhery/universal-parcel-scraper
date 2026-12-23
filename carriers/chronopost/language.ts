@@ -45,6 +45,31 @@ export const CHRONOPOST_SENTENCES: readonly ChronopostSentence[] = [
   { code: 'TS', fr: "Colis en cours d'acheminement", en: 'Shipment in transit' },
 ];
 
+/**
+ * The comments Chronopost's tracker writes in French after its sentence, whatever language it is asked in, with their
+ * English in our words. One the table lacks stays as written.
+ */
+const COMMENTS = new Map([
+  ['Colis prêt pour la livraison', 'Parcel ready for delivery'],
+  ["Colis pris en charge par Chronopost, en cours d'acheminement", 'Parcel accepted by Chronopost, on its way'],
+  ['Acheminé sur une liaison internationale', 'Carried on an international line'],
+  ['Chargement du colis et départ du site', 'Parcel loaded, departed from the site'],
+  ['Déchargement transport à destination', 'Transport unloaded at destination'],
+  ['Arrivée transport à destination', 'Transport arrived at destination'],
+  ["Colis en phase d'acheminement vers l'agence de distribution", 'Parcel on its way to the delivery depot'],
+  ['Nouvelle présentation programmée le lendemain', 'New delivery attempt planned for the next day'],
+  ['Colis remis sur présentation du code PIN ou QR code (sans signature)', 'Parcel handed over against the PIN or QR code (no signature)'],
+  ['Colis remis contre Chrono Pass sécurisé', 'Parcel handed over against a secure Chrono Pass'],
+  ['Colis récupéré en consigne', 'Parcel collected from the locker'],
+  ['Livraison reportée', 'Delivery postponed'],
+  ["Délai d'instance dépassé", 'Not collected in time'],
+].map(([french, english]) => [normalizeStatusWording(french!), english!] as const));
+/** What follows a scan's sentence, " (<comment>)", for a reader of English. */
+const commentWorded = (rest: string): string => rest.replace(/^( \()(.+)(\))$/s, (whole, open: string, comment: string, close: string) => {
+  const english = COMMENTS.get(normalizeStatusWording(comment.replace(/[‘’]/g, "'")));
+  return english ? open + english + close : whole;
+});
+
 const key = (code: string | null | undefined, wording: string) => `${(code ?? '').trim().toUpperCase()} ${normalizeStatusWording(wording.replace(/[‘’]/g, "'"))}`;
 const BY_FRENCH = new Map(CHRONOPOST_SENTENCES.map((sentence) => [key(sentence.code, sentence.fr), sentence]));
 const FRENCH = new Map<string, string>();
@@ -61,11 +86,11 @@ export function chronopostLabels(wording: string): string[] {
   return [...new Set([wording, ...cuts.map((at) => wording.slice(0, at))])];
 }
 
-/** Chronopost's sentence for a reader of `language` in place of the French one of a scan with `code`, or the French one when the table has none; a comment after it stays as written. */
+/** Chronopost's sentence for a reader of `language` in place of the French one of a scan with `code`, or the French one when the table has none; a comment after it is worded for the reader where its English is known. */
 export function chronopostSentence(code: string | null | undefined, french: string, language: ChronopostLanguage): string {
   for (const label of code ? chronopostLabels(french) : []) {
     const sentence = BY_FRENCH.get(key(code, label))?.[language];
-    if (sentence) return sentence + french.slice(label.length);
+    if (sentence) return sentence + commentWorded(french.slice(label.length));
   }
   return french;
 }
