@@ -99,6 +99,11 @@ describe('PostNord direct tracking', () => {
     // A later scan of the parcel moving moves the summary with it.
     dropped.items[0].events.push({ ...payload().items[0].events[1], eventTime: '2026-01-03T10:00:00.000Z', status: 'OTHER' });
     expect(parsePostnord(dropped, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'The shipment item is under transportation.' });
+    // A locker that would not take the item is the missed round, with its own sentence.
+    dropped.items[0].events.push({ ...payload().items[0].events[1], eventTime: '2026-01-04T10:00:00.000Z', status: 'EN_ROUTE',
+      eventDescription: 'Shipment item could not be delivered via parcel locker.' });
+    expect(parsePostnord(dropped, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
+      last_status_text: 'Shipment item could not be delivered via parcel locker.' });
     // A scan outside EN_ROUTE's milestones leaves the summary to the code.
     const ready = payload(); ready.items[0].events.splice(4, 2);
     ready.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation' };

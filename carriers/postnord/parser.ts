@@ -26,8 +26,8 @@ export function normalizePostnordNumber(raw: string): string {
   return number;
 }
 
-/** The milestones EN_ROUTE covers, from the sender's drop-off to the delivery in progress. */
-const EN_ROUTE_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
+/** The milestones EN_ROUTE covers, from the sender's drop-off to the delivery in progress, one that failed included. */
+const EN_ROUTE_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt']);
 
 /**
  * The scan that made the parcel available at its service point, while it waits
