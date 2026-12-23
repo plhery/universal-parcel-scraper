@@ -828,6 +828,13 @@ match unique both ways. The copy keeps its place, or takes the other's when it g
 Answers of different providers are not merged. The app exports the rule, so stored rows of one
 provider can be read with it again.
 
+Some trackers write one scan as two sentences, seconds apart: Mondial Relay's site takes a parcel in
+and is "processing" it, YWE names a facility by its code and then by what it is to the parcel. The
+sentence that says less is left out of every adapter's and provider's answer, since forwarders and
+universal providers copy both. [twoWordings.ts](core/result/twoWordings.ts) lists the pairs; both
+sentences need the same stage and place, at most a minute apart. A pair that tells two steps is not
+listed, even when both always come together.
+
 Each carrier's `statuses.json` records the codes and wordings seen from that carrier and the
 stage each one means. [CORPUS.md](CORPUS.md) describes those records.
 

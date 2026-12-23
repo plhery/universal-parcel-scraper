@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import type { CarrierEvent } from './index.js';
+import { withoutSecondWordings } from './twoWordings.js';
+
+const scan = (time: string, description: string, location = 'SAMPLETOWN', extra: Partial<CarrierEvent> = {}): CarrierEvent =>
+  ({ time: `2026-03-04T${time}Z`, description, location, stage: 'in_transit', ...extra });
+const left = (...events: CarrierEvent[]) => withoutSecondWordings({ status: 'in_transit', events }).events;
+const lines = (...events: CarrierEvent[]) => left(...events)?.map((event) => event.description);
+
+describe('one scan told in two sentences', () => {
+  it.each([
+    ['Mondial Relay', 'Colis en cours de traitement sur le site SAMPLETOWN', 'Prise en charge de votre colis sur notre site logistique de SAMPLETOWN.'],
+    ['Mondial Relay, Spain', 'Paquete en proceso de tratamiento en el centro SAMPLETOWN', 'admisión en Agencia'],
+    ['Mondial Relay, Portugal', 'Encomenda em tratamento nas instalações SAMPLETOWN', 'Aceite na Agência SAMPLETOWN'],
+    ['YWE', 'Parcel received by ORD01.', 'Parcel received by Destination Facility.'],
+    ['GLS, a ParcelShop pickup', 'The parcel has been picked up.', 'The parcel has been picked up from the ParcelShop.'],
+    ['GLS, sorted by hand', 'The parcel has reached the parcel center.', 'The parcel has reached the parcel center and was sorted manually.'],
+    ['GLS, sorted by hand, in German', 'Das Paket ist im Paketzentrum eingetroffen.', 'Das Paket ist im Paketzentrum eingetroffen; das Paket wurde manuell sortiert.'],
+    ['GLS, at a ParcelShop', 'The parcel has reached the Parcelshop.', 'The parcel has been delivered at the Parcelshop (see Parcelshop information).'],
+    ['360Lion, the sorting centre', 'Recibido(Ya recibió el paquete.)', 'Arribado DC(El paquete ha llegado a la estación.)'],
+    ['360Lion, the last-mile station', 'Arribado DS(El paquete ha llegado a la estación.)', 'Primer escaneo en estación (DS)(El paquete ha llegado a la estación de última milla por la primera vez.)'],
+    ['Chronopost, late', "Colis en cours d'acheminement", "Colis retardé durant l'acheminement (Livraison reportée)"],
+    ['Chronopost, at the pickup point', 'Colis réceptionné par le point de retrait.', 'Colis mis à disposition au point de retrait'],
+    ['Colis Privé', 'Votre colis est arrivé sur notre agence régionale de distribution.', 'Votre colis est arrivé sur notre agence régionale de distribution, il va être remis à votre livreur'],
+    ['DPD Germany', 'Your parcel has been delivered to the retrieval point', 'Your parcel has been delivered to the retrieval point, it will soon be available for collection'],
+    ['Poste Italiane', 'In transit along Poste Italiane’s logistic network', 'First parcel scan along Poste Italiane’s logistic network'],
+    ['Česká pošta', 'The consignment is transported.', 'The consignment is being transported to the delivering post office.'],
+    ['DHL eCommerce UK', 'Your shipment is at the delivery location', 'Your shipment is at the delivery depot'],
+    ['Shouwu', 'SHIPMENT INFORMATION SUBMITTED', 'Shipment information received'],
+    ['JS Express', 'Processed', 'Shipment Data Uploaded'],
+    ['a leg before its step', 'In transit to destination country. Flight', 'Flight'],
+  ])('keeps the sentence that says more: %s', (_name, less, more) => {
+    expect(lines(scan('08:20:11', less), scan('08:20:08', more))).toEqual([more]);
+    expect(lines(scan('08:20:11', more), scan('08:20:08', less))).toEqual([more]);
+    // Alone, or more than a minute away, each stays.
+    expect(lines(scan('08:20:11', less))).toEqual([less]);
+    expect(lines(scan('08:21:12', less), scan('08:20:11', more))).toEqual([less, more]);
+  });
+
+  const site = 'Colis en cours de traitement sur le site SAMPLETOWN';
+  const taken = 'Prise en charge de votre colis sur notre site logistique de SAMPLETOWN.';
+
+  it('keeps both at two places, in two stages, or dated by their day', () => {
+    expect(lines(scan('08:20:11', site), scan('08:20:08', taken, 'OTHERTOWN'))).toEqual([site, taken]);
+    expect(lines(scan('08:20:11', site), scan('08:20:08', taken, 'SAMPLETOWN', { stage: 'accepted' }))).toEqual([site, taken]);
+    const day = { time: undefined, local_time: '2026-03-04' };
+    expect(lines(scan('08:20:11', site, 'SAMPLETOWN', day), scan('08:20:08', taken, 'SAMPLETOWN', day))).toEqual([site, taken]);
+  });
+
+  it('gives the sentence that stays the place only the other names, and leaves the other fields alone', () => {
+    const kept = scan('08:20:08', taken, '', { provider_code: 'X1' });
+    expect(left(scan('08:20:11', site), kept)).toEqual([{ ...kept, location: 'SAMPLETOWN' }]);
+    expect(left(scan('08:20:11', site, ''), { ...kept, location: 'SAMPLETOWN' })).toEqual([{ ...kept, location: 'SAMPLETOWN' }]);
+  });
+
+  it('keeps steps that only come together', () => {
+    const steps = ['Parcel received at SAMPLETOWN Sorting Centre.', 'Parcel processed at SAMPLETOWN Sorting Centre.',
+      "Colis en cours d'acheminement", "Tri effectué dans l'agence de départ", 'The parcel was handed over to GLS.', 'The parcel has reached the parcel center.'];
+    const events = steps.map((step) => scan('08:20:00', step));
+    const result = { status: 'in_transit' as const, events };
+    expect(withoutSecondWordings(result)).toBe(result);
+  });
+
+  it('reads wall clocks when the answer has no instant', () => {
+    const wall = (time: string, description: string): CarrierEvent => ({ local_time: `2026-03-04T${time}`, description, stage: 'in_transit' });
+    expect(lines(wall('08:20:11', site), wall('08:20:08', taken))).toEqual([taken]);
+  });
+});

@@ -313,7 +313,8 @@ describe('360Lion guest adapter', () => {
     const tracker = createTracker({ fetcher, env: {}, providers: [] });
     const result = await tracker.track({ carrier: '360lion', number: NUMBER });
     expect(result.source).toBe('360lion');
-    expect(result.result.events).toHaveLength(5);
+    // The answer has five rows, two of them the arrival at the sorting centre, "received" a second before it.
+    expect(result.result.events).toHaveLength(4);
     expect(result.result.last_status_text).toBe('Transit in Destination Country');
     for (const number of ['', 'AR00001', 'WSH AR0000000001YQ', 'WSHAR0000000001YQ,AR0000000001', 'WSH-AR0000000001YQ', 'A'.repeat(41)]) expect(() => normalizeLionNumber(number)).toThrow();
     for (const number of [NUMBER, 'AR0000000001', 'wshar0000000001yq']) expect(normalizeLionNumber(` ${number} `)).toBe(number.toUpperCase());
