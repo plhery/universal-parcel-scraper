@@ -377,6 +377,7 @@
       "returnState",
       "sameInstantIdentityPolicy",
       "scanTemplate",
+      "scanWords",
       "scopedWordingStage",
       "sentBack",
       "statusMapAnswer",

@@ -1,12 +1,13 @@
 /**
  * Helpers shaped for the parcel app this package was extracted from: its parcel view, carrier-name hints for
  * provider results, the clock helpers its sync uses, carrier scan-identity policies, a scan's words without a
- * courier's phone, for the people a parcel is shared with, what a carrier's status map and the wording rules
- * scoped to one carrier say about a scan the app reviews, whether a scan sends the parcel back with a carrier that
- * never says when its sender has it, the template that tells a common scan in every reader's language, whether a
- * forwarder writes a step by its timetable, Swiss Post's status codes that a status-only answer carries as its text, the
- * country a scan's location names, and the tracking link that keeps a typed delivery address. They change with that app and carry no stability promise; the
- * tracking contract is the other entry points.
+ * courier's phone, for the people a parcel is shared with, a stored scan's words as a result would show them now,
+ * what a carrier's status map and the wording rules scoped to one carrier say about a scan the app reviews, whether a
+ * scan sends the parcel back with a carrier that never says when its sender has it, the template that tells a common
+ * scan in every reader's language, whether a forwarder writes a step by its timetable, Swiss Post's status codes that a
+ * status-only answer carries as its text, the country a scan's location names, and the tracking link that keeps a typed
+ * delivery address. They change with that app and carry no stability promise; the tracking contract is the other entry
+ * points.
  */
 export * from './core/catalog/parcel.js';
 export * from './core/catalog/hints.js';
@@ -24,6 +25,7 @@ export { scanTemplate, type ScanTemplate, type TemplatedScan } from './core/stat
 export { scopedWordingStage, type WordingScope } from './core/status/scoped.js';
 export { withoutMinuteCopies, withoutPlacelessCopies } from './core/result/repeats.js';
 export { withoutChineseMobiles } from './core/result/phone.js';
+export { scanWords } from './core/result/plainWords.js';
 export { SWISS_POST_GLOBAL_STATUSES } from './carriers/swiss-post/status.js';
 export {
   countryFlag, countryName, trackingLocationCountries, trackingLocationCountry, trackingPlace,

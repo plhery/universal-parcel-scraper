@@ -446,7 +446,8 @@ scan's wording and place as the carrier gives them too. `hasPrivateDeliveryDetai
 whether they name a code, a door number or a signature, for a host that shows the history to
 people other than the parcel's owner: it shows such a scan only to the owner.
 `holdsCollectionCode` finds the codes alone. `withoutChineseMobiles` takes a courier's phone out
-of the words those people read.
+of the words those people read. `scanWords` gives a stored scan's words, beside its stage and its
+place, as a result would show them now: it changes nothing in words it has read once.
 An adapter drops none of these because they are personal: the person who reads them is the one
 waiting for the parcel, and who took it, where it was left, the courier's name and phone, a
 delivery note or the delivery's postcode answer "where is it?" when a parcel says Delivered and

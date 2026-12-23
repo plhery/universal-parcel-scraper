@@ -8,7 +8,7 @@ const SPELT: Readonly<Record<string, string>> = {
   depature: 'departure', destinated: 'destination', destnation: 'destination', ditrict: 'district', drvier: 'driver', excption: 'exception',
   infomation: 'information', infommation: 'information', internationaliy: 'international', internationality: 'international',
   linehual: 'linehaul', logitics: 'logistics', recceived: 'received', receipient: 'recipient', recieved: 'received', recipent: 'recipient',
-  registed: 'registered', relased: 'released', shipiment: 'shipment', submited: 'submitted', succesfully: 'successfully', trnsit: 'transit',
+  registed: 'registered', relased: 'released', shipiment: 'shipment', submited: 'submitted', succeded: 'succeeded', succesfully: 'successfully', trnsit: 'transit',
   'airpost security': 'airport security', 'has expected to': 'is expected to', 'temporary stopped': 'temporarily stopped', 'will departure to': 'will depart to',
 };
 const MISSPELT = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${Object.keys(SPELT).join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
@@ -80,7 +80,7 @@ const PLAIN = new Map(Object.entries(SENTENCES).map(([sentence, plain]) => [sent
 const LANDS_ON = /\bis expected to (\d{1,2}\.\d{1,2}) land\b/i;
 
 // Two sentences without a space between: "Delivery details updated.Recipient information updated". Not within a name in 【】, nor in a shop's address.
-const JOINED_SENTENCES = /(?<=\p{Ll}{3})\.(?!Com\b)(?=\p{Lu}[\p{Ll}'’]+ \p{L})(?![^【】]*】)/gu;
+const JOINED_SENTENCES = /(?<=\p{Ll}{3})\.(?!(?:Com|Cedis)\b)(?=\p{Lu}[\p{Ll}'’]+ \p{L})(?![^【】]*】)/gu;
 
 // InPost's titles, whose full stop comes ahead of the comma that joins their sentence: "On the road., Your parcel is…".
 const STOPPED_TITLE = /^(\p{Lu}[^.,]{2,44})\.,\s*(?=\p{Lu}\p{Ll}|It’s)/u;

@@ -73,6 +73,10 @@ const LIST_NUMBER = /(?<=^|[【\s])\d{1,2}\) (?=\p{Lu}[\p{L} .'-]{0,40} Center(?
 // hub's and a Uruguayan depot's receipts without who gave it.
 const CUT_ENDING = /(?<=^(?:Due to be delivered today|Delivered|Accepted)) (?:by|at|on)$|(?<=^(?:Arrival|Redirected|In Transit - Shipment is forwarded)) to$/;
 const NO_GIVER = /(?<=^Parcel received )by (?=in [A-Z]{3}\d{2}\b)|(?<=^Tu paquete fue recibido )por (?=en: \S)/;
+// A reason that is missing: DHL's cancelled reroute in its two languages, and UniUni's failed delivery.
+const NO_REASON = /\s+(?:due to|because of)\s*(?=\.\s|\.?$)|(?<=\bwurde )aufgrund (?=storniert\b)/gi;
+// SF Express's flight between airports it leaves out, with the code of its site at the one between them.
+const NAMELESS_FLIGHT = /【a flight from to , with a stopover at ([A-Z]{3})(?:\d{2})?R? 】\s*(?=and\b)/;
 // 17FEIA's and DTDC's rows with their own clock written again after the words, and DTDC's way between a hub and itself.
 const OWN_CLOCK = /(?:(?<=^(?:Export cleared & released|Arrived at customs clearance)\.|^Shipment is out for Delivery)|(?<=^Pick up done) on) \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const ONE_HUB = /^(On its way) between (\S.*) and \2$/;
@@ -169,8 +173,8 @@ export function plainWords(text: string): string {
     .replace(COPY, '').replace(EMPTY_CLAUSE, '').replace(EMPTY_PICKUP, '$1 $2').replace(EMPTY_NAME, '')
     .replace(EMPTY_RECIPIENT, (_, next?: string) => (next ? ` ${next}` : '')).replace(CORRECTED, '$1')
     .replace(GOFO_SUPPORT_LINE, '').replace(GERMAN_HOTLINE, '').replace(GERMAN_METHOD, '$1 $2.')
-    .replace(FAREWELL, '.').replace(LIST_NUMBER, '').replace(CUT_ENDING, '').replace(NO_GIVER, '').replace(OWN_CLOCK, '')
-    .replace(ONE_HUB, '$1 within $2').replace(SAID_TWICE, '$1$2').replace(PAGE_MARK, '')
+    .replace(FAREWELL, '.').replace(LIST_NUMBER, '').replace(CUT_ENDING, '').replace(NO_GIVER, '').replace(NO_REASON, '').replace(OWN_CLOCK, '')
+    .replace(NAMELESS_FLIGHT, 'a flight with a stopover at $1 ').replace(ONE_HUB, '$1 within $2').replace(SAID_TWICE, '$1$2').replace(PAGE_MARK, '')
     .replace(GLUED_TITLE, '$1. ').replace(GLUED_SENTENCE, '. ').replace(DELIVERED_ECHO, '')
     .replace(ENGLISH_ECHO, (_, label: string, country?: string, town?: string) => label + (town ?? (country ? `【${country}】` : '')));
   words = JD_CUT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), words)
@@ -197,7 +201,7 @@ function withoutBrackets(words: string): string {
   if (!words.includes('【') || /[【】]/u.test(words.replace(NAME_WITHIN, ''))) return words;
   const around = words.replace(BRACKETED_NAME, ' ');
   if (/\p{Script=Han}/u.test(around) || !/\p{Script=Latin}{2}/u.test(around)) return words;
-  return words.replace(BRACKETED_NAME, ' $1 ').replace(/\s*[,，]\s*(?=\p{L})/gu, ', ').replace(/\s+(?=[.,;:!?)]|$)/gu, '').trim();
+  return words.replace(BRACKETED_NAME, ' $1 ').replace(/\s*[,，]\s*(?=\p{L})/gu, ', ').replace(/\s+(?=[.,;:!?)。，；：！？）]|$)/gu, '').trim();
 }
 
 // What a step says in Chinese, which a person's or a site's name beside English words does not: "Signed by the recipient (张三)".
@@ -207,6 +211,8 @@ const CHINESE_AFTER = /^(\p{Script=Latin}[^\p{Script=Han}【】[\]]*?(?:[.!?]|\p
 const NAMES_NUMBER = /\b(?:tracking|reference) number\b/i;
 // The scan's place again in square brackets at the end of its words, as HYWL and Jetspeed write it: "Departure from [Shenzhen]".
 const PLACE_AGAIN = /^(.*[^\s:：])\s*\[\s*([^[\]]+?)\s*\]$/su;
+// The place after four dashes, as Ship24 joins it to YunExpress's scans: "NOA received----EXAMPLE CITY, GB".
+const DASHED_PLACE = /(?<=[^\s-])----(?=[^\s-])[^:：]+$/;
 const LEADS_TO_PLACE = /(?<!\p{L})(?:at|by|from|in|near|to|a|al|de|da|do|em|en|na|no|para|à|vers)$/iu;
 
 /** The half of a row in Latin letters that a line words in Chinese too, when it says the scan's stage by itself. */
@@ -220,10 +226,11 @@ function englishAlone(words: string, stage: string | null | undefined): string |
 
 /**
  * A scan's words as results show them beside its stage and its place: plain, in English alone when a line words the row in
- * Chinese and in English, and without the place a second time in brackets.
+ * Chinese and in English, and without the place a second time in brackets or after dashes. Words read once stay as they are,
+ * so a consumer can read its stored rows by a newer version's rules each time it shows them.
  */
 export function scanWords(description: string, stage?: string | null, place?: string | null): string {
-  const plain = plainWords(description);
+  const plain = plainWords(place ? description.replace(DASHED_PLACE, '') : description);
   const words = englishAlone(plain, stage) ?? plain;
   const [, rest, name] = PLACE_AGAIN.exec(words) ?? [];
   if (!rest || !place || name!.toLowerCase() !== place.trim().toLowerCase()) return words;

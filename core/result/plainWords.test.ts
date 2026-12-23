@@ -186,6 +186,14 @@ describe('plainWords', () => {
     ['Ispora~ana', 'Isporačana'],
     // The address a recipient corrected is theirs.
     ['Client Correct the Information：{City: Example Town}>>{City: Sample Town}', 'Client Correct the Information'],
+    ['The package rerouting was canceled due to . The shipment will be delivered to the home address.', 'The package rerouting was canceled. The shipment will be delivered to the home address.'],
+    ['Die Paketumleitung wurde aufgrund storniert. Die Sendung wird an die Hausadresse zugestellt.', 'Die Paketumleitung wurde storniert. Die Sendung wird an die Hausadresse zugestellt.'],
+    ['The parcel will be returned to the Example warehouse. Delivery failed due to', 'The parcel will be returned to the Example warehouse. Delivery failed'],
+    ['The package is on 【a flight from to , with a stopover at ANC01R 】and has already taken off.', 'The package is on a flight with a stopover at ANC and has already taken off.'],
+    ['The package is on 【a flight from to , with a stopover at BAKR 】and has already taken off.', 'The package is on a flight with a stopover at BAK and has already taken off.'],
+    ['Loaded at 【示例】，departed for 【示例转运中心】。', 'Loaded at 示例, departed for 示例转运中心。'],
+    ['Tu envío ha salido de【ABC-Ejemplo.Cedis】con destino a【ABC-Muestra.pdv】', 'Tu envío ha salido de ABC-Ejemplo.Cedis con destino a ABC-Muestra.pdv'],
+    ['Customs clearance succeded', 'Customs clearance succeeded'],
   ])('reads %j', (text, expected) => {
     expect(plainWords(text)).toBe(expected);
     expect(plainWords(expected)).toBe(expected);
@@ -203,7 +211,7 @@ describe('plainWords', () => {
     FAREWELL, 'Sold by Example.Com Services', 'Delivered by Example Office', 'Due to be delivered today by Example DO', 'Example(N0.6) Distribution Center', 'Options: 1) a neighbour, 2) the shop',
     '您的快件已离开【示例站】，正在发往下一站的路上', '您的快件已送达至【示例站】', '正在长途运输中，当前位于【示例市】，距离下一站【示例转运场】123KM。',
     '您的快件已到达【示例站】，电话：13800000000', '如有疑问请随时拨打', '包裹已在发往下一站的路上',
-    'Parcel received by local facility.', 'Undelivered by', 'Delivered to', 'Processing...', 'Processing ...', 'Processing…', 'Example Shop Inc.', 'Submitted to Example..', 'v. 2.',
+    'Not picked up due to other reason', 'Held due to customs. Wait for the notice', 'Parcel received by local facility.', 'Undelivered by', 'Delivered to', 'Processing...', 'Processing ...', 'Processing…', 'Example Shop Inc.', 'Submitted to Example..', 'v. 2.',
     '计划当地12/10送仓~', '[{facilityCode=XX-0}] Arrived at local delivery center',
   ])('leaves %j as it is', (text) => {
     expect(plainWords(text)).toBe(text);
@@ -257,6 +265,13 @@ describe('the words of a scan beside its stage and its place', () => {
     expect(scanWords('Departed Pickup Point [Example Town]', 'in_transit', 'Sample City')).toBe('Departed Pickup Point [Example Town]');
     expect(scanWords('Delivered (Example Town)', 'delivered', 'Example Town')).toBe('Delivered (Example Town)');
     expect(scanWords('Shipment details: [Example Town]', 'in_transit', 'Example Town')).toBe('Shipment details: [Example Town]');
+  });
+
+  it('do not give the place again after dashes', () => {
+    expect(scanWords('NOA received----EXAMPLE CITY, EXAMPLE CITY, GB', 'in_transit', 'EXAMPLE CITY, GB')).toBe('NOA received');
+    expect(scanWords('The parcel has been delivered.----Example Town', 'delivered', 'Example Town')).toBe('The parcel has been delivered.');
+    expect(scanWords('NOA received----EXAMPLE CITY, GB', 'in_transit')).toBe('NOA received----EXAMPLE CITY, GB');
+    expect(scanWords('Held ---- see the note: Example', 'in_transit', 'Example Town')).toBe('Held ---- see the note: Example');
   });
 
   it('are what an answer gives, and a stored row in the older words is the same scan', () => {
