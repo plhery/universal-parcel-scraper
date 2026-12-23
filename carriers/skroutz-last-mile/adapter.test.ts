@@ -66,6 +66,10 @@ describe('Skroutz Last Mile HTTP adapter', () => {
     expect(result.signed_by).toBe('Sample Recipient');
     expect(parseSkroutz(changed('delivered', (body) => { for (const row of body.trackingDetails) row.notes = null; }), DELIVERED))
       .not.toHaveProperty('signed_by');
+    // The courier's own sentence, "I gave it to the customer", names nobody.
+    expect(parseSkroutz(changed('delivered', (body) => {
+      for (const row of body.trackingDetails) if (row.trackingState === 'DELIVERED') row.notes = 'Details: delivered_at_customer Το έδωσα στον πελάτη|$$Location: 10.1,20.6';
+    }), DELIVERED)).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/delivered_at_customer|10\.1234|20\.6543|Crew pickup|synthetic\.realtime|000000-0000001|SAMPLE_HIDDEN/);
   });
 
@@ -119,6 +123,9 @@ describe('Skroutz Last Mile HTTP adapter', () => {
       expected_delivery: null });
     expect(result.events![0]).toMatchObject({ provider_code: 'DELIVERED', stage: 'ready_for_pickup', stage_source: 'carrier_map' });
     expect(result).not.toHaveProperty('delivered_at');
+    // The English wording, and a new one under the locker's own state.
+    expect(skroutzStage('', 'Delivered to Skroutz Point')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
+    expect(skroutzStage('AT_LOCKER', 'Sample locker wording')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
   });
 
   it('stages a wording it does not know by its state, else by the shared rules, and leaves the rest without a stage', () => {

@@ -47,8 +47,9 @@ function instant(value: unknown, form = INSTANT): { iso: string; timestamp: numb
 
 interface Scan { key: string; timestamp: number; event: CarrierEvent; taker?: string }
 
-// "Details: delivered_at_customer Jane Example|$$Location: …"
-const TAKER = /^\s*Details:\s*delivered_at_[a-z_]+\s+([^|]+)/i;
+// "Details: delivered_at_customer Jane Example|$$Location: …". The courier's own sentence there, "Το έδωσα στον πελάτη"
+// ("I gave it to the customer"), names nobody.
+const TAKER = /^\s*Details:\s*delivered_at_[a-z_]+\s+(?!(?:το\s+)?(?:έδωσα|παρέδωσα|άφησα)(?!\p{L}))([^|]+)/iu;
 
 /**
  * One row of `trackingDetails`. The page shows the Greek or English wording

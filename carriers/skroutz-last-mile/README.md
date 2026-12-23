@@ -37,8 +37,8 @@ and Cyprus. Tracked through the lookup its tracking page makes.
   delivery. The page shows none once the parcel is delivered, in a locker, lost, cancelled or
   handed to another courier, and neither does the adapter.
 - Each scan's `notes`, which the page never shows, hold the hub again or the crew's remarks and,
-  on a delivery, who took the parcel, read into `signed_by`, and the coordinates where the
-  courier stood. Nothing else of them is read, and the Skroutz order code, the failed-delivery
+  on a delivery, who took the parcel, read into `signed_by` unless it is the courier's own sentence
+  ("I gave it to the customer", in Greek), and the coordinates where the courier stood. Nothing else of them is read, and the Skroutz order code, the failed-delivery
   text and the map token in the reply are not kept either.
 
 ## Limitations

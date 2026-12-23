@@ -15,7 +15,7 @@ const WORDING: readonly (readonly [RegExp, Stage])[] = [
   [/^(?:the shipment is en route for delivery|η αποστολή βρίσκεται σε δρομολόγιο παράδοσης)$/, 'out_for_delivery'],
   [/^(?:the shipment is approaching the delivery location|η αποστολή πλησιάζει στο χώρο παράδοσης)$/, 'out_for_delivery'],
   // Placed in a Skroutz Point locker for the recipient, who collects it later.
-  [/^παράδοση σε skroutz point$/, 'ready_for_pickup'],
+  [/^(?:delivered to|παράδοση σε) skroutz point$/, 'ready_for_pickup'],
   [/^(?:delivered|παραδόθηκε)$/, 'delivered'],
 ];
 
@@ -28,6 +28,7 @@ const STATES: ReadonlyMap<string, Stage> = new Map([
   ['SCANNED', 'in_transit'], // Scanned at a hub.
   ['AWAITING_PICKUP', 'in_transit'], // A delivery day was planned; the courier has not taken the parcel yet.
   ['ASSIGNED_TO_COURIER_FOR_DELIVERY', 'out_for_delivery'], // The next stop of the courier's round.
+  ['AT_LOCKER', 'ready_for_pickup'], // In a Skroutz Point locker.
   ['DELIVERED', 'delivered'],
 ]);
 
