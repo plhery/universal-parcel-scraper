@@ -510,6 +510,7 @@ describe('An Post notices', () => {
     const round = [scan(4, 'Your item is out for delivery', '2026-03-02T08:29:19'), scan(35, 'We have received information about your incoming item from the sender', '2026-03-01T10:00:00')];
     const told = [scan(79, notice, '2026-03-02T08:29:19'), ...round];
     expect(current(told)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Your item is out for delivery' });
+    expect(current([scan(63, notice, '2026-03-02T08:29:19'), ...round])).toMatchObject({ current_stage: 'out_for_delivery' });
     const after = current([scan(79, notice, '2026-03-02T17:13:53'), scan(14, 'Your item has been delivered', '2026-03-02T09:34:42'), ...told]);
     expect(after).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Your item has been delivered' });
     expect(after.events!.map((event) => event.stage)).toEqual([undefined, 'delivered', undefined, 'out_for_delivery', 'registered']);

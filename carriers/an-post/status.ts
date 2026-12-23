@@ -38,17 +38,18 @@ const CODES: ReadonlyMap<number, CodeStage> = new Map<number, CodeStage>([
   ...each([6, 32, 36, 37, 41], { stage: 'accepted' }),
   // The app's "in transit" and "sorting" also hold codes 4 and 70, and its
   // "return to sender" holds returns still under way.
-  ...each([1, 5, 8, 19, 40, 43, 44, 45, 46, 47, 50, 51, 52, 57, 63, 68, 69, 73, 78, 85],
+  ...each([1, 5, 8, 19, 40, 43, 44, 45, 46, 47, 50, 51, 52, 57, 68, 69, 73, 78, 85],
     { stage: 'in_transit', narrower: ['out_for_delivery', 'ready_for_pickup'] }),
   ...each([53, 55, 56, 71, 75, 76, 77], { stage: 'returned', narrower: ['exception'] }),
 ]);
 
 /**
  * Scans that say nothing of where the item is, so the one before keeps its stage. Live, code 79 comes in the same second
- * as the out-for-delivery scan and again after the delivery.
+ * as the out-for-delivery scan and again after the delivery. Code 63 has the same words, minutes after an arrival abroad.
  */
 const NOTICES: ReadonlyMap<number, string> = new Map([
   [79, "The recipient's delivery request passed to the postal operative, whatever the item's stage; it can follow the delivery."],
+  [63, "The recipient's delivery request passed to the postal operative, as code 79: it keeps the stage of the scan before it."],
 ]);
 const NOTICE_WORDINGS: ReadonlySet<string> = new Set([
   normalizeStatusWording('Your delivery request has been shared with your postal operative'),
