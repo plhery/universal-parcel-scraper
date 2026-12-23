@@ -33,10 +33,28 @@ const FIXTURE: PageFixture = JSON.parse(
   readFileSync(path.join(here, 'fixtures', 'failed-attempt.json'), 'utf8'),
 );
 
+// The relay's block, as the page prints it: its name and number, its address and its opening hours.
+const RELAY = `<div class="infosRelais">
+  <div class="relaisName"><span>
+RELAIS EXEMPLE</span><br />
+N° de Relais :
+HS00000</div>
+  <div class="address">
+1 RUE DU MODELE
+<br />
+75012
+VILLE EXEMPLE
+</div>
+  <div class="locationhint"></div>
+  <div class="openinghours"><table><tr><td>Lundi</td><td>09:00-19:00</td></tr></table></div>
+</div>`;
+
 function trackingPage(options: {
   shipment?: string;
   status?: string;
   rows?: Array<[string, string]>;
+  sender?: string;
+  relay?: boolean;
 } = {}): string {
   const shipment = options.shipment ?? FIXTURE.shipment;
   const status = options.status ?? FIXTURE.status;
@@ -44,6 +62,12 @@ function trackingPage(options: {
   return `<!doctype html>
     <html><body>
       <div class="BandeauInfoColis">
+        ${options.sender === undefined ? '' : `<h1 class="box-title">
+Suivi de votre colis
+expédié par
+<span>
+${options.sender}</span>
+</h1>`}
         <div class="divColis"><div class="tdText">${shipment}</div></div>
         <div class="divStatut"><div class="tdText">${status}</div></div>
         <div class="divDesti"><div class="tdText">
@@ -57,6 +81,7 @@ function trackingPage(options: {
             <td class="tdText" headers="th-statut">${description}</td>
           </tr>`).join('')}
       </table>
+      ${options.relay ? RELAY : ''}
       <div class="recipient-contact">${FIXTURE.recipientContact}</div>
     </body></html>`;
 }
@@ -255,12 +280,47 @@ describe('Colis Privé HTML normalization', () => {
     expect(estimate(appointment[1], [['29/08/2026', 'Votre rendez-vous est confirmé. le 31/02/2026']])).toBeNull();
   });
 
+  it('gives the relay as the pickup point while the parcel waits there or is announced there, and not after', () => {
+    const POINT = 'RELAIS EXEMPLE\n1 RUE DU MODELE\n75012 VILLE EXEMPLE';
+    const announced: [string, string] = ['29/08/2026', 'Votre colis va être prochainement déposé en Point Relais. le 30/08/2026'];
+    const round: [string, string] = ['30/08/2026', 'Votre colis est en cours de distribution par le livreur'];
+    const waiting: [string, string] = ['30/08/2026', 'Votre colis vous attend au relais'];
+    const point = (...rows: Array<[string, string]>) => parseColisPriveTrackingHtml(
+      trackingPage({ status: rows[0]![1], rows, relay: true }), PUBLIC_SYNTHETIC_CREDENTIAL).pickup_point;
+    expect(point(announced, ...FIXTURE.rows)).toBe(POINT);
+    expect(point(round, announced, ...FIXTURE.rows)).toBe(POINT);
+    expect(point(waiting, round, announced, ...FIXTURE.rows)).toBe(POINT);
+    for (const newer of ['Votre colis vous a été remis au relais', "Votre colis a été renvoyé à l'expéditeur suite à l expiration de la période d'instance.",
+      "Le délai d'instance de 10 jours est échu. Nous allons renvoyer le colis à l'expéditeur."]) {
+      expect(point(['31/08/2026', newer], waiting, round, announced), newer).toBeUndefined();
+    }
+    // Another relay, or an appointment at the door, takes the place of the one announced before.
+    for (const newer of ["Votre colis va être livré dans un autre relais. Vous serez informé de l'adresse et horaires par mail.",
+      'Votre rendez-vous est confirmé. le 01/09/2026']) {
+      expect(point(['30/08/2026', newer], announced, ...FIXTURE.rows), newer).toBeUndefined();
+      expect(point(['31/08/2026', round[1]], ['30/08/2026', newer], announced), newer).toBeUndefined();
+    }
+    expect(point(...FIXTURE.rows)).toBeUndefined();
+    expect(parseColisPriveTrackingHtml(trackingPage({ status: waiting[1], rows: [waiting] }), PUBLIC_SYNTHETIC_CREDENTIAL))
+      .not.toHaveProperty('pickup_point');
+  });
+
+  it("names the sender the page's heading names, but not a dot or B2C", () => {
+    const sender = (name?: string) => parseColisPriveTrackingHtml(trackingPage({ sender: name }), PUBLIC_SYNTHETIC_CREDENTIAL).sender_name;
+    expect(sender('AMAZON')).toBe('AMAZON');
+    expect(sender('POST NL')).toBe('POST NL');
+    for (const nobody of ['.', 'B2C', '', undefined]) expect(sender(nobody)).toBeUndefined();
+  });
+
   it('returns every capability declared in carrier.json', () => {
-    const result = parseColisPriveTrackingHtml(trackingPage({ status: 'Votre rendez-vous est confirmé. le 31/08/2026',
-      rows: [['29/08/2026', 'Votre rendez-vous est confirmé. le 31/08/2026'], ...FIXTURE.rows] }), PUBLIC_SYNTHETIC_CREDENTIAL);
+    const planned = 'Votre colis va être prochainement déposé en Point Relais. le 31/08/2026';
+    const result = parseColisPriveTrackingHtml(trackingPage({ status: planned, rows: [['29/08/2026', planned], ...FIXTURE.rows],
+      sender: 'AMAZON', relay: true }), PUBLIC_SYNTHETIC_CREDENTIAL);
     const checks: Record<string, () => boolean> = {
       history: () => (result.events?.length ?? 0) > 0,
       eta: () => Boolean(result.expected_delivery),
+      pickup_point: () => Boolean(result.pickup_point),
+      sender_name: () => Boolean(result.sender_name),
       receiver_name: () => Boolean(result.receiver_name),
       receiver_address: () => Boolean(result.receiver_address),
     };

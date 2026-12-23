@@ -19,7 +19,8 @@ recipient's postcode.
    - Other non-2xx statuses throw `UpstreamHttpError`.
 2. `parse()` reads `.divDesti`, the recipient's name and address, then removes it,
    requires the `.BandeauInfoColis` banner, checks the displayed 12-character number
-   matches the credential, then reads the status banner and timeline rows.
+   matches the credential, then reads the status banner, the sender the heading names, the
+   timeline rows and the relay's block.
 
 ## Notes
 
@@ -77,6 +78,11 @@ recipient's postcode.
 - Rows announcing a confirmed appointment or a relay drop-off end with the
   planned day, which becomes the delivery estimate. It is dropped once the
   parcel is delivered, waiting, held or returned, or a later row passes it.
+- The pickup point is the "Colis relais" block's name and address, while the parcel waits there or the
+  relay drop-off is the last thing announced before or during the courier's round. The page keeps the block
+  after the collection, a return to the sender or a change of relay, so it is not read then. The relay's
+  number and opening hours are left out.
+- The heading's "expédié par" names the sender. A lone dot and `B2C` name nobody.
 - Unmatched wording gets no stage; the sync classifies it and records it for
   review.
 - `ColisPriveTrackingError` stays a named `NotFoundError` subclass: host sync

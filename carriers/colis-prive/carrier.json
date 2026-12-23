@@ -46,6 +46,8 @@
   "capabilities": [
     "history",
     "eta",
+    "pickup_point",
+    "sender_name",
     "receiver_name",
     "receiver_address"
   ],
@@ -59,6 +61,10 @@
       "status",
       "history",
       "eta",
+      "pickup_point",
+      "pickup_point_address",
+      "office_opening_hours",
+      "sender_name",
       "recipient_name",
       "recipient_address"
     ],
@@ -66,10 +72,15 @@
       "status",
       "history",
       "eta",
+      "pickup_point",
+      "pickup_point_address",
+      "sender_name",
       "recipient_name",
       "recipient_address"
     ],
-    "discarded": [],
+    "discarded": [
+      "office_opening_hours"
+    ],
     "unavailable": []
   },
   "links": [

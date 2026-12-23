@@ -146,6 +146,12 @@ function recipientOf(block: string): Pick<CarrierResult, 'receiver_name' | 'rece
   return { ...(named ? { receiver_name: lines[0]! } : {}), ...(written ? { receiver_address: written } : {}) };
 }
 
+/** The sender the page's heading names: "Suivi de votre colis expédié par AMAZON". A lone dot and "B2C" name nobody. */
+function senderOf(heading: string): string {
+  const name = clean(/expédié par\s(.*)$/i.exec(clean(heading, 300))?.[1], 120);
+  return /\p{L}/u.test(name) && !/^B2C$/i.test(name) ? name : '';
+}
+
 /** The steps to the delivery in Colis Privé's words, first to last. */
 const STEPS = [/en cours de préparation par l'expéditeur/i, /arrivé chez le partenaire d'expédition/i, /en transit vers Colis Privé/i,
   /est pris en charge par Colis Privé/i, /arrivé (?:sur|dans) notre agence/i, /en cours de (?:distribution|livraison) par le livreur/i, /a été livré/i];
@@ -251,6 +257,16 @@ export function parseColisPriveTrackingHtml(
   // The newest announced day, unless the parcel has settled or the latest row is already past it.
   const stage = current.stage ?? parsedEvents.find(({ event }) => event.stage)?.event.stage;
   const planned = parsedEvents.map(({ event }) => plannedDay(event.description ?? '')).find(Boolean) ?? null;
+  // The page keeps the relay's block once the parcel is collected, sent back or sent on to another relay. The parcel is on
+  // its way there while the drop-off is the last thing announced, before or during the courier's round.
+  const announced = parsedEvents.find(({ event }) => !STEPS.some((step) => step.test(event.description ?? '')));
+  const relayBound = stage === 'ready_for_pickup' || !(stage && SETTLED.has(stage))
+    && /\bva etre prochainement depose\b/.test(comparableText(announced?.event.description ?? ''));
+  const relay = $('.infosRelais').first();
+  const point = relayBound
+    ? [relay.find('.relaisName span').first(), ...relay.find('.address').first().contents().get().map((line) => $(line))]
+      .map((line) => clean(line.text(), 200)).filter(Boolean).join('\n') : '';
+  const sender = senderOf(banner.find('h1').first().text());
   const latestDay = parsedEvents[0]?.timestamp;
   const expected = planned && !(stage && SETTLED.has(stage)) && latestDay !== undefined
     && Date.parse(`${planned}T00:00:00Z`) >= latestDay ? planned : null;
@@ -262,6 +278,8 @@ export function parseColisPriveTrackingHtml(
     last_update: null,
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     expected_delivery: expected,
+    ...(point ? { pickup_point: point } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...recipient,
     timezone: TIMEZONE,
     events,
