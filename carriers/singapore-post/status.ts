@@ -53,5 +53,17 @@ export function singaporePostStatus(code: string, wording = '', returning = fals
   return { status: languageStageStatus(stage), stage };
 }
 
+// SingPost's event codes are two or three capitals. 17TRACK relays SingPost's own scans under its codes, such as
+// `InTransit_Arrival`: those read by SingPost's wording, which ends with the destination country.
+const EVENT_CODE = /^[A-Z]{2,3}$/;
+const RELAYED = /^(?:arrival at (?:processing center|destination post)|despatched to overseas)(?: \(country(?: code)?: [a-z]{2}\))?$/;
+
 /** What the map says about one scan: its event code, as the adapter stores it, and the wording that ends a return. */
-export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code ? singaporePostStatus(code, wording)?.stage : undefined), gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (code, wording) => {
+    if (!code) return undefined;
+    if (EVENT_CODE.test(code)) return singaporePostStatus(code, wording)?.stage;
+    return RELAYED.test(wording) ? 'in_transit' : undefined;
+  },
+  gaps: [],
+};

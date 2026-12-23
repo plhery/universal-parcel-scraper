@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, parse, SingaporePostTracker } from './adapter.js';
+import { statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 const NUMBER = 'RR000000005SG';
@@ -149,6 +150,15 @@ describe('Singapore Post result projection', () => {
     const result = parse(payload, NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(result.events!.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'customs']);
+  });
+
+  it("reads SingPost's scans under 17TRACK's codes by their wording, and no other wording", () => {
+    const stage = (code: string, wording: string) => statusMap.stage(code, wording);
+    expect(stage('InTransit_Arrival', 'arrival at destination post (country: th)')).toBe('in_transit');
+    expect(stage('InTransit_Arrival', 'arrival at processing center (country code: us)')).toBe('in_transit');
+    expect(stage('InTransit_Other', 'despatched to overseas (country code: us)')).toBe('in_transit');
+    expect(stage('InTransit_Other', 'arrival at destination post (country: th), held by customs')).toBeUndefined();
+    expect(stage('NEW', 'despatched to overseas')).toBeUndefined();
   });
 
   it('deduplicates scans and preserves unmapped status codes', () => {

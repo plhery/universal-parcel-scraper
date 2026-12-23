@@ -385,6 +385,10 @@ describe('WhatsShip public order-reference parser', () => {
     // The delivery round under the destination country's code, then the recipient's signature.
     expect(statusMap.stage('204', '[gb] on delivery')).toBe('out_for_delivery');
     expect(statusMap.stage('80', 'signed')).toBe('delivered');
+    // An Australian last mile's rows, whatever places they name in Chinese brackets.
+    expect(statusMap.stage(null, '【example city center】parcel shipped to【example ds】.')).toBe('in_transit');
+    expect(statusMap.stage(null, '【example ds】dispatch task assigned to da.')).toBe('in_transit');
+    expect(statusMap.stage(null, 'parcel shipped to【example ds】.')).toBeUndefined();
   });
 
   it("reads a partner feed's way from its facility through the export release to the flight as in transit", () => {

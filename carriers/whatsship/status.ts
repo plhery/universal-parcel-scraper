@@ -154,10 +154,17 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['parcel departed from the transit facility', 'in_transit'],
   // Then its flight out.
   ['parcel is leaving airport, parcel leaving port', 'in_transit'],
+  // An Australian last mile's rows, its places in Chinese brackets, read as an ellipsis: its centre sending the parcel to
+  // the delivery station, the station giving it to a driver the afternoon before the round, then the round.
+  ['【…】parcel shipped to【…】.', 'in_transit'],
+  ['【…】dispatch task assigned to da.', 'in_transit'],
+  ['out for delivery', 'out_for_delivery'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The place a row of the feed numbered G26 and 950 names in brackets before its wording.
 const BRACKETED_PLACE = /^\[[^\]]{0,120}\] /;
+// The places a last mile's row names in Chinese brackets, before its wording and within it.
+const CHINESE_BRACKETS = /【[^】]{0,120}】/g;
 
 // The same feed's return after a failed round, with the delivering courier's own row in brackets, which names its
 // town, its site and its phone: "Returning to seller(【…】【…】 El envío será devuelto al origen. …)".
@@ -179,7 +186,7 @@ const NODE_CODE = /^[A-Z][A-Z_ ]*$/;
 export function whatsShipStage(code: string | null, wording: string): Stage | undefined {
   if (!code || !NODE_CODE.test(code)) {
     const key = normalizeStatusWording(wording);
-    return CODELESS.get(key.replace(BRACKETED_PLACE, '[…] ')) ?? (RETURNING_TO_SELLER.test(key) ? 'exception' : undefined);
+    return CODELESS.get(key.replace(BRACKETED_PLACE, '[…] ').replace(CHINESE_BRACKETS, '【…】')) ?? (RETURNING_TO_SELLER.test(key) ? 'exception' : undefined);
   }
   const text = wording.trim();
   if (code === 'OTHER') return OTHER_WORDINGS.get(normalizeStatusWording(text));

@@ -244,6 +244,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The delivery that ends a return, under the code of a delivery to the recipient."
+    },
+    {
+      "code": "InTransit_Other",
+      "wording": "Despatched to overseas (Country code: ID)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "SingPost's own scan as 17TRACK relays it, under 17TRACK's code. The destination country follows the wording."
+    },
+    {
+      "code": "InTransit_Arrival",
+      "wording": "Arrival at Processing Center (Country code: ID)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "SingPost's own scan as 17TRACK relays it, under 17TRACK's code. The destination country follows the wording."
+    },
+    {
+      "code": "InTransit_Arrival",
+      "wording": "Arrival at Destination Post (Country: ID)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "SingPost's own scan as 17TRACK relays it, under 17TRACK's code. The destination country follows the wording."
     }
   ]
 }
