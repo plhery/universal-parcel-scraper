@@ -133,7 +133,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Customer complaint on Şikayetvar's KargoTurk page quoting it as the parcel's tracking code; KargoTurk's own tracker knows it."

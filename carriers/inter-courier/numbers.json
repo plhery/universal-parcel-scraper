@@ -38,7 +38,8 @@
           "lbc-express",
           "metropolitan-warehouse",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "The first example in the placeholder of Intercourier's own tracking form."

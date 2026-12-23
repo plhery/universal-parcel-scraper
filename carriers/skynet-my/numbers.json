@@ -39,7 +39,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "SkyNet Malaysia's API documentation gives this air waybill in its example tracking reply."

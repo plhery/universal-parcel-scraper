@@ -596,14 +596,15 @@
       "lbc-express",
       "metropolitan-warehouse",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -1652,14 +1653,15 @@
       "lbc-express",
       "metropolitan-warehouse",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -3579,14 +3581,15 @@
       "lbc-express",
       "metropolitan-warehouse",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -4545,14 +4548,15 @@
       "metropolitan-warehouse",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -7470,14 +7474,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -7534,14 +7539,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -7950,14 +7956,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -10321,14 +10328,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -10819,14 +10827,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -13160,14 +13169,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -13406,14 +13416,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -13440,14 +13451,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -14625,14 +14637,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -16294,14 +16307,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -16492,14 +16506,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -16815,14 +16830,15 @@
       "lbc-express",
       "paquetexpress",
       "saia",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "purolator",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -17327,14 +17343,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -17362,7 +17379,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex",
@@ -17372,8 +17390,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -20194,14 +20212,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -23008,14 +23027,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -23596,14 +23616,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -24326,7 +24347,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
@@ -24506,7 +24528,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -24515,8 +24538,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -29059,7 +29082,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -29068,8 +29092,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -30070,14 +30094,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -30161,14 +30186,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -31196,7 +31222,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -31206,7 +31233,7 @@
       "gls-de",
       "gls-ch",
       "purolator",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -31410,7 +31437,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -36481,7 +36509,8 @@
       "j-and-t-cargo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -36686,7 +36715,8 @@
       "j-and-t-cargo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
@@ -36832,7 +36862,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -36841,8 +36872,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "j-and-t-cargo"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -37701,14 +37732,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -39382,14 +39414,15 @@
       "sagawa",
       "saia",
       "sending",
-      "smsa-express"
+      "smsa-express",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -39726,14 +39759,15 @@
       "lbc-express",
       "paquetexpress",
       "sending",
-      "smsa-express"
+      "smsa-express",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -40330,14 +40364,15 @@
       "paquetexpress",
       "sagawa",
       "sending",
-      "smsa-express"
+      "smsa-express",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -42216,14 +42251,15 @@
       "paquetexpress",
       "sagawa",
       "sending",
-      "smsa-express"
+      "smsa-express",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -43874,14 +43910,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -43912,7 +43949,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -43921,8 +43959,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -46181,14 +46219,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -46918,7 +46957,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -46927,8 +46967,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -49989,14 +50029,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -50329,14 +50370,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -50793,14 +50835,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -51816,14 +51859,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -56004,14 +56048,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -58666,14 +58711,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -58699,14 +58745,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -59740,7 +59787,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -59750,7 +59798,7 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -60181,14 +60229,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -60325,14 +60374,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -61704,14 +61754,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -61976,14 +62027,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -62234,7 +62286,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -62243,8 +62296,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -64221,14 +64274,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -65264,7 +65318,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -65273,8 +65328,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -66144,14 +66199,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -67549,7 +67605,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -67558,8 +67615,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -67586,14 +67643,15 @@
       "lbc-express",
       "paquetexpress",
       "saia",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -67680,14 +67738,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -67945,7 +68004,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -67954,8 +68014,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -70199,7 +70259,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -70208,8 +70269,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -70267,7 +70328,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -70277,7 +70339,7 @@
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -70457,14 +70519,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -70920,14 +70983,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -70984,14 +71048,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -71358,7 +71423,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -71367,8 +71433,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -71796,14 +71862,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -71989,14 +72056,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "purolator",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -74930,14 +74998,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "purolator",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -76463,14 +76532,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -76549,14 +76619,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -77357,14 +77428,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -77855,7 +77927,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -77864,8 +77937,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -78162,14 +78235,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -79206,14 +79280,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -79497,14 +79572,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -80063,14 +80139,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "purolator",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -80177,14 +80254,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -80546,14 +80624,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -80968,14 +81047,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -81001,14 +81081,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -81038,14 +81119,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -81071,14 +81153,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -81474,7 +81557,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -81484,7 +81568,7 @@
       "gls-de",
       "gls-ch",
       "purolator",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -84578,14 +84662,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -85689,14 +85774,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -85754,14 +85840,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -86257,14 +86344,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -88847,14 +88935,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -91422,7 +91511,8 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -91431,8 +91521,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -91762,14 +91852,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -92939,14 +93030,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -93311,14 +93403,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "japan-post"
+      "vinted-go"
     ]
   },
   {
@@ -93345,14 +93438,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -93398,14 +93492,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -93431,14 +93526,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -93464,14 +93560,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -94112,7 +94209,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -94121,8 +94219,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -94200,7 +94298,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -94209,8 +94308,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -94237,14 +94336,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -94682,7 +94782,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -94691,8 +94792,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -95640,14 +95741,15 @@
       "lbc-express",
       "paquetexpress",
       "sagawa",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "japan-post",
-      "brt"
+      "vinted-go",
+      "japan-post"
     ]
   },
   {
@@ -96325,14 +96427,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -96385,14 +96488,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -96441,14 +96545,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -96524,14 +96629,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
       "poste-italiane",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -96581,7 +96687,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -96590,8 +96697,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -96751,14 +96858,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -97400,14 +97508,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -97587,14 +97696,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -97763,14 +97873,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -97796,14 +97907,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -98785,14 +98897,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99365,14 +99478,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "dhl",
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -99398,14 +99512,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99431,14 +99546,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99464,14 +99580,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99498,7 +99615,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -99507,8 +99625,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99534,14 +99652,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99567,7 +99686,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -99576,8 +99696,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99603,14 +99723,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99636,14 +99757,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99671,7 +99793,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex",
@@ -99682,7 +99805,7 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt"
+      "vinted-go"
     ]
   },
   {
@@ -99732,14 +99855,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -99765,14 +99889,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -100455,14 +100580,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -100857,7 +100983,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "sf-express"
@@ -100866,8 +100993,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -101221,14 +101348,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -101254,14 +101382,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -102965,14 +103094,15 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "asked": [
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {
@@ -103074,7 +103204,8 @@
       "interrapidisimo",
       "lbc-express",
       "paquetexpress",
-      "sending"
+      "sending",
+      "vinted-go"
     ],
     "preferred": [
       "fedex"
@@ -103083,8 +103214,8 @@
       "gls-fr",
       "gls-de",
       "gls-ch",
-      "brt",
-      "colis-prive"
+      "vinted-go",
+      "brt"
     ]
   },
   {

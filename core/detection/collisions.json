@@ -5146,9 +5146,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the GLS and mod 7 checks",
@@ -5175,9 +5176,10 @@
       "gls-nl",
       "interrapidisimo",
       "dpex",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the GLS and mod 7 checks",
@@ -5204,9 +5206,10 @@
       "gls-nl",
       "smsa-express",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the GLS and mod 7 checks",
@@ -5234,9 +5237,10 @@
       "smsa-express",
       "interrapidisimo",
       "dpex",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the GLS, mod 7 and Poste Italiane checks",
@@ -5263,9 +5267,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the Purolator and mod 7 checks",
@@ -6603,9 +6608,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds FedEx and GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds FedEx and GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the FedEx, GLS and DHL identcode checks",
@@ -6630,9 +6636,10 @@
       "gls-nl",
       "dhl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add FedEx, GLS and DHL's identcode rule to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add FedEx, GLS and DHL's identcode rule to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the FedEx, GLS and Purolator checks",
@@ -6657,9 +6664,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add FedEx, GLS and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add FedEx, GLS and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the FedEx and Identcode checks",
@@ -6810,9 +6818,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the GLS check",
@@ -6836,9 +6845,10 @@
       "gls-nl",
       "smsa-express",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits with 0 before the last that pass the GLS and Saia checks",
@@ -6862,9 +6872,10 @@
       "gls-nl",
       "saia",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS and Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS and Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the GLS and DHL identcode checks",
@@ -6888,9 +6899,10 @@
       "gls-nl",
       "dhl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS and DHL's identcode rule to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS and DHL's identcode rule to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the GLS and Poste Italiane checks",
@@ -6914,9 +6926,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the GLS check",
@@ -6941,9 +6954,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the GLS check",
@@ -6967,9 +6981,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 00 that pass the GLS and Poste Italiane checks",
@@ -6995,9 +7010,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the GLS and Poste Italiane checks",
@@ -7022,9 +7038,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Poste Italiane's registered-mail check digit adds Poste Italiane as well. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 0, 1 or 250 that pass the GLS, Identcode and Purolator checks",
@@ -7050,9 +7067,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, DHL and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, DHL and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 20 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
@@ -7228,9 +7246,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "A passing check digit adds GLS and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "A passing check digit adds GLS and Purolator to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "La Poste Smart Data prefix (865, 866, 870, 875, 880 or 885), eleven digits and their check digit, that fail the GS1 check",
@@ -8442,9 +8461,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS and DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS and DHL, and the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits that pass the Identcode, Purolator and mod 7 checks",
@@ -9343,9 +9363,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "courier-center numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "courier-center numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^\\d{15}$",
@@ -9410,9 +9431,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "shree-maruti numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "shree-maruti numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^00\\d{10}$",
@@ -9440,9 +9462,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Metropolitan Warehouse joins them for its serials padded with zeros. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^\\d{12}$",
@@ -9469,9 +9492,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "skynet-worldwide numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^\\d{12}$",
@@ -9496,9 +9520,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "trackon numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "trackon numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 0, 1 or 250, with a 0 before the last, that pass the GLS, Purolator and Saia checks",
@@ -9524,9 +9549,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, Purolator and Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, Purolator and Saia to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Fourteen digits in Anteraja ranges, starting 10",
@@ -10002,9 +10028,10 @@
       "gls-nl",
       "smsa-express",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "gs-postbox numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "gs-postbox numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^\\d{12}$",
@@ -10033,9 +10060,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "tcs-pakistan numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "tcs-pakistan numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^\\d{12}$",
@@ -10773,9 +10801,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, DHL's Identcode and Poste Italiane's registered mail, and the 20 prefix adds J&T Cargo, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, DHL's Identcode and Poste Italiane's registered mail, and the 20 prefix adds J&T Cargo, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "EN, two digits, a dash, six digits, a dash and a digit",
@@ -11661,9 +11690,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^\\d{12}$",
@@ -11691,9 +11721,10 @@
       "gls-nl",
       "interrapidisimo",
       "dpex",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "dpex numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. Inter Rapidísimo takes numbers of this shape too. DPEX Worldwide takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "^\\d{10}$",
@@ -12436,9 +12467,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS and Poste Italiane's registered mail, the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, and the 20 prefix adds J&T Cargo, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS and Poste Italiane's registered mail, the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, and the 20 prefix adds J&T Cargo, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "BH and eight digits",
@@ -12492,9 +12524,10 @@
       "paquetexpress",
       "gls-nl",
       "interrapidisimo",
-      "chilexpress"
+      "chilexpress",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add GLS, the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, and the 20 prefix adds J&T Cargo, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+    "reason": "Passing check digits add GLS, the mod 7 check that Japan Post, Sagawa and Yamato share adds all three, and the 20 prefix adds J&T Cargo, to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Vinted Go follows some GLS parcels under their number."
   },
   {
     "shape": "Twelve digits starting with 20 that pass the Identcode and mod 7 checks",
@@ -12995,8 +13028,9 @@
       "sending",
       "sf-express",
       "sto",
-      "zto"
+      "zto",
+      "vinted-go"
     ],
-    "reason": "Passing check digits add FedEx, GLS, Purolator and Poste Italiane's registered mail to the carriers that accept any twelve digits, and J&T Cargo numbers its waybills from 20; a check digit does not establish ownership, so the number stays a low-confidence suggestion."
+    "reason": "Passing check digits add FedEx, GLS, Purolator and Poste Italiane's registered mail to the carriers that accept any twelve digits, and J&T Cargo numbers its waybills from 20; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Vinted Go follows some GLS parcels under their number."
   }
 ]

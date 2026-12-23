@@ -55,7 +55,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Invented 12-digit placeholder with a valid GLS check digit; the route only resolves it after a verified GLS lookup. Filed under GLS Germany, which stays one candidate among several. Its serial sits far beyond the range in use."
@@ -252,7 +253,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Public report names this carrier; shipment identity remains unconfirmed."
@@ -331,7 +333,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Reported national GLS service is outside the German adapter scope; the shared number shape does not establish German ownership.",

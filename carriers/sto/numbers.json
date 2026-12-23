@@ -31,7 +31,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to STO Express, which stays one candidate among several."

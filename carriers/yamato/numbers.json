@@ -107,7 +107,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A Yamato tracking link archived by the Wayback Machine. Yamato's tracker returns its history, ending with delivery into a parcel box."
@@ -301,7 +302,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A Yamato tracking link archived by the Wayback Machine. Yamato's tracker returns its history."
@@ -344,7 +346,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "The Internet Archive holds the tracker's link with this number. Yamato Transport's own tracker shows the parcel as delivered after a failed delivery."

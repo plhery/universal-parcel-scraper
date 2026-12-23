@@ -110,6 +110,12 @@
       "pattern": "^[A-Z]{3}\\dUW\\d[A-Z0-9]{9}$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "vinted-go-gls",
+      "pattern": "^\\d{12}$",
+      "confidence": "low",
+      "checksum": "gls"
     }
   ]
 }

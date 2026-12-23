@@ -179,7 +179,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "TIKI's reply on Media Konsumen gives it as the resi of the shipment it rechecked. TIKI's tracking service shows a delivery, then the parcel held at TIKI on request."
@@ -288,7 +289,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A Media Konsumen letter gives it as the resi of a COD parcel sent with TIKI Reg. TIKI's tracking service shows failed deliveries and a return to the sender."

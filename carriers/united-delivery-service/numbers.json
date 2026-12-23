@@ -199,7 +199,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "An opened capture of UDS's own tracker shows this twelve-digit barcode with shipment data sent to UDS but not yet received."

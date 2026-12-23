@@ -132,7 +132,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived reply of GLS Poland's tracking service for the number with its check digit; it shows the parcel in transit under its eleven digits, without the event list."
@@ -235,7 +236,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived lookup with a check digit on GLS Poland's tracking page; capture not opened."
@@ -276,7 +278,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived lookup with a check digit on GLS Poland's tracking page; capture not opened."
@@ -383,7 +386,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived reply of GLS Poland's tracking service for the number with its check digit; it shows the parcel's data received under its eleven digits, without the event list."

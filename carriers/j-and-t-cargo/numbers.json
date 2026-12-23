@@ -638,7 +638,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Customer comment supplies a J&T Cargo waybill beginning 57, unlike the 20 prefix of every other report."

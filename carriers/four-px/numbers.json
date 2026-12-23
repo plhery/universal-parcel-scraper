@@ -127,7 +127,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Customer attributes the parcel to 4PX, while the reply attributes it to WishPost. The carrier is disputed.",

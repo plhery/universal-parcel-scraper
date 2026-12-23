@@ -504,7 +504,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A twelve-digit PIN starting with a 6 that passes the Luhn check, archived on Purolator's tracking page with a ship date years old. Purolator's tracker no longer finds it."

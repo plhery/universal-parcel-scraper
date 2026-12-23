@@ -30,6 +30,8 @@ const PARTNER_NUMBER_SHAPES: ReadonlyMap<string, RegExp> = new Map([
   ['sxw-express', /^MX\d{10}$/],
   // DPD's and SEUR's numbers on the Colissimo parcels La Poste hands over to them abroad, which hold La Poste's own number.
   ['la-poste', /^11[57]\d(?:59|68)\d{8}$/],
+  // GLS's parcel numbers, on the parcels GLS and Vinted Go carry between them: Vinted Go shows the scans, GLS only with the postcode of the address it delivers to.
+  ['vinted-go', /^\d{12}$/],
 ]);
 
 /** Whether a carrier that numbers its parcels itself also follows some under this number, which their delivery carrier issues. */

@@ -320,7 +320,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "An archived address on RPX's own corporate AWB print service returned a PDF for this AWB; the PDF was not opened, so no shipment history is visible."

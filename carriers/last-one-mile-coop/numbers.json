@@ -39,7 +39,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "An archived lookup on the co-op's tracker shows the parcel accepted at a co-op centre and handed to the member company that delivers it."
@@ -195,7 +196,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "An archived lookup on the co-op's tracker shows the parcel accepted at the co-op's Chubu hub and out for delivery with a member company."
@@ -426,7 +428,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "An archived lookup on the co-op's tracker. The capture was not opened."

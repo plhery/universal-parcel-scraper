@@ -108,7 +108,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Ship24's LBC Express page prints it as an example; LBC's own tracking shows it delivered."
@@ -174,7 +175,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Publicly reported shipment number. LBC's tracker returns its history."

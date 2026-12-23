@@ -193,7 +193,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Ship24's SkyNet tracking-number page lists it among its examples, but the same list mixes in marketplace labels of Skynet Malaysia, a separate company."

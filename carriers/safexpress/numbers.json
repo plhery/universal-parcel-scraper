@@ -108,7 +108,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A customer's review of Safexpress gives it as their shipment's waybill; Safexpress's tracker finds it, delivered."

@@ -357,7 +357,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Sent as the guía to Envía's own tracker on enviacolvanes.com.co, as an archived address shows; the capture was not opened."
@@ -396,7 +397,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Example guía on a third-party tracking site's Envía page; Envía's own tracker returns its history through delivery."

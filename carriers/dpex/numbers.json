@@ -41,7 +41,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived lookup on DPEX Worldwide's own track-and-trace page; the opened capture shows only the page shell, which loads results in an iframe, so the history was not visible. DPEX Worldwide's tracking knew it."
@@ -85,7 +86,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived lookup on DPEX Worldwide's own track-and-trace page; capture not opened, as the page is a shell that loads results in an iframe, so no history is visible there. DPEX Worldwide's tracking knew it."
@@ -167,7 +169,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived lookup on DPEX Worldwide's own track-and-trace page; capture not opened, as the page is a shell that loads results in an iframe, so no history is visible there. DPEX Worldwide's tracking knew it."
@@ -485,7 +488,8 @@
           "paquetexpress",
           "sagawa",
           "sending",
-          "smsa-express"
+          "smsa-express",
+          "vinted-go"
         ]
       },
       "note": "Archived lookup on DPEX Worldwide's tracking page (station id dpexwwe) on the FrontierForce platform, which dpex.com embeds; the opened capture holds only the script-driven template, so the history was not visible. DPEX Worldwide's tracking knew it."

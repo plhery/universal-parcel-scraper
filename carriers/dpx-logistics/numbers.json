@@ -79,7 +79,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "DPX Logistics's own blank sample form, a DPEX-branded consignment note it used as the Bangkok DPEX licensee, prints this barcode; it is a form example, not a known shipment."

@@ -38,7 +38,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A Voxya complaint against Trackon Courier gives it as the tracking id of a parcel the courier would not deliver to the door. Trackon's tracking knew it."
@@ -114,7 +115,8 @@
           "lbc-express",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A Voxya complaint against Trackon Courier gives it as the consignment number of a parcel booked at a Trackon office in Mumbai."
@@ -191,7 +193,8 @@
           "lbc-express",
           "paquetexpress",
           "saia",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A Voxya complaint against Trackon Courier gives it as the reference number of a packet booked through Trackon."
@@ -231,7 +234,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A Voxya complaint against Trackon Courier gives it as the number of a sample booked from Delhi."
@@ -547,7 +551,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Trackon Couriers's own tracker answers it with 5 scans to its delivery."

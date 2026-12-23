@@ -109,7 +109,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "The opened capture of PostaPlus's shipment details page names this AWB with its history from Dubai to delivery in Kuwait."

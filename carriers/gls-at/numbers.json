@@ -388,7 +388,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived reply of GLS Austria's tracking service for the number with its check digit: a registered parcel from GLS Germany for delivery by GLS Austria (owner ATNU), shown under its eleven digits."
@@ -428,7 +429,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Archived reply of GLS Austria's tracking service for the number with its check digit; it shows the parcel out for delivery under its eleven digits, without the event list or an owner."

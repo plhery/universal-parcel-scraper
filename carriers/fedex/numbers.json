@@ -285,7 +285,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Sender explicitly names FedEx for Poland-to-Asia delivery."
@@ -840,7 +841,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A FedEx tracking link archived by the Wayback Machine. FedEx tracking needs the browser service, so it was not checked here."

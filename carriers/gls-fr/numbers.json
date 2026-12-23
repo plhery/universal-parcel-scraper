@@ -92,7 +92,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Published integration example, not a real shipment. The source attributes it to GLS France, which stays one candidate among several."

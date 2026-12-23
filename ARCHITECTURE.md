@@ -752,7 +752,8 @@ It takes the only carrier that knows the number. When AliExpress and a
 delivery carrier both know it, the number is the delivery carrier's and AliExpress started
 the journey, so it takes AliExpress. A carrier that does so for one shape of a partner's numbers
 (`core/catalog/origins.ts`) is marked as `origin` in the candidates and taken the same way: 4PX for
-Emile's barcodes, Freightways Global for Post Haste's import labels. Otherwise it takes the only one number evidence backs,
+Emile's barcodes, Freightways Global for Post Haste's import labels, Vinted Go for GLS's parcel
+numbers. Otherwise it takes the only one number evidence backs,
 unless that evidence is a check digit alone, its rule a bare run of digits, and another
 carrier that knows the number passes a check digit of its own (the candidate lists them as
 `checkDigitPeers`): DHL Express's waybills and ACS's vouchers share theirs. When all that know it are one brand's networks, it takes one that tracks without the user's

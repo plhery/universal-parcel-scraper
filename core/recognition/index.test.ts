@@ -151,6 +151,26 @@ describe('recognition candidates', () => {
     }
   });
 
+  it('asks Vinted Go beside GLS about a GLS parcel number, and settles on Vinted Go when both know one', () => {
+    // Synthetic: eleven digits and their GLS check digit. GLS shows the scans only with the postcode of the locker or shop.
+    const number = '123459999981';
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(recognitionCandidates(number, { countryHint: 'DE' }).find(({ carrier }) => carrier === 'vinted-go'))
+      .toMatchObject({ needsInput: null, preferred: false, origin: true });
+    for (const country of [undefined, 'BE', 'CH', 'DE', 'FR', 'NL', 'US']) {
+      expect(recognitionAskedCarriers(number, { countryHint: country }), country).toEqual(expect.arrayContaining(['gls-de', 'vinted-go']));
+    }
+    const vintedGo = outcome('vinted-go', 'known', { origin: true });
+    const gls = [outcome('gls-de', 'known', { needsInput: 'postcode', countryMatch: 'home' }), outcome('gls-ch', 'known', { needsInput: 'postcode' })];
+    expect(settleRecognition([...gls, vintedGo], now)).toEqual({ carrier: 'vinted-go', choices: [] });
+    // The parcels GLS delivers itself stay GLS's.
+    for (const status of ['unknown', 'failed'] as const) {
+      expect(settleRecognition([...gls, { ...vintedGo, status }], now)).toEqual({ carrier: 'gls-de', choices: [] });
+    }
+    // Eleven digits, and twelve that fail the GLS check, are not offered.
+    for (const near of ['12345999998', '123456789012']) expect(detectCarrierMatch(near).candidates, near).not.toContain('vinted-go');
+  });
+
   it('asks La Poste beside DPD about the numbers DPD gives Colissimo parcels, and settles on La Poste when both know one', () => {
     // Synthetic: DPD's depot, 68 for La Poste's CB numbers, and the eight digits of La Poste's own number.
     const number = '11706800000001';

@@ -1001,7 +1001,8 @@
           "interrapidisimo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Registered letter with a tax demand that an AGCOM decision on a complaint against Poste Italiane quotes."
@@ -1408,7 +1409,8 @@
           "j-and-t-cargo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "Raccomandata A.R. its sender quotes, with the check digit after a dash, in a complaint against Poste Italiane."
@@ -2029,7 +2031,8 @@
           "j-and-t-cargo",
           "lbc-express",
           "paquetexpress",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "A public complaint gives this number. Poste Italiane's own tracker shows the parcel on its way back to the sender."

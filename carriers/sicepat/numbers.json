@@ -189,7 +189,8 @@
           "metropolitan-warehouse",
           "paquetexpress",
           "sagawa",
-          "sending"
+          "sending",
+          "vinted-go"
         ]
       },
       "note": "The official app guest reply echoes the whole waybill and supplies dated domestic scans."
