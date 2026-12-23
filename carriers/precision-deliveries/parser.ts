@@ -93,8 +93,10 @@ function projectRow(row: Record<string, unknown>): Scan {
     throw new SchemaError(PROVIDER, 'Precision Deliveries returned an invalid scan code');
   }
   const code = cleanScalar(row.status, 40);
-  // The English wording the page shows, else the code's own description; the page names a scan without either "Unknown Status".
-  const description = text(row, 'publicstatus') || text(row, 'statusdesc') || code;
+  // The English wording the page shows, else the code's own description, else the code read as words ("Scansort exception");
+  // the page names a scan without either "Unknown Status".
+  const description = text(row, 'publicstatus') || text(row, 'statusdesc')
+    || code.replaceAll('_', ' ').toLowerCase().replace(/\brcvd\b/, 'received').replace(/^\p{L}/u, (letter) => letter.toUpperCase());
   if (!description) throw new SchemaError(PROVIDER, 'Precision Deliveries returned a scan without wording');
   const { clock, order } = scanClock(row);
   const staged = precisionStage(code, description);

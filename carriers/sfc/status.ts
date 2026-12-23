@@ -13,7 +13,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment information sent to sfc', 'registered'],
   ['sfc driver pick-up', 'accepted'],
   ['arrived at sfc warehouse', 'accepted'],
-  ['departured from sfc warehouse', 'in_transit'],
+  ['departed from sfc warehouse', 'in_transit'],
   ['in transit to the international airport to abroad', 'in_transit'],
   ['cargo have been handed over to line-haul', 'in_transit'],
   ['arrive at international airport', 'in_transit'],

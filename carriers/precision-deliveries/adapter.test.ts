@@ -153,7 +153,7 @@ describe('Precision Deliveries HTTP adapter', () => {
       Object.assign(parcel.scanevents[4]!, { publicstatus: null, statusdesc: 'Route Transfer' });
       Object.assign(parcel.scanevents[1]!, { publicstatus: '', statusdesc: '' });
     }), IN_TRANSIT);
-    expect(result.events!.map((event) => event.description)).toEqual(['Out for Delivery', 'Route Transfer', 'Received at Terminal', 'INBOUND_RCVD', 'Manifest Scan']);
+    expect(result.events!.map((event) => event.description)).toEqual(['Out for Delivery', 'Route Transfer', 'Received at Terminal', 'Inbound received', 'Manifest Scan']);
     expect(result.events![3]).toMatchObject({ stage: 'accepted', stage_source: 'carrier_map' });
   });
 

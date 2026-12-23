@@ -9,7 +9,7 @@ const HOME = new Set(['CN', 'HK', 'MO']);
 // SFC's own rows up to the flight out of China, with the notices it writes there: on Beijing's clock.
 const ORIGIN_LEG = new Set([
   'shipment information sent to sfc', 'sfc driver pick-up', 'arrived at sfc warehouse', 'arrive sfc warehouse in processing',
-  'departured from sfc warehouse', 'in transit to the international airport to abroad', 'cargo have been handed over to line-haul',
+  'departed from sfc warehouse', 'in transit to the international airport to abroad', 'cargo have been handed over to line-haul',
   'arrive at international airport', 'flight departure from international airport to abroad',
   'shipment started the customs clearance process at origin', NOTICE,
 ]);

@@ -58,7 +58,9 @@ recipient's postcode.
 - A page for another shipment is a schema error, never a result.
 - The timeline prints `DD/MM/YYYY` with no clock, so each scan keeps its day alone in
   `local_time` and the catalog marks its scans as dated by day by design. `dateKey()`
-  rejects impossible dates. Same-day events keep page order.
+  rejects impossible dates. Same-day events keep page order, but for a day whose rows are all
+  steps to the delivery (`STEPS`): the page can list the arrival at the agency before the
+  parcel was taken in.
 - The status banner can lag the timeline. A banner repeating an older row's wording while the
   newest row says something else gives way to the newest row, as the status and its text. A
   banner the page's first row repeats stands: the page lists a scan recorded late, such as a

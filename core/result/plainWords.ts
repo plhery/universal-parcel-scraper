@@ -1,4 +1,5 @@
 /** A carrier's words as plain text: some feeds hand on the HTML their web page shows, tags and entities included. */
+import { respelled } from '../status/spelling.js';
 import { isRecord } from '../types.js';
 import { statusKeyWords } from './statusKeys.js';
 
@@ -102,7 +103,6 @@ const BAD_ENDING = /(?<=[^\s.,])(?!\s*\.{3,}$)(?:[\s,.]*,[\s,.]*|\.?\s+\.[\s.]*)
 // Lines' wordings with a letter wrong or cut off, or with a shorthand: iMile's delivery station, NZ Post's event code
 // left ahead of its sentence, and Ekart's label ahead of a round's outcome and its mark of a return.
 const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
-  [/^Cleanrance agency picked$/, 'Clearance agency picked'],
   [/^ustoms Clearance in Progress$/, 'Customs clearance in progress'],
   [/^begin cleance$/, 'Customs clearance started'],
   [/(?<=^(?:【[^【】]{1,60}】 ?)?)back to ds(?=\.?$)/i, 'Back at the delivery station'],
@@ -112,7 +112,17 @@ const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
   [/^Marked RTO: ORDER_REJECT$/, 'Return to the seller: order refused'],
   [/^(Departed from pro carrier hub)\. Departed from hub$/, '$1'],
   [/(?<=\bRaison : \S[^.:]*\p{Ll})(?=Mesure : \S)/u, '. '],
+  [/^(Customs released),(?=Awaiting departure on flight\b)/, '$1, '],
+  [/(?<=\bFlight Schedule ET[AD])【】(?=\d)/g, ' '],
 ];
+// The day of a flight as agents write it: "the 21th", "December 3th".
+const ORDINAL = /\b([02-9]?)([123])th\b/g;
+// Sagawa's arrow ahead of each step ("⇒配達完了"), a quote doubled for a database ("l''expéditeur") and a mark for a note
+// the page has at its foot ("Example *").
+const STEP_ARROW = /^[↓⇒]\s*(?=\p{Script=Han})/u;
+const DOUBLED_QUOTE = /(?<=\p{L})''(?=\p{L})/gu;
+const FOOTNOTE = /^([^*]*\S)\s+\*$/;
+const ORDINAL_ENDING: Readonly<Record<string, string>> = { 1: 'st', 2: 'nd', 3: 'rd' };
 
 /**
  * A carrier's words without HTML: entities read once, the tags that dress text taken out and a break read as a space.
@@ -143,8 +153,10 @@ export function plainWords(text: string): string {
   words = JD_CUT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), words)
     .replace(MASKED_PHONE, (_, next?: string) => (next ? '，' : ''));
   if (SEVEN_BIT_NOTE.test(words)) words = words.replace(/[~!{}]/g, (symbol) => SEVEN_BIT_LETTERS[symbol]!);
-  words = words.replace(BAD_ENDING, (ending) => (ending.includes('.') ? '.' : ''));
-  return MISSPELT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), words);
+  words = words.replace(STEP_ARROW, '').replace(DOUBLED_QUOTE, "'").replace(FOOTNOTE, '$1');
+  words = words.replace(BAD_ENDING, (ending) => (ending.includes('.') ? '.' : ''))
+    .replace(ORDINAL, (_, tens: string, digit: string) => tens + digit + ORDINAL_ENDING[digit]!);
+  return MISSPELT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), respelled(words));
 }
 
 const RESULT_WORDS = ['last_status_text', 'sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point', 'service_name'];

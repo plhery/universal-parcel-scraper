@@ -178,7 +178,7 @@ export const CAINIAO_SENTENCES: readonly CainiaoSentence[] = [
     fr: 'Arrivé au bureau de transport',
     de: 'Ankunft im Linienverkehr-Büro',
     es: 'El paquete llegó a la oficina de transporte',
-    it: "Arrivato all'ufficio linehual",
+    it: "Arrivato all'ufficio linehaul",
   },
   { code: 'LH_HO_OUT_SUCCESS', en: 'Handed over from linehaul office', fr: 'Remis depuis le bureau de transport', de: 'Übergabe durch das Linienverkehr-Büro' },
   {

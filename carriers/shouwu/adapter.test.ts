@@ -859,6 +859,14 @@ describe('Shouwu International stored scans', () => {
         .toEqual({ kind: 'mapped', stage: 'in_transit' });
     });
 
+  it("reads a pickup as the acceptance when nothing but the order data comes before it, and as transit once the parcel moved", () => {
+    const stages = (...wordings: string[]) => parseShouwu(changed((rows) => rows.splice(0, rows.length,
+      ...wordings.map((wording, index) => trace(1775990469 - index * 7_200, wording)))), DELIVERED).events?.map((event) => event.stage);
+    expect(stages('Departed from export airport', 'Picked up', 'Shipment information received')).toEqual(['in_transit', 'accepted', 'registered']);
+    expect(stages('Picked up', 'Departed from export airport', 'Shipment information received')?.[0]).toBe('in_transit');
+    expect(stages('Picked up', 'Departed from export airport', 'Picked up', 'Shipment information received')).toEqual(['in_transit', 'in_transit', 'accepted', 'registered']);
+  });
+
   it('lets a scan abroad, stored at the instant its wall clock reads in Beijing, take over its row by wording and place', () => {
     const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
     expect(policy).toMatchObject({ storedSources: ['shouwu'], requireProviderCode: false, matchEachScan: true,

@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -78,7 +79,7 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Incidencia en el reparto. Lo sentimos. No hemos podido realizar la entrega de tu envío. No pudimos contactar contigo': 'failed_attempt',
 };
 // CNE capitalises the same labels differently ("Arrived At" and "Arrived at").
-const WORDING_ANY_CASE: ReadonlyMap<string, Stage> = new Map(Object.entries(WORDING).map(([wording, stage]) => [wording.toLowerCase(), stage]));
+const WORDING_ANY_CASE: ReadonlyMap<string, Stage> = new Map(Object.entries(WORDING).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 // Status codes as CNE's tracking page labels them: 1 and 2 Shipping, 3 Delivered,
 // 5 Customs inspection, 6 Invalid address, 7 Lost, 8 Returned, 9 Exception and
 // 10 Destroyed. 0 (not sent), 4 (time out) and 99 (unknown) establish nothing.
@@ -145,8 +146,8 @@ const commaLabelOf = (description: string) => description.split(/,|\. (?=(?:Ya|T
 export function cneScanStage(description: string, code: string): { stage: Stage; source: string } | undefined {
   // The explanation can announce a later step ("It will be out for delivery"), so only the label is read.
   const label = labelOf(description);
-  const exact = WORDING_ANY_CASE.get(description.toLowerCase()) ?? WORDING_ANY_CASE.get(label.toLowerCase())
-    ?? WORDING_ANY_CASE.get(commaLabelOf(description).toLowerCase());
+  const exact = WORDING_ANY_CASE.get(normalizeStatusWording(description)) ?? WORDING_ANY_CASE.get(normalizeStatusWording(label))
+    ?? WORDING_ANY_CASE.get(normalizeStatusWording(commaLabelOf(description)));
   if (exact) return { stage: exact, source: 'carrier_map' };
   const worded = classifyWording(label, 'pending');
   // CNE codes a partner's acceptance or pre-advice after the hand-off as

@@ -91,9 +91,9 @@ describe('Pošta na Severna Makedonija tracking adapter', () => {
     const tracker = createTracker({ fetcher: service(text('delivered.json')), providers: [], env: {} });
     const { result } = await tracker.track({ number: DELIVERED, carrier: 'posta-north-macedonia' }, { budgetMs: 3000 });
     expect(result.last_status_text).toBe('Isporačana');
-    expect(result.events!.map(({ description }) => description)).toEqual(['Isporačana', 'Za Dost./ Ispor.', 'Vo Posta', 'Vo Posta',
+    expect(result.events.map(({ description }) => description)).toEqual(['Isporačana', 'Za Dost./ Ispor.', 'Vo Posta', 'Vo Posta',
       'Pristignata vo Naizmenična pošta (Vlez)', 'Pristignata vo Naizmenična pošta (Izlez)', 'Pratkata e stavena vo vreḱa (Izlez)', 'Pratkata se prima od Ispraḱač']);
-    for (const { description, stage } of result.events!) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
+    for (const { description, stage } of result.events) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
     const row = (description: string) => ({ providerCode: '', stage: 'in_transit', description, location: 'DE330' });
     for (const source of ['posta-north-macedonia', 'unknown']) {
       const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });

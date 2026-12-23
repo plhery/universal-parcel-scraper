@@ -1011,7 +1011,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "FedEx collecting the parcel from Shouwu's depot in the United States after the import clearance, its town and postcode before the wording. Shouwu had the parcel long before, so it is no handover from the sender."
+      "note": "FedEx collecting the parcel from Shouwu's depot in the United States after the import clearance, its town and postcode before the wording. Shouwu had the parcel long before, so it is no handover from the sender. As the first step after the order data it is the line's own collection from the sender, which the parser reads as accepted."
     },
     {
       "wording": "Arrived at FedEx location",

@@ -24,6 +24,11 @@ describe('plainWords', () => {
     ['Arrived at customs clearance. 2026-11-16 23:23:00', 'Arrived at customs clearance.'],
     ['Shipment is out for Delivery 2026-12-01 09:50:55', 'Shipment is out for Delivery'],
     ['Pick up done on 2026-12-01 09:50:55', 'Pick up done'],
+    ['Customs released,Awaiting departure on flight of the 21th', 'Customs released, Awaiting departure on flight of the 21st'],
+    ['Estimated arrival date is December 3th', 'Estimated arrival date is December 3rd'],
+    ['Flight scheduled for November 11th, the 12th or the 13th', 'Flight scheduled for November 11th, the 12th or the 13th'],
+    ['Origin port warehouse receive，Flight Schedule ETD【】2030-01-02 04:05:13, ETA【AMS】2030-01-03 06:08:36.',
+      'Origin port warehouse receive，Flight Schedule ETD 2030-01-02 04:05:13, ETA【AMS】2030-01-03 06:08:36.'],
     ['On its way between SAMPLE (EX) and SAMPLE (EX)', 'On its way within SAMPLE (EX)'],
     ['Manifestado,Ya tenemos todos los detalles de tu envío.', 'Manifestado. Ya tenemos todos los detalles de tu envío.'],
     ['Reparto fallido,Lo sentimos.No hemos podido realizar la entrega de tu envío.', 'Reparto fallido. Lo sentimos. No hemos podido realizar la entrega de tu envío.'],
@@ -52,6 +57,9 @@ describe('plainWords', () => {
     ['Entregado (¡Envío entregado! La persona que recibió el envío【】.?Si requieres mayor información, contáctanos)',
       'Entregado (¡Envío entregado! Si requieres mayor información, contáctanos)'],
     ['【Villa Tres】¡Envío entregado! La persona que recibió el envío【】.', '【Villa Tres】¡Envío entregado!'],
+    // Sagawa's arrow ahead of a step, a quote doubled for a database and the mark of a footnote.
+    ['⇒配達完了', '配達完了'], ['↓輸送中', '輸送中'], ["En cours de préparation par l''expéditeur.", "En cours de préparation par l'expéditeur."],
+    ['Delivery Rescheduled for 01/02/2030 *', 'Delivery Rescheduled for 01/02/2030'], ['*** CANCELADO ***', '*** CANCELADO ***'],
     // A character lost after the month.
     ['Flight ETD Dec? 10.', 'Flight ETD Dec 10.'],
     ['The flight has departed Dec? 3.', 'The flight has departed Dec 3.'],

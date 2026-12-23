@@ -32,6 +32,15 @@ const TRAILING_DASH = /\s+[-–]\s*$/;
 // A state and postcode a line writes twice: "Example Town, NJ 00000 NJ 00000".
 const TWICE = /\b([A-Z]{2} \d{5}(?:-\d{4})?) \1$/;
 
+// One place twice: "HONG KONG - HONG KONG", "Buenos Aires, Buenos Aires", an airport's code or a hub of several words copied
+// after itself ("SZX SZX"). A town can be named so ("Pago Pago"), so one word of letters twice stays.
+const PLACE_TWICE = /^(\S.{2,}?)(?:\s+-\s+|\s*,\s*)\1$/i;
+const COPIED_PLACE = /^([A-Z]{3}|\S+[\s,]\S.*?|shenzhen) \1$/i;
+// China in full after one of its places, "ZHEJIANG PROVINCE - THE PEOPLE'S REPUBLIC OF CHINA", and as DHL Paket writes it, "China VR".
+const PEOPLES_REPUBLIC = /(?<=[,-] )(?:the )?people's republic of (?=china$)/i;
+const CHINA_VR = /^China VR$/;
+const MAINLAND = /^Mainland China, China$/i;
+
 // ISO's remainder after a country's name, "Netherlands (Kingdom of the)", which the US post's rows give ahead of a town:
 // "United States of America (the), EXAMPLE TOWN".
 const COUNTRY_AHEAD = /^([^,()]+ \(the\)), (?=\p{L})(.+)$/u;
@@ -91,10 +100,11 @@ export function shownPlace(location: string): string | undefined {
     .replace(COUNTRY_REMAINDER, '').replace(BRACKETED_COUNTRY, '').replace(CNE_COUNTRY, '')
     .replace(POSTE_SITE, (_, town: string, code?: string) => (code ? `${town}, ${code}` : town));
   const parts = whole.split(/[,，]/), read = parts.map(part => part.trim().replace(SITE, ''));
-  const named = parts.flatMap((part, index) => !read[index] || LABEL.test(read[index]!) ? [] : [read[index] === part.trim() ? part : read[index]!]);
+  const named = parts.flatMap((part, index) => !read[index] || LABEL.test(read[index]) ? [] : [read[index] === part.trim() ? part : read[index]]);
   const place = (named.length === parts.length && named.every((part, index) => part === parts[index]) ? whole : named.join(',').trim())
     .replace(LEADING_LABEL, '').replace(TRAILING_DASH, '').replace(TWICE, '$1')
     .replace(AMERICAN, (_, town: string, state?: string) => `${town}, ${state ? `${state}, ` : ''}US`)
-    .replace(CANADIAN, '$2, $1').replace(ILE_DE_FRANCE, 'Île-de-France');
+    .replace(CANADIAN, '$2, $1').replace(ILE_DE_FRANCE, 'Île-de-France').replace(PLACE_TWICE, '$1').replace(COPIED_PLACE, '$1')
+    .replace(PEOPLES_REPUBLIC, '').replace(CHINA_VR, 'China').replace(MAINLAND, 'China');
   return namesNoPlace(place) ? undefined : countryOnce(place);
 }

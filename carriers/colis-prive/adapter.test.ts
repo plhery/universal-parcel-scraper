@@ -319,6 +319,17 @@ describe('Colis Privé HTML normalization', () => {
     expect(pickup.events).toEqual([expect.objectContaining({ stage: 'ready_for_pickup' })]);
   });
 
+  it("puts one day's steps in the order a parcel takes them, and leaves a day with a missed round as the page lists it", () => {
+    const read = (status: string, rows: Array<[string, string]>) => parseColisPriveTrackingHtml(trackingPage({ status, rows }), PUBLIC_SYNTHETIC_CREDENTIAL);
+    const agency = 'Votre colis est arrivé sur notre agence régionale de distribution.';
+    const taken = 'Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.';
+    const result = read(agency, [['23/11/2026', taken], ['23/11/2026', agency], ['10/11/2026', "Votre colis est en cours de préparation par l'expéditeur. Il nous sera confié prochainement."]]);
+    expect(result.events!.map((event) => [event.description, event.stage]).slice(0, 2)).toEqual([[agency, 'in_transit'], [taken, 'accepted']]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: agency });
+    const missed = "Nous n'avons pas pu livrer votre colis, il sera présenté dans les meilleurs délais", round = 'Votre colis est en cours de distribution par le livreur';
+    expect(read(missed, [['23/11/2026', missed], ['23/11/2026', round], ['23/11/2026', agency]]).events!.map((event) => event.description)).toEqual([missed, round, agency]);
+  });
+
   it('gives way to the newest row when the banner repeats an older one', () => {
     const rows: Array<[string, string]> = [
       ['27/10/2026', 'Votre colis est en cours de distribution par le livreur'],

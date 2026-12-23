@@ -453,7 +453,9 @@ does the sentence that announces a link the feed gives apart, whichever carrier 
 line adds for its own sake goes with them, such as GOFO's support line and InPost's farewell, and a
 sentence whose place, name or telephone the feed leaves empty or masked keeps the rest ("Delivered by"
 is "Delivered"). A status key several systems send for words ("HEAD_SIGN") is read in words
-([statusKeys.ts](core/result/statusKeys.ts)). A place is a town or a site with its country named once
+([statusKeys.ts](core/result/statusKeys.ts)). Words carriers' systems misspell are spelt right, and an airport's or a
+line's jargon is said plainly ([spelling.ts](core/status/spelling.ts)); the status maps read the words as shown, so
+both spellings have one stage. A place is a town or a site with its country named once
 ([noPlace.ts](core/result/noPlace.ts)): a line's own site code ahead of the town, a label or a
 company's name goes, or the scan has no place. These rules know wordings, not carriers, so that every
 line and provider that copies one reads the same, and a scan takes over the row stored before a rule.

@@ -277,7 +277,7 @@ export function parseKazpost(summaryReply: unknown, historyReply: unknown, rawNu
     const [zone, basis] = event.location ? [] : DELIVERY_OFFICE.has(scan.code) ? [summary.zone, 'destination'] as const
       : SENDING_POST.has(scan.code) ? [origin, 'carrier'] as const : [];
     const time = zone ? firstOccurrence(DateTime.fromISO(scan.local, { zone })) : null;
-    return zone && time?.isValid ? { ...event, time: time.toISO({ suppressMilliseconds: true })!, time_zone: zone, time_zone_basis: basis } : event;
+    return zone && time?.isValid ? { ...event, time: time.toISO({ suppressMilliseconds: true }), time_zone: zone, time_zone_basis: basis } : event;
   });
   const latest = events[0]!;
   // A code the map does not know has no stage; the newest scan with one sets the item's.

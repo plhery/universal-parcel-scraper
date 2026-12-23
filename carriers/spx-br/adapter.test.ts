@@ -295,6 +295,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
     expect(spxBrWording('[00000] Pacote foi entregue a  ')).toBe('[00000] Pacote foi entregue');
     expect(spxBrWording('Pacote [TO0000] está sendo transportado para [SoC_SP_Exemplo]'))
       .toBe('Pacote [TO0000] está sendo transportado para [SoC_SP_Exemplo]');
+    expect(spxBrWording('Em breve, seu pedido seguirá de para o entregador responsável')).toBe('Em breve, seu pedido seguirá para o entregador responsável');
     expect(spxBrWording('Seu pacote foi recebido pelo centro de triagem')).toBe('Seu pacote foi recebido pelo centro de triagem');
   });
 

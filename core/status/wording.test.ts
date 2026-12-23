@@ -1978,6 +1978,14 @@ it.each([
   // What became of the rest of a shipment delivered in part.
   ['Partially delivered, remaining pieces refused', 'exception'], ['Partially delivered. Remaining parcels returned to sender', 'returned'],
   ['Partially delivered. Remaining pieces delivered', 'delivered'], ['Partially delivered: 2 of 3 pieces', 'in_transit'],
+  ['Partial Delivered', 'in_transit'], ['CONSEGNATA PARZIALMENTE', 'in_transit'], ['Teilweise zugestellt', 'in_transit'], ['Parcialmente entregue', 'in_transit'],
+  // Words of carriers' own lists that speak of a delivery and are none.
+  ['Prazo de retirada pelo destinatário encerrado', 'exception'], ['Detained shipments inbound after delivered failure', 'failed_attempt'],
+  ['Zweite Benachrichtigung zugestellt', 'ready_for_pickup'], ['Retour - Sendung konnte nicht zugestellt werden', 'exception'],
+  ['Canceled before Dispatched', 'exception'], ['Return received at handling facility', 'exception'],
+  // Correios's inspections and refusals.
+  ['A saída do objeto do Brasil não foi autorizada pelos órgãos fiscalizadores', 'exception'], ['Objeto encaminhado para apreensão', 'exception'],
+  ['Objeto encaminhado para fiscalização - Anvisa', 'customs'], ['Objeto com declaração aduaneira ausente ou incorreta', 'exception'],
   // Collected from the point the scan names.
   ['Delivered to locker, collected', 'delivered'], ['Das Paket wurde im DHL Paketshop zugestellt und abgeholt', 'delivered'],
   ['Consegnata al locker e ritirata', 'delivered'], ['Entregado en PUDO y recogido por el cliente', 'delivered'],

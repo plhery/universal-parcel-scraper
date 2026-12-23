@@ -146,6 +146,10 @@ function recipientOf(block: string): Pick<CarrierResult, 'receiver_name' | 'rece
   return { ...(named ? { receiver_name: lines[0]! } : {}), ...(written ? { receiver_address: written } : {}) };
 }
 
+/** The steps to the delivery in Colis Privé's words, first to last. */
+const STEPS = [/en cours de préparation par l'expéditeur/i, /arrivé chez le partenaire d'expédition/i, /en transit vers Colis Privé/i,
+  /est pris en charge par Colis Privé/i, /arrivé (?:sur|dans) notre agence/i, /en cours de (?:distribution|livraison) par le livreur/i, /a été livré/i];
+
 export function parseColisPriveTrackingHtml(
   html: string,
   rawCredential: string,
@@ -209,6 +213,17 @@ export function parseColisPriveTrackingHtml(
   });
   const listedFirst = parsedEvents[0];
   parsedEvents.sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);
+  // The page can list one day's rows in the order Colis Privé recorded them, the arrival at the regional agency ahead of
+  // the parcel being taken in and sent to it. Rows of one day that are all steps on the way to the round go in its order.
+  for (let from = 0; from < parsedEvents.length;) {
+    let to = from + 1;
+    while (parsedEvents[to]?.timestamp === parsedEvents[from]!.timestamp) to += 1;
+    const day = parsedEvents.slice(from, to).map((row) => ({ row, step: STEPS.findIndex((step) => step.test(row.event.description ?? '')) }));
+    if (to - from > 1 && day.every(({ step }) => step >= 0) && new Set(day.map(({ step }) => step)).size === day.length) {
+      parsedEvents.splice(from, to - from, ...day.sort((left, right) => right.step - left.step).map(({ row }) => row));
+    }
+    from = to;
+  }
   // Colis Privé taking the parcel in again after it moved is a step on the way, not its first receipt.
   let moved = false;
   for (const { event } of [...parsedEvents].reverse()) {

@@ -17,7 +17,7 @@ const PLANNED = /^预计安排((?:\d{4}-)?\d{1,2}-\d{1,2}) ?航班$/;
 // a question mark after the month, as Lingdong's copies of them show ("Flight ETD Dec? 10.").
 const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}[.?？]? ?\d{1,2}\.?$/;
 // The same agent's customs row opens with the destination airport's code, as ZXSY's does.
-const AIR_AGENT_CUSTOMS = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
+const AIR_AGENT_CUSTOMS = /^[a-z]{3}(, customs clearance agent received the shipment in desti?nation country\.)$/;
 // The line through FedEx books the flight by its day of the month: "完成报关,预订4号航班飞往迪拜".
 const BOOKED = /^(完成报关[,，]预订)\d{1,2}(号航班飞往)/;
 // The postal line's sort centre in China, named after the row in capitals: "Departed Facility in SHENZHEN".

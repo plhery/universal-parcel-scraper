@@ -24,6 +24,7 @@ const ACTIVITIES: ReadonlyMap<string, Stage> = new Map([
   ['arrived destination airport', 'in_transit'],
   ['manifest update', 'in_transit'],
   ['manifest submited', 'in_transit'],
+  ['manifest submitted', 'in_transit'],
   ['customs update', 'customs'],
   ['customs status updated', 'customs'],
   ['information submitted to local courier', 'in_transit'],

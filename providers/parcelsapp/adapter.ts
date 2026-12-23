@@ -642,7 +642,7 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
       'shipment arrived at facility and measured\\.?', 'depart from facility to service provider\\.?', 'hand over to airline\\.?',
       'departure from the original airport']), zone: 'Asia/Shanghai' },
     { wording: wordings(['arrival to the destination airport', 'arrived at warehouse', 'released from customs: customs cleared\\.?',
-      'customs clearance agent received the shipment in destnation country\\.?', 'in transit, it\'s progressing through post network',
+      'customs clearance agent received the shipment in desti?nation country\\.?', 'in transit, it\'s progressing through post network',
       'handed over to last mile', 'your shipment has been processed at sorting center and ready for shipping']), zone: DESTINATION },
   ]],
   ['1st', [
@@ -705,6 +705,7 @@ function knownClock(name: unknown, status: string, destination: string | null, o
  * came four hours after its digits in summer and five in winter. Its rows
  * under "Dragonfly Shipping Canada" are those instants.
  */
+const OVERSEAS_COLLECTION = /\bcollected by the overseas postal service\b/i;
 const HOME_CLOCKS: Readonly<Record<string, string>> = {
   italypost: 'Europe/Rome', landmarkglobal: 'America/Chicago', newzealandpost: 'Pacific/Auckland', singaporepost: 'Asia/Singapore',
   sunyousytrack: 'Asia/Shanghai', royalmail: 'Europe/London', parcelforce: 'Europe/London', parcelforceworldwide: 'Europe/London',
@@ -2170,6 +2171,13 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // hours after Russian Post's row of it.
   const russianOffice = key === 'cainiao' ? cainiaoRussianOfficeZone(scanLocation(name, state.location)) : undefined;
   if (russianOffice) return russianOffice;
+  // New Zealand Post's row of the origin post's collection has the digits of that post's clock: the minute Correios Brazil
+  // and Australia Post give for the posting. Read on Auckland's, it came up to sixteen hours before the posting.
+  if (key === 'newzealandpost' && OVERSEAS_COLLECTION.test(status)) {
+    const origin = replyOrigin(payload, number);
+    const zone = origin === 'BR' ? CORREIOS_BRAZIL_CLOCK : origin && !hasSeveralClocks(origin) ? countryTimeZone(origin) : null;
+    if (zone) return zone;
+  }
   if (Object.hasOwn(HOME_CLOCKS, key)) return HOME_CLOCKS[key]!;
   // International Bridge's rows are instants under ParcelsApp's UTC label, wherever its place: on a parcel
   // USPS delivered, its receipt and departure at a facility came at the minutes USPS states for the same

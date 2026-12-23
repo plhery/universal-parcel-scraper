@@ -112,7 +112,7 @@ const uspsSentenceStage = (key: string): Stage | undefined => {
 
 // The day an English half names becomes an ellipsis: "of the 27th", "on Nov 1.", "on Oct.24.", "(ETD:November 25)".
 const HALF_DAY = /(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]{0,6}[ .?]{1,2})?\d{1,2}(?:st|nd|rd|th)?\.?(\)?)$/;
-const halfKey = (half: string): string => normalizeStatusWording(half).replace(HALF_DAY, '…$1');
+const halfKey = (half: string): string => normalizeStatusWording(half).replace(/,(?=\S)/g, ', ').replace(HALF_DAY, '…$1');
 
 // The stage of each listed bilingual row, by its English half, so that the half the adapter shows maps as the whole row.
 const HALVES = new Map<string, Stage | null>();

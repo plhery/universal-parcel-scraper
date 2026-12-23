@@ -674,6 +674,17 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Part of a shipment delivered leaves the rest on its way, unless the scan says what became of the rest; "Partially
   // Delivered - Final" does not.
   if (/^(?:(?:the |your )?(?:shipment|parcel|package|order|consignment) (?:was |has been )?)?partially delivered\b(?!.*\b(?:final|refused|rejected|returned|damaged|lost|missing|cancell?ed|(?:remaining|remainder|rest|other|balance)\b.*\bdelivered)\b)/.test(text)) return 'in_transit';
+  if (/^partial delivered$|^consegnat[ao] parzialmente$|^teilweise zugestellt$|^parcialmente entregue$|^entregad[ao] parcialmente$|^partiellement livre$|^livre partiellement$/.test(text)) return 'in_transit';
+  // Correios's own list: the time to collect the parcel is over, the exit or the declaration refused, the parcel on its way to a
+  // seizure or to an inspection.
+  if (/^prazo de retirada pelo destinatario encerrado$|^objeto encaminhado para apreensao$|^objeto com declaracao aduaneira ausente ou incorreta$/.test(text)) return 'exception';
+  if (/^a saida do objeto do brasil nao foi autorizada\b/.test(text)) return 'exception';
+  if (/^objeto encaminhado para fiscalizacao\b/.test(text)) return 'customs';
+  // Scans that speak of a delivery and are none: SF Express keeping a parcel after a failed one, Austrian Post's second notice of
+  // a parcel nobody collected yet, a return that could not be delivered to the recipient, an order called off, a return received.
+  if (/\bafter deliver(?:y|ed) failure$/.test(text)) return 'failed_attempt';
+  if (/^zweite benachrichtigung zugestellt$/.test(text)) return 'ready_for_pickup';
+  if (/^retour\b.{0,3}\bsendung konnte nicht zugestellt werden$|^cancell?ed before dispatched$|^return received at handling facility$/.test(text)) return 'exception';
   // FedEx's holds for the recipient, as its developer guide words them: the request, one no facility can keep, and the
   // parcel there. A trailer or truck its shipper loaded has not been picked up yet.
   if (/\bhold at location request (?:accepted|received)\b/.test(text)) return 'in_transit';
@@ -1254,7 +1265,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // DHL Express handing the shipment to a partner that delivers it, as forwarders relay it without its code, the place in
   // brackets: in transit, as DHL's own map reads its code FD.
   if (/^forwarded to a third party agent(?: ?\[[^[\]]{1,60}\])?$/.test(text)) return 'in_transit';
-  if (/^start customs clearence$/.test(text)) return 'customs';
+  if (/^start customs clear[ae]nce$/.test(text)) return 'customs';
   // Intelcom holding a parcel until it has the shipping instructions it needs, relayed without its code.
   if (/^shipment delayed ?: ?waiting (?:for )?shipping instructions$/.test(text)) return 'exception';
   // The same courier's collection, the shop that takes the parcel in naming itself ("…店开始承运"), and its scan at a
@@ -1308,7 +1319,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // papers for the import inspection, the way on to the destination's warehouse and down to a branch.
   if (/^(?:\[[^[\]]{1,60}\] )?the order information has been sent$/.test(text)) return 'registered';
   if (/^the shipment leaves the international processing cent(?:er|re)(?: \[[^[\]]{1,60}\])?$/.test(text)
-    || /^during the panel removal process$|^about to be sent to the (?:\[[^[\]]{1,60}\] )?warehouse$/.test(text)
+    || /^during the panel removal process$|^the cargo is being unloaded from its pallets$|^about to be sent to the (?:\[[^[\]]{1,60}\] )?warehouse$/.test(text)
     || /^move to the next lower level branch office$/.test(text)) return 'in_transit';
   if (/^inspection documents are being submitted$/.test(text)) return 'customs';
   // A US line's processing at its origin facility, then at the destination's, with the place after it, as ParcelsApp
@@ -1543,8 +1554,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A forwarder's leg to the next hub, as TipTop words it days or weeks before the delivery.
   if (/^send it to the next stop$/.test(text)) return 'in_transit';
   // The airline's notice of arrival (NOA) reaching the destination agent, after the landing and
-  // before clearance, as Shouwu, JRT and the ground handlers word it.
-  if (/^(?:the )?noa (?:has been |was )?received$|^noa-notification of arrival\b/.test(text)) return 'in_transit';
+  // before clearance, as Shouwu, JRT and the ground handlers word it, or as `respelled` words that.
+  if (/^(?:the )?(?:noa|notice of arrival) (?:has been |was )?received$|^noa-notification of arrival\b|^the airport's cargo handler has announced the arrival$/.test(text)) return 'in_transit';
   // The destination airport's cargo terminal calling the agent to collect the goods, Cainiao's 目的港货站通知提货, as Ship24
   // relays it in English ("The destination port cargo terminal notifies the delivery"): the same notice, before clearance.
   if (/^(?:the )?destination (?:air)?port cargo terminal (?:notifies|notified|has notified) (?:the )?(?:delivery|pick ?up|collection)$/.test(text)) return 'in_transit';

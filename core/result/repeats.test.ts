@@ -78,8 +78,8 @@ describe('withoutRepeatedScans', () => {
   it("reads iMile's sentence under two headings once, and takes over the row stored under another", () => {
     const row = (heading: string, station = 'Sample Center', at = '2026-01-02T10:00:00Z') =>
       ({ time: at, stage: 'in_transit', description: `${heading}, Your order has been shipped from 【${station}】.` });
-    expect(withoutRepeatedScans({ events: [row('Delivery'), row('In Transit')] } as CarrierResult).events).toHaveLength(1);
-    expect(withoutRepeatedScans({ events: [row('Delivery'), row('In Transit', 'Other Center')] } as CarrierResult).events).toHaveLength(2);
+    expect(withoutRepeatedScans({ events: [row('Delivery'), row('In Transit')] }).events).toHaveLength(1);
+    expect(withoutRepeatedScans({ events: [row('Delivery'), row('In Transit', 'Other Center')] }).events).toHaveLength(2);
     const scan = (description: string) => ({ stage: 'in_transit', description, location: '', providerCode: '' });
     for (const carrier of ['jrt', 'topyou', 'unknown']) {
       const matches = sameInstantIdentityPolicy(carrier, { supportsScanMatching: true })?.matches;

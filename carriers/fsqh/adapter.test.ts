@@ -244,12 +244,12 @@ describe('Foshan Qianhe tracking adapter', () => {
     // Each is shown in its English, which the map answers as the whole row.
     expect(result.events?.slice(0, 5).map((event) => event.description)).toEqual(['The flight has Arrived', 'Flight departure, estimated landing time:5-24',
       'Arrived HK, flight schedule:5-24', 'Customs clearance, estimated arrival time: 5-23', 'Already arranged to HK (Plan: 5-24)']);
-    for (const event of result.events!) expect(fsqhStage(null, normalizeStatusWording(event.description!)), event.description!).toBe('in_transit');
+    for (const event of result.events!) expect(fsqhStage(null, normalizeStatusWording(event.description!)), event.description).toBe('in_transit');
     // Each takes over its row stored in both languages.
     const policy = sameInstantIdentityPolicy('fsqh', { supportsScanMatching: true });
     for (const [index, event] of result.events!.slice(0, 5).entries()) {
       const incoming = { stage: 'in_transit', description: event.description!, location: '', providerCode: '' };
-      expect(policy?.matches?.(incoming, { ...incoming, description: rows[index]![1] }), event.description!).toBe(true);
+      expect(policy?.matches?.(incoming, { ...incoming, description: rows[index]![1] }), event.description).toBe(true);
       expect(policy?.matches?.(incoming, { ...incoming, description: rows[(index + 1) % 5]![1] })).toBe(false);
     }
     // An English half that says something else than the Chinese is worded again.

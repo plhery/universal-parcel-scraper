@@ -244,6 +244,10 @@ describe('places', () => {
     ['Netherlands (Kingdom of the)', 'Netherlands'], ['Netherlands (Kingdom of the) Example Town', 'Netherlands Example Town'],
     ['United States of America (the), EXAMPLE TOWN', 'EXAMPLE TOWN, United States of America'], ['Russian Federation (the) - EXAMPLE PCI', 'Russian Federation - EXAMPLE PCI'],
     ['Moldova (the Republic of) - EXAMPLE PEA', 'Moldova (the Republic of) - EXAMPLE PEA'],
+    // One place twice, and China in full.
+    ['HONG KONG - HONG KONG', 'HONG KONG'], ['Buenos Aires, Buenos Aires', 'Buenos Aires'], ['SHIZUOKA, SHIZUOKA', 'SHIZUOKA'], ['SZX SZX', 'SZX'],
+    ['EXAMPLE HUB PPDC EXAMPLE HUB PPDC', 'EXAMPLE HUB PPDC'], ['Pago Pago', 'Pago Pago'], ['Baden-Baden', 'Baden-Baden'], ['JAKARTA, DKI JAKARTA', 'JAKARTA, DKI JAKARTA'],
+    ["Mainland China, People's Republic of China", 'China'], ["ZHEJIANG PROVINCE - THE PEOPLE'S REPUBLIC OF CHINA", 'ZHEJIANG PROVINCE - CHINA'], ['China VR', 'China'],
   ])('reads the post\'s code or country %s as %s', (location, place) => {
     const shown = (text: string) => normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'In transport', location: text }] }).events![0]!.location ?? null;
     expect(shown(location)).toBe(place);

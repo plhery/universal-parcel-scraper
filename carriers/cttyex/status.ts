@@ -13,7 +13,7 @@ const SCANS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['arrive at the cross border receiving point', 'accepted'], // Received at the cross-border receiving point in China.
   ['arrive at the receiving point', 'accepted'], // The receiving point's other wording, before the operation center.
   ['goods leave the operation center', 'in_transit'],
-  ['arrival at domestic internationality airport', 'in_transit'], // At the departure airport in China.
+  ['arrival at domestic international airport', 'in_transit'], // At the departure airport in China.
   ['departure from the airport of origin domestic', 'in_transit'], // The flight has left China.
 ]);
 
@@ -29,7 +29,7 @@ const ABROAD: readonly (readonly [RegExp, Stage])[] = [
   [/^(?:.+ )?import customs clearance$/, 'customs'], // No release yet.
   [/^leave the .+ processing center$/, 'in_transit'],
   // The last-mile network's scans, its name replaced by "logistics carrier".
-  [/^arrived at logistics carrier facility in transit to next facility$/, 'in_transit'],
+  [/^arrived at the carrier's facility, in transit to the next facility$/, 'in_transit'],
   // Its first scan near the recipient, not the acceptance: CTTYEX took the parcel in China.
   [/^(?:.+ )?accepted at logistics carrier regional destination facility$/, 'in_transit'],
   [/^(?:.+ )?arrive at the last mile sorting and distribution center$/, 'in_transit'],

@@ -75,8 +75,8 @@ const SITE = /【[^【】]{1,80}】/g;
 const WAREHOUSES = /^(?:\[[^[\]]{1,40}\] ?){1,3}(?=processing\b)/;
 
 // The partner's notice that a flight brought the parcel, naming the airports or carriers by their codes:
-// "XXX-Notification of arrival from XXX". The map holds it as "…-Notification of arrival from …".
-const ARRIVAL_NOTICE = /^[a-z0-9]{2,4}-notification of arrival from [a-z0-9]{2,4}$/;
+// "XXX-Notification of arrival from XXX", or the airport's cargo handler. The map holds it as "…-Notification of arrival from …".
+const ARRIVAL_NOTICE = /^(?:[a-z0-9]{2,4}-notification of arrival from [a-z0-9]{2,4}|the airport's cargo handler has announced the arrival)$/;
 
 // Aramex New Zealand's line haul between two of its depots, named by town or code: "… in transit between our Auckland and
 // HLZ depots.". The map holds it with each depot as an ellipsis.

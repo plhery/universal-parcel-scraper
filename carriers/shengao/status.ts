@@ -39,7 +39,7 @@ const US_WAREHOUSE = /^(your item arrived at us )[a-z]{2} [^,;:…]{1,80}( wareh
 // GOFO's delivery with where it left the parcel and its support number, which the line cuts short and repeats after 中文; a reader is shown it without them.
 const GOFO_DELIVERED = /^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/;
 // The clearance agent's receipt after the destination airport's code: "XXX, Customs clearance agent received the shipment …".
-const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
+const AGENT_AIRPORT = /^[a-z]{3}(, customs clearance agent received the shipment in desti?nation country\.)$/;
 
 // A line's record of the parcel's data, dated in its words: "于 2026-03-03 10:00:00 收到电子信息。".
 const DATA_RECEIVED = /^(于 )\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?( 收到电子信息。)$/;

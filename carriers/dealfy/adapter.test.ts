@@ -44,7 +44,7 @@ describe('Dealfy tracking', () => {
       ["Shipment Accepted at Airline's Center", 'in_transit'],
       ['Parcel sent', 'in_transit'],
       ['Parcel received and inbound', 'in_transit'],
-      ['Data Registed', 'registered'],
+      ['Data Registered', 'registered'],
     ]);
   });
 

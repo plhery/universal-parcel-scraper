@@ -751,9 +751,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // The same office keeping the item before its round, Japan Post's "Retention" as Track123 relays it: transit, as Japan
   // Post's own map reads it.
   if (/^retention[.!]?$/i.test(value)) return 'in_transit';
-  // Sagawa's status column, each step behind its arrow, "↓" for those done and "⇒" for the last: the collection, the
+  // Sagawa's status column, each step behind its arrow at times, "↓" for those done and "⇒" for the last: the collection, the
   // transport, the round and the delivery done.
-  const sagawa = /^[↓⇒](集荷|輸送中|配達中|配達完了)$/u.exec(value)?.[1];
+  const sagawa = /^[↓⇒]?(集荷|輸送中|配達中|配達完了)$/u.exec(value)?.[1];
   if (sagawa) return ({ 集荷: 'accepted', 輸送中: 'in_transit', 配達中: 'out_for_delivery', 配達完了: 'delivered' } as const)[sagawa];
   // GLS Italy's receiving depot booking the delivery for the next business day, as its own map reads it: the parcel
   // waits there.
@@ -889,7 +889,7 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^(?:manifested(?: - out for pick-?up)?|manifest allocated)[.!]?$/i.test(value)) return 'registered';
   // GZYL's destination processing centre taking the cleared parcel and sending it on, in GZYL's own spelling,
   // and a line's scan leaving the named city's centre after import clearance.
-  if (/^internationall?i?y package received at processing cent(?:er|re)[.!]?$|^leave the (?:e?mail|[a-z][a-z .'-]{1,30}?) processing cent(?:er|re)[.!]?$/i.test(value)
+  if (/^internation(?:al|all?i?y) package received at processing cent(?:er|re)[.!]?$|^leave the (?:e?mail|[a-z][a-z .'-]{1,30}?) processing cent(?:er|re)[.!]?$/i.test(value)
     && !/^leave the return\b/i.test(value)) return 'in_transit';
   // Mayi Yinfu's parcel booked out of its operations centre, as its own map reads it, and a line's goods leaving
   // that centre, as DHLink's map reads it.
@@ -1332,15 +1332,15 @@ function providerWordingStage(description: string): Stage | undefined {
 /**
  * iMile's own sentences as providers relay them, read as iMile's map reads them: with its centre in 【】 before or
  * inside the sentence ("【Milan center】Your order has been received.", "Your order has been shipped from 【Milan
- * center】."), naming its driver in iMile's own misspelling ("Your order has assigned delivery drvier."), or in its
- * own phrasing of the collection's driver ("Your order has assigned pickup driver.").
+ * center】."), or in its own phrasing of the driver, iMile's misspelling included ("Your order has assigned delivery drvier.",
+ * "Your order has assigned pickup driver.").
  */
 function imileRelayed(value: string): Stage | undefined {
   // Or after iMile's step label, as a line relays its German centres: "Delivery, Route not completed.", "Return Handling
   // Process, Shipment received.".
   const labelled = imileLabelledStage(value);
   if (labelled !== undefined) return labelled ?? undefined;
-  return /【[^】]+】|\bdrvier\b|^your order has assigned pickup driver[.!]?$/iu.test(value) ? imileSentenceStage('', value) ?? undefined : undefined;
+  return /【[^】]+】|\bdrvier\b|^your order has assigned (?:delivery|pickup) driver[.!]?$/iu.test(value) ? imileSentenceStage('', value) ?? undefined : undefined;
 }
 
 export function eventStage(description: string): Stage | undefined {

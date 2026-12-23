@@ -9,7 +9,7 @@ const WORDINGS = statusWordings(ENTRIES);
 // The flight rows name their day: "Flight ETD Jun 4.", "The flight has departed Jun 5.". The day becomes an ellipsis.
 const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}\.? \d{1,2}\.?$/;
 // The customs agent's row opens with the destination airport's code: "OSL, Customs clearance agent received …".
-const AIR_AGENT_CUSTOMS = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
+const AIR_AGENT_CUSTOMS = /^[a-z]{3}(, customs clearance agent received the shipment in desti?nation country\.)$/;
 
 const key = (wording: string): string => wording.replace(FLIGHT_DAY, '$1 …').replace(AIR_AGENT_CUSTOMS, '…$1');
 

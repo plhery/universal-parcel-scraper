@@ -500,6 +500,23 @@ function withScanEvidence(result: CarrierResult): CarrierResult {
   return result;
 }
 
+/** FedEx's scans at its own places or vehicles, which show that the parcel moved: not an option or a date asked for on the way. */
+const MOVED_CODES = new Set(['AR', 'DP', 'IT', 'AF', 'CC', 'OD', 'DE', 'DL']);
+
+/**
+ * FedEx can list "Picked up" hours after the parcel left its origin, or once it is through the first hubs: that
+ * pickup is a late record, not a second acceptance, so the parcel stays on its way. Whether the parcel moved before
+ * the newest scan. Events are newest first.
+ */
+function latePickupsInTransit(events: readonly CarrierEvent[]): boolean {
+  let moved = false;
+  for (const event of [...events].reverse()) {
+    if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
+    else if (MOVED_CODES.has(event.provider_code ?? '')) moved = true;
+  }
+  return moved;
+}
+
 function shipmentResult(shipment: FedExShipment, number: string): CarrierResult {
   const listed: ListedScan[] = [];
   const seen = new Set<string>();
@@ -530,6 +547,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   const fuller = new Set(withoutShortenedScans(listed.map(({ event }) => event), ' — '));
   const kept = listed.filter(({ event }) => (event.description !== GENERIC_TRANSIT || !specific.has(at(event))) && fuller.has(event));
   const ordered = newestFirst(kept);
+  const moved = latePickupsInTransit(ordered);
   // From "Returning package to shipper" on, the movements take the parcel back and its delivery is the shipper's.
   const goingBack = readReturnLeg(ordered, (event) => fedexStartsReturn(event.provider_code ?? null, event.description ?? ''));
   const trimmed = ordered.slice(0, MAX_EVENTS_TO_RETURN);
@@ -549,7 +567,8 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     : dateRequested ? STAGES.find((value) => value === newest?.stage && BEFORE_TRANSIT.has(value)) ?? 'in_transit' : undefined;
   // A summary whose code and wording the map does not know leaves the newest scan to lead: "We have your package"
   // beside an "In FedEx possession" scan, before the pickup.
-  const told = standing ?? fedexScanStage(keyStatusCD || null, `${keyStatus} ${statusDetails}`) ?? STAGES.find((value) => value === newest?.stage);
+  const stated = standing ?? fedexScanStage(keyStatusCD || null, `${keyStatus} ${statusDetails}`) ?? STAGES.find((value) => value === newest?.stage);
+  const told = stated === 'accepted' && moved ? 'in_transit' : stated;
   const stage = goingBack && told ? returnLegStage(told) : told;
   const status = stage && (standing || goingBack) ? statusForStage(stage)
     : fedexStatus(keyStatusCD, `${keyStatus} ${statusDetails}`, trimmed.length > 0);

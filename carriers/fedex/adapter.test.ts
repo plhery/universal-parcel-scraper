@@ -324,6 +324,22 @@ describe('FedEx structured response', () => {
     expect(requested([['2026-06-05', 'PU', 'Picked up', 'Future delivery requested']])).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
   });
 
+  it('reads a pickup FedEx records after the parcel moved as transit, and the first one as the acceptance', () => {
+    const read = (scans: readonly (readonly [string, string, string, string])[], code = 'IT', keyStatus = 'On the way') => {
+      const payload = groundEconomyFixture(scans, DELIVERED_NUMBER);
+      Object.assign((payload.output as { packages: Record<string, unknown>[] }).packages[0]!, { keyStatusCD: code, keyStatus, statusWithDetails: '' });
+      const result = parseFedExTrackingResponse(payload, DELIVERED_NUMBER);
+      return { stage: result.current_stage, scans: result.events?.map((event) => [event.provider_code, event.stage]) };
+    };
+    const picked = (day: string) => [day, 'PU', 'Picked up', ''] as const;
+    const left = ['2026-06-05', 'DP', 'Left FedEx origin facility', ''] as const;
+    const label = ['2026-06-03', 'OC', 'Shipment information sent to FedEx', ''] as const;
+    expect(read([picked('2026-06-06'), left, picked('2026-06-04'), label], 'PU', 'Picked up')).toEqual({ stage: 'in_transit',
+      scans: [['PU', 'in_transit'], ['DP', 'in_transit'], ['PU', 'accepted'], ['OC', 'registered']] });
+    // An option asked for before the pickup moves nothing.
+    expect(read([picked('2026-06-04'), ['2026-06-04', 'RR', 'Delivery option requested', ''], label], 'PU', 'Picked up').stage).toBe('accepted');
+  });
+
   it('reads a delivery date FedEx moved as the newest scan says, unless the details name a problem', () => {
     /** A parcel whose newest scan is `newest`, flagged delayed under the page's "Delivery updated". */
     const moved = (newest: readonly [string, string, string, string], details = '', code = 'DY') => {

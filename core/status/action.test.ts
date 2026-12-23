@@ -95,6 +95,7 @@ describe('recipient actions', () => {
       'correios-br tax_id: Necessidade de informar CPF/CNPJ do destinatário',
       'correios-br documents: Necessidade de apresentar documentação ou complementar informação',
       'correios-br duties: Importação autorizada pela autoridade competente - aguardando pagamento',
+      'correios-br duties: Aguardando pagamento do despacho postal',
       'dhl-ecommerce duties: DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
       'dhl-express duties: On hold awaiting for payment of shipment related fees',
       'dpd-uk duties: The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',

@@ -131,7 +131,7 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI', 'FPX_O_IRD']);
 // the shop announced the parcel is relayed as "Parcel arrival notified". A line haul's
 // "Shipment info received" and a US partner's "Label created" can follow the measuring;
 // the shared result reads such a late registration as transit. iMile's order data in
-// Italy is "Order submited.", as iMile's own map reads it, and a partner's number given to the
+// Italy is "Order submitted.", as iMile's own map reads it, and a partner's number given to the
 // order "Tracking number allocated & order ready", in the minute of 4PX's pickup. A partner's order, as its first row,
 // can read "Shipping order created.". Colissimo's record of its label for the last mile in France comes under these codes too.
 // Landmark Global's rows for bpost come under them in 4PX's words: its pre-advice "Item deposited to local postal operator",
@@ -145,7 +145,7 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI', 'FPX_O_IRD']);
 const WORDING: ReadonlyMap<string, Stage> = new Map([...[...COLISSIMO_LABEL, ...ORDER_RECEIVED].map((wording) => [wording, 'registered'] as const),
   ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
-  ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
+  ['shipment info received', 'registered'], ['order submitted.', 'registered'], ['tracking number allocated & order ready', 'registered'],
   ['shipping order created.', 'registered'], ['shipment information received', 'registered'], ['grabado', 'registered'],
   ['item deposited to local postal operator', 'registered'], ['your international parcel is ready to be handled by bpost', 'in_transit'],
   ['shipment ready for transport', 'in_transit'], ['arrival at facilities', 'in_transit'],

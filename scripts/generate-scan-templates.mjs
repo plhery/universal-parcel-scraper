@@ -19,13 +19,14 @@
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { respelled } from '../core/status/spelling.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputPath = path.join(root, 'generated', 'scanTemplates.ts');
 const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
 
 /** The same as `normalizeStatusWording` in core/status/statusMap.ts. */
-const normalize = (wording) => wording.toLocaleLowerCase('en-US').trim().split(/\s+/).join(' ').slice(0, 500);
+const normalize = (wording) => respelled(wording.trim().split(/\s+/).join(' ')).toLocaleLowerCase('en-US').slice(0, 500);
 const placeholder = /<[^>]+>|…/;
 /** A pattern's source: the wording in `normalize` form with something in place of each placeholder. */
 const patternOf = (wording) => normalize(wording).split(placeholder)

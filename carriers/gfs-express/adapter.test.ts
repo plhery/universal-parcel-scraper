@@ -42,7 +42,7 @@ describe('GFS Express tracking', () => {
       ['Customs Clearance Completed', 'in_transit'],
       ['Under Customs Clearance', 'customs'],
       ['Parcel picked up from destination airport', 'in_transit'],
-      ['Data Registed', 'registered'],
+      ['Data Registered', 'registered'],
     ]);
   });
 

@@ -4355,6 +4355,10 @@ describe('ParcelsApp result parsing', () => {
       .toEqual(['2026-10-02T08:07:00.000Z']);
     expect(times(['New Zealand Post'], [scan('2026-01-11T07:40:00Z'), scan('2025-12-17T11:15:00Z', 'Hong Kong')]))
       .toEqual(['2026-01-10T18:40:00.000Z', '2025-12-16T22:15:00.000Z']);
+    // Its row of the origin post's collection, at that post's minute; a country with several clocks keeps Auckland's.
+    const collected = { date: '2026-01-05T16:20:00Z', status: 'Your item has been collected by the overseas postal service and is en route to their depot.', carrier: 0 };
+    expect(['EE000000005BR', 'EE000000005JP', 'EE000000005AU'].flatMap((item) => times(['New Zealand Post'], [collected], item)))
+      .toEqual(['2026-01-05T19:20:00.000Z', '2026-01-05T07:20:00.000Z', '2026-01-05T03:20:00.000Z']);
     expect(times(['Singapore Post'], [scan('2026-07-07T14:44:00+00:00')])).toEqual(['2026-07-07T06:44:00.000Z']);
     expect(times(['SunYou - Sytrack'], [scan('2021-07-20T11:30:00Z', '1000')])).toEqual(['2021-07-20T03:30:00.000Z']);
     // Shopee's UTC+8 clock in Brazil: SPX's own tracker has the same scans eight hours earlier.

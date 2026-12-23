@@ -20,6 +20,7 @@ export function withVintedGoDrop(result: CarrierResult, carrier?: string | null)
     && GLS_DELIVERED.test((event.description ?? '').trim()) ? { ...event, stage: 'in_transit', stage_source: 'carrier_map' } : event));
   const current = read.findIndex((event) => event.stage && event.stage !== 'pending');
   if (current < 0 || read[current] === events[current]) return { ...result, events: read };
-  const { delivered_at: _dropped, ...rest } = result;
+  const rest = { ...result };
+  delete rest.delivered_at;
   return { ...rest, events: read, status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' };
 }

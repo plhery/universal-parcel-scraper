@@ -80,6 +80,8 @@ const ORDER_DATA = 'Shipment information received';
 const RECEIPT = 'Carrier received the shipment';
 const LATE_RECEIPT_S = 86_400;
 const FIRST_FACILITY = 'Shipment arrived at a carrier facility';
+// FedEx's collection at Shouwu's depot abroad, or the line's own from the sender when nothing moved the parcel before.
+const PICKED_UP = 'Picked up';
 /**
  * The stages each status covers without naming them, as the page explains
  * the status: a newest scan staged one of them refines it. Shouwu's four
@@ -372,11 +374,12 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       Object.assign(event, { stage: 'accepted', stage_source: 'carrier_map' });
     }
   }
-  // Without a receipt that moved it, the first arrival at a carrier facility right after the order data is the acceptance.
+  // Without a receipt that moved it, the first arrival at a carrier facility right after the order data is the
+  // acceptance, and so is a first pickup.
   const oldestFirst = scans.map(({ event }) => event).reverse();
   const moved = oldestFirst.findIndex((event) => event.stage && event.stage !== 'registered');
   const first = moved > 0 && oldestFirst.slice(0, moved).some((event) => event.stage === 'registered') ? oldestFirst[moved] : undefined;
-  if (first?.description === FIRST_FACILITY && first.stage === 'in_transit') Object.assign(first, { stage: 'accepted', stage_source: 'carrier_map' });
+  if ((first?.description === FIRST_FACILITY || first?.description === PICKED_UP) && first.stage === 'in_transit') Object.assign(first, { stage: 'accepted', stage_source: 'carrier_map' });
   // The flight booked and its planned landing are forecasts, notices on the stage of the staged scan before them.
   let before: string | undefined;
   for (const event of oldestFirst) {

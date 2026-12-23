@@ -54,8 +54,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^in air transportation\.?$/, 'in_transit'],
   [/^arrive at airport \[[^\]]{1,60}\]\.?$/, 'in_transit'],
   // The air freight taken off its pallet at the destination airport, then held for the import's inspection.
-  [/^during the panel removal process\.?$/, 'in_transit'],
-  [/^the panel has been removed and is awaiting customs inspection\.?$/, 'customs'],
+  [/^the cargo is being unloaded from its pallets\.?$/, 'in_transit'],
+  [/^the cargo is unloaded and awaits customs inspection\.?$/, 'customs'],
   [/^customs clearance is in progress\.?$/, 'customs'],
   [/^inspection documents are being submitted\.?$/, 'customs'],
   [/^the customs clearance is in good condition\.?$/, 'customs'],

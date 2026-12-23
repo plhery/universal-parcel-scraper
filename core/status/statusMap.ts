@@ -5,6 +5,7 @@
  * parcel app, which reviews the wording no map staged.
  */
 import type { Stage } from '../../generated/catalog.js';
+import { respelled } from './spelling.js';
 
 /** A code or wording the carrier's map gives no stage on purpose. */
 export interface IntentionalStatusGap {
@@ -56,9 +57,12 @@ export interface CarrierStatusMap {
   readonly startsReturn?: (code: string | null, wording: string) => boolean;
 }
 
-/** Lower case, single spaces and at most 500 characters: the form the app keys its observations on. */
+/**
+ * Lower case, single spaces and at most 500 characters, in the words a reader sees where a carrier misspells its own or
+ * writes jargon (`respelled`): the form the maps are keyed on.
+ */
 export function normalizeStatusWording(description: string): string {
-  return description.toLocaleLowerCase('en-US').trim().split(/\s+/).join(' ').slice(0, 500);
+  return respelled(description.trim().split(/\s+/).join(' ')).toLocaleLowerCase('en-US').slice(0, 500);
 }
 
 /**

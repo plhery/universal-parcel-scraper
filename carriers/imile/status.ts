@@ -1,6 +1,7 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierEvent } from '../../core/result/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { respelled } from '../../core/status/spelling.js';
 import { statusMap as cainiaoStatusMap } from '../aliexpress/status.js';
 import { imileEnglish } from './language.js';
 import { withoutContacts } from './wording.js';
@@ -52,7 +53,7 @@ const DELIVERY = '1003';
  */
 const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>([
   ['order submitted, pending to receive', 'registered'],
-  ['order submited', 'registered'],
+  ['order submitted', 'registered'],
   ['your order has assigned pickup driver', 'registered'],
   ['your order has been picked up', 'accepted'],
   // The courier's collection from the sender called off, before a driver is assigned again: still with the sender.
@@ -86,8 +87,7 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['unforeseen circumstances', 'in_transit'],
   // Put off for want of drivers, too.
   ['da lack of capacity', 'in_transit'],
-  // The driver is named before the parcel leaves the centre; the misspelling is iMile's, the German centres spell it right.
-  ['your order has assigned delivery drvier', 'in_transit'],
+  // The driver is named before the parcel leaves the centre.
   ['your order has assigned delivery driver', 'in_transit'],
   ['dispatch task assigned to da', 'in_transit'],
   ['our delivery associate is out for delivery', 'out_for_delivery'],
@@ -198,7 +198,7 @@ export const RECEIVER_TYPE = /\s*[,，;；]?\s*\breceiver type\b[^.。]*/i;
  * delivery names or the driver's phone, single spaces, no closing full stop.
  */
 export function imilePhrase(wording: string): string {
-  return withoutContacts(wording).replace(/【[^】]*】/g, ' ').replace(RECEIVER_TYPE, '').replace(IMILE_SUPPORT, '').toLocaleLowerCase('en-US')
+  return respelled(withoutContacts(wording)).replace(/【[^】]*】/g, ' ').replace(RECEIVER_TYPE, '').replace(IMILE_SUPPORT, '').toLocaleLowerCase('en-US')
     .replace(/\s+/g, ' ').trim().replace(/\s*\.$/, '');
 }
 

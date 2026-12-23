@@ -1,4 +1,5 @@
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { respelled } from '../../core/status/spelling.js';
 import { cainiaoSentence } from '../aliexpress/language.js';
 import { driverContact, PLACE_RECEIVER } from './wording.js';
 
@@ -31,7 +32,7 @@ type Worded = Readonly<{ en: string } & Partial<Record<ImileLanguage, string>>>;
 export const IMILE_SENTENCES: readonly Worded[] = [
   { en: 'Order submitted, pending to receive.', es: 'Orden creada, por recibir.', it: 'Ordine inviato, in attesa di ricezione.',
     pt: 'Pedido enviado, aguardando recebimento.' },
-  { en: 'Order Submited.', es: 'Orden Creada', pt: 'Pedido submetido' },
+  { en: 'Order Submitted.', es: 'Orden Creada', pt: 'Pedido submetido' },
   { en: 'Your order has assigned pickup driver.', es: 'Tarea de recolección asignada al mensajero correspondiente.',
     it: 'Al tuo ordine è stato assegnato un autista per il ritiro.', pt: 'Seu pedido tem motorista de coleta designado.' },
   { en: 'Your order has been picked up.', es: 'Su paquete ha sido recogido.', it: 'Il tuo ordine è stato ritirato.', pt: 'Coletada' },
@@ -54,7 +55,7 @@ export const IMILE_SENTENCES: readonly Worded[] = [
   { en: 'The driver has arrived at the warehouse.', pt: 'O motorista já chegou ao armazém.' },
   { en: 'Shipment is scheduled to [{day}].', es: 'Fecha de entrega programada en [{day}].', it: 'La spedizione è prevista per il giorno [{day}].',
     pt: 'O pedido chegará em [{day}].' },
-  { en: 'Your order has assigned delivery drvier.', es: 'Mensajero de entrega asignado.', pt: 'Seu pedido tem um motorista de entrega atribuído.' },
+  { en: 'Your order has assigned delivery driver.', es: 'Mensajero de entrega asignado.', pt: 'Seu pedido tem um motorista de entrega atribuído.' },
   { en: 'Dispatch task assigned to DA.', es: 'Tarea de entrega asignada al mensajero.' },
   { en: 'Our delivery associate is out for delivery.', es: 'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto.',
     it: 'Il nostro addetto alle consegne è fuori per la consegna e ti raggiungerà a breve.',
@@ -138,7 +139,7 @@ function sentenceIn(english: string, location: string, language: ImileLanguage):
  */
 export function imileSentence(english: string, location: string, language: ImileLanguage | 'en'): string {
   if (language === 'en') return english;
-  const text = tidy(english);
+  const text = respelled(tidy(english));
   const contact = driverContact(text);
   if (contact) {
     const worded = imileSentence(contact.sentence, location, language);
