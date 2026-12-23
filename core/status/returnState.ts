@@ -214,6 +214,9 @@ export function returnState(scan: ReturnScan): ReturnState | undefined {
   return worded && WORDED.has(stage) && NAMES_SENDER.test(comparable(scan.description!)) ? worded : undefined;
 }
 
+/** The stages that call the recipient to act. On the way back the round and the wait are the sender's. */
+const FOR_RECIPIENT: ReadonlySet<string> = new Set(['out_for_delivery', 'ready_for_pickup']);
+
 /** A scan that only says somebody asked for the return: the parcel has not turned back. */
 const ASKED = /\b(?:request\w*|asked)\b/;
 
@@ -224,7 +227,8 @@ const ASKED = /\b(?:request\w*|asked)\b/;
  * A customer's own return to a shop is such a leg too, but it is the whole trip or follows a delivery: its scans say
  * nothing of a return under way unless their words do. A carrier's own status can say it before a scan does, in the
  * answer's `return_state` or its wording: the newest scan carries it then, and an answer without scans keeps it itself.
- * The delivery date estimated for the recipient ends with the start of the way back.
+ * The delivery date estimated for the recipient ends with the start of the way back, and a round or a wait at a pickup point
+ * on it is an `exception`: an application would call the recipient to it.
  */
 export function withReturnStates({ return_state: said, ...result }: CarrierResult): CarrierResult {
   const stated = result.current_stage === 'exception' ? said ?? wordedReturnState(result.last_status_text) : undefined;
@@ -254,9 +258,14 @@ export function withReturnStates({ return_state: said, ...result }: CarrierResul
     if (state) going = state === 'under_way';
     events[index] = state ? { ...event, return_state: state } : event;
   }
+  const read: CarrierResult = { ...result, events };
+  for (const [index, event] of events.entries()) {
+    if (event.return_state !== 'under_way' || !FOR_RECIPIENT.has(event.stage ?? '')) continue;
+    events[index] = { ...event, stage: 'exception' };
+    if (index === 0 && result.current_stage === event.stage) Object.assign(read, { status: 'exception', current_stage: 'exception' });
+  }
   const newest = events[0]!;
   if (stated === 'under_way' && !newest.return_state && newest.stage !== 'returned' && newest.stage !== 'delivered') events[0] = { ...newest, return_state: stated };
-  const read: CarrierResult = { ...result, events };
   if (events[0]!.return_state === 'under_way') endEstimate(read);
   return read;
 }

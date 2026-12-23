@@ -122,6 +122,22 @@ describe('withReturnStates', () => {
     expect(states(out, { description: 'Delivered', stage: 'delivered' }, ...leg)).toEqual(Array.from({ length: 6 }, () => undefined));
   });
 
+  it('reads a round or a wait at a pickup point on the way back as an exception, and the parcel with it', () => {
+    const out: CarrierEvent = { description: 'Ready to collect', stage: 'ready_for_pickup' };
+    const start: CarrierEvent = { description: 'Return to sender', stage: 'exception', provider_leg: 'return' };
+    for (const stage of ['ready_for_pickup', 'out_for_delivery'] as const) {
+      const last: CarrierEvent = { description: 'With the driver or the shop', stage, provider_leg: 'return' };
+      const read = withReturnStates({ status: 'out_for_delivery', current_stage: stage, events: [last, start, out] });
+      expect(read).toMatchObject({ status: 'exception', current_stage: 'exception' });
+      expect(read.events).toEqual([{ ...last, stage: 'exception', return_state: 'under_way' }, { ...start, return_state: 'under_way' }, out]);
+    }
+    expect(withReturnStates({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
+      events: [{ description: 'Out for delivery to the sender', stage: 'out_for_delivery' }] })).toMatchObject({ current_stage: 'exception', events: [{ stage: 'exception' }] });
+    // The carrier's status alone says the return: the wait before it was the recipient's.
+    expect(withReturnStates({ status: 'exception', current_stage: 'exception', last_status_text: 'Being returned to the sender', events: [out] }).events)
+      .toEqual([{ ...out, return_state: 'under_way' }]);
+  });
+
   it('ends a return whose parcel the carrier destroys', () => {
     expect(states(
       { description: 'Return to sender', stage: 'exception' },
