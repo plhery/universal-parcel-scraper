@@ -259,15 +259,15 @@ const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
 const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
   ?? (PRE_ADVICE.test(wording) ? 'registered' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : undefined);
 // iMile's rows after its station's name, "【Sample Station】": the parcel back at the station after a run, as iMile's own
-// map reads it (`readImileStationReturns` settles it against the row before), and its driver being given the parcel, the
-// evening before the round.
+// map reads it (`readImileStationReturns` settles it against the row before), and its driver being given the parcel the
+// evening before the round, or a hub sending it on.
 const IMILE_BACK = /^【[^】]{1,60}】 ?back (?:to ds|at the delivery station)\.?$/;
-const IMILE_ASSIGNED = /^【[^】]{1,60}】 ?dispatch task assigned to da\.?$/;
+const IMILE_BEFORE_ROUND = /^【[^】]{1,60}】 ?(?:dispatch task assigned to da|shipment dispatched)\.?$/;
 // The same pre-advice also comes under FPX_D_TDS, before the pickup and again after the hand-over to the airline.
 const codedPattern = (code: string, wording: string): Stage | undefined => (code === 'FPX_D_TDS' && PRE_ADVICE.test(wording) ? 'registered'
   : code === 'FPX_D_FAD' && ABSENT.test(wording) ? 'failed_attempt'
   : code === 'FPX_O_RR' && IMILE_BACK.test(wording) ? 'failed_attempt'
-  : code === 'FPX_D_SD' && IMILE_ASSIGNED.test(wording) ? 'in_transit' : undefined);
+  : code === 'FPX_D_SD' && IMILE_BEFORE_ROUND.test(wording) ? 'in_transit' : undefined);
 
 export interface FourPxStatus extends ClassifiedStatus {
   source: string;

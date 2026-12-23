@@ -612,6 +612,9 @@ describe('4PX result projection', () => {
     const arrived = track('FPX_O_RR', '【Sample Station】arrived.', '2026-03-28 20:00:00');
     expect(stages(back, round, assigned, arrived)).toEqual({ current: 'failed_attempt', events: [['failed_attempt', 'carrier_map'],
       ['out_for_delivery', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']] });
+    // A hub sending the parcel on to the delivery station.
+    expect(stages(track('FPX_D_SD', '【Sample Station】shipment dispatched.', '2026-03-28 06:00:00')))
+      .toEqual({ current: 'in_transit', events: [['in_transit', 'carrier_map']] });
     // After the attempt it is that attempt told again, and with no round before it no attempt at all.
     const missed = track('FPX_D_BH', 'Your shipment delivery attempt failed [parcel cannot be delivered outside business hours]', '2026-03-29 18:00:00');
     expect(stages(back, missed, round).events?.slice(0, 2)).toEqual([['failed_attempt', 'none'], ['failed_attempt', 'carrier_map']]);
