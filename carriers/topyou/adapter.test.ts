@@ -7,7 +7,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { trackingLanguageStage } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { adapter, TOPYOU_API, TopyouTracker } from './adapter.js';
 import { normalizeTopyouNumber, parseTopyou } from './parser.js';
 import { isGofoRelay, isRelayed, statusMap, topyouStage } from './status.js';
@@ -181,27 +181,37 @@ describe('TopYou HTTP adapter', () => {
     ]);
   });
 
-  it('reads its "undeliverable and will be destroyed" beside iMile’s failed round as that round, on China’s clock', () => {
-    const relayed = changed('in-transit', (track) => {
+  it('reads its "undeliverable and will be destroyed" beside iMile’s unfinished round as that round, on China’s clock', () => {
+    const relayed = (reason: string) => parseTopyou(changed('in-transit', (track) => {
       const last = track.trackInfo!.at(-1)!;
-      track.trackInfo!.push(
-        { ...last, id: '900010', changeDate: '2026/04/18 12:10:20', location: null, record: 'Delivery, Route not completed', status: '20' },
-        { ...last, id: '900011', changeDate: '2026/04/18 20:10:20', location: null, record: 'Shipment is undeliverable and will be destroyed', status: '35' },
-      );
-    });
-    const result = parseTopyou(relayed, IN_TRANSIT);
-    expect(result.current_stage).toBe('failed_attempt');
-    const failed = result.events!.find((event) => event.provider_code === '35')!;
-    expect(failed).toEqual({ time: '2026-04-18T20:10:20+08:00', description: 'Delivery failed',
-      original_description: 'Shipment is undeliverable and will be destroyed', provider_code: '35', stage: 'failed_attempt', stage_source: 'carrier_map' });
+      const row = (id: string, changeDate: string, record: string, status: string) => ({ ...last, id, changeDate, location: null, record, status });
+      track.trackInfo!.push(row('900010', '2026/04/18 12:10:20', `Delivery, ${reason}`, '20'),
+        row('900011', '2026/04/18 20:10:20', 'Shipment is undeliverable and will be destroyed', '35'),
+        row('900012', '2026/04/19 05:20:00', 'Delivery, Delivery attempt finished,return to Local logistics company warehouse.', '20'));
+    }), IN_TRANSIT);
+    const result = relayed('Route not completed');
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Back at the delivery station.' });
+    const unfinished = result.events!.find((event) => event.provider_code === '35')!;
+    expect(unfinished).toEqual({ time: '2026-04-18T20:10:20+08:00', description: 'Delivery round not completed',
+      original_description: 'Shipment is undeliverable and will be destroyed', provider_code: '35', stage: 'in_transit', stage_source: 'carrier_map' });
     const relay = result.events!.find((event) => event.description === 'Delivery, Route not completed')!;
-    expect(relay.stage).toBe('failed_attempt');
-    expect(Date.parse(failed.time!)).toBe(Date.parse(relay.time!));
-    // It takes over the row stored in TopYou's words as an exception, and no other failed round.
+    expect(relay.stage).toBe('in_transit');
+    expect(Date.parse(unfinished.time!)).toBe(Date.parse(relay.time!));
+    const end = result.events![0]!;
+    expect(end).toMatchObject({ description: 'Back at the delivery station.', stage: 'in_transit', provider_code: '20' });
+    // Each takes over its row stored in the tracker's words, and no other.
     const policy = sameInstantIdentityPolicy('topyou', { supportsScanMatching: true })!;
-    const incoming = { providerCode: '35', stage: 'failed_attempt', description: failed.description!, location: '' };
-    expect(policy.matches!(incoming, { ...incoming, stage: 'exception', description: 'Shipment is undeliverable and will be destroyed' })).toBe(true);
-    expect(policy.matches!(incoming, { ...incoming, providerCode: '20', description: 'Delivery, Route not completed' })).toBe(false);
+    const scan = (event: CarrierEvent, description: string, stage: string) => ({ providerCode: event.provider_code!, stage, description, location: '' });
+    const incoming = scan(unfinished, unfinished.description!, 'in_transit');
+    expect(policy.matches!(incoming, scan(unfinished, unfinished.original_description!, 'exception'))).toBe(true);
+    expect(policy.matches!(incoming, scan(relay, relay.description!, 'failed_attempt'))).toBe(false);
+    expect(policy.matches!(scan(end, end.description!, 'in_transit'), scan(end, end.original_description!, 'failed_attempt'))).toBe(true);
+    expect(policy.matches!(scan(end, end.description!, 'in_transit'), scan(relay, relay.description!, 'failed_attempt'))).toBe(false);
+    // After a door that was tried, the end is that attempt told again.
+    const tried = relayed('User not at home');
+    expect(tried).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(tried.events![0]).toMatchObject({ stage: 'failed_attempt', stage_source: 'none',
+      description: 'Delivery, Delivery attempt finished,return to Local logistics company warehouse.' });
   });
 
   it('reads CTT Express’s label and sentence it relays stated +08:00 on a UTC wall clock', () => {

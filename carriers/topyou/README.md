@@ -76,10 +76,11 @@ the parcel moves, and USPS's acceptance after the flight is no first acceptance.
 for delivery" is the hand-over to GOFO, at GOFO's first sorting-centre scan days before its
 delivery round, so it is transit and shown as "Handed over to the delivery carrier". "Shipment is
 undeliverable and will be destroyed" (35) comes at the second of iMile's "Route not completed", and
-iMile brings the parcel on a later round, so it is a failed attempt, shown as "Delivery failed"; a
+iMile brings the parcel on a later round, so it is transit, shown as "Delivery round not completed"; a
 wording under 35 that no rule knows is an exception. iMile's scans, in Germany, come as iMile's label for the step,
 a comma and iMile's sentence ("Delivery, Our delivery associate is out for delivery."), and iMile's
-own map stages the sentence. DPD's scans in Austria come in DPD Austria's English wording, up to
+own map stages the sentence. The attempt's end after the driver's reason is that attempt told again, and
+after "Route not completed" it is the parcel back at the station, as in iMile's own results. DPD's scans in Austria come in DPD Austria's English wording, up to
 its notice that a parcel left at a Pickup parcelshop was not collected, a problem before DPD sends
 it back. On a line a post delivers, the first-mile warehouse's outbound scan
 ends with ", Lastmile Number:" and the post's number, which the wording shown leaves aside: the

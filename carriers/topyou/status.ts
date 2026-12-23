@@ -1,7 +1,9 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
-import { imileLabelledStage } from '../imile/status.js';
+import type { CarrierEvent } from '../../core/result/index.js';
+import { imileLabelledStage, imilePutOff } from '../imile/status.js';
+import { IMILE_AT_STATION } from '../imile/wording.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -53,14 +55,41 @@ export const lastmileNumber = (wording: string): string | undefined => LASTMILE.
 // TopYou's words for its hand-over to the delivery carrier, whose round can come days later.
 const HANDED_OVER = /^shipment is out for delivery\.?$/i;
 export const HANDOVER_WORDS = 'Handed over to the delivery carrier';
-// TopYou's words for a round of the delivery carrier that ended without the delivery, at the second of iMile's
+// TopYou's words for a round of the delivery carrier that ended before it reached the parcel, at the second of iMile's
 // "Route not completed": iMile brings the parcel on a later round, and nothing is destroyed.
-const ROUND_FAILED = /^shipment is undeliverable and will be destroyed\.?$/i;
-const FAILED_WORDS = 'Delivery failed';
+const ROUND_UNFINISHED = /^shipment is undeliverable and will be destroyed\.?$/i;
+const UNFINISHED_WORDS = 'Delivery round not completed';
 
-/** A scan's wording as shown: TopYou's hand-over, which it words as the delivery round, and its failed round say what they are. */
+/** A scan's wording as shown: TopYou's hand-over, which it words as the delivery round, and its unfinished round say what they are. */
 export const shownWording = (wording: string): string => (HANDED_OVER.test(wording.trim()) ? HANDOVER_WORDS
-  : ROUND_FAILED.test(wording.trim()) ? FAILED_WORDS : wording);
+  : ROUND_UNFINISHED.test(wording.trim()) ? UNFINISHED_WORDS : wording);
+
+// iMile's reason for a round without a delivery, and the attempt's end after it, as TopYou relays them.
+const IMILE_STEP = /^delivery, /i;
+const ATTEMPT_END = /^delivery, delivery attempt (?:finished|failure)\b/i;
+
+/** Whether a scan is the end of iMile's attempt, under iMile's step label. */
+export const isAttemptEnd = (wording: string): boolean => ATTEMPT_END.test(wording.trim());
+
+/**
+ * Reads the end of an attempt iMile tells after its reason, a history newest first, as iMile's own results do: the
+ * same attempt told again, a notice, or, after a round that never reached the parcel, the parcel back at the station.
+ */
+export function readAttemptEnds(events: readonly CarrierEvent[]): void {
+  let reason: CarrierEvent | undefined;
+  for (const event of [...events].reverse()) {
+    const wording = event.description ?? '';
+    if (event.stage === 'failed_attempt' && isAttemptEnd(wording)) {
+      if (reason?.stage === 'failed_attempt') event.stage_source = 'none';
+      else if (reason && imilePutOff(reason.description!.replace(IMILE_STEP, ''))) {
+        event.stage = 'in_transit';
+        event.original_description = wording;
+        event.description = IMILE_AT_STATION;
+      }
+    }
+    if (event.stage && isImileRelay(wording)) reason = event;
+  }
+}
 
 /** Whether TopYou relays the scan from iMile: iMile's step label and a sentence iMile's map knows. */
 export const isImileRelay = (wording: string): boolean => imileRelayStage(wording) !== undefined;

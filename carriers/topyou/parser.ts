@@ -7,7 +7,7 @@ import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { alpha3Country } from '../../places/alpha3.js';
-import { isRelayed, isRelayedDelivery, lastmileNumber, shownWording, topyouStage, withoutLastmile } from './status.js';
+import { isRelayed, isRelayedDelivery, lastmileNumber, readAttemptEnds, shownWording, topyouStage, withoutLastmile } from './status.js';
 
 export const PROVIDER = 'TopYou';
 // A long history is a few kilobytes.
@@ -195,6 +195,7 @@ export function parseTopyou(payload: unknown, raw: string): CarrierResult {
   if (scans[0]!.clock < scans.at(-1)!.clock) scans.reverse();
 
   const events = scans.map((scan) => scan.event);
+  readAttemptEnds(events);
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const summary = summaryStage(track);
