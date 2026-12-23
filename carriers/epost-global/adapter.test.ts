@@ -254,6 +254,19 @@ describe('ePost Global HTTP adapter', () => {
     expect(newest).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Electronic manifest received' });
   });
 
+  it('dates the rows it relays from USPS in the United States on Central time wherever the facility is, and a scan abroad as before', () => {
+    const result = parseEpostGlobal(rewrite('spring-delivered', (details) => {
+      const event = details.Events[0]!;
+      const row = (EventDT: string, Event: string, Loc: string) => ({ ...event, EventDT, Event, Loc, ECode: '', Zip: '' });
+      details.Events = [row('2026-03-09T13:20:00', 'PROCESSED THROUGH OFFICE OF EXCHANGE', 'ROMA,IT'),
+        row('2026-03-06T10:15:00', 'INTERNATIONAL DISPATCH READY', 'SAMPLETON CA DISTRIBUTION CENTER'),
+        row('2026-03-04T21:05:00', 'ARRIVED SHIP PTNR SITE, USPS AWAITS ITEM', 'SAMPLETON')];
+    }), SPRING);
+    expect(result.events!.map((event) => [event.time ?? null, event.local_time, event.time_zone])).toEqual([
+      [null, '2026-03-09T13:20:00', undefined], ['2026-03-06T10:15:00-06:00', '2026-03-06T10:15:00', 'America/Chicago'],
+      ['2026-03-04T21:05:00-06:00', '2026-03-04T21:05:00', 'America/Chicago']]);
+  });
+
   it('keeps USPS’s relayed label data, after the hand-over to USPS, on the stage before it', () => {
     const label = { ECode: 'MA', Event: 'Pre-Shipment Info Sent to USPS', EventDT: '2026-07-14T00:00:00', Loc: '' };
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {

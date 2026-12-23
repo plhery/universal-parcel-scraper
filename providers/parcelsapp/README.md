@@ -919,8 +919,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   take the clocks of [ePost Global's own tracker](../../carriers/epost-global/README.md): a
   processing center's scan its state's, its own place-less rows their wall clock, and GLS
   Europe's rows after the handover to GLS Berlin's, even at GLS's gateway in the United States,
-  which the routing zone put nine hours late. Other partners' rows keep their wall clock: read on
-  their facility's clock, the USPS rows it relays came two hours after USPS's own scans. Its
+  which the routing zone put nine hours late. USPS's scans in the United States are on Central
+  time, and other partners' rows keep their wall clock. Its
   record of the shipper's data ("Data Received") and its label are on the shipper's clock, that
   of the ZIP code the record names ("60600,60600"): GlobalPost's own label at the shipper's town
   comes about an hour before the record on that town's clock in every zone, and the processing

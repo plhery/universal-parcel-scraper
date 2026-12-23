@@ -4259,15 +4259,15 @@ describe('ParcelsApp result parsing', () => {
       state('2026-11-04T08:19:30Z', 'In transit to DPD EU Normal tracking#: 00000000000000'),
       state('2026-11-04T08:18:30Z', 'Parcel Shipped', 'Example City IL'),
     ])).toEqual(['2026-11-12T04:57:57.000Z', '2026-11-08T13:10:38.000Z', '2026-11-04T14:18:30.000Z', '2026-11-04T08:19:30.000']);
-    // Any other partner's rows keep their wall clock, as ePost Global's own tracker keeps them: its relays of
-    // USPS's rows, read on the facility's clock, came two hours after USPS's own scans.
+    // USPS's scans in the United States are on Central time, two hours ahead of a facility in California. Any other
+    // partner's rows keep their wall clock, as ePost Global's own tracker keeps them.
     expect(clocks([
       state('2026-10-28T12:10:00Z', 'ARRIVED AT INTERNATIONAL SERVICE CENTER', 'EXAMPLE CITY CA EXAMPLE HUB'),
       state('2026-10-26T16:06:00Z', 'In transit to USPS tracking #: UM000000000US'),
       state('2026-10-26T16:05:00Z', 'Parcel Shipped', 'Example City CA,90000'),
       state('2026-10-24T05:41:00Z', 'DEPARTED SHIPPING PARTNER FACILITY', 'EXAMPLE CITY'),
       state('2026-10-23T15:27:00Z', 'Shipment in Transit to the ePost Global Processing Center'),
-    ])).toEqual(['2026-10-28T12:10:00.000', '2026-10-26T23:05:00.000Z', '2026-10-26T16:06:00.000', '2026-10-24T05:41:00.000',
+    ])).toEqual(['2026-10-28T17:10:00.000Z', '2026-10-26T23:05:00.000Z', '2026-10-26T16:06:00.000', '2026-10-24T10:41:00.000Z',
       '2026-10-23T15:27:00.000']);
     // ParcelsApp files the same feed under ePost Global's own name too, with the same digits: read on ePost Global's
     // home clock, its copies of USPS's scans in New York and Milan came three and nine hours after USPS's own.

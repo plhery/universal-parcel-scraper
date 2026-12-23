@@ -215,6 +215,13 @@ export const EPOST_GLOBAL_ROYAL_MAIL_ZONE = 'Europe/London';
  */
 export const EPOST_GLOBAL_DPD_ZONE = 'Europe/Amsterdam';
 
+// USPS's scans in the United States as ePost Global relays them, in capitals, all on Central time: beside USPS's own rows of
+// one parcel, each came an hour late in Utah and Arizona and two hours late in California when read on its place's clock.
+// The flight and the scans abroad, in capitals too, have their places' digits.
+const USPS_RELAYED = /^(?:ARRIVED SHIP PTNR SITE, USPS AWAITS ITEM|DEPARTED SHIPPING PARTNER FACILITY|SHIPPING LABEL CREATED|ARRIVED AT INTERNATIONAL SERVICE CENTER|INTERNATIONAL DISPATCH READY)$/;
+/** The clock of a row ePost Global relays from USPS in the United States; null for any other row. */
+export const epostGlobalUspsZone = (wording: string): string | null => USPS_RELAYED.test(wording.trim()) ? 'America/Chicago' : null;
+
 // The handover to GLS's European network: "In transit to GLSEU tracking #: …".
 const GLS_HANDED_OVER = /^in transit (?:to|via) gls ?eu(?:rope)? tracking ?#:/;
 // The handover to a Royal Mail service: "In transit to ROYALMAIL 48 TRACKED tracking #: …", "… to RM48 DDP …".
@@ -226,9 +233,8 @@ const DPD_HANDED_OVER = /^in transit (?:to|via) dpd ?eu\b.* tracking ?#:/;
  * How a universal provider's copy of ePost Global's feed reads a row's clock: undefined for a
  * processing center's scan, which its place dates, or a feed that is not ePost Global's (it has
  * neither the label nor a handover); the partner's zone for a partner's row once ePost Global
- * handed the parcel to GLS's or DPD's European network or to Royal Mail; null, a wall clock, for any other
- * row, as ePost Global's own tracker keeps it. Its relays of USPS's rows came two hours after
- * USPS's own scans when read on the facility's clock.
+ * handed the parcel to GLS's or DPD's European network or to Royal Mail; Central time for USPS's scans in the
+ * United States (`epostGlobalUspsZone`); null, a wall clock, for any other row, as ePost Global's own tracker keeps it.
  */
 export function epostGlobalCopyZone(wording: string, feed: readonly string[]): string | null | undefined {
   const rows = feed.map(normalizeStatusWording);
@@ -236,7 +242,7 @@ export function epostGlobalCopyZone(wording: string, feed: readonly string[]): s
   if (epostGlobalOwnRow(wording)) return epostGlobalFacilityScan(wording) ? undefined : null;
   if (rows.some((row) => GLS_HANDED_OVER.test(row))) return EPOST_GLOBAL_GLS_ZONE;
   if (rows.some((row) => DPD_HANDED_OVER.test(row))) return EPOST_GLOBAL_DPD_ZONE;
-  return rows.some((row) => ROYAL_MAIL_HANDED_OVER.test(row)) ? EPOST_GLOBAL_ROYAL_MAIL_ZONE : null;
+  return rows.some((row) => ROYAL_MAIL_HANDED_OVER.test(row)) ? EPOST_GLOBAL_ROYAL_MAIL_ZONE : epostGlobalUspsZone(wording);
 }
 
 // Partners' records of data, not scans: each keeps the stage before it and names no place.

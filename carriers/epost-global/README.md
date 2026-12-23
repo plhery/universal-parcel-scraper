@@ -59,7 +59,10 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   [Intelligent Shipper](https://kb.intersoft.co.uk/hubfs/Intelligent%20Shipper%20Tracking%20SFTP%20Access%20Specification%20v2.4.pdf),
   so they take London's clock, even one placed in the United States; read on the processing center's
   clock, a Saturday's collection notice would come in the evening. The codes are the feed's buckets,
-  not the scan: "Arrived in customs" comes as ISMI, a misrouted shipment. Every other row keeps its
+  not the scan: "Arrived in customs" comes as ISMI, a misrouted shipment. USPS's scans in the United
+  States, relayed in capitals ("ARRIVED SHIP PTNR SITE, USPS AWAITS ITEM"), are on Central time wherever
+  the facility is: beside USPS's own rows, the same scans in Utah, Arizona and California agree to the
+  minute on that reading. Its flight and scans abroad have their places' digits. Every other row keeps its
   wall clock: the data rows carry no place, and partners' rows are copied from the partner's feed
   in its own zone.
   ParcelsApp's copies, filed under "EasyShip", are read the same way, a partner's by the handover.

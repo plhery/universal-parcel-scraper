@@ -11,7 +11,7 @@ import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { postnlRecordZone } from '../spring-gds/adapter.js';
-import { EPOST_GLOBAL_DPD_ZONE, EPOST_GLOBAL_GLS_ZONE, EPOST_GLOBAL_ROYAL_MAIL_ZONE, epostGlobalFacilityScan, epostGlobalNotice, epostGlobalOwnRow, epostGlobalScansBeforeReturn, epostGlobalStage } from './status.js';
+import { EPOST_GLOBAL_DPD_ZONE, EPOST_GLOBAL_GLS_ZONE, EPOST_GLOBAL_ROYAL_MAIL_ZONE, epostGlobalFacilityScan, epostGlobalNotice, epostGlobalOwnRow, epostGlobalScansBeforeReturn, epostGlobalStage, epostGlobalUspsZone } from './status.js';
 
 export const PROVIDER = 'ePost Global';
 // A delivered parcel's reply is up to a hundred kilobytes: its history twice,
@@ -87,7 +87,7 @@ type ScanClock = Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_
 
 /**
  * A scan's clock: an instant in the center's zone, or in the partner's for a
- * row on its clock (PostNL's own records, GLS's, DPD's and Royal Mail's rows), else the wall clock as stamped.
+ * row on its clock (PostNL's own records, GLS's, DPD's and Royal Mail's rows, USPS's in the United States), else the wall clock as stamped.
  */
 function clockOf(stamp: string, zone: string | null, partner: string | null): ScanClock {
   const wall = WALL_CLOCK.exec(stamp)?.[1];
@@ -128,7 +128,7 @@ function projectScan(row: unknown, origin: string | null, partnerZone: string | 
   const staged = epostGlobalStage(description, code);
   const event: CarrierEvent = {
     ...clockOf(stamp, facilityZone(description, place),
-      postnlZone(code, place, origin, description) ?? (partnerZone && !epostGlobalOwnRow(description) ? partnerZone : null)),
+      postnlZone(code, place, origin, description) ?? (partnerZone && !epostGlobalOwnRow(description) ? partnerZone : epostGlobalUspsZone(description))),
     description,
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
