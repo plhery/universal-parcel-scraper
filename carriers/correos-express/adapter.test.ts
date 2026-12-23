@@ -462,16 +462,14 @@ describe('Correos Express scan clocks', () => {
     expect(later.events?.[5]).toMatchObject({ time: '2026-01-15T07:02:00+01:00', location: 'VALENCIA' });
   });
 
-  it('dates the head office scans on Madrid\'s clock only when every depot of the parcel is Spain\'s', () => {
+  it('dates the head office scans on Madrid\'s clock, whatever depots the parcel passes', () => {
     expect(newest('BARCELONA2').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
     expect(newest('TENERIFE').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
     // An admission names the sender's town and does not decide it.
     const sender = parseCorreosExpress(edit($ => $('tbody tr').eq(5).find('td').eq(1).text('LOCALIDAD SINTETICA')), NUMBER);
     expect(sender.events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00' });
     for (const place of ['PORTO', 'PONTA DELGADA', 'LOCALIDAD SINTETICA']) {
-      const result = newest(place);
-      expect(result.events?.[6], place).toMatchObject({ local_time: '2025-12-30T13:15:00', location: 'CENTRAL' });
-      expect(result.events?.[6]!.time).toBeUndefined();
+      expect(newest(place).events?.[6], place).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
     }
   });
 

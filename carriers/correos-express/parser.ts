@@ -426,10 +426,10 @@ const admission = (scan: Scan) => correosExpressSituationKey(scan.label).startsW
  * The scans whose locality settles their clock, dated. A depot keeps the civil
  * time of the place it is named for: mainland Spain's, the Balearic Islands',
  * Ceuta's and Melilla's on Madrid's clock, the Canary Islands' on theirs,
- * mainland Portugal's on Lisbon's. The head office keeps Madrid's clock, which
- * settles its scans when every depot the parcel passed is Spain's. It records
- * the pre-advice, which the form can name after the destination depot: that row
- * keeps the head office's clock too. A change of destination, which customer
+ * mainland Portugal's on Lisbon's. The head office keeps Madrid's clock,
+ * whatever depots the parcel passes. It records the pre-advice, which the form
+ * can name after the destination depot: that row keeps the head office's clock
+ * too when every depot the parcel passed is Spain's. A change of destination, which customer
  * service records in Madrid and the form names after the depot that holds the
  * parcel, is on Madrid's clock whatever that depot. An admission is recorded by the depot that
  * admits the parcel, which neither its row, naming the sender's town, nor the
@@ -443,10 +443,10 @@ function dated(scans: Scan[]): Scan[] {
   const preAdvice = (scan: Scan) => correosExpressSituationKey(scan.label) === 'INFORMADO';
   const redirected = (scan: Scan) => correosExpressSituationKey(scan.label) === 'CAMBIO DE DESTINO';
   const spain = (zone: string | null) => zone === MADRID || zone === CANARY;
-  const headOffice = scans.every((scan) => !scan.event.location || admission(scan) || central(scan)
-    || spain(placeZone(scan.event.location))) ? MADRID : null;
+  const spanish = scans.every((scan) => !scan.event.location || admission(scan) || central(scan)
+    || spain(placeZone(scan.event.location)));
   const zoneOf = (scan: Scan) => (!scan.event.location ? null
-    : redirected(scan) ? MADRID : central(scan) || (preAdvice(scan) && headOffice) ? headOffice : placeZone(scan.event.location));
+    : redirected(scan) || central(scan) || (preAdvice(scan) && spanish) ? MADRID : placeZone(scan.event.location));
   const admitted = new Set(scans.filter(admission).map(minute));
   return scans.map((scan) => {
     const { local_time: wall, ...event } = scan.event;

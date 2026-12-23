@@ -82,10 +82,11 @@ depot's scans reach the form minutes after their time on the islands' clock,
 never an hour before it. The form writes a depot as its town with a number or
 one more word (`BARCELONA2`, `VALENCIA SUR`), and a sender's town with its
 province (`DOS HERMANAS - SEVILLA`). The head office (`CENTRAL`), which records
-the pre-advice, keeps Madrid's clock, so its scans are dated when every depot of
-the parcel is Spain's. The form can name the pre-advice after the destination
-depot instead; that row keeps the head office's clock, as a pre-advice for an
-island depot shows before the islands' clock reaches its time. A change of
+the pre-advice, keeps Madrid's clock for a parcel bound for Portugal too: its row
+shows before Lisbon's clock reaches its time. The form can name the pre-advice
+after the destination depot instead; when every depot of the parcel is Spain's,
+that row keeps the head office's clock, as a pre-advice for an island depot shows
+before the islands' clock reaches its time. A change of
 destination, which customer service records in Madrid and the form names after the
 depot that holds the parcel, is on Madrid's clock at a Portuguese depot too. An admission row
 names the sender's town rather than the admitting depot, and the scan of its
