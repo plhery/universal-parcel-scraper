@@ -30,6 +30,8 @@ const PRE_ALERT = /^shipping information received\b|\bgenerated in NB system$/i;
 // JiaYou's own system files this row, on China's clock, without a place.
 const OWN_DATA = /^Parcel data received\b/i;
 const NB_DATA = /\bgenerated in NB system$/;
+// The border's approval of the parcel's data, which names Canada alone and comes before the flight lands.
+const BORDER_DATA = /\bapproved by CBSA$/i;
 // UniUni's and Neighbour Express's own wordings. A notice in lower case is a copy on the clock of a Canadian province.
 const PARTNER_SYSTEM = /^Shipping information received\. Your parcel\b|\bgenerated in NB system$/;
 // The clocks a notice without a place is written on: China's, UTC, and those of Canada's provinces by their offset.
@@ -73,8 +75,9 @@ export function jiayouCodeRefused(body: string): boolean {
  * The clock a row is written on, by its place. JiaYou's rows in China name the country or the warehouse's town and
  * are on China's clock; Hong Kong's on Hong Kong's. The partners' rows in Canada name a town and its province and are
  * on that province's clock, and the rows at Toronto's airport name Toronto. A row that names only Canada is on either
- * clock (a flight booked from China is written so on China's) and keeps its wall clock alone. JiaYou's data row names no
- * place and is on China's clock, and Neighbour Express's names its own depot and is on Toronto's.
+ * clock (a flight booked from China is written so on China's) and keeps its wall clock alone, but the border's approval of
+ * the parcel's data (`settleApproval`). JiaYou's data row names no place and is on China's clock, and Neighbour Express's
+ * names its own depot and is on Toronto's.
  */
 function clockOf(location: string, description: string): { zone: string; basis: string } | null {
   if (!location) return OWN_DATA.test(description) ? { zone: CHINA, basis: 'carrier' } : null;
@@ -87,6 +90,7 @@ function zoneOf(location: string): string | null {
   if (CHINESE_PLACE.test(location)) return CHINA;
   if (/^Hong Kong$/i.test(location)) return 'Asia/Hong_Kong';
   if (/^Toronto$/i.test(location)) return 'America/Toronto';
+  if (/^Vancouver$/i.test(location)) return 'America/Vancouver';
   const province = PROVINCE.exec(location);
   return province ? canadaProvinceTimeZone(province[1]) : null;
 }
@@ -123,6 +127,21 @@ function settleNotices(events: readonly CarrierEvent[], readAt: number): void {
   });
 }
 
+/**
+ * Dates the border's approval of the parcel's data on the clock of the city in Canada where the parcel lands: the first row
+ * after it that names one. The parcel is still abroad then, so no scan beside it says which of Canada's clocks it is on.
+ * The rows are oldest first.
+ */
+function settleApproval(events: readonly CarrierEvent[], readAt: number): void {
+  events.forEach((approval, index) => {
+    if (approval.time || !BORDER_DATA.test(approval.description!)) return;
+    const landed = events.slice(index + 1).find((event) => event.time_zone_basis === 'place' && event.time_zone!.startsWith('America/'));
+    const instant = landed ? isoTime(approval.local_time, landed.time_zone!) : null;
+    if (!instant || instant.timestamp > readAt + CLOCK_SKEW_MS) return;
+    Object.assign(approval, { time: instant.iso, time_zone: landed!.time_zone, time_zone_basis: 'neighbour' });
+  });
+}
+
 function eventsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
@@ -151,6 +170,7 @@ function eventsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
     });
   }
   settleNotices(events, readAt);
+  settleApproval(events, readAt);
   // Newest first: the reply lists the rows oldest first, the partners' copied rows where they were written.
   return events.reverse();
 }

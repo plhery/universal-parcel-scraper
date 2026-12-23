@@ -92,6 +92,8 @@ describe('3PE Express', () => {
     // An airport named by its city's pinyin initials.
     expect(['NJ international airport', 'EZ international airport', 'Example international airport'].map(place))
       .toEqual(['Nanjing international airport', 'Ezhou international airport', 'Example international airport']);
+    // A scan made in the system names no place.
+    expect(place('Online ')).toBeUndefined();
   });
 
   it('names the last mile by its number when the row names 3PE’s group or an agent', () => {

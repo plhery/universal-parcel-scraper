@@ -112,6 +112,20 @@ describe('JiaYou Express', () => {
     expect(times(row('2026-12-01 07:00:00', '', own))).toEqual([undefined]);
   });
 
+  it("dates the border's approval of the data on the clock of the city the parcel lands in", () => {
+    const approval = "Your parcel's electronic customs clearance data has been approved by CBSA";
+    const approved = (...rows: ReturnType<typeof row>[]) => parseJiayouReply(reply([row('2026-09-08 09:30:00', 'China', 'Your parcel arrives at the airport of the country of origin'),
+      row('2026-09-09 07:20:00', 'Canada', approval), ...rows]), UNKNOWN, READ_AT).events!.find((event) => event.description === approval);
+    const landing = row('2026-09-10 13:40:00', 'Canada', 'Your parcel has arrived at the destination airport');
+    expect(approved(landing, row('2026-09-11 15:10:00', 'Vancouver', 'Your parcel has been released by customs'), row('2026-09-14 08:00:00', 'Regina SK', 'Out for delivery')))
+      .toMatchObject({ time: '2026-09-09T07:20:00-07:00', time_zone: 'America/Vancouver', time_zone_basis: 'neighbour', location: 'Canada' });
+    expect(approved(landing, row('2026-09-11 15:10:00', 'Toronto', 'Your parcel has been released by customs')))
+      .toMatchObject({ time: '2026-09-09T07:20:00-04:00', time_zone: 'America/Toronto', time_zone_basis: 'neighbour' });
+    // Not landed in a named city yet: its wall clock alone.
+    expect(approved(landing)).toMatchObject({ local_time: '2026-09-09T07:20:00' });
+    expect(approved(landing)).not.toHaveProperty('time');
+  });
+
   it('reads a parcel UniUni returned, and one Neighbour Express delivered', () => {
     const returned = parseJiayouReply(RETURNED, numberOf(RETURNED), READ_AT);
     expect(returned).toMatchObject({ current_stage: 'returned', last_update: null, last_update_local: '2026-01-15T21:32:00', delivery_carrier: 'uniuni' });

@@ -44,7 +44,7 @@ describe('DpdEx tracking lookup', () => {
     expect(result.events).toHaveLength(8);
     expect(result.events!.every((event) => event.local_time && !event.time)).toBe(true);
     expect(result.events!.map((event) => [event.provider_code, event.stage])).toEqual([
-      ['HBQF', 'in_transit'], ['STTA', 'in_transit'], ['HCAP', 'in_transit'], ['AA', 'customs'],
+      ['HBQF', 'in_transit'], ['STTA', 'in_transit'], ['HCAP', 'in_transit'], ['AA', 'in_transit'],
       ['DF', 'in_transit'], ['AF', 'accepted'], ['IR', 'registered'], [undefined, 'registered'],
     ]);
     expect(result.events![5]).toMatchObject({ location: 'SZ', description: 'We have your parcel' });
@@ -112,7 +112,8 @@ describe('DpdEx tracking lookup', () => {
 
   it('maps the forwarder codes and the relayed label', () => {
     expect(dpdexStage('Shipment information received', 'IR')).toEqual({ stage: 'registered', source: 'carrier_map' });
-    expect(dpdexStage('Export Scan', 'AA')).toEqual({ stage: 'customs', source: 'carrier_map' });
+    // The export's declaration before the flight, not a stay at customs.
+    expect(dpdexStage('Export Scan', 'AA')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(dpdexStage('We have received the details for this parcel and expect it to reach the Evri network shortly'))
       .toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(dpdexStage('Out for delivery')).toMatchObject({ stage: 'out_for_delivery' });
