@@ -1607,6 +1607,45 @@ describe('the detection engine', () => {
     expect(parseTrackingInput(input)).toMatchObject({ trackingNumber: number, source: 'text' });
   });
 
+  it('leaves the words typed after a number out of it, and reads the carrier they name', () => {
+    // Synthetic: twelve digits several carriers' shapes fit, DHL's and BRT's among them.
+    const number = '384756102938';
+    const alone = parseTrackingInput(number);
+    expect(alone).toMatchObject({ trackingNumber: number, source: 'number', carrier: 'unknown' });
+    for (const words of ['from DHL', 'with DHL', 'via DHL Paket', 'von DHL', 'bei DHL', 'od DHL', 'van DHL', 'from DHL and on its way', 'von DHL ist unterwegs']) {
+      for (const label of ['', 'Tracking number: ', 'Sendungsnummer ', 'Numer przesyłki: ']) {
+        expect(parseTrackingInput(`${label}${number} ${words}`), `${label}… ${words}`)
+          .toMatchObject({ trackingNumber: number, source: 'text', carrier: 'dhl', confidence: 'high' });
+      }
+    }
+    expect(parseTrackingInput(`Spedizione: ${number} con BRT`)).toMatchObject({ trackingNumber: number, carrier: 'brt', confidence: 'high' });
+    for (const words of ['and more', 'on its way', 'is here', 'is on its way', 'for you', 'ist da', 'from the shop', 'has shipped', 'arrives today', 'est en route']) {
+      // Without a label, a word of five letters or more makes the entry a message, which names no number a carrier isn't sure of.
+      for (const label of [...(/\p{L}{5}/u.test(words) ? [] : ['']), 'Tracking number: ', 'Suivi : ']) {
+        expect(parseTrackingInput(`${label}${number} ${words}`), `${label}… ${words}`)
+          .toMatchObject({ trackingNumber: number, source: 'text', carrier: 'unknown', candidates: alone.candidates });
+      }
+    }
+    expect(parseTrackingInput(`${number} has shipped`)).toMatchObject({ trackingNumber: '', source: 'none' });
+    // A name the number's shape doesn't fit is no part of the number either, and one a carrier surely issues keeps that carrier.
+    expect(parseTrackingInput(`Tracking number: ${number} via UPS`)).toMatchObject({ trackingNumber: number, carrier: 'unknown', candidates: alone.candidates });
+    expect(parseTrackingInput('1Z999AA10123456784 from DHL')).toMatchObject({ trackingNumber: '1Z999AA10123456784', carrier: 'ups', confidence: 'high' });
+    // In a message as in a short entry.
+    expect(parseTrackingInput(`Hello,\nyour order has left our warehouse.\nTracking number: ${number} from DHL\nThank you`))
+      .toMatchObject({ trackingNumber: number, source: 'text', carrier: 'dhl', confidence: 'high' });
+  });
+
+  it('keeps the groups a number is printed in before the words typed after it', () => {
+    expect(parseTrackingInput('Tracking number: RR 123 456 785 FR from La Poste')).toMatchObject({ trackingNumber: 'RR 123 456 785 FR', carrier: 'la-poste', confidence: 'high' });
+    expect(parseTrackingInput('RR 123 456 785 DE is on its way')).toMatchObject({ trackingNumber: 'RR 123 456 785 DE', confidence: 'high' });
+    expect(parseTrackingInput('1Z 999 AA1 01 2345 6784 from UPS')).toMatchObject({ trackingNumber: '1Z 999 AA1 01 2345 6784', carrier: 'ups', confidence: 'high' });
+    expect(parseTrackingInput('0034 0434 1234 5678 and more')).toMatchObject({ trackingNumber: '0034 0434 1234 5678', source: 'text' });
+    // Letters that close a number are its own: a country's code, a check letter, a word in capitals no word joins to it.
+    for (const input of ['RR 123 456 785 FR', '1234 5678 90 AB', '12345678 X', '1234 5678 ABC DEF']) {
+      expect(parseTrackingInput(input), input).toMatchObject({ trackingNumber: input, source: 'number' });
+    }
+  });
+
   it('leaves out what a copy button says beside the number selected with it', () => {
     for (const input of ['01234567890128Copied!', '01234567890128COPIED', '01234567890128 Copied', '0123 4567 8901 28 Kopiert']) {
       expect(parseTrackingInput(input), input).toMatchObject({ source: 'number', carrier: 'unknown', candidates: parseTrackingInput('01234567890128').candidates });

@@ -11,7 +11,7 @@ import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
 import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../catalog/postcode.js';
-import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText, numberBesideName, recognizedNumberInScan, type CandidateScan } from './candidates.js';
+import { ALTERNATIVE_WORDS, JOINING_WORDS, candidateScan, carriersNamedAfter, isDateToken, keywordNumberMatchInText, numberBesideName, numberOfNamed, recognizedNumberInScan, type CandidateScan } from './candidates.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
@@ -171,15 +171,42 @@ const OTHER_NUMBER = /order|bestell|auftrag|commande|pedido|ordine|zam[oó]wieni
 const WORD = /(?:^|\s)\p{L}{5,}(?=\s|$)/u;
 const holdsWord = (entry: string) => /\s/.test(entry) && WORD.test(entry);
 
+// A postal number printed in groups, which its country's two capitals close: "RR 123 456 785 FR".
+const POSTAL_GROUPS = /^[A-Z]{2}\s?(?:\d\s?){8}\d\s[A-Z]{2}(?!\S)/;
+// Two words or more, or one in small letters.
+const WORDS = /^\s+(?:\S+\s+\S|\p{Ll}{3,}$)/u;
+// Words that start what is said of a number, whatever shape they make with it.
+const SAID_OF_NUMBER = new RegExp(`^\\s+(?:${JOINING_WORDS}|and|on|is|has|was|for|to|in|at|now|und|ist|für|et|est|y|es|i|jest)(?!\\S)`);
+
+/**
+ * An entry's number and the words typed after it: "384756102938 from DHL", "… on its way", "… and more". Groups of
+ * letters alone can close a number, as Royal Mail's "32-000 000 0000-000 ABC DEF" does, so words are no part of it only
+ * when they name a carrier after a word that joins the two, or are in small letters where the number has none. Those
+ * that fit a carrier's shape with the number, and are not said of one, stay.
+ */
+function numberAndWords(entry: string): { number: string; words: string; carriers: CarrierId[] } {
+  const lastDigit = entry.search(/\d\D*$/);
+  const end = POSTAL_GROUPS.exec(entry)?.[0].length ?? lastDigit + /^\S*/.exec(entry.slice(Math.max(lastDigit, 0)))![0].length;
+  const [number, words] = [entry.slice(0, end), entry.slice(end)];
+  if (lastDigit >= 0 && WORDS.test(words) && validTrackingNumber(number)) {
+    const carriers = carriersNamedAfter(words);
+    if (carriers.length || (/\p{Ll}/u.test(words) && !/\p{Ll}/u.test(number)
+      && (SAID_OF_NUMBER.test(words) || detectCarrierMatch(entry).confidence === 'none'))) return { number, words, carriers };
+  }
+  return { number: entry, words: '', carriers: [] };
+}
+
 /**
  * The number a short entry holds whole, groups a label prints apart included,
  * as in "1Z 999 AA1 01 2345 6784". A word offering a second number leaves it
  * unread, and a label word before the digits is no part of it, unless a
  * carrier confidently claims the two together. Nor is any other word: "Suivi
- * colis 12345678" holds no number whole. A label of an order's or a phone's
- * number names no tracking number, and a date after a label is no number.
+ * colis 12345678" holds no number whole, and short words after the number are
+ * left out, "384756102938 from DHL" naming DHL where the number's shape fits.
+ * A label of an order's or a phone's number names no tracking number, and a
+ * date after a label is no number.
  */
-function numberEnteredWhole(input: string): { number: string; labelled: boolean } | undefined {
+function numberEnteredWhole(input: string): TrackingInputMatch | undefined {
   if (input.includes('://') || isHostName(input)) return undefined;
   const alternatives = input.split(/\s+/).reduce<string[]>((groups, word) => {
     if (ALTERNATIVE.test(word)) groups.push('');
@@ -187,25 +214,32 @@ function numberEnteredWhole(input: string): { number: string; labelled: boolean 
     return groups;
   }, ['']);
   if (alternatives.filter((group) => /\d/.test(group)).length > 1) return undefined;
-  const claimed = detectCarrierMatch(input).confidence === 'high';
+  const { number, words, carriers } = numberAndWords(input);
+  const claimed = !words && detectCarrierMatch(input).confidence === 'high';
   const label = LABEL.exec(input);
   if (label && !claimed && !OTHER_NUMBER.test(label[0])) {
-    const number = input.slice(label[0].length);
-    if (isDateToken(number.replace(/\s+/g, '.'))) return undefined;
-    if (validTrackingNumber(number) && !holdsWord(number) && !isHostName(number)) return { number, labelled: true };
+    const entry = input.slice(label[0].length);
+    const labelled = numberAndWords(entry);
+    if (isDateToken(labelled.number.replace(/\s+/g, '.'))) return undefined;
+    if (validTrackingNumber(labelled.number) && !holdsWord(entry) && !isHostName(labelled.number)) {
+      return numberBesideName(entry) ?? numberOfNamed(labelled.number, labelled.carriers) ?? trackingMatch(labelled.number, 'text');
+    }
   }
   // A tracking word pasted onto a number a carrier confidently claims, before or after it, its space lost: "SuiviJRT…MM".
   const glued = claimed ? null : GLUED_TRACKING_WORD.exec(input);
   if (glued) {
     const number = input.slice(glued[0].length);
-    if (validTrackingNumber(number) && detectCarrierMatch(number).confidence === 'high') return { number, labelled: true };
+    if (validTrackingNumber(number) && detectCarrierMatch(number).confidence === 'high') return trackingMatch(number, 'text');
   }
   const trailing = claimed ? null : TRAILING_TRACKING_WORD.exec(input);
   if (trailing?.index) {
     const number = input.slice(0, trailing.index);
-    if (validTrackingNumber(number) && detectCarrierMatch(number).confidence === 'high') return { number, labelled: true };
+    if (validTrackingNumber(number) && detectCarrierMatch(number).confidence === 'high') return trackingMatch(number, 'text');
   }
-  return validTrackingNumber(input) && (claimed || !holdsWord(input)) ? { number: input, labelled: false } : undefined;
+  // A carrier's name vouches for the number before it, whatever the words' length.
+  const entry = carriers.length ? number : input;
+  if (!validTrackingNumber(entry) || (!claimed && holdsWord(entry))) return undefined;
+  return numberOfNamed(number, carriers) ?? trackingMatch(number, words ? 'text' : 'number');
 }
 
 /**
@@ -249,7 +283,7 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
 
   // An entry that holds its number whole keeps the groups it prints apart: "Sendungsnummer 0034 0434 …".
   const whole = numberEnteredWhole(input);
-  if (whole) return trackingMatch(whole.number, whole.labelled ? 'text' : 'number');
+  if (whole) return whole;
 
   const labelled = keywordNumberMatchInText(input);
   if (labelled) return labelled;

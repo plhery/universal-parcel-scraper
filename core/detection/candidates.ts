@@ -308,6 +308,15 @@ function carriersNamedFirst(words: string[]): CarrierId[] {
   return [];
 }
 
+// A word that joins a number to the carrier named after it: "384756102938 from DHL", "… von DHL", "… par Colissimo".
+export const JOINING_WORDS = 'from|with|by|via|von|vom|bei|mit|per|durch|par|chez|avec|por|con|da|de|di|du|van|door|bij|met|od|przez|z';
+const NAMED_AFTER = new RegExp(String.raw`^[ \t]+(?:${JOINING_WORDS})[ \t]+(${NAME_WORD}(?:[ \t]+${NAME_WORD}){0,2})`, 'iu');
+
+/** The carriers a joining word names right after a number: DHL in " from DHL and on its way". */
+export function carriersNamedAfter(text: string): CarrierId[] {
+  return carriersNamedFirst(NAMED_AFTER.exec(text)?.[1]?.split(/[ \t]+/) ?? []);
+}
+
 /**
  * Detection narrowed to the carriers a label names (`keywordNumberMatchInText`). A code that fits none of their rules
  * can fit a shape one of them gives only beside its name (`namedOnly`), as Airmee's six letters and digits: the name
@@ -381,7 +390,8 @@ function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
     // The label's carrier, between it and the number, or else the words on its line before it: "DPD tracking number:".
     const lineStart = raw.lastIndexOf('\n', match.index - 1) + 1;
     const name = carrier ?? bracketedName;
-    const carriers = name !== undefined ? namedCarriers(name) : carriersNamedLast(raw.slice(lineStart, match.index));
+    const before = name !== undefined ? namedCarriers(name) : carriersNamedLast(raw.slice(lineStart, match.index));
+    const carriers = before.length ? before : carriersNamedAfter(raw.slice(end));
     return { number: candidate, carriers };
   }
   return undefined;
@@ -450,7 +460,8 @@ function namedLineNumberInText(raw: string): LabelledNumber | undefined {
   return undefined;
 }
 
-// An entry that is a carrier's name and a number, either first, apart or glued: "DPD 01234567890128", "01234567890128DPD".
+// An entry that is a carrier's name and a number, either first, apart or glued: "DPD 01234567890128", "01234567890128DPD",
+// "01234567890128 from DPD".
 // A glued name ends where the number's first digit starts, and a number glued before a name ends on a digit.
 const NAME_THEN_NUMBER = new RegExp(
   String.raw`^(?:(?<name>${NAME_WORD}(?:[ \t]+${NAME_WORD}){0,2})(?:[ \t]*[:#-][ \t]*|[ \t]+)(?<number>(?=[A-Z]*\d)[A-Z0-9]{8,40})`
@@ -458,7 +469,7 @@ const NAME_THEN_NUMBER = new RegExp(
   'iu',
 );
 const NUMBER_THEN_NAME = new RegExp(
-  String.raw`^(?:(?<number>(?=[A-Z]*\d)[A-Z0-9]{8,40})(?:[ \t]*[:#-][ \t]*|[ \t]+)(?<name>${NAME_WORD}(?:[ \t]+${NAME_WORD}){0,2})`
+  String.raw`^(?:(?<number>(?=[A-Z]*\d)[A-Z0-9]{8,40})(?:[ \t]*[:#-][ \t]*|[ \t]+(?:(?:${JOINING_WORDS})[ \t]+)?)(?<name>${NAME_WORD}(?:[ \t]+${NAME_WORD}){0,2})`
   + String.raw`|(?<gluedNumber>[A-Z0-9]{7,39}\d)(?<glued>\p{L}{2,20}))$`,
   'iu',
 );
@@ -472,11 +483,14 @@ export function numberBesideName(input: string): TrackingInputMatch | undefined 
   for (const pattern of [NAME_THEN_NUMBER, NUMBER_THEN_NAME]) {
     const groups = pattern.exec(input)?.groups;
     if (!groups) continue;
-    const number = groups.number ?? groups.gluedNumber!;
-    const carriers = namedCarriers(groups.name ?? groups.glued!);
-    if (carriers.length === 0 || WHOLE_PHONE.test(number) || !fitsNamedCarrier(number, carriers)) continue;
-    if (!validTrackingNumberInText(number)) continue;
-    return { trackingNumber: number, source: 'text', ...namedDetection(number, carriers) };
+    const named = numberOfNamed(groups.number ?? groups.gluedNumber!, namedCarriers(groups.name ?? groups.glued!));
+    if (named) return named;
   }
   return undefined;
+}
+
+/** What detection makes of a number beside the carriers a name stands for; undefined when its shape fits none of them. */
+export function numberOfNamed(number: string, carriers: readonly CarrierId[]): TrackingInputMatch | undefined {
+  return carriers.length > 0 && !WHOLE_PHONE.test(number) && fitsNamedCarrier(number, carriers) && validTrackingNumberInText(number)
+    ? { trackingNumber: number, source: 'text', ...namedDetection(number, carriers) } : undefined;
 }

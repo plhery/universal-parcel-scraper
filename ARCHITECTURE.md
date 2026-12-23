@@ -624,6 +624,9 @@ carrier's shape that are no phone number. "Barcode:" and "Localizador:" introduc
 a ticket or a booking prints digits after them too.
 An entry that is only a carrier's name and a number no carrier claims, either first, apart or
 glued ("01234567890128DPD"), reads the same way when the number's shape fits that carrier.
+A carrier a joining word names after the number ("01234567890128 from DPD", "… von DHL") reads
+the same way too. Words typed after a number ("… on its way", "… and more") are no part of it,
+though letters in capitals stay, as some carriers' numbers end in groups of them.
 Detection then narrows to the carriers the name stands for and names the one the number fits,
 or the one its shape prefers; a number surely another carrier's keeps that carrier.
 A carrier whose short codes many other numbers share, as Airmee's six letters and digits, can mark
