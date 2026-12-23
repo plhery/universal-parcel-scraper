@@ -452,6 +452,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "TrackYourParcel's customer is the shop."
+    },
+    {
+      "code": "77573",
+      "wording": "Redirected to Pick Up Point",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The last-mile carrier recording the pickup point chosen for the delivery, hours after its shipping data and days before Maersk's facility scans: a notice that moves nothing, so the parcel keeps the stage of the scan before it."
     }
   ]
 }

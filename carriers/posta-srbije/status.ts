@@ -22,6 +22,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   ZI: 'ready_for_pickup',
   // Assigned to a postman for home delivery ("Zadužena za dostavu"): the delivery follows that day.
   ZD: 'out_for_delivery',
+  // Back from that round, for the next one; whether the postman rang is not said, so it is no missed attempt.
+  ND: 'in_transit',
   VR: 'failed_attempt',
   UR: 'delivered',
   // Delivered back to the sender.
