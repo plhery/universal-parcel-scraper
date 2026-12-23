@@ -292,13 +292,15 @@ describe('Nova Global numbers', () => {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('nova-global');
     }
   });
-  it('takes a waybill of two letters, sixteen digits and NGUS', () => {
+  it('takes a waybill of two letters and sixteen digits, or four and fourteen, and NGUS', () => {
     // Synthetic, in the layout of waybills from China and Japan that Nova Global's tracker answers.
     expect(normalizeNovaGlobalNumber('te 0000 0000 0000 0001 ngus')).toBe('TE0000000000000001NGUS');
-    for (const number of ['TE0000000000000001NGUS', 'ZG0000000000000001NGUS']) {
+    // The last-mile number Yanwen gives its parcels to Ukraine, synthetic too.
+    expect(normalizeNovaGlobalNumber('ywua00000000000001ngus')).toBe('YWUA00000000000001NGUS');
+    for (const number of ['TE0000000000000001NGUS', 'ZG0000000000000001NGUS', 'YWUA00000000000001NGUS']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'nova-global', confidence: 'high' });
     }
-    for (const number of ['TE000000000000001NGUS', 'TE00000000000000001NGUS', 'T10000000000000001NGUS', 'TE0000000000000001NGUA']) {
+    for (const number of ['TE000000000000001NGUS', 'TE00000000000000001NGUS', 'T10000000000000001NGUS', 'TE0000000000000001NGUA', 'YWUA0000000000001NGUS', 'YWU000000000000001NGUS']) {
       expect(() => normalizeNovaGlobalNumber(number), number).toThrow(InvalidInputError);
       expect(detectCarrierMatch(number).carrier, number).not.toBe('nova-global');
     }

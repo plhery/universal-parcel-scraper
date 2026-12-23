@@ -60,7 +60,8 @@
   "links": [
     {
       "domains": [
-        "yto.net.cn"
+        "yto.net.cn",
+        "ytoglobal.com"
       ],
       "params": [
         "mailNo",

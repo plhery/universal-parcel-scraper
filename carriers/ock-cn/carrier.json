@@ -66,7 +66,7 @@
     {
       "id": "ock-cn-1",
       "pattern": "^OCK\\d{11}$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

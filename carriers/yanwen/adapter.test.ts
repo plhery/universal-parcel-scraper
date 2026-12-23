@@ -141,14 +141,33 @@ describe('Yanwen result projection', () => {
     expect(result.delivered_at).toBeUndefined();
   });
 
-  it('names the distributor only when the catalog knows it and its detection offers the reference', () => {
+  it('names the distributor when the catalog knows it and its detection offers the reference, or its name and site agree', () => {
     expect(distributed('UUS0000000000000001', 'UniUni', 'https://www.uniuni.com/')).toMatchObject({ delivery_carrier: 'uniuni', delivery_tracking_number: 'UUS0000000000000001' });
-    const unoffered = distributed('UNI00Z0000000000001', 'UniUni', 'https://www.uniuni.com/');
-    expect(unoffered.delivery_carrier).toBeUndefined();
-    expect(unoffered.delivery_tracking_number).toBe('UNI00Z0000000000001');
+    expect(distributed('UNI00Z0000000000001', 'UniUni', 'https://www.uniuni.com/'))
+      .toMatchObject({ delivery_carrier: 'uniuni', delivery_tracking_number: 'UNI00Z0000000000001' });
+    for (const [name, site] of [['UniUni', 'https://www.example.com/'], ['UniUni', 'https://www.usps.com/'], ['Example Post', '']] as const) {
+      const unoffered = distributed('UNI00Z0000000000001', name, site);
+      expect(unoffered.delivery_carrier, `${name} ${site}`).toBeUndefined();
+      expect(unoffered.delivery_tracking_number).toBe('UNI00Z0000000000001');
+    }
     expect(distributed('YWEXA010000000001', 'YANWEN', 'https://www.yanwenexpress.com/').delivery_carrier).toBeUndefined();
     expect(distributed('UUS0000000000000001', 'Example Post', 'https://www.example.com/').delivery_carrier).toBeUndefined();
     expect(JSON.stringify(distributed('UUS0000000000000001', 'UniUni', 'https://www.uniuni.com/'))).not.toContain('PRIVATE');
+  });
+
+  it('names the partner whose name and site agree on a number of another series', () => {
+    // Synthetic, in the layouts of the last-mile numbers Yanwen gives beside these notes.
+    expect(distributed('YW000000001', 'Intelcom', 'https://dragonflyshipping.ca/en/').delivery_carrier).toBe('intelcom');
+    expect(distributed('YWUA00000000000001NGUS', 'nova', 'https://novaposhtaglobal.ua/track/').delivery_carrier).toBe('nova-global');
+    // A name new to the catalog stands behind its site.
+    expect(distributed('G00000000001', 'YTO', 'https://www.ytoglobal.com/').delivery_carrier).toBe('yto');
+    // The letters of a postal number name the post that issued it, not the carrier that delivers it.
+    expect(distributed('MH000000005FI', 'Matkahuolto', 'https://www.matkahuolto.fi/en').delivery_carrier).toBe('matkahuolto');
+    expect(distributed('RP000000005SG', 'Quantium', 'http://track.quantiumsolutions.com/').delivery_carrier).toBe('quantium-solutions');
+    // JiaYou's own number under UniUni's name stays JiaYou's; a bare brand on one network's site names none.
+    expect(distributed('GV00CAA0U000000001', 'UniUni', 'https://www.uniuni.com/tracking/').delivery_carrier).toBeUndefined();
+    expect(distributed('0000000001', 'DPD', 'https://www.speedy.bg/en/track-shipment').delivery_carrier).toBeUndefined();
+    expect(distributed('YWE00000000000001', 'Other', '').delivery_carrier).toBeUndefined();
   });
 
   it('names Emile as the distributor of its EM…CA reference', () => {

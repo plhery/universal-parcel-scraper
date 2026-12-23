@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto';
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { brandCarrierIds, carrierIdFromName, carrierIdFromPartner, carrierIdsFromPartnerSite } from '../../core/catalog/hints.js';
+import { brandCarrierIds, carrierIdFromName, carrierIdFromPartner, carrierIdsFromPartnerSite, isAmbiguousBrandName, isKnownCarrierName } from '../../core/catalog/hints.js';
 import { isFreightwaysGlobalLabel } from '../../core/detection/freightwaysGlobal.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -65,6 +66,21 @@ function offering(carriers: string[], reference: string): string | undefined {
   return found.length === 1 ? found[0] : undefined;
 }
 
+/**
+ * The carrier the notes name whose own site they give, for a reference its detection does not offer:
+ * Yanwen's own series for a partner, as Intelcom's, or a post's number a private carrier delivers under,
+ * as Matkahuolto's. A name new to the catalog ("YTO") stands behind its site. None when the number is
+ * another carrier's own: Yanwen names UniUni for JiaYou's.
+ */
+function stated(name: string, site: string, reference: string): string | undefined {
+  const hosts = carrierIdsFromPartnerSite(site);
+  if (!name || hosts.length !== 1 || hosts[0] === 'yanwen') return undefined;
+  if (carrierIdFromName(name) ? carrierIdFromName(name) !== hosts[0] : isKnownCarrierName(name) || isAmbiguousBrandName(name)) return undefined;
+  // An S10 number's letters name the post that issued it, not who delivers it.
+  const detected = detectCarrierMatch(reference);
+  return detected.confidence === 'high' && detected.carrier !== hosts[0] && !isValidS10TrackingNumber(reference) ? undefined : hosts[0];
+}
+
 /** The carrier a place starting with its name names ("iMile Köln DC Center"), from its longest run of one to three words. */
 function placeCarrier(place: string): string | undefined {
   const words = place.split(/\s+/).filter(Boolean);
@@ -77,9 +93,9 @@ function placeCarrier(place: string): string | undefined {
 
 /**
  * The last-mile carrier the notes name. The catalog must know its name or
- * site, and that carrier's own detection must offer the reference: one
- * brand's site can serve regional networks outside the catalog carrier. A
- * brand's bare name ("DHL", "J&T") or a site on a carrier's host names the
+ * site, and that carrier's own detection must offer the reference, unless
+ * name and site agree on it (`stated`): one brand's site can serve regional
+ * networks outside the catalog carrier. A brand's bare name ("DHL", "J&T") or a site on a carrier's host names the
  * networks the reference then chooses among: Yanwen names itself beside YWE's
  * site for YWE's references. UPS hands a parcel to the U.S. Postal Service
  * under a USPS package number, as UPS's own tracker says. Without notes, a
@@ -98,7 +114,8 @@ function distributor(notes: string[], reference: string, places: string[], count
   if (carrier === 'ups' && uspsPackageIdentifier(reference) === reference) return 'usps';
   const named = name ? carrierIdFromName(name) : undefined;
   return offering(carrier ? [carrier] : [], reference)
-    ?? offering([...(named ? [named] : brandCarrierIds(name)), ...carrierIdsFromPartnerSite(site)], reference);
+    ?? offering([...(named ? [named] : brandCarrierIds(name)), ...carrierIdsFromPartnerSite(site)], reference)
+    ?? stated(name, site, reference);
 }
 
 function eventTime(day: string, raw: string): string {

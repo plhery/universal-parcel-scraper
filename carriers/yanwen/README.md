@@ -128,7 +128,12 @@ distributor and site; that carrier becomes `delivery_carrier` when the catalog
 knows it and its own detection offers the reference. A bare brand ("DHL", "J&T")
 and a site on a carrier's host, written with or without its scheme, name the
 networks the reference then picks one of: Yanwen names itself beside YWE's site
-for YWE's references. UPS hands its lightest parcels to USPS under a USPS
+for YWE's references. A reference the partner's detection does not offer still goes to it when the
+notes' name and site agree on one carrier: Yanwen numbers Intelcom's parcels in a series of its own,
+and Matkahuolto and Quantium deliver under a post's number, whose letters name the post that issued
+it. Another carrier's own number stays with that carrier, as JiaYou's under UniUni's name. A name new
+to the catalog ("YTO") stands behind its site; a bare brand on one network's site ("DPD" with
+Speedy's) names none. UPS hands its lightest parcels to USPS under a USPS
 package number, which goes to USPS, as UPS's own tracker hands it. Without notes,
 a scan place that starts with a carrier's name ("iMile Köln DC Center") names
 the partner on the same terms, and an `NZC` or `PHC` label bound for New Zealand

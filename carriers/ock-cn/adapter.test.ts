@@ -205,7 +205,7 @@ describe('OCK HTTP adapter', () => {
   });
 
   it('offers OCK for its own prefix and eleven digits, and the tracker settles it', async () => {
-    expect(detectCarrierMatch(NUMBER)).toMatchObject({ confidence: 'low', candidates: ['ock-cn'] });
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'ock-cn', confidence: 'high' });
     for (const number of ['OCK9999999997', 'OCK999999999711', 'OCX99999999971']) expect(detectCarrierMatch(number).candidates).not.toContain('ock-cn');
     await expect(carrier(site(() => html(REPLY))).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
     const tracker = createTracker({ fetcher: site(() => html(REPLY)), providers: [], env: {} });

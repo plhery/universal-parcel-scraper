@@ -40,9 +40,10 @@ the parcel's stage comes from its rows. The system number is not read.
 
 ## Numbers
 
-The parcel numbers seen are OCK and eleven digits. A universal provider named OCK for one, and OCK's tracker
-answered it. No public page shows a whole number, so `ock-cn-1` offers the carrier at low confidence and
-recognition settles it. The sample in [`numbers.json`](numbers.json) is made up in that shape.
+The parcel numbers seen are OCK and eleven digits, and OCK's tracker answered each one asked, among them the
+last-mile numbers Yanwen gives its parcels to Canada without naming OCK. No other catalog rule takes the prefix, so
+`ock-cn-1` claims the shape at high confidence. No public page shows a whole number: the sample in
+[`numbers.json`](numbers.json) is made up in that shape.
 
 ## Links
 

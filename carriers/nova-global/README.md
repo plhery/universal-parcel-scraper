@@ -61,9 +61,10 @@ claims that shape with high confidence because no other carrier ends its numbers
 shop's orders it carries take five letters, ten digits and NPG: its tracker answers iHerb's with
 their history, naming the shop. `nova-global-2` claims them with high confidence on the same
 ground, from parcels the app tracked that Nova Global's tracker answered. Waybills from abroad
-can take two letters, sixteen digits and NGUS, TE from China and ZG from Japan, which the
-tracker answers with the waybill's route and its Nova Poshta partner; `nova-global-3` claims
-that whole shape with high confidence, as no other catalog rule takes the NGUS ending.
+can take two letters, sixteen digits and NGUS, TE from China and ZG from Japan, or, for Yanwen's
+parcels to Ukraine, YWUA, fourteen digits and NGUS, which the tracker answers with the waybill's
+route and its Nova Poshta partner; `nova-global-3` claims both whole shapes with high confidence,
+as no other catalog rule takes the NGUS ending.
 
 ## Links
 
