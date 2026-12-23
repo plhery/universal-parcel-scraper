@@ -212,6 +212,8 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   ("Canada"). Otherwise the location is the town alone. A bracket with no letter or digit, as
   `[{}]`, is the town left unfilled: the wording drops it and the scan has no place. A Brazilian delivery centre can
   come as its whole record, `[{facilityCode=…, province=SP, city=São Paulo, …}]`: the location is its town and state.
+  A town with its state's code alone, `[Guarulhos,SP]`, is the location with that state in Brazil and Australia, and a
+  town between its country and its region, `[China,金华市,浙江省]`, keeps both.
 - In the United States a scan's offset follows its site, so the place lookup can tell
   same-named towns apart by it.
 - Some steps, the transit sorting centers' scans and the last-mile notice among them, have the

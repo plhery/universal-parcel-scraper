@@ -38,13 +38,21 @@ function townName(name: string, carriers: ReadonlySet<string>, qualified: boolea
 
 // A town in the United States with its state and ZIP code, as USPS writes one: "Example City, CA 00000".
 const US_TOWN = /^([^,]+),\s*([A-Z]{2})\s+(\d{5})$/u;
+// A town with its state alone, as on scans in Brazil and Australia: "Guarulhos,SP", "CLINTON, QLD".
+const STATE_TOWN = /^([^,]+),\s*([A-Z]{2,3})$/u;
+const STATES = new Set(['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS',
+  'SC', 'SE', 'SP', 'TO', 'ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA']);
+// A country, a town and its region, as on scans in China and Israel: "China,金华市,浙江省", the region's postcode left out.
+const REGION_TOWN = /^([^,]+),([^,]+),([^,]+?)(?:\s+\d{4,7})?$/u;
 
 /**
  * The place of a bracket, or ''. A town can follow its country, "[USA,Example City]",
  * and keeps a trailing postcode, "[Example Town 00000]". Cainiao writes the scan's town
  * in that bracket, so a town in capitals counts alone too ("[EXAMPLE CITY]"), with five
  * letters or more or several words. A town in the United States
- * can come with its state and ZIP code, "[Example City, CA 00000]". A country alone
+ * can come with its state and ZIP code, "[Example City, CA 00000]". A town with a state's
+ * code alone, "[Guarulhos,SP]", keeps it, and a town can stand between its country and its
+ * region, "[China,金华市,浙江省]". A country alone
  * is the place too, "[ES]" or "[Spain 00000]", with the postcode put first so the
  * country stays last.
  */
@@ -54,6 +62,14 @@ function bracketPlace(value: string, carriers: ReadonlySet<string>): string {
   if (us && usStateTimeZone(us[2])) {
     const town = townName(us[1]!.trim(), carriers, true);
     return town ? `${town}, ${us[2]} ${us[3]}` : '';
+  }
+  const [, stateTown = '', state = ''] = STATE_TOWN.exec(value.trim()) ?? [];
+  const inState = STATES.has(state) ? townName(stateTown.trim(), carriers, true) : '';
+  if (inState) return `${inState}, ${state}`;
+  const [, of = '', regionTown = '', region = ''] = REGION_TOWN.exec(value.trim()) ?? [];
+  if (region) {
+    const parts = [townName(regionTown.trim(), carriers, true), townName(region.trim(), carriers, true), countryLabel(of)];
+    return parts.every(Boolean) ? [...new Set(parts)].join(', ') : '';
   }
   const [, head = '', rest] = /^([^,]+)(?:,([^,]+))?$/u.exec(value) ?? [];
   const country = rest === undefined ? '' : countryLabel(head);
