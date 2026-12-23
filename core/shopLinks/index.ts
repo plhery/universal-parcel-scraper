@@ -3,20 +3,20 @@
  *
  * What it is: recognizes the links shops put in shipping emails to their own tracking page, run by a platform such as
  * parcelLab, Narvar, AfterShip, Sendcloud, ParcelPanel, Manhattan Active Omni, Shipup, Karla, Track123 or ShipStation,
- * Shopify's order pages, Amazon's short links to a Share tracking page, and a mailing tool's click redirect worded
- * like tracking or like viewing the order, and resolves one to the carrier and tracking number of each parcel it
- * names.
+ * Shopify's order pages, Amazon's short links to a Share tracking page, Budbee's short links, and a mailing tool's
+ * click redirect worded like tracking or like viewing the order, and resolves one to the carrier and tracking number
+ * of each parcel it names.
  * What it is not: no tracking. Recognition reads only the string. A link that carries its numbers resolves with no
  * request; parcelLab's order links take up to four bounded, anonymous, read-only requests to the platform (the shop's
  * page, two of the page's own scripts at most, then the order), Shopify's order pages the redirects that open the
  * order and two requests to the customer account API, Shipup's links their redirect to the shop's page, the page and
  * the order, Karla's, Track123's and ParcelPanel's order links the shop's page and the order (the page once per shop),
- * an Amazon short link one, whose redirect is read, and a click redirect a few to the mailing tool, through the
- * caller's fetch. Of the order, only its parcels, its number, when it was placed and where the shop says it and each
+ * an Amazon short link one, whose redirect is read, a click redirect a few to the mailing tool and a Budbee short link
+ * the same to Budbee, through the caller's fetch. Of the order, only its parcels, its number, when it was placed and where the shop says it and each
  * parcel stand (`order`, `stage`) are read, before the shop ships as after; no address, name or item is kept. The
  * shop's stage is its own word and clock, kept apart from the carrier's tracking.
  * Browser-safe: plain fetch, no Node APIs. A browser's fetch hides where a redirect leads and keeps no cookie of its
- * own answers, so click redirects, Amazon's and Shipup's short links and Shopify's order pages stay unresolved there.
+ * own answers, so click redirects, Amazon's, Budbee's and Shipup's short links and Shopify's order pages stay unresolved there.
  */
 import { amazonShortLink, resolveAmazonShortLink } from './amazon.js';
 import { karlaLink, resolveKarlaLink } from './karla.js';
@@ -24,7 +24,7 @@ import { carrierLinkParcel } from './parcel.js';
 import { parcelLabLink, resolveParcelLabLink } from './parcellab.js';
 import { parcelPanelLink, resolveParcelPanelLink } from './parcelpanel.js';
 import { platformLink, resolvePlatformLink } from './platforms.js';
-import { carriedDestination, followRedirectLink, redirectLink } from './redirects.js';
+import { carriedDestination, carrierShortLink, followRedirectLink, redirectLink } from './redirects.js';
 import { resolveShipupLink, shipupLink } from './shipup.js';
 import { resolveShopifyLink, shopifyLink } from './shopify.js';
 import { resolveTrack123Link, track123Link } from './track123.js';
@@ -68,10 +68,10 @@ export function carriedLink(raw: string): string | undefined {
   return carried?.href;
 }
 
-/** The shop platform's page an address is, or Amazon's short link, which opens a Share tracking page. */
+/** The shop platform's page an address is, or a short link that opens a parcel: Amazon's, to its Share tracking page, or a carrier's own. */
 function platformPage(url: URL): ShopTrackingLink | undefined {
   return parcelLabLink(url) ?? shopifyLink(url) ?? platformLink(url) ?? shipupLink(url) ?? karlaLink(url) ?? track123Link(url)
-    ?? parcelPanelLink(url) ?? amazonShortLink(url);
+    ?? parcelPanelLink(url) ?? amazonShortLink(url) ?? carrierShortLink(url);
 }
 
 /**

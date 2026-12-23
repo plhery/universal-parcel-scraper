@@ -1,5 +1,6 @@
 /**
- * Carriers' short links that write their parcel's code into themselves, read with no request.
+ * Carriers' short links: those that write their parcel's code into themselves, read with no request, and those whose
+ * redirect names the parcel.
  *
  * Airmee's delivery emails link `airm.ee/<eight characters>`, whose page opens
  * `tracking.airmee.com/#/track/<the same eight>`. The tracker's own script reads the first four characters as a number
@@ -12,6 +13,14 @@
 const BASE64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const AIRMEE_SHORT_PATH = /^\/([A-Za-z0-9_-]{4})[A-Za-z0-9_-]{4}\/?$/;
 const AIRMEE_CODE = /^(?=[A-F]*\d)[0-9A-F]{6}$/;
+
+/**
+ * A carrier's short link that writes nothing into itself and redirects to the parcel's page: Budbee's messages link
+ * `bdb.ee/<code>`, which Budbee documents as its tracking link, so it is one whatever its words.
+ */
+export function redirectingShortLink(url: URL): boolean {
+  return url.hostname.toLowerCase() === 'bdb.ee' && /^\/[A-Za-z0-9_-]{4,40}\/?$/.test(url.pathname);
+}
 
 /** The number four URL-safe base64 characters write. */
 function base64Number(characters: string): number {

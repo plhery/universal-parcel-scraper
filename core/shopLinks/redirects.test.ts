@@ -250,4 +250,26 @@ describe("Narvar's click links", () => {
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+
+  it('follows Budbee\'s short link, words or not, to the link that opens the parcel', async () => {
+    const short = 'https://bdb.ee/aB3dE6';
+    for (const written of [short, 'http://bdb.ee/aB3dE6', `${short}?utm_source=sms`]) {
+      expect(shopTrackingLink(written), written).toEqual({ platform: 'redirect', url: short });
+    }
+    for (const other of ['https://bdb.ee/', 'https://bdb.ee/a/b', 'https://notbdb.ee/aB3dE6', 'https://bdb.ee.example/aB3dE6']) {
+      expect(shopTrackingLink(other), other).toBeUndefined();
+    }
+    const opened = 'https://track.budbee.com/9900000000017?authCode=SYNTHETIC-CODE';
+    const { urls, fetcher } = recording({ [short]: to(opened) });
+    await expect(resolveShopTrackingLink({ platform: 'redirect', url: short }, { fetcher })).resolves.toEqual({
+      platform: 'redirect', status: 'resolved',
+      parcels: [{ trackingNumber: '9900000000017', carrier: 'budbee', confidence: 'high', trackingUrl: opened }],
+    });
+    expect(urls()).toEqual([short]);
+    // One that names no parcel stays unresolved, with the reason.
+    const outcome = (answer: () => Response) => resolveShopTrackingLink({ platform: 'redirect', url: short }, { fetcher: recording({ [short]: answer }).fetcher });
+    await expect(outcome(to('https://budbee.com/'))).resolves.toEqual({ platform: 'redirect', status: 'unresolved', reason: 'unsupported' });
+    await expect(outcome(page())).resolves.toMatchObject({ reason: 'unsupported' });
+    await expect(outcome(page(404))).resolves.toMatchObject({ reason: 'not_found' });
+  });
 });

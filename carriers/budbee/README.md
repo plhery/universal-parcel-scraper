@@ -43,7 +43,10 @@ The reply layouts come from the tracker's script and from replies to public parc
 an accepted link has been seen, so a door delivery's fields and the wording of a locker's history are
 as the script reads them.
 
-`bdb.ee` short links are not a tracking-URL input: they do not name the parcel.
+Budbee's messages carry a `bdb.ee` short link, which does not name the parcel, so it is not a
+tracking-URL input. The [shop link reader](../../core/shopLinks) follows its redirect and gives the
+parcel with the complete link, when that is where it leads. Where a valid short link leads has not
+been seen.
 
 ## Links
 

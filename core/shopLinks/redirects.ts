@@ -11,9 +11,10 @@
  * as Salesforce's subscription centre, ends there without requesting it. Amazon SES, the `/lnk/` links and parcelLab's counter write the address
  * into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
  * A carrier's short link that writes its parcel's code, as Airmee's `airm.ee`, is read the same way (shortLinks.ts).
+ * One that redirects to the parcel's page, as Budbee's `bdb.ee`, is followed like a click redirect, words or not.
  */
 import { parcelLabClickDestination } from './parcellab.js';
-import { shortLinkDestination } from './shortLinks.js';
+import { redirectingShortLink, shortLinkDestination } from './shortLinks.js';
 import type { ShopLinkFailure, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 /** The requests one link's redirects take: a branded address may hand over to the tool's own, which redirects. */
@@ -33,7 +34,8 @@ function clickRedirect(url: URL): boolean {
     || carriedDestination(url) !== undefined // Amazon SES
     || /^\/_t\/c\/./.test(path) // Shopify
     || (under(host, 'attentivemail.com') && /^\/e\/c\/./.test(path)) // Attentive
-    || (host === 'cta.narvar.com' && /^\/f\/a\/./.test(path)); // Narvar
+    || (host === 'cta.narvar.com' && /^\/f\/a\/./.test(path)) // Narvar
+    || redirectingShortLink(url); // Budbee
 }
 
 // A `/lnk/` link ends with its address in URL-safe base64, which starts `aHR0` for "http":
@@ -101,6 +103,11 @@ function unsubscribing(url: URL): boolean {
     // Read as written.
   }
   return UNSUBSCRIBE_WORDS.test(address);
+}
+
+/** A carrier's own short link to its parcel's page, asked over https without what it may carry beside its code. */
+export function carrierShortLink(url: URL): ShopTrackingLink | undefined {
+  return redirectingShortLink(url) ? { platform: 'redirect', url: `https://${url.hostname.toLowerCase()}${url.pathname}` } : undefined;
 }
 
 /** A mailing tool's click redirect whose words read like tracking or like viewing the order. */
