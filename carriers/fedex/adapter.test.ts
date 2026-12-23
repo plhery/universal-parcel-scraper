@@ -340,6 +340,27 @@ describe('FedEx structured response', () => {
     expect(read([picked('2026-06-04'), ['2026-06-04', 'RR', 'Delivery option requested', ''], label], 'PU', 'Picked up').stage).toBe('accepted');
   });
 
+  it('reads a parcel available for clearance after its import release as going on, and an address found incorrect before a round as a problem', () => {
+    const read = (scans: readonly (readonly [string, string, string, string])[]) => {
+      const payload = groundEconomyFixture(scans, DELIVERED_NUMBER);
+      Object.assign((payload.output as { packages: Record<string, unknown>[] }).packages[0]!, { statusWithDetails: `${scans[0]![2]}; ${scans[0]![3]}` });
+      const result = parseFedExTrackingResponse(payload, DELIVERED_NUMBER);
+      return [result.current_stage, result.status, result.events?.map((event) => event.stage)];
+    };
+    const released = (day: string, way = 'Import') => [day, 'CC', `International shipment release - ${way}`, ''] as const;
+    const available = ['2026-06-05', 'IT', 'On the way', 'Package available for clearance'] as const;
+    const picked = ['2026-06-03', 'PU', 'Picked up', ''] as const;
+    for (const day of ['2026-06-04', '2026-06-05']) {
+      expect(read([available, released(day), picked])).toEqual(['in_transit', 'in_transit', ['in_transit', 'in_transit', 'accepted']]);
+    }
+    expect(read([available, released('2026-06-04', 'Export'), picked])).toEqual(['customs', 'in_transit', ['customs', 'in_transit', 'accepted']]);
+    expect(read([released('2026-06-06'), available, picked])).toEqual(['in_transit', 'in_transit', ['in_transit', 'customs', 'accepted']]);
+    const incorrect = ['2026-06-06', 'DE', 'Delivery exception', 'Incorrect address - Apartment/Suite number'] as const;
+    const round = ['2026-06-06', 'OD', 'On FedEx vehicle for delivery', ''] as const;
+    expect(read([incorrect, picked])).toEqual(['exception', 'exception', ['exception', 'accepted']]);
+    expect(read([incorrect, round, picked])).toEqual(['failed_attempt', 'exception', ['failed_attempt', 'out_for_delivery', 'accepted']]);
+  });
+
   it('reads a delivery date FedEx moved as the newest scan says, unless the details name a problem', () => {
     /** A parcel whose newest scan is `newest`, flagged delayed under the page's "Delivery updated". */
     const moved = (newest: readonly [string, string, string, string], details = '', code = 'DY') => {

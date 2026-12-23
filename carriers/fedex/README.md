@@ -197,6 +197,9 @@ fallback')`.
   parcel: it shows once that day begins on the clock of its place.
 - A pickup listed after a scan that moved the parcel, hours after it left its origin for instance,
   is a late record: `in_transit`, not a second acceptance.
+- "Package available for clearance" is customs, unless FedEx already listed the import's release: the
+  parcel then goes on. An incorrect address found before any round is an exception, not a failed
+  delivery.
 - FedEx labels a scan it records after a clock change with the offset its place has kept since,
   even when the scan came before: a hub's departure the evening before October's change came
   as +01:00 beside the +02:00 of scans recorded in time. When a scan's place keeps one clock

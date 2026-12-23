@@ -485,6 +485,10 @@ interface FedExShipment {
 
 const GENERIC_TRANSIT = 'On the way';
 
+const AVAILABLE_FOR_CLEARANCE = /\bpackage available for clearance\b/i;
+const IMPORT_RELEASE = /\binternational shipment release - import\b/i;
+const INCORRECT_ADDRESS = /\bincorrect address\b/i;
+
 /** Stages of a parcel on its way, which a status FedEx gives without any scan does not establish. */
 const MOVING = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 
@@ -515,6 +519,28 @@ function latePickupsInTransit(events: readonly CarrierEvent[]): boolean {
     else if (MOVED_CODES.has(event.provider_code ?? '')) moved = true;
   }
   return moved;
+}
+
+/**
+ * Stages the scans before a scan settle: a parcel "available for clearance" once its import is released goes on, as every
+ * one FedEx listed so did, and an address found incorrect before any round is a problem, not a failed delivery. Whether
+ * the newest scan is one of them. Events are newest first.
+ */
+function stagesFromBefore(events: readonly CarrierEvent[]): boolean {
+  let newest = false;
+  for (const [index, event] of events.entries()) {
+    const text = event.description ?? '';
+    // FedEx dates a release and the parcel's clearance at one instant.
+    const before = (code: string, words: RegExp) => events.some((other, at) => other.provider_code === code
+      && (at > index || (other.time !== undefined && other.time === event.time)) && words.test(other.description ?? ''));
+    const stage = event.stage === 'customs' && event.provider_code === 'IT' && AVAILABLE_FOR_CLEARANCE.test(text)
+      && before('CC', IMPORT_RELEASE) ? 'in_transit'
+      : event.stage === 'failed_attempt' && event.provider_code === 'DE' && INCORRECT_ADDRESS.test(text) && !before('OD', /./) ? 'exception' : null;
+    if (!stage) continue;
+    event.stage = stage;
+    newest ||= index === 0;
+  }
+  return newest;
 }
 
 function shipmentResult(shipment: FedExShipment, number: string): CarrierResult {
@@ -548,6 +574,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   const kept = listed.filter(({ event }) => (event.description !== GENERIC_TRANSIT || !specific.has(at(event))) && fuller.has(event));
   const ordered = newestFirst(kept);
   const moved = latePickupsInTransit(ordered);
+  const settled = stagesFromBefore(ordered);
   // From "Returning package to shipper" on, the movements take the parcel back and its delivery is the shipper's.
   const goingBack = readReturnLeg(ordered, (event) => fedexStartsReturn(event.provider_code ?? null, event.description ?? ''));
   const trimmed = ordered.slice(0, MAX_EVENTS_TO_RETURN);
@@ -568,9 +595,10 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
   // A summary whose code and wording the map does not know leaves the newest scan to lead: "We have your package"
   // beside an "In FedEx possession" scan, before the pickup.
   const stated = standing ?? fedexScanStage(keyStatusCD || null, `${keyStatus} ${statusDetails}`) ?? STAGES.find((value) => value === newest?.stage);
-  const told = stated === 'accepted' && moved ? 'in_transit' : stated;
+  const told = settled && newest?.provider_code === keyStatusCD ? STAGES.find((value) => value === newest.stage) ?? stated
+    : stated === 'accepted' && moved ? 'in_transit' : stated;
   const stage = goingBack && told ? returnLegStage(told) : told;
-  const status = stage && (standing || goingBack) ? statusForStage(stage)
+  const status = stage && (standing || goingBack || told !== stated) ? statusForStage(stage)
     : fedexStatus(keyStatusCD, `${keyStatus} ${statusDetails}`, trimmed.length > 0);
   const delivered = stage === 'delivered';
   // FedEx can answer a status without listing a single scan. The summary then keeps FedEx's own clock of the
