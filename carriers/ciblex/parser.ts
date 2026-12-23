@@ -6,13 +6,16 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { clean } from '../../core/transport/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
-import { classifyCiblexStatus, comparableText, isCiblexNotice } from './status.js';
+import { classifyCiblexStatus, comparableText, keepsCiblexStage } from './status.js';
 
 export function normalizeCiblexTrackingNumber(raw: string): string {
   const number = raw.replace(/\s/g, '');
   if (!/^(?:\d{14}|\d{24})$/.test(number)) throw new InvalidInputError('Ciblex', 'Ciblex requires exactly 14 or 24 digits');
   return number;
 }
+
+/** The extranet answered without a page, which one more try can get. */
+export class CiblexEmptyReply extends IndeterminateError {}
 
 export function ciblexTrackingUrl(raw: string): string {
   const url = new URL('https://secure.extranet.ciblex.fr/extranet/client/corps.php');
@@ -63,7 +66,7 @@ function recipientBlock($: CheerioAPI, tables: readonly AnyNode[]): string[] {
 
 export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResult {
   const number = normalizeCiblexTrackingNumber(raw);
-  if (!html.trim()) throw new IndeterminateError('Ciblex', 'Ciblex returned an empty tracking response');
+  if (!html.trim()) throw new CiblexEmptyReply('Ciblex', 'Ciblex returned an empty tracking response');
   const $ = load(html);
   $('script, style, noscript').remove();
   const banners = $('.t_bandeau_detail td').toArray().map(node => clean($(node).text(), 500))
@@ -114,8 +117,8 @@ export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResul
   if (scanned.every(event => event.time)) scanned.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   const events = scanned;
   const latest = events[0]!;
-  // A notice about the parcel's service is no scan: the newest scan keeps deciding.
-  const current = events.find(event => !isCiblexNotice(String(event.provider_status))) ?? latest;
+  // A label that leaves the parcel its stage does not decide: the newest other scan does.
+  const current = events.find(event => !keepsCiblexStage(String(event.provider_status))) ?? latest;
   const mapped = classifyCiblexStatus(String(current.provider_status));
   return { status: mapped.status, ...(mapped.status !== 'unknown' ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, expected_delivery: null,

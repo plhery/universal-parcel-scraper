@@ -43,6 +43,15 @@ export function isCiblexNotice(rawDescription: string): boolean {
   return /^acheminement contractuel du colis en \d{1,3}h\d{0,2}$/.test(comparableText(rawDescription));
 }
 
+/**
+ * Words that also say a parcel was not delivered, seen where the shipper had not handed it over:
+ * they have no stage and leave the parcel the one it had.
+ */
+const isNotHandedOver = (rawDescription: string): boolean => comparableText(rawDescription) === 'colis non remis';
+
+/** A label that does not decide the parcel's status. */
+export const keepsCiblexStage = (rawDescription: string): boolean => isCiblexNotice(rawDescription) || isNotHandedOver(rawDescription);
+
 function includesAny(value: string, phrases: string[]): boolean {
   return phrases.some((phrase) => value.includes(phrase));
 }
@@ -53,11 +62,29 @@ const RETURNED: ClassifiedCiblexStatus = { status: 'exception', stage: 'returned
 const DELIVERED: ClassifiedCiblexStatus = { status: 'delivered', stage: 'delivered', description: 'Delivered' };
 const OUT_FOR_DELIVERY: ClassifiedCiblexStatus = { status: 'out_for_delivery', stage: 'out_for_delivery', description: 'Out for delivery' };
 const READY_FOR_PICKUP: ClassifiedCiblexStatus = { status: 'out_for_delivery', stage: 'ready_for_pickup', description: 'Ready for pickup' };
-const EXCEPTION: ClassifiedCiblexStatus = { status: 'exception', stage: 'exception', description: 'Shipment exception' };
-const FAILED_ATTEMPT: ClassifiedCiblexStatus = { status: 'exception', stage: 'failed_attempt', description: 'Delivery issue' };
+const problem = (stage: 'exception' | 'failed_attempt', description: string): ClassifiedCiblexStatus => ({ status: 'exception', stage, description });
+/** A problem without its reason. */
+const EXCEPTION = problem('exception', 'Shipment exception');
+const FAILED_ATTEMPT = problem('failed_attempt', 'Delivery issue');
 const IN_TRANSIT: ClassifiedCiblexStatus = { status: 'in_transit', stage: 'in_transit', description: 'Parcel processed at Ciblex facility' };
 const ACCEPTED: ClassifiedCiblexStatus = { status: 'in_transit', stage: 'accepted', description: 'Shipment collected' };
 const REGISTERED: ClassifiedCiblexStatus = { status: 'pending', stage: 'registered', description: 'Shipment information received' };
+
+/** The labels of a problem, each in words that keep its reason; the first one a label holds decides. */
+const PROBLEMS: ReadonlyArray<readonly [phrase: string, read: ClassifiedCiblexStatus]> = [
+  ['complement adresse', problem('exception', 'More address details needed')],
+  ['adresse incorrecte', problem('exception', 'Incorrect address')],
+  ['refuse', problem('exception', 'Parcel refused')],
+  // Written beside the incident on a delivery round that took the parcel back to the depot.
+  ['probleme destinataire', problem('exception', 'Problem with the recipient')],
+  ['annulation demandee', problem('exception', 'Cancellation requested')],
+  ['incident', EXCEPTION],
+  ['anomalie', EXCEPTION],
+  ['destinataire absent', problem('failed_attempt', 'Recipient absent')],
+  // The notice the courier leaves when nobody takes the parcel, before it goes back to the depot.
+  ['avis de passage', problem('failed_attempt', 'Delivery notice left')],
+  ['non livre', FAILED_ATTEMPT],
+];
 
 export function classifyCiblexStatus(rawDescription: string): ClassifiedCiblexStatus {
   const value = comparableText(rawDescription);
@@ -77,21 +104,8 @@ export function classifyCiblexStatus(rawDescription: string): ClassifiedCiblexSt
   if (includesAny(value, ['disponible en relais', 'disponible au relais', 'mis a disposition'])) {
     return READY_FOR_PICKUP;
   }
-  if (includesAny(value, [
-    'complement adresse',
-    'adresse incorrecte',
-    'incident',
-    'anomalie',
-    'refuse',
-    // A problem with the recipient, written beside the incident on a delivery round that took the parcel back to the depot.
-    'probleme destinataire',
-  ])) {
-    return EXCEPTION;
-  }
-  // "Avis de passage": the notice the courier leaves when nobody takes the parcel, before it goes back to the depot.
-  if (includesAny(value, ['destinataire absent', 'non livre', 'avis de passage'])) {
-    return FAILED_ATTEMPT;
-  }
+  const problemRead = PROBLEMS.find(([phrase]) => value.includes(phrase))?.[1];
+  if (problemRead) return problemRead;
   if (includesAny(value, ['colis controle', 'colis en transit', 'arrive agence', 'depart agence'])) {
     return IN_TRANSIT;
   }
@@ -105,7 +119,7 @@ export function classifyCiblexStatus(rawDescription: string): ClassifiedCiblexSt
 }
 
 /** The stage of the English wording the adapter stores for each label it reads. */
-const STORED = new Map([RETURNED, DELIVERED, OUT_FOR_DELIVERY, READY_FOR_PICKUP, EXCEPTION, FAILED_ATTEMPT, IN_TRANSIT, ACCEPTED, REGISTERED]
+const STORED = new Map([RETURNED, DELIVERED, OUT_FOR_DELIVERY, READY_FOR_PICKUP, ...PROBLEMS.map(([, read]) => read), IN_TRANSIT, ACCEPTED, REGISTERED]
   .map(({ description, stage }) => [normalizeStatusWording(description), stage]));
 
 /**
@@ -120,7 +134,7 @@ export const statusMap: CarrierStatusMap = {
   gaps: [],
   gapNote: (_code, wording) => {
     if (isCiblexNotice(wording)) return 'The parcel\'s contractual transit time beside a depot scan, not a step: the parcel keeps the stage it had.';
-    if (comparableText(wording) === 'colis non remis') {
+    if (isNotHandedOver(wording)) {
       return 'Seen before the first scan, where the shipper had not handed the parcel over; the same words can say a parcel was not delivered, so the parcel keeps the stage it had.';
     }
     if (wording === 'ciblex tracking update') {

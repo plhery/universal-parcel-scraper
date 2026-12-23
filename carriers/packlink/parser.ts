@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { packlinkStage, packlinkWording, startsReturn } from './status.js';
+import { leavesAccessPoint, packlinkStage, packlinkWording, startsReturn } from './status.js';
 
 export const PROVIDER = 'Packlink';
 // A delivered shipment of two parcels is under four kilobytes.
@@ -65,11 +65,16 @@ function instant(value: string): DateTime {
 
 const wallClock = (time: DateTime) => time.setZone(ZONE).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 
-// Labels only Correos ("Salida de oficina de cambio") or Poste Italiane writes: they tell whose scans a parcel has.
-const HOUR_EARLY = /^(?:prerregistrado|alta en la unidad de reparto|.* oficina de cambio|la spedizione e' stata ritirata presso il mittente|destin\. assente-svincola online per nuova consegna)$/i;
+// Labels only Correos ("Salida de oficina de cambio"), Poste Italiane, UPS or BRT writes: they tell whose scans a parcel has.
+const HOUR_EARLY = new RegExp(`^(?:${[
+  'prerregistrado', 'alta en la unidad de reparto', '.* oficina de cambio',
+  "la spedizione e' stata ritirata presso il mittente", 'destin\\. assente-svincola online per nuova consegna',
+  'shipper created a label, ups .*', 'dropped off at a ups access point .*', 'the ups access point.* location .*', 'ups is in the process of .*',
+  'dati spediz\\. trasmessi a brt',
+].join('|')})$`, 'i');
 
 /**
- * When a scan was: Correos's and Poste Italiane's are stamped an hour early while Spain keeps winter time, as those
+ * When a scan was: the scans of these four carriers are stamped an hour early while Spain keeps winter time, as the
  * carriers' own times of the same scans show, so the wall clock in Spain is their time in UTC. Other scans, and those of
  * summer, keep the wall clock alone.
  */
@@ -135,7 +140,10 @@ function newestFirst(history: Scan[]): Scan[] {
   const scans = history.map((scan, index) => ({ scan, index }))
     .sort((left, right) => right.scan.at - left.scan.at || right.index - left.index).map(({ scan }) => scan);
   let returning = false;
+  let moving = false;
   for (const { event } of [...scans].reverse()) {
+    if (moving && leavesAccessPoint(event.description ?? '')) event.stage = 'in_transit';
+    moving ||= !['registered', 'accepted'].includes(event.stage ?? 'registered');
     if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
     returning ||= startsReturn(event.description ?? '');
   }

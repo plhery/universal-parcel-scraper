@@ -62,7 +62,7 @@ describe('Packlink HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/Sample|"00001"|0\.5|SyntheticPublicId|30000000000001010000001/);
   });
 
-  it('dates a winter scan of Correos or Poste Italiane at its instant, an hour after Packlink’s stamp', () => {
+  it('dates a winter scan of Correos, Poste Italiane, UPS or BRT at its instant, an hour after Packlink’s stamp', () => {
     const history = (...scans: Array<[time: string, label: string]>) => {
       const body = fixture('in-transit');
       body.parcels[0]!.checkpoints = scans.map(([occurred_at, description]) =>
@@ -78,6 +78,14 @@ describe('Packlink HTTP adapter', () => {
     // One label of Poste Italiane's own dates the parcel's other scans.
     expect(history(['2026-12-01T13:00:00Z', "LA SPEDIZIONE E' STATA RITIRATA PRESSO IL MITTENTE"], ['2026-12-02T03:05:00Z', 'IN TRANSITO']).events!
       .map(({ time }) => time)).toEqual(['2026-12-02T04:05:00Z', '2026-12-01T14:00:00Z']);
+    // So does UPS's label, BRT's, or another sentence that names UPS.
+    for (const own of ['Shipper created a label, UPS has not received the package yet.', 'Dropped off at a UPS Access Point by Customer',
+      'The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.', 'DATI SPEDIZ. TRASMESSI A BRT']) {
+      expect(history(['2026-12-01T09:20:00Z', own], ['2026-12-02T23:00:00Z', 'SYNTHETIC NOTE']).events!.map(({ time }) => time), own)
+        .toEqual(['2026-12-03T00:00:00Z', '2026-12-01T10:20:00Z']);
+    }
+    expect(history(['2026-07-01T09:20:00Z', 'DATI SPEDIZ. TRASMESSI A BRT']).events!.map(({ time, local_time }) => [time, local_time]))
+      .toEqual([[undefined, '2026-07-01T11:20:00']]);
     // Another carrier's scans keep the wall clock.
     expect(history(['2026-12-02T03:05:00Z', 'EN ARRASTRE']).events!.map(({ time, local_time }) => [time, local_time])).toEqual([[undefined, '2026-12-02T04:05:00']]);
     // The row stored on Spain's clock shows the same wall clock under another offset, so the scan takes it over.
@@ -180,6 +188,11 @@ describe('Packlink HTTP adapter', () => {
     expect(scans(['ARRIVATA IN FILIALE', 'IN CONSEGNA', 'RITIRATA']).events!.map((event) => event.stage))
       .toEqual(['in_transit', 'out_for_delivery', 'accepted']);
     expect(statusMap.stage('IN_TRANSIT', labels[0]!.toLowerCase())).toBe('exception');
+    // UPS's sentence for a parcel leaving an access point: the sender's drop-off, or an uncollected parcel on its way back.
+    const leaves = 'The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.';
+    expect(scans([leaves, 'Warehouse Scan', leaves, 'Drop-Off', 'Shipper created a label, UPS has not received the package yet.']).events!.map((event) => event.stage))
+      .toEqual(['in_transit', 'in_transit', 'accepted', 'accepted', 'registered']);
+    expect(scans(['Admitido', 'Prerregistrado']).events!.map((event) => event.stage)).toEqual(['accepted', 'registered']);
   });
 
   it('keeps one parcel’s return apart from the delivery of another of the shipment', () => {

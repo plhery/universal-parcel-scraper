@@ -94,6 +94,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipper created a label, ups has not received the package yet.', 'registered'], // UPS: the label only.
   ['prerregistrado', 'registered'], // Correos: the label, before the parcel is handed in.
   ['pickup scan', 'accepted'], // UPS collected the parcel.
+  ['drop-off', 'accepted'], // UPS: the sender handed the parcel in at an access point, in two wordings.
+  ['dropped off at a ups access point by customer', 'accepted'],
+  ['the ups access point™ location has prepared the package for return to ups or pickup by ups.', 'accepted'], // Right after it.
+  ['admitido', 'accepted'], // Correos took the parcel in.
   ['ritirata', 'accepted'], // BRT collected the parcel, under Packlink's ready-for-collection code.
   ['la spedizione e\' stata ritirata presso il mittente', 'accepted'], // Poste Italiane collected it from the sender, under the same code.
   ['in consegna', 'out_for_delivery'], // BRT: the round, hours before its outcome, under Packlink's transit code.
@@ -112,6 +116,9 @@ const RETURNING = /^(?:ups is in the process of returning this package to the se
 
 /** Whether a label says the parcel goes back to its sender: the scans after it are the way back. */
 export const startsReturn = (label: string): boolean => RETURNING.test(normalizeStatusWording(label));
+
+/** Whether a label is UPS's sentence for a parcel leaving an access point: handed in there, or uncollected and going back. */
+export const leavesAccessPoint = (label: string): boolean => /^the ups access point\S* location has prepared the package\b/.test(normalizeStatusWording(label));
 
 function worded(label: string): Stage | undefined {
   const wording = normalizeStatusWording(label);

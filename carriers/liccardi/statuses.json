@@ -12,6 +12,7 @@
     {"code": "4", "wording": "SPEDIZIONE PRESA IN CARICO", "language": "it", "stage": "accepted", "confirmedBy": "live", "note": "Liccardi took charge of the shipment, at the origin hub or, in some histories, only at the destination branch."},
     {"code": "5", "wording": "SPEDIZIONE CONSEGNATA A COMMITTENTE", "language": "it", "stage": "delivered", "confirmedBy": "portal", "note": "The page's script counts it as a delivery."},
     {"code": "6", "wording": "CONSEGNATA AL PUDO", "language": "it", "stage": "ready_for_pickup", "confirmedBy": "portal", "note": "Delivered to a pickup point for the recipient to collect."},
+    {"code": "7", "wording": "SPEDIZIONE RESA A LICCARDI", "language": "it", "confirmedBy": "portal", "unmapped": true, "note": "The shipment was given back to Liccardi, without saying by whom or where it goes next."},
     {"code": "8", "wording": "RESO A MITTENTE", "language": "it", "stage": "returned", "confirmedBy": "portal"},
     {"code": "11", "wording": "SPEDIZIONE DEPOSITATA NEL LOCKER", "language": "it", "stage": "ready_for_pickup", "confirmedBy": "portal", "note": "Placed in a locker for the recipient to collect. The page's script counts it as delivered."},
     {"code": "12", "wording": "SPEDIZIONE RITIRATA DA LOCKER DAL DESTINATARIO", "language": "it", "stage": "delivered", "confirmedBy": "portal"},

@@ -92,8 +92,6 @@ describe('Ciblex status vocabulary', () => {
     expect(comparableText('COLIS LIVRÉ')).toBe('colis livre');
     expect(classifyCiblexStatus('Colis Livré')).toMatchObject({ stage: 'delivered' });
     expect(classifyCiblexStatus('COLIS LIVRE')).toMatchObject({ stage: 'delivered' });
-    expect(classifyCiblexStatus('PROBLEME DESTINATAIRE')).toMatchObject({ stage: 'exception', description: 'Shipment exception' });
-    expect(classifyCiblexStatus('AVIS DE PASSAGE')).toMatchObject({ stage: 'failed_attempt', description: 'Delivery issue' });
     expect(classifyCiblexStatus('Statut provider nouveau')).toMatchObject({
       status: 'unknown',
       stage: 'in_transit',
@@ -101,6 +99,23 @@ describe('Ciblex status vocabulary', () => {
     });
     for (const wording of ['Colis livré demain', 'Sera remis au destinataire', 'Pas livraison effectuée', 'Retour expéditeur prévu']) {
       expect(classifyCiblexStatus(wording).status).toBe('unknown');
+    }
+  });
+
+  it('keeps the reason of a problem, in one wording for each label', () => {
+    const problems = [
+      ['COMPLEMENT ADRESSE', 'exception', 'More address details needed'], ['Adresse incorrecte', 'exception', 'Incorrect address'],
+      ['Colis refusé', 'exception', 'Parcel refused'], ['PROBLEME DESTINATAIRE', 'exception', 'Problem with the recipient'],
+      ['Annulation demandée', 'exception', 'Cancellation requested'], ['Incident', 'exception', 'Shipment exception'],
+      ['Anomalie', 'exception', 'Shipment exception'], ['Destinataire absent', 'failed_attempt', 'Recipient absent'],
+      ['AVIS DE PASSAGE', 'failed_attempt', 'Delivery notice left'], ['Colis non livré', 'failed_attempt', 'Delivery issue'],
+    ] as const;
+    for (const [label, stage, description] of problems) {
+      expect(classifyCiblexStatus(label), label).toEqual({ status: 'exception', stage, description });
+      // The app's review reads the stored English words as it does the label.
+      for (const wording of [label, description]) {
+        expect(statusMapAnswer({ carrier: 'ciblex', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+      }
     }
   });
 
@@ -238,6 +253,28 @@ describe('Ciblex response normalization', () => {
     expect(policy?.matches?.(incoming, { ...incoming, location: 'EXAMPLEVILLE' })).toBe(false);
   });
 
+  it('lets a problem stored in the general wording, or in Ciblex’s label, take its own words', () => {
+    const matches = sameInstantIdentityPolicy('ciblex', { supportsScanMatching: true })!.matches!;
+    const notice = { stage: 'failed_attempt', description: 'Delivery notice left', location: '', providerCode: '' };
+    expect(matches(notice, { ...notice, description: 'Delivery issue' })).toBe(true);
+    const address = { stage: 'exception', description: 'More address details needed', location: 'EXAMPLEVILLE', providerCode: '' };
+    expect(matches(address, { ...address, description: 'Shipment exception' })).toBe(true);
+    expect(matches(address, { ...address, description: 'Shipment exception', location: '' })).toBe(true);
+    const cancelled = { stage: 'exception', description: 'Cancellation requested', location: '', providerCode: '' };
+    expect(matches(cancelled, { ...cancelled, description: 'Annulation demandée', stage: '' })).toBe(true);
+    // Another reason, stage or place is another scan.
+    for (const other of [{ description: 'Parcel refused' }, { description: 'Delivery issue' }, { description: 'Shipment exception', stage: 'returned' },
+      { description: 'Shipment exception', location: 'SAINT-EXEMPLE' }]) expect(matches(address, { ...address, ...other })).toBe(false);
+    expect(matches({ ...address, stage: 'in_transit', description: 'Parcel processed at Ciblex facility' }, { ...address, description: 'Shipment exception' })).toBe(false);
+  });
+
+  it('reads a cancelled shipment as an exception while its parcel is not handed over', () => {
+    const rows: Row[] = [['09/07/2026', '08:17', 'COLIS NON REMIS', ''], ['08/07/2026', '10:20:30', 'Annulation demandée', '']];
+    const result = parseCiblexTrackingHtml(trackingPage({ rows }), TEST_TRACKING_NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'COLIS NON REMIS', last_update: '2026-07-09T08:17:00+02:00' });
+    expect(result.events?.map(event => [event.description, event.stage])).toEqual([['COLIS NON REMIS', undefined], ['Cancellation requested', 'exception']]);
+  });
+
   it('keeps the newest scan deciding over a later service notice', () => {
     const rows: Row[] = [
       ['10/07/2026', '06:03', 'Acheminement contractuel du colis en 48h00', ''],
@@ -345,7 +382,7 @@ describe('Ciblex response normalization', () => {
     }, {
       time: '2021-12-28T09:27:00+01:00',
       location: "10 RUE DE L'EXEMPLE (75)",
-      description: 'Shipment exception',
+      description: 'More address details needed',
       stage: 'exception',
       provider_status: 'COMPLEMENT ADRESSE',
     }]);
@@ -489,6 +526,24 @@ describe('Ciblex tracker', () => {
     const late=vi.fn<typeof fetch>(async()=>{await new Promise(resolve=>setTimeout(resolve,35));return new Response(trackingPage());});
     await expect(new CiblexTracker({fetcher:late}).fetch(TEST_TRACKING_NUMBER,{budgetMs:20.5})).rejects.toMatchObject({kind:'budget'});
   });
+  it('asks once more after an empty reply or a failed connection, and no other answer', async () => {
+    for (const first of [() => Promise.resolve(new Response('')), () => Promise.reject(new TypeError('fetch failed'))]) {
+      const step = vi.fn();
+      const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(first).mockResolvedValue(new Response(trackingPage()));
+      const instance = adapter({ fetcher, env: {}, recorder: { step, lookup() {} }, trawl: null, browserExecutablePath: null });
+      expect(instance.steps).toEqual(['direct', 'retry']);
+      await expect(instance.track({ number: TEST_TRACKING_NUMBER })).resolves.toMatchObject({ status: 'delivered' });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(step.mock.calls.map(([record]) => record.step)).toEqual(['direct', 'retry']);
+    }
+    const down = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'));
+    await expect(new CiblexTracker({ fetcher: down }).fetch(TEST_TRACKING_NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+    expect(down).toHaveBeenCalledTimes(2);
+    const unknown = vi.fn<typeof fetch>().mockResolvedValue(new Response(emptyTrackingPage()));
+    await expect(new CiblexTracker({ fetcher: unknown }).fetch(TEST_TRACKING_NUMBER)).rejects.toBeInstanceOf(NoHistoryError);
+    expect(unknown).toHaveBeenCalledTimes(1);
+  });
+
   it('fetches and parses the bounded anonymous official page', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(
       trackingPage(),
@@ -514,7 +569,7 @@ describe('Ciblex tracker', () => {
       message: 'Ciblex returned no parcel history',
     });
 
-    fetcher.mockResolvedValueOnce(new Response(''));
+    fetcher.mockResolvedValueOnce(new Response('')).mockResolvedValueOnce(new Response(''));
     await expect(new CiblexTracker({ timeoutMs: 1_000 }).fetch('12345678901234'))
       .rejects.toThrow('empty tracking response');
   });

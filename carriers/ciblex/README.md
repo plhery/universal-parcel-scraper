@@ -6,7 +6,10 @@ as recipient verification.
 
 ## How it works
 
-One bounded HTTP request retrieves the parcel page without session state.
+1. `direct`: one bounded HTTP request retrieves the parcel page without session state.
+2. `retry`: an empty reply, or a request that fails to reach the extranet, is sent once more
+   within the budget. The first try gets half of it.
+
 Exactly one shipment banner must match the complete requested identifier before
 its scan table, the one bordered table under the date, delivery time, action and
 place columns, is read. A page can also frame the sender and recipient in a
@@ -27,18 +30,20 @@ codes are dropped. Written once, the department must be a French one. Any other
 place is kept as written: the place column can hold the recipient's address, on
 the scan of a problem with it or of the delivery, which then gives
 `receiver_address` too. Customer and order blocks are ignored. A scan stored
-without its place gains it in place.
+without its place, or a problem stored without its reason, gains it in place.
 
 "Acheminement contractuel du colis en 48h00" states the parcel's contractual
 transit time beside a depot scan. It has no stage and never decides the
 parcel's status. "COLIS NON REMIS" has no stage either: seen only before the
 first scan, it can say the shipper did not hand the parcel over, while the same
-words also say a parcel was not delivered.
+words also say a parcel was not delivered. The newest other scan decides the
+parcel's status, so a cancelled shipment ("Annulation demandée") stays an
+exception after it.
 
-Scans keep English wording for the labels the map reads, and Ciblex's own label
-for any other, so the parcel app's review (`statusMap`) sees each label it has
-not read. The review closes the service notice and "COLIS NON REMIS" as rows that
-keep the stage before them.
+Scans keep English wording for the labels the map reads, one for each problem so its
+reason shows, and Ciblex's own label for any other, so the parcel app's review
+(`statusMap`) sees each label it has not read. The review closes the service
+notice and "COLIS NON REMIS" as rows that keep the stage before them.
 
 Ciblex answers any number it has no scans for with the number's banner over an
 empty table, whether the label is not scanned yet or was never issued. That

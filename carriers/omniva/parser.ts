@@ -48,12 +48,28 @@ function customerAddress(value: unknown, type: string): string {
   return [clean(value.locationName, 160), clean(value.zip, 16)].filter(Boolean).join('\n');
 }
 
+// The parameter that holds a failed delivery's reason code, by its two names.
+const REASON_PARAMETERS: ReadonlySet<unknown> = new Set(['TASK_EVENT_REASON_CODE', 'TASK_EVENT_REASON_CODE_ID']);
+// Reason codes that do not say enough by themselves, as the trackers' dictionary words them.
+const REASONS: ReadonlyMap<string, string> = new Map([
+  ['NOT_AVAILABLE', 'recipient not available'],
+  ['NO_CONTACT', 'unable to contact the recipient'],
+  ['LATER', 'recipient requested later delivery'],
+  ['WONT_TAKE', 'recipient refused the shipment'],
+  ['REQ_OF_RECEIVER', 'at the request of the recipient'],
+  ['REQ_OF_SENDER', 'at the request of the sender'],
+  ['NOT_PAYED', 'awaiting payment of charges'],
+  ['NOT_CUSTOMS_REQ', 'shipment does not meet customs requirements'],
+  ['INCORRECT_DOC', 'incomplete documentation'],
+  ['DAMAGED', 'shipment is damaged'],
+]);
+
 /** Why a delivery failed: the reason code beside the scan, `RECIPIENT_NOT_HOME`, in plain words. */
 function failureReason(parameters: unknown): string {
   const reason = (Array.isArray(parameters) ? parameters : []).slice(0, 20)
-    .find(parameter => isRecord(parameter) && parameter.name === 'TASK_EVENT_REASON_CODE') as Record<string, unknown> | undefined;
+    .find(parameter => isRecord(parameter) && REASON_PARAMETERS.has(parameter.name)) as Record<string, unknown> | undefined;
   const code = clean(reason?.value, 80);
-  return /^[A-Z]+(?:_[A-Z]+)+$/.test(code) ? code.replaceAll('_', ' ').toLowerCase() : '';
+  return REASONS.get(code) ?? (/^[A-Z]+(?:_[A-Z]+)+$/.test(code) ? code.replaceAll('_', ' ').toLowerCase() : '');
 }
 
 /** A site's English name, else its own, as the trackers show it, with its postcode. */
@@ -83,6 +99,9 @@ const UPU_AWAITING = 'TRT_SHIPMENT_EDH';
 const AWAITING = new Set(['TRT_SHIPMENT_STORED_IN_PM', 'TRT_SHIPMENT_ARRIVED_TO_FINAL_PO']);
 // It followed Omniva's own scan by a tenth of a second; within minutes it still repeats it.
 const UPU_COPY_MS = 15 * 60_000;
+// A cross-border item's departure is written twice at one instant: the UPU event, and a freight copy without a site.
+const UPU_DEPARTURE = 'TRT_SHIPMENT_EMC';
+const FREIGHT_DEPARTURE = 'CARGO_SHIPMENT_DEPARTED_FROM_TRANSIT_HUB';
 
 /**
  * The tracking service's reply for one number: its scans in no set order,
@@ -118,9 +137,11 @@ export function parseOmniva(payload: unknown, rawNumber: string): CarrierResult 
     seen.add(identity);
     read.push({ event, at: at.timestamp, code, place, index, address: customerAddress(row.location, CLIENT) });
   });
-  // Omniva's own scan of the site stands for the UPU event that repeats it.
-  const scans = read.filter(scan => scan.code !== UPU_AWAITING || scan.place || !read.some(own =>
-    AWAITING.has(own.code) && own.place && Math.abs(scan.at - own.at) <= UPU_COPY_MS));
+  // Omniva's own scan of the site stands for the UPU event that repeats it, and the UPU departure for its freight copy.
+  const repeats = (scan: Scan) => !scan.place && read.some(own => scan.code === UPU_AWAITING
+    ? AWAITING.has(own.code) && own.place && Math.abs(scan.at - own.at) <= UPU_COPY_MS
+    : scan.code === FREIGHT_DEPARTURE && own.code === UPU_DEPARTURE && own.at === scan.at);
+  const scans = read.filter(scan => !repeats(scan));
   // Newest first; scans at the same instant follow the reply's order, reversed.
   scans.sort((left, right) => right.at - left.at || right.index - left.index);
 

@@ -21,6 +21,13 @@ describe('TNT France public tracking', () => {
     expect(result.events).toEqual([{ time: '2026-03-27T11:25:00+01:00', description: "Colis chez l'expéditeur", stage: 'registered' }]);
   });
 
+  it('reads the summary’s destination town as the recipient’s address, as tnt.com’s', () => {
+    const result = parseTntFranceResponse(fixture(), NUMBER);
+    expect(result.receiver_address).toBe('SYNTHETIC TOWN');
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC ORIGIN|Synthetic reference/);
+    expect(parseTntFranceResponse(fixture().replace('SYNTHETIC TOWN', ''), NUMBER)).not.toHaveProperty('receiver_address');
+  });
+
   it('requires actual detail identity and rejects an echoed form input', () => {
     expect(() => parseTntFranceResponse(fixture().replace('id="ancestor"', 'id="wrong"'), NUMBER)).toThrow('matching shipment');
     expect(() => parseTntFranceResponse(fixture().replace('Bon de transport nº 1000000000000001', 'Bon de transport nº 1000000000000002'), NUMBER)).toThrow('matching shipment');

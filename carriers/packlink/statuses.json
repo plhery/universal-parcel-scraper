@@ -88,6 +88,10 @@
     {"code": "OUT_FOR_DELIVERY_INCIDENT", "wording": "INTERNACIONAL DEVOLVER A ORIGE", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The same order for a parcel abroad, cut short by SEUR."},
     {"code": "OUT_FOR_DELIVERY_INCIDENT", "wording": "RESO MITTENTE", "language": "it", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "BRT sends the parcel back: it leaves again and is delivered the next day, to its sender. The scans after it are the way back."},
     {"code": "READY_FOR_COLLECTION", "wording": "RITIRATA", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "BRT's label for the collection from the sender, which Packlink files under ready for collection."},
-    {"code": "IN_TRANSIT", "wording": "IN CONSEGNA", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "BRT's round, hours before its outcome, which Packlink files as transit."}
+    {"code": "IN_TRANSIT", "wording": "IN CONSEGNA", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "BRT's round, hours before its outcome, which Packlink files as transit."},
+    {"code": "IN_TRANSIT", "wording": "Drop-Off", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "UPS: the sender handed the parcel in at an access point."},
+    {"code": "IN_TRANSIT", "wording": "Dropped off at a UPS Access Point by Customer", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same scan in other words."},
+    {"code": "IN_TRANSIT", "wording": "The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Right after the drop-off. UPS writes it again when an uncollected parcel goes back: after a transit scan the adapter reads it as transit."},
+    {"code": "IN_TRANSIT", "wording": "Admitido", "language": "es", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Correos took the parcel in, right after the label."}
   ]
 }

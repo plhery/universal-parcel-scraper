@@ -95,6 +95,7 @@ const RETURNING: ReadonlySet<number> = new Set([31, 53]);
 
 /** The codes left without a stage on purpose, and why. */
 const GAPS: ReadonlyMap<number, string> = new Map([
+  [7, 'The shipment was given back to Liccardi, without saying by whom, or whether it goes out again or back to the sender.'],
   [13, 'The courier took the parcel out of a locker, which is a sender\'s drop-off being collected or an uncollected parcel being taken back.'],
   [38, 'A reminder that the parcel still waits in its locker; it moves nothing.'],
   [59, 'The sender\'s goods were not ready at pickup; the parcel has not moved.'],

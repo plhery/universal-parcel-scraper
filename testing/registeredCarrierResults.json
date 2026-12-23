@@ -52,6 +52,7 @@
       "last_status_text": "Colis chez l'expéditeur",
       "last_update": "2026-03-27T11:25:00+01:00",
       "expected_delivery": null,
+      "receiver_address": "SYNTHETIC TOWN",
       "events": [
         {
           "time": "2026-03-27T11:25:00+01:00",

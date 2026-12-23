@@ -96,9 +96,14 @@ export function parseTntFranceResponse(html: string, rawNumber: string): Carrier
   const selected = [...new Set($('.suivi-title-selected').toArray().map((element) => clean($(element).text(), 200)).filter(Boolean))];
   if (selected.length !== 1) throw new SchemaError(PROVIDER, 'TNT France returned an ambiguous current milestone');
   const mapped = tntFranceStatus(selected[0]!);
+  // The page's summary names the destination's town beside its label, as `Destination : TOWN`.
+  const town = $('.roster__item').toArray().map((element) => $(element).children('span'))
+    .find((spans) => spans.length === 2 && /^Destination\s*:$/.test(clean(spans.eq(0).text(), 40)))?.eq(1);
+  const destination = clean(town?.text(), 80);
   return {
     status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
-    last_status_text: selected[0]!, last_update: events[0]!.time!, expected_delivery: null, events,
+    last_status_text: selected[0]!, last_update: events[0]!.time!, expected_delivery: null,
+    ...(destination ? { receiver_address: destination } : {}), events,
   };
 }
 

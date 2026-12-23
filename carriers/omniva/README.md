@@ -43,15 +43,18 @@ clock. Clocks are UTC instants, which the trackers show in Tallinn time.
 Once a cross-border item waits at a parcel machine, Omniva also writes the UPU event for the
 sending post (`TRT_SHIPMENT_EDH`), a moment after its own scan, without a site and worded for a
 post office. Within minutes of Omniva's own scan of the site it repeats that scan and is dropped,
-so the item reads as waiting at the parcel machine. Alone, it is kept.
+so the item reads as waiting at the parcel machine. Alone, it is kept. A cross-border item's
+departure is also written twice, as the UPU event (`TRT_SHIPMENT_EMC`) and, at the same instant
+and without a site, as leaving a transit hub; the UPU event is kept.
 
 A scan's site is kept by its English name, else its own, with its postcode, when it is one of
 Omniva's or its partners' sites, such as a parcel machine, post office or terminal. A failed
-delivery keeps its reason in brackets, from the reason code among the event's parameters. The
-sender's address at a scan, internal workstation codes and the other parameters, such as the
-notification channel, are not read. The street and postcode a courier item is delivered to, its
-chosen delivery location or else the address of the courier's visit, are read as the recipient's
-address. The pickup point is the parcel machine or post office an item waits at, or was collected
+delivery keeps its reason in brackets, from the reason code among the event's parameters
+(`TASK_EVENT_REASON_CODE` or `TASK_EVENT_REASON_CODE_ID`), worded as the trackers' public
+dictionary, `minu.omniva.ee/api/dictionary/TASK_EVENT_REASON_CODE/en`, has it. The sender's
+address at a scan, internal workstation codes and the other parameters, such as the notification
+channel, are not read. The street and postcode a courier item is delivered to, its chosen delivery
+location or else the address of the courier's visit, are read as the recipient's address. The pickup point is the parcel machine or post office an item waits at, or was collected
 from, else the recipient's chosen one while it waits. A reply without scans is read from the item's
 state as a summary.
 

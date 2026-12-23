@@ -66,8 +66,9 @@ postcode or account is required.
   every other candidate has missed the number.
 - On tnt.fr, the returned detail header and item identity must match. History comes only
   from the shipment's event rows; the progress rail includes future delivery labels.
-  The selected milestone determines current status. National scan times are read in the
-  French civil timezone, and the page's Latin-1 encoding is respected.
+  The selected milestone determines current status, and the summary's destination town becomes
+  `receiver_address`. National scan times are read in the French civil timezone, and the page's
+  Latin-1 encoding is respected.
 
 ## Limitations
 

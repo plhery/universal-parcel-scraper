@@ -98,6 +98,27 @@ describe('Omniva tracking adapter', () => {
     }
   });
 
+  it('reads a departure written twice at one instant once, as the UPU event', () => {
+    const left = (eventDate: string, location: unknown = null) => parseOmniva(edited('customs', (payload) => {
+      payload.events.push({ eventCode: 'CARGO_SHIPMENT_DEPARTED_FROM_TRANSIT_HUB', eventDate, eventName: 'Shipment has left the transit hub and is moving forward', location });
+    }), CUSTOMS).events!.map(event => event.provider_code);
+    expect(left('2026-03-01T23:13:00Z')).toEqual(parseOmniva(edited('customs'), CUSTOMS).events!.map(event => event.provider_code));
+    // At another time, or at a site, it is a scan of its own.
+    expect(left('2026-03-01T23:14:00Z')).toContain('CARGO_SHIPMENT_DEPARTED_FROM_TRANSIT_HUB');
+    expect(left('2026-03-01T23:13:00Z', { locationName: 'Sample hub', servicePointTypeCode: 'LOGISTIC_CENTER' })).toContain('CARGO_SHIPMENT_DEPARTED_FROM_TRANSIT_HUB');
+  });
+
+  it('reads the reason of a failed delivery by either name of its parameter', () => {
+    const failed = (name: string, value: string) => parseOmniva(edited('courier', (payload) => {
+      const attempt = payload.events.find(row => row.eventCode === 'TRT_SHIPMENT_FAILED_DELIVERY_ATTEMPT')!;
+      Object.assign(attempt, { eventParameters: [{ name: 'TASK_EVENT_MEASURE_ID', value: 'MEASURE_NEXT_WORK_DAY' }, { name, value }] });
+    }), COURIER).last_status_text;
+    expect(failed('TASK_EVENT_REASON_CODE_ID', 'NOT_AVAILABLE')).toBe('Delivery attempt made (recipient not available)');
+    expect(failed('TASK_EVENT_REASON_CODE_ID', 'DAMAGED')).toBe('Delivery attempt made (shipment is damaged)');
+    expect(failed('TASK_EVENT_REASON_CODE', 'WRONG_ADDRESS')).toBe('Delivery attempt made (wrong address)');
+    expect(failed('TASK_EVENT_REASON_CODE_ID', 'OK')).toBe('Delivery attempt made');
+  });
+
   it('keeps a courier item’s failed attempt current past the notices, reads the recipient’s address and says why', () => {
     const result = parseOmniva(JSON.parse(text('courier')), COURIER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery attempt made (recipient not home)',

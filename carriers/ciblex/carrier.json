@@ -18,7 +18,8 @@
     "mode": "automatic",
     "adapter": "ciblex",
     "steps": [
-      "direct"
+      "direct",
+      "retry"
     ],
     "recognition": {
       "rank": 640

@@ -122,6 +122,14 @@
       "note": "A problem with the recipient, at the minute of an incident on a delivery round, before the parcel went back to the depot."
     },
     {
+      "wording": "Annulation demandée",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "A cancelled shipment, before any depot scan; \"COLIS NON REMIS\" followed it the next day."
+    },
+    {
       "wording": "destinataire absent",
       "language": "fr",
       "stage": "failed_attempt",
