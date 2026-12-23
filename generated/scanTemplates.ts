@@ -1259,6 +1259,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "jcex": {
     wordings: {
+      "delivery, your order has assigned delivery drvier.": ["driver_assigned","en"],
       "出口海关/放行": ["export_customs_cleared","zh"],
       "到达收货点": ["received_by_carrier","zh"],
       "已取件": ["picked_up","zh"],
