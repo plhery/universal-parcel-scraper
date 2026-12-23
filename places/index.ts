@@ -1028,6 +1028,11 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const atHub = gateway && (country ? gateway.country === country : context.includes(gateway.country))
     ? atAirport(gateway, carriers) : null;
   if (atHub) return atHub;
+  // "US ORD gateway": GLS's line from the United States leaves from O'Hare, not from Ord, Nebraska.
+  const [, gatewayCountry, gatewayCode = ''] = (split && AIRPORT_GATEWAY.exec(text)) || [];
+  const leaving = airportCode(data, gatewayCode);
+  const atGateway = leaving && leaving.country === gatewayCountry ? atAirport(leaving, carriers) : null;
+  if (atGateway) return atGateway;
   const hinted = [...context];
   const admin: string[] = [];
   const postcodes: string[] = [];
@@ -1680,8 +1685,10 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 
 // A station a carrier names by its town's airport code and a number: "BLQ 01", "NAP02".
 const STATION = /^([A-Z]{3})[\s_-]?\d{1,2}$/;
-// An airport's code and the word hub: "LAX HUB", "EWR-HUB".
+// An airport's code and the word hub, "LAX HUB", "EWR-HUB", or its country's code before it and the word
+// gateway after it, "US ORD gateway", "US LAX gateway west".
 const AIRPORT_HUB = /^([A-Z]{3})[\s_-]+(?:HUB|Hub)$/;
+const AIRPORT_GATEWAY = /^([A-Z]{2}) ([A-Z]{3}) [Gg]ateway(?: \p{L}+)?$/u;
 
 /**
  * The town of a station a carrier names by an airport's code and a number, as iMile names its

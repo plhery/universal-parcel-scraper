@@ -426,6 +426,10 @@ describe('locatePlace', () => {
     expect(place('SLM HUB', ['GR'])).toBeNull();
     expect(place('LAX HUB')).toBeNull();
     expect(place('LAX HUB, MX')?.site).toBeUndefined();
+    // GLS's line from the United States: its gateway at O'Hare, not in Ord, Nebraska.
+    expect(place('US ORD gateway')).toMatchObject({ country: 'US', name: 'Chicago', site: "Chicago O'Hare International Airport" });
+    expect(place('US LAX gateway west', ['IT'])).toMatchObject({ country: 'US', site: 'Los Angeles International Airport' });
+    expect(place('US FRA gateway')?.site).toBeUndefined();
   });
 
   it('puts a code with an airport word, or with its country or state, at that airport', () => {
