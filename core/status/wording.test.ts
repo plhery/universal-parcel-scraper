@@ -1294,6 +1294,8 @@ describe('classifyWording', () => {
       ['Parcel has been sent to the courier and is out for delivery', 'out_for_delivery'],
       ['Your shipment has been received at the point of origin', 'accepted'],
       ['The shipment is on its way to be delivered', 'out_for_delivery'],
+      ['The delivery of the shipment item is in progress.', 'out_for_delivery'], ['Scanned to vehicle', 'in_transit'],
+      ['The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.', 'in_transit'],
       // JS Express's request to the recipient, and a sea line's container, whose plan is no scan.
       ['The address is insufficient. Could you please ask the recipient to contact their local phone number', 'exception'],
       ['Empty Container Release to Shipper', 'registered'], ['Gate In to Outbound Terminal', 'in_transit'],

@@ -634,6 +634,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // forecast is for the same day.
   if (/^received in hub$/.test(text)) return 'in_transit';
   if (/^in courier\. the parcel is expected to be delivered during the day$/.test(text)) return 'out_for_delivery';
+  // PostNord's round, and the parcel kept at its terminal for the day booked, in its English as providers relay it.
+  if (/^the delivery of the shipment item is in progress$/.test(text)) return 'out_for_delivery';
+  if (/^the shipment item is being held at a distribution terminal awaiting the booked delivery date\b/.test(text)) return 'in_transit';
   // The round as providers relay it without the courier's code, each as its own map reads it: Amazon's "Entrega em curso",
   // Bring's and PostNord's way to the delivery address, DPD Poland's dispatch, Express One's van, and SF Express's courier.
   if (/^(?:entrega|reparto) e[mn] curso$|^(?:the |your )?(?:parcel|package|shipment) is (?:now )?on (?:its|the) way to (?:the|your) delivery address$|^parcel dispatched to be delivered$|^the shipment has been loaded (?:in)?to the van$|^the package was handed to [^.]{1,60}\.{1,2} it is currently on the way for delivery\b/.test(text)) return 'out_for_delivery';
@@ -1614,10 +1617,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // to a pickup point, a delivery round or a return is read by them; a parcel sent back, or to
   // customs, is not one.
   if (/\b(?:parcel|package|shipment|item) has been sent to (?!(?:the |your |a )?(?:recipient|customer|consignee|addressee|buyer|customs|sender|shipper|seller|merchant|origin|return\w*)\b)/.test(text)) return 'in_transit';
-  // wnDirect's scans as Ship24 relays them, the whole scan: the parcel scanned into the container that carries it on,
+  // wnDirect's scans as Ship24 relays them, the whole scan: the parcel scanned into the container or the vehicle that carries it on,
   // and a misroute, a parcel sorted to the wrong depot and sent on, which the right depot's arrival follows. A provider
   // also relays the misroute as "Item misrouted".
-  if (/^scanned (?:in)?to (?:a |the )?container$|^(?:(?:item|parcel|package|shipment) )?mis ?rout(?:e|ed)$/.test(text)) return 'in_transit';
+  if (/^scanned (?:in)?to (?:a |the )?(?:container|vehicle)$|^(?:(?:item|parcel|package|shipment) )?mis ?rout(?:e|ed)$/.test(text)) return 'in_transit';
   // Swiss Post's sort in a logistics centre as Ship24 relays it in English: "Classified, shipment has been classified in the
   // logistics centre". Only a sort in a centre: goods classified for customs or as dangerous are not.
   if (/\bclassified (?:in|at) (?:the |a )?(?:logistics|sorting|distribution|parcel|mail) cent(?:re|er)\b/.test(text)) return 'in_transit';
