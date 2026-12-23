@@ -30,8 +30,10 @@ so all four rules are low-confidence suggestions. No cheap HTTP recognition is a
 recognition makes the same lookup. GLS's TrackIDs take the eight characters too, so outside
 Brazil that rule offers Loggi only once the others have missed the code. Loggi's eight
 characters mix letters and digits throughout; a code with a run of five digits or more, as in a
-shop's order number of a letter prefix and digits, is not offered. Cloudflare can still refuse the browser; enabled universal
-providers remain the fallback. A reused code can require the recipient's postcode on the public
+shop's order number of a letter prefix and digits, is not offered. Cloudflare can still refuse the browser,
+which is a challenge: the next read then gets half the time, and after three in a row lookups leave
+the page for half an hour ([PageRest](../../core/runner/pageRest.ts)). Loggi has no second source;
+enabled universal providers remain the fallback. A reused code can require the recipient's postcode on the public
 form; the adapter does not submit recipient verification.
 
 ## Links

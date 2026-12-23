@@ -6,6 +6,7 @@ import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type CarrierStatus, type EventPoint } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
@@ -13,6 +14,7 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
+import { challengeWhenBlocked } from '../../core/transport/trawl.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { dpdFranceGroupState } from './group.js';
 import { isDeliveryStatusCell } from './identity.js';
@@ -51,6 +53,8 @@ const DEFAULT_TIMEOUT_MS = 90_000;
 const DIRECT_TIMEOUT_MS = 20_000;
 /** Left to DPD's group service when the browser service does not get the page. */
 const GROUP_RESERVE_MS = 12_000;
+/** The browser service's time while Cloudflare refuses it: an open page takes less, and a refusal lasts as long as the time given. */
+const REFUSED_TIMEOUT_MS = 12_000;
 /** The browser service keeps its own transport allowance on top of this budget. */
 const SOLVER_ALLOWANCE_MS = 15_000;
 const MAX_RESPONSE_BYTES = 2_000_000;
@@ -445,6 +449,7 @@ export class DPDFranceTracker {
       ...parseDPDFranceTrackingHtml(html, number, { aliases }), tracking_url: url, tracking_source: 'rendered-page',
     });
     const group = GROUP_NUMBERS.test(number) ? this.group : undefined;
+    const rest = new PageRest('dpd-fr', trawl);
     return runSteps<CarrierResult>({
       carrier: 'dpd-fr', budgetMs: context.budgetMs ?? this.budgetMs, signal: context.signal, recorder: this.recorder,
     }, [
@@ -457,9 +462,9 @@ export class DPDFranceTracker {
       {
         id: 'trawl',
         enabled: trawl !== null,
-        run: async ({ remainingMs, signal }) => {
+        run: ({ remainingMs, signal }) => rest.read('DPD France', async () => {
           // The group service, when it can stand in, keeps its time, half of a short budget at most.
-          const timeoutMs = capped(this.timeoutMs, group ? Math.max(remainingMs - GROUP_RESERVE_MS, remainingMs / 2) : remainingMs);
+          const timeoutMs = capped(rest.refusing ? Math.min(REFUSED_TIMEOUT_MS, this.timeoutMs) : this.timeoutMs, group ? Math.max(remainingMs - GROUP_RESERVE_MS, remainingMs / 2) : remainingMs);
           return page((await trawl!.scrape({
             url,
             skipHttp: true,
@@ -471,8 +476,8 @@ export class DPDFranceTracker {
             maxBytes: MAX_RESPONSE_BYTES,
             fetcher: this.fetcher,
             signal,
-          })).html);
-        },
+          }).catch(challengeWhenBlocked('DPD France', 'DPD France refused the browser service at its Cloudflare check'))).html);
+        }),
       },
       {
         id: 'group',

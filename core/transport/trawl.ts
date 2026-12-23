@@ -120,6 +120,24 @@ export function budgetWhenOutOfTime(provider: string, budgetMs: number): (error:
 }
 
 /**
+ * A rejection handler for a carrier's TRAWL read: a page whose bot check the browser did not pass
+ * refused the browser, which is a challenge. TRAWL's HTTP 500 reply then lists its last browser tier
+ * as blocked. Other failures, a throttled page's among them, pass through unchanged.
+ */
+export function challengeWhenBlocked(provider: string, message?: string): (error: unknown) => never {
+  return (error) => { throw browserBlocked(error) ? new ChallengeError(provider, message, { cause: error }) : error; };
+}
+
+function browserBlocked(error: unknown): boolean {
+  if (!(error instanceof UpstreamHttpError) || error.status !== 500) return false;
+  let reply: unknown;
+  try { reply = JSON.parse(error.diagnostics?.body_excerpt ?? ''); } catch { return false; }
+  if (!isRecord(reply) || reply.error !== 'Max tier reached without success' || !Array.isArray(reply.timings)) return false;
+  const last: unknown = reply.timings.at(-1);
+  return isRecord(last) && (last.tier === 2 || last.tier === 3) && last.status === 'blocked' && last.statusCode !== 429;
+}
+
+/**
  * End the call when its signal has aborted. A cancellation is rethrown as the
  * caller gave it. A deadline is a browser service that did not answer in
  * time: the request's own failure when there is one, typed either way.

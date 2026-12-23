@@ -26,7 +26,8 @@ a failed proxy says so. When the service gives up on a page that never answered,
 never loaded, the read fails as transport, not as an HTTP 500 from Correios; a read out of time,
 the helper's included, fails as the lookup's budget. After a page showing Turnstile, lookups go straight to the
 `trawl` step for a few hours, then the direct step looks again; an unreadable or rejected text
-CAPTCHA starts no such rest. Without a browser service, Turnstile is a challenge and lookups
+CAPTCHA starts no such rest. When Turnstile refuses the browser service three times in a row, lookups leave the
+`trawl` step too for half an hour ([PageRest](../../core/runner/pageRest.ts)). Without a browser service, Turnstile is a challenge and lookups
 fall back to the providers. The portal answers a burst of lookups from one address with HTTP
 429, a rate limit rather than a missing parcel, and does so more often the denser an address
 asks: a few in a hundred reads at seven or fewer in ten minutes, one in five at ten or more. So
@@ -39,7 +40,7 @@ keeps its turn. `CORREIOS_BROWSER_PROXY_URL` names a proxy the browser service o
 whole context through, a second address with a window of its own: it takes a read only when the
 service's own window has no turn free. Whether Correios answers through a datacenter proxy is
 untested, not refused; set the variable once a few reads through it return their replies. A host that
-keeps adapters' holds (`keepAdapterHolds`) keeps the window, and the direct step's rest, across
+keeps adapters' holds (`keepAdapterHolds`) keeps the window and both rests across
 restarts. Fixed `correios.verification` diagnostics
 record token receipt or refusal, submission, response counts, HTTP statuses, widget clicks, whether the read
 went through the proxy and when the page loaded, the token arrived and the reply came, without the number, token or response body. A response diagnostic is not a claim that its history parsed.

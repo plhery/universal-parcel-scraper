@@ -369,6 +369,14 @@ describe('SkyPostal browser recovery', () => {
     expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', fallbackReason: 'challenge', outcome: 'ok' }));
     await expect(f.instance.recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' }); expect(f.scrape).toHaveBeenCalledOnce();
   });
+  it('leaves the page for a while after three refusals in a row, recognition included', async () => {
+    const f = setup([]);
+    const trawl = { scrape: f.scrape, endpoint: new URL('https://browser.example.test/skypostal-refused') } as unknown as TrawlClient;
+    const instance = adapter({ fetcher: f.fetcher, recorder: f.recorder, env: {}, trawl, browserExecutablePath: null });
+    for (let lookup = 0; lookup < 4; lookup += 1) await expect(instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(instance.recognizeWithBrowser!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(f.scrape).toHaveBeenCalledTimes(3);
+  });
   it('asks the page only after a challenge, and reads its unknown-number answer as not found', async () => {
     const answered = setup(); answered.fetcher.mockImplementation(async () => sealed(fixture('delivered')));
     await expect(answered.instance.track({ number: DELIVERED })).resolves.toMatchObject({ current_stage: 'delivered' });

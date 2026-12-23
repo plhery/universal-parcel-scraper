@@ -293,7 +293,9 @@ describe('SwiftX browser capture', () => {
   });
 
   it('calls the service\'s refusal a challenge only when its browser stood at a check', async () => {
-    const service = (body: string, status = 500) => new TrawlClient('http://trawl.test',
+    let services = 0;
+    // Each on a service of its own: refusals in a row on one leave the page alone.
+    const service = (body: string, status = 500) => new TrawlClient(`http://trawl.test/${services += 1}`,
       vi.fn(async () => new Response(body, { status, headers: { 'Content-Type': 'application/json' } })));
     const failed = (attempt: Record<string, unknown>) => JSON.stringify({ error: 'Max tier reached without success',
       timings: [{ tier: 2, status: 'error', durationMs: 900, reason: 'net::ERR_CONNECTION_RESET' }, { tier: 3, durationMs: 27_500, ...attempt }] });
@@ -323,6 +325,13 @@ describe('SwiftX browser capture', () => {
       await expect(new SwiftxTracker({ trawl: service(body, status) }).fetch(DELIVERED, { budgetMs: 40_000 }), body)
         .rejects.toMatchObject({ kind: 'indeterminate', status });
     }
+  });
+
+  it('leaves the page for a while after its check refused the browser three times in a row', async () => {
+    const scrape = vi.fn().mockResolvedValue(page([]));
+    const tracker = new SwiftxTracker({ trawl: { scrape, endpoint: new URL('https://browser.example.test/swiftx-refused') } as unknown as TrawlClient });
+    for (let lookup = 0; lookup < 5; lookup += 1) await expect(tracker.fetch(DELIVERED, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(scrape).toHaveBeenCalledTimes(3);
   });
 
   it('reads the summary again at each lookup without digits, as its newest scan moves on', async () => {

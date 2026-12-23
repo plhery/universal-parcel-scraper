@@ -219,11 +219,17 @@ its own, and heard by the speech service `SPEECH_RECOGNITION_URL` names
 ([speech](core/transport/speech.ts)). Google refuses audio to an address that asks too often, so
 the carrier sets how many clips an address asks for in an hour and rests one Google refused.
 
+A bot check can also close a carrier's page to the browser service for hours, for every number. The
+adapters of the pages this happened to read them through [PageRest](core/runner/pageRest.ts): after
+three refusals in a row the carrier's lookups leave the page for half an hour and fail at once as
+challenged, so the adapter's next step or a provider gets the time; the first lookup after that reads
+the page again. A refusal is never an answer about the number.
+
 Such pauses and pacing live in the process. A long-lived host that restarts often can keep them
 with `keepAdapterHolds(store)` from `universal-parcel-scraper/node`
 ([holds](core/runner/holds.ts)): each hold is saved as it starts, with its kind, a key holding no
 address or secret, and when it ends, and the holds still running are taken up at start. The
-direct-step rest, USPS's outage pause and its private Chrome's rest, DPD Romania's rest from its tracker page,
+direct-step rest, the refused page's rest, USPS's outage pause and its private Chrome's rest, DPD Romania's rest from its tracker page,
 PasarEX's rests of the browser service's address and of its Chrome's audio, Correios's read window and the numbers Cainiao had no record of for iMile are kept this way. A saved hold is never longer than its rule allows, and a
 store that fails leaves the adapters as they are without one.
 

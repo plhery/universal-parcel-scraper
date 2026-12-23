@@ -7,7 +7,10 @@ in [`dpd`](../dpd/README.md).
 ## How it works
 
 1. `trawl`: with a browser service (`FLARESOLVERR_URL`), its `scrape` API
-   (`skipHttp`, `maxTier: 3`) loads `https://trace.dpd.fr/fr/trace/{number}`.
+   (`skipHttp`, `maxTier: 3`) loads `https://trace.dpd.fr/fr/trace/{number}`. Once
+   Cloudflare has refused the service, the next read gets 12 s, and after three refusals
+   in a row lookups go straight to `group` for half an hour
+   ([PageRest](../../core/runner/pageRest.ts)).
 2. `direct`: without one, a GET of the same page with a browser-like
    `User-Agent`, 20 s timeout. A 403 with `cf-mitigated: challenge` or a "Just
    a moment" page is a Cloudflare challenge, which says "configure

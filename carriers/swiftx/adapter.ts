@@ -1,6 +1,7 @@
 import type { AdapterFactory, TrackingContext, TrackingInput } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
@@ -96,9 +97,11 @@ export class SwiftxTracker {
     const trawl = this.options.trawl;
     // Cloudflare challenges the tracker and its API for other clients, and the query needs the page's verification.
     if (!trawl) throw new ChallengeError(PROVIDER, 'SwiftX requires the browser tracking service');
+    const rest = new PageRest('swiftx', trawl);
     return runSteps({ carrier: 'swiftx', budgetMs: context.budgetMs ?? SERVICE_MS + TRAWL_TRANSPORT_ALLOWANCE_MS,
       signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'trawl', run: ({ signal, remainingMs }) => swiftxBrowser(trawl, number, signal, remainingMs, this.options.fetcher, digits) },
+      { id: 'trawl', run: ({ signal, remainingMs }) => rest.read(PROVIDER,
+        () => swiftxBrowser(trawl, number, signal, remainingMs, this.options.fetcher, digits)) },
     ]);
   }
 }

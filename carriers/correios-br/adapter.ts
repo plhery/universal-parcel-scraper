@@ -4,6 +4,7 @@ import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.j
 import { BudgetExceededError, ChallengeError, IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import { DirectRest } from '../../core/runner/directRest.js';
 import { serviceTag } from '../../core/runner/holds.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { ReadWindow } from '../../core/runner/readWindow.js';
 import { runSteps } from '../../core/runner/index.js';
 import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
@@ -40,6 +41,7 @@ export class CorreiosTracker {
     const budgetMs = context.budgetMs ?? (trawl ? 45_000 : 20_000);
     // Behind Turnstile the direct read only costs a request: the browser step reads the parcel.
     const rest = new DirectRest('correios-br', trawl);
+    const page = new PageRest('correios-br', trawl);
     return runSteps({ carrier: 'correios-br', budgetMs, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', enabled: !rest.resting, run: async ({ signal, remainingMs }) => {
       // The page check is quick; the browser step needs the rest.
@@ -89,7 +91,7 @@ export class CorreiosTracker {
       }
       throw new ChallengeError('Correios', 'Correios rejected the text CAPTCHA');
     } }, { id: 'trawl', enabled: !!trawl, recovers: error => error instanceof ChallengeError,
-      run: async ({ signal, remainingMs }) => {
+      run: ({ signal, remainingMs }) => page.read('Correios', async () => {
         const service = trawl!.endpoint?.href;
         if (!service) return correiosBrowser(trawl!, number, signal, remainingMs);
         const started = performance.now();
@@ -104,7 +106,7 @@ export class CorreiosTracker {
           if (!routed) await own.take(remainingMs, signal);
         }
         return correiosBrowser(trawl!, number, signal, remainingMs - (performance.now() - started), routed ? proxy : null);
-      } }]);
+      }) }]);
   }
 
   close() { return this.ocr.close(); }

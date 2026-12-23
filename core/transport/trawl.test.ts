@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { UpstreamHttpError } from '../errors/index.js';
-import { TrawlClient, TrawlError, trawlBody, trawlEndpoint, trawlOutOfTime } from './trawl.js';
+import { challengeWhenBlocked, TrawlClient, TrawlError, trawlBody, trawlEndpoint, trawlOutOfTime } from './trawl.js';
 
 function jsonFetcher(payload: unknown, status = 200): typeof fetch {
   return vi.fn(async () => new Response(JSON.stringify(payload), { status, headers: { 'Content-Type': 'application/json' } }));
@@ -193,6 +193,18 @@ describe('TrawlClient.scrape', () => {
     expect(trawlOutOfTime(new UpstreamHttpError('TRAWL', 503))).toBe(false);
     expect(trawlOutOfTime(new Error('{"error":"Scrape deadline exceeded"}'))).toBe(false);
     expect(trawlOutOfTime(undefined)).toBe(false);
+  });
+
+  it('names a page whose check the browser did not pass a challenge, and leaves every other failure', async () => {
+    const read = (timing: Record<string, unknown>, error = 'Max tier reached without success') => new TrawlClient('http://trawl:8191',
+      jsonFetcher({ error, timings: [{ tier: 2, status: 'blocked', reason: 'session-expired' }, { tier: 3, ...timing }] }, 500))
+      .scrape({ url: 'https://e.test', skipHttp: true, maxTier: 3 }, options).catch(challengeWhenBlocked('Example', 'refused')).catch(caught => caught);
+    expect(await read({ status: 'blocked', reason: 'challenge-persisted' })).toMatchObject({ kind: 'challenge', provider: 'Example', message: 'refused', cause: { status: 500 } });
+    expect(await read({ status: 'blocked', statusCode: 429 })).toMatchObject({ kind: 'indeterminate', status: 500 });
+    expect(await read({ status: 'error', reason: 'net::ERR_FAILED' })).toMatchObject({ kind: 'indeterminate', status: 500 });
+    expect(await read({ status: 'timeout' }, 'Scrape deadline exceeded')).toMatchObject({ kind: 'indeterminate', status: 500 });
+    const other = new UpstreamHttpError('TRAWL', 500);
+    expect(() => challengeWhenBlocked('Example')(other)).toThrow(other);
   });
 
   it('solves through the legacy command API', async () => {

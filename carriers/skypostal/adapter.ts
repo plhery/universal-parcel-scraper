@@ -4,6 +4,7 @@ import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type Adapter
 import { BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError,
   UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { PageRest } from '../../core/runner/pageRest.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -177,8 +178,13 @@ export class SkypostalTracker {
     ]);
   }
 
-  /** The tracking page in the browser service, its Search, and the reply to that lookup, opened and cut to the fields read here. */
+  /** `readPage`, unless the page's check refused the browser service's last reads. */
   async browser(raw: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+    return new PageRest('skypostal', this.options.trawl).read(PROVIDER, () => this.readPage(raw, signal, remainingMs));
+  }
+
+  /** The tracking page in the browser service, its Search, and the reply to that lookup, opened and cut to the fields read here. */
+  private async readPage(raw: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
     const trawl = this.options.trawl;
     if (!trawl) throw new ChallengeError(PROVIDER, 'SkyPostal needs the browser tracking service');
     const number = normalizeSkypostalNumber(raw);

@@ -20,7 +20,8 @@ on its tracker. Tracked through the lookup its tracking page makes.
    a token and passes on the reply to that one lookup, opened and cut to the scans' fields
    ([helper](../../trawl/skypostal-browser.mjs)). When the scans leave the number unnamed, it waits
    for the widget's next token, which takes a checkbox click, and asks the page's summary of the
-   number alone.
+   number alone. After three refusals of the widget in a row, lookups leave the page for half an hour
+   ([PageRest](../../core/runner/pageRest.ts)).
 
 - An unknown number is HTTP 200 with one row carrying error `10001`, "No information available".
   A 404 or a redirect is a moved route.

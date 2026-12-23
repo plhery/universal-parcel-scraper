@@ -3,6 +3,7 @@ import { detectCarrierMatch, parseTrackingInput, validTrackingNumber } from '../
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { PAGE_REST_MS } from '../../core/runner/pageRest.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter, LoggiTracker, loggiTrackingUrl, normalizeLoggiNumber, parseLoggi } from './adapter.js';
 
@@ -244,5 +245,19 @@ describe('Loggi routing and transport', () => {
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
     fetcher.mockResolvedValueOnce(response(200, loggiTrackingUrl('OTHER123')));
     await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+
+  it('calls Cloudflare\'s refusal a challenge, gives the next read less time and then leaves the page for a while', async () => {
+    const refusal = () => new Response(JSON.stringify({ error: 'Max tier reached without success',
+      timings: [{ tier: 3, status: 'blocked', reason: 'challenge-persisted (Cloudflare access wall remained)' }] }), { status: 500 });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => refusal());
+    const tracker = new LoggiTracker({ trawl: new TrawlClient('https://trawl.invalid/loggi-refused', fetcher) });
+    for (let lookup = 0; lookup < 5; lookup += 1) await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge', provider: 'Loggi' });
+    expect(fetcher.mock.calls.map(([, init]) => (JSON.parse(String(init?.body)) as { maxTimeout: number }).maxTimeout)).toEqual([30_000, 15_000, 15_000]);
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + PAGE_REST_MS + 1);
+    try {
+      fetcher.mockResolvedValueOnce(new Response(JSON.stringify({ url: loggiTrackingUrl(NUMBER), html: html(), tier: 3, statusCode: 200 })));
+      await expect(tracker.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+    } finally { later.mockRestore(); }
   });
 });

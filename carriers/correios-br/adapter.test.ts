@@ -588,6 +588,14 @@ describe('Correios session and transport', () => {
     expect(unused.scrape).not.toHaveBeenCalled();
   });
 
+  it('leaves the tracker for a while after it refused Turnstile\'s token three times in a row', async () => {
+    const turnstile = vi.fn(async () => new Response('<div id="captcha" class="cf-turnstile"></div>')) as unknown as typeof fetch;
+    const trawl = { endpoint: new URL('https://browser.example.test/correios-refused'), scrape: vi.fn(async () => ({ statusCode: 200, capturedResponses: [] })) };
+    const tracker = new CorreiosTracker({ fetcher: turnstile, trawl: trawl as unknown as TrawlClient });
+    for (let lookup = 0; lookup < 5; lookup += 1) await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(trawl.scrape).toHaveBeenCalledTimes(3);
+  });
+
   it('reads the browser service giving up on a page that never loaded as transport, and a read out of time as the budget', async () => {
     const turnstile = vi.fn(async () => new Response('<div id="captcha" class="cf-turnstile"></div>')) as unknown as typeof fetch;
     let services = 0;

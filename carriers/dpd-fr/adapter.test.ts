@@ -944,6 +944,36 @@ describe('DPD France behind a challenge its browser service does not pass', () =
   });
 });
 
+describe('DPD France while Cloudflare refuses the browser service', () => {
+  it('gives the page less time after a refusal, then leaves it for a while and asks the group service at once', async () => {
+    const template = JSON.parse(readFileSync(new URL('../dpd/fixtures/delivered-unverified.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+    const pages: number[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (address, init) => {
+      const url = String(address);
+      if (url.startsWith('http://trawl.internal')) {
+        pages.push((JSON.parse(String(init?.body)) as { maxTimeout: number }).maxTimeout);
+        return Response.json({ error: 'Max tier reached without success', timings: [{ tier: 3, status: 'blocked', reason: 'challenge-persisted' }] }, { status: 500 });
+      }
+      if (url.includes('firebaseinstallations')) return Response.json({ fid: 'unit-test-fid', authToken: { token: 'installation-token', expiresIn: '604800s' } });
+      if (url.includes('firebaseremoteconfig')) return Response.json({ entries: { basic_dpd_token: 'dW5pdDp0ZXN0' } });
+      if (url.includes('token')) return Response.json({ access_token: 'unit-test-access-token', expires_in: 3600 });
+      return Response.json({ ...template, parcelNumber: DEPOT_NUMBER, shipmentId: DEPOT_NUMBER, shipmentBUCode: '038' });
+    });
+    const { recorder, steps } = recordingRecorder();
+    const instance = adapter({ trawl: new TrawlClient('http://trawl.internal:8191/dpd-fr-refused'), browserExecutablePath: null, recorder, env: {} });
+    for (let lookup = 0; lookup < 4; lookup += 1) {
+      await expect(instance.track({ number: DEPOT_NUMBER }, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'delivered', summary_only: true });
+    }
+    expect(pages).toHaveLength(3);
+    expect(pages[0]).toBeGreaterThan(12_000);
+    expect(pages.slice(1)).toEqual([12_000, 12_000]);
+    expect(steps.map((step) => [step.step, step.outcome])).toEqual(Array.from({ length: 4 }, () => [['trawl', 'challenge'], ['group', 'ok']]).flat());
+    // Recognition reads the page alone: in the rest it confirms nothing and denies nothing.
+    await expect(instance.recognizeWithBrowser!(DEPOT_NUMBER, { budgetMs: 30_000 })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(pages).toHaveLength(3);
+  });
+});
+
 describe('DPD France adapter factory', () => {
   it('declares both tiers and tracks through the direct page', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(trackingFixture()));

@@ -80,7 +80,8 @@ the same summary with no field, and is read the same way.
 
 - Every lookup needs a browser that passes Cloudflare's check and the page's own verification, so
   recognition never asks SwiftX. When the browser service cannot pass them, the lookup fails as
-  challenged and the universal providers answer.
+  challenged and the universal providers answer; after three in a row lookups leave the page for half
+  an hour ([PageRest](../../core/runner/pageRest.ts)).
 - SwiftX's shipper API at `prod.open.swiftx-express.com` needs a partner's key and a signature on
   each request, and its Android app is for staff and contractors.
 - The reply names no sender, service, weight or delivery estimate.
