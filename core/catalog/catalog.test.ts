@@ -62,6 +62,9 @@ describe('the derived CARRIERS record', () => {
 
   it('translates the placeholder carrier names and falls back to the unknown carrier', () => {
     expect(carrierInfo('unknown', 'fr').name).toBe('Transporteur inconnu');
+    expect(carrierInfo('unknown', 'ru').name).toBe('Неизвестная служба доставки');
+    expect(carrierInfo('unknown', 'uk').name).toBe('Невідома служба доставки');
+    expect(carrierInfo('unknown', 'zh').name).toBe('未知快递公司');
     expect(carrierInfo('unknown').name).toBe(CARRIERS.unknown.name);
     expect(carrierInfo('not-a-carrier' as 'unknown').id).toBe('unknown');
   });

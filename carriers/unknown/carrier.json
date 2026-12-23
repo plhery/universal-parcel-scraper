@@ -8,7 +8,10 @@
     "it": "Corriere sconosciuto",
     "es": "Transportista desconocido",
     "pt": "Transportadora desconhecida",
-    "pl": "Nieznany przewoźnik"
+    "pl": "Nieznany przewoźnik",
+    "ru": "Неизвестная служба доставки",
+    "uk": "Невідома служба доставки",
+    "zh": "未知快递公司"
   },
   "aliases": [],
   "region": {
