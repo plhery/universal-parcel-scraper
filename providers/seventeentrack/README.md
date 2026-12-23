@@ -267,6 +267,11 @@ carrier.
   Shiprocket's own page. A row placed in an Indian state is read on India's clock, as the
   [Shiprocket adapter](../../carriers/shiprocket/README.md) reads it; any other keeps its wall
   clock in `local_time`.
+- J&T Express's leg for Saudi Arabia (carrier key 100402) shows J&T's scans on Beijing's clock
+  and labels the digits `+03:00`, five hours after J&T's own rows of them: J&T's tracker gives
+  each scan in the zone the request names
+  ([J&T Express Middle East](../../carriers/j-and-t-middle-east/README.md)). A row under that
+  label is read on Beijing's clock and dated on Riyadh's; any other keeps 17TRACK's reading.
 - Huiyi Logistics' leg (carrier key 192109) keeps the `+00:00` of the line's rows, whose
   digits are wall clocks ([Huiyi Logistics](../../carriers/hywl/README.md)). Read as labeled,
   most of its rows in China fall between midnight and 06:00 there, and on Beijing's clock all

@@ -814,6 +814,18 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(scan(100999), number).events?.[0]?.time).toBe('2026-05-07T20:20:00.000Z');
   });
 
+  it('reads J&T\'s scans in Saudi Arabia, shown at their Beijing digits under +03:00, at their hour in Riyadh', () => {
+    const reply = (key: number, offset: string) => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key, name: 'J&T Express (SA)', country: 'SA' }, events: [{
+        time_iso: `2026-05-08T02:20:00${offset}`, time_utc: null, time_raw: { date: '2026-05-08', time: '02:20:00', timezone: null },
+        description: 'Departed', location: 'Sample City', stage: null, sub_status: 'InTransit_Other' }] }] } } }] });
+    expect(parse17TrackResponse(reply(100402, '+03:00'), number).events?.[0]).toMatchObject({ time: '2026-05-07T18:20:00.000Z',
+      time_zone: 'Asia/Riyadh', time_zone_basis: 'carrier', provider_time_iso: '2026-05-08T02:20:00+03:00', time_provenance: 'provider_inferred' });
+    // Under Beijing's own offset, or from another feed, 17TRACK's reading stays.
+    expect(parse17TrackResponse(reply(100402, '+08:00'), number).events?.[0]?.time).toBe('2026-05-07T18:20:00.000Z');
+    expect(parse17TrackResponse(reply(100999, '+03:00'), number).events?.[0]?.time).toBe('2026-05-07T23:20:00.000Z');
+  });
+
   it('reads Shiprocket\'s rows in India on India\'s clock, not as US Eastern time, and others as wall times', () => {
     const row = (time: string, location: string | null, timezone: string | null = null) => ({
       time_iso: `2026-05-07T${time}${timezone ?? '-04:00'}`, time_utc: null, time_raw: { date: '2026-05-07', time, timezone },

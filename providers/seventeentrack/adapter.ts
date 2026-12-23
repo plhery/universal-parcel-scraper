@@ -585,6 +585,20 @@ function dhlPaketAbroadZone(raw: Record<string, unknown>, now: DateTime): string
 }
 
 /**
+ * 17TRACK's carrier 100402, J&T Express in Saudi Arabia. J&T's tracker gives its scans in the zone the request names
+ * (carriers/j-and-t-middle-east/README.md): 17TRACK shows them on Beijing's clock and labels the digits +03:00, so each
+ * came five hours after J&T's own row of it, to the second. Such a row's clock in Riyadh, or null for a row under
+ * another label, which keeps 17TRACK's reading.
+ */
+const J_AND_T_SAUDI = 100402;
+const RIYADH = 'Asia/Riyadh';
+function jAndTSaudiWall(raw: Record<string, unknown>): string | null {
+  const wall = rawClock(raw);
+  return wall && raw.time_iso === `${wall}+03:00`
+    ? firstOccurrence(DateTime.fromISO(wall, { zone: 'Asia/Shanghai' })).setZone(RIYADH).toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
+}
+
+/**
  * 17TRACK's carrier 190744, Lightning Monkey (SDH Express), shows the platform's rows on Beijing's clock, those
  * at an American airport too, and labels them +08:00. A row it relays from the delivering carrier at a town with
  * its state ("Example City, NJ 7001") keeps that town's wall clock: read on Beijing's, SpeedX's label came
@@ -1260,6 +1274,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const sent = correos ? correosOriginZone(number, { wording: text(raw.description) }) : undefined;
       // Correos de México's scan, at the tracker's digits: the clock its adapter reads them on, or null for its wall clock.
       const mexican = mexico ? mexicoPostClock(raw, colombianRoute) : undefined;
+      // J&T's scan in Saudi Arabia, which 17TRACK shows at its Beijing digits.
+      const saudi = reported.key === J_AND_T_SAUDI ? jAndTSaudiWall(raw) : null;
       // Correios Brazil's copy of the sending post's scan abroad: that country's clock, or null for its wall clock.
       const sending = correiosBr ? correiosAbroadZone(text(raw.location)) : undefined;
       // PostNL's UTC record, Aramex's row in a country on one clock, or the delivering carrier's row SDH relays at an American town.
@@ -1314,14 +1330,14 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
-      const wall = stated ?? posted ?? mexican?.wall ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined || dhlAbroad !== undefined
+      const wall = stated ?? posted ?? mexican?.wall ?? saudi ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || japanCountry !== undefined || dhlAbroad !== undefined
         || (relay && exchange) || (reported.key === SEVENTEEN_FEIA && abroad.has(index)) ? rawClock(raw)
         : read || season ? facilityWall(raw) : null);
       // A label its mailer wrote on UTC, which the facility's zone dates after the read, as USPS's adapter reads it.
       const scanned = facility && wall ? uspsRowZone(wall, facility, text(raw.description), now.toMillis()) : facility;
       // The zone the wall clock is read on, and how it was chosen.
       const at = (zone: string | null, basis: ZoneBasis): Placed | null => zone ? { zone, basis } : null;
-      const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : jsZone ? at(jsZone, 'carrier') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
+      const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : saudi ? at(RIYADH, 'carrier') : jsZone ? at(jsZone, 'carrier') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
         : located !== undefined ? at(located, 'place') : huahanPartner ? at(huahanPartner, 'carrier') : huahanHanded ? at(huahanHanded, 'destination') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, uspsPartner ? 'carrier' : 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
