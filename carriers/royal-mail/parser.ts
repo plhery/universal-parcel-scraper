@@ -361,8 +361,11 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   // A summary filed as returned to sender whose own words name no return ("Sorry, we couldn't deliver your parcel"),
   // over the round that could not deliver, is that missed delivery: such an item went out on a round again.
   const missed = summaryStage === 'returned' && newest?.stage === 'failed_attempt' && royalMailStage(statusText) !== 'returned';
-  // Nor has the sender the item while the summary's words or the scan it repeats only send it back.
-  const goingBack = summaryStage === 'returned' && (royalMailReturning(statusText) || (repeated && newest.stage === 'exception'));
+  // Nor has the sender the item while the summary's words, or the scan of the same clock, only send it back.
+  const lastLocal = lastClock && 'local_time' in lastClock ? lastClock.local_time : undefined;
+  const sentBack = newest?.stage === 'exception' && (lastTime ? lastTime === newest.time : lastLocal ? lastLocal === newest.local_time
+    : cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
+  const goingBack = summaryStage === 'returned' && (royalMailReturning(statusText) || sentBack);
   const stage = goingBack ? 'exception' : repeated && (kept || missed || furtherAlong(summaryStage, newest.stage)) ? newest.stage as Stage : summaryStage;
   const delivered = stage === 'delivered';
   // A summary that calls the item collected or delivered on a Customer Service Point's collection

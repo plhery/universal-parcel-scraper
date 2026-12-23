@@ -41,17 +41,18 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
   `statusStateId/statusId`. The stage comes from the state. The public reply does not list
   the states; the official Android app's state enum names them, and its labels give their
   meaning.
-- Redirection and postponement instructions can come before the pickup and say nothing about
-  where the parcel is: they keep the stage of the scan before them. A postponement on the courier's
-  round is the exception: the round ended without a delivery, a failed attempt. A universal provider's copy of the
-  redirection notice keeps it too. A forward movement on the
-  return leg, the scan's `inReturn` flag, is the return under way, an exception, and a delivery there is returned. The AWB's `isReturn` flag
-  applies to its newest scan, as the site reads it. Statuses 46 (returned) and 74 (refused by
-  the recipient) take their stage under any state. Status 35 announces a return that was asked for, under
-  the completed return's state, and is an exception. Status 147, the sender's parcel handed in at
-  a pickup point for a courier to collect, comes under the order's state but is an acceptance:
-  Sameday holds the parcel, and nobody waits for it there. A state the map does not know goes to the
-  shared wording rules, first with the scan's wording, then with the state's.
+- Redirection and postponement instructions can come before the pickup and say nothing about where
+  the parcel is: they keep the stage of the scan before them. A postponement on the courier's round
+  is the exception: the round ended without a delivery, a failed attempt. A universal provider's
+  copy of the redirection notice keeps it too.
+- A forward movement on the return leg, the scan's `inReturn` flag, is the return under way, an
+  exception, and a delivery there is returned. The AWB's `isReturn` flag applies to its newest scan,
+  as the site reads it. Statuses 46 (returned) and 74 (refused by the recipient) take their stage
+  under any state. Status 35 announces a return that was asked for, under the completed return's
+  state, and is an exception. Status 147, the sender's parcel handed in at a pickup point for a
+  courier to collect, comes under the order's state but is an acceptance: Sameday holds the parcel,
+  and nobody waits for it there. A state the map does not know goes to the shared wording rules,
+  first with the scan's wording, then with the state's.
 - `delivered_at` is the time of the newest delivery when the parcel's stage is delivered.
 - `statusMap` in [status.ts](status.ts) answers the app's review queue by state. Forward
   states depend on the return flag and unlisted states on their wording, so it does not

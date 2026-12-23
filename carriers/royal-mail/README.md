@@ -90,12 +90,13 @@ errors and confirmed answers. An unavailable browser fails fast.
   first "Item Received", days before the recipient's delivery. Nor does a collection the courier
   could not make because the parcel was not ready (`EVCNA`).
 - A round that could not deliver to the address it was given (`EVKAI`) or to its recipient (`EVKGA`) is
-  a failed attempt, unless its wording sends the item back to its sender, as "Incorrectly
-  addressed. Returned to sender." does: that scan starts the way back, an exception, and the item can
-  still go out again. The summary's later "Returned to sender" is the return. The summary can file that
-  round as returned to sender while its words name no return ("Sorry, we couldn't deliver your
-  parcel"), and the item then went out on a round again: so repeating that scan, it reads as
-  the failed attempt.
+  a failed attempt. When its wording sends the item back to its sender, as "Incorrectly addressed.
+  Returned to sender." does, the scan starts the way back, an exception: the item can still go out
+  again.
+- The summary "Returned to sender" is the return once it is later than the scan that sends the item
+  back. At that scan's own time the sender does not have the item yet. Filed over a failed round with
+  words that name no return ("Sorry, we couldn't deliver your parcel"), it reads as that failed
+  attempt, since the item then went out on a round again.
 - A delivery's scan time becomes `delivered_at`. The details reply's
   destination country becomes `destination_country`.
 - An estimate whose start and end clocks fall on its day becomes that window;

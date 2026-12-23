@@ -368,13 +368,15 @@ describe('Royal Mail structured response', () => {
       expect(result).toMatchObject({ current_stage: 'exception' });
       expect(withReturnStates(result).events![0]).toMatchObject({ return_state: 'under_way' });
     }
-    // The summary's own later word is the return.
-    const back = parseRoyalMailTrackingResponse({ mailPieces: {
+    // The summary's own word is the return once it is later than the scan that sends the item back.
+    const filed = (eventDateTime: string, eventName = 'Incorrectly addressed. Returned to sender.') => parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: IN_TRANSIT_NUMBER,
-      summary: { statusCategory: 'Returned to sender', statusDescription: 'Returned to sender', lastEventDateTime: '2026-01-20T12:26:00Z' },
-      events: [{ eventCode: 'EVKAI', eventName: 'Incorrectly addressed. Returned to sender.', eventDateTime: '2026-01-14T12:26:00Z', locationName: 'Example DO' }],
+      summary: { statusCategory: 'Returned to sender', statusDescription: 'Returned to sender', lastEventCode: 'EVKAI', lastEventDateTime: '2026-01-20T12:26:00Z' },
+      events: [{ eventCode: 'EVKAI', eventName, eventDateTime, locationName: 'Example DO' }],
     } }, IN_TRANSIT_NUMBER);
-    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(filed('2026-01-14T12:26:00Z')).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(filed('2026-01-20T12:26:00Z')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(filed('2026-01-20T12:26:00Z', 'Incorrectly addressed. Returning to sender.').events![0]).toMatchObject({ stage: 'exception' });
   });
 
   it('places a customs release and the redelivery after a missed delivery by their codes', () => {

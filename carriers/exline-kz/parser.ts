@@ -161,7 +161,8 @@ export function parseExline(payload: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const kilograms = weight(payload);
   const planned = plannedDay(payload);
-  const expected = stage === 'delivered' || stage === 'returned' ? null : planned;
+  // The planned day is the recipient's: a parcel to go back to its sender has none.
+  const expected = stage === 'delivered' || stage === 'returned' || (summary && current?.code.toUpperCase() === 'RETURNING') ? null : planned;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),

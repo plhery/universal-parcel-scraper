@@ -88,9 +88,10 @@ leaves in place of the planned day, is left out.
 - Rule order matters: returns, then incidents, then delivery. "votre colis sera
   retourné à l'expéditeur" would otherwise match a delivery rule, and "nous
   avons reçu une réclamation" would look like movement.
-- "Votre colis sera retourné à l'expéditeur" starts the return, an `exception`, and the rows after it are the way back once the parcel is scanned at
-  another depot than the one that returns it: movements and rounds read `exception` and the delivery that
-  ends them `returned`, with the wordings of any other parcel. A parcel DPD sends on in the same minute or
+- "Votre colis sera retourné à l'expéditeur" starts the return, an `exception`. The rows after it are the
+  way back once the parcel is scanned at another depot than the one that returns it: movements and
+  rounds read `exception` and the delivery that ends them `returned`, with the wordings of any other
+  parcel. A parcel DPD sends on in the same minute or
   later ("Votre colis a été réorienté et poursuit son acheminement", a new booking, address, appointment or
   instruction) goes to a recipient after all, as does one its returning depot delivers or hands over: their
   rows keep their stages.

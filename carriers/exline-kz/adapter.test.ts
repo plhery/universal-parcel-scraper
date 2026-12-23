@@ -82,6 +82,9 @@ describe('Exline tracking adapter', () => {
     // An operator's correction can leave the current status behind a later scan.
     const corrected = parseExline(edited('delivered', (order) => { order.status = { code: 'RETURNING', name: null, title: 'Планируется возврат' }; }), DELIVERED);
     expect(corrected).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'Доставлен' });
+    // The day planned for the recipient goes with it.
+    const returning = parseExline(edited('in-transit', (order) => { order.status = { code: 'RETURNING', name: null, title: 'Планируется возврат' }; }), IN_TRANSIT);
+    expect(returning).toMatchObject({ current_stage: 'exception', expected_delivery: null });
     // The sender has it once it is returned.
     expect(parseExline(edited('delivered', (order) => { order.status = { code: 'RETURNED', name: null, title: 'Возвращен' }; }), DELIVERED))
       .toMatchObject({ status: 'exception', current_stage: 'returned' });

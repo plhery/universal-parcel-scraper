@@ -689,7 +689,7 @@ const LAST_MILE_BOOKED = /^已预报\. ?tracking number[：:] ?(?:…|[a-z0-9]{6
 const LAST_MILE_NOTE = "A forwarder's record of the last-mile carrier and number booked for the parcel: data, so it keeps the stage the parcel already had.";
 
 // USPS's rows that start the way back to the sender.
-const SENT_BACK = /^return to sender(?: processed, no mail receptacle)?$/;
+const SENT_BACK = /^return to sender(?: processed(?:, .+)?)?$/;
 
 /** Whether a scan starts the way back to the sender: the scans after it are that way, and its delivery is the sender's. */
 export const yanwenSentBack = (description: string): boolean => SENT_BACK.test(normalizeStatusWording(withoutPrefix(description)));

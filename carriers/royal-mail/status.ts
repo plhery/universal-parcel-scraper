@@ -135,7 +135,7 @@ const UNSTAGED_EVENTS: ReadonlyMap<string, string> = new Map([
  */
 export function royalMailScanStage(code: string, description: string): Stage | undefined {
   const coded = royalMailEventStage(code);
-  if (coded === 'failed_attempt' && royalMailStage(description) === 'returned') return 'exception';
+  if (coded === 'failed_attempt' && (royalMailReturning(description) || royalMailStage(description) === 'returned')) return 'exception';
   return coded ?? (UNSTAGED_EVENTS.has(code) ? undefined : royalMailStage(description) ?? undefined);
 }
 

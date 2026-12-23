@@ -24,7 +24,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "The sender's drop-off at a pickup point, under the order's state: Sameday holds the parcel. On the return leg the adapter files it under returned."
+      "note": "The sender's drop-off at a pickup point, under the order's state: Sameday holds the parcel. On the return leg the adapter files it under exception, the return under way."
     },
     {
       "code": "2/4",
@@ -65,7 +65,7 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Seen for deliveries to an easybox too. On the return leg the adapter files it under returned, as the app does."
+      "note": "Seen for deliveries to an easybox too. On the return leg the adapter files it under exception, the return under way."
     },
     {
       "code": "18/78",
