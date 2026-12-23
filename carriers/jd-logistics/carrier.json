@@ -45,7 +45,9 @@
     "history",
     "location",
     "provider_code",
-    "delivery_tracking_number"
+    "delivery_partner",
+    "delivery_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.jingdonglogistics.com/Tracking?waybillCodes={trackingNumber}",
@@ -56,12 +58,14 @@
       "status",
       "history",
       "location",
+      "delivery_partner",
       "delivery_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
       "location",
+      "delivery_partner",
       "delivery_tracking_number",
       "recipient_details",
       "contact_details",

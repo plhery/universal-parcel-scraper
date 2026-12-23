@@ -39,6 +39,17 @@ export function jetspeedFacility(name: string): { area: string; country: string;
   return undefined;
 }
 
+// The airport a parcel lands at and the warehouse it goes to after its customs, by their country in one form or another.
+const LANDING = /^(?:Shipment arrived at (\S.{0,60}) Airport|Arrive at Airport \[([^\]]{1,60})\]|(?:About to be sent to the|Arrived at) \[([^\]]{1,60})\] warehouse\b.*)$/i;
+
+/**
+ * The country a row says the parcel has come to, as a code. It is the destination: no parcel has been seen to land in
+ * one country and go to a warehouse or a facility in another.
+ */
+export function jetspeedLanding(wording: string): string | undefined {
+  return countryCode(LANDING.exec(wording)?.slice(1).find(Boolean)) ?? undefined;
+}
+
 const row = (description: string, location: string | undefined, short?: boolean): JetspeedRow =>
   ({ description, ...(location ? { location } : {}), ...(location && short ? { short: true } : {}) });
 

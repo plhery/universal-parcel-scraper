@@ -3,7 +3,7 @@ import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, Sche
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
-import { jetspeedFacility, jetspeedRow, type JetspeedRow } from './row.js';
+import { jetspeedFacility, jetspeedLanding, jetspeedRow, type JetspeedRow } from './row.js';
 import { jetspeedRowStage } from './status.js';
 import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
 
@@ -91,7 +91,8 @@ export function parseJetspeedPage(html: string, number: string, site: JetspeedSi
   const latest = scans[0];
   if (!latest) throw ahead ? onlyPlannedDelivery(provider, name, ahead) : new NoHistoryError(provider);
   const staged = scans.find((event) => event.stage);
-  const destination = written.map(({ wording }) => jetspeedFacility(DESTINATION.exec(wording)?.[1] ?? '')?.code).find(Boolean);
+  // Rows come newest first: the last one to name the destination, by its facility, its warehouse or the airport there.
+  const destination = written.map(({ wording }) => jetspeedFacility(DESTINATION.exec(wording)?.[1] ?? '')?.code ?? jetspeedLanding(wording)).find(Boolean);
   return {
     status: staged ? languageStageStatus(staged.stage as Stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),

@@ -182,12 +182,13 @@ describe('Quick Fort parser', () => {
     ]);
   });
 
-  it('names the destination by the processing facility there or the warehouse after its customs, not by an airport', () => {
+  it('names the destination by the processing facility there the warehouse after its customs or the airport it lands at', () => {
     for (const [row, country] of [['Shipment arrived at the DE destination processing facility.', 'DE'],
       ['Shipment arrived at the ALL UNITED KINGDOM destination processing facility.', 'GB'],
       ['Shipment arrived at the ON Canada destination processing facility.', 'CA'], ['Shipment arrived at the Sampleburg IT destination processing facility.', 'IT'],
       ['About to be sent to the [UNITED KINGDOM] warehouse', 'GB'], ['Arrived at [FR] warehouse, Sorting in progress', 'FR'],
-      ['Arrived at overseas warehouse,Sorting in progress', undefined], ['Arrive at Airport [FR]', undefined], ['Shipment arrived at IT Airport', undefined],
+      ['Arrived at overseas warehouse,Sorting in progress', undefined], ['Arrive at Airport [FR]', 'FR'], ['Shipment arrived at IT Airport', 'IT'],
+      ['Departure International Airport', undefined], ['Shipment arrived at the departure airport cargo facility.', undefined],
       ['Shipment arrived at the Sampleburg destination processing facility.', undefined]] as const) {
       expect(quickFortDestination(row), row).toBe(country);
     }

@@ -1,6 +1,6 @@
 // How Quick Fort writes a row's place, read by its parser and by 17TRACK, which copies its rows whole.
 import { countryCode } from '../../core/time/index.js';
-import { jetspeedRow, type JetspeedRow } from '../jetspeed/row.js';
+import { jetspeedLanding, jetspeedRow, type JetspeedRow } from '../jetspeed/row.js';
 
 // A place's parts: a postcode, a two-letter region or country code, or a name of at most four words, as La Fare les Oliviers has:
 // the fifth word of a sentence can be a town's name ("Out for delivery in <town>").
@@ -51,14 +51,13 @@ export function quickFortRow(text: string): JetspeedRow {
 }
 
 // The rows that name the destination: the processing facility there, after its town, county or "ALL" ("the Sampleburg UNITED
-// KINGDOM destination processing facility"), and the warehouse the parcel goes to once the destination has cleared it.
+// KINGDOM destination processing facility"), and the airport and the warehouse JETSPEED's reader knows.
 const DESTINATION_FACILITY = /^Shipment arrived at the (.+) destination processing facility\b/i;
-const DESTINATION_WAREHOUSE = /^(?:About to be sent to the|Arrived at) \[([^\]]+)\] warehouse\b/i;
 
-/** The destination country a row names, as an ISO code; undefined for a row of another step. An airport's row can be a stop's. */
+/** The destination country a row names, as an ISO code; undefined for a row of another step. */
 export function quickFortDestination(description: string): string | undefined {
-  const warehouse = countryCode(DESTINATION_WAREHOUSE.exec(description)?.[1]);
-  if (warehouse) return warehouse;
+  const landing = jetspeedLanding(description);
+  if (landing) return landing;
   const words = DESTINATION_FACILITY.exec(description)?.[1]!.split(' ') ?? [];
   // The country comes last, in one word or several: the longest ending that names one.
   return words.map((_, at) => countryCode(words.slice(at).join(' '))).find((code) => code !== null) ?? undefined;

@@ -71,6 +71,17 @@ describe('JETSPEED tracking adapter', () => {
       ['Example Town', undefined], ['Ireland', undefined]] as const) expect(boundFor(place), place).toBe(country);
   });
 
+  it('reads the destination from the airport the parcel lands at and the warehouse there, the newest row first', () => {
+    const boundFor = (...wordings: string[]) => parseJetspeedPage(rowsPage(wordings.map((wording, index) =>
+      [`2026-05-10 02:00:${59 - index}`, wording] as const)), NUMBER).destination_country;
+    for (const [wording, country] of [['Shipment arrived at UNITED KINGDOM Airport', 'GB'], ['Arrive at Airport [España]', 'ES'],
+      ['About to be sent to the [BR] warehouse', 'BR'], ['Arrived at [usa] warehouse, Sorting in progress', 'US'],
+      ['About to be sent to the overseas warehouse', undefined], ['Departure International Airport', undefined],
+      ['Export customs/release [HONGKONG]', undefined], ['Shipment arrived at the departure airport cargo facility.', undefined],
+    ] as const) expect(boundFor(wording), wording).toBe(country);
+    expect(boundFor('Clearance in the destination country has been completed', 'Arrived at [FR] warehouse, Sorting in progress', 'Arrive at Airport [BE]')).toBe('FR');
+  });
+
   it('holds back a row the tracker dates after the lookup until it is due', async () => {
     const page = own('track.html').replace(
       /(<div class="timeline-item latest">\s*<div class="time">)[^<]+(<\/div>\s*<div class="context">)[^<]+/,

@@ -27,10 +27,12 @@ Recognition asks the same lookup.
 - The orders page asks `/search_kuai_di/searchjson/orderid/<number>` for the same rows as JSON,
   which also names the delivery carrier and its number but not the number asked. The adapter reads
   the page, which names it.
+- The country of the airport the parcel lands at, or of the warehouse there, is the destination, as in
+  JETSPEED's reader.
 
 ## Limitations
 
-- No delivery estimate, weight, sender, recipient or destination.
+- No delivery estimate, weight, sender or recipient.
 
 ## Numbers
 

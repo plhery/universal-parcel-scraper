@@ -53,8 +53,8 @@ it.
   [its reader](../jetspeed/row.ts): a town alone takes the state and country another row of the parcel gives it. The app's
   scan-identity policy lets such a row take over the one stored with the place still in its words. The English delivery row ends with the recipient's street and house number, which stay in its
   words and give the delivery address with the row's place.
-- The destination country is the one a row names with the processing facility there, or with the
-  warehouse the parcel goes to after its customs. An airport's row names none: it can be a stop's.
+- The destination country is the one a row names with the processing facility there, the warehouse
+  the parcel goes to after its customs or, before those, the airport it lands at.
 
 ## Numbers
 

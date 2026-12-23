@@ -30,7 +30,10 @@ Recognition asks the same lookup.
   the delivery station. The adapter shows the words without the list and reads the town, state and
   country as the row's place ([`row.ts`](row.ts)). "ALL" stands for an area not given and is left
   out. A row that names the town alone takes the state and country another row of the parcel gives
-  it, and the destination facility's country is the destination.
+  it.
+- The destination country is the one the newest row names with the destination's facility, its
+  warehouse or the airport the parcel lands at. No parcel has been seen to land in one country and go
+  to a facility or a warehouse in another.
 - Another line writes shorter rows, with the origin hub or town, or the destination's country, in
   brackets before, among or after the words; the adapter reads the brackets as the row's place. Its first
   scan is at the hub, after the order's data.

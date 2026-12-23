@@ -42,6 +42,7 @@ describe('Horche Global tracking adapter', () => {
     // The import's inspection and clearance, then the destination's warehouse by its country's code.
     expect(result.events?.filter((event) => event.stage === 'customs')).toHaveLength(4);
     expect(result.events?.[1]).toMatchObject({ description: 'Arrived at [FR] warehouse, Sorting in progress', location: 'FR', stage: 'in_transit' });
+    expect(result.destination_country).toBe('FR');
   });
 
   it('settles the site’s no-order page as not found, and recognition with it', async () => {
