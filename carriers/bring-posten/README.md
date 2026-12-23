@@ -57,7 +57,9 @@ kept as wall clocks when that country has several.
 
 The sender the portal names, usually the shop, the destination country and the
 parcel's `productName`, the Bring service it travels under, are kept. The estimated
-day is kept while the parcel travels and the portal marks the estimate available.
+day, with the hours the portal gives for it, is kept while the parcel travels and the portal marks the
+estimate available. A deviation on the way, such as a parcel sent to a wrong town first, keeps the day
+while it is ahead of the scans.
 
 The pickup point is named while the parcel waits there, and after it is collected
 there: the delivery, and the movement before it that made the parcel ready for

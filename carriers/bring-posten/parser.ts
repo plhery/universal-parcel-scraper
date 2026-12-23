@@ -3,6 +3,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { isDayAhead, windowEstimate } from '../../core/result/window.js';
 import { calendarDay, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
@@ -93,12 +94,16 @@ function recipientAddress(value: unknown): string {
   return [text(value.addressLine1, 200), [text(value.postalCode, 12), text(value.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
 }
 
-/** The day the portal estimates, once it says the estimate is available. */
+/** The day the portal estimates, once it says the estimate is available, with the hours it gives for it. */
 function estimatedDay(domain: Record<string, unknown>): string | null {
   const eta = domain.eta;
   if (!isRecord(eta) || eta.status !== 'AVAILABLE' || typeof eta.dateOfEstimatedDeliveryIso !== 'string') return null;
-  const day = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(eta.dateOfEstimatedDeliveryIso);
-  return day ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(eta.dateOfEstimatedDeliveryIso);
+  const day = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
+  const span = eta.estimatedTimeSpanOfDelivery;
+  if (!day || !isRecord(span)) return day;
+  const [from, to] = [text(span.startTime, 5), text(span.endTime, 5)];
+  return from && to ? windowEstimate(`${day} ${from}`, `${day} ${to}`).expected_delivery ?? day : day;
 }
 
 /**
@@ -193,10 +198,14 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
   const recipient = text(parcel.recipientName, 160);
   const address = recipientAddress(consignment.recipientAddress);
   const service = text(parcel.productName, 80);
+  // A deviation, such as a parcel sent to another town first, leaves the day the portal still names ahead of it.
+  const estimate = estimatedDay(parcel.domain);
+  const deviated = current?.stage === 'exception' && summary.status === 'DEVIATION' && simple === 'EN_ROUTE'
+    && events[currentRow]?.provider_leg !== 'return' && estimate !== null && isDayAhead(estimate, events, event => event.time ?? event.local_time);
   const active = current && ['pending', 'in_transit', 'out_for_delivery'].includes(current.status) && current.stage !== 'ready_for_pickup';
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: bringDescription(String(summary.status), currentCause, sentenceOf(parcel.eventSet[currentRow])), last_update: currentClock.time ?? null,
-    last_update_local: currentClock.local_time ?? null, expected_delivery: active ? estimatedDay(parcel.domain) : null,
+    last_update_local: currentClock.local_time ?? null, expected_delivery: active || deviated ? estimate : null,
     ...(current?.status === 'delivered' && currentClock.time ? { delivered_at: currentClock.time } : {}),
     ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}), ...(pickup ? { pickup_point: pickup } : {}),

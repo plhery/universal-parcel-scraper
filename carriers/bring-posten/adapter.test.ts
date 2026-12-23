@@ -155,6 +155,25 @@ describe('Bring fields, pieces and causes', () => {
       expect(travelling(eta).expected_delivery).toBeNull();
     }
     expect(waiting().expected_delivery).toBeNull();
+    const span = (startTime: unknown, endTime: unknown) => travelling({ status: 'AVAILABLE', dateOfEstimatedDeliveryIso: '2026-01-08',
+      estimatedTimeSpanOfDelivery: { startTime, endTime } }).expected_delivery;
+    expect(span('09:00', '15:00')).toBe('2026-01-08 09:00–15:00');
+    for (const [start, end] of [['09:00', null], [null, null], ['15:00', '09:00'], ['soon', 'later']]) expect(span(start, end)).toBe('2026-01-08');
+  });
+
+  it('keeps the day under a deviation on the way, while it is still ahead', () => {
+    const deviated = (day: string, change: Record<string, unknown> = {}, before: Record<string, unknown>[] = []) => {
+      const value = payload(); parcel(value).eventSet.splice(0, 3);
+      const row = { ...parcel(value).eventSet[0], status: 'DEVIATION', description: 'The shipment was sent to the wrong address. It has now been forwarded to the correct address.',
+        lmEventCode: 'V', lmCauseCode: '17', dateIso: '2026-01-07T16:09:28+01:00', insignificant: false };
+      parcel(value).eventSet.unshift(row, ...before);
+      Object.assign(parcel(value).domain, { currentStatus: 'EN_ROUTE', eta: { status: 'AVAILABLE', dateOfEstimatedDeliveryIso: day }, latestSignificantEvent: { ...row }, ...change });
+      return parseBring(value, NUMBER);
+    };
+    expect(deviated('2026-01-08')).toMatchObject({ current_stage: 'exception', expected_delivery: '2026-01-08' });
+    expect(deviated('2026-01-06').expected_delivery).toBeNull();
+    const returned = { ...payload().consignmentWithDomainAsync.packageSet[0].eventSet[3], status: 'RETURN', dateIso: '2026-01-07T12:00:00+01:00' };
+    expect(deviated('2026-01-08', {}, [returned]).expected_delivery).toBeNull();
   });
 
   it('reads the last day to collect while the parcel waits', () => {
