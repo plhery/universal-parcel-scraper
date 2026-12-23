@@ -890,7 +890,7 @@ describe('DHLink status vocabulary', () => {
     for (const entry of statuses.entries) {
       const code = entry.code ?? '';
       const wording = entry.wording ?? '';
-      expect(statusMap.stage(code || null, wording.toLowerCase()), `${code} ${wording}`).toBe(entry.stage ?? undefined);
+      expect(statusMap.stage(code || null, normalizeStatusWording(wording)), `${code} ${wording}`).toBe(entry.stage ?? undefined);
       // The pending delivery's stage and the delivery's come from the scans around them, in transit and delivered on their own.
       expect(dhlinkStage(code, '', wording)?.stage, `${code} ${wording}`).toBe(({ DE001: 'delivered', DE002: 'in_transit' } as Record<string, string>)[code] ?? entry.stage);
     }

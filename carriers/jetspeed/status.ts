@@ -103,7 +103,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^arrival package processing (?:[^,]{1,60},){1,4}sorting center\.?$/, 'in_transit'],
 ];
 
-// Rows as they are shown once the place written into them is taken out (`row.ts`), too bare for another source's words.
+// Rows as they are shown once the place written into them is taken out (`row.ts`, `scanWords`), too bare for another source's words.
 const SHOWN: readonly (readonly [RegExp, Stage])[] = [
   [/^the order information has been sent\.?$/, 'registered'],
   [/^consignment received at the local warehouse\.$/, 'accepted'],
@@ -113,6 +113,7 @@ const SHOWN: readonly (readonly [RegExp, Stage])[] = [
   [/^parcel arrived at the local delivery station\.$/, 'in_transit'],
   [/^arrived at the delivery station\.?$/, 'in_transit'],
   [/^(?:processing at facility|departed from facility|arrived regional origin facility|in transit to next facility)\.?$/, 'in_transit'],
+  [/^(?:[a-z][a-z ]{0,40} processing center has received it|package has been sorted and is ready to be sent|package leaves processing center|export customs\/release|express delivery arrives at the international processing center|the shipment leaves the international processing center|handed over to the carrier for transportation|arrive at airport)\.?$/, 'in_transit'],
 ];
 
 // The slips of the older template, each a word its other rows spell right.

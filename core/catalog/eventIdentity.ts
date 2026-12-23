@@ -119,7 +119,7 @@ import { sameInstantIdentityPolicy as zto } from '../../carriers/zto/identity.js
 import { sameInstantIdentityPolicy as ztoInternational } from '../../carriers/zto-international/identity.js';
 import { sameInstantIdentityPolicy as universal } from '../../providers/shared/app.js';
 import { namesEmail, withoutEmail } from '../result/email.js';
-import { plainWords } from '../result/plainWords.js';
+import { plainWords, scanWords } from '../result/plainWords.js';
 import { shownPlace } from '../result/noPlace.js';
 import { sameImileSentence } from '../result/repeats.js';
 import { sameUspsRound, sameUspsTransit } from '../result/round.js';
@@ -229,11 +229,11 @@ function wallClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPol
 
 /**
  * A stored scan as a release that drops HTML, e-mail addresses, empty clauses and placeholder places and words a copied
- * USPS scan as its label reads it: its words without them or USPS's sentence, its place without the labels that name none,
- * and no place for one naming an address or none. None when it changes nothing.
+ * USPS scan as its label reads it: its words without them or USPS's sentence, in English alone when that says `stage`, its
+ * place without the labels that name none, and no place for one naming an address or none. None when it changes nothing.
  */
-function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
-  const words = withoutEmail(plainWords(scan.description)), town = plainWords(scan.location);
+function asResultsRead(scan: SameInstantScan, stage: string): SameInstantScan | undefined {
+  const town = plainWords(scan.location), words = withoutEmail(scanWords(scan.description, stage === 'unknown' ? null : stage, town));
   const place = town && !namesEmail(town) ? shownPlace(town) ?? '' : '';
   const { description, location } = uspsLabelled(words, place) ?? { description: words, location: place };
   return description === scan.description && location === scan.location ? undefined : { ...scan, description, location };
@@ -262,7 +262,7 @@ function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstan
       const sameStep = (row: SameInstantScan) => sameUspsRound(incoming, row) || sameUspsTransit(incoming, row)
         || sameImileSentence(incoming, row) || namesOffice(incoming, row);
       if (matches(incoming, stored) || sameStep(stored)) return true;
-      const read = asResultsRead(stored);
+      const read = asResultsRead(stored, incoming.stage);
       return read !== undefined && (sameScan(incoming, read) || sameStep(read) || matches(incoming, read));
     },
   };

@@ -58,7 +58,7 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
   [/^your parcel is out for delivery\. if you have any questions, please call customer service: ?(?:\d[\d -]*\d)?, thank you for your patience\.?$/,
     'your parcel is out for delivery. if you have any questions, please call customer service: …, thank you for your patience.'],
   [/^your parcel has been delivered\. ?if you have any questions, ?please call customer service: ?(?:\d[\d -]*\d)?\. ?we look forward to serving you again\.?$/,
-    'your parcel has been delivered.if you have any questions,please call customer service:…. we look forward to serving you again.'],
+    'your parcel has been delivered. if you have any questions,please call customer service:…. we look forward to serving you again.'],
   // PostNord's parcel box in Denmark, by its name: "The parcel has arrived at Pakkeboks Example.".
   [/^the parcel has arrived at pakkeboks \S.{0,80}$/, 'the parcel has arrived at pakkeboks ….'],
   // Bring's shop in Denmark, by its name: "The parcel has arrived at Example Shop.". A terminal or depot has an article.

@@ -158,8 +158,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['leave the warehouse', 'in_transit'],
   ['departed from airport of origin', 'in_transit'],
   ['departed from origin airport', 'in_transit'],
-  ['dismantling the board', 'in_transit'],
-  // The same with its Chinese ahead, run together.
+  ['the cargo is being unloaded from its pallets', 'in_transit'],
+  // The same with its Chinese ahead, run together, in DHLink's own English.
   ['拆板中dismantling the board', 'in_transit'],
   // A European partner's linehaul after the flight.
   ['linehaul transit; parcel has entered the linehaul network.', 'in_transit'],

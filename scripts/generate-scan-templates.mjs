@@ -15,29 +15,27 @@
  * its language or the stage, stays with the carriers that name one, unless two name the same template and
  * nine carriers in ten give its stage. So does a single word only one carrier's entry templates.
  *
- * Results show a wording without what plainWords takes out of it, such as the sentence that announces a link, so a wording
- * is keyed as the carrier gives it and as results show it.
+ * Results show a wording without what scanWords takes out of it, such as the sentence that announces a link or the Chinese
+ * beside its English, so a wording is keyed as the carrier gives it and as results show it.
  * `--check` fails when the committed file is stale.
  */
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { respelled } from '../core/status/spelling.ts';
 
 // The sources import each other as the build names them, ".js".
 registerHooks({
   resolve: (specifier, context, next) => next(context.parentURL?.endsWith('.ts') && /^\..*\.js$/.test(specifier)
     ? specifier.replace(/\.js$/, '.ts') : specifier, context),
 });
-const { plainWords } = await import('../core/result/plainWords.ts');
+const { scanWords } = await import('../core/result/plainWords.ts');
+const { normalizeStatusWording: normalize } = await import('../core/status/statusMap.ts');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputPath = path.join(root, 'generated', 'scanTemplates.ts');
 const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
 
-/** The same as `normalizeStatusWording` in core/status/statusMap.ts. */
-const normalize = (wording) => respelled(wording.trim().split(/\s+/).join(' ')).toLocaleLowerCase('en-US').slice(0, 500);
 const placeholder = /<[^>]+>|…/;
 /** A pattern's source: the wording in `normalize` form with something in place of each placeholder. */
 const patternOf = (wording) => normalize(wording).split(placeholder)
@@ -45,10 +43,15 @@ const patternOf = (wording) => normalize(wording).split(placeholder)
 /** The same as `sharedWording` in core/status/templates.ts. */
 const shared = (wording) => normalize(wording).replace(/[\s.!。]+$/u, '');
 
-/** A wording as the carrier gives it, then as results show it where that differs. */
-const given = (wording) => {
-  const shown = plainWords(wording);
-  return normalize(shown) === normalize(wording) ? [wording] : [wording, shown];
+const han = /\p{Script=Han}/u;
+const lastPlace = /\[(<[^>]+>)\]$/;
+/**
+ * A wording in its language as the carrier gives it, then as results show it beside its stage and its place where that
+ * differs: in English without its Chinese, and without the place in brackets that ends it.
+ */
+const given = (wording, language, stage) => {
+  const shown = scanWords(wording, stage, lastPlace.exec(wording)?.[1]);
+  return normalize(shown) === normalize(wording) ? [[wording, language]] : [[wording, language], [shown, han.test(wording) && !han.test(shown) ? 'en' : language]];
 };
 
 /** A word alone, such as "Departure", which can be a flight's with one carrier and a truck's with another. */
@@ -90,10 +93,10 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   entries.forEach((entry, at) => {
     for (const [wording, language] of [[entry.wording, entry.language], [entry.english, 'en']]) {
       if (!wording || placeholder.test(wording)) continue;
-      for (const key of new Set(given(wording).map(shared))) {
+      for (const [key, spoken] of new Map(given(wording, language, entry.stage).map(([words, spoken]) => [shared(words), spoken]))) {
         const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };
         if (entry.template) {
-          use.keys.add(JSON.stringify([entry.template, language]));
+          use.keys.add(JSON.stringify([entry.template, spoken]));
           use.named.add(folder);
         }
         if (entry.stage) use.stages.add(`${entry.stage} ${folder}`);
@@ -116,11 +119,15 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
         && (other.template !== entry.template || other.language !== entry.language));
       if (ownCode) add(codes, String(entry.code), key, at);
       const said = entry.wording.split(placeholder).join('').replace(/[^\p{L}]/gu, '');
-      if (said.length > 5) for (const wording of given(entry.wording)) add(patterns, patternOf(wording), key, at);
-      else if (!ownCode) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
+      if (said.length > 5) {
+        for (const [wording, language] of given(entry.wording, entry.language, entry.stage)) {
+          if (placeholder.test(wording)) add(patterns, patternOf(wording), [entry.template, language], at);
+          else add(wordings, normalize(wording), [entry.template, language], at);
+        }
+      } else if (!ownCode) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
     } else {
-      for (const wording of given(entry.wording)) add(wordings, normalize(wording), key, at);
-      if (entry.english) for (const wording of given(entry.english)) add(wordings, normalize(wording), [entry.template, 'en'], at);
+      const inEnglish = entry.english ? given(entry.english, 'en', entry.stage) : [];
+      for (const [wording, language] of [...given(entry.wording, entry.language, entry.stage), ...inEnglish]) add(wordings, normalize(wording), [entry.template, language], at);
     }
   });
   if (codes.size || wordings.size || patterns.size) {

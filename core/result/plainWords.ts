@@ -1,4 +1,6 @@
 /** A carrier's words as plain text: some feeds hand on the HTML their web page shows, tags and entities included. */
+import { englishHalf } from '../status/english.js';
+import { trackingLanguageStage } from '../status/language.js';
 import { respelled } from '../status/spelling.js';
 import { isRecord } from '../types.js';
 import { statusKeyWords } from './statusKeys.js';
@@ -116,9 +118,12 @@ const MISSPELT: ReadonlyArray<readonly [RegExp, string]> = [
   [/(?<=\bRaison : \S[^.:]*\p{Ll})(?=Mesure : \S)/u, '. '],
   [/^(Customs released),(?=Awaiting departure on flight\b)/, '$1, '],
   [/(?<=\bFlight Schedule ET[AD])【】(?=\d)/g, ' '],
+  // The leg of a UPU event, as the postal systems write it: "Receive item at office of exchange (Inb)".
+  [/ \(Otb\)$/, ' (outbound)'],
+  [/ \(Inb\)$/, ' (inbound)'],
 ];
-// The day of a flight as agents write it: "the 21th", "December 3th".
-const ORDINAL = /\b([02-9]?)([123])th\b/g;
+// The day of a flight as agents write it: "the 21th", "December 3th", "November 9st".
+const ORDINAL = /\b(\d?)(\d)(?:st|nd|rd|th)\b/g;
 // Sagawa's arrow ahead of each step ("⇒配達完了"), a quote doubled for a database ("l''expéditeur") and a mark for a note
 // the page has at its foot ("Example *").
 const STEP_ARROW = /^[↓⇒]\s*(?=\p{Script=Han})/u;
@@ -157,7 +162,7 @@ export function plainWords(text: string): string {
   if (SEVEN_BIT_NOTE.test(words)) words = words.replace(/[~!{}]/g, (symbol) => SEVEN_BIT_LETTERS[symbol]!);
   words = words.replace(STEP_ARROW, '').replace(DOUBLED_QUOTE, "'").replace(FOOTNOTE, '$1');
   words = words.replace(BAD_ENDING, (ending) => (ending.includes('.') ? '.' : ''))
-    .replace(ORDINAL, (_, tens: string, digit: string) => tens + digit + ORDINAL_ENDING[digit]!);
+    .replace(ORDINAL, (_, tens: string, digit: string) => tens + digit + ((tens === '1' ? undefined : ORDINAL_ENDING[digit]) ?? 'th'));
   return withoutBrackets(MISSPELT.reduce((text, [pattern, reading]) => text.replace(pattern, reading), respelled(words)));
 }
 
@@ -177,8 +182,38 @@ function withoutBrackets(words: string): string {
   return words.replace(BRACKETED_NAME, ' $1 ').replace(/\s*[,，]\s*(?=\p{L})/gu, ', ').replace(/\s+(?=[.,;:!?)]|$)/gu, '').trim();
 }
 
+// What a step says in Chinese, which a person's or a site's name beside English words does not: "Signed by the recipient (张三)".
+const CHINESE_STEP = /[已待催]|中(?![心国转])|途中|完成|成功|进口|出口|起飞|落地|抵达|到达|离开|放行|清关|报关|提货|揽收|查验|取件|发车|收到|起运|交仓|交航|延误|扫描|签收|派送|预报|预计|准备|转运|运输/;
+// English, or a carrier's own French, with the step in Chinese right after it: "Package received at warehouse到达收货点", "… local.,运输途中".
+const CHINESE_AFTER = /^(\p{Script=Latin}[^\p{Script=Han}【】[\]]*?(?:[.!?]|\p{Ll}{4}))[,，]?\p{Script=Han}[^\p{Script=Latin}]*$/u;
+const NAMES_NUMBER = /\b(?:tracking|reference) number\b/i;
+// The scan's place again in square brackets at the end of its words, as HYWL and Jetspeed write it: "Departure from [Shenzhen]".
+const PLACE_AGAIN = /^(.*[^\s:：])\s*\[\s*([^[\]]+?)\s*\]$/su;
+const LEADS_TO_PLACE = /(?<!\p{L})(?:at|by|from|in|near|to|a|al|de|da|do|em|en|na|no|para|à|vers)$/iu;
+
+/** The half of a row in Latin letters that a line words in Chinese too, when it says the scan's stage by itself. */
+function englishAlone(words: string, stage: string | null | undefined): string | undefined {
+  const half = words.length <= 1_000 && CHINESE_STEP.test(words) && !NAMES_NUMBER.test(words) ? englishHalf(words) ?? CHINESE_AFTER.exec(words)?.[1] : undefined;
+  // After Chinese, words in small letters: a ship's name in capitals is no translation.
+  if (!half || !(/\p{Ll}{3}/u.test(half) || /^[A-Z]/.test(words))) return undefined;
+  const shown = plainWords(half);
+  return trackingLanguageStage(shown) === (stage || undefined) ? shown : undefined;
+}
+
+/**
+ * A scan's words as results show them beside its stage and its place: plain, in English alone when a line words the row in
+ * Chinese and in English, and without the place a second time in brackets.
+ */
+export function scanWords(description: string, stage?: string | null, place?: string | null): string {
+  const plain = plainWords(description);
+  const words = englishAlone(plain, stage) ?? plain;
+  const [, rest, name] = PLACE_AGAIN.exec(words) ?? [];
+  if (!rest || !place || name!.toLowerCase() !== place.trim().toLowerCase()) return words;
+  return LEADS_TO_PLACE.test(rest) ? `${rest} ${name}` : rest;
+}
+
 const RESULT_WORDS = ['last_status_text', 'sender_name', 'receiver_name', 'receiver_address', 'signed_by', 'pickup_point', 'service_name'];
-const SCAN_WORDS = ['description', 'original_description', 'location'];
+const SCAN_WORDS = ['original_description', 'location'];
 
 function read<T extends object>(value: T, fields: readonly string[]): T {
   let changed: Record<string, unknown> | undefined;
@@ -191,10 +226,18 @@ function read<T extends object>(value: T, fields: readonly string[]): T {
   return changed ? { ...value, ...changed } : value;
 }
 
+function readScan<T extends object>(value: T): T {
+  const scan = read(value, SCAN_WORDS) as T & { description?: unknown; location?: unknown; stage?: unknown };
+  if (typeof scan.description !== 'string') return scan;
+  const text = (field: unknown) => (typeof field === 'string' ? field : null);
+  const description = scanWords(scan.description, text(scan.stage), text(scan.location));
+  return description === scan.description ? scan : { ...scan, description };
+}
+
 /** An answer whose words, and its scans', are plain text. */
 export function withPlainWords<T extends object>(result: T): T {
   const answer = read(result, RESULT_WORDS) as T & { events?: unknown; planned_events?: unknown };
-  const scans = (list: unknown) => Array.isArray(list) ? list.map((scan: unknown) => (isRecord(scan) ? read(scan, SCAN_WORDS) : scan)) : list;
+  const scans = (list: unknown) => Array.isArray(list) ? list.map((scan: unknown) => (isRecord(scan) ? readScan(scan) : scan)) : list;
   return { ...answer, ...(answer.events ? { events: scans(answer.events) } : {}),
     ...(answer.planned_events ? { planned_events: scans(answer.planned_events) } : {}) };
 }

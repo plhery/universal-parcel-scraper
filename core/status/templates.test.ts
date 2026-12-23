@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import vocabulary from '../../data/scan-templates.json' with { type: 'json' };
 import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
-import { plainWords } from '../result/plainWords.js';
+import { plainWords, scanWords } from '../result/plainWords.js';
 import { normalizeStatusWording } from './statusMap.js';
 import { scanTemplate, sharedWording } from './templates.js';
 
@@ -51,13 +51,19 @@ describe('scan templates', () => {
     const shown = (carrier: string, wording: string) => scanTemplate(carrier, { description: plainWords(wording) });
     expect(shown('dhl', 'The recipient was not present. Please find more information here.')).toEqual({ id: 'recipient_absent', language: 'en' });
     expect(shown('topyou', 'Delivery, Your order has arrived at 【Example Center】')).toEqual({ id: 'arrived_facility', language: 'en' });
+    expect(scanTemplate('wochi-international', { description: scanWords('清关完成/Customs clearance completed', 'in_transit') }))
+      .toEqual({ id: 'customs_cleared', language: 'en' });
+    expect(scanTemplate('hywl', { description: scanWords('Arrival at Transit Hub [Example Town]', 'in_transit', 'Example Town') }))
+      .toEqual({ id: 'arrived_facility', language: 'en' });
     for (const carrier of Object.keys(SCAN_TEMPLATE_KEYS)) {
       const file = path.join(root, 'carriers', carrier, 'statuses.json');
-      const { entries } = JSON.parse(readFileSync(file, 'utf8')) as { entries: { code?: string; wording?: string; template?: string }[] };
-      for (const { code, wording, template } of entries) {
+      const { entries } = JSON.parse(readFileSync(file, 'utf8')) as { entries: { code?: string; wording?: string; template?: string; stage?: string }[] };
+      for (const { code, wording, template, stage } of entries) {
         if (!template || !wording || /[…{]/.test(wording)) continue;
         const scan = { ...(code === undefined ? {} : { providerCode: code }), description: wording };
-        expect(scanTemplate(carrier, { ...scan, description: plainWords(wording) }), `${carrier}: ${wording}`).toEqual(scanTemplate(carrier, scan));
+        const place = /\[(<[^>]+>)\]$/.exec(wording)?.[1];
+        expect(scanTemplate(carrier, { ...scan, description: scanWords(wording, stage, place) })?.id, `${carrier}: ${wording}`)
+          .toBe(scanTemplate(carrier, scan)?.id);
       }
     }
   });

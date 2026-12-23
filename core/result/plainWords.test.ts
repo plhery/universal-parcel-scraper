@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { UniversalTracker } from '../../providers/universal.js';
 import { sameInstantIdentityPolicy } from '../catalog/eventIdentity.js';
 import { normalizeCarrierResult } from './index.js';
-import { plainWords } from './plainWords.js';
+import { plainWords, scanWords } from './plainWords.js';
 
 const ARRIVED = 'The shipment has arrived in the destination country/destination area.';
 const FAREWELL = 'The journey of the parcel from the Sender to the Recipient has ended, but it does not have to mean the end of our acquaintance:) '
@@ -12,6 +12,11 @@ describe('plainWords', () => {
   it.each([
     ['Delivered (Any questions? Please <a href="https://post.example/contact">contact us</a>)', 'Delivered (Any questions? Please contact us)'],
     ['Label created.<br><br> We will update you', 'Label created. We will update you'],
+    ['Die Sendung ist unterwegs zur Zustellung.Bei Problemen rufen Sie bitte unsere Hotline an 0000000', 'Die Sendung ist unterwegs zur Zustellung. Bei Problemen rufen Sie bitte unsere Hotline an 0000000'],
+    ['Expected flight on November 9st', 'Expected flight on November 9th'],
+    ['Flight of the 13rd, landing on the 21th', 'Flight of the 13th, landing on the 21st'],
+    ['Receive item at office of exchange (Inb)', 'Receive item at office of exchange (inbound)'],
+    ['Send item abroad (Otb)', 'Send item abroad (outbound)'],
     ['Left with<BR/>a neighbour', 'Left with a neighbour'],
     ['<p>Handed over</p><p>Example Town</p>', 'Handed over Example Town'],
     ["<b><a href='/Contact?id=1'>CARD LEFT</a></b>", 'CARD LEFT'],
@@ -181,17 +186,76 @@ describe('plainWords', () => {
     'Please find more information here.', 'Discount of 20% on 5% of parcels', '(中文:派送中)', 'Delivered by Mailbox, PIN: Yes, Door NO: 12.', 'Delivered, Receiver Type:【Neighbour】.',
     '¡Envío entregado! La persona que recibió el envío【Sample Recipient】.', 'Flight ETD Dec 10.', 'Did you order in Dec? 10 parcels are left',
     'For Delivery Issues & Tracking Support, Contact GOFO', 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000. Held at the station.',
-    FAREWELL, 'Delivered by Example Office', 'Due to be delivered today by Example DO', 'Example(N0.6) Distribution Center', 'Options: 1) a neighbour, 2) the shop',
+    FAREWELL, 'Sold by Example.Com Services', 'Delivered by Example Office', 'Due to be delivered today by Example DO', 'Example(N0.6) Distribution Center', 'Options: 1) a neighbour, 2) the shop',
     '您的快件已离开【示例站】，正在发往下一站的路上', '您的快件已送达至【示例站】', '正在长途运输中，当前位于【示例市】，距离下一站【示例转运场】123KM。',
     '您的快件已到达【示例站】，电话：13800000000', '如有疑问请随时拨打', '包裹已在发往下一站的路上',
     'Parcel received by local facility.', 'Undelivered by', 'Delivered to', 'Processing...', 'Processing ...', 'Processing…', 'Example Shop Inc.', 'Submitted to Example..', 'v. 2.',
-    'Die Sendung ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an 0000000', '计划当地12/10送仓~', '[{facilityCode=XX-0}] Arrived at local delivery center',
+    '计划当地12/10送仓~', '[{facilityCode=XX-0}] Arrived at local delivery center',
   ])('leaves %j as it is', (text) => {
     expect(plainWords(text)).toBe(text);
   });
 
+  it('keeps the full stop within the name of a place', () => {
+    expect(plainWords('Handed over to 【Example.Sample Post】')).toBe('Handed over to Example.Sample Post');
+  });
+
   it("keeps a pickup point's lines", () => {
     expect(plainWords('Bits &amp; Bobs\n1  Example Street')).toBe('Bits & Bobs\n1 Example Street');
+  });
+});
+
+describe('the words of a scan beside its stage and its place', () => {
+  it.each([
+    ['in_transit', '清关完成/Customs clearance completed', 'Customs clearance completed'],
+    ['in_transit', '航班已起飞（The flight has taken off）', 'The flight has taken off'],
+    ['in_transit', '目的国清关完成 (Customs clearance in the destination country has been completed )', 'Customs clearance in the destination country has been completed'],
+    ['in_transit', '预计配载01-02航班（Estimated flight departure time (ETD:January 2)', 'Estimated flight departure time (ETD:January 2)'],
+    ['in_transit', 'Flight dispatched（航班已飞）', 'Flight dispatched'],
+    ['customs', '清关中（Customs clearance is underway）', 'Customs clearance is underway'],
+    ['in_transit', '货物已交UPS/USPS,The goods have been delivered to UPS/USPS', 'The goods have been delivered to UPS/USPS'],
+    ['in_transit', 'Votre colis est en transit dans notre réseau local.,运输途中', 'Votre colis est en transit dans notre réseau local.'],
+    // Its English says something else than the Chinese, 目的港已提货.
+    ['in_transit', '目的港已提货 Delivery has been made at the destination port', 'The goods have been collected at the destination port'],
+  ])('are, of a row in two languages for %s, "%s", the English alone', (stage, written, shown) => {
+    expect(scanWords(written, stage)).toBe(shown);
+    expect(plainWords(written)).not.toBe(shown);
+  });
+
+  it.each([
+    // The English alone would not say the stage the scan has.
+    ['delivered', '航班已起飞（The flight has taken off）'],
+    [null, '清关中（Customs clearance is underway）'],
+    // A courier, a signer, a number, a site and a ship are not the row again.
+    ['out_for_delivery', 'Out for delivery (示例)'],
+    ['delivered', 'Signed by the recipient(示例)'],
+    ['registered', '已下单 Last mile tracking number:EXAMPLE'],
+    ['in_transit', '已装柜(船名航次：EXAMPLE SHIP 014E)'],
+    ['in_transit', '货件信息已发送给 FedEx'],
+    ['in_transit', 'Arrived at 【示例中心】'],
+  ])('stay whole for %s: "%s"', (stage, written) => {
+    expect(scanWords(written, stage)).toBe(plainWords(written));
+  });
+
+  it('do not give the place a second time in brackets', () => {
+    expect(scanWords('Departed Pickup Point [Example Town]', 'in_transit', 'Example Town')).toBe('Departed Pickup Point');
+    expect(scanWords('Departure from [Example Town]', 'in_transit', 'EXAMPLE TOWN')).toBe('Departure from Example Town');
+    expect(scanWords('Saída enviada para [Exemplo]', 'in_transit', 'Exemplo')).toBe('Saída enviada para Exemplo');
+    expect(scanWords('Departed Pickup Point [Example Town]', 'in_transit', 'Sample City')).toBe('Departed Pickup Point [Example Town]');
+    expect(scanWords('Delivered (Example Town)', 'delivered', 'Example Town')).toBe('Delivered (Example Town)');
+    expect(scanWords('Shipment details: [Example Town]', 'in_transit', 'Example Town')).toBe('Shipment details: [Example Town]');
+  });
+
+  it('are what an answer gives, and a stored row in the older words is the same scan', () => {
+    const rows = [['清关完成/Customs clearance completed', 'Customs clearance completed', 'wochi-international'], ['Arrival at Transit Hub [Example Town]', 'Arrival at Transit Hub', 'hywl'],
+      ['Receive item at office of exchange (Inb)', 'Receive item at office of exchange (inbound)', 'unknown'], ['Delivery details updated.Recipient information updated', 'Delivery details updated. Recipient information updated', 'unknown']];
+    for (const [written, shown, source] of rows) {
+      const scan = { time: '2026-12-01T10:00:00Z', stage: 'in_transit', description: written!, location: 'Example Town' };
+      expect(normalizeCarrierResult({ status: 'in_transit', events: [scan] }).events![0]!.description).toBe(shown);
+      const policy = sameInstantIdentityPolicy(source!, { supportsScanMatching: true });
+      const incoming = { stage: 'in_transit', description: shown!, location: 'Example Town', providerCode: '' };
+      expect(policy?.matches?.(incoming, { ...incoming, description: written! }), written).toBe(true);
+      expect(policy?.matches?.(incoming, { ...incoming, description: 'Held at the station' }), written).toBe(false);
+    }
   });
 });
 

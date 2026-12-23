@@ -21,9 +21,11 @@ export function nonterminalEnglishReturn(description: string): boolean {
 }
 
 // Hyphens, dashes and underscores separate words alike: a non-breaking hyphen (U+2011) or Unicode's own (U+2010) as an ASCII one.
+// The leg of a UPU event that results show, "(outbound)", is the postal systems' "(Otb)".
 function comparable(description: string): string {
   return description.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
-    .replace(/[’‘]/g, "'").replace(/ł/g, 'l').replace(/[_–—\u2010\u2011-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
+    .replace(/[’‘]/g, "'").replace(/ł/g, 'l').replace(/[_–—\u2010\u2011-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '')
+    .replace(/\((?:(out)|in)bound\)$/, (_, outward?: string) => (outward ? '(otb)' : '(inb)'));
 }
 
 // One character of the same sentence: a dot inside a date or "a.m." does not end it.
@@ -678,7 +680,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // InPost, before InPost or the sender's first carrier has it, then the parcel in InPost's hands.
   if (/^your parcel is on its way to inpost\. please check back for updates$/.test(text)) return 'registered';
   // A flight's cargo between its landing and its clearance, as `respelled` words the ground handlers' scans.
-  if (/^the cargo (?:is being (?:unloaded and picked up|counted in the customs warehouse)|has been counted in the customs warehouse)$/.test(text)) return 'in_transit';
+  if (/^the cargo (?:is being (?:unloaded and picked up|counted in the customs warehouse)|has been counted in the customs warehouse)$|^the goods have been collected at the destination port$/.test(text)) return 'in_transit';
   // Correos's round in English, as ParcelsApp relays it at the clock of its "Shipment is out for delivery".
   if (/^the shipment is on its way to be delivered$/.test(text)) return 'out_for_delivery';
   // Its Polish network's receipt at a branch on the way, "The parcel has been delivered to an InPost branch, from where it will soon set off…".
@@ -1323,7 +1325,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // So are its sender's lodgement (AFC-ER36) and its approval of the shipping information (ADMIN-ER40).
   if (/^lodged by sender$/.test(text)) return 'accepted';
   // And its record of the post abroad accepting an item bound for Australia (INT-0001).
-  if (/^received item from sender \(outbound\)$/.test(text)) return 'accepted';
+  if (/^received item from sender \(otb\)$/.test(text)) return 'accepted';
   // And its network receiving the item (AFC-ER31), worded with its name.
   if (/^received by australia post$/.test(text)) return 'accepted';
   if (/^shipping information approved by australia post$/.test(text)) return 'registered';

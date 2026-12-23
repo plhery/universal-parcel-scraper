@@ -56,10 +56,25 @@ const SENTENCES: Readonly<Record<string, string>> = {
   'Shipment held by Planning Desk': "Held by PostNL's planning desk",
   'Shipment (pan) data uploaded': 'Shipment data uploaded',
   'Sollicitation Client pour replace colis': 'Client sollicité pour replacer le colis',
+  // The English beside a line's Chinese, where it says something else than the Chinese does: 目的港已提货, 已提货，安排清关中,
+  // 已提回等待清关, 卡转中, 通关放行, 催促理货中, 货物已交仓，留意扫描, 查验已放行 and 拆板中.
+  'Delivery has been made at the destination port': 'The goods have been collected at the destination port',
+  'Delivery has been made and customs clearance is being arranged': 'The goods have been collected and customs clearance is being arranged',
+  'Returned waiting for customs clearance': 'The goods have been collected and wait for customs clearance',
+  'Card transferring': 'Transfer by truck',
+  'After customs clearance': 'Released by customs',
+  'Urging for delivery': 'The cargo handler has been asked to sort the goods faster',
+  'Pay attention to scanning': 'Handed to the warehouse, awaiting its scan',
+  'Check the items that have been released': 'Released after the customs inspection',
+  'Dismantling the board': 'The cargo is being unloaded from its pallets',
+  'The flight landed, and the board was dismantled and cleared': 'The flight has landed, its cargo is being unloaded and cleared',
 };
 const PLAIN = new Map(Object.entries(SENTENCES).map(([sentence, plain]) => [sentence.toLowerCase(), plain]));
 // The day a flight should land on, ahead of its verb: "is expected to 12.24 land".
 const LANDS_ON = /\bis expected to (\d{1,2}\.\d{1,2}) land\b/i;
+
+// Two sentences without a space between: "Delivery details updated.Recipient information updated". Not within a name in 【】, nor in a shop's address.
+const JOINED_SENTENCES = /(?<=\p{Ll}{3})\.(?!Com\b)(?=\p{Lu}[\p{Ll}'’]+ \p{L})(?![^【】]*】)/gu;
 
 // InPost's titles, whose full stop comes ahead of the comma that joins their sentence: "On the road., Your parcel is…".
 const STOPPED_TITLE = /^(\p{Lu}[^.,]{2,44})\.,\s*(?=\p{Lu}\p{Ll}|It’s)/u;
@@ -75,7 +90,7 @@ export function respelled(text: string): string {
     const right = SPELT[word.toLowerCase()]!;
     if (word === word.toUpperCase()) return right.toUpperCase();
     return word[0] === word[0]!.toUpperCase() ? right[0]!.toUpperCase() + right.slice(1) : right;
-  }).replace(LANDS_ON, 'is expected to land on $1').replace(STOPPED_TITLE, '$1. ');
+  }).replace(LANDS_ON, 'is expected to land on $1').replace(STOPPED_TITLE, '$1. ').replace(JOINED_SENTENCES, '. ');
   const [, sentence, stop] = /^\s*(.*?)(\.?)\s*$/s.exec(spelt)!;
   const plain = PLAIN.get(sentence!.toLowerCase());
   return plain ? plain + stop! : EMILE_STEPS.reduce((words, [step, reading]) => words.replace(step, reading), spelt);

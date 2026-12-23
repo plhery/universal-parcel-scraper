@@ -57,12 +57,16 @@ export interface CarrierStatusMap {
   readonly startsReturn?: (code: string | null, wording: string) => boolean;
 }
 
+// The leg of a UPU event as results show it, "(outbound)" for the postal systems' "(Otb)" that the maps read.
+const SHOWN_LEG = /\((?:(out)|in)bound\)$/;
+
 /**
  * Lower case, single spaces and at most 500 characters, in the words a reader sees where a carrier misspells its own or
  * writes jargon (`respelled`): the form the maps are keyed on.
  */
 export function normalizeStatusWording(description: string): string {
-  return respelled(description.trim().split(/\s+/).join(' ')).toLocaleLowerCase('en-US').slice(0, 500);
+  return respelled(description.trim().split(/\s+/).join(' ')).toLocaleLowerCase('en-US')
+    .replace(SHOWN_LEG, (_, outward?: string) => (outward ? '(otb)' : '(inb)')).slice(0, 500);
 }
 
 /**
