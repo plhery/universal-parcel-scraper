@@ -172,6 +172,8 @@ describe('Veho parser', () => {
     expect(statuses.entries.filter(entry => !entry.stage).map(entry => entry.code)).toEqual(statusMap.gaps.map(gap => gap.code));
     expect(vehoEvent('PackageHadDeliveryIssue', 'CustomerRefused', '')).toEqual({ wording: 'Delivery issue: Driver reported delivery was refused', stage: 'failed_attempt' });
     expect(vehoEvent('PackageHadDeliveryIssue', 'ClosedLocation - Mailroom', '').stage).toBe('failed_attempt');
+    // Back from a route that did not deliver it, before the next one.
+    expect(vehoEvent('returnedToVeho', null, '')).toEqual({ wording: 'Returned to Veho facility', stage: 'failed_attempt' });
     expect(vehoEvent('PackageHadDeliveryIssue', 'Weather', '')).toEqual({ wording: 'Delivery issue: Unforeseen weather is impacting the speed of your delivery', stage: 'exception' });
     expect(vehoEvent('PackageHadDeliveryIssue', 'RanOutOfTime - RouteStartedLate', '')).toEqual({ wording: 'Delivery issue: Unforeseen issue during delivery route', stage: 'exception' });
     expect(vehoEvent('PackageHadDeliveryIssue', null, '')).toEqual({ wording: 'Delivery issue', stage: 'exception' });

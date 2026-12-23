@@ -72,6 +72,15 @@ describe('Sameday history', () => {
     expect(returned.events?.[1]).toMatchObject({ stage: 'ready_for_pickup' });
   });
 
+  it('reads a full locker as the round that could not leave the parcel, loaded later', () => {
+    const wording = 'The delivery point is busy. We will try loading your parcel again later, and get back to you with news.';
+    const value = fixture();
+    const loaded = parcelRows(value).find((row: { statusStateId: number }) => row.statusStateId === 18);
+    Object.assign(loaded, { statusId: 99, status: wording, statusStateId: 20 });
+    expect(parseSamedayHistory(value, PARCEL).events?.[1]).toMatchObject({ provider_code: '20/99', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'sameday', providerCode: '20/99', description: wording })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+  });
+
   it('falls back to the AWB history when its only parcel has no scans', () => {
     const value = fixture();
     value.parcelsList[PARCEL] = [];

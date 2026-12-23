@@ -196,10 +196,10 @@
     {
       "code": "returnedToVeho",
       "wording": "Returned to Veho facility",
-      "stage": "exception",
+      "stage": "failed_attempt",
       "language": "en",
-      "confirmedBy": "source",
-      "note": "Back at the facility after a route that did not deliver it."
+      "confirmedBy": "live",
+      "note": "Back at the facility after a route that did not deliver it, the day before the next route: not a return to the sender."
     },
     {
       "code": "wrongFacilityByClient",

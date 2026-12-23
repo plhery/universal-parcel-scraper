@@ -24,7 +24,7 @@ const STATES: Readonly<Record<string, Stage>> = {
   '17': 'in_transit', // ORDER_IN_CENTRAL_WAREHOUSE
   '18': 'ready_for_pickup', // LOADED_IN_OOH, an easybox or pickup point
   '19': 'in_transit', // IN_INTERNATIONAL_TRANSIT
-  '20': 'exception', // SAMEDAY_POINT_CROWDED, the easybox is full
+  '20': 'failed_attempt', // SAMEDAY_POINT_CROWDED, the easybox is full on the round: loaded later, there or nearby
   '21': 'in_transit', // PARCEL_KEPT_IN_CENTRAL_WAREHOUSE
   '22': 'exception', // SAMEDAY_POINT_TEMPORARY_UNAVAILABLE
   '23': 'exception', // INCOMPLETE_DELIVERY, some parcels of the AWB only

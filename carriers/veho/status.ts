@@ -32,7 +32,8 @@ const OPERATIONS: ReadonlyMap<string, VehoOperation> = new Map<string, VehoOpera
   // "Your order is being returned to" its sender, after several attempts.
   ['returnedToClient', { wording: 'Issue with order', stage: 'returned' }],
   ['returned', { wording: UPDATE_RECEIVED, stage: 'returned' }],
-  ['returnedToVeho', { wording: 'Returned to Veho facility', stage: 'exception' }],
+  // Back at the facility from a route that did not deliver it, and out again on the next one: not a return to the sender.
+  ['returnedToVeho', { wording: 'Returned to Veho facility', stage: 'failed_attempt' }],
   ['wrongFacilityByClient', { wording: 'Transit error', stage: 'exception' }],
   ['wrongFacilityByVeho', { wording: 'Transit error', stage: 'exception' }],
 ]);

@@ -183,9 +183,18 @@
       "code": "20",
       "wording": "The selected easybox is full",
       "language": "en",
-      "stage": "exception",
+      "stage": "failed_attempt",
       "confirmedBy": "bundle",
-      "note": "State SAMEDAY_POINT_CROWDED in the official app."
+      "note": "State SAMEDAY_POINT_CROWDED in the official app: the round found no free locker, and the parcel is loaded later, there or at a nearby point."
+    },
+    {
+      "code": "20/99",
+      "wording": "The delivery point is busy. We will try loading your parcel again later, and get back to you with news.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The public reply's wording of state 20, on the round and within the hour before the parcel reaches a point."
     },
     {
       "code": "21",
