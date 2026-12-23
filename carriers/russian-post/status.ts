@@ -49,6 +49,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ...LISTED.flatMap(([stage, codes]) => codes.split(' ').map(code => [code, stage] as const)),
   ...MISSED.flatMap(([stage, attributes]) => attributes.split(' ').flatMap(attribute => [[`12.${attribute}`, stage], [`42.${attribute}`, stage]] as const)),
   ['28.0', 'registered'],
+  // "Direct mail is registered", between the acceptance and the first sorting in the same minute.
+  ['20.0', 'in_transit'],
   ['8.0', 'in_transit'], ['8.1', 'in_transit'], ['8.2', 'ready_for_pickup'], ['8.3', 'in_transit'],
   ['8.4', 'in_transit'], ['8.18', 'out_for_delivery'], ['8.20', 'in_transit'], ['4.5', 'exception'],
   // Forwarding ("Досылка почты") of an item mis-sent to another office ("Засылка"), on to the addressee's own office.

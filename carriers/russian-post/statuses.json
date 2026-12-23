@@ -42,6 +42,14 @@
       "note": "Acceptance (operation type 1), simplified and prepaid. Every type 1 attribute is an acceptance. The English feed gives this attribute's label in Russian."
     },
     {
+      "code": "20.0",
+      "wording": "Direct mail is registered",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "After the item's acceptance, seconds before its first sorting: the words sound like a label, but the item is with Russian Post."
+    },
+    {
       "code": "8.0",
       "wording": "Sorting",
       "stage": "in_transit",

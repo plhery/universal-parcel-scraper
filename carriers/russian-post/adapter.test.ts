@@ -127,6 +127,10 @@ describe('Russian Post anonymous tracking', () => {
     expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '10.0', description: 'Example' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it('reads "Direct mail is registered", told after the acceptance, as transit', () => {
+    expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '20.0', description: 'Direct mail is registered' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  });
+
   it('reads the sorting under attribute 8.83, written before the acceptance, with it', () => {
     expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '8.83', description: 'Sorting' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '8.0', description: 'Sorting' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
