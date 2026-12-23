@@ -298,6 +298,7 @@ describe('Aramex New Zealand status vocabulary', () => {
     // One heading under two codes: the rural partner's round, and a hand-on to another carrier.
     expect(aramexNzMappedStage('RUO', 'In transit with our freight partners')).toBe('out_for_delivery');
     expect(aramexNzMappedStage('NP1', 'In transit with our freight partners')).toBe('in_transit');
+    expect(aramexNzMappedStage('RUR', 'In transit with our freight partners')).toBe('in_transit');
     // The page counts DVR both as delivered and as handed to another carrier.
     expect(aramexNzMappedStage('DVR', 'Parcel scanned')).toBeUndefined();
     expect(aramexNzMappedStage('POP', 'Parcel scanned')).toBeUndefined();

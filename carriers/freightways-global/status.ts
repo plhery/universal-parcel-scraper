@@ -9,6 +9,8 @@ const WORDS = new Map<string, Stage>([
   ['tracking number allocated & order ready', 'registered'],
   // The rural depot's scan of a parcel that takes a day longer.
   ['rzdel item is for a rural address. please allow an extra 24 hours for delivery', 'in_transit'],
+  // The same depot's next scan, which says no more than that.
+  ['scan activity', 'in_transit'],
 ]);
 const DATA = /^customs data (?:processed|received)\s*[–—-]\s*shipment on route to destination country$/;
 export function freightwaysGlobalStage(_code: string | null, wording: string): Stage | undefined {

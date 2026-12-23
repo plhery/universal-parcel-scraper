@@ -56,6 +56,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The delivering courier's rural depot, the day after the hand-over: the parcel is on its way, a day longer."
+    },
+    {
+      "wording": "Scan activity",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-23",
+      "note": "The rural depot's scan after its notice of the longer delivery: the parcel is there, on its way."
     }
   ]
 }

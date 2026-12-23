@@ -329,6 +329,8 @@ describe('WhatsShip public order-reference parser', () => {
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt scheduled')).toBeUndefined();
     expect(whatsShipStatus('DELIVERED', 'Your shipment has been delivered successfully')).toEqual({ status: 'delivered', stage: 'delivered' });
     expect(whatsShipStatus('DELIVERED', 'The package has been Arrived at the mailbox.')).toEqual({ status: 'delivered', stage: 'delivered' });
+    expect(whatsShipStatus('DELIVERED', 'Delivered consignee: Example Person')).toEqual({ status: 'delivered', stage: 'delivered' });
+    expect(whatsShipStatus('DELIVERED', 'Delivered consignee:')).toBeUndefined();
     expect(whatsShipStatus('AWAITING_PICKUP', 'Prepared for Self-collecting by Consignee')).toEqual({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
     expect(whatsShipStatus('DELIVERED', 'Your shipment has been delivered to local carrier')).toBeUndefined();
     expect(whatsShipStatus('DELIVERED', 'Delivered to local carrier')).toBeUndefined();

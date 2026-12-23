@@ -197,8 +197,9 @@ export function whatsShipStage(code: string | null, wording: string): Stage | un
     return undefined;
   }
   if (code === 'DELIVERED') {
-    // One last mile words its delivery by the mailbox; GLS says "The parcel has been delivered."
-    return /^(?:delivered(?:[,.]|$)|(?:your|the) (?:shipment|parcel|package) has been delivered(?: successfully)?[.!]?$|the package has been arrived at the mailbox\.?$)/i.test(text) ? 'delivered' : undefined;
+    // One last mile words its delivery by the mailbox; GLS says "The parcel has been delivered."; DPD names who took
+    // the parcel, "Delivered consignee: <name>".
+    return /^(?:delivered(?:[,.]|$| consignee: ?\S)|(?:your|the) (?:shipment|parcel|package) has been delivered(?: successfully)?[.!]?$|the package has been arrived at the mailbox\.?$)/i.test(text) ? 'delivered' : undefined;
   }
   return STAGES.get(code);
 }

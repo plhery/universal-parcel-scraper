@@ -2766,7 +2766,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "lingdong": {
     wordings: {
+      "arrived at gofo regional destination facility": ["arrived_facility","en"],
       "at delivery centre": ["arrived_delivery_depot","en"],
+      "delivered by mailbox.": ["delivered_mailbox","en"],
       "delivered to safe place": ["delivered_safe_place","en"],
       "departed gofo regional hub": ["departed_facility","en"],
       "domestic customs clearance procedures have been completed.": ["export_customs_cleared","en"],
@@ -2780,6 +2782,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipment not yet received or processed": ["awaiting_carrier_pickup","en"],
       "sorting in progress": ["processing_at_facility","en"],
       "sorting in progress（分拣中）": ["processing_at_facility","en"],
+      "the driver is out for delivery": ["out_for_delivery","en"],
       "the package left sorting center": ["departed_sorting_center","en"],
       "votre colis a été livré avec signature": ["delivered","fr"],
       "votre colis est en cours de distribution par le livreur": ["out_for_delivery","fr"],

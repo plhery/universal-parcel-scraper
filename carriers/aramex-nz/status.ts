@@ -42,9 +42,9 @@ const HEADINGS: Readonly<Record<string, Stage>> = {
 const GROUPS: readonly (readonly [Stage, readonly string[]])[] = [
   ['registered', ['IOC', 'PP0', 'PP2', 'PP4']],
   ['accepted', ['PPP', 'Z30', 'Z32']],
-  // The script files NP1 in no group, only among the scans handing the parcel on to another carrier. Its heading, "In
-  // transit with our freight partners", is also the rural partner's round under RUO, so the code decides.
-  ['in_transit', ['TRN', 'NP1']],
+  // The script files NP1 and RUR in no group, only among the scans handing the parcel on to another carrier. Their
+  // heading, "In transit with our freight partners", is also the rural partner's round under RUO, so the code decides.
+  ['in_transit', ['TRN', 'NP1', 'RUR']],
   // The page shows a parcel with a rural freight partner as onboard with the courier, due today.
   ['out_for_delivery', ['ONB', 'RUO']],
   // A calling card: the courier found no one.

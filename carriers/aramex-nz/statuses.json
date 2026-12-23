@@ -15,6 +15,7 @@
     {"code": "Z30", "wording": "Arrived in destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A parcel from abroad reaches the New Zealand network; the page script counts the code among pickup scans."},
     {"code": "Z32", "wording": "Arrived in destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen in an archived reply of the tracking service."},
     {"code": "RUR", "wording": "Delivery onforwarded", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Aramex hands the parcel on to NZ Post for a rural delivery. Seen in an archived reply of the tracking service."},
+    {"code": "RUR", "wording": "In transit with our freight partners", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The same hand-over to the rural partner, in the heading the tracker gives it now: before the partner's round under RUO."},
     {"code": "ONB", "wording": "Onboard for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"wording": "Unable to deliver", "language": "en", "stage": "failed_attempt", "confirmedBy": "source", "note": "Aramex Australia's heading on the shared tracker, under several codes."},
     {"wording": "No response to calling card", "language": "en", "stage": "failed_attempt", "confirmedBy": "source", "note": "Aramex Australia's heading on the shared tracker: a card was left and nobody answered it."},
