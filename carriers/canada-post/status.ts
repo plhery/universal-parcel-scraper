@@ -62,6 +62,9 @@ export function canadaPostScanStage(code: string, description = ''): Stage | nul
   return Object.hasOwn(SCAN_STAGE, code) ? SCAN_STAGE[code]! : null;
 }
 
+/** The photo taken at delivery, a proof beside the delivery scan. */
+export const PHOTO_CODE = '2001';
+
 /** Notices that move nothing, and why. */
 const NOTICES: ReadonlyMap<string, string> = new Map([
   ...['1200', '1203'].map(code => [code, 'A revised delivery date: the new date is the estimate, and the parcel does not move.'] as const),
@@ -69,7 +72,7 @@ const NOTICES: ReadonlyMap<string, string> = new Map([
   ...['1210', '1214', '1215', '1216'].map(code => [code, 'Duty and taxes paid online or refunded: a payment, not a step of the parcel.'] as const),
   ...['1230', '1232', '1234', '1245'].map(code => [code, 'A redirection asked for, cancelled or refused: the item moves when a scan says so.'] as const),
   ...['0152', '0190', '2101'].map(code => [code, 'A payment or a transaction at the counter: it moves nothing.'] as const),
-  ['2001', 'A delivery photo is available: it moves nothing, and the photo is not read.'],
+  [PHOTO_CODE, 'A delivery photo is available: it moves nothing, and the photo is not read.'],
 ]);
 
 /** The signature captured at delivery, or given aloud, a proof beside the delivery scan. */

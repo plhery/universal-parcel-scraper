@@ -6,12 +6,12 @@ import type { Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { comparablePlace } from '../../core/result/repeats.js';
-import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime, usZipState } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { airportTimeZone, locatePlace } from '../../places/index.js';
-import { keepsZone } from '../../places/zones.js';
-import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, RETURNED_TO_SENDER, SIGNATURE_CODES, statusForStage } from './status.js';
+import { airportTimeZone, locatePlace, splitRegionTownZone } from '../../places/index.js';
+import { keepsZone, otherRegionZones, regionZone } from '../../places/zones.js';
+import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, PHOTO_CODE, RETURNED_TO_SENDER, SIGNATURE_CODES, statusForStage } from './status.js';
 
 export function normalizeCanadaPostNumber(raw: string): string {
   const value = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -106,18 +106,21 @@ const DATE_NOTICE = '1200';
  * an office of exchange names by its airport: Canada Post labels every such
  * office in the US with Central time's offset, where USPS's page has the same
  * digits on Pacific time in Los Angeles ("USLAXA") and on Eastern time in New
- * York ("USJFKA"). Elsewhere it keeps Canada Post's offset, the last guess:
- * hours off, but the reply keeps its instant. Null for a scan whose offset
- * stands.
+ * York ("USJFKA"). In the United States and Australia a postcode gives the
+ * state, and the reply's destination the town, where the parcel is delivered.
+ * Elsewhere it keeps Canada Post's offset, the last guess: hours off, but the
+ * reply keeps its instant. Null for a scan whose offset stands.
  *
  * The notice of a new delivery date is written in Ottawa just after midnight there, under the
  * offset of the parcel's place: at Richmond's label it came two hours after it was first read.
  */
-function relayedClock(code: string, country: string, region: string, city: string): { zone: string | null } | null {
+function relayedClock(code: string, country: string, region: string, city: string, destination: Town | null, atDoor: boolean): { zone: string | null } | null {
   if (code === DATE_NOTICE) return { zone: 'America/Toronto' };
+  // A delivery abroad can name no place, not even the country.
+  if (atDoor && !country && !city && destination) return { zone: townZone(destination) };
   const abroad = country !== '' && country !== 'CA';
   if (!abroad && (!EXCHANGE_SCANS.has(code) || (country === 'CA' && region))) return null;
-  return { zone: abroad ? countryTimeZone(country) ?? officeZone(country, city) : null };
+  return { zone: abroad ? countryTimeZone(country) ?? officeZone(country, city) ?? stateZone(country, city, destination, atDoor) : null };
 }
 
 /** The zone of a UPU office of exchange in a country of several clocks, by the airport its code names after the country's: "USLAXA". */
@@ -125,6 +128,45 @@ function officeZone(country: string, office: string): string | null {
   const [, home, airport] = /^([A-Z]{2})([A-Z]{3})[A-Z0-9]$/.exec(office) ?? [];
   const zone = home === country && airport ? airportTimeZone(airport) : null;
   return zone && keepsZone(country, zone) ? zone : null;
+}
+
+/** A town of the United States or Australia, with its state. */
+interface Town { country: string; state: string; name: string }
+
+// Australian postcodes by their first digit. The Capital Territory's share New South Wales's clock.
+const AUSTRALIA_POSTCODE_STATES: Readonly<Record<string, string>> = {
+  0: 'NT', 1: 'NSW', 2: 'NSW', 3: 'VIC', 4: 'QLD', 5: 'SA', 6: 'WA', 7: 'TAS', 8: 'VIC', 9: 'QLD',
+};
+
+/** The state of a scan whose place is a postcode of the United States or Australia. */
+function postcodeState(country: string, city: string): string | null {
+  if (country === 'US') return usZipState(city);
+  return country === 'AU' && /^\d{4}$/.test(city) ? AUSTRALIA_POSTCODE_STATES[city[0]!] ?? null : null;
+}
+
+/**
+ * The town a parcel for the United States or Australia goes to, as the reply names it: "EXAMPLE, MT, US", or
+ * "EXAMPLE, AU", whose state the newest scan placed by a postcode gives. None for a parcel on its way back.
+ */
+function destinationTown(payload: JsonObject): Town | null {
+  if (payload.returnedToSender === true || !Array.isArray(payload.events)) return null;
+  const [, name, named, country] = /^(.+?)(?:, ([A-Z]{2,3}))?, (US|AU)$/.exec(clean(payload.addtnlDestInfo, 200).toUpperCase()) ?? [];
+  if (!name || !country) return null;
+  const state = named ?? payload.events.map(raw => isRecord(raw) && isRecord(raw.locationAddr) && raw.locationAddr.countryCd === country
+    ? postcodeState(country, clean(raw.locationAddr.city, 160)) : null).find(Boolean);
+  return state ? { country, state, name } : null;
+}
+
+/** The clock of a town: its state's, or in a state of two clocks the one places/ finds the town on. */
+function townZone({ country, state, name }: Town): string | null {
+  return otherRegionZones(country, state).length ? splitRegionTownZone(country, state, name) : regionZone(country, state);
+}
+
+/** The clock of a scan placed by its postcode, or in the country alone where the parcel is delivered. */
+function stateZone(country: string, city: string, destination: Town | null, atDoor: boolean): string | null {
+  const home = destination?.country === country ? destination : null;
+  const state = postcodeState(country, city) ?? (atDoor && !city ? home?.state : null);
+  return state ? townZone({ country, state, name: home?.state === state ? home.name : '' }) : null;
 }
 
 // A post's office by its code, its country's first: an office of exchange ("USLAXA"), or a posting office's letters or
@@ -282,6 +324,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   }
   if (!Array.isArray(payload.events) || payload.events.length > 500) throw new SchemaError('canada-post', 'Canada Post returned invalid parcel history');
   if (!payload.events.length) throw new IndeterminateError('canada-post', 'Canada Post returned empty parcel history');
+  const town = destinationTown(payload);
   const rows = payload.events.map(raw => {
     if (!isRecord(raw)) throw new SchemaError('canada-post', 'Canada Post returned an invalid scan');
     const code = textField(raw, 'cd', 40);
@@ -297,11 +340,12 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     // The signature row can come without its type.
     const signature = type === 'Signature' || SIGNATURE_CODES.has(code);
     const stage = signature ? null : canadaPostScanStage(code, description) ?? canadaPostStage(description);
-    const relayed = relayedClock(code, country, region, city);
+    const atDoor = code === '4600' || ['out_for_delivery', 'ready_for_pickup', 'failed_attempt', 'delivered'].includes(stage ?? '');
+    const relayed = relayedClock(code, country, region, city, town, atDoor);
     const clock = eventClock(raw.datetime, relayed, relayed || (country && country !== 'CA') ? '' : region.toUpperCase());
     const event: CarrierEvent = { ...clock, description: stage === 'delivered' && PLAIN_DELIVERY.test(description) ? 'Delivered' : description,
       provider_code: code, ...(stage ? { stage } : {}), ...(location ? { location } : {}) };
-    return { event, type, signature, region, country, office: clean(raw.retailNmEn, 120), sourceDate: isRecord(raw.datetime) ? calendarDate(raw.datetime.date) : null,
+    return { event, type, proof: signature || code === PHOTO_CODE, region, country, office: clean(raw.retailNmEn, 120), sourceDate: isRecord(raw.datetime) ? calendarDate(raw.datetime.date) : null,
       returnCue: returnStarted(description) || type === 'RtsLabelProc', guessed: relayed?.zone === null && 'time' in clock };
   });
   // Native detail history is newest first. Compare instants only when every
@@ -331,7 +375,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const summaryStage = canadaPostPackageStage(summary);
   const delivery = rows.find(row => row.event.stage === (currentReturn ? 'returned' : 'delivered'));
   const matchingDelivery = delivery?.event.time && latest.event.time === delivery.event.time
-    && (latest === delivery || latest.signature) ? delivery : undefined;
+    && (latest === delivery || latest.proof) ? delivery : undefined;
   let current: Stage | null = (latest.event.stage as Stage | undefined) ?? summaryStage;
   let snapshot: 'delivery' | 'return' | null = null;
   if (currentReturn && !explicitReturn) {
@@ -358,8 +402,10 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const revised = isRecord(estimate) ? calendarDate(estimate.revisedDate) : null;
   const standard = isRecord(estimate) ? calendarDate(estimate.dlvryDate) : null;
   const actualDay = calendarDate(payload.actualDlvryDate);
-  const actualEventDay = delivery?.event.time?.slice(0, 10);
-  const deliveredAt = current === 'delivered' && matchingDelivery && (!actualDay || actualDay === actualEventDay) ? matchingDelivery.event.time : null;
+  const deliveryTime = current === 'delivered' ? matchingDelivery?.event.time : undefined;
+  // The reply gives the day on the scan's clock or in UTC, where an evening is already the next day.
+  const deliveredAt = deliveryTime && (!actualDay || actualDay === deliveryTime.slice(0, 10)
+    || actualDay === new Date(deliveryTime).toISOString().slice(0, 10)) ? deliveryTime : null;
   const candidate = isRecord(estimate) && clean(estimate.revisedDate, 64) ? revised : standard;
   const expected = !currentReturn && current !== 'delivered' && current !== 'returned' && current !== 'exception' && current !== 'failed_attempt' && current !== 'ready_for_pickup'
     && summary !== 'FullProgressAlert' && summary !== 'InTransitAlert' && isKnownCanadaPostScan(latest.event.provider_code!)

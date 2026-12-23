@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adapter, CanadaPostTracker, canadaPostTrackingUrl, parseCanadaPostTrackingResponse } from './adapter.js';
 import { canadaPostLookupKind, normalizeCanadaPostNumber, resolveCanadaPostPin } from './parser.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { withReturnStates } from '../../core/status/returnState.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, canadaPostStatus, isKnownCanadaPostScan, statusMap } from './status.js';
@@ -115,6 +116,33 @@ describe('Canada Post native history', () => {
   it('suppresses a mismatched actual-delivery day and never uses an attempted day', () => {
     const p = delivered(); p.actualDlvryDate = '2026-03-15'; p.attemptedDlvryDate = '2026-03-14';
     expect(parse(p)).not.toHaveProperty('delivered_at');
+  });
+
+  it('dates an evening delivery whose actual day is the scan\'s own or already the next in UTC', () => {
+    const p = delivered();
+    for (const row of p.events.slice(0, 2)) row.datetime.time = '20:15:00';
+    for (const day of ['2026-03-14', '2026-03-15']) {
+      p.actualDlvryDate = day;
+      expect(parse(p), day).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-14T20:15:00-05:00' });
+    }
+    for (const day of ['2026-03-13', '2026-03-16']) {
+      p.actualDlvryDate = day;
+      expect(parse(p), day).not.toHaveProperty('delivered_at');
+    }
+  });
+
+  it('dates the delivery under the photo taken at the same moment and keeps its words', () => {
+    const p = delivered();
+    p.events[1].cd = '1428'; p.events[1].descEn = "Delivered to recipient's front door";
+    Object.assign(p.events[0], { cd: '2001', descEn: 'Photo available', type: 'Info' });
+    const result = parse(p);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: "Delivered to recipient's front door",
+      last_update: '2026-03-14T08:00:34-05:00', delivered_at: '2026-03-14T08:00:34-05:00' });
+    expect(result.events?.some(event => event.summary_snapshot)).toBe(false);
+    expect(result.events?.[0]).not.toHaveProperty('stage');
+    // A photo of another moment dates no delivery.
+    p.events[0].datetime.date = '2026-03-15';
+    expect(parse(p)).toMatchObject({ last_status_text: 'Delivered', last_update: null });
   });
 
   it('deduplicates exact projected repeats and caps output after validating every row', () => {
@@ -269,6 +297,34 @@ describe('Canada Post clock and estimate boundaries', () => {
     // Such a guess does not reorder the newest-first history.
     out.events[0].datetime.date = '2026-03-15'; out.events[0].datetime.time = '22:00:00';
     expect(parse(out, MOVING_NUMBER).events?.[0]?.provider_code).toBe('0174');
+  });
+
+  it('reads a scan in the United States or Australia on the clock of its postcode\'s state or of the destination town', () => {
+    const abroad = (cd: string, descEn: string, clock: [string, string, string], city: string, countryCd: string) =>
+      ({ cd, descEn, type: 'InfoTId', datetime: { date: clock[0], time: clock[1], zoneOffset: clock[2] }, locationAddr: { city, regionCd: '', countryCd } });
+    const to = (destination: string, ...scans: object[]) => {
+      const p = moving(); p.canadianDest = false; p.addtnlDestInfo = destination; p.events.unshift(...scans);
+      return parse(p, MOVING_NUMBER);
+    };
+    const times = (...parcel: Parameters<typeof to>) => to(...parcel).events?.slice(0, -2).map(event => event.time);
+    const office = (clock: [string, string, string], zip: string) => abroad('4600', 'Item has arrived at the delivery office in the destination country', clock, zip, 'US');
+    const round = (clock: [string, string, string], countryCd = 'US') => abroad('0174', 'Item out for Delivery', clock, '', countryCd);
+    // Live shape: a letter to Montana, whose delivery office's scan USPS shows on Mountain time. Synthetic clocks.
+    expect(times('HELENA, MT, US', round(['2026-07-07', '08:20:00', '-05:00']), office(['2026-07-07', '07:15:00', '-05:00'], '59602')))
+      .toEqual(['2026-07-07T08:20:00-06:00', '2026-07-07T07:15:00-06:00']);
+    // Texas keeps two clocks: the destination town tells which, and another town's postcode doesn't.
+    expect(times('EL PASO, TX, US', office(['2026-07-07', '07:15:00', '-05:00'], '79901'))).toEqual(['2026-07-07T07:15:00-06:00']);
+    expect(times('HELENA, MT, US', office(['2026-07-07', '07:15:00', '-04:00'], '79901'))).toEqual(['2026-07-07T07:15:00-04:00']);
+    // The postcode gives an Australian town's state, for a delivery that names no place too.
+    const delivery = { ...abroad('1498', 'Delivered', ['2026-07-08', '11:05:00', '-04:00'], '', ''), type: 'Delivered' };
+    expect(times('BALWYN, AU', delivery, round(['2026-07-08', '07:40:00', '-05:00'], 'AU'),
+      abroad('4600', 'Item has arrived at the delivery office in the destination country', ['2026-07-08', '06:10:00', '-04:00'], '3103', 'AU')))
+      .toEqual(['2026-07-08T11:05:00+10:00', '2026-07-08T07:40:00+10:00', '2026-07-08T06:10:00+10:00']);
+    // A town named alone, or no destination: the label stays.
+    expect(times('HELENA, MT, US', abroad('0100', 'Item processed', ['2026-07-05', '15:24:00', '-05:00'], 'CHICAGO', 'US'))).toEqual(['2026-07-05T15:24:00-05:00']);
+    expect(times('', round(['2026-07-07', '08:20:00', '-05:00']))).toEqual(['2026-07-07T08:20:00-05:00']);
+    // Rows stored under any of Canada Post's labels are found by the wall clock they share.
+    expect(sameInstantIdentityPolicy('canada-post')).toMatchObject({ storedSources: ['canada-post'], requireProviderCode: true, matchWallClock: true });
   });
 
   it('reads a scan on its province\'s main clock when its offset label holds on none of the province\'s clocks', () => {
