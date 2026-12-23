@@ -123,6 +123,8 @@ export interface CarrierResult extends JsonObject {
   last_status_text?: string | null;
   /** The carrier's own code for the current status, when a summary has no scan to carry it. */
   provider_code?: string;
+  /** Whether the parcel goes back to its sender (`CarrierEvent.return_state`), when a summary has no scan to carry it. */
+  return_state?: ReturnState;
   last_update?: string | null;
   expected_delivery?: string | null;
   expected_delivery_from?: string | null;
@@ -412,6 +414,7 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   if (Object.keys(values).length) normalized.unread_estimate_values = values;
   else delete normalized.unread_estimate_values;
 
+  if (!isReturnState(normalized.return_state)) delete normalized.return_state;
   const rawEvents = normalized.events ?? [];
   if (!Array.isArray(rawEvents)) {
     throw new TypeError('The carrier adapter returned invalid tracking events');

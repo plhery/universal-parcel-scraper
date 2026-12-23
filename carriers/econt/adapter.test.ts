@@ -115,6 +115,20 @@ describe('Econt HTTP adapter', () => {
     expect(unmapped.events![0]).toEqual({ time: '2026-07-09T04:00:00+03:00', provider_code: 'weighed', description: 'weighed' });
   });
 
+  it('reads the way back from the scan that starts it until the sender has the parcel', () => {
+    const way = fixture('ready');
+    track(way).shortDeliveryStatus = 'Arrived in office';
+    track(way).trace = [
+      { event: 'office', time: '2026-07-06 09:00:00' },
+      { event: 'return', time: '2026-07-07 09:00:00' },
+      { event: 'office', time: '2026-07-08 09:00:00' },
+    ];
+    const back = parseEcont(way, READY);
+    expect(back.current_stage).toBe('exception');
+    expect(back.events!.map((event) => [event.provider_code, event.stage, event.return_state ?? null])).toEqual([
+      ['office', 'exception', 'under_way'], ['return', 'exception', 'under_way'], ['office', 'in_transit', null]]);
+  });
+
   it('keeps a clock the autumn change repeats or the spring change skips as Sofia local time', () => {
     const payload = fixture('prepared');
     track(payload).trace = [

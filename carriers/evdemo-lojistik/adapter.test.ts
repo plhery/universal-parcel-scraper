@@ -58,9 +58,9 @@ describe('Evdemo Lojistik HTTP adapter', () => {
     const returned = parseEvdemo(text('returned.html'), OTHER);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Göndericiye iade edildi',
       last_update_local: '2026-02-20T18:08:00' });
-    expect(returned.events!.slice(0, 3).map((event) => event.stage)).toEqual(['returned', 'returned', 'out_for_delivery']);
+    expect(returned.events!.slice(0, 3).map((event) => event.stage)).toEqual(['returned', 'exception', 'out_for_delivery']);
     const returning = parseEvdemo(text('returned.html').replace(/<tr>\s*<td class="tracking-time-box">20\.02\.2026[\s\S]*?<\/tr>/, ''), OTHER);
-    expect(returning).toMatchObject({ current_stage: 'returned', last_status_text: 'İade edilmek üzere yolda', last_update_local: '2026-02-09T14:28:00' });
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'İade edilmek üzere yolda', last_update_local: '2026-02-09T14:28:00' });
   });
 
   it('reads the older layout, with the rail’s labels and without a headline', () => {

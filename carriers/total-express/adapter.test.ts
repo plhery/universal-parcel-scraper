@@ -127,10 +127,22 @@ describe('Total Express HTTP adapter', () => {
     expect(latest(21, 'CLIENTE AUSENTE/ ESTABELECIMENTO FECHADO')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     // A round that ended without a delivery because the address is off the driver's route.
     expect(latest(37, 'FORA DE ROTA')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
-    expect(latest(71, 'DEVOLUÇÃO EM ANDAMENTO PARA O REMETENTE')).toMatchObject({ current_stage: 'returned', expected_delivery: null });
     expect(latest(142, 'EXTRAVIO')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // Bookkeeping moves nothing: the newest scan with a stage decides.
     expect(latest(157, 'ARMAZENADO NO ENDEREÇO: A-01')).toMatchObject({ last_status_text: 'ARMAZENADO NO ENDEREÇO: A-01', current_stage: 'in_transit' });
+  });
+
+  it('reads a parcel on its way back as an exception until the merchant has it', () => {
+    const back = (...rows: [number, string, string][]) => parseTotalExpress(changed('in-transit', (_shipment, milestones) => {
+      const list = milestones[2]!.listaStatus;
+      for (const [statid, statusDescricao, hora] of rows) list.unshift({ ...list[0]!, statid, statusDescricao, hora });
+    }), IN_TRANSIT);
+    const started = back([120, 'DEVOLUÇÃO POR NC', '09:00:00'], [71, 'DEVOLUÇÃO EM ANDAMENTO PARA O REMETENTE', '09:30:00']);
+    expect(started).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(started.events!.slice(0, 2).map((event) => [event.stage, event.return_state])).toEqual([['exception', 'under_way'], ['exception', 'under_way']]);
+    const arrived = back([71, 'DEVOLUÇÃO EM ANDAMENTO PARA O REMETENTE', '09:30:00'], [61, 'DEVOLVIDA AO REMETENTE', '10:00:00']);
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(arrived.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'exception']);
   });
 
   it('tidies the separators around a base’s code', () => {

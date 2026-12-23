@@ -1,4 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
@@ -35,20 +36,26 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['D4', 'delivered'], // Delivery Completed.
   ['DX', 'failed_attempt'], // Delivery Failed, sometimes with the reason.
   ['LK', 'exception'], // Kept in the warehouse for long-term storage, with the reason.
-  ['RD', 'returned'], // On its way back to the sender.
+  ['RD', 'exception'], // On its way back to the sender.
   ['RT', 'returned'], // Back with the sender.
   ['D9', 'returned'],
 ]);
 
-/** The reason that turns a delivery round, or a delivery, into the return to the sender. */
+/** The reason that turns a delivery round into the way back to the sender, and a delivery into the return. */
 const RETURN_TO_ORIGIN = 'RO';
 
 /** The stage TracX Logis's codes give a scan code, `code` or `code:reason`. */
 export function tracxMappedStage(code: string): Stage | undefined {
   const [base = '', reason] = code.trim().toUpperCase().split(':');
   const stage = CODES.get(base);
-  if (reason === RETURN_TO_ORIGIN && (stage === 'out_for_delivery' || stage === 'delivered')) return 'returned';
+  if (reason === RETURN_TO_ORIGIN && (stage === 'out_for_delivery' || stage === 'delivered')) return returnLegStage(stage);
   return stage;
+}
+
+/** Whether a scan code is of a parcel on its way back to the sender: `RD`, or a round with the reason. */
+export function tracxWayBack(code: string): boolean {
+  const [base = '', reason] = code.trim().toUpperCase().split(':');
+  return base === 'RD' || (reason === RETURN_TO_ORIGIN && CODES.get(base) === 'out_for_delivery');
 }
 
 /** A scan's stage: its code, else the shared wording rules, else nothing. */

@@ -19,20 +19,28 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['registro de entrega no exitosa', 'failed_attempt'],
   ['entregado', 'delivered'],
   ['registro de entrega exitosa', 'delivered'],
-  // The item goes back to the sender: ordered, on its way and handed over.
-  ['devolucion (dev)', 'returned'],
-  ['transito(dev)', 'returned'],
-  ['en proceso de devolución a remitente', 'returned'],
+  // Handed over to the sender.
   ['devolución entregada a remitente', 'returned'],
 ]);
+
+// The item goes back to the sender: ordered and on its way.
+const WAY_BACK: ReadonlySet<string> = new Set(['devolucion (dev)', 'transito(dev)', 'en proceso de devolución a remitente']);
 
 // A visit's reason followed by the order to send the item back: "No reside - dev a remitente".
 const SENT_BACK = /dev\.? a remitente$/;
 // A visit that did not deliver, for a reason outside the tracker's list: "Otros: cerrado 1ra vez".
 const OTHER = /^otros:/;
 
+const goesBack = (key: string): boolean => WAY_BACK.has(key) || SENT_BACK.test(key);
+
 function mapped(key: string): Stage | undefined {
-  return WORDINGS.get(key) ?? (SENT_BACK.test(key) ? 'returned' : undefined);
+  return WORDINGS.get(key) ?? (goesBack(key) ? 'exception' : undefined);
+}
+
+/** Whether an event sends the item back to its sender or carries it there, before the sender has it. */
+export function isFourSeventyTwoWayBack(wording: string): boolean {
+  const key = normalizeStatusWording(wording);
+  return !OTHER.test(key) && (goesBack(key) || goesBack(key.split(':', 1)[0]!.trim()));
 }
 
 /**

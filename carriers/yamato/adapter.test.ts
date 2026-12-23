@@ -3,6 +3,7 @@ import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, normalizeYamatoNumber, parse, YamatoTracker } from './adapter.js';
 
@@ -144,7 +145,8 @@ describe('Yamato parser', () => {
     $('.tracking-invoice-block-state-title').text('配達中');
     const result = parse($.html(), NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
-    expect(result.events?.map((event) => event.stage)).toEqual(['exception', 'exception', 'returned', 'accepted']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['exception', 'exception', 'exception', 'accepted']);
+    expect(withReturnStates(result).events?.map((event) => event.return_state ?? null)).toEqual(['under_way', 'under_way', 'under_way', null]);
   });
 
   it('keeps a delivery after return dispatch on the return leg', () => {
@@ -178,7 +180,7 @@ describe('Yamato parser', () => {
     $('.tracking-invoice-block-detail li').eq(2).find('.item').text('返品');
     const result = parse($.html(), NUMBER, READ);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: '2026-01-01T09:48:00Z' });
-    expect(result.events?.[1]).toMatchObject({ stage: 'returned', time: '2026-01-01T05:44:00Z' });
+    expect(result.events?.[1]).toMatchObject({ stage: 'exception', time: '2026-01-01T05:44:00Z' });
     expect(result.events?.at(-1)?.time).toBe('2024-12-31T07:43:00Z');
   });
 

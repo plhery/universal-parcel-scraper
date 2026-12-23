@@ -75,6 +75,15 @@ describe('Zajel HTTP adapter', () => {
     });
   });
 
+  it('reads a parcel on its way back from its scan and from the headline', () => {
+    const scans = JSON.parse(fixture('events-at-hub')) as { shipmentEvents: Record<string, unknown>[] };
+    Object.assign(scans.shipmentEvents[0]!, { type: 'RTO', customerUpdate: 'Return to Origin', statusExternal: 'RTO' });
+    expect(readZajelScans(JSON.stringify(scans))[0]).toMatchObject({ provider_code: 'rto', stage: 'exception', return_state: 'under_way' });
+    const headline = JSON.stringify({ ...JSON.parse(fixture('track-at-hub')) as object, status: 'rto', statusLabel: 'Return to Origin' });
+    expect(parseZajel(headline, readZajelScans(fixture('events-at-hub')), AT_HUB))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', return_state: 'under_way' });
+  });
+
   it('falls back to the timeline\'s days when the booking service holds no scans or fails', async () => {
     const days = [
       ['2026-06-19T18:01', 'delivered', 'Delivered Successfully'],

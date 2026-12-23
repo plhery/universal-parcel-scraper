@@ -6,7 +6,7 @@ import { languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { rozetkaStage } from './status.js';
+import { rozetkaStage, rozetkaWayBack } from './status.js';
 
 export const PROVIDER = 'ROZETKA Delivery';
 export const ROZETKA_MAX_BYTES = 1_000_000;
@@ -92,7 +92,8 @@ function scanOf(value: unknown): Scan {
     location = clean(name, 200);
   }
   return { order: clock.order, event: { ...clock.fields, provider_code: code, description,
-    ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } };
+    ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+    ...(rozetkaWayBack(code) ? { return_state: 'under_way' as const } : {}) } };
 }
 
 function envelope(payload: unknown): Record<string, unknown> {
@@ -190,6 +191,7 @@ export function parseRozetkaHistory(payload: unknown, summary: RozetkaSummary): 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+    ...(rozetkaWayBack(String(current.event.provider_code ?? '')) ? { return_state: 'under_way' as const } : {}),
     last_status_text: current.event.description,
     provider_code: current.event.provider_code,
     last_update: time ?? null,

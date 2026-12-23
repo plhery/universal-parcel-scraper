@@ -20,13 +20,16 @@ const STATES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['livre', 'delivered'],
   ['encaisse', 'delivered'], // The cash on delivery was collected.
   ['recouvert', 'delivered'], // The cash on delivery was paid out to the merchant.
-  ['attente_recuperation_fournisseur', 'returned'], // The returned parcel waits for the merchant.
+  ['attente_recuperation_fournisseur', 'exception'], // The parcel, back from its recipient, waits for the merchant.
   ['reinjecte_dans_stock', 'returned'], // The returned parcel went back into the merchant's stock.
   ['recupere_par_fournisseur', 'returned'], // The merchant took the returned parcel back.
 ]);
 
 /** A parcel checked in at a ZR office: its first acceptance, or a later arrival. */
 export const CHECK_IN = 'confirme_au_bureau';
+
+/** A parcel that waits for its merchant, the end of its way back. */
+export const WAITS_FOR_MERCHANT = 'attente_recuperation_fournisseur';
 
 /** The stage a state code gives on its own. */
 export function zrExpressMappedStage(code: string): Stage | undefined {

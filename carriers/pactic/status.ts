@@ -12,6 +12,14 @@ export function pacticMappedStage(code: string | null): Stage | undefined {
   return code === null ? undefined : STAGES.get(code);
 }
 
+/** The codes of a parcel on its way back to the shipper. */
+const RETURNING: ReadonlySet<string> = new Set(['6', '29', '104', '110', '116']);
+
+/** Whether a status code is the parcel's way back to the shipper. */
+export function isPacticReturning(code: string): boolean {
+  return RETURNING.has(code);
+}
+
 /** The English title the tracking page shows for a status code, else the code by its number. */
 export function pacticWording(code: string): string {
   return WORDINGS.get(code) ?? `Status ${code}`;

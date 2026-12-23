@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { jumppointLabel, jumppointRemark, jumppointStage } from './status.js';
+import { isJumppointReturning, jumppointLabel, jumppointRemark, jumppointStage } from './status.js';
 
 export const PROVIDER = 'Jumppoint';
 // One shipment's reply is under a kilobyte.
@@ -73,6 +73,7 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(isJumppointReturning(code) ? { return_state: 'under_way' as const } : {}),
   };
   const receiver = staged?.stage === 'delivered' && !coded ? clean(SIGNED.exec(raw)?.[1], 120) : '';
   return { key: JSON.stringify([time.timestamp, code, description]), timestamp: time.timestamp, event, receiver };
@@ -163,10 +164,11 @@ export function parseJumppoint(payload: unknown, raw: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
+    ...(isJumppointReturning(current) ? { return_state: 'under_way' as const } : {}),
     last_status_text: wording,
     ...(events.length ? {} : { provider_code: current, summary_only: true }),
     last_update: updated ?? null,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(shipment.deliveryDate),
+    expected_delivery: stage === 'delivered' || stage === 'returned' || isJumppointReturning(current) ? null : estimate(shipment.deliveryDate),
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(delivery && receivers.get(delivery) ? { signed_by: receivers.get(delivery) } : {}),
     ...(point ? { pickup_point: point } : {}),

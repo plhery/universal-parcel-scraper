@@ -13,6 +13,16 @@ const CODES: ReadonlyMap<string, { wording: string; stage?: Stage }> = new Map(s
 /** The words the page shows for a status code, and its stage, or undefined for a code the page does not know. */
 export const pointpackStatus = (code: string): { wording: string; stage?: Stage } | undefined => CODES.get(code);
 
+/**
+ * Codes of the way back whose words name another place than the sender, or misspell it. P_NDZK corrects a decision to
+ * send the parcel back, and P_ZZPZ only says that nobody collected it: neither is among them.
+ */
+const WAY_BACK: ReadonlySet<string> = new Set(['P_CZDKN', 'P_NDZ', 'P_NDZ_ZPO', 'P_ZDUN', 'P_ZDUN_ZPO',
+  'RETURNED_TO_POINTPACK', 'RETURNING_TO_POINTPACK', 'RETURNING_TO_REMOTE_SENDER']);
+
+/** Whether a status code is one of those. */
+export const pointpackGoesBack = (code: string): boolean => WAY_BACK.has(code);
+
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? CODES.get(code)?.stage : undefined),
   // Notices and recipient choices that move nothing: the parcel keeps the stage of the scan before them.

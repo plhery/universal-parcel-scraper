@@ -30,9 +30,9 @@
     {"code": "DX:OT", "wording": "Delivery Failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The reason's wording, over time, follows; another round came the next day."},
     {"code": "DX", "wording": "Delivery Failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Without a reason; the parcel went to long-term storage after it."},
     {"code": "LK:IA", "wording": "Registered for long-term storage in the TraxLogis warehouse", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The reason's wording, Wrong Address, follows; the return came the next day."},
-    {"code": "D3:RO", "wording": "rto returning", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "A label in TracX Logis's own site code for a delivery round with the reason RO, return to origin; the tracker has not shown it."},
+    {"code": "D3:RO", "wording": "rto returning", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "A label in TracX Logis's own site code for a delivery round with the reason RO, return to origin; the tracker has not shown it."},
     {"code": "D4:RO", "wording": "rto returned", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "A label in TracX Logis's own site code for a delivery with the reason RO; the tracker has not shown it."},
-    {"code": "RD", "wording": "retun order on delivery", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "A label in TracX Logis's own site code; the tracker has not shown it."},
+    {"code": "RD", "wording": "retun order on delivery", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "A label in TracX Logis's own site code; the tracker has not shown it."},
     {"code": "RT", "wording": "Return completed", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "Back with the sender after long-term storage."},
     {"code": "RT", "wording": "retun order deliverd", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "A label in TracX Logis's own site code; the tracker has not shown it."},
     {"code": "D9", "wording": "returned", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "A label in TracX Logis's own site code; the tracker has not shown it."}

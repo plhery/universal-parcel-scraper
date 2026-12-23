@@ -10,7 +10,7 @@
     {"wording": "Intento de entrega 1", "stage": "failed_attempt", "language": "es", "confirmedBy": "official-doc", "note": "Chazki's help-centre article on tracking lists it with its meaning."},
     {"wording": "Intento de entrega 2", "stage": "failed_attempt", "language": "es", "confirmedBy": "official-doc", "note": "Chazki's help-centre article on tracking lists it with its meaning."},
     {"wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "official-doc", "note": "Chazki's help-centre article on tracking lists it with its meaning."},
-    {"wording": "En proceso de devolución", "stage": "returned", "language": "es", "confirmedBy": "official-doc", "note": "Being returned. Chazki's help-centre article on tracking lists it with its meaning."},
+    {"wording": "En proceso de devolución", "stage": "exception", "language": "es", "confirmedBy": "official-doc", "note": "Being returned. Chazki's help-centre article on tracking lists it with its meaning."},
     {"wording": "Devuelto", "stage": "returned", "language": "es", "confirmedBy": "official-doc", "note": "Chazki's help-centre article on tracking lists it with its meaning."},
     {"code": "154", "wording": "Orden ingresada", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "A history row: the order entered Chazki's system."},
     {"code": "155", "wording": "En programación", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "A history row: the order planned for collection and delivery."},
@@ -25,8 +25,8 @@
     {"code": "161", "wording": "Falló la recolección", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A history row: the driver could not collect the parcel from the sender."},
     {"code": "169", "wording": "Fallado", "stage": "failed_attempt", "language": "es", "confirmedBy": "bundle", "note": "A history row: a delivery that did not happen."},
     {"code": "168", "wording": "Devolución fallida", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A history row: the return to the sender failed."},
-    {"code": "198", "wording": "En proceso de devolución", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A history row: on the way back."},
-    {"code": "170", "wording": "Retornada a almacen", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A history row: back at Chazki's warehouse."},
+    {"code": "198", "wording": "En proceso de devolución", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A history row: on the way back."},
+    {"code": "170", "wording": "Retornada a almacen", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A history row: back at the warehouse, the last state of a return."},
     {"code": "NEW", "wording": "Orden ingresada", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it."},
     {"code": "PLANNED", "wording": "En programación", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it."},
     {"code": "CANCELED", "wording": "Orden cancelada", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "The order's current status, worded as the page's rail shows it."},
@@ -43,7 +43,7 @@
     {"code": "DELIVERED", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it."},
     {"code": "COMPLETED", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it. Closed after the delivery; the page shows it as delivered."},
     {"code": "CLEARING", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it. Settled after the delivery; the page shows it as delivered."},
-    {"code": "RETURN", "wording": "En proceso de devolución", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it."},
+    {"code": "RETURN", "wording": "En proceso de devolución", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it."},
     {"code": "RETURNED", "wording": "Retornada a almacen", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it."},
     {"code": "FAILED_RETURN", "wording": "Devolución fallida", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "The order's current status, worded as the page's rail shows it."}
   ]

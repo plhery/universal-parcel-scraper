@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { aymakanMappedStage, aymakanStage } from './status.js';
+import { aymakanMappedStage, aymakanStage, isAymakanReturning } from './status.js';
 
 export const PROVIDER = 'AyMakan';
 // The pages are 50 to 90 kB.
@@ -111,7 +111,11 @@ function scansOf($: CheerioAPI, main: Selection, latest: string): Scan[] {
     // Who took the parcel adds nothing to the stage the wording gives.
     const { stated, signer } = aymakanTaker(description);
     const staged = aymakanStage(stated);
-    scans.push({ signer, event: { local_time: day, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) } });
+    scans.push({ signer, event: {
+      local_time: day, description,
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(isAymakanReturning(stated) ? { return_state: 'under_way' } : {}),
+    } });
   }
   return scans;
 }

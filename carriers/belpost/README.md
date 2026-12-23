@@ -23,6 +23,8 @@ page makes.
   wording. Belpost's own scans are `internal`; those of the post that sent the item, and Belpost's
   office of exchange, come as `external`. Both use the same wordings under different codes, so
   the wording sets the stage, unknown wording goes to the shared rules, and the code is kept.
+- "Подготовлено для возврата" starts the way back to the sender. The moves after it have the
+  wordings of any other move and read as the return under way, until "Вручено отправителю".
 - A scan's `created_at` is the scanning office's wall clock to the second, with no zone. The
   sending post's scans keep its own country's clock. The reply's `timestamp` reads every clock as
   Minsk time, so the clocks stay `local_time`.

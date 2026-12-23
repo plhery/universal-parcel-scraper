@@ -32,7 +32,11 @@ describe('Xpedist', () => {
   it('tells a return after a failed delivery from the Retur Instant round trip, and reads a cancellation and a new code', () => {
     const failed = parseXpedistReply(withOrder({ status: 'delivered', timeline: steps('pending', 'confirmed', 'picked_up', 'in_transit', 'absent', 'retur', 'delivered') }), 'XPDTEST00001');
     expect(failed).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Retur finalizat' });
-    expect(failed.events!.slice(0, 3).map(({ stage }) => stage)).toEqual(['returned', 'returned', 'failed_attempt']);
+    expect(failed.events!.slice(0, 3).map(({ stage }) => stage)).toEqual(['returned', 'exception', 'failed_attempt']);
+    const back = parseXpedistReply(withOrder({ status: 'in_transit', timeline: steps('pending', 'picked_up', 'in_transit', 'absent', 'retur', 'in_transit') }), 'XPDTEST00001');
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events!.slice(0, 3).map(({ stage, return_state }) => [stage, return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way'], ['failed_attempt', undefined]]);
     const roundTrip = parseXpedistReply(withOrder({ status: 'retur', timeline: steps('pending', 'picked_up', 'in_transit', 'retur'),
       packageDetails: { service: 'instantRetur' } }), 'XPDTEST00001');
     expect(roundTrip).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Retur către expeditor', service_name: 'Retur Instant' });

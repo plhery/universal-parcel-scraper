@@ -87,6 +87,11 @@ describe('Speedy HTTP adapter', () => {
     expect(result.pickup_point).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/69000000099|awb/);
+    // On its way back until then.
+    expect(result.events!.slice(0, 2).map(({ stage, return_state }) => [stage, return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
+    const going = fixture('returned') as { events: Record<string, unknown>[] };
+    going.events.pop();
+    expect(parseSpeedy(going, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
   });
 
   it('shows the office a parcel waits at, and keeps unknown codes visible without a stage', () => {

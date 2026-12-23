@@ -87,6 +87,7 @@ const splitQlgjRow = (content: string, location: string) => ({ content, location
 export const QLGJ: HualeiTenant = {
   carrier: 'qlgj', provider: PROVIDER, origin: QLGJ_ORIGIN, stage: qlgjStage, english: qlgjEnglish,
   ownNumber: /^QL\d{13}YQ$/, unlabelledPartners: ['dhl'], clock: qlgjClock, split: splitQlgjRow, notice: (_code, wording) => isQlgjNotice(wording),
+  returnArrives: true,
 };
 
 /** The result with the rows the tracker copies from DHL dated, each keeping its wall clock. */

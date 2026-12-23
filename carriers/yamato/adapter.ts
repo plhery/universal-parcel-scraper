@@ -11,7 +11,7 @@ import { isDayAhead, openSlot, windowEstimate, type WindowEstimate } from '../..
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { yamatoStatus } from './status.js';
+import { yamatoReturns, yamatoStatus } from './status.js';
 
 const PROVIDER = 'Yamato Transport';
 const ENDPOINT = 'https://toi.kuronekoyamato.co.jp/cgi-bin/tneko';
@@ -121,7 +121,7 @@ export function parse(html: string, trackingNumber: string, now = Date.now()): C
     }
     const location = clean(places.text());
     const mapped = yamatoStatus(description);
-    if (mapped?.stage === 'returned') returning = true;
+    if (yamatoReturns(description)) returning = true;
     const stage = returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     const date = scanDate(clean(stamps.text()));
     const event: CarrierEvent = { description, provider_time_text: date.raw,
@@ -144,6 +144,7 @@ export function parse(html: string, trackingNumber: string, now = Date.now()): C
     bound = (date.hour === undefined ? at.endOf('day') : at).plus({ days: 1 });
   });
   const mappedCurrent = yamatoStatus(wording);
+  if (yamatoReturns(wording)) returning = true;
   // The summary's product name is the Yamato service the parcel travels under (宅急便, ネコポス).
   const detail = (label: RegExp): string => {
     const lines = block.find('.tracking-invoice-block-summary li').filter((_, row) => label.test(clean($(row).children('.item').text())));

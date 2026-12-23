@@ -5,10 +5,11 @@ import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detectio
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { direxStage } from './status.js';
+import { direxStage, direxWayBack } from './status.js';
 
 export const PROVIDER = 'Direx';
 // One shipment is under two kilobytes; the tracker takes up to fifty numbers at once.
@@ -92,23 +93,27 @@ function history(shipment: Record<string, unknown>): CarrierEvent[] {
       description,
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(direxWayBack(code, description) ? { return_state: 'under_way' as const } : {}),
     } });
   });
   // The reply does not list the rows in time order; the page sorts them by clock as well.
-  return events.sort((a, b) => (b.event.local_time as string).localeCompare(a.event.local_time as string) || b.index - a.index)
+  const sorted = events.sort((a, b) => (b.event.local_time as string).localeCompare(a.event.local_time as string) || b.index - a.index)
     .map(({ event }) => event);
+  // The rows after a return's first are its way back, and a delivery there is the sender's.
+  readReturnLeg(sorted, (event) => event.return_state === 'under_way');
+  return sorted;
 }
 
 /**
  * The stage the history has reached. A registration listed after the parcel
- * moved is no step back, and a delivery or return stands against transit rows
- * dated after it: Direx's own rows and those it copies from the partner can
+ * moved is no step back, and a delivery, a return or its way back stands against
+ * transit rows dated after it: Direx's own rows and those it copies from the partner can
  * keep different clocks.
  */
 function current(events: CarrierEvent[]): CarrierEvent | undefined {
   const staged = events.filter((event) => event.stage);
   const newest = staged.find((event) => event.stage !== 'registered') ?? staged[0];
-  const ended = staged.find((event) => ENDED.has(event.stage!));
+  const ended = staged.find((event) => ENDED.has(event.stage!) || event.return_state);
   return ended && newest && MOVING.has(newest.stage!) ? ended : newest;
 }
 

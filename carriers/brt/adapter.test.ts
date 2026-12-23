@@ -185,7 +185,7 @@ describe('BRT direct tracking', () => {
     const result = parseBrt(body, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered', last_update: '2026-01-16T21:07:00+01:00' });
     expect(result.delivered_at).toBeUndefined();
-    expect(result.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'returned']);
+    expect(result.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'exception']);
   });
 
   it('reads the scans after a return as the shipment on its way back, not as one still coming', () => {
@@ -196,7 +196,8 @@ describe('BRT direct tracking', () => {
       $('.table_stato_dati tr').eq(4).children('td').last().text('DEPARTED');
     }), NUMBER);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'ARRIVED AT DEPOT' });
-    expect(back.events!.slice(0, 4).map((event) => event.stage)).toEqual(['exception', 'exception', 'returned', 'in_transit']);
+    expect(back.events!.slice(0, 4).map((event) => [event.stage, event.return_state])).toEqual([
+      ['exception', 'under_way'], ['exception', 'under_way'], ['exception', 'under_way'], ['in_transit', undefined]]);
   });
 
   it('reads the patron saint\'s holiday on the way to the delivery depot as transit, not an attempt', () => {

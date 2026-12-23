@@ -101,7 +101,9 @@ describe('TSB guest adapter', () => {
     const failed = parseTsb(rail(d => { d.expedicion.fechaRepartoFallida = at('2026-03-03T09:45:00Z'); }), NUMBER, 'en');
     expect(failed).toMatchObject({ status: languageStageStatus('failed_attempt'), current_stage: 'failed_attempt', last_status_text: 'FAILED DELIVERY', last_update: '2026-03-03T09:45:00Z' });
     expect(failed.events![0]).toEqual({ time: '2026-03-03T09:45:00Z', description: 'FAILED DELIVERY', provider_code: 'repartoFallida', stage: 'failed_attempt', stage_source: 'carrier_map' });
-    // A stated situation outranks the rail: a shipment sent back after its round is a return.
+    // A stated situation outranks the rail: a shipment sent back after its round is an exception on the way, then a return.
+    expect(parseTsb(changed(d => { d.expedicion.estadoExpedicion = 'estados.padua.situacion.DGEN'; }), NUMBER, 'en'))
+      .toMatchObject({ status: languageStageStatus('exception'), current_stage: 'exception', last_status_text: 'RETURN', provider_code: 'DGEN' });
     expect(parseTsb(changed(d => { d.expedicion.estadoExpedicion = 'estados.padua.situacion.DENT'; }), NUMBER, 'en'))
       .toMatchObject({ status: languageStageStatus('returned'), current_stage: 'returned', last_status_text: 'RETURNED', provider_code: 'DENT' });
     expect(parseTsb(changed(d => { d.expedicion.estadoExpedicion = 'estados.padua.situacion.ANUL'; }), NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'ANULADA' });

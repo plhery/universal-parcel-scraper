@@ -58,8 +58,8 @@ describe('Runner Express HTTP adapter', () => {
     expect(events).toHaveLength(36);
     expect(events[0]).toEqual({ time: '2026-05-19T08:09:41+02:00', description: 'returned to shipper', stage: 'returned', stage_source: 'carrier_map' });
     // The line's line break is the page's; the wording keeps its own spelling.
-    expect(events[3]).toEqual({ time: '2026-04-19T10:17:49+02:00', description: 'On the way back to Sorting Center', stage: 'returned', stage_source: 'carrier_map' });
-    expect(events[4]).toMatchObject({ description: 'enReady to back to Sorting Center', stage: 'returned' });
+    expect(events[3]).toEqual({ time: '2026-04-19T10:17:49+02:00', description: 'On the way back to Sorting Center', stage: 'exception', stage_source: 'carrier_map', return_state: 'under_way' });
+    expect(events[4]).toMatchObject({ description: 'enReady to back to Sorting Center', stage: 'exception', return_state: 'under_way' });
     // The origin warehouse and the flight's departure state UTC+8, the landing and customs in Israel UTC+2, with or without a leading zero.
     expect(events.slice(29, 34).map(({ time, description }) => [time, description])).toEqual([
       ['2026-02-25T10:14:16+02:00', 'Held at Clearance Facility – Declaration submitted'],
@@ -70,7 +70,7 @@ describe('Runner Express HTTP adapter', () => {
     ]);
     expect(events.at(-1)).toEqual({ time: '2026-02-07T06:30:29+02:00', description: 'Shipment Information Received', stage: 'registered', stage_source: 'carrier_map' });
     expect(events.map((event) => event.stage)).toEqual([
-      ...Array(5).fill('returned'), ...Array(20).fill('ready_for_pickup'), 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit',
+      'returned', ...Array(4).fill('exception'), ...Array(20).fill('ready_for_pickup'), 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit',
       'customs', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered',
     ]);
     // Every scan is mapped, has an instant and no wall clock or place.
@@ -112,7 +112,7 @@ describe('Runner Express HTTP adapter', () => {
     expect(noted.events![0]).toEqual({ time: '2026-02-27T09:00:00+02:00', description: 'Synthetic note' });
     expect(noted).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Synthetic note' });
     // A newer scan no rule knows may have undone a return, so the parcel keeps no stage.
-    const returned = parseRunnerExpress(newest('2026-05-20 09:00:00 UTC+2:00 Synthetic note'), SAMPLE);
+    const returned = parseRunnerExpress(newest(`2026-05-20 09:00:00 UTC+2:00 Synthetic note</li><li>${NEWEST}`), SAMPLE);
     expect(returned).toMatchObject({ status: 'unknown', last_status_text: 'Synthetic note' });
     expect(returned).not.toHaveProperty('current_stage');
   });

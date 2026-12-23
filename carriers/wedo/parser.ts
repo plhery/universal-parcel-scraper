@@ -2,11 +2,12 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ruleFits } from '../../core/detection/rules.js';
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { languageStageStatus } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { isRecord } from '../../core/types.js';
 import { CARRIER_CATALOG } from '#catalog';
 import { ALLEGRO_TRACKING_MAX_ROWS, parseAllegroTrackingHistory } from '../allegro-one/history.js';
-import { ALLEGRO_ONE_SCANS } from '../allegro-one/status.js';
+import { ALLEGRO_ONE_SCANS, allegroOneSentBack } from '../allegro-one/status.js';
 
 export const PROVIDER = 'One by Allegro CZ';
 const RULE = CARRIER_CATALOG.wedo.detectionRules[0];
@@ -40,7 +41,12 @@ export function parseWedo(payload: unknown, raw: string): CarrierResult {
       const description = WORDINGS.get(normalizeStatusWording(row.description)) ?? row.description;
       return { eventTimestamp: row.eventTimestamp, description };
     }) : rows;
-  return parseAllegroTrackingHistory({ status: projected }, PROVIDER, () => {
+  const result = parseAllegroTrackingHistory({ status: projected }, PROVIDER, () => {
     throw new NoHistoryError(PROVIDER, 'The Czech tracker has no retained scans for this number');
   }, true);
+  // Sent back and moved by no scan since: taken for returned, as the map says.
+  const newest = result.events![0]!;
+  if (!allegroOneSentBack(newest.description!)) return result;
+  newest.stage = 'returned';
+  return { ...result, status: languageStageStatus('returned'), current_stage: 'returned' };
 }

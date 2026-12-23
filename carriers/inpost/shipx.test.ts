@@ -35,7 +35,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 describe('InPost ShipX current status', () => {
   it('keeps the explicitly dated current status without importing another feed\'s history or private fields', () => {
     const result = parseInpostShipxSummary(shipx(), NUMBER);
-    expect(result).toEqual({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
+    expect(result).toEqual({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
       provider_code: 'returned_to_sender', last_status_text: 'Returning to the sender', last_update: EXPECTED_CLOCK,
       expected_delivery: null, summary_only: true, events: [] });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE_|PLANNED_|2026-05-05|12:00:00/);
@@ -74,8 +74,8 @@ describe('InPost ShipX current status', () => {
     const stale = { status: 'in_transit' as const, current_stage: 'in_transit' as const, last_update: CLOCK,
       events: [{ time: CLOCK, description: 'Moving', stage: 'in_transit' as const }] };
     expect(fillPartialAnswer('inpost', NUMBER, returned, stale)).toBeNull();
-    const fuller = { ...stale, status: 'exception' as const, current_stage: 'returned' as const,
-      events: [{ time: CLOCK, description: 'Returning', stage: 'returned' as const }, ...stale.events] };
+    const fuller = { ...stale, status: 'exception' as const, current_stage: 'exception' as const,
+      events: [{ time: CLOCK, description: 'Returning', stage: 'exception' as const }, ...stale.events] };
     expect(fillPartialAnswer('inpost', NUMBER, returned, fuller)?.events).toEqual(fuller.events);
   });
 });
@@ -85,7 +85,7 @@ describe('InPost ShipX recovery', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(problem(), 500)).mockResolvedValueOnce(response(shipx()));
     const recorder = { step: vi.fn(), lookup: vi.fn() };
     const result = await new InpostTracker({ fetcher, recorder }).fetch(NUMBER);
-    expect(result.current_stage).toBe('returned');
+    expect(result.current_stage).toBe('exception');
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
       `https://inposteasy.com/api/tracking/${NUMBER}?language=en`, `https://api-shipx-pl.easypack24.net/v1/tracking/${NUMBER}`,
     ]);
@@ -129,10 +129,10 @@ describe('InPost ShipX recovery', () => {
     expect(recorder.step.mock.calls[1]?.[0]).toMatchObject({ step: 'shipx', fallbackFrom: 'direct', fallbackErrorType: 'UpstreamHttpError' });
   });
 
-  it('lets recognition confirm the number through ShipX after the same hub failure', async () => {
+  it('lets recognition confirm the number through ShipX after the same hub failure, a return under way as unfinished', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(problem(), 500)).mockResolvedValueOnce(response(shipx()));
     const instance = adapter({ fetcher, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null, env: {} });
-    await expect(instance.recognize!(NUMBER)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-05-04T08:00:00.000Z', finished: true });
+    await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: '2026-05-04T08:00:00.000Z' });
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
       `https://inposteasy.com/api/tracking/${NUMBER}?language=en`, `https://api-shipx-pl.easypack24.net/v1/tracking/${NUMBER}`,
     ]);

@@ -30,6 +30,12 @@ export const deliverightEventName = (type: number): string | undefined => NAMES.
 /** The stage of an event type the tracking page shows. */
 export const deliverightEventStage = (type: number): Stage | undefined => STAGES.get(`event:${type}`);
 
+// An order sent back, until the vendor has it.
+const WAY_BACK: ReadonlySet<string> = new Set(['status:13', 'status:14', 'status:16', 'event:15', 'event:35', 'event:64', 'event:65', 'event:79']);
+
+/** Whether an order's status or an event has the order on its way back to the vendor. */
+export const deliverightWayBack = (code: string): boolean => WAY_BACK.has(code);
+
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? STAGES.get(code) : undefined),
   gaps,

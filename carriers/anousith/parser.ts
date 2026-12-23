@@ -137,7 +137,8 @@ export function parseAnousith(item: Record<string, unknown>, scans: readonly Rec
     if (!time) return;
     entries.push({ timestamp: time.timestamp, order: entries.length, event: {
       time: time.iso, ...(location ? { location } : {}), description: label, stage, stage_source: 'carrier_map',
-      ...(stage === 'returned' ? { provider_leg: 'return' } : {}),
+      // Of the bill's dates, only the way back's are exceptions.
+      ...(stage === 'returned' || stage === 'exception' ? { provider_leg: 'return' } : {}),
     } });
   };
   milestone('createdDate', '');

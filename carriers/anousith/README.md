@@ -29,8 +29,8 @@ or pays for a rider to bring it. Tracked through the GraphQL API its tracking pa
   them. A scan at the same instant and place as a date is dropped in favour of the date.
 - A bill's status is its `itemStatus`. Arrival at the destination branch is ready for
   pickup. A rider delivery the recipient asks for moves it on, and a bill marked
-  `isBackward` is going back to the sender: the scans and dates of that leg are part of the
-  return, and its completion is the sender getting the parcel back.
+  `isBackward` is going back to the sender: the scans and dates of that leg are the
+  way back, and its completion is the sender getting the parcel back.
 - Branches are named with their province. The pickup point is the destination branch while the
   parcel waits there.
 - The queries ask for no names, phone numbers, charges or cash on delivery, although the page

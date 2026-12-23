@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { isYundaDomesticWaybill } from '../../core/detection/yunda.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -101,7 +102,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     // Instructions such as "contact us if you need to return it" do not.
     if (/签收人(?:是|为|[:：])\s*(?:寄件人|发件人|退回)|已(?:退回|返回)(?:寄件人|发件人|寄件网点)|退回件扫描/.test(detail)) returning = true;
     const mapped = yundaStatus(label);
-    const stage = returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
+    const stage = returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     const description = returning && mapped?.stage === 'delivered' ? 'Returned to the sender'
       : returning && mapped?.stage === 'out_for_delivery' ? 'Out for delivery back to the sender'
         : returning && mapped?.stage === 'ready_for_pickup' ? 'Ready for pickup on its way back'
@@ -136,11 +137,11 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
   const address = [street, city && !street.includes(city) ? city : ''].filter(Boolean).join('\n');
   const latest = unique[0]!;
   const mapped = yundaStatus(latest.provider_code!);
-  const returned = latest.stage === 'returned';
-  return { status: returned ? 'exception' : mapped?.status ?? 'unknown',
+  const back = latest.provider_leg === 'return';
+  return { status: back ? 'exception' : mapped?.status ?? 'unknown',
     ...(latest.stage ? { current_stage: latest.stage } : {}),
     timezone: ZONE, last_status_text: latest.description, last_update: latest.time ?? null,
-    ...(mapped?.stage === 'delivered' && !returned && latest.time ? { delivered_at: latest.time } : {}),
+    ...(mapped?.stage === 'delivered' && !back && latest.time ? { delivered_at: latest.time } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer && latest.stage === 'delivered' ? { signed_by: signer } : {}),
     ...(point && (latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') ? { pickup_point: point } : {}),

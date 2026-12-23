@@ -28,7 +28,7 @@ cuts short on most numbers.
 
 Domestic scan clocks use China time. Provider order is preserved across missing or
 invalid clocks, which remain unresolved. Exact scan status labels drive the current
-state. Return movement remains active until a sender delivery is confirmed.
+state. Movement on the way back is an exception until a sender delivery is confirmed.
 
 A scan shows its short status wording, placed at the bracketed city. Its sentence, which can
 name the courier and their phone, who signed and where the parcel waits, is kept whole in

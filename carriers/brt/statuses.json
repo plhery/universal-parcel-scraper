@@ -146,9 +146,9 @@
     {
       "wording": "RETURNED TO SENDER",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
-      "note": "A later DELIVERED is the delivery back to the sender, so the shipment reads as returned."
+      "note": "The start of the way back. A later DELIVERED is the delivery back to the sender: the shipment is then returned."
     },
     {
       "wording": "DATI SPEDIZ. TRASMESSI A BRT",
@@ -266,7 +266,7 @@
     {
       "wording": "RESO MITTENTE",
       "language": "it",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "The Italian page's label for RETURNED TO SENDER."
     },

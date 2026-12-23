@@ -124,7 +124,7 @@ describe('ID Express HTTP adapter', () => {
     const returned = parseIdExpress(changed('delivered', (body) => {
       body.data[0]!.scanLineVOS.unshift({ ...body.data[0]!.scanLineVOS[0], recordTime: '2026-05-15 03:00:00', operationType: '19' });
     }), DELIVERED);
-    expect(returned).toMatchObject({ current_stage: 'returned', last_status_text: 'Paket telah terdaftar untuk dikembalikan' });
+    expect(returned).toMatchObject({ current_stage: 'exception', last_status_text: 'Paket telah terdaftar untuk dikembalikan' });
     expect(returned.delivered_at).toBeUndefined();
     const cancelled = parseIdExpress(changed('in-transit', (body) => {
       body.data[0]!.scanLineVOS.unshift({ ...body.data[0]!.scanLineVOS[0], recordTime: '2026-06-03 01:00:00', operationType: '54',
@@ -283,7 +283,7 @@ describe('ID Express HTTP adapter', () => {
 
   it('maps the page’s operation types, and its sentences by their labels', () => {
     for (const [code, stage] of [['67', 'registered'], ['00', 'accepted'], ['28', 'accepted'], ['04', 'in_transit'], ['05', 'in_transit'],
-      ['09', 'out_for_delivery'], ['10', 'delivered'], ['17', 'returned'], ['18', 'exception'], ['19', 'returned'], ['54', 'exception']]) {
+      ['09', 'out_for_delivery'], ['10', 'delivered'], ['17', 'returned'], ['18', 'exception'], ['19', 'exception'], ['54', 'exception']]) {
       expect(statusMapAnswer({ carrier: 'idexpress', providerCode: code!, description: 'Example label' }), code).toEqual({ kind: 'mapped', stage });
     }
     expect(statusMapAnswer({ carrier: 'idexpress', providerCode: null, description: 'Sampai di SAMPLE HUB' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

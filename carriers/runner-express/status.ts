@@ -8,7 +8,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
  * Its own receipt at the origin warehouse is the acceptance; the delay waiting
  * for a flight moves on; a parcel waiting at a service point, which the page
  * repeats every few days, is ready for pickup; and the way back from the
- * service point is the return, from its first step.
+ * service point is an exception, from its first step until the shipper has it.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment information received', 'registered'],
@@ -24,12 +24,21 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['out for delivery', 'out_for_delivery'],
   ['arrived at service point', 'ready_for_pickup'],
   ['still at service point', 'ready_for_pickup'],
-  ['enready to back to sorting center', 'returned'],
-  ['on the way back to sorting center', 'returned'],
-  ['return to sorting center', 'returned'],
-  ['to be returned', 'returned'],
+  ['enready to back to sorting center', 'exception'],
+  ['on the way back to sorting center', 'exception'],
+  ['return to sorting center', 'exception'],
+  ['to be returned', 'exception'],
   ['returned to shipper', 'returned'],
 ]);
+
+/** The way back from an uncollected service point to the shipper. */
+const RETURNING: ReadonlySet<string> = new Set(['enready to back to sorting center', 'on the way back to sorting center',
+  'return to sorting center', 'to be returned']);
+
+/** Whether a scan is on the way back to the shipper. */
+export function isRunnerExpressReturning(wording: string): boolean {
+  return RETURNING.has(normalizeStatusWording(wording));
+}
 
 /** The stage Runner Express's map gives a wording in `normalizeStatusWording` form. */
 export function runnerExpressMappedStage(wording: string): Stage | undefined {

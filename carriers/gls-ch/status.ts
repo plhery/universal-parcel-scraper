@@ -29,7 +29,8 @@ export const GLS_STATUSES = new Map<string, ClassifiedStatus>([
   // ParcelShop/locker arrival — arrived, not recipient-delivered.
   ['DELIVEREDPS', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['NOTDELIVERED', { status: 'exception', stage: 'failed_attempt' }],
-  ['RETURNED', { status: 'exception', stage: 'returned' }],
+  // On its way back to the sender.
+  ['RETURNED', { status: 'exception', stage: 'exception' }],
   // A parcel GLS called off, as a collection order for which the driver found nothing: it will not be delivered,
   // and nothing went back to its sender.
   ['CANCELED', { status: 'exception', stage: 'exception' }],
@@ -77,6 +78,9 @@ const VEHICLE_NOTE_GAP = "GLS's note on the vehicle that made a drop, beside the
 export const ATTEMPT_MAIL = /^(?:the )?consignee was informed by (?:e-?)?mail about the delivery\/pickup attempt[.!]?$/i;
 const ATTEMPT_MAIL_GAP = "GLS's email to the recipient about a delivery or pickup attempt, beside the row of that attempt: not a movement, so the parcel keeps the stage it had.";
 
+/** The row that sends a parcel back ("The parcel has been returned to sender."): the rows after it carry it to its sender. */
+export const SENT_BACK = /\breturn(?:ed)?\W+to\W+(?:the\W+)?sender\b/i;
+
 const LOCKER_DROP = /^(?:the )?parcel has been delivered (?:in|into|to|at) the parcel ?locker\b[^.!]{0,80}[.!]?$/i;
 // A parcel whose locker could not be booked is sent on to a ParcelShop: it has not reached the shop.
 const LOCKER_REDIRECTION = /^failed locker booking: redirection to (?:the )?parcel ?shop[.!]?$/i;
@@ -110,6 +114,7 @@ export function classifyDescription(description: string): ClassifiedStatus {
   if (LOCKER_DROP.test(description.trim())) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
   if (LOCKER_REDIRECTION.test(description.trim()) || EXPRESS_TRANSIT.test(description.trim())) return { status: 'in_transit', stage: 'in_transit' };
   if (EXPRESS_ROUND.test(description.trim())) return { status: 'out_for_delivery', stage: 'out_for_delivery' };
+  if (SENT_BACK.test(description)) return { status: 'exception', stage: 'exception' };
   const translated = trackingLanguageStage(description);
   if (translated) return { status: languageStageStatus(translated), stage: translated };
   // A delivery notice ("will be delivered tomorrow") is no movement either.
@@ -118,8 +123,8 @@ export function classifyDescription(description: string): ClassifiedStatus {
     .toLocaleLowerCase('en-US')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-  if (/(return(?:ed)? to sender|cancel(?:led|ed)|delivery (?:failed|impossible)|not delivered)/.test(value)) {
-    return { status: 'exception', stage: value.includes('return') ? 'returned' : 'failed_attempt' };
+  if (/(cancel(?:led|ed)|delivery (?:failed|impossible)|not delivered)/.test(value)) {
+    return { status: 'exception', stage: 'failed_attempt' };
   }
   // The ParcelShop handing the parcel to its recipient: a delivery, whose progress bar reads DELIVERED,
   // though the wording names the shop.

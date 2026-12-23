@@ -51,13 +51,13 @@
     {"code": "TYP_COMPLETE_EXPORT_DECLARATION", "wording": "完成出口报关", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: export declaration completed."},
     {"code": "TYP_START_EXPORT_DECLARATION", "wording": "开始出口报关", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: export declaration started."},
     {"code": "TYP_IN_COURIER", "wording": "交付快递员派送", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: handed to the courier for delivery."},
-    {"code": "TYP_ERROR_RETURN_THIRD", "wording": "异常件退回", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: a parcel with a problem sent back."},
+    {"code": "TYP_ERROR_RETURN_THIRD", "wording": "异常件退回", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: a parcel with a problem sent back."},
     {"code": "TYP_CANCELED", "wording": "已取消", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: cancelled."},
     {"code": "TYP_DECLINED", "wording": "已拒单，末端派送不支持", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: refused, the last mile does not deliver it."},
     {"code": "TYP_ERROR_PACKAGE", "wording": "订单打包异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: a packing problem."},
-    {"code": "TYP_RETURN_ENTRY", "wording": "退件入库", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: a return taken into the warehouse."},
+    {"code": "TYP_RETURN_ENTRY", "wording": "退件入库", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: a return taken into the warehouse."},
     {"code": "TYP_RETURN_FINISH", "wording": "退件完成", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: the return is complete."},
-    {"code": "TYP_RETURN_TO_FOREIGN_THIRD_STATION", "wording": "三方派送商订单关闭", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The code sends the parcel back to the delivery partner's warehouse abroad; the TMS labels it as the partner closing the order."},
+    {"code": "TYP_RETURN_TO_FOREIGN_THIRD_STATION", "wording": "三方派送商订单关闭", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The code sends the parcel back to the delivery partner's warehouse abroad; the TMS labels it as the partner closing the order."},
     {"code": "TYP_THIRD_CLOSE", "wording": "三方派送商订单关闭", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: the delivery partner closed the order."},
     {"code": "TYP_CLEARANCE_RECEIVER_HAS_PAY_DUTY", "wording": "清关待缴税", "stage": "customs", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: held in customs until the duty is paid."},
     {"code": "TYP_CLEARANCE_DETAINED_BY_CUSTOMS", "wording": "清关扣件", "stage": "customs", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: detained by customs."},
@@ -65,8 +65,8 @@
     {"code": "TYP_CLEARANCE_SHOULD_PROVIDER_PASSPORT", "wording": "海关查验补充护照号", "stage": "customs", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: customs asks for the passport number."},
     {"code": "TYP_CLEARANCE_PASSPORT_INVALID", "wording": "海关查验护照无效", "stage": "customs", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: customs found the passport invalid."},
     {"code": "TYP_CLEARANCE_CUSTOMS_REFUSE", "wording": "清关失败", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: customs refused the parcel."},
-    {"code": "TYP_ROCKET_RETURN_TO_STATION", "wording": "退件已到rocket仓库", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: the return reached the Rocket warehouse."},
-    {"code": "TYP_ROCKET_RETURN_TO_SENDER", "wording": "退件准备转交给发件人", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: the return is being handed back to the sender."},
+    {"code": "TYP_ROCKET_RETURN_TO_STATION", "wording": "退件已到rocket仓库", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: the return reached the Rocket warehouse."},
+    {"code": "TYP_ROCKET_RETURN_TO_SENDER", "wording": "退件准备转交给发件人", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: the return is being handed back to the sender."},
     {"code": "TYP_LAND_AIR_SUBMIT_AIRLINE", "wording": "陆空联运-已交航", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: land and air, handed to the airline."},
     {"code": "TYP_AIR_LAND_LOADING", "wording": "陆空联运-已装车", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: land and air, loaded."},
     {"code": "TYP_AIR_LAND_ARRIVAL_BORDER", "wording": "陆空联运-抵达边境", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: land and air, at the border."},
@@ -79,6 +79,6 @@
     {"code": "TYP_EXPORT_DECLARATION", "wording": "出口报关", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: export declaration."},
     {"code": "TYP_EXPORT_DECLARATION_ERROR", "wording": "出口报关失败", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: the export declaration failed."},
     {"code": "TYP_TRANSFER", "wording": "转运", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: transferred."},
-    {"code": "TYP_PARTNER_RETURNING", "wording": "三方仓退回中", "stage": "returned", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: being returned from the partner's warehouse."}
+    {"code": "TYP_PARTNER_RETURNING", "wording": "三方仓退回中", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The TMS's label: being returned from the partner's warehouse."}
   ]
 }

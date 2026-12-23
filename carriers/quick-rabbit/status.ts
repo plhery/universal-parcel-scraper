@@ -52,6 +52,11 @@ export function quickRabbitStage(code: string, category: string | null): { stage
   return stage ? { stage, source: 'carrier_map' } : null;
 }
 
+/** Whether a status sends the parcel back to its sender: made ready for the return, for whatever reason. */
+export function isQuickRabbitReturning(code: string): boolean {
+  return /^(?:WAREHOUSE_READY_)?FOR_RETURN/.test(code) && STAGES.get(code) === 'exception';
+}
+
 /** The page's English label for a status, else its name in words. */
 export function quickRabbitWording(code: string): string {
   const label = WORDINGS.get(code);

@@ -125,12 +125,14 @@ describe('Magyar Posta result page', () => {
     const html = fixture('delivered').replace('fig_14', 'fig_13').replace('A küldemény a kézbesítőnél van', 'A küldemény nem kézbesíthető (nem kereste)');
     const result = parseMagyarPosta(html, PARCEL);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
-    expect(result.events!.slice(0, 3).map(event => event.stage)).toEqual(['returned', 'returned', 'returned']);
+    expect(result.events!.slice(0, 3).map(event => [event.stage, event.return_state]))
+      .toEqual([['returned', undefined], ['returned', undefined], ['exception', 'under_way']]);
     // Until then its scans are the way back.
     const travelling = edit(html, $ => {
       $('div.more_details_container').append(rowFor('2', '2', 'Küldemény előkészítése szállításhoz', '2026. 04. 30. 11:40', ''));
     });
-    expect(parseMagyarPosta(travelling, PARCEL)).toMatchObject({ status: 'exception' });
+    expect(parseMagyarPosta(travelling, PARCEL)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(parseMagyarPosta(travelling, PARCEL).events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
   });
 
   it('tells a missing number from other answers', () => {

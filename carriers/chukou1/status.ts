@@ -2,6 +2,9 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { chinaPostRelayedStage } from '../china-post/status.js';
 
+/** The scan that sends a parcel back to its sender. */
+const RETURN_TO_SENDER = 'return to sender';
+
 /**
  * Chukou1's own scan wordings, as its first leg writes them after the place,
  * with the descriptions of the scan codes its open API lists. Scans carry no
@@ -53,7 +56,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['cannot be delivered', 'failed_attempt'],
   ['shipment is available for pickup', 'ready_for_pickup'],
   ['shipment delivered to customer', 'delivered'],
-  ['return to sender', 'returned'],
+  [RETURN_TO_SENDER, 'exception'],
   ['delivered to sender', 'returned'],
   ['lost', 'exception'],
 ]);
@@ -96,6 +99,11 @@ export function chukou1MappedStage(wording: string): Stage | undefined {
 /** The stage of a shipment's own status, if the page shows one. */
 export function chukou1SummaryStage(status: string): Stage | undefined {
   return SUMMARIES.get(status);
+}
+
+/** Whether a scan sends the parcel back to its sender, who has it at "Delivered To Sender". */
+export function isChukou1Return(wording: string): boolean {
+  return stageWords(wording).toLocaleLowerCase('en-US') === RETURN_TO_SENDER;
 }
 
 /** A scan's stage: Chukou1's wordings, else the shared wording rules, else nothing. */

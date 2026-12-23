@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { doorDashCodeStage } from './status.js';
+import { doorDashCodeStage, doorDashGoesBack } from './status.js';
 
 export const PROVIDER = 'DoorDash';
 export const CARRIER = 'doordash';
@@ -169,6 +169,7 @@ export function parseDoorDash(html: string, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: code,
+    ...(doorDashGoesBack(code) ? { return_state: 'under_way' as const } : {}),
     last_status_text: text(strings.title, 200) ?? code,
     last_update: changed?.iso ?? events[0]?.time ?? null,
     expected_delivery: expected?.iso ?? null,

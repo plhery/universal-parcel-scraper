@@ -143,11 +143,28 @@ describe('Shree Maruti HTTP adapter', () => {
     expect(rows(result).slice(0, 4).map(([, code, stage, , description]) => [code, stage, description])).toEqual([
       ['rto_delivered', 'returned', 'Returned To Sender'],
       // A movement on the way back is part of the return.
-      ['inscan_at_hub', 'returned', 'Return In Transit'],
+      ['inscan_at_hub', 'exception', 'Return In Transit'],
       ['on_hold', 'exception', 'On Hold: Customer refused, call'],
       ['undelivered', 'failed_attempt', 'Delivery Attempted: Consignee not available'],
     ]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
+  it('reads a parcel on its way back as an exception until its sender has it, and a requested return as none yet', () => {
+    const back = [['rto_requested', ''], ['rto_initiated', 'Address changed'], ['inscan_at_hub', ''], ['rto_undelivered', ''], ['rto_delivered', '']]
+      .map(([status, event], index) => ({ status, event, movement_type: status === 'inscan_at_hub' ? 'rto' : '', day: `2026-04-1${index + 2}` }));
+    const after = (count: number) => parseShreeMaruti(changed('in-transit', (reply) => {
+      const [newest] = reply.statuses;
+      for (const { day, ...row } of back.slice(0, count)) reply.statuses.unshift(atClock(newest!, `${day}T06:00:00Z`, `${day}T06:00:01.000Z`, row));
+    }), IN_TRANSIT);
+    expect(after(4)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(after(5)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(after(5).events!.slice(0, 5).map((event) => [event.description, event.stage, event.return_state])).toEqual([
+      ['Returned To Sender', 'returned', undefined], ['Return Attempt Failed', 'exception', 'under_way'],
+      ['Return In Transit', 'exception', 'under_way'], ['Return Initiated: Address changed', 'exception', 'under_way'],
+      ['Return Requested', 'exception', undefined],
+    ]);
+    expect(shreeMarutiReading('rto_partner_hub_scan', '', '')).toMatchObject({ staged: { stage: 'exception' }, wayBack: true });
   });
 
   it('reads an unknown code as the tracker does: by its category, its shape or its words', () => {

@@ -4,7 +4,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
-import { pacticMappedStage, pacticWording } from './status.js';
+import { isPacticReturning, pacticMappedStage, pacticWording } from './status.js';
 
 export const PROVIDER = 'Pactic';
 export const CARRIER = 'pactic';
@@ -96,6 +96,7 @@ function scan(row: unknown, index: number): Scan {
     description: pacticWording(code),
     provider_code: code,
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+    ...(isPacticReturning(code) ? { return_state: 'under_way' as const } : {}),
   } };
 }
 

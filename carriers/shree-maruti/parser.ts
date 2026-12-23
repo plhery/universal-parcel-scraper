@@ -114,7 +114,7 @@ function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null
   // A movement on the way back to the sender is part of the return.
   const returning = reading.movement
     && (clean(row.movement_type, 20).toLowerCase() === 'rto' || category.startsWith('rto') || code.startsWith('rto'));
-  const staged = returning ? { stage: 'returned' as Stage, source: 'carrier_map' } : reading.staged;
+  const staged = returning ? { stage: 'exception' as Stage, source: 'carrier_map' } : reading.staged;
   // The tracker confirms a courier booking as a shipment rather than an order.
   const label = returning ? 'Return In Transit' : courier && code === 'order_confirmed' ? 'Shipment Confirmed' : reading.label;
   // The tracker gives a reason for the attempt, hold or return itself, not for a movement on the way back.
@@ -130,6 +130,7 @@ function projectRow(row: Record<string, unknown>, courier: boolean): Scan | null
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(returning || reading.wayBack ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([when, code, description, location]), at, stored: stored ?? clock, event };
 }

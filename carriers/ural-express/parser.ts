@@ -8,7 +8,7 @@ import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { countryName } from '../../places/trackingLocation.js';
-import { statusMap, uralStage } from './status.js';
+import { statusMap, uralReturning, uralStage } from './status.js';
 
 export const PROVIDER = 'ural-express';
 /** The lookup Ural Express's tracking page posts a JSON list of numbers to. */
@@ -91,6 +91,7 @@ function scansOf(shipment: Record<string, unknown>, number: string): CarrierEven
       ...(country ? { location: countryName(country, 'en') } : {}),
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(uralReturning(code) ? { return_state: 'under_way' as const } : {}),
     } });
   });
   return scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))

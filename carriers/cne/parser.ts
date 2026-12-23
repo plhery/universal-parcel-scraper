@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -49,6 +49,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   // for its own reasons is a delay there, not an attempt at the door.
   'The recipient could not be found at the address on the shipment.': 'failed_attempt',
   'Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.': 'in_transit',
+  // DHL sending the parcel back: its way back starts (`markReturnLeg`).
+  'Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.': 'exception',
   // The return, once DHL's own rows end: CNE's centre abroad has the parcel.
   'This item has been returned to an overseas return processing center. For details, please check the issue ticket or contact customer service.': 'returned',
   // DHL's notice that the recipient redirected the parcel to a Packstation, as CNE relays it: the parcel travels on.
@@ -170,12 +172,21 @@ function scan(raw: unknown, portugal: boolean): CarrierEvent {
 // the sender." Its later rows carry the parcel to the return address, and "Delivery successful" there is the return's.
 const RETURN_STARTS = /\bthe shipment is returned to the sender\.?$/i;
 
-/** The rows after the return started, read as the way back. The rows come newest first. */
-function markReturnLeg(events: CarrierEvent[]): void {
+// CNE's code for a return. It comes with the row that starts the way back, before the sender has the parcel.
+const RETURN_CODE = '8';
+
+/** The rows after the return started, read as the way back. The rows come newest first. Returns whether the way back goes on. */
+function markReturnLeg(events: CarrierEvent[]): boolean {
   const start = events.findIndex((event) => RETURN_STARTS.test(event.description ?? ''));
-  for (const event of events.slice(0, Math.max(start, 0))) {
-    if (event.stage) Object.assign(event, { stage: returnLegStage(event.stage as Stage), provider_leg: 'return' });
+  if (start < 0) return false;
+  Object.assign(events[start]!, { stage: 'exception', stage_source: 'carrier_map', return_state: 'under_way' });
+  for (const event of events.slice(0, start)) {
+    if (!event.stage) continue;
+    // A row that only the code stages is on the way as well.
+    const coded = event.stage === 'returned' && event.provider_code === RETURN_CODE && !(cneScanStage(event.description ?? '', '')?.stage === 'returned');
+    Object.assign(event, coded ? { stage: 'exception', return_state: 'under_way' } : onReturnLeg(event.stage as Stage), { provider_leg: 'return' });
   }
+  return events.find((event) => event.stage)?.stage !== 'returned';
 }
 
 export function parseCne(payload: unknown, raw: string): CarrierResult {
@@ -205,7 +216,7 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const twin = (clock: string, description: string) => JSON.stringify([clock.slice(0, 19), description.toLowerCase()]);
   const placed = new Set(listed.flatMap((event) => (event.time ? [twin(event.time, event.description!)] : [])));
   const events = listed.filter((event) => !(event.local_time && placed.has(twin(event.local_time, event.description!))));
-  markReturnLeg(events);
+  const returning = markReturnLeg(events);
   const latest = events[0]!;
   // A terminal or blocking summary outranks the latest row, which can stop at
   // the hand-off to the last-mile partner. Shipping defers to the rows.
@@ -213,7 +224,7 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const summaryStage = summaryCode !== '1' && summaryCode !== '2' ? CODES[summaryCode] : undefined;
   // A delivery is the return's where the newest row is on the way back.
   const back = summaryStage === 'delivered' && latest.stage === 'returned';
-  const stage = back ? 'returned' : summaryStage ?? latest.stage;
+  const stage = back ? 'returned' : returning && summaryCode === RETURN_CODE ? 'exception' : summaryStage ?? latest.stage;
   const source = summaryStage ? 'carrier_map' : latest.stage_source;
   // A named supplier declares the hand-off. Without one, transNbr can be a
   // merchant's reference, and referNbr always is: neither is followed.

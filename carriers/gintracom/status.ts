@@ -8,20 +8,20 @@ const WORDING: ReadonlyMap<string, Stage> = new Map([
   ['packing: pedido empacado', 'accepted'],
   ['en reparto', 'out_for_delivery'],
   ['intento de contacto sin respuesta', 'failed_attempt'],
-  ['en devolución a la tienda', 'returned'],
-  ['devolución en camino a la tienda', 'returned'],
+  ['en devolución a la tienda', 'exception'],
+  ['devolución en camino a la tienda', 'exception'],
   ['devuelto a la tienda', 'returned'],
 ]);
 
 // The row types the tracker's page colours by, where the type alone settles the stage: transit,
-// the delivery run, the delivery, a guide waiting at an office, the return to the shop and an
+// the delivery run, the delivery, a guide waiting at an office, the way back to the shop and an
 // incident. The shop, rescheduled, contact and start types say too little alone.
 const TYPES: ReadonlyMap<string, Stage> = new Map([
   ['transito', 'in_transit'],
   ['reparto', 'out_for_delivery'],
   ['entregada', 'delivered'],
   ['retiro', 'ready_for_pickup'],
-  ['devolucion', 'returned'],
+  ['devolucion', 'exception'],
   ['novedad', 'exception'],
 ]);
 

@@ -35,7 +35,7 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['保管中（ご指定店）', { status: 'in_transit', stage: 'ready_for_pickup' }],
   ['引渡', { status: 'in_transit', stage: 'in_transit' }],
   ['委託先引渡', { status: 'in_transit', stage: 'in_transit' }],
-  ['返品', { status: 'exception', stage: 'returned' }],
+  ['返品', { status: 'exception', stage: 'exception' }],
   ['返品完了', { status: 'exception', stage: 'returned' }],
 ]);
 
@@ -45,6 +45,9 @@ const BROUGHT_BACK: ClassifiedStatus = { status: 'exception', stage: 'failed_att
 export function yamatoStatus(description: string): ClassifiedStatus | undefined {
   return STATUS.get(description) ?? (description.startsWith('持戻（') ? BROUGHT_BACK : undefined);
 }
+
+/** Whether a label starts the way back to the sender: 返品, or 返品完了, the sender having the parcel. */
+export const yamatoReturns = (description: string): boolean => description === '返品' || description === '返品完了';
 
 const STAGE_BY_WORDING = new Map<string, Stage>([...STATUS].map(([label, status]) => [normalizeStatusWording(label), status.stage]));
 const BROUGHT_BACK_WORDING = normalizeStatusWording('持戻（');

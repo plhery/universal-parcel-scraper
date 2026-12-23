@@ -97,6 +97,7 @@ describe('OCA HTTP adapter', () => {
     ]), IN_TRANSIT);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned',
       last_status_text: 'Devuelto al Remitente (Solicitada por el cliente)' });
+    expect(returned.events![1]!.stage).toBe('exception');
     const collected = parseOca(continued([
       ['2026-06-08 07:05:16.113', 'En Espera de Retiro por Sucursal', 'Sin Motivo'],
       ['2026-06-08 17:32:14.250', 'Entregado', 'Sin Motivo'],

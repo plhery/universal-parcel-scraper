@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { saudiPostStage } from './status.js';
+import { saudiPostGoesBack, saudiPostStage } from './status.js';
 
 export const PROVIDER = 'Saudi Post';
 // A long history is under ten kilobytes.
@@ -93,6 +93,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(saudiPostGoesBack(code, description) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([local, code, description, location]), event };
 }
@@ -140,7 +141,7 @@ export function parseSaudiPost(payload: unknown, raw: string): CarrierResult {
   const newestFirst = events.reverse();
   // The scans after a return step are the way back, which ends with the sender, unless the town that wrote the step
   // takes the parcel out again first. An office's name ends with its town, and so does the office a scan sends it to.
-  readAnnouncedReturn(newestFirst, { starts: (event) => event.stage === 'returned',
+  readAnnouncedReturn(newestFirst, { starts: (event) => event.stage === 'returned' || event.return_state === 'under_way',
     place: (event) => (event.location ?? BOUND.exec(event.description ?? '')?.[1] ?? '').split(' - ').at(-1)!.toUpperCase() });
 
   const newest = newestFirst[0]!;

@@ -4,7 +4,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { allegroOneNotDelivered, allegroOnePickUpExpired, allegroOneStage } from './status.js';
+import { allegroOneNotDelivered, allegroOnePickUpExpired, allegroOneSentBack, allegroOneStage } from './status.js';
 
 export const ALLEGRO_TRACKING_MAX_ROWS = 300;
 const MAX_ROWS = ALLEGRO_TRACKING_MAX_ROWS;
@@ -20,6 +20,10 @@ interface Scan {
 const ONWARD: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 // The scans that move a parcel, or say it reached someone.
 const MOVING: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'returned', ...ONWARD]);
+const WAY_BACK = { stage: 'exception', return_state: 'under_way' } as const;
+
+/** Whether a scan sends the parcel back to its sender or says that the sender has it. */
+const toSender = ({ stage, description }: CarrierEvent): boolean => stage === 'returned' || allegroOneSentBack(description ?? '');
 
 /**
  * Whether a parcel taken back from its point goes to the sender. The first
@@ -28,8 +32,8 @@ const MOVING: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'returned
  * Allegro sends such a parcel back.
  */
 function takenBackToSender(later: readonly CarrierEvent[], expired: boolean): boolean {
-  const next = later.find(({ stage }) => stage === 'returned' || (stage !== undefined && ONWARD.has(stage)));
-  return next ? next.stage === 'returned' : expired;
+  const next = later.find((event) => toSender(event) || (event.stage !== undefined && ONWARD.has(event.stage)));
+  return next ? toSender(next) : expired;
 }
 
 function projectScan(row: unknown, index: number, provider: string, preserveClock: boolean): Scan {
@@ -75,9 +79,9 @@ export function parseAllegroTrackingHistory(payload: unknown, provider: string, 
   // return to the delivery center undelivered, is the uncollected parcel taken
   // back, not the sender's drop-off accepted nor a failed delivery: a
   // return under way when it goes back to the sender, in transit when it goes
-  // to a point or the door again. "Returned to the sender" sends it back: a
-  // return under way while later scans still move it. Every movement after
-  // either is the way back, under way until its delivery reaches the sender.
+  // to a point or the door again. "Returned to the sender" sends it back too.
+  // Every movement after either is the way back, under way until its delivery
+  // reaches the sender.
   const chronological = scans.map((scan) => scan.event).reverse();
   let waited = false;
   let expired = false;
@@ -85,15 +89,16 @@ export function parseAllegroTrackingHistory(payload: unknown, provider: string, 
   chronological.forEach((event, index) => {
     if (waited && (event.stage === 'accepted' || allegroOneNotDelivered(event.description))) {
       const back = takenBackToSender(chronological.slice(index + 1), expired);
-      event.stage = back ? 'exception' : 'in_transit';
+      Object.assign(event, back ? WAY_BACK : { stage: 'in_transit' });
       returning ||= back;
     }
     if (event.stage === 'returned') {
-      if (chronological.slice(index + 1).some(({ stage }) => stage !== undefined && MOVING.has(stage))) event.stage = 'exception';
+      if (chronological.slice(index + 1).some(({ stage }) => stage !== undefined && MOVING.has(stage))) Object.assign(event, WAY_BACK);
       returning = true;
     } else if (returning && event.stage && event.stage !== 'exception') {
-      event.stage = event.stage === 'delivered' ? 'returned' : 'exception';
+      Object.assign(event, event.stage === 'delivered' ? { stage: 'returned' } : WAY_BACK);
     }
+    returning ||= allegroOneSentBack(event.description);
     if (event.stage === 'ready_for_pickup') [waited, expired] = [true, false];
     if (allegroOnePickUpExpired(event.description)) expired = true;
   });

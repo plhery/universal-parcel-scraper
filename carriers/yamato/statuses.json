@@ -213,7 +213,7 @@
     {
       "wording": "返品",
       "language": "ja",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "documentation",
       "note": "Official tracking glossary: https://faq.kuronekoyamato.co.jp/app/answers/detail/a_id/3887/p/341"
     },

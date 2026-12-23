@@ -22,7 +22,7 @@
     {"code": "ToDelivery", "wording": "El pedido salió de la bodega para su entrega.", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The parcel has left the stations for the recipient (code 4001 beside it in archived summaries)."},
     {"code": "Delivery", "wording": "El pedido fue entregado correctamente.", "language": "es", "stage": "delivered", "confirmedBy": "bundle"},
     {"code": "UnsuccessfulDelivery", "wording": "No fue posible entregar el pedido en el intento más reciente.", "language": "es", "stage": "failed_attempt", "confirmedBy": "bundle"},
-    {"code": "ToReturn", "wording": "El pedido va de regreso al negocio de origen.", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "On the way back to the shop."},
+    {"code": "ToReturn", "wording": "El pedido va de regreso al negocio de origen.", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "On the way back to the shop."},
     {"code": "Return", "wording": "El pedido fue devuelto al negocio de origen.", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "Back at the shop."},
     {"code": "Cancelled", "wording": "El negocio canceló este pedido.", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The shop cancelled the order."},
     {"code": "TheftOrLoss", "wording": "Reportamos una posible pérdida o robo del pedido.", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "Stolen or lost."},

@@ -12,6 +12,15 @@ function mapped(code: string | null, wording: string): Stage | undefined {
   return code === null ? WORDED.get(normalizeStatusWording(wording)) : CODED.get(code.toUpperCase());
 }
 
+/** The codes of a parcel on its way back to the sender: sent back, on its way to the head office, handed in there. */
+const WAY_BACK: ReadonlySet<string> = new Set(['DV', 'RV', 'RM']);
+const WAY_BACK_WORDED: ReadonlySet<string> = new Set(statuses.entries.filter((entry) => WAY_BACK.has(entry.code))
+  .map((entry) => normalizeStatusWording(entry.wording)));
+
+/** Whether a scan has the parcel on its way back to the sender, by its code or by its whole wording without one. */
+export const urbanoGoesBack = (code: string | null, wording: string): boolean =>
+  (code === null ? WAY_BACK_WORDED.has(normalizeStatusWording(wording)) : WAY_BACK.has(code.toUpperCase()));
+
 /** A scan's stage by its code, else the shared rules on its wording, else nothing, which keeps it visible for review. */
 export function urbanoStage(code: string | null, wording: string): ClassifiedWording | null {
   const stage = mapped(code, wording);

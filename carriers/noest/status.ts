@@ -18,11 +18,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['en livraison', 'out_for_delivery'],
   ['tentative de livraison', 'failed_attempt'],
   ['livré', 'delivered'],
-  // A return the merchant or a hub asked for, on its way back and handed to the merchant.
-  ['retour demandé par le partenaire', 'returned'],
-  ['retour en transit', 'returned'],
-  ['retour transmis au partenaire', 'returned'],
-  ['retour transmis vers entrepôt', 'returned'],
+  // A return the merchant or a hub asked for, on its way back, then with the merchant.
+  ['retour demandé par le partenaire', 'exception'],
+  ['retour en transit', 'exception'],
+  ['retour transmis au partenaire', 'exception'],
+  ['retour transmis vers entrepôt', 'exception'],
   ['retour reçu par le partenaire', 'returned'],
   ['retour validé par le partenaire', 'returned'],
   // A return sent out for delivery again.
@@ -31,6 +31,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // The merchant deleted the order; nothing is shipped.
   ['commande supprimée', 'exception'],
 ]);
+
+/** The wordings of the way back that name the merchant or the warehouse, not the sender. */
+const WAY_BACK: ReadonlySet<string> = new Set(['retour transmis au partenaire', 'retour transmis vers entrepôt']);
+
+/** Whether an event is one of those. */
+export const noestGoesBack = (wording: string): boolean => WAY_BACK.has(normalizeStatusWording(wording));
 
 const GAPS = [
   { wording: 'montant transmis au partenaire', note: 'The cash collected on delivery paid out to the merchant; it moves nothing.' },

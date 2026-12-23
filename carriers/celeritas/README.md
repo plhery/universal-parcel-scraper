@@ -31,8 +31,9 @@ Recognition stays HTTP-only.
   another reference is inconclusive.
 - The wordings carry no code. They are mapped whole, with or without accents, in
   [status.ts](status.ts); others go to the shared wording rules. The heading "ENVIO DEVUELTO"
-  makes the shipment returned even when a cross-dock scan follows the return; "EN GESTION" leaves
-  the stage to the newest scan. The explanation under each wording is the same for every parcel
+  makes the shipment returned even when a cross-dock scan follows the return, unless the return has
+  only started: the scans after "Devolución preparada" are then the way back, an exception until the
+  returns warehouse has it. "EN GESTION" leaves the stage to the newest scan. The explanation under each wording is the same for every parcel
   and is dropped.
 - Clocks are wall clocks without an offset and are kept as local times, since the network covers
   both Spain and Portugal.

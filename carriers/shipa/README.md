@@ -33,7 +33,7 @@ Delivery's tracking page makes.
 - The location is the town the page shows. The courier or hub name beside it is not kept.
 - The estimated arrival is the day the page shows, read in the country of the Shipa office
   that handles the order. Like the page, the adapter drops it once the parcel is delivered,
-  and also once it is returned or the day is past.
+  and also once it goes back to the shop or the day is past.
 - The reply also holds the pickup and drop-off coordinates, the order's countries, proof photos,
   the rescheduled delivery times and Shipa's support number. None of it is kept; a returned
   order's countries did not match its story.

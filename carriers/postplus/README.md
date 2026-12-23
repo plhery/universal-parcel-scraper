@@ -35,7 +35,8 @@ lookup that fails to reach the tracker or hangs gets one more try.
   shared wording rules on its message, then to its category. INFO codes and the `Info` category are
   notices, which the page greys out: they keep the stage of the event before them.
 - From the first return code on, the page reads every movement as the trip back to the sender, and
-  so does the adapter: those events and the delivery that ends the return are `returned`.
+  so does the adapter: those events are an `exception`, and the delivery that ends the return is
+  `returned`.
 - Event times state their offset, which is kept. The page's script also reads a time without one,
   which stays a wall clock.
 - The place of the event that puts the parcel in a locker or shop is its `pickup_point`, while it

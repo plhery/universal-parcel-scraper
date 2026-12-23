@@ -5,7 +5,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
-import { fourSeventyTwoStage } from './status.js';
+import { fourSeventyTwoStage, isFourSeventyTwoWayBack } from './status.js';
 
 export const PROVIDER = '4-72';
 // A shipment's card and its scans are each under twenty kilobytes.
@@ -96,6 +96,7 @@ function scans(html: string): Row[] {
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(isFourSeventyTwoWayBack(description) ? { return_state: 'under_way' } : {}),
     };
     return { clock, event, index };
   }).get();
@@ -130,7 +131,7 @@ export function parseFourSeventyTwo(search: string, events: string, rawNumber: s
   for (const { event } of rows) {
     // After a delivery, the signed delivery document travels back to the
     // sender under the return wordings; those scans are not the item's.
-    if (delivered && event.stage === 'returned') continue;
+    if (delivered && (event.stage === 'returned' || isFourSeventyTwoWayBack(event.description!))) continue;
     if (event.stage === 'delivered') delivered = true;
     // A scan the reply lists twice is kept once.
     const identity = JSON.stringify(event);

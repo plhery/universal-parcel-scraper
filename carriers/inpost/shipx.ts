@@ -15,7 +15,7 @@ const CURRENT = new Map<string, ClassifiedStatus & { text: string }>([
   ['out_for_delivery_to_address', { status: 'out_for_delivery', stage: 'out_for_delivery', text: 'Handed to the delivery courier' }],
   ['ready_to_pickup', { status: 'out_for_delivery', stage: 'ready_for_pickup', text: 'Ready for collection' }],
   ['delivered', { status: 'delivered', stage: 'delivered', text: 'Delivered' }],
-  ['returned_to_sender', { status: 'exception', stage: 'returned', text: 'Returning to the sender' }],
+  ['returned_to_sender', { status: 'exception', stage: 'exception', text: 'Returning to the sender' }],
   ['pickup_reminder_sent_address', { status: 'exception', stage: 'failed_attempt', text: 'Delivery attempted; recipient unavailable' }],
   ['rejected_by_receiver', { status: 'exception', stage: 'failed_attempt', text: 'Recipient refused the parcel' }],
 ]);

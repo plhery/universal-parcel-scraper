@@ -13,7 +13,7 @@ const CODES: ReadonlyMap<number, Stage> = new Map([
   [3, 'in_transit'], // "In-Transit": received at a Mylerz hub.
   [4, 'out_for_delivery'], // "mylerz on the way": with the courier who delivers it.
   [5, 'registered'], // Not picked up from the shipper yet.
-  [6, 'returned'], // On its way back to the shipper.
+  [6, 'exception'], // On its way back to the shipper.
   [7, 'accepted'], // "Picked from shipper".
   [8, 'exception'], // The recipient is asked to contact the shipper.
   [9, 'failed_attempt'], // Rejected, for the reason the courier gives; the parcel goes out again or back.
@@ -25,6 +25,11 @@ const CODES: ReadonlyMap<number, Stage> = new Map([
 /** The stage Mylerz's consumer statuses give a provider code. */
 export function mylerzMappedStage(code: string): Stage | undefined {
   return /^\d{1,4}$/.test(code) ? CODES.get(Number(code)) : undefined;
+}
+
+/** Whether a consumer status is the parcel's way back to the shipper. */
+export function isMylerzReturning(code: string): boolean {
+  return code === '6';
 }
 
 /** A scan's stage: its consumer status, else the shared wording rules, else nothing. */

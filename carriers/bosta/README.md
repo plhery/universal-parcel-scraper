@@ -37,7 +37,8 @@ makes.
   return: a picked-up order (41) is out for delivery on the way to the customer and out for
   return on the way back, and the warehouse and hub states come on both. The page words those
   scans for their leg, so the wording is read first. An order of type `RTO` has turned into a
-  return, which the page shows as such before the scans do, so it is returned. A final state,
+  return, which the page shows as such before the scans do, so it is a problem on its way back
+  until the merchant has it. A final state,
   such as delivered, returned, terminated, cancelled or lost, decides the stage whatever the
   scans say.
 - The estimate follows the page: none before the merchant hands the order over, the day the

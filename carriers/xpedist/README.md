@@ -26,8 +26,8 @@ each step's status code and time. A lookup that fails to reach the tracker or ha
 
 - Steps carry status codes, not wording. Each step is titled and staged as the page reads it, with the
   steps before it: after a pickup the courier rides to the recipient, so it is out for delivery; a return
-  after a failed delivery is a return to the sender, while one after the handover is the Retur Instant
-  service bringing something back. The order's status code sets the parcel's stage.
+  after a failed delivery goes back to the sender, an exception until it ends, while one after the
+  handover is the Retur Instant service bringing something back. The order's status code sets the parcel's stage.
 - The page reads a step's time without an offset as UTC, so it is kept as an instant.
 - A step's place is the pickup or delivery address, and the reply's sender and recipient are people; none
   of them is kept.

@@ -10,6 +10,7 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { mailamericasWayBack } from '../mailamericas/status.js';
 import { postnlRecordZone } from '../spring-gds/adapter.js';
 import { EPOST_GLOBAL_DPD_ZONE, EPOST_GLOBAL_GLS_ZONE, EPOST_GLOBAL_ROYAL_MAIL_ZONE, epostGlobalFacilityScan, epostGlobalNotice, epostGlobalOwnRow, epostGlobalScansBeforeReturn, epostGlobalStage, epostGlobalUspsZone } from './status.js';
 
@@ -133,6 +134,7 @@ function projectScan(row: unknown, origin: string | null, partnerZone: string | 
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(mailamericasWayBack(code) ? { return_state: 'under_way' } : {}),
   };
   return { key: JSON.stringify([stamp, description, location, code]), event };
 }

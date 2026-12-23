@@ -33,6 +33,16 @@ describe('Jinyue Freight', () => {
     expect(moving).not.toHaveProperty('delivery_tracking_number');
   });
 
+  it('reads the way back as an exception until the sender has the parcel', () => {
+    const scans = [{ status: 'returned', description: '已退回', time: '2026-03-20T10:00:00+08:00' }, { status: 'returning', description: '退回中', time: '2026-03-16T10:00:00+08:00' }];
+    const read = (status: string, timeline: unknown[]) => parseJinyueReply(withShipment({ status, timeline }), 'JY2026030200001', NOW);
+    const back = read('returning', scans.slice(1));
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', events: [{ stage: 'exception', return_state: 'under_way' }] });
+    const returned = read('returned', scans);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(returned.events!.map((event) => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
+  });
+
   it('keeps a stated offset as the scan instant', () => {
     const result = parseJinyueReply(withShipment({ timeline: [
       { status: 'delivered', description: 'Delivered', time: '2026-03-14T15:20:00-07:00', location: 'Los Angeles' },

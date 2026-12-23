@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { noestRequestNumber } from './number.js';
-import { noestStage } from './status.js';
+import { noestGoesBack, noestStage } from './status.js';
 
 export const PROVIDER = 'NOEST Express';
 // The page is about two hundred kilobytes, most of it the site's list of routes.
@@ -78,7 +78,8 @@ function history($: CheerioAPI, box: Cheerio<AnyNode>): CarrierEvent[] {
   scans.sort((left, right) => right.timestamp - left.timestamp || right.order - left.order);
   return scans.map(({ time, description }) => {
     const staged = noestStage(description);
-    return { time, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    return { time, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(noestGoesBack(description) ? { return_state: 'under_way' as const } : {}) };
   });
 }
 

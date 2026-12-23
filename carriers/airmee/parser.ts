@@ -5,6 +5,8 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
+import { wordedReturnState } from '../../core/status/returnState.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { airmeeLabel, airmeeStage, airmeeWording, statusMap, type AirmeeShipment } from './status.js';
@@ -136,7 +138,10 @@ function rowsOf(raws: readonly RawRow[], shipment: AirmeeShipment): Row[] {
       },
     });
   }
-  return rows.reverse();
+  rows.reverse();
+  // A parcel that went undelivered is collected again for its sender: from the start of the return on, it is on its way back.
+  readReturnLeg(rows.map(({ event }) => event), (event) => event.stage === 'exception' && wordedReturnState(event.description) === 'under_way');
+  return rows;
 }
 
 type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from' | 'unread_estimates'>;
@@ -235,7 +240,8 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
   }
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const finished = stage === 'delivered' || stage === 'returned';
+  // The window is the recipient's: a parcel on its leg back has none.
+  const finished = stage === 'delivered' || stage === 'returned' || raws.find((row) => row.leg)?.leg === 'return';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source! } : {}),

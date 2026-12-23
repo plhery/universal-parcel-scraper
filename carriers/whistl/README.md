@@ -39,7 +39,10 @@ asked about only when Whistl is chosen or a link names it.
 Each scan has a status category and a sub category from Parcelhub's published tracking event
 list; the map reads the sub category, the same for Whistl's scans and the ones relayed from
 another carrier. "In Transit with Whistl" shares the sub category of Whistl's receipt but moves
-the parcel on, so it reads as in transit. Notes such as a new final-mile number, the sender's
+the parcel on, so it reads as in transit. The return sub categories are a parcel the recipient
+sends back: a trip like any other, whose delivery is the return.
+
+Notes such as a new final-mile number, the sender's
 requests and claim advice move nothing: they read as pending, so a consumer does not stage them
 by their wording, and the parcel keeps the stage of the scan before them. Whistl's notes of its
 processing at the second of its receipt, a weight captured, a format updated or a dimension

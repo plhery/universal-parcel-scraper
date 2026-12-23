@@ -6,7 +6,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { furtherAlong } from '../../core/status/progress.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { pargoStage } from './status.js';
+import { pargoGoesBack, pargoStage } from './status.js';
 
 export const PROVIDER = 'pargo';
 /** The tracker's host: it serves the page and the lookup the page makes. */
@@ -117,7 +117,8 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
     const description = text(row.title) ?? invalid('Pargo returned a scan without its title');
     const time = instant(row.date, 'scan time');
     if (row.seq !== undefined && !Number.isSafeInteger(row.seq)) return invalid('Pargo returned an invalid scan order');
-    const event: CarrierEvent = { time: time.iso, description, provider_code, ...stageOf(provider_code, description) };
+    const event: CarrierEvent = { time: time.iso, description, provider_code, ...stageOf(provider_code, description),
+      ...(pargoGoesBack(provider_code) ? { return_state: 'under_way' as const } : {}) };
     return { event, at: time.timestamp, seq: typeof row.seq === 'number' ? row.seq : index };
   });
   // The tracker lists its scans by their order, oldest first; scans of one instant keep it, reversed.
@@ -138,6 +139,7 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
   const current = ahead ? fromScan : statusCode ? fromStatus
     : events[0]?.stage ? { stage: events[0].stage as Stage, stage_source: events[0].stage_source! } : undefined;
   const stage = current?.stage;
+  const goesBack = current === fromStatus && statusCode !== undefined && pargoGoesBack(statusCode);
 
   const deliveredScan = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   const deliveredAt = stage === 'delivered' ? deliveredScan?.time ?? updated?.iso : undefined;
@@ -158,6 +160,7 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.stage_source } : {}),
+    ...(goesBack ? { return_state: 'under_way' as const } : {}),
     last_status_text: (ahead ? undefined : statusTitle) ?? events[0]?.description ?? null,
     ...(events.length ? {} : { provider_code: statusCode!, summary_only: true }),
     last_update: events[0]?.time ?? updated?.iso ?? null,

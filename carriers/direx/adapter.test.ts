@@ -89,17 +89,20 @@ describe('Direx HTTP adapter', () => {
       .toEqual({ carrier: 'ups', number: '1Z999AA10123456784', basis: 'partner' });
   });
 
-  it('reads a parcel the partner sent back as returned', () => {
+  it('reads a parcel the partner sent back as on its way to the sender until the return is completed', () => {
     const result = parseDirex(shipments('returned'), RETURNED);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
       last_status_text: 'Returned shipment added to expedition', last_update_local: '2026-07-13T13:56:26', destination_country: 'DE',
       delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10000000033' });
     expect(timeline(shipments('returned'), RETURNED)).toEqual([
-      ['2026-07-13T13:56:26', 'Returned shipment added to expedition', 'RAD', 'returned'],
-      ['2026-07-13T13:55:50', 'Returned shipment by partner', 'RWD', 'returned'],
+      ['2026-07-13T13:56:26', 'Returned shipment added to expedition', 'RAD', 'exception'],
+      ['2026-07-13T13:55:50', 'Returned shipment by partner', 'RWD', 'exception'],
       ['2026-07-06T17:26:31', 'Accepted by Direx', 'APO', 'accepted'],
       ['2026-07-06T14:02:22', 'Created', 'CRD', 'registered'],
     ]);
+    expect(result.events!.map((event) => event.return_state)).toEqual(['under_way', 'under_way', undefined, undefined]);
+    const completed = changed('returned', (shipment) => shipment.main_statuses.push(row('RCD', 'Return Completed', '2026-07-20 10:00:00')));
+    expect(parseDirex(completed, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Return Completed' });
   });
 
   it('keeps no partner link, internal identifier or recipient detail', () => {
@@ -117,7 +120,7 @@ describe('Direx HTTP adapter', () => {
     const late = changed('delivered', (shipment) => shipment.main_statuses.push(row('ITT', 'In Transit', '2026-03-10 09:00:00')));
     expect(parseDirex(late, DELIVERED)).toMatchObject({ current_stage: 'delivered', last_status_text: 'In Transit', last_update_local: '2026-03-10T09:00:00' });
     const back = changed('returned', (shipment) => shipment.main_statuses.push(row('DED', 'Dispatched', '2026-07-14 08:00:00')));
-    expect(parseDirex(back, RETURNED)).toMatchObject({ current_stage: 'returned', last_status_text: 'Dispatched' });
+    expect(parseDirex(back, RETURNED)).toMatchObject({ current_stage: 'exception', last_status_text: 'Dispatched' });
     const registered = changed('in-transit', (shipment) => shipment.main_statuses.push(row('CRD', 'Created', '2026-05-14 08:00:00')));
     expect(parseDirex(registered, IN_TRANSIT)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Created' });
     // A failed attempt after the delivery is not covered up.
@@ -133,7 +136,7 @@ describe('Direx HTTP adapter', () => {
     expect(newest(null, 'Processing at Partner')).toMatchObject({ current: 'in_transit', stage: 'in_transit', stage_source: 'carrier_map' });
     expect(newest('dld', 'Synthetic note')).toMatchObject({ current: 'delivered', provider_code: 'DLD', stage_source: 'carrier_map' });
     expect(newest('XYZ', 'Опит за доставка')).toMatchObject({ current: 'failed_attempt', stage: 'failed_attempt', stage_source: 'carrier_map' });
-    expect(newest(null, 'Планирано връщане от партньор')).toMatchObject({ current: 'returned', stage_source: 'carrier_map' });
+    expect(newest(null, 'Планирано връщане от партньор')).toMatchObject({ current: 'exception', return_state: 'under_way', stage_source: 'carrier_map' });
     expect(newest('XYZ', 'Available for pickup')).toMatchObject({ current: 'ready_for_pickup', stage: 'ready_for_pickup',
       stage_source: expect.not.stringMatching(/^carrier_map$/) });
     const unstaged = newest('XYZ', 'Synthetic note');

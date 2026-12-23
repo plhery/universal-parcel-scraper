@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { SUNDARBAN_CODES, sundarbanStage } from './status.js';
+import { SUNDARBAN_CODES, sundarbanStage, sundarbanWayBack } from './status.js';
 
 export const PROVIDER = 'Sundarban Courier';
 // A shipment with its history is about five kilobytes.
@@ -83,6 +83,7 @@ function scanOf(row: unknown): CarrierEvent | null {
     description: notes ? `${description} (${notes})` : description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(!code && sundarbanWayBack(status) ? { return_state: 'under_way' as const } : {}),
   };
 }
 
@@ -132,6 +133,7 @@ function summary(shipment: Record<string, unknown>): CarrierResult {
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
+    ...(!code && sundarbanWayBack(status) ? { return_state: 'under_way' as const } : {}),
     last_status_text: description,
     ...(code ? { provider_code: code } : {}),
     last_update: null,

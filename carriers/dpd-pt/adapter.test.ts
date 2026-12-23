@@ -176,7 +176,7 @@ describe('DPD Portugal tracking adapter', () => {
     expect(parseDpdPt(returned, DELIVERED).pickup_point).toBeUndefined();
     // The proof of a return's delivery to the sender names no one who took the parcel for its recipient.
     expect(parseDpdPt(returned, DELIVERED).signed_by).toBeUndefined();
-    expect(stages(returned)).toEqual([['POD', 'returned'], ['OFD', 'out_for_delivery'], ['424', 'exception'], ['012', 'in_transit'],
+    expect(stages(returned)).toEqual([['POD', 'returned'], ['OFD', 'exception'], ['424', 'exception'], ['012', 'in_transit'],
       ['008', 'exception'], ['002', 'ready_for_pickup']]);
     const sentBack = history(['611', '18-09-2026', '09:44', 'ENCOMENDA DEVOLVIDA AO EXPEDIDOR', 'PT00'], ['POD', '09-09-2026', '17:13', 'PROVA DE ENTREGA']);
     expect(parseDpdPt(sentBack, DELIVERED)).toMatchObject({ current_stage: 'returned', last_status_text: 'ENCOMENDA DEVOLVIDA AO EXPEDIDOR' });
@@ -219,8 +219,9 @@ describe('DPD Portugal tracking adapter', () => {
     const onTheWay = history(['HUB', '31-10-2026', '06:10', 'PASSAGEM POR HUB'], ['PEC', '30-10-2026', '19:00', 'ENTRADA EM ARMAZÉM'], ...returning);
     expect(parseDpdPt(onTheWay, DELIVERED)).toMatchObject({ status: 'exception', current_stage: 'exception',
       current_stage_source: 'carrier_map', last_status_text: 'PASSAGEM POR HUB', expected_delivery: null });
+    expect(parseDpdPt(onTheWay, DELIVERED).events?.map(event => event.return_state).slice(0, 4)).toEqual(['under_way', 'under_way', 'under_way', undefined]);
     expect(parseDpdPt(onTheWay, DELIVERED).events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
-      ['HUB', 'in_transit', 'carrier_map'], ['PEC', 'in_transit', 'carrier_map'], ['611', 'exception', 'carrier_map'],
+      ['HUB', 'exception', 'carrier_map'], ['PEC', 'exception', 'carrier_map'], ['611', 'exception', 'carrier_map'],
       ['410', 'in_transit', 'carrier_map'], ['403', 'in_transit', 'carrier_map'], ['506', 'failed_attempt', 'carrier_map'],
       ['OFD', 'out_for_delivery', 'carrier_map'], ['402', 'in_transit', 'carrier_map'], ['POD', 'out_for_delivery', 'none'],
       ['OFD', 'out_for_delivery', 'carrier_map'], ['PEC', 'in_transit', 'carrier_map'],
@@ -229,7 +230,7 @@ describe('DPD Portugal tracking adapter', () => {
     expect(parseDpdPt(history(...returning), DELIVERED)).toMatchObject({ current_stage: 'returned' });
     const back = history(['POD', '03-11-2026', '11:00', 'PROVA DE ENTREGA'], ['HUB', '31-10-2026', '06:10', 'PASSAGEM POR HUB'], ...returning);
     expect(parseDpdPt(back, DELIVERED)).toMatchObject({ current_stage: 'returned', last_status_text: 'PROVA DE ENTREGA' });
-    expect(stages(back).slice(0, 3)).toEqual([['POD', 'returned'], ['HUB', 'in_transit'], ['611', 'exception']]);
+    expect(stages(back).slice(0, 3)).toEqual([['POD', 'returned'], ['HUB', 'exception'], ['611', 'exception']]);
   });
 
   it('leaves out the expected delivery day, which is dated when DPD set it', () => {

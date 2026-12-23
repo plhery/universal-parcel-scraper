@@ -6,7 +6,7 @@ import { collectByDay } from '../../core/result/pickup.js';
 import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { classifyBpostStatus, NOT_COLLECTED } from './status.js';
+import { classifyBpostStatus, isReturnedToLandmark, NOT_COLLECTED } from './status.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import type { Stage } from '../../core/status/index.js';
 
@@ -195,7 +195,8 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     }
     const stage = atPoint ? 'ready_for_pickup' : returnDelivery && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
     events.push({ ...(time ? { time } : { local_time: local }), description, ...(location ? { location } : {}),
-      ...(stage ? { stage } : {}), ...(item.retourOrBackToSender === true ? { provider_leg: 'return' } : {}) });
+      ...(stage ? { stage } : {}), ...(isReturnedToLandmark(description) ? { return_state: 'under_way' } : {}),
+      ...(item.retourOrBackToSender === true ? { provider_leg: 'return' } : {}) });
   }
   // bpost lists the parcel, as it does once the shipper's data arrives, without a scan yet.
   if (!events.length) throw new NoHistoryError('bpost', 'bpost lists the parcel without a scan yet', { reason: 'listed' });
@@ -216,14 +217,16 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
   for (const event of events.slice(0, abroad ? Math.max(events.findIndex(({ stage }) => stage === 'delivered'), 0) : 0)) {
     if (event.description === RETURN_SORTED) Object.assign(event, { stage: 'delivered', stage_source: 'none' });
   }
-  // Once its wait at the point is over, an item bpost calls a return is on its way to the sender.
+  // Once its wait at the point is over, an item bpost calls a return is on its way to the sender. So is one the post
+  // abroad returned to Landmark Global, whatever bpost calls it.
   const uncollected = item.retourOrBackToSender === true ? events.findIndex((event) => event.description === NOT_COLLECTED) : -1;
-  for (const event of events.slice(0, Math.max(uncollected, 0))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
+  const back = Math.max(uncollected, events.map((event) => isReturnedToLandmark(event.description!)).lastIndexOf(true));
+  for (const event of events.slice(0, Math.max(back, 0))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
   const latest = events.find((event) => event.stage !== 'delivered' || event.stage_source !== 'none')!;
   const notice = latest.stage_source === 'none';
   const mapped = notice ? { status: 'pending' as const, stage: 'registered' as const } : classifyBpostStatus(latest.description!);
   const current = returnDelivery && mapped?.stage === 'delivered' ? { status: 'exception' as const, stage: 'returned' as const }
-    : uncollected > 0 && mapped && latest.stage !== mapped.stage ? { status: 'exception' as const, stage: latest.stage as Stage } : mapped;
+    : back > 0 && mapped && latest.stage !== mapped.stage ? { status: 'exception' as const, stage: latest.stage as Stage } : mapped;
   // The delivery point is the pickup point itself, apart from the receiver: bpost's
   // tracker shows it with opening hours and directions from its own coordinates.
   // It stays once the parcel is collected there, never after a door delivery.

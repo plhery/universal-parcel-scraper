@@ -300,15 +300,15 @@
     {
       "code": "6",
       "wording": "返品完了",
-      "stage": "returned",
+      "stage": "exception",
       "language": "ja",
       "confirmedBy": "portal",
-      "note": "The tracker's tip: the parcel is back in ESPOIRER's warehouse."
+      "note": "The tracker's tip: the parcel is back in ESPOIRER's warehouse. The sender does not have it yet."
     },
     {
       "code": "5010",
       "wording": "返品完了",
-      "stage": "returned",
+      "stage": "exception",
       "language": "ja",
       "confirmedBy": "portal",
       "note": "Back in ESPOIRER's warehouse."
@@ -348,10 +348,10 @@
     {
       "code": "11",
       "wording": "回収完了",
-      "stage": "returned",
+      "stage": "exception",
       "language": "ja",
       "confirmedBy": "portal",
-      "note": "The parcel was recovered."
+      "note": "The parcel was recovered; the label does not say who has it."
     },
     {
       "code": "5021",
@@ -364,7 +364,7 @@
     {
       "code": "5022",
       "wording": "発送元へ返送開始",
-      "stage": "returned",
+      "stage": "exception",
       "language": "ja",
       "confirmedBy": "portal",
       "note": "The return to the sender began."

@@ -16,8 +16,8 @@ function key(wording: string): string {
  * transport agency for seven days. An agreed delivery date leaves it waiting
  * at the depot, and a round postponed by an incident on the route, with no
  * attempt at the door, leaves it on its way. A parcel available at a
- * Celeritas Point waits there for collection. A return on its way to, or at,
- * the returns warehouse is returned.
+ * Celeritas Point waits there for collection. A return is a problem on its way
+ * to the returns warehouse, and returned once there.
  */
 const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['envio pendiente de recibir', 'registered'],
@@ -35,7 +35,7 @@ const SCANS: ReadonlyMap<string, Stage> = new Map([
   ['reparto pospuesto hasta proximo dia laborable', 'in_transit'],
   ['disponible para recoger en agencia de transporte', 'ready_for_pickup'],
   ['pedido disponible en punto celeritas', 'ready_for_pickup'],
-  ['devolucion preparada en plataforma local', 'returned'],
+  ['devolucion preparada en plataforma local', 'exception'],
   ['devolucion entregada en almacen de destino', 'returned'],
 ]);
 
@@ -51,6 +51,11 @@ const HEADINGS: ReadonlyMap<string, Stage> = new Map([
 /** The stage the map gives a scan's wording, if it knows it. */
 export function celeritasScanStage(wording: string): Stage | undefined {
   return SCANS.get(key(wording));
+}
+
+/** Whether a scan starts the way back to the returns warehouse. */
+export function celeritasStartsReturn(wording: string): boolean {
+  return key(wording) === 'devolucion preparada en plataforma local';
 }
 
 /** The stage the heading gives the shipment, if the map knows it. */

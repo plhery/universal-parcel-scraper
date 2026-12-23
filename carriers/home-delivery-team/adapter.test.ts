@@ -39,11 +39,11 @@ describe('Home Delivery Team guest adapter', () => {
   it('reads a cancelled order brought back to the shop as returned', () => {
     const result = parseHdt(page('returned.html'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update_local: '2025-05-29T08:57:46' });
-    expect(result.events!.map(event => [event.provider_code, event.stage])).toEqual([
-      ['Visszáru / leadva a feladónál', 'returned'],
-      ['Visszáru / Központi raktárban', 'returned'],
-      ['Beszállítás alatt', 'accepted'],
-      ['Várakozik', 'registered'],
+    expect(result.events!.map(event => [event.provider_code, event.stage, event.return_state])).toEqual([
+      ['Visszáru / leadva a feladónál', 'returned', undefined],
+      ['Visszáru / Központi raktárban', 'exception', 'under_way'],
+      ['Beszállítás alatt', 'accepted', undefined],
+      ['Várakozik', 'registered', undefined],
     ]);
   });
 
@@ -72,7 +72,7 @@ describe('Home Delivery Team guest adapter', () => {
 
   it('maps the status titles and leaves others without a stage', () => {
     expect(statusMap.stage('Kiszállítva', '')).toBe('delivered');
-    expect(statusMap.stage('Visszáru / Központi raktárban', '')).toBe('returned');
+    expect(statusMap.stage('Visszáru / Központi raktárban', '')).toBe('exception');
     expect(statusMap.stage('Sikertelen kézbesítés', '')).toBeUndefined();
     const result = parseHdt(page('delivered.html').replace('<h2>Kiszállítva</h2>', '<h2>Sikertelen kézbesítés</h2>'), DELIVERED);
     expect(result.events![0]).toMatchObject({ provider_code: 'Sikertelen kézbesítés' });

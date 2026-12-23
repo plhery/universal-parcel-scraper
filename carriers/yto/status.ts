@@ -1,4 +1,5 @@
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 const STATUS = new Map<string, ClassifiedStatus>([
@@ -76,15 +77,19 @@ export const YTO_AT_WAREHOUSE = "At the recipient's warehouse, being checked in"
 /** The wording of a signature on the way back: the sender took the parcel. */
 export const YTO_RETURNED = 'Returned to the sender';
 
+/** The wording of a round on the way back, followed by its courier in brackets. */
+export const YTO_ROUND_BACK = 'Out for delivery back to the sender';
+
 /**
  * What the map says about one scan by its operation code, where a signature
- * worded as the trip back is the return. Code 751 is read by a sign type the
+ * worded as the trip back is the return and a round worded so is the return under way. Code 751 is read by a sign type the
  * code does not carry, so the code alone gives it no stage.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     const stage = code && code !== STATION ? ytoStatus(code)?.stage : undefined;
-    return stage === 'delivered' && wording === normalizeStatusWording(YTO_RETURNED) ? 'returned' : stage;
+    return (stage === 'delivered' && wording === normalizeStatusWording(YTO_RETURNED))
+      || (stage === 'out_for_delivery' && wording.startsWith(normalizeStatusWording(YTO_ROUND_BACK))) ? returnLegStage(stage) : stage;
   },
   gaps: [],
 };

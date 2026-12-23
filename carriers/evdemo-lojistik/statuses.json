@@ -16,7 +16,7 @@
     {"wording": "Kargonuz Teslim Edilmek Üzere Dağıtımda", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "portal", "note": "Seen on Evdemo Lojistik's tracker; the parcel is out for delivery."},
     {"wording": "Kargonuzu Teslim Edemedik. Tekrar Dağıtıma Çıkarmak Üzere Şubemizde Bekliyor", "stage": "failed_attempt", "language": "tr", "confirmedBy": "portal", "note": "Seen on Evdemo Lojistik's tracker after a delivery round, followed by another; the parcel was not delivered and waits at the branch to go out again."},
     {"wording": "Kargonuzu Teslim Ettik", "stage": "delivered", "language": "tr", "confirmedBy": "portal", "note": "Seen on Evdemo Lojistik's tracker as the newest scan and the headline status of delivered shipments."},
-    {"wording": "İade edilmek üzere yolda", "stage": "returned", "language": "tr", "confirmedBy": "portal", "note": "Seen on Evdemo Lojistik's tracker after delivery rounds; the parcel is on its way back to the sender."},
+    {"wording": "İade edilmek üzere yolda", "stage": "exception", "language": "tr", "confirmedBy": "portal", "note": "Seen on Evdemo Lojistik's tracker after delivery rounds; the parcel is on its way back to the sender."},
     {"wording": "Göndericiye iade edildi", "stage": "returned", "language": "tr", "confirmedBy": "portal", "note": "Seen on Evdemo Lojistik's tracker after İade edilmek üzere yolda; the parcel was handed back to the sender."}
   ]
 }

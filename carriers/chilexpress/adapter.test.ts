@@ -184,12 +184,12 @@ describe('Chilexpress HTTP adapter', () => {
     expect(parseChilexpress(ascending, MOVING).events![0]).toMatchObject({ provider_code: '8' });
   });
 
-  it('reads the leg back to the sender as returned, and the branch that held the parcel', () => {
+  it('reads the leg back to the sender, and the branch that held the parcel', () => {
     const result = parseChilexpress(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Envío entregado al remitente',
       expected_delivery: null });
     expect(result.events!.map(event => [event.provider_code, event.stage])).toEqual([
-      ['14', 'returned'], ['13', 'returned'], ['12', 'returned'], ['-1', 'accepted'], ['15', 'exception'],
+      ['14', 'returned'], ['13', 'exception'], ['12', 'exception'], ['-1', 'accepted'], ['15', 'exception'],
       ['51', 'ready_for_pickup'], ['16', 'failed_attempt'], ['13', 'out_for_delivery'], ['4', 'accepted'], ['0', 'registered'],
     ]);
     expect(result.events![5]).toMatchObject({ description: 'Envío disponible para retiro en sucursal', location: 'CALLE EJEMPLO 100, VILLA EJEMPLO' });
@@ -199,6 +199,25 @@ describe('Chilexpress HTTP adapter', () => {
     // Whoever took a parcel back is the sender.
     expect(result).not.toHaveProperty('signed_by');
     expect(statusMap.stage(null, normalizeStatusWording('Dirección errónea (DIRECCION NO EXISTE)'))).toBe('failed_attempt');
+  });
+
+  it('follows the way back under the words of the way out until the sender has the parcel', () => {
+    const reply = fixture('returned');
+    const start = reply.ListTracking!.findIndex((row) => row.cod_tipo_evento === 12);
+    const rows = reply.ListTracking!.slice(start);
+    const scan = (type: number, wording: string, day: string) => ({ ...rows[0]!, cod_tipo_evento: type, gls_tracking: wording, fec_track: `2026-12-${day}T10:00:00` });
+    const parse = (...scans: Record<string, unknown>[]) => parseChilexpress({ ...reply, DatosOT: { ...reply.DatosOT!, gls_tiempo_estimado: '12/20/2026' },
+      ListTracking: [...scans, ...rows] }, RETURNED);
+    const moving = scan(8, 'Envío en tránsito hacia PUEBLO MODELO', '01');
+    const waiting = scan(51, 'Envío disponible para retiro en sucursal', '02');
+    const going = parse(waiting, moving);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(going).not.toHaveProperty('pickup_point');
+    expect(going.events!.slice(0, 4).map(({ stage, return_state }) => [stage, return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way'], ['exception', undefined], ['accepted', undefined]]);
+    expect(parse(scan(14, 'Envío entregado al remitente', '03'), waiting, moving)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    // A parcel dispatched to its recipient after all is no longer on its way back.
+    expect(parse(scan(13, 'Envío en despacho al destinatario', '03'), moving)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-12-20' });
   });
 
   it('gives the address of the branch a parcel waits at or was collected from', () => {

@@ -122,8 +122,18 @@ describe('GLS Spain direct tracking', () => {
       last_status_text: 'At delivery agency', last_update: '2026-03-04T06:22:00Z' });
     expect(resolved.events!.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'exception']);
     // A state the scans do not reach yet heads the page.
-    const returning = parseGLSSpain(shipment((found) => { found.state = { code: 'onReturn', description: 'Return delivery process' }; }), NUMBER);
-    expect(returning).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered' });
+    const returning = parseGLSSpain(shipment((found) => {
+      found.state = { code: 'onReturn', description: 'Return delivery process', estimatedDeliveryDate: '2026-03-09' };
+    }), NUMBER);
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Delivered', expected_delivery: null });
+    // The way back is an exception until the sender has the parcel.
+    const returned = parseGLSSpain(shipment((found) => {
+      found.tracking.splice(0, 1, { code: 'returned', description: 'Returned to the shipper', at: '2026-03-09T10:00:00Z' },
+        { code: 'onReturn', description: 'Return delivery process', at: '2026-03-08T10:00:00Z' });
+      found.state = { code: 'returned', description: 'Returned to the shipper' };
+    }), NUMBER);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(returned.events!.slice(0, 2).map((event) => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
     // A code the map does not hold goes to the shared wording rules, and a sentence they cannot read leaves no stage.
     const unread = parseGLSSpain(shipment((found) => {
       found.tracking.unshift({ code: 'somethingNew', description: 'Zxq', at: '2026-03-07T10:00:00Z' });

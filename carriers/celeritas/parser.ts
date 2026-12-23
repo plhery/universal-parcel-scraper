@@ -4,9 +4,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
-import { celeritasHeadingStage, celeritasStage } from './status.js';
+import { celeritasHeadingStage, celeritasStage, celeritasStartsReturn } from './status.js';
 
 export const PROVIDER = 'Celeritas';
 // The page is about 170 kB of site around a few kilobytes of tracking.
@@ -120,6 +121,7 @@ export function parseCeleritas(html: string, raw: string): CarrierResult {
     seen.add(identity);
     const stage = celeritasStage(description);
     if (stage) Object.assign(event, { stage: stage.stage, stage_source: stage.source });
+    if (celeritasStartsReturn(description)) event.return_state = 'under_way';
     scans.push({ event, index });
   });
   // Newest first; equal clocks keep the page's order.
@@ -128,8 +130,11 @@ export function parseCeleritas(html: string, raw: string): CarrierResult {
   const events = scans.map(({ event }) => event);
 
   // A returned shipment's heading says so even when a later scan, such as a
-  // cross-dock reading on the way to the returns warehouse, is transit.
-  const headingStage = heading ? celeritasHeadingStage(heading) : undefined;
+  // cross-dock reading, is transit. The scans after a return's first are its way
+  // back, and until one ends it the heading does not say more than they do.
+  const goesBack = readReturnLeg(events, (event) => event.return_state === 'under_way')
+    && events.every((event) => event.stage !== 'returned');
+  const headingStage = heading && !goesBack ? celeritasHeadingStage(heading) : undefined;
   const kilos = weight(detail($, lines, WEIGHT));
   const facts = { expected_delivery: null, ...(kilos !== undefined ? { weight_kg: kilos } : {}) };
   const town = detail($, lines, DESTINATION);
@@ -150,7 +155,7 @@ export function parseCeleritas(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     ...facts,
     // A return is no longer on its way to the recipient.
-    ...(town && stage !== 'returned' ? { receiver_address: town } : {}),
+    ...(town && stage !== 'returned' && !newest.return_state ? { receiver_address: town } : {}),
     ...(point ? { pickup_point: point } : {}),
     events,
   };

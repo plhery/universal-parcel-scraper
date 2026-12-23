@@ -77,8 +77,9 @@ opening a browser.
   4 delivery and 5 delivered. The app names the same categories. It is the event's
   `provider_code`. The wording refines it, following
   Magyar Posta's [event list](https://www.posta.hu/static/internet/download/Nyomkovetesi_esemenyek.pdf):
-  an item announced by its sender is registered, an undeliverable item on its way back is
-  returned, its scans after that are the way back, an exception, and a delivery is the return's end. Category 4 has no stage of its own.
+  an item announced by its sender is registered, and an undeliverable item on its way back is an
+  exception, as are its scans after that, until a delivery hands it to the sender. Category 4 has
+  no stage of its own.
 - Cash-on-delivery settlements with the sender come after the delivery and move nothing, so they
   are left out. Repeated delivery rows count once, and so does a scan listed again under a minute
   later without its place.

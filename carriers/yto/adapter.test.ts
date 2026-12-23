@@ -72,7 +72,7 @@ describe('YTO domestic parser', () => {
     const result = parseYto(value, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result.delivered_at).toBeUndefined();
-    expect(result.events?.slice(0, 5).map(event => event.stage)).toEqual(['returned', 'ready_for_pickup', 'out_for_delivery', 'in_transit', 'exception']);
+    expect(result.events?.slice(0, 5).map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'exception']);
     expect(result.events?.slice(0, 5).every(event => event.provider_leg === 'return')).toBe(true);
     expect(result.events?.slice(5).every(event => event.provider_leg === undefined)).toBe(true);
   });
@@ -81,12 +81,13 @@ describe('YTO domestic parser', () => {
     const value = fixture();
     value[0].waybillProcessInfo.splice(4, 0, { ...value[0].waybillProcessInfo[4],
       opCode: '835', opName: '退回件扫描', opTime: '2026-01-02 19:00:00' });
-    value[0].waybillProcessInfo.shift();
-    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup' });
-    value[0].waybillProcessInfo.shift();
-    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
-    value[0].waybillProcessInfo.shift();
-    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    for (let step = 0; step < 3; step++) {
+      value[0].waybillProcessInfo.shift();
+      const back = parseYto(value, NUMBER);
+      expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+      expect(back.events![0]).toMatchObject({ provider_leg: 'return' });
+      expect(back).not.toHaveProperty('pickup_point');
+    }
     value[0].waybillProcessInfo.shift();
     expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return to the sender started' });
   });

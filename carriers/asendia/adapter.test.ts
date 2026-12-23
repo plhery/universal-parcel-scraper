@@ -361,7 +361,7 @@ describe('Asendia A1 status vocabulary', () => {
     ['DAI API', 'FD21', 'Your parcel is ready for pick up.', 'out_for_delivery', 'ready_for_pickup'],
     ['DAI API', 'FP05', 'It\u2019s happening, your parcel will be delivered today. Get ready!', 'out_for_delivery', 'out_for_delivery'],
     ['FullTrack API', 'PICKUPREAD', 'Available at pick-up point', 'out_for_delivery', 'ready_for_pickup'],
-    ['FullTrack API', 'RETURNREFU', 'Returned (Refused item)', 'exception', 'returned'],
+    ['FullTrack API', 'DELIVSEND', 'Delivered to sender', 'exception', 'returned'],
     ['FullTrack API', 'IMPCUSTRET', 'Customs retention', 'exception', 'exception'],
     // The customs data sent ahead, before the clearance: no customs at work yet.
     ['FullTrack API', 'CUSTDATASENT', 'Customs data sent', 'in_transit', 'in_transit'],
@@ -371,6 +371,21 @@ describe('Asendia A1 status vocabulary', () => {
     ['BROADREACH API', 'B2.1', 'Shipment transmitted to carrier', 'pending', 'registered'],
   ] as const)('maps %s %s %s', (source, code, description, status, stage) => {
     expect(classifyAsendiaA1Event(source, code, description)).toEqual({ status, stage });
+  });
+
+  it('reads an item sent back as a problem until its delivery to the sender', () => {
+    const reply = delivered();
+    const scan = { ...reply.trackingBrandedDetail[0]!, eventSource: 'FullTrack API' };
+    const returned = (...rows: Record<string, unknown>[]) => parseAsendiaA1TrackingResponse(
+      { ...reply, trackingBrandedDetail: [...rows.map((row) => ({ ...scan, ...row })), ...reply.trackingBrandedDetail.slice(1)] }, NUMBER);
+    const sent = { eventCode: 'RETURNREFU', eventDescription: 'Returned (Refused item)' };
+    const going = returned(sent);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(going.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    const back = returned({ eventCode: 'DELIVSEND', eventDescription: 'Delivered to sender', eventOn: '2026-04-20T00:00:00+00:00' }, sent);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back.events!.slice(0, 2).map(({ stage, return_state }) => [stage, return_state]))
+      .toEqual([['returned', undefined], ['exception', 'under_way']]);
   });
 
   it('reads codes only for their own source and leaves the rest unmapped', () => {

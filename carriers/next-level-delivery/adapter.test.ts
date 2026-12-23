@@ -139,7 +139,7 @@ describe('Next Level HTTP adapter', () => {
     expect(parseNextLevel(partner('ZZ'), waybill)).not.toHaveProperty('delivery_carrier');
   });
 
-  it('reads a return shipment picked up for the return and delivered back to its sender as returned', () => {
+  it('reads a shipment picked up for the return as an exception, and delivered back to its sender as returned', () => {
     const result = parseNextLevel(movements('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered to sender',
       last_update: '2026-03-12T12:47:28+02:00' });
@@ -147,10 +147,11 @@ describe('Next Level HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(rows(result)).toEqual([
       ['2026-03-12T12:47:28+02:00', 'Delivered to sender', null, '14', 'returned'],
-      ['2026-03-11T11:46:37+02:00', 'Picked up by courier for return', null, '17', 'returned'],
+      ['2026-03-11T11:46:37+02:00', 'Picked up by courier for return', null, '17', 'exception'],
       ['2026-03-10T10:54:34+02:00', 'Received by courier', 'Примерно', '2', 'accepted'],
       ['2026-03-09T14:29:51+02:00', 'Получена информация за пратка', null, '1', 'registered'],
     ]);
+    expect(result.events!.map((event) => event.return_state)).toEqual([undefined, 'under_way', undefined, undefined]);
   });
 
   it('counts a reply only when every movement names the number asked as the waybill', () => {

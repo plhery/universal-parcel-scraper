@@ -29,7 +29,7 @@
     {"wording": "Shipment Delivered", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Text from the English strings AJEX's site ships for its shipment-status page; not seen in a captured history."},
     {"wording": "Your shipment is Delivered", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Status heading; text from the English strings AJEX's site ships for its shipment-status page; not seen in a captured history."},
     {"wording": "Your shipment has been cancelled", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status heading; text from the English strings AJEX's site ships for its shipment-status page; not seen in a captured history."},
-    {"wording": "Your shipment's return has been initiated", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "Status heading; text from the English strings AJEX's site ships for its shipment-status page; not seen in a captured history."},
+    {"wording": "Your shipment's return has been initiated", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Status heading; text from the English strings AJEX's site ships for its shipment-status page; not seen in a captured history."},
     {"wording": "Your shipment has been returned to origin", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "Status heading; text from the English strings AJEX's site ships for its shipment-status page; not seen in a captured history."}
   ]
 }

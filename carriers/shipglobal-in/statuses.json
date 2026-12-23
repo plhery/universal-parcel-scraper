@@ -160,13 +160,13 @@
     },
     {
       "wording": "Return Initiated",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live"
     },
     {
       "wording": "Return to Sender Processed",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live"
     },

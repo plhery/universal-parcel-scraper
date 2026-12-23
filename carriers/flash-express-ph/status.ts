@@ -8,7 +8,9 @@ import { flashExpressMappedStage, flashExpressStage, statusMap as flashExpressSt
  * platform and share its codes.
  */
 const ACTIONS: ReadonlyMap<string, Stage> = new Map([
-  ['PENDING_RETURN', 'returned'], // The parcel goes back to its sender, under a return waybill.
+  // The parcel goes back to its sender, under a return waybill, or sent back by the system: its way back starts.
+  ['PENDING_RETURN', 'exception'],
+  ['SYSTEM_AUTO_RETURN', 'exception'],
   ['DEPARTURE_GOODS_VAN_CK_SCAN', 'in_transit'], // Loaded on a linehaul van that leaves.
   ['ARRIVAL_GOODS_VAN_CHECK_SCAN', 'in_transit'], // Off a linehaul van that arrived.
 ]);

@@ -23,7 +23,15 @@ describe('a wording that says the parcel goes back', () => {
     'Colis en retour vers son expéditeur', 'Rücksendung an den Absender', 'Die Sendung konnte nicht zugestellt werden und wird zurückgeschickt.',
     'In fase di restituzione al mittente', 'No ha sido posible la entrega: se devolverá al remitente', 'Objeto devolvido ao remetente após 3 tentativas',
     'Het pakket gaat terug naar de verzender', 'Przesyłka wraca do nadawcy', 'Zásilka se vrací odesílateli', 'Paketet skickas tillbaka till avsändaren',
-    'Επιστροφή στον αποστολέα', 'Gönderi İade Sürecinde', '未能妥投，正在退回寄件人', '退回中', '差出人に返送',
+    'Επιστροφή στον αποστολέα', 'Gönderi İade Sürecinde', '未能妥投，正在退回寄件人', '退回中', '派送失敗:由自提點退件', '国外退件', '差出人に返送',
+    // Started, on its way or entered in a return flow, in the words of single carriers.
+    'Package has entered the return flow', 'Shipment in return cycle', 'Returning order', 'In Route to Return', 'Return ready to collect',
+    'Package has been confirmed to be returned', 'Retour en cours', 'IN RESTITUZIONE', 'Rientro al mittente', 'Devolução iniciada',
+    'O pacote retornará para o remetente', 'Envío en despacho al remitente', 'Devolución en Bodega', 'Przesyłka jest zwracana do wysyłającego',
+    'Retur către expeditor', 'Pošiljka se vraća pošiljaocu', 'A csomag vissza lett küldve a feladónak.', 'İade edilmek üzere yolda',
+    'Đang trả hàng', 'Paket telah terdaftar untuk dikembalikan', '返回商戶', '発送元へ返送開始',
+    'Objeto saiu para entrega ao remetente', 'Подготовлено для возврата', 'Отправлен на возврат', 'Очікує відправника',
+    'Siunta neįteikta. Grąžinama siuntėjui', 'Inviata a Mittente',
   ])('%s', (wording) => {
     expect(wordedReturnState(wording)).toBe('under_way');
     expect(returnState({ stage: 'exception', description: wording })).toBe('under_way');
@@ -46,6 +54,8 @@ describe('a wording that says the parcel goes back', () => {
     // Back in the carrier's own hands.
     'Returned to depot', 'Parcel returned to the sorting facility', 'Colis retourné en agence', '退回仓库', 'In route to origin facility',
     'Return', 'DEVOLUÇÃO RECEBIDA NO CD', '退回，备注:安检退回',
+    // Said of a return that is over, or of the customer's.
+    '発送元へ返送済み', 'Khách hàng trả',
   ])('not %s', (wording) => {
     expect(returnState({ stage: 'exception', description: wording })).toBeUndefined();
   });
@@ -118,6 +128,31 @@ describe('withReturnStates', () => {
       { description: 'Parcel destroyed', stage: 'exception' },
     )).toEqual(['under_way', 'called_off']);
     expect(states({ description: 'Parcel destroyed', stage: 'exception' })).toEqual([undefined]);
+  });
+
+  it("puts what the carrier's own status says of the return on the newest scan, or on an answer without scans", () => {
+    const moved = { description: 'Arrived at the depot', stage: 'in_transit' as const };
+    const sorted = { description: 'Sorted', stage: 'in_transit' as const };
+    const back = { status: 'exception' as const, current_stage: 'exception', expected_delivery: '2026-03-05' };
+    const coded = withReturnStates({ ...back, last_status_text: 'Order in progress', return_state: 'under_way', events: [moved, sorted] });
+    expect(coded.events).toEqual([{ ...moved, return_state: 'under_way' }, sorted]);
+    expect(coded).not.toHaveProperty('return_state');
+    expect(coded.expected_delivery).toBeNull();
+    expect(withReturnStates({ ...back, last_status_text: 'Being returned to the sender', events: [moved] }).events![0]!.return_state).toBe('under_way');
+    expect(withReturnStates({ ...back, last_status_text: 'Being returned to the sender' })).toMatchObject({ return_state: 'under_way', expected_delivery: null });
+    // Not on a scan that ends the return, nor while the parcel is not a problem.
+    expect(withReturnStates({ ...back, return_state: 'under_way', events: [{ description: 'Back', stage: 'returned' }] }).events![0]).not.toHaveProperty('return_state');
+    expect(withReturnStates({ ...back, current_stage: 'in_transit', return_state: 'under_way', events: [moved] }).events![0]).toEqual(moved);
+    expect(withReturnStates({ ...back, last_status_text: 'Refused by the recipient' })).not.toHaveProperty('return_state');
+  });
+
+  it('ends the estimate made for the recipient, and keeps it while the parcel still goes to them', () => {
+    const estimate = { status: 'exception' as const, expected_delivery: '2026-03-05', expected_delivery_from: '2026-03-04' };
+    const refused = { description: 'Refused by the recipient', stage: 'exception' as const };
+    const back = withReturnStates({ ...estimate, events: [{ description: 'Being returned to the sender', stage: 'exception' }, refused] });
+    expect(back.expected_delivery).toBeNull();
+    expect(back).not.toHaveProperty('expected_delivery_from');
+    expect(withReturnStates({ ...estimate, events: [refused] })).toMatchObject(estimate);
   });
 
   it('is read into an adapter\'s answer, and a value it does not know is dropped', () => {

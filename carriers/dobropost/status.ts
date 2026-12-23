@@ -50,9 +50,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ["IN_THE_RECIPIENT'S_CITY", 'in_transit'],
   ['TRANSFERRED_FOR_DELIVERY_TO_THE_PICKUP_POINT', 'in_transit'],
   ['RECEIVED_AT_THE_POINT_OF_ISSUE', 'ready_for_pickup'],
-  ['GETTING_READY_TO_RETURN', 'returned'], // Not collected; it goes back to DobroPost.
-  ['SENT_TO_COLLECTION_POINT', 'returned'],
-  ['RETURNED_TO_COLLECTION_POINT', 'returned'],
+  ['GETTING_READY_TO_RETURN', 'exception'], // Not collected; it goes back to DobroPost.
+  ['SENT_TO_COLLECTION_POINT', 'exception'],
+  ['RETURNED_TO_COLLECTION_POINT', 'exception'],
   ['RETURNED', 'returned'], // "Возвращено в ИМ": back with DobroPost, which can send it again.
 ]);
 
@@ -69,7 +69,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['прием', 'in_transit'], // Russian Post took the parcel for the last leg.
   ['обработка', 'in_transit'],
   ['досылка почты', 'in_transit'], // Sent on to another address.
-  ['возврат', 'returned'],
+  ['возврат', 'exception'],
   ['вручение', 'delivered'],
   ['выпуск с таможни', 'customs'],
 ]);
@@ -82,8 +82,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
 const CATEGORIES: ReadonlyMap<number, Stage> = new Map([
   [1, 'accepted'], [2, 'accepted'], [3, 'accepted'], [4, 'accepted'],
   [6, 'in_transit'], [8, 'exception'], [10, 'ready_for_pickup'], [12, 'customs'], [13, 'in_transit'],
-  [14, 'returned'], [16, 'returned'],
+  [14, 'exception'], [16, 'exception'],
 ]);
+
+// The codes and categories of a parcel on its way back.
+const WAY_BACK: ReadonlySet<string> = new Set(['GETTING_READY_TO_RETURN', 'SENT_TO_COLLECTION_POINT', 'RETURNED_TO_COLLECTION_POINT']);
+const WAY_BACK_CATEGORIES: ReadonlySet<number> = new Set([14, 16]);
 
 // "Удалён на Шипторе": the order at Shiptor, the last-mile service, was deleted. The parcel does not move.
 const DELETED = 'DELETED_ON_SHIPTOR';
@@ -95,7 +99,7 @@ const PHONE = /(?<![\p{L}\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![\p{L}\d])/gu;
 
 /** The stage DobroPost's maps give a code (null without one) and a wording in `normalizeStatusWording` form. */
 export function dobropostMappedStage(code: string | null, wording: string): Stage | undefined {
-  if (code === RELEASE_PAID) return RETURN.test(wording) ? 'returned' : 'in_transit';
+  if (code === RELEASE_PAID) return RETURN.test(wording) ? 'exception' : 'in_transit';
   if (code) return CODES.get(code);
   return WORDINGS.get(wording) ?? WORDINGS.get(normalizeStatusWording(wording.replace(PHONE, ' ')));
 }
@@ -105,6 +109,13 @@ export function dobropostStage(code: string, wording: string, category: number |
   if (code === DELETED || category === DELETED_CATEGORY) return null;
   const stage = dobropostMappedStage(code || null, normalizeStatusWording(wording)) ?? (category === null ? undefined : CATEGORIES.get(category));
   return stage ? { stage, source: 'carrier_map' } : null;
+}
+
+/** Whether a scan has the parcel on its way back, to DobroPost or to China. */
+export function dobropostWayBack(code: string, wording: string, category: number | null): boolean {
+  const normalized = normalizeStatusWording(wording);
+  if (!dobropostMappedStage(code || null, normalized)) return category !== null && WAY_BACK_CATEGORIES.has(category);
+  return code && code !== RELEASE_PAID ? WAY_BACK.has(code) : RETURN.test(normalized);
 }
 
 export const statusMap: CarrierStatusMap = {

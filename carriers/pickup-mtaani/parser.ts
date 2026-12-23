@@ -18,7 +18,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { pickupMtaaniState, statusMap, type PickupMtaaniService } from './status.js';
+import { isMtaaniReturning, pickupMtaaniState, statusMap, type PickupMtaaniService } from './status.js';
 
 export const PROVIDER = 'Pickup Mtaani';
 export const PICKUP_MTAANI_MAX_BYTES = 512 * 1024;
@@ -149,7 +149,8 @@ export function parsePickupMtaaniReply(body: string, raw: string): CarrierResult
     if (seen.has(key)) continue;
     seen.add(key);
     const event: CarrierEvent = { time: time.iso, description, provider_code: state,
-      ...(worded?.stage ? { stage: worded.stage, stage_source: 'carrier_map' } : {}) };
+      ...(worded?.stage ? { stage: worded.stage, stage_source: 'carrier_map' } : {}),
+      ...(isMtaaniReturning(state) ? { return_state: 'under_way' as const } : {}) };
     at.set(event, time.at);
     events.push(event);
   }

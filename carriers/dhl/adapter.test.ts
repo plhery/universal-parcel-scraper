@@ -25,6 +25,9 @@ function json<T>(name: string): T {
   return JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8')) as T;
 }
 
+/** Each scan's stage, newest first, with what it says of a return. */
+const stagesOf = (result: CarrierResult) => (result.events ?? []).map((event) => [event.stage, event.return_state].filter(Boolean).join(' '));
+
 function shipment(overrides: Record<string, unknown> = {}): Payload {
   const payload = json<Payload>('./fixtures/in-transit.json');
   Object.assign(payload.sendungen[0]!.sendungsdetails, overrides);
@@ -256,15 +259,15 @@ describe('DHL public tracking normalization', () => {
     }
   });
 
-  it('reads a failed round that starts the return as the return, under the headline "Delivery not possible"', () => {
+  it('reads a failed round that starts the return as the return under way, under the headline "Delivery not possible"', () => {
     const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
     const payload = shipment({ sendungsverlauf: { ...timeline, status: 'Delivery not possible', datumAktuellerStatus: '2026-08-11T15:04:26+02:00' } });
     payload.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push(
       { datum: '2026-08-11T15:04:25+02:00', status: 'The recipient could not be found at the address on the shipment.' },
       { datum: '2026-08-11T15:04:26+02:00', status: 'Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.' });
     const result = parseDHLTrackingResponse(payload, NUMBER);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivery not possible', expected_delivery: null });
-    expect(result.events?.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'failed_attempt']);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Delivery not possible', expected_delivery: null });
+    expect(stagesOf(result).slice(0, 2)).toEqual(['exception under_way', 'failed_attempt']);
   });
 
   it('reads the moves after the latest return start as the way back, until a round or a failed attempt ends it', () => {
@@ -287,11 +290,11 @@ describe('DHL public tracking normalization', () => {
     };
     const origin = { datum: '2026-08-13T15:37:44+02:00', status: 'The shipment has been processed in the parcel center of origin' };
     const back = read(origin);
-    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null,
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null,
       last_status_text: 'The shipment has been processed in the parcel center of origin' });
     expect(back).not.toHaveProperty('expected_delivery_from');
     // The return started the day before went to the recipient again: its move keeps its stage.
-    expect(back.events?.slice(0, 5).map((event) => event.stage)).toEqual(['returned', 'returned', 'out_for_delivery', 'in_transit', 'returned']);
+    expect(stagesOf(back).slice(0, 5)).toEqual(['exception under_way', 'exception under_way', 'out_for_delivery', 'in_transit', 'exception under_way']);
     // A round after the return ends it, and so does a failed attempt.
     const round = read(origin, { datum: '2026-08-14T08:10:00+02:00', status: 'The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.' });
     expect(round).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-08-14T13:45:00+02:00' });
@@ -315,15 +318,15 @@ describe('DHL public tracking normalization', () => {
         datumAktuellerStatus: events.at(-1)!.datum, events: [...timeline.events, ...events] } }), NUMBER);
     };
     const back = read(scans);
-    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: stored, expected_delivery: null });
-    expect(back.events?.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'returned', 'failed_attempt', 'out_for_delivery']);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: stored, expected_delivery: null });
+    expect(stagesOf(back).slice(0, 4)).toEqual(['exception under_way', 'exception under_way', 'failed_attempt', 'out_for_delivery']);
     expect(back.events?.[1]).toMatchObject({ description: refused, local_time: '2026-08-13' });
     expect(back.events?.[1]).not.toHaveProperty('time');
     // Without a round that day, nothing says the midnight is not the scan's own.
     expect(read([scans[0]!, scans[3]!]).events?.[1]).toMatchObject({ description: refused, time: '2026-08-13T00:00:00+02:00' });
     // A round of a later day goes to the recipient again.
     const again = read([...scans, { datum: '2026-08-14T08:58:00+02:00', status: scans[1]!.status }]);
-    expect(again.events?.slice(0, 3).map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'returned']);
+    expect(again.events?.slice(0, 3).map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'exception']);
   });
 
   it('reads the round after the return start of a shipment DHL flags as sent back as the way back to the sender', () => {
@@ -341,16 +344,16 @@ describe('DHL public tracking normalization', () => {
       return parseDHLTrackingResponse(payload, NUMBER);
     };
     const back = read(true);
-    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null, last_status_text: 'In Zustellung' });
-    expect(back.events?.slice(0, 5).map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'in_transit']);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null, last_status_text: 'In Zustellung' });
+    expect(stagesOf(back).slice(0, 5)).toEqual([...Array<string>(4).fill('exception under_way'), 'in_transit']);
     // Without the flag, the round after the return goes to the recipient again.
     const round = read(false);
     expect(round).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-08-13' });
-    expect(round.events?.slice(0, 4).map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'returned']);
+    expect(round.events?.slice(0, 4).map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'exception']);
     // Delivered under the flag, the round and the moves before it, back to the return start, are the way to the sender.
     const home = read(true, true);
     expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
-    expect(home.events?.slice(0, 6).map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'returned', 'in_transit']);
+    expect(stagesOf(home).slice(0, 6)).toEqual(['returned', ...Array<string>(4).fill('exception under_way'), 'in_transit']);
   });
 
   it('reads the way back of a parcel left uncollected past its storage period, once DHL flags it as sent back', () => {
@@ -365,9 +368,9 @@ describe('DHL public tracking normalization', () => {
         { datum: '2026-12-02T09:33:00+01:00', status: 'Die Sendung wurde in das Zustellfahrzeug geladen. Die Zustellung erfolgt voraussichtlich heute.' },
         ...(ruecksendung ? [{ datum: '2026-12-02T11:31:00+01:00', status: 'Die Sendung wurde zugestellt.' }] : []),
       ] } });
-      return parseDHLTrackingResponse(payload, NUMBER).events?.map((event) => event.stage);
+      return stagesOf(parseDHLTrackingResponse(payload, NUMBER));
     };
-    expect(read(true)).toEqual(['returned', 'returned', 'returned', 'returned', 'exception', 'ready_for_pickup', 'in_transit', 'accepted']);
+    expect(read(true)).toEqual(['returned', ...Array<string>(3).fill('exception under_way'), 'exception', 'ready_for_pickup', 'in_transit', 'accepted']);
     expect(read(false)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'exception', 'ready_for_pickup', 'in_transit', 'accepted']);
   });
 
@@ -516,7 +519,7 @@ describe('DHL public tracking normalization', () => {
         { time: '2026-11-25T06:04:00+08:00', local_time: '2026-11-25T06:04:00', time_zone: 'Asia/Shanghai' },
         { time: '2026-11-24T15:20:00+08:00', local_time: '2026-11-24T15:20:00', time_zone: 'Asia/Shanghai' },
       ]);
-      expect(result).toMatchObject({ current_stage: 'returned', last_update: '2026-12-15T15:58:00+08:00' });
+      expect(result).toMatchObject({ current_stage: 'exception', last_update: '2026-12-15T15:58:00+08:00' });
       expect(result).not.toHaveProperty('last_update_local');
     }
     // Once DHL tells the item's arrival in Germany, its rows are its own.
@@ -680,24 +683,25 @@ describe('DHL public tracking normalization', () => {
     ['The posting of the item was announced to Deutsche Post by the customer on 07.12.2026.', 'registered', 'pending'],
     ['Der Absender hat die Einlieferung dieser Sendung am 07.12.2026 bei der Deutschen Post angekündigt', 'registered', 'pending'],
     ['The shipment is being prepared for delivery in the delivery depot', 'in_transit', 'in_transit'],
-    ['The shipment is returning to sender', 'returned', 'exception'],
+    ['The shipment is returning to sender', 'exception', 'exception'],
     ['The recipient has not picked up the shipment from the retail outlet within the seven-day storage period', 'exception', 'exception'],
     ['Der Empfänger hat die Sendung innerhalb der siebentägigen Lagerfrist nicht in der Filiale abgeholt.', 'exception', 'exception'],
-    ['Die Sendung wurde nicht abgeholt und wird zurückgesandt.', 'returned', 'exception'],
-    ['Die Sendung befindet sich auf dem Weg zurück zum Absender.', 'returned', 'exception'],
-    // Repacked after damage to its outer packaging and sent back: the return under way, not a problem.
-    ['Aufgrund einer Beschädigung der Umverpackung wurde die Sendung von DHL nachverpackt und befindet sich jetzt auf dem Weg zum Absender.', 'returned', 'exception'],
-    ['The shipment is on its way back to the sender.', 'returned', 'exception'],
+    ['Die Sendung wurde nicht abgeholt und wird zurückgesandt.', 'exception', 'exception'],
+    ['Die Sendung befindet sich auf dem Weg zurück zum Absender.', 'exception', 'exception'],
+    // Repacked after damage to its outer packaging and sent back: the return under way.
+    ['Aufgrund einer Beschädigung der Umverpackung wurde die Sendung von DHL nachverpackt und befindet sich jetzt auf dem Weg zum Absender.', 'exception', 'exception'],
+    ['The shipment is on its way back to the sender.', 'exception', 'exception'],
     ['Lagerfrist überschritten', 'exception', 'exception'],
     ['The recipient of the shipment is unknown. The shipment will be stored. Please find more information here.', 'exception', 'exception'],
     // An import about to go to the recipient's customs office, whose handover scan follows.
     ["This shipment will be handed over the local Customs Office. The consignee will be notified by DHL- Deutsche Post in writing with instructions how, and where, the item can be collected.", 'customs', 'in_transit'],
     ['The shipment will be returned.', 'exception', 'exception'],
     ['The shipment has been returned to the sender', 'returned', 'exception'],
-    ['Shipment returned - storage period exceeded.', 'returned', 'exception'],
+    ['Shipment returned - storage period exceeded.', 'exception', 'exception'],
     // The English of "wird an den Absender zurückgesandt", after a failed round: the return starts.
-    ['Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.', 'returned', 'exception'],
-    ['Die Zustellung war nicht möglich. Die Sendung wird an den Absender zurückgesandt.', 'returned', 'exception'],
+    ['Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.', 'exception', 'exception'],
+    ['Die Zustellung war nicht möglich. Die Sendung wird an den Absender zurückgesandt.', 'exception', 'exception'],
+    ['Leider war eine Zustellung der Sendung nicht möglich. Die Sendung geht zurück zum Absender.', 'exception', 'exception'],
     ['The recipient could not be found at the address on the shipment.', 'failed_attempt', 'exception'],
     // An import its customs stopped: no round went out, and it leaves the country again.
     ['The shipment cannot be delivered in the destination country /region .Please find more information here.', 'exception', 'exception'],
@@ -870,7 +874,7 @@ describe('DHL public tracking normalization', () => {
     );
     const result = parseDHLTrackingResponse(payload, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
-    expect(result.events?.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'returned']);
+    expect(stagesOf(result).slice(0, 2)).toEqual(['returned', 'exception under_way']);
     // Without the flag, the delivery is the recipient's.
     const delivered = shipment({ istZugestellt: true });
     delivered.sendungen[0]!.sendungsdetails.sendungsverlauf.events.push({ datum: '2026-08-12T10:39:06+02:00', status: 'Die Sendung wurde erfolgreich zugestellt.' });

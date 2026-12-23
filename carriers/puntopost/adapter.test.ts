@@ -68,8 +68,9 @@ describe('PuntoPost tracking service', () => {
       detail.status_history.push({ status: 'return_fail_in_origin_point', when: '2025-12-20T10:00:00-06:00' },
         { status: 'return_fail_lost', when: '2025-12-21T10:00:00-06:00' });
     }), LABEL);
-    expect(failed).toMatchObject({ current_stage: 'returned', last_status_text: 'Devolución al remitente',
+    expect(failed).toMatchObject({ current_stage: 'exception', last_status_text: 'Devolución al remitente',
       last_update: '2025-12-20T10:00:00-06:00' });
+    expect(failed.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
     const unknown = parsePuntopost(edited(detail => {
       detail.status = 'held_at_customs';
       detail.status_history.push({ status: 'held_at_customs', when: '2025-12-04T10:00:00-06:00' });
@@ -94,11 +95,11 @@ describe('PuntoPost tracking service', () => {
     for (const value of ['0000016G39', 'MX12', `${LABEL},${TRACKING}`, 'MX0000016G39/..']) {
       expect(() => normalizePuntopostNumber(value)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
-    // A return on its way stays open; back at its origin point or handed over, it is done.
-    for (const code of ['return_in_destination_point', 'return_in_transit_depot', 'return_in_depot', 'return_in_transit_origin', 'return_in_rerouted_point']) {
+    // A return stays open until the sender has it, while it waits at its origin point too.
+    for (const code of ['return_in_destination_point', 'return_in_transit_depot', 'return_in_depot', 'return_in_transit_origin', 'return_in_rerouted_point',
+      'return_in_origin_point']) {
       expect(puntopostStage(code), code).toBe('exception');
     }
-    expect(puntopostStage('return_in_origin_point')).toBe('returned');
     expect(puntopostStage('return_delivered')).toBe('returned');
     expect(puntopostStage('lost')).toBe('exception');
     expect(puntopostWording('return_fail_in_origin_point')).toBe('Devolución al remitente');

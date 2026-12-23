@@ -216,7 +216,7 @@ describe('Paack status vocabulary', () => {
     ['pudoFull', 'failed_attempt', 'Delivery issue (PaackGo Point full)'],
     ['rejected', 'exception', 'Shipment exception (Rejected by customer)'],
     ['logisticIssueClosed', 'exception', 'Shipment exception (Logistic issue)'],
-    ['inPudoToReturnExpired', 'returned', 'Returning to sender (Expired at PaackGo Point)'],
+    ['inPudoToReturnExpired', 'exception', 'Returning to sender (Expired at PaackGo Point)'],
   ] as const)('tells why the step %s failed, in the words of the page', (label, stage, description) => {
     expect(classifyPaackEvent({ id: 'SA001', label })).toEqual({ status: 'exception', stage, description });
     expect(statusMap.stage('', normalizeStatusWording(description))).toBe(stage);
@@ -261,9 +261,9 @@ describe('Paack status vocabulary', () => {
     ['pudoClosed', 'exception', 'failed_attempt'],
     ['pudoFull', 'exception', 'failed_attempt'],
     ['rejectedByPudo', 'exception', 'failed_attempt'],
-    ['inPudoToReturnExpired', 'exception', 'returned'],
-    ['inPudoToReturnRejected', 'exception', 'returned'],
-    ['inPudoToReturnCODNotAccepted', 'exception', 'returned'],
+    ['inPudoToReturnExpired', 'exception', 'exception'],
+    ['inPudoToReturnRejected', 'exception', 'exception'],
+    ['inPudoToReturnCODNotAccepted', 'exception', 'exception'],
     ['inPudoToReturnDamaged', 'exception', 'exception'],
     ['lostByPudo', 'exception', 'exception'],
   ] as const)('maps the PaackGo Point step %s from the page vocabulary', (label, status, stage) => {
@@ -678,6 +678,16 @@ describe('Paack history beside the timeline', () => {
     });
   });
 
+  it('reads a parcel on its way back from its point as current, whatever the banner says, until it is returned', () => {
+    const back = step('SA030', 'inPudoToReturnExpired', '2024-07-31T09:00:00.000Z', false);
+    const returned = step('SA031', 'returnedToSender', '2024-08-02T09:00:00.000Z', false);
+    expect(parsePaackTrackingResponse(failedAttemptRoute([back, inDelivery, scanned, manifested]), LABEL_POSTCODE)).toMatchObject({
+      status: 'exception', current_stage: 'exception', last_status_text: 'Returning to sender (Expired at PaackGo Point)', expected_delivery: null });
+    const ended = parsePaackTrackingResponse(failedAttemptRoute([returned, back, inDelivery, scanned, manifested]), LABEL_POSTCODE);
+    expect(ended).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Shipment returned' });
+    expect(ended.events?.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'exception']);
+  });
+
   it('reads a delivery day moved after a run as rescheduled, where Paack lists it as its registration', () => {
     const moved = step('SA020', 'appointmentRescheduled', '2024-07-29T09:00:00.000Z', false);
     const forward = step('SA021', 'appointmentBroughtForward', '2024-07-29T10:00:00.000Z', false);
@@ -871,7 +881,7 @@ describe('Paack PaackGo Point', () => {
     expect(at('pudoAssigned').pickup_point).toBeUndefined();
     expect(at('collectedByCustomer')).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null });
     expect(at('collectedByCustomer').pickup_point).toBeUndefined();
-    expect(at('inPudoToReturnExpired')).toMatchObject({ current_stage: 'returned', last_status_text: 'Returning to sender (Expired at PaackGo Point)' });
+    expect(at('inPudoToReturnExpired')).toMatchObject({ current_stage: 'exception', last_status_text: 'Returning to sender (Expired at PaackGo Point)' });
     expect(at('inPudoToReturnExpired').pickup_point).toBeUndefined();
   });
 });

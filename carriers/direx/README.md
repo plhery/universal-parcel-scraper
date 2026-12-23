@@ -30,9 +30,9 @@ Tracked through the lookup its tracking page makes.
 - A status's clock is the time it was added to the shipment, a wall clock without a zone. The
   reply does not list statuses in time order, so they are sorted by clock, as the page does.
 - Direx's own statuses come to the second; those it copies from the partner come to the minute,
-  so the partner's delivery can be dated before a transit row. A delivery or a return stands
-  against transit rows dated after it, and a registration listed after the parcel moved is no
-  step back.
+  so the partner's delivery can be dated before a transit row. A delivery, a return or its
+  way back stands against transit rows dated after it, and a registration listed after the
+  parcel moved is no step back.
 - The partner is named only when the catalog knows its exact name and its link, if any, is its
   own; otherwise only its number is kept. A link alone names nobody: Direx links USPS parcels to
   its consolidator's tracker. A USPS routing barcode loses the ZIP code it opens with. The

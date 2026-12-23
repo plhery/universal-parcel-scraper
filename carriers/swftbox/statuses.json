@@ -9,8 +9,8 @@
     {"code": "DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for the status."},
     {"code": "CANCELLED", "wording": "Order Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for the status."},
     {"code": "RTN_REQUESTED", "wording": "Return Requested", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return pickup the shop booked from the recipient; its headline calls it scheduled for a new attempt once a pickup failed. Nothing has moved yet."},
-    {"code": "RTN_PICKED_UP", "wording": "Picked Up", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return pickup collected from the recipient; its headline calls it return picked up."},
-    {"code": "RTN_TO_PARTNER", "wording": "Returning to Merchant", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return on its way back to the shop."},
+    {"code": "RTN_PICKED_UP", "wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return pickup collected from the recipient; its headline calls it return picked up."},
+    {"code": "RTN_TO_PARTNER", "wording": "Returning to Merchant", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return on its way back to the shop."},
     {"code": "RTN_COMPLETED", "wording": "Returned to merchant", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return handed back to the shop."}
   ]
 }

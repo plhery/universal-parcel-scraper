@@ -13,7 +13,7 @@
     {"code": "2", "wording": "تم تسليمها   :-)", "stage": "delivered", "language": "ar", "confirmedBy": "live", "note": "Arabic name of the consumer status for Delivered; the reply has three spaces before the smiley."},
     {"code": "1", "stage": "exception", "confirmedBy": "bundle", "note": "Cancelledbyshipper in the tracker's ConsumerPackageStatusEnum: the merchant cancelled the shipment."},
     {"code": "5", "stage": "registered", "confirmedBy": "bundle", "note": "NotPickedYet in the tracker's ConsumerPackageStatusEnum: the courier has not collected the parcel from the merchant yet."},
-    {"code": "6", "stage": "returned", "confirmedBy": "bundle", "note": "Onitswaytoshipper in the tracker's ConsumerPackageStatusEnum: the parcel is going back to the merchant."},
+    {"code": "6", "stage": "exception", "confirmedBy": "bundle", "note": "Onitswaytoshipper in the tracker's ConsumerPackageStatusEnum: the parcel is going back to the merchant."},
     {"code": "8", "stage": "exception", "confirmedBy": "bundle", "note": "Pleaserefertoshipper in the tracker's ConsumerPackageStatusEnum: the recipient has to ask the merchant."},
     {"code": "9", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "Rejectedreasontobementioned in the tracker's ConsumerPackageStatusEnum: the recipient refused the parcel at the door."},
     {"code": "10", "stage": "returned", "confirmedBy": "bundle", "note": "Returnedtoshipper in the tracker's ConsumerPackageStatusEnum: the parcel is back with the merchant."},

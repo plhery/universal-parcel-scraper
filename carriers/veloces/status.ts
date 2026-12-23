@@ -15,9 +15,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['5', 'failed_attempt'], // Novedad: the courier's report of an attempt that did not deliver, with its reason.
   ['17', 'exception'], // Novedad (En bodega): back at the warehouse, waiting for the incident to be solved.
   ['4', 'delivered'], // Entregado.
-  ['16', 'returned'], // En Proceso de Devolución: the return to the shop has started.
-  ['21', 'returned'], // Devolución en Bodega.
-  ['22', 'returned'], // Devolución en ruta.
+  ['16', 'exception'], // En Proceso de Devolución: the return to the shop has started.
+  ['21', 'exception'], // Devolución en Bodega.
+  ['22', 'exception'], // Devolución en ruta.
   ['9', 'returned'], // Devolución Proveedor: back with the shop.
 ]);
 

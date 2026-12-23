@@ -146,7 +146,7 @@ describe('SF Express public route parsing', () => {
       expect(sfExpressEventStatus(code, reason)).toEqual({ stage, status });
     }
     // Code 99 is read by its remark.
-    expect(sfExpressEventStatus('99', '', 'The shipment is being returned')).toEqual({ stage: 'returned', status: 'exception' });
+    expect(sfExpressEventStatus('99', '', 'The shipment is being returned')).toEqual({ stage: 'exception', status: 'exception' });
     expect(sfExpressEventStatus('99', '', 'The shipment is being forwarded')).toEqual({ stage: 'in_transit', status: 'in_transit' });
     for (const remark of ['', 'The shipment is being returned to the hub for sorting', 'Status updated']) expect(sfExpressEventStatus('99', '', remark)).toBeUndefined();
     // So is code 77: a parcel queuing for space on a flight.
@@ -157,10 +157,10 @@ describe('SF Express public route parsing', () => {
       expect(sfExpressEventStatus('72', '', remark), remark).toEqual({ stage: 'in_transit', status: 'in_transit' });
     }
     expect(sfExpressEventStatus('72', '', 'Status updated')).toBeUndefined();
-    // The return the customer asked for, accepted: on its way back, whichever apostrophe the remark has.
+    // The return the customer asked for, accepted: an exception, whichever apostrophe the remark has.
     for (const remark of ['At the customer’s request, the shipment return application has been submitted and is currently under processing.',
       "At the customer's request, the shipment return application has been submitted"]) {
-      expect(sfExpressEventStatus('517', '', remark), remark).toEqual({ stage: 'returned', status: 'exception' });
+      expect(sfExpressEventStatus('517', '', remark), remark).toEqual({ stage: 'exception', status: 'exception' });
     }
     // The recipient's request to send it on to another address, accepted: still on its way, not a new acceptance.
     expect(sfExpressEventStatus('517', '', 'At the recipient’s request, the shipment forwarding application has been submitted and is currently '
@@ -441,7 +441,12 @@ describe('SF Express public route parsing', () => {
     Object.assign(shipment!, { signed: false, expressState: '99', routes: back, pisDeliveryTm: { queryPromise: '2026-01-12 12:00:00', promiseTime: '2026-01-12 06:59:00' } });
     const moving = parse(value, NUMBER, Date.parse('2026-01-10T09:00:00Z'));
     expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
-    expect(moving.events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'returned', 'out_for_delivery']);
+    expect(moving.events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'exception', 'out_for_delivery']);
+    // The customer's request, accepted, is no return under way yet; the move after it is.
+    Object.assign(shipment!, { routes: [...routes.slice(0, 5), scan('09', '517', "At the customer's request, the shipment return application has been submitted"),
+      scan('10', '30', 'Shipment has been loaded')] });
+    expect(parse(value, NUMBER).events!.slice(0, 2).map((event) => [event.provider_code, event.stage, event.return_state])).toEqual([
+      ['30', 'exception', 'under_way'], ['517', 'exception', undefined]]);
     // Signed for at the sender's.
     Object.assign(shipment!, { signed: true, expressState: '100', routes: [...back, scan('11', '80', 'Your express has been delivered')] });
     const home = parse(value, NUMBER);

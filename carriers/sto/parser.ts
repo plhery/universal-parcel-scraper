@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -100,13 +101,12 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     // A scan type naming a return (退回, 退件) starts the trip back to the sender.
     const returnScan = isStoReturnScan(type);
     if (returnScan) returning = true;
-    const stage = returnScan ? 'exception' : returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
+    const stage = returnScan ? 'exception' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     if (stage === 'delivered') signer = clean(scan.signoffPeople, 100);
     const memo = clean(scan.memo, 500), sentence = memoSentence(memo);
     if (stage === 'ready_for_pickup') {
       code = PICKUP_CODE.exec(memo)?.[1] ?? '';
-      // On the way back the point holds the parcel for its sender.
-      point = returning ? '' : pickupPoint(memo);
+      point = pickupPoint(memo);
     }
     // The scan type picks the wording; the memo, STO's own sentence, is kept beside it. A round
     // out for delivery names its courier and their phone.
@@ -134,7 +134,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     return true;
   }).slice(0, 100);
   const latest = unique[0]!;
-  const status = latest.stage === 'returned' || latest.stage === 'exception' ? 'exception'
+  const status = latest.provider_leg === 'return' ? 'exception'
     : stoScan(latest.provider_code!)?.status ?? 'unknown';
   return {
     status,

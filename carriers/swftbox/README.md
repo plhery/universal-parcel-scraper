@@ -17,7 +17,9 @@ the next across the United Arab Emirates. Its site is swftbox.com; its tracker i
   The adapter keeps the same rows under the tracker's English titles and stages them by their status codes. Processing
   gets no stage: nothing on the page places it before or after the pickup.
 - The tracker closes a delivered, cancelled or returned order with a notice of its own, read from the order's status.
-  The adapter takes that notice and its stage, since a return to the shop has no history row.
+  The adapter takes that notice and its stage, since a return to the shop has no history row. One notice covers every
+  step of such a return: the parcel is returned at the last, `rtoComplete`, and an exception before it.
+- A return pickup the shop booked from the recipient is an ordinary trip to the shop, returned once handed back.
 - Rows the service dates with an offset are instants. One without keeps its wall clock in `local_time`.
 - The delivery estimate is the end of the window the tracker shows for a domestic order still on its way.
 - The shop's reference, the partner carrier of an order sent abroad and its link are not read.

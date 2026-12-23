@@ -9,7 +9,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { hasSeveralClocks, mainZone } from '../../places/zones.js';
-import { classifyCorreiosScan } from './status.js';
+import { CORREIOS_WAY_BACK, classifyCorreiosScan } from './status.js';
 
 export function normalizeCorreiosNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -100,10 +100,10 @@ function pickupPoint(rows: readonly unknown[]): string {
 }
 
 // The portal shows its delivery forecast only for an object in transit
-// (situacao T) that it does not mark as late.
-function expectedDay(payload: JsonObject, stage: string | undefined): string | null {
-  if (payload.situacao !== 'T' || payload.atrasado === true) return null;
-  if (stage && ['delivered', 'returned', 'ready_for_pickup'].includes(stage)) return null;
+// (situacao T) that it does not mark as late. An object on its way back has none.
+function expectedDay(payload: JsonObject, latest: CarrierEvent): string | null {
+  if (payload.situacao !== 'T' || payload.atrasado === true || latest.return_state) return null;
+  if (latest.stage && ['delivered', 'returned', 'ready_for_pickup'].includes(latest.stage)) return null;
   const day = DateTime.fromFormat(paddedDate(clean(payload.dtPrevista, 16)), 'dd/MM/yyyy', { zone: 'UTC' });
   return day.isValid ? day.toISODate() : null;
 }
@@ -140,8 +140,10 @@ const WITHDRAWAL = 'EST/11';
 function withdrawnScansUndone(events: CarrierEvent[]): void {
   for (let index = events.length - 1; index >= 0; index--) {
     if (events[index]!.provider_code !== WITHDRAWAL) continue;
-    const stage = events.slice(index + 2).find((event) => event.stage)?.stage;
-    if (stage) events[index] = { ...events[index]!, stage };
+    const before = events.slice(index + 2).find((event) => event.stage);
+    // A withdrawn start of the way back calls the return off.
+    const state = before?.return_state ?? (events[index + 1]?.return_state ? 'called_off' : undefined);
+    if (before) events[index] = { ...events[index]!, stage: before.stage, ...(state ? { return_state: state } : {}) };
   }
 }
 
@@ -204,7 +206,8 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
     seen.add(key);
     const ahead = providerCode === DECLARATION_SENT && index > inBrazil;
     const stage = ahead ? 'registered' : mapped?.stage;
-    const event: CarrierEvent = { description: shown, provider_code: providerCode, ...clock, ...(location ? { location } : {}), ...(stage ? { stage } : {}) };
+    const event: CarrierEvent = { description: shown, provider_code: providerCode, ...clock, ...(location ? { location } : {}), ...(stage ? { stage } : {}),
+      ...(CORREIOS_WAY_BACK.has(providerCode) ? { return_state: 'under_way' as const } : {}) };
     if (ahead) declaredAhead.add(event);
     events.push(event);
   }
@@ -224,7 +227,7 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
     ? payload.eventos.map((row) => isRecord(row) ? clean(row.primeiroNomeRecebedor, 100) : '').find(Boolean) : undefined;
   return { status, ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
-    expected_delivery: expectedDay(payload, latest.stage), ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    expected_delivery: expectedDay(payload, latest), ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(recipient ? { receiver_name: recipient } : {}), ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}),
     ...collectByDay(latest.stage, limit), ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
 }

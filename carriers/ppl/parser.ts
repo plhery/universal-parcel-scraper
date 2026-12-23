@@ -7,7 +7,7 @@ import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { pplStage } from './status.js';
+import { pplGoesBack, pplStage } from './status.js';
 
 export const PPL = 'PPL';
 const NOT_FOUND = 'service.TrackAndTrace.ShipmentNotFound';
@@ -38,7 +38,6 @@ export function parsePplRejection(payload: unknown, rawNumber: string): never {
 interface Scan {
   event: CarrierEvent;
   timestamp: number | null;
-  stage?: Stage;
 }
 
 function scan(row: unknown): Scan {
@@ -50,9 +49,10 @@ function scan(row: unknown): Scan {
   const time = explicitOffsetTime(row.eventDate);
   const text = time ? '' : clean(row.eventDate, 64);
   const stage = pplStage(code);
-  return { timestamp: time?.timestamp ?? null, ...(stage ? { stage } : {}), event: {
+  return { timestamp: time?.timestamp ?? null, event: {
     description, provider_code: code, ...(time ? { time: time.iso } : text ? { provider_time_text: text } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+    ...(pplGoesBack(code) ? { return_state: 'under_way' as const } : {}),
   } };
 }
 
@@ -105,28 +105,27 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
   });
   const events = scans.map(item => item.event);
   const latest = events[0]!;
-  // Payment steps and codes the map does not know leave the last milestone in place.
-  const staged = scans.filter(item => item.stage);
-  const newest = staged[0]?.stage;
   // From a return scan on, the parcel travels back and cannot be delivered
   // again: its scans are the way back, and a later delivery hands it to its sender.
-  const stage: Stage | undefined = newest && staged.some(item => item.stage === 'returned') ? 'returned' : newest;
-  readReturnLeg(events, event => event.stage === 'returned');
-  const delivery = stage === 'delivered' ? staged.findIndex(item => item.stage === 'delivered') : -1;
+  const back = readReturnLeg(events, event => event.return_state === 'under_way');
+  // Payment steps and codes the map does not know leave the last milestone in place.
+  const staged = events.filter(event => event.stage);
+  const stage = staged[0]?.stage as Stage | undefined;
+  const delivery = stage === 'delivered' ? staged.findIndex(event => event.stage === 'delivered') : -1;
   // A ParcelShop or ParcelBox holds the parcel, or held it until the delivery
   // that followed: the recipient collected it there.
   const held = stage === 'ready_for_pickup' || (delivery >= 0 && staged[delivery + 1]?.stage === 'ready_for_pickup');
   const holder = held && isRecord(payload.accessPoint) ? payload.accessPoint : {};
   const point = accessPointOf(holder);
   const country = countryCode(holder.country);
-  const deliveredAt = delivery >= 0 ? staged[delivery]!.event.time : undefined;
+  const deliveredAt = delivery >= 0 ? staged[delivery]!.time : undefined;
   const weight = payload.weight;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description ?? null,
     last_update: latest.time ?? null,
-    expected_delivery: estimatedDay(payload, stage, latest),
+    expected_delivery: back ? null : estimatedDay(payload, stage, latest),
     ...(typeof deliveredAt === 'string' ? { delivered_at: deliveredAt } : {}),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight < 10_000 ? { weight_kg: weight } : {}),
     ...(point ? { pickup_point: point } : {}),

@@ -46,6 +46,16 @@ describe('Deliveright', () => {
     expect(failed).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
   });
 
+  it('reads an order sent back as on its way until the vendor has it, without the scheduled day', () => {
+    const loaded = { event_type_id: 79, date: '2026-03-16T09:00:00.000Z' };
+    const back = parseDeliverightReply(withOrder({ status: 14, tracking: [...order.tracking, { event_type_id: 35, date: '2026-03-14T09:00:00.000Z' }, loaded] }), 'TEST0000A1');
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(back.events!.slice(0, 2).map((event) => [event.stage, event.return_state])).toEqual([['exception', 'under_way'], ['exception', 'under_way']]);
+    const arrived = parseDeliverightReply(withOrder({ status: 11, tracking: [loaded, { event_type_id: 48, date: '2026-03-20T09:00:00.000Z' }] }), 'TEST0000A1');
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events!.map((event) => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
+  });
+
   it('leads by the newest staged event when the order status has no stage, and keeps a wall clock without an offset', () => {
     const result = parseDeliverightReply(withOrder({ status: 21,
       tracking: [{ event_type_id: 36, date: '2026-03-09 10:45:00' }, { event_type_id: 61, date: '2026-03-09 11:00:00' }] }), 'TEST0000A1');

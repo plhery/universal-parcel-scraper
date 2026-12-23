@@ -466,7 +466,7 @@
       "wording": "退回寄件人",
       "language": "zh",
       "english": "Returned to the sender",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
       "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
@@ -475,7 +475,7 @@
       "wording": "待退回",
       "language": "zh",
       "english": "Return to the sender pending",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
       "note": "State label from the app's own state table (return to the sender pending); consulted only for scan codes without a mapping. The English is a plain rendering."

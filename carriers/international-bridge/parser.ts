@@ -17,10 +17,11 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, isoTime, type ParsedTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { myibStage, statusMap } from './status.js';
+import { isMyibReturnStep, myibStage, statusMap } from './status.js';
 
 export const PROVIDER = 'International Bridge';
 // One parcel's history is a few kilobytes.
@@ -183,11 +184,14 @@ export function parseMyibReply(body: string, raw: string): CarrierResult {
     seen.add(key);
     const staged = myibStage(row.name);
     const event: CarrierEvent = { time: row.time.iso, description: row.name, ...(location ? { location } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(isMyibReturnStep(row.name) ? { return_state: 'under_way' as const } : {}) };
     order.push({ event, at: row.time.timestamp, index });
   });
   // Newest first; statuses at the same time keep the page's order, the later one first.
   events.push(...order.sort((a, b) => b.at - a.at || b.index - a.index).map(({ event }) => event));
+  // The steps after a return's first are its way back, and a delivery there is the sender's.
+  readReturnLeg(events, (event) => event.return_state === 'under_way');
 
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;

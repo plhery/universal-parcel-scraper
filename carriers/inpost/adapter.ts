@@ -10,7 +10,7 @@ import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/trawl.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { classifyInpostStatus, keepsInpostStage } from './status.js';
+import { classifyInpostStatus, keepsInpostStage, startsInpostReturn } from './status.js';
 import { needsInpostPickup, parseInpostPickup } from './pickup.js';
 import { inpostClock } from './clock.js';
 import { INPOST_UK_NUMBER } from './number.js';
@@ -107,6 +107,7 @@ function stageInpostScans(scans: readonly InpostScan[], code: string, wording: s
         description,
         ...(scan.code ? { provider_code: scan.code } : {}),
         ...(eventClassified ? { stage: eventClassified.stage } : {}),
+        ...(startsInpostReturn(scan.code) ? { return_state: 'under_way' as const } : {}),
       },
       code: scan.code,
       ...(eventClassified ? { classified: eventClassified } : {}),
@@ -138,9 +139,10 @@ function stageInpostScans(scans: readonly InpostScan[], code: string, wording: s
   // Once InPost sends the parcel back (LMD.9014, RTS.1001), the centres it passes are on its way to the sender. Until
   // RTS.1001 says it left for its sender, a round or a wait gives it to its recipient after all, and so does a delivery
   // (EOL) at any time: the sender's receipt has its own code (RTS.1002).
-  const now: CarrierEvent = { provider_code: code, ...(current ? { stage: current.stage } : {}) };
+  const now: CarrierEvent = { provider_code: code, ...(current ? { stage: current.stage } : {}),
+    ...(startsInpostReturn(code) ? { return_state: 'under_way' as const } : {}) };
   const back = readAnnouncedReturn([now, ...parsed.map(({ event }) => event)], {
-    starts: (event) => event.stage === 'returned',
+    starts: (event) => event.return_state === 'under_way',
     shows: (event) => Boolean(event.provider_code?.startsWith('RTS.')),
     toRecipient: (event) => event.stage === 'delivered',
   });
@@ -229,7 +231,10 @@ export function parseInpostHubReply(payload: unknown, requested: string): Carrie
  */
 export function inpostUkResult(parcel: InpostUkParcel): CarrierResult {
   const { parsed } = stageInpostScans(parcel.scans, '', '');
-  const current = parsed[0]?.classified;
+  const newest = parsed[0];
+  // On the way back, a move or a round is an exception, whatever its code says of a parcel still coming.
+  const current: ClassifiedStatus | undefined = newest?.classified && newest.event.return_state === 'under_way'
+    ? { status: 'exception', stage: newest.event.stage as Stage } : newest?.classified;
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   const text = parcel.statusTitle || parcel.statusDescription || events[0]?.description || 'Tracking information received';
   const destination = parcel.destinationCountry ? { destination_country: parcel.destinationCountry } : {};

@@ -60,7 +60,9 @@ function row(value: unknown, now: number): Row {
   if (!description || typeof value.fecha !== 'string') return invalid('Gintracom returned an unreadable row');
   const stage = gintracomStage(type, description);
   return { time: rowTime(value.fecha, now), time_zone: GINTRACOM_ZONE, time_zone_basis: 'carrier', description,
-    ...(type ? { provider_code: type } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    ...(type ? { provider_code: type } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+    // The type says it for a wording the map does not list.
+    ...(stage === 'exception' && type?.toLowerCase() === 'devolucion' ? { return_state: 'under_way' as const } : {}) };
 }
 
 /** Reads the tracker's reply for a guide, as the browser service's helper passes it on. */

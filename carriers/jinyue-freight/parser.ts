@@ -13,7 +13,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { isJinyueKey, jinyueStage, statusMap } from './status.js';
+import { isJinyueKey, isJinyueReturning, jinyueStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Jinyue Freight';
 export const CARRIER = 'jinyue-freight';
@@ -102,6 +102,7 @@ export function parseJinyueReply(body: string, raw: string, readAt = Date.now())
       ...(clock.time ? { time: clock.time } : { local_time: clock.local }),
       description, ...(location ? { location } : {}), ...(key ? { provider_code: key } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(isJinyueReturning(key) ? { return_state: 'under_way' as const } : {}),
     } });
   }
   if (!read.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the shipment without a scan`, { reason: 'listed' });

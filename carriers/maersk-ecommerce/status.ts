@@ -61,9 +61,24 @@ function headingStage(heading: string, wording: string): Stage | undefined {
   return HEADINGS.get(headingKey(heading, wording)) ?? HEADINGS.get(headingKey(heading, heading));
 }
 
+const RETURN_DELIVERED = headingKey('Delivered', 'Delivered return');
+const WAY_BACK: ReadonlySet<string> = new Set(['Unknown Return', 'Returned at Warehouse'].map(normalizeStatusWording));
+
+/** "Returned to sender", under whichever heading but the shop's own, sends the parcel back. */
+const isSentBack = (heading: string, wording: string): boolean =>
+  normalizeStatusWording(wording) === 'returned to sender' && normalizeStatusWording(heading) !== 'returned to customer';
+
+/**
+ * Whether a TrackYourParcel scan is of a parcel on its way back to the shop: sent back, delivered back by the last-mile
+ * carrier or at the warehouse. "Returned to Customer" is the shop having it.
+ */
+export function trackYourParcelWayBack(heading: string, wording: string): boolean {
+  return WAY_BACK.has(normalizeStatusWording(heading)) || headingKey(heading, wording) === RETURN_DELIVERED || isSentBack(heading, wording);
+}
+
 /** A TrackYourParcel scan's stage: the map's, else what its words or its heading say, else none. */
 export function trackYourParcelStage(heading: string, wording: string): ClassifiedWording | null {
-  const mapped = headingStage(heading, wording);
+  const mapped = isSentBack(heading, wording) ? 'exception' : headingStage(heading, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   return [wording, heading].map((words) => classifyWording(words)).find((read) => read.source !== 'none') ?? null;
 }

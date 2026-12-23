@@ -119,6 +119,13 @@ describe('GoGo Xpress HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned', expected_delivery: null });
     expect(returned).not.toHaveProperty('delivered_at');
+    expect(returned.events!.slice(0, 2).map((event) => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
+    const underWay = parseGogoXpress(changed('in-transit', (shipment) => {
+      shipment.status = 'arrived_at_rts_hub';
+      shipment.events.returns = [scan('arrived_at_rts_hub', '2026-03-14 08:00:00+08', { status_name: 'Arrived at RTS hub' })];
+    }), IN_TRANSIT);
+    expect(underWay).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(underWay.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
   });
 
   it('reads the tracker’s 400 “Order Not Found” as not found, and a recognition of it as unknown', async () => {

@@ -26,7 +26,7 @@ const CODES: ReadonlyMap<number, { wording: string; stage?: Stage }> = new Map([
   [651, { wording: 'Failed delivery - lost/damage', stage: 'exception' }],
   [654, { wording: 'Driver cancelled' }],
   [655, { wording: 'Failed', stage: 'exception' }],
-  [661, { wording: 'Returning to sender', stage: 'returned' }],
+  [661, { wording: 'Returning to sender', stage: 'exception' }],
   [663, { wording: 'Return failed', stage: 'exception' }],
   [670, { wording: 'Return to warehouse', stage: 'failed_attempt' }],
   [671, { wording: 'Reschedule' }],
@@ -45,6 +45,9 @@ export const DELYVA_STATUS_GAPS: readonly IntentionalStatusGap[] = [
 ];
 
 const CODE = /^\d{1,4}$/;
+
+/** The code of a consignment on its way back to its sender. */
+export const DELYVA_RETURNING = 661;
 
 export const delyvaStage = (code: number): Stage | undefined => CODES.get(code)?.stage;
 export const delyvaWording = (code: number): string | undefined => CODES.get(code)?.wording;

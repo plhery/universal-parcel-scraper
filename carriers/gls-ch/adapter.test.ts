@@ -536,10 +536,19 @@ describe('GLS Switzerland response normalization', () => {
       { date: '2026-06-09', time: '06:21:50', evtDscr: 'The parcel is expected to be delivered during the day.' }];
     const result = read([delivered, round, back, ...out]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
-    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'failed_attempt', 'out_for_delivery']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'failed_attempt', 'out_for_delivery']);
+    expect(result.events?.[1]).toMatchObject({ return_state: 'under_way' });
+    // Until that delivery it is on its way back, which no estimate or destination of the recipient's describes.
+    const underWay = read([round, back, ...out], { statusInfo: 'INDELIVERY', retourFlag: true });
+    expect(underWay).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null,
+      events: [{ stage: 'exception', return_state: 'under_way' }, { stage: 'exception' }, { stage: 'failed_attempt' }, { stage: 'out_for_delivery' }] });
+    // Without scans the heading says it.
+    expect(read([]).current_stage).toBe('returned');
+    expect(read([], { statusInfo: 'INTRANSIT', retourFlag: true }).current_stage).toBe('exception');
+    expect(read([], { statusInfo: 'RETURNED' }).current_stage).toBe('exception');
     // Sent back twice, it goes back from the first.
     expect(read([delivered, { ...back, date: '2026-06-18' }, { ...round, date: '2026-06-17' }, back, ...out]).events?.map((event) => event.stage))
-      .toEqual(['returned', 'returned', 'exception', 'returned', 'failed_attempt', 'out_for_delivery']);
+      .toEqual(['returned', 'exception', 'exception', 'exception', 'failed_attempt', 'out_for_delivery']);
     // Without the row that sends it back, its delivery is still the sender's.
     expect(read([delivered, ...out]).events?.map((event) => event.stage)).toEqual(['returned', 'failed_attempt', 'out_for_delivery']);
     // A parcel GLS does not flag was delivered.

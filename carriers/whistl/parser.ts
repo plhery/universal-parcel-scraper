@@ -8,7 +8,7 @@ import { windowEstimate, type WindowEstimate } from '../../core/result/window.js
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
-import { whistlProcessingNote, whistlQuiet, whistlReceipt, whistlStage } from './status.js';
+import { whistlProcessingNote, whistlQuiet, whistlReceipt, whistlReturnParcel, whistlStage } from './status.js';
 
 export const PROVIDER = 'Whistl';
 // A page with a long history is a few dozen kilobytes.
@@ -165,7 +165,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
     : left.event.local_time! > right.event.local_time! ? -1 : left.index - right.index);
 
   // Oldest first: an acceptance after the parcel moved on is part of its way,
-  // and a delivery once it was sent back reaches its sender.
+  // and a delivery once it was sent back, or of a return parcel, reaches its sender.
   let moved = false;
   let returning = false;
   for (const { event, code, words } of [...rows].reverse()) {
@@ -175,7 +175,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
     if (stage === 'accepted' && moved) stage = 'in_transit';
     if (stage === 'delivered' && returning) stage = 'returned';
     if (!['registered', 'accepted', 'exception', 'pending'].includes(stage)) moved = true;
-    if (stage === 'returned') returning = true;
+    if (stage === 'returned' || whistlReturnParcel(code)) returning = true;
     Object.assign(event, { stage, stage_source: classified.source });
   }
 

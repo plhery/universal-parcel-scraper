@@ -60,6 +60,16 @@ describe('Spediamo', () => {
     expect(unknown).toMatchObject({ current_stage: 'delivered' });
   });
 
+  it('reads a shipment on its way back as an exception until the sender has it', () => {
+    const back = [scan({ status: 'COMING_BACK', description: 'Spedizione in transito' }), scan({ status: 'NO_RECIPIENT', description: null })];
+    const moving = parseSpediamoReply(withReply({ status: 'COMING_BACK', tracking: back }), CODE);
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events!.map(({ stage, return_state }) => [stage, return_state])).toEqual([['exception', 'under_way'], ['failed_attempt', undefined]]);
+    const arrived = parseSpediamoReply(withReply({ status: 'DELIVERED_BACK', tracking: [scan({ status: 'DELIVERED_BACK', description: null }), ...back] }), CODE);
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events!.map(({ stage }) => stage)).toEqual(['returned', 'exception', 'failed_attempt']);
+  });
+
   it('names the courier only where the catalog tracks its waybills', () => {
     expect(parseSpediamoReply(withReply({ courier: 'BRT', trackingNumber: '0601 2345 6789' }), CODE))
       .toMatchObject({ delivery_carrier: 'brt', delivery_tracking_number: '060123456789' });

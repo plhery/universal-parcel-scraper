@@ -98,7 +98,7 @@ describe('Bosta HTTP adapter', () => {
       last_status_text: 'Order is returned back to the shipper', expected_delivery: null, destination_country: 'EG' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.provider_code ?? null, event.stage])).toEqual([
-      ['46', 'returned'], ['41', 'returned'], ['20', 'returned'], ['24', 'returned'], ['30', 'returned'], [null, 'returned'],
+      ['46', 'returned'], ['41', 'exception'], ['20', 'exception'], ['24', 'exception'], ['30', 'exception'], [null, 'exception'],
       ['24', 'in_transit'], ['47', 'failed_attempt'], ['41', 'out_for_delivery'], ['24', 'in_transit'], ['30', 'in_transit'],
       ['24', 'in_transit'], [null, 'registered'], ['10', 'registered'],
     ]);
@@ -107,8 +107,15 @@ describe('Bosta HTTP adapter', () => {
       body.TransitEvents = body.TransitEvents.slice(0, 8);
       body.CurrentStatus = { state: 'Received at warehouse', code: 24, timestamp: '2026-02-07T17:12:00.300Z' };
     }), RETURNED);
-    expect(turned).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', expected_delivery: null });
+    expect(turned).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map', expected_delivery: null });
     expect(turned.events![0]).toMatchObject({ stage: 'in_transit' });
+    // Out on its way back, and back once a scan says so, whatever the current state.
+    const going = (scans: number) => parseBosta(changed('returned', (body) => {
+      body.TransitEvents = body.TransitEvents.slice(0, scans);
+      body.CurrentStatus = { state: 'Picked up', code: 41, timestamp: '2026-02-07T17:12:00.300Z' };
+    }), RETURNED);
+    expect(going(13)).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(going(14)).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
   });
 
   it('promises a day only once the merchant has handed the order over, and today while it is out', () => {
@@ -148,7 +155,7 @@ describe('Bosta HTTP adapter', () => {
     expect(summary({ state: 'Received at warehouse', code: 24, timestamp: '2026-05-11T13:40:05.902Z' }))
       .toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-05-12' });
     expect(summary({ state: 'Received at warehouse', code: 24, timestamp: '2026-02-07T17:12:00.300Z' }, 'returned'))
-      .toMatchObject({ current_stage: 'returned', expected_delivery: null });
+      .toMatchObject({ current_stage: 'exception', expected_delivery: null });
     expect(() => summary({ state: '', code: 45, timestamp: '2026-05-12T12:05:47.733Z' }))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' }));
     expect(() => summary({ state: 'Synthetic state', timestamp: '2026-05-12T12:05:47.733Z' }))
@@ -302,7 +309,7 @@ describe('Bosta status vocabulary', () => {
       expect(bostaStage(entry.code ? Number(entry.code) : undefined, entry.wording)?.stage, entry.wording).toBe(entry.stage);
     }
     expect(statusMapAnswer({ carrier: 'bosta', providerCode: '41', description: 'Order is out for return to the shipper' }))
-      .toEqual({ kind: 'mapped', stage: 'returned' });
+      .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'bosta', providerCode: '41', description: 'Order is out for delivery' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'bosta', providerCode: '999', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });

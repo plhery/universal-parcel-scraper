@@ -4,6 +4,8 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
+import { wordedReturnState } from '../../core/status/returnState.js';
 import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -123,11 +125,7 @@ export function parseShipGlobal(payload: unknown, raw: string): CarrierResult {
   if (listsNewestFirst(events) === false) events.reverse();
 
   // A generic delivery after the same history began returning the parcel is delivery of the return.
-  let returning = false;
-  for (const event of [...events].reverse()) {
-    if (event.stage === 'returned') returning = true;
-    else if (returning && event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
-  }
+  readReturnLeg(events, (event) => event.stage === 'returned' || (event.stage === 'exception' && wordedReturnState(event.description ?? '') === 'under_way'));
   const newest = events[0]!;
   const dated = events.find((event) => event.time || event.local_time)!;
   const staged = events.find((event) => event.stage);

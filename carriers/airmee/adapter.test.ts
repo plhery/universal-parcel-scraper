@@ -138,8 +138,8 @@ describe('Airmee replies', () => {
     expect(result.events!.slice(0, 5).map(({ description, location, stage }) => [description, location, stage])).toEqual([
       ['Returned', undefined, 'returned'],
       // A warehouse scan that names no leg, after the return began, is on the way back.
-      ['In Return Transit', 'Airmee Gothenburg Warehouse', 'returned'],
-      ['Return in progress', undefined, 'returned'],
+      ['In Return Transit', 'Airmee Gothenburg Warehouse', 'exception'],
+      ['Return in progress', undefined, 'exception'],
       ['In Transit', 'Airmee Gothenburg Warehouse', 'in_transit'],
       ['Delivery Attempt Failed (unreachable customer)', undefined, 'failed_attempt'],
     ]);
@@ -147,6 +147,10 @@ describe('Airmee replies', () => {
     expect(result.events!.filter(({ description }) => description === 'Delivery in progress').map(({ time }) => time))
       .toEqual(['2025-09-07T19:24:27Z', '2025-09-06T19:15:21Z']);
     expect(result.events).toHaveLength(14);
+    // On its way back, the recipient's window no longer stands.
+    const shipment = shipmentOf('returned');
+    expect(parseAirmee(replyOf({ ...shipment, courier_status: 'UNASSIGNED', events_timeline: shipment.events_timeline.slice(1) }), RETURNED))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'In Return Transit', expected_delivery: null });
   });
 
   it('gives the drop-off window of a delivery not yet made, in the recipient zone', () => {
@@ -175,12 +179,12 @@ describe('Airmee replies', () => {
       ],
     };
     const result = parseAirmee(replyOf(shipment), DELIVERED);
-    expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Return Date Updated by Customer', expected_delivery: null });
+    expect(result).toMatchObject({ current_stage: 'exception', last_status_text: 'Return Date Updated by Customer', expected_delivery: null });
     expect(result).not.toHaveProperty('sender_name');
     expect(result.events!.map(({ description, stage }) => [description, stage])).toEqual([
       ['Return Date Updated by Customer', undefined],
-      ['In Return Transit', 'returned'],
-      ['Return Collected', 'returned'],
+      ['In Return Transit', 'exception'],
+      ['Return Collected', 'accepted'],
       ['Pickup in Progress', 'registered'],
       ['Pickup Booked', 'registered'],
     ]);

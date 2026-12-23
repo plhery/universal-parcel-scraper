@@ -64,8 +64,8 @@ const CODES: ReadonlyMap<number, Stage> = new Map([
   [1, 'delivered'], // SPEDIZIONE CONSEGNATA
   [5, 'delivered'], // SPEDIZIONE CONSEGNATA A COMMITTENTE: the page counts it as a delivery.
   [12, 'delivered'], // SPEDIZIONE RITIRATA DA LOCKER DAL DESTINATARIO
-  [31, 'returned'], // RIENTRO AL MITTENTE
-  [53, 'returned'], // IN CONSEGNA AL MITTENTE
+  [31, 'exception'], // RIENTRO AL MITTENTE
+  [53, 'exception'], // IN CONSEGNA AL MITTENTE
   [8, 'returned'], // RESO A MITTENTE
   [26, 'exception'], // PRENOTAZIONE FALLITA: DESTINATARIO NON CONTATTABILE
   [29, 'exception'], // OVERSIZE
@@ -89,6 +89,9 @@ const CODES: ReadonlyMap<number, Stage> = new Map([
   [105, 'exception'], // SPEDIZIONE INCOMPLETA
   [107, 'exception'], // CONTATTARE ASSISTENZA
 ]);
+
+/** The codes of a shipment on its way back to the sender. */
+const RETURNING: ReadonlySet<number> = new Set([31, 53]);
 
 /** The codes left without a stage on purpose, and why. */
 const GAPS: ReadonlyMap<number, string> = new Map([
@@ -114,6 +117,11 @@ function codeNumber(code: string | null): number | null {
 export function liccardiMappedStage(code: string | null): Stage | undefined {
   const value = codeNumber(code);
   return value === null ? undefined : CODES.get(value);
+}
+
+/** Whether a scan code is the shipment's way back to the sender. */
+export function isLiccardiReturning(code: string): boolean {
+  return RETURNING.has(codeNumber(code) ?? -1);
 }
 
 /** A scan's stage: its code, else the shared wording rules for a code the list does not hold, else nothing. */

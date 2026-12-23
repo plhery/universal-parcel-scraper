@@ -169,9 +169,11 @@ describe('Qilin International tracking adapter', () => {
       const row = (description: string) => result.events?.find((event) => event.description === description);
       expect(result).toMatchObject({ current_stage: 'returned' });
       expect(row('Shipment Received in Depot')).toMatchObject({ stage: 'in_transit' });
-      for (const description of ['Undeliverable - Return to Sender', 'Shipment Misrouted', 'Out for Delivery', 'Delivered to Sender', 'delivered']) {
-        expect(row(description), description).toMatchObject({ stage: 'returned' });
+      for (const description of ['Undeliverable - Return to Sender', 'Shipment Misrouted', 'Out for Delivery']) {
+        expect(row(description), description).toMatchObject({ stage: 'exception' });
       }
+      expect(row('Out for Delivery')).toMatchObject({ return_state: 'under_way' });
+      for (const description of ['Delivered to Sender', 'delivered']) expect(row(description), description).toMatchObject({ stage: 'returned' });
     } finally {
       vi.useRealTimers();
     }

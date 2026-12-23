@@ -66,10 +66,11 @@ Tracked through the lookup its tracking page makes.
   stage of the scan before them, so a consumer that reads those notes stores none as a movement.
 - The page swaps some codes' wording for friendlier labels from `/api/tracking-labels`. The
   adapter keeps the scan's own wording and makes no second request.
-- The summary's `status` decides a delivery, a return or a claim. A parcel retained at origin or
-  held by customs is an exception. The summary reads returned as soon as the branch takes a parcel
-  back from a round (`DV-1`), which the postman takes out again, so that scan keeps its failed
-  attempt.
+- The summary's `status` decides a delivery or a claim. A parcel retained at origin or held by
+  customs is an exception. The summary reads returned as soon as the branch takes a parcel back
+  from a round (`DV-1`), which the postman takes out again, so that scan keeps its failed attempt.
+  A later scan is the way back, an exception, and only the delivery to the return address
+  (`PF-2`) is the return.
 - A scan's line stays whole, with who took the parcel or a number to call. The buyer's name is
   the recipient's, and the recipient's town and state are their address. The buyer's tax ID, the
   merchant and the proof of delivery in the reply are not kept.

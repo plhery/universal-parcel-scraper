@@ -783,6 +783,14 @@
           "provider_code": {
             "type": "string"
           },
+          "return_state": {
+            "type": "string",
+            "enum": [
+              "under_way",
+              "called_off"
+            ],
+            "description": "Whether the parcel goes back to its sender, as a scan's `return_state` says it, on an answer that has no scan to carry it."
+          },
           "last_update": {
             "type": [
               "string",

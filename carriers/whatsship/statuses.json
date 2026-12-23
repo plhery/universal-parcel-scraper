@@ -441,7 +441,7 @@
     {
       "wording": "Returning to seller(【…】【…】 El envío será devuelto al origen. Si requieres mayor información, contáctanos al: …)",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "The same feed: the parcel going back to its sender after the failed round, with the delivering courier's own row in brackets, which names its town, its site and its phone, read as ellipses."

@@ -4,10 +4,11 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { domexStage } from './status.js';
+import { domexStage, startsDomexReturn } from './status.js';
 
 export const PROVIDER = 'Domex';
 // Bound both the result JSON and the older server-rendered reply.
@@ -85,6 +86,7 @@ function historyRow(text: string, time: string, at: number, order: number): Row 
     time, description,
     ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(startsDomexReturn(description) ? { return_state: 'under_way' } : {}),
   } };
 }
 
@@ -173,6 +175,7 @@ function resultFromRows(rows: Row[]): CarrierResult {
     seen.add(identity);
     return true;
   }).map(({ event }) => event);
+  readReturnLeg(events, (event) => startsDomexReturn(event.description!));
 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);

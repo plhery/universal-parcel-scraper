@@ -14,11 +14,11 @@
     {"wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "live"},
     {"wording": "Registro de entrega exitosa", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "The record of the delivery, minutes after it, at the office of exchange for mail from abroad."},
     {"wording": "Digitalizado", "language": "es", "confirmedBy": "live", "unmapped": true, "note": "The signed delivery or return document scanned into the tracker after the visit; the item does not move."},
-    {"wording": "Desconocido-dev. a remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "The recipient is unknown at the address and the item goes back to the sender."},
-    {"wording": "No reside - dev a remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "The recipient does not live at the address and the item goes back to the sender."},
-    {"wording": "DEVOLUCION (DEV)", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "The return to the sender ordered at the delivery office."},
-    {"wording": "TRANSITO(DEV)", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "On the way back to the sender. After a delivery the same wording carries the signed delivery document back, and the adapter leaves those scans out."},
-    {"wording": "En proceso de devolución a remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "Return to the sender under way; one item was delivered after it. After a delivery the same wording carries the signed delivery document back, and the adapter leaves those scans out."},
+    {"wording": "Desconocido-dev. a remitente", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "The recipient is unknown at the address and the item goes back to the sender."},
+    {"wording": "No reside - dev a remitente", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "The recipient does not live at the address and the item goes back to the sender."},
+    {"wording": "DEVOLUCION (DEV)", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "The return to the sender ordered at the delivery office."},
+    {"wording": "TRANSITO(DEV)", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "On the way back to the sender. After a delivery the same wording carries the signed delivery document back, and the adapter leaves those scans out."},
+    {"wording": "En proceso de devolución a remitente", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Return to the sender under way; one item was delivered after it. After a delivery the same wording carries the signed delivery document back, and the adapter leaves those scans out."},
     {"wording": "devolución entregada a remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "The item handed back to its sender."}
   ]
 }

@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { logistiqStage } from './status.js';
+import { isLogistiqReturning, logistiqStage } from './status.js';
 
 export const PROVIDER = 'Logistiq';
 // A long history is a few kilobytes.
@@ -112,6 +112,7 @@ function projectRow(row: Record<string, unknown>): Scan {
     description,
     ...(provider ? { provider_code: provider } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(isLogistiqReturning(provider) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([iso, provider, description, location]), event, millis, sequence: count(row, 'status_sequence') ?? 0 };
 }

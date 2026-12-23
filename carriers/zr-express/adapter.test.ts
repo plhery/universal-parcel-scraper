@@ -201,6 +201,13 @@ describe('ZR Express numbers', () => {
 });
 
 describe('ZR Express status vocabulary', () => {
+  it('reads a returned parcel that waits for its merchant as on its way back', () => {
+    const waiting = fixture('in-transit').replaceAll('Z-en_livraison-', 'Z-attente_recuperation_fournisseur-')
+      .replaceAll('"children":"En livraison"', '"children":"En attente récupération fournisseur"');
+    expect(parse(waiting, IN_TRANSIT)).toMatchObject({ status: 'exception', current_stage: 'exception',
+      events: [{ provider_code: 'attente_recuperation_fournisseur', stage: 'exception', return_state: 'under_way' }, {}, {}, {}] });
+  });
+
   it('stages every recorded state by its code, a first check-in as accepted and a later one as in transit', () => {
     for (const entry of statuses.entries as { code: string; wording: string; stage: string }[]) {
       expect(zrExpressStage(entry.code, entry.wording, false)?.stage, entry.code).toBe(entry.stage);

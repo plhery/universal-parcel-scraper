@@ -98,8 +98,9 @@ describe('Chronodiali HTTP adapter', () => {
 
   it('takes the shipment’s own status over its newest scan, and reads a history listed oldest first', () => {
     const returned = parseChronodiali(changed('in-transit', (shipment) => { shipment.status = 'rto'; }), IN_TRANSIT);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
       last_status_text: 'dédouanement en cours' });
+    expect(parseChronodiali(changed('in-transit', (shipment) => { shipment.status = 'rto_delivered'; }), IN_TRANSIT)).toMatchObject({ current_stage: 'returned' });
     const unmapped = parseChronodiali(changed('in-transit', (shipment) => { shipment.status = 'synthetic_status'; }), IN_TRANSIT);
     expect(unmapped).toMatchObject({ current_stage: 'customs' });
     const reversed = parseChronodiali(changed('delivered', (shipment) => { shipment.events.reverse(); }), DELIVERED);

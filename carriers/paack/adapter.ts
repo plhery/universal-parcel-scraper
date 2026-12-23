@@ -38,7 +38,7 @@ import { countryCode, countryTimeZone, explicitOffsetTime, type ParsedTime } fro
 import { clean, cleanScalar, decodeText, fetchBounded, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { PAACK_EVRI_NUMBER, trackPaackThroughEvri } from './evri.js';
-import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT, PAACK_RESCHEDULED } from './status.js';
+import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT, PAACK_RESCHEDULED, PAACK_RETURNING } from './status.js';
 
 const TRACKING_ENDPOINT = 'https://mydeliveries.paack.app/tracking/order';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -361,10 +361,10 @@ export function parsePaackTrackingResponse(
     ? { ...active, status: 'out_for_delivery', stage: 'out_for_delivery' }
     : active && active.status !== 'unknown' ? active : null;
   // The banner stays on "Out for delivery" after a failed attempt; a newer step
-  // of a delivery run replaces it. Scheduling notes and corrections do not.
+  // of a delivery run, or the way back, replaces it. Scheduling notes and corrections do not.
   const newer = banner && activeTime
     ? parsedEvents.find((event) => event.status !== 'unknown' && event.timestamp > activeTime.timestamp
-      && ATTEMPT_STAGES.has(event.event.stage ?? ''))
+      && (ATTEMPT_STAGES.has(event.event.stage ?? '') || event.event.description?.startsWith(PAACK_RETURNING)))
     : undefined;
   const latest = newer ?? (banner ? undefined : parsedEvents.find((event) => event.status !== 'unknown'));
   const current = latest

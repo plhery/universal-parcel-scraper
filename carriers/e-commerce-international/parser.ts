@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
-import { eciMappedStage, eciWording } from './status.js';
+import { eciGoesBack, eciMappedStage, eciWording } from './status.js';
 
 export const PROVIDER = 'E-Commerce International';
 export const CARRIER = 'e-commerce-international';
@@ -89,6 +89,7 @@ function scan(values: readonly unknown[], ref: unknown, index: number): Scan {
     description: eciWording(code) ?? `Status ${code}`,
     provider_code: code,
     ...(stage ? { stage, stage_source: 'carrier_map' as const } : {}),
+    ...(eciGoesBack(code) ? { return_state: 'under_way' as const } : {}),
   };
   return { at: instant, index, event };
 }

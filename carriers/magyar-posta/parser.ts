@@ -10,7 +10,7 @@ import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isMagyarPostaSettlement, magyarPostaStage } from './status.js';
+import { isMagyarPostaSettlement, magyarPostaStage, startsMagyarPostaReturn } from './status.js';
 
 export const PROVIDER = 'Magyar Posta';
 // A result page for one item is a few dozen kilobytes once its scripts are removed.
@@ -164,6 +164,7 @@ export function parseMagyarPosta(html: string, raw: string, readAt = Date.now())
     const stage = current ? magyarPostaStage(category($, item) ?? null, current) : undefined;
     if (!current || !time) throw new IndeterminateError(PROVIDER, 'Magyar Posta returned an item without a status');
     return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+      ...(startsMagyarPostaReturn(current) ? { return_state: 'under_way' as const } : {}),
       last_status_text: current, last_update: null, last_update_local: time, expected_delivery: null, summary_only: true, events: [] };
   }
   // A parcel's details name its service; letters have none.
@@ -192,8 +193,9 @@ function stageScans(events: CarrierEvent[]): void {
   for (const event of [...events].reverse()) {
     const stage = magyarPostaStage(event.provider_code ?? null, event.description!);
     if (!stage) continue;
-    Object.assign(event, returning ? onReturnLeg(stage) : { stage }, { stage_source: 'carrier_map' });
-    if (event.stage === 'returned') returning = true;
+    const starts = startsMagyarPostaReturn(event.description!);
+    Object.assign(event, starts ? { stage, return_state: 'under_way' } : returning ? onReturnLeg(stage) : { stage }, { stage_source: 'carrier_map' });
+    if (starts || event.stage === 'returned') returning = true;
   }
 }
 
@@ -289,6 +291,7 @@ export function parseMagyarPostaApp(payload: unknown, raw: string, readAt = Date
     const stage = current ? magyarPostaStage(code, current) : undefined;
     if (!current) throw new IndeterminateError(PROVIDER, 'Magyar Posta app returned an item without a status');
     return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+      ...(startsMagyarPostaReturn(current) ? { return_state: 'under_way' as const } : {}),
       last_status_text: current, last_update: null, expected_delivery: null, ...(service ? { service_name: service } : {}), ...receiver, summary_only: true, events: [] };
   }
   return { ...history(events, current, service, { last_update: events[0]!.time! }), ...receiver };

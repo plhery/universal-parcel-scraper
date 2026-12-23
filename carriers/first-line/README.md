@@ -37,9 +37,9 @@ The tracker answers plain HTTP only. No account, key, CAPTCHA or browser is need
   wording rules. GOFO's delivery names where it left the parcel, so it is read by its
   form rather than whole. ParcelsApp names the line "1ST"
   and relays its rows, which take the same map.
-- From a return the map reads, USPS's "Returned to Sender", the rows are the way back to the
-  sender, and its movements read as returned, as USPS's own answer reads them. The shared rules'
-  reading of a return starts no way back.
+- USPS's "Returned to Sender" starts the way back to the sender: it and the movements after it
+  are the return under way, an `exception`, and the delivery is the sender's, `returned`, as USPS's
+  own answer reads them. The shared rules' reading of a return starts no way back.
 - A relayed USPS round, "Out for Delivery, Expected Delivery by 9:00pm" or "Between" two clocks,
   gives the expected delivery on its wall clock's day while the parcel is on it: the day for
   "by", as USPS's own estimate is read, and the slot for "Between".

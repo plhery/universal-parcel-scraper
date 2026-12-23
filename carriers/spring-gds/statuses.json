@@ -263,7 +263,7 @@
     {
       "wording": "The item has been returned and arrived at PostNL",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "The Undelivered category also covers attempts that end in a new delivery."

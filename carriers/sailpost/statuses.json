@@ -11,7 +11,7 @@
     {"code": "600", "wording": "Compiuta Giacenza", "stage": "exception", "language": "it", "confirmedBy": "live", "note": "Not collected within the storage period; dated by its day alone."},
     {"code": "910", "wording": "Inviata a CSR", "stage": "in_transit", "language": "it", "confirmedBy": "live", "note": "Seen on the way back after the storage period ended."},
     {"code": "932", "wording": "Arrivata CSR", "stage": "in_transit", "language": "it", "confirmedBy": "live", "note": "Seen on the way back after the storage period ended."},
-    {"code": "912", "wording": "Inviata a Mittente", "stage": "returned", "language": "it", "confirmedBy": "live", "note": "Sent back to the sender, at the position Mittente; the service files it as delivered."},
+    {"code": "912", "wording": "Inviata a Mittente", "stage": "exception", "language": "it", "confirmedBy": "live", "note": "Sent back to the sender, at the position Mittente; the service files it as delivered."},
     {"code": "901", "wording": "Resa al Mittente", "stage": "returned", "language": "it", "confirmedBy": "live", "note": "Returned to the sender; the service files it as a problem."}
   ]
 }

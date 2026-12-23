@@ -6,7 +6,7 @@ import { languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { fivePostStage, fivePostWording } from './status.js';
+import { FIVE_POST_WAY_BACK, fivePostStage, fivePostWording } from './status.js';
 
 export const PROVIDER = '5Post';
 // A short shop number can list a few dozen orders; an order or its history is a few kilobytes.
@@ -93,6 +93,7 @@ function history(payload: unknown, orderId: string): CarrierEvent[] {
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(FIVE_POST_WAY_BACK.has(code) ? { return_state: 'under_way' as const } : {}),
       provider_code: code,
     };
     const key = JSON.stringify(event);

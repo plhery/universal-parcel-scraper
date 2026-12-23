@@ -128,15 +128,15 @@ describe('Vinted Go HTTP adapter', () => {
     expect(parseVintedGo(moving, READY).pickup_point).toBeUndefined();
   });
 
-  it('reads every scan of the return leg as returned and a loss as an exception', () => {
+  it('reads every scan of the return leg as the return under way until it is delivered, and a loss as an exception', () => {
     const result = parseVintedGo(fixture('returned'), RETURNED);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Return: At sorting center in Sampleville, FR' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return: At sorting center in Sampleville, FR' });
     expect(result.pickup_point).toBeUndefined();
     expect(result.delivery_carrier).toBeUndefined();
     expect(result.delivery_tracking_number).toBeUndefined();
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.location ?? null])).toEqual([
-      ['return/in_transit', 'returned', 'Sampleville, FR'],
-      ['return/return', 'returned', null],
+      ['return/in_transit', 'exception', 'Sampleville, FR'],
+      ['return/return', 'exception', null],
       ['delivery/ready_for_pickup', 'ready_for_pickup', null],
       ['delivery/in_transit', 'in_transit', null],
       ['delivery/redirected', 'in_transit', null],
@@ -145,7 +145,13 @@ describe('Vinted Go HTTP adapter', () => {
       ['delivery/in_transit', 'in_transit', 'Sampleville, FR'],
       ['delivery/created', 'registered', null],
     ]);
+    expect(result.events!.map((event) => event.return_state)).toEqual(['under_way', 'under_way', ...Array(7).fill(undefined)]);
     expect(JSON.stringify(result)).not.toMatch(/Example Lane|Sample Avenue|selected point|lost in transit\./);
+    const home = fixture('returned');
+    Object.assign(rows(home)[0]!, { group: 'returned', message: 'Return delivered' });
+    const arrived = parseVintedGo(home, RETURNED);
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events![0]).not.toHaveProperty('return_state');
   });
 
   it('reads a town given with a space before its comma without it', () => {
@@ -415,7 +421,7 @@ describe('Vinted Go status vocabulary', () => {
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase())).toBe(stage);
     }
     expect(statusMapAnswer({ carrier: 'vinted-go', providerCode: 'return/in_transit', description: 'Return: At sorting center in Sampleville, FR' }))
-      .toEqual({ kind: 'mapped', stage: 'returned' });
+      .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'vinted-go', providerCode: 'delivery/oversized', description: 'Parcel is oversized' }))
       .toMatchObject({ kind: 'intentional_gap' });
     expect(statusMap.stage('delivery/weighed', 'parcel weighed')).toBeUndefined();

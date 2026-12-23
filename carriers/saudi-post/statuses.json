@@ -10,8 +10,8 @@
     {"wording": "جاهزة للاستلام", "stage": "ready_for_pickup", "language": "ar", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script."},
     {"wording": "تم التسليم", "stage": "delivered", "language": "ar", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script."},
-    {"wording": "return to origin", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script."},
-    {"wording": "اعيدت إلى المصدر", "stage": "returned", "language": "ar", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script."},
+    {"wording": "return to origin", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script."},
+    {"wording": "اعيدت إلى المصدر", "stage": "exception", "language": "ar", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script."},
     {"wording": "Bill issued", "stage": "customs", "language": "en", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script. A customs or duty bill was issued and must be paid."},
     {"wording": "صدرت الفاتورة", "stage": "customs", "language": "ar", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script. A customs or duty bill was issued."},
     {"wording": "Seized", "stage": "customs", "language": "en", "confirmedBy": "official-doc", "note": "A progress label in the SPL tracker's script. Held by the authorities."},
@@ -42,7 +42,7 @@
     {"code": "7", "wording": "Your shipment is under the customs clearance process", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"code": "7", "wording": "Waiting for shipment documents from the customer", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"code": "7", "wording": "Waiting for customs payment", "language": "en", "stage": "customs", "confirmedBy": "live"},
-    {"code": "9", "wording": "Shipment in return cycle", "language": "en", "stage": "returned", "confirmedBy": "live"},
+    {"code": "9", "wording": "Shipment in return cycle", "language": "en", "stage": "exception", "confirmedBy": "live"},
     {"code": "9", "wording": "Your shipment was returnd to origin Other - None", "language": "en", "stage": "returned", "confirmedBy": "live"},
     {"code": "11", "wording": "Your address is incomplete", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The recipient must complete the address before delivery."}
   ]

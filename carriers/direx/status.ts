@@ -13,10 +13,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['ADC', 'in_transit'], // In Destination Country.
   ['DAT', 'failed_attempt'],
   ['DLD', 'delivered'],
-  ['RND', 'returned'], // Returned: on its way back.
-  ['RCD', 'returned'], // Return Completed.
-  ['RWD', 'returned'], // Returned shipment by partner.
-  ['RAD', 'returned'], // The returned parcel is in a dispatch back to the sender.
+  ['RND', 'exception'], // Returned: on its way back.
+  ['RCD', 'returned'], // Return Completed: back with the sender.
+  ['RWD', 'exception'], // Returned shipment by partner, to Direx.
+  ['RAD', 'exception'], // The returned parcel is in a dispatch back to the sender.
 ]);
 
 /**
@@ -48,22 +48,27 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Опит за доставка', 'failed_attempt'],
   ['Delivered', 'delivered'],
   ['Доставена', 'delivered'],
-  ['Returned', 'returned'],
+  ['Returned', 'exception'],
   ['Return Completed', 'returned'],
-  ['Returned shipment by partner', 'returned'],
-  ['Върната пратка от партньор', 'returned'],
+  ['Returned shipment by partner', 'exception'],
+  ['Върната пратка от партньор', 'exception'],
   ['Returned to customer', 'returned'],
   ['Върната пратка на клиент', 'returned'],
-  ['Returned shipment added to expedition', 'returned'],
-  ['Върната пратка добавена в експедиция', 'returned'],
+  ['Returned shipment added to expedition', 'exception'],
+  ['Върната пратка добавена в експедиция', 'exception'],
   // The partner sends the parcel back.
-  ['Scheduled return by partner', 'returned'],
-  ['Планирано връщане от партньор', 'returned'],
+  ['Scheduled return by partner', 'exception'],
+  ['Планирано връщане от партньор', 'exception'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /** The stage the map gives a code, else a wording, if it knows either. */
 export function direxMappedStage(code: string | null, wording: string): Stage | undefined {
   return (code ? CODES.get(code.toUpperCase()) : undefined) ?? WORDINGS.get(normalizeStatusWording(wording));
+}
+
+/** Whether a status has the parcel on its way back to the sender: the one problem the map knows. */
+export function direxWayBack(code: string | null, wording: string): boolean {
+  return direxMappedStage(code, wording) === 'exception';
 }
 
 /** A status's stage from its code or name, else the shared wording rules, else nothing, which keeps it visible for review. */

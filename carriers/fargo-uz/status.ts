@@ -92,16 +92,23 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['rejected_by_customs', 'exception'],
   ['cancelled_due_to_out_of_delivery_area', 'exception'],
   // On the way back to the sender, or to the platform's own return point (Wing).
-  ['to_be_returned', 'returned'],
-  ['out_for_return', 'returned'],
-  ['dispatch_for_return', 'returned'],
-  ['returning_to_origin', 'returned'],
+  ['to_be_returned', 'exception'],
+  ['out_for_return', 'exception'],
+  ['dispatch_for_return', 'exception'],
+  ['returning_to_origin', 'exception'],
+  ['returned_by_customs', 'exception'],
+  ['to_be_returned_to_wing', 'exception'],
+  ['returning_to_wing', 'exception'],
+  ['returned_to_wing', 'exception'], // The wing is Fargo's own branch, not the sender.
+  // Back with the sender.
   ['returned_to_origin', 'returned'],
-  ['returned_by_customs', 'returned'],
-  ['to_be_returned_to_wing', 'returned'],
-  ['returning_to_wing', 'returned'],
-  ['returned_to_wing', 'returned'],
 ]);
+
+const WAY_BACK: ReadonlySet<string> = new Set(['to_be_returned', 'out_for_return', 'dispatch_for_return', 'returning_to_origin',
+  'returned_by_customs', 'to_be_returned_to_wing', 'returning_to_wing', 'returned_to_wing']);
+
+/** Whether a code has the parcel on its way back to the sender. */
+export const fargoUzWayBack = (code: string): boolean => WAY_BACK.has(code);
 
 const PICKUP_PROBLEM = 'A problem collecting the parcel from the sender; the parcel has not moved.';
 

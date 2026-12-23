@@ -68,6 +68,16 @@ describe('CHIAO tracking lookup', () => {
     expect(undone).not.toHaveProperty('current_stage');
   });
 
+  it('reads a parcel sent back as on its way back until RT says the shipper has it', () => {
+    const back = parse(changed((reply) => {
+      reply.data[0]!.podList!.find((row) => row.podStatusCode === 'OD')!.podStatusCode = 'EOT';
+      Object.assign(reply.data[0]!.podList!.find((row) => row.podStatusCode === 'OK')!, { podStatusCode: 'RT', podStatusRemark: '退返客户' });
+    }), NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back.events!.slice(0, 3).map((event) => [event.provider_code, event.stage, event.return_state])).toEqual([
+      ['RT', 'returned', undefined], ['EOT', 'exception', 'under_way'], ['OF', 'in_transit', undefined]]);
+  });
+
   it('reads only the one record whose tracking, waybill or reference number is the whole number asked', () => {
     for (const number of [WAYBILL, REFERENCE]) expect(parse(fixture('found'), number), number).toMatchObject({ current_stage: 'delivered' });
     expect(() => parse(fixture('found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

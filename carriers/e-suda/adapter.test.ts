@@ -4,7 +4,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, E_SUDA_LOOKUP, eSudaPayload, ESudaTracker } from './adapter.js';
 import { normalizeESudaNumber, parseESuda } from './parser.js';
-import { statusMap } from './status.js';
+import { statusMap, WAY_BACK_CODES } from './status.js';
 
 // The guest lookup's own answer for an invented number, and an invented order in the layout the tracking page's
 // script reads: no E-Suda number is public.
@@ -59,6 +59,11 @@ describe('E-Suda tracking lookup', () => {
     expect(() => parseESuda(eSudaPayload(200, missing), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // The entry must name the number asked.
     expect(() => parseESuda(eSudaPayload(200, found), 'ES990101018')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const code of WAY_BACK_CODES) {
+      const back = parseESuda(reply((entry) => { entry.lastPodStatusCode = code; Object.assign(entry.podList[1]!, { podStatusCode: code }); }), NUMBER);
+      expect(back.current_stage, code).toBe('exception');
+      expect(back.events!.filter((event) => event.return_state === 'under_way').map((event) => event.provider_code)).toEqual([code]);
+    }
     expect(() => parseESuda(reply((entry) => { entry.msg = '单号格式错误'; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseESuda({ code: '500', msg: '系统繁忙' }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseESuda(reply((entry) => { entry.podList[1]!.podDatetime = '2099-01-08 07:30'; }), NUMBER))

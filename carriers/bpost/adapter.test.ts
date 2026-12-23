@@ -302,8 +302,25 @@ describe('bpost direct history', () => {
     expect(classifyBpostStatus('New delivery scheduled')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // An address the post abroad could not deliver to, and the item it sent back for it.
     expect(classifyBpostStatus('Irregularity item : problem address')?.stage).toBe('exception');
-    expect(classifyBpostStatus('Returned to Landmark Global (bpost), Incorrect / illegible / incomplete address')?.stage).toBe('returned');
+    expect(classifyBpostStatus('Returned to Landmark Global (bpost), Incorrect / illegible / incomplete address')?.stage).toBe('exception');
     for (const wording of ['__proto__', 'constructor', 'Delivery expected']) expect(classifyBpostStatus(wording)).toBeUndefined();
+  });
+
+  it('follows an item the post abroad returned to Landmark Global until its sender has it', () => {
+    const back = payload(); const rows = back.items[0].events; const last = rows.shift();
+    const next = (date: string, description: string) => {
+      rows.unshift({ ...last, date, key: { ...last.key, EN: { ...last.key.EN, description } } });
+      return parseBpost(back, NUMBER);
+    };
+    const start = next('2026-01-30', 'Returned to Landmark Global (bpost) - addressee moved');
+    expect(start).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(start.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    expect(next('2026-01-31', 'Your item has been sorted')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const arrived = next('2026-02-01', 'Item delivered');
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived).not.toHaveProperty('delivered_at');
+    expect(arrived.events!.slice(0, 4).map(({ stage, return_state }) => [stage, return_state]))
+      .toEqual([['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way'], ['ready_for_pickup', undefined]]);
   });
 
   it('names the locker bpost leaves as a placeholder in its wording, as its tracker does', () => {

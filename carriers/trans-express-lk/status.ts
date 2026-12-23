@@ -27,10 +27,10 @@ const STATES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['failed to deliver', 'failed_attempt'],
   ['delivered', 'delivered'],
   ['partially delivered', 'delivered'],
-  ['returned to ho', 'returned'],
-  ['received at ho', 'returned'],
-  ['received at ho returned', 'returned'],
-  ['received at ho return item', 'returned'],
+  ['returned to ho', 'exception'],
+  ['received at ho', 'exception'],
+  ['received at ho returned', 'exception'],
+  ['received at ho return item', 'exception'],
   ['returned to client', 'returned'],
   ['received by client', 'returned'],
   ['canceled', 'exception'],
@@ -40,6 +40,11 @@ const STATES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
 export function transExpressState(wording: string): string {
   return normalizeStatusWording(wording.replace(/[\s_-]+/g, ' '));
 }
+
+const WAY_BACK: ReadonlySet<string> = new Set(['returned to ho', 'received at ho', 'received at ho returned', 'received at ho return item']);
+
+/** Whether a state is of a parcel on its way back to the client, at the head office or going there. */
+export const transExpressWayBack = (wording: string): boolean => WAY_BACK.has(transExpressState(wording));
 
 /** The replies carry wording without codes. */
 export const statusMap: CarrierStatusMap = {

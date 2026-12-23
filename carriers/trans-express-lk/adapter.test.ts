@@ -13,16 +13,17 @@ describe('Trans Express replies', () => {
   it('reads a parcel\'s rows newest first, once each, on the Sri Lankan clock', () => {
     const result = parseTransExpress(fixture('returned'), 'ba 000000');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
-      ['2026-03-11T09:20:15', 'Received at HO return item', 'returned'],
+      ['2026-03-11T09:20:15', 'Received at HO return item', 'exception'],
       ['2026-03-09T16:41:02', 'Failed to deliver', 'failed_attempt'],
       ['2026-03-09T08:15:00', 'Out for delivery', 'out_for_delivery'],
       ['2026-03-07T21:05:00', 'Received at destination', 'in_transit'],
       ['2026-03-06T14:30:00', 'Collected at sorting center', 'in_transit'],
       ['2026-03-05T10:12:40', 'Processing', 'registered'],
     ]);
+    expect(result.events!.map(({ return_state: state }) => state)).toEqual(['under_way', undefined, undefined, undefined, undefined, undefined]);
     expect(result.events![1]).toMatchObject({ original_description: 'Failed to deliver: Customer not at home' });
     expect(result.events![4]).toMatchObject({ location: 'Example Sorting Centre' });
-    expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Received at HO return item', last_update: null,
+    expect(result).toMatchObject({ current_stage: 'exception', last_status_text: 'Received at HO return item', last_update: null,
       last_update_local: '2026-03-11T09:20:15', expected_delivery: null, receiver_name: 'Example Customer',
       receiver_address: '1 Example Road', weight_kg: 1.25 });
     // The staff, the shop, the phone and the order's own number stay out.
@@ -79,7 +80,7 @@ describe('Trans Express tracker', () => {
   it('asks the public lookup as the page does', async () => {
     const fetcher = service(() => new Response(fixture('returned'), { headers: json }));
     await expect(adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }).track({ number: 'ba000000' }))
-      .resolves.toMatchObject({ current_stage: 'returned' });
+      .resolves.toMatchObject({ current_stage: 'exception' });
     const [url, init] = fetcher.mock.calls[0]!;
     expect([String(url), init!.method]).toEqual([TRANS_EXPRESS_LOOKUP, 'POST']);
     expect(JSON.parse(String(init!.body))).toEqual({ url: '/v1/orders/public/track/BA000000', basePath: 'CORE' });
@@ -99,7 +100,7 @@ describe('Trans Express tracker', () => {
   it('asks once more when a request does not reach the service', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed'))
       .mockImplementation(async () => new Response(fixture('returned'), { headers: json }));
-    await expect(track(fetcher)).resolves.toMatchObject({ current_stage: 'returned' });
+    await expect(track(fetcher)).resolves.toMatchObject({ current_stage: 'exception' });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });

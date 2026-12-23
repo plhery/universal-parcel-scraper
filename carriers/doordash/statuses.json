@@ -81,13 +81,13 @@
     },
     {
       "code": "return_initiated_order",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "note": "Being returned to the merchant."
     },
     {
       "code": "returning_to_store_order",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "note": "On the way back to the merchant."
     },

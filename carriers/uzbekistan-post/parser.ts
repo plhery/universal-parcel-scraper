@@ -108,6 +108,7 @@ function shipoxScan(row: unknown): Scan {
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(code === 'returning_to_origin' ? { return_state: 'under_way' as const } : {}),
   };
   return { event, order: DateTime.fromISO(raw).toMillis() };
 }

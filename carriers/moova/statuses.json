@@ -12,7 +12,7 @@
     {"code": "DELIVERED", "wording": "Envío entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "note": "On a return pickup, the package reached the merchant's warehouse."},
     {"code": "INCIDENCE", "wording": "En incidencia", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The page adds the reason, such as Cliente ausente. A recipient or client absent is a visit, a failed delivery attempt."},
     {"code": "CANCELED", "wording": "Cancelado", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The shipment was cancelled."},
-    {"code": "TOBERETURNED", "wording": "Para ser devuelto a origen", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "The package goes back to the sender."},
+    {"code": "TOBERETURNED", "wording": "Para ser devuelto a origen", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The package goes back to the sender."},
     {"code": "RETURNED", "wording": "Devuelto a origen", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "The package is back with the sender."}
   ]
 }

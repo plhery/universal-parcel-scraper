@@ -21,7 +21,7 @@
     {"wording": "Выдан получателю", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "Handed to the recipient at a terminal or pickup point. Seen live on PEC's tracker and listed among the cargo statuses in PEC's API documentation."},
     {"wording": "Доставлен получателю", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "Brought to the recipient's door. Seen live on PEC's tracker and listed among the cargo statuses in PEC's API documentation."},
     {"code": "8", "wording": "Выдан на складе", "stage": "delivered", "language": "ru", "confirmedBy": "official-doc", "note": "Collected at the terminal. A history entry in PEC's API documentation."},
-    {"wording": "Отправлен на возврат", "stage": "returned", "language": "ru", "confirmedBy": "official-doc", "note": "Sent back. Listed among the cargo statuses in PEC's API documentation."},
+    {"wording": "Отправлен на возврат", "stage": "exception", "language": "ru", "confirmedBy": "official-doc", "note": "Sent back. Listed among the cargo statuses in PEC's API documentation."},
     {"wording": "Возвращен отправителю", "stage": "returned", "language": "ru", "confirmedBy": "official-doc", "note": "Listed among the cargo statuses in PEC's API documentation."},
     {"wording": "Изъят на таможне", "stage": "customs", "language": "ru", "confirmedBy": "official-doc", "note": "Seized by customs. Listed among the cargo statuses in PEC's API documentation."},
     {"wording": "Утилизирован", "stage": "exception", "language": "ru", "confirmedBy": "official-doc", "note": "Disposed of. Listed among the cargo statuses in PEC's API documentation."}

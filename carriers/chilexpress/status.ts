@@ -1,6 +1,9 @@
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
+/** The event that sends a parcel back to its sender. */
+export const SENT_BACK = '12';
+
 /**
  * Event types (`cod_tipo_evento`) of Chilexpress's tracking service and the
  * stage each means. The help centre's page names them; the comments give its
@@ -19,7 +22,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['9', 'in_transit'], // TransferenciaRutaOTBCS.
   ['10', 'in_transit'], // TransferenciaLocalOT.
   ['11', 'in_transit'], // TransferenciaLocalOTBCS.
-  ['12', 'returned'], // DevolucionCliente: on its way back to the sender.
+  [SENT_BACK, 'exception'], // DevolucionCliente: on its way back to the sender.
   ['13', 'out_for_delivery'], // PiezaEnDespacho.
   ['14', 'delivered'], // PiezaEntregada.
   ['15', 'exception'], // PiezaEnRetencion: held, as for an address out of coverage or a collection deadline passed.
@@ -48,11 +51,11 @@ const WORDINGS: Readonly<Record<string, Stage>> = {
   'pieza en transito al destino': 'in_transit',
   'en proceso de despacho': 'in_transit',
   'envio redireccionado': 'in_transit',
-  'envio en devolucion a remitente': 'returned',
+  'envio en devolucion a remitente': 'exception',
   'envio en despacho al destinatario': 'out_for_delivery',
   'envio en transito al destinatario': 'out_for_delivery',
   'pieza en ruta al destinatario': 'out_for_delivery',
-  'envio en despacho al remitente': 'returned',
+  'envio en despacho al remitente': 'exception',
   'envio entregado al destinatario': 'delivered',
   'envio entregada a destinatario': 'delivered',
   'pieza entregada a destinatario': 'delivered',
@@ -77,7 +80,8 @@ function wordingKey(wording: string): string {
 export function chilexpressStage(code: string | null, wording: string): Stage | undefined {
   const key = wordingKey(wording);
   const mapped = code === null ? undefined : CODES.get(code);
-  if (mapped) return (code === '13' || code === '14') && TO_SENDER.test(key) ? 'returned' : mapped;
+  if ((code === '13' || code === '14') && TO_SENDER.test(key)) return code === '14' ? 'returned' : 'exception';
+  if (mapped) return mapped;
   return Object.hasOwn(WORDINGS, key) ? WORDINGS[key] : undefined;
 }
 

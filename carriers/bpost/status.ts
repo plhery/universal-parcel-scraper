@@ -4,6 +4,14 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 /** The end of a wait at a pick-up point, before the item goes back. */
 export const NOT_COLLECTED = 'The item is not collected by the addressee';
 
+/** The post abroad sent the item back to Landmark Global, bpost's cross-border network, for the reason that follows. */
+const SENT_BACK = 'Returned to Landmark Global (bpost)';
+
+/** Whether a scan starts the way back of an item sent abroad. */
+export function isReturnedToLandmark(description: string): boolean {
+  return description.startsWith(SENT_BACK);
+}
+
 const WORDINGS: Record<string, ClassifiedStatus> = {
   'Item delivered': { status: 'delivered', stage: 'delivered' },
   'Item delivered in mailbox': { status: 'delivered', stage: 'delivered' },
@@ -49,10 +57,8 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   // The sorting center's machines cannot sort the item on the address it carries: it waits for the address to be
   // worked out by hand, a problem until a later sort scan.
   "Item arrived at the sorting center - Item can't be sorted - missing / wrong information": { status: 'exception', stage: 'exception' },
-  // The post abroad could not deliver to the address it was given, and sent the item back to
-  // Landmark Global, bpost's cross-border network: the item is on its way back.
+  // The post abroad could not deliver to the address it was given: the item goes back next.
   'Irregularity item : problem address': { status: 'exception', stage: 'exception' },
-  'Returned to Landmark Global (bpost), Incorrect / illegible / incomplete address': { status: 'exception', stage: 'returned' },
   'Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days': { status: 'in_transit', stage: 'in_transit' },
   'Your item has been sorted': { status: 'in_transit', stage: 'in_transit' },
   // The sorting machine putting the item aside without saying why, minutes before the same center sorts it.
@@ -87,6 +93,7 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
 };
 
 export function classifyBpostStatus(description: string): ClassifiedStatus | undefined {
+  if (isReturnedToLandmark(description)) return { status: 'exception', stage: 'exception' };
   return Object.hasOwn(WORDINGS, description) ? WORDINGS[description] : undefined;
 }
 
@@ -97,6 +104,9 @@ const STAGE_BY_WORDING = new Map(Object.entries(WORDINGS).map(([wording, { stage
  * that still holds bpost's locker placeholder reads as the parser reads a locker of unknown brand.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? undefined : STAGE_BY_WORDING.get(wording.replaceAll('{{bboxrebrand}}', 'parcel locker'))),
+  stage: (code, wording) => {
+    if (code) return undefined;
+    return wording.startsWith(normalizeStatusWording(SENT_BACK)) ? 'exception' : STAGE_BY_WORDING.get(wording.replaceAll('{{bboxrebrand}}', 'parcel locker'));
+  },
   gaps: [],
 };

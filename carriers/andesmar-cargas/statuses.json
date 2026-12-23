@@ -12,8 +12,8 @@
     {"wording": "En viaje", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "What the page shows for a current state that opens with a notice of delays."},
     {"wording": "En destino", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "A current state: the guide is at its destination branch."},
     {"wording": "Entregada", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "A current state."},
-    {"wording": "Solicitada para devolución", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A current state: a return was asked for."},
-    {"wording": "En devolución", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A current state."},
+    {"wording": "Solicitada para devolución", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A current state: a return was asked for."},
+    {"wording": "En devolución", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A current state."},
     {"wording": "Devuelta", "stage": "returned", "language": "es", "confirmedBy": "bundle", "note": "A current state."},
     {"wording": "Anulada", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A current state: the guide was cancelled, and the page sends the customer to its chat."}
   ]

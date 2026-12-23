@@ -137,7 +137,12 @@ describe('PPL tracking through its tracking page’s service', () => {
     const returned = parsePpl(back, NUMBER);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(returned).not.toHaveProperty('delivered_at');
-    expect(returned.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'returned', 'out_for_delivery']);
+    expect(returned.events?.map(event => [event.stage, event.return_state])).toEqual([
+      ['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way'], ['out_for_delivery', undefined]]);
+    back.events.pop();
+    back.showDeliveryDate = true;
+    back.expectedDeliveryDate = '2026-01-09T00:00:00+01:00';
+    expect(parsePpl(back, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
     const unknown = payload();
     unknown.events = [row('Synthetic.NewCode', '2026-01-06T06:05:00+01:00')];
     expect(parsePpl(unknown, NUMBER)).toMatchObject({ status: 'unknown', events: [{ provider_code: 'Synthetic.NewCode' }] });

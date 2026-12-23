@@ -24,8 +24,11 @@ delivers. Tracked through its tracking page.
   "Parcel Received By {branch}". The wording before it stages the scan and the branch is its
   location. A line recorded at the sender's premises or by a head office department keeps its
   whole wording and has no location.
-- Domex's customer is the sender, so "Return To Customer" is a return. A held parcel stays at
-  the delivering branch, often day after day, and is an exception until it goes out again.
+- Domex's customer is the sender, so "Return To Customer" is a return. The way back starts with
+  "Return To Next Branch", and the hub and branch scans up to the return read as the return
+  under way.
+- A held parcel stays at the delivering branch, often day after day, and is an exception until
+  it goes out again.
 - The head office closes a waybill's accounts days after its journey ends; that line moves
   nothing.
 - The page shows the sender's name, address and phone number, the recipient's name, phone

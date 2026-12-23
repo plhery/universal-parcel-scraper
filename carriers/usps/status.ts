@@ -18,8 +18,9 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // USPS's "Refused" is the addressee refusing the item, which USPS returns to the sender. "Forward Expired" is the
 // addressee's mail-forwarding order having expired, and "Moved, Left no Address" the addressee gone without one: USPS
 // cannot forward the item and returns it to the sender too. Unlike an address USPS could not deliver to, there is
-// no address left to resolve, so the item does not go out again.
-const RETURNED_TERMS = ['return to sender', 'returned to sender', 'returning to sender', 'refused', 'forward expired',
+// no address left to resolve, so the item does not go out again. Each starts the way back, an exception until USPS
+// delivers the item to its sender.
+const RETURN_TERMS = ['return to sender', 'returned to sender', 'returning to sender', 'refused', 'forward expired',
   'moved, left no address'];
 // An address the carrier could not deliver to ("Insufficient Address", "No Such Number", "Addressee Unknown") ends the round;
 // the item can go out again once the address is resolved. A destination post abroad reports its own
@@ -74,6 +75,12 @@ const IN_TRANSIT_TERMS = [
   'en route', 'in route', 'forwarded', 'transferred', 'tendered to', 'dispatch', 'address being verified',
 ];
 
+/** Whether USPS's wording starts the item's way back to its sender. */
+export function uspsStartsReturn(text: string): boolean {
+  const value = text.toLocaleLowerCase('en-US');
+  return RETURN_TERMS.some((term) => value.includes(term));
+}
+
 /**
  * Classify USPS status prose. Returns null when nothing matches, so callers
  * leave an event unstaged rather than invent a stage. `hasEvents` reports an
@@ -83,7 +90,7 @@ const IN_TRANSIT_TERMS = [
 export function uspsStage(text: string): Stage | null {
   const value = text.toLocaleLowerCase('en-US');
   if (!value || isUspsRedeliveryReminder(text)) return null;
-  if (RETURNED_TERMS.some((term) => value.includes(term))) return 'returned';
+  if (uspsStartsReturn(text)) return 'exception';
   if (FAILED_ATTEMPT_TERMS.some((term) => value.includes(term))) return 'failed_attempt';
   if (DELIVERED_TERMS.some((term) => value.includes(term))) return 'delivered';
   if (OUT_FOR_DELIVERY_TERMS.some((term) => value.includes(term))) return 'out_for_delivery';
@@ -137,4 +144,5 @@ export const statusMap: CarrierStatusMap = {
     ? 'A request to look for the item, not a scan, so the item keeps the stage of the scan before it.' : undefined),
   returnTrip: "After Return to Sender Processed, Refused, Forward Expired or Moved, Left no Address, USPS's facility, out-for-delivery, missed-delivery and delivery scans are "
     + 'the item on its way back to the sender, as the adapter reads them.',
+  startsReturn: (_code, wording) => uspsStartsReturn(wording),
 };

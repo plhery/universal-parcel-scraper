@@ -44,8 +44,8 @@ Tracked through the lookup its tracking page makes.
   first, at their instants, without a local clock.
 - Scans carry newer codes, such as `L60`, beside the older two-letter ones, which the site's code
   labels. The newer code is kept, with the reason after a colon, such as `DX:OT`, and the
-  reason's wording after the scan's. A delivery round or delivery with the reason `RO` is the
-  return to the sender. An unknown code goes to the shared wording rules.
+  reason's wording after the scan's. A delivery round with the reason `RO` is the way back to
+  the sender, and a delivery with it the return. An unknown code goes to the shared wording rules.
 - The summary names the last-mile company and, in `TrackingNo`, its number; a parcel delivered
   by a courier TracX Logis hires gives its own number there. The number is the delivery number,
   and the company becomes the delivery carrier when TracX Logis's name for it is a catalog

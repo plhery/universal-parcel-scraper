@@ -5,7 +5,7 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
  * SAPX's event headings, in Indonesian, by how they start: a branch, an
  * office or a failure reason can follow. A heading carries no code. A longer
  * heading comes before a shorter one it starts with: a courier taking the
- * parcel back to the sender is a return, not a delivery run. The courier's
+ * parcel back to the sender is an exception, not a delivery run. The courier's
  * handover back to the hub after a run is transit, and a held shipment, which
  * a return followed, is an exception. "Dikembalikan ke Customer" is the
  * summary of a parcel returned to the sender.
@@ -20,7 +20,7 @@ const HEADINGS: ReadonlyArray<readonly [string, Stage]> = [
   ['incoming smu', 'in_transit'],
   ['multi bagging', 'in_transit'],
   ['serah terima paket dari kurir ke kantor hub', 'in_transit'],
-  ['paket diantar kurir untuk dikembalikan', 'returned'],
+  ['paket diantar kurir untuk dikembalikan', 'exception'],
   ['paket diantar kurir', 'out_for_delivery'],
   ['paket belum berhasil terkirim', 'failed_attempt'],
   ['shipment hold', 'exception'],

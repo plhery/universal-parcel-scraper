@@ -76,7 +76,7 @@ its history. A browser read TRAWL gives up for lack of time fails as `budget`, n
 service's HTTP 500.
 
 The tracking API and the global page give DHL's delivery estimate (`estimatedTimeOfDelivery`),
-kept as its day until the shipment is delivered or returned. The mobile API gives the same
+kept as its day until the shipment is delivered or goes back. The mobile API gives the same
 estimate as `eddDate` and `eddTime`, the instant the day ends at the destination, on the UTC
 clock the request asks for (`timezoneOffset`). `direct` reads the destination's day from it. A
 service with a guaranteed hour, such as 10:30, gives that hour instead, which stays an instant;
@@ -169,9 +169,9 @@ parcel waits in clearance, is that customs hold; one in the same minute as "Sche
 depart on the next planned movement" is that routine wait, in transit; a hold alone is a
 problem. Holds are read before the notes, so a note after a customs hold stays in customs
 whichever of the minute's two scans DHL lists first.
-A delivery after "Returned to shipper" hands the parcel back to the shipper, so it is the
-return's end, `returned`, rather than the consignee's delivery, unless it is in another country
-than the pickup, the consignee's where DHL names it: the shipper then sent the parcel again under
+"Returned to shipper" starts the way back, an exception. A delivery after it hands the parcel
+back to the shipper, so it is the return's end, `returned`, rather than the consignee's
+delivery, unless it is in another country than the pickup, the consignee's where DHL names it: the shipper then sent the parcel again under
 the same waybill. For the same reason the scans after a return keep their stages.
 
 ## Limits

@@ -145,6 +145,10 @@ describe('Whistl tracking adapter', () => {
     const returned = parseWhistl(recode(page('partner'), 'Out for delivery', 'Returned to sender'), SHIPMENT);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(rows(returned).slice(0, 2).map(([, , , stage]) => stage)).toEqual(['returned', 'returned']);
+    // So does the delivery of a return parcel, whose trip there is like any other.
+    const back = parseWhistl(recode(page('partner'), 'Out for delivery', 'Return - In Transit'), SHIPMENT);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(rows(back).slice(0, 2).map(([, , , stage]) => stage)).toEqual(['returned', 'in_transit']);
     // A collection after the parcel moved on is part of its way.
     const collected = parseWhistl(recode(page('partner'), 'In transit', 'Collected'), SHIPMENT);
     expect(rows(collected)[2]).toEqual(['2026-06-18T21:10:00', 'Parcel accepted', undefined, 'in_transit']);

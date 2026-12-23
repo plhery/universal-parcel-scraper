@@ -91,11 +91,11 @@ describe('Flash Express Philippines HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.provider_code ?? null, event.stage ?? null, event.provider_leg ?? null, event.description])).toEqual([
       ['DELIVERY_CONFIRM', 'returned', 'return', 'Return parcel received by sender'],
-      ['DELIVERY_TICKET_CREATION_SCAN', 'out_for_delivery', 'return', 'Return handover'],
-      ['ARRIVAL_WAREHOUSE_SCAN', 'in_transit', 'return', 'Parcel arrived at outlet'],
-      ['SHIPMENT_WAREHOUSE_SCAN', 'in_transit', 'return', 'Parcel outbound to next station'],
-      ['RECEIVE_WAREHOUSE_SCAN', 'accepted', 'return', 'Parcel received by origin outlet'],
-      ['PENDING_RETURN', 'returned', 'return', 'our shipment has been returned. Return waybill number: P0202000009RD.'],
+      ['DELIVERY_TICKET_CREATION_SCAN', 'exception', 'return', 'Return handover'],
+      ['ARRIVAL_WAREHOUSE_SCAN', 'exception', 'return', 'Parcel arrived at outlet'],
+      ['SHIPMENT_WAREHOUSE_SCAN', 'exception', 'return', 'Parcel outbound to next station'],
+      ['RECEIVE_WAREHOUSE_SCAN', 'exception', 'return', 'Parcel received by origin outlet'],
+      ['PENDING_RETURN', 'exception', 'return', 'our shipment has been returned. Return waybill number: P0202000009RD.'],
       ['DELIVERY_MARKER', 'failed_attempt', null, 'Delivery at SMP_SP failed due to Recipient Missed Delivery.'],
       ['DELIVERY_TICKET_CREATION_SCAN', 'out_for_delivery', null, 'Your package is currently being delivered by a Flash Express courier. (Sample Courier)'],
       ['ARRIVAL_WAREHOUSE_SCAN', 'in_transit', null, 'Your package has arrived SMP_SP'],
@@ -112,6 +112,9 @@ describe('Flash Express Philippines HTTP adapter', () => {
     }), RETURNED);
     expect(auto).toMatchObject({ current_stage: 'returned', last_status_text: 'Synthetic handover' });
     expect(auto.events![0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
+    // Before that delivery the parcel is on its way back, whatever the summary's state.
+    const open = parseFlashExpressPh(changed('returned', (_body, entry) => { entry.parcel_routes.shift(); }), RETURNED);
+    expect(open).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return handover' });
     // A pickup visit at which the sender had nothing ready moves nothing either.
     const unprepared = parseFlashExpressPh(changed('returned', (_body, entry) => {
       entry.parcel_routes.find((route) => route.message === 'Sender Not at Pickup Location')!.message = 'Sender Have Not Prepared the Parcel';
@@ -289,7 +292,7 @@ describe('Flash Express Philippines status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'returned' });
     expect(statusMapAnswer({ carrier: 'flash-express-ph', providerCode: 'SYNTHETIC_SCAN', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     // The Thai network's codes and gaps hold here too.
-    expect(flashExpressPhStage('SYSTEM_AUTO_RETURN', 'Picked up by courier at SMP_SP.')).toEqual({ stage: 'returned', source: 'carrier_map' });
+    expect(flashExpressPhStage('RECEIVED', 'Picked up by courier at SMP_SP.')).toEqual({ stage: 'accepted', source: 'carrier_map' });
     expect(flashExpressPhStage('PHONE', 'Delivered')).toBeNull();
     expect(flashExpressPhStage('SYNTHETIC_SCAN', 'Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
   });

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { adapter, parsePocztaPolskaBootstrap, PocztaPolskaTracker } from './adapter.js';
 import { normalizePocztaPolskaNumber, parsePocztaPolska } from './parser.js';
 import { classifyPocztaPolskaStatus } from './status.js';
@@ -206,7 +207,7 @@ describe('Poczta Polska identity-bound scans', () => {
     // A forwarding after the attempt, which has its own row, sends the item from the office for another round.
     expect(classifyPocztaPolskaStatus('P_NDD')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(['P_DS', 'P_S', 'P_OWP', 'P_PWP', 'P_ZDUN'].map(code => classifyPocztaPolskaStatus(code)?.stage))
-      .toEqual(['delivered', 'delivered', 'delivered', 'ready_for_pickup', 'returned']);
+      .toEqual(['delivered', 'delivered', 'delivered', 'ready_for_pickup', 'exception']);
     const unknown = payload(); Object.assign(unknown.mailInfo.events.at(-1), { code: '__proto__', name: 'Unmapped scan' });
     expect(parsePocztaPolska(unknown, NUMBER).status).toBe('unknown');
     expect(parsePocztaPolska(unknown, NUMBER)).not.toHaveProperty('current_stage');
@@ -245,10 +246,13 @@ describe('Poczta Polska identity-bound scans', () => {
 
   it('turns the trip around at a return scan, so a final delivery back at the sender reads as returned', () => {
     const value = payload();
-    value.mailInfo.events = [...unclaimed(),
-      scan('P_NDZ', 'Returned', 'ZW', '2026-01-13T09:00:00'),
-      scan('P_PZL', 'In transport', 'TR', '2026-01-14T04:00:00', 'Transshipment'),
-      scan('P_WD', 'In delivery', 'DOR', '2026-01-14T08:00:00', 'Sending Office')];
+    value.mailInfo.events = [...unclaimed(), scan('P_NDZ', 'Returned', 'ZW', '2026-01-13T09:00:00')];
+    // The return starts: the sender does not have the item yet.
+    const started = withReturnStates(parsePocztaPolska(value, NUMBER));
+    expect(started).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(started.events?.[0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    value.mailInfo.events.push(scan('P_PZL', 'In transport', 'TR', '2026-01-14T04:00:00', 'Transshipment'),
+      scan('P_WD', 'In delivery', 'DOR', '2026-01-14T08:00:00', 'Sending Office'));
     const travelling = normalizeCarrierResult(parsePocztaPolska(value, NUMBER));
     expect(travelling).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'In delivery' });
     expect(travelling.events?.[0]).toMatchObject({ provider_leg: 'return' });
@@ -256,7 +260,7 @@ describe('Poczta Polska identity-bound scans', () => {
     const result = normalizeCarrierResult(parsePocztaPolska(value, NUMBER));
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Final delivery' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'returned',
+    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception',
       'ready_for_pickup', 'failed_attempt', 'out_for_delivery', 'accepted']);
     expect(result.events?.map(event => event.provider_leg ?? null)).toEqual(['return', 'return', 'return', 'return',
       null, null, null, null]);

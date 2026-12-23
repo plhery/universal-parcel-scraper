@@ -14,6 +14,9 @@ export function pplStage(code: string): Stage | undefined {
   return CODES.get(code);
 }
 
+/** Whether an event code starts the parcel's way back. The sender's receipt, `Delivered.BackToSender`, ends it. */
+export const pplGoesBack = (code: string): boolean => /(?:^|\.)BackToSender(?:\.|$)/.test(code) && pplStage(code) === 'exception';
+
 export const statusMap: CarrierStatusMap = {
   stage: code => code ? pplStage(code) : undefined,
   gaps: statuses.entries.flatMap(entry => entry.stage ? [] : [{ code: entry.code, note: entry.note! }]),

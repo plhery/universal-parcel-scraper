@@ -35,15 +35,20 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['for_acceptance', 'in_transit'],
   ['accepted', 'in_transit'],
   ['for_release', 'in_transit'],
-  ['for_return', 'returned'],
-  ['out_for_return', 'returned'],
-  ['return_in_transit', 'returned'],
-  ['arrived_at_rts_hub', 'returned'],
-  ['arrived_at_rts_area', 'returned'],
-  ['at_sorting_center_rts', 'returned'],
-  ['returned', 'returned'],
+  // The way back to the shipper ("rts", return to sender), until `returned`.
+  ['for_return', 'exception'],
+  ['out_for_return', 'exception'],
+  ['return_in_transit', 'exception'],
+  ['arrived_at_rts_hub', 'exception'],
+  ['arrived_at_rts_area', 'exception'],
+  ['at_sorting_center_rts', 'exception'],
   ['failed_return', 'exception'],
+  ['returned', 'returned'],
 ]);
+
+/** The codes of a parcel on its way back to the shipper. */
+export const GOGO_XPRESS_WAY_BACK: ReadonlySet<string> = new Set(['for_return', 'out_for_return', 'return_in_transit', 'arrived_at_rts_hub',
+  'arrived_at_rts_area', 'at_sorting_center_rts', 'failed_return']);
 
 /**
  * The claims and disposal codes. The page hides their scans and shows the

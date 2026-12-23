@@ -14,7 +14,8 @@ export const POSTA_ROMANA_SCANS: Readonly<Record<string, Stage>> = {
   // The same two scans at a named site inside Romania, which the tracker puts after the wording.
   'Expediat din': 'in_transit',
   'Sosit in': 'in_transit',
-  'Returnat catre expeditor': 'returned',
+  // The way back starts: the scans after it carry the item back to its sender.
+  'Returnat catre expeditor': 'exception',
   // Handed to the postman for the round; a missed delivery or the delivery follows.
   'Predat la factor': 'out_for_delivery',
   // A notice follows, and the item can be collected at the office the scan names from that date.
@@ -32,6 +33,11 @@ const SCANS = new Map(Object.entries(POSTA_ROMANA_SCANS).map(([wording, stage]) 
 /** The office's processing scan, which also files an item that waits there for collection. */
 export function isPostaRomanaProcessing(wording: string): boolean {
   return key(wording) === key('In prelucrare');
+}
+
+/** Whether a scan's wording sends the item back to its sender. */
+export function startsPostaRomanaReturn(wording: string): boolean {
+  return key(wording) === key('Returnat catre expeditor');
 }
 
 /** The stage Poșta Română's own wording gives a scan, if the map knows it. */

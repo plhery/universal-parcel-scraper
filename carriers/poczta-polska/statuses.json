@@ -92,7 +92,7 @@
       "code": "P_NDZ",
       "wording": "Returned",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Starts the trip back to the sender; a later final delivery is the sender's."
     },
@@ -210,7 +210,7 @@
       "code": "P_ZDUN",
       "wording": "Returned to sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "official-doc",
       "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as a return to the sender, in the returned state (Zwrot do nadawcy)."
     },
@@ -218,7 +218,7 @@
       "code": "P_ZZPZ",
       "wording": "Not collected at the delivery point",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "official-doc",
       "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an item not collected at a point, in the returned state (Przesyłka nieodebrana w punkcie)."
     },

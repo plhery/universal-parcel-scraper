@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { wordedReturnState } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, PECOM_API, PecomTracker } from './adapter.js';
@@ -198,6 +199,7 @@ describe('PEC status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'pecom', providerCode: null, description: 'Доставлен получателю' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
-    expect(pecomStage('Отправлен на возврат')).toEqual({ stage: 'returned', source: 'carrier_map' });
+    expect(pecomStage('Отправлен на возврат')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(wordedReturnState('Отправлен на возврат')).toBe('under_way');
   });
 });

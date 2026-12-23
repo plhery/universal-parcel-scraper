@@ -148,7 +148,7 @@ function unifiedResult(shipment: Record<string, unknown>): CarrierResult {
   const parcel: CarrierStatus = current.stage === 'delivered' ? 'delivered' : current.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['exception', 'failed_attempt', 'returned'].includes(current.stage!) ? 'exception'
       : ['pending', 'registered'].includes(current.stage!) ? 'pending' : 'in_transit';
-  const expected = ['delivered', 'returned'].includes(current.stage!) ? null : estimatedDay(shipment.estimatedTimeOfDelivery);
+  const expected = ['delivered', 'returned'].includes(current.stage!) || current.return_state ? null : estimatedDay(shipment.estimatedTimeOfDelivery);
   // Whom the shipment is for and their street. A destination without a street names DHL's service area, not an address.
   const street = clean(destination.streetAddress, 200);
   const town = [clean(destination.postalCode, 20), clean(destination.addressLocality, 120)].filter(Boolean).join(' ');
@@ -239,7 +239,7 @@ export function parse(payload: unknown, raw: string): CarrierResult {
   return { status, current_stage: current.stage, current_stage_source: current.stage_source,
     last_status_text: current.description, last_update: current.time ?? null,
     ...(typeof current.local_time === 'string' ? { last_update_local: current.local_time } : {}),
-    expected_delivery: ['delivered', 'returned'].includes(current.stage!) ? null : estimate,
+    expected_delivery: ['delivered', 'returned'].includes(current.stage!) || current.return_state ? null : estimate,
     ...(!estimate && clean(shipment.eddDate) ? unreadEstimates({ eddDate: shipment.eddDate, eddTime: shipment.eddTime }) : {}),
     ...(signatory ? { signed_by: signatory } : {}), events,
     ...(typeof shipment.consigneeCountryCode === 'string' && /^[A-Z]{2}$/.test(shipment.consigneeCountryCode)

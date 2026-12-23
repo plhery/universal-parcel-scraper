@@ -36,16 +36,16 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['190', 'exception'], // AIRLINE_DELAY
   ['191', 'exception'], // LOST_AT_GATEWAY
   ['192', 'exception'], // DAMAGED_AT_GATEWAY
-  ['147', 'returned'], // RTO_REQUESTED: on its way back to the sender.
-  ['168', 'returned'], // RTO
-  ['153', 'returned'], // RTO_INTRANSIT
-  ['169', 'returned'], // RTO_SHIPMENT_DELAY
-  ['148', 'returned'], // RTO_OUT_FOR_DELIVERY to the sender.
-  ['150', 'returned'], // RTO_FAILED
+  ['147', 'exception'], // RTO_REQUESTED: a return to the sender is asked for.
+  ['168', 'exception'], // RTO: on its way back to the sender.
+  ['153', 'exception'], // RTO_INTRANSIT
+  ['169', 'exception'], // RTO_SHIPMENT_DELAY
+  ['148', 'exception'], // RTO_OUT_FOR_DELIVERY to the sender.
+  ['150', 'exception'], // RTO_FAILED: the sender did not take it.
   ['149', 'returned'], // RTO_DELIVERED to the sender.
   ['113', 'returned'], // PARTIALLY_RETURNED
   ['114', 'returned'], // RETURNED
-  ['189', 'returned'], // RE-EXPORT_BACK_TO_ORIGIN
+  ['189', 'exception'], // RE-EXPORT_BACK_TO_ORIGIN
   // A customer's return, from the customer to the merchant.
   ['124', 'registered'], // CREATED
   ['158', 'registered'], // AWB_REGISTERED
@@ -75,6 +75,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['170', 'exception'], // NOT_SERVICEABLE
 ]);
 
+/** The codes of a shipment on its way back to the sender. */
+const RETURNING: ReadonlySet<string> = new Set(['168', '153', '169', '148', '150', '189']);
+
 const GAPS = [
   { code: '139', note: 'PICKUP_FAILED: a driver did not collect a customer\'s return, which has not moved; the pickup is tried again.' },
   { code: '142', note: 'UNMAPPED_RETURN: Logistiq\'s own placeholder for a partner\'s return status it has no name for.' },
@@ -84,6 +87,11 @@ const UNSTAGED: ReadonlySet<string> = new Set(GAPS.map(({ code }) => code));
 /** The stage Logistiq's code gives a scan. */
 export function logistiqMappedStage(code: string): Stage | undefined {
   return CODES.get(code);
+}
+
+/** Whether a code is the shipment's way back to the sender. */
+export function isLogistiqReturning(code: string): boolean {
+  return RETURNING.has(code);
 }
 
 /** A scan's stage: its code, else the shared wording rules, else nothing. */

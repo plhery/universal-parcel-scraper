@@ -166,7 +166,7 @@ const NODE_CODE = /^[A-Z][A-Z_ ]*$/;
 export function whatsShipStage(code: string | null, wording: string): Stage | undefined {
   if (!code || !NODE_CODE.test(code)) {
     const key = normalizeStatusWording(wording);
-    return CODELESS.get(key.replace(BRACKETED_PLACE, '[…] ')) ?? (RETURNING_TO_SELLER.test(key) ? 'returned' : undefined);
+    return CODELESS.get(key.replace(BRACKETED_PLACE, '[…] ')) ?? (RETURNING_TO_SELLER.test(key) ? 'exception' : undefined);
   }
   const text = wording.trim();
   if (code === 'OTHER') return OTHER_WORDINGS.get(normalizeStatusWording(text));

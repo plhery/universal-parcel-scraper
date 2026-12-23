@@ -321,8 +321,8 @@ describe('Japan Post result projection', () => {
     ['Item returned from import Customs', 'in_transit', 'in_transit'],
     ['Item out of sorting centre', 'in_transit', 'in_transit'],
     ['Item held at delivery depot/delivery office', 'in_transit', 'in_transit'],
-    ['Returned to sender', 'exception', 'returned'],
-    ['Returned to Sender', 'exception', 'returned'],
+    ['Returned to sender', 'exception', 'exception'],
+    ['Returned to Sender', 'exception', 'exception'],
     ['Held by import Customs', 'in_transit', 'customs'],
     ['Item presented to export Customs', 'in_transit', 'customs'],
     ['Item held by export Customs', 'in_transit', 'customs'],
@@ -342,7 +342,7 @@ describe('Japan Post result projection', () => {
   it.each([
     ['Item returned from import Customs', 'delivered', 'delivered', 'Final delivery'],
     ['Item held at delivery depot/delivery office', 'delivered', 'delivered', 'Final delivery'],
-    ['Returned to sender', 'exception', 'returned', 'Returned to sender'],
+    ['Returned to sender', 'exception', 'exception', 'Returned to sender'],
     ['Absence. Attempted delivery.', 'exception', 'failed_attempt', 'Absence. Attempted delivery.'],
   ])('keeps the delivery against a later %s unless it is a return or a problem', (wording, status, stage, text) => {
     const $ = load(fixture());
@@ -400,6 +400,9 @@ describe('Japan Post result projection', () => {
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(abroad([['Returned to Sender', 'GERMANY'], ['Dispatch from outward office of exchange', 'GERMANY']]))
       .toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // An office abroad sends the item back; the issuer's own has it back with its sender.
+    expect(abroad([['Returned to sender', 'GERMANY']])).toMatchObject({ current_stage: 'exception', events: [{ return_state: 'under_way' }, {}, {}, {}, {}] });
+    expect(abroad([['Returned to sender', 'TOKYO']])).toMatchObject({ status: 'exception', current_stage: 'returned' });
     // An item sent to Japan enters it by the same office, on its way to its recipient.
     const $ = load(fixture().replace('CN 000 000 005 JP', 'CN 000 000 005 MT'));
     $('table[summary="履歴情報"] tr').eq(-2).children('td').eq(1).text('Arrival at inward office of exchange');

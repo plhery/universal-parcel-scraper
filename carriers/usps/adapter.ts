@@ -17,7 +17,7 @@ import { clean, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../cor
 import { readUspsPage, USPS_OUTAGE_URL } from './browser.js';
 import { STATE_PATTERN, uspsPartnerZone, uspsRowZone, uspsScanZone } from './clock.js';
 import { uspsPostOffice } from './postOffice.js';
-import { isUspsRedeliveryReminder, uspsStage, uspsStatus } from './status.js';
+import { isUspsRedeliveryReminder, uspsStage, uspsStartsReturn, uspsStatus } from './status.js';
 
 /**
  * USPS, through the server-rendered tracking page.
@@ -422,22 +422,27 @@ function handoffsInTransit(events: CarrierEvent[]): CarrierEvent[] {
 
 // Stages a scan after the return started takes as part of the trip back to the sender. A missed delivery on it, as
 // "Redelivery Scheduled for Next Business Day" in the sender's town, is the return's round, not the recipient's.
-const RETURN_TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+const RETURN_TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
+
+/** A stage on the trip back: the delivery is the item back with its sender, a movement or missed delivery the return under way. */
+function backStage<Read extends string | undefined>(stage: Read): Read | 'returned' | 'exception' {
+  return stage === 'delivered' ? 'returned' : RETURN_TRIP.has(stage ?? '') ? 'exception' : stage;
+}
 
 /**
  * From the scan that starts a return ("Return to Sender Processed", "Refused", "Forward Expired", "Moved, Left no
- * Address"), the scans are the trip back: they carry `provider_leg` `return`, and a movement, missed delivery or
- * delivery among them is the return under way, not a delivery to the recipient. Events are newest first.
+ * Address"), the scans are the trip back (`backStage`), not a delivery to the recipient: they carry `provider_leg`
+ * `return`. Events are newest first.
  */
 function returnLeg(events: CarrierEvent[]): CarrierEvent[] {
   const result = [...events];
   let returning = false;
   for (let index = result.length - 1; index >= 0; index--) {
     const event = result[index]!;
-    if (event.stage === 'returned') returning = true;
+    returning ||= uspsStartsReturn(event.description ?? '');
     if (!returning) continue;
-    const trip = RETURN_TRIP.has(event.stage ?? '');
-    result[index] = { ...event, ...(trip ? { stage: 'returned' } : {}),
+    const stage = backStage(event.stage);
+    result[index] = { ...event, ...(stage ? { stage } : {}),
       ...(event.stage === 'delivered' ? { description: 'Returned to the sender',
         ...(event.description !== 'Delivered' ? { original_description: event.description } : {}) } : {}), provider_leg: 'return' };
   }
@@ -525,9 +530,9 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   const reported = uspsStage(`${statusText} ${banner}`)
     ?? events.map((event) => event.stage).find((value): value is NonNullable<typeof value> => value !== undefined);
   const moving = reported === 'accepted' && events.some((event) => event.stage === 'in_transit') ? 'in_transit' : reported;
-  // On the trip back, the page's current step is the return under way.
-  const returning = events[0]?.provider_leg === 'return' && RETURN_TRIP.has(moving ?? '');
-  const stage = returning ? 'returned' : moving;
+  // On the trip back, the page's current step is the return's.
+  const returning = events[0]?.provider_leg === 'return' && backStage(moving) !== moving;
+  const stage = returning ? backStage(moving) : moving;
   const status = returning ? 'exception' : uspsStatus(`${statusText} ${banner}`, events.length > 0);
   const delivered = stage === 'delivered';
   // The delivery's own sentence says where the item was left: "Delivered, In/At Mailbox".

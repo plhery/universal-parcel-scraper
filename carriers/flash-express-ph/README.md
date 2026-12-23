@@ -38,8 +38,9 @@ challenge, not a missing parcel.
   at a pickup moves nothing.
 - The summary's `state` decides a delivery, a return, a problem parcel or a closure.
 - A pending return or an automatic return sends the parcel back to its sender, and its scans go
-  on under the same number. The scans from then on are the return leg, and their delivery is
-  the return.
+  on under the same number. The scans from then on are the return leg: their moves are the
+  return under way, and their delivery is the return. Until that delivery the newest scan sets
+  the stage, whatever return the summary states.
 - The wording ends with the scan's province and town, each in 【】, which become the location
   with the town first. Sites are Flash's own codes and names inside the wording. A van scan
   worded with a dash says nothing and is left out.

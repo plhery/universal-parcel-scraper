@@ -17,11 +17,17 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Delivery stopped until the merchant clears up a problem with the order.
   ["à vérifier avec l'expéditeur", 'exception'],
   // Delivery given up, then the parcel prepared, sent and handed back to the merchant.
-  ['retour définitif', 'returned'],
-  ['en préparation pour retour', 'returned'],
-  ['retour expéditeur', 'returned'],
+  ['retour définitif', 'exception'],
+  ['en préparation pour retour', 'exception'],
+  ['retour expéditeur', 'exception'],
   ['retour traité', 'returned'],
 ]);
+
+/** The wordings of the way back that do not name the sender. */
+const WAY_BACK: ReadonlySet<string> = new Set(['retour définitif', 'en préparation pour retour']);
+
+/** Whether an event is one of those. */
+export const navexGoesBack = (wording: string): boolean => WAY_BACK.has(normalizeStatusWording(wording));
 
 /** The stage Navex's own wording gives an event. */
 export function navexMappedStage(wording: string): Stage | undefined {

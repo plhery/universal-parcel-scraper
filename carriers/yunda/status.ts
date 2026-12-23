@@ -17,8 +17,8 @@ export const yundaStatus = (label: string) => Object.hasOwn(STATUSES, label.trim
 /** The wording the parser gives a scan on the way back to the sender, which says the leg itself. */
 const RETURN_LEG = new Map<string, Stage>([
   ['returned to the sender', 'returned'],
-  ['out for delivery back to the sender', 'out_for_delivery'],
-  ['ready for pickup on its way back', 'ready_for_pickup'],
+  ['out for delivery back to the sender', 'exception'],
+  ['ready for pickup on its way back', 'exception'],
 ]);
 
 /** What the map says about one scan: its Chinese label, kept as its code, and the wording of a return leg. */

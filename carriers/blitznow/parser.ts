@@ -3,7 +3,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { blitzStage } from './status.js';
+import { blitzStage, isBlitzWayBack } from './status.js';
 
 export const PROVIDER = 'Blitz';
 export const BLITZ_MAX_BYTES = 256_000;
@@ -98,6 +98,7 @@ function scans(details: unknown): Scan[] {
     // A scan's remarks are the rider's free text; they are not kept.
     return { index, at: Date.parse(time), event: {
       time, description: status, ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}),
+      ...(isBlitzWayBack(status) ? { return_state: 'under_way' as const } : {}),
     } };
   });
 }
@@ -123,11 +124,12 @@ export function parseBlitz(result: Record<string, unknown>, rawNumber: string): 
   // The tracker shows the day of a final status from the shipment's last change.
   const deliveredScan = list.find(scan => scan.event.stage === 'delivered')?.event.time;
   const final = FINAL.has(status.toLowerCase().replace(/\s+/g, ' '));
-  // The page shows the buyer's estimate until then; an estimate without its offset is left out.
-  const estimate = final ? null : readableEstimate(details.buyerEDD);
+  // The page shows the buyer's estimate until then, which says nothing of the way back; an estimate without its offset is left out.
+  const estimate = final || isBlitzWayBack(status) ? null : readableEstimate(details.buyerEDD);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(classified ? { current_stage: stage, current_stage_source: classified.source } : {}),
+    ...(isBlitzWayBack(status) ? { return_state: 'under_way' as const } : {}),
     last_status_text: status,
     last_update: lastUpdate,
     expected_delivery: estimate ? estimate.slice(0, 10) : null,

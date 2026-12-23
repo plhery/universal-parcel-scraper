@@ -1,18 +1,17 @@
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { movementStage } from './stages.js';
 
-/** The codes a return's event can carry: the stored scan keeps the code, not the event. */
-const RETURN_CODES = ['9', '102'];
+/** The code a delivery and a return's end share: the stored scan keeps the code, not the event. */
+const DELIVERED_OR_RETURNED = '9';
 
 /**
  * What the map says about one movement: its code and wording, as the movement feed's parser reads them. Code 9
- * also closes a return at the sending branch and code 102 opens it, by an event name the stored
- * scan does not keep, so both stay open.
+ * also closes a return at the sending branch, by an event name the stored scan does not keep, so
+ * it stays open.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code && !RETURN_CODES.includes(code) ? movementStage(code, wording) : undefined),
+  stage: (code, wording) => (code && code !== DELIVERED_OR_RETURNED ? movementStage(code, wording) : undefined),
   gaps: [
-    { code: '9', note: 'Delivered, or a return received at the sending branch when its event is ShipmentReturnReceived: the stored scan does not keep the event.' },
-    { code: '102', note: 'A return to the sender when its event is OrderCargoReturn: the stored scan does not keep the event.' },
+    { code: DELIVERED_OR_RETURNED, note: 'Delivered, or a return received at the sending branch when its event is ShipmentReturnReceived: the stored scan does not keep the event.' },
   ],
 };

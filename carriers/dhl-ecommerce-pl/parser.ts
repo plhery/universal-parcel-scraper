@@ -105,6 +105,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
   const ahead = receipt !== undefined && Date.parse(receipt) > readAt + CLOCK_SKEW_MS;
   const received = ahead ? undefined : receipt;
   const returning = ahead && stated.stage === 'returned';
+  const goesBack = returning || shipment.timelineStep === 'ReturnToSender';
   const { description, stage } = returning ? returnOnItsWay(language) : stated;
   // Named, so that a universal provider's copy of the plan is no scan either.
   const plan = returning ? { written_ahead: [receipt],
@@ -114,7 +115,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: description,
     last_update: received ?? null,
-    ...(stage && FINAL.includes(stage) ? { expected_delivery: null } : planned(shipment)),
+    ...(goesBack || (stage && FINAL.includes(stage)) ? { expected_delivery: null } : planned(shipment)),
     ...(received && stage === 'delivered' ? { delivered_at: received } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...plan,

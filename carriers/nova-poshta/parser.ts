@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -11,7 +12,9 @@ import { movementStage, STAGES } from './stages.js';
 
 const PROVIDER = 'Nova Poshta';
 // Code 9 also closes a return at the sending branch, and code 102 opens it.
-const EVENT_STAGES: Readonly<Record<string, Stage>> = { OrderCargoReturn: 'returned', ShipmentReturnReceived: 'returned' };
+const RETURN_OPENED = 'OrderCargoReturn';
+const RETURN_CODE = '102';
+const EVENT_STAGES: Readonly<Record<string, Stage>> = { [RETURN_OPENED]: 'exception', ShipmentReturnReceived: 'returned' };
 // Arrival at, and collection from, the branch or locker the recipient chose.
 const PICKUP_EVENTS = new Set(['ArrivalRecipientWarehouse', 'ArrivalRecipientPostomat', 'ReceivedWarehouse']);
 // Partners abroad that deliver Nova Poshta exports under their own number.
@@ -19,8 +22,6 @@ const PARTNERS: Readonly<Record<string, string>> = { UPS: 'ups', PylonLogisticsU
 const DELIVERY_REFERENCES = new Set(['NPU', 'NPU_Redirecting']);
 // The waybill a parcel goes back to its sender under. The feed goes on with that waybill's movements.
 const RETURN_REFERENCE = 'NPU_Return';
-// The stages a movement towards the sender takes as the return: its rounds, its wait and its delivery are the sender's.
-const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
 function movementTime(value: unknown): string | undefined {
   const text = clean(value, 64);
   // Luxon normalizes impossible offsets; those must remain unresolved.
@@ -75,6 +76,7 @@ export function parseNovaPoshta(payload: unknown, raw: string): CarrierResult {
   // The recipient's branch: a parcel brought to the door has one too, so it is named only where one waits.
   const branch = stage === 'ready_for_pickup' ? clean(item.WarehouseRecipientAddress, 300) : '';
   return { status, ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+    ...(code === RETURN_CODE ? { return_state: 'under_way' as const } : {}),
     last_status_text: description, last_update: delivered ?? null, ...(delivered ? { delivered_at: delivered } : {}),
     ...(branch ? { pickup_point: branch } : {}), timezone: 'Europe/Kyiv', summary_only: true, events: [] };
 }
@@ -124,13 +126,14 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     const timeText = clean(row.date, 64), time = movementTime(timeText);
     const name = clean(row.event, 64);
     const mapped = EVENT_STAGES[name] ?? movementStage(code, description);
-    const stage = returning && mapped && TRIP.has(mapped) ? 'returned' : mapped;
+    // A movement towards the sender is the return under way, and its delivery the return.
+    const stage = returning && mapped ? returnLegStage(mapped) : mapped;
     const location = clean(row.settlement_name, 200);
     const clock = time ? { time } : timeText ? { provider_time_text: timeText } : {};
     const event: CarrierEvent = { ...(returning && mapped === 'delivered'
       ? { description: 'Returned to the sender', original_description: description } : { description }),
       provider_code: code, ...clock, ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
-      ...(returning ? { provider_leg: 'return' } : {}) };
+      ...(name === RETURN_OPENED ? { return_state: 'under_way' } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
     const division = clean(row.division_name, 200);
     if (PICKUP_EVENTS.has(name) && division) points.set(event, location ? `${division}\n${location}` : division);
     if (row.event_status === 'now') {
@@ -147,14 +150,15 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
   const unique = events.filter((event, index) => events.findIndex(other => JSON.stringify(other) === JSON.stringify(event)) === index);
   const latest = current ?? unique[0]!;
   const status = statusOf(latest.stage);
+  const back = unique.some(event => event.stage === 'returned' || event.return_state || event.provider_leg === 'return');
   // The schedule is the arrival at the recipient's branch or door; it has
   // passed once the parcel waits there, is collected or goes back.
-  const settled = ['ready_for_pickup', 'delivered', 'returned'].includes(latest.stage ?? '');
+  const settled = back || latest.stage === 'ready_for_pickup' || latest.stage === 'delivered';
   const expected = settled ? undefined : movementTime(payload.scheduled_delivery_date);
   const weight = typeof payload.total_weight === 'number' && Number.isFinite(payload.total_weight) && payload.total_weight > 0 ? payload.total_weight : undefined;
   const pickupPoint = latest.stage === 'ready_for_pickup' || latest.stage === 'delivered' ? points.get(latest) : undefined;
   // A return names the sender's country and town as the recipient's.
-  const forward = isRecord(payload.recipient) && !unique.some(event => event.stage === 'returned') ? payload.recipient : undefined;
+  const forward = isRecord(payload.recipient) && !back ? payload.recipient : undefined;
   const destination = forward ? clean(forward.country_code, 8).toUpperCase() : '';
   // The recipient's town, the only part of the address the movement feed gives.
   const town = forward ? clean(forward.settlement, 200) : '';

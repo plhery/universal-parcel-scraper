@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, VELOCES_API, VelocesTracker } from './adapter.js';
@@ -97,7 +98,9 @@ describe('Veloces HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Devolución Proveedor', last_update: '2026-05-14T21:00:00Z' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.events!.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'returned']);
+    // The parcel is on its way back until the shop has it.
+    expect(withReturnStates(result).events!.slice(0, 4).map((event) => [event.stage, event.return_state]))
+      .toEqual([['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way'], ['exception', 'under_way']]);
   });
 
   it('stages a status id it does not know by its name, else leaves it and keeps the last staged one', () => {

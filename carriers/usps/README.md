@@ -242,8 +242,9 @@ Parsing, in order:
 - A return starts with "Return to Sender", "Refused", "Forward Expired" or "Moved, Left no
   Address": the addressee refused the item, or their mail-forwarding order has expired, or they
   moved without one, so USPS cannot forward the item. From that scan the history is the trip
-  back (`provider_leg` `return`): its movements, a missed delivery to the sender and the delivery
-  to the sender are `returned`, as is the parcel's stage while the newest scan is on that trip.
+  back (`provider_leg` `return`): that scan, its movements and a missed delivery to the sender are
+  the return under way, an `exception`, and the delivery to the sender is `returned`. The parcel's
+  stage follows the newest scan.
   USPS keeps naming them "Arrived at USPS Facility" and "Redelivery Scheduled for Next Business
   Day", so without this the parcel would read as on its way to the recipient again. The status map declares this (`returnTrip`), so a universal provider's copy
   of a USPS history reads its return the same way.

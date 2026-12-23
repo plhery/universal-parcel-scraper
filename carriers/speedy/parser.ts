@@ -9,7 +9,7 @@ import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { speedyPlace } from './place.js';
-import { CONTENTS_CHECK_CODES, speedyOperation, speedyPhase } from './status.js';
+import { CONTENTS_CHECK_CODES, SPEEDY_RETURN, speedyOperation, speedyPhase } from './status.js';
 
 export const PROVIDER = 'Speedy';
 export const SPEEDY_MAX_BYTES = 512_000;
@@ -129,7 +129,8 @@ export function parseSpeedy(payload: unknown, rawNumber: string): CarrierResult 
     const { wording, stage } = speedyOperation(code);
     const location = speedyPlace(row.place);
     const event: CarrierEvent = { time: at.iso, description: clean(row.description, 200) || wording, provider_code: code,
-      ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(code === SPEEDY_RETURN ? { return_state: 'under_way' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); scans.push({ event, at: at.timestamp, row }); }
   }

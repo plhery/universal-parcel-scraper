@@ -15,7 +15,7 @@ import { calendarDay, countryCode, countryTimeZone, isoTime, sharedClockZone } f
 import { clean } from '../../core/transport/index.js';
 import { API_LABELS } from '../dpd/status.js';
 import { DEPOT, isBrtCarrierDepot } from './depot.js';
-import { brtEnglishLabel, classifyBrtStatus, DPD_INTAKE, DPD_TRANSIT, isBrtClaim } from './status.js';
+import { brtEnglishLabel, classifyBrtStatus, DPD_INTAKE, DPD_TRANSIT, isBrtClaim, startsBrtReturn } from './status.js';
 
 /** The identifier BRT's form takes: a shipment number typed after BRT's name is its twelve digits. */
 export function normalizeBrtNumber(raw: string): string {
@@ -375,8 +375,8 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
     // A delivery reads as BRT's DELIVERED, or as its CONSEGNATA on the Italian page.
     const delivered = brtEnglishLabel(label) ? 'Consegnata' : 'Delivered';
     const event: CarrierEvent = { description: mapped?.status === 'delivered' ? delivered : label, provider_status: label,
-      ...(mapped ? { stage: mapped.stage } : {}), ...(location && !isBrtCarrierDepot(location) ? { location } : {}),
-      ...scanClock(date, clock, zones) };
+      ...(mapped ? { stage: mapped.stage } : {}), ...(startsBrtReturn(label) ? { return_state: 'under_way' as const } : {}),
+      ...(location && !isBrtCarrierDepot(location) ? { location } : {}), ...scanClock(date, clock, zones) };
     return { event, location, coming: comingDay(event, zones, readAt) };
   });
   // A round on a day still to come is held back from the scans as a planned step until that day.
@@ -386,14 +386,14 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   const events = listed.map((scan) => scan.event);
   // Source order also carries undated scans and clocks of several zones, so scans are never sorted.
   const latest = events[0]!;
-  // A claim filed on a shipment that reached its end leaves it delivered or returned: the scan before decides.
+  // A claim filed on a shipment that reached its end, or goes back, leaves it so: the scan before decides.
   const claims = events.findIndex((event) => !isBrtClaim(String(event.provider_status)));
-  const decides = claims > 0 && ['delivered', 'returned'].includes(events[claims]!.stage ?? '') ? claims : 0;
+  const sentBack = events.map((event) => event.return_state).lastIndexOf('under_way');
+  const decides = claims > 0 && (events[claims]!.stage === 'delivered' || sentBack >= claims) ? claims : 0;
   const decider = events[decides]!;
   let mapped = staged(String(decider.provider_status), listed[decides]!.location);
   // BRT writes RETURNED TO SENDER as the way back starts: the scans above it carry the shipment back, and its
   // DELIVERED there is the sender's.
-  const sentBack = events.map((event) => event.stage).lastIndexOf('returned');
   for (const event of events.slice(0, Math.max(0, sentBack))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
   if (mapped && sentBack > decides) mapped = { status: 'exception', stage: returnLegStage(mapped.stage) };
   for (const event of events.slice(0, decides)) Object.assign(event, { stage: mapped!.stage, stage_source: 'none' });
@@ -440,7 +440,7 @@ function dayOf(value: unknown): string {
 
 /**
  * An estimate, BRT's own or another tracker's, stands for a shipment BRT has not delivered,
- * returned or left at a pickup point, until BRT scans the parcel on a later day. Beside a day
+ * turned back or left at a pickup point, until BRT scans the parcel on a later day. Beside a day
  * BRT's page gives, another tracker's adds only its hours on that day.
  */
 export function withEstimate(result: CarrierResult, estimate: CarrierResult): CarrierResult {
@@ -448,7 +448,7 @@ export function withEstimate(result: CarrierResult, estimate: CarrierResult): Ca
   const own = dayOf(result.expected_delivery);
   const newest = result.events?.[0];
   if (!expected || (own && own !== expected) || result.status === 'delivered'
-    || ['delivered', 'returned', 'ready_for_pickup'].includes(String(result.current_stage))
+    || ['delivered', 'returned', 'ready_for_pickup'].includes(String(result.current_stage)) || newest?.return_state
     || expected < dayOf(newest?.time ?? newest?.local_time)) return result;
   return { ...result, ...picked(estimate, ESTIMATE_FIELDS) };
 }

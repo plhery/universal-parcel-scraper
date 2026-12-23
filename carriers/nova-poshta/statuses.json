@@ -86,7 +86,7 @@
       "code": "102",
       "language": "en",
       "wording": "Return",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Code 102 with the event OrderCargoReturn opens a return to the sender."
     },

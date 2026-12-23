@@ -220,7 +220,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   }
   // The item's label for its return comes as it leaves for its sender: what follows is the way back, while Posti still
   // has the item as a return.
-  if (hit.status.main.startsWith('RETURN_')) readReturnLeg(events, (event) => event.stage === 'returned');
+  if (hit.status.main.startsWith('RETURN_')) readReturnLeg(events, (event) => event.stage === 'exception');
   const current = currentStatus(postiStatus(hit.status.main, hit.status.subStatus), hit.status.main, events);
   // Not once the parcel waits at a point, is delivered or goes back.
   const awaited = AWAITED.has(current?.stage ?? '') && !hit.status.main.startsWith('RETURN_');

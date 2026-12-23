@@ -56,7 +56,7 @@ TrackYourParcel answers a parcel's page to a plain `GET`, in the same two steps:
   than the heading. An unrecorded heading is read by its words.
 - TrackYourParcel's clocks name no zone. Each last-mile carrier's scans keep that carrier's own, so
   all stay wall clocks. After a scan sends the parcel back, the scans that follow are the way back
-  to the shop.
+  to the shop, its delivery to the warehouse included, until "Returned to Customer".
 - TrackYourParcel names the last-mile carrier by a logo or by its own name for it, with a link to the
   carrier's page. A link the catalog reads names the carrier, else the few names the adapter knows.
 - The destination's town and state become `receiver_address`. The client's order number and code

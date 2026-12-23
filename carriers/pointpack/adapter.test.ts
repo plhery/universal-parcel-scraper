@@ -48,6 +48,17 @@ describe('Pointpack', () => {
     expect(result.events![1]).not.toHaveProperty('location');
   });
 
+  it('reads a parcel as returned once its sender has it, not on the way back', () => {
+    const result = parsePointpackReply(json([
+      { date: '2026-03-06 08:00:00', operator: 'PP', state: 'RETURNED_TO_SENDER', place: null, notes: null },
+      { date: '2026-03-05 08:00:00', operator: 'PP', state: 'RETURNED_TO_POINTPACK', place: null, notes: null },
+      { date: '2026-03-04 08:00:00', operator: 'PP', state: 'P_ZZPZ', place: null, notes: null },
+    ]), NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result.events!.map(({ stage, return_state }) => [stage, return_state])).toEqual([
+      ['returned', undefined], ['exception', 'under_way'], ['exception', undefined]]);
+  });
+
   it('stages every code the page words, or says why it moves nothing', () => {
     for (const entry of statuses.entries) {
       expect(statusMap.stage(entry.code, '') ?? statusMap.gaps.find((gap) => gap.code === entry.code)?.note, entry.code).toBeTruthy();

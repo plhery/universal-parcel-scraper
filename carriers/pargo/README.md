@@ -30,7 +30,8 @@ Recognition makes the same request.
   events in Pargo's API documentation, and the wordings from live replies and its examples.
 - On the way to a point, "out for delivery" and the courier's proof of delivery are transit; the
   parcel is ready once it arrives at the point and delivered once collected. A parcel not collected
-  goes back to the sender. A customer's return is staged returned once on its way.
+  goes back to the sender: an exception until the sender has it, while it waits at a point for its
+  sender too. A customer's own return is an ordinary trip that ends returned at the shop.
 - The order's status gives the parcel's stage, but it can stay on the courier's capture, "Parcel at
   courier", while the scans already have the parcel at the courier's hub. A scan further along the
   way stands over it; an exception, a return or the end still comes from the status.

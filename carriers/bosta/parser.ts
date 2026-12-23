@@ -146,19 +146,21 @@ export function parseBosta(payload: unknown, raw: string): CarrierResult {
   const zone = (destination && countryTimeZone(destination)) || 'Africa/Cairo';
   const state = code(current);
   const label = text(current, 'state', 120);
-  // A return the merchant's order turned into: the page shows it as cancelled.
+  // An order turned into a return, which the page shows as cancelled: on its way back until the merchant has it.
   const returning = text(payload, 'Type', 40).toUpperCase() === 'RTO';
+  const goingBack = (stage: string | undefined) => (returning && stage !== 'returned' ? 'exception' : stage as Stage | undefined);
   const summary = bostaSummaryStage(state);
   const facts = destination ? { destination_country: destination } : {};
 
   if (!scans.length) {
     // Older shipments keep only their current state, which the page shows alone.
     const staged = label ? bostaStage(state, label) : null;
-    const stage = summary ?? (returning ? 'returned' : staged?.stage);
+    const stage = summary ?? goingBack(staged?.stage);
     if (!label || !stage) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     const { iso } = instant(current);
     return {
       status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
+      ...(returning && stage === 'exception' ? { return_state: 'under_way' as const } : {}),
       last_status_text: label, ...(state === undefined ? {} : { provider_code: String(state) }),
       last_update: iso, ...(FINAL.has(stage) ? { expected_delivery: null } : estimate(payload, current, zone)),
       ...(state === 45 ? { delivered_at: iso } : {}),
@@ -169,12 +171,13 @@ export function parseBosta(payload: unknown, raw: string): CarrierResult {
   const events = scans.map((scan) => scan.event);
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
-  const stage = summary ?? (returning ? 'returned' : scanned?.stage as Stage | undefined);
+  const stage = summary ?? goingBack(scanned?.stage);
   const source = stage === scanned?.stage ? scanned?.stage_source : 'carrier_map';
   const delivery = stage === 'delivered' ? scans.find((scan) => scan.code === 45)?.event.time : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
+    ...(returning && stage === 'exception' ? { return_state: 'under_way' as const } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     ...(stage && FINAL.has(stage) ? { expected_delivery: null } : estimate(payload, current, zone)),

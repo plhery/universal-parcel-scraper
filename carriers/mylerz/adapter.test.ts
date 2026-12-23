@@ -95,6 +95,19 @@ describe('Mylerz HTTP adapter', () => {
     expect(result.events!.map((event) => event.provider_code)).toEqual(['3', '7', '12']);
   });
 
+  it('reads the way back as an exception until the shipper has the parcel', () => {
+    const back = (code: number, name: string) => parseMylerz(changed('delivered', (value) => {
+      Object.assign(value.PackageStatusLog[0]!, { StatusBusId: code, StatusBusEnName: name });
+      Object.assign(value.PackageStatusLog[1]!, { StatusBusId: 6, StatusBusEnName: 'On its way to shipper' });
+    }), DELIVERED);
+    const returning = back(6, 'On its way to shipper');
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(returning.events![0]).toMatchObject({ provider_code: '6', stage: 'exception', return_state: 'under_way' });
+    const returned = back(10, 'Returned to shipper');
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(returned.events!.slice(0, 2).map((event) => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
+  });
+
   it('stages a status the map does not know by its wording, else leaves it without a stage', () => {
     const unknown = parseMylerz(changed('in-transit', (value) => {
       Object.assign(value.PackageStatusLog[0]!, { StatusBusId: 99, StatusBusEnName: 'Synthetic note' });

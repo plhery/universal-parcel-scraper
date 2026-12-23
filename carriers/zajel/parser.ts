@@ -99,6 +99,7 @@ function scan(code: string, description: string, clock: Pick<CarrierEvent, 'time
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(code === 'rto' ? { return_state: 'under_way' as const } : {}),
   };
 }
 
@@ -170,6 +171,7 @@ export function parseZajel(trackBody: string, scans: CarrierEvent[] | null, raw:
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
+    ...(code === 'rto' ? { return_state: 'under_way' as const } : {}),
     last_status_text: label || newest?.description || null,
     last_update: newest?.time ?? null,
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),

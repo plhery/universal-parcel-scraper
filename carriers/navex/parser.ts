@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { navexRequestNumber } from './number.js';
-import { navexStage } from './status.js';
+import { navexGoesBack, navexStage } from './status.js';
 
 export const PROVIDER = 'Navex Delivery';
 // The page is about fifteen kilobytes, most of it its stylesheet.
@@ -73,7 +73,8 @@ function history($: CheerioAPI): CarrierEvent[] {
   return scans.map(({ time, description, location }) => {
     const staged = navexStage(description);
     return { time, description, ...(location ? { location } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(navexGoesBack(description) ? { return_state: 'under_way' as const } : {}) };
   });
 }
 

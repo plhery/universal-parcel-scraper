@@ -6,7 +6,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { epochMillisTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { ESTIMATE_CODES, statusMap } from './status.js';
+import { ESTIMATE_CODES, statusMap, WAY_BACK_CODES } from './status.js';
 
 export const CARRIER = 'e-suda';
 export const PROVIDER = 'E-Suda';
@@ -64,6 +64,7 @@ export function parseESuda(payload: unknown, raw: string): CarrierResult {
       : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {};
     return [{ timestamp: time.timestamp, index, event: {
       time: time.iso, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}), ...staged,
+      ...(WAY_BACK_CODES.has(code) ? { return_state: 'under_way' } : {}),
     } }];
   })
     .sort((left, right) => right.timestamp - left.timestamp || left.index - right.index)

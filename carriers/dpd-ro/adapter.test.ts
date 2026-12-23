@@ -130,6 +130,17 @@ describe('DPD Romania HTTP adapter', () => {
       events: [{ provider_code: '128', stage: 'exception', location: 'Sample Town' }, { provider_code: '148', stage: 'registered' }] });
   });
 
+  it('reads a parcel sent back as a problem until its sender has it, in whatever words', () => {
+    const payload = fixture('abroad') as { events: Record<string, unknown>[] };
+    const scan = { operationCode: 111, description: 'Retur către expeditor', dateTime: '2026-03-12T09:00:00+0200', place: '', comments: [] };
+    payload.events.push(scan);
+    const going = parseDpdRo(payload, ABROAD);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(going.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    payload.events.push({ ...scan, operationCode: 124, description: 'Retur livrat către expeditor', dateTime: '2026-03-14T09:00:00+0200' });
+    expect(parseDpdRo(payload, ABROAD)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('keeps unknown codes visible without a stage and answers a reply without scans from its phase', () => {
     const payload = fixture('abroad') as { events: Record<string, unknown>[]; info: unknown };
     payload.events.push({ operationCode: 9001, description: 'Example new operation', dateTime: '2026-03-12T09:00:00+0200', place: '', comments: [] });

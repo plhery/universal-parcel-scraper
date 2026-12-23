@@ -117,22 +117,27 @@ interface Course {
   courier: boolean;
 }
 
+interface Reading { stage?: Stage; return_state?: 'under_way' }
+
+/** A return's stage: under way to the sender after a failed delivery, a leg of the round trip otherwise. */
+const returnReading = (course: Course): Reading => (course.failed ? { stage: 'exception', return_state: 'under_way' } : { stage: 'in_transit' });
+
 /**
  * A status code's stage and the page's title for it, read with the steps before it as the page reads
  * them. After a pickup, an Xpedist courier rides to the recipient: out for delivery. A return that follows
  * a failed delivery is a return to the sender; one that follows a handover is the Retur Instant service
  * bringing something back, and its end completes the order.
  */
-function reading(status: string, course: Course): { stage?: Stage; title: string } {
+function reading(status: string, course: Course): Reading & { title: string } {
   switch (status) {
     case 'pending': return { stage: 'registered', title: course.courier ? 'Comandă în așteptare' : 'Comandă plasată' };
     case 'confirmed': return { stage: 'registered', title: 'Comandă confirmată' };
     case 'in_transit':
-      if (course.returning) return { stage: course.failed ? 'returned' : 'in_transit', title: 'În drum spre destinatar' };
+      if (course.returning) return { ...returnReading(course), title: 'În drum spre destinatar' };
       return course.pickedUp ? { stage: 'out_for_delivery', title: 'În drum spre destinatar' } : { stage: 'registered', title: 'Curierul este pe drum' };
     case 'picked_up': return { stage: 'accepted', title: 'Colet preluat' };
     case 'absent': return { stage: 'failed_attempt', title: 'Livrare nereușită' };
-    case 'retur': return { stage: course.failed ? 'returned' : 'in_transit', title: 'Retur către expeditor' };
+    case 'retur': return { ...returnReading(course), title: 'Retur către expeditor' };
     case 'delivered':
       return course.returning ? { stage: course.failed ? 'returned' : 'delivered', title: 'Retur finalizat' } : { stage: 'delivered', title: 'Colet livrat' };
     case 'cancelled': return { stage: 'exception', title: 'Comandă anulată' };
@@ -188,11 +193,11 @@ export function parseXpedistReply(body: string, raw: string, httpStatus = 200): 
     const status = text(step.status, 40);
     if (!status) throw new SchemaError(PROVIDER, `${PROVIDER} returned a step without a status`);
     const time = stepTime(step.timestamp);
-    const { stage, title } = reading(status, course);
+    const { stage, return_state, title } = reading(status, course);
     course = after(course, status);
     // A step's place is a pickup or delivery address, the sender's or the recipient's: it is not kept.
     events.push({ ...(time ? { time } : {}), description: title, provider_code: status,
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(return_state ? { return_state } : {}) });
   }
   // Newest first, as the page shows them: the reply lists the steps oldest first.
   events.reverse();

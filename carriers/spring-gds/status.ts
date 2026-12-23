@@ -38,6 +38,9 @@ export { CATEGORY_STATUS as POSTNL_STATUS };
 
 const IN_TRANSIT: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
 
+/** PostNL has an item the country of destination sent back, on its way to its shipper. */
+const BACK_AT_POSTNL = 'the item has been returned and arrived at postnl';
+
 /** Exact English labels that refine an overloaded category, lowercase without final punctuation. */
 const LABEL_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
   ['customs', new Map([['the item is released by customs', IN_TRANSIT]])],
@@ -59,11 +62,11 @@ const LABEL_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
   ])],
   // Its x-ray found something PostNL does not carry: the item stops there, before any delivery.
   ['unsuccesfull', new Map([['arrived at postnl – item not allowed (x-ray) and rejected', { status: 'exception', stage: 'exception' }]])],
-  // "Will be returned" can still end in a new delivery attempt; these two are the return itself. An item nobody
-  // claimed, at customs for instance, had no attempt at all.
+  // "Will be returned" can still end in a new delivery attempt; the first two are the return itself, ended and under
+  // way. An item nobody claimed, at customs for instance, had no attempt at all.
   ['undelivered', new Map([
-    ...['undeliverable item, has been returned to shipper', 'the item has been returned and arrived at postnl',
-    ].map((label): [string, ClassifiedStatus] => [label, { status: 'exception', stage: 'returned' }]),
+    ['undeliverable item, has been returned to shipper', { status: 'exception', stage: 'returned' }],
+    [BACK_AT_POSTNL, { status: 'exception', stage: 'exception' }],
     ['the item is unclaimed and will be returned to sender', { status: 'exception', stage: 'exception' }],
   ])],
 ]);
@@ -84,6 +87,11 @@ const CODE_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
 /** A category as the maps key it: trimmed, in lower case. */
 export function categoryKey(category: unknown): string {
   return (typeof category === 'string' ? category : '').trim().toLocaleLowerCase('en-US');
+}
+
+/** Whether a label says the item is on its way back to its shipper. */
+export function postNLReturning(description: unknown): boolean {
+  return typeof description === 'string' && labelKey(description) === BACK_AT_POSTNL;
 }
 
 /** The status and stage for one PostNL event category, its label and status number, or undefined when unmapped. */

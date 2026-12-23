@@ -8,7 +8,7 @@ import { languageStageStatus, type ClassifiedWording } from '../../core/status/i
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { glsSpainStage } from './status.js';
+import { GLS_SPAIN_WAY_BACK, glsSpainStage } from './status.js';
 
 export const PROVIDER = 'GLS Spain';
 
@@ -66,7 +66,8 @@ function scan(row: unknown): CarrierEvent & { description: string; provider_code
   const reason = text(row, 'reaseon', 200);
   const noted = /\p{L}/u.test(reason) && !description.toLowerCase().includes(reason.toLowerCase());
   return { ...(time ? { time } : {}), description: noted ? `${description} (${reason})` : description, provider_code: code,
-    ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
+    ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}),
+    ...(code === GLS_SPAIN_WAY_BACK ? { return_state: 'under_way' as const } : {}) };
 }
 
 /** The shipment's estimated delivery day in Spain; the service sends a day or an instant. */
@@ -151,6 +152,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
     ? { stage: newest.stage as ClassifiedWording['stage'], source: newest.stage_source! }
     : glsSpainStage(stateCode, stateText);
   const stage = current?.stage;
+  const goesBack = stateCode === GLS_SPAIN_WAY_BACK && !behind;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const point = pickupPoint(found, events, stage);
   const weight = isRecord(found.attributes) ? found.attributes.weight : undefined;
@@ -164,7 +166,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: lastText,
     last_update: newest?.time ?? null,
-    expected_delivery: stage && !['delivered', 'returned'].includes(stage) ? estimatedDay(state) : null,
+    expected_delivery: stage && !goesBack && !['delivered', 'returned'].includes(stage) ? estimatedDay(state) : null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(stage, state.parcelShopExpirationDate),

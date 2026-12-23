@@ -339,10 +339,10 @@
       "code": "RT",
       "wording": "Returned to shipper",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "The unified feed codes it RT, which stages it in any wording."
+      "note": "The start of the way back. The unified feed codes it RT, which stages it in any wording."
     },
     {
       "code": "BA",

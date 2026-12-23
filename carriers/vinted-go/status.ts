@@ -13,7 +13,7 @@ const GROUPS: Readonly<Record<string, Stage>> = {
   left_our_network: 'in_transit',
   ready_for_pickup: 'ready_for_pickup',
   delivered: 'delivered',
-  return: 'returned',
+  return: 'exception',
   returned: 'returned',
   lost: 'exception',
   disposed: 'exception',
@@ -30,14 +30,20 @@ export function vintedGoCode(state: string, group: string): string {
 
 /**
  * A scan's stage from its leg and milestone. Every movement on the return leg
- * takes the parcel back to its sender, so it is `returned`; a loss or a
- * cancellation stays an exception on any leg. A leg or milestone the map does
- * not know is left to the shared wording rules.
+ * takes the parcel back to its sender, an exception until the return is
+ * delivered, which is `returned`. A leg or milestone the map does not know is
+ * left to the shared wording rules.
  */
 export function vintedGoStage(state: string, group: string): Stage | undefined {
   if (!LEGS.has(state) || !Object.hasOwn(GROUPS, group)) return undefined;
   const stage = GROUPS[group]!;
-  return state === 'return' && stage !== 'exception' ? 'returned' : stage;
+  if (state !== 'return') return stage;
+  return stage === 'delivered' || stage === 'returned' ? 'returned' : 'exception';
+}
+
+/** Whether a scan is the return under way: its start, or a movement on the return leg, as against a loss or a cancellation there. */
+export function vintedGoReturning(state: string, group: string): boolean {
+  return vintedGoStage(state, group) === 'exception' && (group === 'return' || GROUPS[group] !== 'exception');
 }
 
 /** What the map says about one scan, by its provider code alone. */

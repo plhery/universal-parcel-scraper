@@ -103,7 +103,7 @@ describe('BEX Express HTTP adapter', () => {
     const at = (...rows: Row[]) => parseBex(changed('in-transit', (list) => { list.push(...rows); }), IN_TRANSIT);
     expect(at(scan(0, 0, 'Stornirana', '2026-05-08T09:00:00'))).toMatchObject({ current_stage: 'exception', last_status_text: 'Otkazano' });
     expect(at(scan(-21, 4, 'Za PP', '2026-05-08T09:00:00'))).toMatchObject({ current_stage: 'exception', last_status_text: 'Evidentirano - na proveri podataka' });
-    expect(at(scan(25, 0, 'Vratiti pošiljaocu', '2026-05-08T09:00:00'))).toMatchObject({ current_stage: 'returned', status: 'exception' });
+    expect(at(scan(25, 0, 'Vratiti pošiljaocu', '2026-05-08T09:00:00'))).toMatchObject({ current_stage: 'exception', status: 'exception' });
     expect(at(scan(30, 2, 'Vraćena pošiljaocu', '2026-05-08T09:00:00'))).toMatchObject({ current_stage: 'returned', last_status_text: 'Vraćena pošiljka' });
     expect(at(scan(11, 46, 'Preuzeto', '2026-05-08T09:00:00'))).toMatchObject({ current_stage: 'ready_for_pickup', status: 'out_for_delivery' });
     // A scan of a named status that the map does not know keeps the page's label and no stage.

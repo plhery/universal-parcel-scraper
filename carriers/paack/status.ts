@@ -63,7 +63,9 @@ const DELIVERED: ClassifiedPaackStatus = { status: 'delivered', stage: 'delivere
 const DELIVERY_ISSUE: ClassifiedPaackStatus = { status: 'exception', stage: 'failed_attempt', description: 'Delivery issue' };
 const ATTEMPT_FAILED: ClassifiedPaackStatus = { status: 'exception', stage: 'failed_attempt', description: 'Delivery attempt failed' };
 const RETURNED: ClassifiedPaackStatus = { status: 'exception', stage: 'returned', description: 'Shipment returned' };
-const RETURNING: ClassifiedPaackStatus = { status: 'exception', stage: 'returned', description: 'Returning to sender' };
+const RETURNING: ClassifiedPaackStatus = { status: 'exception', stage: 'exception', description: 'Returning to sender' };
+/** The wording of a parcel on its way back from its PaackGo Point, before the reason. */
+export const PAACK_RETURNING = RETURNING.description;
 const EXCEPTION: ClassifiedPaackStatus = { status: 'exception', stage: 'exception', description: 'Shipment exception' };
 const READY_FOR_PICKUP: ClassifiedPaackStatus = { status: 'out_for_delivery', stage: 'ready_for_pickup', description: 'Ready for pickup' };
 const NEW_ATTEMPT: ClassifiedPaackStatus = { status: 'exception', stage: 'failed_attempt', description: 'New delivery attempt scheduled' };

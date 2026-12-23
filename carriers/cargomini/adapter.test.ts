@@ -61,6 +61,18 @@ describe('CargoMini tracking adapter', () => {
     expect(result.events!.every((event) => event.stage && event.local_time === undefined)).toBe(true);
   });
 
+  it('reads a consignment going back as a problem until the sender has it', () => {
+    const scan = { event: 9, date: '2025-11-08T09:00:00+00:00', location: null, description: 'Göndericiye dönüyor' };
+    const going = parseCargomini(edited((reply) => { reply.events = [...reply.events.slice(0, -1), scan]; }), ITEM);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(going.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    const back = parseCargomini(edited((reply) => {
+      reply.events = [...reply.events.slice(0, -1), scan, { ...scan, event: 10, date: '2025-11-09T09:00:00+00:00', description: null }];
+    }), ITEM);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned To Sender' });
+    expect(back.events![0]).not.toHaveProperty('return_state');
+  });
+
   it('never reads the sender, the recipient, the postcode, the order reference or the weight', () => {
     const result = parseCargomini(edited((reply) => {
       reply.receiver = { name: 'RECIPIENT NAME', postcode: '00000', city: 'RECIPIENT TOWN', countryCode: 'TR' };

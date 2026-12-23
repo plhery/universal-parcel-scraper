@@ -220,11 +220,13 @@ describe('China Post trace projection', () => {
       Object.assign(scan(mail, 2), { operationCode: '999', stateDesc: '' });
     }), NUMBER);
     expect(fromMail).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    for (const [state, status, stage] of [['正在安排派送', 'out_for_delivery', 'out_for_delivery'], ['待退回', 'exception', 'returned']]) {
+    for (const [state, status, stage] of [['正在安排派送', 'out_for_delivery', 'out_for_delivery'], ['待退回', 'exception', 'exception'],
+      ['退回寄件人', 'exception', 'exception'], ['已退回', 'exception', 'returned']]) {
       const labelled = parseChinaPostTraces(edit('delivered', (mail) => {
         Object.assign(scan(mail, 2), { operationCode: '999', operation: '邮件状态变更', stateDesc: state });
       }), NUMBER);
       expect(labelled, state).toMatchObject({ status, current_stage: stage, current_stage_source: 'carrier_map' });
+      expect(labelled.events?.[0]?.return_state, state).toBe(state === '退回寄件人' ? 'under_way' : undefined);
     }
     const numeric = parseChinaPostTraces(edit('delivered', (mail) => { scan(mail, 2).operationCode = 463; }), NUMBER);
     expect(numeric.events?.[0]).toMatchObject({ provider_code: '463', stage: 'delivered' });

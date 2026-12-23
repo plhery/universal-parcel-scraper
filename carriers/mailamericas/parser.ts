@@ -7,7 +7,7 @@ import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { mailamericasInstants } from './clock.js';
-import { mailamericasStage } from './status.js';
+import { mailamericasStage, mailamericasWayBack } from './status.js';
 
 export const PROVIDER = 'MailAmericas';
 // A long history is under ten kilobytes.
@@ -75,6 +75,7 @@ function projectRow(row: Record<string, unknown>): { key: string; wall: string; 
     description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(mailamericasWayBack(code) ? { return_state: 'under_way' } : {}),
   };
   return { key: JSON.stringify([local, code, description, location]), wall: local, code, event };
 }
@@ -147,13 +148,16 @@ export function parseMailamericas(payload: unknown, raw: string, readAt = new Da
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   // The summary reads returned once the branch takes a parcel back from a round (DV-1), and the
-  // postman takes it out again after it; that round keeps its failed attempt.
+  // postman takes it out again after it; that round keeps its failed attempt. From any later scan
+  // the parcel is on its way back, until the one at the return address.
   const summarized = summaryStage(data);
-  const summary = summarized === 'returned' && scanned?.provider_code === 'DV-1' ? undefined : summarized;
+  const returning = scanned?.return_state === 'under_way' || (summarized === 'returned' && scanned?.provider_code !== 'DV-1');
+  const summary = summarized !== 'returned' ? summarized : scanned?.stage === 'delivered' ? 'returned'
+    : returning && scanned?.stage !== 'returned' ? 'exception' : undefined;
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const service = label(data, 'service');
-  const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(data);
+  const expected = stage === 'delivered' || stage === 'returned' || returning ? null : estimate(data);
   const deliveredAt = stage === 'delivered' ? newestFirst.find((event) => event.stage === 'delivered')?.time : undefined;
   // The buyer the marketplace ships to, and the town and state the parcel goes to.
   const recipient = label(data, 'buyerName');
@@ -161,6 +165,7 @@ export function parseMailamericas(payload: unknown, raw: string, readAt = new Da
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
+    ...(returning && stage === 'exception' ? { return_state: 'under_way' as const } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),

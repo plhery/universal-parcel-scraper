@@ -38,7 +38,7 @@ const codes: Record<string, ClassifiedStatus> = {
   'BLQ/11': { status: 'exception', stage: 'exception' },
   'OEC/01': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // Out for delivery back to the sender: the parcel is on its way back.
-  'OEC/09': { status: 'exception', stage: 'returned' },
+  'OEC/09': { status: 'exception', stage: 'exception' },
   // Waiting for collection at the address the scan gives, or in a post office box.
   'LDI/01': { status: 'in_transit', stage: 'ready_for_pickup' },
   'LDI/02': { status: 'in_transit', stage: 'ready_for_pickup' },
@@ -96,7 +96,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'PAR/17': { status: 'in_transit', stage: 'customs' },
   // The recipient paid those taxes or that fee: customs releases the item for delivery.
   'PAR/31': { status: 'in_transit', stage: 'in_transit' },
-  'PAR/24': { status: 'exception', stage: 'returned' },
+  // Customs ordered the item back to its sender.
+  'PAR/24': { status: 'exception', stage: 'exception' },
   // An item posted for abroad sent to Brazil's export customs inspection; a transfer follows its release.
   'PAR/04': { status: 'in_transit', stage: 'customs' },
   // That item held by the destination country's customs, abroad after the transfers; its delivery there follows the release.
@@ -125,6 +126,9 @@ export function classifyCorreiosWording(wording: string): ClassifiedStatus | und
 export function classifyCorreiosScan(code: string, wording: string): ClassifiedStatus | undefined {
   return classifyCorreiosStatus(code) ?? classifyCorreiosWording(wording);
 }
+
+/** The codes of an item on its way back to its sender. */
+export const CORREIOS_WAY_BACK: ReadonlySet<string> = new Set(['OEC/09', 'PAR/24']);
 
 /** The stage of each recorded wording through its code, left out where two codes word it alike with different stages. */
 const STAGE_BY_WORDING = new Map<string, Stage | undefined>();

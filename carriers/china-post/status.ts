@@ -92,8 +92,9 @@ const STATES: Readonly<Record<string, ClassifiedStatus>> = {
   // The web preview's label for a failed delivery, which the relayed feeds give as 投递失败.
   '派送异常': { status: 'exception', stage: 'failed_attempt' },
   '邮件异常': EXCEPTION,
-  '退回寄件人': RETURNED,
-  '待退回': RETURNED,
+  // On its way back to its sender, and waiting to be sent back; 已退回 has arrived.
+  '退回寄件人': EXCEPTION,
+  '待退回': EXCEPTION,
   '已退回': RETURNED,
 };
 
@@ -104,6 +105,11 @@ export function chinaPostCodeStatus(code: string): ClassifiedStatus | undefined 
 export function chinaPostStateStatus(label: string): ClassifiedStatus | undefined {
   const key = label.trim();
   return Object.hasOwn(STATES, key) ? STATES[key] : undefined;
+}
+
+/** Whether a scan's state label, read where the map does not have its code, says the item is on its way back to its sender. */
+export function chinaPostReturning(code: string, state: string): boolean {
+  return !chinaPostCodeStatus(code) && state.trim() === '退回寄件人';
 }
 
 /** A scan's stage: its code first, then its coarse state label. */

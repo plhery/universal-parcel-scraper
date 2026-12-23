@@ -101,6 +101,21 @@ describe('Internet Express HTTP adapter', () => {
     expect(first).toMatchObject({ current_stage: 'accepted' });
   });
 
+  it('reads the way back as an exception until the sender has the parcel', () => {
+    const later = (status: string, date: string) => ({ parcel_id: 0, date, status, location: 'IE SPT' });
+    const back = (...rows: ReturnType<typeof later>[]) => parseInternetExpress(changed('in-transit', (shipment) => {
+      shipment.status = rows[0]!.status;
+      shipment.tracking_events.unshift(...rows);
+    }), IN_TRANSIT);
+    const start = [later('return-to-hub', '2026-04-12T06:00:00Z'), later('collect-and-return-to-hub', '2026-04-12T05:00:00Z')];
+    expect(back(...start)).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null,
+      events: [{ return_state: 'under_way' }, { return_state: 'under_way' }, {}, {}, {}, {}] });
+    const returned = back(later('returned-to-sender', '2026-04-14T05:00:00Z'), ...start);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(returned.events![0]).not.toHaveProperty('return_state');
+    expect(returned).not.toHaveProperty('delivered_at');
+  });
+
   it('keeps the delivery window while the shipment is on its way, not the old one a settled shipment keeps', () => {
     expect(parseInternetExpress(fixture('in-transit'), IN_TRANSIT)).toMatchObject({
       expected_delivery_from: '2026-04-13T06:00:00Z', expected_delivery: '2026-04-14T15:00:00Z' });

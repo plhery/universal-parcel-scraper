@@ -106,6 +106,10 @@ export function parcelOwners(carrier: string, number: string, evidence: CarrierR
     : [carrier, evidence.delivery_carrier, deliveryHandoff(carrier, number, evidence)?.carrier].filter((id): id is string => typeof id === 'string');
 }
 
+/** Whether an answer's current state is the way back to the sender. */
+const goesBack = (result: ResolvedResult): boolean =>
+  result.current_stage === 'exception' && (result.events[0]?.return_state ?? result.return_state) === 'under_way';
+
 /**
  * Whether a provider's answer should replace a partial direct one. It must hold more scans, name
  * no other carrier than `carriers` (any carrier when null), and not be behind the carrier's own
@@ -114,7 +118,8 @@ export function parcelOwners(carrier: string, number: string, evidence: CarrierR
  * scans of an earlier rank after it, such as a scan uploaded after the delivery; otherwise an
  * earlier stage never replaces it. A different stage of the same rank, or an exception against
  * another stage, needs a newest scan that is certainly later. Two exceptions can be two problems,
- * so the provider's must be certainly no earlier, as when it relays the carrier's own.
+ * so the provider's must be certainly no earlier, as when it relays the carrier's own. A return under
+ * way goes on: the provider's can be on it too, or say that the sender has the parcel.
  */
 function fuller(answer: ResolvedResult, direct: ResolvedResult, carriers: readonly string[] | null): boolean {
   if (scanCount(answer) <= scanCount(direct)) return false;
@@ -125,6 +130,7 @@ function fuller(answer: ResolvedResult, direct: ResolvedResult, carriers: readon
   const was = direct.current_stage;
   const now = answer.current_stage;
   if (was === undefined || (now === was && now !== 'exception')) return true;
+  if (goesBack(direct) && (now === 'returned' || goesBack(answer))) return true;
   const from = PROGRESS[was as Stage];
   const to = PROGRESS[now as Stage];
   if (isFinalStage(was)) return from !== undefined && to !== undefined && to < from && reached(answer, direct, was);
@@ -147,7 +153,7 @@ const CARRIER_STATE = ['status', 'current_stage', 'current_stage_source', 'last_
 
 /**
  * `raw`, the provider's answer as it came, with the carrier's own facts it lacks. An estimate does
- * not outlive a final stage, a pickup point a door delivery the history shows, nor a last day to
+ * not outlive a final stage or the start of the way back, a pickup point a door delivery the history shows, nor a last day to
  * collect the parcel its wait there. Both answers are compared resolved.
  */
 function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResult, direct: ResolvedResult): T {
@@ -172,7 +178,7 @@ function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResul
     }
   }
   for (const group of CARRIER_FACTS) {
-    if (group[0] === 'expected_delivery' && isFinalStage(stage)) continue;
+    if (group[0] === 'expected_delivery' && (isFinalStage(stage) || goesBack(answer))) continue;
     if (group[0] === 'pickup_deadline' && stage !== 'ready_for_pickup') continue;
     if (group[0] === 'pickup_point' && deliveredToDoor({ ...answer, current_stage: stage })) continue;
     if (group.every(field => answer[field] == null) && group.some(field => direct[field] != null)) {

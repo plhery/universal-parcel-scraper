@@ -127,8 +127,18 @@ describe('Foxpost direct tracking', () => {
       ['2026.07.09 10:00', 'Úton', 'Csomagod nem került átvételre a tárolási idő alatt, ezért a küldeményt visszaküldjük a feladónak.'],
       ['2026.07.03 09:00', 'Automatában', OPERIN]), NUMBER);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
-    expect(back.events?.map(event => event.stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'ready_for_pickup']);
+    expect(back.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'ready_for_pickup']);
+    expect(back.events?.map(event => event.return_state)).toEqual([undefined, 'under_way', 'under_way', 'under_way', undefined]);
     expect(back.pickup_point).toBeUndefined();
+    // The sentences that name both ways are the way back after one that sends the parcel back, until it is sent again.
+    const overdue = ['2026.07.09 10:00', 'Úton', 'Csomagod nem került átvételre a tárolási idő alatt, ezért a küldeményt visszaküldjük a feladónak.'] as const;
+    const collected = parseFoxpost(history(['2026.07.13 10:00', 'Átvéve', RECEIVE], ['2026.07.12 10:00', 'Automatában', OPERIN], ['2026.07.11 10:00', 'Raktárban', SORTIN],
+      overdue, ['2026.07.03 09:00', 'Automatában', OPERIN]), NUMBER);
+    expect(collected).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    for (const field of ['delivered_at', 'pickup_point']) expect(collected).not.toHaveProperty(field);
+    expect(collected.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'ready_for_pickup']);
+    const again = parseFoxpost(history(['2026.07.12 10:00', 'Automatában', OPERIN], ['2026.07.11 10:00', 'Raktárban', 'Az át nem vett csomagod újraküldésre került.'], overdue), NUMBER);
+    expect(again).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'FOXPOST A-BOX Minta Bevásárlóközpont' });
     const reasons = parseFoxpost(history(
       ['2026.07.06 10:00', 'Automatában', 'Csomagodat az automata telítettsége / műszaki hibája miatt személyesen veheted át munkatársunktól. 2026.07.07 16:00-18:00'],
       ['2026.07.05 10:00', 'Úton', 'Csomagodat az automata telítettsége / műszaki hibája miatt átírányítottuk egy másik csomagautomatába: FOXPOST Z-BOX Minta tér'],

@@ -90,7 +90,7 @@ describe('ROZETKA Delivery parser', () => {
       last_update_local: '2026-02-13T12:00:00', expected_delivery: null });
     expect(parse(history(), cancelled).pickup_point).toBeUndefined();
     for (const [code, stage] of [[40060, 'exception'], [50010, 'exception'], [50015, 'exception'], [50021, 'exception'],
-      [50030, 'exception'], [50020, 'returned'], [60040, 'returned']] as const) {
+      [50030, 'exception'], [50020, 'exception'], [60040, 'returned']] as const) {
       const returned = overview(NUMBER, code, '2026-02-13 12:00:00'); returned.data.last_status_name = 'Повернення';
       const result = parse(history(), returned);
       expect(result).toMatchObject({ status: 'exception', current_stage: stage, provider_code: String(code), expected_delivery: null });

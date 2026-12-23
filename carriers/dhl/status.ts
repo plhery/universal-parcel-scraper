@@ -198,40 +198,58 @@ const RETURN_TRIP: ReadonlySet<string> = new Set(['in_transit', 'customs']);
 const FLAGGED_RETURN_TRIP: ReadonlySet<string> = new Set([...RETURN_TRIP, 'out_for_delivery']);
 
 /**
- * The scans, newest first, that carry the parcel back after DHL's latest return start: the moves
- * since it, while nothing else came after it. A round, a failed attempt or a delivery after the
+ * The scans, newest first, that carry the parcel back after DHL's latest return start (`starts`): the
+ * moves since it, while nothing else came after it. A round, a failed attempt or a delivery after the
  * return ends it, and the moves before that went to the recipient again, unless DHL flags the
  * shipment as sent back (`ruecksendung`): its round is then the delivery to the sender.
  */
-export function returnTrip(stages: readonly (string | undefined)[], sentBack = false): number {
+export function returnTrip<Scan extends { stage?: string }>(scans: readonly Scan[], starts: (scan: Scan) => boolean, sentBack = false): number {
   const trip = sentBack ? FLAGGED_RETURN_TRIP : RETURN_TRIP;
-  const moves = stages.findIndex((stage) => !trip.has(stage ?? ''));
-  return moves > 0 && stages[moves] === 'returned' ? moves : 0;
+  const moves = scans.findIndex((scan) => !trip.has(scan.stage ?? ''));
+  return moves > 0 && starts(scans[moves]!) ? moves : 0;
 }
 
 /** Whether the wording reads as a step that moved the parcel; unknown wording does not. */
 export function movedParcel(text: string): boolean {
-  return MOVED.has(stageForText(text, ''));
+  return MOVED.has(stageForText(text, '')) || goesBack(text);
 }
 
 /**
  * The return starting or under way: "The shipment is returned to the sender" after a failed round,
  * the English of "wird … an den Absender zurückgesandt", "is returning to sender" and "is on its way back to the
  * sender" ("auf dem Weg zurück zum Absender"), or "auf dem Weg zum Absender" after DHL repacked a damaged parcel. The parcel
- * goes back from here, so it is returned, as the scans after it that carry it back are (`returnTrip`).
+ * goes back from here, an exception until DHL delivers it to the sender, as the scans that carry it back are (`returnTrip`).
  */
 const RETURN_UNDER_WAY = /\bis (?:being )?returned to (?:the )?sender\b|\bis returning to (?:the )?sender\b|\bis (?:now )?on (?:its|the) way (?:back )?to (?:the )?sender\b|\bauf dem weg (?:zurück )?zum absender\b|\bwird\b[^.]*\bzurück(?:gesandt|geschickt)\b/;
 
+/** What a wording that starts or continues the way back reads as, before it is a stage. */
+const GOES_BACK = 'goes_back';
+
+/** Whether the wording says that DHL takes the parcel back to its sender. */
+export function goesBack(text: string): boolean {
+  return readWording(text, '') === GOES_BACK;
+}
+
 export function stageForText(text: string, fallback = 'in_transit'): string {
+  const read = readWording(text, fallback);
+  return read === GOES_BACK ? 'exception' : read;
+}
+
+function readWording(text: string, fallback: string): string {
   const value = text.toLowerCase().replace(/\b(\d{1,2})\.(?=\s*(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\b)/g, '$1');
   if (/\b(?:wenn|falls)\b[^.!?]*\bnicht abgeholt\b/.test(value) && RETURN_UNDER_WAY.test(value)) return 'ready_for_pickup';
-  if (RETURN_UNDER_WAY.test(value)) return 'returned';
+  if (RETURN_UNDER_WAY.test(value)) return GOES_BACK;
   // A return still to come, such as a parcel left uncollected past its storage period: the parcel
   // has not started back yet, so it is an exception, never its acceptance or the return itself.
   if (storageEnded(value)) return 'exception';
   if (nonterminalEnglishReturn(text) || /\bwill be (?:returned|sent back)\b|\bnot (?:been )?picked up\b|\bwird\b[^.]*\bzurück|auf dem weg zurück|\bnicht\b[^.]*\babgeholt\b/.test(value)) return 'exception';
+  if (/returned to (?:the )?sender/.test(value)) return 'returned';
   // "Shipment returned - storage period exceeded.": the return after an uncollected parcel's storage period started.
-  if (/returned to (?:the )?sender|^shipment returned\b|zurück.*absender|rücksendung|retour/.test(value)) return 'returned';
+  // "Die Sendung geht zurück zum Absender." starts one too.
+  // One that was delivered ("Die Rücksendung wurde zugestellt") is back with its sender.
+  if (/^shipment returned\b|zurück.*absender|rücksendung|retour/.test(value)) {
+    return /\bzugestellt\b/.test(value) && !/\b(?:nicht|wird|werden|kann|konnte)\b/.test(value) ? 'returned' : GOES_BACK;
+  }
   // A round DHL missed for its own reasons, a full Packstation or a parcel left for the next round (`putOffToNextDay`): a
   // delay, not an attempt at the door. So is a round whose access point did not take the parcel ("The shipment couldn't
   // be handed over to the access point"), which goes out again the next day.

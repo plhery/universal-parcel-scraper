@@ -6,7 +6,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { golillaStage } from './status.js';
+import { GOLILLA_WAY_BACK, golillaStage } from './status.js';
 
 export const PROVIDER = 'Golilla';
 // A history is a few kilobytes; a shipment of bulky goods has a few parcels.
@@ -71,6 +71,7 @@ function projectScan(row: unknown): Scan {
       description,
       provider_code: String(code),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(GOLILLA_WAY_BACK.has(code) ? { return_state: 'under_way' as const } : {}),
     },
   };
 }
@@ -125,9 +126,12 @@ function day(tracking: Record<string, unknown>, key: string): string | null {
 
 /**
  * The delivery day: the one the page shows over the history when the reply
- * has it, else the planned day as last updated, else the first planned.
+ * has it, else the planned day as last updated, else the first planned. A
+ * shipment delivered, returned or on its way back has none.
  */
-function estimate(tracking: Record<string, unknown>): string | null {
+function estimate(tracking: Record<string, unknown>, current: Scan | undefined): string | null {
+  const { stage, return_state: back } = current?.event ?? {};
+  if (stage === 'delivered' || stage === 'returned' || back) return null;
   return day(tracking, 'estimatedArrivalDate') ?? day(tracking, 'dataPrevistaConsegnaAggiornata') ?? day(tracking, 'dataPrevistaConsegnaTeorica');
 }
 
@@ -171,7 +175,7 @@ export function parseGolilla(payload: unknown, raw: string): CarrierResult {
       last_status_text: summary.event.description!,
       provider_code: summary.event.provider_code!,
       last_update: summary.event.time!,
-      expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(tracking),
+      expected_delivery: estimate(tracking, summary),
       ...unreadSlot(tracking),
       summary_only: true,
       events: [],
@@ -186,7 +190,7 @@ export function parseGolilla(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: current!.event.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(tracking),
+    expected_delivery: estimate(tracking, current),
     ...unreadSlot(tracking),
     ...(stage === 'delivered' ? { delivered_at: events.find((event) => event.stage === 'delivered')!.time! } : {}),
     events: events.slice(0, MAX_EVENTS),

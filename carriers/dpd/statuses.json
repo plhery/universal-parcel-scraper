@@ -65,10 +65,10 @@
       "code": "RETURN_TO_SENDER",
       "wording": "Return to sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Terminal, reported with the exception status."
+      "note": "The way back to the sender, from its start to its end: the delivery scan after it is the parcel returned."
     },
     {
       "code": "DELIVERED",

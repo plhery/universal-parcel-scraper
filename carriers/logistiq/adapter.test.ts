@@ -93,6 +93,19 @@ describe('Logistiq HTTP adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
+  it('reads the way back as an exception until the sender has the shipment', () => {
+    const back = (...codes: [number, string][]) => parseLogistiq(changed('in-transit', (data) => {
+      data.current_status = null;
+      data.scans = codes.map(([status_code, status], index) => ({ ...data.scans[0]!, status_code, status, remarks: null, additional_remarks: null,
+        scan_time: `2026-06-0${index + 1}T10:00:00Z`, status_sequence: index + 1 }));
+    }), IN_TRANSIT);
+    const returning = back([147, 'RTO_REQUESTED'], [153, 'RTO_INTRANSIT'], [148, 'RTO_OUT_FOR_DELIVERY']);
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(returning.events!.map((event) => [event.stage, event.return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way'], ['exception', undefined]]);
+    expect(back([153, 'RTO_INTRANSIT'], [149, 'RTO_DELIVERED'])).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('orders scans by their instant, then by their sequence, whatever order the reply has', () => {
     const result = parseLogistiq(changed('delivered', (data) => {
       data.scans.reverse();

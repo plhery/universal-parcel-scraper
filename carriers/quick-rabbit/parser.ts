@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { mislabeledLocalTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { quickRabbitStage, quickRabbitWording } from './status.js';
+import { isQuickRabbitReturning, quickRabbitStage, quickRabbitWording } from './status.js';
 
 export const PROVIDER = 'Quick Rabbit';
 export const CARRIER = 'quick-rabbit';
@@ -59,6 +59,7 @@ function scan(row: unknown, index: number): Scan {
     description: quickRabbitWording(code),
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(isQuickRabbitReturning(code) ? { return_state: 'under_way' as const } : {}),
   };
   return { at, index, event };
 }

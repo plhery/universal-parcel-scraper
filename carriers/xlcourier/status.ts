@@ -18,13 +18,17 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['900', 'in_transit'], // Scheduled for delivery.
   ['1000', 'out_for_delivery'],
   ['1100', 'failed_attempt'],
-  ['1200', 'returned'], // Scheduled for return.
-  ['1300', 'returned'], // On its way back to the sender.
-  ['1400', 'returned'], // A return attempt that did not reach the sender; still going back.
+  ['1200', 'exception'], // Scheduled for return.
+  ['1300', 'exception'], // On its way back to the sender.
+  ['1400', 'exception'], // A return attempt that did not reach the sender; still going back.
   ['1500', 'returned'],
   ['1570', 'exception'], // Destroyed.
   ['1600', 'delivered'],
 ]);
+
+/** The event types of a parcel on its way back to its sender. */
+const RETURNING: ReadonlySet<string> = new Set(['1200', '1300', '1400']);
+export const xlcourierReturning = (code: string): boolean => RETURNING.has(code);
 
 /** The stage XLCourier's event types give a scan. */
 export function xlcourierMappedStage(code: string): Stage | undefined {

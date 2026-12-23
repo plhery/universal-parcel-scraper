@@ -113,7 +113,8 @@ describe('Golilla HTTP adapter', () => {
     const returning = parseGolilla(changed('delivered-parcels', (tracking) => {
       Object.assign(tracking.colli[1]!.esiti.at(-1)!, { codEsito: 31, descEsito: 'RIENTRO AL MITTENTE' });
     }), PARCELS);
-    expect(returning).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(returning.events!.find((event) => event.provider_code === '31')).toMatchObject({ stage: 'exception', return_state: 'under_way' });
   });
 
   it('gives the day the page shows first, then the updated and first planned days, and names an unread slot', () => {

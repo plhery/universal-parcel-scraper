@@ -93,6 +93,14 @@ describe('Celeritas tracking adapter', () => {
       last_status_text: 'Devolución entregada en almacén de destino', last_update_local: '2026-05-20T22:05:00' });
   });
 
+  it('reads a return that has not reached the returns warehouse as under way, whatever the heading, without the town', () => {
+    const result = parseCeleritas(page('returned').replace('Devolución entregada en almacén de destino', 'Devolución preparada en plataforma local'), RETURNED);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Lectura en almacén de Cruce' });
+    expect(result).not.toHaveProperty('receiver_address');
+    expect(result.events!.slice(0, 3).map((event) => [event.stage, event.return_state])).toEqual([
+      ['exception', 'under_way'], ['exception', 'under_way'], ['in_transit', undefined]]);
+  });
+
   it('leaves the stage to the scans under an open or unknown heading, and to the shared rules for new wording', () => {
     expect(parseCeleritas(page('returned').replace('ENVIO DEVUELTO', 'EN GESTION'), RETURNED))
       .toMatchObject({ current_stage: 'in_transit', last_status_text: 'Lectura en almacén de Cruce' });

@@ -131,12 +131,14 @@ describe('TracX Logis tracking adapter', () => {
     expect(handed('Sagawa', DELIVERED.toLowerCase())).toEqual([undefined, undefined]);
   });
 
-  it('reads a delivery round or a delivery with the return-to-origin reason as the return', () => {
+  it('reads a delivery round with the return-to-origin reason as the way back, and a delivery with it as the return', () => {
     const returned = parse(edited('delivered.rsc', (_summary, history) => { history[0]!.Reason = 'RO'; history[0]!.ReasonDesc = 'Return to origin'; }), DELIVERED);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivery Completed: Return to origin' });
     expect(returned.events![0]!.provider_code).toBe('D4:RO');
     expect(returned).not.toHaveProperty('delivered_at');
-    expect(tracxMappedStage('L60:RO')).toBe('returned');
+    const round = parse(edited('delivered.rsc', (_summary, history) => { Object.assign(history[0]!, { Status: 'L60', Reason: 'RO', ReasonDesc: 'Return to origin' }); }), DELIVERED);
+    expect(round.events![0]).toMatchObject({ provider_code: 'L60:RO', stage: 'exception', return_state: 'under_way' });
+    expect(round.current_stage).toBe('exception');
     expect(tracxMappedStage('DX:RO')).toBe('failed_attempt');
     expect(tracxMappedStage('d4:ot')).toBe('delivered');
   });

@@ -19,6 +19,9 @@ const GAP_CODES = new Set<string>(GAPS.map((gap) => gap.code));
 /** Whether a value is one of the page's status keys. */
 export const isJinyueKey = (value: string) => CODES.has(value) || GAP_CODES.has(value);
 
+/** Whether a status key is the shipment's way back to its sender. */
+export const isJinyueReturning = (key: string) => key === 'returning';
+
 /** A scan's stage by its status key, else by its words; null when neither gives one or the key is a gap. */
 export function jinyueStage(code: string, description: string): ClassifiedWording | null {
   const stage = CODES.get(code);

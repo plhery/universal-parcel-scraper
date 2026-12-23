@@ -37,8 +37,8 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   // DHL waits for a call before a parcel it put on hold moves again.
   ['please contact dhl', 'exception'],
   ['delivered', 'delivered'],
-  // Sent back: the shipper, not the consignee, has the parcel.
-  ['returned to shipper', 'returned'],
+  // The way back to the shipper starts: a delivery after it is the shipper's.
+  ['returned to shipper', 'exception'],
 ]);
 
 const PREFIXES: ReadonlyArray<readonly [string, Stage]> = [
@@ -71,7 +71,7 @@ const PREFIXES: ReadonlyArray<readonly [string, Stage]> = [
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['SA', 'accepted'], ['IC', 'customs'], ['CD', 'customs'], ['PY', 'customs'], ['MS', 'exception'], ['SM', 'in_transit'],
-  ['CC', 'ready_for_pickup'], ['ND', 'failed_attempt'], ['RT', 'returned'], ['FD', 'in_transit'], ['BA', 'exception'],
+  ['CC', 'ready_for_pickup'], ['ND', 'failed_attempt'], ['RT', 'exception'], ['FD', 'in_transit'], ['BA', 'exception'],
   ['MD', 'in_transit'],
 ]);
 
@@ -112,12 +112,17 @@ export function withPieceDeliveries<T extends { description?: string; stage?: st
   return read;
 }
 
+/** Whether a checkpoint starts the way back to the shipper, by DHL's code or its wording. */
+function startsReturn(event: { description?: string; provider_code?: string }): boolean {
+  return event.provider_code === 'RT' || (event.description ?? '').replace(/\s+/g, ' ').trim().toLowerCase() === 'returned to shipper';
+}
+
 /**
  * Events newest first, a delivery after the return to the shipper being that return's delivery to the shipper. A
  * shipper can send the parcel again under the same waybill: a delivery in another country than its pickup's is the
  * consignee's, unless DHL names another country as the consignee's (`destination`, its ISO code).
  */
-export function withReturnDeliveries<T extends { stage?: string; stage_source?: string }>(events: T[], destination?: unknown): T[] {
+export function withReturnDeliveries<T extends { description?: string; provider_code?: string; stage?: string; stage_source?: string }>(events: T[], destination?: unknown): T[] {
   let returned = false;
   const country = (event: T | undefined) => facilityCountry((event as { location?: unknown } | undefined)?.location);
   const consignee = countryCode(destination);
@@ -126,8 +131,9 @@ export function withReturnDeliveries<T extends { stage?: string; stage_source?: 
     const there = country(event);
     const abroad = origin && there && there !== origin && there === (consignee ?? there);
     if (returned && !abroad && event.stage === 'delivered') return { ...event, stage: 'returned', stage_source: 'carrier_map' };
-    if (event.stage === 'returned') returned = true;
-    return event;
+    if (!startsReturn(event)) return event;
+    returned = true;
+    return { ...event, return_state: 'under_way' };
   }).reverse();
 }
 

@@ -19,13 +19,25 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['picked_to_storing', 'in_transit'],
   // Back at the delivery post office after an attempt, or held there for the sender's choice.
   ['delivery_fail_to_storing', 'in_transit'], ['waiting_to_return_to_storing', 'in_transit'],
-  ['storing_to_return', 'returned'], ['return_to_storing', 'returned'], ['return_fail_to_storing', 'returned'],
+  // On the way back to the sender.
+  ['storing_to_return', 'exception'], ['return_to_storing', 'exception'], ['return_fail_to_storing', 'exception'],
   ['damaged', 'exception'],
 ]);
 
 /** The page's labels and GHN's own descriptions of its statuses, for a scan whose code the map does not know. */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.flatMap((entry) => (entry.stage
   ? [[normalizeStatusWording(entry.wording), entry.stage as Stage] as const] : [])));
+
+/** The codes of the way back to the sender, until `returned`, and the page's labels of them, for a code the map does not know. */
+const WAY_BACK: ReadonlySet<string> = new Set(['return', 'return_transporting', 'return_sorting', 'returning', 'return_fail',
+  'storing_to_return', 'return_to_storing', 'return_fail_to_storing']);
+const WAY_BACK_WORDINGS: ReadonlySet<string> = new Set(ENTRIES.flatMap((entry) => (entry.code && WAY_BACK.has(entry.code)
+  ? [normalizeStatusWording(entry.wording)] : [])));
+
+/** Whether a scan has the parcel on its way back to the sender. */
+export function ghnWayBack(code: string | null, description: string): boolean {
+  return code && CODES.has(code) ? WAY_BACK.has(code) : WAY_BACK_WORDINGS.has(normalizeStatusWording(description));
+}
 
 const CLOSING = 'GHN closes the order after its delivery or return, which moves nothing.';
 
@@ -37,6 +49,7 @@ export const statusMap: CarrierStatusMap = {
   ],
   wholeWording: true,
   returnTrip: 'Once GHN starts a return, its later moves take the parcel back to the sender, and the return\'s delivery is the sender\'s.',
+  startsReturn: ghnWayBack,
 };
 
 /** A scan's stage: the map by its status code and wording, else the shared wording rules unless the map leaves it out. */

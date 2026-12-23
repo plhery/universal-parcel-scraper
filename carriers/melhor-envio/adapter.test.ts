@@ -106,6 +106,17 @@ describe('Melhor Envio HTTP adapter', () => {
     expect(unknown).not.toHaveProperty('current_stage');
   });
 
+  it('reads a parcel going back as returned once its sender has it', () => {
+    const result = parseMelhorEnvio(changed((parcel) => {
+      const event = (day: string, flag: string, title: string) => ({ ...parcel.trackingEvents[0], createdAt: `2026-12-${day}T09:00:00.000Z`, flag, title, description: '' });
+      parcel.trackingEvents.unshift(event('10', 'RETURNED', 'Pacote entregue ao remetente'), event('09', 'REVERSE', 'Seu pacote foi devolvido aos Correios'),
+        event('08', 'REVERSE', 'Pacote recusado'));
+    }), CODE);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result.events!.slice(0, 3).map(({ stage, return_state }) => [stage, return_state])).toEqual([
+      ['returned', undefined], ['exception', 'under_way'], ['exception', undefined]]);
+  });
+
   it('keeps a hundred events of a longer history', () => {
     const result = parseMelhorEnvio(changed((parcel) => {
       const first = parcel.trackingEvents[0]!;

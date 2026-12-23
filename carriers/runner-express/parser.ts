@@ -7,7 +7,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { runnerExpressStage, statusMap } from './status.js';
+import { isRunnerExpressReturning, runnerExpressStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Runner Express';
 export const CARRIER = 'runner-express';
@@ -87,6 +87,7 @@ function scan(line: string): Scan {
       ...(instant ? { time: instant.iso } : { local_time: wall }),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(isRunnerExpressReturning(description) ? { return_state: 'under_way' as const } : {}),
     },
     ...(instant ? { instant } : {}),
   };

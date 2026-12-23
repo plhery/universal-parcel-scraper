@@ -32,31 +32,36 @@ function includesAny(value: string, candidates: string[]): boolean {
   return candidates.some((candidate) => value.includes(candidate));
 }
 
+/** Rows of an item on its way back in words that do not name the sender: the office that booked it can still hold it. */
+const WAY_BACK = ['returnedtobookingoffice', 'returnitem'];
+
+/** Whether a row that reads as a problem is one of those. */
+export const indiaPostGoesBack = (...values: unknown[]): boolean => includesAny(values.map(statusKey).join(' '), WAY_BACK);
+
+/** The codes of the row that sends the item back. */
+export const RETURN_STARTS: ReadonlySet<string> = new Set(['ItemReturned', 'ReturnToSender']);
+
 /**
  * Classify one row from its `event_type`, `event` and `remarks`. Never
  * undefined: an unrecognized row falls back to an `unknown` status on an
  * `in_transit` stage.
  */
-export const RETURN_START = 'ItemReturned';
-
 export function classifyIndiaPostEvent(...values: unknown[]): ClassifiedStatus {
   if (statusKey(values[0]) === 'aircrafttakeoff') return { status: 'in_transit', stage: 'in_transit' };
   const key = values.map(statusKey).filter(Boolean).join(' ');
   // `ItemReturned` "Item Returned to Sender" is the destination office sending the item back, which
-  // then travels as any other item; `ItemDelivered` "Item Delivered (Returned to Sender)" ends the
-  // return with the sender.
-  if (includesAny(key, ['returnedtosender'])) {
+  // then travels as any other item, and `ReturnToSender` is that same start; `ItemDelivered` "Item
+  // Delivered (Returned to Sender)" ends the return with the sender.
+  if (includesAny(key, ['returnedtosender', 'returntosender'])) {
     return includesAny(key, ['itemdelivered']) ? { status: 'exception', stage: 'returned' } : { status: 'exception', stage: 'exception' };
   }
   // `ItemDeliveredToSender` "Item Delivered(Sender)" is that same end, where `ItemDelivered` says "(Addressee)".
   if (includesAny(key, [
     'itemdeliveredtosender',
     'itemdeliveredsender',
-    'returntosender',
     'returnedtocustomer',
-    'returnedtobookingoffice',
-    'returnitem',
   ])) return { status: 'exception', stage: 'returned' };
+  if (includesAny(key, WAY_BACK)) return { status: 'exception', stage: 'exception' };
   if (includesAny(key, [
     'insufficientaddress',
     'addresseecannotbelocated',

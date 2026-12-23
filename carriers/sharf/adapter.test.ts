@@ -53,6 +53,15 @@ describe('Sharf', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'XYZ' });
   });
 
+  it('reads the way back, up to the wait at the origin Punto Sharf, as a return under way and its end as returned', () => {
+    const way = (...rows: [string, string, string][]) => parseSharfReply(withData({ sinamet_data: null, workflow_saio: states(...rows) }), NUMBER);
+    const back = way(['ERD', '05/03/2026', '09:00'], ['EAD', '06/03/2026', '10:00']);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events!.slice(0, 2).map(({ provider_code, stage, return_state }) => [provider_code, stage, return_state]))
+      .toEqual([['EAD', 'exception', 'under_way'], ['ERD', 'exception', 'under_way']]);
+    expect(way(['EAD', '06/03/2026', '10:00'], ['ETD', '07/03/2026', '11:00'])).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('reads the unknown guide as not found, an order without rows as no history, and a refusal or another guide as inconclusive', () => {
     expect(() => parseSharfReply(missing, 'SHZZ00000001')).toThrow(expect.objectContaining({ kind: 'not_found' }));
     const bare = { ...reply.data.pedido_saio, fechaCreacion: null };

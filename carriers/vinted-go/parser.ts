@@ -9,7 +9,7 @@ import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { vintedGoWording, type VintedGoLanguage } from './language.js';
-import { vintedGoCode, vintedGoStage } from './status.js';
+import { vintedGoCode, vintedGoReturning, vintedGoStage } from './status.js';
 
 export const PROVIDER = 'Vinted Go';
 // A parcel's reply is a few kilobytes; its scans and a few questions and answers.
@@ -87,6 +87,7 @@ function projectScan(row: unknown, index: number): { id: string; scan: Scan } {
     ...(place ? { location: `${place[1]}, ${place[2]}` } : {}),
     ...(group && state ? { provider_code: vintedGoCode(state, group) } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+    ...(vintedGoReturning(state, group) ? { return_state: 'under_way' as const } : {}),
   };
   const metadata = isRecord(row.metadata) ? row.metadata : {};
   return { id: text(row, 'id', 64), scan: { event, at: time.timestamp, index, group, state, metadata } };

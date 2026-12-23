@@ -43,6 +43,10 @@ describe('International Bridge', () => {
       row(200, 'RETURN TO SENDER', '2026-03-16T20:00:00Z'), row(210, 'NOT MAILABLE', '2026-03-17T20:00:00Z'), row(220, 'IN TRANSIT', '2026-03-18T20:00:00Z')] }), 'IB1000000001');
     expect(returned.events!.map(({ description }) => description)).toEqual(['NOT MAILABLE', 'RETURN TO SENDER', 'ORDERED']);
     expect(returned).toMatchObject({ current_stage: 'returned', delivered_at: null, expected_delivery: null });
+    const back = parseMyibReply(withEntry({ events: [row(100, 'ORDERED', '2026-03-09T18:22:41Z'), row(200, 'RETURN TO SENDER', '2026-03-16T20:00:00Z'),
+      row(205, 'RETURN RECEIVED AT WAREHOUSE', '2026-03-18T20:00:00Z'), row(207, 'DELIVERED BY AGENT TO MERCHANT', '2026-03-20T20:00:00Z')] }), 'IB1000000001');
+    expect(back.events!.map(({ stage, return_state }) => [stage, return_state])).toEqual([
+      ['returned', undefined], ['exception', 'under_way'], ['exception', undefined], ['registered', undefined]]);
     // A local clock with its own offset is taken as stated; one that does not differ by a whole offset leaves the UTC instant.
     const clocks = parseMyibReply(withEntry({ events: [row(100, 'ORDERED', '2026-03-09T18:22:41', '2026-03-09T08:22:41-10:00'),
       row(110, 'PACKAGE RECEIVED BY IB', '2026-03-10T16:05:12', '2026-03-10T10:12:12'), row(120, 'Picked up by USPS', '2026-03-11T16:05:12')] }), 'IB1000000001');

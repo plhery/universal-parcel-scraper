@@ -23,7 +23,8 @@ const ROWS: ReadonlyMap<number, { wording: string; stage?: Stage }> = new Map([
   [162, { wording: 'En tránsito a entregar el pedido', stage: 'out_for_delivery' }],
   [169, { wording: 'Fallado', stage: 'failed_attempt' }],
   [168, { wording: 'Devolución fallida', stage: 'exception' }],
-  [198, { wording: 'En proceso de devolución', stage: 'returned' }],
+  [198, { wording: 'En proceso de devolución', stage: 'exception' }],
+  // The last state of a return.
   [170, { wording: 'Retornada a almacen', stage: 'returned' }],
   [166, { wording: 'Entregado', stage: 'delivered' }],
 ]);
@@ -51,7 +52,7 @@ const CURRENT: Readonly<Record<string, { wording: string; stage?: Stage }>> = {
   DELIVERED: { wording: 'Entregado', stage: 'delivered' },
   COMPLETED: { wording: 'Entregado', stage: 'delivered' },
   CLEARING: { wording: 'Entregado', stage: 'delivered' },
-  RETURN: { wording: 'En proceso de devolución', stage: 'returned' },
+  RETURN: { wording: 'En proceso de devolución', stage: 'exception' },
   RETURNED: { wording: 'Retornada a almacen', stage: 'returned' },
   FAILED_RETURN: { wording: 'Devolución fallida', stage: 'exception' },
 };

@@ -24,7 +24,7 @@ so it is read first.
 
 Domestic scan clocks use China time. Invalid dates remain unresolved. Return dispatch
 keeps subsequent movement, collection and signature scans on the return to the sender.
-Return transit remains active; only a completed sender signature is terminal.
+The way back is an exception until the sender signs.
 A scan shows its short operation label and depot. The website's expanded description is kept
 whole beside it, without YTO's hotline, as `original_description`; it names the courier who
 collected or delivers the parcel with their phone, who signed (`signed_by`) and the station or

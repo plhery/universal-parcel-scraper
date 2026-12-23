@@ -21,6 +21,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { epochMillisTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { INTELINK_WAY_BACK } from './status.js';
 
 /** One forwarder on the platform: its company id, the host its own page asks, and its status codes. */
 export interface IntelinkTenant {
@@ -114,7 +115,7 @@ export function parseIntelink(payload: unknown, raw: string, tenant: IntelinkTen
     if (seen.has(key)) return [];
     seen.add(key);
     const event: CarrierEvent = { time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
-      ...stageOf(tenant, code, description) };
+      ...stageOf(tenant, code, description), ...(INTELINK_WAY_BACK.has(code) ? { return_state: 'under_way' as const } : {}) };
     return [{ event, index }];
   // Newest first; rows at the same instant keep the reply's order.
   }).sort((left, right) => right.event.time!.localeCompare(left.event.time!) || left.index - right.index)

@@ -4,6 +4,7 @@ import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, ALLEGRO_ONE_ENDPOINT, AllegroOneTracker } from './adapter.js';
@@ -141,8 +142,8 @@ describe('Allegro One HTTP adapter', () => {
       last_status_text: 'Time for pick-up has been extended', last_update: '2026-10-02T11:20:07.345Z' });
     expect(parseAllegroOne(fixture('ready'), READY).delivered_at).toBeUndefined();
     const returned = parseAllegroOne(fixture('returned'), RETURNED);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Parcel has been returned to the sender' });
-    expect(returned.events!.map((event) => event.stage)).toEqual(['returned', 'exception', 'ready_for_pickup', 'ready_for_pickup',
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Parcel has been returned to the sender' });
+    expect(returned.events!.map((event) => event.stage)).toEqual(['exception', 'exception', 'ready_for_pickup', 'ready_for_pickup',
       'out_for_delivery', 'in_transit', 'accepted', 'accepted', 'registered']);
   });
 
@@ -293,7 +294,7 @@ describe('Allegro One HTTP adapter', () => {
       last_status_text: 'Parcel has been picked up from point by courier' });
     const back = structuredClone(payload);
     back.status.unshift({ eventTimestamp: '2026-10-09T08:12:40Z', description: 'Parcel has been returned to the sender' });
-    expect(parseAllegroOne(back, READY).events!.slice(0, 3).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception']);
+    expect(parseAllegroOne(back, READY).events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'exception', 'exception']);
     // The branch taking in the parcel on its way back is the return under way too, in English and Polish.
     for (const [branch, sender] of [
       ['Parcel has been accepted at the branch', 'Parcel has been returned to the sender'],
@@ -304,12 +305,15 @@ describe('Allegro One HTTP adapter', () => {
         { eventTimestamp: '2026-10-09T08:12:40Z', description: sender },
         { eventTimestamp: '2026-10-08T19:31:02Z', description: branch },
       );
-      expect(parseAllegroOne(branched, READY).events!.slice(0, 4).map((event) => [event.description, event.stage])).toEqual([
-        [sender, 'returned'],
-        [branch, 'exception'],
-        ['Parcel has been picked up from point by courier', 'exception'],
-        ['Time for parcel pick-up has expired', 'exception'],
+      const taken = parseAllegroOne(branched, READY);
+      expect(taken.events!.slice(0, 4).map((event) => [event.description, event.stage, event.return_state])).toEqual([
+        [sender, 'exception', undefined],
+        [branch, 'exception', 'under_way'],
+        ['Parcel has been picked up from point by courier', 'exception', 'under_way'],
+        ['Time for parcel pick-up has expired', 'exception', undefined],
       ]);
+      // The shared wordings read the sentence that sends it back.
+      expect(withReturnStates(taken).events![0]!.return_state).toBe('under_way');
     }
     payload.status.unshift(
       { eventTimestamp: '2026-10-09T09:40:18Z', description: 'Parcel is awaiting pick-up' },
@@ -338,7 +342,7 @@ describe('Allegro One HTTP adapter', () => {
       { eventTimestamp: '2026-10-08T12:15:05Z', description: 'Parcel has been returned to the sender' },
       { eventTimestamp: '2026-10-08T12:04:00Z', description: 'Courier has transferred the parcel to the warehouse' },
     );
-    expect(parseAllegroOne(payload, READY).events!.slice(0, 3).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception']);
+    expect(parseAllegroOne(payload, READY).events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'exception', 'exception']);
   });
 
   it('reads a return to the sender followed by its way back as a return under way until the sender has it', () => {
@@ -355,10 +359,12 @@ describe('Allegro One HTTP adapter', () => {
     expect(delivered.events!.slice(0, 6).map((event) => event.stage))
       .toEqual(['returned', 'exception', 'exception', 'exception', 'exception', 'exception']);
     expect(delivered.delivered_at).toBeUndefined();
+    expect(delivered.events!.slice(0, 6).map((event) => event.return_state))
+      .toEqual([undefined, 'under_way', 'under_way', 'under_way', 'under_way', undefined]);
     // A later scan that does not move the parcel leaves the return to the sender as it reads.
     const noted = fixture('sent-back').status.slice(0, 11);
     noted.push({ eventTimestamp: '2026-09-25T09:00:00Z', description: 'Parcel has been weighed' });
-    expect(parseAllegroOne({ status: noted }, SENT_BACK).events!.slice(0, 2).map((event) => event.stage)).toEqual([undefined, 'returned']);
+    expect(parseAllegroOne({ status: noted }, SENT_BACK).events!.slice(0, 2).map((event) => event.stage)).toEqual([undefined, 'exception']);
   });
 
   it('orders scans by instant, keeps equal ones in the order they were logged and leaves unknown wording to the shared rules', () => {

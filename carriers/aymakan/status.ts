@@ -23,14 +23,14 @@ const STATUSES: readonly (readonly [label: string, description: string, stage: S
   ['Missing Phone / Address', 'Missing consignee information', 'exception'], // AY-0013
   // Back at the warehouse after failed attempts; it goes out again or back to the shipper.
   ['Received Back in Warehouse', 'Returned after failed delivery attempts', 'exception'], // AY-0017
-  ['Out for Return to Shipper', 'Shipment is returning to shipper', 'returned'], // AY-0028
+  ['Out for Return to Shipper', 'Shipment is returning to shipper', 'exception'], // AY-0028
   ['Pickup Cancelled', 'Pickup cancelled', 'exception'], // AY-0029
   ['Assigned to Collection Driver', 'Driver assigned for collection', 'registered'], // AY-0039
   ['No Answer', 'Customer did not answer', 'failed_attempt'], // AY-0040
   ['Out of Network', 'Destination outside delivery network', 'exception'], // AY-0041
   ['On Hold', 'Shipment is on hold', 'exception'], // AY-0050
   ['Lost', 'Shipment lost', 'exception'], // AY-0058
-  ['Processing for Return', 'Processing return to shipper', 'returned'], // AY-0059
+  ['Processing for Return', 'Processing return to shipper', 'exception'], // AY-0059
   ['Waiting Address Validation', 'Shipment awaiting address validation', 'exception'], // AY-0064
   ['Address Validated', 'Address validated', 'in_transit'], // AY-0065
   ['Remote City', 'Awaiting remote area service day', 'in_transit'], // AY-0066
@@ -43,7 +43,7 @@ const STATUSES: readonly (readonly [label: string, description: string, stage: S
   ['Hold for Dispatch', 'Shipment on dispatch hold', 'exception'], // AY-0090
   ['Cancelled by Consignee', 'Shipment cancelled by consignee', 'exception'], // AY-0091
   ['Mailroom On Hold', 'Mailroom shipment on hold', 'exception'], // AY-0093
-  ['Mailroom Processing for Return', 'Mailroom return processing', 'returned'], // AY-0094
+  ['Mailroom Processing for Return', 'Mailroom return processing', 'exception'], // AY-0094
   ['Scheduled Delivery', 'Delivery scheduled upon customer request', 'in_transit'], // AY-0095
   ['Dispatch External', 'Dispatched to external carrier', 'in_transit'], // AY-0097
   ['Arrived at Destination Warehouse', 'Shipment arrived at destination warehouse', 'in_transit'], // AY-0099
@@ -70,6 +70,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   [key('Shipping Created'), 'registered'],
 ]);
 
+/** The labels of the statuses that send the parcel back to its shipper, before "Returned". */
+const RETURNING: ReadonlySet<string> = new Set(['Out for Return to Shipper', 'Processing for Return', 'Mailroom Processing for Return']);
+const RETURNING_WORDINGS: ReadonlySet<string> = new Set(STATUSES
+  .filter(([label]) => RETURNING.has(label)).flatMap(([label, description]) => [key(label), key(description)]));
+
 // A receipt at a city's hub, warehouse or station, such as AY-0026's "Received at Riyadh
 // Warehouse", or older shipments' "Shipment is received at Riyadh hub".
 const RECEIVED = /^(?:shipment (?:is )?)?received (?:at|in) /;
@@ -81,6 +86,11 @@ const RECEIVED = /^(?:shipment (?:is )?)?received (?:at|in) /;
 export function aymakanMappedStage(wording: string): Stage | undefined {
   const normalized = key(wording);
   return WORDINGS.get(normalized) ?? (RECEIVED.test(normalized) ? 'in_transit' : undefined);
+}
+
+/** Whether a status or a scan says the parcel is on its way back to its shipper. */
+export function isAymakanReturning(wording: string): boolean {
+  return RETURNING_WORDINGS.has(key(wording));
 }
 
 /** A status's or scan's stage: the list's, else the shared wording rules', else nothing. */

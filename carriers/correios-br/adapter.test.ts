@@ -229,8 +229,8 @@ describe('Correios parser', () => {
     const clock = { date: '2026-01-07 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' };
     for (const [code, kind, description, status, stage] of [
       ['BDE', '23', 'Objeto entregue ao remetente', 'exception', 'returned'],
-      ['OEC', '09', 'Objeto saiu para entrega ao remetente', 'exception', 'returned'],
-      ['PAR', '24', 'Devolução determinada pela autoridade competente', 'exception', 'returned'],
+      ['OEC', '09', 'Objeto saiu para entrega ao remetente', 'exception', 'exception'],
+      ['PAR', '24', 'Devolução determinada pela autoridade competente', 'exception', 'exception'],
       ['BDE', '20', 'Objeto não entregue - carteiro não atendido', 'exception', 'failed_attempt'],
       ['BDE', '99', 'Objeto não entregue - Endereço inexistente', 'exception', 'failed_attempt'],
       ['BDE', '06', 'Objeto não entregue - cliente desconhecido no local', 'exception', 'failed_attempt'],
@@ -246,7 +246,20 @@ describe('Correios parser', () => {
     ] as const) {
       const result = parseCorreios({ ...fixture, eventos: [scan(code, kind, description, clock), ...fixture.eventos] }, NUMBER);
       expect(result).toMatchObject({ status, current_stage: stage });
+      expect(result.events![0]!.return_state).toBe(['OEC/09', 'PAR/24'].includes(`${code}/${kind}`) ? 'under_way' : undefined);
     }
+  });
+
+  it('calls a return off when the scan that started it is withdrawn, and keeps one an earlier scan started', () => {
+    const at = (time: string) => ({ date: `2026-01-07 ${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
+    const withdrawn = [scan('EST', '11', 'Favor desconsiderar a informação anterior', at('10:00:01')),
+      scan('OEC', '09', 'Objeto saiu para entrega ao remetente', at('10:00:00'))];
+    const states = (...earlier: ReturnType<typeof scan>[]) =>
+      parseCorreios({ ...fixture, eventos: [...withdrawn, ...earlier] }, NUMBER).events!.slice(0, 2).map((event) => [event.stage, event.return_state]);
+    expect(states(scan('RO', '01', 'Objeto em transferência - por favor aguarde', at('09:00:00'))))
+      .toEqual([['in_transit', 'called_off'], ['exception', 'under_way']]);
+    expect(states(scan('PAR', '24', 'Devolução determinada pela autoridade competente', at('09:00:00'))))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way']]);
   });
 
   it("reads the sending post's posting listed again at its dispatch as transit", () => {

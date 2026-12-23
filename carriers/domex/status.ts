@@ -16,7 +16,7 @@ const ACTIONS: ReadonlyMap<string, Stage> = new Map([
   ['out for delivery', 'out_for_delivery'],
   ['reschedule', 'failed_attempt'], // A delivery round that did not deliver, moved to another day.
   ['hold', 'exception'], // Kept at the branch instead of going out, or after a round.
-  ['return to next branch', 'returned'], // The delivering branch sent it back towards the sender.
+  ['return to next branch', 'exception'], // The delivering branch sent it back towards the sender.
   ['return to customer', 'returned'], // Handed back to the sender.
   ['return to customer confirmed', 'returned'],
 ]);
@@ -25,6 +25,9 @@ const ACTIONS: ReadonlyMap<string, Stage> = new Map([
 function actionKey(wording: string): string {
   return wording.toLocaleLowerCase('en-US').replace(/\s+/g, ' ').trim().replace(/ by \S.*$/, '');
 }
+
+/** Whether a line starts the way back to the sender, which the actions of any other move follow. */
+export const startsDomexReturn = (wording: string): boolean => actionKey(wording) === 'return to next branch';
 
 /** The stage Domex's actions give a scan, if the map knows it. */
 export function domexMappedStage(wording: string): Stage | undefined {

@@ -17,7 +17,8 @@ export const MELHOR_ENVIO_FLAGS: Readonly<Record<string, Stage | null>> = {
   DELIVERED: 'delivered',
   WARNING: 'exception',
   ROUTEWARNING: 'failed_attempt',
-  REVERSE: 'returned',
+  // A refusal, a request to stop the delivery and the way back: the sender does not have the parcel yet.
+  REVERSE: 'exception',
   RETURNED: 'returned',
   BADMOVEMENT: 'exception',
   // A correction of the event before it, and the schema's placeholder.
@@ -30,6 +31,9 @@ export const MELHOR_ENVIO_FLAGS: Readonly<Record<string, Stage | null>> = {
  * event's wording is the title and the explanation, as the tracker shows them.
  */
 export const MELHOR_ENVIO_REASONED_TITLE = 'A entrega não pode ser efetuada';
+
+/** Whether an event is a parcel on its way back in words that do not name the sender: given back to Correios, which carries it. */
+export const melhorEnvioGoesBack = (wording: string): boolean => normalizeStatusWording(wording) === 'seu pacote foi devolvido aos correios';
 
 type Entry = { code: string; wording: string; stage: string | null; note?: string };
 const ENTRIES = statuses.entries as Entry[];

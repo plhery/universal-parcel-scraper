@@ -43,8 +43,8 @@ Chinese domestic carriers. An unreadable clock stays as provider text and never 
 older scan's time.
 
 A scan type that mentions a return (退回, 退件) is filed as an exception that starts the trip
-back to the sender. The later delivery, locker and station scans are on that trip, and a final
-signature is a return rather than a delivery.
+back to the sender. The later movement, delivery, locker and station scans are exceptions on that trip, and
+a final signature is a return rather than a delivery.
 
 STO's website tracker (`site.sto.cn/Service/officialNet`) requires an Aliyun captcha. Its
 only Android app, the merchant app `cn.sto.superMerchant`, tracks only for a signed-in

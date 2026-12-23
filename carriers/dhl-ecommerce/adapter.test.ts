@@ -168,6 +168,25 @@ describe('DHL eCommerce normalization', () => {
     expect(parseDHLEcommerceResponse(payload).expected_delivery).toBeNull();
   });
 
+  it('reads the scans after a return to the sender as the way back, and its delivery as the sender’s', () => {
+    const scans = [event('RETURNED TO SENDER', 'failure', '2026-09-10T08:00:00'), event('OUT FOR DELIVERY', 'transit', '2026-09-09T08:00:00')];
+    const on = event('ARRIVED AT FACILITY', 'transit', '2026-09-12T08:00:00');
+    const delivered = event('Signed by J EXAMPLE', 'delivered', '2026-09-15T08:00:00');
+    const read = (events: Scan[]) => {
+      const payload = shipment();
+      Object.assign(payload.shipments[0]!, { status: events[0], events });
+      return parseDHLEcommerceResponse(payload);
+    };
+    expect(read(scans)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const moving = read([on, ...scans]);
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    const arrived = read([delivered, on, ...scans]);
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    for (const field of ['delivered_at', 'signed_by']) expect(arrived).not.toHaveProperty(field);
+    expect(arrived.events!.map(({ stage }) => stage)).toEqual(['returned', 'exception', 'exception', 'out_for_delivery']);
+  });
+
   it('keeps wall clocks at unknown places local, and honors explicit offsets within fourteen hours', () => {
     const unknown = { addressLocality: 'Unknown' };
     const payload = shipment();
@@ -527,6 +546,12 @@ describe('DHL eCommerce Webtrack', () => {
     expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'in_transit', 'accepted', 'registered']);
     // USPS carrying the first mile is no last-mile partner.
     expect(result).not.toHaveProperty('delivery_carrier');
+    // USPS returns a parcel after its rounds: Webtrack's Delivered is then the sender's.
+    payload.packages[0]!.status = 'Delivered';
+    payload.packages[0]!.events = [scan('DELIVERED', '20:00:00'), scan('RETURNED TO SENDER', '15:00:00'), scan('OUT FOR DELIVERY', '13:00:00')];
+    const returned = parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(returned).not.toHaveProperty('delivered_at');
     for (const description of ['RETURNED TO CUSTOMER', 'Returned to customer [parcels strapped]']) {
       expect(stageFor({ description }), description).toBe('returned');
     }

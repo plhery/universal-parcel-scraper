@@ -116,13 +116,14 @@ describe('TrackYourParcel histories', () => {
     expect(result).toMatchObject({ current_stage: 'returned', delivery_carrier: 'bring-posten', delivery_tracking_number: '373165001923888066' });
     const events = result.events!;
     const back = events.findIndex((event) => event.provider_code === 'Unknown Return');
-    expect(events[back]).toMatchObject({ stage: 'returned', description: 'Returned to sender' });
+    expect(events[back]).toMatchObject({ stage: 'exception', return_state: 'under_way', description: 'Returned to sender' });
     expect(events[back]).not.toHaveProperty('provider_leg');
     expect(events.slice(0, back).every((event) => event.provider_leg === 'return')).toBe(true);
     expect(events.slice(back + 1).some((event) => event.provider_leg)).toBe(false);
-    // A round and a delivery on the way back are the shop's, not the reader's.
-    expect(events.slice(0, back).map((event) => event.stage)).not.toContain('out_for_delivery');
-    expect(events.slice(0, back).map((event) => event.stage)).not.toContain('delivered');
+    // The moves, the round, Bring's delivery and the warehouse are the way back, which ends once the shop has the parcel.
+    expect(events.slice(0, back).map((event) => event.stage)).toEqual(['returned', ...Array(back - 1).fill('exception')]);
+    const plain = parseTrackYourParcel(page('returned').replace('Delivered return', 'Delivered'), '260728221942872');
+    expect(plain.events![2]).toMatchObject({ provider_code: 'Delivered', stage: 'exception', provider_leg: 'return' });
   });
 
   it('gives how far a parcel without scans is, and the address a signed link shows', () => {

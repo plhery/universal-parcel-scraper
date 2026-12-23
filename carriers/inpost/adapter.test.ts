@@ -139,8 +139,10 @@ describe('InPost response parsing', () => {
     const back = (status: string) => parseInpostTrackingResponse(parcel({ status, trackingDetails: [scan('MMD.1001', 1), scan('LMD.1004', 2),
       scan('LMD.9002', 4), scan('LMD.9014', 5), scan('MMD.1001', 6), scan('RTS.1001', 7), scan('MMD.1004', 8)] }), TRACKING_NUMBER);
     expect(back('RTS.1001').events?.map((event) => event.stage))
-      .toEqual(['exception', 'returned', 'exception', 'returned', 'exception', 'ready_for_pickup', 'in_transit']);
-    expect(back('RTS.1001')).toMatchObject({ status: 'exception', current_stage: 'returned' });
+      .toEqual(['exception', 'exception', 'exception', 'exception', 'exception', 'ready_for_pickup', 'in_transit']);
+    expect(back('RTS.1001').events?.map((event) => event.return_state))
+      .toEqual(['under_way', 'under_way', 'under_way', 'under_way', undefined, undefined, undefined]);
+    expect(back('RTS.1001')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(back('MMD.1004')).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
@@ -150,7 +152,7 @@ describe('InPost response parsing', () => {
     expect(read('MMD.1001', 'LMD.9002', 'LMD.9014', 'LMD.1001', 'LMD.1004')).toMatchObject({ current_stage: 'ready_for_pickup' });
     const taken = read('MMD.1001', 'LMD.9002', 'LMD.9014', 'LMD.1001', 'LMD.1004', 'EOL.1001');
     expect(taken).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-05-06T08:00:00+02:00' });
-    expect(taken.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'returned', 'exception', 'in_transit']);
+    expect(taken.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'exception', 'exception', 'in_transit']);
     // Once it left for its sender, a round is the sender's.
     expect(read('LMD.9014', 'RTS.1001', 'MMD.1001', 'LMD.1001')).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
@@ -168,7 +170,8 @@ describe('InPost response parsing', () => {
       ['LMD.1002', 'in_transit', 'in_transit'],
       ['LMD.1005', 'out_for_delivery', 'ready_for_pickup'],
       ['LMD.9002', 'exception', 'exception'],
-      ['LMD.9014', 'exception', 'returned'],
+      ['LMD.9014', 'exception', 'exception'],
+      ['RTS.1001', 'exception', 'exception'],
       ['LMD.9012', 'out_for_delivery', 'ready_for_pickup'],
       ['LMD.3009', 'in_transit', 'in_transit'],
       ['LMD.3005', 'in_transit', 'in_transit'],

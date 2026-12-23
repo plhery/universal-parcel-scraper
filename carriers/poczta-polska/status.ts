@@ -36,9 +36,10 @@ const CODES: Record<string, ClassifiedStatus> = {
   P_KWD: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   P_DKAO: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   P_PWP: { status: 'out_for_delivery', stage: 'ready_for_pickup' },
-  P_NDZ: { status: 'exception', stage: 'returned' },
-  P_ZDUN: { status: 'exception', stage: 'returned' },
-  P_ZZPZ: { status: 'exception', stage: 'returned' },
+  // The way back to the sender starts; the sender's delivery ends it.
+  P_NDZ: { status: 'exception', stage: 'exception' },
+  P_ZDUN: { status: 'exception', stage: 'exception' },
+  P_ZZPZ: { status: 'exception', stage: 'exception' },
   P_D: { status: 'delivered', stage: 'delivered' },
   P_DS: { status: 'delivered', stage: 'delivered' },
   P_S: { status: 'delivered', stage: 'delivered' },

@@ -152,14 +152,12 @@ describe('Yunda domestic history', () => {
     const returned = parseYunda(value, NUMBER);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(returned).not.toHaveProperty('delivered_at');
-    expect(returned.events?.map(event => event.stage)).toEqual(['returned', 'ready_for_pickup', 'out_for_delivery', 'in_transit', 'accepted']);
+    expect(returned.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'accepted']);
     expect(returned.events?.slice(0, 4).every(event => event.provider_leg === 'return')).toBe(true);
-    rows(value).pop();
-    expect(parseYunda(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup' });
-    rows(value).pop();
-    expect(parseYunda(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'out_for_delivery' });
-    rows(value).pop();
-    expect(parseYunda(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    for (let step = 0; step < 3; step++) {
+      rows(value).pop();
+      expect(parseYunda(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    }
   });
 
   it('recognizes an explicit sender signature without treating boilerplate return advice as a leg', () => {

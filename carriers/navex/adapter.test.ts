@@ -50,11 +50,11 @@ describe('Navex HTTP adapter', () => {
     // Fourteen rows, two of them the same scan.
     expect(result.events).toHaveLength(13);
     expect(result.events!.slice(2, 4)).toEqual([
-      { time: '2026-04-17T00:45:00+01:00', description: 'Retour expéditeur', stage: 'returned', stage_source: 'carrier_map' },
-      { time: '2026-04-15T14:23:00+01:00', description: 'En préparation pour retour', location: 'Tunis', stage: 'returned',
-        stage_source: 'carrier_map' },
+      { time: '2026-04-17T00:45:00+01:00', description: 'Retour expéditeur', stage: 'exception', stage_source: 'carrier_map' },
+      { time: '2026-04-15T14:23:00+01:00', description: 'En préparation pour retour', location: 'Tunis', stage: 'exception',
+        stage_source: 'carrier_map', return_state: 'under_way' },
     ]);
-    expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'returned',
+    expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'returned', 'exception', 'exception', 'exception',
       'out_for_delivery', 'exception', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'registered', 'registered']);
     expect(result.events!.at(-1)).toEqual({ time: '2026-04-13T14:33:00+01:00', description: 'Commande créée', stage: 'registered',
       stage_source: 'carrier_map' });

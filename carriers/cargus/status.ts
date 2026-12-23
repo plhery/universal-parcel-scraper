@@ -31,7 +31,7 @@ const FAMILIES: readonly [RegExp, Stage][] = [
   // Waiting at the pickup point named for the recipient to collect it.
   [/^awaiting consignee collection from\b/, 'ready_for_pickup'],
   // On its way back to the sender, followed by the reason, such as the recipient's request.
-  [/^return to consignor\b/, 'returned'],
+  [/^return to consignor\b/, 'exception'],
 ];
 
 const family = (wording: string) => FAMILIES.find(([pattern]) => pattern.test(wording))?.[1];

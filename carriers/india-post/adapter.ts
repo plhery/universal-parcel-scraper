@@ -22,7 +22,7 @@ import {
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { airportTimeZone } from '../../places/index.js';
 import { exchangeCodeCountry } from './office.js';
-import { classifyIndiaPostEvent, indiaPostEventText, RETURN_START } from './status.js';
+import { classifyIndiaPostEvent, indiaPostEventText, indiaPostGoesBack, RETURN_STARTS } from './status.js';
 
 // Protocol provenance (inspected 2026-09-01):
 // https://github.com/bivu-m/njs-tracker-scraper
@@ -659,7 +659,7 @@ function indiaPostReturn(events: readonly CarrierEvent[]): number {
   const booked = [...events].reverse().find((event) => event.location)?.location ?? '';
   const district = (location = '') => /\b([1-8]\d{2})\d{3}$/.exec(location)?.[1];
   const bare = (event: CarrierEvent) => BARE_RETURN.test(event.description ?? '');
-  const announced = (event: CarrierEvent) => event.provider_code === RETURN_START && (event.stage === 'exception' || bare(event));
+  const announced = (event: CarrierEvent) => RETURN_STARTS.has(event.provider_code ?? '') && (event.stage === 'exception' || bare(event));
   const toRecipient = (event: CarrierEvent) => event.stage === 'delivered' && /addressee/i.test(event.description ?? '');
   const receivedBySender = (start: CarrierEvent) => events.slice(0, events.indexOf(start)).reverse()
     .find((later) => later.stage === 'returned' || later.stage === 'delivered' || announced(later))?.stage === 'returned';
@@ -783,6 +783,8 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
           : flight && !takeOff ? `${flight.airport} Airport` : officeLocation(office, pincode),
         description,
         stage: classified.stage,
+        ...(classified.stage === 'exception' && indiaPostGoesBack(rawEvent.event_type, rawEvent.event, rawEvent.remarks)
+          ? { return_state: 'under_way' as const } : {}),
         ...(providerCode ? { provider_code: providerCode } : {}),
         ...(point ? { point } : {}),
       },

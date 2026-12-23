@@ -81,10 +81,15 @@ describe('Nova Poshta movement parser', () => {
     value.tracking[2] = { ...value.tracking[2], event: 'ShipmentReturnReceived', event_name: 'Returned', division_name: 'branch 1' };
     const result = parseNovaPoshtaHistory(value, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
-    expect(result.events?.slice(0, 2).map(row => row.stage)).toEqual(['returned', 'returned']);
+    expect(result.events?.slice(0, 2).map(row => [row.stage, row.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
     expect(result.delivered_at).toBeUndefined(); expect(result.pickup_point).toBeUndefined();
     expect(result.expected_delivery).toBeUndefined(); expect(result.destination_country).toBeUndefined();
     expect(result.receiver_address).toBeUndefined();
+    // On its way back, the reply already names the sender's town and the schedule has passed.
+    value.tracking.splice(2, 1); value.tracking[1].event_status = 'now';
+    const open = parseNovaPoshtaHistory(value, NUMBER);
+    expect(open).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    for (const field of ['expected_delivery', 'destination_country', 'receiver_address']) expect(open).not.toHaveProperty(field);
   });
   it('maps customs clearance in progress and a changed delivery time', () => {
     const value = history();
@@ -144,8 +149,8 @@ describe('Nova Poshta movement parser', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender', last_update: '2026-01-07T10:00:00Z' });
     for (const field of ['delivered_at', 'pickup_point', 'expected_delivery', 'receiver_address']) expect(result).not.toHaveProperty(field);
     expect(result.events!.map((event) => [event.stage, event.provider_leg, event.original_description])).toEqual([
-      ['returned', 'return', 'Delivered at the address'], ['returned', 'return', undefined], ['returned', 'return', undefined],
-      ['returned', undefined, undefined], ['ready_for_pickup', undefined, undefined], ['accepted', undefined, undefined]]);
+      ['returned', 'return', 'Delivered at the address'], ['exception', 'return', undefined], ['exception', 'return', undefined],
+      ['exception', undefined, undefined], ['ready_for_pickup', undefined, undefined], ['accepted', undefined, undefined]]);
   });
   it('allows administrative references when the actual parcel identity is bound', () => {
     const value = history(); value.tracking[1].number = '104-SYNTHETIC'; value.tracking[1].code = '104';

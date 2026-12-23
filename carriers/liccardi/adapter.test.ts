@@ -162,7 +162,12 @@ describe('Liccardi HTTP adapter', () => {
     const returning = parseLiccardi(changed('delivered', (tracking) => {
       Object.assign(tracking.colli[1]!.esiti.at(-1)!, { codEsito: 31, descEsito: 'RIENTRO AL MITTENTE' });
     }), DELIVERED);
-    expect(returning).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(returning.events!.find((event) => event.provider_code === '31')).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    const returned = parseLiccardi(changed('delivered', (tracking) => {
+      for (const parcel of tracking.colli) Object.assign(parcel.esiti.at(-1)!, { codEsito: 8, descEsito: 'RESO A MITTENTE' });
+    }), DELIVERED);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
   });
 
   it('gives the summary’s event for a shipment whose parcels have no scan yet', () => {

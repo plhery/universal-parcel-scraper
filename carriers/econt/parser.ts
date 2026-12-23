@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -81,6 +82,7 @@ function projectScan(row: Record<string, unknown>, code: string): Omit<Scan, 'wa
       description: receipt ? `Return receipt: ${description}` : description,
       provider_code: receipt ? RECEIPT_CODE : code,
       ...(location ? { location } : {}),
+      ...(code === 'return' && !receipt ? { return_state: 'under_way' as const } : {}),
     },
   };
 }
@@ -137,10 +139,18 @@ export function parseEcont(payload: unknown, rawNumber: string): CarrierResult {
   const storage = clean(track.storage, 200);
   // The office storing the parcel, named as one of its own office scans.
   const store = storage ? ordered.find(scan => !scan.receipt && scan.code === 'office' && scan.office === storage) : undefined;
-  const stage: Stage | undefined = (summary ? econtSummaryStage(summary, Boolean(store)) : undefined)
-    ?? (events.find(event => event.stage)?.stage as Stage | undefined);
+  const stated = summary ? econtSummaryStage(summary, Boolean(store)) : undefined;
+  // After `return` the parcel is on its way to the sender, unless the summary says the recipient has it.
+  if (stated !== 'delivered') readReturnLeg(events, (event) => event.return_state === 'under_way');
+  const newest = events.find(event => event.stage);
+  // Only the summary says that the sender has the parcel, with no scan of its own.
+  if (stated === 'returned' && newest?.return_state) {
+    newest.stage = 'returned';
+    delete newest.return_state;
+  }
+  const stage: Stage | undefined = stated ?? (newest?.stage as Stage | undefined);
   // The storing office's arrival, when nothing moved the parcel after it, is when it became ready for pickup.
-  if (stage === 'ready_for_pickup' && store && events.find(event => event.stage) === store.event) store.event.stage = 'ready_for_pickup';
+  if (stage === 'ready_for_pickup' && store && newest === store.event) store.event.stage = 'ready_for_pickup';
   const delivery = stage === 'delivered' ? ordered.find(scan => !scan.receipt && scan.code === 'client') : undefined;
   const pickupPoint = stage === 'ready_for_pickup' ? store?.event.location : undefined;
   const recipient = clean(track.receiverName, 120);

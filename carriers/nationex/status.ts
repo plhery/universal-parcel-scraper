@@ -23,7 +23,7 @@ const SCANS: Readonly<Record<string, Stage>> = {
   119: 'delivered',
   390: 'ready_for_pickup',
   319: 'delivered',
-  353: 'returned',
+  353: 'exception',
 };
 
 /** The tracker's English wording of its pickup-point events, the only codes it lists from them. */
@@ -58,7 +58,7 @@ const STATES: Readonly<Record<string, Stage>> = {
   PartiallyOutForDelivery: 'out_for_delivery',
   PartiallyDelivered: 'in_transit',
   Delivered: 'delivered',
-  ReturnToSender: 'returned',
+  ReturnToSender: 'exception',
   ReturnCompleted: 'returned',
   Attention: 'exception',
   RefusedDelivery: 'exception',

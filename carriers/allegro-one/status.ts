@@ -74,8 +74,8 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   // The parcel was not where a scan expected it; a later scan can find it again.
   'No parcel': 'exception',
   'Parcel has been lost': 'exception',
-  // The parcel is sent back; the parser reads a return under way while later scans still move it.
-  'Parcel has been returned to the sender': 'returned',
+  // The parcel is sent back; the scans after it are its way to the sender.
+  'Parcel has been returned to the sender': 'exception',
   // A parcel nobody collected, back with its sender at the end of the return trip.
   'Uncollected parcel returned back to the sender': 'returned',
   'Parcel has been delivered': 'delivered',
@@ -152,6 +152,7 @@ const SCANS = new Map([...Object.entries(ALLEGRO_ONE_SCANS), ...Object.entries(A
 const REASONS = new Map(Object.entries(ALLEGRO_ONE_REFUSAL_REASONS).map(([polish, english]) => [normalizeStatusWording(polish), normalizeStatusWording(english)]));
 const PICK_UP_EXPIRED = normalizeStatusWording('Time for parcel pick-up has expired');
 const NOT_DELIVERED = normalizeStatusWording('Parcel has not been delivered and has returned to the delivery center');
+const SENT_BACK = normalizeStatusWording('Parcel has been returned to the sender');
 const REFUSED = normalizeStatusWording('Recipient has refused to accept');
 // A refusal, in English or Polish, with or without the reason the tracker adds after a dash.
 const REFUSAL = /^(?:recipient has refused to accept(?: the parcel)?|(odbiorca odmówił przyjęcia))(?: ?[-–—] ?(\S.*))?$/u;
@@ -185,6 +186,11 @@ export function allegroOnePickUpExpired(wording: string): boolean {
 /** Whether a scan says the parcel went back to its delivery center undelivered. */
 export function allegroOneNotDelivered(wording: string): boolean {
   return english(wording) === NOT_DELIVERED;
+}
+
+/** Whether a scan sends the parcel back to its sender, who does not have it yet. */
+export function allegroOneSentBack(wording: string): boolean {
+  return english(wording) === SENT_BACK;
 }
 
 /** The tracker's scans carry a wording and no status code. */

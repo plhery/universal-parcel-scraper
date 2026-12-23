@@ -37,9 +37,9 @@ Leroy Merlin's home deliveries. Tracked through the lookup its tracking page mak
   cancelled appointment and the other codes that move nothing have no stage. Handing the goods
   to the installer counts as a delivery, as the page counts it.
 - The estimate is the delivery day the page shows when the reply has one, else the planned day
-  as last updated, else the first planned. A delivered or returned shipment has none. A filled
-  `estimatedArrivalTimeStart` or `estimatedArrivalTimeFinish`, a slot on that day which the
-  adapter does not read yet, is named in `unread_estimates`.
+  as last updated, else the first planned. A shipment delivered, returned or on its way back
+  has none. A filled `estimatedArrivalTimeStart` or `estimatedArrivalTimeFinish`, a slot on
+  that day which the adapter does not read yet, is named in `unread_estimates`.
 - The recipient's town, province, postcode and position, the sender and its references, the
   parcels' references, the staff who entered each scan, the proof of delivery and the shipment's
   progress steps are not kept.

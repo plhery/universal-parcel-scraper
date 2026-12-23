@@ -7,6 +7,9 @@ interface SpeedyStatus {
   readonly stage?: Stage;
 }
 
+/** The operation that sends a parcel back to its sender. */
+export const SPEEDY_RETURN = '111';
+
 // Scan codes are the track-and-trace operation codes of Speedy's REST API
 // documentation, worded as its English tracker words them where a reply
 // showed it. "Received in Office" is an office taking the parcel from a
@@ -30,7 +33,8 @@ const OPERATIONS = new Map<string, SpeedyStatus>([
   ['134', { wording: 'Prepared for Self-collecting by Consignee', stage: 'ready_for_pickup' }],
   ['1134', { wording: 'Office/Locker ready for pickup message sent', stage: 'ready_for_pickup' }],
   ['-14', { wording: 'Delivered', stage: 'delivered' }],
-  ['111', { wording: 'Return to Sender', stage: 'returned' }],
+  // The parcel goes back under a new waybill, until 124.
+  [SPEEDY_RETURN, { wording: 'Return to Sender', stage: 'exception' }],
   ['124', { wording: 'Delivered Back to Sender', stage: 'returned' }],
   ['112', { wording: 'Processed to the Insurance dept.', stage: 'exception' }],
   ['114', { wording: 'Processed for Destruction', stage: 'exception' }],
@@ -64,7 +68,7 @@ const PHASES = new Map<string, SpeedyStatus>([
   ['OUT_FOR_DELIVERY', { wording: 'Out for delivery', stage: 'out_for_delivery' }],
   ['UNSUCCESSFUL_DELIVERY', { wording: 'Unsuccessful delivery', stage: 'failed_attempt' }],
   ['DELIVERED', { wording: 'Delivered', stage: 'delivered' }],
-  ['RETURN_TO_SENDER', { wording: 'Return to sender', stage: 'returned' }],
+  ['RETURN_TO_SENDER', { wording: 'Return to sender', stage: 'exception' }],
   ['DELIVERED_BACK_TO_SENDER', { wording: 'Delivered back to sender', stage: 'returned' }],
   ['CANCELED', { wording: 'Canceled', stage: 'exception' }],
 ]);

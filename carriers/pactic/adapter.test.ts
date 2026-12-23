@@ -152,6 +152,19 @@ describe('Pactic HTTP adapter', () => {
     expect(result.events![0]!.stage).toBeUndefined();
   });
 
+  it('reads the way back as an exception until the shipper has the parcel', () => {
+    const back = (...codes: string[]) => parsePactic(edited((item) => {
+      item.statusList.history.push(...codes.map((status, index) => ({ ...item.statusList.history[0]!, status, date: `2026.04.0${index + 1}. 10:00` })));
+    }), WAYBILL);
+    const returning = back('116', '29');
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Returning' });
+    expect(returning.events!.slice(0, 2).map((event) => [event.stage, event.return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way']]);
+    const returned = back('116', '29', '111');
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to Customer' });
+    expect(returned.events![0]).not.toHaveProperty('return_state');
+  });
+
   it('names the partner courier its link names, for the number asked', () => {
     expect(parsePactic(booked(SAMEDAY, `https://sameday.ro/#awb=${SAMEDAY}`), SAMEDAY))
       .toMatchObject({ status: 'delivered', delivery_carrier: 'sameday' });

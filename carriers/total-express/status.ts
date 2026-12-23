@@ -81,12 +81,12 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['29', 'ready_for_pickup'], // To collect at a Total Express base.
   ['128', 'ready_for_pickup'],
   ['144', 'ready_for_pickup'], // At a pickup point, which the reply names.
-  ['71', 'returned'], // On its way back to the merchant.
-  ['61', 'returned'],
-  ['146', 'returned'], // Sent back from a pickup point.
-  ['147', 'returned'],
+  ['71', 'exception'], // On its way back to the merchant.
+  ['146', 'exception'], // Sent back from a pickup point.
+  ['147', 'exception'],
   // DEVOLUÇÃO POR NC: sent back to the merchant, seen after the recipient cancelled (CANCELADO PELO DESTINATARIO).
-  ['120', 'returned'],
+  ['120', 'exception'],
+  ['61', 'returned'], // DEVOLVIDA AO REMETENTE: the merchant has it back.
   // Held at a distribution centre after failed deliveries, or given back by Correios.
   ['25', 'exception'],
   ['26', 'exception'],
@@ -123,6 +123,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['143', 'exception'],
   ['148', 'exception'],
 ]);
+
+/** The ids of a parcel on its way back to the merchant. */
+export const TOTAL_EXPRESS_WAY_BACK: ReadonlySet<string> = new Set(['71', '120', '146', '147']);
 
 /** Bookkeeping the history records beside the scans; it moves nothing. */
 const GAPS: ReadonlyMap<string, string> = new Map([

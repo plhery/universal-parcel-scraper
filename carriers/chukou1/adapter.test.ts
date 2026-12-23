@@ -228,10 +228,15 @@ describe('Chukou1 HTTP adapter', () => {
     const delivered = parseChukou1(changed('delivered', (shipment) => { shipment.supplierTrackingDetails = []; }), DELIVERED);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Turned over to last mile facility' });
-    const returned = parseChukou1(changed('delivered', (shipment) => {
-      shipment.firstLegTrackingDetails.unshift({ description: 'United States, Return To Sender', dateTimeString: 'Sep 30 2026 09:00 AM', viewOrder: 13 });
+    const later = (...scans: [string, string][]) => parseChukou1(changed('delivered', (shipment) => {
+      for (const [wording, day] of scans) {
+        shipment.firstLegTrackingDetails.unshift({ description: `United States, ${wording}`, dateTimeString: `Sep ${day} 2026 09:00 AM`, viewOrder: 13 });
+      }
     }), DELIVERED);
-    expect(returned).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map' });
+    const going = later(['Return To Sender', '29']);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(going.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    expect(later(['Return To Sender', '29'], ['Delivered To Sender', '30'])).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map' });
     // A shipment the page calls in process or in transit, without a staged scan, keeps that.
     const quiet = parseChukou1(changed('in-transit', (shipment) => { shipment.firstLegTrackingDetails = []; }), IN_TRANSIT);
     expect(quiet).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });

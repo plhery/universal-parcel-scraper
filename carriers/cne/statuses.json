@@ -452,6 +452,13 @@
       "note": "A round DHL put off for its own reasons: a delay, not an attempt at the door."
     },
     {
+      "wording": "Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "DHL sending the parcel back: the rows after it are its way to the sender."
+    },
+    {
       "wording": "This item has been returned to an overseas return processing center. For details, please check the issue ticket or contact customer service.",
       "language": "en",
       "stage": "returned",

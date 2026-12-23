@@ -7,6 +7,7 @@ import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } fro
 import { BudgetExceededError, TransportError } from '../../core/errors/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { dateLocalClocks } from '../../places/index.js';
 import { adapter, normalizeUSPSNumber, parseUSPSTrackingHtml, USPSTracker, uspsTrackingUrl } from './adapter.js';
@@ -89,14 +90,14 @@ describe('USPS status vocabulary', () => {
     // International mail: the destination post's unsuccessful delivery.
     expect(uspsStage('Attempted Delivery Abroad')).toBe('failed_attempt');
     expect(statusMapAnswer({ carrier: 'usps', description: 'attempted delivery abroad' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
-    expect(uspsStage('Refused')).toBe('returned');
+    expect(uspsStage('Refused')).toBe('exception');
     // An expired mail-forwarding order: USPS cannot forward the item and returns it to the sender. A forwarded item moves on.
-    expect(uspsStage('Forward Expired')).toBe('returned');
-    expect(statusMapAnswer({ carrier: 'usps', description: 'FORWARD EXPIRED' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(uspsStage('Forward Expired')).toBe('exception');
+    expect(statusMapAnswer({ carrier: 'usps', description: 'FORWARD EXPIRED' })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(uspsStage('Forwarded')).toBe('in_transit');
     // An addressee gone without a forwarding order: nothing is left to resolve, so the item goes back too.
-    expect(uspsStage('Moved, Left no Address')).toBe('returned');
-    expect(statusMapAnswer({ carrier: 'usps', description: 'MOVED, LEFT NO ADDRESS, SAMPLE CITY, CA 90000' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(uspsStage('Moved, Left no Address')).toBe('exception');
+    expect(statusMapAnswer({ carrier: 'usps', description: 'MOVED, LEFT NO ADDRESS, SAMPLE CITY, CA 90000' })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(uspsStage('Moved')).toBeNull();
     expect(uspsStage('Pre-Shipment')).toBe('registered');
     // A label printed at the counter, dated by its day alone; the scan of the item that follows is the acceptance.
@@ -235,18 +236,19 @@ describe('USPS rendered page', () => {
         + scan('Refused', 'March 12, 2025 12:40 PM') + scan('Return to Sender Processed', 'March 12, 2025 12:13 PM')
         + scan('Out for Delivery', 'March 12, 2025 8:02 AM') + scan('Insufficient Address', 'March 11, 2025 4:55 PM'));
     const back = parseUSPSTrackingHtml(page('In Transit', 'Arrived at USPS Facility'), DELIVERED_NUMBER);
-    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Arrived at USPS Facility' });
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Arrived at USPS Facility' });
     expect(back.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
-      ['Arrived at USPS Facility', 'returned', 'return'],
-      ['Refused', 'returned', 'return'],
-      ['Return to Sender Processed', 'returned', 'return'],
+      ['Arrived at USPS Facility', 'exception', 'return'],
+      ['Refused', 'exception', 'return'],
+      ['Return to Sender Processed', 'exception', 'return'],
       ['Out for Delivery', 'out_for_delivery', null],
       ['Insufficient Address', 'failed_attempt', null],
     ]);
+    expect(withReturnStates(back).events!.map(event => event.return_state ?? null)).toEqual(['under_way', 'under_way', 'under_way', null, null]);
     // The return's round missing the sender is the return under way, not a missed delivery to the recipient.
     const missed = parseUSPSTrackingHtml(page('Delivery Attempt', 'Redelivery Scheduled for Next Business Day'), DELIVERED_NUMBER);
-    expect(missed).toMatchObject({ status: 'exception', current_stage: 'returned' });
-    expect(missed.events?.[0]).toMatchObject({ description: 'Redelivery Scheduled for Next Business Day', stage: 'returned', provider_leg: 'return' });
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(missed.events?.[0]).toMatchObject({ description: 'Redelivery Scheduled for Next Business Day', stage: 'exception', provider_leg: 'return' });
     const home = parseUSPSTrackingHtml(page('Delivered', 'Delivered, To Original Sender'), DELIVERED_NUMBER);
     expect(home).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
     expect(home.events?.[0]).toMatchObject({ description: 'Returned to the sender', original_description: 'Delivered, To Original Sender',
@@ -264,7 +266,7 @@ describe('USPS rendered page', () => {
     expect(out.events?.some(event => event.provider_leg)).toBe(false);
   });
 
-  it('reads an expired forwarding order after a delivery to the mailbox, and an addressee moved without one, as the return', () => {
+  it('starts the return at an expired forwarding order after a delivery to the mailbox, and at an addressee moved without one', () => {
     const scan = (detail: string, date: string) => `<div class="tb-step collapsed"><div><p class="tb-status-detail">${detail}</p>`
       + `<p class="tb-location">EXAMPLE CITY, CA 00000</p><p class="tb-date">${date}</p></div></div>`;
     const steps = TIMELINE_PAGE.slice(TIMELINE_PAGE.indexOf('<div class="tb-step current-step">'), TIMELINE_PAGE.indexOf('<div class="tb-step"><p'));
@@ -274,9 +276,9 @@ describe('USPS rendered page', () => {
         + `<p class="tb-location">EXAMPLE CITY, CA 00000</p><p class="tb-date">${date}</p></div>${earlier}`);
     const delivered = scan('Delivered, In/At Mailbox', 'March 12, 2025 1:05 PM') + scan('Out for Delivery', 'March 12, 2025 8:02 AM');
     const expired = parseUSPSTrackingHtml(page('Alert', 'Forward Expired', 'March 13, 2025 9:41 AM', delivered), DELIVERED_NUMBER);
-    expect(expired).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Forward Expired' });
+    expect(expired).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Forward Expired' });
     expect(expired.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
-      ['Forward Expired', 'returned', 'return'],
+      ['Forward Expired', 'exception', 'return'],
       ['Delivered, In/At Mailbox', 'delivered', null],
       ['Out for Delivery', 'out_for_delivery', null],
     ]);
@@ -287,18 +289,18 @@ describe('USPS rendered page', () => {
     expect(home).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
     expect(home.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
       ['Returned to the sender', 'returned', 'return'],
-      ['Arrived at USPS Facility', 'returned', 'return'],
-      ['Return to Sender Processed', 'returned', 'return'],
-      ['Forward Expired', 'returned', 'return'],
+      ['Arrived at USPS Facility', 'exception', 'return'],
+      ['Return to Sender Processed', 'exception', 'return'],
+      ['Forward Expired', 'exception', 'return'],
       ['Delivered, In/At Mailbox', 'delivered', null],
       ['Out for Delivery', 'out_for_delivery', null],
     ]);
     // An addressee who moved without a forwarding order starts the return the same way, at the round that found them gone.
     const out = scan('Out for Delivery', 'March 12, 2025 8:02 AM');
     const moved = parseUSPSTrackingHtml(page('Alert', 'Moved, Left no Address', 'March 12, 2025 1:05 PM', out), DELIVERED_NUMBER);
-    expect(moved).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Moved, Left no Address' });
+    expect(moved).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Moved, Left no Address' });
     expect(moved.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
-      ['Moved, Left no Address', 'returned', 'return'],
+      ['Moved, Left no Address', 'exception', 'return'],
       ['Out for Delivery', 'out_for_delivery', null],
     ]);
   });

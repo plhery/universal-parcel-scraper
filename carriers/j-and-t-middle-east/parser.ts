@@ -5,12 +5,13 @@ import {
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jAndTReceiver, jAndTRecipient, jAndTShown } from '../j-and-t-au/wording.js';
-import { jAndTMiddleEastLabel, jAndTMiddleEastStage } from './status.js';
+import { jAndTMiddleEastLabel, jAndTMiddleEastStage, jAndTStartsReturn } from './status.js';
 
 export const PROVIDER = 'J&T Express Middle East';
 // A long history is a few dozen kilobytes.
@@ -51,9 +52,6 @@ const CLEARED_LABEL = 'Customs Clearance';
 // The Emirates, as a scan names its branch's province: their clock is an hour ahead of the one the lookup asks for.
 const EMIRATE = /^(?:Abu Dhabi|Ajman|Dubai|Fujairah|Ras Al[- ]Khaimah|Sharjah|Umm Al[- ]Quwain)$/iu;
 
-// The stages a movement after the return began takes as the way back to the sender.
-const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'delivered']);
-
 /** What the trackers that share this reply, each a J&T operation's own, do not share. */
 export interface JAndTOperation {
   /** The operation's name, in its results and errors. */
@@ -72,16 +70,18 @@ const MIDDLE_EAST: JAndTOperation = {
 };
 
 /**
- * From the oldest scan the map reads as the return (`Return`), the scans are the way back: they carry
- * `provider_leg` `return`, and a movement, round or signature among them is the parcel going back to its
- * sender, not a delivery to the recipient. Events are newest first, and change in place.
+ * From the oldest scan that sends the parcel back (`Return`), the scans are the way back: they carry
+ * `provider_leg` `return`, a movement or round among them is the return under way, and the signature is
+ * the sender's, not a delivery to the recipient. Events are newest first, and change in place.
  */
 function wayBack(events: CarrierEvent[]): void {
   let start = events.length - 1;
-  while (start >= 0 && !(events[start]!.stage === 'returned' && events[start]!.stage_source === 'carrier_map')) start--;
+  while (start >= 0 && !jAndTStartsReturn(events[start]!.description ?? '')
+    && !(events[start]!.stage === 'returned' && events[start]!.stage_source === 'carrier_map')) start--;
   for (let index = start; index >= 0; index--) {
     const event = events[index]!;
-    events[index] = { ...event, ...(TRIP.has(event.stage ?? '') ? { stage: 'returned', stage_source: 'carrier_map' } : {}),
+    const stage = event.stage && returnLegStage(event.stage as Stage);
+    events[index] = { ...event, ...(stage !== event.stage ? { stage, stage_source: 'carrier_map' } : {}),
       ...(event.stage === 'delivered' ? { description: 'Returned to the sender', original_description: event.original_description ?? event.description! } : {}),
       provider_leg: 'return' };
   }

@@ -62,7 +62,8 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   // "Point full, we'll be back" after a round left with the parcel: its locker or point was full, so the courier
   // could not leave it there, and a later round tries again.
   'LMD.9022': { status: 'exception', stage: 'failed_attempt' },
-  'LMD.9014': { status: 'exception', stage: 'returned' },
+  // The way back starts, and then leaves for the sender; the sender's receipt is RTS.1002.
+  'LMD.9014': { status: 'exception', stage: 'exception' },
   // A parcel whose locker is full waits in a nearby one for the same code
   // (LMD.9012). Once that storage expires (LMD.3009), InPost takes it back to
   // the chosen locker (LMD.3005).
@@ -80,7 +81,7 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   'EOL.9002': { status: 'exception', stage: 'exception' },
   'EOL.9003': { status: 'exception', stage: 'exception' },
   'EOL.9004': { status: 'exception', stage: 'exception' },
-  'RTS.1001': { status: 'exception', stage: 'returned' },
+  'RTS.1001': { status: 'exception', stage: 'exception' },
   'RTS.1002': { status: 'exception', stage: 'returned' },
   // Published codes: another operator's hand-over to InPost, a round with its window, the waits at a
   // locker, shop or branch, the ways to leave the parcel, and what kept a round from leaving it.
@@ -103,6 +104,13 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
  */
 const STAGE_KEEPERS = new Set(['LMD.3013', 'LMD.3014', 'INF.9001',
   'LMD.3001', 'LMD.3012', 'LMD.3015', 'LMD.3016', 'INF.1004', 'INF.1005', 'INF.9004', 'INF.9005', 'INF.9014', 'INF.9016', 'INF.9018']);
+
+const RETURNS = new Set(['LMD.9014', 'RTS.1001']);
+
+/** Whether an InPost hub status code says that InPost takes the parcel back to its sender. */
+export function startsInpostReturn(code: string): boolean {
+  return RETURNS.has(code);
+}
 
 /** Whether an InPost hub status code keeps the stage the parcel had before it. */
 export function keepsInpostStage(code: string): boolean {

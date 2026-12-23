@@ -396,10 +396,10 @@
       "code": "Delivered",
       "wording": "Delivered return",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Bring's delivery of a return."
+      "note": "Bring's delivery of a return, days before the warehouse has it and the shop after that."
     },
     {
       "code": "Delivered by Pickup",
@@ -431,7 +431,7 @@
       "code": "Unknown Return",
       "wording": "Unknown Return",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "TrackYourParcel's heading for the last-mile carrier sending the parcel back."
@@ -440,7 +440,7 @@
       "code": "Returned at Warehouse",
       "wording": "Returned at Warehouse",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22"
     },

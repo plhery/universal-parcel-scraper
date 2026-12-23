@@ -17,10 +17,12 @@ import { runSteps, singleFlight, takeTurn } from '../../core/runner/index.js';
 import { countryCode, countryTimeZone, firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { clean as cleanText, fetchBounded, parseJsonBytes, UpstreamHttpError, UpstreamNetworkError, userAgentOf } from '../../core/transport/index.js';
+import type { Stage } from '../../core/status/index.js';
+import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { scrapeUniversalPage, type UniversalBrowserOptions } from '../../core/transport/browser.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { isMissingShipment } from '../dhl-express/api.js';
-import { partnerHasParcel, stageFor, statusFor } from './status.js';
+import { partnerHasParcel, stageFor, startsReturn, statusFor } from './status.js';
 
 const PROVIDER = 'DHL eCommerce';
 const API = 'https://www.dhl.com/utapi';
@@ -186,9 +188,11 @@ export function parseDHLEcommerceResponse(payload: unknown): CarrierResult {
   // UTAPI lists scans newest first. Its order stands unless every scan has an instant.
   if (events.every((event) => event.time)) events.sort((left, right) => right.time!.localeCompare(left.time!));
   dropDestinationNotices(events);
+  const back = goesBack(events);
   events.splice(100);
+  const read = stageFor(shipment.status) as Stage;
   const stage = shipment.returnFlag === true && shipment.status.statusCode === 'delivered'
-    ? 'returned' : stageFor(shipment.status);
+    ? 'returned' : back ? returnLegStage(read) : read;
   const expected = clean(shipment.estimatedTimeOfDelivery, 64).slice(0, 10);
   const sender = clean(
     isRecord(shipment.sender) ? shipment.sender.name : shipment.senderName, 200,
@@ -347,6 +351,11 @@ function dropDestinationNotices(events: CarrierEvent[]): void {
   });
 }
 
+/** Reads the scans after a return to the sender as its way back, in place, and says whether there is one. */
+function goesBack(events: CarrierEvent[]): boolean {
+  return readReturnLeg(events, (event) => event.stage === 'exception' && startsReturn(event.description));
+}
+
 /**
  * Whether two spellings name one place: the parts of one, in order, among the other's, or the
  * country alone ("UNITED STATES") and a place in it ("Town, ST, US").
@@ -437,8 +446,10 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
   // Webtrack lists scans newest first. Its order stands unless every scan has an instant.
   if (events.every((event) => event.time)) events.sort((left, right) => right.time!.localeCompare(left.time!));
   dropDestinationNotices(events);
+  const back = goesBack(events);
   events.splice(100);
-  const summaryStage = stageFor({ description: summary, statusCode: summary === 'Delivered' ? 'delivered' : undefined });
+  const read = stageFor({ description: summary, statusCode: summary === 'Delivered' ? 'delivered' : undefined }) as Stage;
+  const summaryStage = back ? returnLegStage(read) : read;
   // A published scan carries finer semantics than Webtrack's coarse summary.
   const stage = ['delivered', 'returned'].includes(summaryStage) ? summaryStage : events[0]?.stage ?? summaryStage;
   if (events.length === 0) {

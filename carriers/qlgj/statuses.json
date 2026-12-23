@@ -468,7 +468,7 @@
     {
       "wording": "Undeliverable - Return to Sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "The delivering partner sends the parcel back, undeliverable: the return's start, so the moves, round and delivery after it are the way back to the sender."

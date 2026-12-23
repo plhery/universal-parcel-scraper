@@ -4,6 +4,7 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { fillPartialAnswer, isPartialAnswer } from '../../core/result/partial.js';
 import type { Stage } from '../../core/status/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -90,7 +91,12 @@ describe('ShipGlobal India guest tracking', () => {
   it('keeps a delivery after a return leg as a return, including when the summary says delivered', () => {
     const result = parseShipGlobal(fixture('returned'), NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Shipment Delivered' });
-    expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'exception', 'out_for_delivery']);
+    expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'out_for_delivery']);
+    // The way back starts after the refusal, and the parcel is not back before its delivery.
+    expect(withReturnStates(result).events!.map((event) => event.return_state)).toEqual([undefined, 'under_way', 'under_way', undefined, undefined]);
+    const started = fixture('returned');
+    started.data.trackingInfo.shift();
+    expect(parseShipGlobal(started, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(result.events![3]!.description).toBe('Refused by the Recipient, Hold for Instructions Requested.');
     expect(result).not.toHaveProperty('delivered_at');
     expect(evidence(result)).not.toMatch(/support@|555|https?:\/\/|SYNTHETIC SENDER/);

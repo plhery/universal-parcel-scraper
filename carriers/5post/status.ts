@@ -6,8 +6,9 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * words them. A history row names the warehouse in the wording of
  * WAREHOUSE_PROCESSING and READY_FOR_SHIPMENT, such as "Покинул склад РЦ …".
  * An uncollected parcel's statuses start with "Не востребован" and a
- * cancelled order's with "Отменён"; such a parcel is on its way back, though
- * one taken from its pickup point can still be sent to another point.
+ * cancelled order's with "Отменён"; such a parcel is on its way back, an
+ * exception until the sender has it, though one taken from its pickup point
+ * can still be sent to another point.
  */
 const CODES: ReadonlyMap<string, readonly [Stage, string]> = new Map([
   ['INFORMATION_RECEIVED', ['registered', 'Ожидается передача заказа в 5post']],
@@ -17,26 +18,29 @@ const CODES: ReadonlyMap<string, readonly [Stage, string]> = new Map([
   ['READY_FOR_SHIPMENT', ['in_transit', 'Покинул склад']],
   ['DELIVERED', ['ready_for_pickup', 'Доставлен в пункт выдачи']], // Waiting at the pickup point or locker.
   ['DONE', ['delivered', 'Получен']],
-  ['UNCLAIMED_APPROVED', ['returned', 'Не востребован. Ожидается передача заказа в 5post']],
-  ['UNCLAIMED_TRANSFERRED_TO_DELIVERY_SERVICE', ['returned', 'Не востребован. Передан службе доставки']],
-  ['UNCLAIMED_RECEIVED_IN_WAREHOUSE', ['returned', 'Не востребован. Обрабатывается на складе']],
-  ['UNCLAIMED_SHIPPED', ['returned', 'Не востребован. Покинул склад']],
+  ['READY_FOR_WITHDRAW_FROM_PICKUP_POINT', ['exception', 'Готов к изъятию из пункта выдачи']],
+  ['WITHDRAWN_FROM_PICKUP_POINT', ['exception', 'Изъят из пункта выдачи']],
+  ['UNCLAIMED', ['exception', 'Не востребован']],
+  ['UNCLAIMED_APPROVED', ['exception', 'Не востребован. Ожидается передача заказа в 5post']],
+  ['UNCLAIMED_TRANSFERRED_TO_DELIVERY_SERVICE', ['exception', 'Не востребован. Передан службе доставки']],
+  ['UNCLAIMED_RECEIVED_IN_WAREHOUSE', ['exception', 'Не востребован. Обрабатывается на складе']],
+  ['UNCLAIMED_SHIPPED', ['exception', 'Не востребован. Покинул склад']],
   ['UNCLAIMED_RETURN_TO_PARTNER', ['returned', 'Возвращен партнеру']],
-  ['UNCLAIMED_PLACED_IN_POSTAMAT', ['returned', 'Не востребован. Доставлен в пункт выдачи']], // At a point for the sender.
+  ['UNCLAIMED_PLACED_IN_POSTAMAT', ['exception', 'Не востребован. Доставлен в пункт выдачи']], // At a point for the sender.
   ['UNCLAIMED_READY_FOR_REPICKUP', ['in_transit', 'Готов к повторной доставке']], // To be sent to a pickup point again.
-  ['UNCLAIMED_RECEIVED_IN_COURIER_WAREHOUSE', ['returned', 'Не востребован. Обрабатывается на складе курьерской службы']],
-  ['UNCLAIMED_RETURNING_TO_PARTNER', ['returned', 'Не востребован. Возвращается отправителю']],
-  ['RETURNING_BY_EXPRESS_DELIVERY', ['returned', 'Не востребован. Возвращается курьерской службой']],
+  ['UNCLAIMED_RECEIVED_IN_COURIER_WAREHOUSE', ['exception', 'Не востребован. Обрабатывается на складе курьерской службы']],
+  ['UNCLAIMED_RETURNING_TO_PARTNER', ['exception', 'Не востребован. Возвращается отправителю']],
+  ['RETURNING_BY_EXPRESS_DELIVERY', ['exception', 'Не востребован. Возвращается курьерской службой']],
   ['LOST', ['exception', 'Утерян']],
   ['UTILIZED', ['exception', 'Утилизирован']],
   ['CANCELLED', ['exception', 'Отменен']],
   ['CANCELLED_APPROVED', ['exception', 'Отменён. Ожидается передача заказа в 5post']], // Cancelled before 5Post had it.
-  ['CANCELLED_TRANSFERRED_TO_DELIVERY_SERVICE', ['returned', 'Отменён. Передан службе доставки']],
-  ['CANCELLED_SHIPPED', ['returned', 'Отменён. Покинул склад']],
-  ['CANCELLED_RECEIVED_IN_WAREHOUSE', ['returned', 'Отменён. Обрабатывается на складе']],
-  ['CANCELLED_PLACED_IN_POSTAMAT', ['returned', 'Отменён. Доставлен в пункт выдачи']],
-  ['CANCELLED_RETURNING_BY_COURIER', ['returned', 'Отменен. Возвращается курьером']],
-  ['CANCELLED_RETURNING_TO_PARTNER', ['returned', 'Отменен. Возвращается отправителю']],
+  ['CANCELLED_TRANSFERRED_TO_DELIVERY_SERVICE', ['exception', 'Отменён. Передан службе доставки']],
+  ['CANCELLED_SHIPPED', ['exception', 'Отменён. Покинул склад']],
+  ['CANCELLED_RECEIVED_IN_WAREHOUSE', ['exception', 'Отменён. Обрабатывается на складе']],
+  ['CANCELLED_PLACED_IN_POSTAMAT', ['exception', 'Отменён. Доставлен в пункт выдачи']],
+  ['CANCELLED_RETURNING_BY_COURIER', ['exception', 'Отменен. Возвращается курьером']],
+  ['CANCELLED_RETURNING_TO_PARTNER', ['exception', 'Отменен. Возвращается отправителю']],
   ['CANCELLED_IN_INTERNATIONAL_TRANSIT', ['exception', 'Отменён. Обратитесь к продавцу']],
   ['RETURNED_TO_PARTNER', ['returned', 'Отправлен в интернет-магазин']],
   ['RETURNED_TO_CLIENT', ['returned', 'Возвращен отправителю']],
@@ -68,7 +72,16 @@ const CODES: ReadonlyMap<string, readonly [Stage, string]> = new Map([
   ['RECEIVED_BY_AIR_CARRIER', ['in_transit', 'Передан авиаперевозчику']],
   ['DEPARTED_BY_AIR', ['in_transit', 'Отправлен авиарейсом']],
   ['DELIVERED_BY_AIR', ['in_transit', 'Доставлен авиарейсом']],
-  ['RETURNING_BY_AIR_CARRIER', ['returned', 'Возвращается авиаперевозчиком']],
+  ['RETURNING_BY_AIR_CARRIER', ['exception', 'Возвращается авиаперевозчиком']],
+]);
+
+/** The statuses of a parcel on its way back, of which few of the app's wordings say so. */
+export const FIVE_POST_WAY_BACK: ReadonlySet<string> = new Set([
+  'WITHDRAWN_FROM_PICKUP_POINT', 'UNCLAIMED_TRANSFERRED_TO_DELIVERY_SERVICE', 'UNCLAIMED_RECEIVED_IN_WAREHOUSE', 'UNCLAIMED_SHIPPED',
+  'UNCLAIMED_PLACED_IN_POSTAMAT', 'UNCLAIMED_RECEIVED_IN_COURIER_WAREHOUSE', 'UNCLAIMED_RETURNING_TO_PARTNER',
+  'RETURNING_BY_EXPRESS_DELIVERY', 'RETURNING_BY_AIR_CARRIER',
+  'CANCELLED_TRANSFERRED_TO_DELIVERY_SERVICE', 'CANCELLED_SHIPPED', 'CANCELLED_RECEIVED_IN_WAREHOUSE', 'CANCELLED_PLACED_IN_POSTAMAT',
+  'CANCELLED_RETURNING_BY_COURIER', 'CANCELLED_RETURNING_TO_PARTNER',
 ]);
 
 /** Statuses that say nothing about where the parcel is or how its journey ended. */

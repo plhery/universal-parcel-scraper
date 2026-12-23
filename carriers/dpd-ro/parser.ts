@@ -10,6 +10,7 @@ import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { speedyDeliveryPartner, speedyReplyShape } from '../speedy/parser.js';
 import { speedyPlace } from '../speedy/place.js';
+import { SPEEDY_RETURN } from '../speedy/status.js';
 import { dpdRoOperation, dpdRoPhase } from './status.js';
 
 export const PROVIDER = 'DPD Romania';
@@ -126,7 +127,8 @@ export function parseMyDpdShipment(payload: unknown, number: string, provider: s
     const { wording, stage } = dpdRoOperation(code);
     const location = speedyPlace(row.place);
     const event: CarrierEvent = { time: at.iso, description: clean(row.description, 200) || wording, provider_code: code,
-      ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(code === SPEEDY_RETURN ? { return_state: 'under_way' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); scans.push({ event, at: at.timestamp, row }); }
   }

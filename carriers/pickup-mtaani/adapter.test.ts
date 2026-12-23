@@ -66,6 +66,15 @@ describe('Pickup Mtaani replies', () => {
       .toMatchObject({ status: 'unknown', last_status_text: 'example-state' });
   });
 
+  it('reads the way back as an exception until the seller collects the parcel', () => {
+    const back = (...states: string[]) => parsePickupMtaaniReply(reply('agent', states.map((state, index) => ({ state, time: 1_726_000_000_000 + index * 60_000 }))), POINT);
+    const waiting = back('return_request', 'return_transit', 'return_delivered');
+    expect(waiting).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return ready for collection' });
+    expect(waiting.events!.map((event) => [event.stage, event.return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way'], [undefined, undefined]]);
+    expect(back('return_transit', 'return_delivered', 'return_collected')).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('reads replies without rows, times or details as schema errors, and an unsuccessful one as inconclusive', () => {
     expect(() => parsePickupMtaaniReply(JSON.stringify({ success: false }), POINT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     for (const body of ['<html></html>', '[]', '{}', reply('agent', []), reply('agent', {}),

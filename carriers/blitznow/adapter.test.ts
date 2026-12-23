@@ -66,6 +66,18 @@ describe('Blitz tracker', () => {
     expect(JSON.stringify(result)).not.toContain('Synthetic remark');
   });
 
+  it('reads a return to origin as under way, without the buyer’s estimate, until the seller has the parcel', () => {
+    const back = [{ shipmentStatus: 'RTO In-Transit', timestamp: '2026-04-12T08:15:00+05:30' }, { shipmentStatus: 'RTO Initiated', timestamp: '2026-04-11T18:15:00+05:30' }];
+    const result = parseBlitz(onTheWay([...back, ...ROWS], 'RTO In-Transit'), NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(result.events!.slice(0, 3).map((event) => [event.stage, event.return_state])).toEqual([
+      ['exception', 'under_way'], ['exception', 'under_way'], ['out_for_delivery', undefined]]);
+    const arrived = parseBlitz(onTheWay([{ shipmentStatus: 'RTO Delivered', timestamp: '2026-04-13T08:15:00+05:30' }, ...back], 'RTO Delivered'), NUMBER);
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived).not.toHaveProperty('delivered_at');
+    expect(arrived.events![0]).not.toHaveProperty('return_state');
+  });
+
   it('rejects scan rows without a stated offset, and leaves out an estimate without one', () => {
     for (const timestamp of ['2026-04-11T08:15:00', '2026-02-30T08:15:00+05:30', '2026-04-11T08:15:00+25:00', 1_000]) {
       expect(() => parseBlitz(onTheWay([{ ...ROWS[0], timestamp }]), NUMBER), String(timestamp)).toThrow(expect.objectContaining({ kind: 'schema' }));

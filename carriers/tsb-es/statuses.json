@@ -481,63 +481,63 @@
     {
       "code": "DGEN",
       "wording": "RETURN",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "bundle"
     },
     {
       "code": "DGEN",
       "wording": "DEVOLUCION",
-      "stage": "returned",
+      "stage": "exception",
       "language": "es",
       "confirmedBy": "bundle"
     },
     {
       "code": "DGEN",
       "wording": "DEVOLUCIÓ",
-      "stage": "returned",
+      "stage": "exception",
       "language": "ca",
       "confirmedBy": "bundle"
     },
     {
       "code": "DORD",
       "wording": "RETURN",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "bundle"
     },
     {
       "code": "DORD",
       "wording": "DEVOLUCION",
-      "stage": "returned",
+      "stage": "exception",
       "language": "es",
       "confirmedBy": "bundle"
     },
     {
       "code": "DORD",
       "wording": "DEVOLUCIÓ",
-      "stage": "returned",
+      "stage": "exception",
       "language": "ca",
       "confirmedBy": "bundle"
     },
     {
       "code": "DPRO",
       "wording": "RETURN",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "bundle"
     },
     {
       "code": "DPRO",
       "wording": "DEVOLUCION",
-      "stage": "returned",
+      "stage": "exception",
       "language": "es",
       "confirmedBy": "bundle"
     },
     {
       "code": "DPRO",
       "wording": "DEVOLUCIÓ",
-      "stage": "returned",
+      "stage": "exception",
       "language": "ca",
       "confirmedBy": "bundle"
     },

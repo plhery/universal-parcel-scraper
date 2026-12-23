@@ -15,7 +15,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['6', 'in_transit'], // In an office, including the subcontractor's, or loaded on a line haul.
   ['5', 'out_for_delivery'], // With the delivering courier.
   ['11', 'delivered'],
-  ['17', 'returned'], // Picked up by a courier for the return to the sender.
+  ['17', 'exception'], // Picked up by a courier for the return to the sender.
   ['14', 'returned'], // Delivered back to the sender.
 ]);
 
@@ -29,6 +29,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
 /** A status id as the map keys it. */
 export function nextLevelCodeKey(code: string): string {
   return code.trim();
+}
+
+/** Whether a status id starts the parcel's way back to the sender. */
+export function startsNextLevelReturn(code: string): boolean {
+  return nextLevelCodeKey(code) === '17';
 }
 
 /** The stage of a status id, or of the description of a movement without one; nothing for one the map does not name. */

@@ -94,6 +94,18 @@ describe('XLCourier HTTP adapter', () => {
     expect(unnamed.events![0]).not.toHaveProperty('time');
   });
 
+  it('reads a return as under way, a missed attempt at it included, until the sender has the parcel', () => {
+    const back = (...types: [number, string][]) => parseXlcourier(changed('in-transit', (data) => {
+      types.forEach(([type, title], index) => data.events.push({ reason: null, tracking_event_status_id: type, title,
+        updated_at_localized: `2026-05-14 1${index + 2}:00:00`, description: '' }));
+    }), IN_TRANSIT);
+    const going = back([1200, 'Return Scheduled'], [1300, 'Returning'], [1400, 'Return Failed']);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(going.events!.slice(0, 4).map((event) => [event.stage, event.return_state])).toEqual([['exception', 'under_way'], ['exception', 'under_way'],
+      ['exception', 'under_way'], ['in_transit', undefined]]);
+    expect(back([1300, 'Returning'], [1500, 'Returned'])).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('stages a type the list does not name by its wording, or leaves it without a stage', () => {
     const worded = parseXlcourier(changed('in-transit', (data) => {
       data.events.push({ reason: null, tracking_event_status_id: 1650, title: 'Delivered', updated_at_localized: '2026-05-14 12:00:00', description: '' });

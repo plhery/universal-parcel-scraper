@@ -34,8 +34,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['delivered', 'delivered'],
   ['collected-from-locker', 'delivered'],
   ['collected-from-counter', 'delivered'],
-  ['collect-and-return-to-hub', 'returned'], // Taken back from the recipient.
-  ['return-to-hub', 'returned'],
+  ['collect-and-return-to-hub', 'exception'], // Taken back from the recipient.
+  ['return-to-hub', 'exception'], // Taken back to the hub, for another round or for its sender.
   ['returned-to-sender', 'returned'],
   ['undeliverable', 'exception'],
   ['cancelled', 'exception'],
@@ -51,6 +51,9 @@ export function internetExpressStage(code: string): Stage | undefined {
 
 /** The collection codes, which a later leg reuses when its driver takes the parcel from a hub. */
 const COLLECTION_CODES: ReadonlySet<string> = new Set(['collection-assigned', 'collection-failed-attempt', 'collected']);
+/** The code that starts the way back to the sender, and those of it: a hub takes a parcel back for another round too. */
+const WAY_BACK_STARTS = 'collect-and-return-to-hub';
+const WAY_BACK_CODES: ReadonlySet<string> = new Set([WAY_BACK_STARTS, 'return-to-hub']);
 /** Stages that say the courier already has the parcel. */
 const HELD_BY_COURIER: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'failed_attempt',
   'ready_for_pickup']);
@@ -58,13 +61,17 @@ const HELD_BY_COURIER: ReadonlySet<string> = new Set(['accepted', 'in_transit', 
 /**
  * Restages the collection codes a later leg reuses, and gives the stage of the `current` status code. Once the courier
  * has the parcel, a driver collecting it at a hub for the delivery moves it on: the scan reads in transit, not as a
- * parcel waiting for collection or just collected from the sender. `events` is newest first.
+ * parcel waiting for collection or just collected from the sender. The codes of the way back say that the return is
+ * under way. `events` is newest first.
  */
 export function stageCollectionLegs(events: CarrierEvent[], current: string): Stage | undefined {
   let held = false;
+  let goesBack = false;
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index]!;
-    if (held && COLLECTION_CODES.has(event.provider_code ?? '')) events[index] = { ...event, stage: 'in_transit' };
+    goesBack ||= event.provider_code === WAY_BACK_STARTS;
+    if (goesBack && WAY_BACK_CODES.has(event.provider_code ?? '')) events[index] = { ...event, return_state: 'under_way' };
+    else if (held && COLLECTION_CODES.has(event.provider_code ?? '')) events[index] = { ...event, stage: 'in_transit' };
     else if (event.stage && HELD_BY_COURIER.has(event.stage)) held = true;
   }
   const newest = events[0];

@@ -51,7 +51,7 @@
     },
     {
       "wording": "Đang chuyển hoàn (Out For Delivery)",
-      "stage": "returned",
+      "stage": "exception",
       "language": "vi",
       "confirmedBy": "portal",
       "note": "Being returned to the sender, despite the English label."

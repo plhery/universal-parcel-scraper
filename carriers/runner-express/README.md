@@ -43,7 +43,8 @@ instant is the one the page states. A line without an offset keeps its wall cloc
 
 Scans carry wording only, staged by the map and else by the shared wording rules. The parcel
 waiting at a service point, which the page repeats every few days, is ready for pickup, and the
-way back from it is the return from its first step. Wordings keep the carrier's spelling.
+way back from it is an exception until the shipper has the parcel. Wordings keep the carrier's
+spelling.
 
 ## Limitations
 

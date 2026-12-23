@@ -41,13 +41,14 @@ import { windowEstimate, type WindowEstimate } from '../../core/result/window.js
 import { runSteps } from '../../core/runner/index.js';
 import { paused } from '../../core/runner/pause.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTime, settleGuessedClocks, type FeedClock, type ParsedTime } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { postnlCustomsZone, postnlDestinationZone } from './clock.js';
-import { categoryKey, postNLCode, postNLDomesticNote, postNLDomesticNotice, postNLDomesticStage, postNLLockerReminder, postNLStatus } from './status.js';
+import { categoryKey, postNLCode, postNLDomesticNote, postNLDomesticNotice, postNLDomesticStage, postNLLockerReminder, postNLReturning, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 /** Stages that show the parcel has moved. */
@@ -324,11 +325,15 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
       description: (text(event.status_description) || text(event.category)).slice(0, 500),
       ...(code ? { provider_code: postNLCode(code, event.category) } : {}),
       ...(classified ? { stage: classified.stage } : {}),
+      ...(postNLReturning(event.status_description) ? { return_state: 'under_way' as const } : {}),
     };
   });
+  // Once PostNL has an item sent back, its scans carry it to its shipper, and a delivery there is the return's.
+  readReturnLeg(events, (event) => event.return_state === 'under_way');
   const latest = rawEvents[0] ?? {};
   const category = text(latest.category);
-  const classified = staged[0];
+  const stage = events[0]?.stage as Stage | undefined;
+  const classified = stage && stage !== staged[0]?.stage ? { status: languageStageStatus(stage), stage } : staged[0];
   const deliveredAt = classified?.status === 'delivered' ? events[0]?.time : null;
   const destination = text(item.destination_code).trim().toUpperCase();
   return {

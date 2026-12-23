@@ -2862,16 +2862,18 @@ export function relayedWordingStage(carrier: string, description: string): Stage
 }
 
 /**
- * For a carrier whose map reads the scans after a return began as the trip back (`returnTrip`), whether its map
- * reads a scan's wording as the return; undefined for every other carrier.
+ * For a carrier whose map reads the scans after a return began as the trip back (`returnTrip`), whether a scan's
+ * wording starts it, and the stage of a movement on it: `exception` until the sender has the parcel, or `returned` on
+ * a map that never says when the sender does. Undefined for every other carrier.
  */
-export function returnTripStart(carrier: string): ((description: string) => boolean) | undefined {
+export function returnTripOf(carrier: string): { starts: (description: string) => boolean; stage: 'exception' | 'returned' } | undefined {
   const map = carrier === UNIVERSAL_CARRIER ? undefined : carrierStatusMap(carrier);
   if (!map?.returnTrip) return undefined;
-  return (description) => {
+  const starts = map.startsReturn ?? ((code: string | null, wording: string) => map.stage(code, wording) === 'returned');
+  return { stage: map.startsReturn ? 'exception' : 'returned', starts: (description) => {
     const wording = normalizeStatusWording(description);
-    return !!wording && map.stage(null, wording) === 'returned';
-  };
+    return !!wording && starts(null, wording);
+  } };
 }
 
 export function statusMapAnswer(observed: ObservedStatus): StatusMapAnswer {

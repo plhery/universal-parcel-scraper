@@ -53,6 +53,22 @@ describe('Urbano Argentina pages', () => {
     for (const personal of ['***', 'LOCALIDAD', 'Nombre', 'cliId']) expect(text).not.toContain(personal);
   });
 
+  it('reads a parcel on its way back as an exception until the sender has it', () => {
+    const asked = normalizeUrbanoNumber(SAMPLE);
+    const page = (...scans: string[]) => ['LD - Su envio esta en camino', 'EI - El chofer informo la entrega de su envio', 'DL - Su envio fue entregado']
+      .reduce((html, wording, index) => html.replace(wording, scans[index]!), detailDelivered);
+    const read = (...scans: string[]) => urbanoResult(parseUrbanoLookup(lookupDelivered, asked), [parseUrbanoDetail(page(...scans))]);
+    const [sent, moving, handed] = ['DV - El envió será devuelto al remitente por devolución al cliente', 'RV - Devolucion en viaje a la casa central',
+      'RM - Rendido a Matriz'] as const;
+    const started = read(sent, moving, handed);
+    expect(started).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Rendido a Matriz' });
+    expect(started.events!.slice(0, 3).map((event) => [event.stage, event.return_state])).toEqual(Array(3).fill(['exception', 'under_way']));
+    const arrived = read(moving, handed, 'RC - Conformes y devoluciones rendidos al remitente');
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events!.slice(0, 3).map((event) => [event.stage, event.return_state]))
+      .toEqual([['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way']]);
+  });
+
   it('reads the invented code\'s row as not found', () => {
     const asked = normalizeUrbanoNumber(UNKNOWN);
     const rows = parseUrbanoLookup(lookupNotFound, asked);

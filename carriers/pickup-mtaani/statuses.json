@@ -17,7 +17,7 @@
     {"code": "collected", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The same state for a door-to-door parcel."},
     {"code": "rejected", "wording": "Delivery issue", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"code": "return_request", "wording": "Return requested", "language": "en", "confirmedBy": "bundle", "note": "A return asked for, before the parcel turns back."},
-    {"code": "return_transit", "wording": "Return in transit", "stage": "returned", "language": "en", "confirmedBy": "bundle"},
+    {"code": "return_transit", "wording": "Return in transit", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"code": "return_collected", "wording": "Return collected", "stage": "returned", "language": "en", "confirmedBy": "bundle"},
     {"code": "with_external_provider", "wording": "With delivery partner", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"}
   ]

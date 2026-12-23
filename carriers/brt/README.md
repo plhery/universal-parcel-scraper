@@ -159,7 +159,8 @@ abroad that delivers, means ready for pickup; collection from a locker or
 BRT-fermopoint means delivery. While the parcel waits there, the page's own
 line on it gives the last day to collect it. A notice left after a missed delivery is a failed attempt. A shipment returned to its sender ends with a delivery scan
 at the origin depot; after a return scan that delivery reads as returned, and the
-moves before it as an exception: the parcel is no longer coming to its recipient.
+return scan and the moves before it as a return under way: the parcel is no longer
+coming to its recipient.
 The English page's TURMOIL is the scan the Italian page names MANIFESTAZIONE
 PUBBLICA, a public demonstration holding the parcel up: an exception until a
 later scan moves the parcel on. BRT can file a claim (DAMAGE WARNING, TRANS. SETTLEMENT PROPOSAL)

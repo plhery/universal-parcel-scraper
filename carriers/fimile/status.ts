@@ -43,6 +43,9 @@ export const fimileWording = (code: string): string | undefined => WORDINGS.get(
 /** The stage of an event type. */
 export const fimileStage = (code: string): Stage | undefined => STAGES.get(fimileCode(code));
 
+/** Whether an event type is a return whose words do not say so: back at Fimile's own warehouse, on its way to its sender. */
+export const fimileReturnAtWarehouse = (code: string): boolean => fimileCode(code) === 'return_received';
+
 /** The event types without a stage are notices: each keeps the stage of the scan before it. */
 export const statusMap: CarrierStatusMap = {
   codeKey: fimileCode,

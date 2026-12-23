@@ -1,4 +1,5 @@
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 export interface StoScan extends ClassifiedStatus {
@@ -47,7 +48,7 @@ export function isStoReturnScan(scanType: string): boolean {
  * What the map says about one scan, by its scan type and the wording the
  * parser stored for it: the type's own wording (a departure followed by its
  * next facility, a round by its courier in brackets), its wording on the trip
- * back, where a signature is a return, or a return scan's.
+ * back, where a signature is a return and any other scan the return under way, or a return scan's.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
@@ -57,7 +58,7 @@ export const statusMap: CarrierStatusMap = {
     if (wording === own || (code === '发件' && wording.startsWith(`${own} for `))
       || (code && STO_ROUNDS.has(code) && wording.startsWith(`${own} (`))) return scan.stage;
     const back = STO_RETURN_LEG[scan.stage];
-    if (back && wording === normalizeStatusWording(back)) return scan.stage === 'delivered' ? 'returned' : scan.stage;
+    if (back && wording === normalizeStatusWording(back)) return returnLegStage(scan.stage);
     return undefined;
   },
   gaps: [],

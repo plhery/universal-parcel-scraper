@@ -125,6 +125,13 @@ describe('Loggi tracking data', () => {
     }
   });
 
+  it('reads a return as returned once the parcel is back, not when it starts', () => {
+    const result = parseLoggi(html({ ...shipment(), status: 'Devolvido', history: [
+      { date: '14 mar, 2026', title: 'Devolvido' }, { date: '12 mar, 2026', title: 'Devolução iniciada' }] }), NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception']);
+  });
+
   it('does not stage unfamiliar wording and exposes its known map to consumers', () => {
     const result = parseLoggi(html({ ...shipment(), status: 'Nova situação', history: [{ date: '12 mar, 2026', title: 'Nova situação' }] }), NUMBER);
     expect(result.status).toBe('unknown');

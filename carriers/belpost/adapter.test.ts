@@ -110,6 +110,20 @@ describe('Belpost tracking adapter', () => {
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
   });
 
+  it('reads the scans after an item is prepared to go back as its way to the sender', () => {
+    const back = (...wordings: string[]) => parseBelpost(edited('in-transit', payload => {
+      steps(payload).unshift(...wordings.map((event, index) => ({
+        ...steps(payload)[0]!, event, created_at: `2026-05-${20 - index} 08:00:00`, timestamp: 0,
+      })));
+    }), IN_TRANSIT);
+    const moving = back('Направлено из страны по назначению', 'Подготовлено для возврата', 'Попытка доставки');
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events!.slice(0, 3).map(({ stage, return_state: state }) => [stage, state]))
+      .toEqual([['exception', 'under_way'], ['exception', undefined], ['failed_attempt', undefined]]);
+    expect(back('Вручено отправителю', 'Направлено по назначению', 'Подготовлено для возврата').events!.slice(0, 3).map(({ stage }) => stage))
+      .toEqual(['returned', 'exception', 'exception']);
+  });
+
   it('reads the tracker’s entry without scans as missing, and a reply without the entry as inconclusive', async () => {
     expect(() => parseBelpost(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseBelpost({ data: [], uuid: null, barcode: null }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

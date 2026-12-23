@@ -17,7 +17,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { fimileCode, fimileStage, fimileWording, isFimileCode, snakeCode, statusMap } from './status.js';
+import { fimileCode, fimileReturnAtWarehouse, fimileStage, fimileWording, isFimileCode, snakeCode, statusMap } from './status.js';
 
 export const PROVIDER = 'FIMILE';
 export const FIMILE_MAX_BYTES = 512 * 1024;
@@ -153,7 +153,8 @@ export function parseFimileReply(body: string, raw: string): CarrierResult {
     const worded = mapped || (code && fimileWording(code)) ? null : classifyWording(description, 'in_transit');
     const staged = mapped ? { stage: mapped, source: 'carrier_map' } : worded && worded.source !== 'none' ? worded : null;
     events.push({ ...when, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(code && fimileReturnAtWarehouse(code) ? { return_state: 'under_way' as const } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 

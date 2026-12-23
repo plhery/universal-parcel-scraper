@@ -4,9 +4,10 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { belpostStage } from './status.js';
+import { belpostStage, startsBelpostReturn } from './status.js';
 
 export const PROVIDER = 'Belpost';
 // A long history is a few kilobytes, with a small barcode image beside it.
@@ -106,6 +107,8 @@ export function parseBelpost(payload: unknown, rawNumber: string): CarrierResult
   // Newest first by wall clock, as the page lists them; scans at the same second keep the reply's order.
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((left, right) => right.local_time! > left.local_time! ? 1 : right.local_time! < left.local_time! ? -1 : 0);
+  // Prepared to go back, the item moves under the same wordings: they are its way to the sender.
+  readReturnLeg(events, event => startsBelpostReturn(event.description!));
 
   const latest = events[0]!;
   const current = events.find(event => event.stage);

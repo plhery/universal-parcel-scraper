@@ -5,7 +5,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * Zajel's status codes, as its results page keys its icons on them. The tracking service gives
  * them as codes; the booking service's scans give them as words ("Inscan At Hub"), which the page
  * turns into the same codes. "accept" is the timeline's code for its "Out For Delivery" step.
- * "rto" is a return to the sender begun.
+ * "rto" is a return to the sender begun, on its way until one of the two codes after it.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['pickup_awaited', 'registered'], // "Yet to receive": booked, the parcel not handed over yet.
@@ -16,7 +16,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['accept', 'out_for_delivery'],
   ['out_for_delivery', 'out_for_delivery'],
   ['delivered', 'delivered'],
-  ['rto', 'returned'],
+  ['rto', 'exception'],
   ['rto_delivered', 'returned'],
   ['returned_successfully', 'returned'],
 ]);

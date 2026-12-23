@@ -9,7 +9,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { chukou1Stage, chukou1SummaryStage, HANDOVER } from './status.js';
+import { chukou1Stage, chukou1SummaryStage, HANDOVER, isChukou1Return } from './status.js';
 
 export const PROVIDER = 'Chukou1';
 // A delivered parcel's reply embeds its proof of delivery, a PDF of photos, in
@@ -139,12 +139,14 @@ function projectScan(row: unknown, own: boolean): Scan | null {
   const description = addressed?.description ?? clean(split ? parts.at(-1)! : whole, 300);
   const location = addressed?.location ?? (split ? clean(parts.slice(0, -1).join(', '), 120) : '');
   // A postcode before the wording says nothing about its stage.
-  const staged = chukou1Stage(description.split(', ').filter((part) => !POSTCODE_PART.test(part)).join(', '));
+  const words = description.split(', ').filter((part) => !POSTCODE_PART.test(part)).join(', ');
+  const staged = chukou1Stage(words);
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(isChukou1Return(words) ? { return_state: 'under_way' } : {}),
   };
   const signatory = HANDOVER.test(whole) ? clean(SIGNATORY.exec(whole)?.[1], 120) : '';
   return { local, event, tail: parts.at(-1)!.toLocaleLowerCase('en-US'), ...(signatory ? { signatory } : {}) };
@@ -231,8 +233,8 @@ export function parseChukou1(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const summary = chukou1SummaryStage(status);
-  // The page's Delivered stands unless a later scan says the parcel went back.
-  const delivered = summary === 'delivered' && current?.stage !== 'delivered' && current?.stage !== 'returned';
+  // The page's Delivered stands unless a later scan says the parcel goes or went back.
+  const delivered = summary === 'delivered' && current?.stage !== 'delivered' && current?.stage !== 'returned' && !current?.return_state;
   const stage = (delivered ? summary : (current?.stage as Stage | undefined) ?? summary);
   const source = delivered || !current ? 'carrier_map' : current.stage_source;
   const country = countryCode(text(shipment, 'destinctCountry', 80));

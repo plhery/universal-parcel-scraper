@@ -12,14 +12,14 @@ const MOVEMENTS = new Set(['in_transit', 'customs', 'out_for_delivery', 'failed_
  * The stage of the newest scan that moved the parcel, from scans given newest
  * first. For a delivered parcel, `ready_for_pickup` means it was collected from
  * its pickup point and `out_for_delivery` that it was brought to the door; one
- * sent on or returned was not collected there either. A scan without a stage
+ * sent on, sent back or returned was not collected there either. A scan without a stage
  * may have moved it, so it ends the search with no answer, as does a history in
  * which nothing moved.
  */
 export function lastMovement(events: readonly CarrierEvent[]): string | undefined {
-  for (const { stage } of events) {
+  for (const { stage, return_state: goesBack } of events) {
     if (!stage) return undefined;
-    if (MOVEMENTS.has(stage)) return stage;
+    if (MOVEMENTS.has(stage) || goesBack === 'under_way') return stage;
   }
   return undefined;
 }

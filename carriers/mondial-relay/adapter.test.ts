@@ -293,7 +293,7 @@ describe('Mondial Relay response normalization', () => {
     expect(parseMondialRelayTrackingResponse(returned, PUBLIC_CREDENTIAL)).toMatchObject({
       status: 'exception',
       expected_delivery: null,
-      events: [{ stage: 'returned' }],
+      events: [{ stage: 'exception', return_state: 'under_way' }],
     });
   });
 
@@ -576,8 +576,9 @@ describe('Mondial Relay response normalization', () => {
   });
 
   it('maps the wording it claims and leaves everything else to the sync', () => {
-    expect(classifyStatus("Votre colis est retourné à l'expéditeur"))
-      .toEqual({ status: 'exception', stage: 'returned' });
+    for (const wording of ["Votre colis est retourné à l'expéditeur", "Colis en cours de retour vers l'expéditeur"]) {
+      expect(classifyStatus(wording)).toEqual({ status: 'exception', stage: 'exception' });
+    }
     expect(classifyStatus('Colis pris en charge en Point Relais'))
       .toEqual({ status: 'in_transit', stage: 'accepted' });
     expect(classifyStatus('Prise en charge de votre colis sur notre site logistique'))
@@ -604,6 +605,17 @@ describe('Mondial Relay response normalization', () => {
     const back = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
     expect(back.delivered_at).toBeUndefined();
+    // Until then the sites it passes are the way back, whatever movement the headline names.
+    expedition.SuiviContextuel = 'En transit vers notre agence';
+    (expedition.Evenements as Record<string, string>[]).push({ Date: '2026-08-31T09:00:00', Libelle: 'Colis expédié depuis le site EXAMPLE TOWN' });
+    const going = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(going.events!.map((event) => [event.stage, event.return_state])).toEqual([
+      ['exception', 'under_way'], ['exception', 'under_way'], ['in_transit', undefined], ['accepted', undefined]]);
+    // A delivery to the recipient ends the return.
+    (expedition.Evenements as Record<string, string>[]).push({ Date: '2026-09-02T09:00:00', Libelle: 'Colis livré au destinataire' });
+    expedition.SuiviContextuel = 'Colis livré au destinataire';
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     for (const wording of ['Sollicitation Client pour replace colis', 'Relais de substitution choisi']) {
       expect(classifyStatus(wording)).toEqual({ status: 'in_transit', stage: 'in_transit' });
     }

@@ -65,14 +65,20 @@ export function apiStatus(description: unknown, statusText: string, hasEvents: b
   if (['PARCEL_OUT_FOR_DELIVERY', 'AVAILABLE_FOR_COLLECTION'].includes(key)) {
     return 'out_for_delivery';
   }
-  if (['RETURN_TO_SENDER', 'UNSUCCESSFUL_DELIVERY_ATTEMPT'].includes(key)) {
-    // A failed attempt is a retry, not terminal; a return is terminal but
-    // stays in the exception status with a returned stage (no returning status).
-    return key === 'RETURN_TO_SENDER' ? 'exception' : 'in_transit';
-  }
+  if (key === 'RETURN_TO_SENDER') return 'exception';
+  // A failed attempt is a retry.
+  if (key === 'UNSUCCESSFUL_DELIVERY_ATTEMPT') return 'in_transit';
   if (key === 'ORDER_CREATED') return 'pending';
   if (['PARCEL_HANDED', 'IN_TRANSIT', 'AT_DELIVERY_CENTER'].includes(key)) return 'in_transit';
   return wordingStatus(statusText, hasEvents);
+}
+
+/**
+ * Whether a guest API enumeration value says that DPD takes the parcel back to its sender. It says so from the start of
+ * the way back to its end, so the parcel is `returned` only once a delivery follows.
+ */
+export function startsReturn(description: unknown): boolean {
+  return typeof description === 'string' && description.trim().toUpperCase() === 'RETURN_TO_SENDER';
 }
 
 /** The stage for a guest API enumeration value, or null when the value is not mapped. */
@@ -80,7 +86,7 @@ export function apiStage(description: unknown): Stage | null {
   const key = typeof description === 'string' ? description.trim().toUpperCase() : '';
   if (key === 'AVAILABLE_FOR_COLLECTION') return 'ready_for_pickup';
   if (key === 'PARCEL_OUT_FOR_DELIVERY') return 'out_for_delivery';
-  if (key === 'RETURN_TO_SENDER') return 'returned';
+  if (startsReturn(description)) return 'exception';
   if (key === 'UNSUCCESSFUL_DELIVERY_ATTEMPT') return 'failed_attempt';
   if (key === 'ORDER_CREATED') return 'registered';
   if (key === 'DELIVERED') return 'delivered';

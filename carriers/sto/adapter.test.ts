@@ -180,8 +180,8 @@ describe('STO trace parser', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events?.slice(0, 4).map(event => [event.stage, event.description])).toEqual([
-      ['returned', 'Returned to the sender'], ['ready_for_pickup', 'In a parcel locker or station on its way back'],
-      ['out_for_delivery', 'Out for delivery back to the sender'], ['exception', 'Return to the sender started']]);
+      ['returned', 'Returned to the sender'], ['exception', 'In a parcel locker or station on its way back'],
+      ['exception', 'Out for delivery back to the sender'], ['exception', 'Return to the sender started']]);
     expect(result.events?.[3]).toMatchObject({ provider_code: '退回件', stage_source: 'carrier_map' });
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events?.slice(0, 4).every(event => event.provider_leg === 'return')).toBe(true);

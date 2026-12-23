@@ -56,7 +56,8 @@ const labels: Record<string, ClassifiedStatus> = {
   'PATRONAL HOLIDAY': { status: 'in_transit', stage: 'in_transit' },
   // Bad weather holds the parcel up at a depot, which BRT words in lower case; the next scans move it on.
   'METEOROLOGICAL EVENT': { status: 'in_transit', stage: 'in_transit' },
-  'RETURNED TO SENDER': { status: 'exception', stage: 'returned' },
+  // The way back starts: the scans after it carry the shipment back, and its DELIVERED there is the sender's.
+  'RETURNED TO SENDER': { status: 'exception', stage: 'exception' },
   DELIVERED: { status: 'delivered', stage: 'delivered' },
 };
 
@@ -94,6 +95,11 @@ const CLAIMS: ReadonlySet<string> = new Set(['DAMAGE WARNING', 'TRANS. SETTLEMEN
 /** Whether a label belongs to BRT's claim file, which can open weeks after the delivery. */
 export function isBrtClaim(label: string): boolean {
   return CLAIMS.has(key(label));
+}
+
+/** Whether a label starts the shipment's way back to its sender. */
+export function startsBrtReturn(label: string): boolean {
+  return (brtEnglishLabel(label) ?? key(label)) === 'RETURNED TO SENDER';
 }
 
 /** A label's reading, in English or Italian. */

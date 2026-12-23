@@ -16,7 +16,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { countryCode } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { delyvaStage, delyvaWording } from './delyvaStatus.js';
+import { DELYVA_RETURNING, delyvaStage, delyvaWording } from './delyvaStatus.js';
 
 /** The tracking service every tenant's customer tracker posts to. */
 export const DELYVA_TRACK = 'https://api.delyva.app/v1.0/order/track';
@@ -126,7 +126,8 @@ export function parseDelyva(payload: unknown, number: string, tenant: DelyvaTena
     const time = instant(row.createdAt) ?? invalid('returned an invalid scan time');
     const stage = delyvaStage(status);
     const event: CarrierEvent & { time: string } = { time, ...wordingOf(text(row.description, 300, tenant), text(row.statusText, 120, tenant), status),
-      provider_code: String(status), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      provider_code: String(status), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(status === DELYVA_RETURNING ? { return_state: 'under_way' } : {}) };
     return { index, event };
   }).sort((a, b) => Date.parse(b.event.time) - Date.parse(a.event.time) || a.index - b.index).map(({ event }) => event);
 

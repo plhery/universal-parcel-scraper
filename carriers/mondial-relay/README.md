@@ -152,7 +152,9 @@ shipment → `SchemaError`.
 - The headline "Votre colis a été livré à l'enseigne." is the merchant receiving the parcel. A
   return has its own number, addressed to the merchant, and there it is the delivery. On a parcel
   whose own scans started a return ("retour à l'expéditeur") it is the parcel back with its
-  sender, so it reads as returned.
+  sender, so it reads as returned. Until then the return is under way, an exception, through the
+  sites it passes and whatever movement the headline names. A scan that hands the parcel to its
+  recipient ends the return.
 - The app's headline "Livré" is the delivery. It can show an hour before the delivery scan is
   listed, and stays while some parcels get "Colis en route vers le point de livraison" scans days
   after their delivery, so it outranks the newest scan. It does not say who received the parcel:

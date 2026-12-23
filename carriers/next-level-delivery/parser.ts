@@ -7,7 +7,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { nextLevelStage } from './status.js';
+import { nextLevelStage, startsNextLevelReturn } from './status.js';
 
 export const PROVIDER = 'Next Level';
 export const CARRIER = 'next-level-delivery';
@@ -84,7 +84,7 @@ function scanClock(value: unknown, abroad: boolean): Pick<CarrierEvent, 'time'> 
  * return can be at an address, so theirs is not kept.
  */
 function place(value: unknown, code: string, stage: Stage | undefined): string {
-  if (code === '1' || (stage && AT_ADDRESS.includes(stage))) return '';
+  if (code === '1' || startsNextLevelReturn(code) || (stage && AT_ADDRESS.includes(stage))) return '';
   const text = clean(value, 120).replace(POSTCODE, '');
   return PLACE.test(text) ? text : '';
 }
@@ -145,6 +145,7 @@ export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
       ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(startsNextLevelReturn(code) ? { return_state: 'under_way' as const } : {}),
     };
     const key = JSON.stringify(event);
     if (seen.has(key)) continue;

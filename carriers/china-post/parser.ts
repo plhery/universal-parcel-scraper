@@ -7,7 +7,7 @@ import { clean, cleanScalar } from '../../core/transport/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { chinaPostPickupPoint, chinaPostSigner } from './details.js';
-import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostStateStatus, chinaPostStatus } from './status.js';
+import { chinaPostAirline, chinaPostCountry, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStateStatus, chinaPostStatus } from './status.js';
 
 export const PROVIDER = 'China Post';
 const SUCCESS = '000000';
@@ -290,7 +290,8 @@ export function parseChinaPostTraces(payload: unknown, raw: string): CarrierResu
     if (status?.stage === 'delivered') signer ??= chinaPostSigner(text);
     if (status?.stage === 'ready_for_pickup') pickup ??= chinaPostPickupPoint(text);
     const event: CarrierEvent = { ...clock, description: chinaPostEnglish(description) ?? description, ...(CONTACT.test(text) ? { original_description: text } : {}), ...(location ? { location } : {}),
-      ...(code ? { provider_code: code } : {}), ...(status ? { stage: status.stage, stage_source: 'carrier_map' } : {}) };
+      ...(code ? { provider_code: code } : {}), ...(status ? { stage: status.stage, stage_source: 'carrier_map' } : {}),
+      ...(chinaPostReturning(code, state) ? { return_state: 'under_way' as const } : {}) };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);

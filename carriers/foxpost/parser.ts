@@ -7,9 +7,10 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { foxpostScanStage } from './status.js';
+import { foxpostScanStage, foxpostSendsAgain, foxpostWayBack } from './status.js';
 
 export const PROVIDER = 'Foxpost';
 
@@ -117,11 +118,16 @@ export function parseFoxpost(html: string, raw: string, readAt = new Date()): Ca
     if (seen.has(identity)) return;
     seen.add(identity);
     const stage = foxpostScanStage(description);
-    scans.push({ local_time: time, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+    scans.push({ local_time: time, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(foxpostWayBack(description) ? { return_state: 'under_way' as const } : {}) });
   });
   // Newest first, as the page lists them; equal clocks keep the page's order.
   if (listsNewestFirst(scans) === false) scans.reverse();
   scans.sort((left, right) => right.local_time! > left.local_time! ? 1 : right.local_time! < left.local_time! ? -1 : 0);
+  // The warehouse, the locker and the collection read alike on the way back, "(vissza)kézbesítve lett", so a sentence that
+  // sends the parcel back makes the scans after it that way, until one sends it to its recipient again.
+  readAnnouncedReturn(scans, { starts: (scan) => scan.return_state === 'under_way', shows: () => true,
+    toRecipient: (scan) => foxpostSendsAgain(scan.description ?? '') });
   const events = scans.map((event) => {
     const time = typeof event.local_time === 'string' ? scanInstant(event.local_time, readAt) : null;
     if (!time) return event;
@@ -136,10 +142,10 @@ export function parseFoxpost(html: string, raw: string, readAt = new Date()): Ca
   const sender = senderTerm ? clean(senderTerm.next('dd').text(), 200) : '';
   // The delivery method names the locker or point when the parcel goes to one,
   // with a link to its page. A delivered parcel was collected there when it
-  // waited there last; a returned one no longer waits there.
+  // waited there last; one sent back no longer waits there.
   const methodTerm = term($, 'Kézbesítés módja');
   const link = methodTerm?.closest('.tracking-packet-info__row').find('.tracking-packet-info__action a').attr('href') ?? '';
-  const atPoint = POINT_PAGE.test(link) && stage !== 'returned' && (stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
+  const atPoint = POINT_PAGE.test(link) && stage !== 'returned' && !newest.return_state && (stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
   const point = atPoint && methodTerm ? clean(methodTerm.next('dd').text(), 200) : '';
 
   return {

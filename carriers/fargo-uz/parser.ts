@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { fargoUzStage } from './status.js';
+import { fargoUzStage, fargoUzWayBack } from './status.js';
 
 export const PROVIDER = 'Fargo';
 // A long history is a few kilobytes.
@@ -72,6 +72,7 @@ function scanOf(row: unknown, index: number): Scan {
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(fargoUzWayBack(code) ? { return_state: 'under_way' as const } : {}),
   };
   return { event, order: instant.toMillis(), index };
 }

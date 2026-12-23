@@ -30,6 +30,8 @@ import {
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
+import type { Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { carrierIdFromPartnerLinks } from '../../core/catalog/hints.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
@@ -46,7 +48,7 @@ import {
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { withoutPartnerLink } from './identity.js';
 import {
-  agreedSlot, announcesRound, BOOKED_OPTION, bookedDay, keepsStage, letterRoundDay, movedParcel, nextDayRound, preAdvice, RECIPIENT_ORDER,
+  agreedSlot, announcesRound, BOOKED_OPTION, bookedDay, goesBack, keepsStage, letterRoundDay, movedParcel, nextDayRound, preAdvice, RECIPIENT_ORDER,
   returnTrip, stageForText, statusForStage, storageEnded,
 } from './status.js';
 
@@ -236,10 +238,10 @@ function datedByDay(scans: readonly { time: string; description: string }[]): bo
  * abroad reports a refusal, and the instant each comes at: right after that day's last round or failed attempt, which
  * it ends.
  */
-function dayReturns<Scan extends { time: string; stage?: string }>(scans: readonly Scan[]): Map<Scan, number> {
+function dayReturns<Scan extends { time: string; stage?: string; return_state?: string }>(scans: readonly Scan[]): Map<Scan, number> {
   const starts = new Map<Scan, number>();
   for (const scan of scans) {
-    const day = scan.stage === 'returned' ? midnightDay(scan.time) : null;
+    const day = scan.return_state || scan.stage === 'returned' ? midnightDay(scan.time) : null;
     if (!day) continue;
     const rounds = scans.filter(({ time, stage }) => (stage === 'out_for_delivery' || stage === 'failed_attempt')
       && DateTime.fromMillis(millis(time), { zone: TIMEZONE }).toISODate() === day).map(({ time }) => millis(time));
@@ -391,7 +393,8 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const scans = rows.flatMap((event) => {
     const description = withoutPartnerLink(clean(event.status));
     if (!description || BOOKED_OPTION.test(description)) return [];
-    return [{ time: date(event.datum), location: clean(event.ort, 160), description, stage: stageForText(description) }];
+    return [{ time: date(event.datum), location: clean(event.ort, 160), description, stage: stageForText(description),
+      ...(goesBack(description) ? { return_state: 'under_way' as const } : {}) }];
   });
   if (listsNewestFirst(scans) === false) scans.reverse();
   // A pre-advice dated after a scan that moved the parcel is a notice, not movement: it is left
@@ -418,7 +421,8 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   // A refused redirect, a Packstation as the address or the recipient's order is a notice: it keeps the stage of the scan before it.
   events.forEach((event, index) => {
     if (keepsStage(event.description ?? '')) {
-      Object.assign(event, { stage: events.slice(index + 1).find((older) => !keepsStage(older.description ?? ''))?.stage ?? 'registered', stage_source: 'none' });
+      const before = events.slice(index + 1).find((older) => !keepsStage(older.description ?? ''));
+      Object.assign(event, { stage: before?.stage ?? 'registered', stage_source: 'none' }, before?.return_state && { return_state: before.return_state });
     }
   });
   // A shipment DHL flags as sent back and delivered went back to its sender: its delivery is the return's end.
@@ -438,8 +442,8 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   // and so does the round after it while DHL flags the shipment as sent back. DHL flags one left uncollected past its
   // storage period so too: its return starts there, without a scan that says so.
   const older = events.slice(returnEnd + 1);
-  const legs = older.map((event) => (sentBack && storageEnded(event.description ?? '') ? 'returned' : event.stage));
-  for (const event of older.slice(0, returnTrip(legs, sentBack))) event.stage = 'returned';
+  const starts = (event: CarrierEvent) => event.return_state === 'under_way' || event.stage === 'returned' || (sentBack && storageEnded(event.description ?? ''));
+  for (const event of older.slice(0, returnTrip(older, starts, sentBack))) Object.assign(event, onReturnLeg(event.stage as Stage));
   const summary = withoutPartnerLink(clean(timeline.status));
   if (!events.length && !summary && details.istZugestellt !== true) {
     if (Object.values(missing).some((flag) => flag === true)) return noData();
@@ -468,12 +472,13 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   // A move on the way back, which DHL sums up as the move itself, keeps the return, without a delivery date, as does
   // the round to the sender of a shipment DHL flags as sent back ("In Zustellung").
   const latest = events[0]?.stage;
+  const goingBack = latest !== undefined && events[0]?.return_state === 'under_way';
   const stage = (reported === 'failed_attempt' && (latest === 'exception' || latest === 'returned'))
-    || (latest === 'returned' && (reported === 'in_transit' || reported === 'customs' || (sentBack && reported === 'out_for_delivery')))
+    || ((goingBack || latest === 'returned') && (reported === 'in_transit' || reported === 'customs' || (sentBack && reported === 'out_for_delivery')))
     // Nor does a second acceptance DHL sums up after the parcel moved on.
     || (reported === 'accepted' && latest === 'in_transit' && moved) ? latest : reported;
   const delivery = isRecord(details.zustellung) ? details.zustellung : {};
-  const finished = ['delivered', 'returned'].includes(stage);
+  const finished = ['delivered', 'returned'].includes(stage) || (stage === 'exception' && (goingBack || goesBack(currentText)));
   const windowed = finished ? {} : deliveryWindow(delivery);
   const window = finished || windowed.expected_delivery || booked ? windowed : scannedDelivery(events);
   const stated = kept[0]?.time && millis(kept[0].time) > millis(dated) ? '' : dated;
@@ -607,7 +612,7 @@ class DHLSession {
    * reads the day from the English reply while the parcel is on its way; a failed read keeps the German answer.
    */
   private async withBookedDay(result: CarrierResult, reply: unknown, number: string, limits: Limits, language: DHLLanguage): Promise<CarrierResult> {
-    if (language !== 'de' || result.expected_delivery || result.current_stage === 'delivered' || result.current_stage === 'returned'
+    if (language !== 'de' || result.expected_delivery || result.current_stage === 'delivered' || result.current_stage === 'returned' || result.events?.[0]?.return_state
       || !historyRows(matchingShipment(reply, number)).some((row) => BOOKED_OPTION.test(clean(row.status)) && !bookedDay(clean(row.status)))
       || limits.deadline - performance.now() < 2_000) return result;
     try {

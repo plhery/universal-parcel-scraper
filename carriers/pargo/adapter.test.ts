@@ -168,13 +168,27 @@ describe('Pargo replies', () => {
 
     // Not collected, it goes back: no point is named.
     const back = parsePargo(toPoint(scan('1.20.4.10010', '2026-07-25T10:00:00+00:00', 5, 'Parcel not collected')), NUMBER);
-    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(back.pickup_point).toBeUndefined();
     // Two points, or a point on an order to the door, name none.
     const twoPoints = toPoint();
     twoPoints.data.addresses = [POINT, { ...POINT, businessName: 'Other Point' }];
     expect(parsePargo(twoPoints, NUMBER).pickup_point).toBeUndefined();
     expect(parsePargo(edit({ addresses: [POINT] }), NUMBER).pickup_point).toBeUndefined();
+  });
+
+  it('reads an order as returned once its sender has it, not on the way back', () => {
+    const back = parsePargo(edit({ currentStatus: { name: 'Completed', code: '1.21.4.300', title: 'Parcel returned' } }, () => [
+      scan('1.20.4.10010', '2026-07-25T10:00:00+00:00', 0, 'Parcel not collected'), scan('1.21.4.201', '2026-07-26T10:00:00+00:00', 1, 'Parcel collected by courier'),
+      scan('1.21.4.300', '2026-07-28T10:00:00+00:00', 2, 'Parcel returned')], { orderType: 'W2P' }), NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back.events!.map(({ stage, return_state }) => [stage, return_state])).toEqual([
+      ['returned', undefined], ['exception', 'under_way'], ['exception', undefined]]);
+    // A customer's own return is an ordinary trip to the shop.
+    const own = parsePargo(edit({ currentStatus: { name: 'In Progress', code: '1.30.4.402', title: 'Parcel at courier hub' } }, () => [
+      scan('1.30.4.402', '2026-07-26T10:00:00+00:00', 0, 'Parcel at courier hub')], { orderType: 'P2W_RETURN' }), NUMBER);
+    expect(own).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(own.events![0]!.return_state).toBeUndefined();
   });
 
   it('keeps the tracker’s order for scans of one instant, newest first', () => {

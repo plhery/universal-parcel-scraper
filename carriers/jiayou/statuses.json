@@ -294,7 +294,7 @@
     {
       "wording": "item has been returned and is enroute to the sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live"
     },
     {

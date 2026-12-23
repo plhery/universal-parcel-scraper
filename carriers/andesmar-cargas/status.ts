@@ -21,8 +21,9 @@ const STATES: ReadonlyMap<string, Stage> = new Map([
   ['en viaje', 'in_transit'],
   ['en destino', 'in_transit'],
   ['entregada', 'delivered'],
-  ['solicitada para devolución', 'returned'],
-  ['en devolución', 'returned'],
+  // The sender has the parcel back at "Devuelta" only.
+  ['solicitada para devolución', 'exception'],
+  ['en devolución', 'exception'],
   ['devuelta', 'returned'],
   ['anulada', 'exception'],
 ]);

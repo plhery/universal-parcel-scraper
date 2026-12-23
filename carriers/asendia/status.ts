@@ -32,6 +32,8 @@ import type { Stage } from '../../generated/catalog.js';
 export interface ClassifiedAsendiaStatus {
   status: CarrierStatus;
   stage: Stage;
+  /** The code sends the item back to its sender. */
+  return_state?: 'under_way';
 }
 
 /** Lower-case, unaccent and reduce harmonized wording to letters, digits and single spaces. */
@@ -51,12 +53,13 @@ function includesAny(value: string, phrases: string[]): boolean {
 
 export function classifyAsendiaStatus(description: string): ClassifiedAsendiaStatus {
   const value = comparableText(description);
+  if (/\bdelivered to (?:the )?(?:original )?(?:sender|shipper)\b|\breturn delivered\b/.test(value)) return { status: 'exception', stage: 'returned' };
   if (includesAny(value, [
     'return to sender',
     'returned to sender',
     'return initiated',
     'shipment returned',
-  ])) return { status: 'exception', stage: 'returned' };
+  ])) return { status: 'exception', stage: 'exception' };
   if (includesAny(value, [
     'delivery exception',
     'damaged',
@@ -117,6 +120,7 @@ const OUT_FOR_DELIVERY: ClassifiedAsendiaStatus = { status: 'out_for_delivery', 
 const READY_FOR_PICKUP: ClassifiedAsendiaStatus = { status: 'out_for_delivery', stage: 'ready_for_pickup' };
 const FAILED_ATTEMPT: ClassifiedAsendiaStatus = { status: 'exception', stage: 'failed_attempt' };
 const EXCEPTION: ClassifiedAsendiaStatus = { status: 'exception', stage: 'exception' };
+const RETURNING: ClassifiedAsendiaStatus = { status: 'exception', stage: 'exception', return_state: 'under_way' };
 const RETURNED: ClassifiedAsendiaStatus = { status: 'exception', stage: 'returned' };
 const DELIVERED: ClassifiedAsendiaStatus = { status: 'delivered', stage: 'delivered' };
 
@@ -164,9 +168,10 @@ const HARMONIZED_CODES: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   ATTEMPT: FAILED_ATTEMPT, DELIVFAILURE: FAILED_ATTEMPT, DELFAILFORB: FAILED_ATTEMPT,
   DELFAILINCOR: FAILED_ATTEMPT, DELFAILUNKN: FAILED_ATTEMPT, DELFAILABS: FAILED_ATTEMPT,
   DELIVERY: DELIVERED,
-  RETURNED: RETURNED, RETURNDEAD: RETURNED, RETURNUNCL: RETURNED, RETURNREFU: RETURNED,
-  RETURNFORB: RETURNED, RETURNINC: RETURNED, RETURNUNKN: RETURNED, RETURNABS: RETURNED,
-  RETURNMOV: RETURNED, RETURNSEND: RETURNED, DELIVSEND: RETURNED,
+  // The item goes back, for the reason the code gives; DELIVSEND is its delivery to the sender.
+  RETURNED: RETURNING, RETURNDEAD: RETURNING, RETURNUNCL: RETURNING, RETURNREFU: RETURNING,
+  RETURNFORB: RETURNING, RETURNINC: RETURNING, RETURNUNKN: RETURNING, RETURNABS: RETURNING,
+  RETURNMOV: RETURNING, RETURNSEND: RETURNING, DELIVSEND: RETURNED,
 };
 
 /** Exact wording of last-mile partner scans seen in A1 replies, compared with `comparableText`. */

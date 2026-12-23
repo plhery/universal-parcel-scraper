@@ -186,11 +186,13 @@ describe('Uzbekistan Post tracking adapter', () => {
     expect(reversed.events!.map(event => event.time)).toEqual(parseUzbekistanPost(shipox('delivered'), DELIVERED).events!.map(event => event.time));
     const cut = parseUzbekistanPost(edited(() => shipox('delivered'), payload => { payload.shipox!.data.total = 40; }), DELIVERED);
     expect(cut.history_truncated).toBe(true);
-    const returned = parseUzbekistanPost(edited(() => shipox('in-transit'), payload => {
-      list(payload)[0]!.status = 'returning_to_origin';
-      list(payload)[0]!.status_ru = 'Возвращается отправителю';
+    const back = (status: string, wording: string) => parseUzbekistanPost(edited(() => shipox('in-transit'), payload => {
+      Object.assign(list(payload)[0]!, { status, status_ru: wording });
     }), IN_TRANSIT);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    const returning = back('returning_to_origin', 'Возвращается отправителю');
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(returning.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    expect(back('returned_to_origin', 'Возвращено отправителю')).toMatchObject({ status: 'exception', current_stage: 'returned' });
   });
 
   it('reads the tracker’s empty answer and its EMS 404 as missing, and a reply without history as having none', async () => {

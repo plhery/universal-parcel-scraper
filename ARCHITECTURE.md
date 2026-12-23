@@ -422,9 +422,13 @@ sender has the parcel (`returned`): the state tells the two apart. `withReturnSt
 provider's answer, from the return leg an adapter follows and from wordings that say it with any
 carrier; an adapter sets it from a code whose words do not (`onReturnLeg` for the scans of a leg). A
 refusal, a missed delivery, a hold or a return somebody asked for sets nothing until the carrier
-says that the parcel goes back, and neither does a scan its carrier's map calls `returned`. A later scan without it that is another movement goes on
-with the return; a round, a wait or a delivery to the recipient ends it. `returnState` in `/app`
-reads one stored scan the same way.
+says that the parcel goes back, and neither does a scan its carrier's map calls `returned`. A later
+scan without it that is another movement goes on with the return; a round, a wait or a delivery to
+the recipient ends it. When only the carrier's own status says it, an adapter sets the result's
+`return_state`: the newest scan then carries it, and only an answer without scans keeps it on the
+result. A carrier that never says when its sender has the parcel keeps `returned` from the start of
+the way back, which would otherwise never end. `returnState` in `/app` reads one stored scan the
+same way.
 
 A result's `receiver_name`, `receiver_address`, `signed_by` and `pickup_code` hold what the
 carrier shows about the recipient: the name the parcel is addressed to, the delivery address,

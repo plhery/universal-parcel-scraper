@@ -20,7 +20,7 @@ const CODES: Readonly<Record<string, { wording: string; stage: Stage }>> = {
   return_in_transit_depot: { wording: 'Devolución en camino al almacén', stage: 'exception' },
   return_in_depot: { wording: 'Devolución en almacén', stage: 'exception' },
   return_in_transit_origin: { wording: 'Devolución en ruta hacia el punto de entrega', stage: 'exception' },
-  return_in_origin_point: { wording: 'Devolución disponible en punto de entrega', stage: 'returned' },
+  return_in_origin_point: { wording: 'Devolución disponible en punto de entrega', stage: 'exception' },
   return_in_rerouted_point: { wording: 'Redirigiendo tu devolución a otro PuntoPost', stage: 'exception' },
   return_delivered: { wording: 'Devolución entregada', stage: 'returned' },
   incidence: { wording: 'Incidencia detectada, revisando', stage: 'exception' },
@@ -28,14 +28,17 @@ const CODES: Readonly<Record<string, { wording: string; stage: Stage }>> = {
   lost: { wording: 'Siniestrado', stage: 'exception' },
 };
 
-/** What the page shows for every `return_fail*` code: the return ends at the sender. */
+/** What the page shows for every `return_fail*` code: a return its sender does not have. */
 export const RETURN_FAIL_WORDING = 'Devolución al remitente';
 
 export const isReturnFail = (code: string): boolean => code.startsWith('return_fail');
 
 export function puntopostStage(code: string): Stage | undefined {
-  return isReturnFail(code) ? 'returned' : CODES[code]?.stage;
+  return isReturnFail(code) ? 'exception' : CODES[code]?.stage;
 }
+
+/** Whether a code is a step of the way back, until the sender has the parcel. One lost on it (`return_fail_lost`) goes nowhere. */
+export const puntopostGoesBack = (code: string): boolean => code.startsWith('return_') && !code.includes('lost') && puntopostStage(code) === 'exception';
 
 /** The page's wording for a code; an unknown code shows as it came, as on the page. */
 export function puntopostWording(code: string): string {

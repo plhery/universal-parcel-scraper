@@ -6,7 +6,7 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { mylerzStage } from './status.js';
+import { isMylerzReturning, mylerzStage } from './status.js';
 
 export const PROVIDER = 'Mylerz';
 // A delivered parcel's reply is a few kilobytes, its courier's calls included.
@@ -73,6 +73,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(isMylerzReturning(code) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([local, code, description]), event };
 }

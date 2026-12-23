@@ -21,7 +21,8 @@ const SCANS = new Map<string, EcontScan>([
   ['courier', { wording: 'Submitted to courier' }],
   ['failed_delivery', { wording: 'Failed delivery', stage: 'failed_attempt' }],
   ['client', { wording: 'Delivered', stage: 'delivered' }],
-  ['return', { wording: 'Delivery return', stage: 'returned' }],
+  // The parcel's way back to its sender; the summary status says when the sender has it.
+  ['return', { wording: 'Delivery return', stage: 'exception' }],
   ['destroy', { wording: 'Shipment destruction', stage: 'exception' }],
   ['instruction', { wording: 'Change delivery terms' }],
   ['info', { wording: 'Information' }],

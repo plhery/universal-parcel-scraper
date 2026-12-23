@@ -47,18 +47,19 @@ describe('swftbox replies', () => {
     }
   });
 
-  it('closes an order returned to the shop or cancelled as the page does, and stages return pickups as returns', () => {
+  it('closes an order returned to the shop or cancelled as the page does, and stages return pickups as a trip to the shop', () => {
     const rows = [{ date: '2026-03-04T08:00:00Z', status: 'ATTEMPTED', action: 'FAILED' }];
     const timing = { expectedDropDateEnd: '2026-03-05T18:00:00Z', displayedEtaEnd: '2026-03-05T18:00:00Z' };
-    for (const status of ['rtoComplete', 'RTO_INITIATED', 'rto']) {
-      expect(parseSwftboxReply(answer(rows, { status, timing }), NUMBER), status).toMatchObject({ status: 'exception', current_stage: 'returned',
-        last_status_text: 'Order returned to merchant', expected_delivery: null });
+    for (const [status, stage] of [['rtoComplete', 'returned'], ['RTO_INITIATED', 'exception'], ['rto', 'exception']] as const) {
+      expect(parseSwftboxReply(answer(rows, { status, timing }), NUMBER), status).toMatchObject({ status: 'exception', current_stage: stage,
+        last_status_text: stage === 'returned' ? 'Order returned to merchant' : 'Returning to Merchant', expected_delivery: null,
+        ...(stage === 'returned' ? {} : { return_state: 'under_way' }) });
     }
     expect(parseSwftboxReply(answer(rows, { status: 'cancelled' }), NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Order Cancelled' });
     const result = parseSwftboxReply(answer([{ date: '2026-03-04T08:00:00Z', status: 'RTN_REQUESTED' },
       { date: '2026-03-05T08:00:00Z', status: 'RTN_PICKED_UP' }, { date: '2026-03-06T08:00:00Z', status: 'RTN_COMPLETED' }], { status: 'rtnCompleted' }), NUMBER);
     expect(result.events!.map(({ description, stage }) => [description, stage])).toEqual([
-      ['Returned to merchant', 'returned'], ['Picked Up', 'returned'], ['Return Requested', 'registered']]);
+      ['Returned to merchant', 'returned'], ['Picked Up', 'accepted'], ['Return Requested', 'registered']]);
     expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Returned to merchant' });
   });
 

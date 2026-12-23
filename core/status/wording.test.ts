@@ -1717,7 +1717,7 @@ describe('classifyWording', () => {
       ['您的快件已签收，签收人凭取件码签收', 'delivered'], ['您的快件已被签收，签收人凭取件码签收。如有疑问请联系示例驿站', 'delivered'],
       ['快件已从示例驿站取出', 'delivered'], ['您的包裹已从【示例驿站】取出，感谢使用', 'delivered'],
       ['【示例驿站】您的快件已出库', 'delivered'], ['快件已从示例快递柜取出', 'delivered'], ['包裹已從示例驛站取出', 'delivered'],
-      ['派送失敗:由自提點退件', 'returned'], ['派送失败：由自提点退件', 'returned'],
+      ['派送失敗:由自提點退件', 'exception'], ['派送失败：由自提点退件', 'exception'],
       // Receipt confirmed on the order, as ParcelsApp relays JD's.
       ['已确认收货', 'delivered'], ['您的订单已确认收货，感谢您的购物', 'delivered'], ['系统已自动确认收货', 'delivered'], ['已確認收貨', 'delivered'],
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
@@ -1922,7 +1922,8 @@ it.each(['In delivery', 'Shipment in delivery', 'Spedizione in consegna', 'Out f
 
 it.each([
   // A return delivered or on its way to the sender, and one that failed.
-  ['RTO Delivered', 'returned'], ['Return delivered at the sender', 'returned'], ['In consegna al mittente', 'returned'],
+  ['RTO Delivered', 'returned'], ['Return delivered at the sender', 'returned'], ['In consegna al mittente', 'exception'],
+  ['Parcel is being returned', 'exception'], ['Package has been confirmed to be returned', 'exception'], ['Die Sendung wird an den Absender zurückgesandt.', 'exception'], ['Item has been returned and is enroute to the sender', 'exception'],
   ['Failed to return to seller', 'exception'],
   // Part of a shipment delivered: the rest is on its way.
   ['Partially delivered', 'in_transit'], ['Partially Delivered - Final', 'delivered'],
@@ -1982,7 +1983,7 @@ it.each([
   ['待提柜 Prepare to pick up container', 'in_transit'], ['已出仓 Out of the warehouse', 'in_transit'], ['已出库', 'in_transit'], ['转运中', 'in_transit'],
   ['已清关', 'in_transit'], ['出口放行 Customs release ETD:2026-02-17', 'in_transit'], ['报关已放行', 'in_transit'],
   ['清关延误', 'customs'], ['查验中', 'customs'], ['等待清关', 'customs'], ['派件', 'out_for_delivery'], ['派送完成', 'delivered'],
-  ['派送异常', 'exception'], ['包裹丢失', 'exception'], ['已取消', 'exception'], ['国外退件', 'returned'],
+  ['派送异常', 'exception'], ['包裹丢失', 'exception'], ['已取消', 'exception'], ['国外退件', 'exception'], ['退返客户', 'returned'],
   // DHL Express's partner, as a forwarder relays it.
   ['Forwarded to a third party agent[Sampletown-AU]', 'in_transit'],
 ] as const)('reads the freight scan %s', (wording, stage) => {

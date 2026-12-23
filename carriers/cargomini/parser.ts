@@ -71,6 +71,8 @@ function eventOf(row: unknown): CarrierEvent {
     ...(location ? { location } : {}),
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    // "Returning To Sender", in whatever words the event has.
+    ...(code === '9' ? { return_state: 'under_way' } : {}),
   };
 }
 

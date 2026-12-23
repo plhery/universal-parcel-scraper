@@ -27,7 +27,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Kargonuzu Teslim Ettik', 'delivered'],
   ['Teslim Edildi.', 'delivered'],
   // On its way back to the sender, then handed back.
-  ['İade edilmek üzere yolda', 'returned'],
+  ['İade edilmek üzere yolda', 'exception'],
   ['Göndericiye iade edildi', 'returned'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 

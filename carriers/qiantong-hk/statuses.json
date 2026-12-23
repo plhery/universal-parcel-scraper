@@ -52,10 +52,10 @@
     {
       "code": "6",
       "wording": "退回",
-      "stage": "returned",
+      "stage": "exception",
       "language": "zh",
       "confirmedBy": "bundle",
-      "note": "Returned in the page's English. On its way back to the sender."
+      "note": "Returned in the page's English: on its way back to the sender."
     },
     {
       "code": "7",

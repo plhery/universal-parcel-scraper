@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { ghnStage, statusMap } from './status.js';
+import { ghnStage, ghnWayBack, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 export const PROVIDER = 'GHN';
@@ -92,6 +92,7 @@ function scan(row: Record<string, unknown>): { key: string; timestamp: number; e
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(ghnWayBack(code || null, label) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event };
 }
@@ -155,6 +156,7 @@ export function parseGhn(payload: unknown, raw: string): CarrierResult {
     const open = !['delivered', 'returned', 'exception'].includes(staged.stage);
     return {
       status: languageStageStatus(staged.stage), current_stage: staged.stage, current_stage_source: staged.source,
+      ...(ghnWayBack(orderStatus || null, label) ? { return_state: 'under_way' as const } : {}),
       ...(orderStatus ? { provider_code: orderStatus } : {}), last_status_text: label, last_update: null,
       ...(open ? estimate(order) : { expected_delivery: null }), summary_only: true, events: [],
     };

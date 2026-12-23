@@ -3,10 +3,11 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { appleExpressStage, appleExpressStateStage, isAppleExpressNotice } from './status.js';
+import { appleExpressStage, appleExpressStateStage, isAppleExpressNotice, isAppleExpressReturn, RETURN_TO_ORIGIN } from './status.js';
 
 export const PROVIDER = 'Apple Express';
 // A long history is a few kilobytes.
@@ -121,6 +122,7 @@ function projectRow(row: Record<string, unknown>): Row {
     ...(location ? { location } : {}),
     description: said,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(isAppleExpressReturn(null, description) ? { return_state: 'under_way' as const } : {}),
   };
   const when = 'time' in clock ? clock.time : clock.local_time;
   return { key: JSON.stringify([when, said, location]), event, notice: isAppleExpressNotice(description) };
@@ -183,9 +185,15 @@ export function parseAppleExpress(payload: unknown, raw: string, listedOrder?: s
   // different zones, so the order stands rather than a sort by wall clock. A notice keeps
   // the stage of the scan before it, so the shared rules do not read one into it.
   let previous: Stage | undefined;
+  let goesBack = false;
   for (const { event, notice } of [...projected].reverse()) {
     if (notice) Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
-    else if (event.stage) previous = event.stage as Stage;
+    else if (event.stage) {
+      // The moves after "Return to Shipper" carry the order back, and a delivery there is the shipper's.
+      if (goesBack) Object.assign(event, onReturnLeg(event.stage as Stage));
+      goesBack ||= event.return_state === 'under_way';
+      previous = event.stage as Stage;
+    }
   }
   const events = projected.map(({ event }) => event);
 
@@ -194,15 +202,18 @@ export function parseAppleExpress(payload: unknown, raw: string, listedOrder?: s
   const current = text(order, 'currentStatus', 120);
   const change = text(order, 'statusChangeText', 80);
   const state = stateOf(order);
-  const summary = (state === null ? undefined : appleExpressStateStage(state))
-    ?? (current && !isAppleExpressNotice(current) ? appleExpressStage(current)?.stage : undefined);
+  const stated = current && !isAppleExpressNotice(current) ? appleExpressStage(current)?.stage : undefined;
+  // The state of an order sent back does not say whether its shipper has it: the wording does.
+  const arrived = state === RETURN_TO_ORIGIN && (stated === 'returned' || scanned?.stage === 'returned');
+  const summary = arrived ? 'returned' : (state === null ? undefined : appleExpressStateStage(state)) ?? stated;
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary ? 'carrier_map' : scanned?.stage_source;
-  const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(change);
+  const expected = stage === 'delivered' || stage === 'returned' || isAppleExpressReturn(state, current) ? null : estimate(change);
   const destination = [text(order, 'deliveryCity', 80), text(order, 'deliveryProvince', 40)].filter(Boolean).join(', ');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
+    ...(stage === 'exception' && isAppleExpressReturn(state, current) ? { return_state: 'under_way' as const } : {}),
     last_status_text: current || newest.description!,
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),

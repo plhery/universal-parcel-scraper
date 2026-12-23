@@ -24,7 +24,7 @@ const TIMELINE: Record<string, Entry> = {
   Route: { wording: 'On its way', stage: 'in_transit' },
   Delivery: { wording: 'For delivery', stage: 'out_for_delivery' },
   Delivered: { wording: 'Delivered', stage: 'delivered' },
-  ReturnToSender: { wording: 'Return to the Sender', stage: 'returned' },
+  ReturnToSender: { wording: 'Return to the Sender', stage: 'exception' },
   DeliveredToSender: { wording: 'Delivered to the Sender', stage: 'returned' },
   Resigned: { wording: 'The sender has requested the withdrawal of the shipment', stage: 'exception' },
   Error: { wording: 'Error', stage: 'exception' },

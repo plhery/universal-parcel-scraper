@@ -28,26 +28,26 @@
     {
       "code": "inpudotoreturnexpired",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "Page label inPudoToReturnExpired, \"Expired at PaackGo Point\": not collected in time, returned to the retailer."
+      "note": "Page label inPudoToReturnExpired, \"Expired at PaackGo Point\": not collected in time, on its way back to the retailer."
     },
     {
       "code": "inpudotoreturnrejected",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "Page label inPudoToReturnRejected: refused at the PaackGo Point, returned to the retailer. Tested before the rejected exception rule."
+      "note": "Page label inPudoToReturnRejected: refused at the PaackGo Point, on its way back to the retailer. Tested before the rejected exception rule."
     },
     {
       "code": "inpudotoreturncodnotaccepted",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "Page label inPudoToReturnCODNotAccepted: cash on delivery not paid at the PaackGo Point, returned to the retailer."
+      "note": "Page label inPudoToReturnCODNotAccepted: cash on delivery not paid at the PaackGo Point, on its way back to the retailer."
     },
     {
       "code": "pudoclosed",
@@ -723,7 +723,7 @@
     {
       "wording": "Expired at PaackGo Point",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-22",
       "note": "Paack's label for inPudoToReturnExpired: not collected in time, on its way back to the retailer."

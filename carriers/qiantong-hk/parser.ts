@@ -12,7 +12,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { qiantongCodeStage, qiantongRowStage, qiantongStatusText, statusMap } from './status.js';
+import { SENT_BACK, qiantongCodeStage, qiantongRowStage, qiantongStatusText, statusMap } from './status.js';
 
 export const CARRIER = 'qiantong-hk';
 export const PROVIDER = 'Qiantong Logistics';
@@ -92,6 +92,7 @@ export function parseQiantong(payload: unknown, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: coded ? 'carrier_map' : lead!.stage_source! } : {}),
     ...(code ? { provider_code: code } : {}),
+    ...(code === SENT_BACK ? { return_state: 'under_way' as const } : {}),
     last_status_text: (code && qiantongStatusText(code)) || events[0]?.description || null,
     last_update: null,
     ...(events[0] ? { last_update_local: events[0].local_time } : {}),

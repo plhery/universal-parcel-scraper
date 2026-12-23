@@ -1,13 +1,28 @@
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
+/** A parcel the recipient refused or that cannot be delivered, on its way back to the sender. */
+const RETURNING: ReadonlySet<string> = new Set([
+  'címzetti rendelkezés - csomag elutasítása, visszaküldés',
+  'a küldemény nem kézbesíthető (sérülés miatt)',
+  'a küldemény nem kézbesíthető (a feladó visszakérte)',
+  'a küldemény nem kézbesíthető (cég megszűnt)',
+  'a küldemény nem kézbesíthető (elköltözött)',
+  'a küldemény nem kézbesíthető (átvételt megtagadta)',
+  'a küldemény nem kézbesíthető (hibás vagy hiányos címzés)',
+  'a küldemény nem kézbesíthető (ismeretlen címzett)',
+  'a küldemény nem kézbesíthető (nem kereste)',
+  'a küldemény nem kézbesíthető (nincs jogosult átvevő)',
+  'a küldemény nem kézbesíthető (kézbesítés akadályozott)',
+]);
+
 /**
  * The Hungarian wording of Magyar Posta's tracker, which the adapter asks for.
  * Each scan also carries the tracker's category, the code the adapter keeps:
  * 1 acceptance, 2 processing, 3 transport, 4 delivery and 5 delivered. The
  * wording refines it: an item announced by its sender is registered, one that
- * cannot be delivered and goes back is returned, and a delivery to the sender
- * is a return.
+ * cannot be delivered and goes back is an exception, and a delivery to the
+ * sender is a return.
  */
 const STAGES: ReadonlyMap<string, Stage> = new Map([
   // Announced by the sender; processing starts once it is handed over.
@@ -30,7 +45,6 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['címzetti rendelkezés - kézbesítési nap módosítása', 'in_transit'],
   ['címzetti rendelkezés - kézbesítési időpont meghatározása', 'in_transit'],
   ['címzetti rendelkezés - cím módosítása', 'in_transit'],
-  ['címzetti rendelkezés - csomag elutasítása, visszaküldés', 'returned'],
   ['a küldemény szállítás alatt', 'in_transit'],
   ['járat indítás - egyéb', 'in_transit'],
   ['járat érkeztetés - feldolgozás', 'in_transit'],
@@ -48,17 +62,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // Undeliverable and kept as unclaimed mail.
   ['a küldemény nem kézbesíthető (megőrzésre továbbítva)', 'exception'],
   ['a küldemény nem kézbesíthető (címzett és feladó ismeretlen), megőrzésre továbbítva', 'exception'],
-  // Undeliverable and on its way back to the sender.
-  ['a küldemény nem kézbesíthető (sérülés miatt)', 'returned'],
-  ['a küldemény nem kézbesíthető (a feladó visszakérte)', 'returned'],
-  ['a küldemény nem kézbesíthető (cég megszűnt)', 'returned'],
-  ['a küldemény nem kézbesíthető (elköltözött)', 'returned'],
-  ['a küldemény nem kézbesíthető (átvételt megtagadta)', 'returned'],
-  ['a küldemény nem kézbesíthető (hibás vagy hiányos címzés)', 'returned'],
-  ['a küldemény nem kézbesíthető (ismeretlen címzett)', 'returned'],
-  ['a küldemény nem kézbesíthető (nem kereste)', 'returned'],
-  ['a küldemény nem kézbesíthető (nincs jogosult átvevő)', 'returned'],
-  ['a küldemény nem kézbesíthető (kézbesítés akadályozott)', 'returned'],
+  ...[...RETURNING].map((wording) => [wording, 'exception'] as const),
   ['telefonos egyeztetés címzettel', 'out_for_delivery'],
   ['másnapi kézbesítésre előkészítve (címzett kérésére)', 'in_transit'],
   // Assigned to a courier at the delivery office, before the courier has the item.
@@ -93,12 +97,22 @@ export function isMagyarPostaSettlement(wording: string): boolean {
   return SETTLEMENT.has(normalizeStatusWording(wording));
 }
 
-/** The stage of a scan's category (`1` to `5`) and wording, with or without the note in brackets after it, if they give one. */
-export function magyarPostaStage(code: string | null, wording: string): Stage | undefined {
+/** A scan's wording as the lists above spell it, without the note in brackets after it when they hold it without one. */
+function listed(wording: string): string {
   const whole = normalizeStatusWording(wording);
   const bare = whole.replace(/ \([^()]*\)$/, '');
   const known = STAGES.has(whole) || !(STAGES.has(bare) || SETTLEMENT.has(bare) || bare === LOCKER_FAILURE);
-  const normalized = known ? whole : bare;
+  return known ? whole : bare;
+}
+
+/** Whether a scan's wording sends the item back to its sender. */
+export function startsMagyarPostaReturn(wording: string): boolean {
+  return RETURNING.has(listed(wording));
+}
+
+/** The stage of a scan's category (`1` to `5`) and wording, with or without the note in brackets after it, if they give one. */
+export function magyarPostaStage(code: string | null, wording: string): Stage | undefined {
+  const normalized = listed(wording);
   if (SETTLEMENT.has(normalized) || normalized === LOCKER_FAILURE) return undefined;
   return STAGES.get(normalized) ?? (code && Object.hasOwn(CATEGORIES, code) ? CATEGORIES[code] : undefined);
 }

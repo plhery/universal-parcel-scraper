@@ -17,7 +17,7 @@ export const GLS_SPAIN_STATES: Readonly<Record<string, Stage>> = {
   partiallyDelivered: 'in_transit',
   returned: 'returned',
   // On its way back to the sender.
-  onReturn: 'returned',
+  onReturn: 'exception',
   destroyed: 'exception',
   retained: 'exception',
   broken: 'exception',
@@ -32,6 +32,9 @@ export const GLS_SPAIN_STATES: Readonly<Record<string, Stage>> = {
   pickupPending: 'registered',
   pickupIncidence: 'exception',
 };
+
+/** The state of a parcel on its way back to the sender. */
+export const GLS_SPAIN_WAY_BACK = 'onReturn';
 
 /**
  * Incidence sentences in the service's English, mapped whole. An incidence

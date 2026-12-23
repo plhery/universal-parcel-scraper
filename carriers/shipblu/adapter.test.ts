@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SHIPBLU_API, ShipbluTracker } from './adapter.js';
@@ -163,10 +164,25 @@ describe('ShipBlu HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Returned', expected_delivery: null });
     expect(result.events!.map((event) => [event.provider_code, event.stage ?? null])).toEqual([
-      ['returned', 'returned'], ['out_for_return', 'returned'], ['in_transit', 'in_transit'], ['picked_up', 'accepted'],
+      ['returned', 'returned'], ['out_for_return', 'exception'], ['in_transit', 'in_transit'], ['picked_up', 'accepted'],
       ['return_attempted', null], ['out_for_pickup', 'registered'], ['return_requested', 'registered'],
     ]);
     expect(result.events![4]!.description).toBe('Return attempted: Customer not available');
+  });
+
+  it('reads an order on its way back as an exception until the merchant has it', () => {
+    const history = ['return_to_origin', 'return_postponed', 'out_for_return', 'returned'].map((status, index) => (
+      { status, created: `2026-01-2${index}T09:00:00.000000+02:00`, comment: null }));
+    const after = (count: number) => withReturnStates(parseShipblu(changed('in-transit', (body) => {
+      body.status = history[count - 1]!.status;
+      body.tracking_events = history.slice(0, count);
+    }), IN_TRANSIT));
+    expect(after(3)).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(after(4)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(after(4).events!.map((event) => [event.provider_code, event.stage, event.return_state])).toEqual([
+      ['returned', 'returned', undefined], ['out_for_return', 'exception', 'under_way'],
+      ['return_postponed', 'exception', 'under_way'], ['return_to_origin', 'exception', 'under_way'],
+    ]);
   });
 
   it('shows an order held for the merchant as the page does, on the step it waits at', () => {

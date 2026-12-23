@@ -8,7 +8,7 @@
     {"code": "5", "wording": "Departed from customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "DepartedCustoms in the script: customs released the parcel."},
     {"code": "7", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "The tracker relays the last-mile carrier's delivery, such as Kolay Gelsin's \"Teslim Edildi\"."},
     {"code": "8", "wording": "Not Delivered", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "NotDelivered in the tracking page's script."},
-    {"code": "9", "wording": "Returning To Sender", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "ReturnToSender in the tracking page's script."},
+    {"code": "9", "wording": "Returning To Sender", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "ReturnToSender in the tracking page's script."},
     {"code": "10", "wording": "Returned To Sender", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "ReturnedToSender in the tracking page's script."},
     {"code": "12", "wording": "Applied For Pre Custom Approval", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "AwaitingApproval in the tracking page's script."},
     {"code": "13", "wording": "Pre-approved by customs", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "Approved in the tracking page's script."},

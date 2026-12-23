@@ -77,10 +77,14 @@ describe('GHN parser', () => {
   });
 
   it('reads the return as the way back to the sender', () => {
-    const result = parseGhn(changed('in-transit', (reply) => {
-      reply.data.tracking_logs.unshift({ status: 'return', status_name: 'Hàng trả', action_at: '2026-03-12 09:00:00', location: {} },
-        { status: 'returned', status_name: 'Trả hàng thành công', action_at: '2026-03-14 10:00:00', location: {} });
-    }), MOVING);
+    const rows = [{ status: 'return', status_name: 'Hàng trả', action_at: '2026-03-12 09:00:00', location: {} },
+      { status: 'return_fail', status_name: 'Trả hàng thất bại', action_at: '2026-03-13 09:00:00', location: {} },
+      { status: 'returned', status_name: 'Trả hàng thành công', action_at: '2026-03-14 10:00:00', location: {} }];
+    const read = (count: number) => parseGhn(changed('in-transit', (reply) => { reply.data.tracking_logs.unshift(...rows.slice(0, count)); }), MOVING);
+    expect(read(2)).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    const result = read(3);
+    expect(result.events!.slice(0, 3).map((event) => [event.stage, event.return_state]))
+      .toEqual([['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way']]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
     expect(result.delivered_at).toBeUndefined();
   });

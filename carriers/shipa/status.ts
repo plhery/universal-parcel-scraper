@@ -30,11 +30,15 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['82', 'failed_attempt'], // Delivery Attempt Failed, with the reason.
   ['20', 'failed_attempt'], // Delivery Failed, with the reason.
   ['19', 'delivered'], // Delivered.
-  ['23', 'returned'], // Scheduled For Return: the return to the shop is decided.
-  ['24', 'returned'], // Out For Return.
-  ['25', 'returned'], // Return Arrived.
+  ['23', 'exception'], // Scheduled For Return: the return to the shop is decided.
+  ['24', 'exception'], // Out For Return.
+  ['25', 'exception'], // Return Arrived.
   ['26', 'returned'], // Returned.
 ]);
+
+/** The codes of a parcel on its way back to the shop, from the decision until `Returned`. */
+const RETURNING: ReadonlySet<string> = new Set(['23', '24', '25']);
+export const shipaReturning = (code: string): boolean => RETURNING.has(code);
 
 /** Codes the service logs a second after the status before them; they move nothing. */
 const FOLLOW_UPS: ReadonlyMap<string, string> = new Map([

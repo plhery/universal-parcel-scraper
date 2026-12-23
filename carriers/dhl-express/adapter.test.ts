@@ -100,7 +100,11 @@ describe('DHL Express projection', () => {
     const result = parse(web, number);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivered' });
     expect(result.signed_by).toBeUndefined();
-    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'exception', 'accepted']);
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'accepted']);
+    expect(result.events?.map((event) => event.return_state)).toEqual([undefined, 'under_way', undefined, undefined]);
+    const started = payload();
+    started.results[0]!.checkpoints = web.results[0]!.checkpoints.slice(1);
+    expect(parse(started, number)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Returned to shipper', expected_delivery: null });
     // Sent again under the same waybill, the parcel reaches its consignee, in another country than the pickup's.
     const again = payload();
     again.results[0]!.checkpoints = [
@@ -127,7 +131,8 @@ describe('DHL Express projection', () => {
     unified.shipments[0]!.events.splice(1, 0, { description: 'Returned to shipper', statusCode: 'failure', status: 'RT', timestamp: '2026-10-04T03:04:00+02:00' });
     const read = parseUnified(Object.assign(unified, { shipments: [{ ...unified.shipments[0]!, estimatedTimeOfDelivery: '2026-10-06' }] }), number);
     expect(read).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivered', expected_delivery: null });
-    expect(read.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'out_for_delivery', 'accepted']);
+    expect(read.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'out_for_delivery', 'accepted']);
+    expect(read.events?.[1]).toMatchObject({ return_state: 'under_way' });
   });
   it('reads a hold written in the same minute as a clearance step as that customs hold, beside the wait for transport as transit, and a hold alone as a problem', () => {
     const web = payload();
@@ -253,7 +258,7 @@ describe('DHL Express projection', () => {
       ['Awaiting collection by the consignee', 'CC', 'ready_for_pickup'],
       ['Further consignee information needed', 'BA', 'exception'],
       ['Delivery attempt could not be completed', 'ND', 'failed_attempt'],
-      ['Returned to shipper', 'RT', 'returned'],
+      ['Returned to shipper', 'RT', 'exception'],
       ['Shipment delivery to be re-scheduled.', 'MD', 'in_transit'],
     ] as const) {
       for (const coded of [code, null]) expect(dhlExpressStage(description, coded), description).toEqual({ stage, source: 'carrier_map' });

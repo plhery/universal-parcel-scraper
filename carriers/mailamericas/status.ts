@@ -38,7 +38,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['LM-2', 'out_for_delivery'], // With the postman.
   ['LM-3', 'failed_attempt'], // A delivery attempt that did not deliver; a delivery scan follows one that did.
   ['LM-4', 'ready_for_pickup'], // Waiting at the delivery office for collection.
-  ['LM-5', 'returned'], // Sent back after failed deliveries.
+  ['LM-5', 'exception'], // Sent back after failed deliveries.
   ['LM-7', 'failed_attempt'], // The recipient was not in.
   ['LM-9', 'failed_attempt'], // The address was wrong; the parcel can go out again.
   ['LM-12', 'in_transit'], // Checked at the delivery office before a round with the postman.
@@ -49,9 +49,14 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['PF-1', 'delivered'],
   ['PF-2', 'returned'], // Delivered to the return address.
   ['PF-7', 'exception'], // Closed because the buyer did not pay the import duties.
-  ['RT-1', 'returned'], // Received at the return warehouse.
+  ['RT-1', 'exception'], // Received at the return warehouse, on the way back.
   ['RT-3', 'exception'], // To be destroyed instead of sent back.
 ]);
+
+const WAY_BACK: ReadonlySet<string> = new Set(['LM-5', 'RT-1']);
+
+/** Whether a scan code is of a parcel on its way back to the sender. */
+export const mailamericasWayBack = (code: string): boolean => WAY_BACK.has(code.toUpperCase());
 
 /** The stage MailAmericas' codes give a scan code. */
 export function mailamericasMappedStage(code: string): Stage | undefined {

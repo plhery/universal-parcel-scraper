@@ -29,6 +29,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|challenge-platform/i;
 // A parcel the carrier marks delivered stays where its newest scan puts it when that scan already ends the trip.
 const ENDS: ReadonlySet<string> = new Set(['delivered', 'returned', 'ready_for_pickup']);
+// "Return to sender" and "Return converted": the parcel goes back, until "Return delivered" (9006).
+const WAY_BACK: ReadonlySet<string> = new Set(['8000', '8501']);
 
 const text = (value: unknown, max: number) => (typeof value === 'string' || typeof value === 'number' ? clean(String(value), max) : '');
 
@@ -119,7 +121,8 @@ export function parseBlueskyReply(reply: Record<string, unknown>, raw: string): 
     seen.add(key);
     const staged = blueskyStage(code, description);
     events.push({ ...when, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(WAY_BACK.has(code) ? { return_state: 'under_way' } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
@@ -130,7 +133,7 @@ export function parseBlueskyReply(reply: Record<string, unknown>, raw: string): 
   const lead = leadingScan(events, statusMap);
   const scanned = lead?.stage as Stage | undefined;
   // The page heads a parcel the carrier marks delivered "Delivered on" its date.
-  const delivered = carrier?.delivered === true && !(scanned && ENDS.has(scanned));
+  const delivered = carrier?.delivered === true && !(scanned && ENDS.has(scanned)) && !lead?.return_state;
   const stage: Stage | undefined = delivered ? 'delivered' : scanned;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

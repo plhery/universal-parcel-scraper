@@ -39,18 +39,21 @@ const CODES: ReadonlyMap<string, { label: string; stage?: Stage }> = new Map([
   ['DELIVERED', { label: 'Delivered', stage: 'delivered' }],
   ['CANCELLED', { label: 'Order Cancelled', stage: 'exception' }],
   ['RTN_REQUESTED', { label: 'Return Requested', stage: 'registered' }],
-  ['RTN_PICKED_UP', { label: 'Picked Up', stage: 'returned' }],
-  ['RTN_TO_PARTNER', { label: 'Returning to Merchant', stage: 'returned' }],
+  ['RTN_PICKED_UP', { label: 'Picked Up', stage: 'accepted' }],
+  ['RTN_TO_PARTNER', { label: 'Returning to Merchant', stage: 'in_transit' }],
   ['RTN_COMPLETED', { label: 'Returned to merchant', stage: 'returned' }],
 ]);
 
 // The order statuses the page closes with a notice of its own, by their letters alone: it writes them as `delivered`
 // or `rtoComplete`.
-const RETURNED = { label: 'Order returned to merchant', stage: 'returned' } as const;
+// It gives every step of a return to the shop one notice, "Order returned to merchant"; only the last, `rtoComplete`,
+// has the parcel back, and the others take the words of the page's own step for a parcel on its way there.
+const RETURNING = { label: 'Returning to Merchant', stage: 'exception' } as const;
 const FINISHED: ReadonlyMap<string, { label: string; stage: Stage }> = new Map<string, { label: string; stage: Stage }>([
   ['delivered', { label: 'Order Delivered', stage: 'delivered' }],
   ['cancelled', { label: 'Order Cancelled', stage: 'exception' }],
-  ['rto', RETURNED], ['rtoinitiated', RETURNED], ['rtoassigned', RETURNED], ['rtopickedup', RETURNED], ['rtocomplete', RETURNED],
+  ['rto', RETURNING], ['rtoinitiated', RETURNING], ['rtoassigned', RETURNING], ['rtopickedup', RETURNING],
+  ['rtocomplete', { label: 'Order returned to merchant', stage: 'returned' }],
 ]);
 
 /** The stage of a history status code, or of the creation row's action. */
@@ -150,6 +153,7 @@ export function parseSwftboxReply(body: string, raw: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+    ...(finished === RETURNING ? { return_state: 'under_way' as const } : {}),
     last_status_text: finished?.label ?? latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),

@@ -49,6 +49,14 @@ describe('FIMILE', () => {
     expect(cancelled).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'The order has been cancelled.', last_update: '2026-03-10T15:00:00.000Z' });
   });
 
+  it('reads a parcel sent back as returned once its sender has it, not at the warehouse', () => {
+    const back = parseFimileReply(withRow({ events: [{ eventType: 'RETURNING', eventTime: '2026-03-14T08:00:00-07:00' },
+      { eventType: 'RETURN_RECEIVED', eventTime: '2026-03-15T08:00:00-07:00' }, { eventType: 'RETURNED', eventTime: '2026-03-17T08:00:00-07:00' }] }), 'FM2026031000001');
+    expect(back.events!.map(({ provider_code, stage, return_state }) => [provider_code, stage, return_state])).toEqual([
+      ['returned', 'returned', undefined], ['return_received', 'exception', 'under_way'], ['returning', 'exception', undefined]]);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('answers the app by the event types its statuses.json records', () => {
     const { entries } = JSON.parse(fixture('../statuses.json')) as { entries: { code: string; stage?: string }[] };
     for (const { code, stage } of entries) {

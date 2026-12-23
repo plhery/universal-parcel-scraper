@@ -23,7 +23,7 @@ const SCANS: Readonly<Record<string, Stage>> = {
   OUT_FOR_DELIVERY: 'out_for_delivery',
   DELIVERY_FAILED: 'failed_attempt',
   DELIVERED: 'delivered',
-  RETURN_SHIPPED: 'returned',
+  RETURN_SHIPPED: 'exception',
   RETURN_RECEIVED: 'returned',
   // The codes of parcels a partner's system files: received at a sorting center, and in at a delivery station.
   sc_inbound: 'in_transit',
@@ -35,6 +35,9 @@ const SCANS: Readonly<Record<string, Stage>> = {
  * alone, a notice that SwiftX is looking for the parcel.
  */
 const MISSING = 'package missing';
+
+/** The scan of a parcel on its way back to the shipper. */
+export const swiftxReturning = (code: string): boolean => code === 'RETURN_SHIPPED';
 
 /** Scans that move nothing: the parcel keeps the stage of the scan before them. */
 const QUIET: Readonly<Record<string, string>> = {

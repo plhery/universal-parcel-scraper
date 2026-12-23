@@ -115,11 +115,12 @@ describe('Cargus app history', () => {
     const result = back('Cluj', 'CLUJ-NAPOCA');
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(result.events!.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'in_transit']);
+    expect(result.events!.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'in_transit']);
+    expect(result.events![1]).toMatchObject({ return_state: 'under_way' });
     // The town that wrote the return takes the parcel out again: the recipient gets it.
     const kept = back('Arad', 'ARAD');
     expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(kept.events!.slice(0, 3).map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'returned']);
+    expect(kept.events!.slice(0, 3).map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'exception']);
     // A round to a sender in that town reads the same, so it names no one.
     expect(kept).not.toHaveProperty('signed_by');
     // So does a pickup point the parcel is redirected to, in another town too.
@@ -150,7 +151,7 @@ describe('Cargus app history', () => {
     expect(cargusScanStage('Redirected to')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // A pickup point's name or a return's reason ends the wording; the expiry there is no round.
     expect(cargusScanStage('Awaiting consignee collection from Example Locker 2')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
-    expect(statusMap.stage(null, 'return to consignor: example reason')).toBe('returned');
+    expect(statusMap.stage(null, 'return to consignor: example reason')).toBe('exception');
     expect(cargusScanStage('Expired in delivery location')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
 });

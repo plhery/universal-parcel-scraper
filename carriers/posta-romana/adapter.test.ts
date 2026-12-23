@@ -99,13 +99,14 @@ describe('Poșta Română tracking adapter', () => {
       ['2026-03-21T01:11:00+02:00', 'Primit de la expeditor', 'exception'],
       // Equal clocks keep the reply's order.
       ['2026-03-21T00:18:00+02:00', 'In prelucrare', 'exception'],
-      ['2026-03-21T00:18:00+02:00', 'Returnat catre expeditor', 'returned'],
+      ['2026-03-21T00:18:00+02:00', 'Returnat catre expeditor', 'exception'],
       ['2026-03-19T21:26:00+02:00', 'Sosit in Romania', 'in_transit'],
       ['2026-03-02T13:59:00+02:00', 'Expediat din Romania', 'in_transit'],
       ['2026-02-27T19:08:00+02:00', 'In prelucrare', 'in_transit'],
       ['2026-02-27T03:31:00+02:00', 'In transport', 'in_transit'],
       ['2026-02-27T01:25:00+02:00', 'In prelucrare', 'in_transit'],
     ]);
+    expect(result.events![3]).toMatchObject({ description: 'In transport', return_state: 'under_way' });
     const travelling = edited('returned', payload => { payload.details.splice(9); });
     expect(parsePostaRomana(travelling, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'In transport' });
   });
@@ -123,7 +124,7 @@ describe('Poșta Română tracking adapter', () => {
       pickup_point: 'Oficiul Postal Exemplu 5' });
     expect(result.events!.map(event => [event.description, event.stage]).slice(0, 4)).toEqual([
       ['Predat la destinatar', 'delivered'], ['Programat pentru predare incepand cu aceasta data', 'ready_for_pickup'],
-      ['Predat la factor', 'out_for_delivery'], ['Returnat catre expeditor', 'returned']]);
+      ['Predat la factor', 'out_for_delivery'], ['Returnat catre expeditor', 'exception']]);
     // With no round in Romania after it, a delivery still follows the return; so does one for Romania's own item.
     const kept = edited('inbound', payload => {
       payload.details.splice(3, 2, scan('12.06.2026', '17:27', 'Returnat catre expeditor', ''), scan('16.06.2026', '14:30', 'Predat la destinatar', ''));

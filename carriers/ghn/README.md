@@ -36,7 +36,8 @@ a failed step, a reason, which is kept when it holds no phone number. The staff 
 it, the addresses, the cash on delivery and the delivery photos are not read. A scan's clock with
 an offset stays an instant; one without is read in Vietnam. Status codes come from the page's
 script, which labels most of them; `finish` and `waiting_to_finish` close the order and move
-nothing. After a return starts, the later scans take the parcel back to the sender.
+nothing. After a return starts, the later scans take the parcel back to the sender,
+whose receipt ends it.
 
 ## Limitations
 

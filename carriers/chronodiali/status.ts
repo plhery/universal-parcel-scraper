@@ -62,7 +62,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['pkn005', 'registered'],
   ['cancelled', 'exception'],
   // A return to the sender, started and then delivered back.
-  ['rto', 'returned'],
+  ['rto', 'exception'],
   ['rto_delivered', 'returned'],
 ]);
 

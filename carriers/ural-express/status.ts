@@ -13,6 +13,11 @@ const WORDED: ReadonlyMap<string, Stage> = new Map(entries
   .filter((entry) => entry.code === undefined && entry.stage !== null)
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
+/** The codes of a parcel on its way back to its sender, the handover to the sender included. */
+const RETURNING: ReadonlySet<string> = new Set(['TYP_ERROR_RETURN_THIRD', 'TYP_RETURN_ENTRY',
+  'TYP_ROCKET_RETURN_TO_STATION', 'TYP_ROCKET_RETURN_TO_SENDER', 'TYP_PARTNER_RETURNING']);
+export const uralReturning = (code: string): boolean => RETURNING.has(code);
+
 function mapped(code: string | null, wording: string): Stage | undefined {
   return code === null ? WORDED.get(wording) : CODED.get(code);
 }

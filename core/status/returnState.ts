@@ -7,6 +7,7 @@
  * not: a stage. A refusal, a missed delivery, a hold or a return somebody asked for says nothing here until the carrier
  * says that the parcel goes back.
  */
+import { endEstimate } from '../result/final.js';
 import type { CarrierEvent, CarrierResult } from '../result/index.js';
 
 /** `under_way`: the carrier takes the parcel back to its sender. `called_off`: it no longer does. */
@@ -56,11 +57,12 @@ const ENGLISH: Wordings = {
     String.raw`\byour return shipment (?:arrived|is|has been processed)\b|\breturn package scan\b|\breturn cent(?:er|re)(?:】|\.?$)|\bon (?:its|the) way back to\b|\bfrom the country return$`,
     String.raw`\b(?:is|was|been|being) sent back\b|\S sent back$|^return (?:marked|shipment reached)\b`,
     String.raw`\brto (?:initiated|in transit|started|out for delivery|undelivered|ofd|handover)\b|\bfor rto\b|\bmarked (?:as )?rto\b`,
+    String.raw`\bin return cycle\b|\bentered the return flow\b|^returning order\b|\bin route to return\b|\b(?:registered|confirmed) to be returned\b|\breturn ready to collect\b|^returned and arrived at\b`,
   ],
   unless: [
     String.raw`\b(?:if|unless|otherwise|in case|until|to avoid|to prevent|on expiry|after which|then (?:it |the \w+ )?(?:will|is))\b|\b(?:return\w*|sent back)\b.* after \d+ (?:\w+ )?(?:days?|hours?|weeks?)\b`,
     String.raw`\bafter \d+ (?:\w+ )?(?:days?|hours?|weeks?)\b.*\bwill (?:then )?be (?:return|sent back)|\bbefore (?:(?:being|it's|(?:it|the \w+|we|they) (?:is|will be|gets)) )?return|\b(?:hours|days) to (?:collect|pick)\b`,
-    String.raw`\b(?:may|might|could|can|should) (?:also |still |now |then |have to |need to )*(?:be )?(?:return|sent back)|\bor (?:will |shall |to )?(?:be )?(?:return|sent back)|(?<!\brelease )\bto be returned\b`,
+    String.raw`\b(?:may|might|could|can|should) (?:also |still |now |then |have to |need to )*(?:be )?(?:return|sent back)|\bor (?:will |shall |to )?(?:be )?(?:return|sent back)|(?<!\b(?:release|registered|confirmed) )\bto be returned\b`,
     String.raw`(?:\b(?:no|not|never|cannot|unable to|fail(?:ed|ure)? to|failed)|n't) (?:yet |been |be |being )*(?:return|rto|sent back|delivered back)`,
     String.raw`\breturn(?:ing)?(?: to \w+)? (?:has |have |was |is |been )*(?:failed|requested|required|cancell?ed|refused|rejected|declined|denied|on hold|pending|awaiting|request)\b`,
     String.raw`\b(?:await(?:ing|s)?|pending|wait(?:ing|s)? for|requests?|requested|requesting|asked|asks)(?: by [\w ]{1,20}| for| to| us| a| the| you)* return`,
@@ -75,7 +77,7 @@ const OTHER_LANGUAGES: Wordings[] = [
   { // French.
     says: [
       String.raw`\b(?:en |cours de |choix client : )?(?:retour|retourne|renvoye|renvoi|reexpedie|restitue)e?s? (?:au |a l'|vers (?:l'|son )|chez l')?(?:expediteur|vendeur)\b`,
-      String.raw`\ben (?:cours de )?retour$|\ble retour du colis a commence\b|\brenvoyer (?:le |votre )?colis a l'expediteur\b`,
+      String.raw`\ben (?:cours de )?retour$|\bretour en (?:cours|transit)\b|\ble retour du colis a commence\b|\brenvoyer (?:le |votre )?colis a l'expediteur\b`,
     ],
     unless: [String.raw`\b(?:si|s'il|s'ils|sinon|a defaut|passe ce delai|au dela|apres (?:ce delai|\d+ jours)|afin d'eviter|pour eviter|en attente|demande(?:r)? (?:de|le|un)|avant (?:le |son |d'etre )?(?:retour|renvo)\w*|(?:peut|pourra|pourrait|risque d'?) ?(?:etre )?(?:retourn|renvoy)\w*|pas (?:ete )?(?:retourn|renvoy)\w*|retour (?:a l'expediteur )?(?:demande|refuse|annule))\b`],
   },
@@ -87,7 +89,7 @@ const OTHER_LANGUAGES: Wordings[] = [
     unless: [String.raw`\b(?:wenn|falls|sofern|sonst|andernfalls|nach ablauf\b.*\bwird|wird nach ablauf|beantragt|angefordert|storniert|(?:kann|konnte|nicht) (?:an den (?:ab|ver)sender )?(?:zuruck|retour)\w*|(?:e ?mail|information|nachricht|benachrichtigung|nachnahme\w*|betrag)\b.*\b(?:an|zuruck)|(?:depot|filiale|zustellbasis|lager|niederlassung) (?:zuruck|retour)\w*)\b`],
   },
   { // Italian.
-    says: [String.raw`\b(?:in restituzione|in fase di restituzione|in ritorno|in rientro|reso|restituit[oa]|rinviat[oa]|rispedit[oa]|di ritorno) al mittente\b|^reso mittente$|\bil reso del pacco e iniziato\b`],
+    says: [String.raw`\b(?:in restituzione|in fase di restituzione|in ritorno|in rientro|reso|restituit[oa]|rinviat[oa]|rispedit[oa]|di ritorno) al mittente\b|^reso mittente$|\bin restituzione$|\b(?:rientro|in consegna) al mittente\b|\binviata a mittente\b|\bil reso del pacco e iniziato\b`],
     unless: [String.raw`\b(?:se|qualora|altrimenti|in caso|trascors[oi]|dopo \d+ giorni|richiest[ao](?: di| il| la)*|prima d\w*|(?:puo|potra|potrebbe|non)(?: e| sara)?(?: essere| stat[oa])? (?:res[oa]|restitu\w*|rinvi\w*)|(?:reso|restituzione) (?:al mittente )?(?:richiest[ao]|annullat[ao]))\b`],
   },
   { // Spanish and Portuguese.
@@ -95,6 +97,7 @@ const OTHER_LANGUAGES: Wordings[] = [
       String.raw`\b(?:devolver|devolvera|devuelt[oa]|devolvid[oa]|devolv[ie]ndo|devolucion|devolucao|retorno|retornando|retornad[oa]|regresando)(?: del envio| do envio)? (?:al?|a la|ao|a sua|ao endereco do) (?:remitente|remetente|expedidor|vendedor|origen?|origem)\b`,
       String.raw`\b(?:en|em|inicio(?: de)?|inicia la|ha comenzado la|en ruta de|recibido para|bodega(?: para)?|ordenada|para iniciar el) (?:proceso (?:de )?|processo de )?(?:devolucion|devolucao)\b|\bdevolu(?:cion|cao) (?:(?:en|em) (?:andamento|camino|curso|transito|almacen|ruta)|recebida)\b|\bprogramado la devolucion\b|\bnotificacion de devolucion\b|\bla devolucion del paquete ha comenzado\b|\bprocedera a (?:su devolucion|devolverlo)\b|^devolu(?:cion|cao)$|^pieza devuelta por`,
       String.raw`\bpedido (?:de devolucao (?:esta a caminho|chegou)|sera devolvido)\b|\bpara devolucao\.?$|^retorno (?:\[|pedidos)`,
+      String.raw`\bdevolucao iniciada\b|\b(?:pedido|objeto|pacote|encomenda|produto|envio|ele|ela) sera devolvid[oa]\b|\bretornara (?:ao|para o) remetente\b|\ben despacho al remitente\b|\bdevolucion en (?:bodega|proceso)\b|\bde regreso al negocio de origen\b|\bdevolver el paquete al origen\b|\bpara entrega ao remetente\b`,
     ],
     unless: [
       String.raw`\b(?:si|de lo contrario|de no|en caso|em caso|caso (?:o|a|nao|contrario)|se nao|senao|proximamente|antes de|para evitar|(?:apos|despues de|tras) (?:\d+ dias|(?:este|esse|o) (?:prazo|plazo)))\b|\b(?:ao|no) cd\b`,
@@ -106,12 +109,12 @@ const OTHER_LANGUAGES: Wordings[] = [
     unless: [String.raw`\b(?:als|indien|anders|wanneer|na \d+ dagen|verzoek|aangevraagd|geannuleerd|(?:kan|niet) (?:retour|terug)\w*)\b`],
   },
   { // Polish, Czech and Slovak.
-    says: [String.raw`\b(?:zwrocon[aeoy]|zwracan[aeoy]|wraca|zwrot(?: przesylki)?|zwrotu|odeslan[aeoy]|drodze(?: powrotnej)?) (?:ona )?do nadawcy\b|\bvracen[aoiy]\b(?! na depo)|\bvratenie$|\bodoslan[aey] spat\b|\bzpet (?:k )?odesilateli\b|\bse vraci (?:k )?odesilateli\b|\bspat odosielatelovi\b`],
+    says: [String.raw`\bzwracan[aeoy] do wysylajacego\b|\b(?:zwrocon[aeoy]|zwracan[aeoy]|wraca|zwrot(?: przesylki)?|zwrotu|odeslan[aeoy]|drodze(?: powrotnej)?) (?:ona )?do nadawcy\b|\bvracen[aoiy]\b(?! na depo)|\bvratenie$|\bodoslan[aey] spat\b|\bzpet (?:k )?odesilateli\b|\bse vraci (?:k )?odesilateli\b|\bspat odosielatelovi\b`],
     unless: [String.raw`\b(?:jesli|jezeli|gdy|w przypadku|po uplywie\b.*\bzostanie|w przeciwnym|moze (?:zostac |byc )?zwroc\w*|nie (?:\w+ )?zwroc\w*|zwrot (?:przesylki )?(?:zostal )?anulowan\w*|pokud|v pripade|ak|jinak|inak|(?:nebyl|nebol)\w* vracen\w*)\b`],
   },
   { // Ukrainian, Russian and Bulgarian.
     says: [
-      String.raw`(?:повертається|прямує до|повернуте|возвращается|возвращена?|возврат) (?:до )?(?:відправник|отправител)|^повернення (?:помістили|передано|отримано|прямує)|на підрозділ повернення$|^возврат(?:$|,)|возврат разрешен`,
+      String.raw`(?:повертається|прямує до|повернуте|возвращается|возвращена?|возврат) (?:до )?(?:відправник|отправител)|^повернення (?:помістили|передано|отримано|прямує)|на підрозділ повернення$|^возврат(?:$|,)|возврат разрешен|отправлен\p{L}* на возврат|подготовлен\p{L}* для возврата|очікує відправника`,
       'връща се към подател',
     ],
     unless: [String.raw`(?<!\p{L})(?:якщо|у разі|інакше|запит|если|в случае|иначе|запрос|не (?:возвращ|поверн)\p{L}*|ако)(?!\p{L})`],
@@ -120,22 +123,23 @@ const OTHER_LANGUAGES: Wordings[] = [
     says: [String.raw`(?<!\p{L})επιστρ(?:οφη|εφεται|αφηκε) (?:δεματος |αποστολης )?(?:στον |προς (?:τον )?)?αποστολεα`],
     unless: [String.raw`(?<!\p{L})(?:εαν|αν|αιτημα|ακυρ\p{L}*)(?!\p{L})`],
   },
-  { // The Balkans, Hungary, Romania, the Nordic countries.
+  { // The Balkans, Hungary, Romania, the Nordic countries, Lithuania.
     says: [
-      String.raw`\b(?:povrat|vracen[ao]|vraca se|vratiti) (?:posiljke )?posiljaocu\b|\breturnat catre expeditor\b|\bvisszakuldes(?:e)? a feladonak\b|\b(?:tilbake|tilbage|tillbaka|retur|retur(?:n)?eres|returneras|palautetaan) (?:till? |til )?(?:avsender|avsandaren?|afsender|lahettajalle)\b|^returneres$|^retur$`,
+      String.raw`\b(?:povrat|vracen[ao]|vraca se|vratiti) (?:posiljke )?posiljaocu\b|\bretur(?:nat)? catre expeditor\b|\bse vraca posiljaocu\b|\bvissza(?:kuldes(?:e)?|kuldjuk| lett kuldve) (?:a )?(?:csomagot )?(?:a )?feladonak\b|\b(?:tilbake|tilbage|tillbaka|retur|retur(?:n)?eres|returneras|palautetaan) (?:till? |til )?(?:avsender|avsandaren?|afsender|lahettajalle)\b|^returneres$|^retur$`,
+      String.raw`\bgrazinama siuntejui\b`,
     ],
     unless: [String.raw`\b(?:hvis|dersom|om (?:den|det|du|pakken|paketet)|annars|ellers|ikke retur\w*|inte retur\w*|ako|ukoliko|ha nem|daca|in caz|jos|muuten)\b`],
   },
   { // Turkish, Vietnamese, Indonesian.
     says: [
-      String.raw`\biade (?:sureci(?:nde| basladi| icin)|olarak (?:teslim alindi|yonlendirildi)|ediliyor|yolunda)\b|\bgondericiye iade\b|^kesin iade$`,
-      String.raw`\bdang (?:chuyen|giao hang) hoan\b|\b(?:di ?kembalikan|kembali) ke (?:alamat )?(?:pengirim|penjual)\b|\bpaket retur\b|\bretur pusat\b`,
+      String.raw`\biade (?:edilmek uzere yolda|sureci(?:nde| basladi| icin)|olarak (?:teslim alindi|yonlendirildi)|ediliyor|yolunda)\b|\bgondericiye iade\b|^kesin iade$`,
+      String.raw`\bdang (?:chuyen hoan|giao hang hoan|tra hang|hoan hang)\b|(?<!\bkhach )\bhang tra$|\buntuk di ?kembalikan\b|\b(?:di ?kembalikan|kembali) ke (?:alamat )?(?:pengirim|penjual)\b|\bpaket retur\b|\bretur pusat\b`,
     ],
     unless: [String.raw`\b(?:aksi|halinde|durumunda|neu|jika|apabila|kalau|dapat di ?kembalikan|belum di ?kembalikan)\b`],
   },
   { // Chinese and Japanese.
     says: [
-      String.raw`(?:正在|开始|開始|已[经經]?|被|海关)(?:退回|退件|退运|返回)|】退回|(?:退件|退回)中|退件(?:扫描|掃描)|退回(?:件扫描|寄件人|发件人|發件人|商家|卖家)|返送中|返品|差出人(?:に|へ)返(?:送|還|却)`,
+      String.raw`(?:正在|开始|開始|已[经經]?|被|海关)(?:退回|退件|退运|返回)|】退回|(?:退件|退回)中|退件(?:扫描|掃描)|(?:代理|国外|由自提[点點])退件|退回(?:件扫描|寄件人|发件人|發件人|商家|卖家)|返回商[戶户]|発送元へ返送(?!済)|返送中|返品|差出人(?:に|へ)返(?:送|還|却)`,
     ],
     unless: [String.raw`(?:如果?|若)(?:未|不|无|無|超|逾|无人)|未退|可能|申[请請]退|退[件回]申[请請]|逾期|将于|安检|包裹已退件|退(?:回)?[仓倉]|返品(?:不可|依頼|受付|申請)|場合`],
   },
@@ -169,7 +173,7 @@ const NAMES_SENDER = new RegExp([
 ].join('|'), 'u');
 
 /** What a carrier says of a parcel it destroys, which then goes back to nobody. */
-const DESTROYED = /\b(?:(?:item|package|parcel|shipment|order|was|is|been|being|be) (?:disposed of+|destroyed|discarded|scrapped)|detruit|vernichtet|destruid[oa]|distrutt[oa]|zniszczon[aeoy])\b|(?:已|被)销毁/u;
+const DESTROYED = /\b(?:(?:item|package|parcel|shipment|order|was|is|been|being|be) (?:disposed of+|destroyed|discarded|scrapped)|detruit|vernichtet|destruid[oa]|distrutt[oa]|zniszczon[aeoy])\b|(?:已|被)销毁|廃棄/u;
 
 /** What a problem's wording says of a return in words that mean it with any carrier, or undefined when it says nothing. */
 export function wordedReturnState(wording: string | null | undefined): ReturnState | undefined {
@@ -218,10 +222,18 @@ const ASKED = /\b(?:request\w*|asked)\b/;
  * before them. On a leg back to the sender (`provider_leg`), every movement and missed round goes on with the return, and a
  * notice that repeats the stage before it (`stage_source` `none`) repeats its state. A parcel destroyed on that way ends it.
  * A customer's own return to a shop is such a leg too, but it is the whole trip or follows a delivery: its scans say
- * nothing of a return under way unless their words do.
+ * nothing of a return under way unless their words do. A carrier's own status can say it before a scan does, in the
+ * answer's `return_state` or its wording: the newest scan carries it then, and an answer without scans keeps it itself.
+ * The delivery date estimated for the recipient ends with the start of the way back.
  */
-export function withReturnStates(result: CarrierResult): CarrierResult {
-  if (!Array.isArray(result.events) || !result.events.length) return result;
+export function withReturnStates({ return_state: said, ...result }: CarrierResult): CarrierResult {
+  const stated = result.current_stage === 'exception' ? said ?? wordedReturnState(result.last_status_text) : undefined;
+  if (!Array.isArray(result.events) || !result.events.length) {
+    if (stated !== 'under_way') return result;
+    const summary: CarrierResult = { ...result, return_state: stated };
+    endEstimate(summary);
+    return summary;
+  }
   const events: CarrierEvent[] = [...result.events];
   const back = (event: CarrierEvent) => event.provider_leg === 'return';
   // The scans before the way back; events are newest first.
@@ -242,5 +254,9 @@ export function withReturnStates(result: CarrierResult): CarrierResult {
     if (state) going = state === 'under_way';
     events[index] = state ? { ...event, return_state: state } : event;
   }
-  return { ...result, events };
+  const newest = events[0]!;
+  if (stated === 'under_way' && !newest.return_state && newest.stage !== 'returned' && newest.stage !== 'delivered') events[0] = { ...newest, return_state: stated };
+  const read: CarrierResult = { ...result, events };
+  if (events[0]!.return_state === 'under_way') endEstimate(read);
+  return read;
 }

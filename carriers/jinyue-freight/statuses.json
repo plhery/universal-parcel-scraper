@@ -49,7 +49,7 @@
     {
       "code": "returning",
       "wording": "退回中",
-      "stage": "returned",
+      "stage": "exception",
       "language": "zh",
       "confirmedBy": "bundle",
       "firstSeen": "2026-12-04",

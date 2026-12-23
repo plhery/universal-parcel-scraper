@@ -98,9 +98,10 @@ describe('Saudi Post HTTP adapter', () => {
     expect(saudiPostStage('2', 'Shipment On Hold')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(saudiPostStage('4', 'Arrived at final Destination for Delivery')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(saudiPostStage('4', 'With delivering courier')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
-    // A delivery or a return keeps its step whatever its wording.
+    // A delivery keeps its step whatever its wording, and a return's says whether it is back.
     expect(saudiPostStage('5', 'Shipment Delivered')).toEqual({ stage: 'delivered', source: 'carrier_map' });
     expect(saudiPostStage('9', 'Failed delivery, returned to origin')).toEqual({ stage: 'returned', source: 'carrier_map' });
+    expect(saudiPostStage('9', 'Shipment in return cycle')).toEqual({ stage: 'exception', source: 'carrier_map' });
     // A step the map does not know falls to the shared wording rules.
     expect(saudiPostStage('13', 'Shipment Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(saudiPostStage('13', 'Synthetic note')).toBeNull();
@@ -119,6 +120,8 @@ describe('Saudi Post HTTP adapter', () => {
     // Unless the town that wrote it takes the parcel out again.
     expect(after(5, 'Shipment Delivered', 'SAMPLE TOWN')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(after(2, 'Synthetic movement')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(after(2, 'Synthetic movement').events!.slice(0, 2).map((event) => [event.stage, event.return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way']]);
     expect(after(5, 'Shipment Delivered')).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
     // A step written without a town was made where the scan before it was, or on the way to where that one sent the parcel.
     const placeless = (...scans: { Status: number; EventDescription: string; Office: string }[]) => parseSaudiPost(changed('delivered', (shipment) => {

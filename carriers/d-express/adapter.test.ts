@@ -115,7 +115,7 @@ describe('D Express HTTP adapter', () => {
       field(body, 'Lokacija', 'Pošiljka vraćena pošiljaocu');
     }), IN_TRANSIT);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Pošiljka je vraćena pošiljaocu' });
-    expect(returned.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'returned']);
+    expect(returned.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'exception']);
 
     const redirected = parseDexpress(changed('in-transit', (body) => {
       body.historyStatuses.splice(2, 2, { statusTime: '03.03.2026 07:46:50', statusValue: 'Preusmerena na paketomat' });

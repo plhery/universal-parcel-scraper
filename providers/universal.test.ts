@@ -257,8 +257,8 @@ describe('universal discovery chain', () => {
     ] } };
     const tracker = new UniversalTracker({ providers: ['Ship24'], fetcher: vi.fn<typeof fetch>().mockImplementation(async () => reply(ship24History)) });
     const read = await tracker.fetchSource('Ship24', usps, 20_000, null, null, undefined, null, 'usps');
-    expect(read).toMatchObject({ current_stage: 'returned', tracking_provider: 'Ship24' });
-    expect(read.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'out_for_delivery']);
+    expect(read).toMatchObject({ current_stage: 'exception', tracking_provider: 'Ship24' });
+    expect(read.events?.map((event) => [event.stage, event.return_state])).toEqual([['exception', 'under_way'], ['exception', 'under_way'], ['out_for_delivery', undefined]]);
     await expect(tracker.fetchSource('Ship24', usps, 20_000)).resolves.toMatchObject({ current_stage: 'in_transit' });
   });
 

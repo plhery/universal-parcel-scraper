@@ -23,7 +23,8 @@ const STATES: readonly (readonly [RegExp, Stage])[] = [
   [/^reprogramado para nueva visita\b/, 'failed_attempt'],
   [/^(?:en espera de retiro por sucursal|disponible para que lo retires)\b/, 'ready_for_pickup'],
   [/^entregado\b/, 'delivered'],
-  [/^(?:devolución en proceso|devuelto al remitente)\b/, 'returned'],
+  [/^devolución en proceso\b/, 'exception'], // On its way back to the sender.
+  [/^devuelto al remitente\b/, 'returned'],
 ];
 
 // The proof of delivery, scanned at OCA's plant days after the delivery: it

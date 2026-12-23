@@ -135,7 +135,12 @@ describe('Apple Express HTTP adapter', () => {
     expect(order((body) => { body.orderDetails.statusId = 7; body.orderDetails.currentStatus = 'Cancelled'; }))
       .toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', expected_delivery: '2026-04-29' });
     expect(order((body) => { body.orderDetails.statusId = 14; }))
+      .toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    // The state stays once the shipper has the parcel, which a status says.
+    expect(order((body) => { body.orderDetails.statusId = 14; body.orderDetails.currentStatus = 'Returned'; }))
       .toMatchObject({ current_stage: 'returned', expected_delivery: null });
+    expect(order((body) => { body.orderDetails.statusId = null; body.orderDetails.currentStatus = 'Return to Shipper'; }))
+      .toMatchObject({ current_stage: 'exception', expected_delivery: null });
     expect(order((body) => { body.orderDetails.statusId = 29; })).toMatchObject({ current_stage: 'exception' });
     expect(order((body) => { body.orderDetails.statusId = null; body.orderDetails.currentStatus = 'Out for Delivery'; }))
       .toMatchObject({ current_stage: 'out_for_delivery' });

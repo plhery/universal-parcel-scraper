@@ -60,7 +60,7 @@
     {
       "wording": "Return",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "note": "The parcel sent back to its sender: the return under way. J&T Express Middle East's label on the same platform."
     },

@@ -76,6 +76,13 @@ describe('NOEST HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('reads a return as returned once the merchant has it, not while it is on its way', () => {
+    const page = fixture('in-transit').replace('Colis Ramassé', 'Retour transmis vers entrepôt').replace('Reception validé', 'Retour reçu par le partenaire');
+    const result = parseNoest(page, IN_TRANSIT);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result.events!.slice(0, 2).map(({ stage, return_state }) => [stage, return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
+  });
+
   it('keeps a wording no rule reads without a stage, and a box without events as no history', () => {
     const unread = parseNoest(fixture('in-transit').replace('Reception validé', 'Xyzzy'), IN_TRANSIT);
     expect(unread).toMatchObject({ current_stage: 'accepted', last_status_text: 'Xyzzy' });

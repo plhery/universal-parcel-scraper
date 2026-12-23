@@ -88,7 +88,7 @@ describe('status map answers', () => {
     expect(answer('dpd-de', 'IN_DELIVERY', 'In delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('dpd-de', 'ORDER_DATA', 'Order data transmitted')).toEqual(mapped('registered'));
     expect(answer('dpd-de', 'HANDOVER/BOX', 'Handed over to a Pickup station')).toEqual(mapped('ready_for_pickup'));
-    expect(answer('dpd-de', 'RETURN_TO_SENDER', 'Return to sender')).toEqual(mapped('returned'));
+    expect(answer('dpd-de', 'RETURN_TO_SENDER', 'Return to sender')).toEqual(mapped('exception'));
     // The guest API's label for a status DPD leaves out, copied as an undated headline, stays out; the hand-over is
     // also the app's scan. The Swiss page's other labels are not read for German lookups.
     expect(answer('dpd-de', null, 'Your parcel is on its way')).toMatchObject({ kind: 'intentional_gap' });
@@ -794,12 +794,12 @@ describe('status map answers', () => {
   it("answers DHL Express's wait for collection, missed delivery and return", () => {
     expect(answer('dhl-express', 'CC', 'Awaiting collection by the consignee')).toEqual(mapped('ready_for_pickup'));
     expect(answer('dhl-express', 'ND', 'Delivery attempt could not be completed')).toEqual(mapped('failed_attempt'));
-    expect(answer('dhl-express', 'RT', 'Returned to shipper')).toEqual(mapped('returned'));
+    expect(answer('dhl-express', 'RT', 'Returned to shipper')).toEqual(mapped('exception'));
     expect(answer('dhl-express', 'SM', 'Scheduled to depart on the next planned movement')).toEqual(mapped('in_transit'));
     expect(answer('dhl-express', null, 'Scheduled to depart on the next planned movement')).toEqual(mapped('in_transit'));
     // The web feed sends the same wording without a code.
     expect(answer('dhl-express', null, 'Awaiting collection by the consignee')).toEqual(mapped('ready_for_pickup'));
-    expect(answer('dhl-express', 'RT', 'Synthetic checkpoint')).toEqual(mapped('returned'));
+    expect(answer('dhl-express', 'RT', 'Synthetic checkpoint')).toEqual(mapped('exception'));
   });
 
   it("answers STO's scan types by the wording stored for them, on the way out and back", () => {
@@ -807,7 +807,7 @@ describe('status map answers', () => {
     expect(answer('sto', '发件', 'Departed for Example hub')).toEqual(mapped('in_transit'));
     expect(answer('sto', '签收', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('sto', '签收', 'Returned to the sender')).toEqual(mapped('returned'));
-    expect(answer('sto', '派件', 'Out for delivery back to the sender')).toEqual(mapped('out_for_delivery'));
+    expect(answer('sto', '派件', 'Out for delivery back to the sender')).toEqual(mapped('exception'));
     expect(answer('sto', '退回件', 'Return to the sender started')).toEqual(mapped('exception'));
     expect(answer('sto', '派件', 'Delivered')).toEqual(unknown);
     expect(answer('sto', '问题件', '问题件')).toEqual(unknown);
@@ -861,7 +861,7 @@ describe('status map answers', () => {
     expect(answer('china-post', '461', 'Arrived at the delivery office')).toEqual(mapped('in_transit'));
     expect(answer('china-post', null, 'Accepted')).toEqual(mapped('accepted'));
     expect(answer('china-post', '999', 'Awaiting collection')).toEqual(mapped('ready_for_pickup'));
-    expect(answer('china-post', '999', 'Return to the sender pending')).toEqual(mapped('returned'));
+    expect(answer('china-post', '999', 'Return to the sender pending')).toEqual(mapped('exception'));
     expect(answer('china-post', '999', 'Departed from a transit office abroad')).toEqual(mapped('in_transit'));
     expect(answer('china-post', '999', 'Held for a reason no label gives')).toEqual(unknown);
   });
@@ -882,7 +882,7 @@ describe('status map answers', () => {
     expect(answer('ppl', 'Delivered', 'Synthetic wording')).toEqual(mapped('delivered'));
     // Several codes share one wording: the code decides.
     expect(answer('ppl', 'PreparingForDelivery', 'The shipment is in transit')).toEqual(mapped('in_transit'));
-    expect(answer('ppl', 'BackToSender.Refused', 'Synthetic wording')).toEqual(mapped('returned'));
+    expect(answer('ppl', 'BackToSender.Refused', 'Synthetic wording')).toEqual(mapped('exception'));
     expect(answer('ppl', 'Cod.Completed', 'Synthetic wording')).toEqual(gap);
     expect(answer('ppl', 'Synthetic.NewCode', 'We have delivered the shipment to the recipient')).toEqual(unknown);
     expect(answer('ppl', null, 'We have delivered the shipment to the recipient')).toEqual(unknown);
@@ -943,7 +943,7 @@ describe('status map answers', () => {
     expect(answer('sf-express', '16', 'Under customs clearance, please wait patiently.')).toEqual(mapped('customs'));
     expect(answer('sf-express', '950', 'Synthetic scan')).toEqual(mapped('accepted'));
     expect(answer('sf-express', '80', 'Delivered')).toEqual(mapped('delivered'));
-    expect(answer('sf-express', '99', 'The shipment is being returned.')).toEqual(mapped('returned'));
+    expect(answer('sf-express', '99', 'The shipment is being returned.')).toEqual(mapped('exception'));
     // Codes 8000 and 70 are read by a reason the code does not carry, and 99 only by the remarks it knows.
     expect(answer('sf-express', '8000', 'Delivered')).toEqual(unknown);
     expect(answer('sf-express', '70', 'Synthetic scan')).toEqual(unknown);
@@ -1041,7 +1041,7 @@ describe('status map answers', () => {
     expect(answer('yto', '310', 'Picked up')).toEqual(mapped('accepted'));
     expect(answer('yto', '310', '业务员收件')).toEqual(mapped('accepted'));
     expect(answer('yto', '996', 'Security check')).toEqual(mapped('in_transit'));
-    expect(answer('yto', '710', 'Out for delivery back to the sender')).toEqual(mapped('out_for_delivery'));
+    expect(answer('yto', '710', 'Out for delivery back to the sender')).toEqual(mapped('exception'));
     expect(answer('yto', '745', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('yto', '745', 'Returned to the sender')).toEqual(mapped('returned'));
     // Code 751 is read by a sign type the code does not carry.
@@ -1279,7 +1279,7 @@ describe('status map answers', () => {
     expect(answer('dhl-ecommerce', null, 'Out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('dhl-ecommerce', null, 'Label created')).toEqual(mapped('registered'));
     expect(answer('dhl-ecommerce', null, 'Tendered to delivery service provider')).toEqual(mapped('in_transit'));
-    expect(answer('dhl-ecommerce', null, 'Returned to sender')).toEqual(mapped('returned'));
+    expect(answer('dhl-ecommerce', null, 'Returned to sender')).toEqual(mapped('exception'));
     expect(answer('dhl-ecommerce', null, 'Synthetic scan wording')).toEqual(unknown);
   });
 
@@ -1301,7 +1301,7 @@ describe('status map answers', () => {
     expect(answer('nova-poshta', '115', 'Synthetic movement')).toEqual(mapped('customs'));
     expect(answer('nova-poshta', '10', 'Synthetic movement')).toEqual(mapped('delivered'));
     expect(answer('nova-poshta', '9', 'Synthetic movement')).toEqual(gap);
-    expect(answer('nova-poshta', '102', 'Synthetic movement')).toEqual(gap);
+    expect(answer('nova-poshta', '102', 'Synthetic movement')).toEqual(mapped('exception'));
     expect(answer('nova-poshta', '999', 'Synthetic movement')).toEqual(unknown);
     expect(answer('nova-poshta', null, 'Synthetic movement')).toEqual(unknown);
   });
@@ -1463,7 +1463,7 @@ describe('status map answers', () => {
     expect(answer('yunda', '派送中', 'Out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('yunda', '已签收', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('yunda', '已签收', 'Returned to the sender')).toEqual(mapped('returned'));
-    expect(answer('yunda', '待取件', 'Ready for pickup on its way back')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('yunda', '待取件', 'Ready for pickup on its way back')).toEqual(mapped('exception'));
     expect(answer('yunda', '示例状态', 'Synthetic label')).toEqual(unknown);
     expect(answer('yunda', null, 'Delivered')).toEqual(unknown);
   });
@@ -1789,7 +1789,7 @@ describe('status map answers', () => {
     expect(answer('india-post', 'ExportCustoms', 'Out of Export Customs')).toEqual(mapped('in_transit'));
     expect(answer('india-post', 'DeliveryAttempted', 'Delivery Attempted')).toEqual(mapped('failed_attempt'));
     expect(answer('india-post', 'ItemDelivered', 'Item Delivered')).toEqual(mapped('delivered'));
-    expect(answer('india-post', 'ReturnToSender', 'Return To Sender')).toEqual(mapped('returned'));
+    expect(answer('india-post', 'ReturnToSender', 'Return To Sender')).toEqual(mapped('exception'));
     // The code stages a row its wording alone does not, and a spelled-out code reads as the code did.
     expect(answer('india-post', 'ItemReceived', 'Received')).toEqual(mapped('in_transit'));
     expect(answer('india-post', 'ItemTransfered', 'Transferred to Office of Exchange')).toEqual(mapped('in_transit'));

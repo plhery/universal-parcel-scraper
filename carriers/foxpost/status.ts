@@ -41,15 +41,16 @@ export const FOXPOST_SCANS: Readonly<Record<string, Stage>> = {
   // parcel waits to be put in.
   'Csomagodat a célautomata túltelítettsége miatt egyelőre nem tudjuk kézbesíteni, amint szabadul fel hely, csomagodat behelyezzük.': 'failed_attempt',
   'Csomagodat a célautomata műszaki hibája miatt egyelőre nem tudjuk kézbesíteni, amint a hibát javítottuk, csomagodat behelyezzük.': 'failed_attempt',
-  // OVERTIMEOUT, INWAREHOUSE, BACKTOSENDER, COLLECTSENT, RETURNCOURIER,
-  // RETURNDELIVERED and RETURNED: the parcel goes back to its sender.
-  'Csomagod nem került átvételre a tárolási idő alatt, ezért a küldeményt visszaküldjük a feladónak.': 'returned',
-  'Címzett által át nem vett / visszaküldött csomagod visszaszállításra került a FOXPOST raktárába.': 'returned',
-  'Csomagot a címzett nem vette át, a csomag vissza lett küldve a feladónak.': 'returned',
-  'Visszaküldött csomagod előkészítettük átadásra.': 'returned',
-  'Visszaküldött csomagod a futárunknál van, hamarosan átadja üzleti partnerünk részére.': 'returned',
+  // OVERTIMEOUT, INWAREHOUSE, BACKTOSENDER, COLLECTSENT, RETURNCOURIER and
+  // RETURNED: the parcel goes back to its sender, who has it with
+  // RETURNDELIVERED.
+  'Csomagod nem került átvételre a tárolási idő alatt, ezért a küldeményt visszaküldjük a feladónak.': 'exception',
+  'Címzett által át nem vett / visszaküldött csomagod visszaszállításra került a FOXPOST raktárába.': 'exception',
+  'Csomagot a címzett nem vette át, a csomag vissza lett küldve a feladónak.': 'exception',
+  'Visszaküldött csomagod előkészítettük átadásra.': 'exception',
+  'Visszaküldött csomagod a futárunknál van, hamarosan átadja üzleti partnerünk részére.': 'exception',
   'Visszaküldött csomagodat üzleti partnerünk átvette.': 'returned',
-  'Átvevő által visszaküldött csomag.': 'returned',
+  'Átvevő által visszaküldött csomag.': 'exception',
   // MISSORT and EMPTYSLOT.
   'A csomag nem megfelelő automatára lett szortolva.': 'exception',
   'Futárunk csomag nélküli üres rekeszt talált.': 'exception',
@@ -75,6 +76,16 @@ const OPENINGS = Object.entries(FOXPOST_SCAN_OPENINGS).map(([wording, stage]) =>
 
 function stageOf(wording: string): Stage | undefined {
   return SCANS.get(wording) ?? OPENINGS.find(([opening]) => wording.startsWith(opening))?.[1];
+}
+
+/** Whether a scan sends the parcel back to its sender: the problems whose sentence says so. */
+export function foxpostWayBack(wording: string): boolean {
+  return foxpostScanStage(wording) === 'exception' && /vissza/i.test(wording);
+}
+
+/** Whether a scan sends a parcel nobody collected to its recipient again (RESENT). */
+export function foxpostSendsAgain(wording: string): boolean {
+  return normalizeStatusWording(wording) === normalizeStatusWording('Az át nem vett csomagod újraküldésre került.');
 }
 
 /** The stage a scan's sentence gives it, if any. */

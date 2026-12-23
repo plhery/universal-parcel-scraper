@@ -43,11 +43,17 @@ export interface CarrierStatusMap {
    */
   readonly wholeWording?: boolean;
   /**
-   * Why the carrier's own answer reads the scans after a return began as the trip back to the sender: once its
-   * map reads a scan as `returned`, the later movements are the return and the sender's delivery its end. A
+   * Why the carrier's own answer reads the scans after a return began as the trip back to the sender: once a scan
+   * starts it (`startsReturn`), the later movements are the return under way and the sender's delivery its end. A
    * universal provider's copy of the carrier's history reads them so too (`withReturnTrip`).
    */
   readonly returnTrip?: string;
+  /**
+   * With `returnTrip`, whether a scan starts the trip back, by its code and wording as `stage` takes them. On a map
+   * without it, a scan read as `returned` does, and so do the movements after it: the carrier never says that the
+   * sender has the parcel.
+   */
+  readonly startsReturn?: (code: string | null, wording: string) => boolean;
 }
 
 /** Lower case, single spaces and at most 500 characters: the form the app keys its observations on. */

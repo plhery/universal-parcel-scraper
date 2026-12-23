@@ -6,7 +6,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { statusMap, urbanoStage } from './status.js';
+import { statusMap, urbanoGoesBack, urbanoStage } from './status.js';
 
 export const PROVIDER = 'Urbano Argentina';
 /** The page the tracking form opens for a shipper's code and the shipment's code under it. */
@@ -165,6 +165,7 @@ export function parseUrbanoDetail(html: string): Scan[] {
       ...(code ? { provider_code: code } : {}),
       ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(urbanoGoesBack(code, description) ? { return_state: 'under_way' as const } : {}),
     } });
   });
   return scans;

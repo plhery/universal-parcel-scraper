@@ -79,7 +79,8 @@ them, so that shape only suggests Paack as well.
   before the generic words they contain. `droppedInPudo` is `ready_for_pickup` and
   `collectedByCustomer` is delivered, not a transit `collected`. A point that is closed, full
   or refuses the parcel (`rejectedByPudo`) is a `failed_attempt` Paack retries. A parcel that
-  expires, is refused or goes unpaid at the point (`inPudoToReturn…`) is `returned`.
+  expires, is refused or goes unpaid at the point (`inPudoToReturn…`) is on its way back, an
+  `exception`.
 - While the parcel waits at a PaackGo Point, `pickup_point` is `pudo_name`, then
   `pudo_address` on the following lines, or the name alone. The address is one string Paack
   formats itself; like the page, it is kept as it comes and only broken where it holds a line

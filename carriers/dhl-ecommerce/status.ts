@@ -36,9 +36,18 @@ export function partnerHasParcel(description: unknown): boolean {
   return PARTNER_HANDOVER.test(text) || USPS_ACCEPTANCE.test(text);
 }
 
+// USPS starts the way back with these words, and its facility scans and the delivery to the sender follow.
+const RETURN_TO_SENDER = /return(?:ed|ing)? to (?:the )?sender/;
+
+/** Whether a scan's wording starts the parcel's way back to its sender. */
+export function startsReturn(description: unknown): boolean {
+  return RETURN_TO_SENDER.test(clean(description).toLowerCase());
+}
+
 export function stageFor(event: JsonObject): string {
   const text = clean(event.description).toLowerCase();
-  if (/return(?:ed|ing)? to (?:the )?sender/.test(text)) return 'returned';
+  // With the delivered code the sender has the parcel.
+  if (startsReturn(text)) return event.statusCode === 'delivered' ? 'returned' : 'exception';
   // The facility's return of a parcel to the customer that shipped it, with or without the reason in brackets.
   if (/^returned to (?:the )?customer(?: \[[^\]]{1,40}\])?$/.test(text)) return 'returned';
   // USPS's scans after the handover, which DHL relays in USPS's words, end a round as USPS's map reads them: an

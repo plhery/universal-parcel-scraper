@@ -11,6 +11,9 @@ const CODED: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) =
 
 export const doorDashCodeStage = (code: string): Stage | undefined => CODED.get(code);
 
+/** Whether an order's status has it on its way back to the store. */
+export const doorDashGoesBack = (code: string): boolean => code === 'return_initiated_order' || code === 'returning_to_store_order';
+
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? CODED.get(code) : undefined),
   gaps: [

@@ -2,6 +2,8 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { flashExpressResult, flashExpressWording, withCourier, type FlashExpressScan } from '../flash-express/parser.js';
@@ -21,6 +23,8 @@ const MAX_SECONDS = 9_999_999_999;
 const THROTTLED = /too many|too frequent|frequently|rate limit|频繁/i;
 // Scans that send the parcel back to its sender: the scans after them are the trip back.
 const RETURN_STARTS = new Set(['PENDING_RETURN', 'SYSTEM_AUTO_RETURN']);
+// The summary's states for a returned parcel.
+const RETURNED_STATES = new Set([7, 9]);
 // The return's wording names where it went back to, which is the sender.
 const RETURNED_AT = /\breturned\s+at\s+[^.]*\./i;
 // The tracker's older courier wording goes on to name the courier, with a staff id
@@ -81,14 +85,17 @@ function projectRow(row: Record<string, unknown>): (FlashExpressScan & { code: s
 
 /**
  * Marks the trip back once the parcel is sent back to its sender: the scans
- * from then on keep their codes, and its delivery is the return.
+ * from then on keep their codes, their moves are the return under way and
+ * their delivery is the return. Returns whether the trip back goes on.
  */
-function markReturnLeg(scans: readonly (FlashExpressScan & { code: string })[]): void {
+function markReturnLeg(scans: readonly (FlashExpressScan & { code: string })[]): boolean {
   const started = Math.min(...scans.filter((scan) => RETURN_STARTS.has(scan.code)).map((scan) => scan.at));
   for (const { event, at } of scans) {
     if (at < started) continue;
-    Object.assign(event, { provider_leg: 'return' }, event.stage === 'delivered' ? { stage: 'returned', stage_source: 'carrier_map' } : {});
+    const stage = event.stage && returnLegStage(event.stage as Stage);
+    Object.assign(event, { provider_leg: 'return' }, stage !== event.stage ? { stage, stage_source: 'carrier_map' } : {});
   }
+  return Number.isFinite(started) && !scans.some(({ event }) => event.stage === 'returned');
 }
 
 /**
@@ -125,10 +132,12 @@ export function parseFlashExpressPh(payload: unknown, raw: string): CarrierResul
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Flash Express Philippines returned an invalid scan');
     return projectRow(row) ?? [];
   });
-  markReturnLeg(scans);
+  const returning = markReturnLeg(scans);
+  // A returned state over a trip back that goes on leaves the stage to the newest scan.
+  const state = typeof entry.state === 'number' && !(returning && RETURNED_STATES.has(entry.state)) ? entry.state : undefined;
   // The recipient's name, town and province, and the name of who signed.
   const signed = isRecord(entry.sign_info) ? text(entry.sign_info, 'signer_content', 160) : '';
-  return flashExpressResult(PROVIDER, scans, typeof entry.state === 'number' ? entry.state : undefined, {
+  return flashExpressResult(PROVIDER, scans, state, {
     name: text(entry, 'dst_name', 160),
     address: [text(entry, 'dst_city_name', 120), text(entry, 'dst_province_name', 120)].filter(Boolean).join(', '),
     signer: signed,

@@ -11,6 +11,7 @@
  */
 import type { CarrierEvent } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { baridAlMaghribScan } from '../../carriers/barid-al-maghrib/status.js';
 import { brtRelayedScan } from '../../carriers/brt/status.js';
@@ -120,8 +121,7 @@ export function markReturnLeg(scans: ReadonlyArray<{ event: CarrierEvent; scan: 
       continue;
     }
     const wording = RETURN_LEG[scan.stage];
-    Object.assign(event, { provider_leg: 'return' }, wording ? { description: wording,
-      stage: scan.stage === 'delivered' ? 'returned' : scan.stage } : {});
+    Object.assign(event, { provider_leg: 'return', stage: returnLegStage(scan.stage), ...(wording ? { description: wording } : {}) });
   }
 }
 

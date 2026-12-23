@@ -13,7 +13,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // A courier took the shipment out on the day's delivery round.
   ['pošiljka zadužena za isporuku', 'out_for_delivery'],
   ['pošiljka je isporučena primaocu', 'delivered'],
-  ['pošiljka se vraća pošiljaocu', 'returned'],
+  // On its way back to the sender, then back there.
+  ['pošiljka se vraća pošiljaocu', 'exception'],
   ['pošiljka je vraćena pošiljaocu', 'returned'],
   // The former tracker page's status lines, and its lines for where the shipment is.
   ['pošiljka je preuzeta', 'accepted'],

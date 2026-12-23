@@ -19,11 +19,23 @@ const STAGES: Readonly<Record<string, Stage>> = {
   LastMileDelivered: 'delivered',
   // The parcel in the destination country, the last-mile partner's receipt and its facilities, and the hand-over to it.
   DestinationCountryArrival: 'in_transit', LastMileReceive: 'in_transit', LastMileHandOver: 'in_transit',
-  // The way back, each scan of which WanbExpress files as a return whatever its words: DHL's rows from the end of the
-  // storage period to "delivered directly from the parcel center", the return reaching the sender's warehouse, too.
-  LastMileReadyReturn: 'returned', LastMileReturn: 'returned', LastMileReturnReceive: 'returned', OriginalWarehouseReturn: 'returned',
+  // The way back, each scan of which WanbExpress files as a return whatever its words, such as DHL's rows from the end
+  // of the storage period on. RETURN_ARRIVED holds the words that end it.
+  LastMileReadyReturn: 'exception', LastMileReturn: 'exception', LastMileReturnReceive: 'exception', OriginalWarehouseReturn: 'exception',
   LastMileLost: 'exception',
 };
+
+/** WanbExpress's codes for the way back. The first comes with the last attempt, before the parcel leaves for its sender. */
+export const RETURN_CODES: ReadonlySet<string> = new Set(['LastMileReadyReturn', 'LastMileReturn', 'LastMileReturnReceive', 'OriginalWarehouseReturn']);
+
+// Words under those codes that say the sender has the parcel back, by `normalizeStatusWording` wording. DHL's is the
+// return reaching the sender's warehouse.
+const RETURN_ARRIVED: ReadonlySet<string> = new Set([
+  'parcel returned to the sender', 'back to sender: delivered to sender', 'item has been returned to the warehouse', 'returned',
+  'the shipment has been delivered directly from the parcel center to the business customer.',
+]);
+// A partner's delivery under those codes is the return's, whatever its words for it.
+const RETURN_DELIVERED = /^(?!.*\b(?:not|n't|undelivered|will|to) be delivered\b)(?!.*\bnot delivered\b).*\bdelivered\b/;
 
 // The last-mile partners' scans relayed without a code, by `normalizeStatusWording` wording: a US
 // partner's between its receipt and the delivery run, DHL's in Germany and InPost's in the UK.
@@ -248,6 +260,7 @@ export function wanbStage(code: string | null, wording: string): Stage | null | 
   const normalized = normalizeStatusWording(wording);
   const coded = code ? CODED.get(JSON.stringify([code, normalized.replace(/^【[^】]*】\s*/, '')])) : undefined;
   if (coded) return coded;
+  if (code && RETURN_CODES.has(code) && (RETURN_ARRIVED.has(normalized) || RETURN_DELIVERED.test(normalized))) return 'returned';
   if (code && Object.hasOwn(STAGES, code)) return STAGES[code];
   if (!code && UNCODED.has(normalized)) return UNCODED.get(normalized);
   if (!code && GERMAN_HUB.test(normalized)) return 'in_transit';

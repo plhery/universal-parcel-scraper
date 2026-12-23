@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { returnTripStart, statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { returnTripOf, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -206,9 +206,9 @@ describe('J&T Express Middle East HTTP adapter', () => {
       const first = answer.details.at(-1)!;
       answer.details = rows.map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode })).reverse();
     }), IN_TRANSIT);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivering' });
-    expect(result.events!.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([['returned', 'return'], ['returned', 'return'],
-      ['returned', 'return'], ['in_transit', null], ['failed_attempt', null], ['out_for_delivery', null], ['registered', null]]);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'Delivering' });
+    expect(result.events!.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([['exception', 'return'], ['exception', 'return'],
+      ['exception', 'return'], ['in_transit', null], ['failed_attempt', null], ['out_for_delivery', null], ['registered', null]]);
     const back = parseJAndTMiddleEast(changed('in-transit', (answer) => {
       const first = answer.details.at(-1)!;
       answer.details = [...rows, ['2026-07-06 15:00:00', 'Signed', 5] as const]
@@ -218,8 +218,8 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(back.delivered_at).toBeUndefined();
     expect(back.events![0]).toMatchObject({ stage: 'returned', description: 'Returned to the sender', original_description: 'Signed', provider_leg: 'return' });
     // A universal provider's copy reads the trip back from the same label.
-    expect(returnTripStart('j-and-t-middle-east')!('Return')).toBe(true);
-    expect(returnTripStart('j-and-t-middle-east')!('In transit')).toBe(false);
+    const trip = returnTripOf('j-and-t-middle-east')!;
+    expect([trip.stage, trip.starts('Return'), trip.starts('In transit')]).toEqual(['exception', true, false]);
   });
 
   it('reads an order that waits for its pickup as registered, without the lookup’s own clock', () => {
@@ -370,7 +370,7 @@ describe('J&T Express Middle East HTTP adapter', () => {
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
     // The return to the sender after failed rounds, under the code of the transit labels.
-    expect(statusMapAnswer({ carrier: 'j-and-t-middle-east', providerCode: '5', description: 'Return' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-middle-east', providerCode: '5', description: 'Return' })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'j-and-t-middle-east', providerCode: '9', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     expect(jAndTMiddleEastStage('Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(jAndTMiddleEastStage('Problem shipment')).toBeNull();

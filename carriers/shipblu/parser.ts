@@ -101,6 +101,8 @@ function projectRow(row: Record<string, unknown>): { key: string; scan: Scan } {
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    // Its words alone do not say that the order is still on its way to the merchant.
+    ...(code === 'return_postponed' ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([time.timestamp, code, why]), scan: { event, timestamp: time.timestamp, signer } };
 }

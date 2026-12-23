@@ -66,8 +66,9 @@ export const SF_FLIGHT_CODES: ReadonlySet<string> = new Set(['105', '115', '116'
 
 // Code 99 carries several notices: one on its way back to the sender, or one
 // sent on to another address. Other remarks stay unclassified.
+const TURNED_BACK = /^The shipment is being returned\.?$/i;
 const NOTICES: readonly (readonly [RegExp, ClassifiedStatus])[] = [
-  [/^The shipment is being returned\.?$/i, RETURNED],
+  [TURNED_BACK, EXCEPTION],
   [/^The shipment is being forwarded\.?$/i, TRANSIT],
 ];
 
@@ -82,8 +83,9 @@ const FLIGHT_WAITS: readonly RegExp[] = [FLIGHT_QUEUE,
 // Code 517 is read by its remark: the return the customer asked for, accepted, which SF arranges at its
 // current or next hub. Scans may still follow before the parcel turns back. The recipient's request to send
 // the parcel on to another address, accepted the same way, keeps it on its way.
+const RETURN_ASKED = /^At the customer['’]s request, the shipment return application has been submitted\b/i;
 const REQUESTS: readonly (readonly [RegExp, ClassifiedStatus])[] = [
-  [/^At the customer['’]s request, the shipment return application has been submitted\b/i, RETURNED],
+  [RETURN_ASKED, EXCEPTION],
   [/^At the recipient['’]s request, the shipment forwarding application has been submitted\b/i, TRANSIT],
 ];
 
@@ -128,6 +130,11 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
     return FLIGHT_QUEUE.test(remark.trim()) ? TRANSIT : undefined;
   }
   return CODES.get(code);
+}
+
+/** Whether the scans after a scan are the way back to the sender: SF turned the parcel back, or took the customer's request to. */
+export function sfExpressReturnStarts(code: string, remark: string): boolean {
+  return (code === '99' && TURNED_BACK.test(remark.trim())) || (code === '517' && RETURN_ASKED.test(remark.trim()));
 }
 
 /**

@@ -20,9 +20,9 @@ const CODES: ReadonlyMap<string, readonly [wording: string, stage: Stage | null]
   ['000000010', 'EUR currency order for COD exchange', null],
   ['000000011', 'Convert COD from UAH to EUR', null],
   ['000000012', 'Money transfer from Ukraine', null],
-  ['000000013', 'Refusal accepted at foreign warehouse', 'returned'],
-  ['000000014', 'Scheduled shipment of refused shipments to the sender', 'returned'],
-  ['000000015', 'Parcels sent to Poland', 'returned'],
+  ['000000013', 'Refusal accepted at foreign warehouse', 'exception'],
+  ['000000014', 'Scheduled shipment of refused shipments to the sender', 'exception'],
+  ['000000015', 'Parcels sent to Poland', 'exception'],
   ['000000016', 'Accepted at the terminal', 'in_transit'],
   ['000000017', 'Sent from the terminal', 'in_transit'],
   ['000000018', 'Expected arrival of the shipment at the warehouse in Kiev', 'in_transit'],
@@ -64,12 +64,12 @@ const CODES: ReadonlyMap<string, readonly [wording: string, stage: Stage | null]
   ['000000055', 'Cancellation of delivery', 'exception'],
   // The warehouse in Warsaw.
   ['100000001', 'Accepted for storage', 'accepted'],
-  ['100000002', 'Return', 'returned'],
-  ['100000003', 'Refusal accepted at the sending warehouse', 'returned'],
+  ['100000002', 'Return', 'exception'],
+  ['100000003', 'Refusal accepted at the sending warehouse', 'exception'],
   ['100000004', 'Complaint', 'exception'],
   ['100000005', 'Transfer of money to the sender of the shipment', null],
   ['100000006', 'Shipment redirected by the customer', 'in_transit'],
-  ['100000007', 'Return or complaint accepted at the warehouse in Warsaw', 'returned'],
+  ['100000007', 'Return or complaint accepted at the warehouse in Warsaw', 'exception'],
   ['100000008', 'Shipment on hold', 'exception'],
   ['100000009', 'Shipment held by the sender', 'exception'],
   ['100000010', 'Shipment on its way abroad', 'in_transit'],
@@ -91,7 +91,7 @@ const CODES: ReadonlyMap<string, readonly [wording: string, stage: Stage | null]
   ['200000100', 'Delivered', 'delivered'],
   ['200000101', 'Delivered to destination country', 'in_transit'],
   ['200000111', 'Lost or damaged', 'exception'],
-  ['200000124', 'Return in transit', 'returned'],
+  ['200000124', 'Return in transit', 'exception'],
   ['200000125', 'Refund received', 'returned'],
   ['200001001', 'Incomplete shipment details', 'exception'],
   ['200002101', 'In transit - export', 'in_transit'],
@@ -132,11 +132,17 @@ const CODES: ReadonlyMap<string, readonly [wording: string, stage: Stage | null]
   ['300000450', 'Item redirected to new address', 'in_transit'],
   ['300000500', 'Item successfully delivered', 'delivered'],
   ['300000510', 'Delivery confirmation', 'delivered'],
-  ['300000550', 'Refund received at the serving facility', 'returned'],
+  ['300000550', 'Refund received at the serving facility', 'exception'],
   ['300000570', 'Refund received', 'returned'],
   ['300000800', 'A claim has been submitted', 'exception'],
   ['300000900', 'Delivery failed', 'failed_attempt'],
 ] as const).map(([code, wording, stage]) => [code, [wording, stage]]));
+
+/** A refused or returned item on its way back to the shop, the forwarder's warehouses included; the shop's receipt is the return's end. */
+const WAY_BACK: ReadonlySet<string> = new Set(['000000013', '000000014', '000000015', '100000002', '100000003', '100000007', '200000124', '300000550']);
+
+/** Whether a status code says that the item is on its way back to its sender. */
+export const eciGoesBack = (code: string): boolean => WAY_BACK.has(code);
 
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([...CODES.values()]
   .flatMap(([wording, stage]) => (stage ? [[normalizeStatusWording(wording), stage] as const] : [])));

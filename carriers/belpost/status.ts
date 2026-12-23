@@ -29,7 +29,8 @@ export const BELPOST_EVENTS: Readonly<Record<string, Stage>> = {
   // Left in the parcel locker past its 72 hours and taken out.
   'Не получено через почтомат': 'exception',
   'Вручено': 'delivered',
-  'Подготовлено для возврата': 'returned',
+  // The item goes back to its sender from here; Belpost words its way back as any other move.
+  'Подготовлено для возврата': 'exception',
   'Вручено отправителю': 'returned',
   // A delivery scan made by mistake and cancelled.
   'Аннулирование операции вручения': 'exception',
@@ -38,6 +39,11 @@ export const BELPOST_EVENTS: Readonly<Record<string, Stage>> = {
 };
 
 const EVENTS = new Map(Object.entries(BELPOST_EVENTS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
+
+const RETURN_START = normalizeStatusWording('Подготовлено для возврата');
+
+/** Whether a scan's wording starts the way back to the sender. */
+export const startsBelpostReturn = (wording: string): boolean => normalizeStatusWording(wording) === RETURN_START;
 
 /** The stage the map gives a scan's wording, if it knows it. */
 export function belpostEventStage(wording: string): Stage | undefined {

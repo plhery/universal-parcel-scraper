@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { swiftxStage } from './status.js';
+import { swiftxReturning, swiftxStage } from './status.js';
 
 export const PROVIDER = 'SwiftX';
 /** The tracking page's GraphQL endpoint, which it asks once per lookup. */
@@ -147,7 +147,8 @@ function parseSummary(info: Record<string, unknown>, readAt: number): CarrierRes
     last_update: time.iso,
     ...(own?.stage === 'delivered' ? { delivered_at: time.iso } : {}),
     events: [{ time: time.iso, description: newest.description, provider_code: newest.code,
-      ...(own ? { stage: own.stage, stage_source: own.source } : {}) }],
+      ...(own ? { stage: own.stage, stage_source: own.source } : {}),
+      ...(swiftxReturning(newest.code) ? { return_state: 'under_way' as const } : {}) }],
     history_truncated: true,
   };
 }
@@ -230,7 +231,8 @@ export function parseSwiftx(payload: unknown, raw: string, readAt = Date.now(), 
   for (const row of [...rows].reverse()) {
     const classified = swiftxStage(row.event.provider_code, row.event.description);
     if (!classified || classified === 'quiet') continue;
-    Object.assign(row.event, { stage: classified.stage, stage_source: classified.source });
+    Object.assign(row.event, { stage: classified.stage, stage_source: classified.source,
+      ...(swiftxReturning(row.event.provider_code) ? { return_state: 'under_way' } : {}) });
     decider = row;
   }
   const stage = decider?.event.stage as Stage | undefined;

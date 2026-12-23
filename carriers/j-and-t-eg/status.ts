@@ -1,6 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
-import { jAndTMiddleEastLabel } from '../j-and-t-middle-east/status.js';
+import { jAndTMiddleEastLabel, jAndTStartsReturn } from '../j-and-t-middle-east/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 /**
@@ -27,4 +27,5 @@ export const statusMap: CarrierStatusMap = {
   gaps: [],
   returnTrip: 'After a return this map reads (`Return`), the movements, rounds and signature are the parcel on its way back '
     + 'to the sender, as the adapter reads them.',
+  startsReturn: (_code, wording) => jAndTStartsReturn(wording),
 };

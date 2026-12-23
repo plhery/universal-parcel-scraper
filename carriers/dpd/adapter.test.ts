@@ -145,10 +145,10 @@ describe('DPD guest API projection', () => {
     // time as an older snapshot and keep the parcel at "handed to DPD".
     expect(result).toMatchObject({
       status: 'exception',
-      current_stage: 'returned',
+      current_stage: 'exception',
       last_status_text: 'Ready for collection at the Pickup parcelshop',
       last_update: '2026-07-16T08:12:00+02:00',
-      // A returned parcel has no delivery to estimate.
+      // A parcel on its way back has no delivery to estimate.
       expected_delivery: null,
     });
     expect(result.events?.map((event) => event.description)).toEqual(
@@ -158,16 +158,25 @@ describe('DPD guest API projection', () => {
 
   it("reads the round and the delivery after a return as the sender's, not the recipient's", () => {
     const row = (description: string, eventDateAndTime: string) => ({ description, eventDateAndTime, eventDateAndTimeZoneId: '+01:00' });
-    const result = parseDPDTrackingApi({ parcelNumber: TRACKING_NUMBER, status: { description: 'RETURN_TO_SENDER' }, parcelHistory: [
+    const history = [
       row('PARCEL_HANDED', '2026-12-03T12:03:41'), row('IN_TRANSIT', '2026-12-03T20:29:15'), row('RETURN_TO_SENDER', '2026-12-04T03:39:39'),
       row('AT_DELIVERY_CENTER', '2026-12-04T05:10:00'),
       row('PARCEL_OUT_FOR_DELIVERY', '2026-12-04T08:00:00'), row('DELIVERED', '2026-12-04T13:50:42'),
-    ] }, TRACKING_NUMBER);
+    ];
+    const read = (parcelHistory: typeof history) => parseDPDTrackingApi(
+      { parcelNumber: TRACKING_NUMBER, status: { description: 'RETURN_TO_SENDER' }, parcelHistory }, TRACKING_NUMBER);
+    // From the first scan of the way back until the sender has the parcel, the return is under way.
+    for (const count of [3, 4, 5]) {
+      const back = read(history.slice(0, count));
+      expect(back, String(count)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+      expect(back.events?.map((event) => event.return_state)).toEqual([...Array(count - 2).fill('under_way'), undefined, undefined]);
+    }
+    const result = read(history);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events?.slice(0, 4).map((event) => [event.description, event.stage, event.provider_leg])).toEqual([
       ['Delivered', 'returned', 'return'], ['Parcel out for delivery', 'exception', 'return'],
-      ['At delivery center', 'exception', 'return'], ['Return to sender', 'returned', undefined]]);
+      ['At delivery center', 'exception', 'return'], ['Return to sender', 'exception', undefined]]);
   });
 });
 
@@ -339,9 +348,9 @@ describe('DPD verified guest payload', () => {
       }],
     }, TRACKING_NUMBER, true);
 
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(result.delivered_at).toBeUndefined();
-    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([['ZZZ', 'returned']]);
+    expect(result.events?.map((event) => [event.provider_code, event.stage, event.return_state])).toEqual([['ZZZ', 'exception', 'under_way']]);
   });
 
   it('reads failed rounds, a pickup-point hold and its collection by their scan codes', () => {
@@ -1103,7 +1112,7 @@ describe('DPD field hygiene', () => {
 describe('DPD status vocabulary', () => {
   it('maps the enumeration values that are unambiguous and leaves the rest unmapped', () => {
     expect(apiStage('DELIVERED')).toBe('delivered');
-    expect(apiStage('RETURN_TO_SENDER')).toBe('returned');
+    expect(apiStage('RETURN_TO_SENDER')).toBe('exception');
     expect(apiStage('UNSUCCESSFUL_DELIVERY_ATTEMPT')).toBe('failed_attempt');
     // Movement through the network has no milestone of its own.
     for (const key of ['PARCEL_HANDED', 'IN_TRANSIT', 'AT_DELIVERY_CENTER', 'OTHER', { key: 'DELIVERED' }]) {

@@ -12,7 +12,7 @@ import { repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { jAndTAuMappedStage } from '../j-and-t-au/status.js';
-import { wanbStage } from './status.js';
+import { RETURN_CODES, wanbStage } from './status.js';
 
 export const PROVIDER = 'WanbExpress';
 export const ORIGIN = 'https://tracking.wanbexpress.com';
@@ -86,8 +86,7 @@ const CURRENT: Readonly<Record<string, Stage>> = { Delivered: 'delivered', InTra
 // The stages of a parcel not handed on yet: its data, then the sorting centre's receipt.
 const BEFORE_TRANSIT: ReadonlySet<string> = new Set(['registered', 'accepted']);
 
-// The way back: WanbExpress's codes for it, and the Italian last mile's return, filed under a failed delivery's code.
-const RETURN_CODES: ReadonlySet<string> = new Set(['LastMileReadyReturn', 'LastMileReturn', 'LastMileReturnReceive']);
+// The Italian last mile's return, filed under a failed delivery's code.
 const SENDS_BACK = /^back to sender for reason: \S/i;
 
 /**
@@ -144,7 +143,8 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
     return { description: clean(content, 1000), time,
       ...(location ? { location } : {}),
       ...(code ? { provider_code: code.slice(0, 100) } : {}),
-      ...(mapped ? { stage: mapped, stage_source: 'carrier' as const } : wording?.stage ? { stage: wording.stage, stage_source: wording.source } : {}) };
+      ...(mapped ? { stage: mapped, stage_source: 'carrier' as const } : wording?.stage ? { stage: wording.stage, stage_source: wording.source } : {}),
+      ...(mapped === 'exception' && RETURN_CODES.has(code) && code !== 'LastMileReadyReturn' ? { return_state: 'under_way' as const } : {}) };
   });
   // Scans come oldest first; reversed, those at one instant keep their order newest first.
   if (listsNewestFirst(events) === false) events.reverse();

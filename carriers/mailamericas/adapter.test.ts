@@ -134,7 +134,9 @@ describe('MailAmericas HTTP adapter', () => {
     }), DELIVERED);
     expect(brought('AV-1')).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
       expected_delivery: '2026-03-20' });
-    expect(brought('LM-5')).toMatchObject({ current_stage: 'returned', expected_delivery: null });
+    // Sent back from there, it is on its way back until the return address has it.
+    expect(brought('LM-5')).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(brought('LM-5').events![0]).toMatchObject({ provider_code: 'LM-5', stage: 'exception', return_state: 'under_way' });
     // The summary's own word that agrees with the newest scan keeps the scan's source.
     expect(parseMailamericas(changed('in-transit', (data) => { data.status = 'IN-TRANSIT'; }), IN_TRANSIT))
       .toMatchObject({ current_stage: 'customs' });

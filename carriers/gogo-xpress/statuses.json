@@ -19,7 +19,7 @@
     {"code": "failed_pickup", "wording": "Failed pickup", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The pickup was closed without collecting the parcel."},
     {"code": "canceled", "wording": "Canceled", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The booking was cancelled before pickup; the remark says who asked."},
     {"code": "failed_delivery", "wording": "Failed delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "A delivery attempt that did not deliver. A delivery partner's remark relays its own status as typed, which can name the person met, so the adapter keeps only the status."},
-    {"code": "return_in_transit", "wording": "Return In Transit", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "A status filter label in the carrier's web app bundle; tracker events may differ in case."},
+    {"code": "return_in_transit", "wording": "Return In Transit", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "A status filter label in the carrier's web app bundle; tracker events may differ in case."},
     {"code": "returned", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "A status filter label in the carrier's web app bundle; tracker events may differ in case."}
   ]
 }

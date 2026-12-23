@@ -147,7 +147,10 @@ describe('CNE response projection', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events?.slice(0, 6).map((event) => [event.stage, event.provider_leg])).toEqual([['returned', 'return'], ['exception', 'return'],
-      ['exception', 'return'], ['returned', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined]]);
+      ['exception', 'return'], ['exception', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined]]);
+    // CNE's code for a return is no return until the sender has the parcel.
+    const open = structuredClone(payload); open.Response_Info.status = '8'; open.trackingEventList.pop();
+    expect(parseCne(open, HANDOFF_NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     // CNE's own status calls the last delivery one, whoever got the parcel.
     payload.Response_Info.status = '3';
     expect(parseCne(payload, HANDOFF_NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });

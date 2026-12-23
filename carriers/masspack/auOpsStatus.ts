@@ -70,6 +70,9 @@ const ESTIMATES: ReadonlyMap<string, AuOpsStatus> = new Map<string, AuOpsStatus>
   ['deliveryDate', { en: 'Delivery Date(E)', zh: '预计派送日期' }],
 ]);
 
+/** The state of an order on its way back to its sender. */
+export const SENT_BACK = '6';
+
 /**
  * The order's state (`expressTracking.state`), the label the tracker shows beside the order: the
  * states of a courier's own feed, with a partial delivery added. `0` is also the state of a
@@ -82,7 +85,7 @@ const STATES: ReadonlyMap<string, AuOpsStatus> = new Map<string, AuOpsStatus>([
   ['3', { en: 'Deliveried', zh: '已送达', stage: 'delivered' }],
   ['4', { en: 'Back To Sign', zh: '退签', stage: 'returned' }],
   ['5', { en: 'Dispatching', zh: '派送中', stage: 'out_for_delivery' }],
-  ['6', { en: 'Send Back', zh: '退回', stage: 'returned' }],
+  [SENT_BACK, { en: 'Send Back', zh: '退回', stage: 'exception' }],
   ['7', { en: 'Transfer', zh: '转单', stage: 'in_transit' }],
   ['8', { en: 'Partly delivered', zh: '部分送达', stage: 'in_transit' }],
 ]);

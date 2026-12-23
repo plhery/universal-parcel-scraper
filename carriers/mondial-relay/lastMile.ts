@@ -17,6 +17,7 @@ export const OWN_LAST_MILE: ReadonlySet<string> = new Set(['FR', 'BE', 'LU', 'ES
 /** Whether the hub may hold a last mile that Mondial Relay's answer lacks. */
 export function mayHaveInpostLastMile(result: CarrierResult): boolean {
   return result.status !== 'delivered' && result.current_stage !== 'returned'
+    && result.events?.find((event) => event.stage)?.return_state !== 'under_way'
     && !OWN_LAST_MILE.has(String(result.destination_country ?? ''));
 }
 

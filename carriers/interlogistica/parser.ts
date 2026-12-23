@@ -3,9 +3,10 @@ import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, Schem
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { statusMap } from './status.js';
+import { startsReturn, statusMap } from './status.js';
 
 export const PROVIDER = 'Interlogistica';
 
@@ -45,6 +46,12 @@ export function parseTracking(body: string, number: string): CarrierResult {
     return { local_time: date.iso.slice(0, 19), description, ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
   });
+  // A hand-over can come twice in the same second, bare and with a name: beside the named return, the bare row is it too.
+  const returns = new Set(events.filter(event => event.stage === 'returned').map(event => event.local_time));
+  for (const event of events.filter(({ description }) => startsReturn(description!))) {
+    Object.assign(event, returns.has(event.local_time) ? { stage: 'returned' } : { return_state: 'under_way' });
+  }
+  readReturnLeg(events, event => event.return_state === 'under_way');
   const newest = events[0];
   if (!newest) throw new NoHistoryError(PROVIDER);
   const leading = leadingScan(events, statusMap);

@@ -15,6 +15,11 @@ export function blitzStage(status: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(status));
 }
 
+/** Whether a status has the parcel on its way back to the seller: "RTO …", return to origin, until it is delivered there. */
+export function isBlitzWayBack(status: string): boolean {
+  return /^rto\b/i.test(status) && blitzStage(status) === 'exception';
+}
+
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => WORDINGS.get(wording),
   gaps,

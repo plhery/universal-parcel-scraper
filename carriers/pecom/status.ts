@@ -26,7 +26,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['выдан получателю', 'delivered'],
   ['выдан на складе', 'delivered'],
   ['доставлен получателю', 'delivered'],
-  ['отправлен на возврат', 'returned'],
+  ['отправлен на возврат', 'exception'],
   ['возвращен отправителю', 'returned'],
   ['изъят на таможне', 'customs'],
   ['утилизирован', 'exception'],

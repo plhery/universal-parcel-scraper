@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { normalizeGogoXpressNumber } from './number.js';
-import { GOGO_XPRESS_CLAIMS, gogoXpressStage, gogoXpressSummaryStage } from './status.js';
+import { GOGO_XPRESS_CLAIMS, GOGO_XPRESS_WAY_BACK, gogoXpressStage, gogoXpressSummaryStage } from './status.js';
 
 export { normalizeGogoXpressNumber };
 
@@ -112,6 +112,7 @@ function projectRow(row: unknown, index: number): Scan | null {
   return { millis, index, event: {
     time, ...(location ? { location } : {}), description, provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(GOGO_XPRESS_WAY_BACK.has(code) ? { return_state: 'under_way' as const } : {}),
   } };
 }
 

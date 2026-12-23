@@ -41,9 +41,10 @@ const STAGES: readonly (readonly [Stage, readonly string[]])[] = [
   // The page counts a predicted delivery as one.
   ['delivered', ['DELIVERED', 'DELIVERED TO RECIPIENT BY AGENT', 'PREDICTIVE: DELIVERED', 'ITEM DELIVERED W/O DELIVERY SCAN']],
   // Not mailable is the page's "returned to shipper"; a delivery to the merchant ends the return.
-  ['returned', ['RETURN TO SENDER', 'REFUSED', 'NOT MAILABLE', 'RETURN RECEIVED AT WAREHOUSE', 'RETURN PACKAGE DEPARTED WAREHOUSE',
-    'FAILED AIRLINE INSPECTION - RETURN TO SENDER', 'DELIVERED BY AGENT TO MERCHANT', 'CUSTOMER RECALL']],
-  ['exception', ['DAMAGED', 'RECEIVED DAMAGED', 'RECEIVED EMPTY', 'DAMAGED CONTAINER: PACKAGES UNDELIVERABLE', 'LOST',
+  ['returned', ['NOT MAILABLE', 'DELIVERED BY AGENT TO MERCHANT']],
+  ['exception', ['RETURN TO SENDER', 'RETURN RECEIVED AT WAREHOUSE', 'RETURN PACKAGE DEPARTED WAREHOUSE',
+    'FAILED AIRLINE INSPECTION - RETURN TO SENDER', 'REFUSED', 'CUSTOMER RECALL',
+    'DAMAGED', 'RECEIVED DAMAGED', 'RECEIVED EMPTY', 'DAMAGED CONTAINER: PACKAGES UNDELIVERABLE', 'LOST',
     'DEAD MAIL / DISPOSED BY POST OFFICE', 'DESTROYED AT SELLERS REQUEST', 'FINAL DISPOSITION BY AGENT', 'ALERT',
     'DELIVERY EXCEPTION', 'DELIVERY EXCEPTION ANIMAL INTERFERENCE', 'DELIVERY EXCEPTION LOCAL WEATHER DELAY',
     'AWB TRACK COMMENT (PROBLEM)', 'FAILED AIRLINE INSPECTION', 'FAILED CUSTOMS CLEARANCE', 'FAILED CUSTOMS - CHINA',
@@ -74,6 +75,9 @@ const GAPS: readonly (readonly [string, string])[] = [
 export function myibMappedStage(name: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(name));
 }
+
+/** Whether a status name is a return's step at a warehouse, on its way to the merchant, which its words alone do not say. */
+export const isMyibReturnStep = (name: string): boolean => /^RETURN (?:RECEIVED AT|PACKAGE DEPARTED) WAREHOUSE$/i.test(name.trim());
 
 /** Whether the map leaves a status name without a stage on purpose. */
 export const isMyibGap = (name: string): boolean => GAPS.some(([gap]) => normalizeStatusWording(gap) === normalizeStatusWording(name));

@@ -22,7 +22,7 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { flowlinkText } from '../jdxexpress/flowlink.js';
-import { auOpsEstimate, auOpsNode, auOpsState, auOpsStatusMap, type AuOpsLanguage } from './auOpsStatus.js';
+import { SENT_BACK, auOpsEstimate, auOpsNode, auOpsState, auOpsStatusMap, type AuOpsLanguage } from './auOpsStatus.js';
 
 /** One tenant of the platform. */
 export interface AuOpsTenant {
@@ -147,6 +147,7 @@ export function parseAuOps(tenant: AuOpsTenant, payload: unknown, raw: string, l
         ...(handoff.delivery_tracking_number ? { deliveryTrackingNumber: handoff.delivery_tracking_number } : {}) });
     }
     return { status: languageStageStatus(state.stage), current_stage: state.stage, current_stage_source: 'carrier_map', last_status_text: state[language],
+      ...(code === SENT_BACK ? { return_state: 'under_way' as const } : {}),
       provider_code: code, last_update: null, expected_delivery: null, summary_only: true, ...handoff, ...destination,
       ...(planned.length ? { planned_events: planned } : {}), events: [] };
   }
@@ -164,7 +165,7 @@ export function parseAuOps(tenant: AuOpsTenant, payload: unknown, raw: string, l
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: byState ? state[language] : events[0]!.description!,
-    ...(byState ? { provider_code: code } : {}),
+    ...(byState ? { provider_code: code, ...(code === SENT_BACK ? { return_state: 'under_way' as const } : {}) } : {}),
     last_update: events[0]!.time!,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),

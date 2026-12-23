@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { shipaStage } from './status.js';
+import { shipaReturning, shipaStage } from './status.js';
 
 export const PROVIDER = 'Shipa';
 // A reply is the whole order with its story, under ten kilobytes for thirty statuses.
@@ -66,6 +66,7 @@ function rowOf(value: unknown, index: number): Row {
       time: DateTime.fromMillis(Math.floor(at / 1000) * 1000, { zone: 'utc' }).toISO({ suppressMilliseconds: true })!,
       description, provider_code: code, ...(town ? { location: town } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(shipaReturning(code) ? { return_state: 'under_way' as const } : {}),
     },
     timestamp: at,
     index,
@@ -75,12 +76,12 @@ function rowOf(value: unknown, index: number): Row {
 /**
  * The day the page gives as the estimated arrival, in the country of the Shipa
  * office handling the order. Like the page, none once the parcel is delivered,
- * nor once it is returned, nor when the day is already behind the newest status.
+ * nor once it goes back to the shop, nor when the day is already behind the newest status.
  */
-function estimatedDay(payload: Record<string, unknown>, stage: Stage | undefined, newest: Row | undefined): string | null {
+function estimatedDay(payload: Record<string, unknown>, current: CarrierEvent | undefined, newest: Row | undefined): string | null {
   const eta = epochMillis(payload.dropOffEstimatedTime);
   const zone = countryTimeZone(clean(payload.subsidiaryCountry, 80));
-  if (eta === null || !zone || stage === 'delivered' || stage === 'returned') return null;
+  if (eta === null || !zone || current?.stage === 'delivered' || current?.stage === 'returned' || current?.return_state) return null;
   const day = DateTime.fromMillis(eta, { zone }).toISODate()!;
   return newest && day < DateTime.fromMillis(newest.timestamp, { zone }).toISODate()! ? null : day;
 }
@@ -121,7 +122,7 @@ export function parseShipa(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.event.description,
     last_update: newest.event.time,
-    expected_delivery: estimatedDay(payload, stage, newest),
+    expected_delivery: estimatedDay(payload, current, newest),
     ...(delivered ? { delivered_at: delivered.event.time } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

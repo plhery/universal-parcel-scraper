@@ -634,7 +634,7 @@
     {
       "code": "6",
       "wording": "Send Back",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "bundle",
       "note": "Order state: on its way back to the sender."
@@ -642,7 +642,7 @@
     {
       "code": "6",
       "wording": "退回",
-      "stage": "returned",
+      "stage": "exception",
       "language": "zh",
       "confirmedBy": "bundle"
     },

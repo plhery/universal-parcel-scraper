@@ -116,13 +116,16 @@ describe('FIRST LINE HTTP adapter', () => {
       li('2026-03-17 13:37:07', 'SAMPLE TOWN FL 00001', 'Insufficient Address'),
     ].join(''));
     const result = parseFirstLine(returned, DELIVERED, READ_AT);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', expected_delivery: null });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', expected_delivery: null });
     expect(result.events!.slice(0, 6).map((event) => [event.description, event.stage, event.provider_leg])).toEqual([
-      ['Departed USPS Facility', 'returned', 'return'], ['Return to Sender Processed', 'returned', 'return'],
-      ['Returned to Sender', 'returned', 'return'], ['Insufficient Address', 'failed_attempt', undefined],
+      ['Departed USPS Facility', 'exception', 'return'], ['Return to Sender Processed', 'exception', 'return'],
+      ['Returned to Sender', 'exception', 'return'], ['Insufficient Address', 'failed_attempt', undefined],
       ['Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery', undefined],
       ['Arrived at USPS Regional Facility', 'in_transit', undefined],
     ]);
+    const home = parseFirstLine(returned.replace('Departed USPS Facility', 'Delivered, To Original Sender'), DELIVERED, READ_AT);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(home.events![0]).toMatchObject({ description: 'Returned to the sender', stage: 'returned', provider_leg: 'return' });
     for (const [wording, stage] of [['Accepted at USPS Facility', 'in_transit'], ['Arrived at USPS Facility', 'in_transit'],
       ['Scanned online', 'in_transit'], ['Departed USPS Facility', 'in_transit'], ['Arrived at Post Office', 'in_transit']] as const) {
       expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description: wording })).toEqual({ kind: 'mapped', stage });

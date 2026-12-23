@@ -1,8 +1,9 @@
 {
   "carrier": "mondial-relay",
   "entries": [
-    { "wording": "Retour à l'expéditeur", "language": "fr", "stage": "returned", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Adapter result status: exception. Matched accent- and punctuation-free, so \"retourné à l'expéditeur\" and \"retour expéditeur\" are the same entry." },
-    { "wording": "Retour en cours", "language": "fr", "stage": "returned", "confirmedBy": "prior-art", "firstSeen": "2026-09-12", "note": "Adapter result status: exception." },
+    { "wording": "Retour à l'expéditeur", "language": "fr", "stage": "exception", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "The way back starts; the merchant's receipt ends it. Matched accent- and punctuation-free, so \"retourné à l'expéditeur\" and \"retour expéditeur\" are the same entry." },
+    { "wording": "Colis en cours de retour vers l'expéditeur", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Seen on the tracker. The way back starts." },
+    { "wording": "Retour en cours", "language": "fr", "stage": "exception", "confirmedBy": "prior-art", "firstSeen": "2026-09-12", "note": "The way back starts." },
     { "wording": "Anomalie", "language": "fr", "stage": "exception", "confirmedBy": "prior-art", "firstSeen": "2026-09-12", "note": "Adapter result status: exception. Reclassified to exception 2026-09-12." },
     { "wording": "Incident", "language": "fr", "stage": "exception", "confirmedBy": "prior-art", "firstSeen": "2026-09-12", "note": "Adapter result status: exception. Reclassified to exception 2026-09-12." },
     { "wording": "Échec de livraison", "language": "fr", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-09-12", "note": "Adapter result status: exception." },

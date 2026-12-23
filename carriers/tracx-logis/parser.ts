@@ -7,7 +7,7 @@ import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { tracxHandoff } from './partners.js';
-import { tracxStage } from './status.js';
+import { tracxStage, tracxWayBack } from './status.js';
 
 export const PROVIDER = 'TracX Logis';
 // The action's reply re-renders the tracking page with its result: under a hundred kilobytes.
@@ -207,6 +207,7 @@ function projectScan(row: Record<string, unknown>): { key: string; timestamp: nu
     ...(location ? { location } : {}),
     ...(providerCode ? { provider_code: providerCode } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(tracxWayBack(providerCode) ? { return_state: 'under_way' } : {}),
   };
   return { key: JSON.stringify([instant.timestamp, providerCode, description, location]), timestamp: instant.timestamp, event };
 }

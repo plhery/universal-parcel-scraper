@@ -42,9 +42,10 @@ Tracked through the lookup its tracking page makes.
   `Delivery Instructions Added`, move nothing. They keep the stage of the scan before them,
   marked as not evidence of it.
 - The order's state number stages a cancelled, lost or returned order, which the page shows
-  instead of its history. Otherwise its current status does, else the newest scan.
-- `statusChangeText` gives the estimated delivery day, until the parcel is delivered. Its
-  delivery time names no zone and is not kept.
+  instead of its history. Otherwise its current status does, else the newest scan. An order
+  going back keeps one state number, so it is returned when a status says `Returned`.
+- `statusChangeText` gives the estimated delivery day, until the parcel is delivered or goes
+  back. Its delivery time names no zone and is not kept.
 - A row's place is a depot's town and province, sometimes with its postcode. The text a driver or
   a depot adds to a row (`statusDescriptionOverride`) follows its status in brackets.
 - The delivery town and province are `receiver_address`. The pickup town, the shipper's

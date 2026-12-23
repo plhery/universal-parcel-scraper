@@ -4,12 +4,13 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { uspsRoundDelivery } from '../../core/result/round.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/index.js';
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from './clock.js';
 import { firstLinePlace } from './place.js';
-import { firstLineStage } from './status.js';
+import { firstLineStage, firstLineStartsReturn } from './status.js';
 import { trackQueryAddress, type TrackQuerySite } from './trackQuery.js';
 
 export const PROVIDER = 'FIRST LINE';
@@ -57,21 +58,19 @@ function stageOf(description: string): { stage: Stage; source: string } | undefi
   return worded.source === 'none' ? undefined : { stage: worded.stage, source: worded.source };
 }
 
-// The stages a movement after the return began takes as the way back to the sender.
-const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
-
 /**
- * From the oldest row the map reads as the return ("Returned to Sender", as USPS relays it), the rows are the way
- * back: they carry `provider_leg` `return`, and a movement or delivery among them is the return under way, not a
- * delivery to the recipient, as USPS's own answer reads it. A return only the shared wording rules read starts none.
+ * From the oldest row that starts the return ("Returned to Sender", as USPS relays it), the rows are the way back
+ * (`returnLegStage`): they carry `provider_leg` `return`, a movement among them is the return under way, and the
+ * delivery is the sender's, as USPS's own answer reads them. A return only the shared wording rules read starts none.
  * Events are newest first, and change in place.
  */
 function wayBack(events: CarrierEvent[]): void {
   let start = events.length - 1;
-  while (start >= 0 && !(events[start]!.stage === 'returned' && events[start]!.stage_source === 'carrier_map')) start--;
+  while (start >= 0 && !firstLineStartsReturn(normalizeStatusWording(events[start]!.description ?? ''))) start--;
   for (let index = start; index >= 0; index--) {
     const event = events[index]!;
-    events[index] = { ...event, ...(TRIP.has(event.stage ?? '') ? { stage: 'returned', stage_source: 'carrier_map' } : {}),
+    const stage = event.stage && returnLegStage(event.stage as Stage);
+    events[index] = { ...event, ...(stage !== event.stage ? { stage, stage_source: 'carrier_map' } : {}),
       ...(event.stage === 'delivered' ? { description: 'Returned to the sender' } : {}), provider_leg: 'return' };
   }
 }

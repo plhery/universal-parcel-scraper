@@ -96,9 +96,9 @@
       "code": "return_in_origin_point",
       "wording": "Devolución disponible en punto de entrega",
       "language": "es",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
-      "note": "Back at the origin point."
+      "note": "Back at the origin point, where it waits for its sender."
     },
     {
       "code": "return_in_rerouted_point",
@@ -119,7 +119,7 @@
       "code": "return_fail_in_origin_point",
       "wording": "Devolución al remitente",
       "language": "es",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "note": "The page words every return_fail code alike and shows nothing after this one."
     },

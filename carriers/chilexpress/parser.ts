@@ -3,9 +3,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { chilexpressStage } from './status.js';
+import { chilexpressStage, SENT_BACK } from './status.js';
 
 export const PROVIDER = 'Chilexpress';
 // A long history is a few tens of kilobytes.
@@ -159,6 +160,10 @@ export function parseChilexpress(payload: unknown, raw: string): CarrierResult {
   // Newest first, as the page lists them; an oldest-first reply is turned round.
   const newestFirst = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
 
+  // The way back repeats the words of the way out, but for the last dispatch and the delivery.
+  const back = readAnnouncedReturn(newestFirst, { starts: (event) => event.provider_code === SENT_BACK,
+    shows: () => true, toRecipient: (event) => /^[^(]*\bal? destinatario\b/i.test(event.description ?? '') });
+
   const newest = newestFirst[0]!;
   const current = newestFirst.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
@@ -176,7 +181,7 @@ export function parseChilexpress(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(order),
+    expected_delivery: back || stage === 'delivered' || stage === 'returned' ? null : estimate(order),
     ...(signer ? { signed_by: signer } : {}),
     ...recipient(order, rows),
     ...(point ? { pickup_point: point } : {}),

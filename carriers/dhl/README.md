@@ -128,8 +128,8 @@ how a consumer learns that DHL holds one behind a postcode.
 - The endpoint has no status codes: stages come from English or German wording,
   and the `istZugestellt` / `ruecksendung` flags outrank it. `ruecksendung` marks a
   shipment sent back, such as one DHL repacked after damage "auf dem Weg zum Absender",
-  so its delivered scan is the delivery back to the sender and reads as returned, as the
-  repack's row does. `istZugestellt` also marks an import DHL handed over to customs, with a
+  so its delivered scan is the delivery back to the sender and reads as returned.
+  `istZugestellt` also marks an import DHL handed over to customs, with a
   letter telling the recipient how to clear it: that ends DHL's leg, not the delivery, so the
   parcel stays at customs until a scan delivers it. The German wording
   is DHL's own, not a translation of the English: a parcel being prepared for
@@ -194,13 +194,13 @@ how a consumer learns that DHL holds one behind a postcode.
   heads a failed attempt at the door as well, so it takes the stage of the newest scan. After a failed attempt, a round DHL
   announces for the next working day ("We will try again on the next working day", or the summary "new delivery attempt the
   next working day") is the expected delivery too. Where a partner delivers abroad, that day is Monday to Friday.
-- A return started or under way is returned, as is a return delivered to the sender. DHL then
-  keeps scanning the parcel on its way back, in its parcel centres: the moves after the latest
-  return start are returned too, and the parcel gets no delivery date. A round, a failed
-  attempt or a delivery after the return ends it, as DHL can try the recipient again after
-  announcing one. While DHL flags the shipment as sent back (`ruecksendung`), its round after
-  the return start is the delivery to the sender and stays returned, as that delivery does,
-  and so do the moves between the return start and that delivery. A parcel left uncollected past its
+- A return started or under way is an `exception` with `return_state` `under_way`, and one
+  delivered to the sender is returned. DHL keeps scanning the parcel on its way back, in its
+  parcel centres: the moves after the latest return start are the return under way too, and the
+  parcel gets no delivery date. A round, a failed attempt or a delivery after the return ends it,
+  as DHL can try the recipient again after announcing one. While DHL flags the shipment as sent
+  back (`ruecksendung`), its round after the return start is the delivery to the sender, so it
+  stays the return under way. A parcel left uncollected past its
   storage period ("Lagerfrist überschritten") goes back without a scan that says so, so under that
   flag its return starts there. A partner abroad can report a refusal by its day alone, at midnight, beside scans
   with clocks: it ends that day's round, so it comes after it and keeps its day alone.

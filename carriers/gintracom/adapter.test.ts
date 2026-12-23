@@ -36,13 +36,14 @@ describe('Gintracom tracker', () => {
     expect(result).not.toHaveProperty('unread_estimates');
     expect(result.events!.map(({ time, provider_code, stage }) => [time, provider_code, stage])).toEqual([
       ['2025-02-13T11:28:00-05:00', 'devolucion', 'returned'],
-      ['2025-02-12T09:16:00-05:00', 'devolucion', 'returned'],
-      ['2025-02-05T03:02:00-05:00', 'devolucion', 'returned'],
+      ['2025-02-12T09:16:00-05:00', 'devolucion', 'exception'],
+      ['2025-02-05T03:02:00-05:00', 'devolucion', 'exception'],
       ['2025-01-29T08:50:00-05:00', 'contacto', 'failed_attempt'],
       ['2025-01-29T06:00:00-05:00', 'reparto', 'out_for_delivery'],
       ['2025-01-28T09:43:00-05:00', 'inicio', 'accepted'],
       ['2025-01-27T16:42:00-05:00', 'inicio', 'registered'],
     ]);
+    expect(result.events!.slice(0, 4).map((event) => event.return_state)).toEqual([undefined, 'under_way', 'under_way', undefined]);
     expect(result.events![6]).toEqual({ time: '2025-01-27T16:42:00-05:00', time_zone: 'America/Guayaquil', time_zone_basis: 'carrier',
       description: 'Guía generada', provider_code: 'inicio', stage: 'registered', stage_source: 'carrier_map' });
     expect(result.events!.some((event) => 'local_time' in event)).toBe(false);

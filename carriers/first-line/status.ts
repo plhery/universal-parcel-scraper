@@ -25,6 +25,12 @@ export function firstLineStage(_code: string | null, wording: string): Stage | u
   return WORDINGS.get(key(wording)) ?? (GOFO_DELIVERED.test(wording) || LEFT_AT.test(wording) || USPS_DELIVERED.test(wording) ? 'delivered' : undefined);
 }
 
+// USPS's rows that start the parcel's way back to its sender, whose delivery then ends it.
+const RETURN_STARTS: ReadonlySet<string> = new Set(['returned to sender', 'return to sender processed']);
+
+/** Whether a row starts the way back to the sender, by its `normalizeStatusWording` wording. */
+export const firstLineStartsReturn = (wording: string): boolean => RETURN_STARTS.has(wording);
+
 /** The stage of one FIRST LINE row an aggregator relays, with its wording unchanged; a partner's row is left to the shared rules. */
 export function firstLineScan(label: string): { stage: Stage; wording: string } | undefined {
   const stage = firstLineStage(null, normalizeStatusWording(label));
@@ -36,4 +42,5 @@ export const statusMap: CarrierStatusMap = {
   gaps: [],
   returnTrip: 'After a return this map reads (USPS\'s "Returned to Sender"), the movements are the parcel on its way back to '
     + 'the sender, as the adapter reads them.',
+  startsReturn: (_code, wording) => firstLineStartsReturn(wording),
 };

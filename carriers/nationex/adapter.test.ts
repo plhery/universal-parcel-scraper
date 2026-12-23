@@ -232,7 +232,8 @@ describe('Nationex tracking adapter', () => {
     expect(parseNationex(transitWith('Transit', 500), TRANSIT)).toMatchObject({ current_stage: 'exception', last_status_text: 'Cancelled' });
     expect(parseNationex(transitWith('Delivered', 'PickupAttemptFailed'), TRANSIT)).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered' });
     expect(parseNationex(transitWith('OnHold'), TRANSIT)).toMatchObject({ current_stage: 'exception', last_status_text: 'On hold' });
-    expect(parseNationex(transitWith('ReturnToSender'), TRANSIT)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(parseNationex(transitWith('ReturnToSender'), TRANSIT)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(parseNationex(transitWith('ReturnCompleted'), TRANSIT)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     // A state the map does not know leaves the scans to decide.
     expect(parseNationex(transitWith('Mystery'), TRANSIT)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Parcel scanned' });
     // A parcel number reads the parcel's own state history.
@@ -324,9 +325,9 @@ describe('Nationex tracking adapter', () => {
     dropped.ShipmentStatus = 'ReturnToSender';
     dropped.PickupPointEvents = [{ code: 390, date: '2026-10-13T10:28:25' }, { code: 353, date: '2026-10-20T09:00:00' }];
     const returned = parseNationex(dropped, PUBLIC);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Return to sender' });
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return to sender' });
     expect(returned.events![0]).toEqual({ local_time: '2026-10-20T09:00:00', description: 'Return to sender', provider_code: '353',
-      stage: 'returned', stage_source: 'carrier_map' });
+      stage: 'exception', stage_source: 'carrier_map' });
   });
 
   it('answers with the state alone when nothing lists a scan or a state row, and has no history without either', () => {

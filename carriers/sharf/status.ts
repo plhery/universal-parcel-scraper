@@ -29,6 +29,10 @@ export const INCIDENTS: readonly string[] = [
 /** The adapter's wording for a workflow state, or undefined for a state the script does not name. */
 export const sharfWording = (code: string): string | undefined => WORDINGS.get(code);
 
+/** The workflow states of a parcel on its way back: to the origin (ERD), or waiting there for its sender (EAD). */
+const RETURNING: ReadonlySet<string> = new Set(['ERD', 'EAD']);
+export const sharfReturning = (code: string): boolean => RETURNING.has(code);
+
 /** The stage of a workflow state with its wording, or of an incident phrase without a code. */
 export const sharfStage = (code: string | null, wording: string): Stage | undefined =>
   STAGES.get(`${code ?? ''}|${normalizeStatusWording(wording)}`);

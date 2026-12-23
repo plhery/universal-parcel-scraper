@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
-import { hdtStage } from './status.js';
+import { HDT_WAY_BACK, hdtStage } from './status.js';
 
 export const PROVIDER = 'Home Delivery Team';
 /** The tracking page, which shows an order's steps for the number in its `track_number` parameter. */
@@ -50,7 +50,8 @@ export function parseHdt(html: string, raw: string): CarrierResult {
     // The steps name no place, except the central warehouse in Budapest.
     const event: CarrierEvent = { local_time: `${date}T${match[5]}`, description: sentence || title, provider_code: title,
       ...(/budapesti központi raktár/i.test(sentence) ? { location: 'Budapest' } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(title === HDT_WAY_BACK ? { return_state: 'under_way' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }

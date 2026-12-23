@@ -16,7 +16,7 @@ const STEPS: ReadonlyMap<string, Stage> = new Map([
   ['6', 'ready_for_pickup'],
   ['7', 'customs'], // Clearance: examined, waiting for documents or for the duty.
   ['8', 'customs'], // A customs bill was issued and must be paid.
-  ['9', 'returned'], // Return to origin: on the way back, then back.
+  ['9', 'exception'], // Return to origin: on the way back, unless the wording says it is back.
   ['10', 'customs'], // Seized.
   ['11', 'exception'], // Waiting for the customer, such as for a complete address.
 ]);
@@ -32,12 +32,20 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
 ];
 const WORDED_STEPS = new Set(['2', '4']);
 
+const RETURN_STEP = '9';
+// The end of the way back, in SPL's own spelling too: "Your shipment was returnd to origin".
+const RETURNED = /\breturne?d to origin\b/i;
+
+/** Whether a scan is a return step before the sender has the parcel. */
+export const saudiPostGoesBack = (code: string, wording: string): boolean => code === RETURN_STEP && !RETURNED.test(wording);
+
 /** The stage SPL's step and wording give a scan. */
 export function saudiPostMappedStage(code: string, wording: string): Stage | undefined {
   if (WORDED_STEPS.has(code)) {
     const worded = WORDINGS.find(([pattern]) => pattern.test(wording));
     if (worded) return worded[1];
   }
+  if (code === RETURN_STEP && RETURNED.test(wording)) return 'returned';
   return STEPS.get(code);
 }
 

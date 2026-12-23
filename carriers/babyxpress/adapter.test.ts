@@ -117,6 +117,16 @@ describe('BabyXpress replies', () => {
     expect(JSON.stringify(result)).not.toMatch(/Example|phone|coord/);
   });
 
+  it('reads a consignment on its way back until its sender has it, whatever its status text says', () => {
+    const going = scan(661, '2023-01-05T00:00:00.000Z', { statusText: 'RTS' });
+    const back = parseBabyXpress(order({ statusCode: 661, statusText: 'RTS', histories: [going, scan(650, '2023-01-04T00:00:00.000Z')] }), NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'RTS' });
+    expect(back.events!.map(({ stage, return_state }) => [stage, return_state])).toEqual([['exception', 'under_way'], ['failed_attempt', undefined]]);
+    const arrived = parseBabyXpress(order({ statusCode: 701, histories: [scan(701, '2023-01-06T00:00:00.000Z'), going] }), NUMBER);
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events![0]).not.toHaveProperty('return_state');
+  });
+
   it('keeps the stage of the scan before a code that sets none, and answers an order without scans by its status', () => {
     const closed = parseBabyXpress(order({ statusCode: 1000, statusText: '', histories: [
       scan(1000, '2023-01-06T00:00:00.000Z'), scan(701, '2023-01-05T00:00:00.000Z', { statusText: 'Return successful' }),

@@ -10,6 +10,12 @@ const ENTRIES: readonly Entry[] = statuses.entries;
 // one flow and to the door in another.
 const CODES = new Map<string, Stage>(ENTRIES.flatMap((entry) => (entry.code ? [[entry.code, entry.stage as Stage] as const] : [])));
 
+// The flows that take an order back to its sender. A customer's own return, 30 and 45, is an ordinary trip to the shop.
+const BACK_TO_SENDER = /^1\.(?:13|14|17|18|21|41)\.4\.\d{3}$/;
+
+/** Whether an event code is a step of an order on its way back to its sender, who does not have it yet. */
+export const pargoGoesBack = (code: string): boolean => BACK_TO_SENDER.test(code) && CODES.get(code) === 'exception';
+
 // A wording without a code, as an earlier tracker or a provider gives it, reads only where all the
 // entries that word it agree on one stage.
 const WORDINGS = (() => {

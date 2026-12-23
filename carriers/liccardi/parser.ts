@@ -6,7 +6,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { liccardiStage } from './status.js';
+import { isLiccardiReturning, liccardiStage } from './status.js';
 
 export const PROVIDER = 'Liccardi';
 // A history is about ten kilobytes; the pickup it came in lists every parcel of that pickup.
@@ -88,6 +88,7 @@ function projectScan(row: unknown): Scan {
       description,
       provider_code: String(code),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(isLiccardiReturning(String(code)) ? { return_state: 'under_way' as const } : {}),
     },
   };
 }
@@ -157,6 +158,9 @@ function estimate(tracking: Record<string, unknown>): string | null {
   return day(tracking, 'estimatedArrivalDate') ?? day(tracking, 'dataPrevistaConsegnaAggiornata') ?? day(tracking, 'dataPrevistaConsegnaTeorica');
 }
 
+/** Whether a scan leaves no delivery to expect: the shipment is delivered, returned or on its way back. */
+const closed = (scan: Scan | undefined) => ['delivered', 'returned'].includes(scan?.event.stage ?? '') || Boolean(scan?.event.return_state);
+
 /** The slot on the delivery day, which the adapter does not read yet: named when the reply fills its start or finish. */
 function unreadSlot(tracking: Record<string, unknown>): Pick<CarrierResult, 'unread_estimates'> {
   return unreadEstimates({
@@ -216,7 +220,7 @@ export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
       last_status_text: summary.event.description!,
       ...(summary.event.provider_code ? { provider_code: summary.event.provider_code } : {}),
       last_update: summary.event.time!,
-      expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(tracking),
+      expected_delivery: closed(summary) ? null : estimate(tracking),
       ...unreadSlot(tracking),
       ...handoff,
       summary_only: true,
@@ -232,7 +236,7 @@ export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: current!.event.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(tracking),
+    expected_delivery: closed(current) ? null : estimate(tracking),
     ...unreadSlot(tracking),
     ...(stage === 'delivered' ? { delivered_at: events.find((event) => event.stage === 'delivered')!.time! } : {}),
     ...handoff,

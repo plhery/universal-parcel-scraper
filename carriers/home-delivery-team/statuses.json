@@ -44,7 +44,7 @@
     {
       "code": "Visszáru / Központi raktárban",
       "wording": "Lemondott/meghiúsult megrendelése visszaszállításra vár a központi raktárunkban",
-      "stage": "returned",
+      "stage": "exception",
       "language": "hu",
       "confirmedBy": "live",
       "note": "A cancelled or failed order waiting at the central warehouse to go back to the shop. Its icon is status 10."

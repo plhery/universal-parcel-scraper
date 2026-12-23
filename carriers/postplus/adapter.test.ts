@@ -104,7 +104,8 @@ describe('PostPlus', () => {
       scan('OFFICE_OF_EXCHANGE_RECEIVED', 'Terminal', '2026-05-15T08:00:00Z', 'Receive item at office of exchange', 'PPLUS'),
       scan('DELIVERED', 'LastMileDelivery', '2026-05-20T08:00:00Z', 'Delivered', 'CN'),
     ] }), asked);
-    expect(result.events!.map(({ stage }) => stage)).toEqual(['returned', 'returned', 'returned', 'out_for_delivery']);
+    expect(result.events!.map(({ stage, return_state }) => [stage, return_state]))
+      .toEqual([['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way'], ['out_for_delivery', undefined]]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     const attempted = parsePostPlusReply(withParcel({ events: [scan('DELIVERY_ATTEMPT', 'LastMileDelivery', '2026-05-04T08:00:00Z', 'Notice left')] }), asked);
     expect(attempted).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });

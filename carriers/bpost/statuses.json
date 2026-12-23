@@ -51,7 +51,7 @@
     {
       "wording": "Returned to Landmark Global (bpost), Incorrect / illegible / incomplete address",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
       "note": "The post abroad sent the item back to Landmark Global, bpost's cross-border network, for its address: a return under way."

@@ -18,10 +18,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['out_for_delivery', 'out_for_delivery'],
   ['delivery_attempted', 'failed_attempt'],
   ['delivered', 'delivered'],
-  ['return_to_origin', 'returned'], // Refused, badly packed or out of zone: it goes back to the merchant.
-  ['out_for_return', 'returned'], // A courier taking it to the merchant.
-  ['return_postponed', 'returned'], // The merchant moved the return to the next day.
-  ['returned', 'returned'],
+  ['return_to_origin', 'exception'], // Refused, badly packed or out of zone: it goes back to the merchant.
+  ['out_for_return', 'exception'], // A courier taking it to the merchant.
+  ['return_postponed', 'exception'], // The merchant moved the return to the next day.
+  ['returned', 'returned'], // The merchant has it.
   ['return_refused', 'exception'], // The merchant refused to take it back.
   ['cancelled', 'exception'], // Cancelled by the merchant before pickup.
 ]);

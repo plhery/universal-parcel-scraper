@@ -11,7 +11,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { runSteps } from '../../core/runner/index.js';
 import { classifyWording, type Stage } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, isoTime, explicitOffsetTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
@@ -19,7 +19,7 @@ import { decodeText, fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { DPD_DE_SESSION_OPENING, DpdOtherCountryError, sharedDpdAppService, type DpdParcelShop } from '../dpd-de/service.js';
 import {
-  API_LABELS, NOTICE_SCANS, PROOF_OF_DELIVERY_SCAN, apiStage, apiStatus, wordedScanStage, wordingStatus,
+  API_LABELS, NOTICE_SCANS, PROOF_OF_DELIVERY_SCAN, apiStage, apiStatus, startsReturn, wordedScanStage, wordingStatus,
 } from './status.js';
 
 // Protocol provenance:
@@ -559,12 +559,14 @@ export function parseDPDTrackingApi(
       : null;
     const description = clean(textual(raw.translation) ?? textual(raw.eventTypeText) ?? apiDescription(raw.eventType))
       || 'Tracking update';
-    const stage = wordedScanStage(code, description) ?? apiStage(code) ?? (twin ? apiStage(twin.description) : null);
+    const own = wordedScanStage(code, description) ?? apiStage(code);
+    const stage = own ?? (twin ? apiStage(twin.description) : null);
     append({
       time: apiEventTime(zone, raw.date, raw.time, zoneId, null),
       location: apiLocation(raw),
       description,
       ...(stage ? { stage } : {}),
+      ...(startsReturn(own ? code : twin?.description) ? { return_state: 'under_way' as const } : {}),
       ...(code ? { provider_code: code } : {}),
     });
   }
@@ -585,6 +587,7 @@ export function parseDPDTrackingApi(
         location: apiLocation(raw),
         description: apiDescription(raw.description),
         ...(stage ? { stage } : {}),
+        ...(startsReturn(code) ? { return_state: 'under_way' as const } : {}),
         ...(code ? { provider_code: code } : {}),
       });
     }
@@ -632,15 +635,21 @@ export function parseDPDTrackingApi(
   }
   // DPD's status says the parcel goes back: the depot, the round and the delivery after the scan that says so are its
   // sender's, not a parcel its recipient has.
-  if (declared === 'returned') {
-    for (const event of events.slice(0, Math.max(0, events.map((scan) => scan.stage).lastIndexOf('returned')))) {
+  const goesBack = startsReturn(currentDescription);
+  if (goesBack) {
+    const start = events.map((scan) => scan.return_state).lastIndexOf('under_way');
+    // Without the scan that starts it, the newest scan at least is on the way back.
+    const newest = events.findIndex((event) => event.stage_source !== 'none');
+    for (const event of start >= 0 ? events.slice(0, start) : newest >= 0 ? [events[newest]!] : []) {
       if (event.stage_source === 'none') continue;
-      Object.assign(event, { stage: returnLegStage((event.stage as Stage | undefined) ?? classifyWording(event.description ?? '').stage), provider_leg: 'return' });
+      Object.assign(event, onReturnLeg((event.stage as Stage | undefined) ?? classifyWording(event.description ?? '').stage), { provider_leg: 'return' });
     }
   }
   const summary = events.find((event) => !NOTICE_SCANS.has(event.provider_code ?? ''));
-  // The enumeration can stay on the round after its driver left the parcel at a pickup point, where it then waits.
-  const stage = declared === 'out_for_delivery' && summary?.stage === 'ready_for_pickup' ? 'ready_for_pickup' : declared;
+  // The enumeration can stay on the round after its driver left the parcel at a pickup point, where it then waits,
+  // and on the return after the sender got the parcel back.
+  const stage = declared === 'out_for_delivery' && summary?.stage === 'ready_for_pickup' ? 'ready_for_pickup'
+    : goesBack && summary?.stage === 'returned' ? 'returned' : declared;
   // Without a stage from the enumeration, the summary's own stage is the parcel's: its wording alone
   // can read otherwise, a hand-off between units as acceptance, a hand-in at a pickup point as transit.
   const currentStage = stage ?? (summary?.stage as Stage | undefined) ?? null;

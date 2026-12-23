@@ -68,7 +68,7 @@
     {
       "code": "ReturnPickedUp",
       "wording": "Return Picked Up",
-      "stage": "returned",
+      "stage": "accepted",
       "language": "en",
       "confirmedBy": "bundle",
       "note": "The courier collected the parcel the recipient sends back; the tracker groups it with Returned."

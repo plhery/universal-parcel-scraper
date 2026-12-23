@@ -171,8 +171,13 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (country && country !== issuer && DESTINATION_ROW.test(label)) destination = country;
     // The way back starts at its own label, or as the issuer's inward office has the item. A new dispatch from there, as
     // of an item that had gone astray, or another country's inward office, round, wait or delivery ends it.
-    if (SENT_BACK.test(label)) back = true;
-    else {
+    if (SENT_BACK.test(label)) {
+      back = true;
+      // The office abroad sends the item back: its sender does not have it yet.
+      if (label === 'Returned to Sender' || (event.stage === 'returned' && country && country !== issuer)) {
+        Object.assign(event, { stage: 'exception', return_state: 'under_way' });
+      }
+    } else {
       if (INWARD_OFFICE.test(label) && country) back = country === issuer;
       else if (country === issuer ? OUTWARD_DISPATCH.test(label) : country && AT_RECIPIENT.has(event.stage ?? '')) back = false;
       if (back && event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));

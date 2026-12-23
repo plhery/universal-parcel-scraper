@@ -117,8 +117,27 @@ describe('5Post HTTP adapter', () => {
       history.push({ ...history.at(-1), changeDate: '2026-03-18T00:00:24.477+03:00', status: 'UNCLAIMED_TRANSFERRED_TO_DELIVERY_SERVICE',
         statusLocalized: 'Не востребован. Передан службе доставки' });
     });
-    expect(parse(unclaimed, DELIVERED)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(parse(unclaimed, DELIVERED)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(parse(unclaimed, DELIVERED)).not.toHaveProperty('pickup_point');
+  });
+
+  it('reads an uncollected parcel on its way back as an exception until the sender has it', () => {
+    const back = (...statuses: [string, string, string][]) => parse(changed('delivered', ({ details, history }) => {
+      history.pop();
+      for (const [status, statusLocalized, changeDate] of statuses) history.push({ ...history.at(-1), status, statusLocalized, changeDate });
+      details.orderStatus = statuses.at(-1)![0];
+    }), DELIVERED);
+    const started: [string, string, string][] = [
+      ['UNCLAIMED_TRANSFERRED_TO_DELIVERY_SERVICE', 'Не востребован. Передан службе доставки', '2026-03-18T00:00:24.477+03:00'],
+      ['UNCLAIMED_RECEIVED_IN_WAREHOUSE', 'Не востребован. Обрабатывается на складе', '2026-03-19T10:00:00.000+03:00'],
+    ];
+    const moving = back(...started);
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events!.slice(0, 3).map((event) => [event.stage, event.return_state])).toEqual([
+      ['exception', 'under_way'], ['exception', 'under_way'], ['ready_for_pickup', undefined]]);
+    const arrived = back(...started, ['RETURNED_TO_CLIENT', 'Возвращен отправителю', '2026-03-22T10:00:00.000+03:00']);
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events!.slice(0, 2).map((event) => event.stage)).toEqual(['returned', 'exception']);
   });
 
   it('reads an order without history as its status alone, and leaves an unstaged status without a stage', () => {

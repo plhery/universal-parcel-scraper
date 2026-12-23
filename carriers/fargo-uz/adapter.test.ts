@@ -99,6 +99,19 @@ describe('Fargo tracking adapter', () => {
     expect(result.history_truncated).toBe(true);
   });
 
+  it('reads a return as under way until the parcel is back at its origin', () => {
+    const back = (...codes: string[]) => parseFargoUz(edited('delivered', (payload) => {
+      payload.data.list = codes.map((status, index) => ({ ...payload.data.list[0]!, status, status_desc: '', date: `2026-06-0${index + 1}T10:00:00+05:00` }));
+      payload.data.total = codes.length;
+    }), DELIVERED);
+    const moving = back('delivery_rejected', 'to_be_returned', 'returning_to_origin');
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events!.map((event) => event.return_state)).toEqual(['under_way', 'under_way', undefined]);
+    const arrived = back('returning_to_origin', 'returned_to_origin');
+    expect(arrived).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(arrived.events!.map((event) => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
+  });
+
   it('names an unknown code by its own words and stages it by the shared wording rules', () => {
     const payload = edited('in-transit', (reply) => {
       reply.data.list.unshift({ id: 7, status: 'sample_new_code', date: '2026-05-08T09:00:00.000Z' });

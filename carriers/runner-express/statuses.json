@@ -90,28 +90,28 @@
     },
     {
       "wording": "enReady to back to Sorting Center",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live",
       "note": "The first step of the return from an uncollected pickup point. The leading \"en\" is the carrier's."
     },
     {
       "wording": "On the way back to Sorting Center",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live",
       "note": "The return leg from the pickup point."
     },
     {
       "wording": "Return to Sorting Center",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live",
       "note": "The returned parcel is back at the sorting center."
     },
     {
       "wording": "To be returned",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live",
       "note": "The parcel is set to go back to the shipper."

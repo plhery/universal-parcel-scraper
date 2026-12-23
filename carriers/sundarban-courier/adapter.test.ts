@@ -115,6 +115,17 @@ describe('Sundarban Courier HTTP adapter', () => {
     expect(blank.events).toHaveLength(2);
   });
 
+  it('reads the way back from the status that starts it, with and without a history', () => {
+    for (const status of ['Return', 'Return at office']) {
+      const back = parseSundarban(changed('in-transit', (shipment) => {
+        shipment.cnStatusList.push({ ...shipment.cnStatusList[2]!, status, statusDate: '2026-03-12T00:00:00' });
+      }), IN_TRANSIT);
+      expect(back).toMatchObject({ current_stage: 'exception', events: [{ stage: 'exception', return_state: 'under_way' }, {}, {}, {}] });
+      expect(parseSundarban(changed('in-transit', (shipment) => { shipment.cnStatusList = []; shipment.status = status; }), IN_TRANSIT))
+        .toMatchObject({ current_stage: 'exception', return_state: 'under_way', events: [] });
+    }
+  });
+
   it('reads a shipment without a history from its current status', () => {
     const result = parseSundarban(changed('in-transit', (shipment) => { shipment.cnStatusList = []; }), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Received by Dest.',

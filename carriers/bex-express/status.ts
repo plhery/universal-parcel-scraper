@@ -90,7 +90,7 @@ const STATUSES: ReadonlyMap<string, Stage> = new Map([
   ['-21', 'exception'], // Held while the operator checks the address.
   ['0', 'exception'], // Cancelled.
   ['21', 'delivered'],
-  ['25', 'returned'], // To be returned to the sender.
+  ['25', 'exception'], // To be returned to the sender.
   ['30', 'returned'], // Returned to the sender.
 ]);
 

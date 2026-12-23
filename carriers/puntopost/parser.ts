@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { isReturnFail, puntopostStage, puntopostWording } from './status.js';
+import { isReturnFail, puntopostGoesBack, puntopostStage, puntopostWording } from './status.js';
 
 export const PROVIDER = 'PuntoPost';
 // The service behind the tracker at www.puntopost.mx/tracking-summary/.
@@ -152,7 +152,8 @@ export function parsePuntopost(body: unknown, raw: string): CarrierResult {
     const stage = puntopostStage(row.code);
     const event: CarrierEvent = { time: row.time, description, provider_code: row.code,
       ...(where?.city ? { location: where.city } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(puntopostGoesBack(row.code) ? { return_state: 'under_way' as const } : {}) };
     return { event, timestamp: row.timestamp, index: row.index };
   });
   // Newest first; the service's order settles rows of one second.
@@ -168,6 +169,7 @@ export function parsePuntopost(body: unknown, raw: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+    ...(puntopostGoesBack(status) ? { return_state: 'under_way' as const } : {}),
     provider_code: status,
     last_status_text: isReturnFail(status) ? puntopostWording(status) : current?.description ?? puntopostWording(status),
     last_update: newest?.time ?? null,

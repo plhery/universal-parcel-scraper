@@ -7,7 +7,7 @@ const ORIGIN = String.raw`(?:the |its |their )?(?:sender|shipper|origin)\b`;
  * A return to come, under way, negated or uncertain. A UPU unsuccessful delivery names its reason, then
  * after a slash the action decided, which a later round can still overtake.
  */
-const ENGLISH_RETURN_UNDER_WAY = new RegExp(String.raw`\bunsuccessful (?:item )?delivery\b[^/]*/ ?item returned to ${ORIGIN}|\breturn(?:ing)? (?:back )?to ${ORIGIN}|\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) returned (?:back )?to ${ORIGIN}|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*returned (?:back )?to ${ORIGIN}|\bbeing returned (?:back )?to ${ORIGIN}|\b(?:on (?:its|the) way|in transit|en route) back to ${ORIGIN}|\bback to ${ORIGIN}:? (?:in transit|on (?:its|the) way|en route)\b|\breturn (?:has been |was |is )?(?:initiated|requested|started|in progress|under ?way)\b|\b(?:start(?:s|ed|ing)?|begin(?:s|ning)?|began) (?:the |a )?return(?:ing)?\b`);
+const ENGLISH_RETURN_UNDER_WAY = new RegExp(String.raw`\bunsuccessful (?:item )?delivery\b[^/]*/ ?item returned to ${ORIGIN}|\breturn(?:ing)? (?:back )?to ${ORIGIN}|\b(?:will|would|should|shall|must|may|might|can|could|ought to|needs? to|to) (?:(?:not|never|yet|still|already|soon|shortly|eventually|possibly|probably) )*(?:be|have been) returned (?:back )?to ${ORIGIN}|\b(?:not|never)(?: yet| already| still)? (?:(?:have|has|be|been|being) )*returned (?:back )?to ${ORIGIN}|\bbeing returned(?! (?:back )?to (?!${ORIGIN}))|\ben ?route (?:back )?to (?:the )?(?:sender|shipper)\b|\bto be returned[.!]?$|\b(?:on (?:its|the) way|in transit|en route) back to ${ORIGIN}|\bback to ${ORIGIN}:? (?:in transit|on (?:its|the) way|en route)\b|\breturn (?:has been |was |is )?(?:initiated|requested|started|in progress|under ?way)\b|\b(?:start(?:s|ed|ing)?|begin(?:s|ning)?|began) (?:the |a )?return(?:ing)?\b`);
 
 /** Instructions, uncertainty and a return in progress do not prove sender delivery. */
 export function nonterminalEnglishReturn(description: string): boolean {
@@ -91,7 +91,7 @@ const RETURN_UNDER_WAY = new RegExp([
   String.raw`\b(?:sera|seront|serait|seraient|va etre|vont etre|doit etre|doivent etre|devrait etre|devraient etre|pourra etre|pourront etre|pourrait etre|en train d'etre)(?: \w+){0,2}? (?:retourne|renvoye|reexpedie|restitue|rendu|livre|remis)e?s? ${SENDER}`,
   String.raw`\bn'(?:a|ont|est|sont)(?: toujours)? (?:pas|jamais)(?: encore)? (?:ete )?(?:retourne|renvoye|restitue|rendu|livre|remis)e?s? ${SENDER}`,
   String.raw`\b(?:va|vont|doit|doivent) (?:\w+ )?(?:retourner|repartir|revenir) ${SENDER}|\ben (?:cours de |cours d'acheminement )?(?:retour|renvoi|reexpedition)\b|\b(?:en (?:cours d'acheminement|route)|achemine) ${SENDER}|\bretour (?:a l'expediteur |vers l'expediteur |expediteur )?(?:en cours|initie|demande|programme|prevu)\b|\bretour (?:(?:a|vers|chez) l')?expediteur\b(?! (?:effectue|termine|livre|abouti|receptionne|distribue|remis)e?s?\b)`,
-  String.raw`\b(?:wird|werden|soll|sollte|sollen|muss|kann)(?: (?!(?:und|oder|wurde|wurden|ist|sind|war|hat)\b)[\w'-]+){0,6}? (?:retourniert|zuruck(?:gesendet|geschickt|gegeben|geleitet|befordert)|absender (?:\w+ )?(?:zugestellt|ubergeben|gesendet|geschickt))\b|\bauf dem (?:ruckweg|weg zuruck)\b|\b(?:sendung|paket|packchen)\b${SENTENCE}*? (?:befindet sich|ist)(?: \w+){0,2}? auf dem weg ${SENDER}|\b(?:rucksendung|retoure) (?:an (?:den )?absender )?(?:eingeleitet|veranlasst|beauftragt|angekundigt|unterwegs|in bearbeitung)\b|\b(?:zuruck|rucksendung|retoure) an (?:den )?absender\b(?! (?:\w+ )?(?:zugestellt|ubergeben|ausgehandigt|ausgeliefert|abgeschlossen|erfolgt)\b)|\ban (?:den )?absender zuruck\b`,
+  String.raw`\b(?:wird|werden|soll|sollte|sollen|muss|kann)(?: (?!(?:und|oder|wurde|wurden|ist|sind|war|hat)\b)[\w'-]+){0,6}? (?:retourniert|zuruck(?:gesendet|gesandt|geschickt|gegeben|geleitet|befordert)|absender (?:\w+ )?(?:zugestellt|ubergeben|gesendet|geschickt))\b|\bauf dem (?:ruckweg|weg zuruck)\b|\b(?:sendung|paket|packchen)\b${SENTENCE}*? (?:befindet sich|ist)(?: \w+){0,2}? auf dem weg ${SENDER}|\b(?:rucksendung|retoure) (?:an (?:den )?absender )?(?:eingeleitet|veranlasst|beauftragt|angekundigt|unterwegs|in bearbeitung)\b|\b(?:zuruck|rucksendung|retoure) an (?:den )?absender\b(?! (?:\w+ )?(?:zugestellt|ubergeben|ausgehandigt|ausgeliefert|abgeschlossen|erfolgt)\b)|\ban (?:den )?absender zuruck\b`,
   String.raw`\b(?:sara|saranno|verra|verranno|deve essere|dovra essere|dovrebbe essere|potra essere|potrebbe essere|sta per essere)(?: \w+){0,2}? (?:restituit|res|rinviat|rispedit|ritornat|consegnat)[oaie] ${SENDER}|\bin (?:corso di |fase di )?(?:restituzione|rientro|res[oa]|ritorno)\b|\bres[oa] (?:al mittente )?(?:in corso|avviat[oa]|iniziat[oa])\b|\b(?:avviat|iniziat|richiest|autorizzat)[oa] (?:il |la )?res[oa]\b|\bin (?:viaggio|transito) ${SENDER}|\b(?:ritorno|restituzione) al mittente\b(?! (?:effettuat|completat|avvenut|conclus)[oa]\b)|\bper il ritiro da parte del mittente\b`,
   String.raw`\b(?:wordt|worden|zal|zullen|gaat)\b(?: \w+){0,4}? (?:(?:teruggestuurd|teruggezonden|geretourneerd|retour (?:gestuurd|gezonden)|terug (?:gestuurd|gezonden))\b|(?:afgeleverd|bezorgd) (?:bij|aan) de afzender\b|(?:bij|aan) de afzender (?:afgeleverd|bezorgd)\b)|\bonderweg (?:terug )?${SENDER}|\bretour (?:naar (?:de )?afzender )?(?:onderweg|in behandeling)\b|\b(?:retour|terug) (?:naar |aan )?(?:de )?afzender\b(?! (?:\w+ )?(?:afgeleverd|bezorgd|ontvangen)\b)`,
   String.raw`\b(?:zostanie|zostana|bedzie|beda)(?: \w+){0,2}? (?:zwrocon|odeslan|doreczon|zwracan)[aeyi] ${SENDER}|\bzwrot (?:przesylki )?do nadawcy\b(?! (?:zakonczon|doreczon|zrealizowan)\w*)|\bw drodze (?:powrotnej )?do nadawcy\b|\bprzekazan[aeyi] do zwrotu\b`,
@@ -470,7 +470,7 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   [new RegExp(String.raw`${ZH_LEAD}(?:退回|退件|退[还還])件?已?[经經]?(?:妥投|妥收|[签簽]收)${ZH_END}|${ZH_LEAD}(?:${ZH_SIGNED}(?:【[^【】]{0,40}】)?[，,；;。] ?(?:已[经經]?|成功|已成功)?)?(?:退回|退[还還]|返[还還])(?:至|给|給|到)?${ZH_RETURN_TARGET}${ZH_END}|[签簽]收人 ?(?:是|为|為|[:：]) ?(?:原?寄件人|[发發]件人)`), 'returned'],
   // Sent back by the pickup point nobody collected the parcel from, after the failed delivery Jumppoint's
   // map words as "派送失敗:由自提點退件".
-  [new RegExp(String.raw`${ZH_LEAD}(?:(?:派送|投[递遞]|配送)失[败敗] ?[:：，,]? ?)?由自提[点點]退件${ZH_END}`), 'returned'],
+  [new RegExp(String.raw`${ZH_LEAD}(?:(?:派送|投[递遞]|配送)失[败敗] ?[:：，,]? ?)?由自提[点點]退件${ZH_END}`), 'exception'],
   // Stopped on its way at the sender's request and going back, as ParcelsApp relays JD's "您的快件已拦截成功，正在退回寄件人".
   [new RegExp(String.raw`${ZH_LEAD}已?[拦攔]截成功[，,] ?正在退回${ZH_RETURN_TARGET}${ZH_END}`), 'exception'],
   // JD's new round agreed with the recipient after a missed one or before the first ("已与收件人约定新的派送时间（…），待再次派送"),
@@ -542,7 +542,9 @@ const ZH_FREIGHT: ReadonlyArray<readonly [RegExp, Stage]> = ([
   ['派件|货物正在派送中', 'out_for_delivery'],
   ['派送完成', 'delivered'],
   ['(?:派送|转运)异常|包裹丢失|销毁|出货拦截|已取消|取消订单', 'exception'],
-  ['(?:代理|国外)退件|退返客户|退件入库', 'returned'],
+  // Sent back by the agent or from abroad, then back with the forwarder's customer or in its warehouse.
+  ['(?:代理|国外)退件', 'exception'],
+  ['退返客户|退件入库', 'returned'],
 ] as const).map(([words, stage]) => [new RegExp(String.raw`^(?:${words})(?:[。！]?$| (?=[a-z\d])[^\u3040-\u30ff\u4e00-\u9fff]*$)`), stage]);
 
 /** The stage of a plain freight scan in Chinese, or undefined for other wording. */
@@ -644,8 +646,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A return delivered is back with the sender ("RTO Delivered", "Return delivered") unless it names a hub or a carrier,
   // and one on its way there is not the recipient's round ("In consegna al mittente"). A return that failed is no
   // failed delivery to the recipient.
-  if (/^(?:rto|return)(?: (?:consignment|shipment|parcel|package))?(?: (?:is|was|has been))? delivered\b(?! (?:back )?(?:to|at|in(?:to)?|by) (?!(?:the |its |our )?(?:original )?(?:sender|shipper|seller|merchant|customer|consignor|origin|return address)\b))|^in consegna al mittente$/.test(text)) return 'returned';
-  if (/^failed to return to (?:the )?(?:seller|sender|shipper)$/.test(text)) return 'exception';
+  if (/^(?:rto|return)(?: (?:consignment|shipment|parcel|package))?(?: (?:is|was|has been))? delivered\b(?! (?:back )?(?:to|at|in(?:to)?|by) (?!(?:the |its |our )?(?:original )?(?:sender|shipper|seller|merchant|customer|consignor|origin|return address)\b))/.test(text)) return 'returned';
+  if (/^in consegna al mittente$|^failed to return to (?:the )?(?:seller|sender|shipper)$/.test(text)) return 'exception';
   // Part of a shipment delivered leaves the rest on its way, unless the scan says what became of the rest; "Partially
   // Delivered - Final" does not.
   if (/^(?:(?:the |your )?(?:shipment|parcel|package|order|consignment) (?:was |has been )?)?partially delivered\b(?!.*\b(?:final|refused|rejected|returned|damaged|lost|missing|cancell?ed|(?:remaining|remainder|rest|other|balance)\b.*\bdelivered)\b)/.test(text)) return 'in_transit';

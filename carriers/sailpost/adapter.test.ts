@@ -72,7 +72,7 @@ describe('Sailpost HTTP adapter', () => {
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       ['2026-09-11T10:05:12+02:00', '901', 'returned', 'SAMPLE HUB - CENTRO SERVIZI'],
       // The sender is a party, not a place.
-      ['2026-09-09T15:30:01+02:00', '912', 'returned', null],
+      ['2026-09-09T15:30:01+02:00', '912', 'exception', null],
       ['2026-09-09T14:30:01+02:00', '932', 'in_transit', 'SAMPLE HUB - CENTRO SERVIZI'],
       ['2026-09-04T12:00:40+02:00', '910', 'in_transit', 'SAMPLE HUB - CENTRO SERVIZI'],
       ['2026-08-30', '600', 'exception', 'DS SAMPLE CITY 2'],
@@ -108,7 +108,7 @@ describe('Sailpost HTTP adapter', () => {
     expect(sailpostStage('9001', 3, 'Synthetic note')).toBeNull();
     expect(sailpostStage('9001', 7, 'Synthetic note')).toBeNull();
     expect(sailpostStage('204', 2, 'Notificato (Ufficio)')).toBeNull();
-    expect(sailpostStage('912', 1, 'Inviata a Mittente')).toEqual({ stage: 'returned', source: 'carrier_map' });
+    expect(sailpostStage('912', 1, 'Inviata a Mittente')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
 
   it('keeps the day the page shows when the instant falls on another day, or the reply has none', () => {

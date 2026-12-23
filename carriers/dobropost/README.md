@@ -36,7 +36,8 @@ Post takes the last leg. Tracked through the lookup its tracking page makes.
 - `statusName` stages a scan; Russian Post's codeless scans are staged by their wording. An
   unknown code takes the tracker's own `statusCategoryId`, except for the categories that mix
   stages. CDEK's on-demand warehouse scan sits in the delivered category but is ready for pickup.
-  A paid customs release worded as a return to China is a return.
+  A paid customs release worded as a return to China starts the way back. A return is an exception on its way,
+  and returned once DobroPost has the parcel.
 - The reply names neither the domestic carrier nor its number, and no seller's number, so there
   is no hand-off. It holds no recipient details.
 - The page sends numbers that do not start with `DBRPST` to `/api/tracking/shipment`. Those are

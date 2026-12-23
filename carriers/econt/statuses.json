@@ -10,7 +10,7 @@
     { "code": "client", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The tracker shows no name with it; the adapter reads none." },
     { "code": "instruction", "wording": "Change delivery terms", "language": "en", "confirmedBy": "live", "note": "An order changing the shipment's terms, such as its delivery office. The adapter appends the order's subject and drops its number. Left without a stage: the parcel does not move." },
     { "code": "redirect", "wording": "Shipment forwarding", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "A label of the tracker's page text." },
-    { "code": "return", "wording": "Delivery return", "language": "en", "stage": "returned", "confirmedBy": "portal", "note": "A label of the tracker's page text; the Bulgarian label reads \"връщане на пратката\", the shipment's return." },
+    { "code": "return", "wording": "Delivery return", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "A label of the tracker's page text; the Bulgarian label reads \"връщане на пратката\", the shipment's return." },
     { "code": "destroy", "wording": "Shipment destruction", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "A label of the tracker's page text." },
     { "code": "info", "wording": "Information", "language": "en", "confirmedBy": "portal", "note": "A label of the tracker's page text, without a milestone." },
     { "code": "receipt", "wording": "Return receipt: Delivered", "language": "en", "confirmedBy": "official-doc", "note": "The reply flags scans of the return receipt, which Econt's API documentation describes; the adapter files them under this code without a stage, whatever their kind." },

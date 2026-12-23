@@ -56,7 +56,8 @@ Every row's instant states its offset, UTC, and keeps it, to the second.
 ## Estimates
 
 A delivery not yet made gets the drop-off window, from its start to its end, in the recipient's
-zone. A delivered, returned or cancelled shipment, or a return booked by the retailer, gets none.
+zone. A delivered or cancelled shipment, one that goes back or is back with its sender, or a return
+booked by the retailer, gets none.
 A window in another shape is named in `unread_estimates`.
 
 ## Recipient

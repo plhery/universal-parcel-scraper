@@ -108,6 +108,22 @@ describe('AyMakan tracking page', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
+  it('reads the way back to the shipper as a problem until the shipper has the parcel', () => {
+    const page = (label: string, rows: string) => parse(edited('in-transit', ($) => {
+      $('main section h3').first().text(label);
+      timeline($).prepend(rows);
+    }), IN_TRANSIT);
+    const back = entry('Shipment is returning to shipper', 'Fri, Oct 16') + entry('Mailroom return processing', 'Thu, Oct 15');
+    const going = page('Out for Return to Shipper', back);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(going.events!.slice(0, 3).map(({ stage, return_state }) => [stage, return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way'], ['in_transit', undefined]]);
+    const arrived = page('Returned', entry('Shipment is returned to shipper', 'Fri, Oct 16') + back);
+    expect(arrived).toMatchObject({ current_stage: 'returned' });
+    expect(arrived.events![0]).toMatchObject({ stage: 'returned' });
+    expect(arrived.events![0]).not.toHaveProperty('return_state');
+  });
+
   it('drops phone numbers and repeated scans, and bounds the history it keeps', () => {
     const failed = parse(edited('in-transit', ($) => {
       $('main section h3').first().text('Not Delivered');

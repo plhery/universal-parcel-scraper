@@ -119,6 +119,7 @@ describe('JiaYou Express', () => {
       time: '2025-11-08T21:20:00-05:00', time_zone: 'America/Toronto', stage: 'ready_for_pickup' });
     expect(returned.events!.find((event) => event.location === 'Hong Kong')).toMatchObject({ time_zone: 'Asia/Hong_Kong' });
     expect(returned.events!.find((event) => event.description!.startsWith('New tracking number assigned'))!.stage).toBeUndefined();
+    expect(jiayouStage('item has been returned and is enroute to the sender')?.stage).toBe('exception');
     const nb = parseJiayouReply(NB, numberOf(NB), READ_AT);
     expect(nb).toMatchObject({ current_stage: 'delivered', delivery_carrier: 'neighbour-express' });
     expect(nb.events![0]).toMatchObject({ location: 'Moncton NB', time: '2026-03-06T14:00:00-04:00', time_zone: 'America/Moncton' });

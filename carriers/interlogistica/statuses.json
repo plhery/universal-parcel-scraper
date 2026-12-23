@@ -15,7 +15,7 @@
     },
     {
       "wording": "ВЪРНАТА НА ИЗПРАЩАЧА",
-      "stage": "returned",
+      "stage": "exception",
       "language": "bg",
       "confirmedBy": "live"
     },

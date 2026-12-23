@@ -41,7 +41,7 @@ out of the country. Tracked through the lookup its tracking page makes.
   scan and the office coordinates are not kept either.
 - After the return step (9) the scans are the way back, an exception, and a delivery is the sender's, unless the
   same town takes the parcel out again.
-- The delivery estimate is a calendar day, dropped once the parcel is delivered or returned.
+- The delivery estimate is a calendar day, dropped once the parcel is delivered or goes back.
 - The page accepts several numbers joined with `~` and sends them in one lookup. The adapter
   asks for one.
 

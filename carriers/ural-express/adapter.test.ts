@@ -105,6 +105,16 @@ describe('Ural Express HTTP adapter', () => {
     expect(worded).toMatchObject({ current_stage: 'delivered', current_stage_source: 'wording:language' });
   });
 
+  it('reads a return as under way until its last code', () => {
+    const back = (status: string, message: string) => parseUral(changed((shipment) => shipment.tracks.splice(0, 1, { ...shipment.tracks[0]!, status, message })), DELIVERED);
+    const handed = back('TYP_ROCKET_RETURN_TO_SENDER', '退件准备转交给发件人');
+    expect(handed).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(handed.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    const done = back('TYP_RETURN_FINISH', 'Sample return');
+    expect(done).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(done.events![0]).not.toHaveProperty('return_state');
+  });
+
   it('reads a shipment listed without rows as listed, and an empty list as the tracker’s empty answer', () => {
     expect(() => parseUral(fixture('listed'), LISTED))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' }));

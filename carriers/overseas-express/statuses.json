@@ -42,7 +42,7 @@
     {"code": "RTGW", "wording": "Wrong route detected", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "FRWD", "wording": "Rerouted (wrong routed)", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
     {"code": "DELR", "wording": "Return shipment delivered", "stage": "returned", "language": "en", "confirmedBy": "bundle"},
-    {"code": "RETS", "wording": "Return to shipper", "stage": "returned", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RETS", "wording": "Return to shipper", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
     {"code": "NPNP", "wording": "No parcel to pickup", "language": "en", "confirmedBy": "bundle", "note": "A failed collection from the sender, before Overseas has the parcel; the shipment keeps the stage it had."},
     {"code": "NRDY", "wording": "Shipment not ready for pickup", "language": "en", "confirmedBy": "bundle", "note": "A failed collection from the sender, before Overseas has the parcel; the shipment keeps the stage it had."},
     {"code": "PABS", "wording": "Shipper absent", "language": "en", "confirmedBy": "bundle", "note": "A failed collection from the sender, before Overseas has the parcel; the shipment keeps the stage it had."},

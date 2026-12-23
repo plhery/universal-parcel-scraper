@@ -8,8 +8,9 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * share it. The scan's wording comes from Whistl or that carrier.
  *
  * A parcel at a collection point waits for its recipient; the recipient
- * collecting it delivers it. Parcelhub files a return parcel's scans under its
- * return sub categories, and a parcel sent back as returned to sender.
+ * collecting it delivers it. Parcelhub files a parcel sent back as returned to
+ * sender, and the scans of a return parcel, which the recipient sends, under
+ * return sub categories: a trip like any other, until the sender has it.
  */
 const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['shipment created', 'registered'],
@@ -57,10 +58,10 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['damage', 'exception'],
   ['shipment deleted', 'exception'],
   ['returned to sender', 'returned'],
-  ['return processed at hub', 'returned'],
-  ['return - in transit', 'returned'],
-  ['return - customer drop to store', 'returned'],
-  ['return - collect from home', 'returned'],
+  ['return processed at hub', 'in_transit'],
+  ['return - in transit', 'in_transit'],
+  ['return - customer drop to store', 'accepted'],
+  ['return - collect from home', 'accepted'],
   ['return - delivered', 'returned'],
 ]);
 
@@ -114,6 +115,11 @@ export function whistlProcessingNote(code: string, wording: string): boolean {
 /** Whistl's receipt of a parcel at its depot: "Item receipted by Whistl", "Item Process by Whistl". */
 export function whistlReceipt(code: string, wording: string): boolean {
   return keyOf(code) === 'with whistl' && !movingScan(code, wording);
+}
+
+/** Whether a sub category is a return parcel's, whose delivery is at its sender's. */
+export function whistlReturnParcel(code: string): boolean {
+  return keyOf(code).startsWith('return ');
 }
 
 /** The stage the map gives a Parcelhub sub category, if it gives one. */

@@ -15,6 +15,7 @@
  */
 import type { CarrierEvent } from '../../core/result/index.js';
 import { classifyWording, type ClassifiedStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as inpostStatusMap } from '../inpost/status.js';
 import { mondialRelayFrench } from './language.js';
@@ -30,11 +31,14 @@ export function comparableText(value: string): string {
     .trim();
 }
 
+/** The parcel starts back to its sender, who has it only once the merchant receives it. */
+const RETURN_START = ['retour a l expediteur', 'retourne a l expediteur', 'retour expediteur', 'retour vers l expediteur', 'retour en cours'] as const;
+
 /** Ordered rules; the first phrase that appears in the folded label wins. */
 export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; classified: ClassifiedStatus }[] = [
   {
-    phrases: ['retour a l expediteur', 'retourne a l expediteur', 'retour expediteur', 'retour en cours'],
-    classified: { status: 'exception', stage: 'returned' },
+    phrases: RETURN_START,
+    classified: { status: 'exception', stage: 'exception' },
   },
   {
     // Carrier-reported problems that are neither a missed attempt nor a return.
@@ -144,9 +148,32 @@ const MERCHANT_DELIVERY = 'livre a l enseigne';
 export const isMerchantDelivery = (description: string): boolean => comparableText(description).includes(MERCHANT_DELIVERY);
 
 /**
+ * Reads the scans after one that starts a return as the way back, in place, newest first: a logistics
+ * site is the return under way, and the merchant's receipt its end. A delivery to the recipient gives
+ * the return up, as does a round or a wait at a relay before any site. Returns whether the return stands.
+ */
+export function readWayBack(scans: readonly { event: CarrierEvent; classified: ClassifiedStatus }[]): boolean {
+  const staged = scans.filter(({ event }) => event.stage);
+  for (const { event } of staged) {
+    const wording = comparableText(event.description ?? '');
+    if (RETURN_START.some((phrase) => wording.includes(phrase))) event.return_state = 'under_way';
+  }
+  const back = readAnnouncedReturn(staged.map(({ event }) => event), {
+    starts: (event) => event.return_state === 'under_way',
+    shows: (event) => Boolean(event.location) || isMerchantDelivery(event.description ?? ''),
+    toRecipient: (event) => event.stage === 'delivered' && !isMerchantDelivery(event.description ?? ''),
+  });
+  for (const scan of staged) {
+    if (scan.event.stage !== scan.classified.stage) scan.classified = { status: 'exception', stage: scan.event.stage as Stage };
+  }
+  return back;
+}
+
+/**
  * The headline's status over the scans, newest first, on the website and in the app alike. The
- * merchant's receipt of a parcel whose scans started a return ends that return, and so does the
- * app's "Livré", which does not say who received the parcel. The headline names
+ * merchant's receipt of a parcel on its way back (`readWayBack`) ends that return, and so does the
+ * app's "Livré", which does not say who received the parcel; a headline that names a movement leaves
+ * the way back to the scans. The headline names
  * the leg to the agency from the drop-off on, before the courier collects the parcel at the relay
  * or locker, and can do so before the drop-off's scan is listed: over a newest scan that is the
  * drop-off or the label, that scan's stage stays, so the result is never a step ahead of every scan.
@@ -155,14 +182,15 @@ export const isMerchantDelivery = (description: string): boolean => comparableTe
  * transit, a headline that reads the parcel taken in or announced gives way to that scan. So does one that
  * reads it delivered at its hand-over to another network.
  */
-export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[]): ClassifiedStatus {
+export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[], back: boolean): ClassifiedStatus {
   const classified = classifyStatus(headline);
   if (closesHandover(headline, scans)) return scans[0]!;
   const unnamed = comparableText(headline) === DELIVERED_HEADLINE;
-  if (classified.stage === 'delivered' && (isMerchantDelivery(headline) || unnamed) && scans.some((scan) => scan.stage === 'returned')) {
+  if (back && classified.stage === 'delivered' && (isMerchantDelivery(headline) || unnamed)) {
     return { status: 'exception', stage: 'returned' };
   }
   const newest = scans[0];
+  if (back && newest && classified.stage !== 'delivered') return newest;
   if (classified.stage === 'in_transit' && (newest?.stage === 'accepted' || newest?.stage === 'registered')) return newest;
   return (classified.stage === 'accepted' || classified.stage === 'registered') && newest?.stage === 'in_transit' ? newest : classified;
 }

@@ -12,7 +12,9 @@ same response means the tracker has no record.
 Each scan keeps the Bulgarian operation, local clock and location. A row
 labelled as an unentered operation stays in the history without advancing the
 shipment's stage. The delivery comes as two rows of the same second, one with the
-name of whoever took it, which the adapter gives as `signed_by`.
+name of whoever took it, which the adapter gives as `signed_by`. A bare
+"ВЪРНАТА НА ИЗПРАЩАЧА" starts the way back to the sender: the scans after it
+read as the return under way, until the row that names who took the parcel.
 
 ## Numbers
 

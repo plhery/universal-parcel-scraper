@@ -32,10 +32,10 @@ const STATES: ReadonlyMap<string, readonly [string, Stage]> = new Map([
   ['PICK_UP_STORE_PROBLEM_ITEM', ['Unsuccessful Delivery', 'failed_attempt']],
   ['SCHEDULED_FOR_REDELIVER', ['Scheduled for Redelivery', 'failed_attempt']],
   // A pick-up point sends back a parcel nobody collected.
-  ['REQUESTED_RETURN_FROM_THIRD_PARTY', ['Requested Return', 'returned']],
-  ['READY_TO_RETURN_FROM_THIRD_PARTY', ['Requested Return', 'returned']],
-  ['RETURNING_FROM_THIRD_PARTY', ['Returning', 'returned']],
-  ['RETURNING_FROM_THIRD_PARTY_COMPANY_WAREHOUSE', ['Returning Parcel', 'returned']],
+  ['REQUESTED_RETURN_FROM_THIRD_PARTY', ['Requested Return', 'exception']],
+  ['READY_TO_RETURN_FROM_THIRD_PARTY', ['Requested Return', 'exception']],
+  ['RETURNING_FROM_THIRD_PARTY', ['Returning', 'exception']],
+  ['RETURNING_FROM_THIRD_PARTY_COMPANY_WAREHOUSE', ['Returning Parcel', 'exception']],
   ['RETURNED_TO_MERCHANT', ['Returned to Merchant', 'returned']],
   ['RETURNED_TO_MERCHANT_AT_WAREHOUSE', ['Returned to Merchant at Warehouse', 'returned']],
   ['NOT_ABLE_TO_RECEIVE_PRODUCTS', ['Not Able To Receive Products', 'exception']], // The courier could not collect it.
@@ -45,6 +45,10 @@ const STATES: ReadonlyMap<string, readonly [string, Stage]> = new Map([
   ['VOID', ['Void', 'exception']],
   ['REFUNDED', ['Refunded', 'exception']],
 ]);
+
+/** States of a parcel on its way back from a pick-up point to the merchant. */
+const RETURNING: ReadonlySet<string> = new Set(['REQUESTED_RETURN_FROM_THIRD_PARTY', 'READY_TO_RETURN_FROM_THIRD_PARTY',
+  'RETURNING_FROM_THIRD_PARTY', 'RETURNING_FROM_THIRD_PARTY_COMPANY_WAREHOUSE']);
 
 /** States that say nothing about where the parcel is. */
 const UNSTAGED: ReadonlyMap<string, readonly [string, string]> = new Map([
@@ -85,6 +89,11 @@ export function jumppointRemark(code: string): string | undefined {
 /** The stage Jumppoint's states give a state code. */
 export function jumppointMappedStage(code: string): Stage | undefined {
   return STATES.get(code)?.[1];
+}
+
+/** Whether a state is the parcel's way back to the merchant. */
+export function isJumppointReturning(code: string): boolean {
+  return RETURNING.has(code);
 }
 
 /** A row's stage: its state, else the shared wording rules for a state the map does not know. */

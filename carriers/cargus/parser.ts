@@ -110,8 +110,9 @@ export function parseCargus(payload: unknown, raw: string): CarrierResult {
   const events = scans.map(({ event }) => event);
   // The scans after a return to the consignor are the way back, which ends with the sender, unless the recipient's
   // town sees another round or wait first, a refusal withdrawn, or the parcel is redirected to a pickup point.
-  const sentBack = events.some((event) => event.stage === 'returned');
-  readAnnouncedReturn(events, { starts: (event) => event.stage === 'returned',
+  const startsReturn = (event: CarrierEvent) => /^return to consignor\b/i.test(event.description ?? '');
+  const sentBack = events.some(startsReturn);
+  readAnnouncedReturn(events, { starts: startsReturn,
     toRecipient: (event) => /^redirected to\b/i.test(event.description ?? '') });
   const stage = newest.event.stage as Stage | undefined;
   // On a return the sender signs, and one within a town reads like a round to the recipient, so only the delivery of a

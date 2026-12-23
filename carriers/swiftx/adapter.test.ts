@@ -151,6 +151,17 @@ describe('SwiftX tracking reply', () => {
     expect(parseSwiftx(missing, FAILED, READ_AT)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Package Missing' });
   });
 
+  it('reads a return as under way until the shipper has the parcel back', () => {
+    const back = fixture('failed-attempt');
+    const newest = answer(back).trackingEventList[0]!;
+    Object.assign(newest, { event: 'RETURN_SHIPPED', description: 'Return shipped' });
+    const moving = parseSwiftx(back, FAILED, READ_AT);
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    Object.assign(newest, { event: 'RETURN_RECEIVED', description: 'Return received' });
+    expect(parseSwiftx(back, FAILED, READ_AT)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('reads single-digit offsets, keeps a failed pickup out of the stage and drops scans after the reply was read', () => {
     const result = parseSwiftx(fixture('in-transit'), MOVING, READ_AT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-05-03T06:10:44-07:00' });

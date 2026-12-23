@@ -116,7 +116,8 @@ export function parseSpediamoReply(body: string, raw: string): CarrierResult {
     const mapped = status ? spediamoStage(status) : undefined;
     const worded = mapped ? { stage: mapped, source: 'carrier_map' } : classifyWording(description, 'in_transit');
     events.push({ local_time: local, description, ...(location ? { location } : {}), ...(status ? { provider_code: status } : {}),
-      ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
+      ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}),
+      ...(status === 'COMING_BACK' ? { return_state: 'under_way' as const } : {}) });
   }
   if (!events.length) {
     throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed',
@@ -127,12 +128,14 @@ export function parseSpediamoReply(body: string, raw: string): CarrierResult {
   events.sort((a, b) => (a.local_time!.slice(0, 10) < b.local_time!.slice(0, 10) ? 1 : a.local_time!.slice(0, 10) > b.local_time!.slice(0, 10) ? -1 : 0));
   const latest = events[0]!;
   // The shipment's own status is the page's headline; the newest staged scan stands in for a status it does not map.
-  const headline = spediamoStage(text(reply.status, 40));
+  const state = text(reply.status, 40);
+  const headline = spediamoStage(state);
   const lead = headline ? { stage: headline, stage_source: 'carrier_map' } : leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
+    ...(state === 'COMING_BACK' ? { return_state: 'under_way' as const } : {}),
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,

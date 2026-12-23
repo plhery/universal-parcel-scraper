@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -115,10 +116,10 @@ describe('Anousith HTTP adapter', () => {
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events!.map((event) => [event.description, event.stage, event.provider_leg ?? null, event.location ?? null])).toEqual([
       ['ສົ່ງຄືນແມ່ຄ້າສຳເລັດແລ້ວ', 'returned', 'return', 'ສາຂາ ທົດລອງໜຶ່ງ, ນະຄອນຫຼວງທົດລອງ'],
-      ['ຮອດສາຂາຕົ້ນທາງແລ້ວ', 'returned', 'return', 'ສາຂາ ທົດລອງໜຶ່ງ, ນະຄອນຫຼວງທົດລອງ'],
-      ['ສະແກນອອກ (ເຄື່ອງຕີກັບ)', 'returned', 'return', 'ສູນຄັດແຍກທົດລອງ'],
-      ['ສະແກນເຂົ້າ (ເຄື່ອງຕີກັບ)', 'returned', 'return', 'ສູນຄັດແຍກທົດລອງ'],
-      ['ກຳລັງຍ້າຍໄປສາຂາຕົ້ນທາງ (ເຄື່ອງຕີກັບ)', 'returned', 'return', 'ສາຂາ ທົດລອງສອງ (ບ້ານທົດສອບ), ແຂວງ ທົດລອງ'],
+      ['ຮອດສາຂາຕົ້ນທາງແລ້ວ', 'exception', 'return', 'ສາຂາ ທົດລອງໜຶ່ງ, ນະຄອນຫຼວງທົດລອງ'],
+      ['ສະແກນອອກ (ເຄື່ອງຕີກັບ)', 'exception', 'return', 'ສູນຄັດແຍກທົດລອງ'],
+      ['ສະແກນເຂົ້າ (ເຄື່ອງຕີກັບ)', 'exception', 'return', 'ສູນຄັດແຍກທົດລອງ'],
+      ['ກຳລັງຍ້າຍໄປສາຂາຕົ້ນທາງ (ເຄື່ອງຕີກັບ)', 'exception', 'return', 'ສາຂາ ທົດລອງສອງ (ບ້ານທົດສອບ), ແຂວງ ທົດລອງ'],
       ['ຮອດສາຂາປາຍທາງແລ້ວ', 'ready_for_pickup', null, 'ສາຂາ ທົດລອງສອງ (ບ້ານທົດສອບ), ແຂວງ ທົດລອງ'],
       ['ສະແກນອອກ', 'in_transit', null, 'ສູນຄັດແຍກທົດລອງ'],
       ['ສະແກນເຂົ້າ', 'in_transit', null, 'ສູນຄັດແຍກທົດລອງ'],
@@ -126,6 +127,11 @@ describe('Anousith HTTP adapter', () => {
       ['ຢູ່ສາຂາຕົ້ນທາງ', 'accepted', null, 'ສາຂາ ທົດລອງໜຶ່ງ, ນະຄອນຫຼວງທົດລອງ'],
       ['ລໍຖ້າສາຂາຮັບເຄື່ອງ', 'registered', null, null],
     ]);
+    // The way back is under way until the sender has the parcel.
+    expect(withReturnStates(result).events!.slice(0, 6).map((event) => event.return_state ?? null))
+      .toEqual([null, 'under_way', 'under_way', 'under_way', 'under_way', null]);
+    expect(parse(changed('returned', (_replies, item) => { item.itemStatus = 'ORIGIN_BRANCH_RECEIVED_BACKWARD'; }), RETURNED))
+      .toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
   it('keeps an unknown scan or bill status without a stage of its own', () => {

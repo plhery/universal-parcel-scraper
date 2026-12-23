@@ -322,6 +322,11 @@ describe('ePost Global HTTP adapter', () => {
     expect(result.events!.slice(0, 2).map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
       ['DV-1', 'failed_attempt', 'carrier_map'], ['LM-7', 'failed_attempt', 'carrier_map']]);
     expect(result).toMatchObject({ current_stage: 'failed_attempt' });
+    // Sent back from the branch, it is on its way to the sender, as MailAmericas reads it.
+    const back = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
+      details.Events.splice(0, 0, row('LM-5', 'Delivery office - Returned for failed delivery.', '2026-07-21T10:12:00'));
+    }), ROYAL);
+    expect(back.events![0]).toMatchObject({ provider_code: 'LM-5', stage: 'exception', return_state: 'under_way' });
   });
 
   it('reads the rows it relays from OSM Worldwide by OSM’s codes, in the stages OSM’s own tracker gives them', () => {

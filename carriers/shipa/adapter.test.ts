@@ -104,9 +104,16 @@ describe('Shipa HTTP adapter', () => {
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned', expected_delivery: null });
     expect(returned).not.toHaveProperty('delivered_at');
     expect(returned.events!.slice(0, 5).map((event) => [event.stage, event.description])).toEqual([
-      ['returned', 'Returned'], ['returned', 'Return Arrived'], ['returned', 'Out For Return'], ['returned', 'Scheduled For Return'],
+      ['returned', 'Returned'], ['exception', 'Return Arrived'], ['exception', 'Out For Return'], ['exception', 'Scheduled For Return'],
       ['failed_attempt', 'Delivery Failed: Merchant - Cancelled by Merchant'],
     ]);
+    // On its way back, a parcel has no estimate either.
+    const back = parseShipa(changed('in-transit', (order) => {
+      order.dropOffEstimatedTime = Date.parse('2026-06-09T14:00:00Z');
+      order.orderStory.push(status('23', 'Scheduled For Return', '2026-06-06T08:00:00Z'));
+    }), IN_TRANSIT);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(back.events![0]).toMatchObject({ provider_code: '23', stage: 'exception', return_state: 'under_way' });
     const pickup = parseShipa(changed('in-transit', (order) => {
       order.orderStory.splice(1, 7,
         status('2', 'Pending Pickup Confirmation', '2026-06-01T10:00:01Z'),

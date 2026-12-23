@@ -109,16 +109,18 @@ describe('DobroPost HTTP adapter', () => {
     expect(result.events!.slice(0, 5).map((event) => [event.description, event.stage, event.provider_code ?? null])).toEqual([
       ['Вручение', 'delivered', null],
       ['Досылка почты', 'in_transit', null],
-      ['Возврат', 'returned', null],
+      ['Возврат', 'exception', null],
       ['Обработка', 'in_transit', null],
       ['Прием', 'in_transit', null],
     ]);
+    // The parcel was on its way back until it was sent on to its recipient.
+    expect(result.events!.slice(0, 3).map((event) => event.return_state)).toEqual([undefined, 'called_off', 'under_way']);
     // An operation the map does not know takes the tracker's category, unless that category mixes stages.
     const unknown = (category: number) => parseDobropost(changed('russian-post', (reply) => {
       Object.assign(reply.checkpoints[0]!, { statusRUName: 'Синтетическая операция', statusCategoryId: category });
     }), RUSSIAN_POST);
-    expect(unknown(14)).toMatchObject({ current_stage: 'returned', last_status_text: 'Синтетическая операция' });
-    expect(unknown(14).events![0]).toMatchObject({ stage: 'returned', stage_source: 'carrier_map' });
+    expect(unknown(14)).toMatchObject({ current_stage: 'exception', last_status_text: 'Синтетическая операция' });
+    expect(unknown(14).events![0]).toMatchObject({ stage: 'exception', stage_source: 'carrier_map', return_state: 'under_way' });
     expect(unknown(11)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Синтетическая операция' });
     expect(unknown(11).events![0]).not.toHaveProperty('stage');
   });
@@ -131,8 +133,19 @@ describe('DobroPost HTTP adapter', () => {
           statusRUName: 'Отказ в выпуске товаров с указанием кода причины отказа. Товары не для личного пользования (пример).', statusCategoryId: 8 },
       );
     }), IN_TRANSIT);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Возврат в Китай разрешен' });
-    expect(returned.events![1]).toMatchObject({ stage: 'exception' });
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Возврат в Китай разрешен' });
+    expect(returned.events!.slice(0, 2).map((event) => [event.stage, event.return_state])).toEqual([['exception', 'under_way'], ['exception', undefined]]);
+    // Nobody collected the parcel: Boxberry takes it back to DobroPost.
+    const uncollected = parseDobropost(changed('in-transit', (reply) => {
+      reply.checkpoints.unshift(
+        { date: '2026-06-12T10:00:00.000+03:00', statusName: 'RETURNED', statusRUName: 'Возвращено в ИМ', statusCategoryId: 14 },
+        { date: '2026-06-10T10:00:00.000+03:00', statusName: 'RETURNED_TO_COLLECTION_POINT', statusRUName: 'Возвращено в пункт приема', statusCategoryId: 14 },
+        { date: '2026-06-08T10:00:00.000+03:00', statusName: 'GETTING_READY_TO_RETURN', statusRUName: 'Готовится к возврату', statusCategoryId: 14 },
+      );
+    }), IN_TRANSIT);
+    expect(uncollected).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(uncollected.events!.slice(0, 3).map((event) => [event.stage, event.return_state])).toEqual([
+      ['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way']]);
     // The deleted order is listed first whatever its clock, and moves nothing.
     const deleted = parseDobropost(changed('in-transit', (reply) => {
       reply.checkpoints.unshift({ date: '2026-05-23T09:00:00.000+03:00', statusName: 'DELETED_ON_SHIPTOR', statusRUName: 'Удалён на Шипторе', statusCategoryId: 100 });

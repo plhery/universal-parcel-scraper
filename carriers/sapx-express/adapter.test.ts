@@ -95,7 +95,7 @@ describe('SAPX Express tracking adapter', () => {
       last_status_text: 'Paket Telah Dikembalikan', last_update_local: '2026-02-02T14:25:00', service_name: 'SATRIA REG' });
     expect(rows(result)).toEqual([
       ['2026-02-02T14:25:00', 'Paket Telah Dikembalikan', 'returned'],
-      ['2026-01-30T09:40:00', 'Paket Diantar Kurir untuk Dikembalikan', 'returned'],
+      ['2026-01-30T09:40:00', 'Paket Diantar Kurir untuk Dikembalikan', 'exception'],
       ['2026-01-14T21:52:00', 'Shipment Hold', 'exception'],
       ['2026-01-14T21:51:00', 'Serah Terima Paket dari Kurir ke Kantor Hub', 'in_transit'],
       ['2026-01-14T16:04:00', 'Paket Belum Berhasil Terkirim: Pindah', 'failed_attempt'],

@@ -13,7 +13,7 @@
     {"wording": "Bad Address", "language": "en", "stage": "exception", "confirmedBy": "portal"},
     {"wording": "Undeliverable", "language": "en", "stage": "exception", "confirmedBy": "portal"},
     {"wording": "Missort", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Sorted to the wrong route; the package is still on its way."},
-    {"wording": "Return to Sender", "language": "en", "stage": "returned", "confirmedBy": "portal"},
+    {"wording": "Return to Sender", "language": "en", "stage": "exception", "confirmedBy": "portal"},
     {"wording": "RTS Finalized", "language": "en", "stage": "returned", "confirmedBy": "portal", "note": "The return to the sender is complete."},
     {"wording": "Cancelled", "language": "en", "stage": "exception", "confirmedBy": "portal"}
   ]

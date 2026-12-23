@@ -78,7 +78,7 @@ describe('CautCurier order lookup adapter', () => {
     ]);
     // The order's own type gives the current status even when an unmapped event shares its second.
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Order Delivered' });
-    expect(statusMap.stage('ReturnPickedUp', 'return picked up')).toBe('returned');
+    expect(statusMap.stage('ReturnPickedUp', 'return picked up')).toBe('accepted');
     expect(statusMap.stage('CanceledBySender', 'order cancelled by sender')).toBe('exception');
     expect(statusMap.stage('Mystery', 'mystery')).toBeUndefined();
   });

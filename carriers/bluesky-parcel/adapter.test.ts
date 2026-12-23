@@ -54,6 +54,16 @@ describe('BlueSky Parcel', () => {
     expect(worded.events![0]).not.toHaveProperty('provider_code');
   });
 
+  it('reads a parcel sent back as a problem until its return is delivered, whatever the carrier marks', () => {
+    const sent = { datetime: '2026-03-17T08:00:00Z', location: 'Tallinn', description: 'Tagastamine saatjale', label: '8000' };
+    const reply = (...items: unknown[]) => parseBlueskyReply(withReply({ carrierInformation: { delivered: true }, items: [...tracking.items, ...items] }), 'BS2026031000001');
+    const going = reply(sent);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(going.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    const back = reply(sent, { ...sent, datetime: '2026-03-20T08:00:00Z', description: null, label: '9006' });
+    expect(back).toMatchObject({ current_stage: 'returned', last_status_text: 'Return delivered' });
+  });
+
   it('answers each code by the stage its statuses.json records, and its notices as gaps', () => {
     expect(statusMap.stage('5001', 'parcel is out for delivery to recipient')).toBe('out_for_delivery');
     expect(statusMap.stage('DLV', 'delivered')).toBe('in_transit');

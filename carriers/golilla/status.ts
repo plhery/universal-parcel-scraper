@@ -56,8 +56,8 @@ const CODES: ReadonlyMap<number, Stage> = new Map([
   [2, 'delivered'], // SPEDIZIONE CONSEGNATA AL TECNICO IN F.D.: handed to the installer; the page counts it as a delivery.
   [5, 'delivered'], // SPEDIZIONE CONSEGNATA A COMMITTENTE IN F.D.: the page counts it as a delivery.
   [12, 'delivered'], // SPEDIZIONE RITIRATA DA LOCKER DAL DESTINATARIO
-  [31, 'returned'], // RIENTRO AL MITTENTE
-  [53, 'returned'], // IN CONSEGNA AL MITTENTE
+  [31, 'exception'], // RIENTRO AL MITTENTE: on its way back.
+  [53, 'exception'], // IN CONSEGNA AL MITTENTE: out for delivery to the sender.
   [8, 'returned'], // CONSEGNATA A MITTENTE
   [25, 'exception'], // PRENOTAZIONE FALLITA: NUMERO ERRATO O INESISTENTE
   [26, 'exception'], // PRENOTAZIONE FALLITA: DESTINATARIO NON RISPONDE
@@ -95,6 +95,9 @@ const GAPS: ReadonlyMap<number, string> = new Map([
   [99, 'A pickup that found nothing to collect; no parcel moved.'],
   [200, 'The shipment\'s service was changed; the parcel has not moved.'],
 ]);
+
+/** The codes of a shipment on its way back to the sender. */
+export const GOLILLA_WAY_BACK: ReadonlySet<number> = new Set([31, 53]);
 
 /** A code as the reply gives it, a whole number, or null. */
 function codeNumber(code: string | null): number | null {

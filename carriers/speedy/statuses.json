@@ -129,7 +129,7 @@
       "code": "111",
       "wording": "Return to Sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Its comment names the return waybill."
     },
@@ -335,7 +335,7 @@
       "code": "RETURN_TO_SENDER",
       "wording": "Return to sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "note": "A shipment phase the official app names; the adapter reads it only when a reply has no scan."
     },

@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { xlcourierStage } from './status.js';
+import { xlcourierReturning, xlcourierStage } from './status.js';
 
 export const PROVIDER = 'XLCourier';
 // A long history is a few kilobytes.
@@ -102,6 +102,7 @@ function projectRow(row: Record<string, unknown>, zone: string | null): { key: s
     description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(xlcourierReturning(code) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([local, code, description, location]), event };
 }

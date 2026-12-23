@@ -43,8 +43,8 @@ occurrence.
 Scans carry Romanian wording without diacritics and no code. The adapter maps the wording, also
 when it is written with diacritics, and passes the rest to the shared wording rules. A site after
 "Plecat din" is the one the item left. Once an item moved, "Primit de la expeditor" is its
-sender's post taking it back. After "Returnat catre expeditor" its movements are the way back, an exception, and
-a delivery reaches the sender.
+sender's post taking it back. "Returnat catre expeditor" and the movements after it are the way
+back, an exception, until a delivery hands the item to its sender.
 Another post's item goes back abroad, so for it a delivery round or a pickup notice in Romania
 after the return calls the return off, and the delivery after them is the recipient's.
 

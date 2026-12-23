@@ -8,7 +8,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isPostaRomanaProcessing, postaRomanaStage } from './status.js';
+import { isPostaRomanaProcessing, postaRomanaStage, startsPostaRomanaReturn } from './status.js';
 
 export const PROVIDER = 'Poșta Română';
 // A reply of a few dozen scans is under 10 kB.
@@ -97,7 +97,7 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
     const kept = waitingAt !== undefined && waitingAt === event.location && isPostaRomanaProcessing(event.description!);
     if (kept) stage = 'ready_for_pickup';
     if (stage !== 'accepted') moved = true;
-    if (stage === 'returned') returning = true;
+    if (stage === 'returned' || startsPostaRomanaReturn(event.description!)) returning = true;
     waitingAt = stage === 'ready_for_pickup' ? event.location : undefined;
     Object.assign(event, back, { stage, stage_source: kept ? 'none' : classified.source });
   }

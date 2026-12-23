@@ -25,7 +25,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['on_hold', 'exception'],
   ['cancelled', 'exception'],
   // On the way back to the merchant, and back there; the page shows both as cancelled.
-  ['return_to_origin', 'returned'],
+  ['return_to_origin', 'exception'],
   ['returned_to_origin', 'returned'],
 ]);
 

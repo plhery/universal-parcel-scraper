@@ -15,10 +15,11 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { AT_PICKUP_POINT, CREATED, DROP_OFF, INCIDENTS, sharfStage, sharfWording, statusMap } from './status.js';
+import { AT_PICKUP_POINT, CREATED, DROP_OFF, INCIDENTS, sharfReturning, sharfStage, sharfWording, statusMap } from './status.js';
 
 export const PROVIDER = 'Sharf';
 export const SHARF_MAX_BYTES = 1024 * 1024;
@@ -150,11 +151,14 @@ export function parseSharfReply(body: string, raw: string): CarrierResult {
     // A drop-off at the origin Punto Sharf (RES, or EAG before the parcel moves) is no movement.
     if (stage && !STILL.has(stage) && description !== DROP_OFF) moved = true;
     events.push({ local_time: row.local_time, description, ...(row.code ? { provider_code: row.code } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(row.code && sharfReturning(row.code) ? { return_state: 'under_way' as const } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the order without a row`, { reason: 'listed' });
 
   events.reverse();
+  // The rows after the parcel left for its origin are its way back, and a delivery there is the sender's.
+  readReturnLeg(events, (event) => event.return_state === 'under_way');
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;

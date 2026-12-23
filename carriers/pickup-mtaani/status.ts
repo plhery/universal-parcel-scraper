@@ -32,13 +32,19 @@ const STATES: ReadonlyMap<string, Record<PickupMtaaniService, Wording>> = new Ma
   ['rejected', SAME('Delivery issue', 'exception')],
   ['return', SAME('Package returned', 'returned')],
   ['return_request', SAME('Return requested', undefined)],
-  ...['return_transit', 'return_dropped', 'return_received', 'return_assigned', 'return_delivered', 'return_collected']
-    .map((state) => [state, SAME({ return_transit: 'Return in transit', return_dropped: 'Return at sorting hub',
-      return_received: 'Return at sorting hub', return_assigned: 'Return at sorting hub', return_delivered: 'Return ready for collection',
-      return_collected: 'Return collected' }[state]!, 'returned')] as const),
+  // On its way back, until the seller collects it.
+  ['return_transit', SAME('Return in transit', 'exception')],
+  ...['return_dropped', 'return_received', 'return_assigned'].map((state) => [state, SAME('Return at sorting hub', 'exception')] as const),
+  ['return_delivered', SAME('Return ready for collection', 'exception')],
+  ['return_collected', SAME('Return collected', 'returned')],
   ['in_transit_to_external_provider', SAME('On the way to delivery partner', 'in_transit')],
   ['with_external_provider', SAME('With delivery partner', 'in_transit')],
 ]);
+
+/** Whether a state is the parcel's way back to its seller, which ends when the seller collects it. */
+export function isMtaaniReturning(state: string): boolean {
+  return /^return_(?:transit|dropped|received|assigned|delivered)$/.test(state);
+}
 
 /** The page's wording for a state and the stage it gives, or undefined for a state the page does not know. */
 export function pickupMtaaniState(state: string, service: PickupMtaaniService): { wording: string; stage?: Stage } | undefined {

@@ -33,7 +33,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // The business was closed, or nobody was home: another attempt follows on the next delivery day.
   ['Exception - Business Closed', 'failed_attempt'],
   ['Exception - No Answer', 'failed_attempt'],
-  ['Return to Shipper', 'returned'],
+  // The way back starts.
+  ['Return to Shipper', 'exception'],
   // The shipper has the parcel back, after the sentence in brackets about the delivery that failed.
   ['Returned', 'returned'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
@@ -52,6 +53,9 @@ const NOTICES = [
 ] as const;
 const NOTICE_KEYS: ReadonlySet<string> = new Set(NOTICES.map(normalizeStatusWording));
 
+/** The state number of an order its shipper gets back, on the way there and once it has arrived. */
+export const RETURN_TO_ORIGIN = 14;
+
 /**
  * The order's own state, by the names the page's script gives them, where the state
  * alone says more than the wording beside it: the page shows a cancelled order's
@@ -59,7 +63,7 @@ const NOTICE_KEYS: ReadonlySet<string> = new Set(NOTICES.map(normalizeStatusWord
  */
 const SUMMARY_STATES: ReadonlyMap<number, Stage> = new Map([
   [7, 'exception'], // Cancelled
-  [14, 'returned'], // ReturntoOrigin
+  [RETURN_TO_ORIGIN, 'exception'], // ReturntoOrigin
   [29, 'exception'], // PackageLost
 ]);
 
@@ -79,6 +83,11 @@ export function isAppleExpressNotice(wording: string): boolean {
 /** The stage the order's state number gives on its own. */
 export function appleExpressStateStage(state: number): Stage | undefined {
   return SUMMARY_STATES.get(state);
+}
+
+/** Whether the order's state number or its current status sends the parcel back to its shipper. */
+export function isAppleExpressReturn(state: number | null, current: string): boolean {
+  return state === RETURN_TO_ORIGIN || keyOf(current) === 'return to shipper';
 }
 
 /** A status wording's stage: the map's, else the shared wording rules', else nothing. Notices have none. */

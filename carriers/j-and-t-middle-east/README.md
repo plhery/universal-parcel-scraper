@@ -43,9 +43,8 @@ lookup its tracking page makes.
   would show a new scan at every lookup.
 - `Abnormal Parcel`, J&T's problem parcel, is an exception. Right after the courier's round
   (`Delivering`) it is that round failing, a failed attempt. `Return`, after such rounds, is the parcel on its way
-  back to the sender: the scans from it on carry the return leg, and a transit, round or
-  signature among them reads as the return under way, the signature as the parcel back with
-  its sender.
+  back to the sender: the scans from it on carry the return leg. A transit or round among them reads
+  as the return under way, the signature as the parcel back with its sender.
 - A round out for delivery adds its courier and their phone to the label in brackets, and a
   problem its reason and remark. The reply leaves the fields for the reason empty on most problem
   parcels and gives it in the sentence under the label ("abnormal reason is [No answer]-[]"), so it

@@ -265,7 +265,7 @@ describe('Mondial Relay app service', () => {
       { label: "Colis en retour à l'expéditeur", date: '2026-01-02T15:00:00Z' },
     ] }];
     const result = parseMondialRelayApp(back, UID);
-    expect(result.events?.[0]?.stage).toBe('returned');
+    expect(result.events?.[0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
   });
 

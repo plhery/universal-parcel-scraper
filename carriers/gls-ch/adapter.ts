@@ -15,7 +15,9 @@ import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { GLS_LANGUAGES, glsWorded, type GLSLanguage } from './language.js';
-import { ADDRESS_HOLD, ATTEMPT_MAIL, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, STORED, statusCode, VEHICLE_NOTE } from './status.js';
+import {
+  ADDRESS_HOLD, ATTEMPT_MAIL, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, SENT_BACK, STORED, statusCode, VEHICLE_NOTE,
+} from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
 // https://gls-group.eu/EU/en/parcel-tracking
@@ -502,7 +504,7 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
  * sender.") on, they carry it to its sender, and the delivery is there. Without that row, the newest delivery is.
  */
 function markReturnLeg(newestFirst: ParsedEvent[]): void {
-  const start = newestFirst.reduce((oldest, { event }, index) => (event.stage === 'returned' ? index : oldest), -1);
+  const start = newestFirst.reduce((oldest, { event }, index) => (SENT_BACK.test(event.description ?? '') ? index : oldest), -1);
   const leg = start < 0 ? newestFirst.filter(({ event }) => event.stage === 'delivered').slice(0, 1) : newestFirst.slice(0, start);
   for (const entry of leg) {
     if (entry.event.stage) Object.assign(entry, { status: 'exception', event: { ...entry.event, ...onReturnLeg(entry.event.stage as Stage) } });
@@ -606,12 +608,13 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     || withoutPointer(plainText(progress.statusText))
     || plainText(current?.imageText);
   const parsedEvents = parseEvents(parcel);
-  if (isReturnParcel(parcel)) markReturnLeg(parsedEvents);
+  const goesBack = isReturnParcel(parcel) || currentCode === 'RETURNED';
+  if (goesBack) markReturnLeg(parsedEvents);
   const events = parsedEvents.map(({ event }) => event);
   const latestKnownEvent = parsedEvents.find((event) => event.status !== 'unknown');
   // Newest history wording outranks a stale progress-bar heading (locker
   // drops stick at "Delivered" upstream); the event description is the raw
-  // status. A returning parcel overrides any in-transit heading.
+  // status.
   const newestDescription = events[0]?.description ?? (headingText || 'Tracking information received');
   // GLS's heading can also lag its scans the other way: still in transit, on the way to the final parcel center, after
   // the newest scan put the parcel on the day's round ("The parcel is expected to be delivered during the day."), with
@@ -620,7 +623,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   // After a round that could not deliver, the driver can leave the parcel at a ParcelShop. The heading still reads
   // "Not delivered", but the newest scan says the parcel is waiting at the shop for its recipient.
   const atShop = currentMetadata?.stage === 'failed_attempt' && parsedEvents[0]?.event.stage === 'ready_for_pickup';
-  const status = isReturnParcel(parcel)
+  const status = goesBack
     ? 'exception'
     : onRound || atShop ? 'out_for_delivery' : currentMetadata?.status ?? latestKnownEvent?.status ?? 'unknown';
   // GLS's progress bar has no step for the hand-over: once GLS has the parcel its heading reads in transit, while the
@@ -633,8 +636,10 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     && events.slice(1).every((event) => !event.stage || ['accepted', 'registered', 'exception'].includes(event.stage));
   const headingStage = onRound ? 'out_for_delivery' : atShop ? 'ready_for_pickup'
     : currentMetadata?.stage === 'in_transit' && accepting ? 'accepted' : currentMetadata?.stage;
-  const stage = isReturnParcel(parcel)
-    ? 'returned'
+  // A parcel on its way back is an exception until its delivery, which the heading alone tells without scans.
+  const back = latestKnownEvent ? latestKnownEvent.event.stage : currentMetadata?.stage;
+  const stage = goesBack
+    ? back === 'returned' || back === 'delivered' ? 'returned' : 'exception'
     : headingStage ?? latestKnownEvent?.event.stage ?? 'in_transit';
   // The heading can tell a problem before any scan does ("Not delivered" over the arrival at the parcel center, before the
   // round's own scan): the problem in the heading's words, not in the arrival's.
@@ -646,7 +651,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   const shop = parcelShop(parcel) ?? parcelShopName(parcel);
   const weight = parcelWeight(parcel);
   // A parcel on its way back may be the sender's company's.
-  const destination = stage === 'returned' ? null : destinationCountry(parcel);
+  const destination = goesBack || stage === 'returned' ? null : destinationCountry(parcel);
   const pickup = stage === 'ready_for_pickup' && shop ? { pickup_point: shop } : {};
   const product = productName(parcel);
   const deliveredAt = status === 'delivered' ? events[0]?.time ?? (events.length ? undefined : deliveredOn(parcel)) : undefined;
@@ -656,6 +661,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     ...(records(parcel.owners).some((owner) => statusCode(owner.type) === 'DELIVERY' && statusCode(owner.code) === 'CH01')
       ? { delivery_carrier: 'swiss-post' as const, delivery_tracking_number: normalizedResponseIdentifier(parcel.tuNo) } : {}),
     current_stage: stage,
+    ...(goesBack && stage === 'exception' ? { return_state: 'under_way' as const } : {}),
     last_status_text: headingAlone ? headingText : newestDescription,
     last_update: events[0]?.time ?? null,
     ...(missed || !estimate ? { expected_delivery: null } : openEstimate(estimate, events[0]?.time ?? undefined)),

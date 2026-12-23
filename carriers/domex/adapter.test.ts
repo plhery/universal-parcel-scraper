@@ -144,10 +144,17 @@ describe('Domex HTTP adapter', () => {
       ['2026-05-11T10:25:00+05:30', 'Complete By HO - FINANCE', null, null],
       ['2026-05-08T11:52:00+05:30', 'Return To Customer Confirmed', 'Northbay', 'returned'],
       ['2026-05-08T11:40:00+05:30', 'Return To Customer', 'Northbay', 'returned'],
-      ['2026-05-08T09:00:00+05:30', 'Parcel Received', 'Northbay', 'in_transit'],
+      ['2026-05-08T09:00:00+05:30', 'Parcel Received', 'Northbay', 'exception'],
     ]);
-    expect(events(result).filter(([, description]) => description === 'Return To Next Branch'))
-      .toEqual([['2026-05-07T13:30:00+05:30', 'Return To Next Branch', 'Hilltown', 'returned']]);
+    // From the delivering branch to the sender's, the parcel is on its way back.
+    expect(result.events!.slice(3, 9).map((event) => [event.description, event.stage, event.return_state])).toEqual([
+      ['Parcel Received', 'exception', 'under_way'],
+      ['In Transit', 'exception', 'under_way'],
+      ['Arrived at Sort Facility', 'exception', 'under_way'],
+      ['Parcel Send to Sort Facility', 'exception', 'under_way'],
+      ['Return To Next Branch', 'exception', 'under_way'],
+      ['Hold', 'exception', undefined],
+    ]);
     expect(events(result).filter(([, description]) => description === 'Hold')).toHaveLength(2);
   });
 

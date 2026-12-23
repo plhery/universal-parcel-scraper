@@ -16,6 +16,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -33,8 +34,6 @@ const NUMBER = /^(?=[A-Z_-]*\d)[A-Z0-9_-]{4,40}$/;
 // "2026-04-27T13:43:30+03:00", seconds, fractions and the offset optional.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?$/;
 const CHALLENGE = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|_cf_chl_opt|cf-turnstile|captcha|awswaf/i;
-// The movements of a trip, which after a return are the trip back to the sender.
-const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
 // The airports the page names; another place code stays as it comes.
 const AIRPORTS: ReadonlyMap<string, string> = new Map([
   ['AMS', 'Amsterdam (AMS)'], ['BEG', 'Belgrade (BEG)'], ['OTP', 'Bucharest (OTP)'], ['TAS', 'Tashkent (TAS)'],
@@ -178,8 +177,10 @@ export function parsePostPlusReply(body: string, raw: string, status = 200): Car
   let returning = false;
   for (const scan of scans) {
     if (scan.notice) continue;
-    if (RETURN_CODES.has(scan.code)) returning = true;
-    else if (returning && TRIP.has(scan.event.stage ?? '')) scan.event = { ...scan.event, stage: 'returned', stage_source: 'carrier_map' };
+    if (RETURN_CODES.has(scan.code)) {
+      returning = true;
+      scan.event.return_state = 'under_way';
+    } else if (returning && scan.event.stage) Object.assign(scan.event, onReturnLeg(scan.event.stage as Stage));
   }
   scans.reverse();
   const events = scans.map(({ event }) => event);

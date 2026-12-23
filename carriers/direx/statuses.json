@@ -23,15 +23,15 @@
     {"wording": "Опит за доставка", "stage": "failed_attempt", "language": "bg", "confirmedBy": "portal", "note": "Delivery Attempt, in the former tracking page's Bulgarian message table."},
     {"code": "DLD", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A status relayed from the partner. Also in Direx's API documentation."},
     {"wording": "Доставена", "stage": "delivered", "language": "bg", "confirmedBy": "portal", "note": "Delivered, in the former tracking page's Bulgarian message table."},
-    {"code": "RND", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "The parcel is going back to the sender. Direx tracking status in its API documentation."},
+    {"code": "RND", "wording": "Returned", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "The parcel is going back to the sender. Direx tracking status in its API documentation."},
     {"code": "RCD", "wording": "Return Completed", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "The parcel is back with the sender. Direx tracking status in its API documentation."},
-    {"code": "RWD", "wording": "Returned shipment by partner", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The partner sent the parcel back to Direx."},
-    {"wording": "Върната пратка от партньор", "stage": "returned", "language": "bg", "confirmedBy": "portal", "note": "Returned shipment by partner, in the former tracking page's Bulgarian message table."},
-    {"code": "RAD", "wording": "Returned shipment added to expedition", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "Direx put the returned parcel in a dispatch back to the sender."},
-    {"wording": "Върната пратка добавена в експедиция", "stage": "returned", "language": "bg", "confirmedBy": "portal", "note": "Returned shipment added to expedition, in the former tracking page's Bulgarian message table."},
+    {"code": "RWD", "wording": "Returned shipment by partner", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The partner sent the parcel back to Direx."},
+    {"wording": "Върната пратка от партньор", "stage": "exception", "language": "bg", "confirmedBy": "portal", "note": "Returned shipment by partner, in the former tracking page's Bulgarian message table."},
+    {"code": "RAD", "wording": "Returned shipment added to expedition", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Direx put the returned parcel in a dispatch back to the sender."},
+    {"wording": "Върната пратка добавена в експедиция", "stage": "exception", "language": "bg", "confirmedBy": "portal", "note": "Returned shipment added to expedition, in the former tracking page's Bulgarian message table."},
     {"wording": "Returned to customer", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "The parcel is back with the sender. In the former tracking page's message table."},
     {"wording": "Върната пратка на клиент", "stage": "returned", "language": "bg", "confirmedBy": "portal", "note": "Returned to customer, in the former tracking page's Bulgarian message table."},
-    {"wording": "Scheduled return by partner", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "The partner is to send the parcel back. In the former tracking page's message table."},
-    {"wording": "Планирано връщане от партньор", "stage": "returned", "language": "bg", "confirmedBy": "portal", "note": "Scheduled return by partner, in the former tracking page's Bulgarian message table."}
+    {"wording": "Scheduled return by partner", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The partner is to send the parcel back. In the former tracking page's message table."},
+    {"wording": "Планирано връщане от партньор", "stage": "exception", "language": "bg", "confirmedBy": "portal", "note": "Scheduled return by partner, in the former tracking page's Bulgarian message table."}
   ]
 }

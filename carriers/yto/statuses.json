@@ -101,7 +101,7 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"Out for delivery\". After a return scan: \"Out for delivery back to the sender\"; the movement stage remains active.",
+      "note": "Relayed by ParcelsApp; stored as \"Out for delivery\". After a return scan: \"Out for delivery back to the sender\"; an exception.",
       "code": "710"
     },
     {
@@ -118,7 +118,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-09-27",
-      "note": "Relayed by ParcelsApp; stored as \"In a parcel locker or pickup station\". After a return scan: \"In a parcel locker or station on its way back\"; the pickup stage remains active.",
+      "note": "Relayed by ParcelsApp; stored as \"In a parcel locker or pickup station\". After a return scan: \"In a parcel locker or station on its way back\"; an exception.",
       "code": "751"
     },
     {

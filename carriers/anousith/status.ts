@@ -25,8 +25,8 @@ const ITEM_STATES: ReadonlyMap<string, Labelled> = new Map([
   // The rider brought it back to the branch.
   ['IS_BACKWARD_FOR_CUSTOMER', { stage: 'failed_attempt', label: 'ພັດສະດຸສົ່ງເຖິງທີ່ຖືກຕີກັບ' }],
   ['COMPLETED', { stage: 'delivered', label: 'ພັດສະດຸສົ່ງສຳເລັດ' }],
-  ['TRANSIT_TO_ORIGIN_BRANCH', { stage: 'returned', label: 'ກຳລັງຕີກັບສາຂາຕົ້ນທາງ' }],
-  ['ORIGIN_BRANCH_RECEIVED_BACKWARD', { stage: 'returned', label: 'ຕີກັບຮອດສາຂາຕົ້ນທາງແລ້ວ' }],
+  ['TRANSIT_TO_ORIGIN_BRANCH', { stage: 'exception', label: 'ກຳລັງຕີກັບສາຂາຕົ້ນທາງ' }],
+  ['ORIGIN_BRANCH_RECEIVED_BACKWARD', { stage: 'exception', label: 'ຕີກັບຮອດສາຂາຕົ້ນທາງແລ້ວ' }],
   ['LOST', { stage: 'exception', label: 'ພັດສະດຸເສຍຫາຍ' }],
   ['LOCKED', { stage: 'exception', label: 'ພັດສະດຸລ໋ອກສາຍ' }],
   ['RECEIVED_CONFISCATED', { stage: 'exception', label: 'ພັດສະດຸຖຶກຍືດ' }],
@@ -54,8 +54,8 @@ export const MILESTONES = {
   originSendDate: { stage: 'in_transit', label: 'ກຳລັງຍ້າຍໄປສາຂາປາຍທາງ' },
   destReceiveDate: { stage: 'ready_for_pickup', label: 'ຮອດສາຂາປາຍທາງແລ້ວ' },
   sendCompleteDate: { stage: 'delivered', label: 'ຈັດສົ່ງສຳເລັດແລ້ວ' },
-  destSendDate: { stage: 'returned', label: 'ກຳລັງຍ້າຍໄປສາຂາຕົ້ນທາງ (ເຄື່ອງຕີກັບ)' },
-  receiveBackwardDate: { stage: 'returned', label: 'ຮອດສາຂາຕົ້ນທາງແລ້ວ' },
+  destSendDate: { stage: 'exception', label: 'ກຳລັງຍ້າຍໄປສາຂາຕົ້ນທາງ (ເຄື່ອງຕີກັບ)' },
+  receiveBackwardDate: { stage: 'exception', label: 'ຮອດສາຂາຕົ້ນທາງແລ້ວ' },
 } as const satisfies Record<string, Labelled>;
 
 /** The mark the page puts after a scan of a parcel on its way back. */
@@ -67,11 +67,11 @@ const SCANS: ReadonlyMap<string, Labelled> = new Map([
   ['COMPLETED', { stage: 'delivered', label: 'ສົ່ງສຳເລັດ' }],
 ]);
 
-/** A scan's wording and stage by its `scanStatus`; a scan on the way back is part of the return. */
+/** A scan's wording and stage by its `scanStatus`; a scan on the way back is an exception until the sender has the parcel. */
 export function scanState(code: string, backward: boolean): Labelled | undefined {
   const scan = SCANS.get(code);
   if (!scan || !backward) return scan;
-  return { stage: 'returned', label: `${scan.label} ${RETURN_MARK}` };
+  return { stage: code === 'COMPLETED' ? 'returned' : 'exception', label: `${scan.label} ${RETURN_MARK}` };
 }
 
 const WITHOUT_CODE: ReadonlyMap<string, Stage> = new Map([

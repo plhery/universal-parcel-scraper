@@ -130,6 +130,19 @@ describe('Jumppoint HTTP adapter', () => {
     expect(unknown.events![0]).toEqual({ time: '2026-06-09T16:00:00+08:00', description: 'Sample new state', provider_code: 'SAMPLE_NEW_STATE' });
   });
 
+  it('reads a parcel on its way back from a pick-up point as an exception, without an estimate, until the merchant has it', () => {
+    const back = (...states: string[]) => parseJumppoint(changed('in-transit', (shipment) => {
+      Object.assign(shipment, { shipmentState: states.at(-1), deliveryDate: '2026-06-10T16:00:00.000Z' });
+      states.forEach((status, index) => shipment.statusLogs.push({ createdAt: `2026-06-1${index}T08:00:00.000Z`, status }));
+    }), IN_TRANSIT);
+    const returning = back('REQUESTED_RETURN_FROM_THIRD_PARTY', 'RETURNING_FROM_THIRD_PARTY_COMPANY_WAREHOUSE');
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Returning Parcel', expected_delivery: null });
+    const returned = back('REQUESTED_RETURN_FROM_THIRD_PARTY', 'RETURNING_FROM_THIRD_PARTY_COMPANY_WAREHOUSE', 'RETURNED_TO_MERCHANT');
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(returned.events!.slice(0, 3).map((event) => [event.stage, event.return_state]))
+      .toEqual([['returned', undefined], ['exception', 'under_way'], ['exception', 'under_way']]);
+  });
+
   it('reads an unknown number as not found and a reply for another number as inconclusive', () => {
     expect(() => parseJumppoint(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseJumppoint(fixture('delivered'), IN_TRANSIT))

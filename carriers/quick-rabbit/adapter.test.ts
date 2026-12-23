@@ -134,6 +134,20 @@ describe('Quick Rabbit HTTP adapter', () => {
     expect(result.delivered_at).toBeUndefined();
   });
 
+  it('reads a parcel made ready for its return as an exception until the sender has it', () => {
+    const back = (...codes: string[]) => parseQuickRabbit(edited((reply) => {
+      reply.timeline = [...reply.timeline.slice(0, 4), ...codes.map((status, index) =>
+        ({ status, status_category: 'WAREHOUSE', date: `2026-03-0${index + 5}T08:45:38.000Z`, completed: false }))];
+    }), CODE);
+    const returning = back('FOR_RETURN_AFTER_STANDARD_ATTEMPTS', 'WAREHOUSE_READY_FOR_RETURN');
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(returning.events!.slice(0, 2).map((event) => [event.stage, event.return_state]))
+      .toEqual([['exception', 'under_way'], ['exception', 'under_way']]);
+    const returned = back('WAREHOUSE_READY_FOR_RETURN', 'RETURNED');
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(returned.events![0]).not.toHaveProperty('return_state');
+  });
+
   it('counts an absent or refusing recipient as failed attempts, and still sees the delivery to a reception after them', () => {
     const reply = edited((reply) => {
       const at = (status: string, status_category: string, date: string) => ({ status, status_category, date, completed: false });

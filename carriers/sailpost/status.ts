@@ -15,7 +15,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['200', 'failed_attempt'], // "Mancata Consegna Ass": the recipient was out.
   ['60', 'ready_for_pickup'], // "In Giacenza": held at the office for collection after a failed attempt.
   ['600', 'exception'], // "Compiuta Giacenza": not collected within the storage period.
-  ['912', 'returned'], // "Inviata a Mittente", which the service files as delivered.
+  ['912', 'exception'], // "Inviata a Mittente", on its way back, which the service files as delivered.
   ['901', 'returned'], // "Resa al Mittente", which the service files as a problem.
 ]);
 

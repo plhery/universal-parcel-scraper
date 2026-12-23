@@ -6,7 +6,7 @@
     {"wording": "Pošiljka zadužena za isporuku", "stage": "out_for_delivery", "language": "sr", "confirmedBy": "live", "note": "A courier took the shipment on the day's round; it comes again on a later day when the first round did not deliver."},
     {"wording": "Preusmerena na paketomat", "language": "sr", "confirmedBy": "live", "unmapped": true, "note": "The recipient chose a parcel locker on the tracking page instead of the door; the delivery follows."},
     {"wording": "Pošiljka je isporučena primaocu", "stage": "delivered", "language": "sr", "confirmedBy": "live", "note": "Also the current status of a delivered shipment."},
-    {"wording": "Pošiljka se vraća pošiljaocu", "stage": "returned", "language": "sr", "confirmedBy": "live", "note": "On the way back to the sender. One history went on to a delivery to the recipient."},
+    {"wording": "Pošiljka se vraća pošiljaocu", "stage": "exception", "language": "sr", "confirmedBy": "live", "note": "On the way back to the sender. One history went on to a delivery to the recipient."},
     {"wording": "Pošiljka je vraćena pošiljaocu", "stage": "returned", "language": "sr", "confirmedBy": "live", "note": "Also the current status of a returned shipment."},
     {"wording": "Pošiljka isporučena", "stage": "delivered", "language": "sr", "confirmedBy": "live", "note": "Where the shipment is, on the tracker page and on the former one, once delivered."},
     {"wording": "Pošiljka vraćena pošiljaocu", "stage": "returned", "language": "sr", "confirmedBy": "live", "note": "Where the shipment is, on the tracker page and on the former one, once back with the sender."},

@@ -20,8 +20,8 @@
     { "wording": "Return to Branch Rescheduled", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
     { "wording": "Return to Branch Failed", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
     { "wording": "Re Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
-    { "wording": "Returned to HO", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "HO is the head office." },
-    { "wording": "Received at HO return item", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The page words RECEIVED_AT_HO so." },
+    { "wording": "Returned to HO", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "HO is the head office, on the way back to the client." },
+    { "wording": "Received at HO return item", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "The page words RECEIVED_AT_HO so." },
     { "wording": "Returned to Client", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The client is the shop." },
     { "wording": "Received by Client", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The client is the shop." },
     { "wording": "Canceled", "language": "en", "stage": "exception", "confirmedBy": "bundle" }

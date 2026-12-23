@@ -5,6 +5,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
 import {
@@ -176,11 +177,14 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     if (!staged) return;
     let stage = staged.stage;
     if (code === DPD_PT_COLLECTION && previous && previous !== 'registered') stage = 'in_transit';
-    if (code === DPD_PT_DELIVERY && returning) stage = 'returned';
     if (code === DPD_PT_RETURNED && movedOn) stage = 'exception';
-    if (code === DPD_PT_RETURN || code === DPD_PT_RETURNED) returning = true;
-    Object.assign(event, { stage, stage_source: staged.source });
-    previous = stage;
+    const sentBack = code === DPD_PT_RETURN || code === DPD_PT_RETURNED;
+    // The scans after the return are the way back, whose delivery is the sender's.
+    if (sentBack) Object.assign(event, stage === 'exception' ? { stage, return_state: 'under_way' } : { stage });
+    else Object.assign(event, returning ? onReturnLeg(stage) : { stage });
+    returning ||= sentBack;
+    event.stage_source = staged.source;
+    previous = event.stage as Stage;
   });
 
   // Why the attempt failed, as the driver noted it, after the stage was read from the scan's own words.
@@ -190,10 +194,7 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
   }
   const events = scans.map(scan => scan.event);
   const decider = events.find(event => event.stage && event.stage_source !== 'none');
-  // Once the parcel is sent back, it is a return under way, whatever the scans
-  // on the way read, until a delivery reaches the sender.
-  const read = decider?.stage as Stage | undefined;
-  const stage = returning && read && read !== 'returned' ? 'exception' : read;
+  const stage = decider?.stage as Stage | undefined;
   const point = stage === 'ready_for_pickup' || stage === 'delivered' ? pickupPoint(scans) : null;
   // Who took the parcel: the name on the newest proof of delivery that is the delivery, not one
   // that later scans take back or a return's to the sender.

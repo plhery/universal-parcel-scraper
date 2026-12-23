@@ -35,7 +35,7 @@ The status codes and the Spanish wording the page shows for each come from the t
 script; the map is in [status.ts](status.ts). Parcels go from the shop to a depot and on to a
 pickup point, where `in_destination_point` waits for collection and `delivered` is the
 collection. Every `return_*` code is the way back to the sender. The return is under way, an
-exception, until it is back at its origin point or handed over; the page words every
+exception, until it is handed over, also while it waits at its origin point; the page words every
 `return_fail*` code as a return to the sender, showing nothing after
 `return_fail_in_origin_point`; the adapter does the same. The parcel's own status gives the
 stage, as on the page's badge.

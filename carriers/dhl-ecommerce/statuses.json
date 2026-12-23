@@ -18,6 +18,7 @@
     { "code": "failure", "wording": "DELIVERY ATTEMPT FAILED", "language": "en", "stage": "failed_attempt", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "" },
     { "wording": "Carrier exception", "language": "en", "stage": "exception", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Wording rule, checked after the failed-attempt rule. Reclassified to exception 2026-09-12." },
     { "code": "delivered", "wording": "RETURNED TO SENDER", "language": "en", "stage": "returned", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Also reached through returnFlag with the delivered code." },
+    { "wording": "RETURNED TO SENDER", "language": "en", "stage": "exception", "confirmedBy": "fixture", "firstSeen": "2026-12-23", "note": "Without the delivered code, the start of the way back. The scans after it carry the parcel to its sender, whose delivery reads as returned." },
     { "wording": "EN ROUTE TO DHL ECOMMERCE DISTRIBUTION CENTER OR AWAITING PROCESSING", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-10", "note": "Webtrack wording of the sender announcement." },
     { "wording": "PARTNER EVENT - SHIPMENT PICKED UP BY SHIPPING PARTNER", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-10", "note": "A partner collected the parcel for DHL eCommerce." },
     { "wording": "PROCESSED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-10", "note": "", "template": "processing_at_facility" },

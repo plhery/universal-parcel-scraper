@@ -87,7 +87,7 @@
       "code": "onReturn",
       "wording": "Return delivery process",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
       "note": "On its way back to the sender after a refusal."

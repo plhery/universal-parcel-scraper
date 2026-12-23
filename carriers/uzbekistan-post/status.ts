@@ -27,7 +27,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['receiver_refuse', 'exception'],
   ['recipient_refused', 'exception'],
   ['cancelled_by_customer', 'exception'],
-  ['returning_to_origin', 'returned'],
+  ['returning_to_origin', 'exception'],
   ['returned_to_origin', 'returned'],
   ['sent_to_customs', 'customs'],
   // Released by customs, which sends the item on.

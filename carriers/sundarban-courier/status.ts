@@ -16,14 +16,15 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(Object.entries({
   // Ready for collection at the branch counter.
   'Ready for C/D': 'ready_for_pickup',
   'Delivered': 'delivered',
-  // Returned to the sender.
-  'Return': 'returned',
-  'Return at office': 'returned',
+  // Going back to the sender, then at an office on the way.
+  'Return': 'exception',
+  'Return at office': 'exception',
   // The return has reached the sender.
   'Return & Delivered': 'returned',
   'Damage': 'exception',
   'পণ্যটি ডেলিভারি সম্পন্ন হয়েছে।': 'delivered',
-  'আপনার পণ্যটি প্রেরকের কাছে রিটার্ন করা হয়েছে।': 'returned',
+  // The page's sentence for Return.
+  'আপনার পণ্যটি প্রেরকের কাছে রিটার্ন করা হয়েছে।': 'exception',
 } satisfies Record<string, Stage>).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /**
@@ -48,6 +49,11 @@ export const SUNDARBAN_CODES: Readonly<Record<string, { label: string; stage: St
 export function sundarbanWordingStage(wording: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(wording.replace(/\s*\([^()]*\)$/, '')));
 }
+
+const WAY_BACK: ReadonlySet<string> = new Set(['Return', 'Return at office', 'আপনার পণ্যটি প্রেরকের কাছে রিটার্ন করা হয়েছে।'].map(normalizeStatusWording));
+
+/** Whether a domestic status is of a parcel going back to its sender. */
+export const sundarbanWayBack = (wording: string): boolean => WAY_BACK.has(normalizeStatusWording(wording));
 
 /** The stage the map gives an international status code, if it knows it. */
 export function sundarbanCodeStage(code: string): Stage | undefined {

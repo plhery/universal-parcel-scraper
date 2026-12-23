@@ -278,6 +278,7 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
         location,
         description,
         ...(classified ? { stage: classified.stage } : {}),
+        ...(classified?.return_state ? { return_state: classified.return_state } : {}),
         ...(code ? { provider_code: code } : {}),
       },
     });

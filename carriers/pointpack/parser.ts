@@ -14,7 +14,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { pointpackStatus, statusMap } from './status.js';
+import { pointpackGoesBack, pointpackStatus, statusMap } from './status.js';
 
 export const PROVIDER = 'Pointpack';
 export const POINTPACK_MAX_BYTES = 512 * 1024;
@@ -102,7 +102,8 @@ export function parsePointpackReply(body: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     events.push({ ...when, description: known.wording, provider_code: code, ...(location ? { location } : {}),
-      ...(known.stage ? { stage: known.stage, stage_source: 'carrier_map' } : {}) });
+      ...(known.stage ? { stage: known.stage, stage_source: 'carrier_map' } : {}),
+      ...(pointpackGoesBack(code) ? { return_state: 'under_way' as const } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 

@@ -16,7 +16,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { deliverightEventName, deliverightEventStage, deliverightOrderName, deliverightOrderStage, statusMap } from './status.js';
+import { deliverightEventName, deliverightEventStage, deliverightOrderName, deliverightOrderStage, deliverightWayBack, statusMap } from './status.js';
 
 export const PROVIDER = 'Deliveright';
 // An order's reply is tens of kilobytes; photos and documents come as references.
@@ -110,7 +110,8 @@ export function parseDeliverightReply(body: string, raw: string): CarrierResult 
     if (seen.has(key)) continue;
     seen.add(key);
     const stage = deliverightEventStage(type);
-    events.push({ ...when, description, provider_code: `event:${type}`, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+    events.push({ ...when, description, provider_code: `event:${type}`, ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(deliverightWayBack(`event:${type}`) ? { return_state: 'under_way' as const } : {}) });
   }
 
   const status = code(order.status);
@@ -126,10 +127,11 @@ export function parseDeliverightReply(body: string, raw: string): CarrierResult 
   const stage = ordered ?? lead?.stage as Stage | undefined;
   const delivery = isRecord(order.delivery) ? order.delivery : {};
   const eta = status === OUT_FOR_DELIVERY ? readClock(delivery.estimated_eta)?.instant : undefined;
-  const due = stage === 'delivered' || (status !== null && FINISHED.has(status)) ? null : eta ?? scheduledDay(delivery.scheduled_date);
+  const due = stage === 'delivered' || (status !== null && (FINISHED.has(status) || deliverightWayBack(`status:${status}`))) ? null : eta ?? scheduledDay(delivery.scheduled_date);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: ordered ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
+    ...(status !== null && deliverightWayBack(`status:${status}`) ? { return_state: 'under_way' as const } : {}),
     last_status_text: latest?.description ?? (status === null ? null : deliverightOrderName(status) ?? null),
     last_update: latest?.time ?? null,
     ...(latest?.local_time ? { last_update_local: latest.local_time } : {}),

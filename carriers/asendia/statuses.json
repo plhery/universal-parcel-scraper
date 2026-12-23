@@ -4,7 +4,7 @@
     {
       "wording": "return to sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12",
       "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."
@@ -12,7 +12,7 @@
     {
       "wording": "returned to sender",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12",
       "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."
@@ -20,7 +20,7 @@
     {
       "wording": "return initiated",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12",
       "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."
@@ -28,7 +28,7 @@
     {
       "wording": "shipment returned",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12",
       "note": "Global portal (probe). Harmonized wording inherited from the pre-package module; source not recorded."
@@ -789,7 +789,7 @@
     {
       "code": "RETURNED",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -797,7 +797,7 @@
     {
       "code": "RETURNDEAD",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -805,7 +805,7 @@
     {
       "code": "RETURNUNCL",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -813,7 +813,7 @@
     {
       "code": "RETURNREFU",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -821,7 +821,7 @@
     {
       "code": "RETURNFORB",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -829,7 +829,7 @@
     {
       "code": "RETURNINC",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -837,7 +837,7 @@
     {
       "code": "RETURNUNKN",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -845,7 +845,7 @@
     {
       "code": "RETURNABS",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -853,7 +853,7 @@
     {
       "code": "RETURNMOV",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."
@@ -861,7 +861,7 @@
     {
       "code": "RETURNSEND",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-22",
       "note": "A1 FullTrack API harmonized code from the published code list (https://gist.github.com/dalehalliwell/84b7b459eb151ccf2d2a24a28eed5fdf); not yet seen live."

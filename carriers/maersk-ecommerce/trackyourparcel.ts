@@ -15,7 +15,7 @@ import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { COUNTRY_CODES } from '../../places/alpha3.js';
 import { TRACK_YOUR_PARCEL_PAGE } from './number.js';
-import { trackYourParcelStage } from './status.js';
+import { trackYourParcelStage, trackYourParcelWayBack } from './status.js';
 
 export const TRACK_YOUR_PARCEL = 'TrackYourParcel';
 // The page embeds the last-mile carrier's logo, up to 80 kB, twice.
@@ -150,12 +150,15 @@ export function parseTrackYourParcel(html: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = trackYourParcelStage(heading, description);
-    events.push({ local_time: local, description, provider_code: heading, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    events.push({ local_time: local, description, provider_code: heading, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(trackYourParcelWayBack(heading, description) ? { return_state: 'under_way' } : {}) });
   }
-  // Once a scan sends the parcel back, the scans after it are the way back to the shop.
-  const back = events.reduce((last, event, index) => (event.stage === 'returned' ? index : last), 0);
+  // Once a scan sends the parcel back, the scans after it are the way back to the shop, the last-mile carrier's delivery
+  // to the warehouse included.
+  const back = events.reduce((last, event, index) => (event.return_state || event.stage === 'returned' ? index : last), 0);
   for (const event of events.slice(0, back)) {
-    Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+    const stage = event.stage === 'delivered' ? 'exception' : event.stage && returnLegStage(event.stage as Stage);
+    Object.assign(event, { provider_leg: 'return', ...(stage ? { stage } : {}) });
   }
 
   const name = clean(last.find('img').attr('alt') || last.find('a').first().text() || lastName, 80);

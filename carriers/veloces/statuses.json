@@ -10,16 +10,16 @@
     {"code": "5", "wording": "Novedad", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The courier's report of an attempt that did not deliver, logged with a reason from Veloces' list, such as 'No hay quien reciba.' or 'Pedido cancelado.', which the adapter appends."},
     {"code": "17", "wording": "Novedad (En bodega)", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Back at the warehouse after a failed attempt, waiting for the incident to be solved: a new attempt or a return followed."},
     {"code": "4", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "live"},
-    {"code": "16", "wording": "En Proceso de Devolución", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "The return to the shop has started."},
-    {"code": "21", "wording": "Devolución en Bodega", "stage": "returned", "language": "es", "confirmedBy": "live"},
-    {"code": "22", "wording": "Devolución en ruta", "stage": "returned", "language": "es", "confirmedBy": "live"},
+    {"code": "16", "wording": "En Proceso de Devolución", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "The return to the shop has started."},
+    {"code": "21", "wording": "Devolución en Bodega", "stage": "exception", "language": "es", "confirmedBy": "live"},
+    {"code": "22", "wording": "Devolución en ruta", "stage": "exception", "language": "es", "confirmedBy": "live"},
     {"code": "9", "wording": "Devolución Proveedor", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "Back with the shop; a final status."},
     {"wording": "Orden Recibida", "stage": "registered", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows for the guide's first status."},
     {"wording": "En Bodega", "stage": "accepted", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows while the parcel is in a Veloces warehouse."},
     {"wording": "En Ruta Nacional", "stage": "in_transit", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows for a national route between cities."},
     {"wording": "En Tránsito", "stage": "in_transit", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows for a status named in transit."},
     {"wording": "En Camino a Destino", "stage": "out_for_delivery", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows, with a motorcycle icon, for the last leg to the recipient."},
-    {"wording": "Devolución", "stage": "returned", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows for a return."},
-    {"wording": "Devolución en Ruta", "stage": "returned", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows while the return is on its way back."}
+    {"wording": "Devolución", "stage": "exception", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows for a return."},
+    {"wording": "Devolución en Ruta", "stage": "exception", "language": "es", "confirmedBy": "official-doc", "note": "Label the tracking widget on veloces.app shows while the return is on its way back."}
   ]
 }

@@ -48,9 +48,9 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   the receiving warehouse checks it, or its fee is settled, before it signs. A remark that says the
   delivery failed is a failed attempt whatever the reason. Unknown
   combinations stay unclassified. Code
-  `99` is read by its remark: "being returned" is a return and "being forwarded" a parcel sent on,
+  `99` is read by its remark: "being returned" is the way back to the sender and "being forwarded" a parcel sent on,
   and its other remarks stay unclassified. So is `77`: a parcel "queuing up for flight resources",
-  or slowed by public holidays, is on its way. So is `517`: the return the customer asked for, accepted, is a return, though
+  or slowed by public holidays, is on its way. So is `517`: the return the customer asked for, accepted, is an exception, since
   scans can still follow before SF turns the parcel back. After either, a move or a round is the way back, an exception,
   and a delivery the parcel returned, whatever the summary says; the recipient's request to send it on to another address, accepted
   the same way, is a parcel on its way. Code `125`, in the delivery round, is a parcel waiting for collection when its

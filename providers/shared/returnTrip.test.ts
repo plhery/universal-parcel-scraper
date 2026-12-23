@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { returnTripStart } from '../../core/catalog/statusMaps.js';
+import { returnTripOf } from '../../core/catalog/statusMaps.js';
 import { withReturnTrip, withStoppedParcel } from './returnTrip.js';
 
 // Synthetic USPS wordings, newest first, as a provider relays them.
@@ -21,12 +21,12 @@ const answer = (events: CarrierEvent[], extra: Partial<CarrierResult> = {}): Car
 describe('a provider copy of a USPS return', () => {
   it('reads the scans after the return began as the trip back, as USPS does', () => {
     const read = withReturnTrip(answer(history()), 'usps');
-    expect(read).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     expect(read.events!.map((event) => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
-      ['Arrived at USPS Facility', 'returned', 'return'],
-      ['Departed USPS Facility', 'returned', 'return'],
-      ['Refused', 'returned', 'return'],
-      ['Return to Sender Processed', 'returned', 'return'],
+      ['Arrived at USPS Facility', 'exception', 'return'],
+      ['Departed USPS Facility', 'exception', 'return'],
+      ['Refused', 'exception', 'return'],
+      ['Return to Sender Processed', 'exception', 'return'],
       ['Out for Delivery', 'out_for_delivery', null],
       ['Arrived at USPS Facility', 'in_transit', null],
     ]);
@@ -44,30 +44,39 @@ describe('a provider copy of a USPS return', () => {
     const events = [scan('2026-11-03T18:31:00Z', 'Redelivery Scheduled for Next Business Day', 'failed_attempt'),
       scan('2026-11-03T18:02:00Z', 'Out for Delivery', 'out_for_delivery'), ...history()];
     const read = withReturnTrip(answer(events, { status: 'exception', current_stage: 'failed_attempt' }), 'usps');
-    expect(read).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
-    expect(read.events!.slice(0, 2).map((event) => [event.stage, event.provider_leg])).toEqual([['returned', 'return'], ['returned', 'return']]);
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(read.events!.slice(0, 2).map((event) => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return']]);
   });
 
-  it("reads the return by USPS's map where the provider's rules read it otherwise", () => {
+  it("reads the return's start as under way whatever the provider's rules read it as", () => {
     const events = history().map((event) => event.description === 'Return to Sender Processed' ? { ...event, stage: 'exception' } : event);
     const read = withReturnTrip(answer(events), 'usps');
-    expect(read.events![3]).toMatchObject({ stage: 'returned', stage_source: 'carrier_map', provider_leg: 'return' });
+    expect(read.events![3]).toMatchObject({ stage: 'exception', stage_source: 'wording:shared', provider_leg: 'return' });
+    expect(read.events![2]).toMatchObject({ stage: 'exception', stage_source: 'carrier_map', provider_leg: 'return' });
+  });
+
+  it('keeps the whole trip returned for a carrier that never says when the sender has the parcel', () => {
+    const events = [scan('2026-11-02T14:41:00Z', 'Received at SAMPLE HUB.', 'in_transit'),
+      scan('2026-11-01T18:05:00Z', 'Consignment has been listed for reversed back.', 'exception'), scan('2026-11-01T10:05:00Z', 'Assigned to rider.', 'out_for_delivery')];
+    const read = withReturnTrip(answer(events), 'steadfast');
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(read.events!.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([['returned', 'return'], ['returned', 'return'], ['out_for_delivery', null]]);
   });
 
   it("starts the return at an expired forwarding order the provider's rules leave unread", () => {
     const events = [scan('2026-11-02T14:41:00Z', 'Forward Expired', 'pending', { stage_source: 'none' }),
       scan('2026-11-01T18:05:00Z', 'Delivered, In/At Mailbox', 'delivered'), ...history().slice(4)];
     const read = withReturnTrip(answer(events, { status: 'delivered', current_stage: 'delivered' }), 'usps');
-    expect(read).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     expect(read.events!.slice(0, 2).map((event) => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
-      ['Forward Expired', 'returned', 'return'],
+      ['Forward Expired', 'exception', 'return'],
       ['Delivered, In/At Mailbox', 'delivered', null],
     ]);
   });
 
   it('takes the carrier the provider names when it was asked about none', () => {
-    expect(withReturnTrip(answer(history(), { discovered_carrier: 'usps' }), null)).toMatchObject({ current_stage: 'returned' });
-    expect(withReturnTrip(answer(history(), { discovered_carrier: 'usps' }), 'unknown')).toMatchObject({ current_stage: 'returned' });
+    expect(withReturnTrip(answer(history(), { discovered_carrier: 'usps' }), null)).toMatchObject({ current_stage: 'exception' });
+    expect(withReturnTrip(answer(history(), { discovered_carrier: 'usps' }), 'unknown')).toMatchObject({ current_stage: 'exception' });
   });
 
   it("leaves other carriers' histories, and a return another carrier's scan tells, as they are", () => {
@@ -81,15 +90,16 @@ describe('a provider copy of a USPS return', () => {
   });
 
   it("starts the trip on USPS's own reading of the wording", () => {
-    const starts = returnTripStart('usps')!;
+    const { starts, stage } = returnTripOf('usps')!;
+    expect(stage).toBe('exception');
     expect(starts('Return to Sender Processed')).toBe(true);
     expect(starts('REFUSED')).toBe(true);
     expect(starts('Forward Expired')).toBe(true);
     expect(starts('Moved, Left no Address')).toBe(true);
     expect(starts('Forwarded')).toBe(false);
     expect(starts('Arrived at USPS Facility')).toBe(false);
-    expect(returnTripStart('la-poste')).toBeUndefined();
-    expect(returnTripStart('unknown')).toBeUndefined();
+    expect(returnTripOf('la-poste')).toBeUndefined();
+    expect(returnTripOf('unknown')).toBeUndefined();
   });
 });
 

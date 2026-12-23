@@ -5,7 +5,7 @@ import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { zrExpressRequestNumber } from './number.js';
-import { zrExpressStage } from './status.js';
+import { WAITS_FOR_MERCHANT, zrExpressStage } from './status.js';
 
 export { zrExpressRequestNumber } from './number.js';
 
@@ -173,6 +173,7 @@ function history(steps: Map<string, Element>, rows: Map<string, unknown>): Carri
   for (const step of oldestFirst) {
     const staged = zrExpressStage(step.code, step.event.description, moved);
     if (staged) Object.assign(step.event, { stage: staged.stage, stage_source: staged.source });
+    if (step.code === WAITS_FOR_MERCHANT) Object.assign(step.event, { return_state: 'under_way' });
     if (staged && staged.stage !== 'registered' && staged.stage !== 'pending') moved = true;
   }
   return oldestFirst.reverse().map((step) => step.event);

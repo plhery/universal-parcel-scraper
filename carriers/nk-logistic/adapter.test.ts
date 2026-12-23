@@ -41,9 +41,14 @@ describe('NK Logistic', () => {
       ['2026-03-05T16:10:00', 'ready_for_pickup'], ['2026-03-05T16:10:00', 'out_for_delivery'], ['2026-03-02T08:14:27.000Z', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'W paczkomacie' });
-    const returned = parseNkReply(withStatuses([status('PARCEL_CREATED', '2026-03-02T09:14:27'), status('PARCEL_SEND_TO_SENDER', '2026-03-09T10:00:00', '')]), NUMBER);
-    expect(returned).toMatchObject({ current_stage: 'returned', last_status_text: null });
-    expect(returned.events![0]).not.toHaveProperty('description');
+    const back = [status('PARCEL_CREATED', '2026-03-02T09:14:27'), status('PARCEL_SEND_TO_SENDER', '2026-03-09T10:00:00', '')];
+    const returning = parseNkReply(withStatuses(back), NUMBER);
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: null });
+    expect(returning.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    expect(returning.events![0]).not.toHaveProperty('description');
+    const returned = parseNkReply(withStatuses([...back, status('PARCEL_RETURN_RECEIVED', '2026-03-12T10:00:00')]), NUMBER);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(returned.events![0]).not.toHaveProperty('return_state');
     expect(statusMap.stage('PARCEL_CANCELED', 'Synthetic wording')).toBe('exception');
     expect(statusMap.stage(null, 'Przesyłka doręczona')).toBeUndefined();
   });

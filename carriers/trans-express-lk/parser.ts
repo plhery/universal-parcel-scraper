@@ -13,7 +13,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { statusMap, transExpressState } from './status.js';
+import { statusMap, transExpressState, transExpressWayBack } from './status.js';
 
 export const PROVIDER = 'Trans Express';
 export const TRANS_EXPRESS_MAX_BYTES = 512 * 1024;
@@ -106,7 +106,8 @@ export function parseTransExpress(body: string, raw: string): CarrierResult {
     const location = /sorting/i.test(state) ? text(parcel.sortingCenter, 160) : '';
     const event: CarrierEvent = { ...clock.when, description, ...(note ? { original_description: `${description}: ${note}` } : {}),
       ...(location ? { location } : {}),
-      ...(mapped ? { stage: mapped, stage_source: 'carrier_map' } : worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
+      ...(mapped ? { stage: mapped, stage_source: 'carrier_map' } : worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}),
+      ...(transExpressWayBack(state) ? { return_state: 'under_way' } : {}) };
     order.set(event, clock.order);
     events.push(event);
   }

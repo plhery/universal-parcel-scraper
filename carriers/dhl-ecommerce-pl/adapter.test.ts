@@ -52,6 +52,9 @@ describe('DHL eCommerce Poland parser', () => {
     const result = parseDhlEcommercePl(payload, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: '2026-03-09T10:00:00Z', expected_delivery: null });
     expect(result).not.toHaveProperty('delivered_at');
+    // Until then the parcel is on its way back.
+    Object.assign(shipment(payload), { status: 'TT_NEW_CODE', timelineStep: 'ReturnToSender', step: 'Return to the Sender', receiptDateUtc: null });
+    expect(parseDhlEcommercePl(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_update: null, expected_delivery: null });
   });
 
   it('reads a receipt still to come as a plan: the return is on its way back, without a time', () => {
@@ -60,7 +63,7 @@ describe('DHL eCommerce Poland parser', () => {
       receiptDateUtc: '2026-03-09T10:00:00Z', deliveryDateUtc: '2026-03-09T10:00:00Z' });
     const before = Date.parse('2026-03-08T12:00:00Z');
     expect(parseDhlEcommercePl(payload, NUMBER, 'en', before)).toMatchObject({ status: 'exception',
-      current_stage: dhlEcommercePlStatus('TT_NEW_CODE', 'ReturnToSender').stage, last_status_text: 'Delivery in the way to the Sender',
+      current_stage: 'exception', last_status_text: 'Delivery in the way to the Sender',
       last_update: null, expected_delivery: null, written_ahead: ['2026-03-09T10:00:00Z'],
       planned_events: [{ time: '2026-03-09T10:00:00Z', description: 'The parcel has returned to Sender', stage: 'returned' }] });
     expect(parseDhlEcommercePl(payload, NUMBER, 'pl', before).last_status_text).toBe('Przesyłka w trakcie zwrotu do Nadawcy');

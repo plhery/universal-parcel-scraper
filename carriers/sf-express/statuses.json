@@ -593,7 +593,7 @@
     {
       "code": "99",
       "wording": "The shipment is being returned",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
@@ -611,7 +611,7 @@
     {
       "code": "517",
       "wording": "At the customer’s request, the shipment return application has been submitted and is currently under processing. We have accepted your request. The return arrangement will be completed at our current or the next transit hub. The logistics tracking information may still be updated during this period, which will not affect the return process. Please rest assured.",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",

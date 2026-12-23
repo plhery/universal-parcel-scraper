@@ -36,7 +36,7 @@ Tracked through the service behind that tracker.
   read.
 - The courier is not kept as a delivery partner: the reply gives no number of the courier's own.
 - The estimate is a day, sent as its midnight in UTC. It is dropped once the parcel is delivered or
-  returned.
+  goes back to its sender.
 
 ## Numbers
 

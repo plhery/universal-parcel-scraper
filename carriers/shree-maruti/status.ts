@@ -1,11 +1,11 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
-/** A status code's label on the tracker and its stage; null leaves it without one. */
-type Entry = readonly [label: string, stage: Stage | null];
+/** A status code's label on the tracker and its stage, null for none, and whether the parcel is on its way back to its sender. */
+type Entry = readonly [label: string, stage: Stage | null, wayBack?: true];
 
 const IN_TRANSIT: Entry = ['In Transit', 'in_transit'];
-const RETURN_STARTED: Entry = ['Return Initiated', 'returned'];
+const RETURN_STARTED: Entry = ['Return Initiated', 'exception', true];
 const RETURNED: Entry = ['Returned To Sender', 'returned'];
 
 /**
@@ -46,10 +46,10 @@ const CODES: ReadonlyMap<string, Entry> = new Map([
   ['rto', RETURN_STARTED],
   ['rto_initiated', RETURN_STARTED],
   ['return', RETURN_STARTED],
-  ['rto_requested', ['Return Requested', 'returned']],
-  ['rto_in_transit', ['Return In Transit', 'returned']],
-  ['rto_out_for_delivery', ['Return Out For Delivery', 'returned']],
-  ['rto_undelivered', ['Return Attempt Failed', 'returned']],
+  ['rto_requested', ['Return Requested', 'exception']],
+  ['rto_in_transit', ['Return In Transit', 'exception', true]],
+  ['rto_out_for_delivery', ['Return Out For Delivery', 'exception', true]],
+  ['rto_undelivered', ['Return Attempt Failed', 'exception', true]],
   ['rto_delivered', RETURNED],
   ['return_delivered', RETURNED],
   // A return called off: the parcel goes on to its recipient, which the next scan shows.
@@ -81,28 +81,38 @@ export interface ShreeMarutiReading {
   readonly staged: ClassifiedWording | null;
   /** Whether the tracker counts the row as a movement between hubs. */
   readonly movement: boolean;
+  /** Whether the row's code says that the parcel is on its way back to its sender. */
+  readonly wayBack?: true;
 }
 
 const MOVEMENT = /inscan|outscan|arrived|depart|connected|bag|manifest|in_transit/;
-// A code of the way back to the sender.
+// A code of the way back to the sender, its end, and one that only asks for the return or calls it off.
 const RETURN_LEG = /^(?:rto|return)_/;
+const DELIVERED = /(?:^|_)delivered$/;
+const NOT_STARTED = /request|revoke|cancel/;
 const humanize = (code: string) => code.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 /**
  * A row's label and stage, read as the tracker reads it: by its status code,
  * else by its category, else by the shape of an unknown code. An unknown code
- * of the way back is part of the return, whatever its words. A code none of
- * them settles keeps its own words and goes to the shared wording rules.
+ * of the way back is part of the return, whatever its words, and a delivery
+ * under one is the sender's. A code none of them settles keeps its own words
+ * and goes to the shared wording rules.
  */
 export function shreeMarutiReading(status: string, category: string, wording: string): ShreeMarutiReading {
   const entry = CODES.get(status) ?? CODES.get(category);
   if (entry) {
-    return { label: entry[0], staged: entry[1] ? { stage: entry[1], source: 'carrier_map' } : null, movement: entry === IN_TRANSIT };
+    return { label: entry[0], staged: entry[1] ? { stage: entry[1], source: 'carrier_map' } : null, movement: entry === IN_TRANSIT,
+      ...(entry[2] ? { wayBack: true as const } : {}) };
   }
   if (MOVEMENT.test(status)) return { label: IN_TRANSIT[0], staged: { stage: 'in_transit', source: 'carrier_map' }, movement: true };
   const label = humanize(status) || 'Status Updated';
-  if (RETURN_LEG.test(status)) return { label, staged: { stage: 'returned', source: 'carrier_map' }, movement: false };
-  if (/(?:^|_)delivered$/.test(status) && !/undelivered/.test(status)) {
+  if (RETURN_LEG.test(status)) {
+    const back = DELIVERED.test(status);
+    return { label, staged: { stage: back ? 'returned' : 'exception', source: 'carrier_map' }, movement: false,
+      ...(back || NOT_STARTED.test(status) ? {} : { wayBack: true as const }) };
+  }
+  if (DELIVERED.test(status)) {
     return { label: 'Delivered', staged: { stage: 'delivered', source: 'carrier_map' }, movement: false };
   }
   const worded = classifyWording(wording || label, 'in_transit');

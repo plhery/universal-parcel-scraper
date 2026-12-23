@@ -97,10 +97,10 @@ describe('Pickupp Singapore tracking', () => {
       entries.splice(2, 3, { time: '2026-11-30T09:45:00+00:00', subject: 'agent', action: 'pickup_attempt', object: 'sender', object_id: 'sender-1', details: {} });
     }), NUMBER);
     expect(attemptedPickup).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Pickup Attempted' });
-    const returned = parsePickuppSg(timeline((entries) => {
+    const returning = parsePickuppSg(timeline((entries) => {
       entries.push({ time: '2026-12-03T05:05:00+00:00', subject: 'agent', action: 'back_to_merchant', object: '', object_id: '', details: {} });
     }), NUMBER);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Back to merchant' });
+    expect(returning).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Back to merchant' });
     const unlabelled = parsePickuppSg(timeline((entries) => {
       entries.push({ time: '2026-12-03T05:05:00+00:00', subject: 'system', action: 'synthetic_step', object: '', details: {} });
     }), NUMBER);

@@ -239,7 +239,7 @@
       "language": "uk",
       "confirmedBy": "portal",
       "note": "The public tracker dictionary at https://rz-delivery.rozetka.ua/api/track-status.",
-      "stage": "returned"
+      "stage": "exception"
     },
     {
       "code": "60025",

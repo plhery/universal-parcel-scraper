@@ -33,10 +33,10 @@ as Pyaterochka, and to parcel lockers. Tracked through the guest lookup of its a
   names the warehouse in `Обрабатывается на складе РЦ …` and `Покинул склад …`; that name is
   the event's place.
 - `DELIVERED` is the arrival at the pickup point or locker, and `DONE` the collection. A parcel
-  left past its storage deadline turns `UNCLAIMED_…` and goes back, which is a return, though
-  5Post can send it to a pickup point again. A cancelled order that 5Post already had goes back
-  too. `UNDEFINED` ("В работе") and `COMPLETED_BY_PARTNER` say nothing of where the parcel is,
-  so they have no stage.
+  left past its storage deadline turns `UNCLAIMED_…` and goes back, an exception until the sender
+  has it, though 5Post can send it to a pickup point again. A cancelled order that 5Post already
+  had goes back too. `UNDEFINED` ("В работе") and `COMPLETED_BY_PARTNER` say nothing of where the
+  parcel is, so they have no stage.
 - The pickup point's name and address are kept while the parcel waits there and once it was
   collected there, the storage deadline only while it waits. The sender, sums, payment options, opening hours,
   location ids and the customs broker's contacts are not kept. A guest gets no recipient

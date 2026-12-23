@@ -235,7 +235,7 @@
     {
       "code": "661",
       "wording": "Returning to sender",
-      "stage": "returned",
+      "stage": "exception",
       "language": "en",
       "confirmedBy": "bundle",
       "note": "The Delyva customer tracker's own wording for the code, shown when a scan has no status text."

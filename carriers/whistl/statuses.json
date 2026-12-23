@@ -342,7 +342,7 @@
       "code": "Return Processed At Hub",
       "wording": "Return Processed At Hub",
       "language": "en",
-      "stage": "returned",
+      "stage": "in_transit",
       "confirmedBy": "official-doc",
       "note": "A return parcel's scan, on its way back to the sender."
     },
@@ -350,7 +350,7 @@
       "code": "Return - In Transit",
       "wording": "Return - In Transit",
       "language": "en",
-      "stage": "returned",
+      "stage": "in_transit",
       "confirmedBy": "official-doc",
       "note": "A return parcel's scan, on its way back to the sender."
     },
@@ -358,7 +358,7 @@
       "code": "Return - Customer Drop To Store",
       "wording": "Return - Customer Drop To Store",
       "language": "en",
-      "stage": "returned",
+      "stage": "accepted",
       "confirmedBy": "official-doc",
       "note": "A return parcel's scan, on its way back to the sender."
     },
@@ -366,7 +366,7 @@
       "code": "Return - Collect From Home",
       "wording": "Return - Collect From Home",
       "language": "en",
-      "stage": "returned",
+      "stage": "accepted",
       "confirmedBy": "official-doc",
       "note": "A return parcel's scan, on its way back to the sender."
     },

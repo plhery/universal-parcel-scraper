@@ -5,7 +5,7 @@ import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { melhorEnvioRequestNumber } from './number.js';
-import { MELHOR_ENVIO_FLAGS, MELHOR_ENVIO_REASONED_TITLE, melhorEnvioStage } from './status.js';
+import { MELHOR_ENVIO_FLAGS, MELHOR_ENVIO_REASONED_TITLE, melhorEnvioGoesBack, melhorEnvioStage } from './status.js';
 
 export const PROVIDER = 'Melhor Envio';
 export const MELHOR_ENVIO_MAX_BYTES = 1024 * 1024;
@@ -67,7 +67,8 @@ function eventOf(row: unknown, order: number): Listed {
   const stage = melhorEnvioStage(code, description);
   const location = place(row.location);
   return { order, timestamp, event: { time, description, provider_code: code, ...(location ? { location } : {}),
-    ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } };
+    ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+    ...(melhorEnvioGoesBack(description) ? { return_state: 'under_way' as const } : {}) } };
 }
 
 /** The first of the delivered events that end the history, past any event without a stage. */
@@ -136,7 +137,9 @@ export function parseMelhorEnvio(body: string, raw: string): CarrierResult {
   // The parcel's last flag is Melhor Rastreio's word on where it is, when it ends the trip.
   const last = flag(parcel, 'lastStatus');
   const settled = last === 'DELIVERED' || last === 'RETURNED' ? MELHOR_ENVIO_FLAGS[last]! : undefined;
-  const stage = (scanned?.stage ?? settled) as Stage | undefined;
+  // A parcel on its way back is with its sender once the flag says so, though no event does.
+  const ended = last === 'RETURNED' && scanned?.return_state === 'under_way';
+  const stage = (ended ? settled : scanned?.stage ?? settled) as Stage | undefined;
   const deliveredAt = stage === 'delivered' ? deliveryTime(events) : null;
   const estimate = typeof parcel.estimatedDelivery === 'string' ? DAY.exec(parcel.estimatedDelivery.trim())?.[1] : undefined;
   const store = isRecord(parcel.store) ? text(parcel.store, 'name', 120) : '';

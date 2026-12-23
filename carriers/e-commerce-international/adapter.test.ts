@@ -90,6 +90,17 @@ describe('E-Commerce International HTTP adapter', () => {
     expect(tied.events!.slice(0, 2).map((event) => event.provider_code)).toEqual(['000000008', '000000006']);
   });
 
+  it('keeps a refused parcel on its way back until the shop receives it', () => {
+    const result = parseEci(edited((values) => {
+      const [newest, second, third] = rows(values).map((row) => row.number);
+      Object.assign(values, { [newest!]: '000000042', [second!]: '000000015', [third!]: '000000013' });
+    }), PARCEL);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result.events!.slice(0, 3).map((event) => [event.provider_code, event.stage, event.return_state])).toEqual([
+      ['000000042', 'returned', undefined], ['000000015', 'exception', 'under_way'], ['000000013', 'exception', 'under_way']]);
+  });
+
   it('hands off only to a courier the page links to, with the courier’s own number', () => {
     const service = (name: unknown, localtrack: unknown = COURIER) => parseEci(edited((values) => {
       values[root(values).service!] = name;

@@ -71,12 +71,13 @@ describe('4-72 tracking adapter', () => {
     expect(returned.events!.map(event => [event.description, event.stage])).toEqual([
       ['Digitalizado', undefined],
       ['devolución entregada a remitente', 'returned'],
-      ['TRANSITO(DEV)', 'returned'],
-      ['No reside - dev a remitente', 'returned'],
+      ['TRANSITO(DEV)', 'exception'],
+      ['No reside - dev a remitente', 'exception'],
       ['En proceso', 'in_transit'],
       ['En proceso', 'in_transit'],
       ['Admitido', 'accepted'],
     ]);
+    expect(returned.events!.map(event => event.return_state)).toEqual([undefined, undefined, 'under_way', 'under_way', undefined, undefined, undefined]);
     const inbound = parseFourSeventyTwo(card(INBOUND, 'CORREO CERTIFICADO INTERNACIONAL ENTRANTE'), text('events-inbound'), INBOUND);
     expect(inbound).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_update_local: '2026-04-30T15:24:22',
       last_status_text: 'Registro de entrega no exitosa: Otros: Pendiente pago de impuesto aduanero',
@@ -101,8 +102,8 @@ describe('4-72 tracking adapter', () => {
     // A return before a delivery is the item's; the delivery then stands. Another reason with a return order is a return.
     const back = parse(row('2/02/2026 08:00:00', 'PO.SAMPLE', 'En proceso de devoluci&#243;n a remitente'), row('3/02/2026 08:00:00', 'PO.SAMPLE', 'ENTREGADO'),
       row('4/02/2026 08:00:00', 'PO.SAMPLE', 'En proceso de devoluci&#243;n a remitente'));
-    expect(back.events!.map(event => [event.description, event.stage])).toEqual([['ENTREGADO', 'delivered'], ['En proceso de devolución a remitente', 'returned']]);
-    expect(parse(row('2/02/2026 08:00:00', 'PO.SAMPLE', 'Rehusado - dev. a remitente'))).toMatchObject({ current_stage: 'returned' });
+    expect(back.events!.map(event => [event.description, event.stage])).toEqual([['ENTREGADO', 'delivered'], ['En proceso de devolución a remitente', 'exception']]);
+    expect(parse(row('2/02/2026 08:00:00', 'PO.SAMPLE', 'Rehusado - dev. a remitente'))).toMatchObject({ current_stage: 'exception', events: [{ return_state: 'under_way' }] });
     // A visit's own "Otros" reason did not deliver; a remark loses digit runs that could be a phone or ID number.
     const other = parse(row('2/02/2026 08:00:00', 'PO.SAMPLE', 'Otros: cerrado 1ra vez-cargar siguiente turno', 'Llamar al 000 000 0000'));
     expect(other.events![0]).toMatchObject({ description: 'Otros: cerrado 1ra vez-cargar siguiente turno: Llamar al', stage: 'failed_attempt' });

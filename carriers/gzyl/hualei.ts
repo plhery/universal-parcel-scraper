@@ -20,6 +20,8 @@ import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/resul
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { onReturnLeg } from '../../core/status/returnLeg.js';
+import { wordedReturnState } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -167,6 +169,12 @@ export interface HualeiTenant {
    * and goes.
    */
   readonly departure?: string;
+  /**
+   * The tenant's rows say when a parcel sent back reaches its sender: its map reads a row that starts the return
+   * as an `exception`, known by its words (`wordedReturnState`), and the moves after it are the return under way
+   * until the delivery, which is the sender's. Without it, a return's start is a `returned` row, and so are the moves after it.
+   */
+  readonly returnArrives?: true;
   /**
    * The number a row's wording says the parcel goes on under, as BYT's "the new tracking number
    * is …": on a record that holds no delivery carrier's number, the newest such row gives it, and a
@@ -576,11 +584,11 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
   // Rows come newest first; rows on one clock keep the reply's order.
   const order = new Map(unique.map((row) => [row, listedAt(row, unique)]));
   unique.sort((a, b) => (order.get(a) === order.get(b) ? a.index - b.index : order.get(a)! < order.get(b)! ? 1 : -1));
-  const returns = returnStages(unique.map(({ event }) => event));
+  const returns = returnStages(unique.map(({ event }) => event), tenant);
   const events: CarrierEvent[] = unique.map(({ event, english, index: row }, index) => {
     const { shown } = read[row]!;
     return { ...event, description: english ?? shown.description, ...(english && shown.description !== event.description ? { original_description: shown.description } : {}),
-      ...(shown.location ? { location: shown.location } : {}), ...(returns[index] ? { stage: returns[index] } : {}) };
+      ...(shown.location ? { location: shown.location } : {}), ...returns[index] };
   });
   // Oldest first. A notice takes the stage of the scan before it, with no source of its own. A scan that
   // accepts the parcel again after it was accepted and moved on is a hand-over on the way: SHENGAO's
@@ -618,23 +626,27 @@ const RETURN_LEG: ReadonlySet<string> = new Set(['in_transit', 'out_for_delivery
 const BACK_WITH_SHIPPER = /\brec(?:ei|ie)ved by (?:the )?(?:shipper|sender)\b/i;
 
 /**
- * The stage each scan, newest first, takes from a return before it. After a row the tenant's map
+ * What each scan, newest first, takes from a return before it. After a row the tenant's map
  * reads as returned, a move or a delivery is the parcel going, or delivered, back to the sender,
- * and is returned too, until the shipper has it. A return the shipper received with a scan after
- * it is the parcel held back at the origin and sent again: a problem on the way, not the parcel's
- * end, so that the app does not hold the return over the journey that follows. A return only the
- * shared wording rules read starts none.
+ * and is returned too, until the shipper has it. A tenant whose rows say when the sender has it
+ * (`returnArrives`) starts the way back on a problem that says so, whose moves are the return under
+ * way. A return the shipper received with a scan after it is the parcel held back at the origin and
+ * sent again: a problem on the way, not the parcel's end, so that the app does not hold the return
+ * over the journey that follows. A return only the shared wording rules read starts none.
  */
-function returnStages(events: readonly CarrierEvent[]): Array<Stage | undefined> {
-  const stages: Array<Stage | undefined> = events.map(() => undefined);
+function returnStages(events: readonly CarrierEvent[], { returnArrives }: HualeiTenant): Array<Pick<CarrierEvent, 'stage' | 'return_state'> | undefined> {
+  const stages: Array<Pick<CarrierEvent, 'stage' | 'return_state'> | undefined> = events.map(() => undefined);
   let back = false;
+  let going = false;
   for (let index = events.length - 1; index >= 0; index--) {
     const { stage, stage_source: source, description } = events[index]!;
-    if (back && stage && RETURN_LEG.has(stage)) stages[index] = 'returned';
+    if (back && stage && RETURN_LEG.has(stage)) stages[index] = { stage: 'returned' };
+    else if (going && stage && stage !== 'returned') stages[index] = onReturnLeg(stage as Stage);
+    else if (returnArrives && stage === 'exception' && source === 'carrier_map' && wordedReturnState(description) === 'under_way') going = true;
     else if (stage === 'returned' && source === 'carrier_map') {
       const withShipper = BACK_WITH_SHIPPER.test(description ?? '');
       back = !withShipper;
-      if (withShipper && events.slice(0, index).some((later) => later.stage && later.stage !== 'pending')) stages[index] = 'exception';
+      if (withShipper && events.slice(0, index).some((later) => later.stage && later.stage !== 'pending')) stages[index] = { stage: 'exception' };
     }
   }
   return stages;

@@ -3,9 +3,10 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { totalExpressStage } from './status.js';
+import { TOTAL_EXPRESS_WAY_BACK, totalExpressStage } from './status.js';
 
 export const PROVIDER = 'Total Express';
 // A long history is under twenty kilobytes.
@@ -77,6 +78,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(TOTAL_EXPRESS_WAY_BACK.has(code) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([local, code, description]), event };
 }
@@ -151,6 +153,8 @@ export function parseTotalExpress(payload: unknown, raw: string): CarrierResult 
 
   const newestFirst = scans(payload.data.layouts);
   if (!newestFirst.length) throw new NoHistoryError(PROVIDER);
+  // The scans after a return's first are its way back, and a delivery there is the sender's.
+  readReturnLeg(newestFirst, (event) => event.return_state === 'under_way');
 
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
@@ -165,7 +169,7 @@ export function parseTotalExpress(payload: unknown, raw: string): CarrierResult 
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(shipment),
+    expected_delivery: stage === 'delivered' || stage === 'returned' || scanned?.return_state ? null : estimate(shipment),
     ...(sender ? { sender_name: sender } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
     ...(isValidS10TrackingNumber(handoff) ? { delivery_carrier: 'correios-br', delivery_tracking_number: handoff } : {}),

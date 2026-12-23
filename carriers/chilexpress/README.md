@@ -38,7 +38,8 @@ Tracked through the lookup its help centre's tracking page makes.
   behind the mainland, and the reply does not say which applies, so the clocks stay
   `local_time`.
 - A scan keeps its Spanish wording and its event type (`cod_tipo_evento`), which stages it.
-  Deliveries and dispatches worded `al remitente` are the return leg and stage as returned.
+  From the event that sends a parcel back (12), its scans are a problem on the way back, under the
+  words of the way out, until the delivery worded `al remitente`, which is the parcel returned.
 - The location is the facility that scanned, or the address of the branch holding the parcel for
   collection, which is the `pickup_point` while the parcel waits there and once it is collected.
 - A scan's remark, `gls_motivo` or `gls_observacion`, follows its wording in brackets, such as
@@ -47,8 +48,8 @@ Tracked through the lookup its help centre's tracking page makes.
   `gls_destinatario`, is `receiver_name`, and the delivery address, whose street the service masks,
   `receiver_address`.
 - The receiver's RUT and the sender's references are dropped. The service, the weight, the
-  dimensions and the promised day are kept; the promised day is dropped once delivered or
-  returned.
+  dimensions and the promised day are kept; the promised day is dropped once delivered or on
+  its way back.
 - Links to the help centre's `/pre-seguimiento/` or `/seguimiento/` page and the old tracker's
   `Resultado-busqueda.aspx?DATA=` links name the number.
 

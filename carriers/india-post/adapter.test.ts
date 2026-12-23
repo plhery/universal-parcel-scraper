@@ -269,6 +269,11 @@ describe('India Post response normalization', () => {
       ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['out_for_delivery', undefined], ['accepted', undefined],
     ]);
     expect(classifyIndiaPostEvent('ItemDelivered', 'Item Delivered (Returned to Sender)')).toEqual({ status: 'exception', stage: 'returned' });
+    const office = parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      row('2026-09-05T04:00:00.000000Z', 'ReturnedToBookingOffice', 'Returned to Booking Office', 'Dadar BPC'),
+      row('2026-09-06T04:00:00.000000Z', 'ReturnedToCustomer', 'Returned to Customer', 'Dadar BPC'),
+    ]), SAMPLE_NUMBER);
+    expect(office.events?.map((event) => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
   });
 
   it('starts the return at a bare "Item Return" once the item has left that office', () => {
@@ -382,7 +387,7 @@ describe('India Post response normalization', () => {
     });
     expect(classifyIndiaPostEvent('ReturnToSender')).toEqual({
       status: 'exception',
-      stage: 'returned',
+      stage: 'exception',
     });
     // Nothing recognized: a scan happened, but the caller can see it was not
     // classified, and the parcel-level status falls back to plain transit.

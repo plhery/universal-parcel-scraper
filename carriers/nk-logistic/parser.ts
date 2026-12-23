@@ -14,7 +14,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { isShownNkCode, nkCodeStage, statusMap } from './status.js';
+import { isNkReturning, isShownNkCode, nkCodeStage, statusMap } from './status.js';
 
 export const PROVIDER = 'NK Logistic';
 export const NK_MAX_BYTES = 256 * 1024;
@@ -96,7 +96,8 @@ export function parseNkReply(body: string, raw: string): CarrierResult {
     const id = JSON.stringify([when, code, description]);
     if (seen.has(id)) continue;
     seen.add(id);
-    events.push({ ...when, ...(description ? { description } : {}), provider_code: code, stage: nkCodeStage(code)!, stage_source: 'carrier_map' });
+    events.push({ ...when, ...(description ? { description } : {}), provider_code: code, stage: nkCodeStage(code)!, stage_source: 'carrier_map',
+      ...(isNkReturning(code) ? { return_state: 'under_way' as const } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 

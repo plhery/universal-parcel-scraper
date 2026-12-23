@@ -281,7 +281,7 @@ describe('WanbExpress', () => {
     // A round filed as waiting for collection is the round; the code still reads other words.
     expect(wanbStage('LastMileWaitForCollection', 'Out of delivery')).toBe('out_for_delivery');
     // The way back to the sender, which the words alone read as transit.
-    expect(wanbStage('LastMileReturn', 'Back to sender in transit')).toBe('returned');
+    expect(wanbStage('LastMileReturn', 'Back to sender in transit')).toBe('exception');
     expect(wanbStage('LastMileReturn', 'Back to Sender: delivered to sender')).toBe('returned');
     expect(wanbStage('LastMileWaitForCollection', 'Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.')).toBe('in_transit');
     expect(wanbStage('LastMileInTransit', 'Out for Delivery, Parcel is at courier, delivery expected soon.')).toBe('out_for_delivery');
@@ -372,8 +372,17 @@ describe('WanbExpress', () => {
       point('2031-02-21T09:00:00Z', 'The shipment was prepared for onward transport.', 'LastMileReturn'),
       point('2031-02-23T09:00:00Z', 'The shipment has been delivered directly from the parcel center to the business customer.', 'LastMileReturn'),
     );
-    expect(back.events!.map(event => event.stage)).toEqual(['returned', 'returned', 'returned', 'ready_for_pickup', 'failed_attempt']);
+    expect(back.events!.map(event => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way'],
+      ['exception', 'under_way'], ['ready_for_pickup', undefined], ['failed_attempt', undefined]]);
     expect(back.current_stage).toBe('returned');
+    // Relay's last attempt comes before the parcel leaves, and the sorting centre can send a parcel back itself.
+    const relay = [point('2031-02-10T09:00:00Z', 'Maximum delivery attempts reached', 'LastMileReadyReturn'),
+      point('2031-02-12T09:00:00Z', 'Parcel returned to Relay Hub', 'LastMileReturnReceive')];
+    expect(stages(...relay)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(stages(...relay, point('2031-02-14T09:00:00Z', 'Parcel returned to the sender', 'LastMileReturn')).events!
+      .map(event => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way'], ['exception', undefined]]);
+    expect(stages(point('2031-02-10T09:00:00Z', 'Return started', 'OriginalWarehouseReturn'), point('2031-02-11T09:00:00Z', 'Returned', 'OriginalWarehouseReturn'))
+      .events!.map(event => [event.stage, event.return_state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
     // Poste Italiane's scans keep their codes on the way back, and the summary with them.
     const italian = [point('2031-02-10T09:00:00Z', 'Out for delivery', 'LastMileOutForDelivery'),
       point('2031-02-11T09:00:00Z', 'Back to Sender for reason: wrong recipient address or address related problem', 'LastMileDeliveryTried'),
@@ -381,7 +390,7 @@ describe('WanbExpress', () => {
       point('2031-02-13T09:00:00Z', 'Out for delivery', 'LastMileOutForDelivery')];
     const summarized = (Status: string, ...rows: object[]) => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status, Metadata: null, TrackPoints: rows } }, number);
     expect(summarized('OutForDelivery', ...italian)).toMatchObject({ current_stage: 'exception', status: 'exception',
-      events: [{ stage: 'exception' }, { stage: 'returned' }, { stage: 'failed_attempt' }, { stage: 'out_for_delivery' }] });
+      events: [{ stage: 'exception' }, { stage: 'exception', return_state: 'under_way' }, { stage: 'failed_attempt' }, { stage: 'out_for_delivery' }] });
     expect(summarized('Delivered', ...italian, point('2031-02-14T09:00:00Z', 'Delivered by post man', 'LastMileDelivered')))
       .toMatchObject({ current_stage: 'returned', status: 'exception' });
     expect(stages(point('2031-02-01T09:00:00Z', 'Departed USPS Regional Facility'), point('2031-05-01T09:00:00Z', 'Parcel Lost', 'LastMileLost')))

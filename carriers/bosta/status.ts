@@ -45,14 +45,16 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
 ]);
 
 // The page's wording for a scan on the way back to the merchant: "Order is
-// being returned to the shipper", "Order is out for return to the shipper".
+// being returned to the shipper", "Order is out for return to the shipper",
+// until the merchant has it: "Order is returned back to the shipper".
 const RETURN = /\breturn(?:ed)?\b.*\bshipper\b/;
+const RETURNED = /^order (?:is|was) returned\b/;
 
 /** The stage Bosta's map gives a scan's code and wording, in `normalizeStatusWording` form. */
 export function bostaMappedStage(code: number | undefined, wording: string): Stage | undefined {
   const worded = WORDINGS.get(wording);
   if (worded) return worded;
-  if (RETURN.test(wording)) return 'returned';
+  if (RETURN.test(wording)) return code === 46 || RETURNED.test(wording) ? 'returned' : 'exception';
   return code === undefined ? undefined : CODES.get(code);
 }
 

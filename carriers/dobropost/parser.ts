@@ -2,10 +2,11 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { dobropostStage } from './status.js';
+import { dobropostStage, dobropostWayBack } from './status.js';
 
 export const PROVIDER = 'DobroPost';
 // A long history is under ten kilobytes; a refused key comes back with a Java stack trace of about fifteen.
@@ -53,6 +54,9 @@ function category(row: Record<string, unknown>): number | null {
   return value;
 }
 
+/** Russian Post's operation that forwards a parcel to its recipient. */
+const SENT_ON = 'Досылка почты';
+
 interface Scan { key: string; timestamp: number; event: CarrierEvent & { time: string; description: string } }
 
 /**
@@ -74,6 +78,7 @@ function projectRow(row: Record<string, unknown>): Scan {
     description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    ...(staged && dobropostWayBack(code, description, category(row)) ? { return_state: 'under_way' as const } : {}),
   };
   return { key: JSON.stringify([clock.timestamp, code, description, location ?? '']), timestamp: clock.timestamp, event };
 }
@@ -111,6 +116,11 @@ export function parseDobropost(payload: unknown, raw: string): CarrierResult {
   // Newest first; equal instants keep the reply's order.
   const events = scans.map((scan, index) => ({ scan, index }))
     .sort((a, b) => b.scan.timestamp - a.scan.timestamp || a.index - b.index).map(({ scan }) => scan.event);
+  // The scans after a return's first are its way back, and a delivery there is the sender's. Russian Post can send the
+  // parcel on to its recipient after all.
+  const sentOn = events.findIndex((event) => event.description === SENT_ON);
+  if (sentOn >= 0 && events.slice(sentOn).some((event) => event.return_state)) events[sentOn]!.return_state = 'called_off';
+  readReturnLeg(sentOn < 0 ? events : events.slice(0, sentOn), (event) => event.return_state === 'under_way');
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);

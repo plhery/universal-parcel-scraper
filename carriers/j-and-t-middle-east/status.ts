@@ -26,9 +26,13 @@ export function jAndTMiddleEastStage(label: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+/** Whether a label starts the way back to the sender: `Return`, whose end is the signature or `Returned signed`. */
+export const jAndTStartsReturn = (label: string): boolean => normalizeStatusWording(jAndTMiddleEastLabel(label)) === 'return';
+
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => jAndTMiddleEastMappedStage(wording),
   gaps: [],
   returnTrip: 'After a return this map reads (`Return`), the movements, rounds and signature are the parcel on its way back '
     + 'to the sender, as the adapter reads them.',
+  startsReturn: (_code, wording) => jAndTStartsReturn(wording),
 };

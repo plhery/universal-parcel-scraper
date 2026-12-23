@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { normalizeWhatsShipNumber, parseWhatsShip } from './parser.js';
 import { statusMap, whatsShipStage, whatsShipStatus } from './status.js';
@@ -218,6 +219,7 @@ describe('WhatsShip public order-reference parser', () => {
     const back = parseWhatsShip(reply([raw({ ProcessDate: '2026-01-14T09:00:00', ProcessContent: 'Returning to seller(【Exampletown】 …)', TrackingStatus: 20 }),
       raw({ ProcessDate: '2026-01-16T09:00:00', ProcessContent: 'Returned', TrackingStatus: 20 })]), NUMBER);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(withReturnStates(back).events!.map(({ stage, return_state: state }) => [stage, state])).toEqual([['returned', undefined], ['exception', 'under_way']]);
     // A delivery in wording alone stays on the scan's wall clock.
     const delivered = parseWhatsShip(reply([raw({ ProcessContent: 'Delivered' })]), NUMBER);
     expect(delivered).toMatchObject({ status: 'delivered', last_update_local: '2026-01-10T01:27:00' });
