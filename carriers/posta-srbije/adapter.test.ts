@@ -297,6 +297,9 @@ describe('Pošta Srbije status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'posta-srbije', providerCode: 'ZI', description: 'In charge of delivery at post office' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    // Back from the round for the next one: on its way, no missed attempt.
+    expect(statusMapAnswer({ carrier: 'posta-srbije', providerCode: 'ND', description: 'Next delivery' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'posta-srbije', providerCode: 'EP', description: 'Electronically arrived' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
   });
