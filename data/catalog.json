@@ -24792,7 +24792,7 @@
           "label": "Budbee tracking link",
           "type": "url",
           "placeholder": "https://track.budbee.com/…",
-          "help": "The address of the page the link in Budbee's message opens. Without it, other sources are asked."
+          "help": "The address of the page the link in Budbee's message opens. It adds the parcel's full history."
         }
       ]
     },

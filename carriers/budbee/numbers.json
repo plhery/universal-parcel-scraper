@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -27,7 +27,7 @@
           "paquetexpress"
         ]
       },
-      "note": "Archived lookup on Budbee's own tracker; the opened capture shows the verification step that asks for the recipient's email or phone, so the history was not visible."
+      "note": "Archived lookup on Budbee's own tracker. Budbee's order service answers the ID with a locker parcel and hides its recipient; the page itself asks for the recipient's email or phone."
     },
     {
       "number": "1704153627467",
@@ -40,7 +40,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -55,7 +55,7 @@
           "paquetexpress"
         ]
       },
-      "note": "Archived lookup on Budbee's own tracker; the opened capture shows the verification step that asks for the recipient's email or phone, so the history was not visible."
+      "note": "Archived lookup on Budbee's own tracker. Budbee's order service answers the ID with a locker parcel and hides its recipient; the page itself asks for the recipient's email or phone."
     },
     {
       "number": "3331T1WVAD2K",
@@ -68,13 +68,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Archived lookup on Budbee's own tracker; the opened capture shows the verification step that asks for the recipient's email or phone, so the history was not visible."
+      "note": "Archived lookup on Budbee's own tracker. Budbee's order service answers the ID with a locker parcel and hides its recipient; the page itself asks for the recipient's email or phone."
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import { collectBy } from '../../core/result/pickup.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -36,9 +36,13 @@ export function budbeeReplyShape(value: unknown, depth = 0): string {
 
 const unread = (what: string, value: unknown) => new SchemaError(PROVIDER, `Budbee returned ${what} in an unknown layout (${budbeeReplyShape(value)})`);
 
-/** Budbee's own answer that the link does not open the parcel: a wrong or expired code. */
-export const refusedLink = (how: string) =>
-  new IndeterminateError(PROVIDER, `Budbee did not accept the tracking link (${how})`, { reason: 'session_rejected' });
+const REFUSED = 'session_rejected';
+const refusal = (what: string, status: number) => new IndeterminateError(PROVIDER, `Budbee did not open ${what} (HTTP ${status})`, { reason: REFUSED });
+export const isRefusal = (error: unknown): boolean => error instanceof IndeterminateError && error.reason === REFUSED;
+
+/** An order Budbee knows and opens to nobody but its own message's link. */
+export const linkOnly = () =>
+  new InputRequiredError(PROVIDER, 'trackingUrl', 'Budbee shows this parcel only through the link in its own message', { reason: 'parcel_found' });
 
 const ENVELOPE: ReadonlySet<string> = new Set(['status', 'payload', 'errorCode', 'errorMsg']);
 
@@ -50,10 +54,10 @@ export function budbeePayload(status: number, body: string, what: string): Row {
   } catch {
     if (/^\s*</.test(body)) throw new ChallengeError(PROVIDER, `Budbee answered with a page instead of ${what} (HTTP ${status})`);
     // A refusal can come without a body.
-    if (status === 401 || status === 403) throw refusedLink(`HTTP ${status}`);
+    if (status === 401 || status === 403) throw refusal(what, status);
     throw new SchemaError(PROVIDER, `Budbee returned ${what} without JSON (HTTP ${status})`);
   }
-  if (status === 401 || status === 403) throw refusedLink(`HTTP ${status}`);
+  if (status === 401 || status === 403) throw refusal(what, status);
   if (!isRecord(value)) throw unread(what, value);
   if (!('payload' in value) || !Object.keys(value).every(key => ENVELOPE.has(key))) {
     if (status === 404) throw new IndeterminateError(PROVIDER, `Budbee has no ${what}`, { reason: 'portal_not_found' });
@@ -93,12 +97,10 @@ function address(value: unknown): string {
 
 const ON_THE_WAY: ReadonlySet<Stage | undefined> = new Set<Stage>(['registered', 'accepted', 'in_transit', 'out_for_delivery']);
 
-/** What both kinds of order state alike, bound to the parcel and to an accepted link. */
+/** What both kinds of order state alike, bound to the parcel. */
 function currentState(order: Row, type: BudbeeOrderType, state: unknown, id: string) {
-  // Without its code, the tracker still shows part of an order under its ID alone: that reply is refused.
-  if (order.authorized !== true) throw refusedLink(`authorized: ${typeof order.authorized === 'boolean' ? order.authorized : typeof order.authorized}`);
   if (![order.token, order.orderToken].some(token => typeof token === 'string' && normalizeTrackingNumber(token) === normalizeTrackingNumber(id))) {
-    throw new IndeterminateError(PROVIDER, 'Budbee did not confirm this parcel for the tracking link');
+    throw new IndeterminateError(PROVIDER, 'Budbee did not confirm this parcel');
   }
   const name = clean(state, 40);
   if (!/^[A-Za-z]+$/.test(name)) throw unread('an order', order);
@@ -106,7 +108,8 @@ function currentState(order: Row, type: BudbeeOrderType, state: unknown, id: str
   // A return is the recipient's own parcel to the shop: the shop receiving it ends it.
   const goesToShop = record(order.consignment).type === 'RETURN';
   const collected = order.pickedUpFromMerchant === true || record(order.orderLocation).parcelsPickedUpFromMerchant === true;
-  const mapped = statusMap.stage(code, '');
+  // The tracker words no waiting or collected parcel for a return, so those states tell nothing of one.
+  const mapped = goesToShop && (code === 'BOX/Delivered' || code === 'BOX/PickedUp') ? undefined : statusMap.stage(code, '');
   // The state stays `NotStarted` after Budbee has collected the parcel from the shop.
   const stage = mapped === 'registered' && collected && name === 'NotStarted' ? 'accepted' : mapped === 'returned' && goesToShop ? 'delivered' : mapped;
   const text = stage === 'accepted' ? 'Picked up from the merchant' : stateText(type, name);
@@ -119,34 +122,49 @@ function currentState(order: Row, type: BudbeeOrderType, state: unknown, id: str
     } satisfies CarrierResult };
 }
 
-function recipient(consumer: unknown, home: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const name = shown(record(consumer).name);
-  const place = address({ ...record(home), name: undefined });
-  return { ...(name ? { receiver_name: name } : {}), ...(place ? { receiver_address: place } : {}) };
+/** Whether Budbee took the link's code: its answer then holds the recipient's own details, and the history opens. */
+export const opened = (order: Row): boolean => order.authorized === true;
+
+// Words of a name or street that a sentence holds by itself.
+const PARTICLES: ReadonlySet<string> = new Set(['van', 'den', 'der', 'het', 'the', 'von', 'och']);
+const wordsOf = (text: string): string[] => text.toLowerCase().split(/[^\p{L}\d]+/u);
+
+/**
+ * Tells a text about the recipient: one that names them or their street, or holds their postcode or a code, an email
+ * address or a phone number.
+ */
+function recipientFilter(order: Row): (text: string) => boolean {
+  const consumer = record(order.consumer);
+  const home = record(order.consumerAddress ?? order.address);
+  const names = [consumer.name, home.street, home.street2].flatMap(value => wordsOf(clean(value))).filter(word => word.length > 2 && !PARTICLES.has(word));
+  const values = [home.postalCode, home.doorCode, order.deliveryPinCode].map(value => clean(value).toLowerCase()).filter(value => value.length > 2);
+  return text => /\S@\S|\d{4}|\d(?:[ ()-]*\d){6}/.test(text) || values.some(value => text.toLowerCase().includes(value))
+    || wordsOf(text).some(word => names.some(name => word.startsWith(name)));
 }
 
-/** A locker order's current state, without its history. */
+/** A locker order's current state, without its history. The recipient's details are not read, hidden or not. */
 export function parseBudbeeLocker(order: Row, id: string): CarrierResult {
   const { code, stage, text, goesToShop, result } = currentState(order, 'BOX', order.status, id);
-  const collectedAt = stage === 'delivered' ? time(order.deliveredAt) : null;
+  // `deliveredAt` can be when the locker got the parcel, so it dates the state and is no `delivered_at`.
+  const at = stage === 'registered' ? time(order.createdAt) : stage === 'ready_for_pickup' || code === 'BOX/PickedUp' ? time(order.deliveredAt) : null;
   const locker = address(order.lockerAddress);
   const country = goesToShop ? null : countryCode(record(order.lockerAddress).countryCode);
   const eta = ON_THE_WAY.has(stage) ? time(order.eta) : null;
-  return { ...result, last_status_text: text, provider_code: code, last_update: collectedAt,
-    ...(collectedAt ? { delivered_at: collectedAt } : {}), ...(eta ? { expected_delivery: eta } : {}),
+  return { ...result, last_status_text: text, provider_code: code, last_update: at, ...(eta ? { expected_delivery: eta } : {}),
     ...(locker && !goesToShop && (stage === 'ready_for_pickup' || stage === 'delivered') ? { pickup_point: locker } : {}),
-    ...collectBy(stage, time(order.latestPickupDate) ?? clean(order.latestPickupDate, 10)),
-    ...(goesToShop ? {} : recipient(order.consumer, order.consumerAddress)), ...(country ? { destination_country: country } : {}),
+    ...collectBy(stage, time(order.latestPickupDate) ?? clean(order.latestPickupDate, 10)), ...(country ? { destination_country: country } : {}),
     summary_only: true, events: [] };
 }
 
-/** The locker order's history added to its current state. */
-export function withLockerHistory(order: CarrierResult, payload: Row): CarrierResult {
+/** The history of a locker order added to its current state, without the rows about its recipient. */
+export function withLockerHistory(order: CarrierResult, box: Row, payload: Row): CarrierResult {
+  const personal = recipientFilter(box);
   if (!Array.isArray(payload.history) || payload.history.length > 500) throw unread('a history', payload);
-  const events = payload.history.map(row => {
+  const events = payload.history.flatMap(row => {
     const at = isRecord(row) ? time(row.timestamp) : null;
     const description = isRecord(row) ? clean(row.message, 1000) : '';
     if (!isRecord(row) || !at || !description) throw unread('a history', payload);
+    if (personal(description)) return [];
     const place = [shown(row.city), shown(row.countryCode, 3)].filter(Boolean).join(', ');
     const known = statusMap.stage(null, description);
     const read = known ? { stage: known, stage_source: 'carrier_map' } : classifyWording(description);
@@ -155,12 +173,13 @@ export function withLockerHistory(order: CarrierResult, payload: Row): CarrierRe
       // A parcel brought to the locker is not one its recipient has.
       : read.stage === 'delivered' && order.current_stage !== 'delivered' ? {}
         : { stage: read.stage, stage_source: 'stage_source' in read ? read.stage_source : read.source };
-    return { time: at, description, ...(place ? { location: place } : {}), ...step };
+    return [{ time: at, description, ...(place ? { location: place } : {}), ...step }];
   }).sort((left, right) => Date.parse(right.time) - Date.parse(left.time));
   if (!events.length) return order;
   const result = { ...order };
   delete result.summary_only;
   delete result.provider_code;
+  if (order.current_stage === 'delivered' && events[0]!.stage === 'delivered') result.delivered_at = events[0]!.time;
   return { ...result, last_status_text: events[0]!.description, last_update: events[0]!.time, events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}) };
 }
@@ -169,16 +188,20 @@ export function withLockerHistory(order: CarrierResult, payload: Row): CarrierRe
 const message = (value: unknown): string => clean(clean(value, 4000).replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, ''), 1000);
 
-/** A door order: its current state as the newest scan, and the messages the tracker shows beside it, which carry no state. */
+/**
+ * A door order: its current state as the newest scan, and the messages the tracker shows beside it, which carry no
+ * state. A message about the recipient is left out, and so is every one while Budbee hides who that is.
+ */
 export function parseBudbeeDoor(payload: Row, id: string): CarrierResult {
   const order = isRecord(payload.conspectus) ? payload.conspectus : payload;
   const { code, stage, text, goesToShop, result } = currentState(order, 'DELIVERY', record(order.status).state, id);
   const at = time(record(order.status).date);
-  const messages: CarrierEvent[] = (Array.isArray(order.events) ? order.events.slice(0, 500) : []).filter(isRecord)
+  const personal = recipientFilter(order);
+  const messages: CarrierEvent[] = (opened(order) && Array.isArray(order.events) ? order.events.slice(0, 500) : []).filter(isRecord)
     .flatMap(row => {
       const sent = time(row.date);
       const description = message(row.message);
-      return sent && description ? [{ time: sent, description }] : [];
+      return sent && description && !personal(description) ? [{ time: sent, description }] : [];
     });
   const events: CarrierEvent[] = [...(at ? [{ time: at, description: text, provider_code: code, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }] : []), ...messages]
     .sort((left, right) => Date.parse(right.time!) - Date.parse(left.time!)).slice(0, MAX_EVENTS);
@@ -188,7 +211,7 @@ export function parseBudbeeDoor(payload: Row, id: string): CarrierResult {
   const country = goesToShop ? null : countryCode(record(order.address).countryCode);
   return { ...result, last_status_text: text, last_update: at, ...(stage === 'delivered' && at ? { delivered_at: at } : {}),
     ...(to ? { expected_delivery: to } : {}), ...(from && to && from !== to ? { expected_delivery_from: from } : {}),
-    ...(goesToShop ? {} : recipient(order.consumer, order.address)), ...(country ? { destination_country: country } : {}),
+    ...(country ? { destination_country: country } : {}),
     // The order states where it stands and not each scan before.
     ...(at ? { history_truncated: true } : { provider_code: code, summary_only: true }), events };
 }

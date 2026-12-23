@@ -32,7 +32,7 @@
         "label": "Budbee tracking link",
         "type": "url",
         "placeholder": "https://track.budbee.com/\u2026",
-        "help": "The address of the page the link in Budbee's message opens. Without it, other sources are asked."
+        "help": "The address of the page the link in Budbee's message opens. It adds the parcel's full history."
       }
     ]
   },
@@ -45,8 +45,6 @@
     "pickup_point",
     "pickup_deadline",
     "sender_name",
-    "receiver_name",
-    "receiver_address",
     "destination_country"
   ],
   "portal": {
@@ -73,11 +71,11 @@
       "estimated_delivery",
       "pickup_point",
       "pickup_deadline",
-      "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "sender_name"
     ],
     "discarded": [
+      "recipient_name",
+      "recipient_address",
       "recipient_contact",
       "pickup_code"
     ],

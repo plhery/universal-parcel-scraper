@@ -1,47 +1,52 @@
 # Budbee
 
-Tracks a parcel through the link in Budbee's own message, on `track.budbee.com` or
-`tracking.budbee.com`. The link's code is an optional tracking-URL input; without it, enabled
-universal providers are asked. No email address, phone number or account is submitted.
+Tracks a parcel by its number alone: its state, the shop, the locker and what times Budbee gives. The
+link in Budbee's own message, on `track.budbee.com` or `tracking.budbee.com`, is an optional
+tracking-URL input whose code opens the history too. No email address, phone number or account is
+submitted.
 
 Budbee and Instabox both belong to Instabee Group but keep separate trackers.
 
 ## Numbers
 
 Archived Budbee tracker addresses carry thirteen digits or twelve letters and digits. Both
-layouts are printed by other carriers too, so no rule claims them.
+layouts are printed by other carriers too, so no rule claims them. `HM` and nine digits is H&M's own
+parcel number, which Budbee does not know.
 
 ## Retrieval
 
 The adapter makes the tracker page's own requests to `tracking.budbee.com/api`:
 
-- `/v3/orders/{id}/meta`, without the code, tells a locker order (`BOX`) from a door delivery
-  (`DELIVERY`);
-- `/box/{id}` and `/box/{id}/checkpoints` give a locker order's state and history;
+- `/v3/orders/{id}/meta` tells a locker order (`BOX`) from a door delivery (`DELIVERY`);
+- `/box/{id}` gives a locker order's state, and `/box/{id}/checkpoints` its history;
 - `/v3/orders/{id}` gives a door delivery's state and the messages beside it.
 
-The code goes in the `Authorization` header, as it is in the link.
+Budbee answers `/box/{id}` to anyone who has the ID, with the recipient's name, contact and address
+behind asterisks, and that answer is the parcel's state. A link's code goes in the `Authorization`
+header, as it is in the link. Once Budbee says it took the code (`authorized`), the history is asked; a
+code it refuses leaves the number's own answer.
 
 The two kinds share state names and not their meaning: `Delivered` is a parcel waiting in its
 locker, and at the door one its recipient has. The status map keys them `BOX/…` and `DELIVERY/…`.
 
-The tracker shows part of a locker order to anyone who has its ID, with the recipient's details
-hidden. The adapter takes only a reply that says the code was accepted (`authorized`), so it never
-reads a parcel whose link it does not have. A refused code is inconclusive: it proves nothing about
-the parcel.
-
 A locker history that cannot be read leaves the order's current state (`summary`). A door delivery
 states where it stands and no earlier scan; its messages are free text, so they carry no stage.
 
-Locker and door codes, the parcel's PIN, identity checks and the recipient's email address and
-phone number are left out. An error about an unknown reply names its fields, never their values,
-and request diagnostics are dropped because they hold the link's code.
+A locker order's `deliveredAt` does not say whether it is when the locker got the parcel or when the
+recipient took it. It dates the state and is not given as the delivery time, which a history tells.
+
+The recipient's name, contact and home address are never kept, even where Budbee shows them. A
+history row or message that names them, or holds a code, a postcode, an email address or a phone
+number, is left out, and a door delivery's messages are read only through an accepted link: while
+the recipient is hidden, one that names them cannot be told. Locker and door codes, the parcel's PIN
+and identity checks are left out too. An error about an unknown reply names its fields, never their
+values, and request diagnostics are dropped because they can hold the link's code.
 
 ## Limitations
 
-The reply layouts come from the tracker's script and from replies to public parcel IDs. No reply to
-an accepted link has been seen, so a door delivery's fields and the wording of a locker's history are
-as the script reads them.
+No reply to an accepted link and none for a door delivery has been seen: a locker's history and a door
+delivery's fields are as the tracker's script reads them. A door delivery Budbee refuses under its
+number alone ends as `input_required` for the link.
 
 Budbee's messages carry a `bdb.ee` short link, which does not name the parcel, so it is not a
 tracking-URL input. The [shop link reader](../../core/shopLinks) follows its redirect and gives the
@@ -51,10 +56,11 @@ been seen.
 ## Links
 
 The library reads the number from `/{language}/{number}`, with or without `/verify`, and from the
-`verifyTrackingId` parameter on both hosts. A link without a code names the parcel and opens nothing,
-so there is no tracking-page template.
+`verifyTrackingId` parameter on both hosts. A link without a code names the parcel, and
+its page asks for the recipient's email address or phone number, so there is no tracking-page template.
 
 ## Testing
 
-Set `BUDBEE_TRACKING_NUMBER` and `BUDBEE_TRACKING_URL` outside the repository and run
-`npm run test:carriers:live -- carriers/budbee/adapter.live.test.ts`.
+`npm run test:carriers:live -- carriers/budbee/adapter.live.test.ts` reads an archived tracker
+address's parcel. Set `BUDBEE_TRACKING_NUMBER`, and `BUDBEE_TRACKING_URL` for the history, outside the
+repository to read another.

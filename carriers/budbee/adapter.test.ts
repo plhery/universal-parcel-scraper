@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { validateBudbeeTrackingUrl } from '../../core/catalog/urls.js';
-import { parseTrackingInput } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
@@ -12,19 +12,25 @@ const number = '9900000000017';
 const code = 'synthetic-link-code';
 const locker = `https://track.budbee.com/sv/${number}?authCode=${code}`;
 const door = `https://tracking.budbee.com/${number}?auth=${code}`;
-const PRIVATE = ['PRIVATE', code, 'person@example.test', '+46700000000', '4711'];
+const PRIVATE = ['PRIVATE', code, 'person@example.test', '+46700000000', '4711', 'Robin', 'Testgatan', '000 17'];
 
 // Made up in the layout the tracker's script reads.
 const envelope = (payload: unknown) => ({ status: 'COMPLETED', payload, errorCode: null, errorMsg: null });
 const meta = (type: string) => envelope({ type, country: 'SE', brand: 'BUDBEE', defaultLocale: 'sv_SE', system: 'INSTABOX' });
-const consumer = { name: 'Example Person', phoneNumber: '+46700000000', email: 'person@example.test' };
-const home = { street: 'Example Street 1', postalCode: '00000', city: 'Example City', countryCode: 'SE', doorCode: '4711' };
+const consumer = { name: 'Robin van Example', phoneNumber: '+46700000000', email: 'person@example.test' };
+const home = { street: 'Testgatan 1', postalCode: '000 17', city: 'Example City', countryCode: 'SE', doorCode: '4711' };
 const box = (changes: Record<string, unknown> = {}) => ({
   authorized: true, createdAt: '2031-04-16T10:00:00.000Z', timeZone: 'Europe/Stockholm', token: number, status: 'Delivered', pickedUpFromMerchant: true,
   recall: { recalled: false, reason: null }, consignment: { type: 'DELIVERY', cancellation: null, stop: null },
   lockerAddress: { name: 'Example Shop', street: 'Example Square 2', city: 'Example City', postalCode: '00001', countryCode: 'SE', directions: 'By the door' },
   lockerAttributes: { entryAccessCode: '4711' }, identificationAtLocker: { type: 'PRIVATE' }, latestPickupDate: '2031-04-21T21:59:00Z', eta: null,
   merchant: { name: 'Example Merchant', supportEmail: 'PRIVATE' }, consumer, consumerAddress: home, deliveredAt: null, ...changes,
+});
+// What Budbee answers under the ID alone, in the layout of its replies to public parcel IDs.
+const HIDDEN = '*****';
+const masked = (changes: Record<string, unknown> = {}) => box({
+  authorized: false, consumer: { name: HIDDEN, phoneNumber: HIDDEN, email: HIDDEN },
+  consumerAddress: { street: HIDDEN, street2: HIDDEN, postalCode: HIDDEN, city: HIDDEN, countryCode: 'SE' }, ...changes,
 });
 const history = [
   { state: 'COMPLETED', city: null, countryCode: null, timestamp: '2031-04-16T10:00:00.000Z', message: 'Vi har fått information om en kommande leverans' },
@@ -35,7 +41,11 @@ const order = (changes: Record<string, unknown> = {}) => ({
   authorized: true, orderToken: number, createdAt: '2031-04-16T10:00:00.000Z', status: { state: 'OnRouteDelivery', date: '2031-04-18T15:00:00.000Z' },
   consignment: { type: 'DELIVERY', start: '2031-04-18T15:00:00.000Z', stop: '2031-04-18T20:00:00.000Z', cancellation: null },
   merchant: { name: 'Example Merchant' }, consumer, address: home, deliveryPinCode: '4711', identification: { needsVerification: false, id: 'PRIVATE' },
-  events: [{ date: '2031-04-18T09:00:00.000Z', sender: 'Budbee', message: '**Hello!** We come today. ![map](https://example.test/PRIVATE.png)', icon: 'PRIVATE' }], ...changes,
+  events: [
+    { date: '2031-04-18T09:00:00.000Z', sender: 'Budbee', message: '**Hello!** We come today, van and all. ![map](https://example.test/PRIVATE.png)', icon: 'PRIVATE' },
+    ...['Hej Robin!', 'Robins paket', 'We come to Testgatan', 'Postcode 000 17', 'Code: 4711', 'Mail person@example.test', 'Call 070-000 00 00']
+      .map((message, minute) => ({ date: `2031-04-18T08:0${minute}:00.000Z`, sender: 'Budbee', message })),
+  ], ...changes,
 });
 
 /** A fetch that answers each route it knows, and the environment of an adapter on it. */
@@ -92,11 +102,10 @@ describe('Budbee', () => {
     const result = await track(locker);
     expect(result).toMatchObject({
       current_stage: 'ready_for_pickup', status: 'out_for_delivery', last_status_text: 'Ditt paket är framme i skåpet', last_update: '2031-04-18T10:00:00Z',
-      pickup_point: 'Example Shop\nExample Square 2\n00001 Example City', pickup_deadline: '2031-04-21T21:59:00Z', sender_name: 'Example Merchant',
-      receiver_name: 'Example Person', receiver_address: 'Example Street 1\n00000 Example City', destination_country: 'SE',
+      pickup_point: 'Example Shop\nExample Square 2\n00001 Example City', pickup_deadline: '2031-04-21T21:59:00Z', sender_name: 'Example Merchant', destination_country: 'SE',
       events: [{ stage: 'ready_for_pickup', location: 'Example City, SE' }, { stage: 'in_transit' }, { stage: 'registered' }],
     });
-    expect(result).not.toHaveProperty('summary_only');
+    for (const field of ['summary_only', 'delivered_at', 'receiver_name', 'receiver_address']) expect(result).not.toHaveProperty(field);
     for (const kept of PRIVATE) expect(JSON.stringify(result)).not.toContain(kept);
     // The first request names the kind of order and carries no code.
     const headers = fetcher.mock.calls.map(([, init]) => new Headers(init?.headers));
@@ -113,8 +122,8 @@ describe('Budbee', () => {
     ] as const) {
       const { steps, track } = tracker({ ...collected, [CHECKPOINTS]: reply });
       const result = await track(locker);
-      expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2031-04-19T12:00:00Z', provider_code: 'BOX/PickedUp', summary_only: true, events: [] });
-      expect(result).not.toHaveProperty('pickup_deadline');
+      expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2031-04-19T12:00:00Z', provider_code: 'BOX/PickedUp', summary_only: true, events: [] });
+      for (const field of ['pickup_deadline', 'delivered_at']) expect(result).not.toHaveProperty(field);
       expect(steps.map(step => [step.step, step.outcome])).toEqual([['direct', outcome], ['summary', 'ok']]);
       for (const kept of PRIVATE) expect(String(steps[0]!.error)).not.toContain(kept);
     }
@@ -136,10 +145,20 @@ describe('Budbee', () => {
     // The recipient's own return ends at the shop, which is not its sender.
     const sentBack = await stage({ status: 'ReturnedToMerchant', consignment: { type: 'RETURN' } });
     expect(sentBack).toMatchObject({ current_stage: 'delivered' });
-    for (const field of ['sender_name', 'receiver_name', 'pickup_point', 'destination_country']) expect(sentBack).not.toHaveProperty(field);
+    for (const field of ['sender_name', 'pickup_point', 'destination_country']) expect(sentBack).not.toHaveProperty(field);
+    // The tracker words no waiting or collected parcel for a return.
+    for (const status of ['Delivered', 'PickedUp']) expect(await stage({ status, consignment: { type: 'RETURN' } })).not.toHaveProperty('current_stage');
     const unknown = await stage({ status: 'SomethingNew' });
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Something new' });
     expect(unknown).not.toHaveProperty('current_stage');
+  });
+
+  it('dates a parcel taken from the locker by its history, which names no recipient', async () => {
+    const rows = [...history, { state: 'COMPLETED', city: 'Example City', countryCode: 'SE', timestamp: '2031-04-19T12:00:00.000Z', message: 'Ditt paket har hämtats upp' },
+      { state: 'COMPLETED', city: 'Example City', countryCode: 'SE', timestamp: '2031-04-19T12:01:00.000Z', message: 'Hämtat av Robin' }];
+    const result = await tracker({ ...lockerReplies({ status: 'PickedUp', deliveredAt: '2031-04-18T10:00:00.000Z' }), [CHECKPOINTS]: { history: rows } }).track(locker);
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2031-04-19T12:00:00Z', last_status_text: 'Ditt paket har hämtats upp' });
+    expect(result.events).toHaveLength(4);
   });
 
   it('reads a failed step and a delivery to the locker for what they are', async () => {
@@ -156,10 +175,12 @@ describe('Budbee', () => {
       const result = await track(door);
       expect(result).toMatchObject({
         current_stage: 'out_for_delivery', last_status_text: 'On route delivery', last_update: '2031-04-18T15:00:00Z', expected_delivery: '2031-04-18T20:00:00Z',
-        expected_delivery_from: '2031-04-18T15:00:00Z', receiver_name: 'Example Person', destination_country: 'SE', history_truncated: true,
-        events: [{ provider_code: 'DELIVERY/OnRouteDelivery', stage: 'out_for_delivery' }, { time: '2031-04-18T09:00:00Z', description: 'Hello! We come today.' }],
+        expected_delivery_from: '2031-04-18T15:00:00Z', destination_country: 'SE', history_truncated: true,
+        events: [{ provider_code: 'DELIVERY/OnRouteDelivery', stage: 'out_for_delivery' }, { time: '2031-04-18T09:00:00Z', description: 'Hello! We come today, van and all.' }],
       });
+      expect(result.events).toHaveLength(2);
       expect(result.events![1]).not.toHaveProperty('stage');
+      for (const field of ['receiver_name', 'receiver_address']) expect(result).not.toHaveProperty(field);
       for (const kept of PRIVATE) expect(JSON.stringify(result)).not.toContain(kept);
       expect(fetcher).toHaveBeenCalledTimes(2);
     }
@@ -168,31 +189,68 @@ describe('Budbee', () => {
     expect(delivered).not.toHaveProperty('expected_delivery');
   });
 
-  it('never uses what Budbee shows without an accepted code', async () => {
-    const hidden = { ...box({ authorized: false, status: 'PickedUp' }), consumer: { name: '*****', phoneNumber: '*****', email: '*****' } };
-    for (const reply of [hidden, box({ authorized: undefined }), () => new Response(null, { status: 401 }),
-      () => Response.json({ title: 'PRIVATE', status: 401 }, { status: 401 }), () => Response.json({ title: 'PRIVATE' }, { status: 403 })]) {
-      const { fetcher, track } = tracker({ [META]: meta('BOX'), [BOX]: reply });
-      const error = await failure(track(locker));
-      expect(error).toMatchObject({ kind: 'indeterminate', reason: 'session_rejected' });
-      expect(String(error)).toContain('did not accept the tracking link');
-      for (const kept of PRIVATE) expect(String(error)).not.toContain(kept);
-      expect(fetcher).toHaveBeenCalledTimes(2);
+  it('reads a locker parcel by its number alone, and asks for no history', async () => {
+    const { fetcher, steps, track } = tracker({ [META]: meta('BOX'), [BOX]: masked() });
+    const result = await track();
+    expect(result).toEqual({
+      status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', sender_name: 'Example Merchant',
+      last_status_text: 'Ready to be picked up', provider_code: 'BOX/Delivered', last_update: null, pickup_point: 'Example Shop\nExample Square 2\n00001 Example City',
+      pickup_deadline: '2031-04-21T21:59:00Z', destination_country: 'SE', summary_only: true, events: [],
+    });
+    expect(fetcher.mock.calls.map(([url]) => String(url).replace('https://tracking.budbee.com/api', ''))).toEqual([META, BOX]);
+    expect(fetcher.mock.calls.map(([, init]) => new Headers(init?.headers).get('Authorization'))).toEqual([null, null]);
+    expect(steps.map(step => [step.step, step.outcome])).toEqual([['direct', 'ok']]);
+    // The time beside a state is when it began, as far as the order says.
+    const at = async (changes: Record<string, unknown>) => (await tracker({ [META]: meta('BOX'), [BOX]: masked(changes) }).track()).last_update;
+    expect(await at({ status: 'NotStarted', pickedUpFromMerchant: false })).toBe('2031-04-16T10:00:00Z');
+    expect(await at({ status: 'Collected' })).toBeNull();
+    expect(await at({ status: 'PickedUp', deliveredAt: '2031-04-19T12:00:00.000Z' })).toBe('2031-04-19T12:00:00Z');
+    // A link without a code, as a shop's, is the number alone.
+    expect(await tracker({ [META]: meta('BOX'), [BOX]: masked() }).track(`https://track.budbee.com/${number}`)).toEqual(result);
+  });
+
+  it('keeps nothing of the recipient even when Budbee shows them', async () => {
+    const shownLocker = await tracker({ [META]: meta('BOX'), [BOX]: box({ authorized: false }) }).track();
+    const shownDoor = await tracker({ [META]: meta('DELIVERY'), [ORDER]: envelope(order({ authorized: false })) }).track();
+    expect(shownLocker).toMatchObject({ current_stage: 'ready_for_pickup' });
+    // Budbee's messages can name whom they are for, so none is read while it hides the recipient.
+    expect(shownDoor).toMatchObject({ current_stage: 'out_for_delivery', events: [{ provider_code: 'DELIVERY/OnRouteDelivery' }] });
+    for (const result of [shownLocker, shownDoor]) for (const kept of PRIVATE) expect(JSON.stringify(result)).not.toContain(kept);
+  });
+
+  it('reads the number alone when Budbee refuses the link’s code', async () => {
+    // The refusal can be the masked order itself, or an HTTP one.
+    const own = tracker({ [META]: meta('BOX'), [BOX]: masked() });
+    expect(await own.track(locker)).toMatchObject({ current_stage: 'ready_for_pickup', summary_only: true });
+    expect(own.fetcher).toHaveBeenCalledTimes(2);
+    for (const status of [401, 403]) {
+      let asked = 0;
+      const { fetcher, track } = tracker({ [META]: meta('BOX'), [BOX]: () => (asked++ ? Response.json(masked()) : Response.json({ title: 'PRIVATE', status }, { status })) });
+      expect(await track(locker)).toMatchObject({ current_stage: 'ready_for_pickup', summary_only: true });
+      expect(fetcher.mock.calls.map(([, init]) => new Headers(init?.headers).get('Authorization'))).toEqual([null, code, null]);
     }
-    const other = await failure(tracker({ [META]: meta('BOX'), [BOX]: box({ token: '9900000000024' }) }).track(locker));
+  });
+
+  it('names the link for a parcel Budbee shows to nobody else', async () => {
+    for (const link of [undefined, door]) {
+      const error = await failure(tracker({ [META]: meta('DELIVERY'), [ORDER]: () => new Response(null, { status: 401 }) }).track(link));
+      expect(error).toMatchObject({ kind: 'input_required', field: 'trackingUrl', reason: 'parcel_found' });
+      for (const kept of PRIVATE) expect(String(error)).not.toContain(kept);
+    }
+    // A refusal before Budbee names the order's kind tells nothing of the parcel.
+    expect(await failure(tracker({ [META]: () => new Response(null, { status: 401 }) }).track())).toMatchObject({ kind: 'indeterminate' });
+    const other = await failure(tracker({ [META]: meta('BOX'), [BOX]: masked({ token: '9900000000024' }) }).track());
     expect(other).toMatchObject({ kind: 'indeterminate' });
     expect(String(other)).not.toContain('9900000000024');
   });
 
-  it('asks for the link before any request, and leaves the parcel to the enabled providers', async () => {
-    const { fetcher, track } = tracker({});
-    for (const link of [undefined, `https://track.budbee.com/${number}`]) {
-      expect(() => track(link)).toThrow(expect.objectContaining({ kind: 'input_required', field: 'trackingUrl' }));
-    }
-    expect(fetcher).not.toHaveBeenCalled();
-    const facade = tracker(lockerReplies());
-    await expect(createTracker({ fetcher: facade.fetcher, env: {}, providers: [] }).track({ number, carrier: 'budbee', trackingUrl: locker }))
+  it('answers through the tracker with no provider, and takes no H&M parcel number for its own', async () => {
+    const { fetcher } = tracker({ [META]: meta('BOX'), [BOX]: masked() });
+    await expect(createTracker({ fetcher, env: {}, providers: [] }).track({ number, carrier: 'budbee' }))
       .resolves.toMatchObject({ carrier: 'budbee', source: 'budbee', result: { current_stage: 'ready_for_pickup' } });
+    // "HM" and nine digits is H&M's own number, which Budbee does not know.
+    const match = detectCarrierMatch('HM123456789');
+    expect([match.carrier, ...match.candidates]).not.toContain('budbee');
   });
 
   it('keeps an unknown parcel, a bot check, a new layout and an outage apart, without the code in any error', async () => {
