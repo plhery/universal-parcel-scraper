@@ -108,6 +108,9 @@
     { "wording": "The shipment has been posted by the sender at the Packstation.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "dropped_off_locker" },
     { "wording": "The recipient has picked up the shipment from the retail outlet", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "collected_by_recipient" },
     { "wording": "The recipient was not present. Please find more information here.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent" },
-    { "wording": "The shipment could not be delivered. Please find more information here.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivery_failed" }
+    { "wording": "The shipment could not be delivered. Please find more information here.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivery_failed" },
+    { "wording": "Der Empfänger konnte unter der Adresse auf der Sendung nicht gefunden werden.", "language": "de", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "A failed round, in the German of \"The recipient could not be found at the address on the shipment\"; the return follows." },
+    { "wording": "The shipment cannot be delivered in the destination country/region. Please find more information here.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Import customs stopped the parcel, minutes after its clearance began and in the minute of the origin post's \"Stop item import\". No round went out, and the parcel leaves the country again." },
+    { "wording": "Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden. Näheres zum Sendungsstatus finden Sie hier.", "language": "de", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The German of the same stop." }
   ]
 }

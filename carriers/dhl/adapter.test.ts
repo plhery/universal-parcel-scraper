@@ -167,7 +167,7 @@ describe('DHL public tracking normalization', () => {
     expect(read('In Zustellung', round.datum, round, sorted, sent)).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', last_status_text: abroad, last_update: sent.datum });
     const refused = { datum: '2026-08-12T16:16:47+02:00', status: 'The shipment cannot be delivered in the destination country /region .' };
-    expect(read(refused.status, refused.datum, refused).current_stage).toBe('failed_attempt');
+    expect(read(refused.status, refused.datum, refused).current_stage).toBe('exception');
     expect(read(refused.status, refused.datum, refused, sent)).toMatchObject({ current_stage: 'in_transit', last_status_text: abroad });
     // A notice after the status it dates moves nothing: the status stands.
     const notice = { datum: '2026-08-12T09:00:00+02:00', status: 'Sendung auf dem Weg zur Packstation.' };
@@ -678,6 +678,10 @@ describe('DHL public tracking normalization', () => {
     ['Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.', 'returned', 'exception'],
     ['Die Zustellung war nicht möglich. Die Sendung wird an den Absender zurückgesandt.', 'returned', 'exception'],
     ['The recipient could not be found at the address on the shipment.', 'failed_attempt', 'exception'],
+    // An import its customs stopped: no round went out, and it leaves the country again.
+    ['The shipment cannot be delivered in the destination country /region .Please find more information here.', 'exception', 'exception'],
+    ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden. Näheres zum Sendungsstatus finden Sie hier.', 'exception', 'exception'],
+    ['Der Empfänger konnte unter der Adresse auf der Sendung nicht gefunden werden.', 'failed_attempt', 'exception'],
     ['Der Empfänger konnte nicht gefunden werden, da die Beschriftung der Klingel fehlte oder der Empfänger verzogen ist.', 'failed_attempt', 'exception'],
     ['The shipment has been delivered', 'delivered', 'delivered'],
     ['Die Sendung wurde erfolgreich zugestellt.', 'delivered', 'delivered'],
