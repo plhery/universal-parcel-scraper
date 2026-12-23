@@ -200,10 +200,14 @@ how a consumer learns that DHL holds one behind a postcode.
   parcel gets no delivery date. A round, a failed attempt or a delivery after the return ends it,
   as DHL can try the recipient again after announcing one. While DHL flags the shipment as sent
   back (`ruecksendung`), its round after the return start is the delivery to the sender, so it
-  stays the return under way. A parcel left uncollected past its
-  storage period ("Lagerfrist überschritten") goes back without a scan that says so, so under that
-  flag its return starts there. A partner abroad can report a refusal by its day alone, at midnight, beside scans
-  with clocks: it ends that day's round, so it comes after it and keeps its day alone.
+  stays the return under way. A parcel left uncollected past its storage period ("Lagerfrist
+  überschritten") goes back without a scan that says so, so under that flag its return starts
+  there. A parcel that "cannot be delivered in the destination country" has not turned back by
+  that scan alone, but it has once a scan at its origin's parcel centre comes with it or after it:
+  the stop is then the return's start. DHL can date the two at one instant, and the scan at the
+  origin then counts as the later one. A partner abroad can report a refusal by its day alone, at
+  midnight, beside scans with clocks: it ends that day's round, so it comes after it and keeps its
+  day alone.
 - `fortschritt` is only the fallback for unmapped wording (`<= 1` means the
   parcel is still announced); the wording explains progress better.
 - Timestamps carry an offset and are kept verbatim, except on scans DHL places
@@ -231,6 +235,11 @@ how a consumer learns that DHL holds one behind a postcode.
   ("für den Zeitraum … bis … avisiert"). The newest such scan is then the expected delivery.
 - DHL can leave its summary and that summary's date behind the scans it goes on listing, as on a
   return, so the last update is the newest scan's when that is later.
+  A summary "ready for collection" also gives way to a stop in the destination country or a scan
+  at the origin's parcel centre dated at the summary's own instant.
+- An import DHL stores for a surcharge ("Due to a surcharge, the shipment could not be delivered
+  and is being stored") is at customs: its recipient has a customs fee to pay, and no round went
+  out.
 - A single unambiguous link to a known carrier portal in an arrival event (such
   as Swiss Post) becomes `delivery_carrier`; the host confirms the shipment
   through that carrier before switching. Lookalike hosts and userinfo URLs are
@@ -249,7 +258,8 @@ how a consumer learns that DHL holds one behind a postcode.
   Lithuania and Latvia do not look up DHL's number, so no one is asked there
   until the arrival scan links the partner. Nor is anyone asked for Spain and
   Italy, where the pages name Correos and SDA but DHL's arrival scans link DHL
-  Parcel Spain and DHL Express, and Correos does not know the parcels.
+  Parcel Spain and DHL Express, and Correos does not know the parcels, or for
+  Bulgaria, where Speedy delivers and Bulgarian Posts does not know them.
   Slovakia's partner is SPS, whose track-and-trace host the arrival scan links,
   not Slovakia's post. SPS's adapter takes only SPS's own references, so it is
   not asked about DHL's number either.

@@ -183,6 +183,37 @@ describe('DHL public tracking normalization', () => {
     }
   });
 
+  it('reads a parcel stopped abroad and back at its origin as the return under way, over a "ready for collection" of the same instant', () => {
+    const at = '2026-08-20T11:15:00+02:00';
+    const stop = 'The shipment cannot be delivered in the destination country/region. Please find more information here.';
+    const back = 'The shipment has arrived at the parcel center of origin';
+    const ready = 'The shipment is ready for collection';
+    const read = (status: string, ...scans: { datum: string; status: string }[]) => {
+      const { events, ...timeline } = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
+      return parseDHLTrackingResponse(shipment({ sendungsverlauf: { ...timeline, status, datumAktuellerStatus: at, events: [...events, ...scans] },
+        zustellung: { zustellzeitfensterVon: '2026-08-21', zustellzeitfensterBis: '2026-08-21' } }), NUMBER);
+    };
+    // DHL lists the two scans of one instant in either order.
+    for (const scans of [[stop, back], [back, stop]]) {
+      const result = read(ready, ...scans.map((status) => ({ datum: at, status })));
+      expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: back, last_update: at, expected_delivery: null });
+      expect(result.events?.slice(0, 2).map(({ description }) => description)).toEqual([back, stop]);
+      expect(stagesOf(result).slice(0, 3)).toEqual(['exception under_way', 'exception under_way', 'in_transit']);
+    }
+    const stopped = { datum: '2026-08-19T09:00:00+02:00', status: stop };
+    // Back at the origin after the stop: the way back too.
+    expect(stagesOf(read(back, stopped, { datum: at, status: back })).slice(0, 2)).toEqual(['exception under_way', 'exception under_way']);
+    // The stop alone outranks that summary, and says nothing of the way back yet.
+    const alone = read(ready, { datum: at, status: stop });
+    expect(alone).toMatchObject({ current_stage: 'exception', last_status_text: stop });
+    expect(stagesOf(alone)[0]).toBe('exception');
+    // A pickup's scan and its summary share an instant: the summary stands, whatever else DHL dates then.
+    const sorted = { datum: at, status: 'The shipment has arrived at the parcel center.' };
+    for (const scans of [[{ datum: at, status: ready }], [{ datum: at, status: ready }, sorted]]) {
+      expect(read('Ready for collection', ...scans)).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Ready for collection' });
+    }
+  });
+
   it('reads a redirect DHL refused as a notice that keeps the stage before it, not a delivery attempt', () => {
     const refused = 'Die Paketumleitung wurde aufgrund Produkt/Service- Kombination nicht erlaubt storniert. Die Sendung wird an die Hausadresse zugestellt.';
     const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
@@ -706,6 +737,8 @@ describe('DHL public tracking normalization', () => {
     // An import its customs stopped: no round went out, and it leaves the country again.
     ['The shipment cannot be delivered in the destination country /region .Please find more information here.', 'exception', 'exception'],
     ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden. Näheres zum Sendungsstatus finden Sie hier.', 'exception', 'exception'],
+    // An import stored until its recipient pays the customs fee: no round went out.
+    ['Due to a surcharge, the shipment could not be delivered and is being stored. Please find more information here.', 'customs', 'in_transit'],
     ['Der Empfänger konnte unter der Adresse auf der Sendung nicht gefunden werden.', 'failed_attempt', 'exception'],
     ['Der Empfänger konnte nicht gefunden werden, da die Beschriftung der Klingel fehlte oder der Empfänger verzogen ist.', 'failed_attempt', 'exception'],
     ['The shipment has been delivered', 'delivered', 'delivered'],

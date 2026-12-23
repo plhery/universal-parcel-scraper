@@ -105,10 +105,11 @@ const REFERENCES_LOOKED_UP: Readonly<Record<string, (number: string) => boolean>
 // references (`REFERENCES_LOOKED_UP`). Null where the partner does not look up DHL's
 // number, or where DHL's arrival scans link another partner than its country
 // page names: DHL Parcel Spain rather than Correos, DHL Express in Italy rather
-// than SDA. DHL's arrival scan then links the one that delivers. A partner's own
+// than SDA, Speedy in Bulgaria rather than Bulgarian Posts, which does not know
+// these numbers. DHL's arrival scan then links the one that delivers. A partner's own
 // record of the parcel proposes no post: Meest delivers in Ukraine itself.
 const DHL_PARCEL_PARTNERS: Readonly<Record<string, CarrierId | null>> = {
-  CH: null, ES: null, FI: 'postnord', IT: null, LT: null, LV: null, PL: null, SK: 'slovak-parcel-service', UA: 'meest',
+  BG: null, CH: null, ES: null, FI: 'postnord', IT: null, LT: null, LV: null, PL: null, SK: 'slovak-parcel-service', UA: 'meest',
 };
 
 // Waybills that take the S10 layout without being postal items: Morning Global's carry

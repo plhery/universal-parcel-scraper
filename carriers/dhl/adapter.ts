@@ -48,8 +48,8 @@ import {
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { withoutPartnerLink } from './identity.js';
 import {
-  agreedSlot, announcesRound, BOOKED_OPTION, bookedDay, goesBack, keepsStage, letterRoundDay, movedParcel, nextDayRound, preAdvice, RECIPIENT_ORDER,
-  returnTrip, stageForText, statusForStage, storageEnded,
+  agreedSlot, announcesRound, atOriginCentre, BOOKED_OPTION, bookedDay, goesBack, keepsStage, letterRoundDay, movedParcel, nextDayRound, preAdvice,
+  RECIPIENT_ORDER, returnTrip, stageForText, statusForStage, stoppedAbroad, storageEnded,
 } from './status.js';
 
 const PROVIDER = 'DHL';
@@ -401,7 +401,13 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   // out, so the stage cannot move back. One dated first, or with the first move, stays registered.
   const firstMove = Math.min(...scans.filter((scan) => scan.time && movedParcel(scan.description)).map((scan) => millis(scan.time)));
   const byDayAlone = dayReturns(scans);
-  const instant = (scan: (typeof scans)[number]) => byDayAlone.get(scan) ?? millis(scan.time);
+  // A parcel DHL stopped in the destination country and then scans at the parcel centre it came from is on its way back
+  // from the stop on. DHL can date the two at one instant: the arrival at that centre comes second, however DHL lists them.
+  const stops = scans.filter((scan) => scan.time && stoppedAbroad(scan.description));
+  const atOrigin = scans.filter((scan) => scan.time && atOriginCentre(scan.description));
+  for (const stop of stops) if (atOrigin.some((scan) => millis(scan.time) >= millis(stop.time))) Object.assign(stop, { return_state: 'under_way' });
+  const instant = (scan: (typeof scans)[number]) => byDayAlone.get(scan)
+    ?? millis(scan.time) + (atOrigin.includes(scan) && stops.some((stop) => millis(stop.time) === millis(scan.time)) ? 1 : 0);
   const kept = scans.filter((scan) => !(scan.time && preAdvice(scan.description) && millis(scan.time) > firstMove))
     .sort((left, right) => instant(right) - instant(left)).slice(0, 100);
   // The recipient's order for the delivery names the address's country, but DHL logs it in Germany (`RECIPIENT_ORDER`).
@@ -455,7 +461,12 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const dated = date(timeline.datumAktuellerStatus);
   const movedOn = kept.findIndex(({ description }) => !keepsStage(description) && !announcesRound(description)
     && !['', 'pending'].includes(stageForText(description, '')));
-  const outdated = Boolean(dated) && details.istZugestellt !== true && movedOn >= 0 && millis(kept[movedOn]!.time) > millis(dated);
+  // Its "ready for collection" also gives way to a stop in the destination country, or a scan at the origin's parcel
+  // centre, at its own instant. No other scan does there: a pickup's own scan and its summary share an instant.
+  const turnedBack = stageForText(summary, '') === 'ready_for_pickup'
+    && [...stops, ...atOrigin].some((scan) => millis(scan.time) === millis(dated));
+  const outdated = Boolean(dated) && details.istZugestellt !== true && movedOn >= 0
+    && (millis(kept[movedOn]!.time) > millis(dated) || turnedBack);
   // Nor is a pre-advice DHL gives as its summary once a scan moved the parcel: the newest scan is.
   const currentText = (outdated ? events[movedOn]!.description : preAdvice(summary) && Number.isFinite(firstMove) ? '' : summary)
     || events[0]?.description || 'Delivered';

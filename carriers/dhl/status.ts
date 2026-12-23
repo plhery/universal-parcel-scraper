@@ -209,6 +209,14 @@ export function returnTrip<Scan extends { stage?: string }>(scans: readonly Scan
   return moves > 0 && starts(scans[moves]!) ? moves : 0;
 }
 
+/** DHL's stop of a parcel in the country it was sent to: "The shipment cannot be delivered in the destination country/region." */
+const STOPPED_ABROAD = /\bcannot be delivered in the destination country\b|\bkann nicht im zielland\b[^.]*\bzugestellt werden\b/i;
+/** A scan at the parcel centre the parcel started from: "The shipment has arrived at the parcel center of origin". */
+const ORIGIN_CENTRE = /\bparcel cent(?:er|re) of origin\b|\bstart-paketzentrum\b/i;
+
+export const stoppedAbroad = (text: string): boolean => STOPPED_ABROAD.test(text);
+export const atOriginCentre = (text: string): boolean => ORIGIN_CENTRE.test(text);
+
 /** Whether the wording reads as a step that moved the parcel; unknown wording does not. */
 export function movedParcel(text: string): boolean {
   return MOVED.has(stageForText(text, '')) || goesBack(text);
@@ -270,7 +278,10 @@ function readWording(text: string, fallback: string): string {
   // An import its customs stopped, a quarter of an hour after the clearance began and in the minute of the origin post's
   // "Stop item import": "The shipment cannot be delivered in the destination country/region." No round went out, and the
   // parcel leaves the country again.
-  if (/\bcannot be delivered in the destination country\b|\bkann nicht im zielland\b[^.]*\bzugestellt werden\b/.test(value)) return 'exception';
+  if (stoppedAbroad(value)) return 'exception';
+  // An import DHL stores until its recipient pays what customs asks: "Due to a surcharge, the shipment could not be
+  // delivered and is being stored", which the destination post words as a customs fee. No round went out.
+  if (/^due to a surcharge, the shipment could not be delivered\b/.test(value)) return 'customs';
   // "Delivery not possible" comes after the loading onto the delivery vehicle, before the parcel
   // waits at a retail outlet: a failed attempt, as the partner posts' copies of the scan read it.
   // So is a recipient the courier could not find at the address on the parcel, in German for a missing doorbell label or a move.

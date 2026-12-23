@@ -461,6 +461,14 @@ describe('delivery partners that look up only their own references', () => {
       'JJD014600012345678901']) expect(deliveryHandoff('dhl', number, {})).toBeNull();
   });
 
+  it('asks no one about DHL’s parcel for Bulgaria until its scans name who delivers', () => {
+    expect(deliveryHandoff('dhl', 'CX123456785DE', { destination_country: 'BG' })).toBeNull();
+    // A Bulgarian parcel of another post, and DHL's own letter mail, still go to Bulgarian Posts.
+    for (const [carrier, number] of [['la-poste', 'CW123456785FR'], ['dhl', 'LX123456785DE']] as const) {
+      expect(deliveryHandoff(carrier, number, { destination_country: 'BG' }), number).toMatchObject({ carrier: 'bulgarian-posts', number });
+    }
+  });
+
   it('asks DHL Express only about its waybills and pieces, never about DHL Paket’s postal number', async () => {
     expect(deliveryHandoff('dhl', 'CX123456785DE', { delivery_carrier: 'dhl-express' })).toBeNull();
     expect(deliveryHandoff('dhl', 'CX123456785DE', { delivery_carrier: 'dhl-express', delivery_tracking_number: '1234567891' }))
