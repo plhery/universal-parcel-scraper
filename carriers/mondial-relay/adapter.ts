@@ -20,7 +20,9 @@ import { pickupDeadline } from './deadline.js';
 import { inpostSpainTrackingUrl, isInpostSpainNumber, readInpostSpain } from './inpostSpain.js';
 import { MONDIAL_RELAY_LANGUAGES, mondialRelayWorded } from './language.js';
 import { mayHaveInpostLastMile, readInpostHub, withInpostLastMile } from './lastMile.js';
-import { classifyScan, classifyStatus, headlineStatus, isRequestReceipt, milestoneNumberStatus, scanSite, scanWording } from './status.js';
+import {
+  classifyScan, classifyStatus, closesHandover, headlineStatus, isRequestNotice, milestoneNumberStatus, readHandovers, scanSite, scanWording,
+} from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
 // https://www.mondialrelay.fr/versioned-assets/2nMAiuVI9Rv9J3kZacblPYCfCABwzS-qZ3m7eFBQn4A/Scripts/vue/tracking/js/app.js
@@ -289,7 +291,7 @@ function parseEvents(expedition: JsonObject): ParsedEvent[] {
         location: scanSite(description),
         description,
         // The receipt of a request about the parcel moves nothing.
-        ...(isRequestReceipt(description) ? {} : { stage: classified.stage }),
+        ...(isRequestNotice(description) ? {} : { stage: classified.stage }),
       },
       classified,
       timestamp: time.timestamp,
@@ -298,6 +300,7 @@ function parseEvents(expedition: JsonObject): ParsedEvent[] {
   });
   if (listsNewestFirst(parsed.map(({ event }) => event)) === false) parsed.reverse();
   parsed.sort((left, right) => right.timestamp - left.timestamp);
+  readHandovers(parsed);
   return parsed.slice(0, 100);
 }
 
@@ -352,8 +355,9 @@ function parseTrackingResponse(payload: unknown, credential: MondialRelayCredent
   const parsedEvents = parseEvents(expedition);
   const events = parsedEvents.map(({ event }) => event);
   const contextual = plainText(expedition.SuiviContextuel);
-  const statusText = contextual || events[0]?.description || 'Tracking information received';
-  const headline = headlineStatus(statusText, parsedEvents.filter(({ event }) => event.stage).map(({ classified }) => classified));
+  const scans = parsedEvents.filter(({ event }) => event.stage).map(({ classified }) => classified);
+  const statusText = (closesHandover(contextual, scans) ? '' : contextual) || events[0]?.description || 'Tracking information received';
+  const headline = headlineStatus(statusText, scans);
   const current = headline.status !== 'unknown'
     ? headline
     : parsedEvents.find((event) => event.classified.status !== 'unknown')?.classified

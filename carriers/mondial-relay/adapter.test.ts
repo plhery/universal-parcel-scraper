@@ -398,6 +398,38 @@ describe('Mondial Relay response normalization', () => {
     expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'accepted' });
     expect(statusMap.stage(null, normalizeStatusWording(receipt.Libelle))).toBeUndefined();
     expect(statusGapNote(statusMap, null, normalizeStatusWording(receipt.Libelle))).toMatch(/request/);
+    const closed = { Date: '2026-09-02T15:18:17', Libelle: "Suite à analyse de votre dossier, nous avons le regret de vous informer que votre demande a été clôturée et n'a pas pu être acceptée." };
+    expedition.Evenements = [closed, { Date: '2026-08-30T12:00:00', Libelle: 'Colis pris en charge en Point Relais' }];
+    const answered = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+    expect(answered).toMatchObject({ current_stage: 'accepted' });
+    expect(answered.events![0]).not.toHaveProperty('stage');
+    expect(statusGapNote(statusMap, null, normalizeStatusWording(closed.Libelle))).toMatch(/request/);
+  });
+
+  it("reads a delivery the minute the parcel leaves its hub as the hand-over to the network that delivers it", () => {
+    const fixture = syntheticSuccessFixture();
+    const expedition = fixture.Expedition as Record<string, unknown>;
+    const site = { Date: '2026-09-02T10:11:00', Libelle: 'Prise en charge de votre colis sur notre site logistique de HUB EXEMPLE.' };
+    const leaves = { Date: '2026-09-02T10:38:00', Libelle: 'Colis en route vers le point de livraison' };
+    const handed = { Date: '2026-09-02T10:39:00', Libelle: 'Colis livré au destinataire' };
+    const abroad = { Date: '2026-09-02T11:39:00', Libelle: 'Prise en charge de votre colis sur notre site logistique de Villa Ejemplo.' };
+    const delivered = { Date: '2026-09-05T18:19:00', Libelle: 'Colis livré au destinataire' };
+    expedition.SuiviContextuel = 'Livré';
+    expedition.Evenements = [handed, leaves, site];
+    const left = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+    expect(left).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Colis livré au destinataire' });
+    expect(left).not.toHaveProperty('delivered_at');
+    expedition.Evenements = [abroad, handed, leaves, site];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'in_transit', last_status_text: abroad.Libelle });
+    expedition.Evenements = [delivered, { ...leaves, Date: '2026-09-05T06:54:00' }, abroad, handed, leaves, site];
+    const result = parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-09-05T18:19:00+02:00', last_status_text: 'Livré' });
+    expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
+    // Hours after the departure, or with no site in the hour before it, the delivery is one.
+    expedition.Evenements = [{ ...handed, Date: '2026-09-02T14:39:00' }, leaves, site];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'delivered' });
+    expedition.Evenements = [handed, leaves, { ...site, Date: '2026-09-01T22:11:00' }];
+    expect(parseMondialRelayTrackingResponse(fixture, PUBLIC_CREDENTIAL)).toMatchObject({ current_stage: 'delivered' });
   });
 
   it('uses reached official milestones only when contextual history is inconclusive', () => {

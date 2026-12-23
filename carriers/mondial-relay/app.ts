@@ -9,7 +9,9 @@ import { EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
 import { cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { pickupDeadline } from './deadline.js';
-import { classifyScan, classifyStatus, headlineStatus, isRequestReceipt, milestoneNumberStatus, scanSite, scanWording } from './status.js';
+import {
+  classifyScan, classifyStatus, closesHandover, headlineStatus, isRequestNotice, milestoneNumberStatus, readHandovers, scanSite, scanWording,
+} from './status.js';
 
 export const MONDIAL_RELAY_APP_API = 'https://mobile-app-bff.mondialrelay.app/api/';
 const TOKEN_URL = 'https://account.inpost-group.com/oauth2/token';
@@ -139,14 +141,16 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
       seen.add(identity);
       const classified = classifyScan(description, time.timestamp, outForDelivery);
       // The receipt of a request about the parcel moves nothing.
-      const stage = isRequestReceipt(description) ? {} : { stage: classified.stage };
+      const stage = isRequestNotice(description) ? {} : { stage: classified.stage };
       parsed.push({ event: { time: time.iso, location: scanSite(description), description, ...stage }, classified, timestamp: time.timestamp });
     }
   }
   parsed.sort((left, right) => right.timestamp - left.timestamp);
+  readHandovers(parsed);
   const events = parsed.slice(0, 100).map(({ event }) => event);
   const hint = cleanScalar(expedition.stepHint, 200);
-  const hinted = headlineStatus(hint, parsed.filter(({ event }) => event.stage).map(({ classified }) => classified));
+  const scans = parsed.filter(({ event }) => event.stage).map(({ classified }) => classified);
+  const hinted = headlineStatus(hint, scans);
   const current = hinted.status !== 'unknown'
     ? hinted
     : parsed.find(({ classified }) => classified.status !== 'unknown')?.classified ?? milestoneStatus(steps);
@@ -162,7 +166,7 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
   return {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),
-    last_status_text: hint || events[0]?.description || 'Tracking information received',
+    last_status_text: (closesHandover(hint, scans) ? '' : hint) || events[0]?.description || 'Tracking information received',
     last_update: events[0]?.time ?? null,
     expected_delivery: null,
     ...(pickup ? { pickup_point: pickup } : {}),

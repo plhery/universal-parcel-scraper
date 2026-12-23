@@ -147,8 +147,8 @@ shipment → `SchemaError`.
   `stepHint` is read as the website's headline is, here and below. The headline has no clock
   of its own: the app's `tracingDate` is that of the newest event, and `tracingCode` its kind.
 - The history can list the receipt of a request about the parcel ("Nous avons bien pris en charge
-  de votre demande, …"). Its "pris en charge" is the request's, not the parcel's: the row has no
-  stage and leaves the status to the scans.
+  de votre demande, …") and its closing ("votre demande a été clôturée …"). Both are about the
+  request, not the parcel: the rows have no stage and leave the status to the scans.
 - The headline "Votre colis a été livré à l'enseigne." is the merchant receiving the parcel. A
   return has its own number, addressed to the merchant, and there it is the delivery. On a parcel
   whose own scans started a return ("retour à l'expéditeur") it is the parcel back with its
@@ -157,6 +157,10 @@ shipment → `SchemaError`.
   listed, and stays while some parcels get "Colis en route vers le point de livraison" scans days
   after their delivery, so it outranks the newest scan. It does not say who received the parcel:
   over a return the scans started it reads as returned, as the merchant's receipt does.
+- A parcel another network delivers abroad leaves its hub with "Colis en route vers le point de livraison"
+  and, by the next minute, "Colis livré au destinataire": the hand-over to that network, whose sites and
+  delivery follow. That scan is a move when a site took the parcel in within the hour before it, and the
+  headline "Livré" over it alone gives way to the newest scan.
 - On a home delivery the website dates the "Colis en cours de livraison"
   milestone at the scan that sends the parcel "en route vers le point de
   livraison". That scan, and no other at that instant, reads out for delivery;

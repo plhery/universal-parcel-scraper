@@ -108,10 +108,14 @@ export const MONDIAL_RELAY_WORDING: readonly { phrases: readonly string[]; class
 /**
  * Mondial Relay's receipt of a request about the parcel, listed among its scans: "Nous avons bien pris
  * en charge de votre demande, une réponse vous sera apportée prochainement sur votre suivi/ici." It
- * takes up the request, not the parcel, and moves nothing.
+ * takes up the request, not the parcel, and moves nothing. So does the answer that closes the request: "Suite à
+ * analyse de votre dossier, … votre demande a été clôturée et n'a pas pu être acceptée."
  */
-const REQUEST_RECEIPT = 'pris en charge de votre demande';
-export const isRequestReceipt = (description: string): boolean => comparableText(description).includes(REQUEST_RECEIPT);
+const REQUEST_NOTICES = ['pris en charge de votre demande', 'votre demande a ete cloturee'];
+export function isRequestNotice(description: string): boolean {
+  const value = comparableText(description);
+  return REQUEST_NOTICES.some((phrase) => value.includes(phrase));
+}
 
 /**
  * The app's headline for a delivered parcel, the one word "Livré". It can come an hour before the delivery scan is
@@ -122,7 +126,7 @@ const DELIVERED_HEADLINE = 'livre';
 /** The status and stage a Mondial Relay label denotes. */
 export function classifyStatus(description: string): ClassifiedStatus {
   const value = comparableText(description);
-  if (value.includes(REQUEST_RECEIPT)) return { status: 'unknown', stage: 'in_transit' };
+  if (isRequestNotice(description)) return { status: 'unknown', stage: 'in_transit' };
   if (value === DELIVERED_HEADLINE) return { status: 'delivered', stage: 'delivered' };
   for (const rule of MONDIAL_RELAY_WORDING) {
     if (rule.phrases.some((phrase) => value.includes(phrase))) return rule.classified;
@@ -147,10 +151,12 @@ export const isMerchantDelivery = (description: string): boolean => comparableTe
  * drop-off or the label, that scan's stage stays, so the result is never a step ahead of every scan.
  * The website's headline can also lag its own scans, still reading "Colis pris en charge par Mondial
  * Relay" after a hub's scans while the app already reads the leg to the relay: over a newest scan in
- * transit, a headline that reads the parcel taken in or announced gives way to that scan.
+ * transit, a headline that reads the parcel taken in or announced gives way to that scan. So does one that
+ * reads it delivered at its hand-over to another network.
  */
 export function headlineStatus(headline: string, scans: readonly ClassifiedStatus[]): ClassifiedStatus {
   const classified = classifyStatus(headline);
+  if (closesHandover(headline, scans)) return scans[0]!;
   const unnamed = comparableText(headline) === DELIVERED_HEADLINE;
   if (classified.stage === 'delivered' && (isMerchantDelivery(headline) || unnamed) && scans.some((scan) => scan.stage === 'returned')) {
     return { status: 'exception', stage: 'returned' };
@@ -161,6 +167,33 @@ export function headlineStatus(headline: string, scans: readonly ClassifiedStatu
 }
 
 const LAST_LEG = 'colis en route vers le point de livraison';
+const DELIVERY = 'colis livre au destinataire';
+const HANDOVER: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
+const HANDOVER_MS = 2 * 60_000;
+const SITE_MS = 60 * 60_000;
+
+/**
+ * A parcel for another network's last mile leaves its hub with "Colis en route vers le point de livraison" and, by
+ * the next minute, "Colis livré au destinataire": the hand-over to that network, which goes on listing its own sites
+ * and its delivery days later. Nobody receives a parcel two minutes after it left a site that took it in within the
+ * hour, so that scan is a move. On a home delivery the departure is the round and is left alone.
+ */
+export function readHandovers(scans: readonly { event: { description?: string | null; stage?: string }; classified: ClassifiedStatus; timestamp: number }[]): void {
+  const before = (at: number, within: number, matches: (description: string, stage: string) => boolean) => scans
+    .some(({ event, classified, timestamp }) => timestamp <= at && at - timestamp <= within && matches(event.description ?? '', classified.stage));
+  for (const scan of scans) {
+    if (comparableText(scan.event.description ?? '') !== DELIVERY) continue;
+    if (before(scan.timestamp, HANDOVER_MS, (text, stage) => comparableText(text) === LAST_LEG && stage === 'in_transit')
+      && before(scan.timestamp, SITE_MS, (text) => scanSite(text) !== '')) {
+      scan.classified = HANDOVER;
+      scan.event.stage = HANDOVER.stage;
+    }
+  }
+}
+
+/** Whether a headline that reads the parcel delivered only repeats a hand-over (`readHandovers`), no scan being a delivery. */
+export const closesHandover = (headline: string, scans: readonly ClassifiedStatus[]): boolean => scans.includes(HANDOVER)
+  && classifyStatus(headline).stage === 'delivered' && !scans.some((scan) => scan.stage === 'delivered' || scan.stage === 'returned');
 const LAST_LEG_NOTE = 'Out for delivery when the out-for-delivery milestone is dated at it, as on a home delivery, else movement: the stored scan does not keep the milestone.';
 const OUT_FOR_DELIVERY: ClassifiedStatus = { status: 'out_for_delivery', stage: 'out_for_delivery' };
 
@@ -277,7 +310,7 @@ export const statusMap: CarrierStatusMap = {
     if (code) return undefined;
     const french = mondialRelayFrench(wording) ?? wording;
     if (comparableText(french) === LAST_LEG) return LAST_LEG_NOTE;
-    return isRequestReceipt(french)
-      ? 'The receipt of a request about the parcel: it takes up the request, not the parcel, so the parcel keeps the stage of the scan before it.' : undefined;
+    return isRequestNotice(french)
+      ? 'The receipt or the closing of a request about the parcel: it is about the request, not the parcel, so the parcel keeps the stage of the scan before it.' : undefined;
   },
 };
