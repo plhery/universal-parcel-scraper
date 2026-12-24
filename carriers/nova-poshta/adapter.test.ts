@@ -22,6 +22,20 @@ describe('Nova Poshta summary parser', () => {
       pickup_point: 'Відділення №2, Зразкове місто, вул. Прикладна, 2' });
     expect(parseNovaPoshta(fixture(), NUMBER)).not.toHaveProperty('pickup_point');
   });
+  it('reads the weighed weight, the town and the arrival still planned, and a receipt written with dots', () => {
+    const value = fixture();
+    Object.assign(value.data[0], { StatusCode: '5', Status: 'On the way', FactualWeight: '0.61', DocumentWeight: 0.79,
+      CityRecipient: 'Sample Town ', ScheduledDeliveryDate: '03-01-2026 17:00:00', DateScan: '19:02 02.01.2026' });
+    expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-03T17:00:00+02:00',
+      weight_kg: 0.61, receiver_address: 'Sample Town' });
+    value.data[0].DateScan = '08:00 04.01.2026';
+    expect(parseNovaPoshta(value, NUMBER)).not.toHaveProperty('expected_delivery');
+    Object.assign(value.data[0], { StatusCode: '9', RecipientDateTime: '03.01.2026 12:00:00' });
+    expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ delivered_at: '2026-01-03T12:00:00+02:00' });
+    // The partner abroad delivered hours before Nova Poshta wrote it down.
+    value.data[0].InternationalDeliveryType = 'Export';
+    expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ status: 'delivered', last_update: null });
+  });
   it('does not date transit from booking or metadata refresh', () => {
     const value = fixture(); value.data[0].StatusCode = '5'; value.data[0].Status = 'In transit';
     expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ status: 'in_transit', last_update: null, events: [] });
@@ -157,6 +171,27 @@ describe('Nova Poshta movement parser', () => {
     expect(result.dimensions_text).toBeUndefined(); expect(result.delivery_carrier).toBeUndefined();
     value.alternativeNumbersGWNew.push({ name: 'PylonLogisticsUPS', number: '1Z999AA10123456784' });
     expect(parseNovaPoshtaHistory(value, NUMBER)).toMatchObject({ delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784' });
+  });
+  it('keeps the steps still planned beside the scans, and where a terminal abroad stands', () => {
+    const value = history();
+    const row = (date: string, event_status: string, event: string, event_name: string, code = '') => ({ ...value.tracking[0], date: `${date}.000000Z`,
+      event_status, event, event_name, code });
+    value.tracking = [
+      { ...row('2026-01-01T08:00:00', 'passed', 'Arrival', 'Arrived at customs terminal', '5'), settlement_name: 'Sample City Abroad',
+        division_coordinates: { latitude: 52.15566, longitude: 20.98474 } },
+      { ...row('2026-01-02T08:00:00', 'now', 'Departure', 'Left the depot', '5'), division_coordinates: { latitude: null, longitude: null } },
+      row('2026-01-02T07:00:00', 'future', 'OnTheWayDepartureFuture', 'Will leave from the sorting center'),
+      row('2026-01-02T18:00:00', 'future', 'OnTheWayArrivalFuture', 'Will arrive at the sorting center'),
+      row('2026-01-03T09:00:00', 'future', 'InCityRecipientPlanFuture', 'Will arrive at parcel locker 7'),
+    ];
+    const result = parseNovaPoshtaHistory(value, NUMBER);
+    expect(result.events!.map(event => event.point)).toEqual([undefined, { latitude: 52.1557, longitude: 20.9847 }]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', planned_events: [
+      { time: '2026-01-02T18:00:00Z', description: 'Will arrive at the sorting center', location: 'Sample City' },
+      { time: '2026-01-03T09:00:00Z', description: 'Will arrive at parcel locker 7', location: 'Sample City' },
+    ] });
+    // Nothing is still to come once the parcel is collected.
+    expect(parseNovaPoshtaHistory(history(), NUMBER)).not.toHaveProperty('planned_events');
   });
   it('binds rerouted movements only to returned delivery references', () => {
     const value = history(); value.alternativeNumbersGWNew.push({ name: 'NPU_Redirecting', number: '59000000000002' });

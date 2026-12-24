@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult, type CarrierStatus, type PlannedEvent } from '../../core/result/index.js';
 import { isDayAhead } from '../../core/result/window.js';
 import type { Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
@@ -56,8 +56,8 @@ export function normalizeNovaPoshtaNumber(raw: string): string {
 export function isNovaPoshtaWaybill(number: string): boolean {
   return WAYBILL.test(number);
 }
-function receiptTime(value: unknown): string | undefined {
-  const text = paddedDate(clean(value, 64));
+function kyivTime(value: unknown): string | undefined {
+  const text = paddedDate(clean(value, 64)).replace(/^(\d{2})\.(\d{2})\.(?=\d{4} )/, '$1-$2-');
   const format = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(text) ? 'yyyy-MM-dd HH:mm:ss'
     : /^\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}$/.test(text) ? 'dd-MM-yyyy HH:mm:ss' : null;
   return format ? zonedTime(text, format, 'Europe/Kyiv')?.iso : undefined;
@@ -80,12 +80,23 @@ export function parseNovaPoshta(payload: unknown, raw: string): CarrierResult {
       : stage === 'registered' ? 'pending' : stage ? 'in_transit' : 'unknown';
   // DateCreated is booking, TrackingUpdateDate is metadata refresh. Neither is
   // an instant for the current status. RecipientDateTime explicitly records receipt.
-  const delivered = stage === 'delivered' ? receiptTime(item.RecipientDateTime) : undefined;
+  // An export's is written hours after the partner abroad handed the parcel over.
+  const exported = clean(item.InternationalDeliveryType, 32) === 'Export';
+  const delivered = stage === 'delivered' && !exported ? kyivTime(item.RecipientDateTime) : undefined;
+  const back = code === RETURN_CODE;
+  // The planned arrival, over once the parcel waits or is collected and once a later day has a scan.
+  const scheduled = ['ready_for_pickup', 'delivered', 'exception', 'failed_attempt'].includes(stage ?? '') ? undefined : kyivTime(item.ScheduledDeliveryDate);
+  const scanned = /^\d{2}:\d{2} (\d{2})\.(\d{2})\.(\d{4})$/.exec(clean(item.DateScan, 32));
+  const expected = scheduled && scanned && scheduled.slice(0, 10) >= `${scanned[3]}-${scanned[2]}-${scanned[1]}` ? scheduled : undefined;
+  // Weighed, not the billed weight, which can be the size's.
+  const weight = typeof item.FactualWeight === 'string' && /^\d{1,4}(?:\.\d{1,3})?$/.test(item.FactualWeight) ? Number(item.FactualWeight) : 0;
+  const town = back ? '' : clean(item.CityRecipient, 200);
   // The recipient's branch: a parcel brought to the door has one too, so it is named only where one waits.
   const branch = stage === 'ready_for_pickup' ? clean(item.WarehouseRecipientAddress, 300) : '';
   return { status, ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     ...(code === RETURN_CODE ? { return_state: 'under_way' as const } : {}),
     last_status_text: description, last_update: delivered ?? null, ...(delivered ? { delivered_at: delivered } : {}),
+    ...(expected ? { expected_delivery: expected } : {}), ...(weight ? { weight_kg: weight } : {}), ...(town ? { receiver_address: town } : {}),
     ...(branch ? { pickup_point: branch } : {}), timezone: 'Europe/Kyiv', summary_only: true, events: [] };
 }
 
@@ -122,25 +133,32 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
   }
   let current: CarrierEvent | undefined;
   const points = new Map<CarrierEvent, string>();
+  const ahead: (PlannedEvent & { time: string })[] = [];
   const events: CarrierEvent[] = payload.tracking.flatMap(row => {
     const waybill = isRecord(row) && typeof row.parcel_number === 'string' ? normalizeTrackingNumber(row.parcel_number) : '';
     const returning = !parcelNumbers.has(waybill) && returnNumbers.has(waybill);
     if (!isRecord(row) || !returning && !parcelNumbers.has(waybill)) throw new SchemaError(PROVIDER, 'Nova Poshta returned mixed shipment history');
     if (typeof row.event_status !== 'string' || !['passed', 'now', 'future'].includes(row.event_status)) throw new SchemaError(PROVIDER, 'Nova Poshta returned an invalid movement state');
-    // A dated future rail point is a plan, not a completed scan.
-    if (row.event_status === 'future') return [];
     const description = clean(row.event_name, 1000), code = clean(row.code, 32);
-    if (!description || !code) throw new SchemaError(PROVIDER, 'Nova Poshta returned an empty movement');
     const timeText = clean(row.date, 64), time = movementTime(timeText);
+    const location = clean(row.settlement_name, 200);
+    // A dated future rail point is a plan, not a completed scan.
+    if (row.event_status === 'future') {
+      if (description && time) ahead.push({ time, description, ...(location ? { location } : {}) });
+      return [];
+    }
+    if (!description || !code) throw new SchemaError(PROVIDER, 'Nova Poshta returned an empty movement');
     const name = clean(row.event, 64);
     const mapped = EVENT_STAGES[name] ?? movementStage(code, description);
     // A movement towards the sender is the return under way, and its delivery the return.
     const stage = returning && mapped ? returnLegStage(mapped) : mapped;
-    const location = clean(row.settlement_name, 200);
     const clock = time ? { time } : timeText ? { provider_time_text: timeText } : {};
+    // Where the terminal stands: Nova Poshta gives it for its own abroad.
+    const point = location && isRecord(row.division_coordinates)
+      ? eventPoint(row.division_coordinates.latitude, row.division_coordinates.longitude) : null;
     const event: CarrierEvent = { ...(returning && mapped === 'delivered'
       ? { description: 'Returned to the sender', original_description: description } : { description }),
-      provider_code: code, ...clock, ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      provider_code: code, ...clock, ...(location ? { location } : {}), ...(point ? { point } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
       ...(name === RETURN_OPENED ? { return_state: 'under_way' } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
     const division = clean(row.division_name, 200);
     if (PICKUP_EVENTS.has(name) && division) points.set(event, location ? `${division}\n${location}` : division);
@@ -166,6 +184,9 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
   const settled = back || latest.stage === 'ready_for_pickup' || latest.stage === 'delivered';
   const scheduled = settled ? undefined : movementTime(payload.scheduled_delivery_date);
   const expected = scheduled && isDayAhead(kyivDay(scheduled)!, unique, ({ time }) => kyivDay(time)) ? scheduled : undefined;
+  // The steps still to come. One the parcel's newest scan has overtaken is no plan any more.
+  const newest = Math.max(...unique.map(event => event.time ? Date.parse(event.time) : Infinity));
+  const planned = settled ? [] : ahead.filter(step => Date.parse(step.time) > newest);
   const weight = typeof payload.total_weight === 'number' && Number.isFinite(payload.total_weight) && payload.total_weight > 0 ? payload.total_weight : undefined;
   const pickupPoint = latest.stage === 'ready_for_pickup' || latest.stage === 'delivered' ? points.get(latest) : undefined;
   // A return names the sender's country and town as the recipient's.
@@ -180,7 +201,7 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     ...(expected ? { expected_delivery: expected } : {}), ...(weight ? { weight_kg: weight } : {}),
     ...(dimensionsOf(payload.parcels) ?? {}), ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}), ...(town ? { receiver_address: town } : {}),
-    ...(partner ?? {}),
+    ...(partner ?? {}), ...(planned.length ? { planned_events: planned } : {}),
     timezone: 'Europe/Kyiv', events: unique.slice(0, 100) };
 }
 /**
