@@ -51,9 +51,14 @@ stored with the Russian label is taken over by the English one at the same insta
 While an item waits at a post office, `lastDayInOps` is its pickup deadline: the last day itself.
 `endStorageDate` beside it is the midnight that ends that day.
 
+The scan that puts an item at a post office gives the office's town and postcode. The read behind the
+website's page of that office gives its street, for the `pickup_point`, once the item waits there or
+was collected there ([office.ts](office.ts)). The office's opening hours, phones and load are not read,
+and without that answer the item has no pickup point.
+
 ## Network access
 
-The website and tracking API require Russian egress. Consumers supply an appropriately routed
+The website, its tracking API and its office read require Russian egress. Consumers supply an appropriately routed
 `fetcher`; no proxy credentials are bundled in the package.
 
 ## Numbers

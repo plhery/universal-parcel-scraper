@@ -36,6 +36,40 @@ describe('Russian Post anonymous tracking', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
+  it('names the office an item waits at, or was collected from, with its street, by the postcode of the scan', async () => {
+    const waiting = row(8, 2, 'Available for pickup at the Post Office', '2026-03-11T18:00:00.000+07:00');
+    const track = async (rows: ReturnType<typeof row>[], office: () => Response) => {
+      const body = fixture(); Object.assign(body[0]!.trackingItem, { trackingHistoryItemList: rows });
+      const asked: URL[] = [];
+      const result = await carrier(async (input) => {
+        const url = new URL(String(input));
+        if (url.href.startsWith(RUSSIAN_POST_ENDPOINT)) return Response.json(body);
+        asked.push(url);
+        return office();
+      }).track({ number: NUMBER });
+      return { asked, result };
+    };
+    const office = (postalCode = '000000') => () => Response.json({ office: { postalCode, addressSource: 'Примерная ул, 5', phones: ['PRIVATE'] } });
+    const point = 'Почтовое отделение № 000000\nПримерная ул, 5\n000000 Sample City';
+    const atOffice = await track([waiting, row(8, 4, 'Departed from local distribution center', '2026-03-11T09:00:00.000+07:00')], office());
+    expect(atOffice.result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+    expect(atOffice.asked.map((url) => [url.pathname, url.searchParams.get('postalCode')]))
+      .toEqual([['/suggestions/v2/postoffices.get-office-with-historic-load', '000000']]);
+    expect(atOffice.asked[0]!.searchParams.get('localDateTime')).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);
+    expect((await track([row(), waiting], office())).result).toMatchObject({ current_stage: 'delivered', pickup_point: point });
+    // An unknown postcode is an empty object. That, another office or a failed read leaves the history as it is.
+    for (const answer of [() => Response.json({}), office('111111'), () => new Response('', { status: 503 })]) {
+      const { result } = await track([waiting], answer);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(result).not.toHaveProperty('pickup_point');
+    }
+    // An item brought to the door, on its way or going back waits at no office of its recipient's.
+    for (const rows of [[row(), row(8, 15, 'Forwarded to the courier', '2026-03-12T08:00:00.000+07:00'), waiting],
+      [row(8, 4, 'Departed from local distribution center'), waiting], [waiting, row(3, 1, 'Return', '2026-03-10T09:00:00.000+07:00')]]) {
+      expect((await track(rows, office())).asked).toEqual([]);
+    }
+  });
+
   it('requires the whole identity and leaves fabricated IN_PROGRESS shells inconclusive', async () => {
     const body = fixture(); body[0]!.trackingItem.trackingHistoryItemList = [];
     body[0]!.trackingItem.globalStatus = 'IN_PROGRESS';

@@ -30,6 +30,7 @@
   "capabilities": [
     "history",
     "location",
+    "pickup_point",
     "delivered_at",
     "provider_code",
     "destination_country",

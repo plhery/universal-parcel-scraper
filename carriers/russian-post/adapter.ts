@@ -4,17 +4,38 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { russianPostOfficeAddress, russianPostOfficeUrl, waitingOffice } from './office.js';
 import { parseRussianPost, PROVIDER, russianPostNumber } from './parser.js';
 
 export const RUSSIAN_POST_ENDPOINT = 'https://www.pochta.ru/api/tracking/api/v1/trackings/detailed';
 
+// The office is read only while the history is in hand and time remains.
+const OFFICE_TIMEOUT_MS = 6_000;
+const OFFICE_MIN_MS = 1_000;
+
 export class RussianPostTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+
+  /** The name and address of the office the item waits at, from the website's own page of it. The history stands without them. */
+  private async pickupPoint(result: CarrierResult, signal: AbortSignal, leftMs: number, context: TrackingContext): Promise<string | null> {
+    const office = waitingOffice(result);
+    if (!office || leftMs < OFFICE_MIN_MS) return null;
+    try {
+      const { bytes } = await fetchBounded(russianPostOfficeUrl(office.postcode, new Date()), {
+        method: 'GET', signal, headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
+      }, { provider: PROVIDER, fetcher: this.options.fetcher, timeoutMs: Math.min(OFFICE_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: 500_000 });
+      return russianPostOfficeAddress(parseJsonBytes(bytes, PROVIDER), office);
+    } catch {
+      context.signal?.throwIfAborted();
+      return null;
+    }
+  }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = russianPostNumber(raw);
     return runSteps({ carrier: 'russian-post', budgetMs: context.budgetMs ?? 20_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
+      const deadline = performance.now() + remainingMs;
       const { response, bytes } = await fetchBounded(`${RUSSIAN_POST_ENDPOINT}?${new URLSearchParams({ language: 'en', 'track-numbers': number })}`, {
         method: 'GET', signal, headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
       }, { provider: PROVIDER, fetcher: this.options.fetcher, timeoutMs: remainingMs, maxBytes: 2_000_000, allowHttpStatuses: [404, 410, 417] });
@@ -23,7 +44,9 @@ export class RussianPostTracker {
       if (/<title>\s*(?:Request Rejected|Access Denied|Attention Required|Just a moment)|_cf_chl_opt/i.test(decodeText(bytes).slice(0, 16_000))) {
         throw new ChallengeError(PROVIDER, 'Russian Post answered with a block page');
       }
-      return parseRussianPost(parseJsonBytes(bytes, PROVIDER), number);
+      const result = parseRussianPost(parseJsonBytes(bytes, PROVIDER), number);
+      const point = await this.pickupPoint(result, signal, deadline - performance.now(), context);
+      return point ? { ...result, pickup_point: point } : result;
     } }]);
   }
 }
