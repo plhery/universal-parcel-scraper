@@ -55,7 +55,12 @@
       "history",
       "location",
       "eta",
-      "destination_country"
+      "destination_country",
+      "service_name",
+      "delivery_tracking_number",
+      "delivery_partner",
+      "contact_details",
+      "proof_of_delivery"
     ],
     "scraped": [
       "status",
@@ -64,9 +69,15 @@
       "eta",
       "recipient_name",
       "recipient_address",
-      "destination_country"
+      "destination_country",
+      "service_name",
+      "delivery_tracking_number",
+      "delivery_partner"
     ],
-    "discarded": [],
+    "discarded": [
+      "contact_details",
+      "proof_of_delivery"
+    ],
     "unavailable": []
   },
   "links": [

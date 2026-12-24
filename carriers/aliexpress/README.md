@@ -262,8 +262,10 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   that names its target's host and path, without the query.
 - Scans without a bracketed town have no location. Customs, line-haul and pickup-point scans carry
   none.
-- No pickup point: the scans do not name it, and the consumer page leaves self-pickup details to a
-  signed-in AliExpress account.
+- No pickup point: the scans do not name it, and the card of a waiting parcel (`pickUpGuideDTO`),
+  which has places for a shop's address, hours and deadline, only links AliExpress's guide to pickups.
+- The page's `mailType` tag becomes the service: "Economy" shipping has no scans once the
+  destination's carrier has the parcel.
 - At most 100 scans are kept so longer journeys retain their origin events. The recipient block
   (`receiverName`, `receiverAddress`) gives `receiver_name` and `receiver_address`; proof-of-delivery
   links are never read.

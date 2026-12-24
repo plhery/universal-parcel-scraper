@@ -444,6 +444,7 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   // The estimate's bounds, epoch milliseconds as a number or as digits; a window
   // with one bound is that day.
   const eta = record(trackingModule.globalEtaInfo);
+  const service = text(trackingModule.mailType).trim().slice(0, 80);
   const completed = status === 'delivered' || currentStage === 'returned';
   const expectedFrom = etaDay(eta.deliveryMinTime);
   const expected = etaDay(eta.deliveryMaxTime) ?? expectedFrom;
@@ -471,6 +472,8 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
     ...(destination ? { destination_country_name: destination } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    // The tag Cainiao's page puts on some parcels, "Economy", whose scans can end once the destination's carrier has them.
+    ...(service ? { service_name: service } : {}),
     ...(planned.length ? { planned_events: planned } : {}),
     events,
   };

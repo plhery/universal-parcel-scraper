@@ -1108,6 +1108,14 @@ describe('Cainiao projection', () => {
     expect(destination('Examplestan')).toEqual([undefined, 'Examplestan', undefined]);
     expect(destination(',Sampletown')).toEqual([undefined, undefined, 'Sampletown']);
   });
+
+  it('names the shipping Cainiao\'s page tags a parcel with', () => {
+    const service = (mailType?: string) => parseCainiaoTrackingResponse({ module: [{
+      mailNo: 'LP00000000000001', mailType, latestTrace: { actionCode: 'LH_ARRIVE' }, detailList: [],
+    }] }, 'LP00000000000001');
+    expect(service('Economy').service_name).toBe('Economy');
+    for (const blank of [undefined, '', ' ']) expect(service(blank)).not.toHaveProperty('service_name');
+  });
 });
 
 describe('Cainiao declared capabilities and privacy', () => {
