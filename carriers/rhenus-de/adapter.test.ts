@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, rhenusDeOrderUrl, rhenusDeTrackingUrl } from './adapter.js';
 import { normalizeRhenusDeNumber, normalizeRhenusDePostcode, parseRhenusDe, readRhenusDeOrder } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The public sample's order, its contact data replaced, with its steps, and the answer for an
 // invented number.
@@ -120,13 +121,15 @@ describe('Rhenus Germany tracking adapter', () => {
 describe('Rhenus Germany replies', () => {
   const sample = () => readRhenusDeOrder(fixture('order.json'), SAMPLE);
 
-  it('reads the public sample: its steps with their offsets, newest first, and never its contact data', () => {
+  it('reads the public sample: its steps with their offsets, newest first, the shop and the recipient, and never a phone or an email', () => {
     const result = parseRhenusDe(sample(), fixture('tracking-status.json'));
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'Fulfilled',
       last_status_text: 'Auftrag zugestellt', last_update: '2026-06-19T09:03:43+00:00', delivered_at: '2026-06-19T09:03:43+00:00',
-      expected_delivery: null,
+      expected_delivery: null, sender_name: 'IKEA', receiver_name: 'Erika Mustermann', receiver_address: 'Musterstraße 1\n47807 Krefeld',
+      destination_country: 'DE',
     });
+    expect(viewerText(result)).not.toMatch(/Mustermann|Musterstraße|Krefeld/);
     expect(result.events).toEqual([
       { time: '2026-06-19T09:03:43+00:00', description: 'Auftrag zugestellt', provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2026-06-18T05:33:45+00:00', description: 'Auftrag unterwegs', provider_code: 'inDelivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -134,7 +137,7 @@ describe('Rhenus Germany replies', () => {
       { time: '2026-06-11T09:01:26+00:00', description: 'Auftrag erfasst', provider_code: 'created', stage: 'registered', stage_source: 'carrier_map' },
     ]);
     const text = JSON.stringify(result);
-    for (const personal of ['Mustermann', 'Musterstraße', '+49000000000', 'example.com', 'Krefeld', ORDER_ID]) expect(text).not.toContain(personal);
+    for (const personal of ['+49000000000', 'example.com', ORDER_ID]) expect(text).not.toContain(personal);
   });
 
   it('gives the delivery window while the order is on its way, and leaves steps still ahead out', () => {

@@ -28,7 +28,8 @@ booking service behind its recipient portal, rhenusmydelivery.com, with the deli
 - The order's current status sets the stage, worded as the portal words it. Its steps give the history: each step the
   service marks `Success` is a row with the instant and offset it states; steps still ahead are left out.
 - The delivery window is the estimate until the order is delivered or stopped.
-- The order's reply also holds the recipient's name, address, phone and email, which the adapter never reads.
+- The order also gives the shop, as the sender, and the recipient's name and address. The adapter never reads the
+  phone and email beside them.
 - The portal's links from Rhenus's emails, `orderinformation?o={number}&m={hash}`, open an order without the postcode
   through `…/SelfScheduling/Order/OrderNumber/{number}/Hash/{hash}`. The adapter does not take them.
 

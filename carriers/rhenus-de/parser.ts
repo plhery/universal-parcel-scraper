@@ -3,6 +3,8 @@ import { IndeterminateError, InputRequiredError, InvalidInputError, SchemaError 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { rhenusDeStatus } from './status.js';
 
@@ -35,12 +37,28 @@ export function normalizeRhenusDePostcode(raw: string | null | undefined): strin
   return postcode;
 }
 
-/** What the adapter keeps of an order: never its contact data. */
+/** What the adapter keeps of an order: of its contact data, the recipient's name and address, never a phone or an email. */
 export interface RhenusDeOrder {
   readonly internalOrderId: string;
   readonly currentStatus: string;
   readonly windowFrom: unknown;
   readonly windowTo: unknown;
+  readonly people: Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'destination_country'>;
+}
+
+const field = (row: Record<string, unknown>, key: string, max: number): string => (typeof row[key] === 'string' ? clean(row[key], max) : '');
+
+/** The shop the order comes from, and whom it goes to: the street with its number, then the postcode and town. */
+function peopleOf(order: Record<string, unknown>): RhenusDeOrder['people'] {
+  const contact = isRecord(order.contactData) ? order.contactData : {};
+  const sender = field(order, 'clientDisplayName', 120);
+  const name = field(contact, 'customerName', 120);
+  const address = [[field(contact, 'orderAddressStreet', 120), field(contact, 'orderAddressHouseNumber', 20)],
+    [field(contact, 'orderAddressPostCode', 20), field(contact, 'orderAddressCity', 80)]]
+    .map((parts) => parts.filter(Boolean).join(' ')).filter(Boolean).join('\n');
+  const country = countryCode(field(contact, 'orderAddressCountry', 60));
+  return { ...(sender ? { sender_name: sender } : {}), ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}),
+    ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
 function json(body: string, what: string): unknown {
@@ -78,6 +96,7 @@ export function readRhenusDeOrder(body: string, number: string): RhenusDeOrder {
     currentStatus: order.currentStatus.trim(),
     windowFrom: order.deliveryTimeWindowFrom,
     windowTo: order.deliveryTimeWindowTo,
+    people: peopleOf(order),
   };
 }
 
@@ -127,6 +146,7 @@ export function parseRhenusDe(order: RhenusDeOrder, trackingBody: string): Carri
     last_update: newest?.time ?? null,
     ...(stage && SETTLED.has(stage) ? { expected_delivery: null } : windowEstimate(order.windowFrom, order.windowTo)),
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...order.people,
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

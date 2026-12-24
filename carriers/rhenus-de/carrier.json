@@ -65,11 +65,13 @@
       "eta_window",
       "delivered_at",
       "provider_code",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
+      "sender_name",
       "recipient_name",
       "recipient_address",
+      "destination_country"
+    ],
+    "discarded": [
       "recipient_contact",
       "coordinates",
       "documents",
