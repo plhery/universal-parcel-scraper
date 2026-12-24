@@ -69,6 +69,36 @@ describe('private delivery details', () => {
     expect(hasPrivateDeliveryDetails(text)).toBe(true);
   });
 
+  // The courier in a carrier's own words, without a label; the names are invented.
+  it.each([
+    '派件中 派件人:示例員',
+    '派件员12345+示例员 正在派件',
+    '快件交给示例员（电话:13000000001），正在为您派送',
+    'Package will be delivered to your address by Ann Example',
+    'Package will be delivered to your address by Dewi Example (+620000000001)',
+    'Package will be delivered to your address by April Example',
+    'Package will be delivered to your address by Sun Example',
+    'Delivering (Sample Courier - Sample Station, 0500000000)',
+  ])('finds the courier in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(true);
+  });
+
+  it.each([
+    '快件交给菜鸟驿站（电话:0000-0000000），请及时领取',
+    '快件交给丰巢（示例路）',
+    '快件交给快递员，正在为您派送',
+    'Will be delivered to your address by 18:00',
+    'Will be delivered to your address by Friday',
+    'Will be delivered to your address by tomorrow evening',
+    'Will be delivered to your address by 24 December',
+    'Will be delivered to your address by December 24',
+    'Will be delivered to your address by our courier',
+    'Delivered to the pickup point (Example Shop, 0500000000)',
+    'With the courier for delivery',
+  ])('finds no courier in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(false);
+  });
+
   it.each([
     'Delivery attempt failed [Recipient not at home]',
     'Arrived at the distribution center of the recipient\'s (or transit) country',

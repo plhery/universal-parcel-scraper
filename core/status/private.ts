@@ -22,7 +22,7 @@ const DOORSTEP = [
   String.raw`адрес[ау]? (?:доставки|получателя|одержувача|отримувача|вручения)|комментарий (?:к доставке|для курьера)|عنوان التسليم|ที่อยู่(?:จัดส่ง|ผู้รับ)|đ[iị]a ch[iỉ] (?:giao|nh[aậ]n)(?: h[aà]ng)?|alamat (?:pengiriman|penerima)|catatan pengiriman`,
 ].join('|');
 const EASTERN = [
-  '收件人|收[货貨]人|[签簽][收]人|快[递遞][员員]|派[件送][员員]|配送[员員]|投[递遞][员員]|[揽攬](?:收[人员員]|件[员員])|[业業][务務][员員]|司[机機]|[骑騎]手|小哥|[邻鄰]居|(?:收件|派送|派件|配送|收[货貨]|送[货貨])地址',
+  '收件人|收[货貨]人|[签簽][收]人|快[递遞][员員]|派[件送][员員人]|配送[员員]|投[递遞][员員]|[揽攬](?:收[人员員]|件[员員])|[业業][务務][员員]|司[机機]|[骑騎]手|小哥|[邻鄰]居|(?:收件|派送|派件|配送|收[货貨]|送[货貨])地址',
   '受取人|配達員|配達担当者?|ドライバー|隣人|お届け先|配達先|수령인|받는 ?(?:분|사람)|(?:배송|택배|담당) ?기사|배달원|이웃|배송 ?주소|배송지',
 ].join('|');
 /**
@@ -44,19 +44,32 @@ const LABELLED = new RegExp([
 ].join('|'), 'iu');
 
 /**
+ * The courier where a carrier's own words name them without such a label: a staff number before the name ("派件员12345+…"),
+ * "快件交给…（电话:…）" unless a shop or a locker takes the parcel, "to your address by …" unless a day or an hour follows,
+ * and a round's "Delivering (…, <telephone>)".
+ */
+const UNLABELLED_COURIER = new RegExp([
+  String.raw`(?:快[递遞][员員]|派[件送][员員人]|配送[员員])\s*\d+\+\p{Script=Han}`,
+  String.raw`快件交[给給](?!\p{Script=Han}*(?:站|柜|櫃|店|巢|超市|代收|物[业業]|中心))\p{Script=Han}{2,4}[（(]`,
+  String.raw`\bto your address by\s+(?!(?:the|our|your|an?|end|close|to(?:day|morrow|night)|noon|midnight|(?:early |late )?(?:morning|afternoon|evening)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|[a-z]{3,9}\.? \d{1,2}(?!\d)|couriers?|drivers?)(?!\p{L}))\p{L}`,
+  String.raw`\b(?:delivering|out for delivery|courier)\b[^()]*\([^(),\d]{2,80}, ?\+?\d[\d -]{6,}\)`,
+].join('|'), 'iu');
+
+/**
  * Whether a scan's wording or place names what lets someone other than the recipient collect
  * the parcel or find its door: a PIN, a one-time password or passcode, an access, pickup,
  * delivery or verification code, a door or house number, a signature or the person who signed, or the recipient, the
  * courier, a neighbour, the delivery address or a delivery note behind a label that says so. A host can hide such a scan
- * where people other than the parcel's owner read the history, as a shared link's viewers do. A name in a sentence of the
- * carrier's own has no label: the adapter reads it into the result's field.
+ * where people other than the parcel's owner read the history, as a shared link's viewers do. A name in another sentence of
+ * a carrier's own has no label: the adapter reads it into the result's field, which holds the newest courier only.
  *
  * Raw text, so accented and plain spellings are both listed, and Chinese labels in simplified and
  * traditional characters (取件码, 取件碼). A carrier receiving the
  * parcel ("Recibido por Estafeta") and German "Firma" (a business) are not private.
  */
 export function hasPrivateDeliveryDetails(description: string): boolean {
-  return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description);
+  return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description)
+    || UNLABELLED_COURIER.test(description);
 }
 
 /**
