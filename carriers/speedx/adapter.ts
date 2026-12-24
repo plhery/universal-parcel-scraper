@@ -5,7 +5,8 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { normalizeSpeedxNumber, parseSpeedx } from './parser.js';
+import { flightRows, normalizeSpeedxNumber, readSpeedx } from './parser.js';
+import { shopAt, shopMapUrl, type ShopPosition } from './shop.js';
 
 const PAGE = 'https://tracking.speedx.io/';
 // In the US evening the page takes up to about 25 seconds to render a parcel, and about one reply in four comes without
@@ -13,6 +14,7 @@ const PAGE = 'https://tracking.speedx.io/';
 // retry gets the rest.
 const DEFAULT_BUDGET_MS = 45_000;
 const FIRST_REQUEST_MS = 25_000;
+const SHOP_TIMEOUT_MS = 5_000;
 
 export class SpeedxTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -21,14 +23,15 @@ export class SpeedxTracker {
     const number = normalizeSpeedxNumber(raw);
     return runSteps({ carrier: 'speedx', budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs, FIRST_REQUEST_MS)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs, FIRST_REQUEST_MS), remainingMs) },
       // A reply that proves nothing, or a request that failed or ran out of its time, is asked once more.
       { id: 'retry', recovers: (error) => carrierErrorKind(error) === 'indeterminate' || isNetworkFailure(error),
-        run: ({ signal, remainingMs }) => this.read(number, signal, remainingMs) },
+        run: ({ signal, remainingMs }) => this.read(number, signal, remainingMs, remainingMs) },
     ]);
   }
 
-  private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+  private async read(number: string, signal: AbortSignal, timeoutMs: number, remainingMs: number): Promise<CarrierResult> {
+    const deadline = performance.now() + remainingMs;
     let fetched: Awaited<ReturnType<typeof fetchBounded>>;
     try {
       // `RSC: 1` asks the tracking page for its server components instead of HTML.
@@ -43,7 +46,23 @@ export class SpeedxTracker {
       throw error;
     }
     const contentType = fetched.response.headers.get('content-type');
-    return parseSpeedx(decodeText(fetched.bytes, 'utf-8'), contentType, number);
+    const { result, shop } = readSpeedx(decodeText(fetched.bytes, 'utf-8'), contentType, number);
+    const point = shop ? await this.shop(shop, signal, deadline - performance.now()) : null;
+    return point ? { ...result, pickup_point: point } : result;
+  }
+
+  /** The parcelshop at a position, from Vinted Go's public map. The history stands without it. */
+  private async shop(position: ShopPosition, signal: AbortSignal, leftMs: number): Promise<string | null> {
+    if (leftMs < 500) return null;
+    try {
+      const { bytes } = await fetchBounded(shopMapUrl(position), { signal, headers: {
+        RSC: '1', Accept: 'text/x-component', 'User-Agent': userAgentOf(this.options.userAgent),
+      } }, { provider: 'Vinted Go', timeoutMs: Math.min(SHOP_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: 1_000_000, fetcher: this.options.fetcher });
+      return shopAt(flightRows(decodeText(bytes, 'utf-8')).rows, position);
+    } catch {
+      signal.throwIfAborted();
+      return null;
+    }
   }
 }
 

@@ -403,6 +403,38 @@ describe('SpeedX adapter', () => {
     } finally { timeouts.mockRestore(); }
   });
 
+  it('names the parcelshop a parcel waits at from Vinted Go\'s map, by the position of the shop\'s own scan', async () => {
+    const at = (eventCode: string, more: Scan = {}) => withData((_data, events) => {
+      const last = Object.assign(events[0]!, { eventCode: '57701', category: 'LAST_MILE_PUDO', eventDescription: 'Waiting for collection from Parcelshop',
+        eventSupplementalInfo: null, latitude: '12.345678', longitude: '-98.765432', ...more });
+      if (eventCode !== '57701') events.unshift({ ...last, eventId: 'c0000000000000000000000000000001', eventCode, eventDescription: 'Self picked up from Parcelshop', ts: '2026-03-20T19:56:05.000Z' });
+    });
+    const shop = (name: string, lat: number, lng: number, more = {}) => ({ id: 1, point_type: 'parcel_shop', name, country_code: 'US', state: 'Example State',
+      address: '1 Example Street ', city: 'Example City', postal_code: '00000', lat, lng, ...more });
+    const map = (...points: unknown[]) => rsc(`1:"$Sreact.fragment"\n5:["$","section",null,{"children":["$","$L1f",null,${JSON.stringify({ points, pointsError: null })}]}]\n`);
+    const track = async (page: string, answer: () => Response | Promise<Response>) => {
+      const fetcher = vi.fn<typeof fetch>(async (url) => (String(url).startsWith('https://tracking.speedx.io/') ? rsc(page) : answer()));
+      const result = await new SpeedxTracker({ fetcher }).fetch(NUMBER);
+      return { point: result.pickup_point, stage: result.current_stage, asked: fetcher.mock.calls.slice(1).map(([url]) => new URL(String(url))) };
+    };
+    const near = shop('Example Neighbour', 12.3457789, -98.7654321);
+    const waiting = await track(at('57701'), () => map(near, shop('Example Shop ', 12.3456782, -98.7654324)));
+    expect(waiting).toMatchObject({ stage: 'ready_for_pickup', point: 'Example Shop\n1 Example Street\nExample City, Example State 00000' });
+    expect(waiting.asked.map(({ origin, pathname }) => origin + pathname)).toEqual(['https://vintedgo.com/en/carrier-locations']);
+    expect(JSON.parse(waiting.asked[0]!.searchParams.get('bounds')!)).toEqual({ south: 12.345178, west: -98.765932, north: 12.346178, east: -98.764932 });
+    expect(waiting.asked[0]!.href).not.toContain(NUMBER);
+    expect(await track(at('57702'), () => map(shop('Example Shop', 12.3456782, -98.7654324)))).toMatchObject({ stage: 'delivered', point: expect.stringContaining('Example Shop') });
+    // A shop some metres away, two shops at the position, no shop, a failed map: the history stands without a point.
+    for (const answer of [() => map(near), () => map(shop('Example Shop', 12.3456782, -98.7654324), shop('Example Other', 12.3456782, -98.7654324)),
+      () => map(), () => new Response('Forbidden', { status: 403 }), () => rsc('0:{')]) {
+      expect(await track(at('57701'), answer)).toMatchObject({ stage: 'ready_for_pickup', point: undefined });
+    }
+    // Without the shop's own position nothing is asked, nor for a parcel left at the recipient's door.
+    for (const page of [at('57701', { latitude: null, longitude: null }), at('57701', { latitude: '0.000000', longitude: '0.000000' }), DELIVERED]) {
+      expect((await track(page, () => map())).asked).toEqual([]);
+    }
+  });
+
   it('reports a rate limit with its Retry-After', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response('Slow down', { status: 429, headers: { 'Retry-After': '120' } }));
     await expect(new SpeedxTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 120_000 });

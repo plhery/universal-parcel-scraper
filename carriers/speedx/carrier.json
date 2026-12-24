@@ -48,7 +48,8 @@
       "delivered_at",
       "eta",
       "provider_code",
-      "recipient_address"
+      "recipient_address",
+      "pickup_point"
     ],
     "discarded": [
       "delivery_comments",

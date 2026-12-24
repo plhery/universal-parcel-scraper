@@ -16,6 +16,12 @@ or a browser.
    parcel's view though the next request may have it. Without a caller's budget the lookup
    gets 45 seconds: the first request keeps 25 of them and the retry gets the rest.
 
+A parcel that waits at a parcelshop, or was collected from one, costs one more anonymous request, to
+[Vinted Go's public map](https://vintedgo.com/en/carrier-locations?country=us&region=usa), for the shop's name
+and address (`pickup_point`, [shop.ts](shop.ts)). SpeedX's page names neither, but the shop's own scans have its
+position, and the parcelshops are Vinted Go's, whose map gives each shop's position too: the same position is
+the same shop. The request holds the position and never the number, and the history stands without its answer.
+
 ## Notes
 
 - The server answers any path, malformed numbers included, so the shape is checked first.
@@ -58,7 +64,7 @@ or a browser.
   dated after the delivery leaves the parcel delivered.
 - The reply's recipient address is the recipient's town and state, and becomes
   `receiver_address`. The merchant, references, delivery coordinates and proof-of-delivery
-  links are not read. Its `country` is the country of the recipient's postcode, which the
+  links are not read; only a parcelshop's own position is. Its `country` is the country of the recipient's postcode, which the
   page's proof-of-delivery check uses, and becomes the destination country.
 - `POST /api/tracks`, which the page calls too, returns only the latest event and is not
   used. An HTML reply means a page was served instead of tracking data, and is a

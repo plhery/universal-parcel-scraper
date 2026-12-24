@@ -7,6 +7,7 @@ import type { ClassifiedStatus } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { speedxPosition, type ShopPosition } from './shop.js';
 import { speedxStatus } from './status.js';
 
 const PROVIDER = 'SpeedX';
@@ -64,7 +65,7 @@ function errorDigest(json: string): string {
  * The JSON rows of a React Server Components reply, and the digests of its
  * error rows. Hint, module and text rows are skipped.
  */
-function flightRows(body: string): { rows: unknown[]; failures: string[] } {
+export function flightRows(body: string): { rows: unknown[]; failures: string[] } {
   const rows: unknown[] = [];
   const failures: string[] = [];
   for (const line of body.split('\n')) {
@@ -163,8 +164,8 @@ function projectScan(row: unknown): { id: string; scan: Scan } {
   const note = field(row, 'eventSupplementalInfo');
   const description = wording ? [wording, note].filter(Boolean).join('. ') : field(row, 'description') || (delivered ? 'Delivered' : '');
   if (!description) throw new SchemaError(PROVIDER, 'SpeedX returned a scan without wording');
-  // The town of the scan. Coordinates, postcodes and references are never read:
-  // a delivery's coordinates are the recipient's door.
+  // The town of the scan. Postcodes and references are never read, and coordinates only at a parcelshop
+  // (`shopPosition`): a delivery's are the recipient's door.
   const location = field(row, 'location', 200) || [field(row, 'city', 100), field(row, 'state', 20)].filter(Boolean).join(', ');
   const event = { time: time.iso, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
     ...(status ? { stage: status.stage, stage_source: 'carrier_map' } : {}) };
@@ -191,13 +192,31 @@ function estimatedDay(value: unknown): string | null {
   return match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
 }
 
+// The parcelshop's own scans: Waiting for collection and Self picked up. The driver's drop before them (57204) has the
+// driver's position, metres away.
+const SHOP_SCANS: ReadonlySet<string> = new Set(['57701', '57702']);
+
+/** The parcelshop's position, as the newest of its own scans gives it, for a parcel that waits there or was collected. */
+function shopPosition(rows: readonly unknown[], stage: string | undefined): ShopPosition | undefined {
+  if (stage !== 'ready_for_pickup' && stage !== 'delivered') return undefined;
+  const scans = rows.filter((row): row is Record<string, unknown> => isRecord(row) && SHOP_SCANS.has(field(row, 'eventCode', 16)))
+    .sort((left, right) => field(right, 'ts', 64).localeCompare(field(left, 'ts', 64)));
+  return scans[0] && speedxPosition(scans[0].latitude, scans[0].longitude);
+}
+
+/** The result of `readSpeedx` alone. */
+export function parseSpeedx(body: string, contentType: string | null, raw: string): CarrierResult {
+  return readSpeedx(body, contentType, raw).result;
+}
+
 /**
  * The RSC reply of `tracking.speedx.io/{number}`: the shipment view's `data`
  * object, bound to the requested number, or the page's absence sentence
  * naming it. Its recipient address is the recipient's town and state; the
  * merchant, references and proof of delivery in the same object are never read.
+ * `shop` is where the parcelshop that holds the parcel is.
  */
-export function parseSpeedx(body: string, contentType: string | null, raw: string): CarrierResult {
+export function readSpeedx(body: string, contentType: string | null, raw: string): { result: CarrierResult; shop?: ShopPosition } {
   const number = normalizeSpeedxNumber(raw);
   if (!body.trim()) throw new IndeterminateError(PROVIDER, 'SpeedX returned an empty tracking reply');
   const type = (contentType ?? '').toLowerCase();
@@ -273,7 +292,8 @@ export function parseSpeedx(body: string, contentType: string | null, raw: strin
   // The country of the recipient's postcode, which the page's proof-of-delivery check uses.
   const country = field(data, 'country', 8);
   const address = field(data, 'recipientAddress', 200);
-  return {
+  const shop = shopPosition(data.events, current?.stage);
+  const result: CarrierResult = {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.event.description,
@@ -284,4 +304,5 @@ export function parseSpeedx(body: string, contentType: string | null, raw: strin
     ...(address ? { receiver_address: address } : {}),
     events: scans.slice(0, 100).map((scan) => scan.event),
   };
+  return shop ? { result, shop } : { result };
 }
