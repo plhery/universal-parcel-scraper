@@ -18,7 +18,8 @@ collection from the recipient, a trip to the client that booked Dynalogic, or a 
 names neither) and which of its four steps are done. The provider code is the scenario and the
 highest step done, and the caption is the status text. While the driver is on the way, the
 reply carries the arrival window the tracker draws, in Amsterdam wall clocks; the adapter keeps
-it only then. The answer is a summary without scans. The driver's and recipient's coordinates,
+it only then. A delivery left with a neighbour says so in the delivery note, in the tracker's own
+words. The answer is a summary without scans. The driver's and recipient's coordinates,
 Dynalogic's contact details and the delivery-day sentence are dropped.
 
 The reply counts only when its track & trace number is the whole requested one: the service

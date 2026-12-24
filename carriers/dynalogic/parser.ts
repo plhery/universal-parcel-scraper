@@ -81,6 +81,8 @@ export function parseDynalogic(payload: unknown, rawNumber: string): CarrierResu
   const code = failed && !scenario.endsWith('_FAIL') ? `${scenario}/${reached}/failed` : `${scenario}/${reached}`;
   const stage = dynalogicStage(code);
   const text = textFromHtml(order.DetailCaption, 200) || dynalogicStepLabel(scenario, reached);
+  // The caption of an order left with a neighbour need not say so; the tracker's own label of the step does.
+  const neighbour = stage === 'delivered' && scenario === 'DEL_NB' ? dynalogicStepLabel(scenario, reached) : null;
   const window = stage === 'out_for_delivery' ? arrivalWindow(order.TransportProgress) : null;
 
   // The reply's other fields are Dynalogic's own contact details, the driver's
@@ -94,6 +96,7 @@ export function parseDynalogic(payload: unknown, rawNumber: string): CarrierResu
     last_update: null,
     expected_delivery: window?.to ?? null,
     ...(window ? { expected_delivery_from: window.from } : {}),
+    ...(neighbour ? { delivery_note: neighbour } : {}),
     summary_only: true,
     events: [],
   };

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, DynalogicTracker, dynalogicOrderUrl } from './adapter.js';
 import { parseDynalogic } from './parser.js';
@@ -94,7 +95,10 @@ describe('Dynalogic HTTP adapter', () => {
     };
     expect(order('DEL_FAIL', steps(4, 4))).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
       provider_code: 'DEL_FAIL/4', last_status_text: 'Not delivered to you' });
-    expect(order('DEL_NB', steps(4))).toMatchObject({ status: 'delivered', last_status_text: 'Delivered to your neighbour' });
+    const neighbour = order('DEL_NB', steps(4), 'Synthetic caption');
+    expect(neighbour).toMatchObject({ status: 'delivered', last_status_text: 'Synthetic caption', delivery_note: 'Delivered to your neighbour' });
+    expect(viewerText(neighbour)).not.toContain('neighbour');
+    expect(order('DEL_DEF', steps(4))).not.toHaveProperty('delivery_note');
     expect(order('PU_DEF', steps(3))).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'On the way to you' });
     expect(order('RS_DEF', steps(4))).toMatchObject({ status: 'exception', current_stage: 'returned' });
     for (const [scenario, done, failed, code] of [['DEL_DEF', 3, 3, 'DEL_DEF/3/failed'], ['DEL_FAIL', 2, undefined, 'DEL_FAIL/2'],
