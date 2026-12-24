@@ -313,9 +313,14 @@ how a consumer learns that DHL holds one behind a postcode.
   and that helper takes Express numbers only, so the adapter does not ask it:
   such a parcel's history comes from universal providers, and the catalog
   offers the postcode for twelve-digit numbers only.
-- No weight, dimensions or sender is read. The reply names no pickup point: a ready parcel's
-  record says only that it waits at an outlet or a Packstation. Nor are the delivery address
-  and who took the parcel read, whose fields no reply in the repository shows.
+- No weight, dimensions or sender is read. Nor are the delivery address
+  and who took the parcel, whose fields no reply in the repository shows.
+- A ready parcel has no `pickup_point`: the record says only that it waits at an outlet or a
+  Packstation. DHL names the point for the recipient's postcode, in a link inside the waiting scan
+  ("Packstation 123, street, postcode town", "Filiale street, postcode town"), when
+  `mehrInformationenVerfuegbar` is set. That is the `shipment` POST above, sent by the tracking
+  page's own form. DHL answers it with a general HTTP 406 error, unlike the "Your input was
+  incorrect" of a wrong postcode, when a plain HTTP client or the browser service sends it.
 
 ## Testing
 
