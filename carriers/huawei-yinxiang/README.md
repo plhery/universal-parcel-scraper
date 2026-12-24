@@ -21,8 +21,8 @@ followed to the waybill, which the result gives as the canonical number.
 
 ## Notes
 
-- The record names the line, kept as the service name, and the destination country. The partner's
-  number, the customer's reference, the weight and the piece count are not kept.
+- The record names the line, kept as the service name, and the destination country. The customer's
+  reference, the weight and the piece count are not kept.
 - Rows keep their wall clocks with no instant, as the platform gives no zone; a consumer dates them
   by their place. Clauses that name a person or give a phone stay in the row's words, and the
   stage is read without them.
@@ -33,7 +33,7 @@ followed to the waybill, which the result gives as the canonical number.
 
 - No public page shows a found Huawei Yinxiang parcel, so the live check covers the two requests and
   the not-found answer.
-- The result names no delivery carrier and does not hand off to the partner's tracker.
+- The result names the delivering carrier only when the partner's number has one carrier's own layout.
 
 ## Numbers
 

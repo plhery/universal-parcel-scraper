@@ -74,7 +74,7 @@ describe('Tianzheng International Freight tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/ORDERREF|CORPBILL|9\.876|tablechanneltransid/);
   });
 
-  it('names DPD UK only for a DPD UK parcel number under its tracking page', () => {
+  it('names DPD UK only for a DPD UK parcel number under its tracking page, and the carrier of a number in its own layout', () => {
     const partner = (change: (xml: string) => string) => {
       const result = parseTianzheng(record(change), NUMBER);
       return [result.delivery_carrier, result.delivery_tracking_number];
@@ -85,7 +85,7 @@ describe('Tianzheng International Freight tracking lookup', () => {
     for (const url of ['', 'https://www.dpd.com/', 'https://dpd.co.uk.example.invalid/', 'javascript:alert(1)']) {
       expect(partner(trackurl(url)), url).toEqual([undefined, DPD_UK]);
     }
-    expect(partner(transbillid('1Z0000000000000000'))).toEqual([undefined, '1Z0000000000000000']);
+    expect(partner(transbillid('1Z0000000000000000'))).toEqual(['ups', '1Z0000000000000000']);
     for (const value of ['', NUMBER, 'https://example.invalid/x']) {
       expect(partner(transbillid(value)), value).toEqual([undefined, undefined]);
     }

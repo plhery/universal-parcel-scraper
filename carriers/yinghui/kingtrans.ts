@@ -6,7 +6,7 @@
  * answers an empty record.
  */
 import { load } from '../../core/transport/html.js';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -67,6 +67,17 @@ function wallClock(value: string, provider: string): string {
     throw new SchemaError(provider, `${provider} returned an invalid row time`);
   }
   return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6]}`;
+}
+
+/**
+ * The partner's number the page shows beside the waybill (转单号), and its carrier, when one other
+ * carrier's high-confidence rule claims it: the record names no carrier.
+ */
+function handoff(partner: string, own: readonly string[], carrier: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  if (!NUMBER.test(partner) || own.includes(partner)) return {};
+  const match = detectCarrierMatch(partner);
+  return match.confidence === 'high' && match.carrier !== 'unknown' && match.carrier !== carrier
+    ? { delivery_carrier: match.carrier, delivery_tracking_number: partner } : {};
 }
 
 /**
@@ -133,7 +144,7 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
     && /^已?签收$/.test(clean(track.attr('trackstatusname') ?? '', 40));
   const stage = signedFor ? 'delivered' : lead?.stage as Stage | undefined;
   const signer = stage === 'delivered' ? events.map((event) => kingtransSigner(event.description ?? '')).find(Boolean) : undefined;
-  const billid = normalizeTrackingNumber(clean(track.attr('billid') ?? '', 64));
+  const [billid, newbillid, transbillid] = numbersOf(index) as [string, string, string, string];
   const service = clean(track.attr('rchannelid') ?? '', 80);
   const destination = countryCode(clean(track.attr('countryEn') ?? '', 60));
   const result: CarrierResult = {
@@ -146,6 +157,7 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
     ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...handoff(transbillid, [number, billid, newbillid], tenant.carrier),
     ...(billid && billid !== number && NUMBER.test(billid) ? { canonical_tracking_number: billid } : {}),
     events,
   };

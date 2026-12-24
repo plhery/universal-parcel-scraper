@@ -22,8 +22,9 @@ the tenant's host and status map, so other Kingtrans tenants can reuse it.
 
 The record names the waybill, its changed number and the partner's number, the line and the
 destination country. The adapter follows a number the record holds as the changed or partner number
-and reports the waybill as the canonical number. It never reads the customer's reference or the
-weight.
+and reports the waybill as the canonical number. A partner's number other than the waybill, which the
+page shows beside it, is the delivering carrier's when it has one carrier's own layout. The
+customer's reference is never read, nor the weight, which has no unit and which the page does not show.
 
 ## Statuses and clocks
 
@@ -38,8 +39,8 @@ facility's. Each row keeps its wall clock with no instant.
 
 ## Limitations
 
-The partner's number for the last mile has matched the waybill on the lines seen so far, so the
-adapter does not hand off to DHL.
+The partner's number for the last mile has matched the waybill on the lines seen so far, so no
+result has named DHL.
 
 ## Testing
 

@@ -22,7 +22,7 @@ A track without the partner's number is the tracker's answer for a waybill it do
 ## Limitations
 
 - Only one record has been seen, so the carrier has no wordings of its own.
-- The result names no delivery carrier.
+- The result names the delivering carrier only when the partner's number has one carrier's own layout.
 
 ## Numbers
 

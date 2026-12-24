@@ -101,6 +101,19 @@ describe('Yinghui International tracking lookup', () => {
     expect(parseYinghui(fixture('record.xml'), 'YH0000000000')).toMatchObject({ canonical_tracking_number: NUMBER });
   });
 
+  it('names the partner whose own layout the partner\'s number has, and nobody for another number', () => {
+    const partner = (transbillid: string, asked = NUMBER) => parseYinghui(fixture('record.xml')
+      .replace(`transbillid="${NUMBER}"`, `transbillid="${transbillid}"`), asked);
+    expect(partner('1Z0000000000000000')).toMatchObject({ delivery_carrier: 'ups', delivery_tracking_number: '1Z0000000000000000' });
+    // Asked by the partner's number, the record leads to the waybill and hands nothing on.
+    expect(partner('1Z0000000000000000', '1Z0000000000000000')).toMatchObject({ canonical_tracking_number: NUMBER });
+    for (const [transbillid, asked] of [[NUMBER, NUMBER], ['1400000002', NUMBER], ['YHGJWL9999S990', NUMBER], ['', NUMBER],
+      ['1Z0000000000000000', '1Z0000000000000000']] as const) {
+      expect(partner(transbillid, asked), transbillid).not.toHaveProperty('delivery_tracking_number');
+      expect(partner(transbillid, asked), transbillid).not.toHaveProperty('delivery_carrier');
+    }
+  });
+
   it('reads a track without a partner number as not found and an empty record as a lost session', async () => {
     expect(() => parseYinghui(fixture('not-found.xml'), 'YHGJWL9999S997')).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseYinghui(fixture('empty.xml'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

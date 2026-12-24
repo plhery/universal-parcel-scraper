@@ -11,7 +11,7 @@ import { huaweiYinxiangStage, statusMap } from './status.js';
 // Made-up numbers: no Huawei Yinxiang number is public.
 const NUMBER = 'HWYX0000000001';
 const UNKNOWN = 'HWYX0000000009';
-const PARTNER = '0000000000000018';
+const PARTNER = '7000000000000018';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const SESSION = 'JSESSIONID=SYNTHETIC0123456789ABCDEF; Path=/; Secure; HttpOnly';
 const page = (body = fixture('list.html'), cookie: string | null = SESSION) => new Response(body,

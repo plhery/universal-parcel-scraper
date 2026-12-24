@@ -30,7 +30,9 @@
     "location",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "http://sygj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -53,10 +55,11 @@
       "location",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
-      "delivery_tracking_number",
       "customer_reference",
       "weight",
       "parcel_count"

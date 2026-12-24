@@ -31,7 +31,7 @@ A track without the partner's number is the tracker's answer for a waybill it do
 - A found record holds the Shenzhen transit centre's Chinese rows, then the English rows of the line
   abroad, such as UBI Smart Parcel's and NZ Post's to New Zealand. A row neither the map nor the
   shared rules read has no stage.
-- The result names no delivery carrier.
+- The result names the delivering carrier only when the partner's number has one carrier's own layout.
 
 ## Numbers
 

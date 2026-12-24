@@ -26,7 +26,7 @@ A track without the partner's number is the tracker's answer for a waybill it do
 - No Huasheng International parcel has been seen found, and its own wordings have not been seen: the found record
   is read in the layout the platform's other tenants give. The live check covers the two requests
   and the not-found answer.
-- The result names no delivery carrier.
+- The result names the delivering carrier only when the partner's number has one carrier's own layout.
 
 ## Numbers
 

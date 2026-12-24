@@ -32,8 +32,9 @@ result then gives with BEL's waybill as the canonical number.
 
 ## Limitations
 
-- The record names the delivering carrier's number and the line's hand-off (`直发CDEK`), but the
-  shared client does not read them, so the result names no delivery carrier.
+- The record names the delivering carrier's number and the line's hand-off (`直发CDEK`). The result
+  names a delivering carrier only when that number has one carrier's own layout, and CDEK's ten
+  digits are many carriers'.
 - The customer's reference, the weight and the piece count are not read.
 
 ## Numbers

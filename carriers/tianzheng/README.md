@@ -30,7 +30,8 @@ gives as the canonical number.
   the stage to the rows.
 - The partner's number (`transbillid`) becomes `delivery_tracking_number`. When the record's
   `trackurl` is DPD UK's tracking page and the number a DPD UK parcel number, the result names DPD
-  UK. The link itself holds a placeholder, not the number, so only its host is read.
+  UK. The link itself holds a placeholder, not the number, so only its host is read. A number in one
+  carrier's own layout names that carrier.
 - The record names the line, kept as the service name, and the destination country. Rows keep
   their wall clocks with no instant, as the platform gives no zone; a row's place is a country code.
 - The customer's reference, the corporate waybill, the weight and the piece count are not read.

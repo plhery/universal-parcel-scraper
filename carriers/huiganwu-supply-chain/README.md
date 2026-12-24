@@ -25,7 +25,7 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 - One parcel has been seen, with the platform's usual layout, so wordings the shared rules do not read may
   remain.
-- The result names no delivery carrier.
+- The result names the delivering carrier only when the partner's number has one carrier's own layout.
 
 ## Numbers
 

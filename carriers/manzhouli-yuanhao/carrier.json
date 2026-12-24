@@ -36,7 +36,8 @@
     "destination_country",
     "canonical_tracking_number",
     "delivery_partner",
-    "signed_by"
+    "signed_by",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://yuanhao.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -64,10 +65,10 @@
       "destination_country",
       "canonical_tracking_number",
       "delivery_partner",
-      "signatory"
+      "signatory",
+      "delivery_tracking_number"
     ],
     "discarded": [
-      "delivery_tracking_number",
       "customer_reference",
       "weight",
       "parcel_count"
