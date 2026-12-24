@@ -239,7 +239,7 @@ describe('status map answers', () => {
     expect(answer('blue-dart', null, 'Network Delay, Will Impact Timely Delivery')).toEqual(mapped('exception'));
     expect(answer('dayone', null, 'Arrived at the origin international airport')).toEqual(mapped('in_transit'));
     expect(answer('spring-gds', 'G03', 'It’s very busy. Please allow for slightly slower delivery times. We’ll deliver your parcel as soon as we can.')).toEqual(mapped('in_transit'));
-    expect(answer('yanwen', null, "Order information received. We're expecting your parcel to arrive with us.")).toEqual(mapped('registered'));
+    expect(answer('yanwen', null, "Order information received. We're expecting your parcel to arrive with us.")).toMatchObject({ kind: 'intentional_gap' });
     expect(answer('shouwu', null, 'FR, Votre envoi est disponible en point de retrait. Il y sera conservé pendant 15 jours calendaires et sera remis au destinataire sur présentation dune pièce didentité originale.,到达待取'))
       .toEqual(mapped('ready_for_pickup'));
     // La Poste's sort into the round (MD1) and its round put off (PB1), as Shouwu relays them, read as La Poste's map reads them.
@@ -989,7 +989,7 @@ describe('status map answers', () => {
     expect(answer('yanwen', null, 'Import customs inspection')).toEqual(mapped('customs'));
     expect(answer('orian', '1-309586', 'המשלוח על שליח בדרך ליעד')).toEqual(mapped('out_for_delivery'));
     expect(answer('orian', null, 'המשלוח על שליח בדרך ליעד')).toEqual(mapped('out_for_delivery'));
-    expect(answer('yanwen', null, 'Order Submited.')).toEqual(mapped('registered'));
+    expect(answer('yanwen', null, 'Order Submited.')).toMatchObject({ kind: 'intentional_gap' });
     expect(answer('yanwen', null, 'Shipment order created')).toEqual(mapped('accepted'));
     expect(answer('yanwen', null, 'Your shipment has arrived at sorting center')).toEqual(mapped('in_transit'));
     expect(answer('yanwen', null, 'Votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur.')).toEqual(mapped('registered'));

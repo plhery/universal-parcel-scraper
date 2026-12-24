@@ -59,7 +59,8 @@ DHL's and InPost's records of the sender's data and of the recipient's delivery
 choice are notices too, and so is a delivering post's "Initial item information
 received", relayed on the way with "In Transit" as its place. A partner's order
 ("Shipping Order Created.", "Shipment created", DAO's "Forsendelse er oprettet"), written while Yanwen still has the
-parcel, is a notice as well, and so is "Order information received" alone, relayed hours after Yanwen's pickup. So are a partner's arrival rows relayed at the second of
+parcel, is a notice as well, and so are "Order information received", alone or with the sentence that can follow it,
+"Waybill Generated" and Royal Mail's "Sender has despatched item", relayed then. So are a partner's arrival rows relayed at the second of
 its announcement before any scan took the parcel in: bpost's "Arrival at facilities"
 came hours before Yanwen's pickup and days before the flight.
 USPS dates its "In Transit to Next Facility" steps by their day alone; Yanwen
@@ -99,7 +100,7 @@ destination's own. In a country with several zones the scan's town names that
 clock: Canada Post's Kitchener scans come as "[GMT-04]" in December, an hour
 ahead of Ontario's. A town the places don't know keeps Yanwen's offset, and
 France keeps the reading above. A row without a place at the instant of such a
-scan goes with it. So do the notices Canada Post, DHL and Swiss Post write
+scan goes with it. So do the notices Canada Post, DHL, Swiss Post and Royal Mail write
 themselves, such as Canada Post's new delivery date, whose own trackers give
 them at the same wall clock an hour behind; Canada Post's are on Ottawa's clock.
 Swiss Post's arrival, customs and sorting of a letter to Switzerland come that way

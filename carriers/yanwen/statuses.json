@@ -205,18 +205,17 @@
     {
       "wording": "Order Submited.",
       "language": "en",
-      "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28",
+      "note": "A partner's order, relayed before Yanwen's pickup scan or while Yanwen still has the parcel: a notice that keeps the stage before it.",
       "template": "shipment_info_received"
     },
     {
       "wording": "Waybill Generated",
       "language": "en",
-      "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Logged before Yanwen's pickup scan, when the label is made."
+      "note": "A partner's label, made before Yanwen's pickup scan or while Yanwen still has the parcel: a notice that keeps the stage before it."
     },
     {
       "wording": "Shipping Order Created.",
@@ -311,10 +310,9 @@
     {
       "wording": "Order information received. We're expecting your parcel to arrive with us.",
       "language": "en",
-      "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-26",
-      "note": "The order's data, before the parcel reaches Yanwen: written like the row above."
+      "note": "A partner's record of the order's data, relayed before Yanwen's pickup scan, seconds after it or hours later: a notice that keeps the stage before it."
     },
     {
       "wording": "Order information received",
@@ -334,10 +332,9 @@
     {
       "wording": "Shipping information received. Your parcel is on its way to UniUni for delivery to you",
       "language": "en",
-      "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Relayed from UniUni before the parcel leaves China, despite its wording."
+      "note": "Relayed from UniUni before the parcel leaves China, despite its wording: a notice that keeps the stage before it."
     },
     {
       "wording": "Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.",
@@ -3298,6 +3295,48 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "processing_at_facility"
+    },
+    {
+      "wording": "Sender has despatched item",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Royal Mail's notice that the sender has the parcel ready for it, relayed with no place while Yanwen still has the parcel, at the digits Royal Mail gives in UTC: a notice that keeps the stage before it."
+    },
+    {
+      "wording": "Order details received",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "A partner's record of the order's data, relayed while Yanwen still has the parcel: a notice that keeps the stage before it."
+    },
+    {
+      "wording": "Parcel data received",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "A partner's record of the parcel's data, relayed while Yanwen still has the parcel: a notice that keeps the stage before it."
+    },
+    {
+      "wording": "Received data",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "A partner's record of the parcel's data, relayed while Yanwen still has the parcel: a notice that keeps the stage before it."
+    },
+    {
+      "wording": "Order received. Shipping Label Created.",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "A partner's order and label, relayed while Yanwen still has the parcel: a notice that keeps the stage before it."
+    },
+    {
+      "wording": "Forecast has been received",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "A partner's record of the order's data, relayed while Yanwen still has the parcel: a notice that keeps the stage before it."
     }
   ]
 }

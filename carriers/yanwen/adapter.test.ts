@@ -352,6 +352,9 @@ describe('Yanwen result projection', () => {
     // Without the notice the close keeps its offset, and another country's line keeps the scans' words on its own.
     expect(times('CH', [letter[4]!])).toEqual(['2026-12-07T15:30:12+01:00']);
     expect(times('DE', [letter[0]!])).toEqual(['2026-12-10T15:20:41+02:00']);
+    // Royal Mail's notice of the sender's parcel comes an hour ahead too, on the way to the United Kingdom, and in July on its own clock.
+    expect(times('GB', [['2026-12-02', '09:41:07 [GMT+01]', '', 'Sender has despatched item'], ['2026-07-02', '09:41:07 [GMT+01]', '', 'Sender has despatched item']]))
+      .toEqual(['2026-12-02T09:41:07+00:00', '2026-07-02T09:41:07+01:00']);
     // PostNL's come at +00:00 with the digits PostNL gives on Amsterdam's clock; the hand-over beside them keeps its instant.
     const postNl: Row[] = [
       ['2026-12-17', '18:47:00 [GMT+00]', '', 'The item is processed at the PostNL sorting center'],
@@ -735,6 +738,25 @@ describe('Yanwen result projection', () => {
     expect(yanwenStatus('Order information received')).toBeUndefined();
     expect(statusMap.stage(null, normalizeStatusWording('Order information received'))).toBeUndefined();
     expect(statusMap.gaps?.map((gap) => gap.wording)).toContain(normalizeStatusWording('Order information received'));
+  });
+
+  it("keeps the partners' other records of the order, relayed while Yanwen still has the parcel, on its pickup's stage", () => {
+    for (const wording of ['Sender has despatched item', "Order information received. We're expecting your parcel to arrive with us.", 'Order Submited.', 'Waybill Generated',
+      'Shipping information received. Your parcel is on its way to UniUni for delivery to you', 'Order details received', 'Parcel data received', 'Received data',
+      'Order received. Shipping Label Created.', 'Forecast has been received']) {
+      const result = history([
+        ['2026-03-04', '18:05:00 [GMT+08]', '', wording],
+        ['2026-03-04', '14:23:48 [GMT+08]', '', 'Processing information input'],
+        ['2026-03-04', '07:28:00 [GMT+08]', '', 'Yanwen Pickup Scan'],
+      ], '运输途中', 'GB');
+      expect(result.events?.[0], wording).toMatchObject({ description: wording, stage: 'accepted', stage_source: 'none' });
+      expect(result, wording).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
+      // Before the pickup, it is the order a label opens.
+      expect(history([['2026-03-03', '22:24:03 [GMT+08]', '', wording]], '制单完成', 'GB'), wording)
+        .toMatchObject({ status: 'pending', current_stage: 'registered', events: [{ stage: 'registered', stage_source: 'none' }] });
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
+      expect(statusMap.gaps?.map((gap) => gap.wording), wording).toContain(normalizeStatusWording(wording));
+    }
   });
 
   it("keeps a partner's order, written after Yanwen's pickup, on the pickup's stage without the order's place", () => {

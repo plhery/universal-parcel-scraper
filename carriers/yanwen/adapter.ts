@@ -204,8 +204,8 @@ function onImileAustraliaClock(events: CarrierEvent[], country: string): Carrier
 
 // The delivering posts' own notices, which name no place: Canada Post's, DHL's and Swiss Post's. Each post's tracker
 // gives the same notice at the same wall clock an hour behind the offset Yanwen states in winter, on Ottawa's clock for
-// Canada Post's.
-const POST_NOTICE = /^(?:electronic information submitted by shipper|expected delivery date updated|delivery may be delayed\b.*|the shipment is in transit to dhl|time at which your consignment was mailed)\.?$/i;
+// Canada Post's. So does Royal Mail's, of a parcel its sender has ready.
+const POST_NOTICE = /^(?:electronic information submitted by shipper|expected delivery date updated|delivery may be delayed\b.*|the shipment is in transit to dhl|time at which your consignment was mailed|sender has despatched item)\.?$/i;
 const POST_CLOCKS: Readonly<Record<string, string>> = { CA: 'America/Toronto' };
 // Swiss Post's arrival, customs and sorting of a letter to Switzerland come the same way, in words other lines write too.
 const SWISS_POST_SCAN = /^(?:arrival in destination country|completion of customs clearance process|sorting - forwarding)$/i;
