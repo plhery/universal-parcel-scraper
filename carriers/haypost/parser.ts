@@ -25,6 +25,8 @@ const DIGITS = /(?:^|\s)(\d{4,})(?=\s|$)/g;
 // The reason IPS gives for an item not delivered, and what happens next:
 // "Reason : Addressee not availableMeasure : Scheduled for further action/processing today".
 const REASON = /^Reason\s*:\s*(.+?)\s*(?:Measure\s*:\s*(.+))?$/i;
+// Who IPS says took a delivered item: "SIGNED BY : SAMPLE PERSON".
+const SIGNED = /^Signed by\s*:\s*(.+)$/i;
 
 /**
  * HayPost's tracker looks up UPU S10 item codes: its own, ending AM, and those
@@ -65,7 +67,7 @@ function noteOf(detail: string): string {
   return /\p{L}/u.test(note) ? note : '';
 }
 
-interface Scan { event: CarrierEvent; wording: string; country: string | null }
+interface Scan { event: CarrierEvent; wording: string; note: string; country: string | null }
 
 /**
  * One row. Its `eventDate`, the same clock as its `local_Date`, is the wall
@@ -102,7 +104,7 @@ function scanOf(row: unknown): Scan {
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, wording, country };
+  return { event, wording, note, country };
 }
 
 /**
@@ -145,19 +147,22 @@ export function parseHaypost(payload: unknown, rawNumber: string, now = Date.now
   const events = scans.map(({ event }) => event);
 
   const latest = events[0]!;
-  const current = events.find(event => event.stage);
-  const stage = current?.stage as Stage | undefined;
-  const delivered = stage === 'delivered' ? current!.time ?? null : null;
+  const current = scans.find(({ event }) => event.stage);
+  const stage = current?.event.stage as Stage | undefined;
+  const delivered = stage === 'delivered' ? current!.event.time ?? null : null;
+  const signedBy = stage === 'delivered' ? SIGNED.exec(current!.note)?.[1] : undefined;
   // An inward scan is recorded in the country the item was sent to.
   const destination = scans.find(scan => scan.country && INWARD.test(scan.wording))?.country;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
-    ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
+    ...(stage ? { current_stage: stage, current_stage_source: current!.event.stage_source } : {}),
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     expected_delivery: null,
+    ...(data!.estimatedDelivery ? { unread_estimates: ['data.estimatedDelivery'] } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}),
     ...(destination ? { destination_country: destination } : {}),
     events,
   };

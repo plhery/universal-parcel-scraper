@@ -7,6 +7,7 @@ import { createTracker } from '../../facade/index.js';
 import { adapter, HAYPOST_API, haypostLookupUrl, HaypostTracker } from './adapter.js';
 import { normalizeHaypostNumber, parseHaypost } from './parser.js';
 import { haypostEventStage, haypostStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const INBOUND = 'ZZ000000014NL';
@@ -126,6 +127,20 @@ describe('HayPost tracking adapter', () => {
     expect(at('2026-05-19T21:40:00+04:00')[0]).toEqual(['2026-05-19T21:37:25+04:00', 'Send item abroad (EDI-received)']);
   });
 
+  it('reads who signed for a delivered item, which only its owner sees', () => {
+    const signed = (value: string) => parseHaypost(edited('inbound-delivered', (_reply, rows) => { rows.at(-1)!.extraInformation = value; }), INBOUND);
+    const result = signed('SIGNED BY : ANN EXAMPLE');
+    expect(result).toMatchObject({ signed_by: 'ANN EXAMPLE', last_status_text: 'Deliver item (Inb): SIGNED BY : ANN EXAMPLE' });
+    expect(viewerText(result)).not.toContain('ANN EXAMPLE');
+    expect(signed('SIGNED BY : 000000')).not.toHaveProperty('signed_by');
+  });
+
+  it('names the estimate the tracker has always left empty, once it is filled', () => {
+    const reply = edited('in-transit', payload => { (payload.data as Record<string, unknown>).estimatedDelivery = '2026-10-12'; });
+    expect(parseHaypost(reply, IN_TRANSIT)).toMatchObject({ expected_delivery: null, unread_estimates: ['data.estimatedDelivery'] });
+    expect(parseHaypost(edited('in-transit', () => {}), IN_TRANSIT)).not.toHaveProperty('unread_estimates');
+  });
+
   it('reads a missed delivery, unknown wordings and places, and adds a row’s extra information to its event', () => {
     const missed = parseHaypost(edited('inbound-delivered', (_reply, rows) => { rows.pop(); }), INBOUND);
     expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: NOTICE,
@@ -142,6 +157,7 @@ describe('HayPost tracking adapter', () => {
     }), INBOUND);
     expect(detail).toMatchObject({ last_status_text: 'Deliver item (Inb): Received by Sample Person', current_stage: 'delivered' });
     expect(JSON.stringify(detail)).not.toMatch(/000000/);
+    expect(detail).not.toHaveProperty('signed_by');
     const unnamed = parseHaypost(edited('in-transit', (_reply, rows) => { rows.at(-1)!.event = 'Sample event'; }), IN_TRANSIT);
     expect(unnamed).toMatchObject({ last_status_text: 'Sample event', current_stage: 'in_transit' });
     expect(unnamed.events![0]).not.toHaveProperty('stage');

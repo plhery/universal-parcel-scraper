@@ -1,0 +1,8 @@
+{
+  "data.result[].category": "The class of the mail, such as A for air, as a bare letter.",
+  "data.result[].nextOffice": "The office the item goes to next, not where it is; no field holds the next stop.",
+  "data.result[].local_Date": "The scan's clock again, as the page writes it.",
+  "data.result[].event[]": "A made-up reply whose wording is not text.",
+  "data.result[].location.name": "A made-up reply whose place is not text.",
+  "data.delivered": "Whether the item is delivered, which its scans say."
+}

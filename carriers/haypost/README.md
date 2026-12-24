@@ -41,14 +41,16 @@ through the lookup its tracking page at haypost.am makes.
 - The country of an inward scan becomes the destination.
 - A scan's extra information carries the reason an item was not delivered and what happens
   next, which the adapter adds to the event. It adds any other detail too, such as who took the
-  item, without long numbers, which could be a phone's or a document's.
+  item, without long numbers, which could be a phone's or a document's. The name after `SIGNED BY :`
+  on the delivery is `signed_by`.
 - An office's postcode ends its place, after the country; without an office's name it comes first.
 - The reply lists scans oldest first; the adapter lists them newest first, as the page does.
 - HayPost's Android app asks another host for the same records. The page's lookup is enough.
 
 ## Limitations
 
-- The tracker has no ETA, weight, service or sender.
+- The tracker has no weight, service or sender. Its `estimatedDelivery` has always been empty; a
+  filled one is named in `unread_estimates`, as its form is unknown.
 - Orders created through HayPost's business API carry ids of `PAS`, nine digits and `AM`. The
   tracker does not find the public example, so the adapter does not take them.
 - The adapter takes only S10 codes with a valid check digit.
