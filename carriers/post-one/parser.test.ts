@@ -196,30 +196,6 @@ describe('Post One optional SPS handoff evidence', () => {
   });
 });
 
-describe('Post One optional Hermes Germany handoff evidence', () => {
-  const HERMES = 'H1000000000000000017';
-  const link = (number: string, page = 'https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation') => `${page}#${number}`;
-  const handed = (name: string, number: string, href: string) => parsePostOneTrackingHtml(mutate($ => {
-    field($, 'partner').text(name); field($, 'tracking_number').text(number); field($, 'tracking_link').find('a').attr('href', href);
-  }), NUMBER);
-
-  it('names Hermes when its name, whole number and own tracking link agree', () => {
-    const result = handed('HERMES DE', HERMES, link(HERMES));
-    expect(result).toMatchObject({ delivery_carrier: 'hermes-de', delivery_tracking_number: HERMES });
-    expect(deliveryHandoff('post-one', NUMBER, result)).toEqual({ carrier: 'hermes-de', number: HERMES, basis: 'partner' });
-  });
-
-  it.each([
-    ['another partner’s name', 'SPS SLOVAKIA', HERMES, link(HERMES)],
-    ['a link to another number', 'HERMES DE', HERMES, link('H1000000000000000018')],
-    ['another site', 'HERMES DE', HERMES, link(HERMES, 'https://www.myhermes.de.example.invalid/empfangen/sendungsverfolgung/sendungsinformation')],
-    ['a number Hermes does not issue', 'HERMES DE', '7030000000000001', link('7030000000000001')],
-  ])('leaves out %s', (_case, name, number, href) => {
-    const result = handed(name, number, href);
-    expect(result).not.toHaveProperty('delivery_carrier'); expect(result).not.toHaveProperty('delivery_tracking_number');
-  });
-});
-
 it('preserves the delivery handoff without origin scans', async () => {
   const result = Promise.resolve().then(() => parsePostOneTrackingHtml(mutate($ => { $('.is-done').removeClass('is-done'); }), NUMBER));
   await expect(result.catch(error => noHistoryHandoff('post-one', NUMBER, error)))

@@ -67,6 +67,14 @@ describe('HR Parcel HTTP adapter', () => {
     // The word for the recipient names nobody.
     const unnamed = parseHrParcel(JSON.parse(JSON.stringify(fixture('delivered')).replace('Synthetic Signer', 'destinatario')), DELIVERED);
     expect(unnamed).not.toHaveProperty('signed_by');
+    expect(unnamed).not.toHaveProperty('delivery_note');
+    // The place it was left at, in the signer's place, is the delivery note.
+    for (const place of ['portineria', 'portiere', 'INGRESSO']) {
+      const left = parseHrParcel(JSON.parse(JSON.stringify(fixture('delivered')).replace('Synthetic Signer', place)), DELIVERED);
+      expect(left.delivery_note).toBe(place);
+      expect(left).not.toHaveProperty('signed_by');
+      expect(viewerText(left)).not.toContain(place);
+    }
   });
 
   it('binds one barcode of a shipment of several and gives a town its province once', () => {

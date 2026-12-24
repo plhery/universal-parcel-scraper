@@ -15,6 +15,8 @@ export const HR_PARCEL_MAX_BYTES = 256 * 1024;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,40}$/;
 // The scan's wall clock; a .NET clock can carry a fraction of a second.
 const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
+// Where the parcel was left, or with the doorman, which can stand in the signer's place.
+const LEFT_AT = /^(?:portineria|portiere|ingresso)$/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -71,7 +73,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   return { key: JSON.stringify([local, code, description, location]), event };
 }
 
-/** Who signed for the parcel, from the service's own record of its delivery scan. */
+/** Who signed for the parcel or where it was left, from the service's own record of its delivery scan. */
 function signatoryOf(response: Record<string, unknown>, delivered: CarrierEvent): string {
   const rows: unknown[] = Array.isArray(response.ShipmentStatusDetail) ? response.ShipmentStatusDetail.slice(0, MAX_ROWS) : [];
   for (const row of rows) {
@@ -157,7 +159,7 @@ export function parseHrParcel(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    ...(signer ? { signed_by: signer } : {}),
+    ...(signer ? { [LEFT_AT.test(signer) ? 'delivery_note' : 'signed_by']: signer } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...weightOf(response),
     ...(barcodes.length > 1 ? { shipment_number: String(Number(shipment.id)), piece_numbers: barcodes } : {}),

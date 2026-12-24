@@ -29,8 +29,10 @@ const TIME = /^(\d{2})(\d{2})$/;
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 // Whoever signed for the freight, after the words that introduce them.
 const SIGNER = /^(SIGNED FOR)\b(?:\s+BY\b)?\s*:?\s*(.*)$/i;
-// Where the freight was left, which can stand in the signer's place.
-const ON_DOCK = /^on team dock$/i;
+// Where the freight was left, which can stand in the signer's place: Team's dock or a station's, "ON ATL DOCK".
+const ON_DOCK = /^on (?:team|[a-z]{3}) dock$/i;
+// How a station heard of the receipt, which can stand there too and names nobody: "BWI/ REC PER FWD AIR".
+const RECEIPT = /^[a-z]{3}\/ ?rec per\b/i;
 // A delivery or pickup appointment, stamped when it was booked, and the day it is
 // booked for; its window, "BET 0800-1200", or a time it is due by, and the booking
 // agent's name can follow.
@@ -257,7 +259,7 @@ export function parseTeam(html: string, raw: string): CarrierResult {
     ...(current?.local_time ? { last_update_local: current.local_time } : {}),
     expected_delivery: !settled && estimate && !(newest && estimate.slice(0, 10) < newest) ? estimate : null,
     ...(/[\p{L}\d]/u.test(shipment.to) ? { receiver_address: shipment.to } : {}),
-    ...(signer ? { [ON_DOCK.test(signer) ? 'delivery_note' : 'signed_by']: signer } : {}),
+    ...(signer && !RECEIPT.test(signer) ? { [ON_DOCK.test(signer) ? 'delivery_note' : 'signed_by']: signer } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

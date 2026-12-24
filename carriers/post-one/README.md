@@ -27,10 +27,12 @@ delivery instant or estimate.
 
 ## Handoffs and recognition
 
-SPS Slovakia and Hermes Germany are named delivery handoffs only when the partner's explicit
-name, whole partner number and official tracking link agree. That relationship does not confirm the partner's current
-history; the consumer still asks the partner directly. Other partner mappings and partner
-aliases require separate evidence.
+SPS Slovakia is a named delivery handoff only when its explicit name, whole partner number
+and official tracking link agree. That relationship does not confirm the partner's current
+history; the consumer still asks the partner directly. Hermes Germany, which other items name
+with its number and link, is left out: the page already lists its out for delivery and
+delivered scans, on a clock without a zone, and Hermes's own would stand beside them. Other
+partner mappings and partner aliases require separate evidence.
 
 HTTP recognition uses the same narrow own-reference gate and identity checks. The existing
 number rule remains a low-confidence suggestion because another carrier shares its shape.

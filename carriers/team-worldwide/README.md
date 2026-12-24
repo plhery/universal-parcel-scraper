@@ -38,8 +38,9 @@ the terminal is scheduling the delivery. Tracked through Team Trac.
 - A town and state after a row's wording, `OUT FOR DELIVERY - {town}, {state}`, is the row's
   location. Other text after the wording and the booking agent after an appointment are not
   kept. A delivery row keeps its signer after `SIGNED FOR BY:`, which is read as who signed for
-  the freight, as is the header's `Signed For By` when no row names them. `ON TEAM DOCK` in the
-  signer's place names nobody: it is the delivery note.
+  the freight, as is the header's `Signed For By` when no row names them. A dock in the
+  signer's place, `ON TEAM DOCK` or `ON ATL DOCK`, is the delivery note, and a station's remark
+  there, `BWI/ REC PER FWD AIR`, names nobody and is not read as a signer.
 - Remarks (`FRE`, formerly `CMT`) are free text the station types and can name people, so they
   are left out of the history.
 - The town and ZIP code the shipment goes to are read as the recipient's address. The shipper's

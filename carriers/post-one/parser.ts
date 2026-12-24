@@ -15,8 +15,6 @@ const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 const ORIGIN = 'https://postone.eu';
 const HIDDEN = '[hidden],[aria-hidden="true"],.hide,.hidden,.d-none,[style*="display:none"],[style*="display: none"]';
-// A Hermes Germany parcel number, as its tracking page takes it.
-const HERMES_NUMBER = /^H\d{16,19}$/;
 const compact = (value: string): string => value.replace(/\s+/g, ' ').trim();
 
 export function normalizePostOneNumber(raw: string): string {
@@ -44,23 +42,6 @@ function statusIcon(raw: string | undefined): string | null {
     return url.origin === ORIGIN && !url.search && !url.hash && !url.username && !url.password
       && /^\/assets\/images\/tracking\/[a-z0-9-]+\.png$/.test(url.pathname) ? url.pathname.split('/').at(-1)! : null;
   } catch { return null; }
-}
-
-/** The partner that carries the item on: its name, its whole number and a link to that number on its own tracking page agree, or null. */
-function linkedPartner(name: string, number: string, href: string): string | null {
-  try {
-    const url = new URL(href);
-    if (url.protocol !== 'https:' || url.port || url.username || url.password) return null;
-    if (name === 'SPS SLOVAKIA') {
-      const linked = url.searchParams.getAll('shipment_id');
-      return isSpsLookup(number) && url.hostname === 'www.sps-sro.sk' && url.pathname === '/sledovanie-zasielky/' && !url.hash
-        && linked.length === 1 && linked[0]!.length <= 64 && normalizeTrackingNumber(linked[0]!) === number
-        && url.searchParams.getAll('country_id').length <= 1
-        && [...url.searchParams.keys()].every(key => key === 'shipment_id' || key === 'country_id') ? 'slovak-parcel-service' : null;
-    }
-    return name === 'HERMES DE' && HERMES_NUMBER.test(number) && url.hostname === 'www.myhermes.de'
-      && url.pathname === '/empfangen/sendungsverfolgung/sendungsinformation' && !url.search && url.hash === '#' + number ? 'hermes-de' : null;
-  } catch { return null; } // Optional routing evidence cannot invalidate the bound own history.
 }
 
 /** Server-rendered own-item logistics only; all arbitrary page and recipient prose stays out. */
@@ -118,12 +99,21 @@ export function parsePostOneTrackingHtml(html: string, raw: string): CarrierResu
   }
   const partnerNumber = field('tracking_number'), partnerName = field('partner'), partnerLink = field('tracking_link');
   let handoff: Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> = {};
-  if (partnerNumber && partnerName && partnerLink) {
-    const label = compact(partnerNumber.text()), links = partnerLink.find('a'), href = links.attr('href');
+  if (partnerNumber && partnerName && partnerLink && compact(partnerName.text()).toUpperCase() === 'SPS SLOVAKIA') {
+    const label = compact(partnerNumber.text()), links = partnerLink.find('a');
     const partner = label.length <= 64 && /^[A-Z0-9 .-]+$/i.test(label) ? normalizeTrackingNumber(label) : '';
-    const carrier = partner && links.length === 1 && href && href.length <= 2048
-      ? linkedPartner(compact(partnerName.text()).toUpperCase(), partner, href) : null;
-    if (carrier) handoff = { delivery_carrier: carrier, delivery_tracking_number: partner };
+    const href = links.attr('href');
+    if (partner && isSpsLookup(partner) && links.length === 1 && href && href.length <= 2048) {
+      try {
+        const url = new URL(href), linked = url.searchParams.getAll('shipment_id');
+        if (url.protocol === 'https:' && url.hostname === 'www.sps-sro.sk' && !url.port && !url.username && !url.password
+          && url.pathname === '/sledovanie-zasielky/' && !url.hash && linked.length === 1 && linked[0]!.length <= 64
+          && normalizeTrackingNumber(linked[0]!) === partner && url.searchParams.getAll('country_id').length <= 1
+          && [...url.searchParams.keys()].every(key => key === 'shipment_id' || key === 'country_id')) {
+          handoff = { delivery_carrier: 'slovak-parcel-service', delivery_tracking_number: partner };
+        }
+      } catch { /* Optional routing evidence cannot invalidate the bound own history. */ }
+    }
   }
   const destination = countryCode(compact(field('shipment_country')?.text() ?? ''));
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'Post One knows the item but returned no reached scans', { reason: 'parcel_found',

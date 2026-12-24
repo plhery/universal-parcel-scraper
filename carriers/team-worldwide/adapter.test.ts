@@ -86,9 +86,15 @@ describe('Team Worldwide HTTP adapter', () => {
     expect(later).toMatchObject({ current_stage: 'delivered', last_status_text: 'SIGNED FOR BY: PAT SAMPLETON', last_update_local: '2026-03-12T14:40:00',
       signed_by: 'PAT SAMPLETON' });
     // The dock the freight was left on, in the signer's place.
-    const dock = parseTeam(fixture('delivered').replaceAll('PAT SAMPLETON', 'ON TEAM DOCK'), DELIVERED);
-    expect(dock.delivery_note).toBe('ON TEAM DOCK');
-    expect(dock).not.toHaveProperty('signed_by');
+    for (const place of ['ON TEAM DOCK', 'ON ATL DOCK']) {
+      const dock = parseTeam(fixture('delivered').replaceAll('PAT SAMPLETON', place), DELIVERED);
+      expect(dock.delivery_note).toBe(place);
+      expect(dock).not.toHaveProperty('signed_by');
+    }
+    // How the station heard of the receipt, which stays the row's wording alone.
+    const receipt = parseTeam(fixture('delivered').replaceAll('PAT SAMPLETON', 'BWI/ REC PER FWD AIR'), DELIVERED);
+    expect(receipt.last_status_text).toBe('SIGNED FOR BY: BWI/ REC PER FWD AIR');
+    for (const field of ['signed_by', 'delivery_note']) expect(receipt, field).not.toHaveProperty(field);
     expect(result).not.toHaveProperty('delivery_note');
   });
 
