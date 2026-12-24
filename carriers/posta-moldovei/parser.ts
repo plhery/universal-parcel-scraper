@@ -77,8 +77,8 @@ function scanOf(log: unknown): CarrierEvent {
 /**
  * The reply of `GET trimiteri-api.posta.md/public/track/{number}`, which the tracking page
  * makes once its Turnstile check passes: `shipping_logs`, newest first. The reply does not
- * repeat the number; the request names it. Some replies carry the recipient's name, which is
- * read, and the sender's and the weight, which are not.
+ * repeat the number; the request names it. Some replies carry the sender's and the recipient's
+ * names, which are read, and the weight, whose unit nothing says and which is not.
  */
 export function parsePostaMoldovei(payload: unknown, rawNumber: string): CarrierResult {
   normalizePostaMoldoveiNumber(rawNumber);
@@ -106,7 +106,8 @@ export function parsePostaMoldovei(payload: unknown, rawNumber: string): Carrier
   const latest = events[0]!;
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const receiver = typeof payload.receiver_name === 'string' ? clean(payload.receiver_name, 160) : '';
+  const person = (value: unknown) => { const name = typeof value === 'string' ? clean(value, 160) : ''; return /\p{L}/u.test(name) ? name : ''; };
+  const [sender, receiver] = [person(payload.sender_name), person(payload.receiver_name)];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -114,7 +115,8 @@ export function parsePostaMoldovei(payload: unknown, rawNumber: string): Carrier
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
     events,
   };
 }

@@ -47,11 +47,11 @@
       "status",
       "history",
       "location",
-      "recipient_name"
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
-      "weight",
-      "sender_name"
+      "weight"
     ],
     "unavailable": [
       "eta",

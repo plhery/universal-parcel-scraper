@@ -10,6 +10,7 @@ import { parseTrackingInput } from '../../core/detection/parse.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // Synthetic numbers: an S10 code with a valid check digit and the domestic layout.
 const NUMBER = 'RB123456785DE';
@@ -59,11 +60,12 @@ describe('Poșta Moldovei parser', () => {
     expect(posted('MOSKVA PCI21').time).toBeUndefined();
   });
 
-  it('reads the recipient’s name, and neither the sender’s nor the weight', () => {
+  it('reads the sender’s and the recipient’s names, and not the weight', () => {
     const named = { ...customs, sender_name: 'Synthetic Sender', receiver_name: 'Synthetic Receiver', total_weight: 1.5 };
     const result = parsePostaMoldovei(named, NUMBER);
-    expect(result.receiver_name).toBe('Synthetic Receiver');
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Sender|1\.5/);
+    expect(result).toMatchObject({ sender_name: 'Synthetic Sender', receiver_name: 'Synthetic Receiver' });
+    expect(viewerText(result)).not.toMatch(/Synthetic Receiver/);
+    expect(JSON.stringify(result)).not.toMatch(/1\.5/);
     expect(parsePostaMoldovei({ ...named, receiver_name: null }, NUMBER)).not.toHaveProperty('receiver_name');
   });
 
