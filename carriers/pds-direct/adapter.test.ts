@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parsePdsDirectReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -26,6 +27,20 @@ describe('PDS Direct', () => {
       last_update_local: '2026-03-14T11:47:05', expected_delivery: null });
     expect(result.events!.every((event) => !event.time)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/PDS000001|ACC0001|podDate|14-03-2026/);
+  });
+
+  it('reads the recipient, the driver and who signed from the delivery stop, and none for a collection', () => {
+    const delivery = { ...reply.order.delivery, driver: 'Synthetic Driver', podName: 'Synthetic Signer', address: { name: 'Synthetic Recipient',
+      adres: '1 Synthetic Road', addressSecondary: 'Unit 2', zipcode: 'ZZ1 1ZZ', city: 'Sampleton', country: 'United Kingdom', contact: '07000000000' } };
+    const pickup = { ...reply.order.pickup, driver: 'Synthetic Collector', podName: 'Synthetic Sender' };
+    const result = parsePdsDirectReply(withOrder({ delivery, pickup }), REFERENCE);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Synthetic Road\nUnit 2\nZZ1 1ZZ Sampleton',
+      destination_country: 'GB', signed_by: 'Synthetic Signer', courier_name: 'Synthetic Driver' });
+    expect(viewerText(result)).not.toMatch(/Synthetic (?:Recipient|Road|Signer|Driver)|ZZ1/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Collector|Sender)|07000000000/);
+    expect(parsePdsDirectReply(withOrder({ delivery: { ...delivery, driver: 'D 17' } }), REFERENCE)).not.toHaveProperty('courier_name');
+    const collection = parsePdsDirectReply(withOrder({ delivery, isPickup: true }), REFERENCE);
+    for (const field of ['receiver_name', 'signed_by', 'courier_name']) expect(collection).not.toHaveProperty(field);
   });
 
   it('gives the planned delivery day before delivery, the due date when the page shows it, and none for a collection', () => {

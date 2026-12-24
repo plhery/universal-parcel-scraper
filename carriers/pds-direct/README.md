@@ -34,7 +34,9 @@ one more try.
 - The expected delivery is the planned day when the page shows the ETA, else the due day. A collection,
   or a delivered order, has none.
 - The page does not read the reference back from the reply, so the adapter cannot bind the reply to it.
-- Addresses, contacts, drivers, proof-of-delivery names, the photo and the signature are not kept.
+- The recipient, their address, the driver and who signed are read from the delivery stop. The
+  collection's address and driver, the contacts, the photo, the signature and the weight, which has
+  no unit, are not kept.
 - The public references in `numbers.json` are past the window, so the found reply is synthetic, in the
   layout the tracking page's script reads.
 

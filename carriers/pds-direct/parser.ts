@@ -15,6 +15,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { pdsDirectReference } from './number.js';
@@ -83,6 +84,20 @@ function expectedDay(order: Record<string, unknown>): string | null {
   return order.showETADateInsteadOfDueDate === true ? readDay(order.delivery.date) : readDay(order.delivery.dueDate);
 }
 
+/** The recipient, the driver and who signed, from the delivery stop. A collection's order has none. */
+function deliveryDetails(order: Record<string, unknown>, stage: Stage | undefined): Partial<CarrierResult> {
+  if (order.isPickup === true || !isRecord(order.delivery)) return {};
+  const { address, driver, podName } = order.delivery;
+  const field = (key: string) => (isRecord(address) ? text(address[key], 160) : '');
+  const lines = [field('adres'), field('addressSecondary'), [field('zipcode'), field('city')].filter(Boolean).join(' ')].filter(Boolean);
+  const signer = stage === 'delivered' ? text(podName, 120) : '';
+  // A driver given as a number is a staff number.
+  const name = stage !== 'returned' && /\p{L}/u.test(text(driver, 120)) && !/\d/.test(text(driver, 120)) ? text(driver, 120) : '';
+  const country = countryCode(field('country'));
+  return { ...(field('name') ? { receiver_name: field('name') } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}),
+    ...(country ? { destination_country: country } : {}), ...(signer ? { signed_by: signer } : {}), ...(name ? { courier_name: name } : {}) };
+}
+
 /**
  * The tracker's reply for one reference: the scans newest first, staged by their wording, and the
  * delivery's stage by its status name, else by its newest staged scan. `null` is not found. The reply does
@@ -138,6 +153,7 @@ export function parsePdsDirectReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: eta,
+    ...deliveryDetails(reply.order, stage),
     events,
   };
 }
