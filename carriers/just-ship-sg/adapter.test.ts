@@ -78,7 +78,8 @@ describe('JustShip replies', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2024-09-23T17:01:36Z', expected_delivery: null,
-      service_name: 'Express Shipping', destination_country: 'DE', delivery_carrier: 'fedex', delivery_tracking_number: '778632108403',
+      service_name: 'Express Shipping', destination_country: 'DE', receiver_address: 'Leipzig', weight_kg: 1.96, dimensions_text: '29 × 13 × 14 cm',
+      delivery_carrier: 'fedex', delivery_tracking_number: '778632108403',
       events: [
         { time: '2024-09-23T17:01:36Z', description: 'Delivered', provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2024-09-18T08:33:05Z', description: 'Ready for international transit', provider_code: 'ready_for_international_transit',
@@ -86,8 +87,8 @@ describe('JustShip replies', () => {
         { time: '2024-09-14T16:03:37Z', description: 'Order Created', provider_code: 'created', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // The recipient's town, the parcel's size and weight and the pickup slot stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/Leipzig|1\.96|9:00 am/);
+    // The pickup slot stays behind.
+    expect(JSON.stringify(result)).not.toMatch(/9:00 am/);
   });
 
   it('reads JustShip’s empty shipment as not found and refuses another shipment', () => {

@@ -15,6 +15,9 @@ booking and shows JustShip's own history beside the courier's number.
 - The reply must carry the shipping ID asked for.
 - History times are instants in UTC; the page prints them in Singapore time.
 - A scan's place is the state and country the page prints, never more.
+- The recipient's town, the parcels' weight and the size of a single parcel are read, as JustShip
+  measured them or else as they were booked. The service names no unit; the volumetric weight it
+  works out from the sides says kilograms and centimetres.
 - The courier JustShip handed the parcel to and its number become the delivery partner and
   delivery number, so the courier's own tracker can take over.
 - The status codes and their labels come from the tracking page's script. A cancelled booking
@@ -23,8 +26,7 @@ booking and shows JustShip's own history beside the courier's number.
 
 ## Limitations
 
-- No delivery estimate or proof of delivery. The recipient's town, the parcels' sizes and weights
-  and the pickup slot stay behind.
+- No delivery estimate or proof of delivery. The pickup slot stays behind.
 
 ## Numbers
 

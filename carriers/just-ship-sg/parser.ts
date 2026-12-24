@@ -78,10 +78,25 @@ function partnerOf(info: unknown, number: string): Pick<CarrierResult, 'delivery
   };
 }
 
+const measure = (...values: unknown[]): number => values.map(Number).find((value) => Number.isFinite(value) && value > 0) ?? 0;
+
+/**
+ * The packages' weight and the size of a single one, as JustShip measured them or else as they were
+ * booked. The volumetric weight, the sides' product over 5000, says they are kilograms and centimetres.
+ */
+function packagesOf(value: unknown): Pick<CarrierResult, 'weight_kg' | 'dimensions_text'> {
+  const packages = (Array.isArray(value) ? value : []).filter(isRecord).filter((row) => row.isRemoved !== true);
+  const weights = packages.map((row) => measure(row.verifiedWeight, row.weight));
+  const total = weights.length && weights.every(Boolean) ? Math.round(weights.reduce((sum, weight) => sum + weight, 0) * 1000) / 1000 : 0;
+  const [only] = packages.length === 1 ? packages : [];
+  const sides = only ? [measure(only.verifiedLength, only.length), measure(only.verifiedWidth, only.width), measure(only.verifiedHeight, only.height)] : [];
+  return { ...(total ? { weight_kg: total } : {}), ...(sides.length && sides.every(Boolean) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}) };
+}
+
 /**
  * The reply of `GET /api/shipment/tracking?trackingNumber=`. `{"shipment": null}` is JustShip's
- * answer for a shipping ID it does not know. The shipment must carry the ID asked for. The
- * recipient's town, the packages' sizes and weights and the pickup slot stay behind.
+ * answer for a shipping ID it does not know. The shipment must carry the ID asked for. The pickup
+ * slot stays behind.
  */
 export function parseJustShip(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload) || !('shipment' in payload)) return invalid('JustShip returned an unexpected reply');
@@ -100,6 +115,7 @@ export function parseJustShip(payload: unknown, number: string): CarrierResult {
   const destination = countryCode(text(shipment, 'recipientCountry', 64));
   const service = SERVICES[text(shipment, 'shippingMethod', 32)];
   const partner = partnerOf(payload.trackingInfo, number);
+  const town = [text(shipment, 'recipientCity', 80), text(shipment, 'recipientState', 80)].filter(Boolean).join(', ');
   if (events.length === 0) {
     throw new NoHistoryError(PROVIDER, 'JustShip lists the shipment without a history', { reason: 'listed',
       deliveryCarrier: partner.delivery_carrier, deliveryTrackingNumber: partner.delivery_tracking_number });
@@ -114,6 +130,8 @@ export function parseJustShip(payload: unknown, number: string): CarrierResult {
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...packagesOf(shipment.packages),
     ...partner,
     events,
   };
