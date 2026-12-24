@@ -7,6 +7,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { SpeedxTracker, adapter } from './adapter.js';
 import { normalizeSpeedxNumber, parseSpeedx } from './parser.js';
 import { speedxStatus } from './status.js';
@@ -71,7 +72,7 @@ describe('SpeedX tracking page', () => {
     const result = normalizeCarrierResult(parse(DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered. Position: Front Door', last_update: '2026-03-19T13:14:05-07:00', delivered_at: '2026-03-19T13:14:05-07:00',
-      expected_delivery: null, destination_country: 'US', receiver_address: 'Recipient Town, EX' });
+      expected_delivery: null, destination_country: 'US', receiver_address: 'Recipient Town, EX', sender_name: 'Example Shop', delivery_note: 'Front Door' });
     expect(result.events?.map(({ time, description, location, provider_code, stage }) => [time, description, location, provider_code, stage])).toEqual([
       ['2026-03-19T13:14:05-07:00', 'Delivered. Position: Front Door', 'Example City, EX', '57201', 'delivered'],
       ['2026-03-19T08:02:40-07:00', 'Out for Delivery', 'Example City, EX', '57104', 'out_for_delivery'],
@@ -82,7 +83,7 @@ describe('SpeedX tracking page', () => {
       ['2026-03-16T00:41:45-04:00', 'Shipping Label Created', 'Origin Town, EX', '50001', 'registered'],
     ]);
     expect(result.events?.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    // The merchant, references, coordinates and masked postcodes stay out.
+    // The references, coordinates and masked postcodes stay out.
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|12\.345678|98\.765432|\*\*\*\*\*|America\//);
     for (const entry of statuses.entries) expect(speedxStatus(entry.code)?.stage).toBe(entry.stage);
   });
@@ -186,6 +187,17 @@ describe('SpeedX tracking page', () => {
     const unworded = parse(withData((_data, events) => { Object.assign(events[0]!, { eventDescription: null, description: null }); }));
     expect(unworded.events?.[0]?.description).toBe('Delivered');
     expect(JSON.stringify(bare)).not.toMatch(/PRIVATE/);
+  });
+
+  it('reads where a delivery left the parcel, and the merchant as the sender', () => {
+    const delivered = (note: unknown, change: Scan = {}) => parse(withData((_data, events) => { Object.assign(events[0]!, { eventSupplementalInfo: note }, change); }));
+    const left = delivered('Position: Parcel Locker');
+    expect(left.delivery_note).toBe('Parcel Locker');
+    expect(viewerText(normalizeCarrierResult(left))).not.toContain('Parcel Locker');
+    // Handed to the recipient, or to a parcelshop that keeps it for them, the parcel was left nowhere.
+    for (const note of ['Position: Meet customer', 'Position:', null]) expect(delivered(note)).not.toHaveProperty('delivery_note');
+    expect(delivered('Position: Front door', { eventCode: '57204', eventDescription: 'Delivered to PUDO' })).not.toHaveProperty('delivery_note');
+    for (const merchant of [null, '$undefined', ' ']) expect(parse(withData((data) => { data.customerName = merchant; }))).not.toHaveProperty('sender_name');
   });
 
   it('reads the view\'s delivery estimate as a day while the parcel is on its way', () => {

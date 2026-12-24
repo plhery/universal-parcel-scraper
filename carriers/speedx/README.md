@@ -62,9 +62,11 @@ the same shop. The request holds the position and never the number, and the hist
   expected delivery until the next round.
 - SpeedX can enter a delivery days late. Until then it writes a delay note (`57409`) each night, so a note
   dated after the delivery leaves the parcel delivered.
+- The spot a delivery's note names is the `delivery_note` too, unless the parcel met the customer.
 - The reply's recipient address is the recipient's town and state, and becomes
-  `receiver_address`. The merchant, references, delivery coordinates and proof-of-delivery
-  links are not read; only a parcelshop's own position is. Its `country` is the country of the recipient's postcode, which the
+  `receiver_address`. The merchant whose account the parcel ships under is the sender, a marketplace such as
+  Vinted for its own labels. Its reference, the delivery's coordinates, which are the recipient's door, and the
+  proof-of-delivery links are not read; only a parcelshop's own position is. Its `country` is the country of the recipient's postcode, which the
   page's proof-of-delivery check uses, and becomes the destination country.
 - `POST /api/tracks`, which the page calls too, returns only the latest event and is not
   used. An HTML reply means a page was served instead of tracking data, and is a

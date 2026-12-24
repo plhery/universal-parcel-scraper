@@ -24,7 +24,10 @@
     "location",
     "delivered_at",
     "eta",
-    "provider_code"
+    "provider_code",
+    "destination_country",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tracking.speedx.io/{trackingNumber}",
@@ -49,10 +52,11 @@
       "eta",
       "provider_code",
       "recipient_address",
-      "pickup_point"
+      "pickup_point",
+      "sender_name",
+      "delivery_comments"
     ],
     "discarded": [
-      "delivery_comments",
       "proof_of_delivery"
     ],
     "unavailable": []

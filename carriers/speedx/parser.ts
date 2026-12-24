@@ -137,7 +137,10 @@ function scanRows(rows: unknown[], number: string): {
   return { shipments: [...shipments.values()], absent: [...absent], routed, elsewhere, partial };
 }
 
-interface Scan { event: CarrierEvent & { time: string; description: string }; timestamp: number; status?: ClassifiedStatus }
+interface Scan { event: CarrierEvent & { time: string; description: string }; timestamp: number; status?: ClassifiedStatus; leftAt?: string }
+
+// Where a delivery's note says the parcel was left, "Position: Front door". "Meet customer" is the recipient in person.
+const LEFT_AT = /^Position:\s*(?!\s|Meet customer\b)(.+)$/i;
 
 // The stages a scan of the trip back to the shipper would otherwise take.
 const RETURN_TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
@@ -169,7 +172,8 @@ function projectScan(row: unknown): { id: string; scan: Scan } {
   const location = field(row, 'location', 200) || [field(row, 'city', 100), field(row, 'state', 20)].filter(Boolean).join(', ');
   const event = { time: time.iso, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
     ...(status ? { stage: status.stage, stage_source: 'carrier_map' } : {}) };
-  return { id: field(row, 'eventId', 128), scan: { event, timestamp: time.timestamp, ...(status ? { status } : {}) } };
+  const leftAt = delivered ? LEFT_AT.exec(note)?.[1] : undefined;
+  return { id: field(row, 'eventId', 128), scan: { event, timestamp: time.timestamp, ...(status ? { status } : {}), ...(leftAt ? { leftAt } : {}) } };
 }
 
 // A day, alone or at UTC midnight, as a date is serialized; Flight writes a Date as "$D" and its ISO form.
@@ -213,7 +217,7 @@ export function parseSpeedx(body: string, contentType: string | null, raw: strin
  * The RSC reply of `tracking.speedx.io/{number}`: the shipment view's `data`
  * object, bound to the requested number, or the page's absence sentence
  * naming it. Its recipient address is the recipient's town and state; the
- * merchant, references and proof of delivery in the same object are never read.
+ * references and proof of delivery in the same object are never read.
  * `shop` is where the parcelshop that holds the parcel is.
  */
 export function readSpeedx(body: string, contentType: string | null, raw: string): { result: CarrierResult; shop?: ShopPosition } {
@@ -293,6 +297,7 @@ export function readSpeedx(body: string, contentType: string | null, raw: string
   const country = field(data, 'country', 8);
   const address = field(data, 'recipientAddress', 200);
   const shop = shopPosition(data.events, current?.stage);
+  const merchant = field(data, 'customerName', 120);
   const result: CarrierResult = {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: 'carrier_map' } : {}),
@@ -302,6 +307,8 @@ export function readSpeedx(body: string, contentType: string | null, raw: string
     ...(current?.stage === 'delivered' ? { delivered_at: newest.event.time } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(merchant ? { sender_name: merchant } : {}),
+    ...(current?.stage === 'delivered' && newest.leftAt ? { delivery_note: newest.leftAt } : {}),
     events: scans.slice(0, 100).map((scan) => scan.event),
   };
   return shop ? { result, shop } : { result };
