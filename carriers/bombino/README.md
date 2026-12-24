@@ -36,8 +36,10 @@ alongside. Tracked through the lookup its tracking page makes.
   catalog carrier. The page shows the number and links to the partner's site without naming it.
 - The shipment's details give the consignee's name and city, read as the recipient, and once
   delivered the receiver's name, read as the signatory. The shipper's city, the customer
-  reference, the chargeable weight, the proof of delivery, scan remarks and the pieces are not
-  read. A scan's place loses the consignee's or receiver's name.
+  reference, the chargeable weight, the proof of delivery, scan remarks and the pieces' copies of
+  the scans are not read. A scan's place loses the consignee's or receiver's name.
+- An air waybill of several pieces names itself and all of them, when the reply lists as many
+  pieces as it counts.
 
 ## Limitations
 

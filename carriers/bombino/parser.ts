@@ -131,6 +131,13 @@ function forwarding(payload: Record<string, unknown>, details: unknown[], number
   return partner && partner !== 'bombino' && partner !== 'unknown' ? { delivery_carrier: partner, delivery_tracking_number: reference } : {};
 }
 
+/** The air waybill and its pieces' own numbers, when it has several and the reply lists as many as it counts. */
+function pieces(payload: Record<string, unknown>, number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const numbers = [...new Set(list(payload, 'parcels').map((row) => (isRecord(row) ? normalizeTrackingNumber(text(row, 'parcel_no', 64)) : '')))];
+  return numbers.length > 1 && !numbers.includes('') && text(payload, 'pcs', 10) === String(numbers.length)
+    ? { shipment_number: number, piece_numbers: numbers } : {};
+}
+
 /**
  * The reply of the tracking page's `/api/track/{number}` for one air waybill:
  * the shipment's details as `[label, value]` rows, its scans newest first and
@@ -138,7 +145,8 @@ function forwarding(payload: Record<string, unknown>, details: unknown[], number
  * lookup's message in `errors` and no details or scans. The shipment must
  * name the number asked. Its details name the consignee and its city, and who
  * received a delivered shipment. The shipper's city, the customer reference,
- * the weight, the proof of delivery, scan remarks and the pieces are not read.
+ * the weight, the proof of delivery, scan remarks and the pieces' own copies of
+ * the scans are not read.
  */
 export function parseBombino(payload: unknown, raw: string): CarrierResult {
   const number = normalizeBombinoNumber(raw);
@@ -189,6 +197,7 @@ export function parseBombino(payload: unknown, raw: string): CarrierResult {
     ...(town ? { receiver_address: town } : {}),
     ...(receiver ? { signed_by: receiver } : {}),
     ...forwarding(payload, details, number),
+    ...pieces(payload, number),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

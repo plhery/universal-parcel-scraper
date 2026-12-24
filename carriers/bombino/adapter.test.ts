@@ -82,6 +82,22 @@ describe('Bombino Express HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/KARNATAKA|SAMPLE-REF|12\.000/);
   });
 
+  it('names an air waybill of several pieces and all of them, only when it lists as many as it counts', () => {
+    expect(parseBombino(fixture('in-transit'), IN_TRANSIT)).toMatchObject({
+      shipment_number: IN_TRANSIT, piece_numbers: ['000000000201', '000000000202'] });
+    for (const [name, number, change] of [
+      ['delivered', DELIVERED, () => {}],
+      ['in-transit', IN_TRANSIT, (body: Reply) => { body.pcs = '3'; }],
+      ['in-transit', IN_TRANSIT, (body: Reply) => { body.parcels = null; }],
+      ['in-transit', IN_TRANSIT, (body: Reply) => { (body.parcels as Row[])[1]!.parcel_no = ''; }],
+      ['in-transit', IN_TRANSIT, (body: Reply) => { (body.parcels as Row[])[1]!.parcel_no = '000000000201'; }],
+    ] as const) {
+      const result = parseBombino(changed(name, change), number);
+      expect(result).not.toHaveProperty('shipment_number');
+      expect(result).not.toHaveProperty('piece_numbers');
+    }
+  });
+
   it('leaves the partner out unless one catalog carrier’s link carries the forwarding number', () => {
     for (const [forwarding_no, forwarding_url] of [
       ['199999999977', ''],
