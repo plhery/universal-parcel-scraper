@@ -294,8 +294,11 @@ describe('GLS Germany', () => {
   });
 
   it('keeps an overview 404 other than an expired or unknown parcel inconclusive', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ lastError: 'E609' }, { status: 404 }));
-    await expect(new GLSGermanyTracker({ fetcher }).fetch(NUMBER, '8001')).rejects.toMatchObject({ kind: 'indeterminate', status: 404 });
+    // E138 carries the words of an unknown number and comes for hours at a time for parcels GLS has just shown.
+    for (const lastError of ['E609', 'E138']) {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ lastError }, { status: 404 }));
+      await expect(new GLSGermanyTracker({ fetcher }).fetch(NUMBER, '8001')).rejects.toMatchObject({ kind: 'indeterminate', status: 404 });
+    }
   });
 
   it('sends a request that hangs once more, inside the budget', async () => {
