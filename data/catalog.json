@@ -154593,10 +154593,7 @@
         "minMinutes": 360
       }
     },
-    "canaryUrl": "https://xylships.com/",
-    "trackingUrlTemplate": "https://xylships.com/?trackNo={trackingNumber}",
-    "trackingSearchUrl": "https://xylships.com/",
-    "helpUrl": "https://xylships.com/",
+    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": [
       {

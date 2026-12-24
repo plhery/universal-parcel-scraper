@@ -3858,7 +3858,6 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"xxz365":"https://xxz365.com/"',
   '"xyd-logistics":"https://www.xydfreight.com/"',
   '"xyl":"https://www.816kf.com/"',
-  '"xyl-ships":"https://xylships.com/"',
   '"yahua":"https://fsyahua.kingtrans.cn/WebTrack"',
   '"yalidine":"https://www.yalidine.com/suivre-un-colis/"',
   '"yamasun-supply-chain":"https://amasonscm.ollogistic.com/tracking"',

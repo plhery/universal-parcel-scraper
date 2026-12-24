@@ -280,7 +280,7 @@
           "type": "string"
         },
         "noOfficialPage": {
-          "description": "Marks an automatic carrier with no live official page, tracked through the universal providers only: down when the site it was known by no longer answers, unknown when no site of its own is known. Such a carrier has no canaryUrl, url, searchUrl or helpUrl, and the weekly canary skips it.",
+          "description": "Marks an automatic carrier with no live official page, tracked through the universal providers, or by its adapter when the service behind the page still answers: down when the site it was known by no longer answers, unknown when no site of its own is known. Such a carrier has no canaryUrl, url, searchUrl or helpUrl, and the weekly canary skips it.",
           "type": "string",
           "enum": [
             "down",

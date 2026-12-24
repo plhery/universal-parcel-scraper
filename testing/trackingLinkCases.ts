@@ -1122,9 +1122,6 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'jadlog', number: '10000000000001',
     route: /^https:\/\/www\.jadlog\.com\.br\/jadlog\/captcha\?cte=10000000000001$/,
     marker: /CNPJ OU REMESSA|Rastreio/i },
-  { carrier: 'xyl-ships', number: 'XLWL0000000001',
-    route: /^https:\/\/xylships\.com\/\?trackNo=XLWL0000000001$/,
-    marker: /XYL|Track/i },
   // The search form opens this page, which shows the parcel in its address only until its slider is passed.
   { carrier: 'yto', number: 'YT0000000000001',
     route: /^https:\/\/www\.yto\.net\.cn\/ytoExpress\/waybill\/waybillDetail\/?\?mailNo=YT0000000000001$/,

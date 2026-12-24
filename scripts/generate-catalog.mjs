@@ -107,8 +107,8 @@ function validateCarrierSemantics(carrier, adapterFolders) {
       + '"universal" nor a carrier folder containing adapter.ts.',
     );
   }
-  // A carrier with no live official page is tracked through the universal providers alone, and the apps show
-  // every page the catalog gives as a button, so it gives none.
+  // A carrier with no live official page is tracked through the universal providers, or by its adapter when the
+  // service behind the page still answers. The apps show every page the catalog gives as a button, so it gives none.
   if (portal.noOfficialPage !== undefined) {
     if (tracking.mode !== 'automatic' || Object.hasOwn(plainHttpFrontDoors, carrier.id)
       || ['url', 'postcodeUrl', 'searchUrl', 'helpUrl', 'canaryUrl'].some(field => portal[field] !== undefined)) {

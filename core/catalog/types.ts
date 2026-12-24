@@ -105,7 +105,7 @@ export interface CarrierInfo {
   helpUrl?: string;
   /** Whether the carrier's tracking leaves out the number's journey in the destination country. */
   hidesDestinationLeg?: (trackingNumber: string) => boolean;
-  /** Set when the carrier has no live official page, and why; it is tracked through the universal providers only. */
+  /** Set when the carrier has no live official page, and why; it is tracked through the universal providers, or by its adapter when the service behind the page still answers. */
   noOfficialPage?: CarrierNoOfficialPage;
   capabilities: CarrierCapabilities;
 }
@@ -206,9 +206,9 @@ export interface CarrierDefinition {
   timezone: string;
   canaryUrl?: string;
   /**
-   * Set when the carrier has no live official page and is tracked through the universal providers only: `down` when
-   * the site it was known by no longer answers, `unknown` when no site of its own is known. It has no canary URL and
-   * no tracking, search or help page.
+   * Set when the carrier has no live official page and is tracked through the universal providers, or by its adapter
+   * when the service behind the page still answers: `down` when the site it was known by no longer answers, `unknown`
+   * when no site of its own is known. It has no canary URL and no tracking, search or help page.
    */
   noOfficialPage?: CarrierNoOfficialPage;
   tracking: {

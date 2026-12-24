@@ -1,13 +1,14 @@
 # XYL-Ships
 
-XYL-Ships is a Chinese forwarder whose site is xylships.com. 17TRACK lists it as FXYL, the name
-the catalog keeps as an alias. 17TRACK's XYL is another company, Xingyuan International Logistics,
-which the catalog files as [XYL](../xyl/README.md).
+XYL-Ships is a Chinese forwarder. Its site, xylships.com, no longer opens, but the service behind
+its tracker answers. 17TRACK lists it as FXYL, the name the catalog keeps as an alias. 17TRACK's
+XYL is another company, Xingyuan International Logistics, which the catalog files as
+[XYL](../xyl/README.md).
 
 ## Retrieval
 
-The site's tracker renders in the browser from a JSON service on another host. `direct` asks it
-the same way, `GET https://siking-track.com/api/tracking/?transfer_no=<number>&documentCode=<number>`,
+The site's tracker read a JSON service on another host. `direct` asks that service,
+`GET https://siking-track.com/api/tracking/?transfer_no=<number>&documentCode=<number>`,
 with no session, account or verification. `retry` repeats only a network failure within the lookup
 budget.
 
@@ -64,9 +65,9 @@ once and only those few rows come later, a number is looked up at most every six
 
 ## Links
 
-The home page reads a number from its `trackNo` parameter and looks it up, so the parcel's link
-is the home page with it. The site's only contact is an email on that page. Its `/contact` route
-redirects there, as its other paths do, so the help link is the home page.
+No page shows a parcel, so the catalog gives none (`portal.noOfficialPage`). xylships.com answers
+with another site's expired certificate, and the host its tracking form asks no longer exists.
+siking-track.com, where the service runs, is the forwarder's back office and opens on its login.
 
 ## Testing
 

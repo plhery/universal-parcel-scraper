@@ -4343,7 +4343,6 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"xyd-logistics":{"helpUrl":"https://www.xydfreight.com/contact-us-freight-forwarder-china/"}',
   '"xydwl":{"trackingSearchUrl":"http://www.xydwl.cn/search.html","helpUrl":"http://www.xydwl.cn/service14.html"}',
   '"xyl":{"trackingSearchUrl":"https://www.816kf.com/","helpUrl":"https://www.816kf.com/comtact.html"}',
-  '"xyl-ships":{"trackingSearchUrl":"https://xylships.com/","helpUrl":"https://xylships.com/"}',
   '"xys-logistics":{"trackingSearchUrl":"http://szxys.rtb56.com/track_query.aspx"}',
   '"yadex":{"trackingSearchUrl":"http://yadex.com.cn:9000/"}',
   '"yahua":{"trackingSearchUrl":"https://fsyahua.kingtrans.cn/WebTrack"}',
