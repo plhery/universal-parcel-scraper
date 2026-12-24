@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KURLY_NEXTMILE_SITE, kurlyLevelStage, kurlyNextmileLookup, KurlyNextmileTracker, kurlyStepStage, normalizeKurlyNextmileNumber,
   parseKurlyNextmileReply } from './adapter.js';
 
@@ -24,8 +25,10 @@ describe('Kurly Next Mile replies', () => {
       ['2026-03-10T15:30:00', '집화', '예시상점', 'accepted'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '배송완료', last_update: null, last_update_local: '2026-03-11T07:55:12', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/홍길동|송파센터|보관/);
+      last_status_text: '배송완료', last_update: null, last_update_local: '2026-03-11T07:55:12', expected_delivery: null,
+      courier_name: '홍길동', delivery_note: '문 앞 보관' });
+    expect(viewerText(result)).not.toMatch(/홍길동|보관/);
+    expect(JSON.stringify(result)).not.toMatch(/송파센터|FC/);
   });
 
   it('takes the stage from the level the page lights, else from the rows, and reads a clock with an offset as an instant', () => {

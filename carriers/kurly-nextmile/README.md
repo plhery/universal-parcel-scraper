@@ -19,8 +19,9 @@ overnight dawn deliveries and carries parcels and chilled goods for other shippe
   Korean wording.
 - The page lists the rows oldest first and shows each row's time without a zone. A time with an offset is an instant;
   one without keeps its wall clock in `local_time`.
-- The page's example rows put the delivery driver's name in the place column: such a place is left out. The
-  destination office and each row's remark, which the page does not show, are not read.
+- The page's example rows put the delivery driver's name in the place column: it is the courier's name, not a
+  place. A delivered row's remark, which the page does not show, is the delivery's note. The destination office is
+  not read.
 
 ## Limitations
 

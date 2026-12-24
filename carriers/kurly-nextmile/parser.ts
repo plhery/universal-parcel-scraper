@@ -3,9 +3,11 @@
  * `dos-app-api.kurly.com/la-tms/tracker/nextmile/<number>`, which answers `{error_code, error_message, data}`. The page
  * draws `data`: the waybill (`invoice_no`), a progress rail of four steps lit by `level`, the destination office
  * (`office_name`) and the rows, oldest first (`trace_infos`: `date_time`, `location`, `status`). A number the service
- * does not hold leaves `data` null. Each row's `remark`, which the page does not show, and the office are not read.
+ * does not hold leaves `data` null. A delivered row's `remark`, which the page does not show, is the delivery's note;
+ * the office is not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -24,6 +26,8 @@ const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{8,40}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?$/i;
 // The page's example rows put the delivery driver's name in the place column.
 const DRIVER = /^배송\s*기사/u;
+// "배송기사 (FC홍길동)": the driver's name, after the letters of their depot.
+const DRIVER_NAME = /^배송\s*기사\s*[(（:]?\s*[A-Z]{0,4}\s*(\p{Script=Hangul}{2,10})\s*[)）]?$/u;
 
 // The page's progress rail: the step each level lights, with the stage it gives. Rows worded as a step take its stage.
 const STEPS: readonly (readonly [string, Stage])[] = [
@@ -96,7 +100,7 @@ export function parseKurlyNextmileReply(body: string, raw: string): CarrierResul
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned invalid rows`);
 
   const seen = new Set<string>();
-  const kept: { event: CarrierEvent; at: number; index: number }[] = [];
+  const kept: { event: CarrierEvent; at: number; index: number; courier: NamedCourier; remark: string }[] = [];
   for (const row of rows as unknown[]) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     const description = text(row.status, 300);
@@ -112,7 +116,8 @@ export function parseKurlyNextmileReply(body: string, raw: string): CarrierResul
     const worded = step ? { stage: step, source: 'carrier_map' } : classifyWording(description, 'in_transit');
     const event: CarrierEvent = { ...clock, description, ...(location ? { location } : {}),
       ...(worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source }) };
-    kept.push({ at: instantOf(event), index: kept.length, event });
+    const driver = DRIVER_NAME.exec(place)?.[1];
+    kept.push({ at: instantOf(event), index: kept.length, event, courier: driver ? { name: driver } : {}, remark: text(row.remark, 200) });
   }
   if (!kept.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   // Newest first; the page lists the rows oldest first, so rows of one minute take the later one as newer.
@@ -123,6 +128,7 @@ export function parseKurlyNextmileReply(body: string, raw: string): CarrierResul
   const level = kurlyLevelStage(data.level);
   const lead = level ? undefined : leadingScan(events, STATUS_MAP);
   const stage = level ?? lead?.stage as Stage | undefined;
+  const note = stage === 'delivered' ? kept.find(({ event }) => event.stage === 'delivered')?.remark : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: level ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -130,6 +136,8 @@ export function parseKurlyNextmileReply(body: string, raw: string): CarrierResul
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...courierFields(kept.map(({ courier }) => courier)),
+    ...(note ? { delivery_note: note } : {}),
     events,
   };
 }
