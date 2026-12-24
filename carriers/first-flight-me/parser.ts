@@ -1,5 +1,6 @@
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -23,6 +24,12 @@ function scanClock(date: string, time: string): string | null {
     if (parsed) return parsed.iso.slice(0, 19);
   }
   return null;
+}
+
+/** Who took the parcel. The page heads a POD scan "Delivered to - <DeliveredTo>"; an older scan names them in its remarks. */
+function takerOf(scan: Record<string, unknown>): string {
+  if (clean(scan.Status, 32) !== 'POD') return '';
+  return clean(scan.DeliveredTo, 120) || (/^delivered to\s*[:-]?\s*(.+)$/i.exec(clean(scan.Remarks, 500))?.[1] ?? '');
 }
 
 export function parseTracking(body: string, number: string): CarrierResult {
@@ -59,6 +66,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
   const newest = events[0];
   if (!newest) throw new NoHistoryError(PROVIDER);
   const stage = newest.stage as Stage | undefined;
+  const taker = stage === 'delivered' ? takerOf(waybill.TrackingLogDetails[0] as Record<string, unknown>) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -66,6 +74,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...signerOrSpot(taker),
     events,
   };
 }

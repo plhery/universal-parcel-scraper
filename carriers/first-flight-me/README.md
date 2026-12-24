@@ -11,7 +11,9 @@ an empty shipment and no scans is the tracker's not-found result.
 
 The tracker shows scan locations and separate dates and clocks. The adapter
 keeps the scan clocks without assigning offsets and leaves out shipper
-references and other shipment metadata.
+references and other shipment metadata. The page heads a delivery "Delivered to"
+and a name: that is the signer. On a return the same field names who got the
+parcel back, and it is not read.
 
 ## Numbers and evidence
 

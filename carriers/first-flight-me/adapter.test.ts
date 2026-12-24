@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import absent from './fixtures/absent.json' with { type: 'json' };
 import archive from './fixtures/archive-history-in-current-schema.json' with { type: 'json' };
@@ -25,6 +26,21 @@ describe('First Flight guest waybill tracking', () => {
     expect(result.events).toHaveLength(7);
     expect(result.events?.[0]).toMatchObject({ provider_code: 'POD', local_time: '2018-01-11T15:48:00', location: 'Riyadh' });
     expect(result.events?.[4]?.stage).toBe('customs');
+  });
+
+  it('names who took a delivered parcel, from the field the page draws or the older remark', () => {
+    const read = (scan: Record<string, unknown>) => {
+      const reply = structuredClone(archive) as { AirwayBillTrackList: { TrackingLogDetails: Record<string, unknown>[] }[] };
+      Object.assign(reply.AirwayBillTrackList[0]!.TrackingLogDetails[0]!, scan);
+      return parseTracking(JSON.stringify(reply), number);
+    };
+    const drawn = read({ Remarks: 'Delivered', DeliveredTo: 'SAMPLE TAKER' });
+    expect(drawn.signed_by).toBe('SAMPLE TAKER');
+    expect(viewerText(drawn)).not.toContain('SAMPLE TAKER');
+    expect(read({ Remarks: 'Delivered To SAMPLE TAKER' }).signed_by).toBe('SAMPLE TAKER');
+    expect(read({ Remarks: 'Delivered', DeliveredTo: 'RECEPTION' })).toMatchObject({ delivery_note: 'RECEPTION' });
+    for (const scan of [{ Remarks: 'Delivered', DeliveredTo: null }, { Remarks: 'Delivered', DeliveredTo: 'N/A' },
+      { Status: 'RTO', Remarks: 'Returned', DeliveredTo: 'SAMPLE TAKER' }]) expect(read(scan), JSON.stringify(scan)).not.toHaveProperty('signed_by');
   });
 
   it('identifies only the requested waybill and distinguishes the live negative envelope', () => {

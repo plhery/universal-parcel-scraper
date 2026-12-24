@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "signed_by"
   ],
   "portal": {
     "url": "https://firstflightme.com/tracking/awb/{trackingNumber}",
@@ -49,11 +50,11 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory"
     ],
     "discarded": [
       "customer_reference",
-      "signatory",
       "weight"
     ],
     "unavailable": []
