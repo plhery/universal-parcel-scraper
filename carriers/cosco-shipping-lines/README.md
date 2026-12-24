@@ -36,6 +36,8 @@ minutes after a handful of lookups, and a browser passes its check.
   time are planned steps.
 - COSCO files Taiwan's ports under China while giving them Taipei's clock. A country the zone
   contradicts is left out of the place.
+- The country of the bill's final destination is read when the chain gives that town's clock and
+  the clock agrees. A container's reply names no destination.
 - The milestones are staged in [statuses.json](statuses.json): the chain's by their name as a
   code, the latest one by its wording. The empty container's return after the consignee
   unloaded it is a delivery.

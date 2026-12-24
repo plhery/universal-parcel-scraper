@@ -4,7 +4,7 @@ import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateL
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { isoTime, timeZoneCountry } from '../../core/time/index.js';
+import { countryCode, isoTime, timeZoneCountry } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { coscoStage } from './status.js';
@@ -168,6 +168,18 @@ function event(local: string, zone: string | null, description: string, location
 const order = (item: CarrierEvent) => item.time ? Date.parse(item.time) : Date.parse(`${item.local_time}Z`);
 const newestFirst = (left: CarrierEvent, right: CarrierEvent) => order(right) - order(left);
 
+/**
+ * The country of the shipment's final destination, from the chain's row for that town. As COSCO
+ * files Taiwan's ports under China, a country the town's clock contradicts is left out.
+ */
+function destinationOf(summary: Record<string, unknown>, places: readonly Place[]): string | null {
+  const town = text(summary, 'fnd');
+  const country = countryCode(text(summary, 'fndCountryCode', 4));
+  const place = town ? places.find(item => item.city === town && item.zone) : undefined;
+  const zoneCountry = place ? timeZoneCountry(place.zone!) : null;
+  return country && place && (!zoneCountry || zoneCountry === country) ? country : null;
+}
+
 /** The result for dated events, newest first, and the steps COSCO plans. */
 function result(events: CarrierEvent[], planned: CarrierEvent[], truncated: boolean, unlisted: string): CarrierResult {
   const steps = plannedEvents(planned);
@@ -258,7 +270,8 @@ export function coscoBillResult(body: string, number: string): CarrierResult {
     const location = [MASKED.test(site) ? '' : site, place ? placeName(place) : ''].filter(Boolean).join(', ');
     events.push(event(at, zone, name, location || undefined));
   }
-  return result(events, planned, false, 'COSCO lists the shipment without milestones');
+  const destination = destinationOf(summary, places);
+  return { ...result(events, planned, false, 'COSCO lists the shipment without milestones'), ...(destination ? { destination_country: destination } : {}) };
 }
 
 function rowsOrStrings(value: unknown): string[] {

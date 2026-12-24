@@ -53,7 +53,7 @@ describe('COSCO SHIPPING Lines adapter', () => {
   it('reads the chain\'s milestones and the latest one, newest first, on the clocks COSCO gives their places', () => {
     const result = coscoBillResult(encode(fixture(`detail-${BILL}`)), BILL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Empty Returned', last_update: '2026-08-03T08:41:00-04:00', expected_delivery: null });
+      last_status_text: 'Empty Returned', last_update: '2026-08-03T08:41:00-04:00', expected_delivery: null, destination_country: 'US' });
     expect(result).not.toHaveProperty('planned_events');
     expect(result.events!.map(event => [event.time, event.time_zone, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-08-03T08:41:00-04:00', 'America/New_York', undefined, 'Empty Returned', 'Maher Terminal, Berth 64, New York, United States', 'delivered'],
@@ -74,6 +74,13 @@ describe('COSCO SHIPPING Lines adapter', () => {
       ['2026-07-13T00:33:48+08:00', 'Kaohsiung'],
       ['2026-06-30T15:23:00+08:00', 'Keelung'],
     ]);
+    // A final destination in Taiwan, which COSCO files under China, names no country, nor does a town the chain lacks.
+    const bound = (town: string) => coscoBillResult(edited(TAIWAN, (reply) => {
+      Object.assign(reply.result.cargoTrackingSummary, { fnd: town, fndCountryCode: 'CN' });
+    }), TAIWAN);
+    expect(taiwan.destination_country).toBe('US');
+    expect(bound('Keelung')).not.toHaveProperty('destination_country');
+    expect(bound('Taichung')).not.toHaveProperty('destination_country');
     const masked = coscoBillResult(encode(fixture(`detail-${MASKED}`)), MASKED);
     expect(masked).toMatchObject({ current_stage: 'delivered', last_status_text: 'Empty Return', last_update: null, last_update_local: '2026-08-03T13:53:00' });
     expect(masked.events![0]).toEqual({ local_time: '2026-08-03T13:53:00', description: 'Empty Return', stage: 'delivered', stage_source: 'carrier_map' });

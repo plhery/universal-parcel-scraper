@@ -40,6 +40,7 @@
       "location",
       "origin",
       "destination",
+      "destination_country",
       "vehicle",
       "eta",
       "customs_status"
@@ -48,7 +49,8 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "discarded": [
       "origin",
