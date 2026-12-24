@@ -97,6 +97,34 @@ function plannedDay(order: Element): string | null {
   return DateTime.fromISO(day, { zone: 'UTC' }).isValid ? day : null;
 }
 
+// The codes of the parcel's round: before them the courier named may be the one who collected it.
+const ROUND = new Set<string | undefined>(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+
+/**
+ * The order's people: the recipient's postcode and town, their instruction to the courier, the courier once the parcel
+ * has been out for delivery, who took it, and the weight in kilograms.
+ */
+function details(order: Element, stage: Stage | undefined, events: readonly CarrierEvent[]): Partial<CarrierResult> {
+  const read = (parent: string | null, name: string, max: number) => {
+    const node = parent ? children(order, parent)[0] : order;
+    return value(node && children(node, name)[0], max);
+  };
+  const town = read('receiver', 'town', 120);
+  const address = town ? [read('receiver', 'zipcode', 20), town].filter(Boolean).join(' ') : '';
+  const signer = stage === 'delivered' ? read(null, 'deliveredto', 160) : '';
+  const onRound = stage !== 'returned' && events.some((event) => ROUND.has(event.stage));
+  const [name, phone] = onRound ? [read('courier', 'name', 120), read('courier', 'phone', 40)] : ['', ''];
+  const note = read(null, 'instruction', 300);
+  const kilograms = Number(/^\d{1,5}(?:\.\d+)?$/.exec(read(null, 'weight', 16))?.[0] ?? 0);
+  return {
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(name ? { courier_name: name, ...(phone ? { courier_phone: phone } : {}) } : {}),
+    ...(note ? { delivery_note: note } : {}),
+    ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
+  };
+}
+
 /**
  * MeaSoft's tracking reply for one number. Only an empty `<tracking>` is not found; an error, another number's order
  * or two orders are inconclusive.
@@ -157,6 +185,7 @@ export function parseRikaReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null : planned,
+    ...details(order, stage, events),
     events,
   };
 }

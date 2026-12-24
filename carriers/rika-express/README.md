@@ -30,9 +30,11 @@ software RIKA runs on.
   `local_time`. Scans come newest first; of two in the same second, the one MeaSoft recorded later
   comes first.
 - The receiver's planned day is the delivery estimate until the order is delivered or returned.
-- Not kept: a scan's `message`, the branch a transfer goes to; the sender's and receiver's towns,
-  postcode and time window; the courier's name, phone and position; prices, contents, instructions,
-  weight and piece count; the recipient's name and the delivery's day and time.
+- The receiver's postcode and town, their instruction, who took the parcel and the weight are read. The
+  courier's name and phone are read once the parcel has been on its round: before it, they may be the
+  collecting courier's.
+- Not kept: a scan's `message`, the branch a transfer goes to; the sender's town, the time window, the
+  courier's position, prices, contents, piece count and the delivery's day and time.
 
 ## Limitations
 

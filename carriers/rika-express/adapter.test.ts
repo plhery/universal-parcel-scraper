@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeRikaNumber, parseRikaReply, RIKA_API, rikaRequest, RikaTracker } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -32,7 +33,18 @@ describe('RIKA Express-Mail replies', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Доставлен', last_update: null, last_update_local: '2026-03-04T15:40:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Example|\+7700|050000/);
+    expect(result).toMatchObject({ courier_name: 'Example Courier', courier_phone: '+77000000000', signed_by: 'Example Recipient',
+      receiver_address: '050000 Алматы', weight_kg: 1.2 });
+    expect(viewerText(result)).not.toMatch(/Example|\+7700|050000/);
+  });
+
+  it('names the courier only once the parcel is on its round, and gives the recipient’s instruction', () => {
+    const people = '<courier><name>Example Courier</name><phone>+77000000000</phone></courier><instruction>Example instruction</instruction><deliveredto>Example Recipient</deliveredto>';
+    const collected = parseRikaReply(order(`${people}${status('ACCEPTED', 'Получен складом', '2026-03-02 17:38')}`), NUMBER);
+    expect(collected.delivery_note).toBe('Example instruction');
+    for (const field of ['courier_name', 'courier_phone', 'signed_by', 'receiver_address', 'weight_kg']) expect(collected).not.toHaveProperty(field);
+    expect(parseRikaReply(order(`${people}${status('DELIVERY', 'Выдан курьеру на доставку', '2026-03-04 09:17')}`), NUMBER))
+      .toMatchObject({ courier_name: 'Example Courier', courier_phone: '+77000000000' });
   });
 
   it('reads the current status as the one scan without a history, with the receiver’s planned day', () => {
