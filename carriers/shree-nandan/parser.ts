@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { BOOKED_STAGE, statusStage, travelStage } from './status.js';
@@ -116,6 +117,18 @@ function bookingEvent(booking: Row): Dated | undefined {
 const sortKey = (event: CarrierEvent): string => !event.local_time ? ''
   : event.local_time.length === 10 ? `${event.local_time}T24` : event.local_time;
 
+/** Who carried the newest delivery record, and who received it. A parcel handed over at an office names the office as its courier. */
+function handover(rows: readonly unknown[], delivered: boolean): Pick<CarrierResult, 'courier_name' | 'signed_by'> {
+  const newest = rows.at(-1);
+  if (!isRow(newest)) return {};
+  const courier = text(newest.delivery_boy);
+  const receiver = delivered ? text(newest.received_by) : '';
+  return {
+    ...courierFields([courier && !/\boffice\b/i.test(courier) ? { name: courier } : null]),
+    ...(receiver ? { signed_by: receiver } : {}),
+  };
+}
+
 export function parseTracking(replies: Replies, number: string): CarrierResult {
   const travel = view(replies.travel, 'travel', number).traveling_info;
   const booking = view(replies.booking, 'booking', number).booking;
@@ -151,15 +164,18 @@ export function parseTracking(replies: Replies, number: string): CarrierResult {
   const stage = summaryStage ?? staged?.stage as Stage | undefined;
   const service = booking ? text(booking.product) : '';
   const receiver = booking ? text(booking.r_name) : '';
-  const destination = booking ? text(booking.r_city) : '';
+  const destination = booking ? [text(booking.to_pincode), text(booking.r_city)].filter(Boolean).join(' ') : '';
+  const sender = booking ? text(booking.s_name) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: summaryStage ? summary : events[0]!.description,
     last_update_local: events.find((event) => event.local_time)?.local_time ?? null,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(destination ? { receiver_address: destination } : {}),
+    ...handover(deliveries ?? [], stage === 'delivered'),
     events,
   };
 }

@@ -40,8 +40,13 @@ describe('Shree Nandan Courier', () => {
 
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-10-26',
-      service_name: 'NON DOX BY SURFACE', receiver_name: 'AK DUDHATRA', receiver_address: 'BHARUCH',
+      service_name: 'NON DOX BY SURFACE', receiver_address: '392001 BHARUCH',
     });
+    const [booking, delivery] = [replies('1706262087963').booking, replies('1706262087963').delivery] as [
+      { view: { booking: Record<string, string> } }, { view: { delivery_details: Record<string, string>[] } }];
+    const record = delivery.view.delivery_details[0]!;
+    expect(result).toMatchObject({ sender_name: booking.view.booking.s_name, receiver_name: booking.view.booking.r_name,
+      courier_name: record.delivery_boy, signed_by: record.received_by });
     expect(result.events?.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-10-26', 'Delivered', 'BHARUCH', 'delivered'],
       ['2026-10-26T10:33:24', 'Shipment Reached at BHARUCH', 'BHARUCH', 'in_transit'],
@@ -56,8 +61,8 @@ describe('Shree Nandan Courier', () => {
 
   it('keeps the booking\'s delivered status over scans written after the delivery, and same-clock rows in order', () => {
     const result = parseTracking(replies('6538262000059'), '6538262000059');
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-10-05T10:54:31', receiver_address: 'AHMEDABAD' });
-    expect(result).not.toHaveProperty('receiver_name');
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-10-05T10:54:31', receiver_address: '382427 AHMEDABAD' });
+    for (const field of ['receiver_name', 'signed_by', 'courier_name']) expect(result).not.toHaveProperty(field);
     expect(result.events?.map((event) => [event.local_time, event.description])).toEqual([
       ['2026-10-05T10:54:31', 'Shipment Reached at SURAT HUB'],
       ['2026-10-03', 'Delivered'],

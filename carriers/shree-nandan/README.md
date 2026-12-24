@@ -29,6 +29,10 @@ The website shows the booking's status as the shipment's. The adapter takes it a
 stage when it names a delivery, since scans can still be written at a hub after a delivery
 record. Otherwise the newest scan sets the stage.
 
+The booking names the sender, the recipient, their town and its PIN code. The newest delivery
+record names its courier and who received the parcel; one handed over at an office names the
+office in the courier's place, which is not kept.
+
 ## Limitations
 
 The tracker shows a shipment for 180 days. For an older one the API answers HTTP 423 with a
