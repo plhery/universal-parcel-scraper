@@ -77,6 +77,12 @@ function wording(text: string): { description: string; location?: string; stagin
   return { description: text, staging: text };
 }
 
+/** Where a delivery went, as its row runs the recipient and their address together: a wide gap parts the street from the town. */
+function addresseeOf(row: string): string {
+  const [street = '', ...town] = (/^\s*Delivered at:\s*([\s\S]+)$/i.exec(row)?.[1] ?? '').trim().split(/\s{2,}/);
+  return [clean(street, 200), clean(town.join(' '), 120)].filter(Boolean).join('\n');
+}
+
 /**
  * The SMARTSpot the page names for collection: its name, then its address
  * lines. The panel's hours and coordinates are not kept.
@@ -155,12 +161,14 @@ export function parseIcsCourier(html: string, raw: string): CarrierResult {
   const scans = history.find('tr').filter((_, row) => $(row).children('td').length > 0).toArray();
   if (scans.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'ICS Courier returned too many rows');
   const seen = new Set<string>();
+  let addressee = '';
   const events: { event: CarrierEvent; local: string; index: number }[] = [];
   for (const [index, row] of scans.entries()) {
     const columns = $(row).children('td');
     if (columns.length !== 2) throw new SchemaError(PROVIDER, 'ICS Courier history layout changed');
     const local = wallClock(clean(columns.eq(0).text(), 32));
     const raw = clean(columns.eq(1).text(), 300);
+    addressee ||= addresseeOf(columns.eq(1).text());
     if (!raw) throw new SchemaError(PROVIDER, 'ICS Courier returned a row without wording');
     const { description, location, staging } = wording(raw);
     const key = JSON.stringify([local, description]);
@@ -189,6 +197,8 @@ export function parseIcsCourier(html: string, raw: string): CarrierResult {
     && !(stage && FINAL.has(stage)) && estimate >= newest.local.slice(0, 10) ? estimate : null;
   const point = newestFirst.some((event) => event.stage === 'ready_for_pickup') ? pickupPoint($) : '';
   const signedBy = stage === 'delivered' ? text(3, 120) : '';
+  // A parcel collected at a SMARTSpot is delivered at the point, not at the recipient's.
+  const recipient = stage === 'delivered' && !newestFirst.some((event) => event.stage === 'ready_for_pickup') ? addressee : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -198,6 +208,7 @@ export function parseIcsCourier(html: string, raw: string): CarrierResult {
     expected_delivery: eta,
     ...(point ? { pickup_point: point } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(recipient ? { receiver_address: recipient } : {}),
     events: newestFirst,
   };
 }

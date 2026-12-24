@@ -11,6 +11,7 @@ import { normalizeIcsCourierNumber, parseIcsCourier } from './parser.js';
 import { icsCourierStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'GR123456789012A1A1A1';
 const IN_TRANSIT = 'ND123456789012A1A1A1';
@@ -54,7 +55,9 @@ describe('ICS Courier HTTP adapter', () => {
     const result = normalizeCarrierResult(parseIcsCourier(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered at: SAMPLE RECIPIENT 1 EXAMPLE ST SPRINGFIELD ON A1A 1A1', last_update: null,
-      last_update_local: '2026-09-18T13:12:43', expected_delivery: null, signed_by: 'SAMPLE' });
+      last_update_local: '2026-09-18T13:12:43', expected_delivery: null, signed_by: 'SAMPLE',
+      receiver_address: 'SAMPLE RECIPIENT 1 EXAMPLE ST\nSPRINGFIELD ON A1A 1A1' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE RECIPIENT|EXAMPLE ST/);
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-09-18T13:12:43', 'Delivered at: SAMPLE RECIPIENT 1 EXAMPLE ST SPRINGFIELD ON A1A 1A1', undefined, 'delivered'],
       ['2026-09-18T07:22:23', 'Out for Delivery', undefined, 'out_for_delivery'],

@@ -54,13 +54,13 @@
       "location",
       "eta",
       "pickup_point",
-      "signatory"
+      "signatory",
+      "recipient_address"
     ],
     "discarded": [
       "office_opening_hours",
       "coordinates",
       "recipient_name",
-      "recipient_address",
       "sender_details",
       "signature_images"
     ],
