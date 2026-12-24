@@ -20,12 +20,13 @@ kd.bjbxd.com.cn, redirects to a tracking page on the firm's TMS host, whose form
   within Beijing, so each row keeps its wall clock and gains the instant it is in Shanghai's zone.
 - The label gives the stage; `statuses.json` records each label.
 - Rows name the recipient's district and partly masked address, the driver and the driver's mobile, and the
-  masked code the recipient signs with. The adapter keeps each row's label and the text before them.
+  masked code the recipient signs with. A scan keeps its label and the text before
+  them. The address, without its masked end, and the driver with their mobile are result fields.
 - The host answers on port 8089, which some networks block. Its live test needs a network that reaches it.
 
 ## Limitations
 
-- No location, delivery estimate, weight, service name, sender or recipient.
+- No location, delivery estimate, weight, service name, sender or recipient's name.
 
 ## Numbers
 

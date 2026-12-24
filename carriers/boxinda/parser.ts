@@ -29,6 +29,9 @@ const ROW = /^【([^【】]{1,20})】\s*(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})\
 // A label after which a row names the recipient's address, the driver and the driver's mobile, or the code the
 // recipient signs with. The text from there on is left out.
 const PERSONAL = /(?:配送地址|收货地址|送货地址|地址|送货人|配送员|派送员|快递员|司机|收货人|收件人|签收人|签收确认码|确认码|联系电话|电话|手机)\s*[:：]/u;
+// "配送地址：<district> <partly masked address>" on the first row, "送货人：<branch>--<firm> <driver> <mobile>" on the loading row.
+const ADDRESS = /(?:配送地址|收货地址|送货地址)\s*[:：]\s*([^\s:：][^:：]{1,200}?)[\s*-]*$/u;
+const DRIVER = /送货人\s*[:：]\s*(?:\S+\s+)*?(\p{Script=Han}{2,8})\s+(1[3-9]\d{9})\s*$/u;
 const PHONE = /(?<!\d)(?:1[3-9]\d{9}|0\d{2,3}-?\d{7,8})(?!\d)/u;
 
 /** An order on Boxinda's tracker, without spaces or hyphens. */
@@ -56,7 +59,8 @@ interface Read {
  * label in brackets, a wall clock without a zone and a text. The firm delivers within Beijing, so each row keeps
  * its wall clock and gains the instant it is in Shanghai's zone. The page fills its search box with the number it
  * answers for and says `无物流信息` for an order it does not know; it answers the whole number only, not a part
- * of it. The address, the driver and the signing code a row names are left out.
+ * of it. The address and the driver a row names are fields of the result; the
+ * signing code is masked and left out.
  */
 export function parseBoxinda(html: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeBoxindaNumber(raw);
@@ -71,6 +75,8 @@ export function parseBoxinda(html: string, raw: string, readAt = Date.now()): Ca
   if (items.length === 1 && items[0] === NOT_FOUND) throw new NotFoundError(PROVIDER, `${PROVIDER} has no order under this number`);
   const seen = new Set<string>();
   const read: Read[] = [];
+  let address: string | undefined;
+  let driver: RegExpExecArray | null = null;
   for (const [index, item] of items.entries()) {
     const row = ROW.exec(item);
     if (!row) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
@@ -79,6 +85,8 @@ export function parseBoxinda(html: string, raw: string, readAt = Date.now()): Ca
     // Read in UTC only to check the calendar digits: a clock that does not read back unchanged is not one.
     const checked = isoTime(local, 'UTC');
     if (!checked || checked.iso.slice(0, 19) !== local) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
+    address = ADDRESS.exec(text)?.[1] ?? address;
+    driver = DRIVER.exec(text) ?? driver;
     const kept = boxindaText(text);
     const description = `【${label.trim()}】${kept}`.slice(0, 300);
     const key = JSON.stringify([local, description]);
@@ -105,6 +113,8 @@ export function parseBoxinda(html: string, raw: string, readAt = Date.now()): Ca
     last_update: latest.time ?? null,
     last_update_local: latest.local_time,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
+    ...(driver ? { courier_name: driver[1]!, courier_phone: driver[2]! } : {}),
     events,
   };
 }

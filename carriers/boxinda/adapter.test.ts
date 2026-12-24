@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BOXINDA_TRACKING, BoxindaTracker } from './adapter.js';
 import { boxindaText, normalizeBoxindaNumber, parseBoxinda } from './parser.js';
 import { boxindaStage, statusMap } from './status.js';
@@ -36,10 +37,11 @@ describe('Boxinda Logistics tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'boxinda', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the sample newest first on Beijing\'s clock, without the address, driver, mobile or signing code', () => {
+  it('reads the sample newest first on Beijing\'s clock, the address, driver, mobile and signing code out of its words', () => {
     const result = parseBoxinda(page('delivered'), NUMBER, READ_AT);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '【用户签收】', last_update: '2025-02-19T08:42:09+08:00', last_update_local: '2025-02-19T08:42:09', expected_delivery: null, events: [
+      last_status_text: '【用户签收】', last_update: '2025-02-19T08:42:09+08:00', last_update_local: '2025-02-19T08:42:09', expected_delivery: null,
+      receiver_address: '示例区 示例小区', courier_name: '张三', courier_phone: '15200000000', events: [
         { ...beijing('2025-02-19T08:42:09', '用户签收'), description: '【用户签收】', stage: 'delivered', stage_source: 'carrier_map' },
         { ...beijing('2025-02-18T19:37:39', '上车扫描'), description: '【上车扫描】', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { ...beijing('2025-02-18T19:36:52', '拣货完成'), description: '【拣货完成】拣货完成，等待装车', stage: 'accepted', stage_source: 'carrier_map' },
@@ -47,7 +49,7 @@ describe('Boxinda Logistics tracking lookup', () => {
         { ...beijing('2025-02-18T11:34:06', '订单确认'), description: '【订单确认】订单确认，进入调度系统', stage: 'registered', stage_source: 'carrier_map' },
         { ...beijing('2024-10-29T18:17:48', '订单意向'), description: '【订单意向】', stage: 'registered', stage_source: 'carrier_map' },
       ] });
-    const text = JSON.stringify(result);
+    const text = viewerText(result);
     for (const personal of ['示例', '张三', '15200000000', '****', '配送地址', '送货人', '确认码']) expect(text).not.toContain(personal);
   });
 
