@@ -22,7 +22,6 @@ const CAPABILITIES: readonly string[] = JSON.parse(
   readFileSync(path.join(here, 'carrier.json'), 'utf8'),
 ).capabilities;
 const PRIVATE_PLACEHOLDERS = [
-  'PRIVATE SHOP',
   'PRIVATE INTERNAL PARCEL',
   'private@example.test',
   'PRIVATE PHONE',
@@ -106,7 +105,7 @@ describe('C Chez Vous step map', () => {
 });
 
 describe('C Chez Vous response normalization', () => {
-  it('parses a provider-shaped fixture with the recipient\'s name and address, and excludes their contact and the merchant fields', () => {
+  it('parses a provider-shaped fixture with the shop, the recipient\'s name and address, and excludes their contact and the articles', () => {
     const result = parseCChezVousTrackingHtml(trackingPage(), OFFICIAL_EXAMPLE_NUMBER);
 
     expect(result).toEqual({
@@ -115,6 +114,7 @@ describe('C Chez Vous response normalization', () => {
       last_status_text: 'Commande en route vers la plateforme régionale',
       last_update: null,
       expected_delivery: '2024-01-02 08:00–13:00',
+      sender_name: 'SYNTHETIC SHOP',
       receiver_name: 'SYNTHETIC RECIPIENT',
       receiver_address: '10 SYNTHETIC STREET',
       timezone: 'Europe/Paris',
@@ -124,6 +124,10 @@ describe('C Chez Vous response normalization', () => {
     for (const privateValue of PRIVATE_PLACEHOLDERS) {
       expect(serialized).not.toContain(privateValue);
     }
+    // The page's script shows the marketplace's name before the shop's.
+    const dealer = parseCChezVousTrackingHtml(trackingPage({ eDealer: { name: 'SYNTHETIC MARKETPLACE' } }), OFFICIAL_EXAMPLE_NUMBER);
+    expect(dealer.sender_name).toBe('SYNTHETIC MARKETPLACE');
+    expect(parseCChezVousTrackingHtml(trackingPage({ shop_name: null }), OFFICIAL_EXAMPLE_NUMBER)).not.toHaveProperty('sender_name');
     // The booked window keeps its hours on the Paris clock, not the page's wording.
     expect(serialized).not.toContain('08h00');
     // A parcel without them leaves them to the order's other parcels.

@@ -55,9 +55,9 @@ Accepted references, uppercased with spaces removed:
   current step.
 - `pickupName` is the person receiving the order, not a parcel shop, so it is read as the
   recipient's name and `pickup_point` is not declared. The parcel's `address` is read as the
-  recipient's address.
-- The record also carries the shop, the recipient's phone and e-mail and the ordered articles,
-  which are not read; a test asserts none of them reaches the result.
+  recipient's address. The shop the page names under "Commandé sur" is the sender.
+- The record also carries the recipient's phone and e-mail, the shop's address and the ordered
+  articles, which are not read; a test asserts none of them reaches the result.
 
 ## Limitations
 
