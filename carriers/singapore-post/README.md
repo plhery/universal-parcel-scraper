@@ -23,7 +23,8 @@ item back, which it codes `FD` like a delivery and words "Returned to Sender".
 Empty history for an existing item is inconclusive; only the explicit
 identity-bound missing-item response means not found. For Speedpost items that
 response carries a single row of dashes, whose status can be empty. A delivery
-scan's time is the result's `delivered_at`.
+scan's time is the result's `delivered_at`. Speedpost names the service of an item; the reply's field
+for mail stays empty, as do a guest's fields for the recipient, the references and the postcode of origin.
 
 ## Numbers
 

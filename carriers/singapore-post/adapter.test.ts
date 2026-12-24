@@ -4,6 +4,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, parse, SingaporePostTracker } from './adapter.js';
 import { statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 const NUMBER = 'RR000000005SG';
@@ -17,6 +18,20 @@ describe('Singapore Post result projection', () => {
     expect(result.events?.at(-1)?.stage).toBe('accepted');
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(result.delivery_tracking_number).toBeUndefined();
+  });
+
+  it('reads the recipient, Speedpost’s service and the letterbox, and nothing from an empty field or a dash', () => {
+    const result = parse(fixture('speedpost'), 'CZ000000005SG');
+    expect(result).toMatchObject({ receiver_name: 'Ann Example', service_name: 'Speedpost Economy International - R', destination_country: 'CN' });
+    expect(result).not.toHaveProperty('delivery_note');
+    expect(viewerText(result)).not.toContain('Ann Example');
+    const payload = fixture();
+    Object.assign(payload.items[0], { recipientName: '-', serviceType: '-' });
+    payload.items[0].events.unshift({ statusDescription: 'Item delivered to letterbox', date: '2026-03-14T13:00:00.000+08:00', location: '', eventDescription: 'FD' });
+    const delivered = parse(payload, NUMBER);
+    expect(delivered.delivery_note).toBe('letterbox');
+    expect(viewerText(delivered)).not.toContain('letterbox');
+    for (const field of ['receiver_name', 'service_name']) expect(delivered).not.toHaveProperty(field);
   });
 
   it('preserves unresolved Speedpost wall times without assigning Singapore time abroad', () => {
@@ -187,7 +202,8 @@ describe('Singapore Post result projection', () => {
     const delivered = fixture();
     delivered.items[0].events.unshift({ statusDescription: 'Item delivered to letterbox', date: '2026-03-14T13:00:00.000+08:00', location: '', eventDescription: 'FD' });
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
-      delivered_at: Boolean(parse(delivered, NUMBER).delivered_at) };
+      delivered_at: Boolean(parse(delivered, NUMBER).delivered_at), destination_country: Boolean(result.destination_country),
+      service_name: Boolean(parse(fixture('speedpost'), 'CZ000000005SG').service_name), receiver_name: Boolean(result.receiver_name) };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

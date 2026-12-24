@@ -1,0 +1,14 @@
+{
+  "source": "The name of SingPost's own service.",
+  "items[].alternativeTrackingNumber": "A second number, empty in every reply seen: whose it is isn't said.",
+  "items[].itemType": "Mail or Speedpost, the two halves of SingPost. The service has its own field.",
+  "items[].originPostalCode": "The sender's postcode.",
+  "items[].originalCountry": "The country the item was posted in, for which a result has no field.",
+  "items[].otherReferenceNo": "The sender's own reference.",
+  "items[].postingDate": "The clock of the scan that took the item in.",
+  "items[].events[].aceDate": "The scan's clock again.",
+  "items[].events[].aceReasonDescription": "Empty in every reply seen. The scan's words say why a delivery failed.",
+  "items[].events[].details": "The scan's words again, with the codes of the offices of exchange.",
+  "items[].events[].eventTransactionId": "A number of SingPost's own system.",
+  "items[].events[].trackAndTraceTypeId": "A number of SingPost's own system."
+}

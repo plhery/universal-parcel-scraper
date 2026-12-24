@@ -79,6 +79,15 @@ function dateDestinationLeg(events: CarrierEvent[], destination: string): void {
   }
 }
 
+/** A field of the item, which SingPost leaves empty or writes as a dash when it holds nothing. */
+function filled(value: unknown, maxLength: number): string {
+  const text = clean(value, maxLength);
+  return text === '-' ? '' : text;
+}
+
+/** The delivery's words for where the postman left the item. */
+const LEFT_IN = /^Item delivered to (letterbox)\.?$/i;
+
 function isPlaceholderScan(raw: unknown): boolean {
   return isRecord(raw) && ['', '-'].includes(clean(raw.statusDescription, 8))
     && [raw.date, raw.location].every((value) => clean(value, 8) === '-');
@@ -125,9 +134,14 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   for (const event of events) if (event.location === RELAYED_MARK) event.location = '';
   const latest = events[0]!;
   const stage = latest.stage as Stage | undefined;
+  const service = filled(item.serviceType, 120);
+  const receiver = filled(item.recipientName, 160);
+  const left = stage === 'delivered' ? LEFT_IN.exec(latest.description ?? '')?.[1] : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(service ? { service_name: service } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(left ? { delivery_note: left } : {}),
     ...(country ? { destination_country: country } : {}), events: events.slice(0, 100) };
 }
 

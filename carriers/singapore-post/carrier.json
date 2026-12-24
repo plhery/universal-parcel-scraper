@@ -26,7 +26,10 @@
   "capabilities": [
     "history",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "destination_country",
+    "service_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://www.singpost.com/track-items?tracknumber={trackingNumber}",
@@ -37,13 +40,19 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "destination",
+      "service_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "destination_country",
+      "service_name",
+      "recipient_name",
+      "delivery_comments"
     ],
     "discarded": [],
     "unavailable": []
