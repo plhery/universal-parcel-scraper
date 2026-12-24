@@ -3446,6 +3446,34 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it('reads Cainiao\'s scans in the words its tracker shows today on the clocks of their older words', () => {
+    // ParcelsApp gives some parcels' scans in one set of words and others' in the other, at the same digits.
+    const times = (destinationCode: string, words: readonly string[]) => parseParcelsAppResponse({ carriers: ['Cainiao'], originCode: 'CN', destinationCode,
+      states: words.map((status, at) => ({ date: `2026-11-${20 - at}T09:20:31Z`, status, carrier: 0 })) }, number, identity())
+      .events?.map((scan) => [scan.time?.slice(11, 16), scan.time_zone]);
+    const older = ['Item delivered', 'Left destination country/region sorting center', 'At destination country/region sorting center', 'Leaving customs',
+      'Import clearance start', 'Left from departure country/region', 'Export clearance success', 'Outbound in sorting center', 'Inbound in sorting center'];
+    const today = ['Package delivered', 'Departed from destination country/region sorting center', 'Arrived at destination country/region sorting center',
+      'Departed from customs', 'Import customs clearance started', 'Departed from departure country/region', 'Export customs clearance complete',
+      'Departed from sorting center', 'Processing at sorting center'];
+    const china = ['01:20', 'Asia/Shanghai'];
+    for (const words of [older, today]) {
+      // Brazil has several clocks: its customs are on the main one, and a last-mile scan without a place keeps its wall clock.
+      const [wall, brasilia] = [[undefined, undefined], ['12:20', 'America/Sao_Paulo']];
+      expect(times('BR', words)).toEqual([wall, wall, wall, brasilia, brasilia, china, china, china, china]);
+      const madrid = ['08:20', 'Europe/Madrid'];
+      expect(times('ES', words)).toEqual([madrid, madrid, madrid, madrid, madrid, china, china, china, china]);
+      // The UK's last mile keeps its UTC digits; Australia's import customs open on China's clock.
+      expect(times('GB', words)?.slice(0, 3)).toEqual([['09:20', 'UTC'], ['09:20', 'UTC'], ['09:20', 'UTC']]);
+      expect(times('NZ', words)?.slice(3, 6)).toEqual([['20:20', 'Pacific/Auckland'], china, china]);
+    }
+    // Its transit hub's steps: Central European time for Europe, else the destination's for the arrival and the leaving alone.
+    const hub = ['Handed over from linehaul office', 'Awaiting for transit to final delivery office', 'Departed from transit country/region',
+      'Leaving transit country/region', 'Arrived in transit country/region'];
+    for (const country of ['ES', 'PT', 'GB']) expect(times(country, hub)).toEqual(hub.map(() => ['08:20', 'Europe/Paris']));
+    expect(times('MX', hub)).toEqual([['09:20', 'UTC'], ['09:20', 'UTC'], ['09:20', 'UTC'], ['15:20', 'America/Mexico_City'], ['15:20', 'America/Mexico_City']]);
+  });
+
   it('dates Cainiao\'s US import customs on the clock of the network\'s scan placed in the US', () => {
     const states = [
       { date: '2026-11-13T06:10:00Z', status: 'Arrived at destination country/region sorting center', carrier: 0,

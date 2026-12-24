@@ -13,8 +13,10 @@ export const CAINIAO_CHINA_ZONE = 'Asia/Shanghai';
  * Its later steps are on their site's clock, which varies by parcel, so they
  * are not listed: "Arrived at linehaul office" came at China's digits on one
  * parcel and Europe's on another. The list holds Cainiao's English, as
- * ParcelsApp relays it, and Postal Ninja's translation of it, which keeps
- * Cainiao's digits.
+ * ParcelsApp relays it, in the words Cainiao's tracker shows today for some
+ * parcels ("Departed from departure country/region") and older ones for others
+ * ("Left from departure country/region"), and Postal Ninja's translation of it,
+ * which keeps Cainiao's digits.
  */
 export const CAINIAO_CHINA_LEG: readonly string[] = [
   'pending shipping by the seller', 'order received successfully', 'order has been cancelled', 'shipment cancelled', 'package finished', 'leave the warehouse',
@@ -26,12 +28,12 @@ export const CAINIAO_CHINA_LEG: readonly string[] = [
   'package not accepted by sorting center', 'inbound failure in sorting center', 'package (?:received by|left) sorting center of transit',
   'last-mile delivery forecast',
   'arrived at departure transport hub', 'export customs clearance started', 'export clearance success',
-  '(?:leaving|left) from departure country/region', 'cross-solution reroute', '质检真假鉴定',
+  'export customs clearance complete(?: successfully)?', '(?:leaving|left|departed) from departure country/region', 'cross-solution reroute', '质检真假鉴定',
   'return warehouse inbound success\\.?', 'parcel has been destroyed in return warehouse\\.?',
   // Postal Ninja's translation.
   'shipment information received electronically by the warehouse', 'package shipped from the warehouse', 'received by carrier',
   'inbound processing in sorting center', 'departed from the sorting center', 'forecast of last-mile delivery by carrier',
-  'arrived at the departure transport hub', 'export customs clearance complete successfully',
+  'arrived at the departure transport hub',
   'leaving the origin country or region', 'departed from the departure country or region',
   'received by logistics company', 'package is ready for shipping from the warehouse', 'processing at the sorting center',
 ];

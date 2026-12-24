@@ -485,17 +485,21 @@ const wordings = (list: readonly string[]) => new RegExp(`^(?:${list.join('|')})
 const EMS_LAST_MILE = wordings(['arriv(?:al|ed) at delivery office', 'out for delivery', 'unsuccessful delivery', 'delivered', 'final delivery']);
 // Cainiao's last-mile scans, in its words or the local carrier's.
 const CAINIAO_LAST_MILE = [
-  'received by local\\s+delivery company', '(?:at|left) destination country/region(?: sorting center)?', 'arrived at local delivery center',
-  'out for delivery', 'delivery failed(?:\\. not at home\\.)?', 'delivery attempt failure,.*', '(?:item )?delivered',
+  'received by local\\s+delivery company', '(?:at|left|arrived at|departed from) destination country/region(?: sorting center)?',
+  'arrived at local delivery center', 'out for delivery', 'delivery failed(?:\\. not at home\\.)?', 'delivery attempt failure,.*',
+  'delivery attempt unsuccessful\\..*', '(?:item |package )?delivered', 'arrived at pick-up point\\. package available for collection\\.',
   'parcel is handled', 'your shipment has been delivered to the postal operator of the country.*',
   'first parcel scan along .+ logistic network', 'package arrived at facility of the local delivery company',
-  'delivery in process\\s*[,，]\\s*out of facility', 'awaiting for you to pick-up',
+  'delivery in process\\s*[,，.]\\s*(?:out of|now left) facility\\.?', 'awaiting for you to pick-up',
 ];
+// Its arrival at the transit hub and its leaving it, in its current words.
+const CAINIAO_TRANSIT = ['arrived in transit country/region', 'leaving transit country/region'];
 // The destinations whose parcels Cainiao clears at the European hub, on Central European time.
 const HUB_CUSTOMS: ReadonlySet<string> = new Set(['LV', 'LT']);
-// Cainiao's import customs, in ParcelsApp's words.
-const CAINIAO_IMPORT_CUSTOMS = wordings(['import clearance start', 'import customs clearance complete', 'arrived at customs', 'leaving customs',
-  'we\'re inspecting your order']);
+// Cainiao's import customs, in its older and its current words.
+const CAINIAO_IMPORT_START = ['import clearance start', 'import customs clearance started'];
+const CAINIAO_IMPORT_CUSTOMS = wordings([...CAINIAO_IMPORT_START, 'import customs clearance complete', 'arrived at customs',
+  '(?:leaving|departed from) customs', 'we\'re inspecting your order']);
 // MailAmericas's origin leg in its older and newer words, and its change of flights.
 const MAILAMERICAS_ORIGIN_LEG = /^(?:order created|tax id|origin warehouse)\.|^(?:in )?transit to destination country\. (?:on the way to the airport|in transit to the airport|origin customs|flight)$/i;
 const MAILAMERICAS_TRANSSHIPMENT = /^in transit to destination country\. transshipment - transfer$/i;
@@ -533,8 +537,16 @@ const EMIRATES_HUB_ZONE = 'Asia/Dubai';
  * the destination's clock, as import customs is: a parcel to Colombia reached
  * that office four minutes before MailAmericas' "Delivered by Airline" there.
  * Its plain arrival in a transit country ("Arrive at transit country or
- * district"), which it also states on UTC, is not listed. A
- * parcel bound for Portugal clears customs in Spain, on Madrid's clock:
+ * district"), which it also states on UTC, is not listed.
+ *
+ * ParcelsApp gives some parcels' scans in the words Cainiao's tracker shows today,
+ * others' in older ones, at the same digits: both are listed. In today's words
+ * Cainiao states the transit hub's arrival and leaving (`CAINIAO_TRANSIT`) on
+ * Central European time for Europe and on the destination's clock for Brazil,
+ * Mexico and Ukraine. The departure after them it also states on China's outside
+ * Europe, so there it keeps the label.
+ *
+ * A parcel bound for Portugal clears customs in Spain, on Madrid's clock:
  * AliExpress's own "Departed from customs" and the Madrid broker's scans have
  * the digits of Cainiao's import customs. A parcel bound for Latvia or Lithuania
  * clears customs at the European hub, on Central European time: AliExpress's
@@ -617,7 +629,7 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
     // Its copies of MailAmericas's feed: the warehouse, the airport and each flight, the hub's included.
     { wording: wordings(['received at origin warehouse', 'in transit to the airport', 'flight']), zone: CAINIAO_CHINA_ZONE },
     { wording: wordings(['transshipment - transfer']), zone: EMIRATES_HUB_ZONE, from: 'AE' },
-    { wording: wordings(['import clearance start']), zone: CAINIAO_CHINA_ZONE, among: CAINIAO_CHINA_CUSTOMS_START },
+    { wording: wordings(CAINIAO_IMPORT_START), zone: CAINIAO_CHINA_ZONE, among: CAINIAO_CHINA_CUSTOMS_START },
     { wording: CAINIAO_IMPORT_CUSTOMS, zone: 'Europe/Paris', among: HUB_CUSTOMS },
     { wording: CAINIAO_IMPORT_CUSTOMS, zone: DESTINATION, via: { PT: 'ES' }, main: true },
     { wording: wordings(['arrived at linehaul office']), zone: 'Europe/Paris', among: CAINIAO_HUB_EUROPE },
@@ -627,8 +639,10 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
     // The UK's last mile keeps Cainiao's UTC digits whatever clock the parcel's own carrier keeps.
     { wording: wordings(CAINIAO_LAST_MILE), zone: 'UTC', to: 'GB' },
     { wording: wordings(CAINIAO_LAST_MILE), zone: DESTINATION, except: 'GB' },
-    { wording: wordings(['arrive at transit country or facility', 'parcel outbound from transit facility', 'depart from transit country or district']),
+    { wording: wordings(['arrive at transit country or facility', 'parcel outbound from transit facility', 'depart from transit country or district',
+      ...CAINIAO_TRANSIT, 'departed from transit country/region', 'handed over from linehaul office', 'awaiting for transit to final delivery office']),
       zone: 'Europe/Paris', among: CAINIAO_HUB_EUROPE },
+    { wording: wordings(CAINIAO_TRANSIT), zone: DESTINATION, main: true },
   ]],
   ['mailamericas', [
     { wording: MAILAMERICAS_TRANSSHIPMENT, zone: EMIRATES_HUB_ZONE, from: 'AE' },
@@ -2924,7 +2938,7 @@ function yunExpressOriginZones(items: readonly { name: unknown; date: unknown; l
 }
 
 // Cainiao's linehaul steps out of China, which it dates on China's clock on its own lines (`CAINIAO_CHINA_LEG`).
-const CAINIAO_LINEHAUL = wordings(['arrived at departure transport hub', '(?:leaving|left) from departure country/region']);
+const CAINIAO_LINEHAUL = wordings(['arrived at departure transport hub', '(?:leaving|left|departed) from departure country/region']);
 
 /**
  * The clock of Cainiao's linehaul steps out of China when a partner line flies the parcel: the line's. Cainiao's

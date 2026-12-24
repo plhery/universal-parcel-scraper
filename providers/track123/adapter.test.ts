@@ -97,6 +97,14 @@ describe('Track123 public courier history', () => {
       expect(event, event.description).not.toHaveProperty('time');
       expect(event.local_time, event.description).toMatch(/^2026-01-0[68]T/);
     }
+    // So do the steps at the transit hub and the sorting centre there, in the words Cainiao's tracker shows today.
+    const today = ['Departed from destination country/region sorting center', 'Departed from transit country/region', 'Leaving transit country/region',
+      'Arrived in transit country/region', 'Handed over from linehaul office'];
+    const [list] = cainiao.data.landWaybillLists;
+    const abroad = { code: '00000', data: { landWaybillLists: [{ ...list,
+      localDetails: today.map((words) => row('2026-01-07 15:48:00', '2026-01-07 07:48:00', words)) }] } };
+    expect(parseTrack123Response(abroad, NUMBER, 'cainiao', Date.parse('2026-01-09T00:00:00Z')).events!
+      .map(({ time, local_time }) => time ?? local_time)).toEqual(today.map(() => '2026-01-07T15:48:00'));
     // Its leg in China, up to the departing flight, keeps the offset Track123 gives.
     expect(events.slice(3)).toMatchObject([{ time: '2026-01-05T16:28:00.000Z' }, { time: '2026-01-04T18:26:22.000Z' }]);
   });

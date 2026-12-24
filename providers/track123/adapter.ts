@@ -42,8 +42,9 @@ const HOME_CLOCKS: Readonly<Record<string, { place: RegExp; zone: string }>> = {
  */
 const CAINIAO_ABROAD = new RegExp(`^(?:${[
   'arrived at linehau?l office', 'import (?:customs )?clearance (?:start(?:ed)?|complete)', 'arrived at customs', '(?:leaving|departed from) customs',
-  'received by local\\s+delivery company', '(?:arrived at |at |left )?destination country(?:/region)?(?: sorting center)?',
+  'received by local\\s+delivery company', '(?:arrived at |at |left |departed from )?destination country(?:/region)?(?: sorting center)?',
   'arrive at transit country or facility', 'parcel outbound from transit facility', 'depart from transit country or district',
+  '(?:arrived in|leaving|departed from) transit country/region', 'handed over from linehaul office', 'awaiting for transit to final delivery office',
   'arrived at local delivery center',
 ].join('|')})$`, 'i');
 
