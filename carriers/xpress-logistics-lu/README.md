@@ -33,8 +33,6 @@ Xpress Logistics is asked when it is selected.
 The page does not say how the service writes a clock. A reply whose clocks carry no offset fails
 as a changed service and the lookup goes on to the enabled universal providers.
 
-The sender's name, which the page shows above the statuses, is not read.
-
 A missing parcel is the service's empty HTTP 204. A 404 is read as a moved service, never as a
 missing parcel.
 

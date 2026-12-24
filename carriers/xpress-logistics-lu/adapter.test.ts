@@ -34,19 +34,19 @@ describe('Xpress Logistics guest adapter', () => {
     expect(xpressLogisticsUrl(NUMBER)).toBe('https://xpresslogistics.conselio.com/search/000000001');
   });
 
-  it('reads the statuses newest first with the page\'s wording, and never the sender', () => {
+  it('reads the statuses newest first with the page\'s wording, and the sender', () => {
     const result = parseXpress(fixture(), NUMBER);
     expect(result).toEqual({ status: languageStageStatus('out_for_delivery'), current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
-      last_status_text: 'En cours de livraison', last_update: '2026-03-04T07:30:00Z', expected_delivery: null,
+      last_status_text: 'En cours de livraison', last_update: '2026-03-04T07:30:00Z', expected_delivery: null, sender_name: 'Synthetic Sender',
       events: [
         { time: '2026-03-04T07:30:00Z', description: 'En cours de livraison', provider_code: 'delivering', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { time: '2026-03-03T17:40:00Z', description: "A l'entrepôt Xpress Logistics", provider_code: 'warehouse', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2026-03-03T08:10:00Z', description: 'Expédition', provider_code: 'picked up', stage: 'accepted', stage_source: 'carrier_map' },
         { time: '2026-03-02T15:05:00Z', description: 'Colis déclaré et prêt pour expédition', provider_code: 'waiting', stage: 'registered', stage_source: 'carrier_map' },
       ] });
-    const private_ = parseXpress(changed(d => { Object.assign(d, { shipper: 'PRIVATE SENDER', consignee: 'PRIVATE NAME', address: 'PRIVATE STREET' }); d.status[0].note = 'PRIVATE NOTE'; }), NUMBER);
+    const private_ = parseXpress(changed(d => { Object.assign(d, { consignee: 'PRIVATE NAME', address: 'PRIVATE STREET' }); d.status[0].note = 'PRIVATE NOTE'; }), NUMBER);
     expect(JSON.stringify(private_)).not.toContain('PRIVATE');
-    expect(parseXpress(changed(d => { delete d.shipper; }), NUMBER).events).toHaveLength(4);
+    expect(parseXpress(changed(d => { delete d.shipper; }), NUMBER)).not.toHaveProperty('sender_name');
     // A clock keeps the offset the service states.
     expect(parseXpress(changed(d => { d.status[3].created_at = '2026-03-04T08:30:00+01:00'; }), NUMBER).last_update).toBe('2026-03-04T08:30:00+01:00');
   });

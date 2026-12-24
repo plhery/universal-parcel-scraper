@@ -39,11 +39,10 @@
       "history",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
       "sender_name"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "location"
