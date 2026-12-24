@@ -10,12 +10,21 @@
  */
 import { AMAZON_NUMBER_PATTERN } from './amazon.js';
 
-const AMAZON_TEXT_PATTERN = AMAZON_NUMBER_PATTERN.slice(1, -1).replaceAll('[0-9]', '(?:[\\s.-]*[0-9])');
+// White space inside one line: a number does not go on after a line break where a list or an address starts.
+const SPACE = '[^\\S\\r\\n]';
+// A date after a space: "DE 24.12.2026", "1234567899 2026-12-24".
+const DATE = '(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4}|\\d{1,2}-\\d{1,2}-\\d{4}|\\d{4}-\\d{1,2}-\\d{1,2})(?!\\d)';
+// Amazon's digits can be printed in groups. Groups that go on after the tenth digit are a bank account's
+// ("DE89 3704 0044 0532 …"), and a date after a country's letters is a scan's.
+const AMAZON_TEXT_PATTERN = `(?![A-Z]{2}${SPACE}*${DATE})${AMAZON_NUMBER_PATTERN.slice(1, -1).replaceAll('[0-9]', `(?:(?:[.-]|${SPACE})*[0-9])`)}`
+  + `(?:(?<=[0-9]{10})|(?!(?:[.:-]|${SPACE})*[0-9]))`;
+// The digits of one number, a space, a dot or a hyphen between them. A space beside ten digits or more in one run, or
+// before a date, parts two numbers: "123456789012 10115 Berlin".
+const DIGIT_GROUPS = `(?:(?:[.-]|(?<![0-9]{10})${SPACE}(?![0-9]{10}|${DATE}))?\\d)`;
 
 export const TRACKING_CANDIDATE_PATTERNS = [
-  // Amazon's digits can be printed in groups. A country's two letters set apart from them are
-  // capitals and no abbreviation: "es" in "Su número de seguimiento es 1234567890" and "No." in
-  // "Tracking No. 1234567890" are words, not Amazon's.
+  // A country's two letters set apart from Amazon's digits are capitals and no abbreviation: "es" in
+  // "Su número de seguimiento es 1234567890" and "No." in "Tracking No. 1234567890" are words, not Amazon's.
   new RegExp(`\\b(?![A-Z]{2}[\\s.-])${AMAZON_TEXT_PATTERN}\\b`, 'gi'),
   new RegExp(`\\b(?![A-Z]{2}\\.)${AMAZON_TEXT_PATTERN}\\b`, 'g'),
   // NACEX agency/shipment composites keep their slash boundary (never stripped).
@@ -32,7 +41,7 @@ export const TRACKING_CANDIDATE_PATTERNS = [
   /\b1G[A-Z0-9]{10}\b/gi,
   /\b[A-Z]{2}\s*\d(?:[\s.-]?\d){8}\s*[A-Z]{2}\b/gi,
   /\b(?:JJD|JVGL)[A-Z0-9]{8,}\b/gi,
-  /\b\d(?:[\s.-]?\d){9,19}\b/g,
+  new RegExp(`\\b\\d${DIGIT_GROUPS}{9,19}\\b`, 'g'),
   // Let catalog rules claim other complete identifiers without copying their shapes here.
   /\b[A-Z0-9]{4,40}\b/gi,
 ];

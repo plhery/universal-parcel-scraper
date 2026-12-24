@@ -1317,6 +1317,40 @@ describe('the detection engine', () => {
     for (const text of ['Parcel 12 34 or so', 'Colis 123 45 euros']) expect(parseTrackingInput(text).source, text).toBe('none');
   });
 
+  it("reads no bank account and no scan's date as an Amazon number", () => {
+    // Accounts from the IBAN registry's own examples.
+    for (const [text, number] of [
+      ['IBAN: DE89 3704 0044 0532 0130 00\nSendungsnummer: 00340434161094042557', '00340434161094042557'],
+      ['IBAN BE68 5390 0754 7034', ''],
+      ['Leipzig, DE 24.12.2026 10:30\n1Z999AA10123456784', '1Z999AA10123456784'],
+      ['London, UK 2026-09-30 23:59 Parcel 1Z999AA10123456784', '1Z999AA10123456784'],
+      ['1 parcel to Lyon, FR\n0123456789 is our phone number', ''],
+    ] as const) {
+      expect(recognizedNumberInText(text) ?? '', text).toBe(number);
+      expect(parseTrackingInput(text).carrier, text).not.toBe('amazon-logistics');
+    }
+    // Amazon's own digits are read in groups, whole beside another number, and after a country's letters.
+    for (const [text, number] of [
+      ['Your parcel: FR 0000-000001', 'FR 0000-000001'], ['Parcel DE1234567890 2 items', 'DE1234567890'], ['PL 99 99 99 99 99, today', 'PL 99 99 99 99 99'],
+    ] as const) expect(recognizedNumberInText(text), text).toBe(number);
+  });
+
+  it('joins no two numbers, nor a number and the date, phone or postcode beside it', () => {
+    for (const [text, number] of [
+      // Two numbers name none, as "or" between them says; a label's first number stays its own.
+      ['01234567890128\n01234567890135', ''], ['384756102938 384756102949', ''], ['5555666677 and 7777888899', ''],
+      ['Tracking 01234567890128 01234567890135', '01234567890128'],
+      ['1234567899 04.12.2026', '1234567899'], ['2026-12-04 1234567899', '1234567899'], ['Tracking 1234 5678 9012 04.12.2026', '1234 5678 9012'],
+      ['Tracking 01234567890128\nTel 0800 123 4567', '01234567890128'],
+      // Joined, these would fit Colis Privé's and Ecoscooting's shapes for certain.
+      ['515596488142\n10115 Berlin', ''], ['16497000004159 24.12.2026', '16497000004159'],
+    ] as const) expect(parseTrackingInput(text).trackingNumber, text).toBe(number);
+    // One number in groups stays whole, over a line break too.
+    for (const text of ['1111 2222 3333 4444', '1111 2222\n3333 4444', '0034 0434 1610 9404 2557']) {
+      expect(parseTrackingInput(text).trackingNumber, text).toBe(text);
+    }
+  });
+
   it('takes no number from a label that offers two, nor a date', () => {
     for (const text of ['Tracking number 5555666677 or 7777888899', 'Sendung 12.10.2026', 'Votre colis du 12/10/2026',
       'Tracking 1234 5678 or 9999 8888', 'Suivi colis 12 10 2026 merci',

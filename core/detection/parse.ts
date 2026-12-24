@@ -197,6 +197,24 @@ function numberAndWords(entry: string): { number: string; words: string; carrier
 }
 
 /**
+ * The numbers of an entry that white space parts, when it holds several or a date or a phone's number beside one;
+ * undefined when it can be one number in groups. Those are short: two of ten characters or more are two numbers. Two of
+ * eight, or one of ten beside other digits, are parted only where no carrier's shape fits them together.
+ */
+function numbersApart(entry: string): string[] | undefined {
+  const groups = entry.split(/\s+/).filter((group) => /\d/.test(group));
+  if (groups.length < 2) return undefined;
+  const { confidence } = detectCarrierMatch(entry);
+  if (confidence === 'high') return undefined;
+  const undated = groups.filter((group) => !isDateToken(group));
+  if (undated.length && undated.length < groups.length) return numbersApart(undated.join(' ')) ?? [undated.join(' ')];
+  const whole = groups.filter((group) => normalizeTrackingNumber(group).length >= 8 && validTrackingNumber(group));
+  const long = whole.filter((group) => /^[A-Z0-9]{10,}$/i.test(group));
+  if (long.length > 1 || (whole.length > 1 && confidence === 'none')) return whole;
+  return long.length && confidence === 'none' && detectCarrierMatch(long[0]!).confidence !== 'none' ? long : undefined;
+}
+
+/**
  * The number a short entry holds whole, groups a label prints apart included,
  * as in "1Z 999 AA1 01 2345 6784". A word offering a second number leaves it
  * unread, and a label word before the digits is no part of it, unless a
@@ -204,7 +222,8 @@ function numberAndWords(entry: string): { number: string; words: string; carrier
  * colis 12345678" holds no number whole, and short words after the number are
  * left out, "384756102938 from DHL" naming DHL where the number's shape fits.
  * A label of an order's or a phone's number names no tracking number, and a
- * date after a label is no number.
+ * date after a label is no number. Two numbers beside each other are none, and
+ * a date or a phone's number beside one is no part of it.
  */
 function numberEnteredWhole(input: string): TrackingInputMatch | undefined {
   if (input.includes('://') || isHostName(input)) return undefined;
@@ -221,6 +240,8 @@ function numberEnteredWhole(input: string): TrackingInputMatch | undefined {
     const entry = input.slice(label[0].length);
     const labelled = numberAndWords(entry);
     if (isDateToken(labelled.number.replace(/\s+/g, '.'))) return undefined;
+    const apart = numbersApart(labelled.number);
+    if (apart) return apart.length === 1 ? trackingMatch(apart[0]!, 'text') : undefined;
     if (validTrackingNumber(labelled.number) && !holdsWord(entry) && !isHostName(labelled.number)) {
       return numberBesideName(entry) ?? numberOfNamed(labelled.number, labelled.carriers) ?? trackingMatch(labelled.number, 'text');
     }
@@ -239,6 +260,8 @@ function numberEnteredWhole(input: string): TrackingInputMatch | undefined {
   // A carrier's name vouches for the number before it, whatever the words' length.
   const entry = carriers.length ? number : input;
   if (!validTrackingNumber(entry) || (!claimed && holdsWord(entry))) return undefined;
+  const apart = numbersApart(entry);
+  if (apart) return apart.length === 1 ? trackingMatch(apart[0]!, 'text') : undefined;
   return numberOfNamed(number, carriers) ?? trackingMatch(number, words ? 'text' : 'number');
 }
 
