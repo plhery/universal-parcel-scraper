@@ -75,6 +75,7 @@ import {
 import { USPS_FACILITY_KIND, uspsPartnerZone, uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
 import { uspsStage } from '../../carriers/usps/status.js';
 import { YUNEXPRESS_IMPORT_CUSTOMS, yunExpressOriginLeg } from '../../carriers/yunexpress/clock.js';
+import { undatedDpdStep } from '../shared/dated.js';
 import { facilityZone, LatestScan, relaysFacilityClock } from '../shared/facilityClock.js';
 import { CHINESE_CITIES, CHINESE_PROVINCES } from '../shared/china.js';
 import { brandCarrierForNumber, universalCarrierHints } from '../shared/hints.js';
@@ -86,7 +87,7 @@ const SOURCE: UniversalSource = 'ParcelsApp';
 const MAX_EVENTS = 1000;
 export const PARCELSAPP_BUDGET_MS = 45_000;
 const RETRY_DELAY_MS = 2_000;
-// How long before every other scan a 1 January 00:00 must lie to be a placeholder.
+// How long before every other scan another network's 1 January 00:00 must lie to be a placeholder.
 const PLACEHOLDER_LEAD_DAYS = 60;
 
 // ParcelsApp's response omits the number. Bind it to the rendered result's
@@ -3338,20 +3339,22 @@ function ztoInternationalLine(carrier: string | undefined, status: string): Carr
 }
 
 /**
- * The dates among a reply's that stand for none: 1 January at 00:00, more
- * than PLACEHOLDER_LEAD_DAYS before every other dated scan. ParcelsApp relays
- * the steps of DPD's progress bar and gives that date to those DPD leaves
- * undated, months before the parcel's scans. A real scan at that minute lies
- * among the scans of the turn of the year, and keeps its date.
+ * The rows of a reply whose date stands for none: DPD's undated steps (`undatedDpdStep`), and any
+ * network's 1 January at 00:00 more than PLACEHOLDER_LEAD_DAYS before every other dated scan. A real
+ * scan of another network at that minute lies among the scans of the turn of the year, and keeps its
+ * date. So does a reply with no other dated scan to compare with.
  */
-function placeholderDates(dates: readonly unknown[]): Set<string> {
-  const walls = dates.map((date) => mislabeledWallTime(date));
-  const newYear = (wall: string | null): wall is string => wall !== null && /^\d{4}-01-01T00:00:00(?:\.0+)?$/.test(wall);
-  const others = walls.filter((wall): wall is string => wall !== null && !newYear(wall)).sort();
+function placeholderRows<T>(rows: readonly T[], read: (row: T) => { name: unknown; date: unknown }): Set<T> {
+  const dated = rows.map((row) => {
+    const { name, date } = read(row);
+    const wall = mislabeledWallTime(date);
+    return { row, wall, dpdStep: undatedDpdStep(name, wall), newYear: wall !== null && /^\d{4}-01-01T00:00:00(?:\.0+)?$/.test(wall) };
+  });
+  const others = dated.flatMap(({ wall, dpdStep, newYear }) => wall !== null && !dpdStep && !newYear ? [wall] : []).sort();
   if (!others.length) return new Set();
   const first = DateTime.fromISO(others[0]!, { zone: 'utc' });
-  return new Set(walls.filter(newYear)
-    .filter((wall) => first.diff(DateTime.fromISO(wall, { zone: 'utc' }), 'days').days > PLACEHOLDER_LEAD_DAYS));
+  const longBefore = (wall: string) => first.diff(DateTime.fromISO(wall, { zone: 'utc' }), 'days').days > PLACEHOLDER_LEAD_DAYS;
+  return new Set(dated.filter(({ wall, dpdStep, newYear }) => dpdStep || (newYear && longBefore(wall!))).map(({ row }) => row));
 }
 
 /**
@@ -3572,7 +3575,8 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
   const inNorthAmerica = kinds.includes('certain')
     || (kinds.includes('region') && ((!kinds.includes('abroad') && !boundElsewhere) || destination === 'US' || destination === 'CA'));
   const entries: (ReturnType<typeof readState> & { raw: Record<string, unknown>; scan: CarrierScan | undefined; wording: string })[] = [];
-  const placeholders = placeholderDates(payload.states.flatMap((raw: unknown) => isRecord(raw) && !raw.require_fields && !raw.error ? [raw.date] : []));
+  const placeholders = placeholderRows(payload.states.filter((raw: unknown) => isRecord(raw) && !raw.require_fields && !raw.error),
+    (raw: Record<string, unknown>) => ({ name: stateCarrierName(payload, raw), date: raw.date }));
   for (const row of payload.states) {
     if (!isRecord(row)) throw new SchemaError(SOURCE, 'ParcelsApp returned an invalid event');
     if (row.require_fields || row.error) continue;
@@ -3580,7 +3584,7 @@ function parseHistory(reply: unknown, trackingNumber: string, timezone: string |
     // A state can come without a date (an Asendia Spain leg), or with a
     // placeholder for one. It has no place among the dated scans, so it is
     // counted instead of read as the latest.
-    if (raw.date == null || raw.date === '' || placeholders.has(mislabeledWallTime(raw.date) ?? '')) {
+    if (raw.date == null || raw.date === '' || placeholders.has(row)) {
       undated++;
       continue;
     }
@@ -3851,11 +3855,10 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
     rows.push({ name, description, state, scan });
   });
   // A placeholder date is counted, as in the JSON reply.
-  const placeholders = placeholderDates(rows.map(({ state }) => state.date));
-  const placeholder = ({ state }: typeof rows[number]) => placeholders.has(mislabeledWallTime(state.date) ?? '');
-  undated += rows.filter(placeholder).length;
+  const placeholders = placeholderRows(rows, ({ name, state }) => ({ name, date: state.date }));
+  undated += placeholders.size;
   const bookings = staleTurkishCargoBookings(rows, ({ name }) => name, ({ description }) => description);
-  rows.splice(0, rows.length, ...rows.filter((row) => !placeholder(row) && !bookings.has(row)));
+  rows.splice(0, rows.length, ...rows.filter((row) => !placeholders.has(row) && !bookings.has(row)));
   // The page prints no location, so no DHL Express scan has a facility to
   // read its clock in, and no other wall clock a place, a copy to take or a
   // placed scan of its network to borrow from: routing's zone, its known

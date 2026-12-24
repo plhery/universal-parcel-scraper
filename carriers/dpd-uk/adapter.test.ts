@@ -329,12 +329,14 @@ describe('DPD UK public history projection', () => {
     payload.history.data = [missed, { eventDate: '2026-12-31 08:12:00', eventLocation: 'DPD', eventText: 'Your parcel will be with you today' }];
     payload.detail.data.trackingStatusCurrent = missed.eventText;
     expect(project(payload)).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2027-01-02' });
-    // The day before the scan is over, not a year away.
-    missed.eventDate = '2026-10-29 00:05:00';
-    missed.eventText = "We missed you. Your driver Sample won't be back today but we'll be back Wed 28 October with your parcel";
-    payload.detail.data.trackingStatusCurrent = missed.eventText;
-    payload.history.data = [missed];
-    expect(project(payload)).not.toHaveProperty('expected_delivery');
+    // The day before the scan is over, not a year away, on New Year's night too.
+    for (const [scanned, day] of [['2026-10-29', 'Wed 28 October'], ['2027-01-01', 'Thu 31 December']]) {
+      missed.eventDate = `${scanned} 00:05:00`;
+      missed.eventText = `We missed you. Your driver Sample won't be back today but we'll be back ${day} with your parcel`;
+      payload.detail.data.trackingStatusCurrent = missed.eventText;
+      payload.history.data = [missed];
+      expect(project(payload), scanned).not.toHaveProperty('expected_delivery');
+    }
   });
 
   it('expects no day once a later notice or the summary overtakes it', () => {

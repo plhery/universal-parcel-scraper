@@ -128,8 +128,10 @@ function statedEstimate(events: readonly CarrierEvent[]): string | null | undefi
     if (next && scanned) {
       const day = dayOf(`${next[1]} ${next[2]} ${scanned.slice(0, 4)}`);
       if (!day.isValid) return null;
-      // January, named in December. A day just gone, named by a scan after midnight, is over.
-      const named = (day.diff(dayOfScan(scanned), 'days').days < -180 ? day.plus({ years: 1 }) : day).toISODate()!;
+      // January, named in December, and 31 December, named after midnight on 1 January, are in the scan's next year and
+      // the one before. A day just gone is over.
+      const ahead = day.diff(dayOfScan(scanned), 'days').days;
+      const named = day.plus({ years: ahead < -180 ? 1 : ahead > 180 ? -1 : 0 }).toISODate()!;
       return named < scanned ? undefined : named;
     }
     const requested = REQUESTED_DAY.exec(dpdUkWording(event.description!));

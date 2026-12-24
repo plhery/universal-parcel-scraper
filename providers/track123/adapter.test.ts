@@ -51,6 +51,24 @@ describe('Track123 public courier history', () => {
     const other = paket(); other.data.landWaybillLists[0]!.localProviderCode = 'dhl';
     expect(() => parseTrack123Response(other, PAKET, 'dhl-germany')).toThrow(/match/);
   });
+  it('counts DPD\'s undated steps, dated 1 January at 00:00, instead of placing them among the scans', () => {
+    const row = (eventTime: string, eventDetail: string) => ({ trackingNo: PAKET, eventTime, timezone: '+01:00', eventDetail });
+    const dpd = (code: string, ...localDetails: ReturnType<typeof row>[]) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: PAKET,
+      localProviderCode: code, localProviderName: 'DPD', localProviderEnName: 'DPD', querying: false, nodeStatus: 'NORMAL_QUERY', localDetails }] } });
+    const readAt = Date.parse('2027-01-10T12:00:00Z');
+    const dated = [row('2027-01-04 09:40:00', 'Paket zugestellt'), row('2026-12-30 17:20:00', 'Paket im Paketzustellzentrum')];
+    const steps = [row('2027-01-01 00:00:00', 'Paketinfo an DPD übergeben'), row('2027-01-01 00:00:03', 'Paket in Zustellung')];
+    for (const code of ['dpd-de', 'dpdfr']) {
+      expect(parseTrack123Response(dpd(code, ...dated, ...steps), PAKET, code, readAt)).toMatchObject({ undated_event_count: 2,
+        events: [{ description: 'Paket zugestellt' }, { description: 'Paket im Paketzustellzentrum' }] });
+    }
+    const read = (code: string, ...rows: ReturnType<typeof row>[]) => parseTrack123Response(dpd(code, ...rows), PAKET, code, readAt);
+    // Another courier's scan at that minute, a DPD scan a minute later and a reply of such steps alone keep their dates.
+    for (const kept of [read('gls', ...dated, steps[0]!), read('dpd-de', ...dated, row('2027-01-01 00:01:00', 'Paket in Zustellung')), read('dpd-de', ...steps)]) {
+      expect(kept).not.toHaveProperty('undated_event_count');
+      expect(kept.events?.some((scan) => scan.local_time?.startsWith('2027-01-01T00:0'))).toBe(true);
+    }
+  });
   it('asks the courier page of the named carrier and binds the answer to its code', async () => {
     const pages: string[] = [];
     const trawl = { scrape: async (request: { url: string }) => { pages.push(request.url); return scrapeOf(paket()).scrape(request); } } as unknown as TrawlClient;

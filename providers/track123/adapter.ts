@@ -11,6 +11,7 @@ import { japanPostRegionZone } from '../../carriers/japan-post/clock.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { undatedDpdStep } from '../shared/dated.js';
 import { localEvent, numberOf, place, result, text } from '../shared/result.js';
 import { track123Carrier, track123CourierCode } from './couriers.js';
 
@@ -175,6 +176,10 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
   const wallClocks = mislabelled(code, shipment.localDetails);
   const abroad = code === 'china-post' ? chinaPostAbroad(shipment.localDetails) : new Map<number, Abroad>();
   const events: CarrierEvent[] = [];
+  // DPD's steps without a date have no place among its dated rows, so they are counted, as ParcelsApp's copies are.
+  const undatedSteps = new Set(shipment.localDetails.filter((raw) =>
+    isRecord(raw) && typeof raw.eventTime === 'string' && undatedDpdStep(code, raw.eventTime.replace(' ', 'T'))));
+  if (undatedSteps.size === shipment.localDetails.length) undatedSteps.clear();
   for (const [index, raw] of shipment.localDetails.entries()) {
     if (!isRecord(raw) || raw.trackingNo !== number || typeof raw.eventTime !== 'string'
       || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw.eventTime)) throw new SchemaError(SOURCE, 'Unbound or undated tracking event');
@@ -186,6 +191,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
       const utc = DateTime.fromISO(raw.eventTimeUtc.replace(' ', 'T'), { zone: 'UTC' });
       if (!utc.isValid || utc.toMillis() !== clock.toMillis()) throw new SchemaError(SOURCE, 'Conflicting event clocks');
     }
+    if (undatedSteps.has(raw)) continue;
     const placed = abroad.get(index);
     const home = wallClocks ? null : homeZone(code, number, raw);
     const zone = home === undefined ? placed?.zone : home;
@@ -205,7 +211,7 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
   const shown = text(shipment.localProviderEnName) || text(shipment.localProviderName);
   const carrier = track123Carrier(code);
   return { ...result(events, SOURCE), tracking_url: pageOf(code), ...(shown ? { reported_carriers: [shown] } : {}),
-    ...(carrier ? { discovered_carrier: carrier } : {}) };
+    ...(undatedSteps.size ? { undated_event_count: undatedSteps.size } : {}), ...(carrier ? { discovered_carrier: carrier } : {}) };
 }
 
 export const adapter: AdapterFactory = environment => ({

@@ -1064,14 +1064,30 @@ describe('ParcelsApp result parsing', () => {
       expect(html.events).toEqual(json.events);
     });
 
-    it('keeps a scan at that minute among the scans of the turn of the year, or with no other scan', () => {
+    it('is counted as undated on a DPD step among or after the scans of the turn of the year', () => {
+      const states = [
+        { date: '2025-12-30T17:20:00Z', status: 'Package at the parcel delivery center', carrier: 0 },
+        { date: '2025-12-29T15:10:00Z', status: 'Colis pris en charge', carrier: 1 },
+        ...steps('2026-01-01T00:00:00Z'),
+      ];
+      const later = [{ date: '2026-01-02T09:40:00Z', status: 'Package delivered', carrier: 0 }, ...states];
+      for (const [rows, stage, last] of [[states, 'in_transit', '2025-12-30T16:20:00.000Z'], [later, 'delivered', '2026-01-02T08:40:00.000Z']] as const) {
+        const json = parseParcelsAppResponse({ carriers, states: rows }, number, identity());
+        expect(json).toMatchObject({ current_stage: stage, last_update: last, undated_event_count: 4 });
+        expect(json.events).toHaveLength(rows.length - 4);
+        const html = parseParcelsAppHtml(page([...rows]), number);
+        expect(html).toMatchObject({ undated_event_count: 4, last_update: last, current_stage: stage });
+      }
+    });
+
+    it('keeps another network\'s scan at that minute among the scans of the turn of the year, and any with no other scan', () => {
       const yearEnd = [
-        { date: '2026-01-02T09:00:00Z', status: 'Package delivered', carrier: 0 },
-        { date: '2026-01-01T00:00:00Z', status: 'Package on the way', carrier: 0 },
-        { date: '2025-12-31T17:00:00Z', status: 'Package info handed over to DPD', carrier: 0 },
+        { date: '2026-01-02T09:00:00Z', status: 'Colis livré', carrier: 1 },
+        { date: '2026-01-01T00:00:00Z', status: 'Colis en cours d\'acheminement', carrier: 1 },
+        { date: '2025-12-31T17:00:00Z', status: 'Colis pris en charge', carrier: 1 },
       ];
       // Sixty days before the first other scan is still within a shipment's span.
-      const early = [{ ...dated[2]!, date: '2026-03-02T00:00:00Z' }, ...steps('2026-01-01T00:00:00Z')];
+      const early = [{ ...dated[2]!, date: '2026-03-02T00:00:00Z' }, { ...yearEnd[1]! }];
       for (const states of [yearEnd, steps('2026-01-01T00:00:00Z'), early, [...dated, ...steps('2026-01-01T00:01:00Z')]]) {
         const json = parseParcelsAppResponse({ carriers, states }, number, identity());
         expect(json.undated_event_count, states[0]!.date).toBeUndefined();

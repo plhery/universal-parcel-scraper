@@ -255,12 +255,12 @@ Node alone is enough. The browser step exists for future protocol changes.
   clock, has no instant. It is skipped and counted in `undated_event_count`, so it never
   becomes the latest scan, sets the stage or `last_update`, or moves the freshness
   watermark. A malformed date still fails the reply.
-- A state at 1 January 00:00 more than 60 days before every other dated scan has a
-  placeholder for a date, and is counted the same way. ParcelsApp relays the steps of
-  DPD's progress bar ("Package on the way") and gives this date to those DPD leaves
-  undated, months before the parcel's scans. A real scan at that minute lies among the
-  scans of the turn of the year and keeps its date, as does a reply with no other dated
-  scan to compare with.
+- A DPD state at 1 January 00:00 has a placeholder for a date, and is counted the same way.
+  ParcelsApp relays the steps of DPD's progress bar ("Package on the way") and gives the first
+  day of the current year to those DPD leaves undated: months before the parcel's scans, or, in
+  January, among or after them. Another network's state at that minute is one when it lies more
+  than 60 days before every other dated scan; a real scan lies among the scans of the turn of
+  the year and keeps its date. So does a reply with no other dated scan to compare with.
 - FedEx's pickup ("Picked Up") at 00:00 keeps its day in `local_time`, with no time:
   FedEx's own feed sends that step with a date, a 00:00:00 time and no offset, and every
   other scan with its offset and time. Read at midnight on the pickup's clock, it took a
