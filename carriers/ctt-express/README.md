@@ -38,7 +38,8 @@ since it was copied into the rule is offered that way too.
 The feed provides ascending scans with explicit offsets. Histories are projected
 newest first; unresolved newest clocks retain their place and local digits or
 provider text. Pickup availability and returns in progress do not complete a
-delivery. An explicit return start establishes the sender-bound leg across later
+delivery. A parcel at a pickup point ("Disponible en Punto Collectt Express") has no shop to show:
+the scan's `delivery_location` comes empty, and the tracking page names only the recipient's town. An explicit return start establishes the sender-bound leg across later
 scans: a movement or a round there is the return under way, an exception, and a
 completed delivery means returned. The outbound
 estimate stays suppressed throughout the return. The portal's presentation rail
