@@ -46,6 +46,40 @@ function scanClock(date: unknown, time: unknown): { local_time?: string } {
   return iso && clock && Number(clock[1]) < 24 && Number(clock[2]) < 60 ? { local_time: `${iso}T${clock[1]}:${clock[2]}:00` } : {};
 }
 
+/** Status numbers after which the page shows no expected day: at the ServicePoint, delivered, never handed over; and going back. */
+const NO_ESTIMATE: ReadonlySet<unknown> = new Set([5, 7, 8, 10, 12, 13, 14]);
+
+/** "Expected date of delivery" on the page: a day, written as its midnight in UTC. */
+function expectedDay(value: unknown): string | null {
+  const day = typeof value === 'string' ? /^(20\d{2})-(\d{2})-(\d{2})(?:T|$)/.exec(value.trim()) : null;
+  return (day && calendarDay(Number(day[1]), Number(day[2]), Number(day[3]))) || null;
+}
+
+/** "Collect it before" on the page, as "dd/mm/yyyy" and a clock: the day before it is the last one, "Today is the last day to collect it". */
+function lastDayToCollect(value: unknown): string | null {
+  const day = typeof value === 'string' ? /^(\d{1,2})\/(\d{1,2})\/(20\d{2})(?: |$)/.exec(value.trim()) : null;
+  const before = day && calendarDay(Number(day[3]), Number(day[2]), Number(day[1]));
+  return before ? new Date(Date.parse(before) - 86_400_000).toISOString().slice(0, 10) : null;
+}
+
+/** The delivering depot's code: the page takes 71, 73 and 74 for Portugal, and Spain's are its provinces' own, 01 to 52. */
+function countryOfDepot(value: unknown): string | undefined {
+  const depot = typeof value === 'string' ? value.trim() : '';
+  return /^7[134]$/.test(depot) ? 'PT' : /^(?:0[1-9]|[1-4]\d|5[0-2])$/.test(depot) ? 'ES' : undefined;
+}
+
+/**
+ * The shipment's own number, which the page shows whichever of its numbers was asked: "28 6012345670" is 2812345670.
+ * A shipment of one parcel names that parcel's barcode too.
+ */
+function shipment(payload: Record<string, unknown>, number: string): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const own = typeof payload.TLGNumber === 'string' ? /^(\d{2}|[A-Z]{2}) \d{2}(\d{8})$/.exec(payload.TLGNumber.trim())?.slice(1).join('') : undefined;
+  if (!own || (/^(?:\d{2}|[A-Z]{2})\d{8}$/.test(number) && number !== own)) return {};
+  const parcel = typeof payload.LicensePlate === 'string' ? payload.LicensePlate.trim().toUpperCase() : '';
+  const single = String(payload.ItemsNumber) === '1' && /^[A-Z0-9]{10,35}$/.test(parcel) && (!/^(?:JJD|JVGL|3S)/.test(number) || number === parcel);
+  return { shipment_number: own, ...(single ? { piece_numbers: [parcel] } : {}) };
+}
+
 /**
  * The ServicePoint's name, then its street and "postcode town", as the page's
  * ServicePoint card shows them. The name alone when the street or town is missing.
@@ -123,19 +157,28 @@ export function parseDhlEcommerceEs(payload: unknown, rawNumber: string): Carrie
   const weight = weightKg(payload.Weight);
   // The ServicePoint is where the parcel waits while it is ready there, and where it was
   // collected when the shipment says it was delivered there and the recipient picked it up.
+  const waits = stage === 'ready_for_pickup';
   const collected = stage === 'delivered' && current.provider_code === 'RS' && payload.DeliveredInServicePoint === true;
-  const point = stage === 'ready_for_pickup' || collected ? servicePoint(payload.ServicePoint) : '';
+  const point = waits || collected ? servicePoint(payload.ServicePoint) : '';
   // CTT Express delivers DHL's consumer parcels in Spain under its own label code.
   const partner = typeof payload.ShippingCode === 'string' ? payload.ShippingCode.trim() : '';
+  const expected = waits || (stage && FINAL.includes(stage)) || NO_ESTIMATE.has(payload.Status) ? null : expectedDay(payload.DeliveryDate);
+  const deadline = waits ? lastDayToCollect(payload.PickupDate) : null;
+  const service = clean(payload.Product, 80);
+  const country = countryOfDepot(payload.DestinationCode);
   return {
     status: stage ? statusForStage(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description ?? null,
     last_update: null,
     ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
-    expected_delivery: null,
+    expected_delivery: expected,
+    ...(country ? { destination_country: country } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(deadline ? { pickup_deadline: deadline } : {}),
+    ...shipment(payload, number),
     ...(isCttExpressTrackingNumber(partner) && partner !== number
       ? { delivery_carrier: 'ctt-express', delivery_tracking_number: partner } : {}),
     events: events.slice(0, MAX_EVENTS),

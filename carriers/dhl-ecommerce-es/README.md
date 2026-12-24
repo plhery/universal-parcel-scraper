@@ -53,7 +53,15 @@ the gateway behind its customer tracking page. German DHL Paket is
   attempt it stays in transit. The recipient's request for a ServicePoint
   (`SPO`), written at the minute of its result (`AS`) and listed after it, is
   put first.
-- The weight is shown in kilos.
+- The weight is shown in kilos, and the page's product is the service. The country is that of the
+  delivering depot's code: the page takes 71, 73 and 74 for Portugal, and Spanish depots carry
+  their province's number.
+- The day the page calls "Expected date of delivery" is the estimate while it shows one: not once the
+  parcel waits at a ServicePoint, is delivered or goes back.
+- While the parcel waits at a ServicePoint, the page asks to collect it before a day (`PickupDate`) and
+  counts the day before that one as the last: that is the deadline.
+- The page shows its own ten-character number for a shipment, whichever number was asked. That is the
+  shipment's number, and the barcode of a shipment of one parcel is that parcel's.
 - The `ServicePoint` block is the DHL ServicePoint shop, as the page's
   ServicePoint card shows it; the anonymous answer has no recipient address.
   While the parcel waits there, the pickup point is the shop's name, then its
@@ -88,8 +96,9 @@ the gateway behind its customer tracking page. German DHL Paket is
   filed under head office and has no place.
 - An empty answer also covers purged shipments; how long history is kept is
   not known.
-- The ServicePoint's code, coordinates and opening hours, the sender's
-  reference and the delivery day are dropped.
+- The ServicePoint's code, coordinates and opening hours, the sender's reference, the origin and the
+  number of parcels are dropped. The parcels of a shipment of several are not asked for: the page lists
+  them on a second request.
 
 ## Testing
 

@@ -43,16 +43,61 @@ describe('DHL eCommerce Iberia parser', () => {
     expect(result.events?.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('keeps the ServicePoint a parcel was collected from, the weight and none of the references', () => {
+  it('keeps the ServicePoint a parcel was collected from, the weight and none of the sender\'s references', () => {
     const result = parseDhlEcommerceEs(clone(), NUMBER);
     expect(result.pickup_point).toBe(POINT);
     const output = JSON.stringify(result);
-    for (const dropped of ['ES-0000000', 'Servicepoint"', '09:00 - 14:00', 'REF-0000001', '1000001', 'JJD0000', '28 6000000007']) {
+    for (const dropped of ['ES-0000000', 'Servicepoint"', '09:00 - 14:00', 'REF-0000001', '1000001', '28 6099999980']) {
       expect(output).not.toContain(dropped);
     }
-    expect(Object.keys(result).sort()).toEqual(['current_stage', 'current_stage_source', 'events', 'expected_delivery',
-      'last_status_text', 'last_update', 'last_update_local', 'pickup_point', 'status', 'weight_kg']);
-    expect(result.weight_kg).toBe(2);
+    expect(Object.keys(result).sort()).toEqual(['current_stage', 'current_stage_source', 'destination_country', 'events', 'expected_delivery',
+      'last_status_text', 'last_update', 'last_update_local', 'pickup_point', 'piece_numbers', 'service_name', 'shipment_number', 'status', 'weight_kg']);
+    expect(result).toMatchObject({ weight_kg: 2, service_name: 'DHL PARCEL IBERIA', destination_country: 'ES' });
+  });
+
+  it('gives the expected day of a parcel on its way, and none once it waits, is delivered or goes back', () => {
+    const moving = { ...clone(), Status: 4, DeliveryDate: '2026-03-12T00:00:00Z' as unknown };
+    moving.Tracking = moving.Tracking.slice(6);
+    expect(normalizeCarrierResult(parseDhlEcommerceEs(moving, NUMBER))).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-12' });
+    for (const DeliveryDate of ['0001-01-01T00:00:00', '2026-02-30T00:00:00Z', '12/03/2026', '', null]) {
+      expect(parseDhlEcommerceEs({ ...moving, DeliveryDate }, NUMBER).expected_delivery, String(DeliveryDate)).toBeNull();
+    }
+    for (const Status of [5, 7, 8]) expect(parseDhlEcommerceEs({ ...moving, Status }, NUMBER).expected_delivery, String(Status)).toBeNull();
+    const waiting = { ...clone(), Status: 4 };
+    waiting.Tracking = waiting.Tracking.slice(1);
+    expect(parseDhlEcommerceEs(waiting, NUMBER).expected_delivery).toBeNull();
+    expect(parseDhlEcommerceEs(clone(), NUMBER).expected_delivery).toBeNull();
+  });
+
+  it('gives the last day to collect a waiting parcel, the one before the day the page names', () => {
+    const waiting = { ...clone(), Status: 5, PickupDate: '01/04/2026 0:00:00' as unknown };
+    waiting.Tracking = waiting.Tracking.slice(1);
+    expect(normalizeCarrierResult(parseDhlEcommerceEs(waiting, NUMBER)).pickup_deadline).toBe('2026-03-31');
+    for (const PickupDate of ['01/01/0001 0:00:00', '2026-04-01', '31/02/2026', null, undefined]) {
+      expect(parseDhlEcommerceEs({ ...waiting, PickupDate }, NUMBER), String(PickupDate)).not.toHaveProperty('pickup_deadline');
+    }
+    expect(parseDhlEcommerceEs({ ...clone(), PickupDate: '01/04/2026 0:00:00' }, NUMBER)).not.toHaveProperty('pickup_deadline');
+  });
+
+  it("names the shipment by the number its page shows, whichever was asked, and a single parcel's barcode", () => {
+    const plate = 'JJD00000000000000000001';
+    const own = { shipment_number: NUMBER, piece_numbers: [plate] };
+    expect(normalizeCarrierResult(parseDhlEcommerceEs(clone(), NUMBER))).toMatchObject(own);
+    expect(parseDhlEcommerceEs({ ...clone(), ExpeditionNumber: plate }, plate)).toMatchObject(own);
+    expect(parseDhlEcommerceEs(structuredClone(delivered), INBOUND)).toMatchObject({ shipment_number: 'DE00000050', piece_numbers: [INBOUND] });
+    // Of several parcels only one is named; and a barcode that is not the asked one is another parcel's.
+    expect(parseDhlEcommerceEs({ ...clone(), ItemsNumber: '3' }, NUMBER)).not.toHaveProperty('piece_numbers');
+    const other = 'JJD00000000000000000002';
+    expect(parseDhlEcommerceEs({ ...clone(), ExpeditionNumber: other }, other)).not.toHaveProperty('piece_numbers');
+    for (const TLGNumber of ['28 6000000007', '28', null]) {
+      expect(parseDhlEcommerceEs({ ...clone(), TLGNumber }, NUMBER), String(TLGNumber)).not.toHaveProperty('shipment_number');
+    }
+  });
+
+  it("reads the country from the delivering depot's code", () => {
+    for (const [DestinationCode, country] of [['01', 'ES'], ['52', 'ES'], ['71', 'PT'], ['74', 'PT'], ['53', undefined], ['DE', undefined], [28, undefined]] as const) {
+      expect(parseDhlEcommerceEs({ ...clone(), DestinationCode }, NUMBER).destination_country, String(DestinationCode)).toBe(country);
+    }
   });
 
   it('gives the ServicePoint its address while the parcel waits there', () => {

@@ -35,7 +35,10 @@
     "location",
     "weight",
     "pickup_point",
-    "delivery_partner"
+    "pickup_deadline",
+    "delivery_partner",
+    "eta",
+    "service_name"
   ],
   "portal": {
     "url": "https://clientesparcel.dhl.es/LiveTracking/ModificarEnvio/{trackingNumber}",
@@ -50,6 +53,10 @@
       "weight",
       "merchant_reference",
       "pickup_point",
+      "pickup_deadline",
+      "eta",
+      "service_name",
+      "destination",
       "parcel_count"
     ],
     "scraped": [
@@ -58,11 +65,16 @@
       "location",
       "weight",
       "pickup_point",
+      "pickup_deadline",
+      "eta",
+      "service_name",
+      "destination_country",
       "delivery_partner"
     ],
     "discarded": [
       "delivered_at",
       "merchant_reference",
+      "destination",
       "parcel_count"
     ],
     "unavailable": [
