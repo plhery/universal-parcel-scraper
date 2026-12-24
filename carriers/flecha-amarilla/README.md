@@ -27,8 +27,9 @@ inconclusive with the reason `portal_not_found`, never not found.
 Each scan names its state, the branch and two clocks: a .NET `/Date(…)/` instant with the branch's
 offset, and the same wall clock as text. The adapter keeps the stated offset and requires both to
 agree. The reply lists the oldest scan first. The delivery scan's `receptor` names who took the
-parcel. The names of the sender and the addressee, the branches of origin and destination, and the
-delivery note that repeats the receiver are left out.
+parcel. The sender's name and the town of destination are read, as the page shows them. The
+addressee's name, which the page leaves out, the branch of origin and the delivery note that
+repeats the receiver are not.
 
 ## Stages
 

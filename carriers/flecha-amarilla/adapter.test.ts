@@ -54,9 +54,13 @@ describe('Paquetería Flecha Amarilla guest adapter', () => {
       ['2017-03-02T18:48:46-06:00', 'EMBARCADA', 'PUEBLA', 'in_transit'],
       ['2017-03-02T18:09:42-06:00', 'DOCUMENTADA', 'PUEBLA', 'accepted'],
     ]);
-    // The names of the sender and the addressee, the branches of origin and destination and the delivery note stay out.
+    // The sender and the destination, as the page shows them. The addressee's name and the delivery note stay out.
+    const { nombreRemitente, nombreDestinatario } = fixture('C1503571').respuesta[0];
+    expect(result).toMatchObject({ sender_name: nombreRemitente, receiver_address: 'MONTERREY' });
     const text = JSON.stringify(result);
-    for (const left of ['ANDREA', 'BIO LIFE', 'Entregado a']) expect(text).not.toContain(left);
+    for (const left of [nombreDestinatario, 'Entregado a']) expect(text).not.toContain(left);
+    const unnamed = parseFlecha(changed(guia => { guia.nombreRemitente = ' '; guia.nombreDestino = null; }), 'C1503571');
+    for (const field of ['sender_name', 'receiver_address']) expect(unnamed).not.toHaveProperty(field);
     expect(parseFlecha(fixture('P286186'), 'P 286186')).toMatchObject({ current_stage: 'delivered', signed_by: 'MARTINEZ CORTES WILLIAMS',
       delivered_at: '2016-07-22T11:06:15-06:00', events: expect.arrayContaining([expect.objectContaining({ location: 'CENTRAL MEX' })]) });
   });

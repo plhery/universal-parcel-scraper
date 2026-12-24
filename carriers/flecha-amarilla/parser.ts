@@ -94,6 +94,9 @@ export function parseFlecha(payload: unknown, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
+  // "REMITENTE" and "DESTINO" on the page, which leaves out the addressee's name.
+  const sender = clean(guia.nombreRemitente, 120);
+  const town = clean(guia.nombreDestino, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source } : {}),
@@ -102,6 +105,8 @@ export function parseFlecha(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...(delivered && receiver ? { signed_by: receiver } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
   };
