@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, xendnowApiUrl } from './adapter.js';
 import { normalizeXendnowNumber, parseXendnow } from './parser.js';
 import { statusMap } from './status.js';
@@ -111,11 +112,12 @@ describe('XendNow credential', () => {
 });
 
 describe('XendNow replies', () => {
-  it('reads the example box: coded wordings on a wall clock, without the receiver or the remarks', () => {
+  it('reads the example box: coded wordings on a wall clock, and who took it', () => {
     const result = parseXendnow(history, detail, SAMPLE);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: '2',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2020-03-12T12:58:12', expected_delivery: null,
+      signed_by: 'family member',
     });
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result.events).toHaveLength(12);
@@ -129,11 +131,14 @@ describe('XendNow replies', () => {
     expect(parseXendnow([...history].reverse(), detail, SAMPLE).events).toEqual(result.events);
   });
 
-  it('never carries the receiver, the signature, the remarks or the card’s address and phone', () => {
+  it('reads who took the box, and never the signature, the other remarks or the card’s address and phone', () => {
     const personal = history.map((row) => ({ ...row, receiver_name: 'Invented Receiver', receiver_ic: '000000000000',
       signature: 'invented-signature', dropoffsign: 'invented-proof', remark: 'Received by Invented Receiver' }));
     const card = [{ ...detail[0]!, address: 'Invented Street', hp: '0000000000' }];
-    const text = JSON.stringify(parseXendnow(personal, card, SAMPLE));
+    const result = parseXendnow(personal, card, SAMPLE);
+    expect(result.signed_by).toBe('Invented Receiver');
+    expect(parseXendnow(personal.slice(1), card, SAMPLE)).not.toHaveProperty('signed_by');
+    const text = viewerText(result);
     for (const value of ['Invented', '000000000000', 'invented-signature', 'invented-proof', '0000000000', 'family member', 'Mon-Thu']) {
       expect(text).not.toContain(value);
     }

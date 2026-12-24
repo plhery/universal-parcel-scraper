@@ -28,8 +28,9 @@ self-collection points. Its site is xendnow.my.
 - When DHL delivers the box, the card flags it and names DHL's number, reported as the hand-over. A number
   only one DHL network issues names that network; a shared shape names DHL Express, the one the catalog lists
   in Malaysia, when its rules take the number.
-- The receiver's name, masked IC number, signature and drop-off proof, the courier's free-text remark, and
-  the card's address and phone number are never read: remarks can name people.
+- Who took the box is the name on its delivery's row, else what the courier's remark there says after
+  "Received by". Other remarks, the receiver's masked IC number, the signature, the drop-off proof and the
+  card's address and phone number are not read.
 
 ## Limitations
 

@@ -21,6 +21,7 @@ const DHL = new Set(['dhl', 'dhl-express', 'dhl-ecommerce', 'dhl-ecommerce-es', 
   'dhl-ecommerce-uk', 'dhl-freight']);
 const DHL_IN_MALAYSIA = 'dhl-express';
 const MAX_ROWS = 500;
+const RECEIVED_BY = /^received by\s+(\p{L}[^\d]{0,118})$/iu;
 
 type Row = Record<string, unknown>;
 
@@ -54,8 +55,8 @@ function wallClock(value: unknown): string {
 
 /**
  * A history row. Its wording can be followed by a collection point's opening hours on
- * further lines, which are left out. The receiver's name and IC number, the signature, the
- * drop-off proof and the courier's free-text remark are never read.
+ * further lines, which are left out. The receiver's IC number, the signature and the
+ * drop-off proof are never read, and the courier's free-text remark only for who took the box.
  */
 function eventOf(row: Row): CarrierEvent & { local_time: string; provider_code: string } {
   const code = cleanScalar(row.status, 8);
@@ -67,6 +68,11 @@ function eventOf(row: Row): CarrierEvent & { local_time: string; provider_code: 
     local_time: wallClock(row.pdate), description: wording, provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
+}
+
+/** Who took the box: the name on its delivery's row, else the remark's "Received by …". */
+function takerOf(row: Row): string {
+  return clean(row.receiver_name, 120) || (RECEIVED_BY.exec(clean(row.remark, 200))?.[1] ?? '');
 }
 
 /** The DHL number the box was handed over under, when the box's detail names one. */
@@ -102,10 +108,12 @@ export function parseXendnow(history: unknown, detail: unknown, raw: string): Ca
   }
 
   // Newest first; rows of one second keep the API's order.
-  const events = rows.map(eventOf).sort((a, b) => b.local_time.localeCompare(a.local_time));
+  const scans = rows.map((row) => ({ row, event: eventOf(row) })).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time));
+  const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  const taker = stage === 'delivered' ? takerOf(scans.find(({ event }) => event.stage === 'delivered')!.row) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -115,6 +123,7 @@ export function parseXendnow(history: unknown, detail: unknown, raw: string): Ca
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...handoff,
+    ...(taker ? { signed_by: taker } : {}),
     events,
   };
 }

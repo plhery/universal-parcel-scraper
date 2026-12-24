@@ -43,23 +43,23 @@
       "delivery_partner",
       "delivery_tracking_number",
       "recipient_address",
-      "recipient_name",
       "recipient_id",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
       "remarks",
       "office_opening_hours",
       "parcel_count",
       "recipient_address",
-      "recipient_name",
       "recipient_id",
       "proof_of_delivery"
     ],
