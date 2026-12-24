@@ -32,13 +32,15 @@ describe('who a sentence says took a parcel', () => {
     ['货物已由示例某提货签收', '示例某'],
     ['货物已签收，签收人示例某', '示例某'],
     ['【示例市】办理提货；签收人[示例某]', '示例某'],
+    ['示例市|示例市【示例分部】，示例某 已签收', '示例某'],
+    ['快件已被 示例某 签收', '示例某'],
   ])('reads %s', (sentence, name) => {
     expect(namedSigner(sentence)).toBe(name);
   });
 
   it.each(['已签收,他人代收', '客户签收: 已签收', '已签收，签收人凭取件码签收', '配送完毕,客户已签收,签收人：***', '快件已签收，签收人【APP图片】，签收站点【示例】',
     '您的邮件已代签收【寄件人签收】，成功退回至寄件人', '已签收，签收人：寄件人', '快件已签收。如有疑问请联系 13900000000。', '包裹由顺丰签收中',
-    '签收人在【示例站】取件'])('names nobody in %s', (sentence) => {
+    '签收人在【示例站】取件', '【示例分部】，您的快件 已签收', '【示例分部】，快件 已签收'])('names nobody in %s', (sentence) => {
     expect(namedSigner(sentence)).toBe('');
   });
 });
@@ -90,8 +92,14 @@ describe('the fields the sentences of a delivery fill', () => {
 
   it('gives the point and its code while the parcel waits, and neither once it has moved on', () => {
     expect(relayedFields([waiting, round], 'ready_for_pickup')).toEqual({ pickup_point: '示例小区丰巢柜', pickup_code: 'A1234', courier_name: '示例乙', courier_phone: PHONE });
+    const collectable = { stage: 'ready_for_pickup', description: '已放入快递柜，提货码：A1234' };
+    expect(relayedFields([collectable], 'ready_for_pickup')).toEqual({ pickup_code: 'A1234' });
     expect(relayedFields([waiting], 'returning')).toEqual({});
     expect(relayedFields([delivered], 'in_transit')).toEqual({});
+  });
+
+  it('names no courier once the parcel went back', () => {
+    expect(relayedFields([{ stage: 'returned', description: '退件已签收' }, round], 'returned')).toEqual({});
   });
 
   it('keeps the address of the point where the scan of the collection names it alone', () => {

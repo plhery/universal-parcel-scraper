@@ -25,9 +25,11 @@ const SIGNERS = [
   new RegExp(String.raw`(?:已投递\s*[，,]\s*)收件人\s*[:：]\s*${WHO}`, 'u'), new RegExp(String.raw`收件人\s*[:：]\s*${WHO}(?=代收)`, 'u'),
   // "您的快件已派送至本人".
   /派送至(本人)/u,
+  // "【<branch>】，<name> 已签收", "快件已被 <name> 签收".
+  /】\s*[，,]\s*(\p{Script=Han}{2,4})\s+已签收/u, /已被\s+(\p{Script=Han}{2,4})\s+签收/u,
 ];
 // A signature by the parcel's sender is its return; a word for anyone, a mark or a picture names nobody.
-const NOBODY = /^(?:寄件人|发件人|退回|他人|客户|用户|收件人|已|正常|由|凭)|图片|照片|\d{7}/u;
+const NOBODY = /^(?:您的|快件|包裹|货物|邮件|寄件人|发件人|退回|他人|客户|用户|收件人|已|正常|由|凭)|图片|照片|\d{7}/u;
 
 /** Who took a delivered parcel, as a sentence of a courier in China names them: a person, 本人 for the recipient, a desk or a shop. */
 export function namedSigner(sentence: string): string {
@@ -85,7 +87,7 @@ export function leftAt(sentence: string): string {
   return LEFT_AT.map((pattern) => pattern.exec(sentence.slice(0, 2000))?.[1]!.trim()).find((spot) => spot && /\p{L}/u.test(spot) && !NO_ADDRESS.test(spot)) ?? '';
 }
 
-const PICKUP_CODE = /取[件货]码\s*(?:是|为|[:：])\s*([0-9A-Za-z][0-9A-Za-z-]{2,31})/u;
+const PICKUP_CODE = /(?:取[件货]|提货)码\s*(?:是|为|[:：])\s*([0-9A-Za-z][0-9A-Za-z-]{2,31})/u;
 
 /**
  * What the sentences of a courier in China say of a parcel's delivery, from scans newest first: the courier of the

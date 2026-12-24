@@ -15,6 +15,8 @@ const AFTER = String.raw`(?=\s*(?:[】\]）)（(\[【，,、；;。:：/|]|\+?\d
 const AFTER_ROLE = new RegExp(String.raw`(?:${ROLE})\s*(?:是|为)?\s*[:：-]?\s*[【\[（(]?\s*${NAME_LABEL}(?:[^【】\[\]（）()，,。；;:：]{1,40}[-—])?(${NAME})${AFTER}`, 'gu');
 // "【<site>】的<name>（<phone>）正在为您派件", "【<site>】的<name>正在派件".
 const OF_SITE = new RegExp(String.raw`[】\]]\s*的\s*(${NAME})\s*(?:[（(【\[][^（）()【】\[\]]*[)）】\]])?\s*(?:正在|将)`, 'u');
+// "<site>的【<name>】（<phone>）正在派件".
+const OF_SITE_BRACKETED = new RegExp(String.raw`的\s*【\s*(${NAME})\s*】\s*(?:[（(][^（）()]*[)）]\s*)?正在`, 'u');
 // "快件交给<name>，正在派送途中（联系电话：<phone>）", "指定：<name>(<phone>)派送".
 const HANDED_TO = new RegExp(String.raw`交给\s*(${NAME})\s*[，,]\s*正在派送|指定\s*[:：]\s*(${NAME})\s*(?=[（(][^（）()]*[)）]\s*派送)`, 'u');
 // "<site>【<name>,<phone>】正在为您派件", "<site>（<name>，<phone>）正在派件": a name right before a mobile in one bracket.
@@ -34,8 +36,8 @@ const HELP_LINE = /[（(【][^（）()【】]*(?:客服|热线|投诉|物流问�
 const PHONE_AFTER_NAME = new RegExp(String.raw`^(?:(?!${PHONE.source}|[站店厅部]|网点|公司|营业|客服|热线|投诉|branch|office)[^。；;]){0,24}?(${PHONE.source})`, 'iu');
 // The phone in the bracket the name opens, in the country's own shape: "【<name>，<phone>】".
 const PHONE_IN_BRACKET = /^\s*[，,]\s*(\+?\d[\d ()-]{5,17}\d)\s*[】\]）)]/u;
-// "请联系快递员:<phone>", "派件员【<phone>】", "业务员 【***，<phone>】": the courier's phone without a name.
-const PHONE_AFTER_ROLE = new RegExp(String.raw`(?:${ROLE})\s*(?:电话|手机)?\s*[:：]?\s*[【\[（(]?\s*(?:\*+\s*[，,、:：]?\s*)?(?:(?:电话|手机)\s*[:：]?\s*)?(${PHONE.source})`, 'u');
+// "请联系快递员:<phone>", "派件员【<phone>】", "业务员 【***，<phone>】", "配送员为：***, 联系电话：<phone>": the courier's phone without a name.
+const PHONE_AFTER_ROLE = new RegExp(String.raw`(?:${ROLE})\s*(?:是|为|电话|手机)?\s*[:：]?\s*[【\[（(]?\s*(?:\*+\s*[，,、:：]?\s*)?(?:(?:联系)?(?:电话|手机)\s*[:：]?\s*)?(${PHONE.source})`, 'u');
 
 /**
  * The courier a sentence about a round names, and their phone. Meant for the couriers' sentences in China, which
@@ -49,7 +51,7 @@ export function namedCourier(sentence: string): NamedCourier {
     const [name, phone] = [spanish[1]!.trim(), spanish[2]];
     return SITE_CODE.test(name) ? {} : { name, ...(phone ? { phone } : {}) };
   }
-  for (const pattern of [AFTER_ROLE, OF_SITE, HANDED_TO, BESIDE_PHONE, ENGLISH]) {
+  for (const pattern of [AFTER_ROLE, OF_SITE, OF_SITE_BRACKETED, HANDED_TO, BESIDE_PHONE, ENGLISH]) {
     for (const match of pattern.global ? text.matchAll(pattern) : [pattern.exec(text)]) {
       const name = (match?.[1] ?? match?.[2])?.trim();
       if (!match || !name || NOT_A_NAME.test(name)) continue;
