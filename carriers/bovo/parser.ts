@@ -19,6 +19,7 @@ const NUMBER = /^[A-Z0-9]{5,40}$/;
 const REFERENCE = /^[A-Z0-9]{4,40}$/;
 const NUMBER_LABEL = 'Gönderi Numarası:';
 const RECIPIENT_LABEL = 'Alıcı:';
+const SENDER_LABEL = 'Gönderici:';
 const PARTNER_LINK = 'Taşıyıcının Sitesine Git';
 // The page's notice for a number it does not know, under the number asked.
 const NOT_FOUND = /^Böyle bir gönderi numarası bulunmamaktadır\./;
@@ -64,9 +65,9 @@ function printedNumber($: CheerioAPI): string {
   return normalizeTrackingNumber(clean(labels.next('div').text(), 64));
 }
 
-/** The recipient's name, masked as the page prints it, or ''. */
-function recipient($: CheerioAPI): string {
-  const label = $('span').filter((_, element) => clean($(element).text(), 40) === RECIPIENT_LABEL).first();
+/** The shop that sent the parcel or the recipient, masked as the page prints them, or ''. */
+function party($: CheerioAPI, heading: string): string {
+  const label = $('span').filter((_, element) => clean($(element).text(), 40) === heading).first();
   const name = clean(label.next('span').text(), 120);
   return /\p{L}/u.test(name) ? name : '';
 }
@@ -113,8 +114,7 @@ function movements(html: string): { local: string; description: string }[] {
  * a title, a date and a minute. A number the tracker does not know gets the header and a
  * notice instead.
  *
- * The header must name the whole number asked, and so must the script's `orderId`. The
- * sender is never read.
+ * The header must name the whole number asked, and so must the script's `orderId`.
  */
 export function parseBovo(html: string, raw: string): CarrierResult {
   const number = normalizeBovoNumber(raw);
@@ -132,7 +132,8 @@ export function parseBovo(html: string, raw: string): CarrierResult {
   if (ids.some((id) => id !== number)) throw new IndeterminateError(PROVIDER, 'Bovo answered for another shipment');
 
   const facts = handoff($, number);
-  const receiver = recipient($);
+  const sender = party($, SENDER_LABEL);
+  const receiver = party($, RECIPIENT_LABEL);
   const seen = new Set<string>();
   const scans: { local: string; index: number; event: CarrierEvent }[] = [];
   movements(html).forEach(({ local, description }, index) => {
@@ -167,6 +168,7 @@ export function parseBovo(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...facts,
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
     events,

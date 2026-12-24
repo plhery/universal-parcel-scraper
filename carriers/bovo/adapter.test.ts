@@ -57,9 +57,8 @@ describe('Bovo HTTP adapter', () => {
       ['2025-08-18T09:59:00', 'Gönderici firmadan teslim alındı.', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The recipient and whoever took the parcel, masked as the page gives them; the sender is not read.
-    expect(result).toMatchObject({ receiver_name: 'A***** B******', signed_by: 'a***** b***** - c***** d***** (********' });
-    expect(JSON.stringify(result)).not.toMatch(/BEİJE/);
+    // The shop, and the recipient and whoever took the parcel, masked as the page gives them.
+    expect(result).toMatchObject({ sender_name: 'BEİJE', receiver_name: 'A***** B******', signed_by: 'a***** b***** - c***** d***** (********' });
     expect(deliveryHandoff('bovo', HEPSIJET, result)).toEqual({ carrier: 'hepsijet', number: `BVO${HEPSIJET}`, basis: 'partner' });
   });
 
@@ -94,7 +93,7 @@ describe('Bovo HTTP adapter', () => {
     const result = parseBovo(text('picked-up.html'), HEPSIJET);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'accepted', current_stage_source: 'carrier_map',
       last_status_text: 'Gönderici firmadan teslim alındı.', last_update: null, last_update_local: '2025-08-18T09:59:00', expected_delivery: null,
-      receiver_name: 'A***** B******', events: [{ local_time: '2025-08-18T09:59:00', description: 'Gönderici firmadan teslim alındı.', stage: 'accepted', stage_source: 'carrier_map' }] });
+      sender_name: 'BEİJE', receiver_name: 'A***** B******', events: [{ local_time: '2025-08-18T09:59:00', description: 'Gönderici firmadan teslim alındı.', stage: 'accepted', stage_source: 'carrier_map' }] });
   });
 
   it('puts the movements in clock order when the page does not, and keeps a repeated one once', () => {

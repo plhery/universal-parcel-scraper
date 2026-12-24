@@ -49,11 +49,11 @@
       "delivery_partner",
       "delivery_tracking_number",
       "signatory",
-      "recipient_name"
+      "recipient_name",
+      "sender_name"
     ],
     "discarded": [
-      "progress_rail",
-      "sender_name"
+      "progress_rail"
     ],
     "unavailable": [
       "location",
