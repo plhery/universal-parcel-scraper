@@ -36,7 +36,9 @@ describe('Dayi Express tracking lookup', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '已签收，感谢您体验深圳大亿快递！', last_update: '2021-11-29T03:22:18+08:00',
       last_update_local: '2021-11-29T03:22:18', delivered_at: '2021-11-29T03:22:18+08:00', expected_delivery: null,
-      origin_country: 'CN', destination_country: 'TW' });
+      origin_country: 'CN', destination_country: 'TW', service_name: '快递' });
+    // The page writes "unknown" for the signer here.
+    for (const field of ['signed_by', 'courier_name', 'courier_phone']) expect(result).not.toHaveProperty(field);
     const events = result.events!;
     expect(events.map((event) => [event.local_time, event.description, event.stage])).toEqual([
       ['2021-11-29T03:22:18', '已签收，感谢您体验深圳大亿快递！', 'delivered'],
@@ -74,11 +76,12 @@ describe('Dayi Express tracking lookup', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
-  it('keeps who signed and phones out of the result', () => {
+  it('reads who signed and the courier’s phone, and keeps both out of the rows', () => {
     const body = page('delivered').replace('<td width="25%" bgcolor="#FFFFFF">未知</td>', '<td width="25%" bgcolor="#FFFFFF">某某</td>')
       .replace('正在派件，请耐心等待...', '正在派件，派件员电话13800000000');
     const result = parseDyexpress(body, NUMBER, READ_AT);
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000/u);
+    expect(result).toMatchObject({ signed_by: '某某', courier_phone: '13800000000' });
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|13800000000/u);
     expect(result.events![1]!.description).toBe('正在派件，派件员电话');
     expect(dyexpressText('已签收，签收人：某某')).toBe('已签收');
   });
