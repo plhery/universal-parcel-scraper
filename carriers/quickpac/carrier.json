@@ -25,7 +25,8 @@
     "eta",
     "weight",
     "dimensions",
-    "delivered_at"
+    "delivered_at",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tracking.app.planzer.ch/delivery/info?deliveryNumber={trackingNumber}",
@@ -39,7 +40,10 @@
       "weight",
       "dimensions",
       "destination_country",
-      "recipient_address"
+      "recipient_address",
+      "sender_name",
+      "eta_window",
+      "delivery_instructions"
     ],
     "scraped": [
       "status",
@@ -48,11 +52,13 @@
       "weight",
       "dimensions",
       "delivered_at",
-      "destination_country"
+      "destination_country",
+      "recipient_address",
+      "sender_name",
+      "eta_window",
+      "delivery_instructions"
     ],
-    "discarded": [
-      "recipient_address"
-    ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [
