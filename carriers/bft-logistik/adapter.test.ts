@@ -5,6 +5,7 @@ import { adapter, LOOKUP } from './adapter.js';
 import { parseBftReply } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -26,7 +27,19 @@ describe('BFT Logistik', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Leveret', last_update: null, last_update_local: '2026-03-14T11:02:44', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Example (Recipient|Shop|City)|Examplevej|EXAMPLE-ORDER|example\.com/);
+    expect(JSON.stringify(result)).not.toMatch(/00000000"|EXAMPLE-ORDER|Example goods|example\.com/);
+  });
+
+  it('reads the sender, the recipient, the place chosen for the delivery, the services and the weight', () => {
+    const result = parseBftReply(withShipment({ placement: 'I carporten' }), 'TEST0000000001');
+    expect(result).toMatchObject({ sender_name: 'Example Shop', receiver_name: 'Example Recipient', receiver_address: 'Examplevej 1\n0000 Example City',
+      delivery_note: 'I carporten', service_name: 'Levering til kantsten', weight_kg: 15.5 });
+    expect(result).not.toHaveProperty('unread_estimates');
+    expect(viewerText(result)).not.toMatch(/Example Recipient|Examplevej|carporten/);
+    // Before the delivery the headline's day and hours are named only; details of another type are none.
+    const early = parseBftReply(withShipment({ deliveryStatus: 4, partnerName: 5, recipient: 'x', services: {}, packages: [{ ...shipment.packages[0], weight: '12' }] }), 'TEST0000000001');
+    expect(early).toMatchObject({ expected_delivery: null, unread_estimates: ['currentStatusDate', 'currentStatusTime'] });
+    for (const field of ['receiver_name', 'receiver_address', 'delivery_note', 'service_name', 'weight_kg']) expect(early).not.toHaveProperty(field);
   });
 
   it('stages each status of the progress rail, a cancelled order as an exception, and leaves an unnamed status unstaged', () => {

@@ -29,8 +29,11 @@ lookup that fails to reach the tracker or hangs gets one more try.
   scans' comments are free text without codes.
 - The packages of one shipment share most scans, so each scan is kept once.
 - A scan's time without an offset is kept as a wall clock, as the page shows it.
-- The recipient, the sender, the order reference, the packages' sizes, photos, signatures and coordinates
-  stay out of the result.
+- The sender, the recipient and their address, the place chosen for the delivery (`placement`), the booked
+  services and the packages' weights are read as the page labels them. The day and hours under the page's
+  headline are only named in `unread_estimates`.
+- The recipient's phone, the order reference, the packages' contents and volumes, photos, signatures and
+  coordinates stay out of the result.
 - No public shipment id is known, so the found reply is synthetic, in the layout the tracking page's script
   reads, and no rule offers BFT Logistik.
 

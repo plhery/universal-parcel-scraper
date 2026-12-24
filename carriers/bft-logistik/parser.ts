@@ -11,6 +11,7 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
@@ -54,9 +55,28 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
 }
 
 /**
+ * What the page shows beside the scans: the sender it names as `partnerName`, the recipient, the place chosen for
+ * the delivery ("Placering"), the booked services ("Booket services") and the packages' weights, in kilograms.
+ */
+function shipmentDetails(shipment: Record<string, unknown>, packages: readonly unknown[]): Partial<CarrierResult> {
+  const recipient = isRecord(shipment.recipient) ? shipment.recipient : {};
+  const [sender, name, note] = [text(shipment.partnerName, 160), text(recipient.name, 160), text(shipment.placement, 200)];
+  const address = [text(recipient.address, 160), text(recipient.address2, 160),
+    [cleanScalar(recipient.postalcode, 20), text(recipient.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  const service = (Array.isArray(shipment.services) ? shipment.services : []).slice(0, 10)
+    .map((booked) => (isRecord(booked) ? text(booked.scdescription, 120) : '')).filter(Boolean).join(', ');
+  const weights = packages.map((parcel) => (isRecord(parcel) ? parcel.weight : null));
+  const weight = weights.every((value) => typeof value === 'number' && value > 0) ? Math.round(weights.reduce<number>((sum, value) => sum + Number(value), 0) * 100) / 100 : 0;
+  return {
+    ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(note ? { delivery_note: note } : {}), ...(service ? { service_name: service } : {}), ...(weight > 0 ? { weight_kg: weight } : {}),
+  };
+}
+
+/**
  * The shipment's reply: the scans of all its packages newest first, once each, and the shipment's stage by
- * its `deliveryStatus`. The sender, the recipient, the packages' sizes, photos, signatures and coordinates
- * stay out.
+ * its `deliveryStatus`, with what `shipmentDetails` reads. The order reference, the packages' contents,
+ * photos, signatures and coordinates stay out.
  */
 export function parseBftReply(body: string, raw: string): CarrierResult {
   const number = normalizeBftNumber(raw);
@@ -114,6 +134,9 @@ export function parseBftReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...shipmentDetails(shipment, packages),
+    // The day and hours the page shows under its headline, whose meaning before a delivery no reply has shown.
+    ...(stage === 'delivered' ? {} : unreadEstimates({ currentStatusDate: shipment.currentStatusDate, currentStatusTime: shipment.currentStatusTime })),
     events,
   };
 }
