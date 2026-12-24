@@ -23,11 +23,10 @@ export interface TemplatedScan {
 }
 
 function templateKeys(carrier: string) {
-  if (Object.hasOwn(SCAN_TEMPLATE_KEYS, carrier)) return SCAN_TEMPLATE_KEYS[carrier];
   const adapter = Object.hasOwn(CARRIER_DEFINITIONS, carrier)
     ? CARRIER_DEFINITIONS[carrier as CarrierId].tracking.adapter
     : null;
-  return adapter && Object.hasOwn(SCAN_TEMPLATE_KEYS, adapter) ? SCAN_TEMPLATE_KEYS[adapter] : undefined;
+  return [...new Set([carrier, adapter])].flatMap((id) => id && Object.hasOwn(SCAN_TEMPLATE_KEYS, id) ? [SCAN_TEMPLATE_KEYS[id]!] : []);
 }
 
 /** A wording as `SHARED_SCAN_TEMPLATES` keys it: apart from case, spacing and the stop that ends it. */
@@ -80,8 +79,7 @@ function templateAtSite(wording: string): ScanTemplateKey | undefined {
 const keyed = <T>(keys: Readonly<Record<string, T>> | undefined, key: string): T | undefined => (key && keys && Object.hasOwn(keys, key) ? keys[key] : undefined);
 
 /** What a carrier's own entries say of a scan: a template, null where they keep one apart from every template, or undefined. */
-function ownTemplate(keys: ReturnType<typeof templateKeys>, code: string, wording: string) {
-  if (!keys) return undefined;
+function ownTemplate(keys: ReturnType<typeof templateKeys>[number], code: string, wording: string) {
   const named = code ? keyed(keys.both, `${code} ${wording}`) : undefined;
   if (named !== undefined) return named;
   const byCode = keyed(keys.codes, code);
@@ -92,8 +90,8 @@ function ownTemplate(keys: ReturnType<typeof templateKeys>, code: string, wordin
 
 /**
  * The template of a carrier's scan, by its provider code and then its wording, or undefined when no
- * `statuses.json` names one. A carrier that another folder's adapter serves reads that folder's entries. A
- * wording the carrier's own entries do not template takes the template another carrier's entry gives the same
+ * `statuses.json` names one. A carrier that another folder's adapter serves reads that folder's entries
+ * after its own. A wording none of them templates takes the template another carrier's entry gives the same
  * words, unless carriers mean different things by them.
  */
 export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate | undefined {
@@ -103,7 +101,7 @@ export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate
   const shared = sharedWording(scan.description);
   const unnamed = [wordingWithoutNames(scan.description), ...wordingsAtSites(scan.description)]
     .find((key) => key && Object.hasOwn(SHARED_SCAN_TEMPLATES, key));
-  const own = ownTemplate(keys, code, wording);
+  const own = keys.map((entries) => ownTemplate(entries, code, wording)).find((key) => key !== undefined);
   if (own === null) return undefined;
   const found = own
     ?? keyed(SHARED_SCAN_TEMPLATES, shared)

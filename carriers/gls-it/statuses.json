@@ -463,6 +463,7 @@
     {
       "wording": "Spedizione affidata a GLS",
       "language": "it",
+      "template": "handed_to_carrier",
       "english": "The parcel was handed over to GLS.",
       "stage": "in_transit",
       "confirmedBy": "live",

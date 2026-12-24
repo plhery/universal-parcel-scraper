@@ -228,6 +228,11 @@ describe('scan templates', () => {
     expect(scanTemplate('la-poste', { description: 'Payment required' })).toBeUndefined();
   });
 
+  it("reads the entries of the folder whose adapter serves a carrier after the carrier's own", () => {
+    expect(scanTemplate('gls-at', { description: 'Das Paket ist im GLS PaketShop eingetroffen.' })).toEqual({ id: 'at_parcel_shop', language: 'de' });
+    expect(scanTemplate('gls-at', { description: 'Spedizione affidata a GLS' })).toEqual({ id: 'received_by_carrier', language: 'it' });
+  });
+
   it('tells an entry apart from the code or the pattern of another entry that would take it', () => {
     // One FedEx code, three scans: the door, the shipper and the plain delivery.
     expect(scanTemplate('fedex', { providerCode: 'DL', description: 'Delivered — Left at front door. Signature Service not requested.' })?.id).toBe('delivered_door');

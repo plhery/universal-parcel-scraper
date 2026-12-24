@@ -2878,6 +2878,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "la spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione.": ["shipment_info_received","it"],
       "la spedizione non e' arrivata presso la sede gls destinataria.": ["delayed","it"],
       "shipped from sending depot. in transit.": ["departed_facility","en"],
+      "spedizione affidata a gls": ["handed_to_carrier","it"],
       "spedizione creata, non ancora affidata a gls": ["awaiting_delivery_company","it"],
       "the parcel data was entered into the gls it system; the parcel was not yet handed over to gls.": ["awaiting_delivery_company","en"],
       "the parcel has reached the parcel center.": ["arrived_sorting_center","en"],
