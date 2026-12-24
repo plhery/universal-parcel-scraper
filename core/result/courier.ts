@@ -21,6 +21,10 @@ const HANDED_TO = new RegExp(String.raw`交给\s*(${NAME})\s*[，,]\s*正在派�
 const BESIDE_PHONE = new RegExp(String.raw`[【\[（(]\s*(?:[^【】\[\]（）()，,。；;:：]{1,40}[-—])?(${NAME})\s*[，,、:：/| ]?\s*(?:电话|手机|联系电话)?\s*[:：]?\s*${MOBILE}`, 'u');
 // "the courier is 【<name>，<phone>】", "Courier: <name>, Phone: <phone>".
 const ENGLISH = new RegExp(String.raw`\b(?:the\s+)?(?:courier|delivery\s*man|dispatcher|driver)(?:\s*name)?\s*(?:\bis\b|[:：])\s*[【\[（(]?\s*(${NAME})(?=\s*(?:[】\]）)（(\[，,；;。.:：/|]|\+?\d|$))`, 'iu');
+// J&T Express in Mexico and Colombia: "El mensajero de J&T Express <name> (<phone>) está en camino …". Some copies have a
+// site's code in the name's place ("<town>-DPA.pcp"), and the phone after "contáctanos al" is the help line.
+const SPANISH = new RegExp(String.raw`\bmensajero de J&T Express\s+(${NAME})\s*(?:\(\s*(\+?\d[\d -]{6,16}\d)\s*\)\s*)?está en camino`, 'iu');
+const SITE_CODE = /\.p(?:cp|dv)\b|\d/iu;
 // Words a clause has where a name would stand: what the courier does, a firm, a site, a help line.
 const NOT_A_NAME = /[递件送务揽派货]员$|正在|为您|您|派[件送]|配送|揽收|收件|签收|电话|手机|号码|联系|快[件递]|速[递运]|公司|网点|营业|分部|站|中心|专属|客服|热线|投诉|将|已|未|会|请|的|外呼|上门|提货|取[件货]|今日|体温|隐藏|保护|^(?:out|on|is|at|has|will|the|a|phone|tel|mobile|name|delivery|courier)\b|\b(?:express|logistics|delivery)\b/iu;
 // The network's own help line, which gives a phone that is no courier's.
@@ -36,10 +40,15 @@ const PHONE_AFTER_ROLE = new RegExp(String.raw`(?:${ROLE})\s*(?:电话|手机)?\
 /**
  * The courier a sentence about a round names, and their phone. Meant for the couriers' sentences in China, which
  * forwarders copy: "派件员: <name>（<phone>）", "【<site>】的<name>（<phone>）正在为您派件", "快递员【<name>,<phone>】正在为您派送".
- * A phone that follows no courier may be the branch's and is not theirs.
+ * A phone that follows no courier may be the branch's and is not theirs. J&T Express's sentence in Spanish is read too.
  */
 export function namedCourier(sentence: string): NamedCourier {
   const text = sentence.slice(0, 2000).replace(HELP_LINE, ' ');
+  const spanish = SPANISH.exec(text);
+  if (spanish) {
+    const [name, phone] = [spanish[1]!.trim(), spanish[2]];
+    return SITE_CODE.test(name) ? {} : { name, ...(phone ? { phone } : {}) };
+  }
   for (const pattern of [AFTER_ROLE, OF_SITE, HANDED_TO, BESIDE_PHONE, ENGLISH]) {
     for (const match of pattern.global ? text.matchAll(pattern) : [pattern.exec(text)]) {
       const name = (match?.[1] ?? match?.[2])?.trim();

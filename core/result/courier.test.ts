@@ -26,6 +26,8 @@ describe('the courier a sentence names', () => {
     [`【示例站】的业务员 【*** ${PHONE}】正在派件`, { phone: PHONE }],
     ['Your package is on the way; the courier is 【EXP-Example Courier，500000000】, please be patient.', { name: 'EXP-Example Courier', phone: '500000000' }],
     [`Out for delivery, the courier is 【Example Courier，${PHONE}】, please wait`, { name: 'Example Courier', phone: PHONE }],
+    ['【Villa Uno】【SITE-Sur.pdv】El mensajero de J&T Express Mensajero Ejemplo está en camino a tu domicilio. Si requieres mayor información, contáctanos al 5500000000', { name: 'Mensajero Ejemplo' }],
+    ['El mensajero de J&T Express Mensajero Ejemplo (5500000000) está en camino para entregar tu envío', { name: 'Mensajero Ejemplo', phone: '5500000000' }],
   ])('reads %s', (sentence, courier) => {
     expect(namedCourier(sentence)).toEqual(courier);
   });
@@ -38,7 +40,9 @@ describe('the courier a sentence names', () => {
   });
 
   it.each(['快递员正在为您派送，请保持电话畅通', '快递小哥今日体温正常', '快件已交给快递员，正在派送途中', '您的快件将由快递员上门取件', 'The driver is out for delivery', 'DRIVER EN ROUTE',
-    'Delivery to local courier', '【示例市】快件已到达 示例中转部', '95720为中通快递员外呼专属号码'])('names nobody in %s', (sentence) => {
+    'Delivery to local courier', '【示例市】快件已到达 示例中转部', '95720为中通快递员外呼专属号码',
+    'El mensajero de J&T Express Villa-DPA.pcp está en camino a tu domicilio. Si requieres mayor información, contáctanos al 5500000000',
+    '¡Recolección exitosa!. El mensajero de J&T asignado Mensajero Ejemplo recolectó tu envío.'])('names nobody in %s', (sentence) => {
     expect(namedCourier(sentence)).toEqual({});
   });
 
