@@ -81,7 +81,7 @@ describe('Emirates Courier Express replies', () => {
     const events = result.events ?? [];
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Shipment delivered',
-      last_update: '2026-04-13T14:57:00+03:00', delivered_at: '2026-04-13T14:57:00+03:00', expected_delivery: null, destination_country: 'SA',
+      last_update: '2026-04-13T14:57:00+03:00', delivered_at: '2026-04-13T14:57:00+03:00', expected_delivery: null, receiver_address: 'Riyadh', destination_country: 'SA',
     });
     // A delivered parcel's estimate is a day after the request, so it is not named as unread.
     expect(result.unread_estimates).toBeUndefined();

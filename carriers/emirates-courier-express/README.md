@@ -28,7 +28,7 @@ never asks this carrier. The public sample and its source are in [`numbers.json`
 - A block page, even with HTTP 200, a 401 or a 403 is a challenge, a 429 a rate limit and a 503
   maintenance. A redirect, a 404 or a 410 is a moved API.
 - The location drops the carrier's own name before a depot's town. The destination gives the
-  destination country. A flight arrival repeated once per message about it is kept once.
+  recipient's town and the destination country. A flight arrival repeated once per message about it is kept once.
 
 ## Clocks
 
@@ -53,7 +53,7 @@ shared wording rules.
 - The delivery estimate is not read: a delivered parcel's is a day after the request. While a
   parcel is on its way, the result names it as unread.
 - The origin town, the pieces' references, the proof of delivery's links and the delivery
-  options are left out. No weight, service, sender or recipient.
+  options are left out. No weight, service, sender or recipient's name.
 - Only a delivered parcel from the United Kingdom has been seen live; returns, customs holds and
   pickup points have not.
 

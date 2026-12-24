@@ -131,7 +131,7 @@ function namedNumbers(details: unknown[], pieces: unknown[]): string[] {
 
 /**
  * The tracker's details for one number: the scans newest first, each on the clock where it
- * happened, with the parcel's origin and destination. A number it holds nothing for gets every
+ * happened, with the parcel's destination, a town and its country. A number it holds nothing for gets every
  * field empty, without the number, which the request alone binds. The delivery estimate is not
  * read: a delivered parcel's is a day after the request. The proof of delivery's links and the
  * origin town are left out.
@@ -166,8 +166,10 @@ export function parseEmiratesCourier(payload: unknown, rawNumber: string): Carri
   const latest = events[0]!;
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
-  const destination = text(payload.destination, 120)?.split(',').at(-1)?.trim();
-  const country = destination ? countryCode(destination) : null;
+  // "Riyadh, SA": the town, then the country.
+  const destination = (text(payload.destination, 120) ?? '').split(',').map((part) => part.trim()).filter(Boolean);
+  const country = destination.length ? countryCode(destination.at(-1)!) : null;
+  const town = (country ? destination.slice(0, -1) : destination).join(', ');
   const delivered = stage === 'delivered' ? current?.time : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -179,6 +181,7 @@ export function parseEmiratesCourier(payload: unknown, rawNumber: string): Carri
     ...(stage === 'delivered' || stage === 'returned' ? {}
       : unreadEstimates({ estimatedDelivery: payload.estimatedDelivery, estimatedDeliveryDate: payload.estimatedDeliveryDate })),
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(country ? { destination_country: country } : {}),
     events,
   };
