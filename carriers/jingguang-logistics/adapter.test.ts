@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { jingguangCheck, JingguangTracker } from './adapter.js';
 import { JINGGUANG_ENDPOINT, JINGGUANG_PAGE, jingguangJson, normalizeJingguangNumber, parseJingguang } from './parser.js';
 import { statusMap } from './status.js';
@@ -42,7 +43,7 @@ describe('Jingguang Logistics guest adapter', () => {
     expect(drawn).toMatch(/^[A-Z2-9]{4}$/);
   });
 
-  it('keeps scans in clock order with their branches, without phones or the signatory', () => {
+  it('keeps scans in clock order with their branches, without phones', () => {
     const result = parseJingguang(fixture('delivered.json'), DELIVERED);
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-11-11T15:21:08', '已签收', '已签收', undefined, 'delivered'],
@@ -53,7 +54,21 @@ describe('Jingguang Logistics guest adapter', () => {
       ['2026-11-10T20:46:35', '已承运', '已承运【澄海城区营业部】', '澄海城区营业部', 'accepted'],
     ]);
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/张福|电话|如有疑问|宝安|\d{7,}/);
+    expect(JSON.stringify(result)).not.toMatch(/电话|如有疑问|\d{7,}/);
+  });
+
+  it('reads who signed and the town the waybill goes to, and leaves the branches’ phones', () => {
+    const signed = (name: string) => edited(reply => {
+      for (const row of reply.data) Object.assign(row, { receiverCity: '广东示例市样品区', billNetworkPhone: '0755-00000000', billNetworkMPhone: '13800000000' });
+      Object.assign(reply.data.find(row => String(row.ticketDesc).startsWith('已签收'))!, { ticketSite: name, ticketDesc: `已签收【${name}】` });
+    });
+    const result = parseJingguang(signed('示例甲'), DELIVERED);
+    expect(result).toMatchObject({ signed_by: '示例甲', receiver_address: '广东示例市样品区', last_status_text: '已签收' });
+    expect(viewerText(result)).not.toMatch(/示例|0755|13800000000/);
+    expect(parseJingguang(signed('13800000000'), DELIVERED)).not.toHaveProperty('signed_by');
+    const riding = parseJingguang(edited(reply => { reply.data = reply.data.filter(row => !String(row.ticketDesc).startsWith('已签收')); }), DELIVERED);
+    expect(riding).toHaveProperty('receiver_address');
+    expect(riding).not.toHaveProperty('signed_by');
   });
 
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {

@@ -16,13 +16,13 @@ the rest of the budget.
 The reply lists the scans for the waybill, each naming it, on China wall clocks and not always in
 clock order. A row has no scan code, so the adapter names it after the phrase its wording is built
 around, such as 已到达 or 已签收, and takes the branch the wording brackets as its location. The
-delivery row's branch phone numbers and the signatory are removed.
+delivery row's branch phone numbers are removed. The signature row brackets who signed, read as
+`signed_by`, and each row repeats the town the waybill goes to, read as the recipient's address.
 
 ## Limitations
 
 Waybills are eight digits, a shape other carriers share, so the carrier is never detected and
-needs explicit selection. The destination city and the origin branch's phone numbers that every
-row carries are left out.
+needs explicit selection. The origin branch's phone numbers that every row carries are left out.
 
 ## Testing
 

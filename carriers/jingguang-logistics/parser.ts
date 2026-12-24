@@ -40,6 +40,12 @@ function wording(description: string): string {
     .trim();
 }
 
+/** Who signed, as a signature row brackets it after 已签收. */
+function signatory(description: string): string {
+  const name = /^已签收【([^】]{1,40})】/.exec(description)?.[1]?.trim() ?? '';
+  return /\d{5,}/.test(name) ? '' : name;
+}
+
 /** The scan a row stands for, as 已到达 or 已签收. */
 function code(description: string): string | undefined {
   return /已[一-鿿]{2}/.exec(description.replace(/【[^】]*】/g, ''))?.[0];
@@ -47,9 +53,10 @@ function code(description: string): string | undefined {
 
 /**
  * The scans the endpoint gives for one waybill, one row per scan with its branch, wall clock
- * and wording. Every row must be the whole waybill asked. A signature row's branch column holds
- * the signatory, and a delivery row's the branch's phone numbers; neither is kept, and the
- * branch the wording brackets is the location.
+ * and wording. Every row must be the whole waybill asked. A signature row brackets the signatory,
+ * who is no part of its wording; a delivery row ends with the branch's phone numbers, which are
+ * not kept, and the branch the wording brackets is the location. Each row repeats the town the
+ * waybill goes to.
  */
 export function parseJingguang(body: unknown, raw: string): CarrierResult {
   const number = normalizeJingguangNumber(raw);
@@ -65,13 +72,16 @@ export function parseJingguang(body: unknown, raw: string): CarrierResult {
   if (!Array.isArray(data) || data.length > 500) throw new SchemaError(PROVIDER, 'Jingguang returned an invalid history');
   if (!data.length) throw new NotFoundError(PROVIDER);
   const events: CarrierEvent[] = [], seen = new Set<string>();
+  let signer = '', town = '';
   for (const row of data as unknown[]) {
     if (!row || typeof row !== 'object') throw new SchemaError(PROVIDER, 'Jingguang returned an invalid history row');
-    const { waybillcode, ticketTime, ticketDesc } = row as Record<string, unknown>;
+    const { waybillcode, ticketTime, ticketDesc, receiverCity } = row as Record<string, unknown>;
     if (waybillcode !== number) throw new SchemaError(PROVIDER, 'Jingguang returned another waybill');
     const clock = typeof ticketTime === 'string' ? /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)$/.exec(ticketTime) : null;
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
     if (!clock || !date) throw new SchemaError(PROVIDER, 'Jingguang returned an invalid scan time');
+    signer ||= signatory(text(ticketDesc, 400));
+    town ||= text(receiverCity, 80);
     const description = wording(text(ticketDesc, 400));
     if (!description) continue;
     const type = code(description), stage = type ? jingguangStage(type) : undefined;
@@ -87,5 +97,6 @@ export function parseJingguang(body: unknown, raw: string): CarrierResult {
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof jingguangStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 200) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(town ? { receiver_address: town } : {}), ...(stage === 'delivered' && signer ? { signed_by: signer } : {}), events: events.slice(0, 200) };
 }
