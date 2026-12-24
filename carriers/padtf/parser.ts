@@ -1,4 +1,5 @@
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -39,6 +40,18 @@ function wording(row: string): string {
     .trim();
 }
 
+/**
+ * The courier the newest round names with their phone, "【<branch>】站的【<name>】正在为你派送，派送员电话[<phone>]", and
+ * whoever took a delivered parcel, "验收人【<name>】", unless a photo stands for them (图片验收).
+ */
+function people(events: readonly CarrierEvent[], sentences: ReadonlyMap<CarrierEvent, string>, delivered: boolean): Pick<CarrierResult, 'signed_by' | 'courier_name' | 'courier_phone'> {
+  const said = (stage: string) => events.filter((event) => event.stage === stage).map((event) => sentences.get(event)!);
+  const signer = delivered ? said('delivered').map((text) => /验收人\s*【\s*([^】]{1,40}?)\s*】/.exec(text)?.[1]).find((name) => name && /\p{L}/u.test(name) && !/图片|照片/.test(name)) : undefined;
+  const couriers = said('out_for_delivery').map((text) => ({ name: /站的\s*【\s*([^】]{1,40}?)\s*】/.exec(text)?.[1],
+    phone: /派送员电话\s*\[\s*(\d[\d-]{6,14})/.exec(text)?.[1] }));
+  return { ...(signer ? { signed_by: signer } : {}), ...courierFields(couriers) };
+}
+
 /** The phrase a row opens with, such as 已揽件 or 快件到达, which stands for its scan type. */
 function code(text: string): string {
   return /^[^【，,:：\s\d]{2,12}/.exec(text)?.[0] ?? '';
@@ -71,7 +84,7 @@ export function parsePadtf(html: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'PAD Express returned a waybill without its history');
   }
   if (rows.length > 500 || (body.match(/<li>/g)?.length ?? 0) !== rows.length) throw new SchemaError(PROVIDER, 'PAD Express returned an invalid history row');
-  const events: CarrierEvent[] = [], seen = new Set<string>();
+  const events: CarrierEvent[] = [], seen = new Set<string>(), sentences = new Map<CarrierEvent, string>();
   for (const [, year, month, day, time, row] of rows) {
     const date = calendarDay(+year!, +month!, +day!);
     const description = wording(row!);
@@ -80,12 +93,13 @@ export function parsePadtf(html: string, raw: string): CarrierResult {
     const event: CarrierEvent = { local_time: `${date}T${time}`, description, ...(type ? { provider_code: type } : {}),
       ...(place ? { location: place } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); sentences.set(event, textFromHtml(row!.replace(/<\/?b>/g, ''), 600)); }
   }
   // The page lists rows oldest first.
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof padtfStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 200) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...people(events, sentences, stage === 'delivered'), events: events.slice(0, 200) };
 }

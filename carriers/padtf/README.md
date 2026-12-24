@@ -14,8 +14,9 @@ tries a new picture, up to four. A reading that is not four letters or digits is
 
 The page lists dated rows on China wall clocks. A row has no scan code, so the phrase it
 opens with, such as 已揽件 or 快件到达, is kept as its code. Rows give branch and courier phone
-numbers, the courier's name and the signatory; the adapter removes them and keeps the branch
-names. The bracketed branch is the event's location; for a delivery, the delivering branch.
+numbers, the courier's name and the signatory; the adapter takes them out of the wording and keeps the
+branch names. The courier with their phone and the signatory are result fields; a parcel whose
+photo was taken instead (图片验收) names no signatory. The bracketed branch is the event's location; for a delivery, the delivering branch.
 
 ## Limitations
 

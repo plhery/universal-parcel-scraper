@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { PadtfTracker } from './adapter.js';
 import { normalizePadtfNumber, PADTF_CAPTCHA, PADTF_PAGE, parsePadtf } from './parser.js';
@@ -50,7 +51,7 @@ describe('PAD Express guest adapter', () => {
     } finally { await tracker.close(); }
   }, 30_000);
 
-  it('keeps branch names and local clocks without phones, the courier or the signatory', () => {
+  it('keeps branch names and local clocks without phones, the courier or the signatory in the words', () => {
     const result = parsePadtf(page('delivered.html'), DELIVERED);
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-11-14T18:01:25', '快件已送达', '快件已送达，派送站点【石基】', '石基', 'delivered'],
@@ -59,7 +60,16 @@ describe('PAD Express guest adapter', () => {
       ['2026-11-14T14:07:20', '离开', '离开【东莞分拨中心】发往【石基】站', '东莞分拨中心', 'in_transit'],
       ['2026-11-14T11:04:52', '已揽件', '已揽件，揽件网点【大岑】', '大岑', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/电话|\d{7,}|刘韬|图片验收|涂琳琳/);
+    expect(JSON.stringify(result)).not.toMatch(/电话|图片验收/);
+    expect(result).toMatchObject({ courier_name: expect.any(String), courier_phone: expect.stringMatching(/^1\d{10}$/) });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(viewerText(result)).not.toMatch(new RegExp(`\\d{7,}|${result.courier_name}`));
+  });
+
+  it('reads who took the parcel when the row names them', () => {
+    const result = parsePadtf(page('delivered.html').replace('【图片验收】', '【示例甲】'), DELIVERED);
+    expect(result.signed_by).toBe('示例甲');
+    expect(viewerText(result)).not.toContain('示例甲');
   });
 
   it('asks for another picture after a refused answer, and stops after four', async () => {
