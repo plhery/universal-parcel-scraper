@@ -83,7 +83,7 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   if (roundCodeOnFailedAttempt(code, parsed.description)) Object.assign(parsed, { stage: 'failed_attempt', stage_source: 'wording:language' });
   if (transitCodeBeforeCollection(code, parsed.description)) Object.assign(parsed, { stage: 'registered', stage_source: 'wording:language' });
   if (failureCodeBeforeLastMile(code, parsed.description)) Object.assign(parsed, { stage: 'exception', stage_source: 'wording:language' });
-  // Generic transit names no step: the round, the failed delivery or the pickup point its wording names is the scan's.
+  // Generic transit names no step: the round, the failed delivery, the pickup point or the problem its wording names is the scan's.
   const named = parsed.stage_source === 'carrier_map' ? eventStage(parsed.description ?? '') : undefined;
   if (wordedOnGenericTransit(code, named)) Object.assign(parsed, { stage: named, stage_source: 'wording:language' });
   // JS Express's feed files every row from its warehouse on under the delivery round's code, a sea line's sailing and

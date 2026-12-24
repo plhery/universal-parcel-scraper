@@ -237,9 +237,10 @@ describe('17TRACK result parsing', () => {
     }
   });
 
-  it('reads the round and the failed delivery a scan names under generic transit', () => {
+  it('reads the round, the failed delivery and the cancelled order a scan names under generic transit', () => {
     for (const [description, stage] of [['The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.', 'out_for_delivery'],
-      ['In consegna, in data', 'out_for_delivery'], ['In consegna, consegna non andata a buon fine per destinatario assente', 'failed_attempt']] as const) {
+      ['In consegna, in data', 'out_for_delivery'], ['In consegna, consegna non andata a buon fine per destinatario assente', 'failed_attempt'],
+      ['Order cancellation. Refunded', 'exception'], ['Order cancellation. Refunded(中文:订单取消。已退款)', 'exception']] as const) {
       expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other', description)]), number).events?.[0], description)
         .toMatchObject({ stage, stage_source: 'wording:language' });
     }

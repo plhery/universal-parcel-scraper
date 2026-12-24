@@ -84,10 +84,10 @@ export function failureCodeBeforeLastMile(code: string, description = ''): boole
   return SUB_STAGES[code] === 'failed_attempt' && HANDOVER_EXCEPTION.test(description.trim());
 }
 
-/** What the generic transit code hides: a round, a failed delivery or a pickup point its wording names. */
-const NAMED_IN_TRANSIT: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
+/** What the generic transit code hides: a round, a failed delivery, a pickup point or a problem, such as an order cancelled and refunded, its wording names. */
+const NAMED_IN_TRANSIT: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'exception']);
 
-/** Whether a scan under 17TRACK's generic transit takes the stage of its wording, which names the last mile's own step. */
+/** Whether a scan under 17TRACK's generic transit takes the stage of its wording, which names the last mile's own step or a problem. */
 export function wordedOnGenericTransit(code: string, worded: Stage | undefined): worded is Stage {
   return code === 'InTransit_Other' && worded !== undefined && NAMED_IN_TRANSIT.has(worded);
 }
