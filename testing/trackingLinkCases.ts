@@ -1978,6 +1978,11 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'stone3pl', number: 'S999999999999999980',
     route: /^https:\/\/stone3pl\.com\/\?route=services\/track&nums=S999999999999999980$/,
     marker: /Delivered&Signed|Last Mile Tracking/ },
+  // A barcode the tracker does not know brings back the forms, empty, under a notice.
+  { carrier: 'eurodis', number: '158000000000000000000001',
+    route: /^https:\/\/eurodis\.com\/track-trace\?158000000000000000000001$/,
+    marker: /No shipment matching with the entered tracking criteria/i,
+    forwarding: { notFound: /No shipment matching with the entered tracking criteria/i } },
   // The shops' form fills its field in; the lookup waits for the visitor's search.
   { carrier: 'correo-argentino', number: '00099999999A99999999999',
     route: /^https:\/\/www\.correoargentino\.com\.ar\/formularios\/e-commerce\?id=00099999999A99999999999$/,

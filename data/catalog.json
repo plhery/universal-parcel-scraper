@@ -49026,6 +49026,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://eurodis.com/track-trace",
+    "trackingUrlTemplate": "https://eurodis.com/track-trace?{trackingNumber}",
     "trackingSearchUrl": "https://eurodis.com/track-trace",
     "helpUrl": "https://eurodis.com/",
     "linkRules": [
@@ -49037,6 +49038,13 @@
         "params": [
           "trackCollo-input-of"
         ]
+      },
+      {
+        "domains": [
+          "eurodis.com"
+        ],
+        "pathPattern": "^/(?:[a-z]{2}/)?track-trace/?$",
+        "query": "^((?=[A-Z]*\\d)[A-Z\\d]{24})$"
       }
     ],
     "detectionRules": [

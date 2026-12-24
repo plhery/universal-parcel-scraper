@@ -5,9 +5,9 @@ its members; Austrian Post is the member for Austria and trans-o-flex the member
 shipment is carried by the member in the country of dispatch and handed to the member that
 delivers it. Tracked through EURODIS's own tracker for the whole network.
 
-The search link opens the carrier's Track & Trace form. Select the tracking method to see its
-fields. Shipment-number searches use a form submission, so the catalog supplies the search
-page without a parcel number.
+The reader's link opens a barcode's result page, whose address is the barcode. Shipment-number
+searches use a form submission, so their link opens the Track & Trace form without the number;
+select the tracking method there to see its fields.
 
 ## How it works
 
@@ -58,8 +58,6 @@ page without a parcel number.
 ## Limitations
 
 - The tracker drops older shipments and then reports them not found.
-- No current found page has been observed. The parser follows archived result pages of
-  barcode searches.
 - No weight and no delivery estimate.
 
 ## Numbers

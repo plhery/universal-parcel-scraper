@@ -415,6 +415,12 @@ describe('tracking links', () => {
     expect(link('CP000000005AR')).toBe(`${forms}/ondnc`);
   });
 
+  it('opens a EURODIS barcode, and the form for a shipment number', () => {
+    const link = (trackingNumber: string) => parcelTrackingLinks({ carrier: 'eurodis', trackingNumber })[0]!.url;
+    expect(link('158000000000000000000001')).toBe('https://eurodis.com/track-trace?158000000000000000000001');
+    expect(link('0000000000001')).toBe('https://eurodis.com/track-trace');
+  });
+
   it('signs Yanwen\'s parcel page as its own form does', () => {
     expect(parcelTrackingLinks({ carrier: 'yanwen', trackingNumber: 'uk 000 000 005 yp' })[0]!.url)
       .toBe('https://track.yw56.com.cn/en/querydel?nums=UK000000005YP&cyp=7cbe10bb0451c723ffac72e72cb79aa2');

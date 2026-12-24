@@ -198,6 +198,11 @@ export function trackingLink(carrierId: CarrierId, template: string | undefined,
   if (carrierId === 'correo-argentino') {
     return (trackingNumber: string) => correoArgentinoItemUrl(normalizeTrackingNumber(trackingNumber)) ?? link(trackingNumber);
   }
+  // EURODIS's address takes a barcode; a shipment number is only posted from its form.
+  if (carrierId === 'eurodis') {
+    return (trackingNumber: string) => (/^\d{13}$/.test(normalizeTrackingNumber(trackingNumber))
+      ? 'https://eurodis.com/track-trace' : link(trackingNumber));
+  }
   // Colis Privé's page takes the postcode at the end of a 12-character number, without a space or a
   // country's second letter. A longer number carries its own.
   if (carrierId === 'colis-prive') {

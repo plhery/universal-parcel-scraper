@@ -37,6 +37,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "url": "https://eurodis.com/track-trace?{trackingNumber}",
     "searchUrl": "https://eurodis.com/track-trace",
     "helpUrl": "https://eurodis.com/",
     "canaryUrl": "https://eurodis.com/track-trace",
@@ -90,6 +91,13 @@
       "params": [
         "trackCollo-input-of"
       ]
+    },
+    {
+      "domains": [
+        "eurodis.com"
+      ],
+      "pathPattern": "^/(?:[a-z]{2}/)?track-trace/?$",
+      "query": "^((?=[A-Z]*\\d)[A-Z\\d]{24})$"
     }
   ],
   "detection": [
