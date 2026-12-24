@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { ghapexSpellings, normalizeGhapexNumber, parseGhapexReply } from './parser.js';
 import { statusMap } from './status.js';
@@ -28,7 +29,7 @@ describe('Ghapex references', () => {
 });
 
 describe('Ghapex replies', () => {
-  it('reads the order’s status and its logs newest first, without staff or receiver', () => {
+  it('reads the order’s status and its logs newest first, the sender and the receiver, without the staff or the phone', () => {
     const result = parseGhapexReply(found, FOUND);
     expect(result.events!.map(({ time, description }) => [time, description])).toEqual([
       ['2026-03-08T10:00:00.000Z', 'delivered'],
@@ -39,7 +40,9 @@ describe('Ghapex replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'delivered', last_status_text: 'Delivered',
       last_update: '2026-03-08T10:00:00.000Z', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|0000000000/);
+    expect(result).toMatchObject({ sender_name: 'Synthetic Sender', receiver_name: 'Synthetic Receiver', receiver_address: 'Synthetic location' });
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Staff|Rider)|0000000000/);
+    expect(viewerText(result)).not.toMatch(/Synthetic (?:Receiver|location)/);
   });
 
   it('reads an order without logs as its status alone, and an unknown status without a stage', () => {

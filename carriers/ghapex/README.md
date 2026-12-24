@@ -32,8 +32,8 @@ page a challenge and another HTTP answer an unavailable tracker.
   stage; `statuses.json` holds the statuses the page's progress bar knows. The events keep their
   words without a stage of their own.
 - Times are instants, in seconds.
-- The record names the sender and the receiver, with the receiver's phone and place, and each log
-  the staff member who wrote it: none are read. No log names a place.
+- The sender's and the receiver's names and the receiver's place are read. The receiver's phone and
+  the staff member who wrote each log are not. No log names a place.
 - No public reference is known, so the found reply is synthetic, in the layout the page's script
   reads. The service's host is named for staging, but it is the one the public page asks.
 

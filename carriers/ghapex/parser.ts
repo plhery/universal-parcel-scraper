@@ -3,7 +3,7 @@
  * `stagingprime.ghapex.com/api/ghp/track/<reference>` and shows the reply's `data`: the order's `reference`, its
  * `status` and `logs`, each an `event` text, the staff member who wrote it (`user`) and its time (`date_created`, in
  * seconds). An unknown reference gets HTTP 404 with the code `not_found`. The record also names the sender and the
- * receiver, with the receiver's phone and place, which are never read; neither are the staff names.
+ * receiver, with the receiver's place and phone. The phone and the staff names are never read.
  */
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -88,6 +88,9 @@ export function parseGhapexReply(body: string, raw: string): CarrierResult {
   const status = text(record.status, 80);
   const stage = status ? ghapexStage(status) : undefined;
   const latest = ordered[0];
+  const sender = text(record.sender_name, 120);
+  const receiver = text(record.receiver_name, 120);
+  const place = text(record.receiver_location, 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' as const } : {}),
@@ -95,6 +98,9 @@ export function parseGhapexReply(body: string, raw: string): CarrierResult {
     last_status_text: status || latest?.description || '',
     last_update: latest?.time ?? null,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(place ? { receiver_address: place } : {}),
     ...(ordered.length ? {} : { summary_only: true }),
     events: ordered,
   };
