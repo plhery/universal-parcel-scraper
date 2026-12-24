@@ -2,7 +2,8 @@
  * After a run: which values of the recorded replies no parser looked at, carrier by carrier (`track.ts`).
  *
  * A value of a JSON or XML reply has to be read, or named with the reason in the carrier's `unread.json`, by its path
- * (`*` stands for any part of it). Carriers nobody has judged yet have their paths in `testing/unread/baseline.json`:
+ * (`*` stands for any part of it). A module several carriers share says it once for all of them, in
+ * `<module>.unread.json` beside it. Carriers nobody has judged yet have their paths in `testing/unread/baseline.json`:
  * once a carrier has its own file, that one counts. Markup is only listed, by `npm run unread`: which of a page's
  * words are values, a person has to say.
  *
@@ -52,11 +53,19 @@ function wholeOwners(folder: string): Map<string, Seen> {
 
 const pattern = (path: string) => new RegExp(`^${path.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
 
-/** What the carrier's own file says of its unread paths; null for one nobody has judged. */
-function reasons(owner: string): ((path: string) => string | undefined) | null {
-  const file = join(ROOT, owner, 'unread.json');
-  if (!existsSync(file)) return null;
-  const known = Object.entries(json<Reasons>(file)).map(([path, reason]) => ({ matches: pattern(path), reason }));
+const judged = (owner: string): boolean => existsSync(join(ROOT, owner, 'unread.json'));
+
+/** The files that say why a path of the carrier is left out: its own, and those of the shared modules its code imports. */
+function reasonFiles(owner: string): string[] {
+  const folder = join(ROOT, owner);
+  const code = readdirSync(folder).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts')).map((file) => readFileSync(join(folder, file), 'utf8')).join('\n');
+  const shared = [...code.matchAll(/from '(\.\.?\/(?:[\w-]+\/)?[\w-]+)\.js'/g)].map(([, module]) => `${module}.unread.json`);
+  return [...new Set(['unread.json', ...shared].map((file) => join(folder, file)))].filter((file) => existsSync(file));
+}
+
+/** What those files say of an unread path. */
+function reasons(owner: string): (path: string) => string | undefined {
+  const known = reasonFiles(owner).flatMap((file) => Object.entries(json<Reasons>(file))).map(([path, reason]) => ({ matches: pattern(path), reason }));
   return (path) => known.find(({ matches }) => matches.test(path))?.reason;
 }
 
@@ -75,7 +84,7 @@ function listing(owners: Map<string, Seen>): string {
     const open: string[] = [];
     const known: string[] = [];
     for (const entry of unreadPaths(json)) {
-      const reason = explained?.(entry[0]);
+      const reason = explained(entry[0]);
       (reason ? known : open).push(line(entry, reason ? `  — ${reason}` : ''));
     }
     const twins = Object.entries(json).filter(([, { look, twin }]) => !look && twin).map((entry) => line(entry, `  = ${entry[1].twin}`));
@@ -102,16 +111,17 @@ export default function setup(project: TestProject): (() => void) | undefined {
       if (mode === 'list' && !report) console.log(`\n${listing(owners)}`);
       if (report) writeFileSync(report, `${listing(owners)}\n`);
       if (mode === 'baseline') {
-        for (const [owner, { json: values }] of owners) baseline[owner] = unreadPaths(values).map(([path]) => path);
-        const open = Object.entries(baseline).filter(([owner, paths]) => paths.length && existsSync(join(ROOT, owner)) && !reasons(owner)).sort(([a], [b]) => a < b ? -1 : 1);
+        for (const [owner, { json: values }] of owners) baseline[owner] = unreadPaths(values).map(([path]) => path).filter((path) => !reasons(owner)(path));
+        const open = Object.entries(baseline).filter(([owner, paths]) => paths.length && existsSync(join(ROOT, owner)) && !judged(owner)).sort(([a], [b]) => a < b ? -1 : 1);
         writeFileSync(BASELINE, `{\n${open.map(([owner, paths]) => ` ${JSON.stringify(owner)}: ${JSON.stringify(paths)}`).join(',\n')}\n}\n`);
       }
       if (mode) return;
       const failures = [...owners].flatMap(([owner, seen]) => {
-        const known = reasons(owner) ?? ((path: string) => baseline[owner]?.includes(path) ? 'not judged yet' : undefined);
+        const explained = reasons(owner);
+        const known = (path: string) => explained(path) ?? (!judged(owner) && baseline[owner]?.includes(path) ? 'not judged yet' : undefined);
         return unreadPaths(seen.json).filter(([path]) => !known(path)).map(([path, value]) => `  ${owner}  ${path}  (${shown(path, value)})`);
       });
-      if (failures.length) throw new Error(`No parser looks at these values of recorded replies. Read each, or say in the carrier's unread.json why it is left out:\n${failures.join('\n')}`);
+      if (failures.length) throw new Error(`No parser looks at these values of recorded replies. Read each, or say in the carrier's unread.json, or in the one of the module it shares, why it is left out:\n${failures.join('\n')}`);
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

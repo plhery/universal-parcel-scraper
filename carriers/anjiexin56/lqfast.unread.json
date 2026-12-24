@@ -1,0 +1,10 @@
+{
+  "Data4": "An empty list in every reply seen.",
+  "Data5": "An empty list in every reply seen.",
+  "[].id": "The portal's key of the row.",
+  "[].bsite": "The town the waybill leaves from, for which a result has no field.",
+  "[].gsname": "The forwarder's own name, which is checked where the record gives it.",
+  "[].okprocess": "Whether the waybill is delivered or collected at the branch; no reply says which branch.",
+  "[].qty": "How many pieces the waybill has, for which a result has no field.",
+  "[].state": "The waybill's state, which lags its rows."
+}

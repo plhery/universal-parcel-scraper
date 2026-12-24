@@ -1,0 +1,6 @@
+{
+  "homepage_url": "The courier's own site, in the settings its tracking page starts from.",
+  "results[].eventtype": "A one-letter kind of the event, which its words tell.",
+  "results[].hub": "The code of the depot that wrote the event; the depot is read by its name.",
+  "results[].manifest": "The courier's internal number of the manifest the waybill travelled on."
+}

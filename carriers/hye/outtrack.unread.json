@@ -1,0 +1,6 @@
+{
+  "body[].sdDate": "The day of the order, which is no scan.",
+  "message": "The platform's words for its answer, whose code is read.",
+  "solution": "The platform's words for its answer, whose code is read.",
+  "traceId": "The platform's own number of the request."
+}

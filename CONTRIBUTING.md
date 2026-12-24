@@ -46,7 +46,8 @@ or inconclusive response into a passing test.
 
 The offline tests also watch which values of a recorded JSON or XML reply the code looks at. One that
 nothing looks at fails the run: read it into the result, or name its path in
-`carriers/<id>/unread.json` with the reason it is left out, `*` standing for any part of a path.
+`carriers/<id>/unread.json` with the reason it is left out, `*` standing for any part of a path. Carriers
+that share a reader share its reasons, in `<reader>.unread.json` beside it.
 
 ```sh
 npm run unread -- <id>
