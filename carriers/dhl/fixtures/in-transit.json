@@ -4,8 +4,7 @@
       "id": "LF999999987DE",
       "hasCompleteDetails": true,
       "sendungsinfo": {
-        "gesuchteSendungsnummer": "LF999999987DE",
-        "empfaenger": "Jane Example"
+        "gesuchteSendungsnummer": "LF999999987DE"
       },
       "sendungsdetails": {
         "sendungsnummern": {
@@ -25,19 +24,18 @@
             {
               "datum": "2026-08-10T18:30:00+02:00",
               "ort": "Germany",
-              "status": "Die Sendung wurde im Briefzentrum bearbeitet.",
-              "secret": "Private event detail"
+              "status": "Die Sendung wurde im Briefzentrum bearbeitet."
             }
           ]
         },
         "istZugestellt": false,
         "zustellung": {
-          "empfaenger": "Private recipient",
-          "unterschrift": "Private signature",
           "zustellzeitfensterVon": "2026-08-12T09:00:00+02:00"
         },
-        "services": {
-          "address": "Private street address"
+        "panEmpfaenger": {
+          "name": "Jane Example",
+          "strasse": "Musterstr. 1",
+          "ort": "12345 Musterstadt"
         }
       }
     }

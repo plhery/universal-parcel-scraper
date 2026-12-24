@@ -1,0 +1,3 @@
+{
+  "sendungen[].sendungsdetails.sendungsverlauf.maximalFortschritt": "How many steps the page's progress bar has, always five; the step the parcel is at is read."
+}

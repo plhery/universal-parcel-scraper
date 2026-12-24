@@ -130,6 +130,13 @@ function deliveryWindow(delivery: Record<string, unknown>): Pick<CarrierResult, 
   return first ? { expected_delivery: first } : {};
 }
 
+/** The hours of today's round on DHL's live map, which its page shows in place of the window DHL planned. */
+function liveWindow(details: JsonObject): ReturnType<typeof deliveryWindow> | null {
+  const hours = isRecord(details.liveTracking) && isRecord(details.liveTracking.timeframe) ? details.liveTracking.timeframe : {};
+  const window = deliveryWindow({ zustellzeitfensterVon: hours.from, zustellzeitfensterBis: hours.to });
+  return window.expected_delivery_from?.includes('T') ? window : null;
+}
+
 /** Stages that end the round a scan announced: the recipient was missed, or the parcel waits for them or goes back. */
 const ROUND_OVER: ReadonlySet<string> = new Set(['failed_attempt', 'ready_for_pickup', 'exception', 'returned', 'delivered']);
 
@@ -349,13 +356,40 @@ function historyRows(shipment: JsonObject): JsonObject[] {
 // handed over to customs. A letter with your customs information is on its way to you.", "an den Zoll übergeben").
 const CUSTOMS_HANDOVER = /\bhand(?:ed|ing) over to customs\b|\ban den zoll übergeben\b|\bübergabe an (?:den )?zoll\b/i;
 
-/** The recipient's name, as DHL's record gives it beside the number. */
-function recipient(shipment: JsonObject): Pick<CarrierResult, 'receiver_name'> {
-  const name = isRecord(shipment.sendungsinfo) ? clean(shipment.sendungsinfo.empfaenger, 160) : '';
-  return name ? { receiver_name: name } : {};
+/**
+ * Who the parcel is for and who took it, as DHL's page labels them: `panEmpfaenger` is "Recipient:", and
+ * `zustellung.empfaenger` "Delivered to:", which can be a neighbour: an address beside it other than the recipient's says where the parcel
+ * is. A pick-up order (`OPTIMA`) names the place of its collection in `panEmpfaenger` instead.
+ */
+function people(details: JsonObject, delivery: JsonObject, delivered: boolean): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'signed_by' | 'delivery_note'> {
+  const person = (value: unknown) => {
+    const { name, strasse, ort } = isRecord(value) ? value : {};
+    return { name: clean(name, 160), address: [clean(strasse, 160), clean(ort, 160)].filter(Boolean) };
+  };
+  const to = person(details.quelle === 'OPTIMA' ? null : details.panEmpfaenger);
+  const taker = person(delivered ? delivery.empfaenger : null);
+  const elsewhere = to.address.length === 2 && taker.address.length === 2 && to.address.join() !== taker.address.join();
+  return {
+    ...(to.name ? { receiver_name: to.name } : {}),
+    ...(to.address.length ? { receiver_address: to.address.join('\n') } : {}),
+    ...(taker.name ? { signed_by: taker.name } : {}),
+    ...(elsewhere ? { delivery_note: taker.address.join(', ') } : {}),
+  };
 }
 
-/** Read the shipment DHL's record holds under the number: its scans, state, delivery window, country and recipient. */
+/** The shipper, the letter service and the number abroad DHL's page shows beside a shipment. */
+function shipmentFacts(details: JsonObject, trackingNumber: string): Pick<CarrierResult, 'sender_name' | 'service_name' | 'international_tracking_number'> {
+  const sender = isRecord(details.versender) ? clean(details.versender.name, 160) : '';
+  const service = clean(details.produktName, 80);
+  const abroad = isRecord(details.sendungsnummern) ? clean(details.sendungsnummern.internationaleSendungsnummer, 40).toUpperCase() : '';
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(/^[A-Z0-9]{8,40}$/.test(abroad) && abroad !== normalizeDHLTrackingNumber(trackingNumber) ? { international_tracking_number: abroad } : {}),
+  };
+}
+
+/** Read the shipment DHL's record holds under the number: its scans, state, delivery window, country and people. */
 export function parseDHLTrackingResponse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const shipment = matchingShipment(payload, trackingNumber);
   const missing = isRecord(shipment.sendungNichtGefunden) ? shipment.sendungNichtGefunden : {};
@@ -383,7 +417,8 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   // identity; the host still confirms progress through that operator's adapter.
   // The reader sees the notice without the link.
   const deliveryCarrier = carrierIdFromPartnerLinks(rows.map((event) => clean(event.status)), 'dhl');
-  const booked = newestBookedDay(rows);
+  // The day the recipient chose ("Preferred delivery"), beside the scan that books it.
+  const booked = newestBookedDay(rows) ?? (date(isRecord(details.services) ? details.services.wunschtag : '').slice(0, 10) || null);
   const scans = rows.flatMap((event) => {
     const description = withoutPartnerLink(clean(event.status));
     if (!description || BOOKED_OPTION.test(description)) return [];
@@ -487,7 +522,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     || (reported === 'accepted' && latest === 'in_transit' && moved) ? latest : reported;
   const delivery = isRecord(details.zustellung) ? details.zustellung : {};
   const finished = ['delivered', 'returned'].includes(stage) || (stage === 'exception' && (goingBack || goesBack(currentText)));
-  const windowed = finished ? {} : deliveryWindow(delivery);
+  const windowed = finished ? {} : liveWindow(details) ?? deliveryWindow(delivery);
   const window = finished || windowed.expected_delivery || booked ? windowed : scannedDelivery(events);
   const stated = kept[0]?.time && millis(kept[0].time) > millis(dated) ? '' : dated;
   const newest = events[0];
@@ -517,7 +552,8 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     timezone: TIMEZONE, events,
     ...(deliveryCarrier ? { delivery_carrier: deliveryCarrier } : {}),
     ...destination(details),
-    ...recipient(shipment),
+    ...people(details, delivery, stage === 'delivered'),
+    ...shipmentFacts(details, trackingNumber),
   };
 }
 

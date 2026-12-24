@@ -282,7 +282,11 @@ how a consumer learns that DHL holds one behind a postcode.
 - `zielland`, the destination country DHL names in the lookup's language, becomes
   `destination_country`, or `destination_country_name` when the name maps to no
   ISO code.
-- The recipient's name (`sendungsinfo.empfaenger`) becomes `receiver_name`.
+- DHL's page labels `panEmpfaenger` "Recipient:" and `zustellung.empfaenger`
+  "Delivered to:". Without the recipient's postcode DHL names neither person nor
+  address: who took the parcel is a word such as "Recipient".
+- On the day of delivery the page shows the live map's hours
+  (`liveTracking.timeframe`) instead of the planned window, so they come first.
 - Links to dhl.com name DHL, except DHL's division pages and DHL eCommerce's
   regional pages: the network they mean depends on the country, so they name
   none.
@@ -313,8 +317,7 @@ how a consumer learns that DHL holds one behind a postcode.
   and that helper takes Express numbers only, so the adapter does not ask it:
   such a parcel's history comes from universal providers, and the catalog
   offers the postcode for twelve-digit numbers only.
-- No weight, dimensions or sender is read. Nor are the delivery address
-  and who took the parcel, whose fields no reply in the repository shows.
+- DHL gives no weight or dimensions.
 - A ready parcel has no `pickup_point`: the record says only that it waits at an outlet or a
   Packstation. DHL names the point for the recipient's postcode, in a link inside the waiting scan
   ("Packstation 123, street, postcode town", "Filiale street, postcode town"), when

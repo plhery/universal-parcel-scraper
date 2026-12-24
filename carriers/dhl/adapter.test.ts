@@ -8,6 +8,7 @@ import { countryCode } from '../../core/time/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DHLSessionError, DHLTracker, dhlTrackingUrl, normalizeDHLTrackingNumber, parseDHLTrackingResponse } from './adapter.js';
 import { stageForText, statusMap } from './status.js';
 
@@ -431,14 +432,52 @@ describe('DHL public tracking normalization', () => {
     const result = parseDHLTrackingResponse(shipment(), NUMBER);
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', timezone: 'Europe/Berlin',
-      last_update: '2026-08-10T18:30:00+02:00', expected_delivery: '2026-08-12', receiver_name: 'Jane Example',
+      last_update: '2026-08-10T18:30:00+02:00', expected_delivery: '2026-08-12', receiver_name: 'Jane Example', receiver_address: 'Musterstr. 1\n12345 Musterstadt',
       events: [
         { stage: 'in_transit', location: 'Germany', time: '2026-08-10T18:30:00+02:00' },
         { stage: 'registered', time: '2026-08-09T20:00:00+02:00' },
       ],
     });
-    expect(JSON.stringify(result)).not.toContain('Private');
+    expect(result).not.toHaveProperty('signed_by');
+    expect(viewerText(result)).not.toMatch(/Jane Example|Musterstr/);
     expect(JSON.stringify(result)).not.toContain(NUMBER);
+  });
+
+  it('says who took a delivered parcel, and never the place of a pick-up order as its recipient', () => {
+    const zustellung = { empfaenger: { name: 'Ann Example', strasse: 'Musterstr. 2', ort: '12345 Musterstadt' } };
+    const taken = parseDHLTrackingResponse(shipment({ istZugestellt: true, zustellung }), NUMBER);
+    expect(taken).toMatchObject({ current_stage: 'delivered', signed_by: 'Ann Example', receiver_name: 'Jane Example', delivery_note: 'Musterstr. 2, 12345 Musterstadt' });
+    expect(viewerText(taken)).not.toMatch(/Ann Example|Musterstr/);
+    // Taken at the recipient's own address, or without one, there is no other place to tell.
+    for (const address of [{ strasse: 'Musterstr. 1', ort: '12345 Musterstadt' }, {}]) {
+      expect(parseDHLTrackingResponse(shipment({ istZugestellt: true, zustellung: { empfaenger: { name: 'Ann Example', ...address } } }), NUMBER)).not.toHaveProperty('delivery_note');
+    }
+    // What a shipment sent back ends with is its sender's.
+    expect(parseDHLTrackingResponse(shipment({ istZugestellt: true, ruecksendung: true, zustellung }), NUMBER)).not.toHaveProperty('signed_by');
+    const collection = parseDHLTrackingResponse(shipment({ quelle: 'OPTIMA', istZugestellt: true, zustellung: { empfaenger: { name: ' ' } } }), NUMBER);
+    for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(collection).not.toHaveProperty(field);
+  });
+
+  it('names the shipper, the letter service and the number abroad when DHL shows them', () => {
+    const facts = (sendungsdetails: Record<string, unknown>) => parseDHLTrackingResponse(shipment(sendungsdetails), NUMBER);
+    expect(facts({ versender: { name: 'Example Shop' }, produktName: 'Warenpost International',
+      sendungsnummern: { sendungsnummer: NUMBER, internationaleSendungsnummer: 'RR999999989CH' } }))
+      .toMatchObject({ sender_name: 'Example Shop', service_name: 'Warenpost International', international_tracking_number: 'RR999999989CH' });
+    const bare = facts({ versender: {}, produktName: '', sendungsnummern: { sendungsnummer: NUMBER, internationaleSendungsnummer: NUMBER } });
+    for (const field of ['sender_name', 'service_name', 'international_tracking_number']) expect(bare).not.toHaveProperty(field);
+  });
+
+  it('tells the hours of the live map over the window DHL planned, and the day the recipient chose', () => {
+    const read = (details: Record<string, unknown>) => {
+      const { expected_delivery_from: from, expected_delivery: to } = parseDHLTrackingResponse(shipment(details), NUMBER);
+      return [from, to];
+    };
+    const zustellung = { zustellzeitfensterVon: '2026-08-12T09:00:00+02:00', zustellzeitfensterBis: '2026-08-12T18:00:00+02:00' };
+    const timeframe = { from: '2026-08-12T10:15:00+02:00', to: '2026-08-12T11:15:00+02:00' };
+    expect(read({ zustellung, liveTracking: { timeframe } })).toEqual([timeframe.from, timeframe.to]);
+    expect(read({ zustellung, liveTracking: { timeframe: { from: timeframe.from } } })).toEqual([zustellung.zustellzeitfensterVon, zustellung.zustellzeitfensterBis]);
+    expect(read({ zustellung: {}, services: { wunschtag: '2026-08-14' } })).toEqual([undefined, '2026-08-14']);
+    expect(read({ istZugestellt: true, zustellung: {}, liveTracking: { timeframe }, services: { wunschtag: '2026-08-14' } })).toEqual([undefined, null]);
   });
 
   it('reads a scan DHL lists again without its place abroad on that country’s clock', () => {
@@ -687,6 +726,7 @@ describe('DHL public tracking normalization', () => {
       location: (result) => result.events?.some((event) => event.location),
       eta: (result) => result.expected_delivery,
       destination_country: (result) => result.destination_country,
+      signed_by: () => parseDHLTrackingResponse(shipment({ istZugestellt: true, zustellung: { empfaenger: { name: 'Recipient' } } }), NUMBER).signed_by,
     };
     const declared = json<{ capabilities: string[] }>('./carrier.json').capabilities;
     const result = parseDHLTrackingResponse(shipment(), NUMBER);
