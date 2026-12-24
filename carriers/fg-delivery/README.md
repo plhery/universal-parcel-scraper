@@ -34,9 +34,9 @@ the lookup its tracking page makes.
   wordings for a missed round ("lasciato avviso", "Non in casa", "Indirizzo non trovato"),
   then to the shared wording rules.
 - The page shows only the newest scan's wording and date. The reply also carries the full
-  history, the recipient's postcode and name, a note on each scan and the sender's reference.
-  The recipient's name is kept, and a delivery's note: who signed, or where the parcel was left.
-  The notes of other scans, the postcode and the reference are not.
+  history, the recipient's postcode, a name on the delivery, a note on each scan and the sender's
+  reference. A delivery's note is kept: who signed, or what the courier wrote. The name, the notes
+  of other scans, the postcode and the reference are not.
 - The reply names no other carrier, and nothing in it hands the parcel on.
 
 ## Limitations

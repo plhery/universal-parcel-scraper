@@ -41,14 +41,12 @@
       "origin",
       "parcel_count",
       "ship_date",
-      "recipient_address",
-      "delivery_comments"
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
-      "recipient_address",
-      "delivery_comments"
+      "recipient_address"
     ],
     "discarded": [
       "location",

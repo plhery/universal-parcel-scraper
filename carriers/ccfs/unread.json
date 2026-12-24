@@ -9,5 +9,6 @@
   "PageCount": "Paging of the search.",
   "PageNum": "Paging of the search.",
   "PageSize": "Paging of the search.",
-  "RecordCount": "Paging of the search."
+  "RecordCount": "Paging of the search.",
+  "List[].DeliveryComment": "A comment on the delivery. No recorded reply shows what it holds, and the page's script doesn't use it."
 }

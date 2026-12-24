@@ -67,7 +67,6 @@ interface Scan {
   readonly order: number;
   readonly key: string;
   readonly event: CarrierEvent;
-  readonly name: string;
   readonly note: string;
 }
 
@@ -98,7 +97,7 @@ function projectRow(row: unknown, number: string): Scan {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   return { shipment, bound, order: Number(order), key: JSON.stringify([local, code, description]), event,
-    name: text(row, 'NomeCognome', 120), note: text(row, 'NoteConsegna', 300) };
+    note: text(row, 'NoteConsegna', 300) };
 }
 
 /**
@@ -143,8 +142,7 @@ export function parseFgDelivery(body: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
-  const recipient = rows.find((row) => row.name)?.name;
-  // A delivery's note says who signed, "Firmato da Mario Rossi", or where the parcel was left.
+  // A delivery's note says who signed, "Firmato da Mario Rossi", or holds what the courier wrote.
   const note = stage === 'delivered' ? rows.find((row) => row.event.stage === 'delivered' && row.note)?.note : undefined;
   const signer = note && /^firmato da:?\s+(\p{L}.*)$/iu.exec(note)?.[1];
   return {
@@ -154,7 +152,6 @@ export function parseFgDelivery(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
-    ...(recipient ? { receiver_name: recipient } : {}),
     ...(signer ? { signed_by: signer } : note ? { delivery_note: note } : {}),
     // A Cainiao code finds the parcel under FG Delivery's own number.
     ...(shipment !== number ? { canonical_tracking_number: shipment } : {}),

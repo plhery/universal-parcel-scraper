@@ -33,8 +33,7 @@
   "capabilities": [
     "history",
     "location",
-    "service_name",
-    "signed_by"
+    "service_name"
   ],
   "portal": {
     "url": "https://www.dex-i.com/site/tracking?trackingNums={trackingNumber}",
@@ -46,16 +45,14 @@
       "history",
       "location",
       "scan_times",
-      "service_name",
-      "signatory"
+      "service_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "scan_times",
-      "service_name",
-      "signatory"
+      "service_name"
     ],
     "discarded": [],
     "unavailable": []

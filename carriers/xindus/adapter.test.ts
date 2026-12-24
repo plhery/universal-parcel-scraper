@@ -52,6 +52,8 @@ describe('Xindus tracking', () => {
     expect(read(moving)).toMatchObject({ expected_delivery: '2025-08-09' });
     expect(read({ ...moving, updated_eta: null })).toMatchObject({ expected_delivery: '2025-08-12' });
     expect(read({ ...moving, updated_eta: null, estimated_delivery_date: null })).not.toHaveProperty('expected_delivery');
+    // A day already past when the newest scan was made is no promise.
+    expect(read({ ...moving, updated_eta: Date.UTC(2025, 7, 8) })).not.toHaveProperty('expected_delivery');
     const zipped = read({}, { destination_zip: '00000' });
     expect(zipped).toMatchObject({ receiver_address: '00000' });
     expect(viewerText(zipped)).not.toContain('"00000"');

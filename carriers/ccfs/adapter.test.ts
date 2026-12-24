@@ -57,12 +57,12 @@ describe('CCFS HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'ccfs', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a delivered history newest first as wall clocks, at towns, with the consignee\'s town, the signer and the delivery\'s comment, without the receipt', () => {
+  it('reads a delivered history newest first as wall clocks, at towns, with the consignee\'s town and the signer, without the receipt', () => {
     const result = parseCcfs(search('delivered'), DELIVERED);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery completed', last_update: null, last_update_local: '2026-03-12T21:48:09', expected_delivery: null,
-      receiver_address: 'EXAMPLE FALLS, MT 59000', signed_by: 'Pat Example', delivery_note: 'Left at dock door 4 for Jordan Sample',
+      receiver_address: 'EXAMPLE FALLS, MT 59000', signed_by: 'Pat Example',
       destination_country: 'US',
     });
     for (const field of ['summary_only', 'delivered_at', 'canonical_tracking_number', 'receiver_name', 'sender_name']) {
@@ -83,8 +83,8 @@ describe('CCFS HTTP adapter', () => {
       ['2026-03-09T09:41:18', 'Bill of lading scanned', 'registered', 'Sampleton, ND'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source !== 'none')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLETON|58000|POD|11112222|Billing complete/);
-    expect(viewerText(result)).not.toMatch(/Jordan|dock door|Pat Example/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLETON|Jordan|dock door|58000|POD|11112222|Billing complete/);
+    expect(viewerText(result)).not.toContain('Pat Example');
   });
 
   it('reads the freight bill number as the same shipment, headed by its pro number', () => {
@@ -100,7 +100,6 @@ describe('CCFS HTTP adapter', () => {
       expected_delivery: '2026-10-16', receiver_address: 'EXAMPLE PEAK, CO 80000',
     });
     expect(result).not.toHaveProperty('signed_by');
-    expect(result).not.toHaveProperty('delivery_note');
     expect(events(result)).toEqual([
       ['2026-10-14T20:44:28', 'Shipment running late', null, 'Sample Junction, CO'],
       ['2026-10-14T14:15:20', 'Scanned on dock', 'in_transit', 'Sample Junction, CO'],

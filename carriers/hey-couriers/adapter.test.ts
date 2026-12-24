@@ -46,17 +46,15 @@ describe('Hey Couriers replies', () => {
     expect(result).toMatchObject({ status: 'delivered', last_update_local: '2026-01-23T10:14:00' });
   });
 
-  it("reads the recipient's address and the delivery's note, and never a scan's place", () => {
+  it("reads the recipient's address, and never a scan's place or its notes", () => {
     const delivered = parseHeyCouriersReply(reply([row('Delivered', '01-02-2026 11:30'), row('In Transit', '01-02-2026 09:30')]), 'HYC000000000');
-    expect(delivered).toMatchObject({ current_stage: 'delivered', receiver_address: '1 Example Street, Exampleton NSW 2000', delivery_note: 'Left at the example door' });
-    expect(viewerText(delivered)).not.toMatch(/Example Street|example door/);
-    expect(JSON.stringify(delivered)).not.toMatch(/Example Road|-33\.0|151\.0/);
-    const bare = parseHeyCouriersReply(reply([{ ...row('Delivered', '01-02-2026 11:30'), additional_info: null }], { customer_address: '' }), 'HYC000000000');
-    expect(bare).not.toHaveProperty('receiver_address');
-    expect(bare).not.toHaveProperty('delivery_note');
+    expect(delivered).toMatchObject({ current_stage: 'delivered', receiver_address: '1 Example Street, Exampleton NSW 2000' });
+    expect(viewerText(delivered)).not.toContain('Example Street');
+    expect(JSON.stringify(delivered)).not.toMatch(/example door|Example Road|-33\.0|151\.0/);
+    expect(parseHeyCouriersReply(reply([row('Delivered', '01-02-2026 11:30')], { customer_address: '' }), 'HYC000000000')).not.toHaveProperty('receiver_address');
   });
 
-  it("never keeps a scan's place or a note before the delivery, and reads In Transit as the delivery round", () => {
+  it("never keeps a scan's place or its notes, and reads In Transit as the delivery round", () => {
     const result = parseHeyCouriersReply(reply([
       row('In Transit', '01-02-2026 09:30'),
       row('Received in Depo', '01-02-2026 07:05', null),

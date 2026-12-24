@@ -27,5 +27,7 @@
   "steps[].date": "The scan's clock again, to the minute.",
   "steps[].icon": "The scan's icon on the page.",
   "steps[].status[]": "A changed reply made up by a test.",
-  "steps[].town.name": "A changed reply made up by a test."
+  "steps[].town.name": "A changed reply made up by a test.",
+  "response.ShipmentData.Dim*": "The shipment's size, 0 in the recorded replies, so nothing shows how a filled one is written.",
+  "response.ShipmentData.ParcelsNr": "The number of parcels, whose barcodes are read."
 }

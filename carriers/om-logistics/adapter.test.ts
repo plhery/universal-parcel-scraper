@@ -72,16 +72,6 @@ describe('Om Logistics guest form', () => {
     expect(result.destination_country).toBeUndefined();
   });
 
-  it('gives the promised day until the delivery', () => {
-    const summary = structuredClone(fixture.summary), history = structuredClone(fixture.history);
-    summary.cn_enquiry[0].EXPECTED_DELIVERY_DATE = '05-JAN-26';
-    expect(parseOm(summary, history, NUMBER).expected_delivery).toBeNull();
-    history.cn_enquiry_detail.shift();
-    expect(parseOm(summary, history, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-01-05' });
-    summary.cn_enquiry[0].EXPECTED_DELIVERY_DATE = 'As per schedule';
-    expect(parseOm(summary, history, NUMBER).expected_delivery).toBeNull();
-  });
-
   it('deduplicates dispatch rows with linear serialization work', () => {
     const rows = Array.from({ length: 100 }, (_, i) => ({
       SOURCE: 'Depot', DESTINATION: `Depot ${i}`, OUT_DATE: '01-JAN-2026', ARRIVAL_ENTRY: '02-JAN-2026',

@@ -65,7 +65,8 @@ function rowOf(value: unknown, index: number): Row {
   // The reason comes from Shipa Delivery's own list, as "Can't reach the Customer - No Answer".
   const reason = clean(details?.failReason, 160).replace(/[\s.]+$/, '');
   const town = isRecord(carrier) ? clean(carrier.city, 80) : '';
-  const courier = ROUND.has(code) && isRecord(carrier) && !carrier.hub ? clean(carrier.name, 120) : '';
+  // Two capitals after a name in small letters are Shipa's own code for its drivers, no part of the name.
+  const courier = ROUND.has(code) && isRecord(carrier) && !carrier.hub ? clean(carrier.name, 120).replace(/(?<=\p{Ll}.*)\s+\p{Lu}{2}$/u, '') : '';
   const description = reason ? `${name}: ${reason}` : name;
   const staged = shipaStage(code, name);
   return {

@@ -28,8 +28,8 @@ tracking page makes. Select the carrier explicitly.
 - The delivery carrier and its number are kept when a shipment has one box, the catalog knows
   the carrier by its name and link, and that carrier's rules offer the number.
 - The planned day is the latest estimate, else the first one, on the UTC day the page writes. It
-  is left out once a parcel is delivered, returned or has a problem. The destination's postcode is
-  read; the scans name its town.
+  is left out once a parcel is delivered, returned or has a problem, and once a scan is past it.
+  The destination's postcode is read; the scans name its town.
 - Scans from several boxes are merged, and a scan repeated across boxes is kept once. The boxes'
   numbers are given beside the shipment's.
 - The reply names the staff account that wrote each of Xindus's own scans; the adapter does

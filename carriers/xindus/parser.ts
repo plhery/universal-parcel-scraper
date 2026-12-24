@@ -95,11 +95,11 @@ function handoff(boxes: Record<string, unknown>[]): Pick<CarrierResult, 'deliver
   return { delivery_carrier: carrier, delivery_tracking_number: number };
 }
 
-/** The day Xindus plans the delivery on: its latest estimate, else its first, on the UTC day its page writes. */
-function plannedDay(shipment: Record<string, unknown>): string | null {
+/** The day Xindus plans the delivery on: its latest estimate, else its first, on the UTC day its page writes; none once a newer scan is past it. */
+function plannedDay(shipment: Record<string, unknown>, newest: string): string | null {
   for (const value of [shipment.updated_eta, shipment.estimated_delivery_date]) {
     const day = typeof value === 'number' && value > 0 ? DateTime.fromMillis(value, { zone: 'UTC' }) : null;
-    if (day?.isValid) return day.toISODate();
+    if (day?.isValid) return day.toISODate() < newest.slice(0, 10) ? null : day.toISODate();
   }
   return null;
 }
@@ -153,7 +153,7 @@ export function parseXindus(body: string, number: string, httpStatus: number): C
   const text = clean(shipment.status_description, 300) || clean(shipment.status_name, 120) || newest?.description;
   if (!newest && !stage) throw new IndeterminateError(PROVIDER, 'Xindus returned neither a status nor scans');
   const delivered = stage === 'delivered' ? ordered.find((event) => event.stage === 'delivered') : undefined;
-  const planned = stage && SETTLED.has(stage) ? null : plannedDay(shipment);
+  const planned = stage && SETTLED.has(stage) ? null : plannedDay(shipment, newest?.time ?? '');
   const address = isRecord(shipment.shipment_address_info) ? shipment.shipment_address_info : {};
   const country = countryCode(address.destination_country);
   // The scans name the town; the reply adds the postcode.

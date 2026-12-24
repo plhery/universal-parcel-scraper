@@ -57,7 +57,6 @@
       "signatory",
       "office_contact_details",
       "proof_of_delivery",
-      "delivery_comments",
       "destination_country"
     ],
     "scraped": [
@@ -71,7 +70,6 @@
       "postcodes",
       "signatory",
       "recipient_address",
-      "delivery_comments",
       "destination_country"
     ],
     "discarded": [

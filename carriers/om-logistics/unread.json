@@ -23,5 +23,6 @@
   "*cn_enquiry[].STICKER_COUNT": "The number of labels printed, for which a result has no field.",
   "*cn_enquiry[].UNDELIVERED_REASON": "A reason that a delivered shipment has too, so it doesn't tell a failed delivery.",
   "*cn_enquiry_detail[].CN_TRANSIT_STATUS": "A number whose meaning the page doesn't show.",
-  "*cn_enquiry_detail[].TYPE": "A number for the kind of row, which the row's words tell."
+  "*cn_enquiry_detail[].TYPE": "A number for the kind of row, which the row's words tell.",
+  "*cn_enquiry[].EXPECTED_DELIVERY_DATE": "Empty in the recorded replies, and the page doesn't show it, so nothing shows what day it promises."
 }

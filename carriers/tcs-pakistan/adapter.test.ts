@@ -103,20 +103,20 @@ describe('TCS HTTP adapter', () => {
     const booked = parseTcs(fixture('booked'), BOOKED);
     expect(booked).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Your shipment is in Transit', last_update: null, expected_delivery: null, receiver_name: 'SAMPLE RECEIVER',
-      sender_name: 'SAMPLE SENDER', receiver_address: 'SOUTHPORT', summary_only: true, events: [] });
+      sender_name: 'SAMPLE SENDER', receiver_address: 'SOUTHPORT', destination_country: 'PK', summary_only: true, events: [] });
     expect(JSON.stringify(booked)).not.toMatch(/000-000|WhatsApp/);
     expect(parseTcs(changed('delivered', (data) => { data.checkpoints = null; }), DELIVERED)).toEqual({ status: 'delivered',
       current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered', provider_code: 'OK',
       last_update: '2026-03-05T14:42:00+05:00', expected_delivery: null, delivered_at: '2026-03-05T14:42:00+05:00',
       receiver_name: 'SAMPLE RECEIVER', signed_by: 'FICTIVE SIGNER', sender_name: 'SAMPLE SENDER', receiver_address: 'SOUTHPORT',
-      summary_only: true, events: [] });
+      destination_country: 'PK', summary_only: true, events: [] });
     expect(() => parseTcs(changed('booked', (data) => { data.shipmentsummary = 'Dear Customer'; }), BOOKED))
       .toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));
   });
 
   it('keeps the wall clocks of a consignment that crosses the border', () => {
     const abroad = parseTcs(changed('delivered', (data) => { data.shipmentinfo[0]!.destinationcountry = 'ARE'; }), DELIVERED);
-    expect(abroad).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2026-03-05T14:42' });
+    expect(abroad).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2026-03-05T14:42', destination_country: 'AE' });
     expect(abroad).not.toHaveProperty('delivered_at');
     expect(abroad.events![2]).toEqual({ local_time: '2026-03-04T03:12', description: 'Arrived at TCS Facility', location: 'SOUTHPORT',
       stage: 'in_transit', stage_source: 'carrier_map' });

@@ -29,8 +29,6 @@
     "location",
     "sender_name",
     "receiver_name",
-    "receiver_address",
-    "service_name",
     "weight",
     "dimensions"
   ],

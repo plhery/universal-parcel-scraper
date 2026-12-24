@@ -92,6 +92,8 @@ describe('GRUBER Logistics guest adapter', () => {
     expect(planned('2026-02-02T00:00:00+0100')).toBe('2026-02-02');
     expect(planned('2026-02-02T08:30:00+0100')).toBe('2026-02-02T08:30:00+01:00');
     expect(planned('2026-02-02T08:30:00+0100', true)).toBeNull();
+    // A plan the newest event has outlived.
+    expect(planned('2026-01-20T08:30:00+0100')).toBeNull();
   });
 
   it('names the events in the reader\'s language, and an event the page does not name by the gateway\'s wording', () => {

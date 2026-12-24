@@ -66,15 +66,14 @@ describe('FG Delivery HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/Citofono|00000"|GMT|CNITZZ|canonical/);
   });
 
-  it('reads the recipient and who signed, or where the parcel was left', () => {
+  it('reads who signed, or the note of the delivery', () => {
     const signed = parseFgDelivery(raw('delivered.json'), DELIVERED);
-    expect(signed).toMatchObject({ receiver_name: 'Mario Esempio', signed_by: 'Mario Esempio' });
-    expect(signed).not.toHaveProperty('delivery_note');
+    expect(signed).toMatchObject({ signed_by: 'Mario Esempio' });
+    for (const field of ['delivery_note', 'receiver_name']) expect(signed).not.toHaveProperty(field);
     expect(viewerText(signed)).not.toContain('Esempio');
-    const left = parseFgDelivery(changed('delivered', (rows) => { rows[0]!.NomeCognome = ''; rows[0]!.NoteConsegna = 'Lasciato al portiere Esempio'; }), DELIVERED);
+    const left = parseFgDelivery(changed('delivered', (rows) => { rows[0]!.NoteConsegna = 'Lasciato al portiere Esempio'; }), DELIVERED);
     expect(left).toMatchObject({ delivery_note: 'Lasciato al portiere Esempio' });
     expect(left).not.toHaveProperty('signed_by');
-    expect(left).not.toHaveProperty('receiver_name');
     expect(viewerText(left)).not.toContain('Esempio');
     const missed = parseFgDelivery(changed('delivered', (rows) => { rows.splice(0, 3); }), DELIVERED);
     expect(missed.current_stage).toBe('failed_attempt');

@@ -25,8 +25,7 @@ redirects there.
 - A shipment Optima has not received yet has the status `Created` and no history; it is read
   from that status alone.
 - The delivery town, state and ZIP code are the recipient's address, and a delivered package's
-  `signedBy` is the signatory. The note of the delivery is read, and the photos and the other
-  statuses' notes are not.
+  `signedBy` is the signatory. The delivery photos and each status's note are not read.
 
 ## Limitations
 

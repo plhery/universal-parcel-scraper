@@ -66,8 +66,9 @@ function deliveryAddress(value: unknown): string {
  * its packages, each with its barcode, status, signatory and delivery photos,
  * and its history, oldest first, each status a wall clock with no zone.
  *
- * A package must carry the whole number asked. A delivered package's signatory
- * and the note of its delivery are read; the photos are not.
+ * A package must carry the whole number asked. The delivery town and a
+ * delivered package's signatory are read; the photos and each status's note
+ * are not.
  */
 export function parseOptima(payload: unknown, raw: string): CarrierResult {
   const number = normalizeOptimaNumber(raw);
@@ -103,8 +104,6 @@ export function parseOptima(payload: unknown, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const signer = stage === 'delivered' ? clean(parcel.signedBy, 120) : '';
-  const delivery = stage === 'delivered' ? history.filter(isRecord).reverse().find((row) => optimaMappedStage(text(row.status)) === 'delivered') : undefined;
-  const note = clean(delivery?.info, 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -114,7 +113,6 @@ export function parseOptima(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...shared,
     ...(signer ? { signed_by: signer } : {}),
-    ...(note ? { delivery_note: note } : {}),
     events,
   };
 }

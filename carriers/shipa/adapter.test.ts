@@ -71,13 +71,16 @@ describe('Shipa HTTP adapter', () => {
 
   it('names the courier of the newest round, never a hub, who collected the parcel or who takes it back', () => {
     const result = parseShipa(fixture('delivered'), DELIVERED);
-    expect(result.courier_name).toBe('Sample Driver Three ND');
+    expect(result.courier_name).toBe('Sample Driver Three');
     expect(viewerText(result)).not.toContain('Sample Driver');
     expect(parseShipa(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('courier_name');
     const at = (code: string, carrier: Record<string, unknown>) => parseShipa(changed('in-transit', (order) => {
       order.orderStory.push(status(code, 'Synthetic status', '2026-06-06T08:00:00Z', { carrier }));
     }), IN_TRANSIT).courier_name;
     expect(at('16', { city: 'Dubai', name: 'Sample Driver' })).toBe('Sample Driver');
+    // The code Shipa writes after its drivers' names, in their own spacing, is cut; a name in capitals stays whole.
+    expect(at('16', { city: 'Dubai', name: 'Sample Driver  ND\t' })).toBe('Sample Driver');
+    expect(at('16', { city: 'Dubai', name: 'SAMPLE DR' })).toBe('SAMPLE DR');
     expect(at('16', { city: 'Dubai', name: '' })).toBeUndefined();
     expect(at('16', { city: 'Dubai', name: 'Sample warehouse', hub: 'Dubai hub' })).toBeUndefined();
     expect(at('5', { city: 'Dubai', name: 'Sample Driver' })).toBeUndefined();

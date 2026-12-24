@@ -6,7 +6,6 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LIGHTNING_EXPRESS_API, LightningExpressTracker, lightningExpressUrl } from './adapter.js';
 import { lightningExpressWaybill, normalizeLightningExpressNumber, parseLightningExpress } from './parser.js';
 import { lightningExpressStage, statusMap } from './status.js';
@@ -54,12 +53,12 @@ describe('Lightning Express HTTP adapter', () => {
     expect(normalizeLightningExpressNumber('YYZ00 00000000 0001')).toBe(DELIVERED);
   });
 
-  it('turns each stamped milestone into a wall-clock scan, newest first, with the client and the driver’s note but no order number or photo', () => {
+  it('turns each stamped milestone into a wall-clock scan, newest first, with the client but no order number, note or photo', () => {
     const result = parseLightningExpress(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       provider_code: '2', last_update: null, last_update_local: '2026-03-05T11:47:30',
-      sender_name: 'Sample Trading Co', delivery_note: 'Left with Sample Neighbour at 1 Sample Street',
+      sender_name: 'Sample Trading Co',
       events: [
         { local_time: '2026-03-05T11:47:30', description: 'Delivered', provider_code: '2', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-03-05T10:02:11', description: 'Out for delivery', provider_code: '4', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -68,8 +67,7 @@ describe('Lightning Express HTTP adapter', () => {
         { local_time: '2026-03-02T09:15:20', description: 'Label created', provider_code: '0', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(viewerText(result)).not.toContain('Sample Neighbour');
-    expect(JSON.stringify(result)).not.toMatch(/Sample Person|SAMPLEORDER|sample-bucket|已完成/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Person|Sample Neighbour|SAMPLEORDER|sample-bucket|已完成/);
   });
 
   it('reads a parcel out for delivery after its collection', () => {
@@ -88,8 +86,6 @@ describe('Lightning Express HTTP adapter', () => {
       Object.assign(data, { status: '3', status_name: '已返仓', return_time: '2026-03-06 18:00:00' });
     }), DELIVERED);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Returned to warehouse', provider_code: '3' });
-    // The note is the delivery's, which no longer stands.
-    expect(back).not.toHaveProperty('delivery_note');
     expect(back.events!.map((event) => event.provider_code)).toEqual(['3', '2', '4', '0']);
     const cancelled = parseLightningExpress(changed('in-transit', (data) => { data.status = -1; }), MOVING);
     expect(cancelled).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'This order has been cancelled', provider_code: '-1' });

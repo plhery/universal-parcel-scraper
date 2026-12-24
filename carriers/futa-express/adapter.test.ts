@@ -36,11 +36,10 @@ describe('FUTA Express replies', () => {
     expect(result).not.toHaveProperty('dimensions_text');
     expect(viewerText(result)).not.toContain('Tran Thi B');
     const only = { create_time: '2026-03-02T08:15:00Z', product_weight: 2.5, package_description: 'Sách, Kích thước: 30x20x10' };
-    const one = parseFutaReply(bill([only], { to_address_full: '1 Đường Ví Dụ, Đà Lạt', service_type_name: 'Chuyển phát nhanh' }), NUMBER);
-    expect(one).toMatchObject({ weight_kg: 2.5, dimensions_text: '30 × 20 × 10 cm', receiver_address: '1 Đường Ví Dụ, Đà Lạt', service_name: 'Chuyển phát nhanh' });
-    expect(viewerText(one)).not.toContain('Ví Dụ');
+    const one = parseFutaReply(bill([only]), NUMBER);
+    expect(one).toMatchObject({ weight_kg: 2.5, dimensions_text: '30 × 20 × 10 cm' });
     const bare = parseFutaReply(bill([{ ...only, product_weight: 0, package_description: 'Sách' }], { from_fullname: '', to_fullname: '' }), NUMBER);
-    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'service_name', 'weight_kg', 'dimensions_text']) expect(bare).not.toHaveProperty(field);
+    for (const field of ['sender_name', 'receiver_name', 'weight_kg', 'dimensions_text']) expect(bare).not.toHaveProperty(field);
   });
 
   it('calls a bill delivered once every package is, and keeps the digits of a time without a label', () => {

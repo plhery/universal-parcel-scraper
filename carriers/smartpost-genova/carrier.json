@@ -24,8 +24,7 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code",
-    "delivery_note"
+    "provider_code"
   ],
   "portal": {
     "searchUrl": "https://clienti.postofficemanager.it/Tracking/tracking.php?domain=smartpostgenova",
@@ -39,15 +38,13 @@
       "remarks",
       "origin",
       "coordinates",
-      "related_tracking_numbers",
-      "delivery_comments"
+      "related_tracking_numbers"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "scan_times",
-      "delivery_comments"
+      "scan_times"
     ],
     "discarded": [
       "remarks",

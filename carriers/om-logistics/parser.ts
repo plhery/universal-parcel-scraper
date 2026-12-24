@@ -104,12 +104,6 @@ function clock(value: unknown): string {
   return date.toFormat(match[4] ? "yyyy-MM-dd'T'HH:mm:ss" : 'yyyy-MM-dd');
 }
 
-/** The promised day of delivery, written as the other dates; any other writing is left out. */
-function promisedDay(value: unknown): string | null {
-  if (!value) return null;
-  try { return clock(value).slice(0, 10); } catch { return null; }
-}
-
 export function parseOm(summary: JsonObject, history: JsonObject, raw: string): CarrierResult {
   const row = omSummary(summary, raw);
   if (history.error === true) throw new IndeterminateError(PROVIDER, 'Om Logistics could not supply its dispatch history');
@@ -145,7 +139,6 @@ export function parseOm(summary: JsonObject, history: JsonObject, raw: string): 
   const latest = events[0]!;
   const service = clean(row.BOOKING_MODE, 80);
   return { status: languageStageStatus(latest.stage as Stage), current_stage: latest.stage, current_stage_source: 'carrier_map',
-    last_status_text: latest.description, last_update: null, last_update_local: latest.local_time,
-    expected_delivery: latest.stage === 'delivered' ? null : promisedDay(row.EXPECTED_DELIVERY_DATE),
+    last_status_text: latest.description, last_update: null, last_update_local: latest.local_time, expected_delivery: null,
     ...(service ? { service_name: service } : {}), events };
 }

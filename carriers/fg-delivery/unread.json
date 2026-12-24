@@ -1,5 +1,6 @@
 {
   "[].TimeZone": "GMT+01:00 on every scan, all of them in winter. Whether it follows summer time isn't proven.",
   "[].Causale[]": "A changed reply made up by a test.",
-  "[].RiferimentoCliente.id": "A changed reply made up by a test."
+  "[].RiferimentoCliente.id": "A changed reply made up by a test.",
+  "[].NomeCognome": "A name that stands on the delivery alone. No reply shows whether it is the recipient's or that of whoever took the parcel."
 }

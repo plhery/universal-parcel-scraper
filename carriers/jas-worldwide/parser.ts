@@ -64,11 +64,9 @@ function weightOf(lines: unknown): number | undefined {
   return total > 0 ? total : undefined;
 }
 
-/** The day of a planned delivery, as a milestone ("2026-11-19T08:51:00") or the shipment ("19 Nov 2026 08:51:00") writes it. */
+/** The day of a planned delivery, written as the other milestones' ("2026-11-19T08:51:00"). */
 function plannedDay(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined;
-  const iso = DateTime.fromISO(value, { setZone: true });
-  const day = iso.isValid ? iso : DateTime.fromFormat(value, 'dd MMM yyyy HH:mm:ss', { zone: 'utc', locale: 'en' });
+  const day = DateTime.fromISO(typeof value === 'string' ? value : '', { setZone: true });
   return day.isValid && day.year > 2000 ? day.toFormat('yyyy-MM-dd') : undefined;
 }
 
@@ -107,7 +105,8 @@ export function parseDetails(body: string, reference: Reference): CarrierResult 
   if (!newest) throw new NoHistoryError(provider);
   // A house bill's delivery is conclusive even when its containers were delivered at the same time.
   const stage = history.find(row => row.stage === 'delivered')?.stage ?? history.find(row => row.stage)?.stage;
-  const expected = stage === 'delivered' ? undefined : planned ?? plannedDay(reply.estimatedDelivery);
+  // A plan older than the newest scan was never renewed.
+  const expected = stage !== 'delivered' && planned && planned >= (newest.time ?? newest.local_time!).slice(0, 10) ? planned : undefined;
   const weight = weightOf(reply.packingLines);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

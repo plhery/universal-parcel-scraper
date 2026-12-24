@@ -11,7 +11,6 @@
   "data[].boxes_tracking[].manifest_info.manifest_scancode": "The number of the customs manifest that many boxes share.",
   "data[].boxes_tracking[].manifest_info.manifest_type": "The kind of customs manifest the box travels on.",
   "data[].boxes_tracking[].modified_on": "When the box's record changed, which its newest scan says.",
-  "data[].boxes_tracking[].scan_code": "Xindus's own number for a box, the shipment's number with the box's rank.",
   "data[].boxes_tracking[].status": "The box's status code, whose shipment's code is read.",
   "data[].boxes_tracking[].status_description": "The box's status in words, which its newest scan says.",
   "data[].boxes_tracking[].status_name": "The box's status in words, which its newest scan says.",

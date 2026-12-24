@@ -34,7 +34,6 @@
     "provider_code",
     "signed_by",
     "weight",
-    "dimensions",
     "receiver_address"
   ],
   "portal": {
@@ -50,8 +49,7 @@
       "parcel_count",
       "progress_rail",
       "delivery_options",
-      "weight",
-      "dimensions"
+      "weight"
     ],
     "scraped": [
       "status",
@@ -59,8 +57,7 @@
       "location",
       "provider_code",
       "signatory",
-      "weight",
-      "dimensions"
+      "weight"
     ],
     "discarded": [
       "origin",

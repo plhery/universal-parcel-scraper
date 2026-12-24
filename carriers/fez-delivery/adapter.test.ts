@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { isFezDeliveryReference } from '../../core/detection/fezDelivery.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { normalizeFezDeliveryNumber, parseFezDelivery } from './parser.js';
 import { fezDeliveryStage } from './status.js';
 
@@ -9,17 +8,14 @@ const NUMBER = 'TZ7K04072612';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/tracking.json', import.meta.url), 'utf8'));
 
 describe('Fez Delivery history', () => {
-  it('binds the whole order, preserving dated attempts and local clocks, with the recipient\'s name and without POD data', () => {
+  it('binds the whole order, preserving dated attempts and local clocks without recipient or POD data', () => {
     const result = parseFezDelivery(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'Delivered',
-      last_update: null, last_update_local: '2026-07-04T10:20:30', expected_delivery: null, receiver_name: 'PRIVATE RECIPIENT' });
-    expect(viewerText(result)).not.toContain('PRIVATE RECIPIENT');
+      last_update: null, last_update_local: '2026-07-04T10:20:30', expected_delivery: null });
     expect(result.events).toHaveLength(4);
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'exception', 'in_transit']);
     expect(result.events!.every(event => event.local_time && !event.time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE PHONE|private-proof|Reason/);
-    const unnamed = fixture(); unnamed.order.recipientName = ' ';
-    expect(parseFezDelivery(unnamed, NUMBER)).not.toHaveProperty('receiver_name');
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private-proof|Reason/);
     expect(fezDeliveryStage('Returned To Last Mile Hub')).toBe('exception');
   });
 

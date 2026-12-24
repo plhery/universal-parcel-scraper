@@ -84,12 +84,12 @@ function destinationOf(stops: unknown): Partial<CarrierResult> {
     ...(country ? { destination_country: country } : {}) };
 }
 
-/** The time planned for a delivery still expected: its day, or its instant when the plan gives an hour. */
-function plannedDelivery(rows: readonly unknown[]): string | null {
+/** The time planned for a delivery still expected, unless its day was past at the newest event: its day, or its instant when the plan gives an hour. */
+function plannedDelivery(rows: readonly unknown[], newest: string): string | null {
   for (const row of rows) {
     if (!isRecord(row) || row.isExpected !== true || !isRecord(row.event_type) || gruberStage(clean(row.event_type.name, 16)) !== 'delivered') continue;
     const planned = explicitOffsetTime(row.expected_datetime)?.iso;
-    if (planned) return planned.slice(11, 16) === '00:00' ? planned.slice(0, 10) : planned;
+    if (planned && planned.slice(0, 10) >= newest.slice(0, 10)) return planned.slice(11, 16) === '00:00' ? planned.slice(0, 10) : planned;
   }
   return null;
 }
@@ -141,7 +141,7 @@ export function parseGruber(payload: unknown, rawNumber: string, language: Grube
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: events[0]!.description!,
     last_update: events[0]!.time ?? null,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : plannedDelivery(rows),
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : plannedDelivery(rows, events[0]!.time!),
     // The page writes the summary's weight in kilograms.
     ...(typeof weight === 'number' && weight > 0 ? { weight_kg: weight } : {}),
     ...destinationOf(payload.stops),

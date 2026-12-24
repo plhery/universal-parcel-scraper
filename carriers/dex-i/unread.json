@@ -5,5 +5,6 @@
   "[].trackingItemList[].id": "DEX-I's own key for the scan.",
   "[].trackingItemList[].remark": "A thank-you text for every customer.",
   "[].trackingItemList[].step": "The progress code of the scan, whose wording gives the stage.",
-  "[].uid": "DEX-I's own key for the parcel."
+  "[].uid": "DEX-I's own key for the parcel.",
+  "[].trackingItemList[].receivedBy": "Empty on every scan of the public samples, the delivery included, so nothing shows whom it names."
 }

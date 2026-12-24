@@ -3,9 +3,8 @@
  * `api.dex-i.com/api/f/logistics-management/tracking/list`, which answers an array with a row per number it
  * holds: the number (`trackingNumber`), its status and place (`displayStatus`, `location`), four progress
  * flags (`isPickup`, `isInTransit`, `isDelivered`, `isSign`), the shipping method's name
- * (`displayShippingMethodName`) and the scans (`trackingItemList`: `actionTime`, `displayStatus`, `location`,
- * `receivedBy`), newest first. A number it does not hold gets no row, so an unknown one alone
- * gets an empty array.
+ * (`displayShippingMethodName`) and the scans (`trackingItemList`: `actionTime`, `displayStatus`, `location`),
+ * newest first. A number it does not hold gets no row, so an unknown one alone gets an empty array.
  *
  * The page shows a scan's time as it comes, so a time without an offset is a wall clock. The live replies
  * state UTC with `Z`. Scans carry DEX-I's own Chinese wordings, staged by its map in `status.ts`.
@@ -70,12 +69,10 @@ export function parseDexIReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  let signer = '';
   for (const scan of scans) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
     const description = text(scan.displayStatus, 300);
     if (!description) continue;
-    signer ||= text(scan.receivedBy, 120);
     const when = readClock(scan.actionTime);
     if (!when) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
     const location = text(scan.location, 160);
@@ -106,7 +103,6 @@ export function parseDexIReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
-    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     events,
   };
 }

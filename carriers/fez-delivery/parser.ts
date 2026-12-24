@@ -73,9 +73,8 @@ export function parseFezDelivery(payload: unknown, raw: string): CarrierResult {
   }
   if (normalizeStatusWording(summary) !== normalizeStatusWording(firstAlias)) throw new SchemaError(PROVIDER, 'Fez Delivery returned a contradictory current status');
   const newest = events[0]!, stage = fezDeliveryStage(newest.provider_code!);
-  const recipient = typeof payload.order.recipientName === 'string' ? clean(payload.order.recipientName, 120) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, ...(recipient ? { receiver_name: recipient } : {}), ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
+    expected_delivery: null, ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

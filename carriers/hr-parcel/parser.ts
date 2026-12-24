@@ -92,13 +92,10 @@ function barcodesOf(response: Record<string, unknown>): string[] {
   });
 }
 
-/** The weight and size in the service's own record; a size it doesn't have is 0. The shipment's size is a parcel's only when it has one. */
-function measures(response: Record<string, unknown>): Partial<CarrierResult> {
-  const record = isRecord(response.ShipmentData) ? response.ShipmentData : {};
-  const positive = (value: unknown): value is number => typeof value === 'number' && value > 0;
-  const sides = record.ParcelsNr === 1 ? [record.DimXcm, record.DimYcm, record.DimZcm] : [];
-  return { ...(positive(record.WeightKg) ? { weight_kg: record.WeightKg } : {}),
-    ...(sides.length && sides.every(positive) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}) };
+/** The weight in the service's own record. */
+function weightOf(response: Record<string, unknown>): Partial<CarrierResult> {
+  const weight = isRecord(response.ShipmentData) ? response.ShipmentData.WeightKg : null;
+  return typeof weight === 'number' && weight > 0 ? { weight_kg: weight } : {};
 }
 
 /**
@@ -161,7 +158,7 @@ export function parseHrParcel(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     ...(signer ? { signed_by: signer } : {}),
     ...(address ? { receiver_address: address } : {}),
-    ...measures(response),
+    ...weightOf(response),
     ...(barcodes.length > 1 ? { shipment_number: String(Number(shipment.id)), piece_numbers: barcodes } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

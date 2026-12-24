@@ -58,7 +58,7 @@ function stepClock(value: unknown): string | null {
   return wall;
 }
 
-/** The bill's parties, service, weight and, for one package, its size. */
+/** The bill's parties, weight and, for one package, its size. */
 function details(bill: Record<string, unknown>, packages: readonly unknown[]): Partial<CarrierResult> {
   const rows = packages.filter(isRecord);
   const weights = rows.map((row) => row.product_weight);
@@ -67,10 +67,8 @@ function details(bill: Record<string, unknown>, packages: readonly unknown[]): P
   const sides = rows.length === 1 ? SIZE.exec(text(rows[0]!.package_description, 500))?.slice(1).map(Number) ?? [] : [];
   const sender = text(bill.from_fullname, 120);
   const recipient = text(bill.to_fullname, 120);
-  const address = text(bill.to_address_full, 300);
-  const service = text(bill.service_type_name, 120);
-  return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
-    ...(service ? { service_name: service } : {}), ...(weight ? { weight_kg: weight } : {}),
+  return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     ...(sides.length && sides.every((side) => side > 0) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}) };
 }
 

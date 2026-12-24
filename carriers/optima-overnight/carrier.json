@@ -57,11 +57,11 @@
       "destination",
       "postcodes",
       "signatory",
-      "remarks",
       "service_name"
     ],
     "discarded": [
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "remarks"
     ],
     "unavailable": [
       "location",

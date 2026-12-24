@@ -53,9 +53,7 @@
       "customer_reference",
       "eta",
       "delivered_at",
-      "signatory",
-      "recipient_name",
-      "sender_name"
+      "signatory"
     ],
     "scraped": [
       "status",

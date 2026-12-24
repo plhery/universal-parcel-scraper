@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseSmartpostReply } from './parser.js';
 
@@ -25,17 +24,8 @@ describe('Smartpost Genova', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Consegnato', last_update: null, last_update_local: '2026-03-03T10:42:00', expected_delivery: null });
-    // The coordinates place the delivery.
-    expect(JSON.stringify(result)).not.toMatch(/44\.4|Latitude/);
-  });
-
-  it('reads the note of the delivery, which can name who took the item, and no other step’s', () => {
-    const result = parseSmartpostReply(found, 'SPG2026030200001');
-    expect(result.delivery_note).toBe('Ritirato da DESTINATARIO ESEMPIO');
-    expect(viewerText(result)).not.toContain('ESEMPIO');
-    const last = (fields: Record<string, unknown>) => parseSmartpostReply(withSteps(step(fields)), NUMBER);
-    expect(last({ State: 'Consegnato', Fase: 4 })).not.toHaveProperty('delivery_note');
-    expect(last({ State: 'Mancato recapito', Fase: 5, Note: 'Citofono ESEMPIO' })).not.toHaveProperty('delivery_note');
+    // The notes can name who took the item, and the coordinates place the delivery.
+    expect(JSON.stringify(result)).not.toMatch(/ESEMPIO|44\.4|Latitude/);
   });
 
   it('reads phase 5 as a delivery that did not happen, which its wording can name more precisely', () => {

@@ -5,5 +5,6 @@
   "data.return_explain": "Why a run brought the parcel back. The page doesn't show it, and a scan has no place for it beside its wording.",
   "data.status[]": "A changed reply made up by a test.",
   "msg": "The service's word that the lookup worked.",
-  "time": "The service's clock at the lookup."
+  "time": "The service's clock at the lookup.",
+  "data.complete_note": "A note on the delivery, empty in the recorded reply. The page doesn't show it, so nothing shows what it holds."
 }

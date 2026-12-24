@@ -32,7 +32,6 @@
     "history",
     "provider_code",
     "canonical_tracking_number",
-    "receiver_name",
     "signed_by"
   ],
   "portal": {
@@ -41,17 +40,13 @@
     "helpUrl": "https://fgdelivery.it/contatti/",
     "canaryUrl": "https://fgdelivery.it/tracciabilita/",
     "shows": [
-      "status",
-      "recipient_name",
-      "signatory",
-      "delivery_comments"
+      "status"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
       "canonical_tracking_number",
-      "recipient_name",
       "signatory",
       "delivery_comments"
     ],

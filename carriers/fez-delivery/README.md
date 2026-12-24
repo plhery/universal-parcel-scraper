@@ -10,7 +10,7 @@ verification failures remain distinct, with enabled universal providers availabl
 
 Scan clocks have no stated offset and remain local times. Dispatched describes a delivery round;
 a failed attempt returning to the last-mile hub is an exception, not a return to the sender.
-The recipient's name is read. Proof-of-delivery URLs and free-text delivery reasons are left out.
+The projection omits recipient fields, proof-of-delivery URLs and free-text delivery reasons.
 It adds no event from the order's creation date.
 
 ## Testing

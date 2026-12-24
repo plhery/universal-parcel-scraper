@@ -6,10 +6,9 @@
  * current status and its statuses, each a wording and a wall clock, `DD-MM-YYYY HH:MM`, without an
  * offset. The statuses come newest first, though not always in order.
  *
- * The reader keeps each status's wording and clock, `customer_address`, the recipient's address, and a
- * delivery's `additional_info`, the driver's note. It never reads a status's `place`, the coordinates and
- * address where the driver scanned it, which on a delivery are the recipient's door. The origin, the piece
- * count and the shipment date are not kept.
+ * The reader keeps each status's wording and clock and `customer_address`, the recipient's address. It
+ * never reads a status's `place`, the coordinates and address where the driver scanned it, which on a
+ * delivery are the recipient's door. The origin, the piece count and the shipment date are not kept.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -75,7 +74,6 @@ export function parseHeyCouriersReply(body: string, raw: string): CarrierResult 
 
   const events: CarrierEvent[] = [];
   const order = new Map<CarrierEvent, number>();
-  const notes = new Map<CarrierEvent, string>();
   for (const row of data.statuses) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status`);
     const description = text(row.status, 200);
@@ -86,7 +84,6 @@ export function parseHeyCouriersReply(body: string, raw: string): CarrierResult 
     const event: CarrierEvent = { local_time: clock.local_time, description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     order.set(event, clock.order);
-    notes.set(event, text(row.additional_info, 300));
     events.push(event);
   }
   // Newest first; statuses of one minute keep the reply's order.
@@ -103,8 +100,6 @@ export function parseHeyCouriersReply(body: string, raw: string): CarrierResult 
   if (!newest && !listed) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the parcel without a status`, { reason: 'listed' });
   const lastText = summary || newest?.description;
   const address = text(data.customer_address, 300);
-  const handover = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
-  const note = handover && notes.get(handover);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -113,7 +108,6 @@ export function parseHeyCouriersReply(body: string, raw: string): CarrierResult 
     last_update_local: typeof newest?.local_time === 'string' ? newest.local_time : null,
     expected_delivery: null,
     ...(address ? { receiver_address: address } : {}),
-    ...(note ? { delivery_note: note } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };

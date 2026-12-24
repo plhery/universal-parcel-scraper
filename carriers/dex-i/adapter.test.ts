@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDexIReply } from './parser.js';
 import { dexIStage, ESTIMATE_WORDING, RETURN_WORDING } from './status.js';
@@ -39,7 +38,6 @@ describe('DEX-I', () => {
     const result = parseDexIReply(fixture('public-sample.json'), 'WM13146287085');
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '派送完成',
       last_update: '2022-01-22T04:06:00.000Z', expected_delivery: null, service_name: '空运' });
-    expect(result).not.toHaveProperty('signed_by');
     expect(result.events).toHaveLength(26);
     const pick = (index: number) => {
       const { time, local_time, description, location, stage, stage_source } = result.events!.at(index)!;
@@ -57,15 +55,6 @@ describe('DEX-I', () => {
       // "Returned to the sender" before the warehouse's receipt, on a parcel then shipped and delivered.
       ['2021-12-14T11:18:00.000Z', undefined, '退回发货人', 'GUANGZHOU, CHINA', undefined, undefined],
     ]);
-  });
-
-  it('reads who received a delivered parcel, and nobody before', () => {
-    const received = (isSign: boolean) => parseDexIReply(withRow({ isSign, displayShippingMethodName: '', trackingItemList: [
-      { actionTime: '2026-03-14T08:32:05Z', displayStatus: isSign ? '派送完成' : '出外派送', location: 'CHX', receivedBy: 'Ann Example' }] }), 'DX2026030200001');
-    expect(received(true)).toMatchObject({ current_stage: 'delivered', signed_by: 'Ann Example' });
-    expect(viewerText(received(true))).not.toContain('Ann Example');
-    expect(received(false)).not.toHaveProperty('signed_by');
-    expect(received(true)).not.toHaveProperty('service_name');
   });
 
   it("stages every wording DEX-I's replies show, and leaves the estimate and the early return as gaps", () => {

@@ -4,10 +4,12 @@
   "data.from_phone": "The sender's phone number.",
   "data.to_phone": "The recipient's own phone number.",
   "data.package_total": "The number of packages, for which a result has no field.",
-  "data.service_type_id": "The code of the service, whose name is read when the bill gives it.",
   "data.totalcost": "What the sender or the recipient pays for the transport, for which a result has no field.",
   "data.trackings[].cost_total": "What the transport of the package costs, for which a result has no field.",
   "data.trackings[].is_arrival": "The number of items in the package, as the box heads it, for which a result has no field.",
   "error.message": "The sentence of a refused reply, which its error tells.",
-  "message": "Whether the request worked, which the status tells."
+  "message": "Whether the request worked, which the status tells.",
+  "data.service_type_id": "The code of the service. No recorded reply names the service, and the box doesn't show it.",
+  "data.service_type_name": "No recorded reply fills it, and the box doesn't show it.",
+  "data.to_address_full": "No recorded reply fills it, and the box doesn't show it, so nothing shows whether it is the recipient's address or the office's."
 }

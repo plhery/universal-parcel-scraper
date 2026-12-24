@@ -36,7 +36,8 @@ describe('MyJAS public freight tracking', () => {
       return parseDetails(`${head}\n1:${JSON.stringify(body)}`, { houseBill, shipmentRef });
     };
     expect(parse((_, delivery) => { delivery.estimatedDate = '2026-11-20T10:00:00'; })).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-11-20' });
-    expect(parse((body) => { body.estimatedDelivery = '21 Nov 2026 08:00:00'; }).expected_delivery).toBe('2026-11-21');
+    // The newest scan is of 19 November.
+    expect(parse((_, delivery) => { delivery.estimatedDate = '2026-11-18T10:00:00'; })).not.toHaveProperty('expected_delivery');
     const bare = parse((body) => { body.packingLines = [{ weight: 9538, weightUnit: 'KG' }, { weight: 200, weightUnit: 'LB' }]; });
     for (const field of ['expected_delivery', 'weight_kg']) expect(bare).not.toHaveProperty(field);
   });
