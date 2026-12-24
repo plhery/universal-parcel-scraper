@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "url": "https://cargotrack.kenya-airways.com/",
@@ -41,11 +42,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
-      "flight",
-      "weight"
+      "flight"
     ],
     "unavailable": [],
     "siteName": "KQ Cargo Tracking"

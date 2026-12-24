@@ -4,7 +4,7 @@ Select Kenya Airways Cargo explicitly and enter the master air waybill with its 
 
 ## Retrieval
 
-The adapter submits the guest request and checks the full air waybill on the result. It associates the milestone list with that result through the matching eight-digit serial. The history preserves each milestone's recorded time and station. Flight times and the separate warehouse notes are omitted.
+The adapter submits the guest request and checks the full air waybill on the result. It associates the milestone list with that result through the matching eight-digit serial. The history preserves each milestone's recorded time and station. The first result row's gross weight is the shipment's, in kilograms, as the tracker draws it. Flight times and the separate warehouse notes are omitted.
 
 Booking confirmation, acceptance and departure describe different steps. A flight manifest records an assignment and stays unstaged on its own.
 

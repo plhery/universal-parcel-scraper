@@ -52,9 +52,13 @@ export function parseTracking(body: string, awb: string): CarrierResult {
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Kenya Airways Cargo listed the air waybill without dated milestones', { reason: 'listed' });
   const stage = events.find(event => event.stage)?.stage;
+  // The tracker draws "Weight: … kg" from the first row's gross weight.
+  const gross = (trackingDatas[0] as Record<string, unknown>).grossWeight;
+  const weight = typeof gross === 'number' || (typeof gross === 'string' && /^\s*\d+(?:\.\d+)?\s*$/.test(gross)) ? Number(gross) : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description, last_update_local: latest.local_time, events,
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(weight > 0 && { weight_kg: weight }), events,
   };
 }

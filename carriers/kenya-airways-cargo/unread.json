@@ -1,0 +1,6 @@
+{
+  "trackingDatas[].awbStatus": "The code of the step a result row stands for, which the milestones give with a time.",
+  "trackingDatas[].pieces": "The number of pieces, for which a result has no field.",
+  "trackingMilestones[].actualPieces": "The number of pieces at a milestone, for which a result has no field.",
+  "trackingMilestones[].pieces": "The number of pieces at a milestone, for which a result has no field."
+}

@@ -21,6 +21,16 @@ it('binds dated milestones to the exact Kenya Airways air waybill', async () => 
   expect(result.events?.[1]).not.toHaveProperty('stage');
 });
 
+it('reads the gross weight the tracker draws in kilograms', () => {
+  const weight = (grossWeight: unknown) => {
+    const reply = JSON.parse(history) as { trackingDatas: Record<string, unknown>[] };
+    reply.trackingDatas[0]!.grossWeight = grossWeight;
+    return parseTracking(JSON.stringify(reply), number).weight_kg;
+  };
+  expect([weight('12.5'), weight(300)]).toEqual([12.5, 300]);
+  for (const value of [undefined, null, '', '0', 0, -1, '12 lb', 'N/A']) expect(weight(value), String(value)).toBeUndefined();
+});
+
 it('distinguishes empty results and a milestone for another serial', () => {
   expect(() => parseTracking(fixture('missing'), '706-00000001')).toThrow(expect.objectContaining({ kind: 'not_found' }));
   expect(() => parseTracking(history, '706-00000001')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
