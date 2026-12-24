@@ -35,7 +35,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "signed_by"
   ],
   "portal": {
     "url": "https://taxydromiki.com/track/{trackingNumber}",
@@ -47,18 +48,19 @@
       "history",
       "location",
       "milestones",
-      "recipient_name"
+      "recipient_name",
+      "coordinates"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "coordinates"
     ],
     "discarded": [
       "milestones",
-      "recipient_name",
-      "coordinates",
       "delivery_detail",
       "return_number"
     ],

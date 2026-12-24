@@ -49,8 +49,8 @@ not found.
 - Clocks carry no offset and stay local wall times, read in the catalog zone. Fractions of a
   second are dropped.
 - The name of whoever received a delivered parcel is `signed_by`. The reply's coordinates are the
-  scanning device's position, at the recipient's door for a delivery, so they are never read. Nor
-  are the return voucher, the rest of the delivery summary or the overall status line.
+  scanning device's position, at the recipient's door for a delivery, so they place only the
+  arrivals at and departures from a hub or a service point.
 - Recognition asks the tracker and knows a voucher when it returns checkpoints.
 
 ## Links

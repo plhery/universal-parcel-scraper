@@ -1,0 +1,9 @@
+{
+  "*.TrackAndTraceResult.Status": "The state in a word, which the newest scan's code tells.",
+  "*.TrackAndTraceResult.DeliveredAt": "Says only that the recipient received it.",
+  "*.TrackAndTraceResult.DeliveryDate": "The delivery scan's clock without its seconds, or a placeholder of 1900.",
+  "*.TrackAndTraceResult.ReturningServiceVoucher": "Another shipment's voucher, for what goes back to the sender.",
+  "*.TrackAndTraceResult.Checkpoints.Checkpoint[].Shop.name": "Part of a malformed service point, which the adapter refuses.",
+  "*.TrackAndTraceResult.Checkpoints.Checkpoint[].StatusCode[]": "Part of a malformed code, which the adapter refuses.",
+  "error": "The tracker's reason for refusing the lookup."
+}

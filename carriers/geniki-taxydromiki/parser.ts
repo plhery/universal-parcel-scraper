@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -15,6 +15,8 @@ const FOUND = 0;
 const ABSENT = 9;
 // Where a scan names the sender or the recipient instead of a service point.
 const ROLES = new Set(['SHIPPER', 'RECIPIENT', 'ΑΠΟΣΤΟΛΕΑΣ', 'ΠΑΡΑΛΗΠΤΗΣ']);
+// Arrivals at and departures from a hub or a service point: the scanning device stands there.
+const HOUSE_SCANS = new Set(['C_H1', 'C_H2', 'C_A1', 'C_K8']);
 // The tracking page hides a scan and the scan that cancels it, the last such pair of each kind.
 const CANCELLED: readonly (readonly [string, string])[] = [['C_L1', 'C_L2'], ['C_E1', 'C_E2'], ['C_K8', 'C_K9']];
 
@@ -52,8 +54,8 @@ function cancelledRows(codes: readonly string[]): Set<number> {
 /**
  * The tracker's reply for one voucher: its checkpoints, oldest first, each with
  * its code, wording, service point and wall clock, and the name of whoever
- * received the parcel. The scanning device's coordinates, the return voucher
- * and the rest of the delivery summary are not read.
+ * received the parcel. The scanning device's position is read in a hub or a
+ * service point only: at a delivery it is the recipient's door.
  */
 export function parseGeniki(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGenikiNumber(raw);
@@ -91,7 +93,8 @@ export function parseGeniki(payload: unknown, raw: string): CarrierResult {
     }
     if (row.Shop != null && typeof row.Shop !== 'string') throw new SchemaError(PROVIDER, 'Geniki Taxydromiki returned an invalid service point');
     const shop = clean(row.Shop, 100);
-    return { code, description, location: ROLES.has(shop.toUpperCase()) ? '' : shop, time: clock(row.StatusDate) };
+    return { code, description, location: ROLES.has(shop.toUpperCase()) ? '' : shop, time: clock(row.StatusDate),
+      point: HOUSE_SCANS.has(code) ? eventPoint(row.Latitude, row.Longitude) : null };
   });
   const hidden = cancelledRows(scans.map(scan => scan.code));
   const events: CarrierEvent[] = [];
@@ -102,7 +105,7 @@ export function parseGeniki(payload: unknown, raw: string): CarrierResult {
     const event: CarrierEvent = { description: scan.description, provider_code: scan.code, ...scan.time,
       ...(scan.location ? { location: scan.location } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push({ ...event, ...(scan.point ? { point: scan.point } : {}) }); }
   }
   let before: Stage | undefined;
   for (const event of [...events].reverse()) {

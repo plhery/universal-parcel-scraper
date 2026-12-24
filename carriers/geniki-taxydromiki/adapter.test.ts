@@ -29,11 +29,19 @@ describe('Geniki Taxydromiki checkpoints', () => {
     // The label scan names the sender, not a place, and its clock loses its fraction of a second.
     expect(result.events?.at(-1)).toEqual({ description: 'Shipment label created/printed', provider_code: 'C_NW',
       local_time: '2026-01-05T10:15:42', stage: 'registered' });
-    expect(result.events?.every(event => !('time' in event) && !('point' in event))).toBe(true);
+    expect(result.events?.every(event => !('time' in event))).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/8000000099|RECIPIENT|38\.12345|DeliveryDate|delivered_at/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'provider_code']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'provider_code', 'signed_by']);
     expect(metadata.tracking).toMatchObject({ adapter: 'geniki-taxydromiki', steps: ['direct'], localClocks: true });
+  });
+
+  it('places the scans of a hub or a service point on the map, never the courier at a door', () => {
+    const value = fixture();
+    Object.assign(checkpoints(value)[7]!, { Latitude: '38.12345', Longitude: '23.12345' });
+    const points = normalizeCarrierResult(parseGeniki(value, NUMBER)).events!.map(event => [event.provider_code, event.point]);
+    expect(points).toEqual([['C_W2', undefined], ['C_A3', undefined], ['C_A1', { latitude: 38, longitude: 23 }], ['C_L1', undefined], ['C_A1', undefined],
+      ['C_H2', { latitude: 37.5, longitude: 22.5 }], ['C_H1', { latitude: 37.5, longitude: 22.5 }], ['C_K8', { latitude: 37, longitude: 22 }], ['C_NW', undefined]]);
   });
 
   it('reads a collected parcel and a service point registration as accepted', () => {
