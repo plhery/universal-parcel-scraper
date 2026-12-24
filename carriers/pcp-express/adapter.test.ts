@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PCP_EXPRESS_API, PcpExpressTracker } from './adapter.js';
 import { normalizePcpExpressNumber, parsePcpExpress } from './parser.js';
 import { pcpExpressStage, statusMap } from './status.js';
@@ -48,7 +49,8 @@ describe('PCP Express HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'SHIPMENT STATUS DELIVERED', last_update: null, last_update_local: '2026-01-09T14:22:10',
       expected_delivery: null, service_name: 'TITIPAN REGULER EXPRESS - (TREX)', receiver_name: 'Sample Recipient',
-      receiver_address: 'SAMPLE CITY, SAMPLE REGENCY', signed_by: 'Sample Receiver' });
+      receiver_address: 'SAMPLE CITY, SAMPLE REGENCY', signed_by: 'Sample Receiver', sender_name: 'PT. SAMPLE SENDER - ONLINE SHOP',
+      courier_name: 'SAMPLE COURIER' });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage, event.location, event.description])).toEqual([
       ['2026-01-09T14:22:10', '2', 'delivered', 'SAMPLE CITY', 'SHIPMENT STATUS DELIVERED'],
       ['2026-01-09T08:31:02', '77', 'out_for_delivery', 'SAMPLE CITY', 'ASSIGNMENT DELIVERY PROCESS'],
@@ -63,7 +65,8 @@ describe('PCP Express HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Courier|Sender)|SAMPLE (?:COURIER|SENDER)|DITERIMA|DRSMP|DMO|BAGAAA|AOAAA|ONLINE SHOP/i);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Courier|DITERIMA|DRSMP|DMO|BAGAAA|AOAAA/);
+    expect(viewerText(result)).not.toMatch(/Sample (?:Courier|Receiver|Recipient)/i);
   });
 
   it('reads a parcel on its way, naming the branch when the scan has no town', () => {
@@ -71,7 +74,9 @@ describe('PCP Express HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'ARRIVAL AT DESTINATION',
       last_update_local: '2026-02-11T06:02:33', service_name: 'JAMINAN ESOK TIBA - (JET)', receiver_name: 'Sample Recipient',
       receiver_address: 'SAMPLE TOWN, SAMPLE REGENCY' });
+    expect(result).toMatchObject({ sender_name: 'Sample Sender' });
     expect(result).not.toHaveProperty('signed_by');
+    expect(result).not.toHaveProperty('courier_name');
     expect(result.events!.map((event) => [event.provider_code, event.location])).toEqual([
       ['41', 'Sample Town'], ['39', 'SAMPLE ORIGIN'], ['201', 'SAMPLE ORIGIN'],
     ]);

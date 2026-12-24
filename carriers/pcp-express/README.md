@@ -36,9 +36,10 @@ tracking results page makes.
 - A delivery settles the parcel's status whatever its clock, as the results page lists it
   first.
 - A scan's location is its town, else its branch.
-- The recipient's name and address are read from the shipment, and the receiver who took a
-  delivered parcel from the delivery's note, else its receiver field. The sender, couriers'
-  names and the run sheet, manifest and bag numbers in the reply are not kept.
+- The sender's name and the recipient's name and address are read from the shipment, and the
+  receiver who took a delivered parcel from the delivery's note, else its receiver field. The
+  courier is the one the newest scan of a round names, as the detail page does. The sender's
+  address and the run sheet, manifest and bag numbers in the reply are not kept.
 - The tracker also searches references. The adapter only accepts a shipment whose AWB is the
   number asked, so a reference does not track.
 

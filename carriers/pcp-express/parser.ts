@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -87,7 +88,9 @@ function place(row: Record<string, unknown>): string {
   return text(row, 'Location', 80) || text(row, 'OfficeName', 80).replace(BRAND, '');
 }
 
-interface Scan { event: CarrierEvent; order: number; signer?: string }
+interface Scan { event: CarrierEvent; order: number; signer?: string; courier?: string }
+// The scans of a round, whose courier field is who carries the parcel: the page words a dispatch "PENGANTARAN OLEH" and that name.
+const ON_ROUND = new Set<string>(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 function scanOf(row: Record<string, unknown>, number: string, order: number): Scan {
   const awb = text(row, 'AwbNo', 64);
@@ -101,6 +104,7 @@ function scanOf(row: Record<string, unknown>, number: string, order: number): Sc
   const signer = staged?.stage === 'delivered'
     ? clean(RECEIVED.exec(text(row, 'RelatioanName', 300))?.[1]) || text(row, 'ReceiverName', 120)
     : '';
+  const courier = staged && ON_ROUND.has(staged.stage) ? text(row, 'CourierName', 120) : '';
   return {
     event: {
       local_time: scanClock(row),
@@ -111,6 +115,7 @@ function scanOf(row: Record<string, unknown>, number: string, order: number): Sc
     },
     order,
     ...(signer ? { signer } : {}),
+    ...(courier ? { courier } : {}),
   };
 }
 
@@ -132,9 +137,9 @@ function shipmentFor(list: unknown, number: string): Record<string, unknown> {
  * page makes, for one AWB: `{"status":true,"list":[{"header":…,"detail":[…]}]}`.
  * A number it has no shipment for is `{"status":false}` with a message, which
  * the page reports as not found. The shipment and each scan must name the AWB
- * asked. The recipient's name and address and the receiver who took a
- * delivered parcel are read; the sender, the courier and the run sheet, manifest
- * and bag numbers are not.
+ * asked. The sender's name, the recipient's name and address, the courier of the
+ * round and the receiver who took a delivered parcel are read; the sender's
+ * address and the run sheet, manifest and bag numbers are not.
  */
 export function parsePcpExpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizePcpExpressNumber(raw);
@@ -175,6 +180,7 @@ export function parsePcpExpress(payload: unknown, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const header = shipment.header as Record<string, unknown>;
   const service = text(header, 'ServiceName', 80);
+  const sender = text(header, 'ShipperName', 120);
   const receiver = text(header, 'ReceiverName', 120);
   const address = text(header, 'ReceiverAddress', 300);
   const signer = stage === 'delivered' ? scans.find(({ event }) => event === current)?.signer : undefined;
@@ -186,9 +192,11 @@ export function parsePcpExpress(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(/[A-Z]/i.test(service) ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...courierFields(scans.map(({ courier }) => ({ name: courier }))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
