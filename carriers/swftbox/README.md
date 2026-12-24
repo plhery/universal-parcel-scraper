@@ -21,7 +21,7 @@ the next across the United Arab Emirates. Its site is swftbox.com; its tracker i
   step of such a return: the parcel is returned at the last, `rtoComplete`, and an exception before it.
 - A return pickup the shop booked from the recipient is an ordinary trip to the shop, returned once handed back.
 - Rows the service dates with an offset are instants. One without keeps its wall clock in `local_time`.
-- The delivery estimate is the end of the window the tracker shows for a domestic order still on its way.
+- The delivery estimate is the window the tracker shows for a domestic order still on its way.
 - The shop's reference, the partner carrier of an order sent abroad and its link are not read.
 
 ## Limitations

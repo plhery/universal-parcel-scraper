@@ -85,12 +85,13 @@ function clockOf(value: unknown): { time: string; at: number } | { local_time: s
   return time ? { time: time.iso, at: time.timestamp } : null;
 }
 
-/** The delivery window's end the page shows for an order still on its way to the recipient, when it is an instant. */
-function estimate(order: Record<string, unknown>): string | null {
-  if (order.isReverse === true || order.isInternational === true || order.isRemote === true || !isRecord(order.timing)) return null;
-  if (!text(order.timing.expectedDropDateEnd, 40)) return null;
-  const end = clockOf(order.timing.displayedEtaEnd);
-  return end && 'time' in end ? end.time : null;
+/** The delivery window the page shows for an order still on its way to the recipient, when it is given in instants. */
+function estimate(order: Record<string, unknown>): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
+  if (order.isReverse === true || order.isInternational === true || order.isRemote === true || !isRecord(order.timing)) return { expected_delivery: null };
+  if (!text(order.timing.expectedDropDateEnd, 40)) return { expected_delivery: null };
+  const [start, end] = [clockOf(order.timing.displayedEtaStart), clockOf(order.timing.displayedEtaEnd)];
+  if (!end || !('time' in end)) return { expected_delivery: null };
+  return { expected_delivery: end.time, ...(start && 'time' in start && start.at < end.at ? { expected_delivery_from: start.time } : {}) };
 }
 
 /** The service's answer for one id: the rows the page draws, newest first. */
@@ -157,7 +158,7 @@ export function parseSwftboxReply(body: string, raw: string): CarrierResult {
     last_status_text: finished?.label ?? latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    expected_delivery: finished ? null : estimate(order),
+    ...(finished ? { expected_delivery: null } : estimate(order)),
     events,
   };
 }

@@ -30,8 +30,8 @@ describe('swftbox replies', () => {
     expect(JSON.stringify(result)).not.toMatch(/ORDER-1001|00000000-/);
   });
 
-  it('reads the window’s end of an order on its way, and keeps a clock without an offset as written', () => {
-    const timing = { expectedDropDateEnd: '2026-03-05T18:00:00.000Z', displayedEtaEnd: '2026-03-05T18:00:00.000Z' };
+  it('reads the window of an order on its way, and keeps a clock without an offset as written', () => {
+    const timing = { expectedDropDateEnd: '2026-03-05T18:00:00.000Z', displayedEtaStart: '2026-03-05T05:00:00.000Z', displayedEtaEnd: '2026-03-05T18:00:00.000Z' };
     const result = parseSwftboxReply(answer([{ date: '2026-03-04T08:00:00.000Z', status: 'ATTEMPTED', action: 'FAILED' },
       { date: '2026-03-04 13:05', status: 'PROCESSING', action: 'UPDATE' }], { status: 'attempted', timing }), NUMBER);
     expect(result.events!.map(({ time, local_time, description, stage }) => [time ?? local_time, description, stage ?? null])).toEqual([
@@ -39,7 +39,10 @@ describe('swftbox replies', () => {
       ['2026-03-04T08:00:00Z', 'Attempted', 'failed_attempt'],
     ]);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Processing', last_update: null,
-      last_update_local: '2026-03-04T13:05:00', expected_delivery: '2026-03-05T18:00:00Z' });
+      last_update_local: '2026-03-04T13:05:00', expected_delivery_from: '2026-03-05T05:00:00Z', expected_delivery: '2026-03-05T18:00:00Z' });
+    // A window without its start keeps the end.
+    expect(parseSwftboxReply(answer([{ date: '2026-03-04T08:00:00Z', status: 'DELIVERING' }], { timing: { ...timing, displayedEtaStart: null } }), NUMBER))
+      .not.toHaveProperty('expected_delivery_from');
     // A return pickup, an order sent abroad or one without a drop window shows no estimate.
     for (const fields of [{ isReverse: true, timing }, { isInternational: true, timing }, { timing: { displayedEtaEnd: timing.displayedEtaEnd } }]) {
       expect(parseSwftboxReply(answer([{ date: '2026-03-04T08:00:00Z', status: 'DELIVERING' }], fields), NUMBER).expected_delivery,
