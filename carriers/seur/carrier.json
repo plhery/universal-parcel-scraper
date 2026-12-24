@@ -48,11 +48,11 @@
       "status",
       "history",
       "weight",
+      "sender",
       "recipient"
     ],
     "discarded": [
       "parcel_count",
-      "sender",
       "delivery_pin",
       "qr"
     ],

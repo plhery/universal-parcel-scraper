@@ -13,6 +13,7 @@ import fixture from './fixtures/history.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import { InvalidInputError } from '../../core/errors/index.js';
 import { universalCarrierHints } from '../../providers/shared/hints.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '9900002';
 const copy = () => structuredClone(fixture);
@@ -39,7 +40,11 @@ describe('SEUR simplified anonymous tracking', () => {
   });
 
   it("names the recipient and who took the parcel, and adds a scan's comment to its label", () => {
-    expect(parseSeur(fixture, NUMBER)).toMatchObject({ receiver_name: 'JANE EXAMPLE', signed_by: 'JOHN EXAMPLE' });
+    expect(parseSeur(fixture, NUMBER)).toMatchObject({ receiver_name: 'JANE EXAMPLE', signed_by: 'JOHN EXAMPLE', delivery_note: 'JOHN EXAMPLE, 2B' });
+    const shop = parseSeur({ ...fixture, remitente: { nombre_contacto: 'EXAMPLE SHOP S.L.', direccion: 'PRIVATE_SYNTHETIC_ADDRESS' } }, NUMBER);
+    expect(shop.sender_name).toBe('EXAMPLE SHOP S.L.');
+    // Whom it was left with is for the parcel's owner alone.
+    expect(viewerText(shop)).not.toMatch(/JOHN|JANE|2B/);
     expect(statusMapAnswer({ carrier: 'seur', providerCode: 'LL020', description: 'EL ENVÍO HA SIDO ENTREGADO A UN VECINO. (JOHN EXAMPLE, 2B)' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
     // Without a name, the label says who took it; a dash or a link names nobody.

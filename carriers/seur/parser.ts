@@ -111,6 +111,7 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
     || value.bultos.some(piece => !isRecord(piece)))) {
     throw new IndeterminateError('SEUR', 'SEUR returned ambiguous parcel details');
   }
+  const notes = new Map<CarrierEvent, string>();
   const events: CarrierEvent[] = value.situaciones.map(row => {
     if (!isRecord(row)) throw new SchemaError('SEUR', 'SEUR returned an invalid scan');
     const code = field(row.cod_situacion, 12);
@@ -120,8 +121,11 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
     const mapped = classifySeurStatus(code, group, label);
     const shown = mapped?.status === 'delivered' && PLAIN_DELIVERY.test(label) ? 'Delivered' : label;
     const comment = words(row.comentario, 300);
-    return { description: comment && !label.toUpperCase().includes(comment.toUpperCase()) ? `${shown} (${comment})` : shown, provider_status: label,
+    const told = comment && !label.toUpperCase().includes(comment.toUpperCase()) ? comment : '';
+    const event: CarrierEvent = { description: told ? `${shown} (${told})` : shown, provider_status: label,
       provider_group: group, provider_code: code, ...(mapped ? { stage: mapped.stage } : {}), ...scanTime(row.fecha) };
+    if (told) notes.set(event, told);
+    return event;
   });
   readWayBack(events);
   const delay = (event: CarrierEvent) => isSeurDelay(event.provider_code!, String(event.provider_group), String(event.provider_status));
@@ -155,12 +159,17 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
   // The parcel's own "receptor" names who took it; the delivery's label may say it was a neighbour.
   const signer = mapped?.status === 'delivered' ? words(value.receptor, 120) || TAKEN_BY.exec(String(current?.provider_status))?.[1] : undefined;
   const receiver = isRecord(value.destinatario) ? words(value.destinatario.nombre, 160) : '';
+  const sender = isRecord(value.remitente) ? words(value.remitente.nombre_contacto, 160) : '';
+  // The delivery's comment says with whom or where it was left: "JOHN EXAMPLE, 2B".
+  const note = mapped?.status === 'delivered' ? notes.get(current!) : undefined;
   const weight = value.peso;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(mapped?.status === 'delivered' && current?.time ? { delivered_at: current.time } : {}),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events: events.slice(0, 100) };
 }

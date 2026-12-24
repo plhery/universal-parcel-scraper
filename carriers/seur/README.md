@@ -45,8 +45,9 @@ delivered scan's own offset.
 A delivery's label says who took the parcel or where it was collected, so it is kept; only the plain
 "EL ENVÍO ESTÁ ENTREGADO." reads "Delivered". A scan's comment follows its label in brackets.
 `receptor` is `signed_by`, or the person the label names ("ENTREGADO A UN VECINO"), and the
-recipient's name is `receiver_name`. The sender, phone numbers, QR codes, delivery PINs and driver
-coordinates are left out. Shipment weight uses the portal's kilogram label.
+recipient's name is `receiver_name`. The comment on the delivery ("JOHN EXAMPLE, 2B") is also the
+`delivery_note`, and the sender's name is `sender_name`. The sender's address, phone numbers, QR
+codes, delivery PINs and driver coordinates are left out. Shipment weight uses the portal's kilogram label.
 
 The lookup also finds a shipment by its sender's reference and names the
 reference as the identifier searched. Some senders print a twenty-two-digit
