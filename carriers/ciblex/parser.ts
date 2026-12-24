@@ -56,12 +56,15 @@ function scanPlace(raw: string): { place: string; depot: boolean } {
   return { place: /\p{L}/u.test(place) ? place : '', depot: false };
 }
 
-/** The recipient's name, then the lines of their address, from the table that can frame them beside the sender. */
-function recipientBlock($: CheerioAPI, tables: readonly AnyNode[]): string[] {
+/** The sender's and the recipient's names and address lines, from the table that can frame the two side by side. */
+function partyBlocks($: CheerioAPI, tables: readonly AnyNode[]): { name: string; address: string[] }[] {
   const framed = tables.map(table => $(table).find('tr')).filter(rows => rows.first().children('td, th')
     .map((_, node) => comparableText($(node).text())).get().join('|') === 'expediteur|destinataire');
-  if (framed.length !== 1) return [];
-  return framed[0]!.slice(1).toArray().map(row => clean($(row).children('td').eq(1).text(), 200)).filter(line => /[\p{L}\d]/u.test(line));
+  return [0, 1].map((column) => {
+    const lines = framed.length === 1 ? framed[0]!.slice(1).toArray().map(row => clean($(row).children('td').eq(column).text(), 200)) : [];
+    const [name = '', ...address] = lines.map(line => (/[\p{L}\d]/u.test(line) ? line : ''));
+    return { name, address: address.filter(Boolean) };
+  });
 }
 
 export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResult {
@@ -89,7 +92,7 @@ export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResul
   // The page Ciblex shows for any number it has no scans for, a label not yet
   // scanned or one it never issued: an answer about the number, not an outage.
   if (rows.length === 1) throw new NoHistoryError('Ciblex', 'Ciblex returned no parcel history', { reason: 'portal_not_found' });
-  const [receiver, ...address] = recipientBlock($, bordered);
+  const [sender, receiver] = partyBlocks($, bordered);
   // Places that are no depot, on the scans of a delivery or of a problem with it: the recipient's address.
   const recipientPlaces: string[] = [];
   const scanned: CarrierEvent[] = [];
@@ -123,7 +126,9 @@ export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResul
   return { status: mapped.status, ...(mapped.status !== 'unknown' ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, expected_delivery: null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    ...(receiver ? { receiver_name: receiver } : {}),
-    ...(address.length || recipientPlaces.length ? { receiver_address: address.length ? address.join('\n') : recipientPlaces[0]! } : {}),
+    ...(mapped.stage === 'delivered' && current.time ? { delivered_at: current.time } : {}),
+    ...(sender!.name ? { sender_name: sender!.name } : {}),
+    ...(receiver!.name ? { receiver_name: receiver!.name } : {}),
+    ...(receiver!.address.length || recipientPlaces.length ? { receiver_address: receiver!.address.join('\n') || recipientPlaces[0]! } : {}),
     timezone: 'Europe/Paris', ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

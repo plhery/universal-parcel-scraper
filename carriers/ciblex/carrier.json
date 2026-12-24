@@ -28,7 +28,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivered_at",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://secure.extranet.ciblex.fr/extranet/client/corps.php?module=colis&colis={trackingNumber}",
@@ -38,13 +42,19 @@
       "status",
       "history",
       "location",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at",
+      "sender_name",
+      "recipient_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at",
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [],
     "unavailable": []

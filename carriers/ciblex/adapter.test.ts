@@ -53,6 +53,10 @@ function trackingPage(options: {
   </body></html>`;
 }
 
+/** The block some pages frame above the history. */
+const PARTIES = '<table border="2" cellpadding="2"><tr class="t_liste_titre"><td>Expéditeur</td><td>Destinataire</td></tr>'
+  + '<tr><td>EXAMPLE SARL</td><td>JANE EXEMPLE</td></tr><tr><td>99998 PRIVATE_SYNTHETIC_TOWN</td><td>99999 VILLE EXEMPLE</td></tr></table>';
+
 function emptyTrackingPage(trackingNumber = TEST_TRACKING_NUMBER): string {
   return trackingPage({ trackingNumber, rows: [] });
 }
@@ -155,13 +159,13 @@ describe('Ciblex response normalization', () => {
 
   it('reads the history beside a bordered sender and recipient block, and the recipient from it', () => {
     const html = readFileSync(new URL('./fixtures/full-barcode.html', import.meta.url), 'utf8');
-    const parties = '<table border="2" cellpadding="2"><tr class="t_liste_titre"><td>Expéditeur</td><td>Destinataire</td></tr>'
-      + '<tr><td>PRIVATE_SYNTHETIC_SENDER</td><td>JANE EXEMPLE</td></tr><tr><td>99998 PRIVATE_SYNTHETIC_TOWN</td><td>99999 VILLE EXEMPLE</td></tr></table>';
-    const framed = html.replace('<table border="2"', `${parties}\n<table border="2"`);
+    const framed = html.replace('<table border="2"', `${PARTIES}\n<table border="2"`);
     const result = parseCiblexTrackingHtml(framed, '000000000000000000000001');
     expect(result).toMatchObject({ status: 'delivered', events: expect.arrayContaining([expect.objectContaining({ description: expect.any(String) })]) });
     expect(result.events).toHaveLength(8);
-    expect(result).toMatchObject({ receiver_name: 'JANE EXEMPLE', receiver_address: '99999 VILLE EXEMPLE' });
+    expect(result).toMatchObject({ sender_name: 'EXAMPLE SARL', receiver_name: 'JANE EXEMPLE', receiver_address: '99999 VILLE EXEMPLE' });
+    expect(result.delivered_at).toBe(result.events!.find(event => event.stage === 'delivered')!.time);
+    expect(parseCiblexTrackingHtml(framed.replace('EXAMPLE SARL', '-'), '000000000000000000000001')).not.toHaveProperty('sender_name');
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
     // Two histories, or none under the four columns, are no reading of the shipment.
     const history = html.slice(html.indexOf('<table border="2"'), html.indexOf('</table>', html.indexOf('<table border="2"')) + 8);
@@ -393,7 +397,7 @@ describe('Ciblex response normalization', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    const result: CarrierResult = parseCiblexTrackingHtml(trackingPage(), TEST_TRACKING_NUMBER);
+    const result: CarrierResult = parseCiblexTrackingHtml(trackingPage().replace('<table border="2"', `${PARTIES}<table border="2"`), TEST_TRACKING_NUMBER);
     const events = result.events ?? [];
     const produced = new Set([
       ...(events.length > 0 ? ['history'] : []),
@@ -402,6 +406,8 @@ describe('Ciblex response normalization', () => {
       ...(result.expected_delivery ? ['eta'] : []),
       ...(result.expected_delivery_from ? ['eta_window'] : []),
       ...(result.sender_name ? ['sender_name'] : []),
+      ...(result.receiver_name ? ['receiver_name'] : []),
+      ...(result.receiver_address ? ['receiver_address'] : []),
       ...(result.pickup_point ? ['pickup_point'] : []),
       ...(result.weight_kg != null ? ['weight'] : []),
       ...(result.dimensions_text ? ['dimensions'] : []),

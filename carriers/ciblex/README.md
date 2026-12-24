@@ -13,7 +13,7 @@ as recipient verification.
 Exactly one shipment banner must match the complete requested identifier before
 its scan table, the one bordered table under the date, delivery time, action and
 place columns, is read. A page can also frame the sender and recipient in a
-bordered table, whose recipient column gives their name and address. The official consumer form also forwards the
+bordered table, which gives the sender's name and the recipient's name and address. The official consumer form also forwards the
 full barcode unchanged. Distinct parcel histories remain separate.
 
 ## Notes
