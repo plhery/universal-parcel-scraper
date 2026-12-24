@@ -17,6 +17,9 @@ JD's trackers find the waybill, so the lookup and the link take it out of the bo
 ([number.ts](number.ts)), with or without the hyphens. This covers the series with a letter after
 `JD`; a box of a `JD0` waybill is all digits after `JD`, as other carriers' numbers are.
 
+An international order also has a number of JD's own: `FS`, the year, two characters and twelve digits. The
+international feed answers it as it answers the order's `JDW` waybill, and 17TRACK names that feed "JD Worldwide".
+
 ## How it works
 
 One JSON POST queries the website's international tracking proxy. The parent reference must

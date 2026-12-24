@@ -119169,6 +119169,22 @@
     ]
   },
   {
+    "input": "FS20249P153716636072",
+    "carrier": "jd-logistics",
+    "confidence": "high",
+    "candidates": [
+      "jd-logistics"
+    ]
+  },
+  {
+    "input": "FS2099ZZ999999999980",
+    "carrier": "jd-logistics",
+    "confidence": "high",
+    "candidates": [
+      "jd-logistics"
+    ]
+  },
+  {
     "input": "FS877284074",
     "carrier": "unknown",
     "confidence": "low",

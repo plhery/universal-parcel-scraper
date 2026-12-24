@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { JdLogisticsTracker } from './adapter.js';
 import { normalizeJdNumber, parseJdLogistics } from './parser.js';
 
@@ -36,6 +39,28 @@ describe('JD Logistics international projection', () => {
   it('binds a single child waybill through its requested parent reference', () => {
     const reply = history(); reply.data[0]!.wayBillTrackItemDtoList[0]!.waybillNo = 'JD0000000000002';
     expect(parseJdLogistics(reply, NUMBER).events).toHaveLength(2);
+  });
+
+  it('selects JD Logistics for its order numbers and for the name 17TRACK gives its feed, which answers them with the waybill', () => {
+    const order = 'FS2099ZZ999999999980';
+    expect(detectCarrierMatch(order)).toMatchObject({ carrier: 'jd-logistics', confidence: 'high' });
+    for (const other of ['FS2099ZZ99999999998', 'FS1999ZZ999999999980', 'FS2099ZZ99999999998A']) {
+      expect(detectCarrierMatch(other).carrier, other).not.toBe('jd-logistics');
+    }
+    for (const name of ['JD Worldwide', '京东国际', '京東國際', '京东国际物流', '京東物流']) expect(carrierIdFromName(name), name).toBe('jd-logistics');
+    const reply = history(); reply.data[0]!.waybillNo = order; reply.data[0]!.wayBillTrackItemDtoList[0]!.waybillNo = 'JDW000000000001';
+    expect(parseJdLogistics(reply, order).events).toHaveLength(2);
+  });
+
+  it('tells a mainland parcel\'s steps in the reader\'s language, whichever sites they name', () => {
+    for (const [description, id] of [
+      ['您的快件已离开【示例分拣中心】，正在发往下一站【示例营业部】的路上', 'departed_facility'],
+      ['您的快件已到达【示例分拣中心】，准备装车', 'arrived_facility'],
+      ['正在长途运输中，当前位于【示例市】，距离下一站【示例分拣中心】55KM。', 'on_the_way'],
+      ['您的快件正在派送中，请您准备签收（快递员：示例）', 'out_for_delivery'],
+      ['您的快件已送达至【示例驿站】，感谢您使用京东物流', 'delivered'],
+    ] as const) expect(scanTemplate('jd-logistics', { description }), description).toEqual({ id, language: 'zh' });
+    expect(scanTemplate('jd-logistics', { providerCode: '200001', description: '京东快递员已上门取件' })).toEqual({ id: 'picked_up', language: 'zh' });
   });
 
   it('merges the pieces of one parcel whose newest scan is the same step and refuses pieces at different steps', () => {

@@ -42,6 +42,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-23",
+      "template": "handed_to_carrier",
       "note": "Handed to the last-mile partner, GOFO in the United States."
     },
     {
@@ -139,7 +140,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "departed_origin_country"
     },
     {
       "code": "1045",
@@ -148,6 +150,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
+      "template": "on_the_way",
       "note": "Between the departure from the origin port and the arrival at the destination's: the flight."
     },
     {
@@ -156,7 +159,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Shipping Label Created",
@@ -185,16 +189,20 @@
     },
     {
       "code": "CCL",
+      "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-10",
+      "template": "in_customs",
       "note": "Clearance begun."
     },
     {
       "code": "CXCCRS",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-10",
+      "template": "customs_cleared",
       "note": "Clearance completed."
     },
     {
@@ -235,9 +243,11 @@
     },
     {
       "code": "SCVS",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-10",
+      "template": "loaded_on_vehicle",
       "note": "Loaded at a sorting center."
     },
     {
@@ -307,51 +317,65 @@
     },
     {
       "code": "200034",
+      "language": "zh",
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
+      "template": "awaiting_carrier_pickup",
       "note": "A courier is assigned to collect the parcel (您的快件将由快递员上门取件). The courier's name, between the role and the collection, and the phone after it are dropped."
     },
     {
       "code": "200001",
+      "language": "zh",
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
+      "template": "picked_up",
       "note": "Collected from the sender (京东快件已取件)."
     },
     {
       "code": "200077",
+      "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
+      "template": "arrived_facility",
       "note": "At the collecting service station, waiting to be loaded (已到达【…】，准备装车)."
     },
     {
       "code": "200019",
+      "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
+      "template": "departed_facility",
       "note": "Left the collecting service station for the next site (已离开【…】，正在发往下一站)."
     },
     {
       "code": "200000",
+      "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
+      "template": "arrived_facility",
       "note": "Arrived at a sorting center or the delivery station (已到达【…】)."
     },
     {
       "code": "10054",
+      "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
+      "template": "departed_facility",
       "note": "Left a sorting center for the next site (已离开【…】，正在发往下一站)."
     },
     {
       "code": "200075",
+      "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
+      "template": "arrived_facility",
       "note": "Arrived at the delivery station, before the courier's round (已到达【…】)."
     },
     {
@@ -370,16 +394,20 @@
     },
     {
       "code": "10034",
+      "language": "zh",
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-29",
+      "template": "delivered",
       "note": "Delivered (已送达)."
     },
     {
       "code": "TVD",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
+      "template": "to_next_facility",
       "note": "Sent on to a sorting center abroad (Your package has been sent to 【…】)."
     },
     {
@@ -391,9 +419,11 @@
     },
     {
       "code": "10032",
+      "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-18",
+      "template": "arrived_sorting_center",
       "note": "Arrived at a sorting center (已到达【…】)."
     },
     {
@@ -405,9 +435,11 @@
     },
     {
       "code": "200074",
+      "language": "zh",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
+      "template": "flight_landed",
       "note": "Landed: arrived at 【…】 off the flight, to be sent on to 【…】 by road (飞行任务达成，准备陆地冲刺)."
     },
     {
@@ -464,6 +496,149 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_facility"
+    },
+    {
+      "code": "CXTWAW",
+      "wording": "Arrive at transit warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility",
+      "note": "A second warehouse in China, after the departure from JD's own and before the airport."
+    },
+    {
+      "code": "CXTWDW",
+      "wording": "Departed from transit warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "打包完成",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "sender_preparing",
+      "note": "Packed by the shop, before JD's collection."
+    },
+    {
+      "wording": "京东快递已取件，每份期待，定当全力奔赴。",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "京东快递已收取件，以守护之名，奔赴每一份信任！",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "京东快递已收取件，以守护之名，奔赴每一份信任！如有疑问请随时拨打",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up",
+      "note": "The phone that ends the sentence is left out by the provider that relays it."
+    },
+    {
+      "wording": "京东快递 已收取快件",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "您的快件已揽收完成。",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "picked_up"
+    },
+    {
+      "wording": "您的快件已离开【…】，正在发往下一站【…】的路上",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "您的快件已离开的路上",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility",
+      "note": "The same step as a provider relays it, without the sites and the words between them."
+    },
+    {
+      "wording": "您的快件已离开",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "您的快件已到达【…】，准备装车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "您的快件已到达【…】，电话：…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "开始长途运输，距离下一站…KM。",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way",
+      "note": "A lorry between two sites; the distance to the next one follows it on the road."
+    },
+    {
+      "wording": "正在长途运输中，…KM。",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "您的快件正在派送中，…",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "您的快件已送达…",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

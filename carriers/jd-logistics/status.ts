@@ -34,6 +34,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['CXWHRC', IN_WAREHOUSE],
   ['CXWHSP', IN_WAREHOUSE],
   ['CXWHSO', MOVING],
+  // A transit warehouse in China, between JD's own and the airport: arrival, departure.
+  ['CXTWAW', MOVING],
+  ['CXTWDW', MOVING],
   // At the airport: arrival, export customs released, departure; then the port of arrival.
   ['CXCCAP', MOVING],
   ['CXCCOE', MOVING],

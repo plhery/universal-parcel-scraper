@@ -336,6 +336,38 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. JD Logistics's own tracker answers it with 20 scans on its way."
+    },
+    {
+      "number": "FS20249P153716636072",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/jingdong-logistics/",
+        "date": "2026-12-24",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "JD international order",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "jd-logistics",
+        "confidence": "high"
+      },
+      "note": "TrackShip's page for the carrier gives it as its example. JD Logistics's own tracker holds no scans under it any more."
+    },
+    {
+      "number": "FS2099ZZ999999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-24",
+      "expect": {
+        "carrier": "jd-logistics",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of an order the app tracked: JD Logistics's own tracker answered it with its scans and named it as JD's order number. Its year and serial sit far beyond the range in use."
     }
   ]
 }

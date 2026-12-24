@@ -3,7 +3,12 @@
   "displayName": "JD Logistics",
   "aliases": [
     "Jingdong Logistics",
-    "京东物流"
+    "京东物流",
+    "京東物流",
+    "JD Worldwide",
+    "京东国际",
+    "京東國際",
+    "京东国际物流"
   ],
   "region": {
     "countries": [
@@ -100,6 +105,11 @@
     {
       "id": "jd-logistics-box",
       "pattern": "^JD(?:[A-Z]\\d{12}|[A-Z]{2}\\d{11})(?:1[1-9]|2[2-9]|3[3-9]|4[4-9]|5[5-9]|6[6-9]|7[7-9]|8[89]|99|[1-9]{2}\\d)$",
+      "confidence": "high"
+    },
+    {
+      "id": "jd-logistics-order",
+      "pattern": "^FS20\\d{2}[0-9A-Z]{2}\\d{12}$",
       "confidence": "high"
     }
   ]
