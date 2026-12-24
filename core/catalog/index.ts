@@ -8,6 +8,7 @@
  * Everything here is a pure function of the catalog and its arguments.
  */
 import { borderExpressBarcodeConsignment } from '../../carriers/border-express/number.js';
+import { brtTrackingUrl } from '../../carriers/brt/number.js';
 import { cdlRequestNumber } from '../../carriers/cdl/number.js';
 import { normalizeDexPkNumber } from '../../carriers/dex-pk/number.js';
 import { DJOULDE_LAYOUT, djouldeNumber } from '../../carriers/djoulde-group/number.js';
@@ -41,6 +42,7 @@ import { normalizeNumber as swayNumber, SWAY_RESTORED_LAYOUT } from '../../carri
 import { normalizeUpayaNumber, UPAYA_LAYOUT } from '../../carriers/upaya/number.js';
 import { X_EXPRESS_RS_LAYOUT, xExpressRsRequestNumber } from '../../carriers/x-express-rs/number.js';
 import { YANDEX_DELIVERY_LAYOUT, yandexDeliveryRequestNumber } from '../../carriers/yandex-delivery/number.js';
+import { yanwenTrackingUrl } from '../../carriers/yanwen/number.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { regionalGofoRequestNumber } from '../detection/gofo.js';
 import { isMondialRelayBarcodeHead, isValidMondialRelayBarcode } from '../detection/mondialRelay.js';
@@ -56,6 +58,31 @@ export * from './types.js';
 export * from './definitions.js';
 export * from './linkRules.js';
 export * from './amazon.js';
+
+/**
+ * Carriers that print a number with separators and whose page looks it up as its address writes it, though a
+ * number is kept without them: each layout as it is kept, and as it is printed.
+ */
+const PRINTED_FORMS: ReadonlyArray<readonly [carrier: CarrierId, kept: RegExp, printed: string]> = [
+  ['aqx-logistics', /^HF([0-9A-F]{8})$/, 'HF-$1'],
+  ['bjs-home-delivery', /^(B\d{7})(\d{4})$/, '$1-$2'],
+  ['e24metro-ca', /^([0-9A-F]{6})([0-9A-F]{8})$/, '$1-$2'],
+  ['energia-tk', /^(\d{3,4})(\d{7}R?)$/, '$1-$2'],
+  ['global-express-tz', /^GEL(\d{4})(\d{6})$/, 'GEL-$1-$2'],
+  ['gtl-goto', /^TKGTL([0-9A-Z]{11})$/, 'TKGTL-$1'],
+  ['intex-paketdienst', /^(\d{7})(\d)$/, '$1-$2'],
+  // Two letters, three digits, a date and four digits.
+  ['joom-logistics', /^([A-Z]{2}\d{3})(\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(\d{4})$/, '$1-$2-$3'],
+  ['mbe-es', /^(ES\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$/, '$1-$2-$3'],
+  ['mbe-hr', /^(HR\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$/, '$1-$2-$3'],
+  ['mbe-it', /^(IT\d{4})([0-9A-Z]{2})([0-9A-Z]{10})$/, '$1-$2-$3'],
+  ['olva-courier', /^ALI(OLVA\d{8})$/, 'ALI-$1'],
+  // Ten digits are two, four and four on a waybill; archived lookups also show nine and a check digit.
+  ['pony-express', /^(\d{2})(\d{4})(\d{4})$/, '$1-$2-$3'],
+  ['pony-express', /^(RU\d{6})(\d{6})$/, '$1-$2'],
+  ['sapx-express', /^TKP01([A-Z0-9]{8})$/, 'TKP01-$1'],
+  ['tas-courier', /^V(\d{6,10})$/, 'V-$1'],
+];
 
 /** Carrier-specific printed identifiers expected by the official portal. */
 export function trackingNumberForLink(carrierId: CarrierId, raw: string): string {
@@ -137,6 +164,10 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'djoulde-group' && DJOULDE_LAYOUT.test(normalized)) return djouldeNumber(normalized);
   // Haba Trans Logistique's tracker finds a number only with the hyphens after HTL and the year.
   if (carrierId === 'haba-trans' && HABA_LAYOUT.test(normalized)) return habaNumber(normalized);
+  // Moova's page finds a UUID only in lower case with its hyphens.
+  if (carrierId === 'moova' && /^[0-9A-F]{32}$/.test(normalized)) return normalized.toLowerCase().replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+  const form = PRINTED_FORMS.find(([carrier, kept]) => carrier === carrierId && kept.test(normalized));
+  if (form) return normalized.replace(form[1], form[2]);
   return raw;
 }
 
@@ -160,6 +191,8 @@ export function trackingLink(carrierId: CarrierId, template: string | undefined,
   if (carrierId === 'inpost') {
     return (trackingNumber: string, postcode?: string) => inpostUkTrackingUrl(trackingNumber) ?? link(trackingNumber, postcode);
   }
+  // BRT's page of a BRTcode knows neither its shipment numbers nor its parcel IDs, which have a page of their own.
+  if (carrierId === 'brt') return (trackingNumber: string) => brtTrackingUrl(normalizeTrackingNumber(trackingNumber)) ?? link(trackingNumber);
   // Colis Privé's page takes the postcode at the end of a 12-character number, without a space or a
   // country's second letter. A longer number carries its own.
   if (carrierId === 'colis-prive') {
@@ -171,6 +204,8 @@ export function trackingLink(carrierId: CarrierId, template: string | undefined,
     return (trackingNumber: string, postcode?: string) => (isTrackYourParcelNumber(normalizeTrackingNumber(trackingNumber))
       ? TRACK_YOUR_PARCEL_PAGE : link(trackingNumber, postcode));
   }
+  // Yanwen's page shows a parcel only under the signature its form makes; without it, it is the form with the number in it.
+  if (carrierId === 'yanwen') return (trackingNumber: string) => yanwenTrackingUrl(normalizeTrackingNumber(trackingNumber));
   // J&T's page is the Philippine one, which knows none of J&T Thailand's waybills.
   if (carrierId === 'j-and-t') {
     return (trackingNumber: string, postcode?: string) => {

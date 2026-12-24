@@ -30,7 +30,7 @@
     "delivery_partner"
   ],
   "portal": {
-    "url": "https://track.yw56.com.cn/en/index",
+    "url": "https://track.yw56.com.cn/en/querydel?nums={trackingNumber}",
     "searchUrl": "https://www.yw56.com.cn/en/",
     "helpUrl": "https://www.yw56.com.cn/webfile/ContactUs/",
     "canaryUrl": "https://track.yw56.com.cn/en/index",

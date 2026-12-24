@@ -26,7 +26,7 @@
     "location"
   ],
   "portal": {
-    "url": "https://www.mrw.es/seguimiento",
+    "url": "https://www.mrw.es/seguimiento/track.asp?envio={trackingNumber}",
     "searchUrl": "https://www.mrw.es/seguimiento",
     "helpUrl": "https://www.mrw.es/empresa_mensajeria_urgente/MRW_contacto_paqueteria.asp",
     "canaryUrl": "https://www.mrw.es/seguimiento/",
@@ -53,7 +53,7 @@
       "domains": [
         "www.mrw.es"
       ],
-      "pathPattern": "^/seguimiento_envios/MRW_resultados_consultas\\.asp$",
+      "pathPattern": "^/(?:seguimiento_envios/MRW_resultados_consultas|seguimiento/track)\\.asp$",
       "params": [
         "envio"
       ]

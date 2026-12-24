@@ -93,7 +93,7 @@
         "nrg-tk.pro"
       ],
       "pathPattern": "^/client/tracking/?$",
-      "fragment": "^(\\d{3,4}-?\\d{7}|\\d{7})$"
+      "fragment": "^(\\d{3,4}-?\\d{7}R?|\\d{7}R?)$"
     }
   ],
   "detection": []

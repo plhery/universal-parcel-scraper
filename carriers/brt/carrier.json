@@ -78,7 +78,9 @@
       ],
       "pathPattern": "^/(?:$|vas/sped_)",
       "params": [
-        "brtCode"
+        "brtCode",
+        "Nspediz",
+        "ChiSono"
       ]
     },
     {

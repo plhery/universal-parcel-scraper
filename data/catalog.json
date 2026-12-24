@@ -3448,7 +3448,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.mrw.es/seguimiento/",
-    "trackingUrlTemplate": "https://www.mrw.es/seguimiento",
+    "trackingUrlTemplate": "https://www.mrw.es/seguimiento/track.asp?envio={trackingNumber}",
     "trackingSearchUrl": "https://www.mrw.es/seguimiento",
     "helpUrl": "https://www.mrw.es/empresa_mensajeria_urgente/MRW_contacto_paqueteria.asp",
     "linkRules": [
@@ -3456,7 +3456,7 @@
         "domains": [
           "www.mrw.es"
         ],
-        "pathPattern": "^/seguimiento_envios/MRW_resultados_consultas\\.asp$",
+        "pathPattern": "^/(?:seguimiento_envios/MRW_resultados_consultas|seguimiento/track)\\.asp$",
         "params": [
           "envio"
         ]
@@ -3771,7 +3771,9 @@
         ],
         "pathPattern": "^/(?:$|vas/sped_)",
         "params": [
-          "brtCode"
+          "brtCode",
+          "Nspediz",
+          "ChiSono"
         ]
       },
       {
@@ -4927,10 +4929,17 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.delhivery.com/tracking",
-    "trackingUrlTemplate": "https://www.delhivery.com/tracking",
+    "trackingUrlTemplate": "https://www.delhivery.com/track-v2/package/{trackingNumber}",
     "trackingSearchUrl": "https://www.delhivery.com/tracking",
     "helpUrl": "https://www.delhivery.com/support",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "delhivery.com"
+        ],
+        "path": "^/track(?:-v2)?/package/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^[1-9]\\d{11,12}[0-6]$",
@@ -5446,7 +5455,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://toi.kuronekoyamato.co.jp/cgi-bin/tneko",
-    "trackingUrlTemplate": "https://toi.kuronekoyamato.co.jp/cgi-bin/tneko",
+    "trackingUrlTemplate": "https://jizen.kuronekoyamato.co.jp/jizen/servlet/crjz.b.NQ0010?id={trackingNumber}",
     "trackingSearchUrl": "https://toi.kuronekoyamato.co.jp/cgi-bin/tneko",
     "helpUrl": "https://www.kuronekoyamato.co.jp/ytc/contact/",
     "linkRules": [
@@ -5458,6 +5467,14 @@
         "params": [
           "number01",
           "no01"
+        ]
+      },
+      {
+        "domains": [
+          "jizen.kuronekoyamato.co.jp"
+        ],
+        "params": [
+          "id"
         ]
       }
     ],
@@ -6348,7 +6365,7 @@
       "adapter": "yanwen"
     },
     "canaryUrl": "https://track.yw56.com.cn/en/index",
-    "trackingUrlTemplate": "https://track.yw56.com.cn/en/index",
+    "trackingUrlTemplate": "https://track.yw56.com.cn/en/querydel?nums={trackingNumber}",
     "trackingSearchUrl": "https://www.yw56.com.cn/en/",
     "helpUrl": "https://www.yw56.com.cn/webfile/ContactUs/",
     "linkRules": [
@@ -47223,7 +47240,7 @@
           "nrg-tk.pro"
         ],
         "pathPattern": "^/client/tracking/?$",
-        "fragment": "^(\\d{3,4}-?\\d{7}|\\d{7})$"
+        "fragment": "^(\\d{3,4}-?\\d{7}R?|\\d{7}R?)$"
       }
     ],
     "detectionRules": []
@@ -120490,6 +120507,7 @@
       "recognitionRank": 370
     },
     "canaryUrl": "https://sameday.ro/",
+    "trackingUrlTemplate": "https://sameday.ro/status-colet/?awb={trackingNumber}",
     "trackingSearchUrl": "https://sameday.ro/status-colet/",
     "helpUrl": "https://sameday.ro/contact/",
     "linkRules": [
@@ -130117,7 +130135,7 @@
       "adapter": "speedpak"
     },
     "canaryUrl": "https://www.orangeconnex.com/tracking",
-    "trackingUrlTemplate": "https://www.orangeconnex.com/tracking",
+    "trackingUrlTemplate": "https://www.orangeconnex.com/tracking?language=en&trackingnumber={trackingNumber}",
     "trackingSearchUrl": "https://www.orangeconnex.com/tracking",
     "helpUrl": "https://www.ebay.com/help/buying/returns-refunds/get-help-item-hasnt-arrived?id=4042",
     "linkRules": [

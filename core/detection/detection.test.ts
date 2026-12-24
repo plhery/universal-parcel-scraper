@@ -1852,6 +1852,8 @@ describe('carrier links limited to some pages of their host', () => {
     ['brt', '99000000000002', [
       'https://vas.brt.it/vas/sped_det_new.htm?lang=en&brtCode=',
       'https://vas.brt.it/vas/sped_det_show.htm?brtCode=',
+      'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&Nspediz=',
+      'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono=',
     ], 'https://vas.brt.it/vas/orm_det_show.htm?brtCode='],
     ['seur', '9900002', [
       'https://www.seur.com/miseur/mis-envios?tracking=',

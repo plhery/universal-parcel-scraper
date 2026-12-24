@@ -1,5 +1,4 @@
 
-import { createHash } from 'node:crypto';
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
@@ -19,22 +18,13 @@ import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { isEmileScan, relaysEmile } from '../js-express/clock.js';
 import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
 import { isYanwenPlaceholder } from './app.js';
+import { yanwenTrackingUrl } from './number.js';
 import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenSentBack, yanwenStatus, yanwenWording } from './status.js';
-
-// This constant is shipped in the public browser script; it is part of the
-// anonymous form protocol, not a customer or account credential.
-const PUBLIC_FORM_SALT = '00#78a13&ba6c;73LOL';
 
 export function normalizeYanwenNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
   if (!/^[A-Z0-9]{8,40}$/.test(number)) throw new InvalidInputError('Yanwen', 'Yanwen requires an alphanumeric parcel reference');
   return number;
-}
-
-export function yanwenTrackingUrl(raw: string): string {
-  const number = normalizeYanwenNumber(raw);
-  const signature = createHash('md5').update(number + PUBLIC_FORM_SALT).digest('hex');
-  return `https://track.yw56.com.cn/en/querydel?${new URLSearchParams({ nums: number, cyp: signature })}`;
 }
 
 // Partner scans can carry the delivery postcode: a Canadian one before the

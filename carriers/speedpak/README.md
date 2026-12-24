@@ -14,7 +14,7 @@ SpeedPAK can send its Chinese label as the English wording too, such as 货物�
 
 Labelled last-mile references, in English or Chinese, are retained for handoff discovery. A USPS routing barcode opens with the recipient's ZIP code, so the reference keeps only the package identifier after it (`wording.ts`); the identity policy in `identity.ts` lets a line stored with the barcode, or with any reference, take the line as shown. The named carrier is reported when the catalog knows it and its detection offers the reference. A bare brand names the brand's network that the reference fits: `DHL` on the parcels DHL Express carries from Japan names DHL Express for its waybill. Conflicting references do not select a partner. `delivered_at` is the newest scan's time when it is a delivery.
 
-Orange Connex tracking links (`orangeconnex.com`, `orangeconnex.cn`) name SpeedPAK only for a number its detection claims (`ownNumbersOnly`). Any other number they hold is detected on its own.
+Orange Connex tracking links (`orangeconnex.com`, `orangeconnex.cn`) name SpeedPAK only for a number its detection claims (`ownNumbersOnly`). Any other number they hold is detected on its own. The website reads one number from `trackingnumber`, in lower case.
 
 ## Limitations
 

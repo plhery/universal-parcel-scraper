@@ -70,6 +70,8 @@ The place of a hand-over to a PointCorner links to its map. The point's name and
 address in that link are the `pickup_point` while the parcel waits there and once it was
 collected there; its coordinates, phone and hours are not read.
 
+The external link's `track.asp` takes the reference from its address and opens the summary.
+
 The adapter queries www.mrw.es, which words statuses in Spanish. www.mrw.pt renders
 the same history in Portuguese; the status map reads both, so relayed Portuguese
 wording keeps its stage.

@@ -363,6 +363,55 @@ describe('tracking links', () => {
     expect(link('AB000000000175001', '75001')).toBe('AB000000000175001');
   });
 
+  it('writes a number with the separators its carrier\'s page needs', () => {
+    // Synthetic numbers, as they are kept and as the page finds them.
+    const cases: Array<[CarrierId, string, string]> = [
+      ['aqx-logistics', 'HF0000000F', 'HF-0000000F'],
+      ['bjs-home-delivery', 'B00000000001', 'B0000000-0001'],
+      ['e24metro-ca', '0A0B0C0D0E0F01', '0A0B0C-0D0E0F01'],
+      ['energia-tk', '0000000001', '000-0000001'],
+      ['energia-tk', '00000000001R', '0000-0000001R'],
+      ['global-express-tz', 'GEL2026000001', 'GEL-2026-000001'],
+      ['gtl-goto', 'TKGTL0000000000A', 'TKGTL-0000000000A'],
+      ['intex-paketdienst', '00000001', '0000000-1'],
+      ['joom-logistics', 'EL0002601010001', 'EL000-260101-0001'],
+      ['mbe-es', 'ES00000L00000000T1', 'ES0000-0L-00000000T1'],
+      ['mbe-hr', 'HR00000L00000000T1', 'HR0000-0L-00000000T1'],
+      ['mbe-it', 'IT00000L00000000T1', 'IT0000-0L-00000000T1'],
+      ['moova', '0A0B0C0D00004000800000000000000F', '0a0b0c0d-0000-4000-8000-00000000000f'],
+      ['olva-courier', 'ALIOLVA00000001', 'ALI-OLVA00000001'],
+      ['pony-express', '0000000001', '00-0000-0001'],
+      ['pony-express', 'RU260101000001', 'RU260101-000001'],
+      ['sapx-express', 'TKP010000000A', 'TKP01-0000000A'],
+      ['tas-courier', 'V0000001', 'V-0000001'],
+    ];
+    for (const [carrier, kept, written] of cases) {
+      for (const trackingNumber of [kept, written]) {
+        expect(parcelTrackingLinks({ carrier, trackingNumber })[0]!.url, carrier).toContain(encodeURIComponent(written));
+      }
+    }
+    // Another shape of the carrier's stays as it is.
+    expect(parcelTrackingLinks({ carrier: 'energia-tk', trackingNumber: '0000001' })[0]!.url).toMatch(/#0000001$/);
+    expect(parcelTrackingLinks({ carrier: 'olva-courier', trackingNumber: 'OLVA00000001' })[0]!.url).toMatch(/=OLVA00000001$/);
+  });
+
+  it('opens the BRT page that knows the kind of number', () => {
+    const link = (trackingNumber: string) => parcelTrackingLinks({ carrier: 'brt', trackingNumber })[0]!.url;
+    const page = 'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm';
+    const shipment = `${page}&Nspediz=000000000001&RicercaNumeroSpedizione=Ricerca&lang=en`;
+    expect(link('000000000001')).toBe(shipment);
+    expect(link('BRT 000000000001')).toBe(shipment);
+    expect(link('000000000000001')).toBe(`${page}&ChiSono=000000000000001&RicercaChiSono=Ricerca&lang=en`);
+    expect(link('EOB00000000000000001')).toBe(`${page}&ChiSono=EOB00000000000000001&RicercaChiSono=Ricerca&lang=en`);
+    expect(link('99000000000002')).toBe(CARRIERS.brt.trackingUrl!('99000000000002'));
+    expect(link('99000000000002')).toContain('brtCode=99000000000002');
+  });
+
+  it('signs Yanwen\'s parcel page as its own form does', () => {
+    expect(parcelTrackingLinks({ carrier: 'yanwen', trackingNumber: 'uk 000 000 005 yp' })[0]!.url)
+      .toBe('https://track.yw56.com.cn/en/querydel?nums=UK000000005YP&cyp=7cbe10bb0451c723ffac72e72cb79aa2');
+  });
+
   it('gives a postcode page only beside the carrier\'s own, on its host', () => {
     for (const [id, definition] of Object.entries(CARRIER_DEFINITIONS)) {
       const template = definition.postcodeTrackingUrlTemplate;

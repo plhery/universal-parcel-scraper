@@ -35,7 +35,7 @@
     "service_name"
   ],
   "portal": {
-    "url": "https://toi.kuronekoyamato.co.jp/cgi-bin/tneko",
+    "url": "https://jizen.kuronekoyamato.co.jp/jizen/servlet/crjz.b.NQ0010?id={trackingNumber}",
     "searchUrl": "https://toi.kuronekoyamato.co.jp/cgi-bin/tneko",
     "helpUrl": "https://www.kuronekoyamato.co.jp/ytc/contact/",
     "canaryUrl": "https://toi.kuronekoyamato.co.jp/cgi-bin/tneko",
@@ -72,6 +72,14 @@
       "params": [
         "number01",
         "no01"
+      ]
+    },
+    {
+      "domains": [
+        "jizen.kuronekoyamato.co.jp"
+      ],
+      "params": [
+        "id"
       ]
     }
   ],

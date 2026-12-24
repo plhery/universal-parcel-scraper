@@ -30,7 +30,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "url": "https://www.orangeconnex.com/tracking",
+    "url": "https://www.orangeconnex.com/tracking?language=en&trackingnumber={trackingNumber}",
     "searchUrl": "https://www.orangeconnex.com/tracking",
     "helpUrl": "https://www.ebay.com/help/buying/returns-refunds/get-help-item-hasnt-arrived?id=4042",
     "canaryUrl": "https://www.orangeconnex.com/tracking",

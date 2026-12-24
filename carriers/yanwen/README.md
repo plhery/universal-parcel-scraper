@@ -8,7 +8,8 @@ are needed.
 The English result contains desktop and mobile copies. The adapter binds both
 to the requested number, requires them to agree, and reads the actual dated
 timeline rather than the progress rail. Each scan carries its own GMT offset.
-The external link opens the official form.
+The external link carries the same signature ([number.ts](number.ts)) and opens the parcel's page.
+Without it, as in the catalog's template, the page is the form with the number filled in.
 
 Detection also selects Yanwen for the numbers of its US last-mile service: `YW`,
 a hub code and twelve digits. The tracker answers such a number with its

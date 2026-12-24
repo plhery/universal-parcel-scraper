@@ -33,7 +33,7 @@
     "delivered_at"
   ],
   "portal": {
-    "url": "https://www.delhivery.com/tracking",
+    "url": "https://www.delhivery.com/track-v2/package/{trackingNumber}",
     "searchUrl": "https://www.delhivery.com/tracking",
     "helpUrl": "https://www.delhivery.com/support",
     "canaryUrl": "https://www.delhivery.com/tracking",
@@ -51,7 +51,14 @@
     "discarded": [],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "delhivery.com"
+      ],
+      "path": "^/track(?:-v2)?/package/([^/?#]+)/?$"
+    }
+  ],
   "detection": [
     {
       "id": "delhivery-1",

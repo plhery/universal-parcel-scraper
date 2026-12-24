@@ -70,6 +70,8 @@ wants it, after which the item goes back to its sender (`customs.AdditionalDetai
 bpost's own emails link the tracker with the barcode encrypted, as `itemCode2`.
 Its API takes that code with `enc=true` and gives the barcode, which
 [the shop link resolver](../../core/shopLinks/bpost.ts) reads.
+The tracker's address opens a parcel only with its delivery postcode, as `postalCode` beside
+`itemCode`, so the external link opens the form.
 
 The reply's `deliveryPoint` is the pickup point or locker itself, apart from
 the receiver: bpost's tracker shows it with opening hours and directions from

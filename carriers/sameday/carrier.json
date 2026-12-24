@@ -35,6 +35,7 @@
     "provider_code"
   ],
   "portal": {
+    "url": "https://sameday.ro/status-colet/?awb={trackingNumber}",
     "searchUrl": "https://sameday.ro/status-colet/",
     "helpUrl": "https://sameday.ro/contact/",
     "canaryUrl": "https://sameday.ro/",

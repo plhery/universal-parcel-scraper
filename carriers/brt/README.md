@@ -203,6 +203,10 @@ the third digit on. BRT's BRTcode page does not know them, so when they open wit
 tracking and recognition then ask for the shipment number, and take the page only when its link to the
 shipment's parcels names that year. The shipment is not found otherwise, as a number can come back in another year.
 
+The page a parcel's link opens depends on its number: the BRTcode page calls a shipment number and a
+parcel ID invalid, so twelve digits go to the shipment page as `Nspediz` and fifteen, or an `EOB` number, as
+`ChiSono`, the parameters of BRT's own form.
+
 Links to the shipment pages (`/vas/sped_…`) and the root of vas.brt.it name
 BRT; its other pages, such as pickup orders and help, name none. Any link to
 mybrt.it, the consumer portal, names BRT: La Poste names its partner DPD with

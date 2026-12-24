@@ -16,6 +16,9 @@ digit, so recognition asks Yamato beside the other carriers only for parcels loo
 from Japan, and for others once they have all missed the number. Its scan dates
 usually lack a year, so a recognized parcel's activity keeps no instant.
 
+The external link goes through Yamato's own redirect (`jizen.kuronekoyamato.co.jp`), which posts the
+number to the form: the form itself reads none from its address.
+
 The page answers 伝票番号未登録 or 伝票番号誤り for a number it does not hold: not found.
 問い合わせ対象外 marks a number of a service the page does not track, such as
 クロネコゆうメール. Its range is Yamato's, but that says nothing about a parcel, so the
