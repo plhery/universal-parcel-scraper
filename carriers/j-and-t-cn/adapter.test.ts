@@ -6,6 +6,7 @@ import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InputRequiredError, NoHistoryError, UpstreamHttpError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   adapter, J_AND_T_CN_API, J_AND_T_CN_HALF_YEAR_API, J_AND_T_CN_SCANS_API, J_AND_T_CN_SIGNING_SALT, jAndTCnSignedHeaders, JAndTCnTracker,
 } from './adapter.js';
@@ -322,6 +323,18 @@ describe('J&T Express China HTTP adapter', () => {
     // A scan's status is its code, beside its sentence.
     expect(statusMapAnswer({ carrier: 'j-and-t-cn', providerCode: '派件中', description: '【样本南网点】的兔兔快递员正在为您派送' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+  });
+
+  it('names the courier of the newest round and their phone, for the parcel’s owner only', () => {
+    const result = parsed(changed('delivered', (body) => {
+      body.data[0]!.details.forEach((row) => { row.customerTracking = String(row.customerTracking).replace('示例快递员 13000000000', '王样本 13000000000'); });
+    }));
+    expect(result).toMatchObject({ courier_name: '王样本', courier_phone: '13000000000' });
+    expect(viewerText(result)).not.toMatch(/王样本|13000000000|示例收件人/);
+    // A station in the courier's place is no person.
+    expect(parsed(changed('delivered', (body) => {
+      body.data[0]!.details.forEach((row) => { row.customerTracking = String(row.customerTracking).replace('示例快递员 13000000000', '示例驿站'); });
+    }))).not.toHaveProperty('courier_name');
   });
 
   it('lets no newer unstaged scan keep an older delivery', () => {
