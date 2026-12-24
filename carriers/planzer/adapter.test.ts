@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
-import { detectCarrierMatch } from '../../core/detection/index.js';
+import { validatePlanzerDeliveryUrl } from '../../core/catalog/urls.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { outsideCountryLast } from '../../core/testing/recognition.js';
@@ -426,6 +428,74 @@ describe('Planzer milestone labels', () => {
   });
 });
 
+describe('Planzer message links', () => {
+  // Made-up numbers, token and address.
+  const PARCEL = '9100000000000000000001';
+  const SHIPMENT = '61000001';
+  const TOKEN = 'a000synthetic-token-0';
+  const link = `https://tracking.app.planzer.ch/delivery/info?deliveryNumber=${SHIPMENT}&system=1&t=${TOKEN}`;
+  const reply = fixture('pickup-point.json') as Record<string, unknown> & { transportPositions: Array<Record<string, unknown>> };
+  const body = (over: Record<string, unknown> = {}, parcel = PARCEL) => ({
+    ...reply, transportPositions: [{ ...reply.transportPositions[0], positionNumber: parcel }], ...over,
+  });
+  const anonymous = { subInformation: null, deliveryAddress: { name: '', street: '', houseNumber: '', postcode: '9999', city: 'Example City', country: 'Schweiz' } };
+  const track = (replies: unknown[], number = PARCEL, trackingUrl: string | undefined = link) => {
+    const asked: Array<[string, string | null]> = [];
+    const fetcher = vi.fn<typeof fetch>((input, init) => {
+      asked.push([new URL(input as string).pathname.split('/').at(-2)!, new Headers(init?.headers).get('authorization')]);
+      return Promise.resolve(Response.json(replies.shift()));
+    });
+    return { asked, result: adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }).track({ number, ...(trackingUrl ? { trackingUrl } : {}) }, {}) };
+  };
+
+  it('reads the shop a parcel waits at with the token of the message link, and not as the recipient', async () => {
+    const { asked, result } = track([body()]);
+    const parcel = await result;
+    expect(asked).toEqual([[SHIPMENT, `Bearer ${TOKEN}`]]);
+    expect(parcel).toMatchObject({ pickup_point: 'Example Kiosk\nExample Street 1, 9999 Example City', last_status_text: 'Ready for pickup', destination_country: 'CH' });
+    expect(parcel).not.toHaveProperty('receiver_name');
+    expect(parcel).not.toHaveProperty('receiver_address');
+    expect(JSON.stringify(parcel)).not.toContain(TOKEN);
+  });
+
+  it('takes the shop from Planzer\'s own words alone, else the address is the recipient\'s', () => {
+    const read = (over: Record<string, unknown>) => parsePlanzerTrackingResponse(
+      body({ subInformation: null, callToAction: [], receiptSettings: [], ...over }), PARCEL);
+    const point = 'Example Kiosk\nExample Street 1, 9999 Example City';
+    expect(read({ receiptSettings: [{ description: { english: 'Collection at Example Kiosk' } }] }).pickup_point).toBe(point);
+    expect(read({ callToAction: [{ description: { english: 'Your package is ready for collection from your Planzer Parcel shop Example Kiosk.' } }] }).pickup_point).toBe(point);
+    // Another shop's name, an offer to deliver to a shop, or nothing said: the recipient's home.
+    for (const over of [{}, { receiptSettings: [{ title: { english: 'Deliver to a Planzer Parcel shop' }, description: null }] },
+      { receiptSettings: [{ description: { english: 'Collection at Other Kiosk' } }] }]) {
+      expect(read(over)).toMatchObject({ receiver_name: 'Example Kiosk', receiver_address: 'Example Street 1, Example City\n9999 Example City' });
+      expect(read(over)).not.toHaveProperty('pickup_point');
+    }
+    // The anonymous reply blanks the name and street.
+    expect(parsePlanzerTrackingResponse(body({ ...anonymous, subInformation: reply.subInformation }), PARCEL)).not.toHaveProperty('pickup_point');
+  });
+
+  it('asks the parcel\'s own number without the token when the link\'s shipment does not list it', async () => {
+    const { asked, result } = track([body({}, '9100000000000000000002'), body(anonymous)]);
+    await expect(result).resolves.toMatchObject({ last_status_text: 'Ready for pickup' });
+    expect(asked).toEqual([[SHIPMENT, `Bearer ${TOKEN}`], [PARCEL, null]]);
+    await expect(result).resolves.not.toHaveProperty('pickup_point');
+  });
+
+  it('keeps the link for its shipment, the composite of that shipment or a parcel number, with its token alone', () => {
+    const kept = `https://tracking.app.planzer.ch/delivery/info?deliveryNumber=${SHIPMENT}&t=${TOKEN}`;
+    for (const number of [SHIPMENT, '123450061000001', PARCEL]) expect(validatePlanzerDeliveryUrl(`${link}.`, number)).toBe(kept);
+    for (const [url, number] of [
+      [link, '61000002'], [link, '123450061000002'], [link.replace('https:', 'http:'), PARCEL], [link.replace('.ch/', '.ch.example/'), PARCEL],
+      [link.replace(TOKEN, ''), PARCEL], [link.replace(TOKEN, 'a%0Ab%0Ac'), PARCEL], [link.replace(SHIPMENT, '9100000000000000000002'), PARCEL],
+    ] as const) expect(() => validatePlanzerDeliveryUrl(url, number)).toThrow(TypeError);
+    // A pasted link gives the shipment and keeps the link when it holds a token.
+    expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: SHIPMENT, carrier: 'planzer', trackingUrl: link });
+    expect(parseTrackingInput(`https://tracking.app.planzer.ch/delivery/info?deliveryNumber=${SHIPMENT}`)).not.toHaveProperty('trackingUrl', expect.any(String));
+    expect(normalizeCarrierInputs('planzer', PARCEL, link, '').trackingUrl).toBe(kept);
+    expect(normalizeCarrierInputs('planzer', PARCEL, '', '').trackingUrl).toBeNull();
+  });
+});
+
 describe('Planzer declared capabilities and privacy', () => {
   const delivered = parsePlanzerTrackingResponse(fixture('delivered.json'), QUICKPAC_NUMBER);
   // The same parcel the evening before, still out for delivery.
@@ -435,6 +505,7 @@ describe('Planzer declared capabilities and privacy', () => {
   moving.overallStatus.text.english = 'Shipment out for delivery';
   moving.transportPositions[0]!.positionEvents.pop();
   const outForDelivery = parsePlanzerTrackingResponse(moving, QUICKPAC_NUMBER);
+  const atShop = parsePlanzerTrackingResponse(fixture('pickup-point.json'), '9100000000000000000001');
   const checks: Record<string, (result: CarrierResult) => boolean> = {
     history: (result) => (result.events?.length ?? 0) > 0,
     location: (result) => (result.events ?? []).some((event) => Boolean(event.location)),
@@ -502,7 +573,7 @@ describe('Planzer declared capabilities and privacy', () => {
   it.each(carrier.capabilities)('declares %s and a fixture proves it', (capability) => {
     const check = checks[capability];
     expect(check, `unknown capability ${capability}`).toBeTypeOf('function');
-    expect(check!(delivered) || check!(outForDelivery)).toBe(true);
+    expect([delivered, outForDelivery, atShop].some(check!)).toBe(true);
   });
 
   it('reads the recipient and who signed, and drops the pickup address, the proof of delivery and another shipment\'s history', () => {

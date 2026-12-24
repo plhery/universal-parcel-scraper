@@ -8,9 +8,9 @@ link with its `accessKey`. The same adapter serves
 
 ## How it works
 
-`direct`, one bounded request. The factory picks the route: a parcel with a
-tracking URL goes to the shared page, everything else to the API. The URL
-decides the route; it is not a fallback tier.
+`direct`. The factory picks the route: a parcel with a shared link goes to the
+shared page, everything else to the API. The URL decides the route; it is not a
+fallback tier.
 
 1. API: `GET https://api.tracking.app.planzer.ch/api/v1/shipments/{shipment}/Pak`,
    10 s timeout. One replay after a transport failure or HTTP 502/503/504, or
@@ -19,6 +19,11 @@ decides the route; it is not a fallback tier.
    that sets the tracking app's `TnT-Correlation-Id` cookie, which is not
    found. Any other 404, such as a proxy's error page, is inconclusive: paths
    the app does not serve get HTTP 401.
+   Planzer's messages link to `tracking.app.planzer.ch/delivery/info?deliveryNumber={shipment}&t={token}`.
+   The page sends that token as a bearer token, and so does the lookup of a
+   parcel that keeps the link: the reply then names the recipient, or the Planzer
+   shop the parcel is delivered to. A token Planzer does not accept gives the
+   anonymous reply, not an error.
 2. Shared link: `GET https://trackandtrace.planzergroup.com/shared/sendungen/{number}?accessKey=…`,
    15 s timeout. The page has no status code; its five route steps are read from
    the markup (tooltip label names the stage, `text-primary` marks reached
@@ -48,6 +53,15 @@ country, or none, only once they have all missed the number.
   `trackandtrace.planzergroup.com`, with no credentials, port or fragment, a
   path whose number matches the tracked number, and exactly one well-formed
   `accessKey`. The key is never logged or stored in fixtures or docs.
+- The link in a message names the 8-digit shipment, which shares no digit with a
+  `91…` parcel number, so any such link is taken for a parcel number and the
+  reply decides: one that does not list the parcel is dropped, and the parcel's own
+  number is asked without the token.
+- A delivery to a Planzer shop has the shop as its delivery address. It is the
+  pickup point, not the recipient's address, when Planzer writes that the
+  shipment goes to one of its shops or names that address as the place to
+  collect it. The anonymous reply says neither, and its delivery address is a
+  postcode and town alone.
 - Planzer's messages print the shipment as a `reference.shipment` composite
   (`12345.0012345678`). Only the shipment half is looked up, without leading
   zeros. The app stores numbers without dots, so a 15-digit number made of a

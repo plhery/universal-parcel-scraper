@@ -162,6 +162,16 @@
           "type": "url",
           "placeholder": "https://trackandtrace.planzergroup.com/shared/…",
           "help": "Paste the complete shared link, including its accessKey."
+        },
+        {
+          "field": "trackingUrl",
+          "validator": "planzerDeliveryUrl",
+          "whenTrackingNumber": "^(?!99990\\d{8}$)\\d{4,22}$",
+          "optional": true,
+          "label": "Planzer tracking link",
+          "type": "url",
+          "placeholder": "https://tracking.app.planzer.ch/delivery/info?…",
+          "help": "The tracking link in Planzer's email adds the address of the shop the parcel waits at, or of its delivery."
         }
       ],
       "recognitionRank": 255,
@@ -186,6 +196,9 @@
         ],
         "params": [
           "deliveryNumber"
+        ],
+        "capabilityParams": [
+          "t"
         ]
       }
     ],

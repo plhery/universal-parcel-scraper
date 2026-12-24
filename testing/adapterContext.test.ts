@@ -1790,6 +1790,8 @@ function credential(validator: string, number: string, carrier: string): string 
     case 'houseNumber': return '1';
     case 'planzerSharedUrl':
       return `https://trackandtrace.planzergroup.com/shared/sendungen/${number}?accessKey=${'A'.repeat(32)}`;
+    case 'planzerDeliveryUrl':
+      return `https://tracking.app.planzer.ch/delivery/info?deliveryNumber=${number}&t=${'a'.repeat(32)}`;
     case 'dachserCapabilityUrl':
       return `https://customeriberia.dachser.com/customerarea/utilidades/seguimiento-publico/detalle?numeroUnico=${number}&hash=AAAAAAAA`;
     case 'instaboxCapabilityUrl':

@@ -15,6 +15,10 @@
  * `piece_numbers`) when the reply is the whole shipment's, or lists the
  * requested parcel alone.
  *
+ * The link in Planzer's own messages holds a token. With it the API also names
+ * the recipient, or the Planzer shop the parcel is delivered to; without it, or
+ * with one it does not accept, it blanks names and streets.
+ *
  * Shipments shared through a capability link are not in this API: they are
  * served by `./shared`, chosen by the factory when the parcel has a tracking
  * URL.
@@ -23,14 +27,18 @@
  * unknown; a shared shipment's number, which only its link shows, fails.
  */
 import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { IndeterminateError, InputRequiredError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { countryCode } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { isPlanzerDeliveryUrl, readPlanzerDeliveryUrl, type PlanzerDeliveryLink } from '../../core/catalog/urls.js';
+import { planzerShipmentNumber } from './number.js';
 import { isPlanzerSharedTrackingNumber, PlanzerSharedTracker } from './shared.js';
 import { PLANZER_COLLECTED, PLANZER_STATUS, planzerDescription, planzerEventStage } from './status.js';
+
+export { planzerShipmentNumber } from './number.js';
 
 const PROVIDER = 'Planzer';
 const UPSTREAM = 'Planzer tracking';
@@ -98,15 +106,34 @@ function destination(address: unknown): Pick<CarrierResult, 'destination_country
   return code ? { destination_country: code } : { destination_country_name: name };
 }
 
+const join = (separator: string, ...parts: unknown[]) => parts.map((part) => text(part).trim()).filter(Boolean).join(separator);
+
+/**
+ * The Planzer shop a parcel is delivered to, its name above its address: the delivery address, when Planzer says that
+ * the shipment goes to one of its shops, or names that address as the shop to collect it from. It says so to the
+ * holder of the link in its message alone.
+ */
+function pickupPoint(payload: JsonObject): string | undefined {
+  const address = record(payload.deliveryAddress);
+  const name = text(address.name).trim();
+  const street = join(' ', address.street, address.houseNumber);
+  if (!name || !street) return undefined;
+  const toShop = /\bPlanzer Parcel shop\b/i.test(text(record(payload.subInformation).english))
+    || [...recordArray(payload.callToAction), ...recordArray(payload.receiptSettings)].some((block) => {
+      const says = text(record(block.description).english);
+      return says.includes(name) && /\bPlanzer Parcel shop\b|^Collection at /i.test(says);
+    });
+  return toShop ? `${name}\n${join(', ', street, join(' ', address.postcode, address.city))}`.slice(0, 300) : undefined;
+}
+
 /**
  * The recipient the delivery address names, else the consignee: the name, and
  * the street, house number and the address's addition, such as a floor, above
- * the postcode and town.
+ * the postcode and town. A shop's address is not the recipient's.
  */
-function recipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const address = record(payload.deliveryAddress);
+function recipient(payload: JsonObject, atShop: boolean): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const address = atShop ? {} : record(payload.deliveryAddress);
   const consignee = record(payload.consignee);
-  const join = (separator: string, ...parts: unknown[]) => parts.map((part) => text(part).trim()).filter(Boolean).join(separator);
   const name = (join(' ', address.name) || join(' ', consignee.name)).slice(0, 120);
   const street = join(' ', address.street, address.houseNumber);
   const town = join(' ', address.postcode, address.city);
@@ -118,20 +145,6 @@ function recipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | '
 
 function comparableIdentifier(value: unknown): string {
   return text(value).toLocaleUpperCase('en-US').replace(/[^A-Z0-9]/g, '');
-}
-
-/**
- * The shipment number the API expects. Planzer prints `reference.shipment`
- * composites (`87979.0061660090`); only the shipment half is looked up, without
- * its leading zeros. The app stores numbers without dots, so a 5-digit
- * reference followed by a zero-padded 10-digit shipment is split the same way.
- */
-export function planzerShipmentNumber(trackingNumber: string): string {
-  const raw = trackingNumber.includes('.')
-    ? trackingNumber.split('.', 2)[1] ?? ''
-    : /^\d{5}(0\d{9})$/.exec(trackingNumber)?.[1];
-  if (raw === undefined) return trackingNumber;
-  return raw.replace(/^0+/, '') || raw;
 }
 
 // The parcels of one shipment repeat each milestone seconds or minutes apart.
@@ -253,6 +266,7 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const weight = weightKg(matchingPositions);
   const dimensions = dimensionsText(matchingPositions);
+  const point = pickupPoint(payload);
   const signer = status === 'delivered' ? text(record(payload.signature).name).trim().slice(0, 120) : '';
   return {
     status,
@@ -265,7 +279,8 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
     ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...destination(payload.deliveryAddress),
     ...(shipment && pieces.length ? { shipment_number: shipment, piece_numbers: pieces } : {}),
-    ...recipient(payload),
+    ...(point ? { pickup_point: point } : {}),
+    ...recipient(payload, point !== undefined),
     ...(signer ? { signed_by: signer } : {}),
     events,
   };
@@ -282,13 +297,36 @@ export class PlanzerTracker {
     this.userAgent = userAgentOf(options.userAgent);
   }
 
-  async fetch(trackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  /** `trackingUrl`: the link in Planzer's message, whose token shows the recipient or the shop. */
+  async fetch(trackingNumber: string, context: TrackingContext = {}, trackingUrl?: string): Promise<CarrierResult> {
     const shipmentNumber = planzerShipmentNumber(trackingNumber);
-    // The default budget covers the request, the longest retry pause and the one replay.
-    const budget = lookupBudget(context, 2 * this.timeoutMs + MAX_RETRY_PAUSE_MS);
+    let link: PlanzerDeliveryLink | undefined;
+    try {
+      link = trackingUrl ? readPlanzerDeliveryUrl(trackingUrl, trackingNumber) : undefined;
+    } catch (error) {
+      if (error instanceof TypeError) throw new InvalidInputError(PROVIDER, error.message, { cause: error });
+      throw error;
+    }
+    // The default budget covers each request, the longest retry pause and the one replay.
+    const budget = lookupBudget(context, (link ? 2 : 1) * (2 * this.timeoutMs + MAX_RETRY_PAUSE_MS));
+    if (link) {
+      try {
+        return parsePlanzerTrackingResponse(await this.read(link.shipment, budget, link.token), shipmentNumber);
+      } catch (error) {
+        // The link's shipment is gone or holds other parcels: the parcel's own number is asked, without the link.
+        if (link.shipment === shipmentNumber || !(error instanceof NotFoundError || error instanceof SchemaError)) throw error;
+      }
+    }
+    return parsePlanzerTrackingResponse(await this.read(shipmentNumber, budget), shipmentNumber);
+  }
+
+  private async read(shipmentNumber: string, budget: ReturnType<typeof lookupBudget>, token?: string): Promise<unknown> {
     const { response, bytes } = await fetchBounded(
       `${SHIPMENTS_URL}/${encodeURIComponent(shipmentNumber)}/Pak`,
-      { signal: budget.signal, headers: { ...BASE_HEADERS, 'User-Agent': this.userAgent } },
+      {
+        signal: budget.signal,
+        headers: { ...BASE_HEADERS, ...(token ? { Authorization: `Bearer ${token}` } : {}), 'User-Agent': this.userAgent },
+      },
       {
         provider: UPSTREAM,
         timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()),
@@ -301,7 +339,7 @@ export class PlanzerTracker {
       },
     );
     if (response.status === 404) throw notFoundAnswer(response, bytes);
-    return parsePlanzerTrackingResponse(parseJsonBytes(bytes, UPSTREAM), shipmentNumber);
+    return parseJsonBytes(bytes, UPSTREAM);
   }
 }
 
@@ -315,12 +353,12 @@ export const adapter: AdapterFactory = (environment) => {
   const shared = new PlanzerSharedTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent });
   return {
     id: 'planzer',
-    // Both routes are a single bounded request; the capability URL decides
-    // which one, not a fallback tier.
+    // The capability URL decides the route, not a fallback tier: a shared
+    // shipment's page, or the API with the token of Planzer's own message.
     steps: ['direct'],
-    track: (input, context) => (input.trackingUrl
+    track: (input, context) => (input.trackingUrl && !isPlanzerDeliveryUrl(input.trackingUrl)
       ? shared.fetch(input.number, input.trackingUrl, context)
-      : tracker.fetch(input.number, context)),
+      : tracker.fetch(input.number, context, input.trackingUrl ?? undefined)),
     recognize: async (number, context) => {
       // The API never holds a shared shipment, so its not-found would say nothing.
       if (isPlanzerSharedTrackingNumber(number)) {

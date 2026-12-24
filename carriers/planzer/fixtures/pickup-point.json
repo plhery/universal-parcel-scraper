@@ -1,0 +1,107 @@
+{
+  "transportSystem": 1,
+  "shipmentNumber": "61000001",
+  "referenceNumber": "00000000001",
+  "overallStatus": {
+    "text": {
+      "english": "Ready for pickup"
+    }
+  },
+  "subInformation": {
+    "english": "Your shipment will be delivered to a Planzer Parcel shop."
+  },
+  "deliveryDay": {
+    "isDefinitive": true,
+    "date": "2026-12-15"
+  },
+  "deliveryAddress": {
+    "name": "Example Kiosk",
+    "street": "Example Street",
+    "houseNumber": "1",
+    "postcode": "9999",
+    "city": "Example City",
+    "country": "Schweiz",
+    "addition": "Example City"
+  },
+  "pickupAddress": {
+    "name": "Made Up Shipper",
+    "street": "Made Up Dock",
+    "houseNumber": "2",
+    "postcode": "9998",
+    "city": "Example Town",
+    "country": "Schweiz",
+    "addition": ""
+  },
+  "callToAction": [
+    {
+      "title": {
+        "english": "Your package is at your Planzer Parcel shop"
+      },
+      "description": {
+        "english": "Your package is ready for collection from your Planzer Parcel shop Example Kiosk. Please bring your collection code and ID with you."
+      }
+    }
+  ],
+  "receiptSettings": [
+    {
+      "title": {
+        "english": "Delivery without signature"
+      },
+      "description": null
+    },
+    {
+      "title": {
+        "english": "Deliver to a Planzer Parcel shop"
+      },
+      "description": {
+        "english": "Collection at Example Kiosk"
+      }
+    }
+  ],
+  "transportPositions": [
+    {
+      "positionNumber": "9100000000000000000001",
+      "type": {
+        "english": "Parcel"
+      },
+      "weightGs": 500,
+      "lengthMm": 350,
+      "heightMm": 60,
+      "widthMm": 310,
+      "positionEvents": [
+        {
+          "text": {
+            "english": "Recorded"
+          },
+          "createdAt": "2026-12-12T07:10:00.0000000",
+          "success": true,
+          "sequenceOrder": 1
+        },
+        {
+          "text": {
+            "english": "Transferred"
+          },
+          "createdAt": "2026-12-14T18:40:00.0000000",
+          "success": true,
+          "sequenceOrder": 2
+        },
+        {
+          "text": {
+            "english": "In delivery"
+          },
+          "createdAt": "2026-12-15T05:10:00.0000000",
+          "success": true,
+          "sequenceOrder": 3
+        },
+        {
+          "text": {
+            "english": "Ready for pickup"
+          },
+          "createdAt": "2026-12-15T09:02:11.0000000",
+          "success": true,
+          "sequenceOrder": 4
+        }
+      ]
+    }
+  ]
+}

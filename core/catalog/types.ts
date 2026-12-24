@@ -14,6 +14,7 @@ export type CarrierTrackingMode = 'automatic' | 'link-only';
 export type CarrierInputField = 'trackingUrl' | 'postcode' | 'phoneDigits' | 'houseNumber';
 export type CarrierInputValidator =
   | 'planzerSharedUrl'
+  | 'planzerDeliveryUrl'
   | 'dachserCapabilityUrl'
   | 'instaboxCapabilityUrl'
   | 'budbeeCapabilityUrl'

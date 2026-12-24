@@ -248,7 +248,7 @@ describe('the catalog lookups the server reads', () => {
       const fields = (carrierDefinition(carrier as CarrierId).tracking.requirements ?? []).map(({ field }) => field);
       return new Set(fields).size < fields.length;
     }) as CarrierId[];
-    expect(split).toEqual(['gls-de']);
+    expect(split.sort()).toEqual(['gls-de', 'planzer']);
     for (const carrier of split) {
       const { records } = JSON.parse(readFileSync(new URL(`../../carriers/${carrier}/numbers.json`, import.meta.url), 'utf8')) as {
         records: Array<{ number: string }>;

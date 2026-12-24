@@ -1,4 +1,5 @@
 import { TRACK_YOUR_PARCEL_PAGE } from '../../carriers/maersk-ecommerce/number.js';
+import { planzerShipmentNumber } from '../../carriers/planzer/number.js';
 import { normalizeTrackingNumber } from '../detection/index.js';
 import { linkRulesForHost, numberFromRule, queryParam } from '../detection/parse.js';
 import { AMAZON_STORE_COUNTRIES } from './amazon.js';
@@ -385,6 +386,45 @@ export function validatePlanzerSharedUrl(rawUrl: string, trackingNumber: string)
     throw new TypeError('The Planzer URL must include its accessKey');
   }
   return url.toString();
+}
+
+const PLANZER_APP_HOST = 'tracking.app.planzer.ch';
+
+/** The link in Planzer's own messages, as it is kept, with the shipment it names and the token that opens it. */
+export interface PlanzerDeliveryLink { url: string; shipment: string; token: string }
+
+/** Whether the URL is on Planzer's tracking app, which its messages link to, rather than a shared shipment's page. */
+export function isPlanzerDeliveryUrl(url: string): boolean {
+  return URL.canParse(url) && new URL(url).hostname === PLANZER_APP_HOST;
+}
+
+/**
+ * The link in Planzer's messages, `tracking.app.planzer.ch/delivery/info?deliveryNumber=…&t=…`, for this parcel. It
+ * names the shipment: the tracked number or its shipment half, or any shipment beside a parcel number (`91…`), which
+ * shares no digit with it and which the tracker's reply must then list.
+ */
+export function readPlanzerDeliveryUrl(rawUrl: string, trackingNumber: string): PlanzerDeliveryLink {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete link from Planzer\u2019s message'); }
+  if (rawUrl.length > 4096 || url.protocol !== 'https:' || url.hostname !== PLANZER_APP_HOST || url.username || url.password || url.port) {
+    throw new TypeError(`Planzer links must use https://${PLANZER_APP_HOST}`);
+  }
+  const named = queryParam(url, ['deliveryNumber'])?.trim() ?? '';
+  const shipment = planzerShipmentNumber(named);
+  const number = normalizeTrackingNumber(trackingNumber);
+  if (!/^\d{4,22}$/.test(shipment) || !(shipment === planzerShipmentNumber(number)
+    || (/^91\d{18,20}$/.test(number) && /^\d{6,10}$/.test(shipment)))) {
+    throw new TypeError('The Planzer link belongs to a different tracking number');
+  }
+  // The page drops the dot a mail app reads into the link's end. The token goes into a request header.
+  const token = (queryParam(url, ['t']) ?? '').trim().replace(/\.$/, '');
+  if (!/^[\w.~+/=-]{4,1024}$/.test(token)) throw new TypeError('The Planzer link must include its access code');
+  return { url: `https://${PLANZER_APP_HOST}/delivery/info?${new URLSearchParams({ deliveryNumber: shipment, t: token }).toString()}`, shipment, token };
+}
+
+/** A link from Planzer's messages as it is kept (`readPlanzerDeliveryUrl`). */
+export function validatePlanzerDeliveryUrl(rawUrl: string, trackingNumber: string): string {
+  return readPlanzerDeliveryUrl(rawUrl, trackingNumber).url;
 }
 
 export function validateDachserTrackingUrl(rawUrl: string, trackingNumber: string): string {

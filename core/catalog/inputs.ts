@@ -5,7 +5,7 @@ import type { CarrierInputField, CarrierInputValidator } from './types.js';
 import { isValidMondialRelayBarcode, normalizeTrackingNumber } from '../detection/index.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import { validateDachserTrackingUrl } from './urls.js';
-import { validatePlanzerSharedUrl } from './urls.js';
+import { validatePlanzerDeliveryUrl, validatePlanzerSharedUrl } from './urls.js';
 import { validateInstaboxTrackingUrl } from './urls.js';
 import { validateBudbeeTrackingUrl } from './urls.js';
 import { validateTruskTrackingUrl } from './urls.js';
@@ -65,6 +65,7 @@ export function carrierTakesHouseNumber(carrierId: string, trackingNumber: strin
 function capabilityUrl(validator: CarrierInputValidator, value: string, trackingNumber: string, carrierId: string): string | undefined {
   switch (validator) {
     case 'planzerSharedUrl': return validatePlanzerSharedUrl(value, trackingNumber);
+    case 'planzerDeliveryUrl': return validatePlanzerDeliveryUrl(value, trackingNumber);
     case 'dachserCapabilityUrl': return validateDachserTrackingUrl(value, trackingNumber);
     case 'instaboxCapabilityUrl': return validateInstaboxTrackingUrl(value, trackingNumber);
     case 'budbeeCapabilityUrl': return validateBudbeeTrackingUrl(value, trackingNumber);
@@ -240,6 +241,7 @@ export function normalizeCarrierInputs(
     }
     switch (requirement.validator) {
       case 'planzerSharedUrl':
+      case 'planzerDeliveryUrl':
       case 'dachserCapabilityUrl':
       case 'instaboxCapabilityUrl':
       case 'budbeeCapabilityUrl':
