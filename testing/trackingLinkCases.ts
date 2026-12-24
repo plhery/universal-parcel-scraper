@@ -7092,6 +7092,7 @@ const laterCases: TrackingLinkCase[] = [
  * tracking comes from shared providers, not the page the link opens.
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
+  go21: "GO21's tracking page reads no number from its address: its form posts what is typed in it, so the link opens the empty search page.",
   kuayanghang: 'The tracking page reads the number from its number parameter and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',
   aiwenqi: "Aiwenqi's tracking page reads no number from its address: it looks up what is typed in its box, so the link opens the empty search page.",
   wrea: "WREA's search box reads no number from its address: it looks up what is typed in it, so the link opens the site's home page.",

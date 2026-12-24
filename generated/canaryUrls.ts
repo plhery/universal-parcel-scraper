@@ -1519,6 +1519,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"go-world-express":"https://www.goworldexpress.cn/track.html"',
   '"go-xpressit":"https://tracking.carrierlogistics.com/scripts/expx.pol/facts.htm"',
   '"go2-logistics":"https://trace.goto-logistics.com/"',
+  '"go21":"https://www.go21.com.ph/"',
   '"go4":"https://zona.go4.eu/status/"',
   '"gobolt":"https://track.gobolt.com/tracking"',
   '"goex":"https://www.goex.co.nz/track/"',

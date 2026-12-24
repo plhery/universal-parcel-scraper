@@ -1,0 +1,72 @@
+{
+  "id": "go21",
+  "displayName": "GO21",
+  "aliases": [
+    "GO21 Logistics",
+    "GO21, Inc.",
+    "GO21 Incorporated",
+    "GO21 Courier"
+  ],
+  "region": {
+    "countries": [
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#008837"
+  },
+  "selectable": true,
+  "timezone": "Asia/Manila",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "go21",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 183
+    },
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "signed_by"
+  ],
+  "portal": {
+    "searchUrl": "https://www.go21.com.ph/tracking",
+    "helpUrl": "https://www.go21.com.ph/contact",
+    "canaryUrl": "https://www.go21.com.ph/",
+    "shows": [
+      "status",
+      "history",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "signatory"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "provider_code",
+      "sender_name",
+      "recipient_address",
+      "proof_of_delivery",
+      "pickup_point",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "go21-1",
+      "pattern": "^292\\d{9}$",
+      "confidence": "low"
+    }
+  ]
+}

@@ -4947,6 +4947,27 @@
     "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits from 292 that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "smsa-express",
+      "interrapidisimo",
+      "chilexpress",
+      "go21"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO21 takes the twelve digits that start with 292."
+  },
+  {
     "shape": "Twelve digits that pass the Poste Italiane check and none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
     "carriers": [
       "brt",
@@ -5033,6 +5054,30 @@
       "chilexpress"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
+    "shape": "Twelve digits from 292 that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "smsa-express",
+      "interrapidisimo",
+      "chilexpress",
+      "go21"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. GO21 takes the twelve digits that start with 292."
   },
   {
     "shape": "Twelve digits that pass the mod 7 check",

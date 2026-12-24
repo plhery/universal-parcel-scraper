@@ -1624,6 +1624,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"go-up-express":{"trackingSearchUrl":"https://goupexpress.helgasys.com/consulta-estado/consulta-estado"}',
   '"go-world-express":{"trackingSearchUrl":"https://oms.goworldexpress.cn/track_query.aspx","helpUrl":"https://www.goworldexpress.cn/about/contact"}',
   '"go-xpressit":{"trackingSearchUrl":"https://tracking.carrierlogistics.com/scripts/expx.pol/facts.htm"}',
+  '"go21":{"trackingSearchUrl":"https://www.go21.com.ph/tracking","helpUrl":"https://www.go21.com.ph/contact"}',
   '"go4":{"trackingSearchUrl":"https://zona.go4.eu/status/","helpUrl":"https://www.go4.sk/kontakt/"}',
   '"gobolt":{"trackingSearchUrl":"https://track.gobolt.com/tracking","helpUrl":"https://help.gobolt.com/"}',
   '"goex":{"trackingSearchUrl":"https://www.goex.co.nz/track/"}',

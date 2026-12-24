@@ -290,6 +290,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "gls-us": 652,
   "gms-worldwide": 565,
   "go-express": 70,
+  "go21": 183,
   "go4": 863,
   "gobolt": 765,
   "gofo": 475,

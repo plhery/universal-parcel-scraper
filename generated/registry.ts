@@ -1112,6 +1112,7 @@ import { adapter as goRush } from '../carriers/go-rush/adapter.js';
 import { adapter as goUpExpress } from '../carriers/go-up-express/adapter.js';
 import { adapter as goWorldExpress } from '../carriers/go-world-express/adapter.js';
 import { adapter as goXpressit } from '../carriers/go-xpressit/adapter.js';
+import { adapter as go21 } from '../carriers/go21/adapter.js';
 import { adapter as go4 } from '../carriers/go4/adapter.js';
 import { adapter as gobolt } from '../carriers/gobolt/adapter.js';
 import { adapter as goex } from '../carriers/goex/adapter.js';
@@ -4453,6 +4454,7 @@ export const REGISTRY: RegistryDefinition = {
     "go-up-express": goUpExpress,
     "go-world-express": goWorldExpress,
     "go-xpressit": goXpressit,
+    "go21": go21,
     "go4": go4,
     "gobolt": gobolt,
     "goex": goex,
@@ -8515,6 +8517,7 @@ export const REGISTRY: RegistryDefinition = {
     "go-world-express": "go-world-express",
     "go-xpressit": "go-xpressit",
     "go2-logistics": "universal",
+    "go21": "go21",
     "go4": "go4",
     "gobolt": "gobolt",
     "gobopost": "universal",

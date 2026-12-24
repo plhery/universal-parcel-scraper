@@ -60264,6 +60264,37 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "go21": {
+    "displayName": "GO21",
+    "color": "#008837",
+    "aliases": [
+      "GO21 Logistics",
+      "GO21, Inc.",
+      "GO21 Incorporated",
+      "GO21 Courier"
+    ],
+    "countries": [
+      "PH"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Manila",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "go21",
+      "recognitionRank": 183,
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.go21.com.ph/",
+    "trackingSearchUrl": "https://www.go21.com.ph/tracking",
+    "helpUrl": "https://www.go21.com.ph/contact",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^292\\d{9}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "go4": {
     "displayName": "GO4",
     "color": "#ef1f23",

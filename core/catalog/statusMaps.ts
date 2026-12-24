@@ -533,6 +533,7 @@ import { statusMap as glsIt } from '../../carriers/gls-it/status.js';
 import { statusMap as glsUs } from '../../carriers/gls-us/status.js';
 import { statusMap as glsOnline } from '../../carriers/gls-hu/status.js';
 import { statusMap as goExpress } from '../../carriers/go-express/status.js';
+import { statusMap as go21 } from '../../carriers/go21/status.js';
 import { statusMap as globalpost } from '../../carriers/globalpost/status.js';
 import { statusMap as gmsWorldwide } from '../../carriers/gms-worldwide/status.js';
 import { statusMap as goLogisticsAu } from '../../carriers/go-logistics-au/status.js';
@@ -2054,7 +2055,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'flashbird-ca': flashbirdCa,
   fleetex, fleetoptics, fliway, flippost, flipxpress, fmx, followmont, 'fm-transportes': fmTransportes, 'forward-air': forwardAir, 'forza-delivery': forzaDelivery, 'four-px': fourPx, 'four-seasons-fly': fourSeasonsFly, foxpost, 'franch-express': franchExpress, fukuyama, fynex, gaash, garudavega, gati, gdex,
   'gebrueder-weiss': gebruederWeiss, geis, 'gel-express': gelExpress, 'geniki-taxydromiki': geniki, geodis, 'geodis-pl': geodisPl, 'gfs-express': gfsExpress, dealfy: gfsExpress, 'ghana-post': ghanaPost, ghn, 'gig-logistics': gigLogistics, 'global-delivery-network': globalDeliveryNetwork, 'gls-ch': glsCh, 'gls-cz': glsOnline, 'gls-de': glsDe, 'gls-es': glsEs, 'gls-fr': glsFr, 'gls-hu': glsOnline, 'gls-it': glsIt, 'gls-nl': glsNl, 'gls-ro': glsOnline, 'gls-si': glsOnline, 'gls-sk': glsOnline, 'gls-us': glsUs,
-  globalpost, 'gms-worldwide': gmsWorldwide, 'go-express': goExpress, 'go-logistics-au': goLogisticsAu, go4, gobolt, gofo, 'gofo-ca': gofoCa, 'gofo-es': gofoEs, 'gofo-fr': gofoFr, 'gofo-it': gofoIt, 'gofo-nl': gofoNl, 'gogo-xpress': gogoXpress,
+  globalpost, 'gms-worldwide': gmsWorldwide, 'go-express': goExpress, go21, 'go-logistics-au': goLogisticsAu, go4, gobolt, gofo, 'gofo-ca': gofoCa, 'gofo-es': gofoEs, 'gofo-fr': gofoFr, 'gofo-it': gofoIt, 'gofo-nl': gofoNl, 'gogo-xpress': gogoXpress,
   'grand-slam-express': grandSlamExpress, 'gruber-logistics': gruberLogistics, 'gs-postbox': gsPostbox, 'gsi-express': gsiExpress, 'gta-airskip': gtaAirskip, 'gtl-goto': gtlGoto, guatex, gzyl,
   hanjin, 'happy-post': happyPost, haypost, hcrd, 'hct-logistics': hctLogistics, hdgj, helthjem, heppner, hepsijet, hermes, 'hermes-at': hermesAt, 'hermes-de': hermesDe, hhh, hitch, hispapost, hjyt, 'home-delivery-team': homeDeliveryTeam, homexpress, 'hongkong-post': hongkongPost, 'hongtai-logistics': hongtaiLogistics, 'horche-global': horcheGlobal,
   horoz, 'hound-express': houndExpress, 'houng-ah-loun': houngAhLoun, hovership, 'hr-parcel': hrParcel, 'hrvatska-posta': hrvatskaPosta, huahan, 'huanyi-international': huanyiInternational, 'huaqi-express': huaqiExpress, 'huaya-express': huayaExpress, huiyu, 'hunter-express': hunterExpress, hytd, hywl,
