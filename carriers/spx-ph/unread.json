@@ -1,0 +1,7 @@
+{
+  "data.sls_tracking_info.records[].current_location.full_address": "The street address of an SPX station, which stays out: its name and coordinates are read.",
+  "data.sls_tracking_info.records[].operator": "Who collected the parcel from its sender: only a delivery round's courier is read.",
+  "data.sls_tracking_info.records[].operator_phone": "The phone of who collected the parcel from its sender: only a delivery round's courier is read.",
+  "data.status_list[].*": "The steps of the page's progress bar, coming ones included: only scans are read.",
+  "data.requested": "The number a test asked for, echoed: it must not count as the parcel's own."
+}

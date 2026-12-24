@@ -16,7 +16,9 @@ describe('SPX Philippines parser', () => {
     const result = parseSpxPh(old ? legacy() : fixture(), NUMBER, old);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-03T16:00:00Z' });
     expect(result.events).toHaveLength(2);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE-SYNTHETIC');
+    if (old) expect(result).not.toHaveProperty('receiver_name');
+    else expect(result).toMatchObject({ receiver_name: 'Recipient Example' });
+    expect(viewerText(result)).not.toContain('Recipient Example');
   });
   it('binds verified modern order aliases without accepting a query echo', () => {
     const value = fixture(); value.data.order_info.sls_tn = NUMBER; value.data.order_info.spx_tn = 'SPXPH999999999980';

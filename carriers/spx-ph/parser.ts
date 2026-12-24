@@ -75,8 +75,8 @@ export function parseSpxPh(payload: unknown, raw: string, legacy = false): Carri
     : ['returned', 'exception', 'failed_attempt'].includes(latest.stage ?? '') ? 'exception'
       : ['registered', 'pending'].includes(latest.stage ?? '') ? 'pending' : latest.stage ? 'in_transit' : 'unknown';
   const signer = status === 'delivered' ? spxSigner(latest.description!) : '';
-  // Shopee's tracking object names the receiver, as at SPX's sister networks.
-  const receiver = clean(tracking.receiver_name, 120);
+  // Shopee's tracking object names the receiver, as at SPX's sister networks; a standalone order's reply does so beside it.
+  const receiver = clean(tracking.receiver_name, 120) || clean(data.recipient_name, 120);
   return { status, ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
