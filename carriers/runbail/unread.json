@@ -1,0 +1,4 @@
+{
+  "[].data[].trackDetails[].system_id": "The platform's internal key of the server.",
+  "[].data[].trackDetails[].track_id": "The platform's internal key of the row."
+}
