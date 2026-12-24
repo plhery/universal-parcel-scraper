@@ -512,9 +512,10 @@ lookup, and the answer is normalized (J&T Express Germany's site codes, which li
 scans give as places, become the town a row of the same answer names beside the code, or no
 place; J&T Express Australia's depots give none), then its planned scans are held back until due, lost
 letters restored, local clocks dated, a UPU office of exchange's code ("DEFRAA") shown as its
-town, repeats read once, late registrations and an unstaged newest scan read as no step back, and a
+town, repeats read once, late registrations and an unstaged newest scan read as no step back, a
 USPS partner's rows written ahead of the parcel read as its pre-advice
-([preAdvice.ts](places/preAdvice.ts)), as in universal providers' answers. It and
+([preAdvice.ts](places/preAdvice.ts)), and a missed delivery whose address was corrected since read as on its way
+([answered.ts](core/result/answered.ts)), as in universal providers' answers. It and
 `UniversalTracker` hand adapters and providers the normalized number, as `createTracker()` does: a number stored as typed, with a
 letter O for a zero in an S10 serial, reaches them corrected. A caller that holds a delivery
 estimate can pass it as `knownEstimate` with the `last_update` it came with: an adapter whose

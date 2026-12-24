@@ -3,6 +3,7 @@
  * `createTracker()`'s direct lookup and its delivery hand-off all run an adapter through here.
  */
 import { withPartnerName } from '../catalog/partners.js';
+import { readAnsweredProblems } from '../result/answered.js';
 import { readBookedDay } from '../result/booked.js';
 import { normalizeCarrierResult, type CarrierResult } from '../result/index.js';
 import { dueScans } from '../result/due.js';
@@ -37,12 +38,12 @@ export interface AdapterLookup {
  * An adapter answer as it leaves the package: normalized, the partner named that its number alone names, scans copied from USPS worded as its labels,
  * scans the carrier plans held back until they are due, lost letters restored, local clocks dated, offices of exchange named by their town, repeats and USPS's reworded rounds and transit steps read once, the hours a courier's round names or the day it books in a scan's words as the expected delivery, late registrations
  * and an unstaged newest scan read as no step back, a USPS partner's rows written ahead of the
- * parcel read as its pre-advice, and the scans of a return under way marked.
+ * parcel read as its pre-advice, the scans of a return under way marked, and a missed delivery whose address was corrected since read as on its way.
  */
 export function finishAdapterAnswer(carrier: string, result: unknown, plannedScans = false): CarrierResult {
   const answer = withPartnerName(carrier, withUspsLabels(normalizeCarrierResult(result)));
-  return withReturnStates(readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutPlacelessCopies(withoutSecondWordings(withoutRepeatedScans(readBookedDay(readRoundHours(readUspsRounds(nameExchangeOffices(dateLocalClocks(carrier,
-    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now()))))))))))));
+  return readAnsweredProblems(withReturnStates(readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutPlacelessCopies(withoutSecondWordings(withoutRepeatedScans(readBookedDay(readRoundHours(readUspsRounds(nameExchangeOffices(dateLocalClocks(carrier,
+    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now())))))))))))));
 }
 
 /**

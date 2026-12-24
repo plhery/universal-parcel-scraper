@@ -32,6 +32,7 @@ import { readLateAcceptances } from './shared/acceptance.js';
 import { withVintedGoDrop } from './shared/hubDrop.js';
 import { withoutMinuteCopies, withoutPlacelessCopies, withoutRepeatedScans } from '../core/result/repeats.js';
 import { withoutSecondWordings } from '../core/result/twoWordings.js';
+import { readAnsweredProblems } from '../core/result/answered.js';
 import { readBookedDay } from '../core/result/booked.js';
 import { readRoundHours, readUspsRounds } from '../core/result/round.js';
 import { withUspsLabels } from '../core/result/uspsSentence.js';
@@ -241,9 +242,9 @@ export class UniversalTracker {
     }
     const history = readBookedDay(readRoundHours(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(
       withUspsLabels(withScopedWording(withOneWording(withPlainWords(result), source), source)), source)))));
-    return nameExchangeOffices(withReturnStates(withVintedGoDrop(withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
+    return nameExchangeOffices(readAnsweredProblems(withReturnStates(withVintedGoDrop(withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
       readLateRegistrations(withoutPlacelessCopies(withoutSecondWordings(withoutRepeatedScans(history, { distinguishCodes: true })),
-        { distinguishCodes: true })))), carrier)), carrier)));
+        { distinguishCodes: true })))), carrier)), carrier))));
   }
 
   /** One provider adapter, built from this tracker's environment. */

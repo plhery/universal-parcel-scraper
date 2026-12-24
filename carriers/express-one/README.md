@@ -28,7 +28,8 @@ Express One Hungary, a domestic parcel courier. Tracked through its public track
   scan.
 - A rescheduled delivery day (`E17`, `E40`, `E82`, `E92`, `I27`), a pickup point chosen after a
   missed delivery (`E73`, `S07`) or the recipient's details corrected by customer service (`E63`,
-  `E93`, `C03`) moves nothing, so the parcel keeps the stage of the scan before it.
+  `E93`, `C03`) moves nothing, so the parcel keeps the stage of the scan before it; a corrected address puts
+  one whose delivery was missed back in transit.
 - A parcel sent back gets a second history under "Return history". Every scan in it is
   staged `returned`, including its final delivery to the sender.
 - Times are wall clocks without an offset. Hub scans name their place, kept as the location.
