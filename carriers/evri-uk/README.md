@@ -127,8 +127,13 @@ caller's deadline and cancellation signal.
 ## Limitations
 
 Calling-card numbers, postcode-gated ownership details, locations and the
-ParcelShop holding a parcel are not projected. Evri announces no estimate
-before the delivery day. A refused key, WAF rejection or
+ParcelShop holding a parcel are not projected. To name the shop, evri.com asks
+`parcels?uniqueIds={URN}&postcode={postcode}` with the delivery postcode and reads the
+reply's `parcelShopId`, whose name and address
+`enterprise-parcelshop-api/v1/parcelshop/{id}` gives. Without that postcode the parcel is
+`REDACTED` and says only `ParcelShop`.
+
+Evri announces no estimate before the delivery day. A refused key, WAF rejection or
 empty history does not establish parcel absence. The adapter does not fetch a
 rotated key from Remote Config. The deployed browser's network and build still
 affect the page step.

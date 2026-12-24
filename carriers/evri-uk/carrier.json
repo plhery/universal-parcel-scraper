@@ -72,7 +72,8 @@
       "issued_credentials"
     ],
     "unavailable": [
-      "location"
+      "location",
+      "pickup_point"
     ]
   },
   "links": [
