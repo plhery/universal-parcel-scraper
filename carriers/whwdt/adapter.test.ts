@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, WhwdtTracker, WHWDT_HOST } from './adapter.js';
 import { itdidaCountry, itdidaLookupUrl } from './itdida.js';
 import { normalizeWhwdtNumber, parseWhwdt } from './parser.js';
@@ -42,7 +43,7 @@ describe('Wuhan Wodetong ITDIDA tenant', () => {
     expect(JSON.stringify(result)).not.toMatch(/92570|90220/);
   });
 
-  it('keeps a stated offset, the onward number and drops who signed', () => {
+  it('keeps a stated offset, the onward number and who signed, whom the wording drops', () => {
     const reply = changed((r) => {
       r.data[0].trackList[0].timezone = '-08:00';
       r.data[0].trackList[0].desc = 'Delivered, signed by J. SAMPLE';
@@ -51,6 +52,8 @@ describe('Wuhan Wodetong ITDIDA tenant', () => {
     const result = parseWhwdt(reply, NUMBER);
     expect(result.events![0]).toMatchObject({ time: '2023-02-06T12:40:00-08:00', description: 'Delivered' });
     expect(result.last_update).toBe('2023-02-06T12:40:00-08:00');
+    expect(result.signed_by).toBe('J. SAMPLE');
+    expect(viewerText(result)).not.toContain('SAMPLE');
     expect(result.delivery_tracking_number).toBe('9200190242195300000001');
     expect(parseWhwdt(changed((r) => { r.data[0].detail.zhuanDanHao = NUMBER; }), NUMBER).delivery_tracking_number).toBeUndefined();
   });

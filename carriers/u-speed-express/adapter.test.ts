@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { itdidaLookupUrl } from '../whwdt/itdida.js';
 import { adapter, USpeedTracker } from './adapter.js';
@@ -40,7 +41,7 @@ describe('U-Speed Express ITDIDA tenant', () => {
       'Arrived to Sorting Center', 'Customs cleared', 'Pre-Clearance process', 'Pre-Clearance process', 'Pre-Clearance process',
       'Import of Record Received', 'The system has accepted the order（101）', 'ORDER RECEIVED BY TRUCKER']);
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2022-11-17T09:08:00', stage: 'registered', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/sms|removed|G-C|סגור|חדש|[֐-׿]/i);
+    expect(JSON.stringify(result.events)).not.toMatch(/sms|removed|G-C|סגור|חדש|[֐-׿]/i);
   });
 
   it('leaves the rows on Israel\'s clock for a consumer, by the parcel\'s destination', () => {
@@ -57,6 +58,20 @@ describe('U-Speed Express ITDIDA tenant', () => {
     }), NUMBER);
     expect(result.events!.some((event) => /Example Person/.test(event.description!))).toBe(false);
     expect(result.events!.find((event) => event.description === 'Arrived to Sorting Center')).toMatchObject({ location: 'Modiin' });
+  });
+
+  it('reads the recipient, their address, the shop, the driver and who took the parcel from the text messages', () => {
+    const messages = (r: ReturnType<typeof fixture>) => r.data[0].trackList.filter((row: { localtion: string }) => row.localtion === 'sms');
+    const reply = changed((r) => {
+      const [handed, round] = messages(r);
+      handed.desc = 'שלום Dana Example, השליח דיווח שמסר לך את המשלוח ל Noa.נשמח לדירוג השליח בין 1 ל 5 בהודעה חוזרת.';
+      round.desc = 'היי Dana Example, היום זה היום - ההזמנה שלך מSample-Shop בדרך אליך לרחוב הדוגמה 12 חיפה. מספר המשלוח הוא 1234567 פרטי הנהג:ישראל ישראלי - 0500000000, אין צורך להמתין לשליח.';
+    });
+    const result = parseUSpeed(reply, NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'Dana Example', receiver_address: 'רחוב הדוגמה 12 חיפה', sender_name: 'Sample-Shop',
+      courier_name: 'ישראל ישראלי', courier_phone: '0500000000', signed_by: 'Noa' });
+    expect(result.events).toHaveLength(12);
+    expect(viewerText(result)).not.toMatch(/Dana|Noa|ישראל|הדוגמה|0500000000/);
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

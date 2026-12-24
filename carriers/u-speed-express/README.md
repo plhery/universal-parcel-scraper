@@ -22,9 +22,10 @@ digits.
 - On the line to Israel the rows are the Israeli partner's, from the order's data through import
   customs to the delivery. The partner's own wordings, and its first rows read as the order's
   data rather than an acceptance, are in [`statuses.json`](statuses.json).
-- Rows placed `sms` are the text messages the partner sends the recipient. They name the
-  recipient, the street address, the driver and the driver's phone, so the adapter drops them
-  whole; the rows beside them carry the same milestones.
+- Rows placed `sms` are the text messages the partner sends the recipient, in Hebrew. The adapter
+  reads the recipient, the delivery address, the shop, the driver with their phone and who took
+  the parcel from them, and lists none as a scan: the rows beside them carry the same
+  milestones.
 - Where the place goes, the partner writes its status names סגור ("closed") and חדש ("new"),
   which are not places and are dropped.
 - Rows carry a wall clock with the zone field blank, so they keep `local_time`. They have no
@@ -32,8 +33,8 @@ digits.
   the countries U-Speed delivers in, which puts the Israeli partner's rows on Israel's clock,
   where their working hours fit. A row naming a place would take that place's clock, and a
   parcel to a country not listed takes Beijing's.
-- The page also shows the system number, the customer number, the piece count and the
-  recipient's city and postcode; none is kept.
+- The page also shows the system number, the customer number and the piece count, which are not
+  kept, and the recipient's city and postcode, which only the call with a token gives.
 
 ## Limitations
 

@@ -30,7 +30,7 @@ of its portal on the ITDIDA platform.
   blank, so scans keep `local_time` and the result keeps the tracker's order. A scan that states
   an offset in the zone field would get its instant.
 - Places drop postcodes, as the delivering carrier's scans name the recipient's town by them.
-  A delivery's wording drops whoever signed for it.
+  A delivery's wording drops whoever signed for it, who is a result field.
 - The forwarder's own Chinese wordings are in [`statuses.json`](statuses.json); the delivering
   carrier's English scans go through the shared wording rules.
 - The waybill names the destination country in Chinese, as `美国`, read as an ISO code, and the

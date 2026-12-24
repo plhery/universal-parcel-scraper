@@ -39,6 +39,8 @@ const MAX_ROWS = 500;
 const POSTCODE_RUN = /(^|[^\p{L}\p{N}])\d{4,6}(?![\p{L}\p{N}])/gu;
 // Who took a delivered parcel, as a delivery line can name them.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b.*$/i;
+// The name a delivery line ends on: "Delivered, signed by J. SAMPLE".
+const RECEIVED_BY = /^delivered\b.*?\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by\b|signatory\b|signature\s*:)[\s:.\-–]*(\S.{0,79}?)[\s,;.]*$/i;
 
 /** The guest lookup a tenant's tracking page makes for one number. */
 export function itdidaLookupUrl(host: string, number: string): string {
@@ -197,6 +199,11 @@ export function itdidaScans(rows: unknown[], provider: string, stage: (wording: 
   return events;
 }
 
+/** Who took a delivered parcel, by the newest delivery line that names them. */
+function itdidaSigner(rows: unknown[], provider: string): string {
+  return rows.map((row) => (isRecord(row) ? RECEIVED_BY.exec(itdidaText(row, 'desc', provider))?.[1] ?? '' : '')).find((name) => /\p{L}/u.test(name)) ?? '';
+}
+
 /** A number of a tenant whose lookup takes its waybills, references and onward numbers alike. */
 export function itdidaNumber(raw: string, provider: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -217,7 +224,11 @@ export interface ItdidaTenant {
   readonly statusMap: CarrierStatusMap;
   /** The rows the scans are read from, for a tenant whose reply lists rows that are no scan or fills a place with something else. */
   readonly rows?: (rows: unknown[]) => unknown[];
+  /** The people and the address the reply's rows name, for a tenant whose rows do; the signer only counts while the parcel is delivered. */
+  readonly people?: (rows: unknown[]) => ItdidaPeople;
 }
+
+export type ItdidaPeople = Pick<CarrierResult, 'signed_by' | 'sender_name' | 'receiver_name' | 'receiver_address' | 'courier_name' | 'courier_phone'>;
 
 /**
  * A tenant's reply to its `queryTracks` lookup. The waybill names its
@@ -232,6 +243,8 @@ export function parseItdida(tenant: ItdidaTenant, payload: unknown, raw: string)
   const stage = staged?.stage as Stage | undefined;
   const country = itdidaDestination(parcel, tenant.provider);
   const onward = itdidaOnward(parcel, number, tenant.provider);
+  const { signed_by: taker, ...people } = tenant.people?.(parcel.rows) ?? {};
+  const signer = stage === 'delivered' ? itdidaSigner(parcel.rows, tenant.provider) || taker : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -241,6 +254,8 @@ export function parseItdida(tenant: ItdidaTenant, payload: unknown, raw: string)
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
+    ...people,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }
