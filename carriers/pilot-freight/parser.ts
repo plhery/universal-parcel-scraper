@@ -232,13 +232,14 @@ function shipmentOf(payload: unknown, number: string): Record<string, unknown> {
  * the goods' description, the dimensions and piece counts, the stations'
  * contacts, the proof of delivery's signer and document link and the billing
  * account. The consignee's name and address, as far as they are not masked,
- * and who signed for a delivery are read.
+ * who signed for a delivery, where it was left and the shop are read.
  */
 export function parsePilot(payload: unknown, raw: string): CarrierResult {
   const number = normalizePilotNumber(raw);
   const info = shipmentOf(payload, number);
   const rows = list(info, 'TrackingEventHistory', MAX_ROWS);
-  const projected = rows.map((row) => ({ event: projectRow(row), signer: text(row as Record<string, unknown>, 'SignedForByName', 120) }));
+  const projected = rows.map((row) => ({ event: projectRow(row), signer: text(row as Record<string, unknown>, 'SignedForByName', 120),
+    left: titleCase(text(row as Record<string, unknown>, 'AdditionalLocationInfo', 160)) }));
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const { event } of projected) {
@@ -262,6 +263,10 @@ export function parsePilot(payload: unknown, raw: string): CarrierResult {
   const receiver = unmasked(consignee, 'Name');
   const address = addressOf(consignee);
   const signer = delivery ? projected.find(({ event, signer }) => event.stage === 'delivered' && signer)?.signer : undefined;
+  // The parties the reply masks are named by asterisks; the freight's payer, which it does not mask, is the shop.
+  const sender = unmasked(record(info, 'PackageShipper'), 'Name') || unmasked(record(info, 'PackageThirdParty'), 'Name');
+  const country = unmasked(consignee, 'CountryCode', 8).toUpperCase();
+  const left = delivery ? projected.find(({ event, left }) => event.stage === 'delivered' && left)?.left : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(staged && stage ? { current_stage: stage, current_stage_source: staged.stage_source! } : {}),
@@ -272,9 +277,12 @@ export function parsePilot(payload: unknown, raw: string): CarrierResult {
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(left ? { delivery_note: left } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

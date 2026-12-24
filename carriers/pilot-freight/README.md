@@ -43,14 +43,16 @@ tracking service. Tracked through the lookup that tracker makes.
 - The weight is the sum of the line items' pounds; the tracker shows the first line's.
 - The reply masks the parties' names, addresses and phones but not their towns. The adapter
   reads the consignee's name and address as far as they are not masked, usually the town and
-  state only, and who signed for the delivery.
-- The reply also holds references, the goods' description, dimensions and piece counts, where
-  the freight was left, the proof of delivery's document link, the stations' contacts and the
-  billing account. None of them is kept, and neither are the events' ZIP codes.
+  state only, who signed for the delivery and where the freight was left.
+- The shipper's name is masked too, but not the name of the third party the freight is billed
+  to, the shop that sold it, which is the sender when the shipper has no name.
+- The reply also holds references, the goods' description, dimensions without a unit and piece
+  counts, the proof of delivery's document link, the stations' contacts and the billing account.
+  None of them is kept, and neither are the events' ZIP codes.
 
 ## Limitations
 
-- No sender or proof of delivery.
+- No proof of delivery document.
 - Old shipments keep only part of their history.
 - A pro number reaches the adapter when it is filed under Pilot or opened from a Pilot link:
   nine digits are shared by many carriers, so no rule claims them and preflight does not ask it.

@@ -63,6 +63,7 @@ describe('Pilot Freight Services HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: '2026-07-09T14:05:00-04:00', delivered_at: '2026-07-09T14:05:00-04:00', expected_delivery: null,
       service_name: 'Second Day', weight_kg: 70.534, receiver_address: 'EXAMPLEVILLE, OH', signed_by: 'J SAMPLESON',
+      sender_name: 'SAMPLE RETAILER', destination_country: 'US', delivery_note: 'Front Porch',
     });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('expected_delivery_from');
@@ -79,7 +80,7 @@ describe('Pilot Freight Services HTTP adapter', () => {
       ['2026-07-05T21:02:13', 'Appointment Scheduled', null, null, 'APT'],
     ]);
     expect(result.events!.filter((event) => event.time).every((event) => !('local_time' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/FRONT PORCH|43999|79999|SAMPLE CABINET|SAMPLE RETAILER|SAMPLEORDER|555-01|STATION\.EXAMPLE|imaging|1000001/i);
+    expect(JSON.stringify(result)).not.toMatch(/43999|79999|SAMPLE CABINET|SAMPLEORDER|555-01|STATION\.EXAMPLE|imaging|1000001/i);
     // The consignee's name is masked whole.
     expect(result).not.toHaveProperty('receiver_name');
     expect(result).not.toHaveProperty('delivery_carrier');
