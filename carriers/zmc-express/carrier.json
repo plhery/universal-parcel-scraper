@@ -57,14 +57,14 @@
       "history",
       "location",
       "provider_code",
-      "weight"
+      "weight",
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
       "pieces",
       "parcel_count",
-      "destination",
       "customer_reference",
-      "recipient_name",
       "recipient_contact"
     ],
     "unavailable": [

@@ -4,6 +4,7 @@ import { directTrackingNumber } from '../../core/adapter/track.js';
 import { relayedWordingStage, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { carrierTrackingNumber, formatTrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ZMC_LOOKUP, ZMC_PAGE } from './adapter.js';
 import { zmcReference } from './number.js';
 import { normalizeZmcNumber, parseZmc } from './parser.js';
@@ -98,6 +99,7 @@ describe('ZMC Express replies', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered successfully',
       last_update: '2023-01-14T15:37:07+03:00', delivered_at: '2023-01-14T15:37:07+03:00', expected_delivery: null, weight_kg: 3.5,
+      receiver_name: 'RECIPIENT NAME', receiver_address: 'Bayaa',
     });
     const scan = (event: Record<string, unknown>) => [event.local_time, event.description, event.location ?? null, event.provider_code, event.stage,
       event.time_zone, event.time_zone_basis];
@@ -125,8 +127,9 @@ describe('ZMC Express replies', () => {
     ]);
     expect(result.events![15]).toMatchObject({ time: '2022-12-28T16:36:48+08:00', original_description: 'Received by cargo warehouse => GUANGZHOU-AIR' });
     expect(result.events![0]).toMatchObject({ time: '2023-01-14T15:37:07+03:00' });
-    // The recipient, the destination town, the boxes and the other reference stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT|Bayaa|21139034|PicesNo|"34"/);
+    expect(viewerText(result)).not.toMatch(/RECIPIENT|Bayaa/);
+    // The recipient's phone, the boxes and the other reference stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT PHONE|21139034|PicesNo|"34"/);
   });
 
   it('answers for either reference the rows join, and only for a whole one', () => {

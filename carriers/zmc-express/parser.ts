@@ -122,7 +122,7 @@ function weight(row: Record<string, unknown>): number | undefined {
  * row repeats the shipment's references, joined with " | " in `CustomerRefNo`, its recipient's
  * name and phone, its destination town, pieces, boxes and weight, and gives the scan's wall
  * clock (`RegDate`), status and status code. Every row must name the whole reference asked. The
- * recipient's name and phone, the town and the other reference stay behind.
+ * recipient's phone and the other reference stay behind.
  */
 export function parseZmc(payload: unknown, raw: string): CarrierResult {
   const number = normalizeZmcNumber(raw);
@@ -146,7 +146,8 @@ export function parseZmc(payload: unknown, raw: string): CarrierResult {
   const events = kept.reverse().map(({ event }) => event);
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
-  const kg = weight(payload[0] as Record<string, unknown>);
+  const first = payload[0] as Record<string, unknown>;
+  const kg = weight(first), receiver = clean(first.UserName, 160), town = clean(first.CityName, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -155,6 +156,8 @@ export function parseZmc(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' && lead!.time ? { delivered_at: lead!.time } : {}),
     ...(kg === undefined ? {} : { weight_kg: kg }),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

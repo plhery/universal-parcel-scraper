@@ -38,8 +38,8 @@ number.
   minute, as a delivery saved twice, is one scan.
 - `Pending delivery` follows a round on the vehicle that delivered nothing, with the reason after
   it, and reads as a failed attempt.
-- The recipient's name and phone on every row, the destination town, the pieces and boxes and the
-  shipment's other reference are not kept. The weight is.
+- The recipient's phone on every row, the pieces and boxes and the shipment's other reference are
+  not kept.
 
 ## Limitations
 
