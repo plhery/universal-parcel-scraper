@@ -293,8 +293,8 @@ jobs:
       # The issue keeps a record of each failing check and asks for a look only
       # at checks that keep failing on a page that answers, and at carriers down
       # for two weeks, outside the quarantine. The step, and so the run, fails
-      # while a check of this run needs a look or a job broke.
-      # scripts/canary-issue.mjs explains the rules.
+      # the day a check starts to need a look, when one has waited a week for
+      # it, and when a job broke. scripts/canary-issue.mjs explains the rules.
       - name: Open, update or close the canary issue
         env:
           GH_TOKEN: ${{ github.token }}
