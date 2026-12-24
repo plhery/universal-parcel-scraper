@@ -52,6 +52,7 @@ describe('Global Express Logistics HTTP adapter', () => {
     const confirmation = { receivedBy: 'Sample Neighbour', note: 'Left at the sample desk' };
     expect(parseGlobalExpressReply(changed((parcel) => { parcel.confirmation = confirmation; }), SAMPLE))
       .toMatchObject({ signed_by: 'Sample Neighbour', delivery_note: 'Left at the sample desk' });
+    expect(parseGlobalExpressReply(changed((parcel) => { parcel.confirmation = { receivedBy: '-' }; }), SAMPLE)).not.toHaveProperty('signed_by');
     const moving = parseGlobalExpressReply(changed((parcel) => { parcel.status = 'in_transit'; parcel.confirmation = confirmation; }), SAMPLE);
     expect(moving).toMatchObject({ current_stage: 'in_transit', courier_name: 'Example Driver', receiver_address: 'Example Avenue' });
     expect(moving).not.toHaveProperty('signed_by');

@@ -198,7 +198,7 @@ export function parseSouthwestShipment(body: string, raw: string): CarrierResult
     wording = southwestCodeWording(troubled) ?? wording;
   }
   // Who collected the freight, on the last lot that names someone.
-  const collector = stage === 'delivered' ? rows.map((row) => text((row as Record<string, unknown>).deliveredToCustomer, 160)).filter(Boolean).at(-1) : undefined;
+  const collector = stage === 'delivered' ? rows.map((row) => text((row as Record<string, unknown>).deliveredToCustomer, 160)).filter((name) => /\p{L}{2}/u.test(name)).at(-1) : undefined;
   const service = isRecord(reply.serviceLevel) ? text(reply.serviceLevel.description, 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

@@ -108,7 +108,7 @@ export function parseGlobalExpressReply(text: string, raw: string): CarrierResul
     expected_delivery: null,
     ...(address ? { receiver_address: address } : {}),
     ...courierFields([courier]),
-    ...(signer ? { signed_by: signer } : {}),
+    ...(/\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}),
     ...(note ? { delivery_note: note } : {}),
     events,
     ...(events.length ? {} : { summary_only: true }),

@@ -75,6 +75,7 @@ describe('Hercules Freight tracker', () => {
     ]);
     const text = viewerText(result);
     for (const dropped of ['SYNTHETIC', 'SAMPLE', 'ROUTEA', '4242', '1234', '5678', 'EDI', 'Entered for']) expect(text).not.toContain(dropped);
+    expect(parseHercules(fixture('delivered.html').replaceAll('SYNTHETIC RECEIVER', '-'), PRO)).not.toHaveProperty('signed_by');
   });
 
   it('follows the progress strip before the delivery, with the appointment\'s day as the estimate', () => {

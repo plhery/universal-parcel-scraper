@@ -99,7 +99,7 @@ export function parseHiTrans(html: string, number: string): CarrierResult {
   const town = text(data.receiverZone, 80);
   // Its "Signed By Name", on the delivery's own record rather than the pickup's.
   const records: unknown[] = Array.isArray(data.pickupsDeliveries) ? data.pickupsDeliveries : [];
-  const signers = records.map(row => isRecord(row) && text(row.typeName, 20) === 'Delivery' ? text(row.pName, 120) : '').filter(Boolean);
+  const signers = records.map(row => isRecord(row) && text(row.typeName, 20) === 'Delivery' ? text(row.pName, 120) : '').filter(name => /\p{L}{2}/u.test(name));
   const signer = stage === 'delivered' ? signers[0] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

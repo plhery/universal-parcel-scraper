@@ -114,6 +114,7 @@ describe('time:matters guest adapter', () => {
     expect(collected).toMatchObject({ signed_by: 'PRIVATE NAME', destination_country: 'GB' });
     expect(collected).not.toHaveProperty('receiver_address');
     expect(viewerText(collected)).not.toContain('PRIVATE');
+    expect(parseTimeMatters(JSON.parse(JSON.stringify(handed).replace('PRIVATE NAME', '-')), NUMBER)).not.toHaveProperty('signed_by');
     // An order that ends at a station without a hand-over is delivered on its status alone.
     const undated = parseTimeMatters(toStation(d => { d.status = 'FINISHED'; d.routing[4].trackingPoints[0].actual = '2026-03-02T11:50:00+00:00'; }), NUMBER);
     expect(undated).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered', provider_code: 'FINISHED', last_update: '2026-03-02T11:50:00Z' });

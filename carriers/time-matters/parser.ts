@@ -150,7 +150,7 @@ export function parseTimeMatters(payload: unknown, rawNumber: string, language: 
 
   const summary = { status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
     last_status_text: state[language], ...(events[0]?.provider_code === name ? {} : { provider_code: name }),
-    ...destinationOf(last), ...(signer ? { signed_by: signer } : {}) };
+    ...destinationOf(last), ...(/\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}) };
   if (!events.length) return { ...summary, last_update: null, ...estimate, summary_only: true, events: [] };
   return { ...summary, last_update: events[0]!.time ?? null, ...estimate, ...(delivered ? { delivered_at: delivered } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };

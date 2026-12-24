@@ -157,7 +157,7 @@ export function parseHercules(html: string, raw: string): CarrierResult {
     last_update: newest?.time ?? deliveredAt?.iso ?? null,
     expected_delivery: delivered ? null : appointmentDay(events),
     delivered_at: deliveredAt?.iso ?? null,
-    ...(signer ? { signed_by: signer } : {}),
+    ...(/\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

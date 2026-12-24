@@ -99,6 +99,7 @@ describe('Hi-Trans Express adapter', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', receiver_address: 'Melbourne', signed_by: 'Sample Signer' });
     expect(JSON.stringify(result)).not.toContain('Sample Shipper');
     expect(viewerText(result)).not.toContain('Sample Signer');
+    expect(parseHiTrans(named(fixture(DELIVERED)).replace('"Sample Signer"', '"-"'), DELIVERED)).not.toHaveProperty('signed_by');
     const onBoard = parseHiTrans(named(fixture(ON_BOARD)), ON_BOARD);
     expect(onBoard).not.toHaveProperty('signed_by');
     expect(onBoard).not.toHaveProperty('receiver_address');
