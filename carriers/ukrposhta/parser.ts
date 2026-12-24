@@ -3,6 +3,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
@@ -256,6 +257,8 @@ export function parseUkrposhtaHistory(payload: unknown, overview: UkrposhtaOverv
   const result = project(rows, overview.number);
   // The town the parcel goes to; a return goes elsewhere.
   const town = result.events!.some(event => event.provider_leg === 'return') ? '' : text(data.from_to.city_to, 'destination town');
-  return { ...result, ...(town ? { receiver_address: town } : {}) };
+  // A date the page does not show, named while the parcel is on its way there.
+  const open = !['delivered', 'returned'].includes(result.current_stage ?? '') && !result.events!.some(event => event.provider_leg === 'return');
+  return { ...result, ...(town ? { receiver_address: town } : {}), ...(open ? unreadEstimates({ 'from_to.RDDDATE': data.from_to.RDDDATE }) : {}) };
 }
 

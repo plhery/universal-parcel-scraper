@@ -242,6 +242,14 @@ describe('Ukrposhta status API projection', () => {
       last_status_text: 'Final delivery (Example reason)', current_stage: 'delivered' });
   });
 
+  it("names the portal's undisplayed date while the parcel is on its way", () => {
+    for (const pair of [fixture('delivered'), fixture()]) expect(parsed(pair, pair.overview.result[0].barcode)).not.toHaveProperty('unread_estimates');
+    const moving = fixture('delivered'); moving.history.result.shift();
+    Object.assign(moving.overview.result[0], { step: 3, date: '2026-03-29T13:32:05', event: '29500', eventName: 'Item out for physical delivery' });
+    expect(parsed(moving, 'RR000000005UA')).toMatchObject({ current_stage: 'out_for_delivery', unread_estimates: ['from_to.RDDDATE'],
+      unread_estimate_values: { 'from_to.RDDDATE': '2026-03-29' } });
+  });
+
   it('keeps the country of an office of exchange and of scans abroad, which the API names "TERMINAL"', () => {
     const rows = statuses().slice(0, 3);
     Object.assign(rows[0], { name: 'TERMINAL', country: 'UKRAINE' });

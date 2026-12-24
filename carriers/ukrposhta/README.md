@@ -54,7 +54,8 @@ API names an office of exchange, and an airport or another post's scan abroad,
 office in Ukraine ends with its postcode. The reason a row gives for its scan stands
 in brackets after the scan's words, unless they already say it. The portal also
 names the town a parcel goes to, which is the receiver's address; a return names
-none. The branch a parcel waits at is its pickup point, by its town and its own
+none. Its `RDDDATE` may be an expected day: the page does not show it, so a parcel on its way names it as
+an unread estimate. The branch a parcel waits at is its pickup point, by its town and its own
 postcode. Its street is in Ukrposhta's address classifier, which refuses the tracking
 bearer for a missing scope and is otherwise opened by a contract. The country an item
 goes to is the one of the last scan at the destination's airport or post, before any return; the flights before it can name
