@@ -28,7 +28,9 @@ and coordinates outside the picture without retaining the image, characters or c
 
 The reply must repeat the requested waybill and confirm success. An explicit absence is
 not found; verification failures, changed replies and an empty history remain distinct.
-The adapter keeps the server's scan order, milestone codes, wording and locations. The
+The adapter keeps the server's scan order, milestone codes, wording and locations, but for the
+import clearance: the reply sorts by written digits, which put it under the arrival before it
+wherever the airport is west of China, so it is moved over that arrival. The
 history runs from the order data in China through export, the flight and import clearance
 to the destination carrier's scans.
 

@@ -481,9 +481,9 @@ describe('HuaHan guest tracking', () => {
     const result = parseHuahan(journey, NUMBER);
     expect(result.current_stage).toBe('delivered');
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit',
-      'in_transit', 'in_transit', 'customs', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
+      'in_transit', 'customs', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
     expect(result.events!.filter(event => event.stage_source === 'carrier_map').map(event => event.provider_code))
-      .toEqual(['CC', 'CB', 'IA', 'YG', 'LD', 'QG', 'QF', 'AP', 'BG', 'GG']);
+      .toEqual(['CC', 'CB', 'IA', 'YG', 'QG', 'LD', 'QF', 'AP', 'BG', 'GG']);
   });
 
   it('reads the arrival at the destination airport on Beijing\'s clock, and the clearance after it on the airport\'s', () => {
@@ -496,12 +496,29 @@ describe('HuaHan guest tracking', () => {
     ];
     const events = parseHuahan(journey, NUMBER).events!;
     // The clearance starts four hours after the arrival, at 06:34 in Amsterdam.
-    expect(events[1]).toMatchObject({ local_time: '2026-01-06T09:34:00', time: '2026-01-06T09:34:00+08:00',
+    expect(events[2]).toMatchObject({ local_time: '2026-01-06T09:34:00', time: '2026-01-06T09:34:00+08:00',
       time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier', location: 'NL' });
-    for (const index of [0, 2, 3]) expect(events[index]).not.toHaveProperty('time');
+    for (const index of [0, 1, 3]) expect(events[index]).not.toHaveProperty('time');
     // A partner's copy with a full stop keeps the airport's clock.
     journey.data[0]!.Detail = [{ Occur_date: '2026-01-06 09:34:00', Status: 'LD', Comment: 'Arrived at destination airport.', track_area: 'Los Angeles' }];
     expect(parseHuahan(journey, NUMBER).events![0]).not.toHaveProperty('time');
+  });
+
+  it('puts the import clearance the reply lists under the arrival over it, and tells it as the latest step', () => {
+    const journey = fixture();
+    Object.assign(journey.data[0]!, { Status: 'Arrived at destination airport', Local_Carrier: '', Local_Number: '', Country_code: 'NL' });
+    const arrival = { Occur_date: '2026-01-07 01:34:00', Status: 'LD', Comment: 'Arrived at destination airport', track_area: 'NL' };
+    const started = { Occur_date: '2026-01-06 22:34:00', Status: 'QG', Comment: 'Import Customs clearance started', track_area: 'NL' };
+    const departed = { Occur_date: '2026-01-06 08:35:58', Status: 'QF', Comment: 'Departed from airport of Origin', track_area: 'HK' };
+    journey.data[0]!.Detail = [arrival, started, departed];
+    const result = parseHuahan(journey, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'customs', provider_code: 'QG', last_status_text: 'Import Customs clearance started',
+      last_update: null, last_update_local: '2026-01-06T22:34:00' });
+    expect(result.events!.map(event => event.provider_code)).toEqual(['QG', 'LD', 'QF']);
+    // Before the clearance, the arrival is the latest step.
+    journey.data[0]!.Detail = [arrival, departed];
+    expect(parseHuahan(journey, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Arrived at destination airport',
+      last_update: '2026-01-07T01:34:00+08:00' });
   });
 
   it('keeps the destination carrier\'s placed line for a scan also listed in generic words', () => {

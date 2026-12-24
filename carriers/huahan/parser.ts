@@ -135,6 +135,24 @@ function withoutGenericCopies(scans: Scan[]): Scan[] {
   });
 }
 
+/** HuaHan's import clearance (`QG`, `YG`), which it dates on the airport's clock. */
+const IMPORT_CLEARANCE = /^import customs clearance (?:started|completed)$/i;
+
+/**
+ * The scans in the order they happened. The reply sorts them by their written digits, and west of China the import
+ * clearance, on the airport's clock, has earlier ones than the flight's arrival before it, on Beijing's: listed
+ * under the arrival for a day, it belongs over it.
+ */
+function clearedAfterArrival(scans: Scan[]): Scan[] {
+  const arrival = scans.findIndex((scan) => huahanBeijingArrival(scan.description));
+  if (arrival < 0) return scans;
+  const listedUnder = scans.slice(arrival + 1);
+  const clearance = listedUnder.filter((scan) => IMPORT_CLEARANCE.test(scan.description));
+  return clearance.length
+    ? [...scans.slice(0, arrival), ...clearance, scans[arrival]!, ...listedUnder.filter((scan) => !clearance.includes(scan))]
+    : scans;
+}
+
 /**
  * A reply with `ask: 0`, from the lookup or from the verification it opens. The hourly cap
  * ("请求次数已达每小时上限") counts the verification sessions one address opens.
@@ -173,7 +191,7 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
   const scans = withoutNamesake(listed, partner.delivery_tracking_number, country);
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   const landmark = huahanLandmarkRelay(scans);
-  const events: CarrierEvent[] = withoutGenericCopies(scans).map(({ local_time, description: written, code, location }) => {
+  const events: CarrierEvent[] = clearedAfterArrival(withoutGenericCopies(scans)).map(({ local_time, description: written, code, location }) => {
     // USPS's rows repeat their place after their wording ("Arrived at USPS Facility, EXAMPLE CITY IL DISTRIBUTION
     // CENTER" there): the wording reads as USPS's own, its place left to the location, whose clock it keeps.
     const description = location ? withoutOwnPlace(written, location) : written;
@@ -206,7 +224,8 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
     handed ||= event.provider_code === 'JY';
     if (event.stage) before = event.stage as Stage;
   }
-  // The page renders Detail in server order, newest first. Clocks from different facilities cannot be sorted as instants.
+  // The page renders Detail in server order, newest first, which stays but for the import clearance: clocks from different
+  // facilities cannot be sorted as instants.
   const newest = events[0]!;
   // A notice leaves the parcel where the scan before it put it.
   const staged = events.find((event) => event.stage && event.stage_source !== 'none');
