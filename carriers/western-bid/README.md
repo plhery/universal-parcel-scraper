@@ -14,7 +14,10 @@ whose size is unknown. A later captured refusal takes precedence over the render
 Only the exact missing notice attached to the requested query establishes absence.
 
 Reached, dated milestones retain the displayed wall clock and minute precision without a
-guessed offset. Recipient details, external links and verification material are discarded.
+guessed offset. The line under "Ship to:", the recipient with their address, is the delivery
+address. An additional number the page labels with a carrier, as `(USPS)`, is that carrier's
+delivery number when it has the carrier's shape. External links and verification material are
+discarded.
 The optional details view contains additional history, so the result stays partial and enabled
 providers can supply a fuller timeline.
 

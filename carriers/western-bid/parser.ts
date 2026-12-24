@@ -1,7 +1,8 @@
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { uspsPackageIdentifier } from '../../core/detection/usps.js';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
+import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -58,6 +59,21 @@ function wallClock(raw: string): string {
   return date.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
+/**
+ * The carrier that delivers and its number, "9411… (USPS)": the one additional number whose label names a carrier
+ * the catalog knows and whose shape is that carrier's. Several of them leave open which one delivers.
+ */
+function partner(aliases: readonly { alias: string; label: string }[], asked: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const found = new Map<string, string>();
+  for (const { alias, label } of aliases) {
+    const carrier = carrierIdFromPartner(/^\((.+)\)$/.exec(label)?.[1] ?? '');
+    const number = USPS_ROUTING_BARCODE.test(alias) ? uspsPackageIdentifier(alias) ?? '' : alias;
+    if (carrier && carrier !== 'western-bid' && (detectCarrierMatch(number).candidates as string[]).includes(carrier)) found.set(number, carrier);
+  }
+  const [only] = found;
+  return found.size === 1 && only![0] !== asked ? { delivery_carrier: only![1], delivery_tracking_number: only![0] } : {};
+}
+
 /** The public result identifies both its WBX number and accepted final-mile aliases. */
 export function parseWesternBid(html: string, raw: string, actualUrl: string): CarrierResult {
   const number = normalizeWesternBidNumber(raw);
@@ -85,17 +101,17 @@ export function parseWesternBid(html: string, raw: string, actualUrl: string): C
   if (block.length !== 1 || canonicalField.length !== 1) throw new SchemaError(PROVIDER, 'Western Bid returned no unique shipment identity');
   const canonical = identity(canonicalField.text());
   if (!canonical || !/^WBX\d{12}$/.test(canonical)) throw new IndeterminateError(PROVIDER, 'Western Bid did not identify an own-label shipment');
-  const aliases: string[] = [];
+  const aliases: { alias: string; label: string }[] = [];
   const aliasFields = block.children('div').eq(1).find('p.paragraph-medium > span.w-block');
   if (aliasFields.length > 30) throw new SchemaError(PROVIDER, 'Western Bid returned excessive related numbers');
   for (const field of aliasFields.toArray()) {
-    const copy = $(field).clone(); copy.children().remove();
+    const copy = $(field).clone(), label = clean(copy.children().text(), 60); copy.children().remove();
     const alias = identity(copy.text());
     if (!alias) throw new SchemaError(PROVIDER, 'Western Bid returned an invalid related number');
-    aliases.push(alias);
+    aliases.push({ alias, label });
   }
   const pic = uspsPackageIdentifier(number);
-  if (canonical !== number && !aliases.some(alias => alias === number || (pic !== null && uspsPackageIdentifier(alias) === pic))) throw new IndeterminateError(PROVIDER, 'Western Bid answered for another shipment');
+  if (canonical !== number && !aliases.some(({ alias }) => alias === number || (pic !== null && uspsPackageIdentifier(alias) === pic))) throw new IndeterminateError(PROVIDER, 'Western Bid answered for another shipment');
   const history = root.children('.tracker-field-etaps');
   const steppers = history.children('.MuiStepper-root');
   if (history.length !== 1 || steppers.length !== 1) throw new SchemaError(PROVIDER, 'Western Bid returned no unique milestone view');
@@ -131,11 +147,16 @@ export function parseWesternBid(html: string, raw: string, actualUrl: string): C
   if (!events.length) throw new NoHistoryError(PROVIDER);
   events.sort((left, right) => right.local_time!.localeCompare(left.local_time!) || Number(currentSteps.has(right)) - Number(currentSteps.has(left)));
   const current = events.find(event => event.stage);
+  // "Ship to:", with the recipient and their address on one line.
+  const destination = root.children('.tracker-field_shiping-adres').children('p');
+  const address = destination.length === 2 && clean(destination.eq(0).text(), 40) === 'Ship to:' ? clean(destination.eq(1).text(), 300) : '';
   return {
     status: current?.stage ? languageStageStatus(current.stage as Stage) : 'unknown',
     ...(current?.stage ? { current_stage: current.stage, current_stage_source: current.stage_source } : {}),
     last_status_text: events[0]!.description!, last_update: null, last_update_local: events[0]!.local_time!,
     ...(canonical !== number ? { canonical_tracking_number: canonical } : {}),
+    ...partner(aliases, number),
+    ...(address ? { receiver_address: address } : {}),
     expected_delivery: null, history_truncated: true, events,
   };
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeWesternBidNumber, parseWesternBid, validateWesternBidUrl, westernBidTrackingUrl } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -42,6 +43,23 @@ describe('Western Bid public milestone parser', () => {
     expect(() => parse(page, pic.slice(1))).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('names the carrier that delivers with its number, when the page names one', () => {
+    const partner = { delivery_carrier: 'usps', delivery_tracking_number: ALIAS };
+    expect(parse()).toMatchObject(partner);
+    // A routing barcode opens with the recipient's ZIP code, which is not part of the number.
+    expect(parse(edit($ => { $('.w-block').contents().first().replaceWith('42000000' + ALIAS); }))).toMatchObject(partner);
+    const without = (html: string, number = NUMBER) => {
+      const result = parse(html, number);
+      expect(result).not.toHaveProperty('delivery_carrier');
+      expect(result).not.toHaveProperty('delivery_tracking_number');
+    };
+    // The number asked is no second number, and neither a number without its carrier's name or shape nor two of them names one.
+    without(fixture(), ALIAS);
+    without(edit($ => { $('.w-block > span').remove(); }));
+    without(edit($ => { $('.w-block').contents().first().replaceWith('SYNTHETIC0001'); }));
+    without(edit($ => { $('.w-block').after('<span class="w-block">9400100000000000000006<span> (USPS)</span></span>'); }));
+  });
+
   it('does not bind another parcel, truncated canonical text or an unverified own-label format', () => {
     expect(() => parse(fixture(), OTHER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     for (const value of [NUMBER + ' '.repeat(70) + OTHER, ALIAS]) {
@@ -55,9 +73,16 @@ describe('Western Bid public milestone parser', () => {
     expect(() => parse(fixture() + fixture('not-found'))).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('drops recipient, address, capability, scripts and alias carrier labels from history', () => {
-    const text = JSON.stringify(parse());
-    for (const marker of [NUMBER, ALIAS, 'Synthetic Recipient', 'Invented Street', 'Private Postcode', 'SYNTHETIC-', 'carrier.invalid', 'USPS', 'View Details']) expect(text).not.toContain(marker);
+  it('keeps the recipient’s address for its owner and drops capability, scripts and alias carrier labels', () => {
+    const result = parse();
+    expect(result.receiver_address).toBe('Synthetic Recipient, 71 Invented Street, Private Postcode, ZZ');
+    const personal = /Synthetic Recipient|Invented Street|Private Postcode/;
+    expect(viewerText(result)).not.toMatch(personal);
+    expect(JSON.stringify(result.events)).not.toMatch(personal);
+    const text = JSON.stringify(result);
+    for (const marker of [NUMBER, 'SYNTHETIC-', 'carrier.invalid', 'USPS', 'View Details']) expect(text).not.toContain(marker);
+    // Only the text under the page's own heading is the address.
+    expect(parse(fixture().replace('Ship to:', 'Ship from:'))).not.toHaveProperty('receiver_address');
     expect(parse().events!.every(event => event.time === undefined && event.time_zone === undefined)).toBe(true);
   });
 

@@ -38,8 +38,20 @@
     "searchUrl": "https://track.westparcel.com/",
     "helpUrl": "https://westparcel.com/contacts",
     "canaryUrl": "https://track.westparcel.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "recipient_address",
+      "delivery_carrier",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "recipient_address",
+      "delivery_carrier",
+      "delivery_tracking_number"
+    ],
     "discarded": [],
     "unavailable": []
   },
