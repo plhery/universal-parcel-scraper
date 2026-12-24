@@ -14,7 +14,8 @@ server gets one `retry` in the rest of the budget.
 Huaqi hands the long-distance leg to a partner network, whose hub and store scans appear in the
 same list. A row has no scan code, so the adapter names it after the phrase its wording is built
 around, such as 已收件 or 快件到达, and takes the bracketed site of a branch or hub scan as its
-location. The scanner, the courier's name and phone and the courtesy lines are removed.
+location. The scanner, the courier's name and phone and the courtesy lines are
+removed from the wording; the courier of the round and who took the parcel are result fields.
 
 ## Limitations
 

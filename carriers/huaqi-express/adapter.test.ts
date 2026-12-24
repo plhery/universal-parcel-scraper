@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { HuaqiTracker } from './adapter.js';
 import { HUAQI_PAGE, normalizeHuaqiNumber, parseHuaqi } from './parser.js';
@@ -23,7 +24,7 @@ describe('Huaqi Express guest adapter', () => {
       last_update_local: '2026-08-20T21:40:08' });
   });
 
-  it('keeps scans, branches and hubs without couriers, scanners, phones or courtesy lines', () => {
+  it('keeps scans, branches and hubs without couriers, scanners, phones or courtesy lines in their words', () => {
     const result = parseHuaqi(page('delivered.html'), DELIVERED);
     expect(result.events).toHaveLength(21);
     expect(result.events!.slice(0, 4).map(event => [event.local_time, event.provider_code, event.description, event.stage])).toEqual([
@@ -41,7 +42,9 @@ describe('Huaqi Express guest adapter', () => {
     ]);
     expect(result.events!.filter(event => event.provider_code === '长途运输').every(event => !event.location)).toBe(true);
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/方树辉|徐国胜|扫描员|电话|体验|\d{7,}/);
+    const [, courier, phone] = /交给【([^，]+)，联系电话：(\d+)】/.exec(page('delivered.html'))!;
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: courier, courier_phone: phone });
+    expect(viewerText(result)).not.toMatch(/方树辉|徐国胜|扫描员|电话|体验|\d{7,}/);
   });
 
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {
