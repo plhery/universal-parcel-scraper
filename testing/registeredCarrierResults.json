@@ -2217,6 +2217,7 @@
       "last_status_text": "Delivered",
       "last_update": null,
       "last_update_local": "2026-01-16",
+      "service_name": "TEST SERVICE",
       "signed_by": "JANE EXAMPLE",
       "events": [
         {

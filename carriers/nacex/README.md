@@ -53,7 +53,7 @@ gives the current status.
 A movement scan's depot locality is its location. A platform's locality is its town after "PLAT", cut to twelve letters
 ("PLATMADRID"); the location leaves "PLAT" out, and a scan stored with it keeps
 its row.
-The text after a delivery's label names who took the parcel and is `signed_by`, else
+The detail's "Servicio" is the service. The text after a delivery's label names who took the parcel and is `signed_by`, else
 the detail's "Firma/sello" is. An incident's note or instruction follows its label in
 brackets, "Ausente (PORTAL CERRADO)", and the [identity policy](identity.ts) lets such a scan
 take over the row stored without it. The agency's code before a note, the shipment's

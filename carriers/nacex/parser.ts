@@ -210,7 +210,10 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     ? nearestDay(newestDay, block.month, block.day) : null;
   // Who took the parcel, written after the delivery's label, else in the signature field of the detail.
   const signer = mapped?.status === 'delivered' ? latestPhysical?.note || noteText(detail('Firma/sello', 160)[0] ?? '') : '';
+  // The detail names the service twice, once in each of its layouts.
+  const services = new Set(detail('Servicio', 80).filter(Boolean));
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
+    ...(services.size === 1 ? { service_name: [...services][0]! } : {}),
     last_status_text: shown === events[0]!.provider_status ? events[0]!.description : mapped?.status === 'delivered' ? 'Delivered' : shown,
     last_update: null, ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
     ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };

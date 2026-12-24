@@ -28,7 +28,8 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null,
 describe('NACEX direct tracking', () => {
   it('projects identity-bound calendar-grouped scans, repeated positions and safe movement localities', () => {
     const result = normalizeCarrierResult(parseNacex(html, NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null, signed_by: 'JANE EXAMPLE' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null, signed_by: 'JANE EXAMPLE',
+      service_name: 'TEST SERVICE' });
     expect(result.events).toHaveLength(14);
     expect(result.events?.[0]).toMatchObject({ description: 'Delivered', stage: 'delivered', local_time: '2026-01-16' });
     expect(result.events?.[0]!.location).toBeUndefined();
@@ -53,6 +54,16 @@ describe('NACEX direct tracking', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
     for (const entry of statuses.entries) expect(classifyNacexStatus(entry.wording)?.stage).toBe(entry.stage);
     for (const word of ['constructor', 'toString', 'Sin estado', 'Será entregado']) expect(classifyNacexStatus(word)).toBeUndefined();
+  });
+
+  it('gives the service the detail names in both its layouts, and none when they differ or are empty', () => {
+    const second = (service: string) => parseNacex(edit($ => {
+      const block = $('.fuente_label').filter((_, node) => $(node).text() === 'Servicio').parent();
+      block.after(block.clone().html(`<font class="fuente_label">Servicio</font><br>${service}`));
+    }), NUMBER).service_name;
+    expect(second('TEST SERVICE')).toBe('TEST SERVICE');
+    expect(second('OTHER SERVICE')).toBeUndefined();
+    expect(parseNacex(html.replace('<br>TEST SERVICE', '<br>'), NUMBER)).not.toHaveProperty('service_name');
   });
 
   it('names who took the parcel, from the delivery scan or the signature field', () => {
