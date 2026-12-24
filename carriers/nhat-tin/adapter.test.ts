@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NHAT_TIN_API, nhatTinKeyDays, nhatTinLookupKey, NhatTinTracker } from './adapter.js';
 import { nhatTinOperation, normalizeNhatTinNumber, parseNhatTin } from './parser.js';
 import { nhatTinStage, statusMap } from './status.js';
@@ -69,8 +70,21 @@ describe('Nhat Tin Logistics replies', () => {
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2025-12-19T12:48:00', description: 'Nhận vận đơn từ ***' });
     expect(result.events![1]!.description).toBe('Xuất kho trả hàng');
     expect(result.events![2]!.description).toBe('Nhập kho: 3001-Kho Sơn Tây');
-    expect(JSON.stringify(result)).not.toMatch(/Nguyễn|Kiên|cho Anh|886|Người Gửi|receiver|sender/);
+    expect(JSON.stringify(result)).not.toMatch(/Nguyễn|cho Anh|886|Người Gửi/);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
+  });
+
+  it('names the sender, the receiver with their district, and who took the parcel, to its owner only', () => {
+    const named = (code: string, wording: string) => parseNhatTin(changed('delivered', (bill) => {
+      Object.assign(bill, { billstatus: code, billstatus_desc: wording, sender_name: '*** Shop', receiver_name: '*** Mẫu',
+        receiver_district: 'Huyện Mẫu', receiver_city: 'Tỉnh Mẫu' });
+      bill.histories = [...bill.histories.slice(0, 1), { ...bill.histories.at(-1)!, operation: 'Trả vận đơn cho Bảo Vệ Mẫu 0900 000 000', city: '', district: '' }];
+    }), DELIVERED);
+    const result = named('FBC', 'Đã giao hàng');
+    expect(result).toMatchObject({ current_stage: 'delivered', sender_name: '*** Shop', receiver_name: '*** Mẫu',
+      receiver_address: 'Huyện Mẫu, Tỉnh Mẫu', signed_by: 'Bảo Vệ Mẫu' });
+    expect(viewerText(result)).not.toMatch(/Mẫu/);
+    expect(named('DIT', 'Đang vận chuyển')).not.toHaveProperty('signed_by');
   });
 
   it('reads the older layout of warehouse operations', () => {
@@ -86,7 +100,10 @@ describe('Nhat Tin Logistics replies', () => {
       ['Nhập vận đơn vào Kho BC Hoàng Mai', 'in_transit'],
       ['Nhận vận đơn từ ***', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Đào|Bảo|cho Hà/);
+    expect(JSON.stringify(result)).not.toMatch(/Đào|cho Hà/);
+    // A name of which nothing shows is none.
+    expect(result).not.toHaveProperty('sender_name');
+    expect(result).not.toHaveProperty('receiver_name');
   });
 
   it('gives a bill on its way its estimate day, and stages an unknown status by its newest scan', () => {

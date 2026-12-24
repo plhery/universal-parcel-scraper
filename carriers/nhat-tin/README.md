@@ -44,10 +44,11 @@ link builds.
 - Scans are wall clocks to the minute, with no zone, and stay in `local_time`. The place is the
   scan's district and city.
 - The expected date's day is kept while the bill is on its way.
-- The reply holds the sender's and receiver's names, phones, addresses and districts, the
-  contents and the payment; none are read. The history names the sender at pickup and the
-  receiver at delivery: those names read `***`, as the page masks them, as does whatever follows
-  the dispatch to the receiver, and phone numbers.
+- The sender's and receiver's names are read as the reply masks them, with the receiver's district
+  and city. The scan of a delivery names who took the parcel, who is the signatory.
+- Inside the scans' wording the sender, the receiver, whatever follows the dispatch to the receiver
+  and phone numbers read `***`. The masked phones and addresses, the sender's district, the contents
+  and the payment are not read.
 
 ## Limitations
 

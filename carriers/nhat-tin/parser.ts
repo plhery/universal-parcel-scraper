@@ -77,7 +77,13 @@ function wallClock(value: string): string {
   return wall;
 }
 
-function projectRow(row: unknown): { key: string; wall: string; event: CarrierEvent } {
+/** Who a completed delivery was handed to: "Trả vận đơn cho <name>". */
+function takerOf(operation: string): string {
+  const taker = /^trả vận đơn cho\s+(\S[\s\S]*)$/iu.exec(operation)?.[1]?.replace(PHONE, '').trim() ?? '';
+  return /\p{L}/u.test(taker) ? taker : '';
+}
+
+function projectRow(row: unknown): { key: string; wall: string; event: CarrierEvent; taker: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Nhat Tin Logistics returned an invalid scan');
   const wall = wallClock(text(row, 'loc_time', 32));
   const description = nhatTinOperation(text(row, 'operation', 300));
@@ -90,7 +96,7 @@ function projectRow(row: unknown): { key: string; wall: string; event: CarrierEv
     ...(description ? { description } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([wall, description, location]), wall, event };
+  return { key: JSON.stringify([wall, description, location]), wall, event, taker: takerOf(text(row, 'operation', 300)) };
 }
 
 /** The day of `date_expected`, while the bill is still on its way. */
@@ -106,8 +112,9 @@ function expectedDay(bill: Record<string, unknown>, stage: Stage | undefined): s
  * tracker does not know has `found: false` and nothing else, which the page
  * reports as not found. A known bill has its status code (`billstatus`) and
  * wording, and its `histories`, oldest first, on wall clocks without a zone.
- * The sender's and receiver's names, phones, addresses and districts, the
- * contents, the payment and the delay reasons are never read.
+ * The sender and the receiver are read as masked, with the receiver's
+ * district; their phones, the sender's district, the contents, the payment and
+ * the delay reasons are not.
  */
 export function parseNhatTin(payload: unknown, raw: string): CarrierResult {
   const number = normalizeNhatTinNumber(raw);
@@ -152,6 +159,12 @@ export function parseNhatTin(payload: unknown, raw: string): CarrierResult {
   const stage = billStage ?? lead?.stage as Stage | undefined;
   const service = text(bill, 'service', 80);
   const expected = expectedDay(bill, stage);
+  // "*** <given name>", or "*** ***" when nothing of the name shows.
+  const named = (key: string) => (/\p{L}/u.test(text(bill, key, 160)) ? text(bill, key, 160) : '');
+  const sender = named('sender_name');
+  const receiver = named('receiver_name');
+  const town = [text(bill, 'receiver_district', 80), text(bill, 'receiver_city', 80)].filter(Boolean).join(', ');
+  const taker = stage === 'delivered' ? scans.find((scan) => scan.taker)?.taker : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: billStage ? 'carrier_map' : lead!.stage_source! } : {}),
@@ -161,6 +174,10 @@ export function parseNhatTin(payload: unknown, raw: string): CarrierResult {
     last_update_local: events[0]!.local_time!,
     expected_delivery: expected,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
