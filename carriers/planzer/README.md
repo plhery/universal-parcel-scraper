@@ -84,6 +84,11 @@ country, or none, only once they have all missed the number.
   parcel. The hand-over is read as waiting at the point, so the parcel is
   delivered at `Collected`. A `Collected` with no pickup point or delivery before
   it carries no stage, since the label can also name the sender's pickup.
+- A round can end as `Not delivered` after `Ready for pickup` while the
+  shipment's own label stays `Ready for pickup` and Planzer's page still tells the
+  recipient to collect the parcel. The label wins: that milestone is a notice in
+  the stage of the one before it. When the label changes too, it is a failed
+  attempt.
 - Shared-page step labels are in the recipient's language, so each stage is
   matched by substring and the stored description is our own neutral wording.
   This keeps history stable whatever language the page was fetched in.

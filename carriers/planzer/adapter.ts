@@ -36,6 +36,8 @@ const PROVIDER = 'Planzer';
 const UPSTREAM = 'Planzer tracking';
 const SHIPMENTS_URL = 'https://api.tracking.app.planzer.ch/api/v1/shipments';
 const DEFAULT_TIMEOUT_MS = 10_000;
+/** The label of a parcel, and of its milestone, that waits at a pickup point. */
+const READY_FOR_PICKUP = 'Ready for pickup';
 /** The longest pause `fetchBounded` takes before its one replay: a 429's `Retry-After`. */
 const MAX_RETRY_PAUSE_MS = 60_000;
 const BASE_HEADERS = {
@@ -144,9 +146,11 @@ function eventMillis(time: string): number {
  * A parcel's milestones at a pickup point, oldest first. Planzer gives the hand-over to the point as "Ready for
  * pickup" and then "Shipped" moments later: the parcel waits there until the recipient's "Collected", so a delivery
  * between the two is the hand-over. A collection with no pickup point or delivery before it is not read as a delivery,
- * since its label can also name the sender's pickup.
+ * since its label can also name the sender's pickup. A round that ends as "Not delivered" while the shipment's own label
+ * (`waits`) stays "Ready for pickup" leaves the parcel at the point: the label has its last word, and Planzer's page
+ * keeps telling the recipient to collect it. That milestone is a notice, in the stage of the one before it.
  */
-function pickupPointStages(events: CarrierEvent[]): CarrierEvent[] {
+function pickupPointStages(events: CarrierEvent[], waits: boolean): CarrierEvent[] {
   const staged = [...events];
   let atPoint = false;
   let reached = false;
@@ -168,6 +172,18 @@ function pickupPointStages(events: CarrierEvent[]): CarrierEvent[] {
     const kept: CarrierEvent = { ...event, stage };
     if (!stage) delete kept.stage;
     staged[index] = kept;
+  }
+  if (waits) {
+    const missed: number[] = [];
+    for (const { index } of chronological.reverse()) {
+      if (staged[index]!.stage !== 'failed_attempt') {
+        if (staged[index]!.stage === 'ready_for_pickup') {
+          for (const at of missed) staged[at] = { ...staged[at]!, stage: 'ready_for_pickup', stage_source: 'none' };
+        }
+        break;
+      }
+      missed.push(index);
+    }
   }
   return staged;
 }
@@ -221,7 +237,7 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
         throw new SchemaError('Planzer', 'Planzer returned an unrecognized tracking event status');
       }
       return { time: text(event.createdAt), location: '', description: planzerDescription(description), stage };
-    })));
+    }), statusText === READY_FOR_PICKUP));
   }
   if (matchingPositions.length > 1) events = mergeParcelMilestones(events);
   // The shipment and its parcels. A parcel number's reply names them only when it lists that parcel alone: one
@@ -232,7 +248,7 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((left, right) => text(right.time).localeCompare(text(left.time)));
   // A parcel handed to a pickup point waits there until it is collected, whatever the shipment's label says.
-  const waiting = events[0]?.stage === 'ready_for_pickup' ? events.find((event) => event.description === 'Ready for pickup') ?? events[0] : undefined;
+  const waiting = events[0]?.stage === 'ready_for_pickup' ? events.find((event) => event.description === READY_FOR_PICKUP) ?? events[0] : undefined;
   const status = waiting ? 'out_for_delivery' : PLANZER_STATUS.get(statusText) ?? (statusText ? 'in_transit' : 'unknown');
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const weight = weightKg(matchingPositions);

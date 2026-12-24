@@ -385,6 +385,35 @@ describe('Planzer milestone labels', () => {
       .toMatchObject({ status: 'delivered', events: [{ description: 'Delivered', stage: 'delivered' }, { stage: 'registered' }] });
   });
 
+  it('keeps a parcel waiting at its pickup point when a round ends undelivered and the shipment stays ready for pickup', () => {
+    const reply = (overall: string, labels: Array<[string, string]>) => parsePlanzerTrackingResponse({
+      overallStatus: { text: { english: overall } },
+      transportPositions: [{
+        positionNumber: QUICKPAC_NUMBER,
+        positionEvents: labels.map(([createdAt, english]) => ({ createdAt, text: { english } })),
+      }],
+    }, QUICKPAC_NUMBER);
+    const stages = (result: ReturnType<typeof reply>) => result.events?.map((event) => [event.description, event.stage, event.stage_source]);
+    const missed: Array<[string, string]> = [
+      ['2026-12-15T05:10:00', 'In delivery'], ['2026-12-15T09:02:11', 'Ready for pickup'], ['2026-12-15T13:30:44', 'Not delivered'],
+    ];
+    const waiting = reply('Ready for pickup', missed);
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Ready for pickup' });
+    expect(stages(waiting)).toEqual([
+      ['Not delivered', 'ready_for_pickup', 'none'], ['Ready for pickup', 'ready_for_pickup', undefined], ['In delivery', 'out_for_delivery', undefined],
+    ]);
+    // The shipment's own label says the delivery failed, or a new round started: the milestone is an attempt that failed.
+    const failed = reply('Not delivered', missed);
+    expect(failed).toMatchObject({ status: 'exception', last_status_text: 'Not delivered' });
+    expect(stages(failed)?.[0]).toEqual(['Not delivered', 'failed_attempt', undefined]);
+    const again = reply('Ready for pickup', [...missed, ['2026-12-16T05:12:00', 'In delivery'], ['2026-12-16T09:00:00', 'Ready for pickup']]);
+    expect(stages(again)?.slice(0, 3)).toEqual([
+      ['Ready for pickup', 'ready_for_pickup', undefined], ['In delivery', 'out_for_delivery', undefined], ['Not delivered', 'failed_attempt', undefined],
+    ]);
+    // Without a pickup point before it, nothing waits anywhere.
+    expect(stages(reply('Ready for pickup', [missed[0]!, missed[2]!]))?.[0]).toEqual(['Not delivered', 'failed_attempt', undefined]);
+  });
+
   it('refuses to turn an unfamiliar label into history', () => {
     expect(planzerEventStage('New status with private details')).toBeUndefined();
     expect(() => parsePlanzerTrackingResponse({
