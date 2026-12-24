@@ -39,17 +39,29 @@
       "canonical_tracking_number",
       "related_tracking_numbers",
       "destination_country",
-      "parcel_count"
+      "parcel_count",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "pickup_point"
     ],
     "discarded": [
       "related_tracking_numbers",
-      "destination_country",
       "parcel_count"
     ],
     "unavailable": [

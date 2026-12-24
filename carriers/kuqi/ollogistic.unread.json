@@ -1,0 +1,11 @@
+{
+  "message": "The platform's words for its answer, whose code is read.",
+  "data[].consigneeCountryId": "The destination's key on the platform, whose country code is read.",
+  "data[].senderCountryId": "The key of the country the parcel left from.",
+  "data[].originCountry": "The country the parcel left from, for which a result has no field.",
+  "data[].goodsNum": "How many pieces the waybill has, for which a result has no field.",
+  "data[].id": "The waybill's key on the platform.",
+  "data[].wayBillId": "The waybill's key on the platform.",
+  "data[].latestTrack.*": "The clocks of the newest row, which is read with the others.",
+  "data[].transportTime": "When the waybill left the warehouse, which its rows tell."
+}

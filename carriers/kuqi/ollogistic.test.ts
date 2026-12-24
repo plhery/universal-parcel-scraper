@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { OLLOGISTIC_API, ollogisticAdapter, ollogisticPlainTenant, ollogisticState, parseOllogisticReply } from './ollogistic.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -41,6 +42,17 @@ describe('ollogistic platform', () => {
     expect(parseOllogisticReply(withWaybill({ wayBillStatus: 0, preWayBillStateType: 3 }), 'KQ0000000017', tenant).current_stage).toBe('returned');
     expect([[1, 0], [2, 0], [3, 0], [5, 0], [6, 0], [7, 0], [0, 2], [0, 0], [null, null]].map(([status, pre]) => ollogisticState(status, pre)))
       .toEqual(['accepted', 'accepted', 'in_transit', 'in_transit', 'delivered', 'registered', 'accepted', 'registered', 'registered']);
+  });
+
+  it('names the courier, the signer, the country and the last-mile carrier with its own number', () => {
+    const details = [{ createTime: '2026-11-26 10:00:00', description: '快件已签收，签收人：张三', location: '' },
+      { createTime: '2026-11-26 08:00:00', description: '快件正在派送中，派送员：李四，电话：13800000000', location: '' }];
+    const result = parseOllogisticReply(withWaybill({ wayBillStatus: 6, tranBillCode: '1Z999AA10123456784', details }), 'KQ0000000017', tenant);
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000', destination_country: 'US',
+      delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784' });
+    expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
+    // A transfer number that is none of UPS's stays unnamed.
+    expect(parseOllogisticReply(found, 'KQ0000000017', tenant)).not.toHaveProperty('delivery_tracking_number');
   });
 
   it('keeps a time that states its offset as that instant', () => {

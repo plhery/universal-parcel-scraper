@@ -7,14 +7,17 @@
  * the waybill, its state and its `details`.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { namedPartner } from '../../core/catalog/partners.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 
@@ -95,8 +98,9 @@ function rowTime(value: unknown, provider: string): { time: string } | { local_t
  * (`waybillCode`) and transfer (`tranBillCode`) numbers, its state (`wayBillStatus`,
  * `preWayBillStateType`) and its `details`, each a time (`createTime`), words and a place. Rows are
  * staged by the tenant's wording, then by the waybill's state when none is read; a signed-for or
- * returned state is kept over a row's wording. The countries, carriers, parcel count and messages
- * are not read.
+ * returned state is kept over a row's wording. The courier, the signer and the pickup point are the ones a
+ * row's sentence names. The transfer number is the delivery partner's when the destination's carrier
+ * (`destCarrier`) issues such numbers and works in `destCountry`.
  */
 export function parseOllogisticReply(body: string, raw: string, tenant: OllogisticTenant): CarrierResult {
   const { provider } = tenant;
@@ -150,6 +154,9 @@ export function parseOllogisticReply(body: string, raw: string, tenant: Ollogist
   const source = !terminal && fromRows ? lead!.stage_source ?? 'carrier_map' : 'carrier_map';
   const delivered = stage === 'delivered' && fromRows === 'delivered' ? lead : undefined;
   const id = numbers[1] || numbers[0]!;
+  const transfer = numbers[2]!;
+  const destination = countryCode(text(waybill.destCountry, 80));
+  const partner = transfer && transfer !== number ? namedPartner(tenant.carrier, text(waybill.destCarrier, 80), '', transfer, destination ?? '') : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -159,6 +166,9 @@ export function parseOllogisticReply(body: string, raw: string, tenant: Ollogist
     expected_delivery: null,
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(id && id !== number && NUMBER.test(id) ? { canonical_tracking_number: id } : {}),
+    ...(destination ? { destination_country: destination } : {}),
+    ...(partner ? { delivery_carrier: partner, delivery_tracking_number: transfer } : {}),
+    ...relayedFields(events, stage),
     events,
   };
 }

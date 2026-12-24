@@ -33,14 +33,16 @@ the ollogistic.com logistics platform, 618881.ollogistic.com, which serves over 
   (`wayBillStatus`, then `preWayBillStateType`), stages the parcel when no row is read, and a
   signed-for or returned state is kept over a row's wording; a voided waybill gets no stage from it.
 - When the number asked is the order number, the waybill number is the canonical number.
-- The countries, carriers, parcel count and the page's messages are not read.
+- A row that names the courier, their phone, who signed or the pickup point fills those fields. The transfer
+  number is the delivery carrier's when the reply's carrier issues such numbers and works in the destination.
+- The origin, the parcel count and the page's messages are not read.
 
 ## Limitations
 
 - The found reply is read as the platform's tracking page reads it, in its own script: no parcel on
   the platform has been seen found, so the fixture is synthetic and its wordings are not the firms'.
   The live check covers the endpoint and its not-found answer.
-- No delivery estimate or weight, and no delivery carrier.
+- No delivery estimate or weight.
 
 ## Numbers
 

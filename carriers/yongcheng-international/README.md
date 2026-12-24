@@ -25,7 +25,7 @@ accepts what the lookup takes: 4 to 40 letters, digits, hyphens and underscores,
 - The found reply is read as the platform's tracking page reads it: no parcel of this firm has been
   seen found, and its own wordings have not been seen. The live check covers the endpoint and its
   not-found answer.
-- No delivery estimate or weight, and no delivery carrier.
+- No delivery estimate or weight.
 - The firm has turned on the platform's track hiding: its tracking page, where its site's form leads, tells every
   visitor that the firm hides its tracks, so the catalog links neither. The lookup still answers, and with no
   number seen found it is not known whether it still returns rows.
