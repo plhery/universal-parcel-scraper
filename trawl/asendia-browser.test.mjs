@@ -7,7 +7,7 @@ const endpoint = 'https://track.asendia.com/api/1.0/branded-url/branded-parcel-s
 const url = `https://track.asendia.com/track/${number}`;
 const capture = { captureResponses: [endpoint] };
 const body = JSON.stringify({ context_code: 1000, data: [{ tracking_id: number, status: 'Delivered',
-  recipient_name: 'PRIVATE', events: [{ event_time: '2026-01-01T10:00:00Z', harmonized_label: 'Delivered', recipient_email: 'PRIVATE' }] }] });
+  recipient_name: 'SAMPLE RECIPIENT', recipient_address: '1 Sample Street', order_id: 'PRIVATE', events: [{ event_time: '2026-01-01T10:00:00Z', harmonized_label: 'Delivered', recipient_email: 'PRIVATE' }] }] });
 const response = (status = 200, value = body, ids = [number]) => ({ url: () => endpoint, status: () => status,
   request: () => ({ method: () => 'POST', postDataJSON: () => ({ ids, turnstile_token: 'PRIVATE' }) }),
   headers: () => ({ 'set-cookie': 'PRIVATE' }), body: async () => Buffer.from(value) });
@@ -41,9 +41,11 @@ test('accepts only the whole identifier on the official page and exact API', () 
   }
   assert.equal(asendiaBrowserNumber(url, { captureResponses: [endpoint + '&extra=1'] }), null);
 });
-test('submits the page, binds the request and removes recipient and challenge fields', async () => {
+test('submits the page, binds the request, keeps the recipient and removes contact and challenge fields', async () => {
   const active = fixture(); const result = await runAsendiaBrowser(active.options);
   assert.equal(result.capturedResponses[0].trackingNumberSubmitted, number);
+  const [parcel] = JSON.parse(result.capturedResponses[0].body).data;
+  assert.deepEqual([parcel.recipient_name, parcel.recipient_address], ['SAMPLE RECIPIENT', '1 Sample Street']);
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
   assert.equal(result.html, ''); assert.equal(result.cookies.length, 0);
   assert.equal(active.state.closed, 1); assert.equal(active.state.clicked, 1); assert.equal(active.state.policy, 1);
@@ -105,7 +107,7 @@ test('preserves a refused configuration instead of calling it a missing parcel',
 });
 test('opens the scans through the page dialog with the supplied postcode only when the portal offers it', async () => {
   const locked = JSON.stringify({ context_code: 1000, verification_methods: { postal_code: true, first_name_match: true },
-    data: [{ tracking_id: number, status: 'Delivered', recipient_name: 'PRIVATE' }] });
+    data: [{ tracking_id: number, status: 'Delivered', order_id: 'PRIVATE' }] });
   const verification = (value, postal_code) => ({ ...response(200, value), request: () => ({ method: () => 'POST',
     postDataJSON: () => ({ ids: [number], tracking_id: number, postal_code, turnstile_token: 'PRIVATE' }) }) });
   const run = async (fragment, answer, first = locked) => {

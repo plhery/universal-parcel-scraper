@@ -12,7 +12,8 @@ function trackingData(bytes) {
   const pick = (row, keys) => row && typeof row === 'object' && !Array.isArray(row)
     ? Object.fromEntries(keys.filter(key => Object.hasOwn(row, key)).map(key => [key, row[key]])) : row;
   const data = Array.isArray(payload.data) ? payload.data.map(row => {
-    const parcel = pick(row, ['tracking_id', 'upper_tracking_id', 'status', 'destination_country_name', 'events']);
+    const parcel = pick(row, ['tracking_id', 'upper_tracking_id', 'status', 'destination_country_name',
+      'recipient_name', 'recipient_address', 'events']);
     if (Array.isArray(parcel?.events)) parcel.events = parcel.events.map(event =>
       pick(event, ['event_time', 'labelBC', 'harmonized_label', 'location_name']));
     return parcel;
