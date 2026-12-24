@@ -1,0 +1,6 @@
+{
+  "[].contents[].description": "What the parcel holds. No result field takes it.",
+  "[].events[].appointment_key": "The key to the page where the recipient chooses a day.",
+  "[].events[].event": "The scan's second code, read only where the first is missing.",
+  "[].reference_one": "The sender's own reference."
+}

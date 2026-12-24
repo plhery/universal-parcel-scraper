@@ -1,0 +1,20 @@
+{
+  "message": "The sentence beside the reply, the same for every lookup that works.",
+  "result.shipmentTrackings[].actualStatus*": "The newest scan's words, time and station again.",
+  "result.shipmentTrackings[].bookingFlightDetails[].*": "A detail of a booked flight, whose number, airports and hours are read.",
+  "result.shipmentTrackings[].destination": "The name of the destination airport, whose code is read.",
+  "result.shipmentTrackings[].origin*": "The airport the cargo leaves from. No result field takes it.",
+  "result.shipmentTrackings[].latestAcceptanceTime": "The latest hour the sender could hand the cargo in.",
+  "result.shipmentTrackings[].pieces": "The number of pieces. No result field takes it.",
+  "result.shipmentTrackings[].volume*": "The cargo's volume. No result field takes it.",
+  "result.shipmentTrackings[].trackingDiagramDetails[].*": "The scans again, for the page's drawing of the route.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].actualPieces": "How many pieces the scan is about. No result field takes it.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].actualWeight": "The weight of the pieces the scan is about; the cargo's weight is read.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].plannedPieces": "How many pieces were booked. No result field takes it.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].plannedWeight": "The weight booked; the cargo's weight is read.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].ata": "The flight's hour of arrival; the arrival is a scan of its own.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].eta": "The flight's planned hour of arrival, which the booked flights give.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].etd": "The flight's planned hour of departure, which the booked flights give.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].flightDetails": "The flight's number and hours in one text; the scan gives its number and its own time.",
+  "result.shipmentTrackings[].trackingHistoryDetails[].vehicleType": "The letter for a flight or a lorry; the scan's words say which."
+}

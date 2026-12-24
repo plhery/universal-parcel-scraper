@@ -1,0 +1,12 @@
+{
+  "data.traceMicrostates.microstates[].events[].displayLocationName.name": "A changed reply made up by a test.",
+  "data.traceMicrostates.microstates[].events[].locationName": "The code of the route or shelf at the scan's place, whose name is read.",
+  "data.traceMicrostates.microstates[].events[].name": "The scan's code with a prefix; the code itself is read.",
+  "data.traceMicrostates.microstates[].events[].type": "The kind of the scan in the system's terms; its code is read.",
+  "data.traceMicrostates.microstates[].events[].subEventCode": "A finer code, on a scan now and then and without a key to it; the scan's code is read.",
+  "data.traceMicrostates.microstates[].subEventCode": "A finer code, on a scan now and then and without a key to it; the scan's code is read.",
+  "data.traceMicrostates.microstates[].formattedDate": "The day of the scans in words; their exact times are read.",
+  "events[].*": "A changed reply made up by a test.",
+  "formattedDate": "A changed reply made up by a test.",
+  "message": "The heading of the reply."
+}

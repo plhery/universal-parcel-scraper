@@ -1,0 +1,20 @@
+{
+  "countryCode": "The country of the marketplace, which says which of its sites to open.",
+  "createdAt": "When the parcel was announced, which the scans tell.",
+  "pickedUpAt": "When the parcel was collected, which the scans tell.",
+  "deliveredAt": "When the parcel was delivered, which the scans tell.",
+  "updatedAt": "When the record last changed.",
+  "deliveryPromiseTo": "The last day the shop promised, which the page doesn't show; the courier's own estimate is read.",
+  "internalState": "The parcel's state in the company's own terms; its public state is read.",
+  "realtimeMap.*": "The key to the page's live map of the courier.",
+  "scheduledPickup": "The day the parcel was to be collected from the shop.",
+  "statusTextGr": "The parcel's state in Greek words, whose code is read.",
+  "thirdPartyTrackingUrl": "The link to another courier's page: only its presence is used, to give no estimate.",
+  "trackingDetails[].description": "The scan in the company's own words; the words for the customer are read.",
+  "trackingDetails[].description_en[]": "A changed reply made up by a test.",
+  "trackingDetails[].id": "The internal key of the scan.",
+  "trackingDetails[].latestEta": "The estimate as it stood at the scan; the parcel's present one is read.",
+  "trackingDetails[].trackingState.state": "A changed reply made up by a test.",
+  "trackingDetails[].updatedAt": "When the scan's record last changed; the scan's own time is read.",
+  "userOrderCode": "The shop's number for the order."
+}

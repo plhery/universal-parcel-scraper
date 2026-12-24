@@ -1,0 +1,4 @@
+{
+  "data[].Shipment Date": "The day the shipment was made, which the scans tell.",
+  "data[].pod": "A link to a picture that proves the delivery. No result field takes it."
+}

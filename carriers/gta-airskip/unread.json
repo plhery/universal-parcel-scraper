@@ -1,0 +1,22 @@
+{
+  "Data[].AssociatedTrackingNumbers[]": "The parcel's own number again.",
+  "Data[].CreateDate": "When the parcel was announced, which its scan tells.",
+  "Data[].InductionDate": "When the parcel reached the depot, which its scan tells.",
+  "Data[].DeliveryDate": "When the parcel was delivered, which its scan tells.",
+  "Data[].LastStatusDate": "The newest scan's time again.",
+  "Data[].CustomerCode": "The account that pays for the parcel; the shipper is read.",
+  "Data[].CustomerName": "The account that pays for the parcel; the shipper is read.",
+  "Data[].Description": "A general word for the goods. No result field takes it.",
+  "Data[].PieceType": "The kind of packing. No result field takes it.",
+  "Data[].TotalPieces": "The number of pieces. No result field takes it.",
+  "Data[].UOMLength": "The unit of the measures, the inch, which the adapter writes.",
+  "Data[].Reference1": "The sender's own reference.",
+  "Data[].Shipper*": "The shipper's address, which is not kept; the shipper's name is read.",
+  "Data[].Status": "The parcel's state in the company's own words; its standard state is read.",
+  "Data[].Events[].Category": "The group of the scan, read only where its name is missing.",
+  "Data[].Events[].Latitude": "Where the courier stood at the recipient's door.",
+  "Data[].Events[].Longitude": "Where the courier stood at the recipient's door.",
+  "Data[].Events[].Name[]": "A changed reply made up by a test.",
+  "Data[].Events[].POD": "A link to a picture that proves the delivery. No result field takes it.",
+  "ErrorMessage": "The sentence of a failed lookup made up by a test."
+}

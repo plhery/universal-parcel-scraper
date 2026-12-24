@@ -1,0 +1,12 @@
+{
+  "data[].*_facility.*": "The station, which the platform files under a wrong town in some replies, so no place is given.",
+  "last_mile_facility.*": "The last station, which the platform files under a wrong town in some replies.",
+  "data[].id": "The platform's internal key of the scan.",
+  "data[].location.*": "The scan's place as the platform files it, which is a wrong town in some replies, so no place is given.",
+  "data[].status_code.*": "The platform's general words for the scan's code, which is read.",
+  "email_1": "The company's own e-mail address.",
+  "phone_carrier": "The company's own phone number.",
+  "estimated_delivery_date": "The day the order was created, under a wrong name.",
+  "evidence_url": "A link to a picture that proves the delivery. No result field takes it.",
+  "logo_primary_client": "The picture of the shop's logo."
+}

@@ -1,0 +1,11 @@
+{
+  "data[].aging": "How many days the parcel has been on its way. No result field takes it.",
+  "data[].destination_country_*name": "The name of the destination country, whose code is read.",
+  "data[].details[].tbs_id": "The platform's internal key of the row.",
+  "data[].details[].trk_id": "The platform's internal key of the row.",
+  "data[].details[].track_code": "The row's code, which names another step than its words on some rows: the words are read.",
+  "data[].details[].track_status*": "The group of the row's code, on some rows only: the row's words are read.",
+  "data[].origin_country": "The country of origin. No result field takes it.",
+  "data[].shipper_hawbcode": "The sender's own reference of the order.",
+  "data[].track_status*": "The parcel's state as the platform sums it up: the rows themselves are read."
+}

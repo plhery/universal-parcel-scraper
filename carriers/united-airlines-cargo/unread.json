@@ -1,0 +1,19 @@
+{
+  "props.pageProps.api.tracking[].error_code": "The code of a refused lookup, beside the sentence that shows it is one.",
+  "props.pageProps.api.tracking[].parameterType": "The kind of number asked, an air waybill.",
+  "props.pageProps.api.tracking[].itinerary_list[].*.date_time_local": "The flight's timetable; its departure and arrival are scans of their own.",
+  "props.pageProps.api.tracking[].itinerary_list[].*.date_time_zulu": "The flight's timetable; its departure and arrival are scans of their own.",
+  "props.pageProps.api.tracking[].itinerary_list[].*.station": "The name of the flight's airport, whose code is on its scans.",
+  "props.pageProps.api.tracking[].itinerary_list[].*part_indicator": "Whether the line is about a part of the cargo; the scan's number of pieces says it.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.destination.city*": "The destination's town; the country's code is read.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.destination.country": "The name of the destination country, whose code is read.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.destination.station": "The name of the destination airport, whose code is read.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.origin.*": "The airport the cargo leaves from. No result field takes it.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.last_leg_in_transit": "Whether the cargo is on its last flight, which the scans tell.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.master_consignment_customs_sts.customs_event[].flight_suffix": "The letter after the flight's number.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.master_consignment_customs_sts.customs_event[].remarks": "The customs' own note beside the event, whose description is read.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.master_consignment_customs_sts.last_sts_*": "The newest customs event again.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.product.code": "The code of the service, whose name is read.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.summary_sts_*": "The cargo's state as the airline sums it up, which the scans tell.",
+  "props.pageProps.api.tracking[].master_consignment_dtl.total_pieces_delivered": "How many pieces are delivered, which the delivery scans say."
+}

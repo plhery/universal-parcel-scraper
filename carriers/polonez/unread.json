@@ -1,0 +1,9 @@
+{
+  "api": "The name of the service that answers.",
+  "apiversion": "The version of the service that answers.",
+  "result_uuid": "The key of the reply.",
+  "result_table.items.DetailMessages_EN": "A free text beside the scan that can hold a person's address and e-mail; the scan's words are read.",
+  "result_table.items.Recipient_Country": "The destination under a second name, filled only in a test's reply; its code is read.",
+  "result_table.items.ShipmentNumberTransit": "The delivering carrier's number without its name; the scan that names the carrier gives both.",
+  "result_table.items.Status_Info": "A link that proves the delivery. It is not kept."
+}

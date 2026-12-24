@@ -1,0 +1,19 @@
+{
+  "data[].cargoEvents[].*": "The container's milestones without words or a full place; its list of events is read.",
+  "data[].deadlineEvents[].*": "The sender's deadlines before the ship leaves.",
+  "data[].cargoReleaseCustoms.*": "The importer's papers at an American port: when they were filed and paid.",
+  "data[].containerTypeSize": "The kind and size of the container. No result field takes it.",
+  "data[].copNo": "The line's internal key of the container's route.",
+  "data[].edhVessel.*": "The ship and its voyage. No result field takes them.",
+  "data[].vessel.*": "The ship and its voyage. No result field takes them.",
+  "data[].vesselVoyage.*": "The ship and its voyage. No result field takes them.",
+  "data[].latestEvent.locationName": "The newest event's place again.",
+  "data[].location.code": "The code of the event's town, whose name is read.",
+  "data[].nodeCode": "The line's code of the event's terminal, whose name is read.",
+  "data[].opusCode": "The line's second code of the event; the first one is read.",
+  "data[].yard.yardCode": "The code of the event's terminal, whose name is read.",
+  "data[].place.*": "The town and terminal the container goes to; the country is read.",
+  "data[].pod.*": "The names of the port where the ship unloads and of its country, whose code is read.",
+  "data[].por.*": "The town the container comes from. No result field takes it.",
+  "message": "The word beside the reply, the same for every lookup that works."
+}
