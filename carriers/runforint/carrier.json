@@ -41,8 +41,7 @@
       "status",
       "history",
       "location",
-      "destination_country",
-      "sender_name"
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -51,9 +50,7 @@
       "provider_code",
       "destination_country"
     ],
-    "discarded": [
-      "sender_name"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

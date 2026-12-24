@@ -109,8 +109,7 @@ function scans(rows: unknown[]): CarrierEvent[] {
  * per number found, with its scans; `E1` with "the system has no record of the
  * number" is the answer for a number the tracker does not know, and `E1` with
  * "request limit exceeded" the answer to a lookup sent too soon after another. Only the entry
- * whose `ShipmentNo` is the whole number asked is read; the merchant's name is
- * never kept.
+ * whose `ShipmentNo` is the whole number asked is read.
  */
 export function parseRunforint(payload: unknown, raw: string): CarrierResult {
   const number = normalizeRunforintNumber(raw);

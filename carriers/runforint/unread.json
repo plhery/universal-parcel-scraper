@@ -1,0 +1,5 @@
+{
+  "TrackSysResponseDataList[].ShipmentEnterpriseName": "The carrier whose tracking the scans come from, which the page does not show and the reply gives no number for.",
+  "TrackSysResponseDataList[].Status": "The number of the newest scan's state, which is read from the scans.",
+  "TrackSysResponseErrorList[].Error": "The words of an error entry, which makes the answer inconclusive whatever they say."
+}

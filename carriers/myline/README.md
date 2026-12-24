@@ -23,7 +23,8 @@ page for up to 30 numbers at a time, which asks an open service of its transport
   show, is held without history.
 - Rows give no zone and are written in several countries: each keeps its wall clock in
   `local_time`. The page draws no status; the shared wording rules stage the rows.
-- The delivery number the page shows beside the waybill is not read.
+- Beside the number asked the page shows the entry's `refno` as a tracking number (追踪编号), without
+  saying whose it is, so it only finds the entry and is not given as a delivery number.
 
 ## Limitations
 

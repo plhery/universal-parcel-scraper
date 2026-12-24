@@ -27,8 +27,9 @@ runforint.com. Tracked through the lookup behind its tracking page.
   `local_time`. The result orders them newest first by that clock, as the page does.
 - Each scan carries the service's status number, mapped in [`statuses.json`](statuses.json) where
   seen; other scans go through the shared wording rules.
-- The destination reads as the ISO code in brackets after its Chinese name. The merchant's name
-  is not kept.
+- The destination reads as the ISO code in brackets after its Chinese name. `ShipmentEnterpriseName`
+  names the carrier whose tracking the scans come from, such as DPEX. The page does not show it, and
+  nothing says that carrier delivers the parcel, so it is no delivery carrier.
 
 ## Limitations
 
