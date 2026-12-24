@@ -155,8 +155,28 @@ export function parseSpsParcelStatus(payload: unknown, parcel: string): unknown[
   return rows;
 }
 
-// A postcode in the recipient's record, as "99001".
+// A postcode in the sender's or the recipient's record, as "99001".
 const POSTCODE = /^[A-Z\d][A-Z\d -]{1,9}$/i;
+
+const WINDOWS_1250 = new TextDecoder('windows-1250');
+
+/** A record's text. Its Windows-1250 letters come read as Latin-1, as "LUÈENEC" for "LUČENEC". */
+function letters(value: string): string {
+  return /^[\0-\xff]*$/.test(value) ? WINDOWS_1250.decode(Uint8Array.from(value, (letter) => letter.charCodeAt(0))) : value;
+}
+
+/** The parts of a record joined by tildes: the name and country, the postcode, the town, the street and what follows. Null in another form. */
+function recordOf(value: string): string[] | null {
+  const parts = letters(value).split('~').map((part) => clean(part, 200));
+  return parts.length >= 4 && POSTCODE.test(parts[1]!) ? parts : null;
+}
+
+/** The sender's name: their record's first part without its country, or the whole field when it is no record. */
+function senderName(shipment: Record<string, unknown>): string {
+  const shipper = text(shipment, 'shipper', 500);
+  if (!shipper.includes('~')) return clean(letters(shipper), 200);
+  return recordOf(shipper)?.[0]!.replace(/ [A-Z]{2}$/, '') ?? '';
+}
 
 /**
  * The recipient's street, then postcode and town. The service writes the
@@ -165,18 +185,18 @@ const POSTCODE = /^[A-Z\d][A-Z\d -]{1,9}$/i;
  * receiver in another form gives only the destination postcode, when there is one.
  */
 function receiverAddress(shipment: Record<string, unknown>): string {
-  const parts = text(shipment, 'receiver', 500).split('~').map((part) => clean(part, 200));
-  const record = parts.length >= 4 && POSTCODE.test(parts[1]!);
-  const [postcode, town, street] = record ? [parts[1]!, parts[2]!, parts[3]!] : [text(shipment, 'destinationZip', 20), '', ''];
+  const record = recordOf(text(shipment, 'receiver', 500));
+  const [postcode, town, street] = record ? [record[1]!, record[2]!, record[3]!] : [text(shipment, 'destinationZip', 20), '', ''];
   return [street, [postcode, town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
 }
 
 /**
  * The reply of `GET /api/tracking/shipment`. The shipment, each parcel and
  * each scan name their numbers; one of them must be the requested parcel or
- * the barcode it is short for. The recipient's name and address are read; the
- * shipper, the recipient's email, references and the handheld's coordinates
- * in the same reply are not. `rows` replaces the reply's scans
+ * the barcode it is short for. The recipient's name and address and the
+ * sender's name are read; the sender's address and phone, the recipient's
+ * email, references and the handheld's coordinates in the same reply are not.
+ * A shipment of several parcels names them all. `rows` replaces the reply's scans
  * with those a `parcel-status` request returned.
  */
 export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly unknown[]): CarrierResult {
@@ -206,9 +226,12 @@ export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly 
 
   const weight = shipment.weight;
   const weightKg = typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight < 10_000 ? { weight_kg: weight } : {};
-  const name = text(shipment, 'nameOfReceiver', 200);
+  const sender = senderName(shipment);
+  const name = clean(letters(text(shipment, 'nameOfReceiver', 200)));
   const address = receiverAddress(shipment);
-  const recipient = { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  const parties = { ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  const pieces = parcels.map(parcel => idOf(parcel, 'parcelNumber'));
+  const consignment = pieces.length > 1 && pieces.every(Boolean) ? { shipment_number: shipmentNumber, piece_numbers: pieces } : {};
   const newest = scans[0];
   if (!newest) {
     // A shipment without scans keeps the status the service gives it.
@@ -219,7 +242,7 @@ export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly 
     return { status: stage ? languageStageStatus(stage) : 'unknown',
       ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
       last_status_text: summary, last_update: null, ...(typeof code === 'number' ? { provider_code: String(code) } : {}),
-      expected_delivery: null, summary_only: true, ...weightKg, ...recipient, events: [] };
+      expected_delivery: null, summary_only: true, ...weightKg, ...parties, ...consignment, events: [] };
   }
   // Cash and notice steps move nothing: the newest milestone stays current.
   // From a return to the sender on, the scans are the way back and a later delivery hands the parcel back.
@@ -235,7 +258,8 @@ export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly 
     last_update_local: newest.event.local_time,
     expected_delivery: null,
     ...weightKg,
-    ...recipient,
+    ...parties,
+    ...consignment,
     ...(taker ? { signed_by: taker } : {}),
     events: scans.slice(0, MAX_EVENTS).map(scan => scan.event),
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),

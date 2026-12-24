@@ -30,7 +30,11 @@
     "history",
     "location",
     "provider_code",
-    "weight"
+    "weight",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.sps-sro.sk/moja-zasielka/?shipment_id={trackingNumber}",
@@ -57,14 +61,14 @@
       "provider_code",
       "weight",
       "recipient_name",
-      "postcodes"
+      "postcodes",
+      "sender_name",
+      "parcel_count"
     ],
     "discarded": [
-      "sender_name",
       "customer_reference",
       "tracking_alias",
-      "delivery_partner_reference",
-      "parcel_count"
+      "delivery_partner_reference"
     ],
     "unavailable": [
       "eta",

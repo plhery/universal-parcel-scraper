@@ -8,6 +8,7 @@ import { createTracker } from '../../facade/index.js';
 import { adapter, SlovakParcelServiceTracker, SPS_API } from './adapter.js';
 import { normalizeSpsNumber, parseSpsShipment } from './parser.js';
 import { spsStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = '70399000000011';
@@ -60,11 +61,11 @@ describe('Slovak Parcel Service HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered parcel on wall clocks, keeps its cash steps after the delivery and reads the recipient and who took it but not the shipper', () => {
+  it('reads a delivered parcel on wall clocks, keeps its cash steps after the delivery and reads the sender, the recipient and who took it', () => {
     const result = parseSpsShipment(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Dobierka odoslaná zákaznikoví', last_update: null, last_update_local: '2026-09-19T07:50:09', expected_delivery: null,
-      receiver_name: 'Jana Example', receiver_address: 'Example Street 1\n99999 Sampleville', signed_by: 'Jana Example' });
+      sender_name: 'Example Shop s.r.o.', receiver_name: 'Jana Example', receiver_address: 'Example Street 1\n99999 Sampleville', signed_by: 'Jana Example' });
     // A remark follows the words of a scan that moves the parcel, never those of a payment or notice step.
     expect(result.events![2]!.description).toBe('Doručenie (Received by Jana Example)');
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage ?? null])).toEqual([
@@ -82,11 +83,25 @@ describe('Slovak Parcel Service HTTP adapter', () => {
     expect(result.weight_kg).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
     const kept = JSON.stringify(result);
-    for (const dropped of ['Example Shop', 'example.invalid', 'ORDER', 'remark', '48123456', '17123456', '2026-09-14T00']) expect(kept).not.toContain(dropped);
+    for (const dropped of ['example.invalid', 'ORDER', 'remark', '48123456', '17123456', '2026-09-14T00']) expect(kept).not.toContain(dropped);
     // A receiver that is not the service's record gives only the destination postcode.
     const plain = fixture('delivered') as { shipment: Record<string, unknown> };
     Object.assign(plain.shipment, { receiver: 'Jana Example', destinationZip: '99999' });
     expect(parseSpsShipment(plain, DELIVERED)).toMatchObject({ receiver_name: 'Jana Example', receiver_address: '99999' });
+  });
+
+  it('reads the names in the records the service joins by tildes, with their Windows-1250 letters put right', () => {
+    const recorded = (fields: Record<string, unknown>) => {
+      const reply = fixture('delivered');
+      Object.assign(shipment(reply), fields);
+      return parseSpsShipment(reply, DELIVERED);
+    };
+    const result = recorded({ shipper: 'V\xddROBA \x8aIP S.R.O. SK~99999~SAMPLEVILLE~EXAMPLE 2~+421000000000', nameOfReceiver: 'D\xe1vid \xc8ern\xfd',
+      receiver: 'D\xe1vid \xc8ern\xfd SK~99999~LU\xc8ENEC~\x8eltn\xe1 1~~david@example.invalid' });
+    expect(result).toMatchObject({ sender_name: 'VÝROBA ŠIP S.R.O.', receiver_name: 'Dávid Černý', receiver_address: 'Žltná 1\n99999 LUČENEC' });
+    expect(viewerText(result)).not.toMatch(/Dávid Černý|Žltná/);
+    // The limited view names neither, and a record in another form is not taken for a name.
+    for (const shipper of [null, '', 'EXAMPLE SK~~SAMPLEVILLE']) expect(recorded({ shipper })).not.toHaveProperty('sender_name');
   });
 
   it('leaves out a remark SPS’s machines wrote, whose fields can hold the recipient’s details', () => {
@@ -151,6 +166,8 @@ describe('Slovak Parcel Service HTTP adapter', () => {
     rows(payload).push({ ...rows(payload).at(-1)! });
     expect(parseSpsShipment(payload, DELIVERED).events!.map((event) => event.provider_code)).toEqual(['68', '41', '40', '42', '30', '20', '10', '44', '8']);
     expect(parseSpsShipment(payload, '70399000000033').events!.map((event) => event.provider_code)).toEqual(['72']);
+    expect(parseSpsShipment(payload, DELIVERED)).toMatchObject({ shipment_number: BARCODE, piece_numbers: [BARCODE, OTHER] });
+    expect(parseSpsShipment(fixture('delivered'), DELIVERED)).not.toHaveProperty('shipment_number');
   });
 
   it('leaves codes the map does not know without a stage and keeps them visible', () => {
@@ -187,11 +204,10 @@ describe('Slovak Parcel Service HTTP adapter', () => {
     const fetcher = service({ shipment: () => reply('pending'), scans: () => reply('parcel-status') });
     const result = await carrier(fetcher).track({ number: PENDING });
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Uložený v balíkomate (Example locker remark)', weight_kg: 1.5,
-      receiver_name: 'Jana Example' });
+      sender_name: 'Example Shop s.r.o.', receiver_name: 'Jana Example' });
     expect(result).not.toHaveProperty('receiver_address');
     expect(result.events!.map((event) => event.provider_code)).toEqual(['72', '30', '20', '10']);
     expect(String(fetcher.mock.calls[1]![0])).toBe(`${SPS_API}parcel-status?parcel_id=703-990-00000022`);
-    expect(JSON.stringify(result)).not.toMatch(/Example Shop/);
     const empty = await carrier(service({ shipment: () => reply('pending'), scans: () => json({ ok: true, statuses: [] }) })).track({ number: PENDING });
     expect(empty).toMatchObject({ summary_only: true, current_stage: 'ready_for_pickup', last_status_text: 'Uložený v balíkomate', provider_code: '72', events: [],
       receiver_name: 'Jana Example' });

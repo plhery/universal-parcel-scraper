@@ -38,15 +38,17 @@ Anonymous: no key, cookie, `Origin` or browser.
   result has no instant.
 - The sender's data record is filed by SPS's billing department, so it carries no place.
 - In a shipment of several parcels, the requested parcel keeps its own scans when the reply
-  names them.
+  names them, and all the parcels are the `piece_numbers` of the `shipment_number`.
 - Whether a reply comes in its full or its limited view does not change what is read. The
   recipient's name is `receiver_name`. The service writes the recipient as one record joined by
   tildes, with the name and country, postcode, town, street, a blank and an email address; its
-  street, postcode and town are `receiver_address`. A scan that moves the parcel keeps its remark
+  street, postcode and town are `receiver_address`. The sender's record has the same form, with a
+  phone number at its end, and gives `sender_name` alone. Both come as Windows-1250 text read as
+  Latin-1, which is put right. The limited view names neither. A scan that moves the parcel keeps its remark
   after its wording, in brackets, and a delivery's "Received by" names who took the parcel
   (`signed_by`). A remark SPS's machines wrote, with its data file's name or tagged fields that can
-  hold the recipient's details, is left out. The sender, the email address, references, the remarks of payment and notice
-  steps and the handheld's coordinates in the reply are not read.
+  hold the recipient's details, is left out. The sender's address and phone, the email address, references, the remarks of
+  payment and notice steps and the handheld's coordinates in the reply are not read.
 - Recognition asks the same service. Detection offers SPS only for fourteen digits starting
   `703`, at low confidence.
 

@@ -1,0 +1,17 @@
+{
+  "deliveredDate": "The day of the delivery scan, which gives its clock too.",
+  "message": "The service's error text; the HTTP status and the search decide.",
+  "parcels[].barcode": "The parcel's number again.",
+  "parcels[].shipmentNumber": "The shipment's number, read from the shipment.",
+  "parcels[].status": "The newest scan's wording again.",
+  "parcels[].statusCode": "The newest scan's code again.",
+  "parcels[].referenceNumber2": "The sender's own reference, which can be the recipient's name.",
+  "shipment.referenceNumber2": "The sender's own reference, which can be the recipient's name.",
+  "shipment.deliveryHubId": "SPS's internal number of the delivering depot.",
+  "shipment.deliveryHubName": "The delivering depot, which its scans name as their place.",
+  "shipment.deliveryHubShortName": "The delivering depot's short code.",
+  "shipment.shippingDate": "The day the data came in, which its scan gives with a clock.",
+  "statuses[].center.name": "A changed reply in a test: the depot is plain text.",
+  "statuses[].geoLocX": "The courier's handheld, at the recipient's door on a delivery; the depot is the scan's place.",
+  "statuses[].geoLocY": "The courier's handheld, at the recipient's door on a delivery; the depot is the scan's place."
+}
