@@ -77,7 +77,8 @@ product category the portal names, such as SEDEX. A unit's place is its town and
 followed by `BR`, since a state code alone reads as a country (PR as Puerto Rico, ES as
 Spain). A receipt worded to end with its unit, "Objeto recebido em", reads "Objeto recebido"
 when the reply gives the unit no address. The unit an item waits at or was collected from is its
-pickup point, by the name, address and postcode the portal shows under that scan. The recipient's
+pickup point, by the name, address and postcode the portal shows under that scan; one without a
+name goes by its kind ("Agência dos Correios"). The recipient's
 name is read, and the first name the portal shows as "Recebido por" is who signed. The limit the
 waiting scan gives for the collection is the pickup deadline. Proof images, locker codes, the
 recipient's documents and tokens are excluded, and the browser service's helper leaves them out of

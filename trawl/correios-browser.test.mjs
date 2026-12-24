@@ -74,15 +74,15 @@ test('searches once the token is there, binds the request and keeps only the fie
 });
 
 test('keeps the name and address of the unit an item waits at, and no other unit\'s', async () => {
-  const unidade = { nome: 'AC Sampletown', tipo: 'PRIVATE', codSro: 'PRIVATE', endereco: { cep: 'PRIVATE', logradouro: 'Rua Exemplo', numero: '100',
+  const unidade = { nome: 'AC Sampletown', tipo: 'Agência dos Correios', codSro: 'PRIVATE', endereco: { cep: 'PRIVATE', logradouro: 'Rua Exemplo', numero: '100',
     complemento: 'Loja 2', bairro: 'Centro', cidade: 'Sampletown', uf: 'SP' } };
   const waiting = { codigo: 'LDI', tipo: '01', descricao: 'Objeto aguardando retirada no endereço indicado', token: 'PRIVATE', locker: 'PRIVATE', unidade };
   const active = fixture({ value: JSON.stringify({ codObjeto: number, locker: 'PRIVATE',
-    eventos: [waiting, { ...waiting, codigo: 'RO', unidade: { ...unidade, nome: 'PRIVATE', endereco: { ...unidade.endereco, logradouro: 'PRIVATE' } } }] }) });
+    eventos: [waiting, { ...waiting, codigo: 'RO', unidade: { ...unidade, nome: 'PRIVATE', tipo: 'PRIVATE', endereco: { ...unidade.endereco, logradouro: 'PRIVATE' } } }] }) });
   const result = await runCorreiosBrowser(active.options);
   const endereco = { logradouro: 'Rua Exemplo', numero: '100', complemento: 'Loja 2', bairro: 'Centro', cidade: 'Sampletown', uf: 'SP' };
   assert.deepEqual(JSON.parse(result.capturedResponses[0].body).eventos.map(event => event.unidade),
-    [{ nome: 'AC Sampletown', endereco }, { endereco: { cidade: 'Sampletown', uf: 'SP' } }]);
+    [{ nome: 'AC Sampletown', tipo: 'Agência dos Correios', endereco }, { endereco: { cidade: 'Sampletown', uf: 'SP' } }]);
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
 });
 

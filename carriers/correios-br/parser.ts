@@ -80,15 +80,17 @@ function unitPlace(row: JsonObject): string {
 
 /**
  * Where an item waits to be collected, or was collected, as the portal shows it under its newest waiting scan:
- * the unit's name, then its address. Empty when the row names no more than the town, the scan's place already.
+ * the unit's name, or what kind of unit it is ("Agência dos Correios") when it has none, then its address. Empty when
+ * the row names no more than the town, the scan's place already.
  */
 function pickupPoint(rows: readonly unknown[]): string {
   const row = rows.find((candidate) => isRecord(candidate) && CORREIOS_WAITING.has(`${clean(candidate.codigo, 8)}/${clean(candidate.tipo, 8)}`));
   if (!isRecord(row) || !isRecord(row.unidade)) return '';
-  const name = clean(row.unidade.nome, 120);
+  const named = clean(row.unidade.nome, 120);
   const address = isRecord(row.unidade.endereco) ? row.unidade.endereco : {};
   const road = clean(address.logradouro, 160);
-  if (!name && !road) return '';
+  if (!named && !road) return '';
+  const name = named || clean(row.unidade.tipo, 80);
   const street = road ? [road, clean(address.numero, 20)].filter(Boolean).join(', ') : '';
   const complement = road ? clean(address.complemento, 80) : '';
   const place = [[street, complement].filter(Boolean).join(' - '), clean(address.bairro, 100),

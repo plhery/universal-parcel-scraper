@@ -18,13 +18,14 @@ const reportVerification = fields => console.warn(JSON.stringify({ level: 'warn'
 const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const pick = (row, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(row, key)).map(key => [key, row[key]]));
 
-// The scans of an item waiting for collection, under which the page shows the unit's name and address.
+// The scans of an item waiting for collection, under which the page shows the unit's name and address. Its kind stands
+// for a name it doesn't have.
 const WAITING = new Set(['LDI/01', 'LDI/02', 'LDI/03']);
 
-/** A scan's unit: its town, and the name and address of one an item waits at. */
+/** A scan's unit: its town, and the name, kind and address of one an item waits at. */
 function unit(event) {
   const waits = WAITING.has(`${event.codigo}/${event.tipo}`);
-  return { ...(waits ? pick(event.unidade, ['nome']) : {}),
+  return { ...(waits ? pick(event.unidade, ['nome', 'tipo']) : {}),
     endereco: pick(event.unidade.endereco, waits ? ['logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf'] : ['cidade', 'uf']) };
 }
 
