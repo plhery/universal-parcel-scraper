@@ -2,6 +2,7 @@
   "carrier": "hongkong-post",
   "entries": [
     { "wording": "Sender is preparing item for posting", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Seen in Hongkong Post's web history; the chatbot repeats the latest event's wording with a full stop." },
+    { "wording": "Warehouse collection and delivery", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "'入庫收寄' in its Chinese history. With this as the only scan the item has no posting date, and Hongkong Post's summary says 'Sender is preparing item for posting'." },
     { "wording": "Posted", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Seen in Hongkong Post's web history." },
     { "wording": "Handed over to carrier / Left for destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Departure from Hong Kong after posting, not an acceptance." },
     { "wording": "Arrived at processing centre (inward office of exchange)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Seen in Hongkong Post's web history." },

@@ -41,6 +41,12 @@ describe('Hongkong Post tracker history', () => {
     expect(parseHongkongPostHistory(abroad, PUBLIC).events![0]).not.toHaveProperty('time');
   });
 
+  it('takes the scan of a warehouse before the posting as registered, not on its way', () => {
+    const waiting = item({ event: [{ date: '16-06-2026 17:34', location_name: 'HONG KONG', message: 'Warehouse collection and delivery', location: '' }] });
+    const result = normalizeCarrierResult(parseHongkongPostHistory(waiting, PUBLIC));
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', events: [{ stage: 'registered', stage_source: 'carrier_map' }] });
+  });
+
   it('answers not found only for the item the reply names', () => {
     expect(() => parseHongkongPostHistory(notFound, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseHongkongPostHistory(notFound, PUBLIC)).toThrow(expect.objectContaining({ kind: 'schema' }));

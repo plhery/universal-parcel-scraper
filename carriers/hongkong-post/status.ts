@@ -11,6 +11,9 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // processing centre before the hand-over to the carrier.
 const WORDINGS = new Map<string, ClassifiedStatus>([
   ['sender is preparing item for posting', { status: 'pending', stage: 'registered' }],
+  // "入庫收寄": the sender's warehouse taking the item in. Hongkong Post still gives the item no posting date and says
+  // that its sender is preparing it.
+  ['warehouse collection and delivery', { status: 'pending', stage: 'registered' }],
   ['posted', { status: 'in_transit', stage: 'accepted' }],
   ['customs clearance information submitted to the destination customs', { status: 'in_transit', stage: 'in_transit' }],
   ['electronic customs cleared', { status: 'in_transit', stage: 'in_transit' }],
