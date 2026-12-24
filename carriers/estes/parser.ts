@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
@@ -158,8 +159,8 @@ function estimate(shipment: Record<string, unknown>): { expected_delivery: strin
  * shipment the PRO names, with its current status and its movements (pickup,
  * terminals, delivery), each with its status rows. Every clock carries its
  * offset. The consignee's name and address and the person who signed are
- * read; the shipper, the driver, the appointment, references, documents and
- * coordinates are not.
+ * read; the shipper, the driver, references, documents and coordinates are not.
+ * An appointment is only named as an unread estimate.
  */
 export function parseEstes(payload: unknown, raw: string): CarrierResult {
   const number = normalizeEstesNumber(raw);
@@ -223,7 +224,8 @@ export function parseEstes(payload: unknown, raw: string): CarrierResult {
     last_status_text: newest.description!,
     ...(summaryOnly && newest.provider_code ? { provider_code: newest.provider_code } : {}),
     last_update: newest.time!,
-    ...(stage && FINAL.has(stage) ? { expected_delivery: null } : estimate(shipment)),
+    ...(stage && FINAL.has(stage) ? { expected_delivery: null }
+      : { ...estimate(shipment), ...unreadEstimates({ appointment: shipment.appointment }) }),
     ...(delivered ? { delivered_at: delivered.iso } : {}),
     ...(Number.isFinite(pounds) && pounds > 0 && pounds < 1_000_000 ? { weight_kg: Math.round(pounds * POUNDS_TO_KG * 1000) / 1000 } : {}),
     ...(recipient.name ? { receiver_name: recipient.name } : {}),

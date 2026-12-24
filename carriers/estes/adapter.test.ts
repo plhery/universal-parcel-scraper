@@ -102,6 +102,15 @@ describe('Estes tracking adapter', () => {
       'appointment', '08:00:00', 'Sample Driver', 'subject to change']) expect(text, value).not.toContain(value);
   });
 
+  it('names an appointment as unread while the freight is on its way', () => {
+    const payload = fixture('in-transit');
+    shipment(payload).appointment = { status: 'Customer requested appointment', startDate: '2026-03-06', startTime: '08:00:00' };
+    const result = parseEstes(payload, TRANSIT);
+    expect(result).toMatchObject({ unread_estimates: ['appointment'], expected_delivery: '2026-03-06' });
+    expect(result).not.toHaveProperty('unread_estimate_values');
+    expect(parseEstes(fixture('delivered'), DELIVERED)).not.toHaveProperty('unread_estimates');
+  });
+
   it('stages a refusal Estes files under Delivered by its reason code, and keeps the estimate', () => {
     const result = parseEstes(fixture('refused'), REFUSED);
     expect(result).toEqual({
