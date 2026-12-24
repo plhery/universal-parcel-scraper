@@ -15,7 +15,8 @@ The page is GB2312. Its header names the waybill, which must be the whole number
 scans follow, oldest first, on China wall clocks to the minute. A row has no scan code, so the
 adapter names it after the phrase its wording is built around, such as 已到达 or 正在派件. A
 row's place is the scanning site followed in brackets by the previous or next site; the adapter
-keeps the scanning site as the location. The courier's name and phone numbers are removed.
+keeps the scanning site as the location. The courier's name and phone numbers are
+taken out of the wording; the courier on the round with their phone is a result field.
 
 ## Limitations
 

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { decodeText } from '../../core/transport/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { YaoqiTracker } from './adapter.js';
 import { normalizeYaoqiNumber, parseYaoqi, YAOQI_SITE, YAOQI_TRACK } from './parser.js';
@@ -26,7 +27,7 @@ describe('Yaoqi Logistics guest adapter', () => {
       last_update: null, last_update_local: '2026-10-30T11:13:00' });
   });
 
-  it('keeps scans, sites and minute clocks without the courier, phones or neighbouring sites', () => {
+  it('keeps scans, sites and minute clocks without the courier, phones or neighbouring sites in the words', () => {
     const result = parseYaoqi(page('delivered.html'), DELIVERED);
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-10-30T11:13:00', '已签收', '长丰万科 派件已签收', '长丰万科', 'delivered'],
@@ -39,7 +40,9 @@ describe('Yaoqi Logistics guest adapter', () => {
       ['2026-10-27T23:04:00', '已发出', '快件 已从 大旺三公塘 发出', '大旺三公塘', 'in_transit'],
     ]);
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/陈祥冉|如有疑问|电联|\[\p{Script=Han}|安徽|\d{7,}/u);
+    expect(result).toMatchObject({ courier_name: expect.any(String), courier_phone: expect.stringMatching(/^1\d{10}$/) });
+    expect(viewerText(result)).not.toMatch(/如有疑问|电联|\[\p{Script=Han}|安徽|\d{7,}/u);
+    expect(viewerText(result)).not.toContain(result.courier_name!);
   });
 
   it('reports an unknown waybill as not found and requires the whole waybill', async () => {

@@ -1,4 +1,5 @@
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -48,7 +49,8 @@ function code(description: string): string | undefined {
  * The tracking page for one waybill: a header naming it, then its scans, oldest first, on China
  * wall clocks to the minute. The header must name the whole waybill asked. A row's place is the
  * site that scanned it, followed in brackets by the site it came from or goes to, which is left
- * out. The courier's name and the phone numbers in the wording are removed.
+ * out. The courier's name and the phone numbers in the wording are removed from it; the courier on
+ * the round is a field.
  */
 export function parseYaoqi(html: string, raw: string): CarrierResult {
   const number = normalizeYaoqiNumber(raw);
@@ -63,18 +65,19 @@ export function parseYaoqi(html: string, raw: string): CarrierResult {
   if (table === undefined) throw new NoHistoryError(PROVIDER);
   const rows = [...table.matchAll(ROW)];
   if (rows.length > 1000 || rows.length !== (table.match(/<tr\b/g)?.length ?? 0) - 1) throw new SchemaError(PROVIDER, 'Yaoqi returned an invalid scan row');
-  const events: CarrierEvent[] = [], seen = new Set<string>();
+  const events: CarrierEvent[] = [], seen = new Set<string>(), sentences = new Map<CarrierEvent, string>();
   for (const [, year, month, day, clock, place, detail] of rows) {
     const date = calendarDay(+year!, +month!, +day!);
     if (!date) throw new SchemaError(PROVIDER, 'Yaoqi returned an invalid scan time');
-    const description = wording(clean(detail!, 400));
+    const sentence = clean(detail!, 400);
+    const description = wording(sentence);
     if (!description) continue;
     const location = clean(place!, 120).replace(/\s*\[[^\]]*\]$/, '').trim();
     const type = code(description), stage = type ? yaoqiStage(type) : undefined;
     const event: CarrierEvent = { local_time: `${date}T${clock}:00`, description, ...(type ? { provider_code: type } : {}),
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); sentences.set(event, sentence); }
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Oldest first on the page; newest first here, rows on the same minute in reverse page order.
@@ -82,5 +85,6 @@ export function parseYaoqi(html: string, raw: string): CarrierResult {
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof yaoqiStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 300) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...roundCourierFields(events, (event) => sentences.get(event)), events: events.slice(0, 300) };
 }
