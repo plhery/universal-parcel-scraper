@@ -1,0 +1,12 @@
+{
+  "deviceType": "Which layout of the page was served.",
+  "healthyStateIdentifier": "Amazon's inner state of the parcel; its status and exception are read.",
+  "itemId": "Amazon's code of the ordered item, which names no article.",
+  "marketplaceId": "The code of the store, which the link names.",
+  "orderId": "The buyer's order number, which the page's address holds: the link opens the parcel, not the order.",
+  "packageIndex": "Which parcel of its shipment the link opens.",
+  "progressTracker.*": "How far the progress bar is drawn; its milestone is read.",
+  "realm": "The store's region.",
+  "shipmentId": "Amazon's inner number of the shipment, which no carrier takes.",
+  "themeParameters": "The order and shipment numbers again, for the page's theme."
+}
