@@ -13,41 +13,30 @@ export const parcelsAppPage = (number: string): string => `https://parcelsapp.co
 
 /**
  * The ticket the tracking page issues (`window.parcelsTicket`), signed by ParcelsApp for the
- * requesting network and the time it was issued.
+ * requesting network and the time it was issued; the session cookie is not needed with it.
  */
 export function parcelsAppTicket(html: string): string | undefined {
   return /window\.parcelsTicket\s*=\s*"([A-Za-z0-9+/=_.-]{16,400})"/.exec(html)?.[1];
 }
 
-/** What one opening of the tracking page gives the API request: its ticket, the anonymous session it opens and the address of its tracking bundle. */
-interface PageVisit { ticket?: string; session?: string; bundle?: string }
-
-const SESSION_COOKIE = /^_parcel_session=[^;\s]{1,2000}/;
-const BUNDLE = /src="(?:https:)?(\/\/[a-z0-9.-]+\/packs\/js\/application-[0-9a-f]{8,64}\.js)"/;
-
-// Public frontend protocol: nothing but what the page gives every visitor, from the tracking bundle
+// Public frontend protocol: no session or issued secret, from the tracking bundle
 // (packs/js/application-….js on dvow0vltefbxy.cloudfront.net). The website accepts
-// this fixed telemetry profile of Chrome on a Mac when the window's inner size (third)
-// fits inside its outer size (first) and its last field, the call stack the bundle's
-// trap on document.querySelector keeps, is a stack rather than "undefined". It refuses
-// a request without the session cookie its page sets, a window larger inside than outside, a request
+// this fixed telemetry profile of Chrome on a Mac, including its documented
+// "undefined" stack fallback, when the window's inner size (third) fits inside its
+// outer size (first). It refuses a window larger inside than outside, a request
 // without Accept-Language, jQuery's JSON Accept or Chrome's client hints, and a
 // User-Agent that names no browser or an outdated Chrome, with a bare NO_DATA. The
 // checksum below binds the profile to each number. The ticket (pt) comes from the
 // tracking page; the detected-carrier field the page adds is not required. The API
 // refuses a request without the page's sensor (s2) with a bare NO_DATA as well, and
 // one without the fetch metadata Chrome adds to the page's own request.
-const DAY_MS = 86_400_000;
-const CHROME_160_RELEASE = Date.UTC(2027, 0, 5);
-const CHROME_RELEASE_CYCLE_MS = 14 * DAY_MS;
-/** What Chrome's schedule leaves out around each new year, over its two-week cycle. */
-const CHROME_YEAR_END_PAUSE_MS = 21 * DAY_MS;
+const CHROME_142_RELEASE = Date.UTC(2025, 9, 28);
+const CHROME_RELEASE_CYCLE_MS = 28 * 86_400_000;
 
-/** The major version Chrome's stable releases have reached, by its published schedule: 159 until 160 follows, then one every two weeks. */
-const chromeMajor = (now: number): number => now < CHROME_160_RELEASE ? 159
-  : 160 + Math.floor((now - CHROME_160_RELEASE - (new Date(now).getUTCFullYear() - 2027) * CHROME_YEAR_END_PAUSE_MS) / CHROME_RELEASE_CYCLE_MS);
+/** The major version Chrome's four-week stable releases have reached. */
+const chromeMajor = (now: number): number => 142 + Math.max(0, Math.floor((now - CHROME_142_RELEASE) / CHROME_RELEASE_CYCLE_MS));
 
-/** Desktop Chrome on a Mac, at the major version Chrome's stable releases have reached. */
+/** Desktop Chrome on a Mac, at the major version Chrome's four-week stable releases have reached. */
 export function parcelsAppUserAgent(now = Date.now()): string {
   return `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor(now)}.0.0.0 Safari/537.36`;
 }
@@ -82,15 +71,7 @@ export const PARCELSAPP_API_FETCH_METADATA = { 'Sec-Fetch-Site': 'same-origin', 
 
 const TELEMETRY = '1470x832,1470x832,1470x709,no,MacIntel,Gecko,Mozilla,Netscape,Google Inc.,true,true,'
   + 'Google Inc. (Apple),ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version),true,true,'
-  + Buffer.from('parcelsapp.com').toString('base64') + ',';
-
-/** The stack the bundle keeps of the first `document.querySelector` on its page, which `redirect-protection.js` makes. */
-function telemetryStack(bundle: string | null | undefined): string {
-  const guard = 'https://parcelsapp.com/redirect-protection.js';
-  return ['Error: DOWN', ...bundle ? [`C (${bundle}:1:18613)`, `Object.QozGm (${bundle}:1:22626)`, `HTMLDocument.querySelector (${bundle}:1:24544)`] : [],
-    `getTrackingForm (${guard}:54:21)`, `protectTrackingForm (${guard}:108:18)`, `${guard}:380:9`, 'Array.forEach (<anonymous>)',
-    `MutationObserver.<anonymous> (${guard}:364:15)`].join('\n    at ');
-}
+  + Buffer.from('parcelsapp.com').toString('base64') + ',' + Buffer.from('undefined').toString('base64');
 
 /** MurmurHash2 with the public website's seed, over ASCII protocol data. */
 export function parcelsAppChecksum(text: string): number {
@@ -128,25 +109,24 @@ export function parcelsAppNonce(ticket: string | null | undefined): string | nul
 /**
  * The sensor (s2) the tracking bundle adds to each request: the browser's readings for the telemetry
  * profile above, an M1 Mac's window with nothing typed or scrolled, its page loaded over HTTP/1.1 as
- * parcelsapp.com serves it, with its style sheets, scripts and images, then a checksum over the ticket's
- * nonce and the readings. The readings that depend on a worker and idle time are left out, as a request made right after the page loads
+ * parcelsapp.com serves it, then a checksum over the ticket's nonce and the readings. The readings
+ * that depend on a worker and idle time are left out, as a request made right after the page loads
  * leaves them.
  */
 export function parcelsAppSensor(ticket?: string | null, now = Date.now()): string {
-  const readings = `v2.n0.cC${chromeMajor(now)}~M.f1v.i0-0-0.r1-1-l.d2-2-0-0-10-1-3-6-2-0-0-3-2-0.l40-25-http.h8-32.x20-0-38.Pp.b1470x832~0x123~M`;
+  const readings = `v2.n0.cC${chromeMajor(now)}~M.f1v.i0-0-0.r1-1-l.l40-25-http.h8-32.x20-0-38.Pp.b1470x832~0x123~M`;
   return `${readings}.~${fnv1a((parcelsAppNonce(ticket) ?? '') + readings).toString(36)}`;
 }
 
-export function parcelsAppRequest(trackingNumber: string, postcode?: string | null, ticket?: string | null, bundle?: string | null): URLSearchParams {
+export function parcelsAppRequest(trackingNumber: string, postcode?: string | null, ticket?: string | null): URLSearchParams {
   const number = numberOf(trackingNumber);
-  const telemetry = TELEMETRY + Buffer.from(telemetryStack(bundle)).toString('base64');
   // The bundle shifts ASCII by 2 * sum([1,2,8,4,5,6,7,5]) modulo 126,
   // URI-encodes it, then lets jQuery form-encode it a second time.
   const shifted = [...number].map((char) => String.fromCharCode((char.charCodeAt(0) + 76) % 126)).join('');
   const params = new URLSearchParams({
     trackingId: encodeURIComponent(shifted), carrier: 'Auto-Detect', language: 'en', country: 'Unknown',
     platform: 'web-desktop', wd: 'false', c: 'true', p: '5', l: '3',
-    se: `${telemetry},${telemetry.length},${number.length},${parcelsAppChecksum(encodeURIComponent(number) + telemetry)}`,
+    se: `${TELEMETRY},${TELEMETRY.length},${number.length},${parcelsAppChecksum(encodeURIComponent(number) + TELEMETRY)}`,
   });
   if (ticket) { params.set('pt', ticket); params.set('ptv', '1'); }
   const zipcode = postcode?.trim();
@@ -218,8 +198,8 @@ export class ParcelsAppHttpClient {
   constructor(readonly fetcher?: typeof fetch, readonly pageEgresses: readonly Egress[] = []) {}
 
   /**
-   * Opens the number's tracking page for its ticket and session, as the website does, then asks the
-   * API with them. A page without a ticket leaves the API to answer, with its refusal if it needs one.
+   * Opens the number's tracking page for its ticket, as the website does, then asks the API
+   * with it. A page without a ticket leaves the API to answer, with its refusal if it needs one.
    * An egress that has a turn does both. When the API refuses the egress or the egress fails the
    * request, the lookup's own route asks with the same ticket; a page the egress fails to bring or
    * brings without a ticket, and a ticket the API refuses from the lookup's route, leave the lookup
@@ -234,9 +214,9 @@ export class ParcelsAppHttpClient {
     const turn = this.turn(now);
     if (turn) {
       const { egress, use } = turn;
-      const visit = await this.visit(number, browser, egress.fetcher, Math.min(PAGE_TIMEOUT_MS, timeoutMs / 2), signal)
+      const ticket = await this.ticket(number, browser, egress.fetcher, Math.min(PAGE_TIMEOUT_MS, timeoutMs / 2), signal)
         .catch((error: unknown) => { if (signal?.aborted) throw error; return undefined; });
-      if (!visit?.ticket) use.restUntil = Date.now() + EGRESS_FAILED_REST_MS;
+      if (!ticket) use.restUntil = Date.now() + EGRESS_FAILED_REST_MS;
       else {
         routes.page = 'datacenter';
         if (turn.api) {
@@ -244,7 +224,7 @@ export class ParcelsAppHttpClient {
           let payload: unknown;
           let answered = true;
           try {
-            payload = await this.ask(number, postcode, visit, browser, deadline, signal, egress.fetcher);
+            payload = await this.ask(number, postcode, ticket, browser, deadline, signal, egress.fetcher);
           } catch (error) {
             // A request ParcelsApp held to its cap has no time left for another route, and a caller's abort wants none.
             if (signal?.aborted || timedOut(error)) throw error;
@@ -264,14 +244,14 @@ export class ParcelsAppHttpClient {
           }
         }
         routes.api = 'default';
-        const payload = await this.ask(number, postcode, visit, browser, deadline, signal);
+        const payload = await this.ask(number, postcode, ticket, browser, deadline, signal);
         if (!ticketRefused(payload)) return payload;
         routes.egressTicketRefused = true;
       }
     }
     routes.page = routes.api = 'default';
-    const visit = await this.visit(number, browser, this.fetcher, Math.min(PAGE_TIMEOUT_MS, deadline - performance.now()), signal);
-    return this.ask(number, postcode, visit, browser, deadline, signal);
+    const ticket = await this.ticket(number, browser, this.fetcher, Math.min(PAGE_TIMEOUT_MS, deadline - performance.now()), signal);
+    return this.ask(number, postcode, ticket, browser, deadline, signal);
   }
 
   /**
@@ -291,20 +271,15 @@ export class ParcelsAppHttpClient {
     return best;
   }
 
-  private async visit(number: string, browser: Record<string, string>, fetcher: typeof fetch | undefined, timeoutMs: number,
-    signal?: AbortSignal): Promise<PageVisit> {
+  private async ticket(number: string, browser: Record<string, string>, fetcher: typeof fetch | undefined, timeoutMs: number,
+    signal?: AbortSignal): Promise<string | undefined> {
     const page = await fetchBounded(parcelsAppPage(number), {
       signal, headers: { ...browser, 'Accept-Language': 'en-US,en;q=0.9', Accept: 'text/html,application/xhtml+xml', ...PAGE_FETCH_METADATA },
     }, { provider: 'ParcelsApp', fetcher, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 1_000_000 });
-    const html = decodeText(page.bytes);
-    const bundle = BUNDLE.exec(html)?.[1];
-    return {
-      ticket: parcelsAppTicket(html), bundle: bundle && `https:${bundle}`,
-      session: page.response.headers.getSetCookie().map((cookie) => SESSION_COOKIE.exec(cookie)?.[0]).find(Boolean),
-    };
+    return parcelsAppTicket(decodeText(page.bytes));
   }
 
-  private async ask(number: string, postcode: string | null | undefined, visit: PageVisit, browser: Record<string, string>,
+  private async ask(number: string, postcode: string | null | undefined, ticket: string | undefined, browser: Record<string, string>,
     deadline: number, signal?: AbortSignal, fetcher: typeof fetch | undefined = this.fetcher): Promise<unknown> {
     const { bytes } = await fetchBounded(PARCELSAPP_API, {
       method: 'POST', signal,
@@ -313,9 +288,8 @@ export class ParcelsAppHttpClient {
         Origin: 'https://parcelsapp.com', Referer: parcelsAppPage(number),
         ...browser, 'Accept-Language': 'en-US,en;q=0.9', 'X-Requested-With': 'XMLHttpRequest',
         Accept: 'application/json, text/javascript, */*; q=0.01', ...PARCELSAPP_API_FETCH_METADATA,
-        ...visit.session ? { Cookie: visit.session } : {},
       },
-      body: parcelsAppRequest(number, postcode, visit.ticket, visit.bundle),
+      body: parcelsAppRequest(number, postcode, ticket),
     }, { provider: 'ParcelsApp', fetcher, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), maxBytes: 2_000_000 });
     return parseJsonBytes(bytes, 'ParcelsApp');
   }

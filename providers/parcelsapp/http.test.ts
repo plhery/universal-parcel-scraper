@@ -17,7 +17,7 @@ describe('ParcelsApp public request protocol', () => {
     const form = new URLSearchParams(parcelsAppRequest('zz 123-456.78900').toString());
     const shifted = decodeURIComponent(form.get('trackingId')!);
     expect([...shifted].map((char) => String.fromCharCode((char.charCodeAt(0) - 76 + 126) % 126)).join('')).toBe('ZZ12345678900');
-    expect(form.get('se')).toMatch(/,678,13,2660571653$/);
+    expect(form.get('se')).toMatch(/,214,13,1378910874$/);
     const [outer, , inner] = form.get('se')!.split(',').map((size) => size.split('x').map(Number));
     expect(inner![0]).toBeLessThanOrEqual(outer![0]!);
     expect(inner![1]).toBeLessThanOrEqual(outer![1]!);
@@ -29,27 +29,14 @@ describe('ParcelsApp public request protocol', () => {
     expect(ticketed.get('se')).toBe(parcelsAppRequest('ZZ12345678900').get('se'));
   });
 
-  it('gives the telemetry the call stack the page would, naming its tracking bundle, since ParcelsApp refuses "undefined"', () => {
-    const stackOf = (bundle?: string) => {
-      const telemetry = parcelsAppRequest('ZZ12345678900', null, null, bundle).get('se')!.split(',');
-      expect(telemetry.slice(-3)).toEqual([String(telemetry.slice(0, -3).join(',').length), '13', expect.stringMatching(/^\d+$/)]);
-      return Buffer.from(telemetry.at(-4)!, 'base64').toString().split('\n');
-    };
-    expect(stackOf()[0]).toBe('Error: DOWN');
-    expect(stackOf().slice(1).every((line) => /^ {4}at (?:.*https:\/\/parcelsapp\.com\/redirect-protection\.js|Array\.forEach)/.test(line))).toBe(true);
-    const bundle = 'https://assets.example/packs/js/application-0123456789abcdef.js';
-    expect(stackOf(bundle)[1]).toBe(`    at C (${bundle}:1:18613)`);
-    expect(stackOf(bundle).slice(4)).toEqual(stackOf().slice(1));
-  });
-
   it("adds the page's sensor, its checksum over the ticket's nonce, since ParcelsApp refuses a request without it", () => {
     const ticket = `MS4xNzAwMDAwMDAwLjAxMjM0NTY3ODlhYmNkZWYuMTAuMC4wLjA.${'0'.repeat(64)}`;
     expect(parcelsAppNonce(ticket)).toBe('0123456789abcdef');
     for (const other of [undefined, null, '', 'MS4xLjIuMw.abcdef0123456789', '%%%.0']) expect(parcelsAppNonce(other)).toBeNull();
-    const readings = 'v2.n0.cC159~M.f1v.i0-0-0.r1-1-l.d2-2-0-0-10-1-3-6-2-0-0-3-2-0.l40-25-http.h8-32.x20-0-38.Pp.b1470x832~0x123~M';
+    const readings = 'v2.n0.cC158~M.f1v.i0-0-0.r1-1-l.l40-25-http.h8-32.x20-0-38.Pp.b1470x832~0x123~M';
     // The bundle's hash, FNV-1a in base 36, over the ticket's nonce and the readings, or the readings alone without a ticket.
-    expect(parcelsAppSensor(ticket, Date.UTC(2026, 11, 24))).toBe(`${readings}.~sw2hfy`);
-    expect(parcelsAppSensor(null, Date.UTC(2026, 11, 24))).toBe(`${readings}.~l2fi7q`);
+    expect(parcelsAppSensor(ticket, Date.UTC(2027, 0, 20))).toBe(`${readings}.~xcu9eu`);
+    expect(parcelsAppSensor(null, Date.UTC(2027, 0, 20))).toBe(`${readings}.~4rc32m`);
     // The readings name the Chrome version the User-Agent names, and the window the telemetry describes.
     const form = parcelsAppRequest('ZZ12345678900', null, ticket);
     expect(form.get('s2')).toBe(parcelsAppSensor(ticket));
@@ -70,23 +57,21 @@ describe('ParcelsApp public request protocol', () => {
 
   it('names the Chrome version stable releases have reached, since ParcelsApp refuses an outdated one', () => {
     const chrome = (date: number) => parcelsAppUserAgent(date).match(/Chrome\/(\d+)\.0\.0\.0 Safari\/537\.36$/)?.[1];
-    // Chrome's published schedule: 159 in December 2026, 160 on 5 January 2027, then a version every two weeks.
-    expect(chrome(Date.UTC(2025, 0, 1))).toBe('159');
-    expect(chrome(Date.UTC(2027, 0, 4))).toBe('159');
-    expect(chrome(Date.UTC(2027, 0, 5))).toBe('160');
-    expect(chrome(Date.UTC(2027, 0, 19))).toBe('161');
-    expect(chrome(Date.UTC(2027, 2, 30))).toBe('166');
-    // About three weeks of the year's end pass without a cycle.
-    expect(Number(chrome(Date.UTC(2028, 0, 25))) - Number(chrome(Date.UTC(2027, 0, 26)))).toBe(25);
+    expect(chrome(Date.UTC(2025, 9, 28))).toBe('142');
+    expect(chrome(Date.UTC(2025, 10, 24))).toBe('142');
+    expect(chrome(Date.UTC(2025, 10, 25))).toBe('143');
+    // ParcelsApp refused Chrome 149 and earlier, and answered 150 and later, in November 2026.
+    expect(Number(chrome(Date.UTC(2026, 10, 19)))).toBeGreaterThanOrEqual(150);
+    expect(chrome(Date.UTC(2025, 0, 1))).toBe('142');
   });
 
   it("sends Chrome's client hints for the version the User-Agent names, since ParcelsApp refuses a request without them", () => {
-    // The brand string desktop Chrome 159 on a Mac sent, and Chrome 160's from the same rules.
-    expect(parcelsAppUserAgent(Date.UTC(2026, 11, 24))).toContain('Chrome/159.0.0.0');
-    expect(parcelsAppClientHints(Date.UTC(2026, 11, 24))).toEqual({
-      'Sec-CH-UA': '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"', 'Sec-CH-UA-Mobile': '?0', 'Sec-CH-UA-Platform': '"macOS"',
+    // The brand string desktop Chrome 158 on a Mac sent, and Chrome 142's from the same rules.
+    expect(parcelsAppUserAgent(Date.UTC(2027, 0, 20))).toContain('Chrome/158.0.0.0');
+    expect(parcelsAppClientHints(Date.UTC(2027, 0, 20))).toEqual({
+      'Sec-CH-UA': '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"', 'Sec-CH-UA-Mobile': '?0', 'Sec-CH-UA-Platform': '"macOS"',
     });
-    expect(parcelsAppClientHints(Date.UTC(2027, 0, 5))['Sec-CH-UA']).toBe('"Chromium";v="160", "Google Chrome";v="160", "Not)A;Brand";v="99"');
+    expect(parcelsAppClientHints(Date.UTC(2025, 9, 28))['Sec-CH-UA']).toBe('"Chromium";v="142", "Google Chrome";v="142", "Not_A Brand";v="99"');
   });
 
   it('preserves leading zeros and alphanumeric postcodes, without allowing extra fields', () => {
@@ -99,11 +84,10 @@ describe('ParcelsApp public request protocol', () => {
     for (const postcode of [undefined, null, '', '  ']) expect(parcelsAppRequest('ZZ12345678900', postcode).has('extra[zipcode]')).toBe(false);
   });
 
-  it('opens the tracking page for its ticket, then bounds the request, sends the session the page opened and omits caching and redirects', async () => {
+  it('opens the tracking page for its ticket, then bounds the request and omits caching, redirects and cookies', async () => {
     const ticket = 'MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.0123456789abcdef0123456789abcdef';
     const fetcher = vi.fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(`<script src="//assets.example/packs/js/application-0123456789abcdef.js"></script><script>window.parcelsTicket = "${ticket}";</script>`, {
-        headers: [['Content-Type', 'text/html'], ['Set-Cookie', 'other=1; path=/'], ['Set-Cookie', '_parcel_session=anon%3D%3D--1; path=/; secure; HttpOnly']] }))
+      .mockResolvedValueOnce(new Response(`<script>window.parcelsTicket = "${ticket}";</script>`, { headers: { 'Content-Type': 'text/html' } }))
       .mockResolvedValueOnce(Response.json({ states: [] }));
     await new ParcelsAppHttpClient(fetcher).fetch('ZZ12345678900', 1000.75, '01234');
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([parcelsAppPage('ZZ12345678900'), PARCELSAPP_API]);
@@ -128,9 +112,7 @@ describe('ParcelsApp public request protocol', () => {
     expect(headers.get('Sec-CH-UA')).toContain(`"Google Chrome";v="${/Chrome\/(\d+)/.exec(parcelsAppUserAgent())![1]}"`);
     expect(headers.get('Accept-Language')).toBe('en-US,en;q=0.9');
     expect(headers.get('Accept')).toBe('application/json, text/javascript, */*; q=0.01');
-    // The API refuses a request without the anonymous session its page opened; no other cookie goes along.
-    expect(headers.get('cookie')).toBe('_parcel_session=anon%3D%3D--1');
-    expect(Buffer.from(form.get('se')!.split(',').at(-4)!, 'base64').toString()).toContain('(https://assets.example/packs/js/application-0123456789abcdef.js:1:');
+    expect(headers.has('cookie')).toBe(false);
   });
 
   const egressTicket = 'MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.egress';

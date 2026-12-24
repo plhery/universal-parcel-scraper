@@ -17,8 +17,7 @@ deadline still wins.
    lookups aggregate on demand (later requests hit ParcelsApp's cache): for a number it has no
    data for, ParcelsApp asks each candidate carrier and can answer after 30 s. The reply is
    capped at 2 MB.
-   It uses no cache or redirects, and no cookie but the anonymous session the page opens, which
-   goes with its ticket for that one lookup. A stored postcode goes in
+   It uses no cookies, cache or redirects. A stored postcode goes in
    `extra[zipcode]`, trimmed, with leading zeros, spaces and letters kept. When the host
    offers a `datacenter` egress pool, one of its egresses reads the lookup whole, the page
    within 10 s and then the API with the page's ticket, as a visitor's browser does from one
@@ -99,50 +98,42 @@ Built from the site's tracking bundle (`packs/js/application-….js`; the
 - Fixed fields: `carrier=Auto-Detect`, `language=en`, `country=Unknown`,
   `platform=web-desktop`, `wd=false`, `c=true`, `p=5`, `l=3`.
 - `se`: a browser telemetry string (screen and document sizes, visibility, navigator and
-  WebGL properties, base64 host and call stack), followed by the telemetry length, the
-  number's length, and the unsigned MurmurHash2
+  WebGL properties, base64 host and stack; `undefined` is accepted for the stack),
+  followed by the telemetry length, the number's length, and the unsigned MurmurHash2
   (seed 978) of `encodeURIComponent(number) + telemetry`. The adapter sends one fixed
   telemetry profile, whose inner window (third field) fits inside its outer window (first
   field). Without the trailing checksum tuple the API returns `RELOAD`.
-  The stack is the one the bundle's trap on `document.querySelector` keeps, `Error: DOWN` and
-  its calls, naming the tracking bundle the lookup's own page loads: ParcelsApp refuses
-  `undefined`, which its bundle sends when the trap never ran.
 - Headers: `Accept-Language`, jQuery's JSON `Accept`
   (`application/json, text/javascript, */*; q=0.01`), a desktop Chrome `User-Agent` whose
-  major version follows Chrome's stable releases, every two weeks from Chrome 160 with a pause
-  around each new year ([schedule](https://chromiumdash.appspot.com/schedule)), the client
-  hints Chrome on a Mac sends for that version (`Sec-CH-UA`, with Chrome's GREASE brand and
-  brand order, `Sec-CH-UA-Mobile` and `Sec-CH-UA-Platform`), and Chrome's fetch metadata: a navigation for the page (`Sec-Fetch-Site: none`, `Sec-Fetch-Mode: navigate`,
+  major version follows Chrome's four-week stable releases, counted from Chrome 142, the
+  client hints Chrome on a Mac sends for that version (`Sec-CH-UA`, with Chrome's GREASE
+  brand and brand order, `Sec-CH-UA-Mobile` and `Sec-CH-UA-Platform`), and Chrome's fetch
+  metadata: a navigation for the page (`Sec-Fetch-Site: none`, `Sec-Fetch-Mode: navigate`,
   `Sec-Fetch-User: ?1`, `Sec-Fetch-Dest: document`) and the page's own request for the API
   (`Sec-Fetch-Site: same-origin`, `Sec-Fetch-Mode: cors`, `Sec-Fetch-Dest: empty`).
 - `pt`: the ticket the tracking page sets as `window.parcelsTicket`, read from a plain GET of
   that page, with `ptv=1`. ParcelsApp signs it for the requesting network and the time it
   was issued, so it is fetched for each lookup and never stored. Without it the API answers
-  a bare `NO_DATA` (a browser session gets `RELOAD`).
-- `Cookie`: the page's `_parcel_session`, which the API asks for beside the ticket. It is
-  anonymous, opened by each page and never stored.
+  a bare `NO_DATA` (a browser session gets `RELOAD`). The page's session cookie is not needed.
 - A stored postcode uses `extra[zipcode]`.
 - `s2`: the bundle's sensor, dot-separated browser readings (`v2`, webdriver checks, the
-  Chrome brand and platform, focus, input counts, images and fonts, what the page loaded
-  (style sheets, resources, advertising slots, first paint), connection timings,
+  Chrome brand and platform, focus, input counts, images and fonts, connection timings,
   cores and memory, pixel ratio and window position, then the renderer class and window
   sizes it reads back from `se`), then `.~` and the base-36 FNV-1a of the ticket's nonce
   (the third field of its signed part) followed by the readings. The adapter sends fixed
   readings for the telemetry profile and the Chrome version it names, with nothing typed or
   scrolled, and signs them with each ticket's nonce.
 
-ParcelsApp refuses, with a bare `NO_DATA`, a request without the sensor, the session cookie or a
-telemetry stack, a window larger inside than outside, a request without `Accept-Language`,
-that `Accept`, the client hints or the API request's fetch metadata, and a `User-Agent` that
-names no browser or an outdated Chrome. A fixed version would age into a refusal, so the adapter names the
+ParcelsApp refuses, with a bare `NO_DATA`, a request without the sensor, a window larger
+inside than outside, a request without `Accept-Language`, that `Accept`, the client
+hints or the API request's fetch metadata, and a `User-Agent` that names no browser or
+an outdated Chrome. A fixed version would age into a refusal, so the adapter names the
 version Chrome has reached. Chrome's TLS fingerprint is not required.
 The detected-carrier (`extra[detectedSlugs]`) and CSRF fields the page also sends are not
 required.
 
 `se` and `s2` are public checksums and the ticket is issued to every visitor of the page, so
-Node alone is enough. The browser step exists for future protocol changes. ParcelsApp adds to
-what it asks for without notice, and an outdated request gets the same bare `NO_DATA` on every
-network at once: compare it with the request Chrome sends from the same address.
+Node alone is enough. The browser step exists for future protocol changes.
 
 ## Parsing
 
