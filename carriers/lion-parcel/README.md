@@ -37,7 +37,8 @@ Indonesia and an international service. Tracked through the lookup its tracking 
   weight moves nothing.
 - A scan's location is the facility's city after its three-letter code. The pickup scans name
   the sender's district instead, which is not kept.
-- The courier's name is taken out of the wording. A delivery's wording keeps the person who
+- The name of the courier on the round is the result's `courier_name` and is taken out of the
+  wording, as is that of the one who collected the parcel. A delivery's wording keeps the person who
   took the parcel, who is also the result's signatory. The recipient's village, district and
   city are the recipient's address. The sender's district, payment flags, the booking code and
   delivery photos are not kept.

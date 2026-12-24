@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, LION_PARCEL_API, LionParcelTracker } from './adapter.js';
 import { lionParcelReceiver, lionParcelWording, normalizeLionParcelNumber, parseLionParcel } from './parser.js';
@@ -43,12 +44,13 @@ describe('Lion Parcel HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered history at each site’s offset, newest first, with who took the parcel and without the couriers', () => {
+  it('reads a delivered history at each site’s offset, newest first, with who took the parcel and the courier who brought it', () => {
     const result = parseLionParcel(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Paketmu telah sampai di tujuan & diterima oleh Sample Recipient (YBS)', last_update: '2026-03-10T17:05:00+08:00',
       delivered_at: '2026-03-10T17:05:00+08:00', expected_delivery: null, service_name: 'REGPACK', signed_by: 'Sample Recipient',
-      receiver_address: 'CONTOH KELURAHAN, CONTOH KECAMATAN, CONTOH KOTA' });
+      receiver_address: 'CONTOH KELURAHAN, CONTOH KECAMATAN, CONTOH KOTA', courier_name: 'Sample Courier Name' });
+    expect(viewerText(result)).not.toMatch(/Sample Courier/);
     expect(result).not.toHaveProperty('expected_delivery_from');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       // The destination's scans are shown in central Indonesia's zone, as the page does.
@@ -74,7 +76,7 @@ describe('Lion Parcel HTTP adapter', () => {
       'Kurir dalam perjalanan untuk Pick Up paketmu',
       'Mencari kurir untuk Pick Up paketmu',
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Courier|Pickup)|SAMPLE PICKUP|storage\.example|SAMPLE01|Kecamatan Sampel|Daerah Sampel|SAMPLE KELURAHAN, SAMPLE KECAMATAN, SAMPLE KOTA/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PICKUP|storage\.example|SAMPLE01|Kecamatan Sampel|Daerah Sampel|SAMPLE KELURAHAN, SAMPLE KECAMATAN, SAMPLE KOTA/);
   });
 
   it('reads a parcel on its way with its delivery window, in eastern Indonesia’s zone at the destination', () => {

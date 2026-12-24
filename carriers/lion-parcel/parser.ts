@@ -1,6 +1,7 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -17,6 +18,7 @@ const NUMBER = /^\d{2}LP\d{13}$/;
 const MAX_SHIPMENTS = 50;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
+const ON_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
 // The scanning site's zone, which the page shows each scan's moment in.
@@ -71,6 +73,13 @@ export function lionParcelWording(description: string): string {
     .replace(/^[\s,;:]+|[\s,;:\-–]+$/g, '');
 }
 
+/** The courier a round's wording names after "kurir", without a phone number. */
+function lionParcelCourier(description: string): string {
+  const named = [...description.matchAll(COURIER)][0]?.[0].replace(/^\s*kurir\s+/i, '').replace(PHONE, '') ?? '';
+  const name = clean(named, 80).replace(/^[\s,;:.()\-–]+|[\s,;:.()\-–]+$/g, '');
+  return /\p{L}/u.test(name) && !name.includes('*') ? name : '';
+}
+
 /** Who took a delivered parcel, as its wording names them, without their relation to the recipient. */
 export function lionParcelReceiver(wording: string): string {
   return clean(RECEIVER.exec(wording)?.[2]?.replace(/\s*\([^()]*\)\s*$/, ''), 120).replace(/[\s,;:.\-–]+$/, '');
@@ -94,9 +103,10 @@ function scanTime(row: Record<string, unknown>): { iso: string; timestamp: numbe
   return iso ? { iso, timestamp: parsed.timestamp } : parsed;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent } | null {
+function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent; courier: NamedCourier | null } | null {
   const code = text(row, 'status', 40).toUpperCase();
-  const description = lionParcelWording(text(row, 'description', 500)) || text(row, 'status_label', 120);
+  const wording = text(row, 'description', 500);
+  const description = lionParcelWording(wording) || text(row, 'status_label', 120);
   const { iso, timestamp } = scanTime(row);
   if (!description) return null;
   // Only a facility's city: the scans before the agent name the sender's district.
@@ -110,7 +120,9 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event };
+  // The courier who collects the parcel from its sender is nobody the recipient waits for.
+  const courier = staged && ON_ROUND.has(staged.stage) ? { name: lionParcelCourier(wording) } : null;
+  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event, courier };
 }
 
 /** A calendar day the reply gives, if it is one. */
@@ -175,7 +187,7 @@ export function parseLionParcel(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Lion Parcel returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; event: CarrierEvent }[] = [];
+  const scans: { timestamp: number; event: CarrierEvent; courier: NamedCourier | null }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Lion Parcel returned an invalid scan');
     const scan = projectRow(row);
@@ -185,7 +197,8 @@ export function parseLionParcel(payload: unknown, raw: string): CarrierResult {
   }
   // Newest first, as the page sorts them by moment; scans at the same moment
   // keep the reply's order, which lists them oldest first.
-  const events = scans.reverse().sort((a, b) => b.timestamp - a.timestamp).map((scan) => scan.event);
+  scans.reverse().sort((a, b) => b.timestamp - a.timestamp);
+  const events = scans.map((scan) => scan.event);
 
   const code = text(shipment, 'current_status', 40).toUpperCase();
   const summary = summaryStage(shipment, code);
@@ -215,6 +228,7 @@ export function parseLionParcel(payload: unknown, raw: string): CarrierResult {
     ...estimate(shipment, stage, newest),
     ...(delivered ? { delivered_at: delivered.time! } : {}),
     ...(receiver ? { signed_by: receiver } : {}),
+    ...courierFields(scans.map((scan) => scan.courier)),
     ...facts,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
