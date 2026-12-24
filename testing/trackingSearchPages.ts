@@ -90,6 +90,7 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
   rivigo: 'Rivigo\'s public tracker is a hash route on zoom.rivigo.com whose other pages redirect to the staff sign-in; a consignment opens at its own address',
   'rsa-global': 'www.rsa.global has no tracking page, and rsa.global/tracking/detail answers 404',
   'saint-lucia-post': 'the Saint Lucia postal service\'s Track and Trace page shows no tracking form, and it has no other tracker',
+  spaceship: 'ship.spaceshipapp.com has no public number field and answers /track/ without a number with its not-found page; a shipment opens only at its own address',
   'syrian-post': 'syrianpost.gov.sy\'s postal tracking page keeps its barcode field disabled under a "Coming soon" notice while it connects to the central postal system',
   torrestir: 'Torrestir hides its number field on phone-sized screens, in a collapsed menu; its Track & Trace button opens the tracker with the number',
   'travel-express': 'the portal\'s tracking number field sits in a visitor card that its own style sheet hides, and its track page asks visitors to sign in; a shipment opens at its own address',
