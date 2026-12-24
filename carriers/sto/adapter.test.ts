@@ -6,6 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { failureKind } from '../../core/errors/hint.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, STO_SALT, STO_SOURCE, StoTracker } from './adapter.js';
 import { normalizeStoNumber, parseSto } from './parser.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -59,6 +60,21 @@ describe('STO trace parser', () => {
     expect(round({ bizEmpPhone: '-' })).toBe('Out for delivery (示例快递员)');
     expect(round({ bizEmpName: '-', bizEmpPhone: null })).toBe('Out for delivery');
     expect(statusMap.stage('派件', 'out for delivery')).toBe('out_for_delivery');
+  });
+
+  it('gives the courier of the newest round and their phone to the owner alone', () => {
+    const value = fixture();
+    const result = normalizeCarrierResult(parseSto(value, NUMBER));
+    expect(result).toMatchObject({ courier_name: '示例快递员', courier_phone: '13000000000' });
+    expect(viewerText(result)).not.toMatch(/示例快递员|13000000000/);
+    const round = fixture().data[2];
+    value.data.splice(2, 0, { ...round, opTime: '2026-01-03 10:00:00', bizEmpName: '示例乙', bizEmpPhone: '' });
+    expect(parseSto(value, NUMBER)).toMatchObject({ courier_name: '示例乙' });
+    expect(parseSto(value, NUMBER)).not.toHaveProperty('courier_phone');
+    value.data[2].bizEmpName = '-';
+    expect(parseSto(value, NUMBER)).toMatchObject({ courier_name: '示例快递员', courier_phone: '13000000000' });
+    // On its way back, the round that failed is over.
+    expect(parseSto({ ...fixture(), data: [{ ...round, scanType: '退回件', opTime: '2026-01-04 10:00:00' }, ...fixture().data.slice(2)] }, NUMBER)).not.toHaveProperty('courier_name');
   });
 
   it("reads a partner carrier's round as out for delivery", () => {

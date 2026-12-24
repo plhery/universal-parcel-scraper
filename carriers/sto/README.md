@@ -35,8 +35,9 @@ The scan's `memo` text, the page's own description, names couriers and station k
 their phones, and gives collection addresses, pickup codes and delivery places. It is each
 scan's original wording, beside the English one, without the pickup code. The newest station
 or locker scan gives the pickup point with its address and, while the parcel waits there, the
-pickup code. A locker's memo has no address: the employee field says where the locker stands. A delivery's signer field is `signed_by`. The operator, facility phone and code
-fields are not read.
+pickup code. A locker's memo has no address: the employee field says where the locker stands. A delivery's signer field is `signed_by`,
+and the courier and phone of the newest round are `courier_name` and `courier_phone`, unless the parcel goes back. The operator,
+facility phone and code fields are not read.
 
 Facility names abbreviate the province and city ("广东广州转运中心"), which the places lookup
 cannot read, so the location adds the province and city fields STO sends with each scan.

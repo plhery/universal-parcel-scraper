@@ -67,10 +67,10 @@ function memoSentence(memo: string): string {
   return memo.replace(/[，,]?\s*取件码\s*[：:]\s*[0-9A-Za-z][0-9A-Za-z-]{0,31}/gu, '').trim();
 }
 
-/** The courier of a round and their phone: "<name>, <phone>". */
-function courier(scan: Record<string, unknown>): string {
+/** The courier of a round and their phone. */
+function courierOf(scan: Record<string, unknown>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
   const name = clean(scan.bizEmpName, 60), phone = clean(scan.bizEmpPhone, 30);
-  return [/\p{L}/u.test(name) ? name : '', /^\+?\d[\d -]{4,}$/.test(phone) ? phone : ''].filter(Boolean).join(', ');
+  return { ...(/\p{L}/u.test(name) ? { courier_name: name } : {}), ...(/^\+?\d[\d -]{4,}$/.test(phone) ? { courier_phone: phone } : {}) };
 }
 
 /** The getExternalTrace reply: an envelope around the requested waybill's scans, newest first. */
@@ -105,6 +105,8 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
   let signer = '';
   let code = '';
   let point = '';
+  // The courier of the newest round that names one.
+  let courier: Pick<CarrierResult, 'courier_name' | 'courier_phone'> = {};
   // Read oldest first, so that a return scan puts the later delivery-side scans on the way back.
   for (const scan of [...scans as Record<string, unknown>[]].reverse()) {
     const type = clean(scan.scanType, 32);
@@ -123,7 +125,9 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     // The scan type picks the wording; the memo, STO's own sentence, is kept beside it. A round
     // out for delivery names its courier and their phone.
     const next = type === '发件' ? clean(scan.nextOrgName, 100) : '';
-    const round = STO_ROUNDS.has(type) && !returning ? courier(scan) : '';
+    const named = STO_ROUNDS.has(type) && !returning ? courierOf(scan) : {};
+    const round = [named.courier_name, named.courier_phone].filter(Boolean).join(', ');
+    if (round) courier = named;
     const description = returnScan ? STO_RETURN_STARTED
       : (returning && mapped ? STO_RETURN_LEG[mapped.stage] : undefined)
         ?? (mapped && next ? `${mapped.wording} for ${next}` : mapped && round ? `${mapped.wording} (${round})` : mapped?.wording ?? type);
@@ -157,6 +161,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     expected_delivery: null,
     ...(latest.stage === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(latest.stage === 'ready_for_pickup' && code ? { pickup_code: code } : {}),
+    ...(returning ? {} : courier),
     ...((latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') && point ? { pickup_point: point } : {}),
     ...(weight === undefined ? {} : { weight_kg: weight }),
     timezone: ZONE,

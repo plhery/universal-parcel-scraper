@@ -49,8 +49,10 @@
       "pickup_point",
       "pickup_code",
       "contact_details",
-      "signature",
-      "collection_addresses"
+      "signatory",
+      "collection_addresses",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
@@ -60,13 +62,14 @@
       "provider_code",
       "weight",
       "contact_details",
-      "pickup_point"
-    ],
-    "discarded": [
-      "signature",
+      "pickup_point",
+      "pickup_code",
+      "signatory",
       "collection_addresses",
-      "pickup_code"
+      "driver_name",
+      "driver_phone"
     ],
+    "discarded": [],
     "unavailable": [
       "eta"
     ]

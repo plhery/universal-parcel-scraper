@@ -11,12 +11,11 @@ describe('STO signed live trace', () => {
     await expect(instance().recognize!('400000000000')).resolves.toEqual({ known: false });
   }, 30_000);
 
-  it.skipIf(!process.env.STO_TRACKING_NUMBER)('reads a real waybill on China time without courier details', async () => {
+  it.skipIf(!process.env.STO_TRACKING_NUMBER)('reads a real waybill on China time', async () => {
     const result = normalizeCarrierResult(await instance().track({ number: process.env.STO_TRACKING_NUMBER! }));
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.timezone).toBe('Asia/Shanghai');
     expect(result.events?.some(event => event.time?.endsWith('+08:00'))).toBe(true);
     expect(result.events?.every(event => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/1[3-9]\d{9}|快递员|电话|签收人/);
   }, 30_000);
 });
