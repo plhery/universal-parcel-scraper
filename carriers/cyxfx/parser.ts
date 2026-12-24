@@ -3,6 +3,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -128,7 +129,7 @@ function row(value: unknown): Row {
  * wrote them. `{"ErrorCode":"-1","Msg":"错误的单号"}` is the tracker's answer for a number it does not
  * know; any other error is inconclusive, and a reply for another number is refused.
  */
-export function cyxfxRows(payload: unknown, raw: string): Row[] {
+export function cyxfxRows(payload: unknown, raw: string): { rows: Row[]; address: string } {
   const number = normalizeCyxfxNumber(raw);
   if (!isRecord(payload) || !('ErrorCode' in payload)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid reply`);
   const error = String(payload.ErrorCode).trim();
@@ -145,7 +146,10 @@ export function cyxfxRows(payload: unknown, raw: string): Row[] {
   if (!isRecord(waybill)) throw new SchemaError(PROVIDER, `${PROVIDER} answered for another number`);
   const rows = waybill.rows ?? [];
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid history`);
-  return (rows as unknown[]).map(row).sort((left, right) => left.id - right.id);
+  // `addr` and `tocity`: the recipient's address and town, which a mark may stand for.
+  const [address, town] = [waybill.addr, waybill.tocity].map((value) => (typeof value === 'string' && /[\p{L}\d]/u.test(value) ? clean(value, 200) : ''));
+  return { rows: (rows as unknown[]).map(row).sort((left, right) => left.id - right.id),
+    address: [address, address?.includes(town!) ? '' : town].filter(Boolean).join('\n') };
 }
 
 interface Handoff {
@@ -170,6 +174,7 @@ interface Route {
   readonly local: string;
   readonly location: string;
   readonly description: string;
+  readonly sentence: string;
   readonly code: string;
 }
 
@@ -200,7 +205,7 @@ export function sfRoute(trace: string, onward: string): Route[] {
     const description = cyxfxText(scan._remark.slice(0, 1000));
     const location = typeof scan._accept_address === 'string' ? clean(scan._accept_address, 60) : '';
     const code = typeof scan._opcode === 'string' && /^\d{1,6}$/.test(scan._opcode.trim()) ? scan._opcode.trim() : '';
-    return description ? [{ local, location: CONTACT.test(location) ? '' : location, description, code }] : [];
+    return description ? [{ local, location: CONTACT.test(location) ? '' : location, description, sentence: scan._remark, code }] : [];
   });
 }
 
@@ -208,6 +213,7 @@ interface Dated {
   readonly order: number;
   readonly tie: number;
   readonly event: CarrierEvent;
+  readonly sentence: string;
 }
 
 function dated(local: string, zone: string, basis: string, readAt: number): { order: number; time: Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> } {
@@ -225,12 +231,12 @@ function dated(local: string, zone: string, basis: string, readAt: number): { or
  * The rows until the flight lands in China are on the clock of the warehouses in Aurora, Illinois, the
  * firm's; from the flight's arrival on, they are on China's, where the parcel clears customs and a courier
  * delivers it. A zone that would date a row after the lookup leaves it its wall clock alone. The recipient's
- * name and address and the agents a remark names are never read. The courier a hand-off row names becomes the
+ * address, the courier of the round and who signed are fields of the result; the agents a remark names are not read. The courier a hand-off row names becomes the
  * delivery carrier, with its number; SF Express's route that the row carries for that number adds its scans.
  */
 export function parseCyxfx(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeCyxfxNumber(raw);
-  const rows = cyxfxRows(payload, number);
+  const { rows, address } = cyxfxRows(payload, number);
   const arrival = rows.findIndex((entry) => CHINA_CODES.has(entry.code) || CHINA_LABEL.test(entry.label));
   const seen = new Set<string>();
   const read: Dated[] = [];
@@ -247,7 +253,7 @@ export function parseCyxfx(payload: unknown, raw: string, readAt = Date.now()): 
     read.push({ order, tie: index, event: {
       ...time, local_time: entry.local, description, provider_code: entry.code,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    }, sentence: china ? entry.remark : '' });
     const named = HANDOFF_CODES.has(entry.code) ? handoffOf(entry, number) : null;
     if (!named) continue;
     handoff = named;
@@ -260,11 +266,12 @@ export function parseCyxfx(payload: unknown, raw: string, readAt = Date.now()): 
       read.push({ order: routed.order, tie: index + (at + 1) / (MAX_ROUTES + 1), event: {
         ...routed.time, local_time: scan.local, ...(scan.location ? { location: scan.location } : {}), description: scan.description,
         ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}),
-      } });
+      }, sentence: scan.sentence });
     }
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   const events = read.sort((left, right) => right.order - left.order || right.tie - left.tie).map((entry) => entry.event);
+  const sentences = new Map(read.map((entry) => [entry.event, entry.sentence]));
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
@@ -275,6 +282,8 @@ export function parseCyxfx(payload: unknown, raw: string, readAt = Date.now()): 
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(arrival >= 0 || handoff ? { destination_country: 'CN' } : {}),
     ...(handoff ? { delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
     events,

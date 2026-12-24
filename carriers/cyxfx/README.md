@@ -32,14 +32,16 @@ its tracking page asks.
 - `Thrd_trace` on the hand-off row is that courier's raw route. It is read only when it is SF Express's route for
   the number the row hands over, and its scans are staged by SF's operation codes. Any other trace is not plainly
   the same parcel, and the hand-off row stands alone.
-- `addr` (the recipient's address) and `Op_userid` are never read. The customs row names the clearing agent with
-  a mobile; that clause, and any courier, signer or phone a row names, is taken out.
+- `addr` and `tocity` are the recipient's address and town. `Op_userid` is the firm's staff and is not read. The
+  customs row names the clearing agent with a mobile; that clause, and any courier, signer or phone a row names, is
+  taken out of the scan. The courier of the round and who took the parcel, which SF's route names, are result
+  fields.
 
 ## Limitations
 
 - No public sample shows a parcel from China to the US, or a hand-off to a courier other than SF Express.
 - The page also takes up to ten numbers at a time; the adapter asks one waybill.
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name, sender or recipient's name.
 
 ## Numbers
 

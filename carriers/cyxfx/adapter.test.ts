@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CYXFX_API, CyxfxTracker } from './adapter.js';
 import { cyxfxText, normalizeCyxfxNumber, parseCyxfx, sfRoute } from './parser.js';
 import { cyxfxStage, statusMap } from './status.js';
@@ -67,7 +68,7 @@ describe('C&Y Global Logistics tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/\*|13800000000|联系人|手机|addr|天津|上海市/);
   });
 
-  it('adds SF Express\'s route for the hand-off number, without the courier or a phone, and no route for another number', () => {
+  it('adds SF Express\'s route for the hand-off number, the courier read from it and not in its words, and no route for another number', () => {
     const payload = json('delivered');
     const rows = payload.Data![0]!.rows;
     const handoff = rows.find((entry) => entry.Remark.startsWith('国内开始派送'))!;
@@ -81,10 +82,19 @@ describe('C&Y Global Logistics tracking lookup', () => {
     expect(result.events![1]).toEqual({ time: '2026-01-24T09:30:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'destination',
       local_time: '2026-01-24T09:30:00', location: '上海市', description: '正在派送途中', stage: 'out_for_delivery', stage_source: 'carrier_map' });
     expect(result.events![2]).toMatchObject({ stage: 'accepted' });
-    expect(JSON.stringify(result)).not.toMatch(/张三|13800000000/);
+    expect(result).toMatchObject({ courier_name: '张三', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/张三|13800000000/);
     expect(parseCyxfx(withRoute(route('329250071840')), NUMBER, READ_AT).events).toHaveLength(11);
     expect(parseCyxfx(withRoute('{"Response":'), NUMBER, READ_AT).events).toHaveLength(11);
     expect(sfRoute(route('329250071839'), '329250071840')).toEqual([]);
+  });
+
+  it('reads the recipient\'s address and town, unless a mark stands for them', () => {
+    const payload = json('delivered');
+    const result = parseCyxfx({ ...payload, Data: [{ ...payload.Data![0]!, addr: '某路1号', tocity: '上海' }] }, NUMBER, READ_AT);
+    expect(result.receiver_address).toBe('某路1号\n上海');
+    expect(viewerText(result)).not.toMatch(/某路/);
+    expect(parseCyxfx(payload, NUMBER, READ_AT)).not.toHaveProperty('receiver_address');
   });
 
   it('takes the agents, couriers, signers and phones out of a remark', () => {
