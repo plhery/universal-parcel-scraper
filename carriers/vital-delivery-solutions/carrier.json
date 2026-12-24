@@ -52,15 +52,15 @@
       "history",
       "location",
       "scan_times",
-      "eta"
+      "eta",
+      "recipient_name",
+      "postcodes",
+      "signatory"
     ],
     "discarded": [
       "service_name",
       "sender_name",
-      "recipient_name",
-      "postcodes",
       "customer_reference",
-      "signatory",
       "parcel_count",
       "remarks"
     ],

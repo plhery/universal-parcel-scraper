@@ -36,7 +36,8 @@ tracker or hangs gets one more try.
 - The page shows a reCAPTCHA, which the search does not check.
 - A row that the search matched by a field it does not echo, such as a parcel barcode, is taken when it is the only
   row.
-- Names, addresses, postcodes, references and the signer are left out.
+- A delivery's destination is the recipient, with its postcode, and whoever signed is read; a pickup stop's are the
+  sender's. References and the number of parcels are left out.
 - No public number is known, so the found reply is synthetic, in the layout the page's script reads, and no rule
   offers WPX.
 

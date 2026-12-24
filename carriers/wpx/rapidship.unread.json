@@ -1,0 +1,12 @@
+{
+  "generalMsg": "The words of a refused search, which is inconclusive whatever they say.",
+  "detailedMsg": "The words of a refused search, which is inconclusive whatever they say.",
+  "summaries[].*.formattedDate": "The same moment as its `timeStamp`, which is read, as the page shows it.",
+  "summaries[].*.formattedTime": "The same moment as its `timeStamp`, which is read, as the page shows it.",
+  "summaries[].*.standardizedDate": "The same moment as its `timeStamp`, which is read, as the page shows it.",
+  "summaries[].*.standardizedTime": "The same moment as its `timeStamp`, which is read, as the page shows it.",
+  "summaries[].*.timeZone": "The abbreviation of the page's clock; the moment itself is read from `timeStamp`.",
+  "summaries[].deliverEta.timeStamp": "The estimate of an order already delivered or canceled.",
+  "summaries[].parcelCount": "How many parcels the order has, for which a result has no field.",
+  "summaries[].typeDescription": "The kind of the order in words, which its `type` tells; a route stop's is read."
+}

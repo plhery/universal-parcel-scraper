@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseWpxReply, searchWindow } from './parser.js';
 
@@ -45,6 +46,17 @@ describe('WPX', () => {
     expect(canceled).toMatchObject({ current_stage: 'exception', last_status_text: 'Canceled', expected_delivery: null });
     expect(parseWpxReply(withRow({ delivered: null, statusDescription: 'CANCELED' }), '41000123'))
       .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Picked up' });
+  });
+
+  it('names who a delivery is for and who signed, never the sender’s at a pickup', () => {
+    const fields = { pod: 'J. EXAMPLE', destination: { ...row.destination, name: 'EXAMPLE CLINIC', zip: '99501' } };
+    for (const kind of [{}, stop('Delivery')]) {
+      const result = parseWpxReply(withRow({ ...kind, ...fields }), '41000123');
+      expect(result).toMatchObject({ signed_by: 'J. EXAMPLE', receiver_name: 'EXAMPLE CLINIC', receiver_address: 'EXAMPLE TOWN, AK 99501' });
+      expect(viewerText(result)).not.toMatch(/J\. EXAMPLE|CLINIC|99501/);
+    }
+    expect(parseWpxReply(withRow({ delivered: null, ...fields }), '41000123')).not.toHaveProperty('signed_by');
+    for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(parseWpxReply(withRow({ ...stop('Pickup'), ...fields }), '41000123')).not.toHaveProperty(field);
   });
 
   it('takes the order of the number, else the order of that reference, else the only row', () => {

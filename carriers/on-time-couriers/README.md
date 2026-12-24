@@ -21,7 +21,8 @@ HTTP 429 is a rate limit, and another HTTP answer an unavailable tracker. Recogn
 - The milestones are the portal's: an on-demand order's times ordered, picked up and delivered, or a route
   stop's times the driver arrived and completed it, labelled as the page's progress bar does and staged by the
   shared wording rules. Each time carries its instant.
-- Places keep the city and state. Names, addresses, postcodes, references and the signer are left out.
+- Places keep the city and state. A delivery's destination is the recipient, with its postcode, and whoever signed
+  is read; a pickup stop's are the sender's. References and the number of parcels are left out.
 
 ## Limitations
 

@@ -6,7 +6,7 @@
  * ordered, picked up and delivered, or a route stop (`ROUTESTOP`), a pickup or a delivery (`typeDescription`), with
  * the times the driver arrived and completed it. A row also gives the order number (`id`), the customer's reference
  * (`reference1`), the origin and destination, the delivery estimate, the person who signed (`pod`) and
- * `statusDescription`, which the page reads only for `CANCELED`.
+ * `statusDescription`, which the page reads only for `CANCELED`. A delivery's destination is the recipient's.
  *
  * Each time is an object whose `timeStamp` is the instant in milliseconds, beside the date, time and zone
  * abbreviation the page shows on the tenant's clock. A number the tracker does not hold gets no rows. Each carrier
@@ -92,11 +92,19 @@ function readInstant(provider: string, value: unknown): string | null {
   throw new SchemaError(provider, `${provider} returned an invalid time`);
 }
 
-/** A place as the page shows it, city and state; the address, name and postcode are left out. */
+/** A place as the page shows it, city and state. */
 function place(provider: string, value: unknown): string {
   if (value === null || value === undefined) return '';
   if (!isRecord(value)) throw new SchemaError(provider, `${provider} returned an invalid address`);
   return [text(value.city, 80), text(value.state, 40)].filter(Boolean).join(', ');
+}
+
+/** Who a delivery is for and where, as its destination gives them. */
+function recipientOf(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(value)) return {};
+  const name = text(value.name, 120), zip = text(value.zip, 12);
+  const address = [[text(value.city, 80), text(value.state, 40)].filter(Boolean).join(', '), zip].filter(Boolean).join(' ');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /** Whether the row is the order or reference asked for. */
@@ -185,12 +193,18 @@ export function parseRapidShipReply(body: string, raw: string, provider: string)
   const stage = lead?.stage as Stage | undefined;
   const done = events.some((event) => event.stage === 'delivered');
   const eta = done || canceled ? null : readInstant(provider, row.deliverEta);
+  // The person who signed. A pickup stop's destination and signer are the sender's.
+  const pickup = type === 'ROUTESTOP' && !/deliver/iu.test(text(row.typeDescription, 40));
+  const signer = done && !pickup ? text(row.pod, 80) : '';
+  const recipient = pickup ? {} : recipientOf(row.destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: eta,
+    ...recipient,
+    ...(/\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}),
     events,
   };
 }
