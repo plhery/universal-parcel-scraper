@@ -7,6 +7,7 @@ import { NoHistoryError } from '../../core/errors/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EvriUkTracker } from './adapter.js';
 import { requestEvriUkInPage } from './browser.js';
 import { EVRI_UK_MOBILE_API, readEvriUkMobile } from './mobile.js';
@@ -260,6 +261,21 @@ describe('Evri UK anonymous history', () => {
     expect(statusMapAnswer({ carrier: 'evri-uk', providerCode: '6_INFO/DELAY_ONEDAY_B', description: later })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'evri-uk', providerCode: '6_INFO/POTENTIAL_FRAUD', description: 'potential fraud event' }))
       .toEqual({ kind: 'mapped', stage: 'pending' });
+  });
+
+  it('names the courier and the place a parcel was left at, for its owner only', () => {
+    const payload = history();
+    payload.results[0].parcelCourier = { courier: { id: 'PRIVATE_ID', displayName: 'Sam Sample', forename: 'Sam', photoUrl: 'https://private.example/face', rating: 'PRIVATE' }, rateable: true };
+    const result = parseEvriUk(payload, NUMBER, URN);
+    expect(result).toMatchObject({ courier_name: 'Sam Sample', delivery_note: 'Garage' });
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private\.example/);
+    expect(viewerText(result)).not.toMatch(/Sam Sample|Garage/);
+    // Evri leaves the courier's fields empty on most parcels.
+    payload.results[0].parcelCourier = { courier: { id: 'PRIVATE_ID', displayName: null } };
+    payload.results[0].trackingEvents[0].trackingPoint.trackingPointCode = 'DELIVERED';
+    const plain = parseEvriUk(payload, NUMBER, URN);
+    expect(plain).not.toHaveProperty('courier_name');
+    expect(plain).not.toHaveProperty('delivery_note');
   });
 
   it('names the delivery service Evri gives the parcel', () => {
@@ -521,11 +537,12 @@ describe('Evri UK page protocol', () => {
   it('carries the delivery window and a business sender across the browser boundary', async () => {
     const payload = history();
     Object.assign(payload.results[0], { c2cClient: false, returnParcel: false, sender: { displayName: 'Example Retail', client: { clientId: 'PRIVATE_CLIENT' } } });
+    payload.results[0].parcelCourier = { courier: { id: 'PRIVATE_ID', displayName: 'Sam Sample', photoUrl: 'PRIVATE_PHOTO' } };
     payload.results[0].trackingEvents.shift();
     payload.results[0].trackingEvents[0].eta = { start: '2026-01-03T19:00:00Z', end: '2026-01-03T21:00:00Z', private: 'PRIVATE_MARKER' };
     const { result } = await inPage([keys(), Response.json(search()), Response.json(payload)]);
     if (result.kind !== 'ok') throw new Error('Expected history');
-    expect(parseEvriUk(result.payload, NUMBER, result.urn)).toMatchObject({ expected_delivery: '2026-01-03 19:00–21:00', sender_name: 'Example Retail' });
+    expect(parseEvriUk(result.payload, NUMBER, result.urn)).toMatchObject({ expected_delivery: '2026-01-03 19:00–21:00', sender_name: 'Example Retail', courier_name: 'Sam Sample' });
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
     Object.assign(payload.results[0], { c2cClient: true, sender: { displayName: 'PRIVATE PERSON' } });
     const consumer = await inPage([keys(), Response.json(search()), Response.json(payload)]);

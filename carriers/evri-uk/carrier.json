@@ -51,7 +51,8 @@
       "eta_window",
       "sender_name",
       "proof_of_delivery",
-      "pickup_deadline"
+      "pickup_deadline",
+      "driver_name"
     ],
     "scraped": [
       "status",
@@ -63,10 +64,11 @@
       "provider_code",
       "service_name",
       "pickup_deadline",
-      "recipient_details"
+      "recipient_details",
+      "driver_name",
+      "delivery_place"
     ],
     "discarded": [
-      "address",
       "proof_of_delivery",
       "gps",
       "issued_credentials"

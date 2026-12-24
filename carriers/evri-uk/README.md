@@ -121,8 +121,10 @@ caller's deadline and cancellation signal.
   event clock to resolve.
 - A delivery keeps Evri's own words, which can name the person or the safe place; a name after
   "signed for by" or "collected by" in them is `signed_by`. The recipient's name and address become
-  `receiver_name` and `receiver_address` when the feed gives them. Photos, GPS and ownership
-  credentials are discarded.
+  `receiver_name` and `receiver_address` when the feed gives them. The place its tracking point
+  names, such as a porch, a shed or the neighbour, is `delivery_note`.
+- The courier the feed names is `courier_name`; it gives no telephone. Photos, ratings, staff numbers,
+  GPS and ownership credentials are discarded.
 
 ## Limitations
 

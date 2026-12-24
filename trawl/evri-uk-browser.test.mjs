@@ -145,9 +145,11 @@ test('Evri history projection keeps binding, scans in Evri’s words and the rec
   const delivered = row.trackingEvents.find(event => event.trackingStage.trackingStageCode === '5_COURIER');
   if (delivered) delivered.trackingPoint.description = 'Delivered to JANE EXAMPLE';
   row.recipient = { name: 'Jane Example', deliveryAddress: '1 Example Street, Example Town, ZZ9 9ZZ', email: 'PRIVATE', phone: 'PRIVATE' };
+  row.parcelCourier = { courier: { id: 'PRIVATE', displayName: 'Sam Sample', photoUrl: 'PRIVATE' }, rateable: true };
   const projected = projectEvriUkHistory(raw);
   if (delivered) assert.ok(projected.results[0].trackingEvents.some(event => event.trackingPoint.description === 'Delivered to JANE EXAMPLE'));
   assert.deepEqual(projected.results[0].recipient, { name: 'Jane Example', deliveryAddress: '1 Example Street, Example Town, ZZ9 9ZZ' });
+  assert.deepEqual(projected.results[0].parcelCourier, { courier: { displayName: 'Sam Sample' } });
   assert.equal(JSON.stringify(projected).includes('PRIVATE'), false);
   assert.equal(projected.results[0].trackingEvents.length, row.trackingEvents.length);
   assert.deepEqual(projectEvriUkHistory({ results: [], failures: [{ token: 'PRIVATE' }] }), { results: [], failures: [{}] });

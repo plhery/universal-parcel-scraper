@@ -105,12 +105,15 @@ export async function requestEvriUkInPage({ number, budgetMs }: { number: string
       ...(scalar(result.recipient.name, 200) ? { name: result.recipient.name } : {}),
       ...(scalar(result.recipient.deliveryAddress, 500) ? { deliveryAddress: result.recipient.deliveryAddress } : {}),
     } : undefined;
-    // Copy only validated identity, recipient and scan scalars. Ownership, contacts,
+    const courier = record(result.parcelCourier) && record(result.parcelCourier.courier) && scalar(result.parcelCourier.courier.displayName, 200)
+      ? { displayName: result.parcelCourier.courier.displayName } : undefined;
+    // Copy only validated identity, recipient, courier and scan scalars. Ownership, contacts,
     // photos, map links, GPS, instructions and issued credentials stay here.
     return { kind: 'ok' as const, urn, payload: { failures: [], results: [{
       uniqueId: urn, parcelIdentifiers: returnedBarcodes.map(() => ({ type: 'BARCODE', value: number })),
       ...(sender ? { c2cClient: false, returnParcel: false, sender } : {}),
       ...(recipient && Object.keys(recipient).length ? { recipient } : {}),
+      ...(courier ? { parcelCourier: { courier } } : {}),
       trackingEvents: events,
     }] } };
   } catch (error) {

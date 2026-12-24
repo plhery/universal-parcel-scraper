@@ -76,6 +76,8 @@ export function projectEvriUkHistory(raw) {
     results.push({ uniqueId: row.uniqueId, parcelIdentifiers: row.parcelIdentifiers
       .filter(id => id.type === 'BARCODE').map(id => ({ type: id.type, value: id.value })), trackingEvents,
       ...(Object.keys(recipient).length ? { recipient } : {}),
+      ...(record(row.parcelCourier) && record(row.parcelCourier.courier) && scalar(row.parcelCourier.courier.displayName, 200)
+        ? { parcelCourier: { courier: { displayName: row.parcelCourier.courier.displayName } } } : {}),
       ...(business && record(row.sender) && scalar(row.sender.displayName, 200)
         ? { c2cClient: false, returnParcel: false, sender: { displayName: row.sender.displayName } } : {}),
       ...(record(row.service) && scalar(row.service.serviceType, 80) ? { service: { serviceType: row.service.serviceType } } : {}) });

@@ -80,6 +80,11 @@ export const EVRI_UK_DELIVERED = 'Delivered';
 
 // Who took a delivered parcel, as Evri's words name them.
 const TAKER = /\b(?:signed (?:for )?by|collected by)\s*:?\s*(\S.*?)[.\s]*$/i;
+// Where a delivery's point says the parcel is, in the words of the scan that carries it.
+const PLACES = new Map([
+  ['LEFT_PORCH', 'Porch'], ['LEFT_GARAGE', 'Garage'], ['LEFT_SHED', 'Shed'], ['DELIVERED_OUTBUILDING', 'Outbuilding'],
+  ['DELIVERED_LETTERBOX', 'Letterbox'], ['DELIVERED_SECURED', 'Secure location'], ['SIGNED_NEIGHBOUR', 'Neighbour'],
+]);
 
 export function normalizeEvriUkNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s-]/g, '');
@@ -201,6 +206,9 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
   const receiver = cleanScalar(recipient.name, 160);
   const address = cleanScalar(recipient.deliveryAddress, 300);
   const service = isRecord(parcel.service) ? clean(parcel.service.serviceType, 80) : '';
+  // The courier on the round or, once delivered, the one who brought it; a photo, a rating and a staff number stand beside the name.
+  const courier = isRecord(parcel.parcelCourier) && isRecord(parcel.parcelCourier.courier) ? cleanScalar(parcel.parcelCourier.courier.displayName, 120) : '';
+  const place = stage === 'delivered' ? PLACES.get(current.provider_code!.split('/')[1]!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: newest.description ?? null, last_update: newest.time ?? null,
@@ -212,6 +220,8 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(taker ? { signed_by: taker } : {}),
+    ...(courier ? { courier_name: courier } : {}),
+    ...(place ? { delivery_note: place } : {}),
     ...(service ? { service_name: service } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
