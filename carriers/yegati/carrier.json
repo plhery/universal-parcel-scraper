@@ -22,7 +22,10 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "destination_country",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
     "url": "https://yegati.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
@@ -38,12 +41,12 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "destination",
+      "weight"
     ],
     "discarded": [
       "remarks",
-      "destination",
-      "weight",
       "photos"
     ],
     "unavailable": []

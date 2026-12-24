@@ -39,10 +39,11 @@ several numbers, holds it. Two loads for one number are inconclusive.
   names a zone, and the delivery's day, or the day of its appointment window, is the estimate until
   the load is delivered.
 - A delivered or unloading load is placed in the delivery's town, and a loading one in the
-  pickup's; the street and ZIP code before them are not kept.
+  pickup's. The delivery's whole address is read as the recipient's; the pickup's is not.
 - When the reply names one carrier the catalog tracks, by its SCAC, and one PRO number, the result
   hands the parcel to that carrier, which holds the scans. The SCACs are the catalog's
-  ([scac.ts](../../core/catalog/scac.ts)).
+  ([scac.ts](../../core/catalog/scac.ts)). A load can also list its insurer's SCAC: the carrier is
+  then the one whose tracking link (`carrierTrackingURL`) holds the PRO number.
 - The site's newer tracker, `work.mymmtl.com/track`, asks `GET https://work.mymmtl.com/api/track/{number}`
   for one summary with clocks in no stated zone, and answers an unknown number with HTTP 404. It
   takes Mountain Movers' PRO numbers, Amazon tracking numbers and PO references; the adapter does
@@ -51,7 +52,7 @@ several numbers, holds it. Two loads for one number are inconclusive.
 ## Limitations
 
 - Shipper numbers and PO references name no load in the reply, so they are not asked.
-- Weights, pieces, packaging and the service are not kept.
+- The weight has no unit in the reply, so it is not read. Pieces and packaging are not kept.
 
 ## Numbers
 

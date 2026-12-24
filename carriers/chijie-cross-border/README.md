@@ -32,12 +32,14 @@ The request, the reply's checks and the reading of the results are the system's,
   wording rules.
 - The tenant's other systems (last-mile, air and sea consolidation) are not enabled in its configuration, so only the
   waybill lookup is asked.
+- `trackNo` is the transfer number the page also searches by, which the delivering carrier tracks. It is handed on
+  unless it is the number asked or the waybill's own.
 
 ## Limitations
 
 - No Chijie waybill has been seen found under a public number: the found reply is read in the layout the tracking
   page's script reads. The live check covers the route and its not-found answer.
-- The delivering carrier behind a transfer number is not named, so no hand-over is followed.
+- The delivering carrier behind a transfer number is not named, so its number is handed on without one.
 
 ## Numbers
 

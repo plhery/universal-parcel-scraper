@@ -28,7 +28,8 @@
     "location",
     "provider_code",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.khubaniairpack.com/tracking.html?awbno={trackingNumber}",
@@ -53,6 +54,7 @@
       "history",
       "location",
       "scan_times",
+      "signatory",
       "delivery_tracking_number"
     ],
     "discarded": [
@@ -60,7 +62,6 @@
       "recipient_name",
       "awb_date",
       "delivered_at",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

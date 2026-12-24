@@ -25,8 +25,8 @@ with Khubani Air Pack's host, login, forwarding fields and stages.
 - The page's "Delivery AWB No." is the forwarding carrier's number, which the adapter hands on.
 - Scans are staged by the wording [statuses.json](statuses.json) records, then by the shared wording
   rules.
-- The consignee and receiver names, the booking and delivery dates and the proof-of-delivery image
-  are in the reply and not read.
+- The receiver's name is read as who took the parcel, once it is delivered. The consignee's name, the
+  booking and delivery dates and the proof-of-delivery image are in the reply and not read.
 
 ## Limitations
 

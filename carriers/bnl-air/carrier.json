@@ -28,7 +28,8 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "http://www.bnlair.in/tracking.html?awbno={trackingNumber}",
@@ -49,10 +50,10 @@
       "status",
       "history",
       "location",
+      "delivery_tracking_number",
       "provider_code",
       "destination_country",
-      "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_partner"
     ],
     "discarded": [
       "origin",

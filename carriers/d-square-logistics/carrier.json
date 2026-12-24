@@ -28,7 +28,8 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://dsquare.co.in/track-your-shipment.html?txtawbno={trackingNumber}",
@@ -50,10 +51,10 @@
       "status",
       "history",
       "location",
+      "delivery_tracking_number",
       "provider_code",
       "destination_country",
-      "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_partner"
     ],
     "discarded": [
       "origin",

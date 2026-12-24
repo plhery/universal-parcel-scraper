@@ -4,6 +4,7 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { AIRWINGS_INDIA, normalizeAirwingsNumber, parseAirwings } from './parser.js';
 import { airwingsStage, statusMap } from './status.js';
@@ -54,6 +55,19 @@ describe('Airwings India Xpresion lookup', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED', last_update_local: '2026-03-06T09:01:00' });
     expect(result.events).toHaveLength(4);
     expect(result.unread_estimates).toBeUndefined();
+  });
+
+  it('reads who took a delivered parcel, and nobody before the delivery or from another kind of value', () => {
+    const delivered = (receiver: unknown) => parseAirwings(changed((d) => {
+      d.Response.Events.unshift({ EventDate: '06/03/2026', EventTime: '0901', Location: 'LONDON', Status: 'DELIVERED' });
+      Object.assign(d.Response.Tracking[0], { DeliveryDate: '06/03/2026', DeliveryTime: '0901', ReceiverName: receiver });
+    }), NUMBER);
+    const result = delivered(' Ana  Exemplu ');
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Ana Exemplu' });
+    expect(viewerText(result)).not.toContain('Ana Exemplu');
+    for (const receiver of ['', null, 7, {}]) expect(delivered(receiver)).not.toHaveProperty('signed_by');
+    expect(parseAirwings(changed((d) => { d.Response.Tracking[0].ReceiverName = 'Ana Exemplu'; }), NUMBER)).not.toHaveProperty('signed_by');
+    expect(parseAirwings(changed((d) => { d.Response.Tracking[0].ServiceName = 'Synthetic Express'; }), NUMBER)).not.toHaveProperty('service_name');
   });
 
   it('names a forwarding carrier only when its number has that carrier’s shape', () => {

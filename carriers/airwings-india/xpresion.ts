@@ -34,6 +34,8 @@ export interface XpresionTenant {
   readonly request?: Readonly<Record<string, string>>;
   /** The shipment fields the page shows as the forwarding carrier's number, tracking link and name. */
   readonly forwarding: { readonly number: string; readonly link: string; readonly name: string };
+  /** Whether the tracking page shows the shipment's `ServiceName`. */
+  readonly showsService?: true;
   /** A scan's stage by its code and wording, or null. */
   readonly stage: (code: string, wording: string) => ClassifiedWording | null;
 }
@@ -146,8 +148,9 @@ function destination(tenant: XpresionTenant, shipment: Record<string, unknown>):
  * The reply of `POST /api/v1/Tracking/Tracking` on a tenant's Xpresion host, the lookup its tracking
  * page makes: `ErrorDisc` "Success" lists the shipment in `Tracking` and its scans in `Events`; an
  * unknown number gets "AWB does not exist" with no shipment. The shipment must be the number asked.
- * Its shipper, consignee and receiver names, reference, weight, delivery summary and
- * proof-of-delivery flag are not read.
+ * `ReceiverName` is who took the parcel: it stays empty until the delivery, which fills it beside the
+ * day and time. The shipper's and consignee's names are not read, as no reply shows whether they name
+ * the shop and the recipient or an agent, nor is the weight, which has no unit.
  */
 export function parseXpresion(tenant: XpresionTenant, body: string, raw: string, httpStatus: number): CarrierResult {
   const number = xpresionNumber(tenant, raw);
@@ -188,6 +191,8 @@ export function parseXpresion(tenant: XpresionTenant, body: string, raw: string,
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? clean(shipment.ReceiverName, 120) : '';
+  const service = tenant.showsService ? clean(shipment.ServiceName, 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -197,6 +202,8 @@ export function parseXpresion(tenant: XpresionTenant, body: string, raw: string,
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...destination(tenant, shipment),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(service ? { service_name: service } : {}),
     ...partner,
     ...(stage === 'delivered' ? {} : unreadEstimates({ 'Tracking.ExpectedDeliveryDate': shipment.ExpectedDeliveryDate })),
     events,

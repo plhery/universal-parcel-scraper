@@ -5,6 +5,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MOUNTAIN_MOVERS } from './adapter.js';
 import { HYPERION_LOAD, HYPERION_PRO, hyperionUrl, normalizeHyperionNumber, parseHyperion } from './hyperion.js';
 import { hyperionStage, statusMap } from './status.js';
@@ -32,7 +33,8 @@ describe('Mountain Movers on Hyperion TMS', () => {
   it('reads the vendor’s documented reply as one status row, with the delivery window’s day as the estimate', () => {
     expect(parseHyperion(MOUNTAIN_MOVERS, asLoad(fixture('in-transit')), LOAD)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'In Transit', last_update: null, expected_delivery: '2022-10-20', summary_only: true,
+      last_status_text: 'In Transit', last_update: null, expected_delivery: '2022-10-20',
+      receiver_address: 'test address\nSpring, TX 77379', service_name: 'LTL', summary_only: true,
       events: [{ description: 'In Transit', stage: 'in_transit', stage_source: 'carrier_map' }],
     });
   });
@@ -44,8 +46,30 @@ describe('Mountain Movers on Hyperion TMS', () => {
       last_update_local: '2022-10-20', expected_delivery: null, delivery_carrier: 'old-dominion', delivery_tracking_number: PRO,
       events: [{ local_time: '2022-10-20', location: 'Spring, TX', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' }],
     });
-    expect(JSON.stringify(result)).not.toMatch(/test address|77379|2468104|3978833|Pallets/);
+    expect(JSON.stringify(result)).not.toMatch(/Westlake|44145|2468104|3978833|Pallets/);
     expect(deliveryHandoff('mountain-movers', LOAD, normalizeCarrierResult(result))).toMatchObject({ carrier: 'old-dominion', number: PRO });
+  });
+
+  it('reads the address the load is delivered to, which a viewer doesn’t see, and leaves out one it cannot split', () => {
+    const at = (deliveryLocation: unknown) => parseHyperion(MOUNTAIN_MOVERS, asLoad(changed((load) => { load.deliveryLocation = deliveryLocation; load.status = 'In Transit'; })), LOAD);
+    const result = at('Strada Exemplu 1, Etaj 2, Laval, QC H7T 2Y5');
+    expect(result.receiver_address).toBe('Strada Exemplu 1, Etaj 2\nLaval, QC H7T 2Y5');
+    expect(viewerText(result)).not.toContain('Strada Exemplu 1');
+    expect(at('Spring, TX')).toMatchObject({ receiver_address: 'Spring, TX' });
+    for (const other of ['', null, 7, 'TBD', 'Strada Exemplu 1, 12345, Spring']) expect(at(other), String(other)).not.toHaveProperty('receiver_address');
+  });
+
+  it('hands off to the carrier, among the SCACs of a load, whose link holds its PRO number', () => {
+    const handoff = (changes: Load) => {
+      const result = parseHyperion(MOUNTAIN_MOVERS, asLoad(changed((load) => { Object.assign(load, { carrierScac: 'AACT, FALV', proNumber: '70000001' }, changes); })), LOAD);
+      return [result.delivery_carrier ?? null, result.delivery_tracking_number ?? null];
+    };
+    const link = (pro: string) => `https://www.aaacooper.com/workspace/action-trac?PG=ProNumber&id=${pro}`;
+    expect(handoff({ carrierTrackingURL: link('70000001') })).toEqual(['aaa-cooper', '70000001']);
+    expect(handoff({ carrierScac: 'FALV, AACT', carrierTrackingURL: link('70000001') })).toEqual(['aaa-cooper', '70000001']);
+    for (const changes of [{}, { carrierTrackingURL: 7 }, { carrierTrackingURL: link('70000002') }, { carrierScac: 'EXLA, SAIA', carrierTrackingURL: link('70000001') }]) {
+      expect(handoff(changes), JSON.stringify(changes)).toEqual([null, null]);
+    }
   });
 
   it('dates an in-transit load by its pickup status and a dispatched one by its dispatch, and places a loading truck at the pickup', () => {

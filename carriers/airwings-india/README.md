@@ -32,9 +32,11 @@ it; PXC Pacific Global runs the same service.
   put after the link's last "=". The adapter hands the number on, and names the carrier when its name or link
   is a catalog carrier and the number has that carrier's shape.
 - Scans are staged by the wording [statuses.json](statuses.json) records, then by the shared wording rules.
-- The shipper, consignee and receiver names, the reference, the weight, the delivery summary and the
-  proof-of-delivery image are in the reply and not read. The expected delivery date is listed as an unread
-  estimate.
+- `ReceiverName` is read as who took the parcel: PXC Pacific Global's replies leave it empty until the delivery
+  and fill it beside the delivery's day and time, and the page shows it.
+- The shipper and consignee names are not read: no real reply on file shows whether they name the shop and the
+  recipient or an agent. Nor are the reference, the weight, which has no unit, the delivery summary and the
+  proof-of-delivery image. The expected delivery date is listed as an unread estimate.
 
 ## Limitations
 

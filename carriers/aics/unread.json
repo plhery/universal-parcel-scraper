@@ -1,0 +1,10 @@
+{
+  "Response.ResponseCode": "The service's code for its answer, whose words are read.",
+  "Response.ErrorCode": "The service's code for its answer, whose words are read.",
+  "Response.Tracking[].Status": "The shipment's status in a word, which its scans say with their times.",
+  "Response.Tracking[].BookingDate": "The day the shipment was booked, for which a result has no field.",
+  "Response.Tracking[].Origin_Country": "Where the shipment comes from, for which a result has no field.",
+  "Response.Tracking[].PODImage": "Whether a picture of the delivery exists: pictures stay out.",
+  "Response.AdditionalData[].manifest_date": "The day of the courier's manifest, for which a result has no field.",
+  "Response.AdditionalData[].CSBType": "The shipment's mode, as the page calls it. Only a made-up reply fills it, so what it says isn't known."
+}

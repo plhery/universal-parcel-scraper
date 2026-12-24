@@ -1,0 +1,15 @@
+{
+  "id": "The platform's internal key of the guide.",
+  "Fecha_Entrega": "Not a delivery's day, though named so: on a parcel still in the warehouse it holds the newest state's clock, which is read.",
+  "Peso": "The weight in the unit that unidad_peso names by a number: the kilograms beside it are read.",
+  "Peso_lb": "The weight in pounds: the kilograms beside it are read.",
+  "unidad_peso": "The platform's number for the unit of Peso: the kilograms are read.",
+  "contenido": "What the parcel holds, for which a result has no field.",
+  "valor_declarado": "The value declared for customs, without a currency.",
+  "posicion_arancelaria.*": "The customs tariff's heading and its rates by value, the same for every parcel under it, not what this one pays.",
+  "fotos[].*": "The pictures of the parcel, which stay out.",
+  "tipoNovedad": "The format of the incident list beside it.",
+  "usuario_oficina": "The office whose staff entered the guide.",
+  "[].lugar": "The state's place, which can be the client's mailbox name instead of a town.",
+  "[].observacion": "The firm's remark on the state, as the bag and the consolidation the parcel went into, for which a result has no field."
+}

@@ -29,7 +29,8 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://skystockservices.in/tracking.html",
@@ -49,10 +50,10 @@
       "status",
       "history",
       "location",
+      "delivery_tracking_number",
       "provider_code",
       "destination_country",
-      "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_partner"
     ],
     "discarded": [
       "recipient_name",

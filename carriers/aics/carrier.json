@@ -29,7 +29,9 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "service_name"
   ],
   "portal": {
     "url": "https://aics.in/tracking/?tracking_number={trackingNumber}",
@@ -56,17 +58,17 @@
       "history",
       "location",
       "scan_times",
-      "destination_country",
-      "delivery_tracking_number"
+      "service_name",
+      "signatory",
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "discarded": [
       "origin",
       "eta",
-      "service_name",
       "recipient_name",
       "awb_date",
-      "delivered_at",
-      "signatory"
+      "delivered_at"
     ],
     "unavailable": [
       "weight",

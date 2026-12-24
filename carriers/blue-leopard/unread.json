@@ -1,0 +1,6 @@
+{
+  "msg": "The words of a refusal made up by a test: the code beside them is read.",
+  "[].waybill.info.pieceCount": "The number of pieces, for which a result has no field.",
+  "[].waybill.recipient.countryName": "The destination country's name: its code is read.",
+  "[].waybill.sender.*": "The country the parcel comes from, for which a result has no field."
+}

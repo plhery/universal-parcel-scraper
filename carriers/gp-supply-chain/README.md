@@ -21,9 +21,9 @@ and forwarding fields.
   abroad, so they stay wall clocks.
 - The page's "Forwarding AWB No." (`VendorAWBNo1`) is the forwarding carrier's number for the parcel. The adapter hands it on, and names the carrier when its name or link is a catalog carrier and the number has that carrier's shape.
 - No GP Supply Chain scan wording is recorded, so scans are staged by the shared wording rules alone.
-- The shipper, consignee and receiver names, the reference, the weight, the delivery summary and the
-  proof-of-delivery image are in the reply and not read. The expected delivery date is listed as an unread
-  estimate.
+- `ReceiverName`, filled at the delivery, is read as who took the parcel. The shipper and consignee names, the
+  reference, the weight, the delivery summary and the proof-of-delivery image are in the reply and not read. The
+  expected delivery date is listed as an unread estimate.
 - Its tracking page is on `customer.gpsupplychain.com` and asks `xpresion1.gpsupplychain.com`.
 
 ## Limitations

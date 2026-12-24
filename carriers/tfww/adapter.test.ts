@@ -17,14 +17,15 @@ describe('TFWW on Hyperion TMS', () => {
     });
   });
 
-  it('reads a completed load as delivered in the delivery\'s town, without an estimate or a hand-off', () => {
+  it('reads a completed load as delivered in the delivery\'s town, without an estimate, and hands it to the carrier its link names', () => {
     const result = parseHyperion(TENANT, [{ type: HYPERION_LOAD, payload: completed }], '21319451');
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', last_status_text: 'Completed', expected_delivery: null, summary_only: true,
-      events: [{ description: 'Completed', stage: 'delivered', location: 'Concord, NC' }],
+      service_name: 'LTL', events: [{ description: 'Completed', stage: 'delivered', location: 'Concord, NC' }],
+      // The load names two SCACs, its carrier's and an insurer's; the tracking link holds the carrier's PRO number.
+      delivery_carrier: 'aaa-cooper', delivery_tracking_number: '70026214',
     });
-    // The load names two SCACs, so no single carrier takes it over.
-    expect(result).not.toHaveProperty('delivery_carrier');
+    expect(result.receiver_address).toMatch(/\nConcord, NC 28027$/);
     expect(result.events?.[0]).not.toHaveProperty('local_time');
   });
 

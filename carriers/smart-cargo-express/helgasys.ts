@@ -15,8 +15,8 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
-import { decodeText, fetchBounded } from '../../core/transport/index.js';
+import { countryCode, firstOccurrence } from '../../core/time/index.js';
+import { clean, decodeText, fetchBounded } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { helgasysStage, statusMap } from './status.js';
 
@@ -53,6 +53,7 @@ const DELIVERY_CARRIERS: ReadonlyMap<string, string> = new Map([
   ['COORDINADORA', 'coordinadora'],
 ]);
 const DELIVERY_GUIDE = /^\d{6,20}$/;
+const KILOGRAMS = /^\d{1,5}(?:\.\d{1,3})?$/;
 
 const nameOf = (tenant: HelgasysTenant) => tenant.name ?? tenant.provider;
 const reference = (value: unknown) => (typeof value === 'string' ? value.replace(/\s+/g, '').toUpperCase() : '');
@@ -98,10 +99,23 @@ function deliveryHandoff(record: Record<string, unknown>): { carrier: string; nu
   return carrier && DELIVERY_GUIDE.test(number) ? { carrier, number } : undefined;
 }
 
+/** `Destino`, the destination the page shows, as "Paraguay - Asunción - Asunción": the country, the department and the town. */
+function destination(record: Record<string, unknown>): Pick<CarrierResult, 'destination_country' | 'receiver_address'> {
+  const parts = clean(record.Destino, 200).split(' - ').map((part) => part.trim());
+  const country = parts.length === 3 ? countryCode(parts[0]!) : null;
+  return country ? { destination_country: country, ...(parts[2] ? { receiver_address: parts[2] } : {}) } : {};
+}
+
+/** The weight in kilograms, which the record also gives in pounds. A guide nobody weighed has 0. */
+function weight(record: Record<string, unknown>): Pick<CarrierResult, 'weight_kg'> {
+  const written = clean(record.Peso_kg, 12);
+  return KILOGRAMS.test(written) && Number(written) > 0 ? { weight_kg: Number(written) } : {};
+}
+
 /**
  * The reply of `consultarEstadoTransportadorWSDOS`: one guide's record, whose `Seguimiento` is a JSON
  * string of rows newest first, each with a Bogotá clock, the state's code and the firm's wording of it.
- * The row's place and remarks, the client, the photos, weights and values beside them are not read.
+ * The row's place and remarks, the client, the photos and values beside them are not read.
  */
 export function parseHelgasys(raw: string, number: string, tenant: HelgasysTenant, readAt = Date.now()): CarrierResult {
   const { provider } = tenant;
@@ -167,6 +181,8 @@ export function parseHelgasys(raw: string, number: string, tenant: HelgasysTenan
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...destination(record),
+    ...weight(record),
     ...delivery,
     events,
   };

@@ -42,8 +42,15 @@ fields is a failure.
   `descripcion_transportadora` names. Those three become the delivery hand-off. "ENVIA AVEONLINE" is
   left out, as its guide may be Aveonline's rather than Envía's, and so is a guide passed to another
   Helgasys firm, whose name the scripts do not tie to a catalog carrier.
-- The remarks (`observacion`) and places (`lugar`) are not read: the place can be the client's
-  mailbox name. Nor are the client, photos, weights, values and tariff position.
+- `Destino` holds the country, the department and the town, as "Paraguay - Asunción - Asunción". The
+  country and the town are read; a destination in another form is left out.
+- The weight is `Peso_kg`, which agrees with the pounds beside it. `Peso`, which the page shows, is in
+  a unit named only by a number.
+- `Fecha_Entrega` is not a delivery's day: on a parcel still in the warehouse it holds the newest
+  state's clock.
+- The remarks (`observacion`) and places (`lugar`) are not read: a remark names the bag and the
+  consolidation, and the place can be the client's mailbox name. Nor are the client, photos, values
+  and tariff position.
 
 ## Limitations
 

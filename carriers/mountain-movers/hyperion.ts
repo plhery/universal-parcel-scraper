@@ -8,7 +8,7 @@
  */
 import { freightCarrierOfScac } from '../../core/catalog/scac.js';
 import { type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
@@ -147,12 +147,30 @@ class Reader {
     return state && TOWN.test(town) ? `${town}, ${state[1]!.toUpperCase()}` : null;
   }
 
-  /** The carrier moving the load, by catalog id, and its PRO number, when the reply names exactly one of each. */
+  /** The address the load is delivered to, as the page shows it: the street, then the town with its state and postal code. */
+  recipientOf(load: Record<string, unknown>): Pick<CarrierResult, 'receiver_address'> {
+    const parts = listed(clean(load.deliveryLocation, 300));
+    if (parts.length < 2 || !TOWN.test(parts.at(-2)!) || !STATE.test(parts.at(-1)!)) return {};
+    const street = parts.slice(0, -2).join(', ');
+    return { receiver_address: `${street ? `${street}\n` : ''}${parts.at(-2)}, ${parts.at(-1)}` };
+  }
+
+  /**
+   * The carrier moving the load, by catalog id, and its PRO number. Beside the carrier the reply can
+   * list the load's insurer: among several, it is the one whose tracking link holds the PRO number.
+   */
   handoffOf(load: Record<string, unknown>): { delivery_carrier: string; delivery_tracking_number: string } | null {
-    const scacs = listed(this.text(load, 'carrierScac', 80));
+    const carriers = listed(this.text(load, 'carrierScac', 80)).map(freightCarrierOfScac);
     const pros = listed(this.text(load, 'proNumber', 200)).map(numberKey);
-    const carrier = scacs.length === 1 ? freightCarrierOfScac(scacs[0]!) : null;
-    return carrier && pros.length === 1 && PRO.test(pros[0]!) ? { delivery_carrier: carrier, delivery_tracking_number: pros[0]! } : null;
+    const pro = pros.length === 1 && PRO.test(pros[0]!) ? pros[0]! : null;
+    if (!pro) return null;
+    if (carriers.length > 1) {
+      const linked = parseTrackingInput(clean(load.carrierTrackingURL, 500));
+      const holds = linked.source === 'link' && numberKey(linked.trackingNumber) === pro;
+      return holds && carriers.includes(linked.carrier) ? { delivery_carrier: linked.carrier, delivery_tracking_number: pro } : null;
+    }
+    const [carrier] = carriers;
+    return carrier ? { delivery_carrier: carrier, delivery_tracking_number: pro } : null;
   }
 
   /**
@@ -177,6 +195,7 @@ class Reader {
       description: status,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
+    const service = clean(load.serviceType, 80);
     const settled = stage === 'delivered' || stage === 'returned' || key === 'canceled';
     return {
       status: stage ? languageStageStatus(stage) : 'unknown',
@@ -185,6 +204,8 @@ class Reader {
       last_update: null,
       ...(day ? { last_update_local: day } : {}),
       expected_delivery: settled ? null : this.dayOf(load, 'deliveryDate'),
+      ...this.recipientOf(load),
+      ...(service ? { service_name: service } : {}),
       ...(handoff ?? {}),
       summary_only: true,
       events: [event],
@@ -207,8 +228,9 @@ class Reader {
  * `isIntransit` and `isDelivered` flags, the `dispatchStatusDate`, `pickupStatusDate` and
  * `deliverStatusDate` of those statuses, the pickup's and delivery's `pickupDate`, `deliveryDate`,
  * `pickupLocation` and `deliveryLocation`, the carrier's `carrierName`, `carrierScac` and
- * `proNumber`, and the freight's service, pieces, weight and packaging. Dates carry no zone and the
- * places carry the parties' streets, so only days and towns are kept.
+ * `proNumber`, sometimes its `carrierTrackingURL`, and the freight's service, pieces, weight and
+ * packaging. Dates carry no zone, so only days are kept, and the weight has no unit. The delivery's
+ * place is the recipient's address; a row keeps only its town, and of the pickup's nothing else is read.
  */
 export function parseHyperion(tenant: HyperionTenant, replies: readonly { type: number; payload: unknown }[], raw: string): CarrierResult {
   const reader = new Reader(tenant);

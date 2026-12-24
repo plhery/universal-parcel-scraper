@@ -1,0 +1,10 @@
+{
+  "[].loadId": "The tracker's internal key of the load: its number, clientLoadId, is read.",
+  "[].customerId": "The tracker's internal key of the broker's customer.",
+  "[].carrierName": "The name of the carrier moving the load: its SCAC is read.",
+  "[].pickupDate": "When the load is to be picked up, for which a result has no field.",
+  "[].totalWeight": "The weight, for which the reply states no unit.",
+  "[].totalPieces": "The number of pieces, for which a result has no field.",
+  "[].packaging": "How the freight is packed, for which a result has no field.",
+  "[].status.code": "A changed reply made up by a test."
+}

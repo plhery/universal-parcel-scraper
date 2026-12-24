@@ -30,7 +30,7 @@ The adapter is the platform's ([hyperion.ts](../mountain-movers/hyperion.ts)), w
 
 - Shipper numbers and PO references, which the page also searches, name no load in the reply, so
   they are not asked.
-- Streets, ZIP codes, weights and the service are not kept; a place is a town and its state.
+- The weight has no unit in the reply, so it is not read, and the pickup's street and ZIP code are not kept.
 
 ## Numbers
 

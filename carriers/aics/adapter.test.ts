@@ -50,10 +50,11 @@ describe('AICS Xpresion lookup', () => {
     const result = parseAics(read('forwarded'), NUMBER);
     expect(result).toMatchObject({ status: languageStageStatus('in_transit'), current_stage: 'in_transit', last_status_text: 'Synthetic arrival at destination',
       provider_code: 'AR', last_update: null, last_update_local: '2026-03-05T10:15:00', expected_delivery: null, destination_country: 'GB',
-      delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784' });
+      delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784', service_name: 'Synthetic Express' });
     expect(result.events!.map((event) => event.local_time)).toEqual(['2026-03-05T10:15:00', '2026-03-03T22:30:00', '2026-03-02T17:42:00']);
     for (const event of result.events!) expect(event.time).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Express|mode)/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic mode/);
+    expect(parseAics(changed((d) => { d.Response.Tracking[0].ServiceName = 4; }), NUMBER)).not.toHaveProperty('service_name');
   });
 
   it('binds the shipment to the number asked and rejects a malformed reply', () => {
