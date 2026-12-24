@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, REDX_API, RedxTracker } from './adapter.js';
 import { normalizeRedxNumber, parseRedx, redxWording } from './parser.js';
@@ -42,7 +43,7 @@ describe('RedX HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered history at Bangladesh’s offset, newest first, without the riders or their phone numbers', () => {
+  it('reads a delivered history at Bangladesh’s offset, newest first, with the last rider and their phone number out of the wordings', () => {
     const result = parseRedx(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Parcel is delivered successfully', last_update: '2026-05-06T12:48:31+06:00',
@@ -71,7 +72,12 @@ describe('RedX HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined && event.location === undefined))
       .toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Rider|Bazar|Para)|_NB|8801000000001|01000000002|পার্সেলটি/);
+    expect(result).toMatchObject({ courier_name: 'Sample Rider', courier_phone: '01000000002' });
+    expect(viewerText(result)).not.toMatch(/Sample Rider|01000000002/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Bazar|Para)|_NB|8801000000001|পার্সেলটি/);
+    // The first run's rider carries a hub's code, which is no part of the name.
+    const firstRun = changed('delivered', (reply) => { reply.tracking = reply.tracking.slice(0, 11); });
+    expect(parseRedx(firstRun, DELIVERED)).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Rider', courier_phone: '8801000000001' });
   });
 
   it('reads a parcel on its way, booked in a month with two digits', () => {

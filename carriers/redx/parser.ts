@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -28,6 +29,8 @@ const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // Whoever a scan names after "by": the rider on the way, with their phone
 // number and sometimes the areas they serve.
 const BY = /\s+by\b[\s\S]*$/i;
+// "… on the way to delivery by <rider>_NB(<phone>)", "… by <rider> (<areas>) <phone>": the hub's code after the name is not part of it.
+const RIDER = /\bdelivery by\s+(\p{L}[^\d(),]{1,79})/iu;
 
 /** A RedX tracking ID, in capitals; anything else is not one RedX issues. */
 export function normalizeRedxNumber(raw: string): string {
@@ -55,6 +58,13 @@ export function redxWording(message: string): string {
   return clean(message.replace(BY, '').replace(PHONE, '').replace(/\(\s*\)/g, '')).replace(/[\s,;:\-–]+$/, '');
 }
 
+/** The rider an out-for-delivery wording names, and their phone. */
+export function redxRider(message: string): NamedCourier | null {
+  const name = clean(RIDER.exec(message)?.[1]?.replace(/_[A-Z]{1,6}\s*$/, '') ?? '', 80);
+  const phone = /[\d(][\s\S]*$/.exec(message)?.[0].match(PHONE)?.at(-1)?.trim();
+  return name ? { name, ...(phone ? { phone } : {}) } : null;
+}
+
 /** A scan's moment, an instant in UTC, at Bangladesh's offset. */
 function instant(value: string): { iso: string; timestamp: number } {
   const parsed = INSTANT.test(value) ? DateTime.fromISO(value, { setZone: true }) : null;
@@ -62,8 +72,11 @@ function instant(value: string): { iso: string; timestamp: number } {
   return { iso: parsed.setZone(ZONE).toISO({ suppressMilliseconds: true })!, timestamp: parsed.toMillis() };
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent } | null {
-  const description = redxWording(text(row, 'messageEn', 2_000));
+interface Scan { key: string; timestamp: number; event: CarrierEvent; rider: NamedCourier | null }
+
+function projectRow(row: Record<string, unknown>): Scan | null {
+  const message = text(row, 'messageEn', 2_000);
+  const description = redxWording(message);
   const clock = instant(text(row, 'time', 40));
   // The action names the scan; the parcel's status beside it repeats for unrelated scans.
   const code = text(row, 'action', 80, true).toLowerCase();
@@ -75,7 +88,8 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([clock.timestamp, code, description]), timestamp: clock.timestamp, event };
+  return { key: JSON.stringify([clock.timestamp, code, description]), timestamp: clock.timestamp, event,
+    rider: staged?.stage === 'out_for_delivery' ? redxRider(message) : null };
 }
 
 /**
@@ -96,7 +110,7 @@ export function parseRedx(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'RedX returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; event: CarrierEvent }[] = [];
+  const scans: Scan[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'RedX returned an invalid scan');
     const scan = projectRow(row);
@@ -107,7 +121,8 @@ export function parseRedx(payload: unknown, raw: string): CarrierResult {
   // The page reads an empty history as no parcel, but the service did not say so.
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // Newest first; scans at the same moment keep the reply's order, oldest first.
-  const events = scans.reverse().sort((a, b) => b.timestamp - a.timestamp).map((scan) => scan.event);
+  scans.reverse().sort((a, b) => b.timestamp - a.timestamp);
+  const events = scans.map((scan) => scan.event);
 
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
@@ -120,6 +135,7 @@ export function parseRedx(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered.time! } : {}),
+    ...courierFields(scans.map((scan) => scan.rider)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

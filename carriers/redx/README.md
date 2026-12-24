@@ -31,8 +31,8 @@ lookup its public tracking page makes.
   does not know falls to the wording rules. The newest staged scan sets the parcel's stage.
 - A hold after a delivery run is a failed attempt; its wording carries RedX's reason in Bengali.
 - The rider's name, phone number and the areas they serve follow "by" in the out-for-delivery
-  wording and are taken out, as are phone numbers anywhere else. The Bengali wording is not
-  kept.
+  wording and are taken out of it, as are phone numbers anywhere else. The name and the phone
+  are the courier's. The Bengali wording is not kept.
 - The page also asks `/parcel-track/{id}` for the customer's name and area, the weight, the
   cash to collect and the delivery hub's contact details. The adapter does not make that
   request.
