@@ -53,6 +53,15 @@ describe('Worldnet International', () => {
     ]);
   });
 
+  it('reads the destination city, who signed once delivered, and the day the page estimates before that', () => {
+    const read = (fields: Record<string, unknown>) => worldnetResult(parseWorldnetShipment(shipment([row(fields)]), UNKNOWN), []);
+    const estimate = { actual_delivery_date: '2026-12-04', actual_delivery_time: '12:00:00' };
+    expect(read(estimate)).toMatchObject({ receiver_address: 'Milan', expected_delivery: '2026-12-04' });
+    expect(read(estimate)).not.toHaveProperty('signed_by');
+    expect(read({ ...estimate, status: 'Delivered', recipient: 'J EXAMPLE' })).toMatchObject({ signed_by: 'J EXAMPLE', expected_delivery: null });
+    expect(read({ ...estimate, actual_delivery_date: '2026-02-30' }).expected_delivery).toBeNull();
+  });
+
   it('keeps a shipment listed without steps as its status alone', () => {
     expect(worldnetResult(parseWorldnetShipment(shipment([row()]), UNKNOWN), parseWorldnetSteps('{"tasks":[],"result":true}')))
       .toMatchObject({ status: 'in_transit', last_status_text: 'In Transit', summary_only: true, events: [] });

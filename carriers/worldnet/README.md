@@ -16,16 +16,17 @@ technology clients. Its site's "Track a Shipment" link opens tracking.lightening
 - `{"error":"No entries found.","result":false}` is the answer for a number the firm holds nothing under. Any other
   error is an unfinished lookup.
 - Only the row whose `pp_id` is the number asked is read. Its `status` is the current status, and its destination
-  country is kept.
+  city and country are kept. `recipient` is who signed: the page shows it as "Signed By". Until someone signs, the
+  page shows `actual_delivery_date` as the estimated delivery, and its day is the estimate.
 - Steps are read newest first. The page says its times are the destination's local time; they carry no zone and are
   kept as wall clocks. A step without a date or time has not happened yet and is left out.
-- The row's signer name, weight and pieces are not kept.
+- The row's weight, which has no unit and which the page does not show, and its pieces are not kept.
 
 ## Limitations
 
 - No Worldnet shipment has been seen found under a public number: the found reply is read as the tracking page reads
   it, and steps are staged by the shared wording rules. The live check covers the route and its not-found answer.
-- No place or delivery estimate.
+- No place on a step.
 
 ## Numbers
 

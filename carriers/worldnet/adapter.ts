@@ -13,6 +13,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { calendarDay } from '../../core/time/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -82,6 +83,11 @@ export interface WorldnetShipment {
   shipment: string;
   status: string;
   destinationCountry?: string;
+  destinationCity?: string;
+  /** Who signed, which the page shows as "Signed By". */
+  signer?: string;
+  /** The day the page shows as "Estimated Delivery Date/Time" until someone signs. */
+  estimate?: string;
 }
 
 /**
@@ -108,7 +114,12 @@ export function parseWorldnetShipment(body: string, raw: string): WorldnetShipme
     throw new IndeterminateError(CARRIER, `${PROVIDER} did not complete the lookup`);
   }
   const country = text(row.destination_country, 8).toUpperCase();
-  return { shipment: text(row.pp_id, 64), status: text(row.status, 200), ...(/^[A-Z]{2}$/.test(country) ? { destinationCountry: country } : {}) };
+  const city = text(row.destination_city, 120), signer = text(row.recipient, 120);
+  // The page labels `actual_delivery_date` an estimate while `recipient` is empty.
+  const day = DATE.exec(text(row.actual_delivery_date, 20));
+  const estimate = day && !signer ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
+  return { shipment: text(row.pp_id, 64), status: text(row.status, 200), ...(/^[A-Z]{2}$/.test(country) ? { destinationCountry: country } : {}),
+    ...(city ? { destinationCity: city } : {}), ...(signer.length > 1 ? { signer } : {}), ...(estimate ? { estimate } : {}) };
 }
 
 /**
@@ -154,8 +165,10 @@ export function worldnetResult(shipment: WorldnetShipment, events: CarrierEvent[
     last_status_text: shipment.status || latest!.description!,
     last_update: null,
     ...(latest ? { last_update_local: latest.local_time! } : {}),
-    expected_delivery: null,
+    expected_delivery: stage !== 'delivered' ? shipment.estimate ?? null : null,
     ...(shipment.destinationCountry ? { destination_country: shipment.destinationCountry } : {}),
+    ...(shipment.destinationCity ? { receiver_address: shipment.destinationCity } : {}),
+    ...(stage === 'delivered' && shipment.signer ? { signed_by: shipment.signer } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
