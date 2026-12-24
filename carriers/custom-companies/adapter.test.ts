@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CUSTOM_COMPANIES_DETAILS, customCompaniesLookupUrl, CustomCompaniesTracker } from './adapter.js';
 import { normalizeCustomCompaniesNumber, parseCustomCompanies } from './parser.js';
 import { customCompaniesStage, statusMap } from './status.js';
@@ -44,10 +45,12 @@ describe('The Custom Companies details page', () => {
     expect(normalizeCustomCompaniesNumber(NUMBER)).toBe(NUMBER);
   });
 
-  it('reads the history on the terminals’ wall clocks, with towns, codes and stages, and leaves the signer out', () => {
+  it('reads the history on the terminals’ wall clocks, with towns, codes and stages, with the destination and the service', () => {
     const result = parseCustomCompanies(DELIVERED, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'DELIVERED-NO EXCEPTIONS', last_update: null, last_update_local: '2024-06-05T17:22:00' });
+      last_status_text: 'DELIVERED-NO EXCEPTIONS', last_update: null, last_update_local: '2024-06-05T17:22:00',
+      receiver_address: 'Burlington, VT 05401', service_name: 'Ltl' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(rows(result).slice(0, 4)).toEqual([
       ['2024-06-05T17:22:00', null, 'DELIVERED; THANK YOU FOR USING THE CUSTOM COMPANIES', 'BURLINGTON, VT', 'delivered'],
       ['2024-06-05T09:06:00', 'DISPTCHD', 'Trailer Departed', 'Willston, VT', 'in_transit'],
@@ -62,7 +65,14 @@ describe('The Custom Companies details page', () => {
     expect(events.at(-1)).toEqual(['2024-05-17T15:48:00', 'PU LOG', 'Pickup Request Received', null, 'registered']);
     expect(events).toHaveLength(19);
     const json = JSON.stringify(result);
-    for (const hidden of ['SEE SCANNED POD', 'note', '05401', 'PURCHASE ORDER', 'Walnut, CA 91789']) expect(json).not.toContain(hidden);
+    for (const hidden of ['SEE SCANNED POD', 'note', 'PURCHASE ORDER', 'Walnut, CA 91789']) expect(json).not.toContain(hidden);
+  });
+
+  it('reads who signed when the page names them', () => {
+    const signed = (name: string) => parseCustomCompanies(DELIVERED.replace('SEE SCANNED POD', name), NUMBER);
+    expect(signed('SAMPLE SIGNER').signed_by).toBe('SAMPLE SIGNER');
+    expect(viewerText(signed('SAMPLE SIGNER'))).not.toContain('SAMPLE SIGNER');
+    for (const none of ['', '.', 'see scanned pod']) expect(signed(none)).not.toHaveProperty('signed_by');
   });
 
   it('keeps a shipment delivered when its terminal scans freight after the delivery', () => {

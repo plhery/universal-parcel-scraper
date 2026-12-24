@@ -28,6 +28,8 @@ const PLACE = /^(\p{L}[\p{L} .'-]{0,59}), ([A-Z]{2})$/u;
 const CODE = /^\s*([A-Z][A-Z ]{0,9}[A-Z])\s*\|/;
 // Firewall and bot check pages, which could stand in for the details page.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|\/cdn-cgi\/challenge-platform\/|_Incapsula_Resource|g-recaptcha|h-captcha|requested URL was rejected|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)/i;
+// The page's note in place of a signer, "SEE SCANNED POD", or a signature without a letter.
+const NO_SIGNER = /\bPOD\b|^[^\p{L}]*$/iu;
 const MAX_ROWS = 200;
 
 /** A Custom Companies shipment number; anything else is not one the adapter asks the details page for. */
@@ -122,8 +124,8 @@ function pageOf(html: string, number: string): CheerioAPI {
  * ship day, the bill of lading and the shipper's references, the origin and destination with
  * their ZIP codes, pieces, pallets, weight, service and dimensions, and the history: wording,
  * place or a note such as "On Local Delivery Truck", day and time. The times are the terminal's
- * wall clock. Only the shipment number, the status and the history are read; who signed, the
- * references, addresses and freight details are not.
+ * wall clock. The shipment number, the status, who signed, the destination, the service and the
+ * history are read. The references are not, nor the weight and dimensions, which name no unit.
  */
 export function parseCustomCompanies(html: string, raw: string): CarrierResult {
   const number = normalizeCustomCompaniesNumber(raw);
@@ -140,6 +142,10 @@ export function parseCustomCompanies(html: string, raw: string): CarrierResult {
     .map(({ event }) => event);
   // A delivery settles the shipment, whichever rows follow it.
   const delivery = events.find((event) => event.stage === 'delivered');
+  const content = $('#topnavmaincontentdiv')[0]!;
+  const destination = labelled($, content, 'Deliver To:');
+  const service = labelled($, content, 'Service Type:');
+  const signature = block.length ? labelled($, block[0]!, 'Signature:') : null;
   const current = statusStage === 'delivered' || delivery ? delivery : events.find((event) => event.stage);
   const stage: Stage | undefined = statusStage === 'delivered' ? 'delivered' : current?.stage as Stage | undefined;
   return {
@@ -148,6 +154,9 @@ export function parseCustomCompanies(html: string, raw: string): CarrierResult {
     last_status_text: statusStage === 'delivered' && status ? status : current?.description ?? events[0]?.description ?? status ?? null,
     last_update: null,
     ...(events[0]?.local_time ? { last_update_local: (delivery ?? events[0]).local_time } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(stage === 'delivered' && signature && !NO_SIGNER.test(signature) ? { signed_by: signature } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

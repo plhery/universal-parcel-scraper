@@ -33,7 +33,11 @@ delivery first for that reason. A freight class correction and a delivery appoin
 nothing.
 
 "Please Enter a Valid BOL Number." is a missing shipment. A blocked or changed page stays a
-failure. Who signed, the references, the addresses and the freight details are not read.
+failure.
+
+The delivery details name who signed, unless they send the reader to the scanned proof of delivery.
+The destination's town and ZIP code are the recipient's address. The references are not read, nor
+the weight and dimensions, whose unit the page does not say.
 
 `api.customco.com` does not answer connections from Europe, while `www.customco.com` does.
 Configure US egress in the host's supplied fetcher. The adapter does not own proxy credentials

@@ -52,16 +52,16 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "destination",
+      "service_name"
     ],
     "discarded": [
-      "signatory",
       "customer_reference",
       "origin",
-      "destination",
       "parcel_count",
       "weight",
-      "service_name",
       "dimensions"
     ],
     "unavailable": [
