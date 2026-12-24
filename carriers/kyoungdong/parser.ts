@@ -118,7 +118,7 @@ export function parseKyoungdong(payload: unknown, raw: string): CarrierResult {
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
     events.push(event);
-    const driver = staged && DELIVERY_LEG.includes(staged.stage as Stage) ? DRIVER.exec(point)?.[1] : undefined;
+    const driver = staged && DELIVERY_LEG.includes(staged.stage) ? DRIVER.exec(point)?.[1] : undefined;
     if (driver) couriers.set(event, { name: driver });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
