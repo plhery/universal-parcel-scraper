@@ -2,7 +2,7 @@
  * Patuen's tracker. The tracking page at patuen.com posts the numbers, one per line, as `strNumber` to
  * `api.patuen.com/packetTrack/getPTTrack`, which answers `code` 0 and a row per number: the number
  * (`trackNo`), the scans (`trackDetails`: `eventTime`, `eventDetail`, `address`) and the parcel's summary
- * (`logisticsInfo`: `transitStatus`, the days in transit and the destination country in Chinese). A number
+ * (`logisticsInfo`: `transitStatus`, the days in transit and the destination country in Chinese, `shipToCN`). A number
  * it holds nothing for gets a row with no scans and no summary, which the page words 暂无消息, "no news".
  *
  * The page reads a scan's time as it comes and shows it unchanged, so a time without an offset is a
@@ -15,6 +15,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 export const PROVIDER = 'Patuen';
 export const PATUEN_MAX_BYTES = 512 * 1024;
@@ -107,6 +108,8 @@ export function parsePatuenReply(body: string, raw: string): CarrierResult {
   events.sort((a, b) => (sortKey(a) < sortKey(b) ? 1 : sortKey(a) > sortKey(b) ? -1 : 0));
   const latest = events[0]!;
   const parcel = summary ? PARCEL_STAGES.get(text(summary.transitStatus, 40).toUpperCase()) : undefined;
+  const country = summary ? text(summary.shipToCN, 60) : '';
+  const iso = chineseCountryCode(country);
   const lead = leadingScan(events, statusMap);
   const stage = parcel ?? (lead?.stage as Stage | undefined);
   return {
@@ -116,6 +119,7 @@ export function parsePatuenReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(iso ? { destination_country: iso } : country ? { destination_country_name: country } : {}),
     events,
   };
 }

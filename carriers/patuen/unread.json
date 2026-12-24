@@ -1,0 +1,5 @@
+{
+  "data[].logisticsInfo.transitTime": "How many days the parcel has been on its way, which the scans tell.",
+  "message": "The service's words for its answer, whose code is read.",
+  "originUrl": "The address of the lookup, repeated."
+}

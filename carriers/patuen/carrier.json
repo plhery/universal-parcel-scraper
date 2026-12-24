@@ -42,11 +42,10 @@
       "status",
       "history",
       "location",
-      "scan_times"
-    ],
-    "discarded": [
+      "scan_times",
       "destination_country"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

@@ -15,8 +15,8 @@ Its tracker gives no layout or example. No public page shows a Patuen number, so
 
 The tracking page posts the numbers, one per line, as `strNumber` to `api.patuen.com/packetTrack/getPTTrack`
 without a session or CAPTCHA. The adapter posts the number alone and reads the reply's row for it: the scans'
-times, wording and places, and the parcel's status. A lookup that fails to reach the tracker or hangs gets one
-more try.
+times, wording and places, and the parcel's status and destination country. A lookup that fails to reach the
+tracker or hangs gets one more try.
 
 - A row with no scans and no status is a number the tracker does not hold: not found. The page words it
   暂无消息, "no news".

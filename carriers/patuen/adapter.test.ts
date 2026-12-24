@@ -22,7 +22,7 @@ describe('Patuen', () => {
       ['2026-03-05T09:12:00', 'Guangzhou', 'Shipment information received', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered, In/At Mailbox', last_update: null, last_update_local: '2026-03-14T10:32:05', expected_delivery: null });
+      last_status_text: 'Delivered, In/At Mailbox', last_update: null, last_update_local: '2026-03-14T10:32:05', expected_delivery: null, destination_country: 'US' });
     expect(result.events!.every((event) => !event.time)).toBe(true);
   });
 
@@ -34,6 +34,9 @@ describe('Patuen', () => {
     const instant = parsePatuenReply(withRow({ logisticsInfo: null, trackDetails: [{ eventTime: '2026-03-14T10:32:05+08:00', eventDetail: 'In transit', address: null }] }), 'PT2026030200001');
     expect(instant).toMatchObject({ last_update: '2026-03-14T02:32:05.000Z', last_status_text: 'In transit' });
     expect(instant.events![0]).not.toHaveProperty('location');
+    expect(instant).not.toHaveProperty('destination_country');
+    // A country the reader does not know keeps its name.
+    expect(parsePatuenReply(withRow({ logisticsInfo: { ...row.logisticsInfo, shipToCN: '某国' } }), 'PT2026030200001')).toMatchObject({ destination_country_name: '某国' });
   });
 
   it('reads an empty row as not found, a summary without scans as no history, and a refusal or another row as inconclusive', () => {
