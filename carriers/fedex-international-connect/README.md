@@ -51,13 +51,16 @@ Recognition makes the same request.
 - The "View More Tracking" button opens the partner's tracker for the number the page gives as the
   parcel's tracking number. When the catalog lists that site as the partner's own, as Royal Mail's,
   USPS's or Canada Post's, the two become `delivery_carrier` and `delivery_tracking_number`. A button to
-  PostNord's DirectLink, which carries a post's number for many destinations, names none.
-- The destination country, service and weight are read. The shipper's reference and the partner's
-  local number are not.
+  PostNord's DirectLink, which carries a post's number for many destinations, names none, so that
+  number is only the parcel's `international_tracking_number`.
+- The page has no sender field: `sender_name` is the shipper that `EXPECTED FROM` and `DEPARTED` name
+  under code 218, and none when they say `CLIENT`. The destination country, service and weight are
+  read. The shipper's reference and the partner's local number, whose carrier the page doesn't name,
+  are not.
 
 ## Limitations
 
-- No sender, recipient, signature or expected delivery.
+- No recipient, signature or expected delivery.
 
 ## Numbers
 

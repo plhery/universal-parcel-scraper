@@ -3,6 +3,7 @@ import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { carrierLinkRules, matchesDomain } from '../../core/catalog/linkRules.js';
 import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
+import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -129,12 +130,21 @@ function partner(fields: Map<string, Cheerio<AnyNode>>): Pick<CarrierResult, 'de
   return { delivery_carrier: match.carrier, delivery_tracking_number: number };
 }
 
+/** The shipper, whom code 218 names twice: "EXPECTED FROM" them at the label and "DEPARTED" them at the collection. */
+const SHIPPER = /^(?:expected from|departed) (?!(?:the )?(?:client|shipper|sender|site)$)(\S.{1,79})$/i;
+
+function shipper(events: readonly CarrierEvent[]): string {
+  return events.map((event) => event.provider_code === '218' ? SHIPPER.exec(event.description ?? '')?.[1] ?? '' : '')
+    .find((name) => /\p{L}/u.test(name)) ?? '';
+}
+
 /**
  * The tracker's page for one number: a "Shipment Details" block headed with
  * the number asked, then the parcel's "Shipment History", newest first. Only a
  * parcel whose FIC tracking number is the whole number asked is read, or for a
  * partner's number, an FIC parcel whose tracking number, the partner's, is. The
- * shipper's reference and the partner's local number are not read.
+ * shipper's reference and the partner's local number are not read. A post's
+ * number whose button names no carrier is the parcel's international number.
  */
 export function parseFic(html: string, raw: string): CarrierResult {
   const number = normalizeFicQuery(raw);
@@ -187,6 +197,9 @@ export function parseFic(html: string, raw: string): CarrierResult {
   const staged = events.find((event) => event.stage);
   const service = clean(fields.get('Service')?.text() ?? '', 80);
   const weight = /^(\d{1,4}(?:\.\d{1,3})?) kg$/i.exec(clean(fields.get('Weight')?.text() ?? '', 20))?.[1];
+  const delivery = partner(fields);
+  const international = field('Tracking Number').toUpperCase();
+  const sender = shipper(events);
   return {
     status: staged ? languageStageStatus(staged.stage as Stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),
@@ -197,7 +210,9 @@ export function parseFic(html: string, raw: string): CarrierResult {
     ...(service ? { service_name: service } : {}),
     ...(weight && Number(weight) > 0 ? { weight_kg: Number(weight) } : {}),
     ...(country ? { destination_country: country } : {}),
-    ...partner(fields),
+    ...(sender ? { sender_name: sender } : {}),
+    ...delivery,
+    ...(!delivery.delivery_carrier && international !== number && isValidS10TrackingNumber(international) ? { international_tracking_number: international } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

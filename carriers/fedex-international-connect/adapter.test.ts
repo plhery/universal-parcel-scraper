@@ -163,11 +163,21 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(parseFic(value, DELIVERED)).toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: 'EH000000014JE' });
   });
 
+  it('reads the shipper that the label and the collection name, and none from the general words', () => {
+    expect(parseFic(page('delivered'), DELIVERED).sender_name).toBe('Example Shop');
+    expect(parseFic(page('delivered').replaceAll('EXPECTED FROM Example Shop', 'LABEL CREATED'), DELIVERED).sender_name).toBe('Example Shop');
+    expect(parseFic(page('delivered').replaceAll('Example Shop', 'CLIENT'), DELIVERED)).not.toHaveProperty('sender_name');
+    expect(parseFic(page('in-transit'), TRANSIT)).not.toHaveProperty('sender_name');
+  });
+
   it('names no partner for a button to another site or another number', () => {
     const result = parseFic(page('in-transit'), TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', destination_country: 'KR', weight_kg: 0.4 });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
+    // The post's own number is still the parcel's international number.
+    expect(result.international_tracking_number).toBe('LB000000014SE');
+    expect(parseFic(page('in-transit').replaceAll('LB000000014SE', 'LB000000015SE'), TRANSIT)).not.toHaveProperty('international_tracking_number');
     const delivered = page('delivered');
     for (const changed of [
       delivered.replaceAll('tracking-results\\/OJ000000014GB', 'tracking-results\\/OJ000000028GB'),
