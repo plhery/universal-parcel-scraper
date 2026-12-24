@@ -60,6 +60,8 @@ describe('Polonez bound guest history', () => {
     expect(parsePolonez(otherCountry, NUMBER).delivery_carrier).toBeUndefined();
     const statedElsewhere = xml.replace('<StatusCode />', '<StatusCode /><CountryDel>FR</CountryDel>');
     expect(parsePolonez(statedElsewhere, NUMBER).delivery_carrier).toBeUndefined();
+    expect(parsePolonez(statedElsewhere, NUMBER).destination_country).toBe('FR');
+    expect(parsePolonez(xml, NUMBER)).not.toHaveProperty('destination_country');
     expect(parsePolonez(xml.replaceAll('<Country_EN>PL</Country_EN>', '<Country_EN />'), NUMBER).delivery_carrier).toBeUndefined();
   });
 
