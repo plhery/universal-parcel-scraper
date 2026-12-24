@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusGapNote } from '../../core/status/statusMap.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { dateLocalClocks } from '../../places/index.js';
 import { adapter, EMIRATES_COURIER_API, emiratesCourierLookupUrl } from './adapter.js';
 import { normalizeEmiratesCourierNumber, parseEmiratesCourier } from './parser.js';
@@ -83,6 +84,7 @@ describe('Emirates Courier Express replies', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Shipment delivered',
       last_update: '2026-04-13T14:57:00+03:00', delivered_at: '2026-04-13T14:57:00+03:00', expected_delivery: null, receiver_address: 'Riyadh', destination_country: 'SA',
     });
+    expect(viewerText({ ...result, events: [] })).not.toContain('Riyadh');
     // A delivered parcel's estimate is a day after the request, so it is not named as unread.
     expect(result.unread_estimates).toBeUndefined();
     // The repeated arrivals at Riyadh and Dubai are kept once.

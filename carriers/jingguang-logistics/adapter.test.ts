@@ -65,6 +65,7 @@ describe('Jingguang Logistics guest adapter', () => {
     const result = parseJingguang(signed('示例甲'), DELIVERED);
     expect(result).toMatchObject({ signed_by: '示例甲', receiver_address: '广东示例市样品区', last_status_text: '已签收' });
     expect(viewerText(result)).not.toMatch(/示例|0755|13800000000/);
+    expect(parseJingguang(signed('示例甲-'), DELIVERED).signed_by).toBe('示例甲');
     expect(parseJingguang(signed('13800000000'), DELIVERED)).not.toHaveProperty('signed_by');
     const riding = parseJingguang(edited(reply => { reply.data = reply.data.filter(row => !String(row.ticketDesc).startsWith('已签收')); }), DELIVERED);
     expect(riding).toHaveProperty('receiver_address');

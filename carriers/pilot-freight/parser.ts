@@ -239,7 +239,7 @@ export function parsePilot(payload: unknown, raw: string): CarrierResult {
   const info = shipmentOf(payload, number);
   const rows = list(info, 'TrackingEventHistory', MAX_ROWS);
   const projected = rows.map((row) => ({ event: projectRow(row), signer: text(row as Record<string, unknown>, 'SignedForByName', 120),
-    left: titleCase(text(row as Record<string, unknown>, 'AdditionalLocationInfo', 160)) }));
+    left: titleCase(text(row as Record<string, unknown>, 'AdditionalLocationInfo', 160).replace(/_/g, ' ')) }));
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const { event } of projected) {

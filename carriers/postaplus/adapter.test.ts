@@ -78,6 +78,9 @@ describe('PostaPlus tracking lookup', () => {
     expect(parsePostaPlusReply(named, NUMBER)).toMatchObject({ last_status_text: 'Delivered To Customer', current_stage: 'delivered', signed_by: 'Example Recipient' });
     const bare = changed((reply) => { Object.assign(reply.responseResult[0]!.dt![0]!, { eventName: 'Delivered To Customer (Another Person)', event: 'ZZ1', note: '' }); });
     expect(parsePostaPlusReply(bare, NUMBER)).toMatchObject({ last_status_text: 'Delivered To Customer', signed_by: 'Another Person' });
+    // The place of the signature can follow the name on its line.
+    const placed = changed((reply) => { reply.responseResult[0]!.dt![0]!.note = 'POD Name: Third Person Longitude:46.0000000 Latitude: 24.0000000'; });
+    expect(parsePostaPlusReply(placed, NUMBER).signed_by).toBe('Third Person');
     const other = changed((reply) => { reply.responseResult[0]!.dt![0]!.eventName = 'Shipment Held (Customs)'; reply.responseResult[0]!.dt![0]!.event = 'ZZ2'; });
     expect(parsePostaPlusReply(other, NUMBER)).toMatchObject({ last_status_text: 'Shipment Held (Customs)' });
     expect(parsePostaPlusReply(other, NUMBER)).not.toHaveProperty('signed_by');

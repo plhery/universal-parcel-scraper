@@ -33,7 +33,7 @@ const MAX_SCANS = 300;
 // The shipment details page appends the signer's name to a delivery's wording in parentheses.
 const SIGNER = /\s*\(([^()]*)\)\s*$/;
 // A delivery's note names the signer too, "POD Name: <name>", before where they signed.
-const POD_NAME = /^\s*POD Name\s*:\s*([^\r\n]{2,120})/i;
+const POD_NAME = /^\s*POD Name\s*:\s*([^\r\n]{2,120}?)\s*(?:\bLongitude\b|[\r\n]|$)/i;
 const DELIVERY = /deliver/i;
 
 /** A number PostaPlus's tracker can be asked for, upper case and without spaces or hyphens. */

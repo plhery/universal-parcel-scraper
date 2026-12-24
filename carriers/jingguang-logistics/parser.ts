@@ -43,7 +43,7 @@ function wording(description: string): string {
 /** Who signed, as a signature row brackets it after 已签收. */
 function signatory(description: string): string {
   const name = /^已签收【([^】]{1,40})】/.exec(description)?.[1]?.trim() ?? '';
-  return /\d{5,}/.test(name) ? '' : name;
+  return /\d{5,}/.test(name) ? '' : name.replace(/[\s-]+$/, '');
 }
 
 /** The scan a row stands for, as 已到达 or 已签收. */

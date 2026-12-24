@@ -101,6 +101,8 @@ describe('ZMC Express replies', () => {
       last_update: '2023-01-14T15:37:07+03:00', delivered_at: '2023-01-14T15:37:07+03:00', expected_delivery: null, weight_kg: 3.5,
       receiver_name: 'RECIPIENT NAME', receiver_address: 'Bayaa',
     });
+    // The tracker writes a name in Arabic as question marks.
+    expect(parseZmc(changed(all => { for (const row of all) row.UserName = '??? ???? ??????'; }), SAMPLE)).not.toHaveProperty('receiver_name');
     const scan = (event: Record<string, unknown>) => [event.local_time, event.description, event.location ?? null, event.provider_code, event.stage,
       event.time_zone, event.time_zone_basis];
     expect(result.events!.map(scan)).toEqual([

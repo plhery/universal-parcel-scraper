@@ -29,7 +29,7 @@ const CODE = /^\s*([A-Z][A-Z ]{0,9}[A-Z])\s*\|/;
 // Firewall and bot check pages, which could stand in for the details page.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|\/cdn-cgi\/challenge-platform\/|_Incapsula_Resource|g-recaptcha|h-captcha|requested URL was rejected|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)/i;
 // The page's note in place of a signer, "SEE SCANNED POD", or a signature without a letter.
-const NO_SIGNER = /\bPOD\b|^[^\p{L}]*$/iu;
+const NO_SIGNER = /\bPOD\b|\bto leave\b|^[^\p{L}]*$/iu;
 const MAX_ROWS = 200;
 
 /** A Custom Companies shipment number; anything else is not one the adapter asks the details page for. */

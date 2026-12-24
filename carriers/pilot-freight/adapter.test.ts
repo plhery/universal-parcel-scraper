@@ -67,6 +67,8 @@ describe('Pilot Freight Services HTTP adapter', () => {
       sender_name: 'SAMPLE RETAILER', destination_country: 'US', delivery_note: 'Front Porch',
     });
     expect(viewerText(result)).not.toMatch(/EXAMPLEVILLE, OH|J SAMPLESON|Front Porch/);
+    const coded = JSON.parse(JSON.stringify(fixture('delivered')).replace('FRONT PORCH', 'AT_FRONTDESK')) as ReturnType<typeof fixture>;
+    expect(parsePilot(coded, DELIVERED).delivery_note).toBe('At Frontdesk');
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('expected_delivery_from');
     // The repeated hub event is kept once. Texas keeps two zones, so its clocks stay wall clocks.

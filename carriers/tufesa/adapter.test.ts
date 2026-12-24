@@ -9,6 +9,7 @@ import { normalizeTufesaNumber, parseTufesa } from './parser.js';
 import { statusMap, tufesaStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '10000000';
 const IN_TRANSIT = '20000000';
@@ -66,6 +67,7 @@ describe('TufesaPack HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Envío Entregado', last_update_local: '2026-03-04T16:40:00', receiver_name: 'PERSONA EJEMPLO', signed_by: 'PERSONA EJEMPLO',
       sender_name: 'EMPRESA MUESTRA SA DE CV', receiver_address: 'Villa Muestra, Sinaloa' });
+    expect(viewerText({ ...result, events: [] })).not.toContain('Villa Muestra');
     expect(result).not.toHaveProperty('unread_estimates');
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2026-03-04T16:40:00', 'EN', 'Envío Entregado', 'Villa Muestra, Sinaloa', 'delivered'],

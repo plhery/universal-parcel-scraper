@@ -72,7 +72,7 @@ describe('The Custom Companies details page', () => {
     const signed = (name: string) => parseCustomCompanies(DELIVERED.replace('SEE SCANNED POD', name), NUMBER);
     expect(signed('SAMPLE SIGNER').signed_by).toBe('SAMPLE SIGNER');
     expect(viewerText(signed('SAMPLE SIGNER'))).not.toContain('SAMPLE SIGNER');
-    for (const none of ['', '.', 'see scanned pod']) expect(signed(none)).not.toHaveProperty('signed_by');
+    for (const none of ['', '.', 'see scanned pod', 'Permission to leave without']) expect(signed(none)).not.toHaveProperty('signed_by');
   });
 
   it('keeps a shipment delivered when its terminal scans freight after the delivery', () => {
