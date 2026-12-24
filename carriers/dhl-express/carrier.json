@@ -58,7 +58,9 @@
     "discarded": [
       "signature"
     ],
-    "unavailable": []
+    "unavailable": [
+      "pickup_point"
+    ]
   },
   "links": [
     {

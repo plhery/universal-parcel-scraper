@@ -82,6 +82,9 @@ clock the request asks for (`timezoneOffset`). `direct` reads the destination's 
 service with a guaranteed hour, such as 10:30, gives that hour instead, which stays an instant;
 any other clock is named in `unread_estimates`.
 
+A shipment awaiting collection (`CC`) has no `pickup_point`: guests are given the ServicePoint's town,
+which can have several, and no id, name or address.
+
 Checkpoints are worded in the reader's language for a reader of French, German, Spanish or
 Italian. The mobile API words them for its `languageCd` and the global page for its `language`;
 the adapter asks in English, which the map reads, and words each checkpoint from DHL's own
