@@ -150,6 +150,11 @@ function ownReference(reference: string, skybill: string): boolean {
   return reference === skybill || (/^[A-Z]{2}\d{9}/.test(skybill) && reference.startsWith(skybill.slice(0, 11)));
 }
 
+// What a courier types for the letterbox in place of who took the parcel: "BAL", "boîte aux lettres".
+const LETTERBOX = /^(?:bal|bo[iî]te aux lettres)$/i;
+// The recipient's instruction for another day, which the estimate gives.
+const NEW_DAY = /^reprogrammation de la date\b/i;
+
 /** The calendar day of a scan's own clock, or '' without one. */
 const clockDay = (event: CarrierEvent) => {
   const clock = event.time ?? event.local_time;
@@ -224,6 +229,8 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     let collection = '';
     let point = '';
     let relay = '';
+    let taker = '';
+    let instruction = '';
     const notes = new Set<string>();
     for (const extra of extras) {
       const name = scalar(extra, 'name');
@@ -235,7 +242,11 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       // How the parcel is collected, or the reference of the relay the scan was made at.
       if (name === 'Type de retrait' || name === 'Point de proximité') collection ||= value;
       if (name === 'Point de retrait') relay = value;
-      if (name === 'Commentaire' || name === 'Motif') notes.add(clean(value, 300));
+      if (name === 'Commentaire' || name === 'Motif' || name === 'Raison') notes.add(clean(value, 300));
+      // A round that asks the recipient for something says so here ("Livraison avec Chrono Pass sécurisé").
+      if (name === 'Type de livraison' && !/^livraison standard$/i.test(value.trim())) notes.add(clean(value, 300));
+      if (name === 'Nom du réceptionnaire') taker = clean(value, 120);
+      if (name === 'Instruction choisie') instruction = clean(value, 200);
       if (name === 'Numéro partenaire') {
         const match = /^(?:GEO\/)?([A-Z0-9]{4,40})$/.exec(value.toUpperCase());
         if (match && !ownReference(match[1]!, requested)) {
@@ -261,6 +272,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     return { event, mapped, notification: isChronopostNotification(description), index, redelivery,
       monday: nextMonday(code, description, event),
       appointment: start === undefined && end === undefined ? undefined : appointmentWindow(start ?? '', end ?? ''),
+      taker: /\p{L}{2}/u.test(taker) ? taker : '', instruction: NEW_DAY.test(instruction) ? '' : instruction,
       dropOff: isPickupDropOff(code, description), returnStart: isReturnToSender(code, description),
       otherPoint: isOtherPickupPoint(code, description),
       comment: [...notes].filter(note => note && !description.toLowerCase().includes(note.toLowerCase())).join(', '),
@@ -288,6 +300,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
   let stageSource = 'none';
   let pickupPoint = '';
   let deliveredAt: string | undefined;
+  let taker = '';
   let returning = false;
   let attemptAt: number | undefined;
   for (const scan of projected) {
@@ -324,7 +337,10 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       stage = mapped.stage;
       stageSource = mapped.source;
       pickupPoint = stage === 'ready_for_pickup' ? scan.pickup || waiting : '';
-      if (stage === 'delivered') deliveredAt = scan.event.time;
+      if (stage === 'delivered') {
+        deliveredAt = scan.event.time;
+        taker = scan.taker || taker;
+      }
       if (stage === 'failed_attempt') attemptAt = at;
     }
     scan.event.stage = kept ? stage : mapped.stage;
@@ -372,6 +388,11 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     return comment ? { ...event, description: `${event.description} (${comment})` } : event;
   });
   const latest = events[0]!;
+  const letterbox = LETTERBOX.test(taker);
+  // What the recipient last asked for counts until the parcel is there.
+  const asked = returning || ['delivered', 'returned', 'ready_for_pickup'].includes(stage) ? ''
+    : [...projected].reverse().find(scan => scan.instruction)?.instruction;
+  const note = stage === 'delivered' && letterbox ? 'Boîte aux lettres' : asked;
   // The newest address that is no relay's.
   const relays = new Set(read.map(scan => scan.pickup));
   const address = [...read].reverse().map(scan => scan.address).find(value => value && !relays.has(value));
@@ -390,6 +411,8 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     ...(!latest.time && latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(returning || ['delivered', 'returned', 'ready_for_pickup'].includes(stage) || !promised ? { expected_delivery: null } : promised),
     ...(stage === 'delivered' && deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(stage === 'delivered' && taker && !letterbox ? { signed_by: taker } : {}),
+    ...(note ? { delivery_note: note } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(reference ? { delivery_tracking_number: reference } : {}),

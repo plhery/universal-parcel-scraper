@@ -1,0 +1,5 @@
+{
+  "Body.Fault.faultstring": "The words of a service error; the lookup fails whatever they are.",
+  "Body.trackSkybillV2Response.return.listEventInfoComp.events.eventLabel.value": "A label with another element inside, which the service never sends: the reply is refused.",
+  "title": "The title of a bot check's page, which is told from the page's text."
+}

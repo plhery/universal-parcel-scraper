@@ -36,7 +36,8 @@
     "pickup_point",
     "delivered_at",
     "provider_code",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.chronopost.fr/tracking-no-cms/suivi-page?langue=fr&listeNumerosLT={trackingNumber}",
@@ -48,16 +49,29 @@
       "history",
       "location",
       "eta",
-      "eta_window"
+      "eta_window",
+      "signatory",
+      "delivery_instructions",
+      "recipient_address",
+      "delivery_tracking_number",
+      "destination_country",
+      "piece_count"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "eta",
-      "eta_window"
+      "eta_window",
+      "signatory",
+      "delivery_instructions",
+      "recipient_address",
+      "delivery_tracking_number",
+      "destination_country"
     ],
-    "discarded": [],
+    "discarded": [
+      "piece_count"
+    ],
     "unavailable": []
   },
   "links": [

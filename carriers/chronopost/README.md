@@ -157,9 +157,15 @@ alone can be the recipient's home. A post office comes as its name alone. A
 delivered parcel has none, collected there or not. A delivery point no scan says
 how to collect from is the recipient's address (`receiver_address`).
 
-Chronopost's comment on a scan (`Commentaire`) and the reason of a return (`Motif`) follow its label
-in brackets, in French whatever the language asked for. A reader of English gets the known comments
-in our English (`COMMENTS` in [`language.ts`](language.ts)). The label alone gives the stage.
+Chronopost's comment on a scan (`Commentaire`), the reason of a return or a delay (`Motif`, `Raison`)
+and a round's kind (`Type de livraison`), unless it is the standard one, follow the scan's label in
+brackets, in French whatever the language asked for. A reader of English gets the known ones in our
+English (`COMMENTS` in [`language.ts`](language.ts)). The label alone gives the stage.
+
+A delivery to the door names who took the parcel (`Nom du réceptionnaire`), as the courier typed it:
+that is `signed_by`, except "BAL", the letterbox, which is the delivery note. Until the parcel is
+delivered or waits at a pickup point, the delivery note is what the recipient last asked for
+(`Instruction choisie`), such as a safe place; another day gives the estimate instead.
 
 A checked `GEO/` parcel reference with an explicit German or Portuguese delivery
 country proposes DPD Germany or DPD Portugal: Chronopost's European service runs
@@ -175,7 +181,10 @@ identities remain separate.
 ## Limitations
 
 Only the public page estimates delivery, and only while the parcel is on its way. The contact block an
-office label can carry after a shop's town is discarded. No scan names who signed.
+office label can carry after a shop's town is discarded. A delivery against the Chrono Pass and a
+collection name nobody. A shipment of several parcels gives each one's rank ("1/2") and the number of
+the next, never all the numbers, so neither is told. The day the shipper asked for (`Jour de livraison
+demandé`) is not an estimate: Chronopost delivers before it or after it.
 
 ## Testing
 

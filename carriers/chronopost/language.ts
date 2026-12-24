@@ -60,6 +60,8 @@ const COMMENTS = new Map([
   ['Nouvelle présentation programmée le lendemain', 'New delivery attempt planned for the next day'],
   ['Colis remis sur présentation du code PIN ou QR code (sans signature)', 'Parcel handed over against the PIN or QR code (no signature)'],
   ['Colis remis contre Chrono Pass sécurisé', 'Parcel handed over against a secure Chrono Pass'],
+  ['Livraison avec Chrono Pass sécurisé', 'Delivery against a secure Chrono Pass'],
+  ['Zone de livraison temporairement non livrable', 'No delivery in this area for now'],
   ['Colis récupéré en consigne', 'Parcel collected from the locker'],
   ['Livraison reportée', 'Delivery postponed'],
   ["Délai d'instance dépassé", 'Not collected in time'],

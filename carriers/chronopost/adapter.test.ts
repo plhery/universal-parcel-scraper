@@ -13,6 +13,7 @@ import { TrawlClient } from '../../core/transport/trawl.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { adapter, ChronopostTracker } from './adapter.js';
@@ -490,6 +491,39 @@ describe('Chronopost direct tracking', () => {
     expect(parseChronopostTrackingXml(history(accepted, empty), number).events?.[0])
       .toMatchObject({ provider_code: 'S', stage: 'accepted', stage_source: 'none' });
     expect(parseChronopostTrackingXml(history(accepted, announced), number)).toMatchObject({ current_stage: 'accepted' });
+  });
+
+  it('tells who took a delivered parcel, or that it is in the letterbox', () => {
+    const round = scan('TA', '2026-06-27T07:05:43+02:00', 'Colis en cours de livraison par le livreur', { 'Type de livraison': 'Livraison Standard' });
+    const taken = (name: string, ...before: string[]) => parseChronopostTrackingXml(history(...before, round,
+      scan('D', '2026-06-27T09:01:00+02:00', 'Livraison effectuée', { 'Nom du réceptionnaire': name })), number);
+    expect(taken('Ann Example')).toMatchObject({ current_stage: 'delivered', signed_by: 'Ann Example' });
+    expect(viewerText(taken('Ann Example'))).not.toContain('Ann Example');
+    expect(taken('Ann Example').events?.[1]?.description).toBe('Colis en cours de livraison par le livreur');
+    expect(taken('bal')).toMatchObject({ delivery_note: 'Boîte aux lettres' });
+    for (const name of ['bal', '-', '1']) expect(taken(name).signed_by).toBeUndefined();
+    // After a return, it is the sender who took it.
+    expect(taken('Ann Example', scan('R', '2026-06-26T14:49:00+02:00', 'Colis en retour expéditeur')).signed_by).toBeUndefined();
+  });
+
+  it("tells what the recipient asked for, a round against a Chrono Pass and a delay's reason", () => {
+    const asked = (at: string, choice: string) => scan('CL', at, 'Instruction de livraison reçue', { Origine: 'Destinataire', 'Instruction choisie': choice });
+    const note = asked('2026-06-26T10:07:15+02:00', "Lieu sûr ou complément d'adresse");
+    const relayed = asked('2026-06-26T11:02:54+02:00', 'Mise à disposition dans un relais Chronopost');
+    expect(parseChronopostTrackingXml(history(note, relayed), number).delivery_note).toBe('Mise à disposition dans un relais Chronopost');
+    const late = scan('A2', '2026-06-26T18:42:20+02:00', "Colis retardé à l'agence de distribution",
+      { Raison: 'Zone de livraison temporairement non livrable', Commentaire: 'Colis prêt pour la livraison' });
+    const round = scan('TA', '2026-06-27T07:05:43+02:00', 'Colis en cours de livraison par le livreur', { 'Type de livraison': 'Livraison avec Chrono Pass sécurisé' });
+    const result = parseChronopostTrackingXml(history(note, late, round), number);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', delivery_note: "Lieu sûr ou complément d'adresse" });
+    expect(result.events?.map((event) => event.description).slice(0, 2)).toEqual([
+      'Colis en cours de livraison par le livreur (Livraison avec Chrono Pass sécurisé)',
+      "Colis retardé à l'agence de distribution (Zone de livraison temporairement non livrable, Colis prêt pour la livraison)"]);
+    expect(chronopostSentence('TA', result.events![0]!.description!, 'en')).toBe('Shipment in delivery to the consignee (Delivery against a secure Chrono Pass)');
+    const delivered = scan('D', '2026-06-27T09:01:00+02:00', 'Livraison effectuée', { Commentaire: 'Colis remis contre Chrono Pass sécurisé', Raison: 'Colis remis contre Chrono Pass sécurisé' });
+    const done = parseChronopostTrackingXml(history(note, round, delivered), number);
+    expect(done.delivery_note).toBeUndefined();
+    expect(done.events?.[0]?.description).toBe('Livraison effectuée (Colis remis contre Chrono Pass sécurisé)');
   });
 
   it('reads a delivery after the parcel started back to the sender as returned', () => {
