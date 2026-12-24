@@ -31,7 +31,8 @@ more try.
   says missing, lost or escalated; a discrepancy keeps the stage before it.
 - An ISO time keeps the offset it states; a time written `MM/DD/YYYY hh:mm AM` is kept as a wall clock.
 - The page's En Route step reads piece scans from `shipments/<waybill>/pieces/scans`, which the adapter does not ask.
-  Names, addresses, who collected the freight, flights and cargo lines are left out.
+- The shipper, the consignee with the address, who collected the freight, the service, the cargo lines' weight and a
+  single piece's size are read. The shipper's address, flights and the cargo's contents are left out.
 
 ## Links
 

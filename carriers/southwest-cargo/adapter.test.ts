@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, API } from './adapter.js';
 import { normalizeSouthwestNumber, parseSouthwestShipment } from './parser.js';
 import { statusMap } from './status.js';
@@ -28,7 +29,14 @@ describe('Southwest Airlines Cargo', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-11-03T08:15:00', expected_delivery: null });
     const serialized = JSON.stringify(result);
-    for (const dropped of ['EXAMPLE', 'MERCHANDISE', 'WN', 'Next Flight']) expect(serialized).not.toContain(dropped);
+    for (const dropped of ['EXAMPLE ST', 'CHICAGO', 'MERCHANDISE', 'WN']) expect(serialized).not.toContain(dropped);
+    expect(result).toMatchObject({ sender_name: 'EXAMPLE SHIPPER', receiver_name: 'EXAMPLE CONSIGNEE', receiver_address: '2 EXAMPLE AVE\nPHOENIX, AZ 00000',
+      signed_by: 'J EXAMPLE', service_name: 'Next Flight Guaranteed', weight_kg: 24.04 });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE CONSIGNEE|EXAMPLE AVE|PHOENIX|J EXAMPLE/);
+    // Three pieces have no one size.
+    expect(result).not.toHaveProperty('dimensions_text');
+    const single = parseSouthwestShipment(withReply({ lineInformations: [{ ...reply.lineInformations[0], pieces: 1 }] }), NUMBER);
+    expect(single).toMatchObject({ dimensions_text: '20 × 16 × 12 in' });
   });
 
   it('reads ISO times by their offset, the waybill creation for a booking completed after the tender, and lots still under way', () => {
@@ -51,6 +59,7 @@ describe('Southwest Airlines Cargo', () => {
       routeInformations: [lot({ currentLotStatus: 'RCF', receivedDate: '11/02/2026 12:48 AM', deliveredDate: null })] }), NUMBER);
     expect(received.events![0]).toMatchObject({ local_time: '2026-11-02T00:48:00', description: 'On Hand' });
     expect(received).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'On Hand' });
+    expect(received).not.toHaveProperty('signed_by');
   });
 
   it("reads a cancelled waybill or a missing lot as an exception by the tracker's own words", () => {

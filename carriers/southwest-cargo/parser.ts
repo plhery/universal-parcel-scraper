@@ -119,10 +119,35 @@ function everyLot(lots: readonly Lot[], pick: (lot: Lot) => Lot['received']): Pi
   return times.reduce((latest, time) => (sortKey(time!) > sortKey(latest!) ? time : latest))!;
 }
 
+const KG_PER: Readonly<Record<string, number>> = { LB: 0.453_592_37, KG: 1 };
+const SIDE_UNITS: Readonly<Record<string, string>> = { IN: 'in', CM: 'cm' };
+const amount = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
+
+/** The cargo lines' weight together, and the size of a waybill of one piece, in the units each line states. */
+function measures(lines: unknown): Pick<CarrierResult, 'weight_kg' | 'dimensions_text'> {
+  const rows = (Array.isArray(lines) ? lines as unknown[] : []).filter(isRecord);
+  const weights = rows.map((row) => amount(row.actualWeight) * (KG_PER[codeOf(row.actualWeightUOM)] ?? 0));
+  const weight = weights.length && weights.every((each) => each > 0) ? Math.round(weights.reduce((sum, each) => sum + each, 0) * 1000) / 1000 : 0;
+  const [only] = rows;
+  const sides = rows.length === 1 && only!.pieces === 1 ? [only!.length, only!.width, only!.height].map(amount) : [];
+  const unit = SIDE_UNITS[codeOf(only?.dimensionUOM)];
+  return { ...(weight ? { weight_kg: weight } : {}), ...(unit && sides.length && sides.every(Boolean) ? { dimensions_text: `${sides.join(' × ')} ${unit}` } : {}) };
+}
+
+/** The shipper, and the consignee with the street, then the town, state and postal code. */
+function parties(reply: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const sender = text(reply.shipperName, 160);
+  const receiver = text(reply.consigneeName, 160);
+  const to = isRecord(reply.consigneeAddress) ? reply.consigneeAddress : {};
+  const region = clean(`${text(to.state, 40)} ${text(to.zipCode, 20)}`, 60);
+  const address = [text(to.addressLine1, 200), [text(to.city, 80), region].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /**
  * The waybill's reply: its steps that happened, newest first, staged by the page's steps, and the current stage by
- * them unless the waybill's status or a lot's says it was delivered, cancelled, missing or lost. Names, addresses,
- * the person who collected the freight, flights and cargo lines are left out.
+ * them unless the waybill's status or a lot's says it was delivered, cancelled, missing or lost. The shipper's
+ * address, flights and the cargo's contents are left out.
  */
 export function parseSouthwestShipment(body: string, raw: string): CarrierResult {
   const number = normalizeSouthwestNumber(raw);
@@ -171,6 +196,9 @@ export function parseSouthwestShipment(body: string, raw: string): CarrierResult
     stage = 'exception';
     wording = southwestCodeWording(troubled) ?? wording;
   }
+  // Who collected the freight, on the last lot that names someone.
+  const collector = stage === 'delivered' ? rows.map((row) => text((row as Record<string, unknown>).deliveredToCustomer, 160)).filter(Boolean).at(-1) : undefined;
+  const service = isRecord(reply.serviceLevel) ? text(reply.serviceLevel.description, 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' as const } : {}),
@@ -178,6 +206,10 @@ export function parseSouthwestShipment(body: string, raw: string): CarrierResult
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...parties(reply),
+    ...(collector ? { signed_by: collector } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...measures(reply.lineInformations),
     events: newestFirst,
   };
 }
