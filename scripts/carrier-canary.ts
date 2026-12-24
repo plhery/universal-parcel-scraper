@@ -174,10 +174,15 @@ const ERROR_PAGE = new RegExp(
 );
 // The title of a page that took over a lapsed domain: a gossip, betting or domain sale page.
 const TAKEN_OVER = /吃瓜|博彩|彩票|棋牌|娱乐城|\b(?:casino|betting)\b|\bdomain (?:name )?(?:is |may be )?for sale\b/iu;
+// A lapsed domain or site: the registrar's empty page, whose script opens its parking page, and the host's notice.
+const PARKED_PAGE = /\blocation(?:\.href)?\s*=\s*["']\/lander\b/i;
+const PARKED_REDIRECT = /^https?:\/\/wanwang\.aliyun\.com\/hosting\/expire\b/i;
+const PARKED = 'a parked domain\'s page';
 
 /**
  * What makes a page sent with a success status no front door: a server's own error page, as a gateway sends once the
- * service behind it is gone, or another site on a domain the carrier no longer holds. Read from its title and first words.
+ * service behind it is gone, or another site on a domain the carrier no longer holds. Read from its title and first words,
+ * and a parked domain from the script that opens its parking page.
  */
 export function pageFault(html: string): string | undefined {
   const words = (text: string) => text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -187,6 +192,7 @@ export function pageFault(html: string): string | undefined {
     const match = ERROR_PAGE.exec(start);
     if (match) return `an error page: ${match[1] ?? match[2]}`;
   }
+  if (PARKED_PAGE.test(html)) return PARKED;
   return TAKEN_OVER.test(title) ? 'another site\'s page' : undefined;
 }
 
@@ -311,6 +317,7 @@ export async function requestCanaryReply(url: string, timeoutMs: number): Promis
   } catch {
     // The HTTP status is sufficient even if the probe body cannot be cancelled.
   }
+  if (PARKED_REDIRECT.test(response.headers.get('location') ?? '')) return { status: response.status, fault: PARKED };
   return { status: response.status };
 }
 

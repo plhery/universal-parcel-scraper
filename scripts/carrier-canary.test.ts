@@ -290,6 +290,7 @@ describe('carrier front-door canaries', () => {
     ['<title>\n Page Not Found </title>', 'an error page: Page Not Found'],
     ['<title>51吃瓜网</title>', 'another site\'s page'],
     ['<title>carrier.example: domain for sale</title>', 'another site\'s page'],
+    ['<!DOCTYPE html><html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>', 'a parked domain\'s page'],
   ])('tells a page sent with HTTP 200 that is no front door: %s', (html, fault) => {
     expect(pageFault(html)).toBe(fault);
   });
@@ -301,6 +302,16 @@ describe('carrier front-door canaries', () => {
     `<title>Track</title><p>${'Our network and services. '.repeat(20)}</p><p>404 Not Found</p>`,
   ])('takes no other page for one: %s', (html) => {
     expect(pageFault(html)).toBeUndefined();
+  });
+
+  it('fails a front door that sends its visitors to the host\'s notice of an expired site, and no other redirect', async () => {
+    const redirect = (location: string) => vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 302, headers: { location } })));
+    redirect('http://wanwang.aliyun.com/hosting/expire/');
+    const result = await probeCanaryTarget(target, { attempts: 1 });
+    expect(result).toEqual({ target, status: 302, fault: 'a parked domain\'s page' });
+    expect(canaryHealthy(result)).toBe(false);
+    redirect('https://carrier.example/en/');
+    expect(await probeCanaryTarget(target, { attempts: 1 })).toEqual({ target, status: 302 });
   });
 
   it('fails a front door that answers HTTP 200 with an error page, tried again first, and reads only the start of a page', async () => {
