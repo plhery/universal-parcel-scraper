@@ -48,19 +48,19 @@
       "history",
       "location",
       "scan_times",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "driver_name"
     ],
     "discarded": [
       "progress_rail",
       "route",
-      "recipient_name",
-      "recipient_address",
       "contents",
       "piece_count",
       "order_reference",
-      "remarks",
-      "signed_by",
-      "driver_name"
+      "remarks"
     ],
     "unavailable": [
       "eta",

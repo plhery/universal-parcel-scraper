@@ -27,6 +27,9 @@ const CODE = /^[A-Z0-9]{1,8}$/;
 // What a Korea Post delivery row says after its step: who took the parcel, or the postman's name.
 const RECIPIENT = /\s*\((?:수령인|수취인|받는\s*분)[^)]*\)?/g;
 const POSTMAN = /\s*집배원.*$/;
+// The names in them: "(수령인:홍*동님 - 본인)", who took it and how they relate to the recipient, and "집배원 :홍*동".
+const TAKER = /\((?:수령인|수취인|받는\s*분)\s*:\s*([^)]*?)\s*님?\s*(?:-[^)]*)?(?:\)|$)/;
+const COURIER = /집배원\s*:\s*([^()\d]+)/;
 const MAX_PARCELS = 20;
 const MAX_ROWS = 300;
 
@@ -74,11 +77,19 @@ function stepOf(value: unknown): string {
   return clean(clean(first, 400).replace(RECIPIENT, '').replace(POSTMAN, '').replace(/\s*\(배달\)\s*$/, ''), 200);
 }
 
+/** A name a row's step gives after its label, or nothing for one without a letter. */
+function nameIn(value: unknown, pattern: RegExp): string | undefined {
+  const name = clean(pattern.exec(typeof value === 'string' ? value : '')?.[1], 80);
+  return /\p{L}/u.test(name) ? name : undefined;
+}
+
+interface Row { event: CarrierEvent; taker?: string; courier?: string }
+
 /**
- * One row: its code, its step, its place and its day or wall clock. The memo and the service
- * notes are never read.
+ * One row: its code, its step, its place and its day or wall clock, with who took the parcel or
+ * the postman when its step names them. The memo and the service notes are never read.
  */
-function rowOf(row: unknown): CarrierEvent | null {
+function rowOf(row: unknown): Row | null {
   if (!isRecord(row)) return invalid('COSHIP returned an invalid row');
   const description = stepOf(row.statusNm);
   // The page leaves out a row with neither a step nor a time.
@@ -89,18 +100,19 @@ function rowOf(row: unknown): CarrierEvent | null {
   // The page's place: the row's location, else the post office that scanned it.
   const location = text(row.locationNm, 120, 'row place') || text(row.ProcessStoreName, 120, 'row place');
   const staged = coshipEventStage(code, description);
-  return {
+  const event: CarrierEvent = {
     local_time: clockOf(row.stepDt),
     description,
     ...(location && location !== '-' ? { location } : {}),
     ...(code === null ? {} : { provider_code: code }),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
+  return { event, taker: nameIn(row.statusNm, TAKER), courier: nameIn(row.statusNm, COURIER) };
 }
 
 /** Newest first; the tracker lists them oldest first. Rows of one day or minute keep their order, turned round. */
-function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
-  return events.reverse().sort((a, b) => (a.local_time! < b.local_time! ? 1 : a.local_time! > b.local_time! ? -1 : 0));
+function newestFirst(rows: Row[]): Row[] {
+  return rows.reverse().sort(({ event: a }, { event: b }) => (a.local_time! < b.local_time! ? 1 : a.local_time! > b.local_time! ? -1 : 0));
 }
 
 /** Whether a record is the tracker's blank one, its answer for a number it does not hold. */
@@ -116,8 +128,8 @@ function blank(parcel: Record<string, unknown>): boolean {
  * cover its warehouse, the flight and the arrival; for parcels to Korea, Korean customs' and
  * Korea Post's rows follow. A number it holds nothing under gets one blank record.
  *
- * The recipient's name and address, the contents, the item count, the merchant's order number,
- * the memo and the service notes are never read.
+ * The contents, the item count, the merchant's order number, the memo and the service notes are
+ * never read.
  */
 export function parseCoship(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCoshipNumber(raw);
@@ -137,11 +149,16 @@ export function parseCoship(payload: unknown, raw: string): CarrierResult {
   if (parcel.details !== null && parcel.details !== undefined && !Array.isArray(parcel.details)) return invalid('COSHIP returned an invalid history');
   const rows = (parcel.details ?? []) as unknown[];
   if (rows.length > MAX_ROWS) return invalid('COSHIP returned too many rows');
-  const events = newestFirst(rows.map(rowOf).filter((event): event is CarrierEvent => event !== null));
+  const read = newestFirst(rows.map(rowOf).filter((row): row is Row => row !== null));
+  const events = read.map(({ event }) => event);
   const newest = events[0];
   if (!newest) throw new NoHistoryError(PROVIDER, 'COSHIP lists the shipment without rows', { reason: 'listed' });
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const recipient = text(parcel.rcptnm, 120, 'recipient');
+  const address = text(parcel.rcptaddr, 300, 'address');
+  const taker = stage === 'delivered' ? read.find((row) => row.taker)?.taker : undefined;
+  const courier = stage === 'returned' ? undefined : read.find((row) => row.courier)?.courier;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -149,6 +166,10 @@ export function parseCoship(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(taker ? { signed_by: taker } : {}),
+    ...(courier ? { courier_name: courier } : {}),
     events,
   };
 }

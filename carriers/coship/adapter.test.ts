@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, COSHIP_LOOKUP } from './adapter.js';
 import { normalizeCoshipNumber, parseCoship } from './parser.js';
 import { statusMap } from './status.js';
@@ -100,7 +101,7 @@ describe('COSHIP replies', () => {
     const result = parseCoship(JSON.parse(ARRIVED), SAMPLE);
     expect(result).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: '도착',
-      last_update: null, last_update_local: '2021-02-04', expected_delivery: null,
+      last_update: null, last_update_local: '2021-02-04', expected_delivery: null, receiver_address: 'SYNTHETIC ADDRESS',
       events: [
         { local_time: '2021-02-04', description: '도착', location: 'INCHEON AIRPORT', provider_code: '02', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2021-02-03', description: '출고', location: 'VANCOUVER AIRPORT', provider_code: '01', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -126,9 +127,21 @@ describe('COSHIP replies', () => {
     ]);
   });
 
-  it('never reads the recipient, the address, the contents, the order number, the notes or the postman', () => {
-    const answer = JSON.stringify(parseCoship(reply(parcel()), SYNTHETIC));
-    for (const hidden of ['SYNTHETIC', '수령인', '집배원', '(배달)']) expect(answer).not.toContain(hidden);
+  it('reads the recipient, the address, who took the parcel and the postman, and never the contents, the order number or the notes', () => {
+    const result = parseCoship(reply(parcel()), SYNTHETIC);
+    expect(result).toMatchObject({ receiver_name: 'SYNTHETIC RECIPIENT', receiver_address: 'SYNTHETIC ADDRESS',
+      signed_by: 'SYNTHETIC RECIPIENT', courier_name: 'SYNTHETIC POSTMAN' });
+    for (const hidden of ['SYNTHETIC BUYER', 'SYNTHETIC-ORDER', 'CONTENTS', 'NOTE', 'MEMO', '수령인', '집배원', '(배달)']) {
+      expect(JSON.stringify(result)).not.toContain(hidden);
+    }
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC/);
+    // Nobody has taken a parcel still on its round, and an empty label names nobody.
+    const { details } = parcel();
+    const round = parseCoship(reply(parcel({ rcptaddr: '', rcptnm: '', details: details.slice(0, -1) })), SYNTHETIC);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'SYNTHETIC POSTMAN' });
+    for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(round).not.toHaveProperty(field);
+    const unnamed = parseCoship(reply(parcel({ details: [row('', '배달완료 (배달) (수령인: - )', '2030-01-12 09:57', '', '서울강서우체국')] })), SYNTHETIC);
+    expect(unnamed).not.toHaveProperty('signed_by');
   });
 
   it('reads a number in other spacing as the reply’s, and keeps a step the map does not know visible', () => {

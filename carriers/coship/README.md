@@ -31,8 +31,9 @@ hands the others to UPS, Canada Post or Korea Post. Its site is coship.ca.
 - Rows give a day, or a wall clock without a zone, and span Vancouver and Korea. They are kept in
   `local_time`.
 - Korea Post's delivery row names who took the parcel, and its delivery round row names the
-  postman; both are cut from the step. The recipient's name and address, the contents, the item
-  count, the order number, the memo and the service notes are never read.
+  postman; both leave the step for their own fields. The recipient's name and address are read when
+  the reply fills them. The contents, the item count, the order number, the memo and the service
+  notes are never read.
 - The parcels to Korea seen are numbered in Korea Post's thirteen-digit domestic range, on a Korea
   Post label COSHIP prints. The reply does not name Korea Post, so no delivery carrier is set.
 
