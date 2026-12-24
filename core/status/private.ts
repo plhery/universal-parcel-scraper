@@ -3,18 +3,60 @@ const CODES = /\bpin\s*:|\b(?:pin|otp)\s*(?:is\s*)?[=#-]?\s*\d|\botp\b|one[- ]ti
 /** Who signed, or a door or house number. */
 const PEOPLE_AND_DOORS = /(?:door|house) (?:no\b|number)|bezorgd\s*[-–—]\s*ontvangen door\b|signed (?:for )?by|signature|numero civico|firmato da|signe par|signé par|num[eé]ro de (?:rue|maison)|hausnummer|unterschrieben von|firmad[oa] por|firma del destinatari|assinad[oa] por|assinatura|n[uú]mero (?:de (?:portal|puerta|casa|piso|vivienda|pol[ií]cia)|da (?:porta|casa))|(?:porta|puerta) n\.?\s?[º°]|n\.?\s?[º°] (?:de |da )?porta|\bporte\s+(?:n[º°.]?\s*)?\d{1,4}\b|\besc(?:alier)?\.?\s+\d{1,3}\b/i;
 
+/** The recipient, the person who brings the parcel and the neighbour who took it, as carriers label them. */
+const PEOPLE = [
+  String.raw`recipient|receiver|consignee|addressee|destinat[aá]ri[oa]|destinataire|empf[aä]nger(?:in)?|ontvanger|geadresseerde|odbiorc[ay]|p[rř][ií]jemc[eai]|c[ií]mzett|destinatar(?:ul)?|al[ıi]c[ıi]`,
+  String.raw`mottagare|modtager|mottaker|vastaanottaja|gav[eė]jas|sa[nņ][eē]m[eē]js|saaja|primatelj|primalac|prejemnik|penerima|ng[uư][oờ]i nh[aậ]n|παραλ[ηή]πτης|получател[ьяю]|одержувач[ау]?|отримувач[ау]?|المستلم|הנמען|ผู้รับ`,
+  String.raw`(?<!to )courier|driver|delivery ?(?:man|person|agent|rider|associate|executive)|rider|postman|repartidora?|mensajer[oa](?: de entrega)?|entregadora?|motorista|motoboy|carteir[oa]|livreu(?:r|se)|coursier|facteur|factrice|chauffeur`,
+  String.raw`zusteller(?:in)?|kurier|fahrer(?:in)?|bezorger|corriere|autista|postino|kur[yý]r|kuri[eé]r|[rř]idi[cč]|doru[cč]ovate[lľ]|fut[aá]r|curier(?:ul)?|kurye|da[gğ][ıi]t[ıi]c[ıi]|s[uü]r[uü]c[uü]|kurjeris|kuller|dostavlja[cč]`,
+  String.raw`kurir|pengemudi|penghantar|b[uư]u t[aá]|t[aà]i x[eế]|курьер|кур['’]?[єе]р|куриер|водител[ья]|водій|διανομ[εέ]ας|المندوب|السائق|השליח|พนักงาน(?:จัดส่ง|นำส่ง)|คนขับ`,
+  String.raw`neighbou?r|vecin[oa]|vizinh[oa]|voisine?|nachbar(?:n|in)?|buren|buur(?:man|vrouw)|s[aą]siad(?:a|ka)?|soused[ae]?|szomsz[eé]d|kom[sş]u|granne|nabo|naapuri|сосед[ау]?|сусід[ау]?`,
+].join('|');
+/** Where the parcel is brought, and what the recipient asked for its delivery or where it is left. */
+const DOORSTEP = [
+  String.raw`(?:delivery|shipping|(?:consignee|recipient|receiver|customer)(?:['’]s)?) address|delivery (?:note|instruction|remark)s?|(?:note|instruction)s? (?:for|to) (?:the )?(?:courier|driver)|safe ?place`,
+  String.raw`(?:direcci[oó]n|domicilio) (?:de entrega|del destinatario)|(?:endere[cç]o|morada) de entrega|(?:notas?|instruc[cç]?[ioõ][oõn]es|observa[cç][ioõ][oõn]es) (?:de|para la) entrega|lugar seguro|local seguro`,
+  String.raw`adresse de (?:livraison|distribution)|(?:notes?|consignes?|instructions?) de livraison|lieu s[uû]r|(?:zustell|liefer|empf[aä]nger)(?:adresse|anschrift)|(?:zustell|liefer)hinweise?|abl(?:age|iefer)ort|abstellort|wunschort`,
+  String.raw`(?:aflever|bezorg)(?:adres|instructies?)|indirizzo (?:di consegna|del destinatario)|(?:note|istruzioni) (?:di|per la) consegna|adres (?:dostawy|dor[eę]czenia|odbiorcy)|(?:uwagi|instrukcj[ae]) (?:do |dla )?(?:dostawy|dor[eę]czenia|kuriera)`,
+  String.raw`adresa (?:doru[cč]en[ií]|dodania|de livrare|dostave)|(?:sz[aá]ll[ií]t[aá]si|k[eé]zbes[ií]t[eé]si) c[ií]m|teslimat (?:adresi|notu)|leveransadress|leveringsadresse|toimitusosoite`,
+  String.raw`адрес[ау]? (?:доставки|получателя|одержувача|отримувача|вручения)|комментарий (?:к доставке|для курьера)|عنوان التسليم|ที่อยู่(?:จัดส่ง|ผู้รับ)|đ[iị]a ch[iỉ] (?:giao|nh[aậ]n)(?: h[aà]ng)?|alamat (?:pengiriman|penerima)|catatan pengiriman`,
+].join('|');
+const EASTERN = [
+  '收件人|收[货貨]人|[签簽][收]人|快[递遞][员員]|派[件送][员員]|配送[员員]|投[递遞][员員]|[揽攬](?:收[人员員]|件[员員])|[业業][务務][员員]|司[机機]|[骑騎]手|小哥|[邻鄰]居|(?:收件|派送|派件|配送|收[货貨]|送[货貨])地址',
+  '受取人|配達員|配達担当者?|ドライバー|隣人|お届け先|配達先|수령인|받는 ?(?:분|사람)|(?:배송|택배|담당) ?기사|배달원|이웃|배송 ?주소|배송지',
+].join('|');
+/**
+ * What stands behind a label when nothing of a person does: a mask, a telephone or its label (a host can cut the number
+ * alone), no value, the recipient in person, a sentence, or a shop or a locker that takes the parcel in.
+ */
+const NO_DETAIL = String.raw`(?!\s*(?:\p{L}{0,2}\*{2,}|\+?\d[\d -]{6,}|如有|本人|(?:电话|電話|tel|phone|null|none|n\/a|unknown|undefined|packstation|pa[ck]+(?:et|age)?shop|parcel ?shop|(?:post)?filiale|pickup)(?!\p{L})))\s*[\p{L}\p{N}]`;
+/**
+ * A label and what it names: "Recipient: …", "Courier [ … ]", "Delivery note: …", "快递员【…】". A label in brackets itself
+ * ("[Recipient not at home]"), one a sentence goes on after, and what somebody asked for ("Order triggered by recipient:
+ * Forward") name nobody. A second pair of brackets after the first gives sites ("O entregador [town] [branch]").
+ */
+const LABELLED = new RegExp([
+  String.raw`(?<![\p{L}\p{N}]|(?<!\p{L})by (?:the )?)(?:${PEOPLE})(?:['’]s)?(?: (?:name|details?|info(?:rmation)?|asignado|assigned))?(?:\s*[:：]|\s+(?:is\s+)?(?=[[【][^\]】]*[\]】](?!\s*[[【]))[[【])${NO_DETAIL}`,
+  String.raw`(?<![\p{L}\p{N}])(?:neue )?(?:${DOORSTEP})\s*[:：]${NO_DETAIL}`,
+  String.raw`(?:${EASTERN})(?:姓名)?\s*[:：【[(（]${NO_DETAIL}`,
+  // J&T's Mexican wording, which other carriers pass on: "El mensajero de J&T asignado … recolectó tu envío".
+  String.raw`mensajero de(?: J&T)? asignado ${NO_DETAIL}`,
+].join('|'), 'iu');
+
 /**
  * Whether a scan's wording or place names what lets someone other than the recipient collect
  * the parcel or find its door: a PIN, a one-time password or passcode, an access, pickup,
- * delivery or verification code, a door or house number, a signature or the person who signed. A host can hide such a scan where people other
- * than the parcel's owner read the history, as a shared link's viewers do.
+ * delivery or verification code, a door or house number, a signature or the person who signed, or the recipient, the
+ * courier, a neighbour, the delivery address or a delivery note behind a label that says so. A host can hide such a scan
+ * where people other than the parcel's owner read the history, as a shared link's viewers do. A name in a sentence of the
+ * carrier's own has no label: the adapter reads it into the result's field.
  *
  * Raw text, so accented and plain spellings are both listed, and Chinese labels in simplified and
  * traditional characters (取件码, 取件碼). A carrier receiving the
  * parcel ("Recibido por Estafeta") and German "Firma" (a business) are not private.
  */
 export function hasPrivateDeliveryDetails(description: string): boolean {
-  return CODES.test(description) || PEOPLE_AND_DOORS.test(description);
+  return CODES.test(description) || PEOPLE_AND_DOORS.test(description) || LABELLED.test(description);
 }
 
 /**

@@ -465,9 +465,10 @@ neighbour or the instruction for its delivery. Adapters read them as the carrier
 or not, and read a detail that stands only in a scan's words into its field as well, by the carrier's
 own fixed wording: a host hides a scan that holds one of these values from people other than the
 parcel's owner, and does not know a name it was not given. Adapters and universal providers keep a
-scan's wording and place as the carrier gives them too. `hasPrivateDeliveryDetails` tells
-whether they name a code, a door number or a signature, for a host that shows the history to
-people other than the parcel's owner: it shows such a scan only to the owner.
+scan's wording and place as the carrier gives them too. `hasPrivateDeliveryDetails` tells whether
+they name a code, a door number or a signature, or a person, an address or a note behind a label that
+says so ("Recipient:", "Courier […]", "Delivery note:"), for the carriers whose adapter reads no such
+field: a host shows such a scan only to the owner.
 `holdsCollectionCode` finds the codes alone. `withoutChineseMobiles` takes a courier's phone out
 of the words those people read. `scanWords` gives a stored scan's words, beside its stage and its
 place, as a result would show them now: it changes nothing in words it has read once.

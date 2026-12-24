@@ -36,6 +36,63 @@ describe('private delivery details', () => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
   });
 
+  // A person, an address or a note behind a label that says so; the names are invented.
+  it.each([
+    'Final delivery, recipient: ANN EXAMPLE',
+    'The recipient [Ann Example] could not be reached',
+    'The courier is 【Sample Rider】, please be patient',
+    'With the delivery courier: Sample Rider',
+    'Recipient name: Ann Example',
+    'Delivery address: 12 Sample Street',
+    'Delivery note: leave it behind the shed',
+    'Delivered to your safe place: porch',
+    'Left with the neighbour: Ben Example',
+    'Destinataire : Ann Example',
+    'Repartidor: Persona Ejemplo',
+    'El mensajero de J&T asignado Persona Ejemplo recolectó tu envío',
+    'Entregador: Pessoa Exemplo',
+    'Zusteller: Max Beispiel',
+    'Neue Zustellanschrift: Beispielweg 1',
+    'Adres dostawy: ul. Przykładowa 1',
+    'Futár: Példa Péter',
+    'Teslimat adresi: Örnek Sokak 1',
+    'Курьер: Иванов Пример',
+    'ΠΑΡΑΛΗΠΤΗΣ: ΔΕΙΓΜΑ',
+    'Kurir: Andi Contoh',
+    'Đã giao cho bưu tá: Nguyễn Văn Mẫu',
+    '快递员【示例】正在为您派送',
+    '准备派件，派件员：示例，电话：',
+    '派送员: 示例 010-0000-0000',
+    '배달완료 (수령인:홍길동 - 본인)',
+    '배송기사 (홍길동)',
+  ])('finds the labelled detail in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(true);
+  });
+
+  it.each([
+    'Delivery attempt failed [Recipient not at home]',
+    'Arrived at the distribution center of the recipient\'s (or transit) country',
+    'Email alert for the addressee - consignment delivery date',
+    'Order triggered by recipient: Forward',
+    'Submitted to courier: Sample Couriers',
+    'Handover item to delivery agent (inbound)',
+    'Delivery instructions - Rescheduled',
+    'The recipient has selected a new delivery address: Packstation',
+    'Neue Zustellanschrift: Packstation',
+    'O entregador [EXEMPLOPOLIS] [F EXP-SP], B****o está enviando a encomenda',
+    'Seu entregador A****s retirou a encomenda',
+    'Recibido por el mensajero(Se ha recibido por el mensajero.)',
+    'Mensajero de entrega asignado.',
+    'Reason: consignee address incomplete',
+    'Recipient: N/A',
+    '快递员正在为您派送',
+    '准备分配快递员【如有问题请拨打客服】',
+    '如有疑问请联系快递员（电话:）',
+    '签收人【本人】',
+  ])('finds no detail behind the label in "%s"', (text) => {
+    expect(hasPrivateDeliveryDetails(text)).toBe(false);
+  });
+
   it('tells a code from a name or a door number', () => {
     for (const text of ['Out for delivery, PIN 4821', '快件已到达驿站，取件码：12-3-4567', 'Code de retrait 4821', 'Abholcode 123456']) {
       expect(holdsCollectionCode(text), text).toBe(true);
