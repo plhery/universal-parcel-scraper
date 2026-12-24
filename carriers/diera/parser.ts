@@ -3,7 +3,8 @@
  * with the token its own script carries, and draws the answer: a fixed list of steps (`deliveryStatuses`, each
  * an `id` and a `label`) as a progress bar marking the one whose `id` is the parcel's `currentStatus`, the
  * loading and unloading towns, their planned days, and the parcel's status in words. The reply also holds the
- * parcel's own key, the e-mail address for notices and the notice options, which the adapter leaves out.
+ * parcel's own key, the e-mail address for notices and the notice options, which the adapter leaves out with
+ * the loading town and day.
  *
  * The reply gives no dated scans and does not repeat the number. A number DIERA does not hold gets HTTP 400
  * with `kod_opis` "Nie odnaleziono paczki", "parcel not found".
@@ -94,6 +95,7 @@ export function parseDieraReply(body: string, raw: string, httpStatus = 200): Ca
   const source = worded?.source ?? 'carrier_map';
   const due = stage === 'delivered' ? '' : text(planned, 40);
   const day = due ? plannedDay(due) : null;
+  const town = text(reply.unloadingCity, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -101,6 +103,7 @@ export function parseDieraReply(body: string, raw: string, httpStatus = 200): Ca
     last_update: null,
     expected_delivery: day,
     ...(due && !day ? { unread_estimates: ['plannedUnloadingDate'] } : {}),
+    ...(town ? { receiver_address: town } : {}),
     summary_only: true,
     events: [],
   };

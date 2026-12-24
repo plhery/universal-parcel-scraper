@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDieraReply } from './parser.js';
 
@@ -12,11 +13,12 @@ const withFields = (fields: Record<string, unknown>) => JSON.stringify({ ...repl
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('DIERA', () => {
-  it('reads the parcel’s status by its words and its planned unloading day, without the notice address or the parcel key', () => {
+  it('reads the parcel’s status by its words, its planned unloading day and its town, without the notice address or the parcel key', () => {
     const result = parseDieraReply(found, ' test0000000001 ');
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
-      last_status_text: 'W drodze', last_update: null, expected_delivery: '2026-03-06', summary_only: true, events: [] });
-    expect(JSON.stringify(result)).not.toMatch(/example\.com|0000-0000|Kraków/);
+      last_status_text: 'W drodze', last_update: null, expected_delivery: '2026-03-06', receiver_address: 'Kraków', summary_only: true, events: [] });
+    expect(JSON.stringify(result)).not.toMatch(/example\.com|0000-0000|Warszawa/);
+    expect(viewerText(result)).not.toContain('Kraków');
   });
 
   it('reads the last step of the progress bar as delivered, and keeps a status it cannot stage', () => {

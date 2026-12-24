@@ -40,12 +40,12 @@
     ],
     "scraped": [
       "status",
-      "eta"
+      "eta",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
       "departure_date",
       "delivery_options"
     ],

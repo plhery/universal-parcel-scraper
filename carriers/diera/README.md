@@ -29,8 +29,8 @@ tracker or hangs gets one more try.
   delivered and the other steps leave the stage unknown.
 - The planned unloading day is the expected delivery while the parcel travels. A day in a layout the
   adapter does not know is reported in `unread_estimates`.
-- The loading and unloading towns, the planned loading day, the address for notices and the notice
-  options are left out.
+- The unloading town is the recipient's address. The loading town, its planned day, the address for
+  notices and the notice options are left out.
 - The reply does not repeat the number, so it cannot be checked against it.
 - No public number is known, so the found reply is synthetic, in the layout the page's script reads,
   and no rule offers DIERA.
