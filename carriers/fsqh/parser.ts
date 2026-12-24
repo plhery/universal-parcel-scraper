@@ -1,6 +1,6 @@
 import { usStateTimeZone } from '../../core/time/index.js';
 import { isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
-import type { HualeiRow, HualeiTenant } from '../gzyl/hualei.js';
+import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
 import { repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
 import { fsqhEnglish, fsqhStage, isFsqhNotice } from './status.js';
 
@@ -61,6 +61,11 @@ const stampedAsWritten = ({ clock, written }: HualeiRow): boolean => Boolean(wri
 const isPlatformUsCopy = (row: HualeiRow): boolean =>
   isHualeiUsPartnerRow(row.content, row.location) && !stampedAsWritten(row) && writtenBeforeUsScan(row.clock, row.written);
 
+// La Poste's scans, which the line to France copies in French without a place. Its label, which says the parcel will be
+// "confié" to it, is not one: a tracker can write that row on its own clock.
+const LA_POSTE_SCAN = /^votre (?:colis|colissimo|envoi) (?!.*\bconfié)/iu;
+const LA_POSTE_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier' };
+
 /**
  * A row's clock. The line's rows in China, placed in Chinese, at "CN" or without a place, or worded
  * in Chinese, are on the platform's Beijing clock, and so is a row the platform stamped as it wrote
@@ -72,25 +77,28 @@ const isPlatformUsCopy = (row: HualeiRow): boolean =>
  * from USPS is read so on any line. The rows other lines copy from abroad, an airport, warehouse or
  * hub named in English, keep that place's wall clock, and so does GOFO's label, unless the platform wrote a US
  * partner's row less than twelve hours after its clock: a record copies all of that partner's rows on one clock, so
- * they are all on the platform's.
+ * they are all on the platform's. La Poste's scans keep La Poste's own French clock, though the line copies them without
+ * a place.
  */
-function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' {
+function fsqhClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   const { content, location } = row;
   if (stampedAsWritten(row)) return 'platform';
   if (isUspsCopy(content, location) || fromUsWarehouse(rows)) return 'platform';
   if (isHualeiUsPartnerRow(content, location)) return rows.some(isPlatformUsCopy) ? 'platform' : 'wall';
+  if (!location.trim() && LA_POSTE_SCAN.test(content.trim())) return LA_POSTE_CLOCK;
   return !location.trim() || inChina(row) ? 'platform' : 'wall';
 }
 
 /**
  * FSQH's own tenant of the Hualei platform. A record holds the delivery carrier's number in its
  * transfer field without a channel: GOFO's on the line to the United States, USPS's or GOFO's on the line
- * from its US warehouse, Royal Mail's on the line to Britain, each claimed whole by its own rule. The
+ * from its US warehouse, Royal Mail's on the line to Britain, La Poste's or DHL's on the lines into Europe, each
+ * claimed whole by its own rule. The
  * tracker can copy one USPS scan more than once in a minute, to the second and to the minute: it counts once.
  */
 export const FSQH: HualeiTenant = {
   carrier: 'fsqh', provider: PROVIDER, origin: FSQH_ORIGIN, stage: fsqhStage, english: fsqhEnglish, split: splitFsqhRow,
-  ownNumber: /^QH\d{12}FS$/, unlabelledPartners: ['gofo', 'usps', 'royal-mail'], clock: fsqhClock,
+  ownNumber: /^QH\d{12}FS$/, unlabelledPartners: ['gofo', 'usps', 'royal-mail', 'la-poste', 'dhl'], clock: fsqhClock,
   repeats: (wording, other) => wording === other || repeatsKunExpressRow(wording, other),
   notice: (_code, wording) => isFsqhNotice(wording),
 };

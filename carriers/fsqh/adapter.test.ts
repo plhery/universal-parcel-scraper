@@ -314,6 +314,42 @@ describe('Foshan Qianhe tracking adapter', () => {
     }
   });
 
+  it('names La Poste and DHL on the lines into Europe', () => {
+    const payload = JSON.parse(own('track.json'));
+    const named = (number: string) => {
+      payload[0].data[0].business_channeltransfercode = number;
+      const { delivery_carrier: carrierId, delivery_tracking_number: tracking } = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+      return [carrierId, tracking];
+    };
+    // Made-up numbers each carrier's own rule claims whole.
+    for (const number of ['6A99999999990', 'LA000000005FR']) expect(named(number), number).toEqual(['la-poste', number]);
+    for (const number of ['CN000000005DE', 'JJD000000000000000000']) expect(named(number), number).toEqual(['dhl', number]);
+    expect(named('00340999999999999999')[0]).toBeUndefined();
+  });
+
+  it('dates La Poste’s French scans in Paris, and its label and the line’s own rows on Beijing’s clock', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    const template = record.trackDetails[0];
+    const rows: Array<[string, string]> = [
+      ['2026-05-23 11:21:31', 'Votre colis est livré dans votre boite aux lettres.'],
+      ['2026-05-23 07:40:12', 'Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.'],
+      ['2026-05-22 14:05:44', 'Votre colis est en transit sur nos plateformes logistiques.'],
+      ['2026-05-18 16:30:09', 'Votre Colissimo va bient?t nous être confié ! Il est en cours de préparation chez votre expéditeur.'],
+      ['2026-05-18 15:10:26', 'The electronic information of the goods has been received.'],
+    ];
+    record.trackDetails = rows.map(([date, content], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: '2026-05-24 09:00:00', track_location: '', track_kind: '', track_content: content }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '', consigneeCountry: 'FR' });
+    const { events } = parseHualeiTrack(payload, NUMBER, FSQH, READ_AT)!;
+    expect(events!.map((event) => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-05-23T11:21:31+02:00', 'Europe/Paris', 'carrier'], ['2026-05-23T07:40:12+02:00', 'Europe/Paris', 'carrier'],
+      ['2026-05-22T14:05:44+02:00', 'Europe/Paris', 'carrier'], ['2026-05-18T16:30:09+08:00', undefined, undefined],
+      ['2026-05-18T15:10:26+08:00', undefined, undefined]]);
+    // The app keeps the row it stored under the same digits on Beijing's clock.
+    expect(sameInstantIdentityPolicy('fsqh', { supportsScanMatching: true })).toMatchObject({ matchWallClock: true });
+  });
+
   it('leaves the hand-off open for a number no partner claims', () => {
     const payload = JSON.parse(own('track.json'));
     payload[0].data[0].business_channeltransfercode = 'EM000000000CA';

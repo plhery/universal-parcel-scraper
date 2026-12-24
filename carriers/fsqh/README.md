@@ -1,7 +1,7 @@
 # Foshan Qianhe
 
 Tracks shipments of Foshan Qianhe (佛山乾和国际供应链有限公司, FSQH), a Foshan forwarder, on its
-lines to the United States and Britain, and from its warehouse in the United States.
+lines to the United States and Europe, and from its warehouse in the United States.
 
 ## How it works
 
@@ -27,6 +27,8 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   exception: no US clock is that close to Beijing's, so the row is on Beijing's clock, as a copy of
   GOFO's hub scan placed by town and state shows. A record copies all of GOFO's rows on one clock, so
   its other rows, the label included, are then on Beijing's too.
+- La Poste's scans, copied in French without a place, come on La Poste's own clock and are dated in
+  Paris. Its label, that the parcel will be handed to it, stays on Beijing's clock.
 - The line from the US warehouse copies its last mile's rows, USPS's or GOFO's, on Beijing's clock
   too: a scan USPS's own explanation dates at 12:40 pm Eastern daylight time comes at 00:40 the next
   day, and GOFO's scans and label come thirteen to sixteen hours after their place's clock. Every row
@@ -38,8 +40,8 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   counts once.
 - A record holds the delivery carrier's number in its transfer field without naming a channel:
   GOFO's on the line to the United States, USPS's or GOFO's on the line from the US warehouse,
-  Royal Mail's on the line to Britain. Each is named only
-  when its own rule claims the number whole.
+  Royal Mail's on the line to Britain, La Poste's or DHL's on the lines into Europe. Each is named
+  only when its own rule claims the number whole.
 - The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)"),
   and the line to Britain's booking row the flight's day ("预计安排2026-12-11 航班"); the adapter
   shows each in English with its day. A row in Chinese and in English is shown in English.
