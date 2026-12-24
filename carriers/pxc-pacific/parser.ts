@@ -119,7 +119,7 @@ function destination(shipment: Record<string, unknown>): Pick<CarrierResult, 'de
  * shipment in `Tracking` and its scans newest first in `Events`: PXC's own steps in Mumbai and at
  * its gateways and transit points, with the delivering partner's scans among them. An unknown
  * number gets "AWB does not exist" with no shipment. The shipment must be the number asked. Its
- * shipper, consignee and receiver names, reference, weight and proof-of-delivery flags are not read.
+ * reference, weight and proof-of-delivery flags are not read.
  */
 export function parsePxc(body: string, number: string, httpStatus: number): CarrierResult {
   const reply = json(body, httpStatus);
@@ -159,6 +159,8 @@ export function parsePxc(body: string, number: string, httpStatus: number): Carr
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const sender = text(shipment, 'Shipper_Name', 100), receiver = text(shipment, 'Consignee', 100);
+  const signer = stage === 'delivered' ? text(shipment, 'ReceiverName', 100) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -167,6 +169,9 @@ export function parsePxc(body: string, number: string, httpStatus: number): Carr
     last_update: null,
     last_update_local: newest.local_time,
     ...destination(shipment),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...partner,
     events,
   };

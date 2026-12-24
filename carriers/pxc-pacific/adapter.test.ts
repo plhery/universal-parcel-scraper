@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parsePxc } from './parser.js';
 import { pxcStage } from './status.js';
@@ -39,8 +40,8 @@ describe('PXC Pacific Global tracking', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     const clocks = result.events!.map((event) => event.local_time as string);
     expect(clocks).toEqual([...clocks].sort().reverse());
-    // The receiver and consignee names are never read.
-    expect(JSON.stringify(result)).not.toContain('EXAMPLE');
+    expect(result).toMatchObject({ sender_name: 'EXAMPLE SHIPPER', receiver_name: 'EXAMPLE CONSIGNEE', signed_by: 'EXAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE (?:CONSIGNEE|RECEIVER)/);
   });
 
   it('reads a parcel held by customs and hands it to a partner the page links', () => {
@@ -49,6 +50,7 @@ describe('PXC Pacific Global tracking', () => {
       status: 'in_transit', current_stage: 'customs', provider_code: '10', last_update_local: '2025-10-18T19:04:00',
       destination_country: 'AU', delivery_carrier: 'australia-post', delivery_tracking_number: '599999999902',
     });
+    expect(result).not.toHaveProperty('signed_by');
     // The onward flight PXC books at its transit point, and a code-less step, by their recorded wording.
     expect(result.events!.find((event) => event.description?.startsWith('SHIPMENT PLANNED FROM TRANSIT POINT')))
       .toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map', location: 'KUALA LUMPUR,MALAYSIA' });

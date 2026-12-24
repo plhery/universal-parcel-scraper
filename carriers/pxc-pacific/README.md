@@ -30,8 +30,9 @@ The adapter reads the lookup its tracking page makes. Select the carrier explici
   Zealand, which is not in the catalog, so only its number is handed on.
 - Scans are staged by their code and recorded wording. PXC's own steps carry letter codes and
   capitals; the partner's carry numeric codes.
-- The shipper, consignee and receiver names, the reference, the weight, the booking and delivery
-  summary and the proof-of-delivery flags are in the reply and not read.
+- The shipper and the consignee are named, and the receiver is who signed for a delivery.
+- The reference, the weight, whose unit neither the reply nor the page states, the service's
+  internal name, the booking and delivery summary and the proof-of-delivery flags are not read.
 
 ## Limitations
 
