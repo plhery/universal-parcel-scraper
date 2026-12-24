@@ -108,6 +108,17 @@ describe('Magyar Posta result page', () => {
     expect(parseMagyarPosta(twice, LETTER)).toMatchObject({ pickup_point: 'Példaváros 1 posta, Példaváros', events: result.events });
   });
 
+  it('reads the last day a waiting parcel is kept, and none once it is delivered', () => {
+    const kept = (category: string, words: string, until: string) => parseMagyarPosta(edit(fixture('delivered'), $ => {
+      $('div.more_details_item').slice(4).remove();
+      $('div.more_details_container').append(rowFor('1', category, words, '2026. 03. 03. 13:20', 'Példaváros 1 posta|Példaváros'));
+      $('div.details_label').filter((_, node) => $(node).text().includes('Őrzési határidő')).siblings('.details_data').text(until);
+    }), PARCEL);
+    expect(kept('4', 'A küldemény postán átvehető', '2026. 03. 17.')).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2026-03-17' });
+    expect(kept('4', 'A küldemény postán átvehető', '')).not.toHaveProperty('pickup_deadline');
+    expect(kept('5', 'Sikeresen kézbesítve', '2026. 03. 17.')).not.toHaveProperty('pickup_deadline');
+  });
+
   it('holds back a row dated after the lookup on Budapest time until it is due', () => {
     const planned = edit(fixture('pickup'), $ => {
       $('div.more_details_container').append(rowFor('2', '2', 'Küldemény előkészítése szállításhoz', '2026. 04. 12. 11:40', ''));
@@ -180,11 +191,11 @@ describe('Magyar Posta result page', () => {
 });
 
 describe('Magyar Posta app reply', () => {
-  it('reads instants, categories and wording, newest first, without names or settlements', () => {
+  it('reads instants, categories, wording and the parties’ names, newest first, without the guest’s own label or settlements', () => {
     const result = parseMagyarPostaApp(appFixture('app-delivered'), PARCEL)!;
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Sikeresen kézbesítve háznál', last_update: '2026-03-03T12:20:14Z', service_name: 'Üzleti csomag',
-      receiver_name: 'Példa Címzett' });
+      delivered_at: '2026-03-03T12:20:14Z', sender_name: 'Példa Feladó Kft.', receiver_name: 'Példa Címzett' });
     expect(result.events!.map(event => [event.time, event.provider_code, event.stage])).toEqual([
       ['2026-03-03T12:20:14Z', '5', 'delivered'],
       ['2026-03-03T12:20:14Z', '5', 'delivered'],
@@ -196,7 +207,7 @@ describe('Magyar Posta app reply', () => {
     expect(result.events![1]).toMatchObject({ description: 'Sikeres kézbesítés rögzítése belső rendszerben',
       location: 'Példavárosi Operatív Osztály, Példaváros' });
     expect(result.events![0]).not.toHaveProperty('location');
-    expect(JSON.stringify(result)).not.toMatch(/Példa Feladó|jegyzet|\+36|Árufizetési|local_time/);
+    expect(JSON.stringify(result)).not.toMatch(/jegyzet|\+36|Árufizetési|local_time/);
     expect(result).not.toHaveProperty('last_update_local');
   });
 

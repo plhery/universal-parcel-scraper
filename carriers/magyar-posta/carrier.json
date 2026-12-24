@@ -34,7 +34,12 @@
     "location",
     "provider_code",
     "pickup_point",
-    "service_name"
+    "service_name",
+    "delivered_at",
+    "signed_by",
+    "pickup_deadline",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://www.posta.hu/nyomkovetes/nyitooldal?searchvalue={trackingNumber}",
@@ -53,7 +58,8 @@
       "delivery_method",
       "pickup_deadline",
       "tracking_alias",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -62,7 +68,11 @@
       "provider_code",
       "pickup_point",
       "service_name",
-      "signatory"
+      "signatory",
+      "delivered_at",
+      "pickup_deadline",
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
@@ -70,15 +80,12 @@
       "destination_country",
       "payment_details",
       "delivery_method",
-      "pickup_deadline",
       "tracking_alias"
     ],
     "unavailable": [
       "eta",
       "weight",
       "dimensions",
-      "sender_name",
-      "recipient_name",
       "offset_timestamps"
     ]
   },

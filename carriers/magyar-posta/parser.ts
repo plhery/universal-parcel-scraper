@@ -22,6 +22,9 @@ const RESULTS = 'Eredmények';
 // The notice for a number without data: "the system found no data for the item".
 const NOT_FOUND = 'A megadott küldeményre vonatkozóan a rendszer sajnos nem talált adatot';
 const SERVICE = 'Küldemény típusa';
+// The last day the item is kept at the office or locker it waits at, written like a scan's day.
+const KEPT_UNTIL = 'Őrzési határidő';
+const DAY = /^(\d{4})\. ?(\d{2})\. ?(\d{2})\.?$/;
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied)|requested URL was rejected/i;
 // "2026. 01. 13. 9:04": a wall clock without an offset.
 const STAMP = /^(\d{4})\. (\d{2})\. (\d{2})\. (\d{1,2}):(\d{2})$/;
@@ -173,12 +176,16 @@ export function parseMagyarPosta(html: string, raw: string, readAt = Date.now())
       last_status_text: current, last_update: null, last_update_local: time, expected_delivery: null, summary_only: true, events: [] };
   }
   // A parcel's details name its service; letters have none.
-  const service = opened.find('div.details_item').filter((_, node) =>
-    clean($(node).children('div.details_label').text(), 60).replace(/\s*:$/, '') === SERVICE).children('div.details_data');
-  const result = history(events, current, service.length === 1 ? clean(service.text(), 100) : '', { last_update: null, last_update_local: latest.local_time! });
+  const detail = (label: string) => {
+    const data = opened.find('div.details_item').filter((_, node) =>
+      clean($(node).children('div.details_label').text(), 60).replace(/\s*:$/, '') === label).children('div.details_data');
+    return data.length === 1 ? clean(data.text(), 100) : '';
+  };
+  const result = history(events, current, detail(SERVICE), { last_update: null, last_update_local: latest.local_time! });
+  const until = result.current_stage === 'ready_for_pickup' ? DAY.exec(detail(KEPT_UNTIL))?.slice(1).join('-') : undefined;
   // A return's delivery names the sender.
   const taker = result.current_stage === 'delivered' ? events.map(event => event.stage === 'delivered' ? takers.get(event) : '').find(Boolean) : '';
-  return { ...result, ...(taker ? { signed_by: taker } : {}) };
+  return { ...result, ...(taker ? { signed_by: taker } : {}), ...(until ? { pickup_deadline: until } : {}) };
 }
 
 /**
@@ -225,6 +232,7 @@ function history(events: CarrierEvent[], current: string, serviceName: string,
     expected_delivery: null,
     ...(serviceName ? { service_name: serviceName } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(stage === 'delivered' && staged!.time ? { delivered_at: staged!.time } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}),
     events: events.slice(0, 100),
   };
@@ -288,8 +296,9 @@ export function parseMagyarPostaApp(payload: unknown, raw: string, readAt = Date
   const details = isRecord(item.delivery_info) ? item.delivery_info : {};
   const current = clean(details.text, 300) || clean(details.alias, 300);
   const service = isRecord(item.package_details) ? clean(item.package_details.consignment_title, 100) : '';
+  const sender = clean(item.sender_name, 120);
   const addressee = clean(item.addressee_name, 120);
-  const receiver = addressee ? { receiver_name: addressee } : {};
+  const parties = { ...(sender ? { sender_name: sender } : {}), ...(addressee ? { receiver_name: addressee } : {}) };
   if (!events.length) {
     // An item the app knows by its current state alone.
     const code = typeof item.current_status === 'number' ? String(item.current_status) : null;
@@ -297,7 +306,7 @@ export function parseMagyarPostaApp(payload: unknown, raw: string, readAt = Date
     if (!current) throw new IndeterminateError(PROVIDER, 'Magyar Posta app returned an item without a status');
     return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
       ...(startsMagyarPostaReturn(current) ? { return_state: 'under_way' as const } : {}),
-      last_status_text: current, last_update: null, expected_delivery: null, ...(service ? { service_name: service } : {}), ...receiver, summary_only: true, events: [] };
+      last_status_text: current, last_update: null, expected_delivery: null, ...(service ? { service_name: service } : {}), ...parties, summary_only: true, events: [] };
   }
-  return { ...history(events, current, service, { last_update: events[0]!.time! }), ...receiver };
+  return { ...history(events, current, service, { last_update: events[0]!.time! }), ...parties };
 }

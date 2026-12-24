@@ -1,0 +1,19 @@
+{
+  "data[].consignment_direction": "Whether the item stays in Hungary or crosses its border.",
+  "data[].consignment_type": "Whether it is a parcel or a letter, which the service's name says.",
+  "data[].created_at": "When the number was added to the app's list.",
+  "data[].custom_name": "The label the app's user gives the item.",
+  "data[].delivery_info.alias": "A shorter wording of the current status, whose full text is read.",
+  "data[].delivery_info.phone_number": "A telephone the app shows beside the status; the reply does not say whose.",
+  "data[].delivery_info.type": "How the app draws the status.",
+  "data[].delivery_type": "Whether the item goes to a home or a pickup point; no field holds it.",
+  "data[].delivery_type_key": "Whether the item goes to a home or a pickup point; no field holds it.",
+  "data[].events[].alias": "A shorter wording of the scan, whose full text is read.",
+  "data[].events[].code": "Magyar Posta's own code of the scan; the category stands in the result, since stored scans carry it.",
+  "data[].level": "How far the app trusts its user.",
+  "data[].max_zip_code_length": "The length of the postcode the app asks for.",
+  "data[].package_details.base_service_code": "The code of the service whose name is read.",
+  "data[].package_details.guard_time": "How many days an office keeps the item, not its last day.",
+  "data[].package_details.weight": "A number without a unit.",
+  "status": "The outcome of a call that failed; the HTTP status is read."
+}

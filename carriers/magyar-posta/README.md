@@ -34,7 +34,7 @@ confidence.
    The app renders an invisible reCAPTCHA Enterprise widget in a WebView whose base URL is
    `net.posta.hu`. The helper renders the same page on that origin in a fresh context, answers
    its audio challenge with TRAWL's speech-to-text and posts the number under the adapter's
-   application id. It returns the reply without names, phone numbers or the token.
+   application id. It returns the reply without the sender’s name, phone numbers or the token.
 
 The adapter asks the app's API for an application id when it first needs one, as the app does on
 its first start, and keeps it in memory with the numbers added under it. After fifty numbers, new
@@ -94,8 +94,10 @@ opening a browser.
 - A parcel's details name its service. The post office, PostaPont or locker an item waited at is
   its pickup point. The tracker writes who took the item under a delivery's wording, often only
   "Címzett" (the addressee): that is who signed for it. Under any other scan's wording, the line
-  stands in brackets after it. The app names the addressee, who is the receiver; the sender's name
-  is not read.
+  stands in brackets after it. The app's own reply can name the sender and the addressee; the
+  helper keeps the sender out, so that name comes only with a read under the adapter's application id.
+- The tracker's details have the last day an item is kept (`Őrzési határidő`), the
+  `pickup_deadline` while it waits. The app gives only a number of days.
 - The tracker's notice for the number is not found. The app answers a number it does not add,
   as an unknown one, with HTTP 502 and "Unsuccessful Action!", which stays indeterminate; it is
   not asked to add that number again for half an hour. A block page or a 401/403 is a challenge,
