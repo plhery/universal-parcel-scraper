@@ -63,9 +63,22 @@ describe('HAL Express HTTP adapter', () => {
       ['2026-03-02T09:15:20', '2', 'accepted', 'ສາຂາ ທົດລອງໜຶ່ງ', 'ຮັບພັດສະດຸແລ້ວ'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map' && !event.provider_leg)).toBe(true);
-    // The recipient is read; the staff, phone numbers, sender, branches' details, charges and parcel details are not.
-    expect(result.receiver_name).toBe('Sample Receiver');
-    expect(JSON.stringify(result)).not.toMatch(/ສົມມຸດ|ຕົວຢ່າງ ທົດລອງ|ເບີໂທ|00000000|ຜູ້ສົ່ງ|\*\*\*\*|ເຄື່ອງທົດລອງ|HC1-2-3|20000|weight/);
+    expect(result).toMatchObject({ sender_name: 'ຜູ້ສົ່ງ ທົດລອງ', receiver_name: 'Sample Receiver', weight_kg: 1.5,
+      pickup_point: 'ສາຂາ ທົດລອງສອງ (ຫຼັກ12)' });
+    expect(result).not.toHaveProperty('pickup_deadline');
+    // The staff, phone numbers, branches' codes, charges and what the parcel holds are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/ສົມມຸດ|ຕົວຢ່າງ ທົດລອງ|ເບີໂທ|00000000|\*\*\*\*|ເຄື່ອງທົດລອງ|HC1-2-3|20000/);
+  });
+
+  it('names the branch a parcel waits at and the day to collect it before, and no branch once it goes back', () => {
+    const waiting = parseHal(changed('delivered', (body) => { body.tracking_events = body.tracking_events.filter((row) => row.delivery_state !== 6); }), DELIVERED);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'ສາຂາ ທົດລອງສອງ (ຫຼັກ12)', pickup_deadline: '2026-03-10' });
+    for (const [name, number] of [['in-transit', IN_TRANSIT], ['returned', RETURNED]] as const) {
+      expect(parseHal(fixture(name), number)).not.toHaveProperty('pickup_point');
+      expect(parseHal(fixture(name), number)).not.toHaveProperty('pickup_deadline');
+    }
+    const pounds = parseHal(changed('delivered', (body) => { body.shipment_info.weight_unit = 'lb'; }), DELIVERED);
+    expect(pounds).not.toHaveProperty('weight_kg');
   });
 
   it('reads a parcel on its way, a booking by the reply’s own name for it', () => {

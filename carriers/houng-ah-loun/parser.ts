@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { halStage, RETURN_STATE } from './status.js';
@@ -14,6 +15,9 @@ export const HAL_MAX_BYTES = 512 * 1024;
 // every bill seen. The page sends a run of digits to its phone search instead.
 const NUMBER = /^[A-Z]{2,4}\d{8,14}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
+// The collection at the branch, and the message's day to collect it before: "ກ່ອນວັນທີ 10/03/2026".
+const COLLECTED_STATE = '6';
+const COLLECT_BEFORE = /ກ່ອນວັນທີ\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -91,7 +95,8 @@ function readRow(row: unknown, order: number): Row {
 /**
  * The reply of the tracking page's `/v1/orders/tracking/{number}`: the bill's
  * summary and its scans, oldest first. The bill must be the number asked. The
- * summary's recipient is read; its sender, phone numbers, charges and parcel details are not.
+ * summary's sender, recipient, weight and the branch the parcel waits at are read; its phone numbers, charges
+ * and other parcel details are not.
  */
 export function parseHal(payload: unknown, raw: string): CarrierResult {
   const number = normalizeHalNumber(raw);
@@ -131,7 +136,15 @@ export function parseHal(payload: unknown, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const sender = text(info, 'sender_name', 160);
   const receiver = text(info, 'receiver_name', 160);
+  const weight = text(info, 'weight_unit', 8).toLowerCase() === 'kg' && typeof info.total_weight === 'number' && info.total_weight > 0
+    ? info.total_weight : undefined;
+  // The recipient collects at the destination branch; a parcel sent back waits at the sender's.
+  const collected = !returning && (stage === 'ready_for_pickup' || stage === 'delivered' && scanned?.provider_code === COLLECTED_STATE);
+  const branch = collected ? text(info, 'destination_branch', 160) : '';
+  const due = stage === 'ready_for_pickup' && !returning ? COLLECT_BEFORE.exec(scanned!.description!) : null;
+  const deadline = due ? calendarDay(Number(due[3]), Number(due[2]), Number(due[1])) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -139,7 +152,11 @@ export function parseHal(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
+    ...(weight === undefined ? {} : { weight_kg: weight }),
+    ...(branch ? { pickup_point: branch } : {}),
+    ...(deadline ? { pickup_deadline: deadline } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
