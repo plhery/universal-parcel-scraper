@@ -1,5 +1,6 @@
 import { ztoFreightWaybill } from '../../core/detection/ztoFreight.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -69,6 +70,16 @@ function entries(data: unknown): Record<string, unknown>[] {
   });
 }
 
+/** The people the scans name: the driver of the newest round with their phone, and who signed a delivered waybill. */
+function people(scans: readonly Record<string, unknown>[], delivered: boolean): Pick<CarrierResult, 'courier_name' | 'courier_phone' | 'signed_by'> {
+  const newest = (type: string) => scans.filter(scan => text(scan.scanType) === type)
+    .sort((a, b) => text(b.scanDate).localeCompare(text(a.scanDate)));
+  const signer = delivered ? newest('签收').map(scan => clean(text(scan.signMan), 80)).find(Boolean) : undefined;
+  return { ...courierFields(newest('派件').map(scan => ({ name: clean(text(scan.dispOrRecMan), 80), phone: clean(text(scan.dispOrRecManPhone), 40) }))),
+    // "拍照签收" says the delivery was photographed, not who took it.
+    ...(signer && !/签收/.test(signer) ? { signed_by: signer } : {}) };
+}
+
 export function parseZtoFreight(payload: unknown, raw: string): CarrierResult {
   const number = normalizeZtoFreightNumber(raw);
   if (!isRecord(payload) || !isRecord(payload.meta)) throw new SchemaError(PROVIDER, 'ZTO Freight returned no tracking envelope');
@@ -113,7 +124,9 @@ export function parseZtoFreight(payload: unknown, raw: string): CarrierResult {
   const stage = newest.stage as ReturnType<typeof ztoFreightStage>;
   const eta = stage !== 'delivered' && typeof row.predictTime === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(row.predictTime.trim());
   const expected = eta ? calendarDay(+eta[1]!, +eta[2]!, +eta[3]!) : null;
+  const town = clean(text(row.receiptCity), 80);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: expected ?? null,
+    ...(town ? { receiver_address: town } : {}), ...people(row.traces.filter(isRecord), stage === 'delivered'),
     events: events.slice(0, 200) };
 }

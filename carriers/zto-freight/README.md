@@ -17,7 +17,9 @@ reply must name the whole requested waybill.
 
 Scans keep `scanDate` as a China wall clock. The carrier's own wording names couriers and their
 phone numbers, so each scan's wording is rebuilt from its type and the branches it names;
-only a problem scan's reason is read from it. Shipper remarks and the signatory are left out.
+only a problem scan's reason is read from it. The driver of the newest round and their phone, the
+destination city and who signed fill their own fields; "拍照签收" (signed for by photo) names nobody.
+Branch phones, staff numbers and remarks are left out.
 The reply's `predictTime` becomes the delivery estimate until the freight is signed for.
 
 ## Limitations

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ZtoFreightTracker } from './adapter.js';
 import { normalizeZtoFreightNumber, parseZtoFreight, ZTO_FREIGHT_ENDPOINT, ZTO_FREIGHT_PAGE, ztoFreightJson } from './parser.js';
 import { statusMap } from './status.js';
@@ -40,7 +41,23 @@ describe('ZTO Freight guest adapter', () => {
     expect(result.events!.find(event => event.provider_code === '发件')).toMatchObject({ description: '合肥分拨中心 发往 六安高新区' });
     expect(result.events!.find(event => event.provider_code === '派件')).toMatchObject({ description: '六安 正在派件', stage: 'out_for_delivery' });
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/\d{11}|咨询电话|本人|水槽|【/);
+    expect(JSON.stringify(result.events)).not.toMatch(/\d{11}|咨询电话|本人|水槽|【/);
+    expect(viewerText(result)).not.toMatch(/\d{11}|咨询电话|水槽|【/);
+  });
+
+  it('reads the driver of the round, the destination city and who signed, a photo being nobody', () => {
+    const named = (sign: string) => edited('delivered.json', row => {
+      const round = row.traces.find(scan => scan.scanType === '派件')!;
+      Object.assign(round, { dispOrRecMan: '示例员', dispOrRecManPhone: '13800000000' });
+      row.traces.push({ ...round, scanDate: '2026-11-20 00:00:00', dispOrRecMan: '旧派件' });
+      Object.assign(row.traces.find(scan => scan.scanType === '签收')!, { signMan: sign });
+      row.receiptCity = '六安市';
+    });
+    expect(parseZtoFreight(named('示例客户'), DELIVERED)).toMatchObject({ courier_name: '示例员', courier_phone: '13800000000',
+      receiver_address: '六安市', signed_by: '示例客户' });
+    expect(parseZtoFreight(named('拍照签收'), DELIVERED)).not.toHaveProperty('signed_by');
+    const open = parseZtoFreight(edited('delivered.json', row => { row.traces = row.traces.filter(scan => scan.scanType !== '签收'); }), DELIVERED);
+    expect(open).not.toHaveProperty('signed_by');
   });
 
   it('reads a problem scan reason and keeps the signature current over a later hub scan', () => {
