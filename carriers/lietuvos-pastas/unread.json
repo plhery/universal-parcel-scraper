@@ -1,0 +1,6 @@
+{
+  "mails[].mailGuid": "The service's own identifier of the mail.",
+  "*mailBarcode": "The number asked for, checked at the top of the reply.",
+  "mails[].events[].id": "The service's own identifier of the row.",
+  "mails[].events[].publicState*": "The wide step the row belongs to. Its type says more."
+}

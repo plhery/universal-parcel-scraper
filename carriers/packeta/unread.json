@@ -1,0 +1,6 @@
+{
+  "recipientName": "The recorded reply is the `item` alone, which the tests wrap: read as `item.recipientName`.",
+  "recipientAddress": "The recorded reply is the `item` alone, which the tests wrap: read as `item.recipientAddress`.",
+  "*recipientPhone": "The recipient's own telephone number.",
+  "*signature": "Packeta doesn't document whether it holds a name or a picture of the signature."
+}
