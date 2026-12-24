@@ -37,10 +37,11 @@ public tracking page makes.
   city, as the public page shows it.
 - A delivery is partial while boxes are split off under child consignments, and a consignment
   with a return consignment raised for it is on its way back. Neither counts as delivered.
-- The estimate is `edd`, read as a day in India.
-- The consignee's name and address are read, the address as the one line the reply gives. A
-  delivery's remark naming who received the consignment gives the signatory. The consignor, the
-  staff who made the scans, the invoice, the proof of delivery, the child and return consignment
+- The estimate is `edd`, read as a day in India. A `cpd` on another day is reported as an unread
+  estimate.
+- The consignor's name and the consignee's name and address are read, the address as the one line
+  the reply gives. A delivery's remark naming who received the consignment gives the signatory. The
+  consignor's address, the staff who made the scans, the invoice, the proof of delivery, the child and return consignment
   numbers and the failed attempts' reasons and contacts are not read.
 
 ## Limitations

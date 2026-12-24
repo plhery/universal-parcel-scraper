@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -91,13 +92,14 @@ function projectRow(row: unknown, index: number): Scan | null {
   return { at, index, key: JSON.stringify([at, code, description.toLowerCase(), location]), event, signer };
 }
 
-/** The consignee: their name, and their address as one line, as the reply gives it. */
-function consignee(payload: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const party = record(payload, 'consigneeDto');
-  if (!party) return {};
-  const name = text(party, 'name', 120);
-  const address = text(party, 'address', 300);
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+/** The consignor's name, and the consignee's name and address, in one line as the reply gives it. */
+function parties(payload: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const consignor = record(payload, 'consignorDto');
+  const consignee = record(payload, 'consigneeDto');
+  const sender = consignor ? text(consignor, 'name', 120) : '';
+  const name = consignee ? text(consignee, 'name', 120) : '';
+  const address = consignee ? text(consignee, 'address', 300) : '';
+  return { ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /** The estimate, a day in India, where the whole network is. */
@@ -116,8 +118,8 @@ function estimate(payload: Record<string, unknown>): string | null {
  * payload must name the number asked. Its `transitHistory` lists scans oldest
  * first, each with an epoch time; when the newest is a vehicle's leg
  * (`INTRANSIT`), its time is the leg's arrival estimate, as the page labels
- * it, and it is left out. The consignee's name and address are read, and who
- * received a delivered consignment. The consignor, the phones, the invoice,
+ * it, and it is left out. The consignor's name, the consignee's name and address
+ * and who received a delivered consignment are read. The phones, the invoice,
  * the proof of delivery and the failed attempts' contacts are not.
  */
 export function parseRivigo(reply: unknown, raw: string): CarrierResult {
@@ -186,7 +188,9 @@ export function parseRivigo(reply: unknown, raw: string): CarrierResult {
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
     // With this link the page shows only the newer part of the history and links the earlier part.
     ...(handedOn ? { history_truncated: true } : {}),
-    ...consignee(payload),
+    // Beside the estimate the reply dates a `cpd`, the same day in the replies seen; another day has no known meaning.
+    ...(stage === 'delivered' || stage === 'returned' || payload.cpd === payload.edd ? {} : unreadEstimates({ 'payload.cpd': payload.cpd })),
+    ...parties(payload),
     ...(signer ? { signed_by: signer } : {}),
     events,
   };
