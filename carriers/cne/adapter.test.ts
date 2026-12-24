@@ -4,6 +4,7 @@ import { carrierDefinition } from '../../core/catalog/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CneTracker } from './adapter.js';
 import { normalizeCneNumber, parseCne } from './parser.js';
 
@@ -65,6 +66,21 @@ describe('CNE response projection', () => {
     expect(result.last_update).toBeNull(); expect(result.last_update_local).toBeUndefined();
     expect(result.events?.[0]).toMatchObject({ provider_time_text: clock });
     expect(result.events?.[0]?.time).toBeUndefined(); expect(result.events?.[0]?.local_time).toBeUndefined();
+  });
+
+  it('notes where a partner\'s delivery says the parcel was left', () => {
+    const left = (details: string) => {
+      const payload = fixture(); delete payload.Response_Info.status; payload.trackingEventList.at(-1).details = details;
+      return parseCne(payload, NUMBER);
+    };
+    for (const [details, note] of [['【Example Town】Delivered, Receiver Type:【Mail box】.', 'Mail box'],
+      ['Parcel has been delivered.(Front door)', 'Front door'], ['Delivered - left as authorised', 'left as authorised']] as const) {
+      expect(left(details)).toMatchObject({ status: 'delivered', delivery_note: note });
+      expect(viewerText(left(details))).not.toContain(note);
+    }
+    for (const details of ['Delivered', '【Example Town】Delivered, Receiver Type:【Recipient】.', 'Parcel has been delivered.(Ann Example)']) {
+      expect(left(details).delivery_note).toBeUndefined();
+    }
   });
 
   it('uses explicit instants without borrowing older clocks or changing source order', () => {

@@ -40,17 +40,18 @@
       "status",
       "history",
       "location",
-      "delivery_partner"
+      "delivery_partner",
+      "delivered_at"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "delivery_partner"
+      "delivery_partner",
+      "delivered_at"
     ],
     "discarded": [
-      "merchant_reference",
-      "delivered_at"
+      "merchant_reference"
     ],
     "unavailable": [
       "eta",

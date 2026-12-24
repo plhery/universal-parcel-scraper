@@ -25,6 +25,8 @@ const EPOCH = /^\d{9,10}$/;
 const COUNTRY = /^[A-Z]{2}$/;
 // A firewall's, CDN's or bot check's page in place of the tracker's JSON.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|_cf_chl_opt|cf-turnstile|challenge-platform|captcha|The request is blocked|awswaf/i;
+// The courier's reason after a delivery's label: "Delivered (unattended)".
+const HANDED_OVER = /^Delivered \((?![^)]*signature)(.+)\)$/iu;
 const MAX_ROWS = 500;
 // The shipment's status once Airmee's part is over: an estimate no longer holds.
 const CLOSED = new Set(['DROPOFF_CONFIRMED', 'CANCELLED']);
@@ -242,6 +244,8 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
     };
   }
   const lead = leadingScan(events, statusMap);
+  // How the courier handed a delivered parcel over, such as "unattended"; a signature says nothing of where it is.
+  const handed = lead?.stage === 'delivered' ? HANDED_OVER.exec(lead.description ?? '')?.[1] : undefined;
   const stage = lead?.stage as Stage | undefined;
   // The window is the recipient's: a parcel on its leg back has none.
   const finished = stage === 'delivered' || stage === 'returned' || raws.find((row) => row.leg)?.leg === 'return';
@@ -252,6 +256,7 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     ...(open && !finished ? estimate(shipment) : { expected_delivery: null }),
     ...(stage === 'delivered' ? { delivered_at: lead!.time! } : {}),
+    ...(handed ? { delivery_note: handed } : {}),
     ...sender,
     ...destination,
     events,

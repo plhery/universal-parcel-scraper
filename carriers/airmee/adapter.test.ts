@@ -109,7 +109,7 @@ describe('Airmee replies', () => {
     expect(parseAirmee(fixture('delivered'), DELIVERED)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered (unattended)', last_update: '2024-12-03T21:05:25Z', expected_delivery: null, delivered_at: '2024-12-03T21:05:25Z',
-      sender_name: 'Amazon', destination_country: 'SE', receiver_address: '00000 Exampletown',
+      delivery_note: 'unattended', sender_name: 'Amazon', destination_country: 'SE', receiver_address: '00000 Exampletown',
       events: [
         // The courier's reason follows the page's label.
         { time: '2024-12-03T21:05:25Z', description: 'Delivered (unattended)', provider_code: 'DROPOFF_CONFIRMED', stage: 'delivered', stage_source: 'carrier_map' },

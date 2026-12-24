@@ -65,7 +65,7 @@ A window in another shape is named in `unread_estimates`.
 The recipient's town and postcode are `receiver_address`. A locker delivery names its locker in place of the
 receiver, as the page shows it; at a service point the same field may be the recipient's name, so it is not read. The reason of a delivery, a missed one or a
 delayed one follows the page's label in brackets: "Delivered (unattended)", "Delivery Attempt Failed
-(unreachable customer)". The adapter never reads the courier's positions, the order id, the delivery
+(unreachable customer)". A delivery's reason is also its `delivery_note`, unless it names a signature. The adapter never reads the courier's positions, the order id, the delivery
 options or the booking changes. The retailer is the sender, except on a return the
 retailer booked, which goes back to it.
 

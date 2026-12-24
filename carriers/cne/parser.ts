@@ -235,6 +235,9 @@ function markReturnLeg(events: CarrierEvent[]): boolean {
   return events.find((event) => event.stage)?.stage !== 'returned';
 }
 
+// Where a partner's delivery says it left the parcel: "Delivered, Receiver Type:【Mail box】.", "… delivered.(Front door)", "Delivered - left as authorised".
+const LEFT = /\bReceiver Type:\s*【([^】]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[^】]*)】|\bdelivered\.?\s*\(([\p{L} ]*(?:box|door|porch|locker|neighbou?r|safe|garage|reception)[\p{L} ]*)\)|\bdelivered\s*-\s*(left as authorised)\b/iu;
+
 export function parseCne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCneNumber(raw);
   if (!isRecord(payload) || typeof payload.ReturnValue !== 'number') throw new SchemaError(PROVIDER, 'CNE returned an invalid envelope');
@@ -281,13 +284,15 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const partner = PARTNERS[supplier] ?? (handoff ? namedPartner('cne', clean(named.enName, 80) || supplier, clean(named.website, 200), handoff, country) : undefined);
   const expected = stage === 'in_transit' || stage === 'out_for_delivery' ? announcedDay(events) : null;
   const delivered = stage === 'delivered' ? (latest.stage === 'delivered' && latest.time) || deliveredAt(identity.deliveryDate) : null;
+  const left = stage === 'delivered' ? LEFT.exec(events.find((event) => event.stage === 'delivered')?.description ?? '') : null;
+  const note = left?.slice(1).find(Boolean)?.trim();
   // The supplier tracks its transfer number, not CNE's: without one, nobody is named to ask.
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),
     ...(expected ? { expected_delivery: expected } : {}),
-    ...(delivered ? { delivered_at: delivered } : {}),
+    ...(delivered ? { delivered_at: delivered } : {}), ...(note ? { delivery_note: note } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(partner && handoff ? { delivery_carrier: partner } : {}), ...(handoff ? { delivery_tracking_number: handoff } : {}),
     events: events.slice(0, 100) };
