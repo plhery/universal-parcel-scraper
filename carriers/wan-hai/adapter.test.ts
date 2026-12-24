@@ -48,7 +48,7 @@ describe('Wan Hai replies', () => {
     const result = read(OAKLAND, { [OAKLAND_CONTAINER]: undefined });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Empty Container Discharged From Vessel Or Gate In To Pier/Terminal/Off-Dock Depot (Empty Available)',
-      last_update: '2026-11-17T16:55:00-08:00', expected_delivery: null });
+      last_update: '2026-11-17T16:55:00-08:00', expected_delivery: null, weight_kg: 17050, destination_country: 'US' });
     expect(result).not.toHaveProperty('history_truncated');
     expect(rows(result)).toEqual([
       ['2026-11-17T16:55:00-08:00', '2026-11-17T16:55:00', 'Empty Container Discharged From Vessel Or Gate In To Pier/Terminal/Off-Dock Depot (Empty Available)', OICT, 'delivered'],

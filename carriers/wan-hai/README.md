@@ -39,7 +39,8 @@ Imperva has refused the name of the app's own client. No account, cookie or CAPT
   receipt to its place of delivery, is read in that town's zone: a US state's or Canadian
   province's from the code after the town, or the country's. Other times, and all of a container
   lookup's, keep their wall clock.
-- Estimated dates, vessels, voyages, weights and seals are not read.
+- A bill's weight and the country of its place of delivery are read. Its dates of arrival are the
+  ship's at the port, not a delivery, so they are no estimate; vessels, voyages and seals are not read.
 
 ## Limitations
 

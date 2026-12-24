@@ -150,8 +150,8 @@ function containerHistory(moves: Move[], complete: boolean): Move[] {
   return events;
 }
 
-/** A booking or bill: the zones of its route, and its containers with their latest events. */
-export type WanHaiShipment = { refNo: string; zones: Map<string, string>; containers: { number: string; latest: Move | null }[] };
+/** A booking or bill: the zones of its route, its containers with their latest events, and the bill's weight and country of delivery. */
+export type WanHaiShipment = { refNo: string; zones: Map<string, string>; kilograms?: number | undefined; country?: string | undefined; containers: { number: string; latest: Move | null }[] };
 
 /**
  * A bill's or booking's containers from the app's B/L or booking screen, or none when Wan Hai
@@ -173,7 +173,11 @@ export function wanHaiShipment(reply: unknown, refNo: string): WanHaiShipment | 
     if (list(found, 'basic_list', 50).length) throw new NoHistoryError(PROVIDER, 'Wan Hai lists the shipment without containers', { reason: 'listed' });
     return null;
   }
-  return { refNo, zones, containers };
+  // "17050(KGM)": the goods' weight on the bill.
+  const kilograms = Number(/^(\d{1,9}(?:\.\d{1,4})?)\s*\(KGM\)$/.exec(text(found, 'bl_weight', 40))?.[1] ?? 0);
+  const delivery = list(found, 'basic_list', 50).find(row => /^Place of Delivery\b/.test(text(row, 'key')));
+  const country = delivery ? ROUTE_PLACE.exec(text(delivery, 'value'))?.[3] : undefined;
+  return { refNo, zones, ...(kilograms > 0 ? { kilograms } : {}), ...(country ? { country } : {}), containers };
 }
 
 const SCREEN_DATE = /^(\d{4})(\d{2})(\d{2}) (\d{2}:\d{2})$/;
@@ -260,7 +264,8 @@ export function wanHaiResult(shipment: WanHaiShipment | null, details: ReadonlyM
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     last_update: newest.time ?? null, ...(newest.time ? {} : { last_update_local: newest.local_time }),
-    expected_delivery: null, ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
+    expected_delivery: null, ...(shipment.kilograms ? { weight_kg: shipment.kilograms } : {}),
+    ...(shipment.country ? { destination_country: shipment.country } : {}), ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
   };
 }
 
