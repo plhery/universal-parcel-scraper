@@ -259,6 +259,6 @@ export function parseFliwayItem(payload: unknown, number: string): CarrierResult
   const events = newestFirst(rows.map(itemScan).filter((scan): scan is Scan => scan !== null));
   if (events.length === 0) throw new NoHistoryError(PROVIDER, 'Fliway lists the item without a scan', { reason: 'listed' });
   const result = summarized(events, textOf(payload, 'location', 120), (scanned) => leadingScan(scanned, statusMap));
-  const signer = result.current_stage === 'delivered' ? rows.map((row) => SIGNER.exec(clean(row, 400))?.[1]?.trim()).findLast(Boolean) : undefined;
+  const signer = result.current_stage === 'delivered' ? rows.map((row) => SIGNER.exec(clean(row, 400))?.[1]?.trim()).filter(Boolean).at(-1) : undefined;
   return { ...result, ...(signer ? { signed_by: signer } : {}) };
 }
