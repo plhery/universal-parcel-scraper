@@ -18,5 +18,6 @@
   "shipment_info.status": "The summary's status, which still reads as a delivery on a return; the history decides.",
   "shipment_info.total_dimension_length": "One number for the parcel's size, without its sides.",
   "shipment_info.volume_unit": "The unit of a volume the reply does not give.",
-  "tracking_events[].place[]": "A changed reply made up by a test."
+  "tracking_events[].place[]": "A changed reply made up by a test.",
+  "shipment_info.sender_name": "The sender's name, which the page shows only to the signed-in sender or recipient."
 }

@@ -94,7 +94,7 @@ export function ilyangWording(label: string, remark: string): string {
   return kept ? `${label}: ${kept}` : label;
 }
 
-interface Scan { event: CarrierEvent; handover: string | null; consignee: string; courierPhone: string }
+interface Scan { event: CarrierEvent; handover: string | null; consignee: string; round: boolean; courierPhone: string }
 
 function projectScan(row: Row): Scan {
   const raw = row.chkPointCd;
@@ -111,7 +111,8 @@ function projectScan(row: Row): Scan {
   const time = scanClock(row);
   const location = text(row, 'stationName', 60);
   const staged = ilyangStage(code || null, label);
-  const phone = ROUND.has(code) ? optional(row, 'routeHPhone', 20) : '';
+  const round = ROUND.has(code);
+  const phone = round ? optional(row, 'routeHPhone', 20) : '';
   return {
     event: {
       time,
@@ -123,6 +124,7 @@ function projectScan(row: Row): Scan {
     handover: remark ? ilyangHandover(remark) : null,
     // Who took the parcel at a delivery and how they relate to the recipient: "홍길동-본인".
     consignee: optional(row, 'consignee'),
+    round,
     // The number its sentence calls the delivery person's contact.
     courierPhone: KOREAN_PHONE.test(phone) ? phone : '',
   };
@@ -192,8 +194,7 @@ export function parseIlyang(payload: unknown, raw: string): CarrierResult {
   const handover = newestFirst.find((scan) => scan.handover)?.handover;
   const receiver = optional(parcel, 'rcvName') || optional(parcel, 'rcvCoName');
   const address = addressed(parcel);
-  const shipper = optional(parcel, 'sndCoName') || optional(parcel, 'sndName');
-  const courierPhone = stage === 'out_for_delivery' || stage === 'delivered' ? newestFirst.find((scan) => scan.courierPhone)?.courierPhone : '';
+  const courierPhone = stage === 'out_for_delivery' || stage === 'delivered' ? newestFirst.find((scan) => scan.round)?.courierPhone : '';
   const signedBy = stage === 'delivered'
     ? newestFirst.find((scan) => scan.event === current)?.consignee || optional(parcel, 'lastConsigneeName') : '';
   return {
@@ -206,7 +207,6 @@ export function parseIlyang(payload: unknown, raw: string): CarrierResult {
     ...(handover ? { delivery_carrier: 'cj-logistics', delivery_tracking_number: handover } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
-    ...(shipper && !shipper.includes('*') ? { sender_name: shipper } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(courierPhone ? { courier_phone: courierPhone } : {}),
     events: events.slice(0, MAX_EVENTS),

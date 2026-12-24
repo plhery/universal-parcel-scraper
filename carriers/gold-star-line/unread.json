@@ -2,7 +2,7 @@
   "data.message.array.*": "The labels of the page's route table.",
   "data.message.pod.estimated_time_of_arrival": "When the vessel is due at the port, not when the cargo is delivered.",
   "data.message.response.blRouteLegs[].arrivalDate*": "When the vessel is due at the port, not when the cargo is delivered.",
-  "data.message.response.finalETA.*": "When the vessel is due at the port, not when the cargo is delivered.",
+  "data.message.response.finalETA.*": "When the vessel is due at its last port, which can be the final destination, \"DEL\": the day it arrives there, not the day the cargo is delivered.",
   "data.message.pod.*": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
   "data.message.pol.port_of_loading": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",
   "data.message.response.blRouteLegs[].port*": "A port or place of the ship's route, not of a scan; the country of the place of delivery is read.",

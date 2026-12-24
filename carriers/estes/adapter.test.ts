@@ -111,11 +111,11 @@ describe('Estes tracking adapter', () => {
     expect(parseEstes(fixture('delivered'), DELIVERED)).not.toHaveProperty('unread_estimates');
   });
 
-  it('stages a refusal Estes files under Delivered by its reason code, and keeps the estimate', () => {
+  it('stages a refusal Estes files under Delivered by its reason code, and drops the estimate', () => {
     const result = parseEstes(fixture('refused'), REFUSED);
     expect(result).toEqual({
       status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivery Attempted - Freight Refused', last_update: '2026-05-11T11:05:30-06:00', expected_delivery: '2026-05-11',
+      last_status_text: 'Delivery Attempted - Freight Refused', last_update: '2026-05-11T11:05:30-06:00', expected_delivery: null,
       receiver_name: 'Sample Consignee', receiver_address: '1 Sample Street\nSampleton, ZZ 00001',
       events: [
         { time: '2026-05-11T11:05:30-06:00', description: 'Delivery Attempted - Freight Refused', provider_code: 'RF',
@@ -193,7 +193,7 @@ describe('Estes tracking adapter', () => {
     expect(parseEstes(summary, REFUSED)).toEqual({
       status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery Attempted - Freight Refused', provider_code: 'RF', last_update: '2026-05-11T11:05:30-06:00',
-      expected_delivery: '2026-05-11', summary_only: true, events: [],
+      expected_delivery: null, summary_only: true, events: [],
     });
     // A planned stop without a clock is no scan; with no status either, nothing is known yet.
     const planned = fixture('refused');

@@ -136,7 +136,6 @@ export function parseHal(payload: unknown, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
-  const sender = clean(info.sender_name, 160);
   const receiver = text(info, 'receiver_name', 160);
   const weight = clean(info.weight_unit, 8).toLowerCase() === 'kg' && typeof info.total_weight === 'number' && info.total_weight > 0
     ? info.total_weight : undefined;
@@ -152,7 +151,6 @@ export function parseHal(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
-    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(weight === undefined ? {} : { weight_kg: weight }),
     ...(branch ? { pickup_point: branch } : {}),

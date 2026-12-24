@@ -30,6 +30,10 @@ describe('Viettel Post current guest history', () => {
     expect(result).toMatchObject({ unread_estimates: ['data[].EXPECTED_TIME'], unread_estimate_values: { 'data[].EXPECTED_TIME': 'Synthetic estimate' } });
     expect(result).not.toHaveProperty('receiver_name');
     expect(result).not.toHaveProperty('courier_name');
+    // A second round that names nobody: the first one's courier is not on it.
+    const again = historyFixture(), [, round] = again.data[0]!.TRACKING_ORDERS;
+    round!.TRACKINGS.unshift({ ...round!.TRACKINGS[0]!, THOI_GIAN: '08/04/2026 11:00:00', RECEIVER_FULLNAME: '', NHAN_VIEN_PHAT_DETAIL: { NAME: '', PHONE: '' } });
+    expect(parseViettelPostHistory(again, HISTORY_NUMBER)).not.toHaveProperty('courier_name');
   });
 
   it('requires the root and each nested identity, never using group labels as confirmation', () => {

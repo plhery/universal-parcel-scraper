@@ -33,7 +33,7 @@ export function isCautCurierNotFound(payload: unknown): boolean {
 /**
  * The lookup's order for one AWB: its id, which must be the AWB asked, its current type, the
  * masked sender and recipient, its weight and its events, each a type and a Unix time in seconds.
- * The recipient's name is read as the lookup masks it; the sender's masked name names nobody and is left out.
+ * The recipient's name is read as the lookup masks it; the sender's masked name is left out.
  */
 export function parseCautCurier(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCautCurierNumber(raw);

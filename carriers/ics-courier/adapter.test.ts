@@ -56,7 +56,8 @@ describe('ICS Courier HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered at: SAMPLE RECIPIENT 1 EXAMPLE ST SPRINGFIELD ON A1A 1A1', last_update: null,
       last_update_local: '2026-09-18T13:12:43', expected_delivery: null, signed_by: 'SAMPLE',
-      receiver_address: 'SAMPLE RECIPIENT 1 EXAMPLE ST\nSPRINGFIELD ON A1A 1A1' });
+      receiver_address: 'SPRINGFIELD ON A1A 1A1' });
+    expect(result).not.toHaveProperty('receiver_name');
     expect(viewerText(result)).not.toMatch(/SAMPLE RECIPIENT|EXAMPLE ST/);
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-09-18T13:12:43', 'Delivered at: SAMPLE RECIPIENT 1 EXAMPLE ST SPRINGFIELD ON A1A 1A1', undefined, 'delivered'],
@@ -81,7 +82,9 @@ describe('ICS Courier HTTP adapter', () => {
     const result = parseIcsCourier(changed('delivered', ($) => {
       $('td').filter((_, cell) => $(cell).children().length === 0 && $(cell).text().startsWith('Delivered at:')).text(older);
     }), DELIVERED);
-    expect(result).toMatchObject({ current_stage: 'delivered', receiver_address: 'SAMPLE RECIPIENT\n1 EXAMPLE ST\nSPRINGFIELD ON A1A 1A1' });
+    expect(result).toMatchObject({ current_stage: 'delivered', receiver_name: 'SAMPLE RECIPIENT',
+      receiver_address: '1 EXAMPLE ST\nSPRINGFIELD ON A1A 1A1' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE RECIPIENT|EXAMPLE ST/);
   });
 
   it('reads a parcel on its way with its estimated delivery day', () => {

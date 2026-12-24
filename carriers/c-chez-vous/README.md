@@ -53,9 +53,12 @@ Accepted references, uppercased with spaces removed:
   parcel on that day without a window it can read leaves the day alone.
 - `history` is not declared: the page has no scan history and the single event restates the
   current step.
-- `pickupName` is the person receiving the order, not a parcel shop, so it is read as the
-  recipient's name and `pickup_point` is not declared. The parcel's `address` is read as the
-  recipient's address. The shop the page names under "Commandé sur" is the sender.
+- `pickupName` and the parcel's `address` are the recipient's on a home delivery. On a pickup-point
+  order the page links the two to the map beside the opening hours: they are the point's, told once
+  the order waits there. The shop the page names under "Commandé sur" is the sender.
+- A resold order (`R2C`, "Produit vendu sur") and a take-back (`REP`, "Mode de reprise") name no
+  sender or recipient, as nothing says whose name the record holds. The appointment of a take-back is
+  its collection's, so it is no delivery estimate.
 - The record also carries the recipient's phone and e-mail, the shop's address and the ordered
   articles, which are not read; a test asserts none of them reaches the result.
 

@@ -1,5 +1,6 @@
 {
   "consigneeReference": "A reference of the sender, the recipient or the depot.",
   "consignorReference": "A reference of the sender, the recipient or the depot.",
-  "depShipmentNumber": "A reference of the sender, the recipient or the depot."
+  "depShipmentNumber": "A reference of the sender, the recipient or the depot.",
+  "deliveryNotificationDate": "A day and its hours, by its name the announced delivery: the tracking page shows no such day, and nothing says whether it is the plan or the notice's own date."
 }

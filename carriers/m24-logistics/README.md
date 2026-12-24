@@ -31,7 +31,7 @@ history through the server action its order page calls. Select the carrier expli
   the parcels list none. A scan repeated across parcels is kept once.
 - The signee is read only for an order of one parcel, the one the page shows it for.
 - The page's customer name is the shop, read as the sender, and its shipping address the
-  recipient's. `ShipperName` is the partner courier.
+  recipient's, without the lines the page masks. `ShipperName` is the partner courier.
 
 ## Limitations
 

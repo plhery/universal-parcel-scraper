@@ -16,7 +16,8 @@ type Named = { clock: string; code: string; courier: string; recipient: string }
 function people(scans: readonly Named[]): Pick<CarrierResult, 'courier_name' | 'receiver_name'> {
   const newest = [...scans].sort((a, b) => b.clock.localeCompare(a.clock));
   const recipient = newest.find(scan => scan.code === '501' && scan.recipient)?.recipient;
-  return { ...courierFields(newest.filter(scan => scan.code === '500').map(scan => ({ name: scan.courier }))),
+  // A round that names nobody has no courier, whoever took an earlier one.
+  return { ...courierFields(newest.filter(scan => scan.code === '500').slice(0, 1).map(scan => ({ name: scan.courier }))),
     ...(recipient ? { receiver_name: recipient } : {}) };
 }
 

@@ -40,6 +40,9 @@ it('keeps the expected time of a milestone still ahead as a planned step', () =>
   expect(result.events).toHaveLength(4);
   expect(result.planned_events).toEqual(['PLACE OF DELIVERY ARRIVAL', 'Arrive At POD'].map(description => (
     { local_time: '2026-11-12T14:00:00', description, location: 'HOUSTON, BAY PORT CONTAINER TERMINAL' })));
+  // Nothing is still to come once the empty container is back.
+  Object.assign(reply.data.containerStatusDetail[number]!.find(row => row.statusTime)!, { statusCode: 'DS_TM_TK_ECTN_RETURN' });
+  expect(parseTracking(JSON.stringify(reply), number)).not.toHaveProperty('planned_events');
 });
 
 it('keeps empty equipment return in the history without claiming cargo delivery', () => {

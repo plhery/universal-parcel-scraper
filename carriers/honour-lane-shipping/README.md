@@ -4,7 +4,7 @@ Honour Lane Shipping publishes [container details](https://tracking.cargolane.ne
 
 ## Retrieval
 
-The adapter loads the same container lookup as the guest page. It checks the exact container in both the container tab and the history map. It reads actual milestone times from `statusTime`, keeping the offsetless clock readings. A milestone without one has not happened: its expected time, `estStatusTime`, makes it a planned step, never a scan. The expected time of a milestone that happened is left out.
+The adapter loads the same container lookup as the guest page. It checks the exact container in both the container tab and the history map. It reads actual milestone times from `statusTime`, keeping the offsetless clock readings. A milestone without one has not happened: its expected time, `estStatusTime`, makes it a planned step, never a scan, until the cargo is delivered or the empty container is back. The expected time of a milestone that happened is left out.
 
 Full container gate-in is acceptance. Vessel and rail movements stay in transit, including arrival at a terminal at the place of delivery. Empty equipment movements stay visible without changing the cargo stage.
 

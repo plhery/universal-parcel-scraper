@@ -15,7 +15,7 @@
   "rows[].rcvHPhone": "The recipient's own phone.",
   "rows[].rcvTel1": "The recipient's own phone.",
   "rows[].rcvCoName": "The recipient again, read only when the parcel names no person.",
-  "rows[].sndName": "The sender again, read only when the parcel names no firm.",
+  "rows[].sndName": "The sender, whom the page masks down to a first and a last letter.",
   "rows[].receiptNo": "The sender's order number.",
   "rows[].prodContent": "The goods, partly masked.",
   "rows[].lastCenterCd": "The code of the newest scan's region.",
@@ -46,5 +46,6 @@
   "rows[].tracking[].routeCd": "The staff code of a round.",
   "rows[].tracking[].stationTel": "The phone of the scan's office.",
   "rows[].tracking[].trackingDesc": "The scan's label, office and delivery person's phone in one sentence, each read on its own.",
-  "rows[].lastConsigneeName": "Who took the parcel, read from the delivery scan."
+  "rows[].lastConsigneeName": "Who took the parcel, read from the delivery scan.",
+  "rows[].sndCoName": "The sender, whom the page masks down to a first and a last letter."
 }

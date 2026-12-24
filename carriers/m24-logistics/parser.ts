@@ -299,9 +299,9 @@ export function parseM24(reply: unknown, number: string): CarrierResult {
   const service = text(order, 'ServiceName', 120);
   // The page's "Customer name" is the shop; its "Courier" is `ShipperName`, who is no sender.
   const shop = clean(order.PrimaryCustomerName, 120);
-  // Its "Shipping Address", line by line, with the postcode under it.
+  // Its "Shipping Address", line by line, with the postcode under it. M24 can mask the street with asterisks.
   const address = ['DeliveryAddress1', 'DeliveryAddress2', 'DeliveryAddress3', 'DeliveryAddress4'].map(key => cleanScalar(order[key], 160))
-    .filter(Boolean).join(', ');
+    .filter((part) => part && !part.includes('*')).join(', ');
   const place = [address, cleanScalar(order.DeliveryPostalCode, 16)].filter(Boolean).join('\n');
   const country = countryCode(clean(order.DeliveryCountry, 60));
   return {

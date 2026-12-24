@@ -1,6 +1,7 @@
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/text.js';
@@ -70,9 +71,10 @@ function eventOf(row: Row): CarrierEvent & { local_time: string; provider_code: 
   };
 }
 
-/** Who took the box: the name on its delivery's row, else the remark's "Received by …". */
-function takerOf(row: Row): string {
-  return clean(row.receiver_name, 120) || (RECEIVED_BY.exec(clean(row.remark, 200))?.[1] ?? '');
+/** Who took the box, or where it was left: the name on its delivery's row, else the remark's "Received by …". */
+function takerOf(row: Row): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  const named = signerOrSpot(clean(row.receiver_name, 120));
+  return Object.keys(named).length ? named : signerOrSpot(RECEIVED_BY.exec(clean(row.remark, 200))?.[1] ?? '');
 }
 
 /** The DHL number the box was handed over under, when the box's detail names one. */
@@ -113,7 +115,7 @@ export function parseXendnow(history: unknown, detail: unknown, raw: string): Ca
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
-  const taker = stage === 'delivered' ? takerOf(scans.find(({ event }) => event.stage === 'delivered')!.row) : '';
+  const taker = stage === 'delivered' ? takerOf(scans.find(({ event }) => event.stage === 'delivered')!.row) : {};
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -123,7 +125,7 @@ export function parseXendnow(history: unknown, detail: unknown, raw: string): Ca
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...handoff,
-    ...(taker ? { signed_by: taker } : {}),
+    ...taker,
     events,
   };
 }

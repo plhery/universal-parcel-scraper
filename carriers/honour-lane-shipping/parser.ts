@@ -110,6 +110,6 @@ export function parseTracking(body: string, container: string): CarrierResult {
     ...(waiting && delivery?.expected && { expected_delivery: delivery.expected.slice(0, 10) }),
     ...(delivery?.consignee && { receiver_name: delivery.consignee }), ...(delivery?.town && { receiver_address: delivery.town }),
     ...(delivery?.country && { destination_country: delivery.country }),
-    ...(steps.length > 0 && { planned_events: steps }), events,
+    ...(waiting && steps.length > 0 && { planned_events: steps }), events,
   };
 }

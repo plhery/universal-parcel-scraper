@@ -31,7 +31,8 @@ the destination branch. Tracked through the lookup its parcel page makes.
   still reads as a delivery, so the adapter reads the history instead.
 - A message loses what follows ` - `, the staff member who scanned the parcel and a phone number,
   unless it names a branch, a branch's warehouse or a sorting centre. Other phone numbers go too.
-- The summary's sender, recipient and weight are read. The destination branch is the pickup point
+- The summary's recipient and weight are read. The page names the sender only to a signed-in sender or
+  recipient, so the name is left out. The destination branch is the pickup point
   of a parcel that waits or was collected there, and the message's date the day to collect it
   before. The phone numbers, the parcel's category, its one-number size and the charges are not
   kept. The page shows most of the summary only to the sender or recipient once logged in.

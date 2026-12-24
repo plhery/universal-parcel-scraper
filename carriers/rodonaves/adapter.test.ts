@@ -160,7 +160,7 @@ describe('Rodonaves road replies', () => {
     expect(parseRodo(JSON.parse(ROAD_REPLY), ROAD)).toEqual({
       status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map', last_status_text: 'MERCADORIA EM ROTA DE ENTREGA',
       last_update: null, last_update_local: '2031-03-05T07:45:00', expected_delivery: '2031-03-06', service_name: 'Rodoviário',
-      sender_name: 'SYNTHETIC SENDER LTDA', receiver_name: 'SYNTHETIC RECIPIENT',
+      sender_name: 'SYN*********', receiver_name: 'INV*********',
       events: [
         { local_time: '2031-03-05T07:45:00', description: 'MERCADORIA EM ROTA DE ENTREGA', provider_code: 'H6', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { local_time: '2031-03-04T02:30:00', description: 'MERCADORIA EM VIAGEM PARA A UNIDADE DE DESTINO', provider_code: 'H1', stage: 'in_transit',
@@ -169,7 +169,7 @@ describe('Rodonaves road replies', () => {
         { local_time: '2031-03-03T09:00:00', description: 'COLETA AGENDADA', provider_code: 'E501', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(viewerText(parseRodo(JSON.parse(ROAD_REPLY), ROAD))).not.toContain('SYNTHETIC RECIPIENT');
+    expect(viewerText(parseRodo(JSON.parse(ROAD_REPLY), ROAD))).not.toContain('INV***');
   });
 
   it('reads the collection codes the page reads from Proceda codes, a later rescheduled date and a delivery', () => {

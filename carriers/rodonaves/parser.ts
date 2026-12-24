@@ -142,10 +142,13 @@ export function parseRodo(payload: unknown, raw: string): CarrierResult {
   const scheduled = dayOf(payload.NewDateSchedule);
   const counted = emission && days !== null && days >= 0 && days < 60 ? addWorkingDays(emission, days) : null;
   const expected = [scheduled, counted].filter((day): day is string => day !== null).sort().at(-1) ?? null;
-  return resultOf(events, { service_name: 'Rodoviário', ...parties(payload.SenderDescription, payload.RecipientDescription) }, expected);
+  return resultOf(events, { service_name: 'Rodoviário', ...parties(masked(payload.SenderDescription), masked(payload.RecipientDescription)) }, expected);
 }
 
-/** The sender and the recipient, masked in Brudam's reply ("ABC*********"); a name of which no letter shows is none. */
+/** A name as the road page shows it: its first three letters and nine asterisks. */
+const masked = (name: unknown): string => `${clean(name, 160).slice(0, 3)}*********`;
+
+/** The sender and the recipient, masked as Brudam's reply has them ("ABC*********"); a name of which no letter shows is none. */
 function parties(from: unknown, to: unknown): Pick<CarrierResult, 'sender_name' | 'receiver_name'> {
   const [sender, receiver] = [from, to].map((value) => (typeof value === 'string' && /\p{L}/u.test(value) ? clean(value, 160) : ''));
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}) };

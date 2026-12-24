@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   adapter,
   CChezVousTracker,
@@ -120,6 +121,7 @@ describe('C Chez Vous response normalization', () => {
       timezone: 'Europe/Paris',
       events: [{ description: 'Commande en route vers la plateforme régionale', stage: 'in_transit' }],
     });
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC RECIPIENT|SYNTHETIC STREET/);
     const serialized = JSON.stringify(result);
     for (const privateValue of PRIVATE_PLACEHOLDERS) {
       expect(serialized).not.toContain(privateValue);
@@ -129,7 +131,11 @@ describe('C Chez Vous response normalization', () => {
     expect(dealer.sender_name).toBe('SYNTHETIC MARKETPLACE');
     expect(parseCChezVousTrackingHtml(trackingPage({ shop_name: null }), OFFICIAL_EXAMPLE_NUMBER)).not.toHaveProperty('sender_name');
     // An `R2C` order's goods were sold on that shop's site by somebody else.
-    expect(parseCChezVousTrackingHtml(trackingPage({ delivery_type: 'R2C' }), OFFICIAL_EXAMPLE_NUMBER)).not.toHaveProperty('sender_name');
+    for (const type of ['R2C', 'REP']) {
+      const resold = parseCChezVousTrackingHtml(trackingPage({ delivery_type: type }), OFFICIAL_EXAMPLE_NUMBER);
+      for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'pickup_point']) expect(resold, type).not.toHaveProperty(field);
+      expect(resold.expected_delivery, type).toBe(type === 'REP' ? null : '2024-01-02 08:00–13:00');
+    }
     // The booked window keeps its hours on the Paris clock, not the page's wording.
     expect(serialized).not.toContain('08h00');
     // A parcel without them leaves them to the order's other parcels.
@@ -194,9 +200,12 @@ describe('C Chez Vous response normalization', () => {
   it('keeps a pickup-point order waiting at the point until it is collected', () => {
     const waiting = parseCChezVousTrackingHtml(trackingPage({
       delivery_type: 'EMP',
-      parcels: [{ parcelStep: 5, date: '2024-01-02T07:00:00Z' }],
+      parcels: [{ parcelStep: 5, date: '2024-01-02T07:00:00Z', pickupName: 'SYNTHETIC POINT', address: '1 SYNTHETIC SQUARE' }],
     }), OFFICIAL_EXAMPLE_NUMBER);
+    expect(waiting).not.toHaveProperty('receiver_name');
+    expect(waiting).not.toHaveProperty('receiver_address');
     expect(waiting).toMatchObject({
+      pickup_point: 'SYNTHETIC POINT\n1 SYNTHETIC SQUARE',
       status: 'out_for_delivery',
       current_stage: 'ready_for_pickup',
       last_status_text: 'Commande disponible au point retrait',

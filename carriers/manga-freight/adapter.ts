@@ -83,8 +83,9 @@ function eventTime(value: unknown): { at: number; time?: string; local_time?: st
   return { at, local_time: `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6] ?? '00'}` };
 }
 
-/** The delivery instructions among a task's details. */
+/** The delivery instructions among the details of a failed attempt, the only event the page shows them under. */
 function instructionsOf(event: Record<string, unknown>): string {
+  if (event.event !== 'fail') return '';
   const details = isRecord(event.task_details) ? event.task_details : {};
   return isRecord(details.metafields) ? text(details.metafields['instructions:instructions'], 300) : '';
 }
@@ -117,7 +118,7 @@ export function parseMangaFreightReply(body: string, raw: string): CarrierResult
     // The assignee is compared, never kept: it only tells which assignment a withdrawal undoes.
     return { index, name, assignee: text(item.assignee, 200), ...eventTime(item.created_at) };
   }).sort((a, b) => a.at - b.at || a.index - b.index);
-  // The newest event that carries the instructions has them as they stand.
+  // The newest failed attempt that carries them has them as they stand.
   const instructions = payload.map((item, index) => ({ at: read.find((one) => one.index === index)!.at, text: instructionsOf(item) }))
     .filter((item) => item.text).sort((a, b) => b.at - a.at)[0]?.text;
   const withdrawn = new Map<string, number>();

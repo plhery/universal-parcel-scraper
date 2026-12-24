@@ -63,11 +63,11 @@ describe('HAL Express HTTP adapter', () => {
       ['2026-03-02T09:15:20', '2', 'accepted', 'ສາຂາ ທົດລອງໜຶ່ງ', 'ຮັບພັດສະດຸແລ້ວ'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map' && !event.provider_leg)).toBe(true);
-    expect(result).toMatchObject({ sender_name: 'ຜູ້ສົ່ງ ທົດລອງ', receiver_name: 'Sample Receiver', weight_kg: 1.5,
+    expect(result).toMatchObject({ receiver_name: 'Sample Receiver', weight_kg: 1.5,
       pickup_point: 'ສາຂາ ທົດລອງສອງ (ຫຼັກ12)' });
     expect(result).not.toHaveProperty('pickup_deadline');
     // The staff, phone numbers, branches' codes, charges and what the parcel holds are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/ສົມມຸດ|ຕົວຢ່າງ ທົດລອງ|ເບີໂທ|00000000|\*\*\*\*|ເຄື່ອງທົດລອງ|HC1-2-3|20000/);
+    expect(JSON.stringify(result)).not.toMatch(/ຜູ້ສົ່ງ ທົດລອງ|ສົມມຸດ|ຕົວຢ່າງ ທົດລອງ|ເບີໂທ|00000000|\*\*\*\*|ເຄື່ອງທົດລອງ|HC1-2-3|20000/);
   });
 
   it('names the branch a parcel waits at and the day to collect it before, and no branch once it goes back', () => {

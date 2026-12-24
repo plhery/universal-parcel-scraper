@@ -21,10 +21,8 @@ describe('Zoom result parser', () => {
     const output = JSON.stringify(result);
     for (const privateText of [NUMBER, 'SENDER-SYNTHETIC', 'PRIVATE-ORDER-REFERENCE', 'PRIVATE-AMOUNT', '12:27']) expect(output).not.toContain(privateText);
     expect(result.events!.every(event => !event.time && !event.provider_code)).toBe(true);
-    expect(result).toMatchObject({ receiver_name: 'RECIPIENT-SYNTHETIC', signed_by: 'RECIPIENT-SYNTHETIC' });
-    const neighbour = parse(fixture().replace('CLIENTE: RECIPIENT-SYNTHETIC', 'CLIENTE: NEIGHBOUR-SYNTHETIC'));
-    expect(neighbour).toMatchObject({ receiver_name: 'RECIPIENT-SYNTHETIC', signed_by: 'NEIGHBOUR-SYNTHETIC' });
-    expect(viewerText(neighbour)).not.toMatch(/(?:RECIPIENT|NEIGHBOUR)-SYNTHETIC/);
+    expect(result).toMatchObject({ signed_by: 'RECIPIENT-SYNTHETIC' });
+    expect(viewerText(result)).not.toContain('RECIPIENT-SYNTHETIC');
   });
 
   it('reads who took the parcel when a dash and the hour follow the name', () => {

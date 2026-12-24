@@ -34,9 +34,10 @@ points. Tracked through its tracking page's own lookup.
   is 01:00 on the label's day, not the time it was made.
 - Branch rows name the branch's town and province, which become the scan's location. Quebec
   branches use `PQ`.
-- The delivered row goes on to name the recipient and their address in one run of text, kept as
-  `receiver_address` unless the parcel waited at a SMARTSpot, and the picked-up row the shipper or
-  drop-off shop. Their wording is kept and they are staged by their opening. A delivery attempt
+- The delivered row goes on to name the recipient and their address, and the picked-up row the shipper
+  or drop-off shop. Their wording is kept and they are staged by their opening. Unless the parcel waited
+  at a SMARTSpot, an older page's row gives the recipient's name and address. A newer page runs the name
+  and the street together, so only the town after them is the address. A delivery attempt
   keeps the driver's reason. The summary's signatory is read; the signature image is not.
 - A parcel left at a SMARTSpot shows the point's name, address, hours and position in a panel.
   The name and address become the `pickup_point`; the hours and coordinates are not kept.

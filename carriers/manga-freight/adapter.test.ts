@@ -60,6 +60,9 @@ describe('Manga Freight', () => {
     expect(JSON.stringify(result)).not.toMatch(/driver-/);
     expect(result.delivery_note).toBe('Leave at the door');
     expect(viewerText(result)).not.toContain('Leave at the door');
+    // The page shows them under a failed attempt alone.
+    const untried = (JSON.parse(FOUND) as Record<string, unknown>[]).map((item) => (item.event === 'fail' ? { ...item, event: 'accept' } : item));
+    expect(parseMangaFreightReply(JSON.stringify(untried), UNKNOWN)).not.toHaveProperty('delivery_note');
   });
 
   it('keeps an assignment made after a withdrawal of the same driver, titles unnamed events, and keeps clocks without an offset', () => {

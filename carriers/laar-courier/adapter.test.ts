@@ -81,10 +81,10 @@ describe('Laar Courier HTTP adapter', () => {
       ['2026-05-12T16:05:10', '3', 'Recolectado', 'accepted', 'Muestra Norte'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    expect(result).toMatchObject({ sender_name: 'SAMPLE SENDER', receiver_name: 'Sample Recipient Person',
-      receiver_address: 'Calle Ficticia - Avenida Ejemplo - 000 - Casa de muestra\nMUESTRA SUR', signed_by: 'SAMPLE RECEIVER' });
-    expect(viewerText(result)).not.toMatch(/Sample Recipient|SAMPLE RECEIVER|Ficticia|MUESTRA/);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE STREET|Sample Courier|SAMPLE_PRODUCT|0990000000|example\.com|00000|ZZ-00|MUESTRA NORTE|Courier de Campo/);
+    // The names as the page masks them; the label's whole names and street stay out.
+    expect(result).toMatchObject({ sender_name: 'SAMP*****', receiver_name: 'Samp*****', receiver_address: 'MUESTRA SUR', signed_by: 'SAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/Samp\*|SAMPLE RECEIVER|MUESTRA/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|Sample Recipient|Ficticia|SAMPLE STREET|Sample Courier|SAMPLE_PRODUCT|0990000000|example\.com|00000|ZZ-00|MUESTRA NORTE|Courier de Campo/);
   });
 
   it('keeps a creation dated before the collection, and skips steps not reached yet', () => {

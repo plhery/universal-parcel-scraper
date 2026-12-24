@@ -192,13 +192,12 @@ function summaryStage(state: string): ClassifiedWording | null {
 }
 
 /**
- * The sender, and the recipient with the street, then the town, from the label, and who took a delivered
- * parcel. A client code follows the sender's name and a dash with nothing after it can end the street.
+ * The sender, the recipient and their town as the page shows them, from the search row: it masks both
+ * names ("Samp*****"), which the label gives whole. Who took a delivered parcel is the label's.
  */
-function parties(label: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
-  const sender = clean(label.remitente, 200).replace(/\s+-\s*\d*$/, '');
-  const receiver = clean(label.destinatario, 200);
-  const address = [clean(label.ddireccion, 300).replace(/[\s-]+$/, ''), clean(label.ciudadd, 80)].filter(Boolean).join('\n');
+function parties(record: Record<string, unknown>, label: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address' | 'signed_by'> {
+  const [sender, receiver] = [record.de, record.para].map((value) => clean(value, 200)).map((name) => (/\p{L}/u.test(name) ? name : ''));
+  const address = clean(record.ciudadDestino, 80);
   const taker = delivered ? clean(label.recibe, 200) : '';
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}), ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}) };
@@ -248,7 +247,7 @@ export function parseLaar(replies: LaarReplies, raw: string): CarrierResult {
     if (!staged) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     return { status: languageStageStatus(staged.stage), current_stage: staged.stage, current_stage_source: staged.source,
       last_status_text: state, last_update: null, expected_delivery: null, ...(weight ? { weight_kg: weight } : {}),
-      ...parties(label, staged.stage === 'delivered'),
+      ...parties(record, label, staged.stage === 'delivered'),
       summary_only: true, events: [] };
   }
   const scanned = events.find((event) => event.stage);
@@ -262,7 +261,7 @@ export function parseLaar(replies: LaarReplies, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(weight ? { weight_kg: weight } : {}),
-    ...parties(label, stage === 'delivered'),
+    ...parties(record, label, stage === 'delivered'),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -14,9 +14,8 @@ Only Zoom-domain cookies are imported. Verification values and capability URLs a
 from error diagnostics and never returned as tracking links.
 
 Both the title and summary must identify the requested guía. The table's local clocks keep
-their wall time; the creation date anchors two-digit years. The recipient is
-read from the summary, on the pages that name one, and who took the parcel from the delivery
-wording, which appends the name and a separate handover clock; the clock is discarded. Future rail
+their wall time; the creation date anchors two-digit years. Who took the parcel is read from
+the delivery wording, which appends the name and a separate handover clock; the clock is discarded. Future rail
 milestones do not establish completed scans.
 
 ## Limitations

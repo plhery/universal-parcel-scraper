@@ -46,7 +46,8 @@ not asked for them; Estes tracking runs when the caller names the carrier.
   it, the name is used.
 - The weight is the shipment's total in pounds, given in kilograms. The estimate is a
   window when both its ends have a clock, each with its offset, else a day or a period of days. It
-  is dropped once the freight is delivered or returned. The delivery time is the shipment's own.
+  is dropped once the freight is delivered or returned, after a failed attempt, and when it ended
+  before the newest scan. The delivery time is the shipment's own.
 - The consignee's name and address come from the delivery stop, or the consignee's town from the
   shipment before there is one. `consigneeParty` names the destination country, and `receivedBy` is
   who signed. The shipper, the driver, references, documents, the pieces and cube, the terminals'

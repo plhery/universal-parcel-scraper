@@ -83,9 +83,15 @@ describe('Ilyang Logis HTTP adapter', () => {
     expect(onItsWay).not.toHaveProperty('sender_name');
   });
 
-  it('names the sender when the reply does not mask them', () => {
+  it('leaves out a sender the reply has whole, and the phone of an earlier round when the newest gives none', () => {
     const named = parseIlyang(changed('delivered', (parcel) => { parcel.sndCoName = '샘플상사'; }), DELIVERED);
-    expect(named.sender_name).toBe('샘플상사');
+    expect(named).not.toHaveProperty('sender_name');
+    const silent = parseIlyang(changed('delivered', (parcel) => {
+      const scans = parcel.tracking as Record<string, unknown>[], last = scans.findIndex((scan) => String(scan.chkPointCd) === '70');
+      scans[last] = { ...scans[last], routeHPhone: '' };
+    }), DELIVERED);
+    expect(silent.current_stage).toBe('delivered');
+    expect(silent).not.toHaveProperty('courier_phone');
   });
 
   it('reads a parcel that has reached its delivering branch', () => {

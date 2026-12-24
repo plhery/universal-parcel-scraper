@@ -133,12 +133,11 @@ export function parseZoom(html: string, raw: string, actualUrl: string): Carrier
   events.sort((left, right) => right.local_time!.localeCompare(left.local_time!));
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const recipient = clean(summaryFields.get('DESTINATARIO'), 120);
   const signatory = stage === 'delivered' ? receivers.get(current!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
     last_status_text: events[0]!.description!, last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: null,
-    ...(recipient ? { receiver_name: recipient } : {}), ...(signatory ? { signed_by: signatory } : {}), events,
+    ...(signatory ? { signed_by: signatory } : {}), events,
   };
 }

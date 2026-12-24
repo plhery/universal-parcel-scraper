@@ -43,9 +43,11 @@ reads.
 - The record's state decides a delivery, a return or a voided guía. A guía created and not
   collected yet has its state and no dated step, which comes back as a summary alone.
 - A step's location is the regional office that recorded it.
-- The label gives the sender, the recipient and their address, and once delivered who took the
-  parcel. The sender's address, phone numbers, staff names and email addresses, and the remarks the
-  courier and customer service add to a problem are not kept.
+- The page masks the names of the sender and the recipient and the recipient's street. The masked
+  names and the recipient's town are kept as it shows them; the label holds the same names and street
+  whole, and those are left out. Once delivered, the label gives who took the parcel. The sender's
+  address, phone numbers, staff names and email addresses, and the remarks the courier and customer
+  service add to a problem are not kept.
 
 ## Limitations
 

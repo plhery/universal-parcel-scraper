@@ -30,6 +30,8 @@ const TRACKING_BASE = 'https://www.cchezvous.fr/suivi-colis';
 const TIMEZONE = 'Europe/Paris';
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
+// Goods a customer sold on the shop's site, and goods taken back from one: their sender and recipient are not the shop and its customer.
+const RESOLD: ReadonlySet<unknown> = new Set(['R2C', 'REP']);
 
 const FRENCH_POSTCODE = /^(?:0[1-9]|[1-8]\d|9[0-5]|97|98)\d{3}$/;
 const NOT_FOUND_PATTERN = /commande est introuvable|commande introuvable/i;
@@ -161,12 +163,16 @@ export function parseCChezVousTrackingHtml(
   const currentStep = steps.includes(UNKNOWN_STEP) ? UNKNOWN_STEP : Math.min(...steps);
   const current = stepDetails(currentStep, kind);
   const expectedDelivery = appointmentEstimate(parcels);
-  // Every parcel of an order goes to the one recipient; `pickupName` names them, not a shop.
-  const receiver = parcels.map((parcel) => clean(parcel.pickupName, 160)).find(Boolean);
+  // Every parcel of an order goes to one place. `pickupName` and `address` are the recipient's, or on a
+  // pickup-point order the point's, which the page links to its map. On a resold order nothing says whose they are.
+  const type = payload.delivery_type;
+  const name = parcels.map((parcel) => clean(parcel.pickupName, 160)).find(Boolean);
   const address = parcels.map((parcel) => clean(parcel.address, 300)).find(Boolean);
+  const recipient = kind === 'home' && !RESOLD.has(type) ? { name, address } : {};
+  const point = kind === 'pickup' && (current?.stage === 'ready_for_pickup' || current?.stage === 'delivered') ? [name, address].filter(Boolean).join('\n') : '';
   // The page's "Commandé sur": the marketplace's or shop's name, as its script picks it. For the type `R2C`
-  // the script calls it "Produit vendu sur": the goods come from somebody who sold them there.
-  const shop = payload.delivery_type === 'R2C' ? ''
+  // the script calls it "Produit vendu sur": the goods come from somebody who sold them there. `REP` takes goods back.
+  const shop = RESOLD.has(type) ? ''
     : (isRecord(payload.eDealer) ? clean(payload.eDealer.name, 160) : '') || clean(payload.shop_name, 160);
 
   return {
@@ -174,10 +180,12 @@ export function parseCChezVousTrackingHtml(
     ...(current ? { current_stage: current.stage } : {}),
     last_status_text: current?.description ?? UNKNOWN_STEP_DESCRIPTION,
     last_update: null,
-    expected_delivery: current?.status === 'delivered' ? null : expectedDelivery,
+    // The appointment of a take-back is the day the goods are collected.
+    expected_delivery: current?.status === 'delivered' || type === 'REP' ? null : expectedDelivery,
     ...(shop ? { sender_name: shop } : {}),
-    ...(receiver ? { receiver_name: receiver } : {}),
-    ...(address ? { receiver_address: address } : {}),
+    ...(recipient.name ? { receiver_name: recipient.name } : {}),
+    ...(recipient.address ? { receiver_address: recipient.address } : {}),
+    ...(point ? { pickup_point: point } : {}),
     timezone: TIMEZONE,
     events: [{
       description: current?.description ?? UNKNOWN_STEP_DESCRIPTION,

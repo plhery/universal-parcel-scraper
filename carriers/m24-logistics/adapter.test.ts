@@ -73,6 +73,9 @@ describe('M24 Logistics tracking', () => {
       destination_country: 'ZA' });
     expect(JSON.stringify(result)).not.toMatch(/Sample Recipient|Sample instructions|0990000000|Courier IT/);
     expect(viewerText(result)).not.toMatch(/Sample Street|Sampletown/);
+    // Where M24 masks the street, the town and postcode are left.
+    Object.assign(orders[0]!, { DeliveryAddress1: '***********', DeliveryAddress2: '' });
+    expect(parseM24(orders, 'O2001531786').receiver_address).toBe('Sampletown\n0000');
   });
 
   it('keeps M24\'s order for scans written at the same minute', () => {

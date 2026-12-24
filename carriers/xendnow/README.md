@@ -29,7 +29,7 @@ self-collection points. Its site is xendnow.my.
   only one DHL network issues names that network; a shared shape names DHL Express, the one the catalog lists
   in Malaysia, when its rules take the number.
 - Who took the box is the name on its delivery's row, else what the courier's remark there says after
-  "Received by". Other remarks, the receiver's masked IC number, the signature, the drop-off proof and the
+  "Received by"; a word for no one, such as "customer", is no name. Other remarks, the receiver's masked IC number, the signature, the drop-off proof and the
   card's address and phone number are not read.
 
 ## Limitations

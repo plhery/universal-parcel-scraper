@@ -162,6 +162,13 @@ function estimate(shipment: Record<string, unknown>): { expected_delivery: strin
   return { expected_delivery: to, ...(from && from < to ? { expected_delivery_from: from } : {}) };
 }
 
+/** The estimate as long as it is ahead: none after a failed attempt, nor once it ended before the newest scan, or on an earlier day. */
+function estimateAfter(expected: ReturnType<typeof estimate>, stage: Stage | undefined, newest: string): ReturnType<typeof estimate> {
+  const end = expected.expected_delivery;
+  const over = !end || stage === 'failed_attempt' || (end.length > 10 ? Date.parse(end) < Date.parse(newest) : end < newest.slice(0, 10));
+  return over ? { expected_delivery: null } : expected;
+}
+
 /**
  * The reply of `GET /shipmenttracking/history?pro={number}`: `data` holds the
  * shipment the PRO names, with its current status and its movements (pickup,
@@ -233,7 +240,7 @@ export function parseEstes(payload: unknown, raw: string): CarrierResult {
     ...(summaryOnly && newest.provider_code ? { provider_code: newest.provider_code } : {}),
     last_update: newest.time!,
     ...(stage && FINAL.has(stage) ? { expected_delivery: null }
-      : { ...estimate(shipment), ...unreadEstimates({ appointment: shipment.appointment }) }),
+      : { ...estimateAfter(estimate(shipment), stage, newest.time!), ...unreadEstimates({ appointment: shipment.appointment }) }),
     ...(delivered ? { delivered_at: delivered.iso } : {}),
     ...(Number.isFinite(pounds) && pounds > 0 && pounds < 1_000_000 ? { weight_kg: Math.round(pounds * POUNDS_TO_KG * 1000) / 1000 } : {}),
     ...(recipient.name ? { receiver_name: recipient.name } : {}),
