@@ -24,6 +24,28 @@ describe('Ekart parser', () => {
     moving[NUMBER].expectedDeliveryDate = Date.parse('2026-01-04T23:59:59+05:30');
     expect(parseEkart(moving, NUMBER).expected_delivery).toBe('2026-01-04');
   });
+  it('gives the town the parcel goes to as its address', () => {
+    expect(parseEkart(fixture(), NUMBER).receiver_address).toBe('Example destination');
+    for (const destinationCity of [undefined, null, ' ', '-', 7]) {
+      const value = fixture(); value[NUMBER].destinationCity = destinationCity;
+      expect(parseEkart(value, NUMBER)).not.toHaveProperty('receiver_address');
+    }
+  });
+  it('estimates the day a missed round is put off to, unless Ekart\'s own estimate comes later', () => {
+    const missed = (expectedDeliveryDate: unknown, ...later: string[]) => {
+      const value = fixture();
+      const scans = ['Unsuccessful Undelivered. (Rescheduled to: 2026-01-05)', ...later];
+      value[NUMBER].shipmentTrackingDetails.splice(2, 1, ...scans.map((statusDetails, index) => ({ date: 1767434400000 + index * 3600_000, city: 'Example hub', statusDetails })));
+      value[NUMBER].expectedDeliveryDate = expectedDeliveryDate;
+      return parseEkart(value, NUMBER).expected_delivery;
+    };
+    expect(missed(1767456000000)).toBe('2026-01-05');
+    expect(missed(null, 'Unsuccessful Unable to attempt delivery due to operational issues')).toBe('2026-01-05');
+    expect(missed(Date.parse('2026-01-06T23:59:59+05:30'))).toBe('2026-01-06');
+    // The next round, or the return, ends it.
+    expect(missed(null, 'Out For Delivery')).toBeUndefined();
+    expect(missed(null, 'Marked RTO: ORDER_REJECT')).toBeUndefined();
+  });
   it('maps scan codes and follows the return leg back to the seller', () => {
     const result = parseEkart(load('return'), RETURN);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'InscannedAtDH - OriginHub_AAA' });

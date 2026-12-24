@@ -46,9 +46,13 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "recipient_address"
     ],
-    "discarded": [],
+    "discarded": [
+      "origin",
+      "progress_rail"
+    ],
     "unavailable": [
       "pickup_point"
     ]

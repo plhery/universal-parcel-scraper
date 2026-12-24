@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/e
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { classifyWording } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
-import { epochMillisTime } from '../../core/time/index.js';
+import { calendarDay, epochMillisTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { ekartScan } from './status.js';
@@ -15,10 +15,25 @@ export function normalizeEkartNumber(raw: string): string {
   return number;
 }
 
-/** Ekart's estimate: an instant, or a day alone when it is the last second of that day in India. */
-function estimate(millis: number): string | undefined {
+/**
+ * Ekart's estimate: an instant, or a day alone when it is the last second of that day in India. Before the day a missed
+ * round was put off to, "(Rescheduled to: 2026-11-11)", that day stands.
+ */
+function estimate(millis: unknown, rescheduled: string | undefined): string | undefined {
+  if (typeof millis !== 'number' || millis < 1_000_000_000_000) return rescheduled;
   const india = epochMillisTime(millis + 5.5 * 3600_000)?.iso;
-  return india && /T23:59:/.test(india) ? india.slice(0, 10) : epochMillisTime(millis)?.iso;
+  if (!india || (rescheduled && india.slice(0, 10) < rescheduled)) return rescheduled;
+  return /T23:59:/.test(india) ? india.slice(0, 10) : epochMillisTime(millis)?.iso;
+}
+
+/** The day the round that ended the history was put off to. */
+function rescheduledDay(events: readonly CarrierEvent[]): string | undefined {
+  for (const event of events) {
+    if (event.stage !== 'failed_attempt') return undefined;
+    const [, year, month, day] = /\(Rescheduled to: (\d{4})-(\d{2})-(\d{2})\)/i.exec(event.description ?? '') ?? [];
+    if (year) return calendarDay(Number(year), Number(month), Number(day)) ?? undefined;
+  }
+  return undefined;
 }
 
 // One round's outcome is told twice, "Undelivered. (Rescheduled to: …)" then its reason, an hour or two apart.
@@ -77,11 +92,12 @@ export function parseEkart(payload: unknown, raw: string): CarrierResult {
   // The website shows the estimate until a delivery row exists. A return or
   // a cancelled pickup ends the outward delivery it estimated.
   const active = !returning && !['delivered', 'returned', 'exception'].includes(latest.stage ?? '');
-  const eta = active && typeof shipment.expectedDeliveryDate === 'number' && shipment.expectedDeliveryDate >= 1_000_000_000_000
-    ? estimate(shipment.expectedDeliveryDate) : undefined;
+  const eta = active ? estimate(shipment.expectedDeliveryDate, rescheduledDay(unique)) : undefined;
+  // The town the parcel goes to, in the page's reply but not on the page.
+  const town = clean(shipment.destinationCity, 80);
   return { status, last_status_text: latest.description, last_update: latest.time ?? null, timezone: 'Asia/Kolkata',
     // A round's outcome told again keeps the stage the round's first report gave, and its source.
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: unique.find(row => row.stage_source !== 'none')?.stage_source } : {}),
     ...(status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(eta ? { expected_delivery: eta } : {}), events: unique.slice(0, 100) };
+    ...(eta ? { expected_delivery: eta } : {}), ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}), events: unique.slice(0, 100) };
 }
