@@ -30,7 +30,8 @@ Recognition asks the same page.
   Month, day and hour come without their leading zero.
 - GOOD's own rows are Chinese with English in 【】, and open with the country in 【】, which
   becomes the location; the whole row stays as the original description. Once the courier in
-  China takes the parcel, its rows follow in Chinese only.
+  China takes the parcel, its rows follow in Chinese only; the courier of the round, who signed
+  and where the parcel waits, which they name, are result fields.
 - The hand-off row names the courier and its number. The number becomes the delivery tracking
   number, and SF Express the delivery carrier when the row names 顺丰速运 and SF's rules offer
   the number.

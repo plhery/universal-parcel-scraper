@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, goodTrackingUrl } from './adapter.js';
 import { normalizeGoodNumber, parseGood } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -96,7 +97,11 @@ describe('GOOD Express pages', () => {
 
   it('reads a delivery in China by the shared wording rules, and a waybill whose newest row is the identity-card request', () => {
     const delivered = parseGood(withNewer(row('2026/11/23 9:05:12', '快件已签收，签收人：本人')), SAMPLE);
-    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_update: '2026-11-23T09:05:12+08:00' });
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_update: '2026-11-23T09:05:12+08:00',
+      signed_by: '本人' });
+    const round = parseGood(withNewer(row('2026/11/23 9:05:12', '您的快件已签收，如有疑问请电联快递员【张三，电话：13800000000】，感谢您使用顺丰')), SAMPLE);
+    expect(round).toMatchObject({ courier_name: '张三', courier_phone: '13800000000' });
+    expect(viewerText(round)).not.toMatch(/张三|13800000000/);
     const early = parseGood(withRows(row('2026/10/21 14:43:33', "请【<a href='/UploadIDPic?YUNDAN_CODE=GD66102101222US'>上传身份证</a>】【Please uploade identification】"),
       row('2026/10/21 14:42:33', '【美国US】商家已拣货打包，待发往GOOD快递站点【Label created】')), SAMPLE);
     expect(early).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: '请【 上传身份证 】【Please uploade identification】' });

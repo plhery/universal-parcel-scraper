@@ -1,6 +1,7 @@
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, zonedTime } from '../../core/time/index.js';
@@ -115,6 +116,7 @@ export function parseGood(html: string, number: string): CarrierResult {
     last_status_text: events[0]!.description!,
     last_update: events[0]!.time!,
     expected_delivery: null,
+    ...relayedFields(events, stage),
     ...handoffOf(events),
     events,
   };
