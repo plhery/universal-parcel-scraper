@@ -1,0 +1,6 @@
+{
+  "remesas.remesa[].codigonovedad": "The number of the newest entry, whose wording and code are read from its row.",
+  "remesas.remesa[].estados.estado[].codigo": "The number of a step of the page's progress bar, whose words are read.",
+  "remesas.remesa[].novedades.novedad[].observacion": "The staff's free text, which can name people and their telephones.",
+  "respuesta.mensaje": "The service's words for its answer, whose code is read."
+}

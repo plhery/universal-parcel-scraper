@@ -1,0 +1,18 @@
+{
+  "brandingConfig.primaryColor": "A colour of the page.",
+  "brandingConfig.secondaryColor": "A colour of the page.",
+  "carrier.name": "The name on the label: Spaceship's own here, and read when it is another carrier's.",
+  "carrierService.slug": "The key of the service, whose name is read.",
+  "deliveryStatus": "The newest scan's state again.",
+  "freightType": "The kind of freight, for which a result has no field.",
+  "id": "The service's key for the record.",
+  "message": "The words of a not-found reply, whose code is read.",
+  "orderRef": "The seller's own reference of the order.",
+  "packages[].weight": "The weight of one package; the shipment's total is read.",
+  "packages[].weightUnit": "The unit of one package's weight; the total's is read.",
+  "senderAddress.city": "The sender's town, for which a result has no field.",
+  "senderAddress.country": "The sender's country, for which a result has no field.",
+  "tracking.checkpoints[].tag": "The group of the scan's state, whose finer code is read.",
+  "tracking.checkpoints[].type": "Which feed the scan came from.",
+  "trackingPageConfig.locale": "The language of the page."
+}

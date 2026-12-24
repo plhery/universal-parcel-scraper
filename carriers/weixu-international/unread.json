@@ -1,0 +1,4 @@
+{
+  "data[].tracknumber": "The number the parcel travels on under, without the name of the carrier it belongs to.",
+  "data[].showtracknumber": "The number the parcel travels on under as the page prints it, without the name of the carrier it belongs to."
+}

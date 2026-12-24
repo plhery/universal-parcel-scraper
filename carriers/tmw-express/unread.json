@@ -1,0 +1,4 @@
+{
+  "data.airStepList[].sysintime": "When the step was typed in; the step's own clock is read.",
+  "data.logisticsrecordList[].time": "The scan's clock again; `ftime` is read."
+}

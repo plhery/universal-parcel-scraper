@@ -1,0 +1,7 @@
+{
+  "arrivalPort": "The port the voyage ends at, not where the shipment is.",
+  "sailingPort": "The port the voyage starts from, not where the shipment is.",
+  "pDFMessage1": "The page's sentence for the state, which is read.",
+  "vinNum": "The vehicle's identification number, for which a result has no field.",
+  "voyage": "The ship's voyage, for which a result has no field."
+}

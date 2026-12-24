@@ -1,0 +1,10 @@
+{
+  "paramMap.owr_ord_no": "The number asked, repeated.",
+  "resultList1[].PHONE": "The telephone beside a step, the centre's or its staff's and not the driver's, which is read.",
+  "resultList2[].BIZ_ADRES": "The sender's address.",
+  "resultList2[].QTY": "The number of boxes, for which a result has no field.",
+  "resultList2[].VHCL_NO": "The number plate of the van.",
+  "resultList3[].ITEM_ITEM_CD": "The shop's code for the goods.",
+  "resultList3[].ITEM_ITEM_NM": "What the goods are.",
+  "resultList3[].ITEM_QTY": "How many of the goods the parcel holds."
+}

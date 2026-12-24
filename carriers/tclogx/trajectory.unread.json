@@ -1,0 +1,5 @@
+{
+  "data[].status_name": "The waybill's state in words, which its rows tell.",
+  "data[].transport_type": "A number for the means of transport, whose meaning the reply doesn't say.",
+  "error": "The service's words for its answer, whose code is read."
+}

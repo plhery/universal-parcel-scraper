@@ -1,0 +1,11 @@
+{
+  "[].BookingImage": "A picture of the booking's paper, which can show names and addresses.",
+  "[].PODImage": "A picture of the delivery's paper, which can show a signature.",
+  "[].ShowPOD": "The words of the link to the picture of the delivery's paper.",
+  "[].ManifestDRS": "The kind of list the scan was made for, a manifest or a run sheet; the scan's words are read.",
+  "[].RefNo": "The sender's own reference.",
+  "[].Status.text": "A changed reply made up by a test.",
+  "[].Statusflag": "A mark on some scans whose meaning neither the reply nor the page says.",
+  "[].branchID": "The number of the branch, whose name is read.",
+  "[].locationID": "SkyKing's number of the place, whose name is read."
+}

@@ -1,0 +1,4 @@
+{
+  "data[].trackingItems[].source": "Which system sent the scan.",
+  "data[].trackingItems[].status": "The step of the page's progress bar."
+}

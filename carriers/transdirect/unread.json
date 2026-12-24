@@ -1,0 +1,9 @@
+{
+  "checkedAt": "When the service wrote the reply.",
+  "deliveryStatus": "The number of the booking's state, whose name is read.",
+  "items[].events[].dateText": "The scan's clock without its offset; the instant is read beside it.",
+  "items[].events[].raw.status": "The number of the scan's state, whose name is read.",
+  "items[].stageCode": "The number of the item's state, whose name is read.",
+  "items[].trackingGraphicUrl": "The picture of the page's progress bar.",
+  "summary": "The page's sentence for the state, which is read."
+}

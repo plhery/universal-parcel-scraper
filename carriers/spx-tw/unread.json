@@ -1,0 +1,14 @@
+{
+  "data.current_status": "The newest scan's code again.",
+  "data.delivery_type": "How the parcel is paid for, for which a result has no field.",
+  "data.need_translate": "Whether the page offers a translation.",
+  "data.phone": "The recipient's own phone, which a result never holds.",
+  "data.status_list[].code": "The step of the page's progress bar.",
+  "data.status_list[].icon": "The step of the page's progress bar.",
+  "data.status_list[].state_ls": "The step of the page's progress bar.",
+  "data.status_list[].text": "The step of the page's progress bar.",
+  "data.status_list[].timestamp": "When a step of the page's progress bar was reached, which the scans tell.",
+  "data.tracking_list[].message[]": "A changed reply made up by a test.",
+  "message": "The service's words for its answer, whose code is read.",
+  "tracking_id": "Names the request in the service's logs."
+}

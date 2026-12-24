@@ -1,0 +1,6 @@
+{
+  "data[].origin.country_code": "The country the parcel comes from, for which a result has no field.",
+  "data[].status_histories[].proof_of_delivery.delivery_images[]": "Pictures of the hand-over, which can show the recipient's door.",
+  "error[].code": "Which refusal it is; any of them makes the answer inconclusive.",
+  "error[].title": "The words of a refusal; any of them makes the answer inconclusive."
+}

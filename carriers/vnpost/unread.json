@@ -1,0 +1,16 @@
+{
+  "delivery[].DATE": "The delivery attempt's clock, which its scan gives.",
+  "delivery[].NGAY_PHAT": "The delivery attempt's clock, which its scan gives.",
+  "delivery[].TIMEDETAIL": "The delivery attempt's clock, which its scan gives.",
+  "delivery[].NGAY_NHAP": "When the attempt was typed in; its scan gives its clock.",
+  "delivery[].NGAY_TRUYEN": "When the attempt was sent to the post's system; its scan gives its clock.",
+  "delivery[].ToPOSCode": "The code of the delivering office, whose scan names it.",
+  "delivery[].VI_TRI": "The delivering office, whose scan names it.",
+  "errors.captcha[]": "The words of a refused CAPTCHA answer; that it is refused is read.",
+  "info.BC_GUI": "The office the item was posted at, which its first scan names.",
+  "info.BC_PHAT": "The province office the item is delivered from; the scans name the offices themselves.",
+  "locate[].Date": "The scan's day again; `TraceDate` is read.",
+  "locate[].TimeDetail": "The scan's time again; `TraceDate` is read.",
+  "locate[].POSCode": "The code of the scan's office, whose name is read.",
+  "locate[].VI_TRI": "The street address of the scan's office, whose name and position are read."
+}
