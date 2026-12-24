@@ -57,6 +57,9 @@ function readClock(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> | 
   return { local_time: wall };
 }
 
+// "ENTREGADO A <name>": who took the parcel, as a delivery's observation words it.
+const TAKEN = /^ENTREGADO A\s*:?\s*([^\d:]{2,80})$/i;
+
 /** A code the reply gives as a string or a whole number. */
 function codeOf(value: unknown, what: string): string | undefined {
   if (value === null || value === undefined || value === '') return undefined;
@@ -67,8 +70,9 @@ function codeOf(value: unknown, what: string): string | undefined {
 
 /**
  * The scans of the guide newest first, staged by their motive code, Powersys's customs wording, the
- * shared wording rules or the widget's step. The summary's weight, pieces, contents and references, and
- * each row's observation, user and document, are not read: a delivery's observation names its receiver.
+ * shared wording rules or the widget's step. A delivery's observation names who took the parcel. The
+ * summary's weight, which has no unit, its pieces, contents and references, each row's user and document
+ * and the other observations are not read.
  */
 export function parsePeruBoxAirReply(body: string, raw: string): CarrierResult {
   normalizePeruBoxAirNumber(raw);
@@ -87,6 +91,7 @@ export function parsePeruBoxAirReply(body: string, raw: string): CarrierResult {
   if (!('cEstado' in summary!)) return invalid('returned a reply without its summary');
 
   const events: CarrierEvent[] = [];
+  const takers = new Map<CarrierEvent, string>();
   let missing = upper(summary.cEstado) === NO_GUIDE;
   for (const row of rows) {
     const wording = text(row.desmot, 300);
@@ -100,8 +105,11 @@ export function parsePeruBoxAirReply(body: string, raw: string): CarrierResult {
     const step = codeOf(row.ordmot, 'step');
     if (!wording) continue;
     const staged = peruBoxAirStage(code, step === undefined ? undefined : Number(step), wording);
-    events.push({ ...when, description: wording, ...(code ? { provider_code: code } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    const event: CarrierEvent = { ...when, description: wording, ...(code ? { provider_code: code } : {}),
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    const taker = event.stage === 'delivered' ? TAKEN.exec(text(row.obser, 200))?.[1]?.trim() : undefined;
+    if (taker) takers.set(event, taker);
+    events.push(event);
   }
   if (!events.length) {
     if (missing) throw new NotFoundError(PROVIDER);
@@ -115,6 +123,7 @@ export function parsePeruBoxAirReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? events.map((event) => takers.get(event)).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -122,6 +131,7 @@ export function parsePeruBoxAirReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }
