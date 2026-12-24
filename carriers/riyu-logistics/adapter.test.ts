@@ -98,11 +98,12 @@ describe('Riyu Logistics guest adapter', () => {
   it('maps the state codes and leaves others without a stage', () => {
     expect(statusMap.stage('150', '')).toBe('delivered');
     expect(statusMap.stage('010', '')).toBe('accepted');
-    expect(statusMap.stage('090', '')).toBeUndefined();
+    expect(statusMap.stage('090', '')).toBe('out_for_delivery');
+    expect(statusMap.stage('100', '')).toBeUndefined();
     const result = parseRiyu(edited(reply => {
-      reply.data.orderTrackList[0] = { ...reply.data.orderTrackList[0], state: '090', desc: '派送中：武汉黄陂汉口北营业部' };
+      reply.data.orderTrackList[0] = { ...reply.data.orderTrackList[0], state: '100', desc: '派送中：武汉黄陂汉口北营业部' };
     }), DELIVERED);
-    expect(result.events![0]).toMatchObject({ provider_code: '090', location: '武汉黄陂汉口北营业部' });
+    expect(result.events![0]).toMatchObject({ provider_code: '100', location: '武汉黄陂汉口北营业部' });
     expect(result.events![0]!.stage).toBeUndefined();
     expect(result).toMatchObject({ status: 'unknown', last_status_text: '派送中：武汉黄陂汉口北营业部' });
   });

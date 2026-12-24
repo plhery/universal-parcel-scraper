@@ -34,7 +34,8 @@ through the lookup its tracking page at `pfctrack.com` makes.
   USPS barcode, and becomes the delivery tracking number. The reply names only PFC's channel
   code (`service_name`), not the carrier, so there is no delivery carrier.
 - The tab settles a delivery or a held parcel (`Alert`). Otherwise the newest scan with a stage
-  decides, and `Transit` only when no scan has one.
+  decides, and `Transit` only when no scan has one. A parcel back with its sender stays returned when
+  PFC files the reason, as "Export cancelled by Customs", after it.
 - The tracker relays the delivering carrier's scans, including China Post's in Chinese. Those
   name couriers and give their phones and hotlines in later clauses and brackets. Each scan
   keeps its whole wording; the status map reads it without contacts, phone numbers, e-mail

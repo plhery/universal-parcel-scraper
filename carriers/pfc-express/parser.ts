@@ -164,7 +164,10 @@ export function parsePfcExpress(payload: unknown, raw: string): CarrierResult {
 
   // The scans are listed newest first, by clocks that can be several places', so the order stands.
   const newest = events[0]!;
-  const scanned = events.find((event) => event.stage);
+  const staged = events.find((event) => event.stage);
+  // PFC files the reason a parcel came back, as "Export cancelled by Customs", once its sender has it again.
+  const before = events.find((event) => event.stage && event.stage !== 'exception');
+  const scanned = before?.stage === 'returned' ? before : staged;
   // A delivery or a held parcel is the tab's call; otherwise the newest staged scan decides.
   const settled = tab === 'delivered' || tab === 'exception';
   const stage = (settled ? tab : scanned?.stage as Stage | undefined) ?? tab ?? undefined;

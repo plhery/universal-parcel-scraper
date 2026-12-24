@@ -108,7 +108,8 @@ describe('PFC Express HTTP adapter', () => {
   it('stages a relayed Chinese post scan by the clauses before its contacts and keeps its whole wording', () => {
     const result = parsePfcExpress(fragment('returned'), RETURNED);
     expect(result).toMatchObject({
-      status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
+      // PFC's row is written after the parcel is back with its sender.
+      status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Export cancelled by Customs', last_update_local: '2029-12-23T22:37:00',
       service_name: 'SZEUB-BA', destination_country: 'IN', delivery_tracking_number: 'LM123456799CN',
     });

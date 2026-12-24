@@ -58,6 +58,14 @@
       "note": "Reached the delivering branch."
     },
     {
+      "code": "090",
+      "wording": "正在为您送货：<营业部>",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A driver of the delivering branch is out with the goods."
+    },
+    {
       "code": "150",
       "wording": "已签收：<营业部 / 自提组>",
       "stage": "delivered",
