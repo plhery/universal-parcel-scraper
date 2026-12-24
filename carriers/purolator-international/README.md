@@ -33,6 +33,7 @@ rules already offer. It is filed by its name, as universal providers give it, or
   destination is then Canada. Canada Post's own scans can follow the delivery in the history.
 - A courier shipment links Purolator's tracker under the same PIN. Purolator International's
   history already has Purolator's scans, so no partner is named for it.
+- The product the tracker files the shipment under, such as PuroPost, is the service.
 - The consignee, the delivery postcode, charges, references, weights and the proof-of-delivery
   image are not read. The name on a delivered shipment's proof of delivery becomes `signed_by`.
 

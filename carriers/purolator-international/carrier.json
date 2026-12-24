@@ -44,7 +44,8 @@
       "signatory",
       "parcel_count",
       "weight",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -52,7 +53,8 @@
       "location",
       "estimated_delivery",
       "destination",
-      "signatory"
+      "signatory",
+      "service_name"
     ],
     "discarded": [
       "receiver",

@@ -65,7 +65,7 @@ describe('Purolator International', () => {
       stage: 'registered', stage_source: 'carrier_map' }]);
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', provider_code: 'created',
       last_status_text: 'Electronic information submitted by shipper', last_update: '2026-01-05T09:30:00-05:00', expected_delivery: null,
-      destination_country: 'CA', delivery_carrier: 'canada-post', delivery_tracking_number: NUMBER });
+      destination_country: 'CA', delivery_carrier: 'canada-post', delivery_tracking_number: NUMBER, service_name: 'PuroPost' });
     expect(normalizeCarrierResult(result)).toMatchObject({ delivery_carrier: 'canada-post', delivery_tracking_number: NUMBER });
     expect(deliveryHandoff('purolator-international', NUMBER, result)).toEqual({ carrier: 'canada-post', number: NUMBER, basis: 'partner' });
   });
@@ -87,7 +87,7 @@ describe('Purolator International', () => {
       ['2026-01-05T14:02:00-05:00', 'JAMESTOWN, NY', 'Shipment picked up', 'accepted'],
     ]);
     expect(result.events![1]).not.toHaveProperty('time');
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'delivered', signed_by: 'J SYNTHETIC',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'delivered', signed_by: 'J SYNTHETIC', service_name: 'Courier',
       last_update: '2026-01-08T11:40:00-07:00', expected_delivery: null });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC CONSIGNEE|A1A1A1/);

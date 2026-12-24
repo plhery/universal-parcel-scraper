@@ -129,6 +129,7 @@ export function parsePurolatorInternational(payload: unknown, number: string): C
   const signedBy = delivered ? text(payload.podName, 80) : '';
   const due = dayOf(payload.dueDate);
   const latest = ordered[0];
+  const service = text(payload.productCategoryName, 80);
   const puroPost = payload.isCanadaPost === true;
   return {
     status: languageStageStatus(stage),
@@ -140,6 +141,7 @@ export function parsePurolatorInternational(payload: unknown, number: string): C
     ...(latest && !latest.time && latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: !delivered && due ? due : null,
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(puroPost ? { destination_country: 'CA', delivery_carrier: 'canada-post', delivery_tracking_number: canadaPostNumber(payload, number) } : {}),
     ...(ordered.length ? {} : { summary_only: true }),
     events: ordered,
