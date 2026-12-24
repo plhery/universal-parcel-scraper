@@ -7594,6 +7594,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at origin facility": ["received_by_carrier","en"],
       "arriving at the delivery station": ["arrived_delivery_depot","en"],
       "customs declaration completed": ["export_customs_cleared","en"],
+      "in transit to next facility": ["to_next_facility","en"],
       "sender goods issue": ["shipped","en"],
       "shipment information received": ["shipment_info_received","en"],
       "shipment information received.": ["shipment_info_received","en"],

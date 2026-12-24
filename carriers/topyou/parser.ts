@@ -3,11 +3,12 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { alpha3Country } from '../../places/alpha3.js';
-import { isRelayed, isRelayedDelivery, lastmileNumber, readAttemptEnds, shownWording, topyouStage, withoutLastmile } from './status.js';
+import { isRelayed, isRelayedDelivery, lastmileNumber, readAttemptEnds, shownWording, startsCttReturn, topyouStage, withoutLastmile } from './status.js';
 
 export const PROVIDER = 'TopYou';
 // A long history is a few kilobytes.
@@ -196,9 +197,12 @@ export function parseTopyou(payload: unknown, raw: string): CarrierResult {
 
   const events = scans.map((scan) => scan.event);
   readAttemptEnds(events);
+  const back = readReturnLeg(events, (event) => startsCttReturn(event.description!));
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
-  const summary = summaryStage(track);
+  // A delivery at the end of the way back is the sender's.
+  const ended = summaryStage(track);
+  const summary = back && ended === 'delivered' ? 'returned' : ended;
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const deliveredAt = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;

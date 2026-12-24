@@ -125,6 +125,25 @@ describe('DobroPost HTTP adapter', () => {
     expect(unknown(11).events![0]).not.toHaveProperty('stage');
   });
 
+  it('reads the last leg in Belarus up to the parcel handed to its recipient', () => {
+    const rows: Array<[string, string, string]> = [
+      ['2026-07-20T10:05:41+03:00', '', 'Принято на ОПС'],
+      ['2026-07-20T10:05:42+03:00', '', 'Оплачено'],
+      ['2026-07-20T10:05:43+03:00', '', 'Маршрутизировано'],
+      ['2026-07-20T10:05:44+03:00', '', 'Принято на склад'],
+      ['2026-07-21T09:30:10+03:00', '', 'Передано со склада'],
+      ['2026-07-21T14:02:55+03:00', '', 'Готова к выдаче'],
+      ['2026-07-21T18:47:20+03:00', 'ISSUED', 'Выдано'],
+    ];
+    const upTo = (count: number) => parseDobropost(changed('in-transit', (reply) => {
+      reply.checkpoints.unshift(...rows.slice(0, count).reverse()
+        .map(([date, code, wording]) => ({ date, statusName: code || null, statusRUName: wording, statusCategoryId: null })));
+    }), IN_TRANSIT);
+    expect(upTo(5).events!.slice(0, 5).map((event) => event.stage)).toEqual(Array(5).fill('in_transit'));
+    expect(upTo(6)).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Готова к выдаче' });
+    expect(upTo(7)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-07-21T18:47:20+03:00' });
+  });
+
   it('reads a return to China, a refused release and a deleted last-mile order', () => {
     const returned = parseDobropost(changed('in-transit', (reply) => {
       reply.checkpoints.unshift(

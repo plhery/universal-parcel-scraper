@@ -41,8 +41,9 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 const OTHER_WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['sender goods issue', 'registered'],
   ['the booking of the delivery is completed.', 'registered'],
-  // The last mile receiving the parcel.
+  // The last mile receiving the parcel, and USPS's own line between two facilities.
   ['received', 'in_transit'],
+  ['in transit to next facility', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The partner feed WhatsShip relays without node codes, such as YunExpress's, by its wording. Its own status

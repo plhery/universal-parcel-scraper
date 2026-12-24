@@ -2,6 +2,7 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import type { CarrierEvent } from '../../core/result/index.js';
+import { classifyCttExpressStatus } from '../ctt-express/status.js';
 import { imileLabelledStage, imilePutOff } from '../imile/status.js';
 import { IMILE_AT_STATION } from '../imile/wording.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -106,13 +107,34 @@ const GOFO_RELAY = new RegExp(`^(?:${[
 /** Whether TopYou relays the scan from GOFO, by GOFO's English wording. */
 export const isGofoRelay = (wording: string): boolean => GOFO_RELAY.test(wording.trim());
 
+// CTT Express's labels in Spain and the codes it gives them. TopYou relays a label with CTT's sentence after a comma,
+// "En devolución, Tu envío está en camino a la dirección del remitente", or alone.
+const CTT_CODES: ReadonlyMap<string, string> = new Map([
+  ['enviado', '1000'], ['en reparto', '1500'], ['incidencia en el reparto', '1600'], ['almacenado temporalmente', '1700'],
+  ['disponible en punto collectt express', '2310'], ['nuevo reparto', '2400'], ['en devolución', '2500'],
+  ['devuelto a remitente', '2700'], ['recogerán en delegación', '2900'],
+]);
+const CTT_RETURN = '2500';
+const CTT_SCAN = /^([^,:.]+)(?:[,:] (.+))?\.?$/;
+
+/** The code and stage CTT Express's label gives a scan TopYou relays from it, or undefined for any other scan. */
+function cttScan(wording: string): { code: string; stage: Stage } | undefined {
+  const [, label, sentence = ''] = CTT_SCAN.exec(normalizeStatusWording(wording)) ?? [];
+  const code = label && CTT_CODES.get(label);
+  const stage = code && classifyCttExpressStatus(code, '', `${label}: ${sentence}`)?.stage;
+  return code && stage ? { code, stage } : undefined;
+}
+
+/** Whether a scan is CTT Express sending the parcel back: its later scans are the way back to the sender. */
+export const startsCttReturn = (wording: string): boolean => cttScan(wording)?.code === CTT_RETURN;
+
 // Other delivery carriers' scans TopYou relays: DHL's sentences in English or German, La Poste's in French,
-// CTT Express's label and sentence in Spanish, Cainiao's label and sentence in Spain, Landmark Global's in Belgium, PostNL's and PostNord's in English and a
+// CTT Express's delivery in Spanish, Cainiao's label and sentence in Spain, Landmark Global's in Belgium, PostNL's and PostNord's in English and a
 // pickup point's notice. TopYou's own say "Shipment …", without an article.
 const CARRIER_RELAY = new RegExp(`^(?:${[
   '(?:the|your) shipment\\b.*', 'the (?:item|parcel)\\b.*', 'consignment received at the postnl acceptance centre', 'item is nested to commercial bag',
   'shipment ready for collection from packstation\\.?', 'a preferred location was designated\\b.*',
-  '(?:die|ihre) sendung\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*', '(?:enviado|en reparto|entregado), (?:tu|el) envío\\b.*',
+  '(?:die|ihre) sendung\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*', 'entregado, (?:tu|el) envío\\b.*',
   '[a-z][a-z ]{2,40}, your shipment\\b.*',
   'grouped at landmark facility', 'outgoing scan at facility', 'in transit', 'out for delivery \\(on the way\\)',
 ].join('|')})$`, 'i');
@@ -121,13 +143,13 @@ const RELAYED_DELIVERY = /^delivered \.$/i;
 
 /** Whether TopYou relays the scan from the carrier that delivers, whose wall clock is UTC whatever offset it states. */
 export const isRelayed = (wording: string): boolean => isImileRelay(wording) || isGofoRelay(wording)
-  || CARRIER_RELAY.test(wording.trim()) || AT_PICKUP_POINT.test(wording.trim()) || isRelayedDelivery(wording);
+  || cttScan(wording) !== undefined || CARRIER_RELAY.test(wording.trim()) || AT_PICKUP_POINT.test(wording.trim()) || isRelayedDelivery(wording);
 
 /** Whether the scan is the delivery carrier's delivery, on a UTC wall clock with or without an offset. */
 export const isRelayedDelivery = (wording: string): boolean => RELAYED_DELIVERY.test(wording.trim());
 
 /**
- * A scan's stage: its wording in TopYou's map, then a delivered or returned
+ * A scan's stage: its wording in TopYou's map, then CTT Express's label, then a delivered or returned
  * code, then iMile's map for a scan relayed from iMile, then the shared
  * wording rules, then its code. Null for a scan without a stage, or one of
  * iMile's that moves nothing.
@@ -135,6 +157,7 @@ export const isRelayedDelivery = (wording: string): boolean => RELAYED_DELIVERY.
 export function topyouStage(code: string, wording: string): ClassifiedWording | null {
   const decided = WORDINGS.stage(normalizeStatusWording(wording.replace(LASTMILE, '')))
     ?? (AT_PICKUP_POINT.test(wording.trim()) || AT_SHOP.test(wording.trim()) ? 'ready_for_pickup' : undefined)
+    ?? cttScan(wording)?.stage
     ?? (DECISIVE.has(code) ? CODES.get(code) : undefined);
   const relayed = decided ? undefined : imileRelayStage(wording);
   if (relayed === null) return null;

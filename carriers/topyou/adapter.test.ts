@@ -228,6 +228,36 @@ describe('TopYou HTTP adapter', () => {
     ]);
   });
 
+  it('reads CTT Express’s refused parcel and its way back by CTT’s labels, on a UTC wall clock', () => {
+    const rows: Array<[string, string]> = [
+      ['2026/04/18 07:02:57', 'En reparto, Tu envío se entregará hoy'],
+      ['2026/04/18 10:41:09', 'Incidencia en el reparto, No pudimos contactar contigo'],
+      ['2026/04/18 15:30:44', 'Almacenado temporalmente, Has rechazado el envío'],
+      ['2026/04/21 06:12:31', 'Almacenado temporalmente'],
+      ['2026/04/21 11:05:16', 'En devolución, Tu envío está en camino a la dirección del remitente'],
+    ];
+    const relayed = (more: Array<[string, string]> = [], status?: number) => parseTopyou(changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(...[...rows, ...more].map(([changeDate, record], index) => ({ ...last, id: `90006${index}`, changeDate, location: null, record, status: '20' })));
+      if (status) track.status = status;
+    }), IN_TRANSIT);
+    expect(relayed()).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map', last_update: '2026-04-21T11:05:16Z' });
+    expect(scans(relayed()).slice(0, 5)).toEqual([
+      ['2026-04-21T11:05:16Z', '20', 'exception'],
+      ['2026-04-21T06:12:31Z', '20', 'exception'],
+      ['2026-04-18T15:30:44Z', '20', 'exception'],
+      ['2026-04-18T10:41:09Z', '20', 'failed_attempt'],
+      ['2026-04-18T07:02:57Z', '20', 'out_for_delivery'],
+    ]);
+    // A movement after it is the return's, and a delivery the sender's, whether a scan or TopYou's summary says so.
+    const moving = relayed([['2026/04/22 09:00:00', 'Enviado, Tu envío está en camino']]);
+    expect(moving.events![0]).toMatchObject({ stage: 'exception', return_state: 'under_way' });
+    const ended = relayed([['2026/04/24 09:00:00', 'Entregado, Tu envío ha sido entregado']], 30);
+    expect(ended).toMatchObject({ current_stage: 'returned' });
+    expect(ended).not.toHaveProperty('delivered_at');
+    expect(relayed([['2026/04/24 09:00:00', 'Devuelto a remitente']])).toMatchObject({ current_stage: 'returned' });
+  });
+
   it('reads Cainiao’s label and sentence it relays stated +08:00 on a UTC wall clock', () => {
     // Cainiao dates its departure from the sorting centre 22:40:11Z; TopYou relays it as 22:40:11 "+08:00".
     const rows: Array<[string, string]> = [

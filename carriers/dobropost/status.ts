@@ -4,9 +4,9 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 /**
  * The codes DobroPost's tracker gives its own scans, from the China warehouse
  * through customs, and the codes it relays from the domestic carrier that
- * takes the last leg: CDEK's (RECEIVED_AT_SHIPMENT_WAREHOUSE to DELIVERED) and
- * Boxberry's (ACCEPTED_FOR_DELIVERY to RETURNED). Only codes seen in replies
- * are mapped.
+ * takes the last leg: CDEK's (RECEIVED_AT_SHIPMENT_WAREHOUSE to DELIVERED),
+ * Boxberry's (ACCEPTED_FOR_DELIVERY to RETURNED) and the Belarusian courier's
+ * (ISSUED). Only codes seen in replies are mapped.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   // The customer's parcel on record before the goods it will hold reach the warehouse.
@@ -54,6 +54,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['SENT_TO_COLLECTION_POINT', 'exception'],
   ['RETURNED_TO_COLLECTION_POINT', 'exception'],
   ['RETURNED', 'returned'], // "Возвращено в ИМ": back with DobroPost, which can send it again.
+  // The Belarusian courier's one code: "Выдано", handed to the recipient after "Готова к выдаче".
+  ['ISSUED', 'delivered'],
 ]);
 
 // Its wording decides: the tracker has shown it as "Возврат в Китай разрешен"
@@ -62,8 +64,8 @@ const RELEASE_PAID = 'RELEASE_OF_GOODS_CUSTOMS_PAYMENTS_PAID';
 const RETURN = /^возврат/;
 
 /**
- * Russian Post's operations, relayed without a code, and a wording DobroPost
- * quotes for its own tracker.
+ * Russian Post's operations and the Belarusian courier's steps, relayed without
+ * a code, and a wording DobroPost quotes for its own tracker.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['прием', 'in_transit'], // Russian Post took the parcel for the last leg.
@@ -71,6 +73,14 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['досылка почты', 'in_transit'], // Sent on to another address.
   ['возврат', 'exception'],
   ['вручение', 'delivered'],
+  // In Belarus: the parcel at the courier's office (ОПС), its carriage paid, its route set, into its warehouse and out,
+  // all after customs, then waiting at the office that hands it over.
+  ['принято на опс', 'in_transit'],
+  ['оплачено', 'in_transit'],
+  ['маршрутизировано', 'in_transit'],
+  ['принято на склад', 'in_transit'],
+  ['передано со склада', 'in_transit'],
+  ['готова к выдаче', 'ready_for_pickup'],
   ['выпуск с таможни', 'customs'],
 ]);
 

@@ -94,6 +94,9 @@
     {"code": "20", "wording": "Delivery, Your order has been shipped from ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
     {"code": "15", "wording": "Received, 【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "20", "wording": "Preparing for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_in_preparation", "note": "GOFO Italy's step before its round, relayed at the second of its own scan."},
-    {"code": "30", "wording": "Delivered by Hand to Recipient.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_to_recipient", "note": "GOFO Italy's delivery, stated +08:00 on UTC's clock, at the second of its own scan."}
+    {"code": "30", "wording": "Delivered by Hand to Recipient.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_to_recipient", "note": "GOFO Italy's delivery, stated +08:00 on UTC's clock, at the second of its own scan."},
+    {"code": "20", "wording": "Almacenado temporalmente", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "CTT Express's label (1700): held at its depot after a failed delivery, until a new round or a return."},
+    {"code": "20", "wording": "Almacenado temporalmente, Has rechazado el envío", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "CTT Express's label (1700) and sentence: held at its depot after the recipient refused the parcel."},
+    {"code": "20", "wording": "En devolución, Tu envío está en camino a la dirección del remitente", "language": "es", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "CTT Express's label (2500) and sentence: the parcel goes back to the sender."}
   ]
 }

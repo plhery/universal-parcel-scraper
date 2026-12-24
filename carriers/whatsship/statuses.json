@@ -576,6 +576,7 @@
     {"code": "CUSTOMS_PROCESSING", "wording": "Start Customs Clearence", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "import_customs_started"},
     {"code": "TRANSITHUB_ARRIVE", "wording": "Arrived at local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "handed_to_local_carrier"},
     {"code": "IN_TRANSIT_CARRIER", "wording": "Arriving at the delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_delivery_depot"},
-    {"code": "IN_TRANSIT_CARRIER", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
+    {"code": "IN_TRANSIT_CARRIER", "wording": "The parcel has reached the parcel center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "OTHER", "wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility", "note": "USPS's own line between two facilities."}
   ]
 }

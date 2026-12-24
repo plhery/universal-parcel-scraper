@@ -46,6 +46,13 @@
     {"wording": "Возврат", "stage": "exception", "language": "ru", "confirmedBy": "live", "note": "Russian Post's operation, relayed for its last leg without a code."},
     {"wording": "Досылка почты", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "note": "Russian Post's operation, relayed without a code: sent on to another address. The tracker files it with the returns."},
     {"wording": "Вручение", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "Russian Post's operation, relayed for its last leg without a code."},
-    {"wording": "выпуск с таможни", "stage": "customs", "language": "ru", "confirmedBy": "source", "note": "DobroPost quotes this tracking status in a reply in its VK review topic and says it is also shown when customs refuses release and the parcel goes back to China; capitalisation on the tracker is not seen."}
+    {"wording": "выпуск с таможни", "stage": "customs", "language": "ru", "confirmedBy": "source", "note": "DobroPost quotes this tracking status in a reply in its VK review topic and says it is also shown when customs refuses release and the parcel goes back to China; capitalisation on the tracker is not seen."},
+    {"wording": "Принято на ОПС", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The Belarusian courier's step after customs, relayed without a code: at its office (ОПС)."},
+    {"wording": "Оплачено", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The Belarusian courier's step after customs, relayed without a code: its carriage is paid."},
+    {"wording": "Маршрутизировано", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The Belarusian courier's step after customs, relayed without a code: its route is set."},
+    {"wording": "Принято на склад", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The Belarusian courier's step after customs, relayed without a code: into its warehouse."},
+    {"wording": "Передано со склада", "stage": "in_transit", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The Belarusian courier's step after customs, relayed without a code: out of its warehouse."},
+    {"wording": "Готова к выдаче", "stage": "ready_for_pickup", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The Belarusian courier's office holding the parcel for the recipient, relayed without a code."},
+    {"code": "ISSUED", "wording": "Выдано", "stage": "delivered", "language": "ru", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Handed to the recipient at the Belarusian courier's office, after \"Готова к выдаче\"."}
   ]
 }
