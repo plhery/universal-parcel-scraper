@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, IstoreIsendTracker } from './adapter.js';
 import { normalizeIstoreIsendNumber, parseIstoreIsend } from './parser.js';
 import { statusMap } from './status.js';
@@ -33,7 +34,9 @@ describe('iStore iSend tracking', () => {
       ['2026-06-30', 'Order Submitted', 'registered'],
     ]);
     expect(result.events!.slice(-3).every(event => event.location === 'Example Online Warehouse')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|Example Books|EX0017|EXA0001/);
+    expect(result).toMatchObject({ signed_by: 'A. EXAMPLE', sender_name: 'Example Books Sdn. Bhd. (Example Online) MY' });
+    expect(viewerText(result)).not.toMatch(/A\. EXAMPLE/);
+    expect(JSON.stringify(result)).not.toMatch(/PICKED UP BY|EX0017|EXA0001/);
   });
 
   it('keeps the warehouse steps when the service holds no courier file, as the page does', async () => {

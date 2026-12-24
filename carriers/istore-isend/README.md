@@ -27,7 +27,8 @@ The one public order number is twelve digits, a shape many carriers share, so th
 - The courier's scans are read in the shape the page's script reads: a delivery status and dated
   rows, a repeated wording shown once at its newest clock. No public order still has a courier
   file, so that shape has not been seen filled.
-- A collection names who collected the parcel; the name is dropped.
+- A collection names who collected the parcel: the name is `signed_by`, and the scan does without it.
+- The shop whose stock the warehouse holds is the sender.
 - The record names the courier by the service's own short code, not a catalog carrier, so the
   courier's number is kept without a carrier for a hand-off.
 - Warehouse days and scan clocks have no zone and stay local times.

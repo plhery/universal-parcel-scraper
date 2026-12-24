@@ -46,6 +46,9 @@ function clock(value: string): string {
   return `${match[1]}-${match[2]}-${match[3]}T${match[4]}${match[5] ?? ':00'}`;
 }
 
+/** Whoever collected the parcel, from "PICKED UP BY A. EXAMPLE". */
+const collector = (wording: string): string => (COLLECTED.test(wording) ? wording.replace(/^picked up by\b[\s:.-]*/i, '') : '');
+
 /** A status without the name of whoever collected the parcel. */
 const withoutCollector = (wording: string): string => wording.replace(COLLECTED, 'Picked up');
 
@@ -101,6 +104,7 @@ export function parseIstoreIsend(orders: unknown, raw: string, tracking: unknown
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
   let summary: string | null = null;
+  let signer = '';
   if (tracking !== null) {
     if (!isRecord(tracking)) throw new SchemaError(PROVIDER, 'iStore iSend returned an invalid courier reply');
     const status = tracking.deliveryStatus;
@@ -108,12 +112,14 @@ export function parseIstoreIsend(orders: unknown, raw: string, tracking: unknown
       throw new SchemaError(PROVIDER, 'iStore iSend returned an invalid delivery status');
     }
     summary = typeof status === 'string' && status.trim() ? withoutCollector(clean(status)) : null;
+    signer = typeof status === 'string' ? collector(clean(status)) : '';
     const scans: CarrierEvent[] = [];
     for (const row of courierRows(tracking)) {
       // The page skips a row without a date and the service's "Not Exist!" placeholder.
       if (blank(row, 'detailDate') || blank(row, 'detailDesc')) continue;
       const date = text(row, 'detailDate'), wording = text(row, 'detailDesc');
       if (!date || !wording || wording === 'Not Exist!') continue;
+      signer ||= collector(wording);
       const description = withoutCollector(wording), stage = istoreIsendStage(description);
       scans.push({ local_time: clock(date), description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
     }
@@ -125,11 +131,13 @@ export function parseIstoreIsend(orders: unknown, raw: string, tracking: unknown
   const newest = events[0]!;
   const stage = (summary ? istoreIsendStage(summary) : undefined) ?? newest.stage as ReturnType<typeof istoreIsendStage>;
   const courier = courierNumber(last, number);
+  const shop = text(first, 'storageClientDesc');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: summary ?? newest.description ?? null, last_update: null, last_update_local: newest.local_time,
     expected_delivery: null, ...(courier ? { delivery_tracking_number: courier } : {}),
+    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}), ...(shop ? { sender_name: shop } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100),
   };
 }
