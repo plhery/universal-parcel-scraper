@@ -68,6 +68,7 @@
       "eta",
       "delivered_at",
       "canonical_tracking_number",
+      "parcel_count",
       "destination",
       "postcodes",
       "signatory"
@@ -75,7 +76,6 @@
     "discarded": [
       "progress_rail",
       "departure_date",
-      "parcel_count",
       "parcel_scans",
       "origin"
     ],

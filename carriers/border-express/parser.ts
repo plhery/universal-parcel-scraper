@@ -104,9 +104,10 @@ function receiverOf(entry: Record<string, unknown>): string {
  * a unit barcode was asked, the units the rows list must include one of that
  * consignment's labels, if they list Border Express labels at all.
  *
- * The receiver's locality and, once delivered, the signatory are kept. The
- * sender's locality, unit counts, unit barcodes and their scans and the
- * despatch day are not read.
+ * The receiver's locality and, once delivered, the signatory are kept. A
+ * consignment whose rows list all of several units names itself and their
+ * barcodes. The sender's locality, the units' own scans and the despatch day
+ * are not read.
  */
 export function parseBorderExpress(payload: unknown, raw: string): CarrierResult {
   const { consignment, barcode } = borderExpressNumber(raw);
@@ -145,6 +146,7 @@ export function parseBorderExpress(payload: unknown, raw: string): CarrierResult
   const delivered = stage === 'delivered'
     ? explicitOffsetTime(entry.deliveredDate)?.iso ?? events.find((event) => event.stage === 'delivered')?.time ?? null
     : null;
+  const pieces = [...new Set(units)];
   const receiver = receiverOf(entry);
   const signer = stage === 'delivered' ? text(entry, 'signedBy', 120) : '';
   return {
@@ -157,6 +159,8 @@ export function parseBorderExpress(payload: unknown, raw: string): CarrierResult
     ...(receiver ? { receiver_address: receiver } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(barcode ? { canonical_tracking_number: consignment } : {}),
+    // The rows only name the units scanned so far, so the list is whole when it has as many as the consignment counts.
+    ...(pieces.length > 1 && pieces.length === entry.totalItems ? { shipment_number: consignment, piece_numbers: pieces } : {}),
     events,
   };
 }

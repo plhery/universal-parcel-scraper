@@ -1,0 +1,13 @@
+{
+  "consignments[].currentStatus.displayName": "The name of the present state, whose code is read.",
+  "consignments[].currentStatus.lastModified": "When the present state was set, which the history tells.",
+  "consignments[].despatchedDate": "When the consignment left the sender, which the history tells.",
+  "consignments[].senderLocation.*": "The sender's suburb. No result field takes it.",
+  "consignments[].statusHistory[].currentItemCount": "How many items reached the step. No result field takes it.",
+  "consignments[].statusHistory[].totalItemCount": "How many items the consignment has. No result field takes it.",
+  "consignments[].statusHistory[].order": "The step's place in the history, which its time gives.",
+  "consignments[].statusHistory[].statusEvents[].*": "The step again for each item; the step's own time and suburb are read.",
+  "consignments[].statusHistory[].status[]": "A changed reply made up by a test.",
+  "consignments[].statusHistory[].suburb.name": "A changed reply made up by a test.",
+  "type": "The link to the norm for the error, in the reply to a refused lookup."
+}

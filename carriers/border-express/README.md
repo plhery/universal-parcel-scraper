@@ -38,8 +38,9 @@ Tracked through the lookup BEX Online's Quick Track makes.
   must share the barcode's stem. A 404 for that reading is inconclusive, because the range could
   have another length. The consignment becomes the canonical number.
 - The receiver's suburb, state and postcode are read as the recipient's address, and the
-  signatory once the consignment is delivered. The sender's locality, unit counts, unit labels and
-  their scans and the despatch day are not kept.
+  signatory once the consignment is delivered. A consignment of several units is named with their
+  barcodes once its rows list as many as it counts; before that some are missing. The sender's
+  locality, the units' own scans and the despatch day are not kept.
 - There is no recognition. The consignment shapes are shared with other carriers, and no rule
   claims them. The unit barcode is Border Express's own, but the tracker only answers the
   consignment read from it, and a 404 there does not show the barcode unknown.

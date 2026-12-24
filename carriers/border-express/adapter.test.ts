@@ -68,6 +68,7 @@ describe('Border Express HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-12T14:05:10+11:00', expected_delivery: null,
       delivered_at: '2026-03-12T14:05:10+11:00', receiver_address: 'Sampleton NSW 0000', signed_by: 'Sample Person',
+      shipment_number: DELIVERED, piece_numbers: ['00000000000000000000', '00000000000000000001'],
       events: [
         { time: '2026-03-12T14:05:10+11:00', location: 'Sampleton, NSW', description: 'Delivered', provider_code: 'DEL',
           stage: 'delivered', stage_source: 'carrier_map' },
@@ -79,7 +80,18 @@ describe('Border Express HTTP adapter', () => {
           stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/Sample Creek VIC|Unsaved|00000000000000000000|10\/03\/2026/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Creek VIC|Unsaved|10\/03\/2026/);
+  });
+
+  it('names the units only when the rows list as many of several as the consignment counts', () => {
+    const none = parseBorderExpress(changed('delivered', (entry) => { entry.totalItems = 3; }), DELIVERED);
+    expect(none).not.toHaveProperty('shipment_number');
+    expect(none).not.toHaveProperty('piece_numbers');
+    const single = parseBorderExpress(changed('delivered', (entry) => {
+      entry.totalItems = 1;
+      for (const row of entry.statusHistory) row.statusEvents = row.statusEvents.slice(0, 1);
+    }), DELIVERED);
+    expect(single).not.toHaveProperty('piece_numbers');
   });
 
   it('keeps each state’s offset, and the estimate, while the consignment is on its way', () => {
