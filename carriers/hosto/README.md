@@ -24,6 +24,8 @@ as a lookup that fails, so that answer is inconclusive, never a missing parcel.
   stage.
 - The tracker matches a client's reference whole, so the number reaches every NextSLS tenant with its
   hyphens ([number.ts](number.ts)): without them the same characters name no shipment.
+- The postcode is the address, and a row that names the courier, their phone, who signed or the pickup point
+  fills those fields; the scans leave those clauses out.
 - The reply names the delivery carrier by its code, with that carrier's number. They hand the parcel over
   when the number is one of the carrier's; one that fits several networks of a brand goes alone.
 - The weekly canary probes the tracker page.

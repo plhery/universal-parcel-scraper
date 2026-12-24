@@ -12,6 +12,7 @@ import { brandCarrierIds, carrierIdFromName } from '../../core/catalog/hints.js'
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -87,15 +88,15 @@ function wallClock(value: unknown, provider: string): string {
   return hour || minute || second ? `${dayOnly}T${match[4]}:${match[5]}:${match[6]}` : dayOnly;
 }
 
-/** A row's words and place, without the clauses that name a person or give a phone. */
-function row(value: unknown): { description: string; location: string } {
+/** A row's words and place, without the clauses that name a person or give a phone, and its whole sentence. */
+function row(value: unknown): { description: string; location: string; sentence: string } {
   const info = text(value, 1000);
   const placed = PLACE.exec(info);
   const words = placed ? placed[1]! : info;
   const kept = words.split(/(?<=[，,；;。])/u).filter((clause) => !CONTACT.test(clause)).join('');
   const description = clean(kept, 300).replace(/^[\s,，;；:：。]+|[\s,，;；:：。]+$/gu, '');
   const location = placed ? clean(placed[2]!.replace(/^\*\s*,\s*/u, ''), 120) : '';
-  return { description, location: location === '*' ? '' : location };
+  return { description, location: location === '*' ? '' : location, sentence: words };
 }
 
 /**
@@ -120,8 +121,8 @@ function deliveryPartner(code: string, value: string, asked: string): Pick<Carri
  * its `status` and its `traces`, newest first, each a wall clock (`time`) and its words and place
  * (`info`). The platform's own rows are staged by their wording, the others by the tenant's. The
  * rows keep their wall clocks, China's for those written there; a row dated at 00:00:00 keeps its
- * day alone. The destination is its country alone, which the reply names in Chinese; its postcode
- * and the parcel count are never read.
+ * day alone. The destination is its country, which the reply names in Chinese, and its postcode. The
+ * courier, the signer and the pickup point are the ones a row's whole sentence names.
  */
 export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTenant): CarrierResult {
   const { provider } = tenant;
@@ -149,20 +150,23 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const trace of shipment.traces) {
     if (!isRecord(trace)) throw new SchemaError(provider, `${provider} returned an invalid row`);
     const local = wallClock(trace.time, provider);
-    const { description, location } = row(trace.info);
+    const { description, location, sentence } = row(trace.info);
     if (!description) continue;
     const key = JSON.stringify([local, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
     const platform = nextSlsPlatformStage(description);
     const staged = platform ? { stage: platform, source: 'carrier_map' } : tenant.stage(description);
-    events.push({
+    const event: CarrierEvent = {
       local_time: local, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, sentence);
+    events.push(event);
   }
   if (!events.length) throw new NoHistoryError(provider);
 
@@ -171,6 +175,7 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
   const stage = lead?.stage as Stage | undefined;
   const id = numbers[0]!;
   const destination = chineseCountryCode(text(shipment.country, 80));
+  const postcode = text(shipment.postcode, 20);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -180,7 +185,9 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
     expected_delivery: null,
     ...(id && id !== number && NEXTSLS_NUMBER.test(id) ? { canonical_tracking_number: id } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(postcode ? { receiver_address: postcode } : {}),
     ...deliveryPartner(code, delivery, number),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

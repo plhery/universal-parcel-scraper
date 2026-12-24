@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierTrackingNumber } from '../../core/detection/index.js';
 import { classifyWording } from '../../core/status/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeNextSlsNumber, parseNextSlsReply, readNextSls, type NextSlsTenant } from './nextsls.js';
 import { NEXTSLS_CARRIERS } from './number.js';
 
@@ -39,8 +40,8 @@ describe('NextSLS tracker', () => {
     expect(result).toMatchObject({ last_status_text: '推迟到港 ETA delay to 2026/4/3', last_update: null, last_update_local: '2026-03-30',
       canonical_tracking_number: 'XT10009908' });
     expect(result.events?.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('67120');
-    expect(result).toMatchObject({ destination_country: 'FR' });
+    expect(result).toMatchObject({ destination_country: 'FR', receiver_address: '67120' });
+    expect(viewerText(result)).not.toContain('67120');
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(parseNextSlsReply(found, 'XT10009908', tenant).canonical_tracking_number).toBeUndefined();
   });
@@ -62,7 +63,8 @@ describe('NextSLS tracker', () => {
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_update_local: '2026-11-18T18:35:02', canonical_tracking_number: '26282420' });
-    expect(JSON.stringify(result)).not.toContain('92150');
+    expect(result.receiver_address).toBe('92150');
+    expect(viewerText(result)).not.toContain('92150');
     expect(parseNextSlsReply(traced, '2806414450', tenant).canonical_tracking_number).toBe('26282420');
     expect(parseNextSlsReply(traced, '26282420', tenant).canonical_tracking_number).toBeUndefined();
     expect(() => parseNextSlsReply(traced, 'UPS1ZH870646813349738', tenant)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -94,6 +96,15 @@ describe('NextSLS tracker', () => {
     expect(handed('SAMPLE', 'SAMPLE 1ZH870646813349738')).toEqual([undefined, undefined, 'FR']);
     expect(handed('UPS', 'UPS 12345678')).toEqual([undefined, undefined, 'FR']);
     expect(handed('', '', '未知')).toEqual([undefined, undefined, undefined]);
+  });
+
+  it('names the courier and the signer of the clauses its rows leave out', () => {
+    const reply = JSON.parse(found) as { data: { shipment: { traces: unknown[] } } };
+    reply.data.shipment.traces.unshift({ time: '2026-04-05 10:00:00', info: '快件已签收，签收人：张三 , FR' }, { time: '2026-04-05 08:00:00', info: '快件正在派送中，派送员：李四，电话：13800000000' });
+    const result = parseNextSlsReply(JSON.stringify(reply), 'XTSE2601-552', tenant);
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000' });
+    expect(result.events!.slice(0, 2).map(({ description }) => description)).toEqual(['快件已签收', '快件正在派送中']);
+    expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
   });
 
   it('leaves the platform\'s generic failure and an answer about another shipment inconclusive', () => {

@@ -1,0 +1,8 @@
+{
+  "cost_time": "How long the platform took to answer.",
+  "request_time": "When the platform was asked.",
+  "show_time": "How long the page shows the platform's message.",
+  "info": "The wording of the platform's one failure, whose status is read.",
+  "data.shipment.parcel_count": "How many parcels the shipment has, for which a result has no field.",
+  "data.shipment.status": "The shipment's state in one word, which its rows tell with their time and place."
+}
