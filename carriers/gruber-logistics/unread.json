@@ -1,0 +1,15 @@
+{
+  "error": "The sentence of a refused reply, which its HTTP status tells.",
+  "statusCode": "The HTTP status repeated in a refused reply.",
+  "events[].timezone": "The zone of an event whose clock already states its offset.",
+  "goods_summary.qty": "The number of parcels, for which a result has no field.",
+  "goods_summary.volume": "The volume, for which a result has no field.",
+  "id_order": "GRUBER's own key for the order.",
+  "order_date": "When the order was made, for which a result has no field.",
+  "order_number": "GRUBER's number for the order. It isn't proven to stand for the shipment alone.",
+  "order_reference[].*": "The customer's own references, for which a result has no field.",
+  "order_status": "The state of the order. The events tell the stage.",
+  "stops[].goods[].weight": "The weight again, which is read from the summary.",
+  "stops[].address.province": "The province of a stop, whose town and postcode are read.",
+  "transport_document[].*": "The customer's transport document, for which a result has no field."
+}

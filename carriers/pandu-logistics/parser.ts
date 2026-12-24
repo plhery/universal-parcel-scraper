@@ -147,6 +147,8 @@ export function parsePanduLogistics(payload: unknown, raw: string): CarrierResul
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary && summary !== scanned?.stage ? 'carrier_map' : scanned?.stage_source ?? 'carrier_map';
   const kilograms = weight(shipment);
+  const sender = text(shipment, 'sender_name', 120);
+  const instruction = text(shipment, 'special_instruction', 200);
   const receiver = text(shipment, 'consignee_name', 120);
   const address = [text(shipment, 'consignee_postalcode', 20), text(shipment, 'to_city', 120)].filter(Boolean).join(' ');
   const received = events.map((event) => RECEIVER.exec(event.description ?? '')?.[1]).find(Boolean);
@@ -158,9 +160,11 @@ export function parsePanduLogistics(payload: unknown, raw: string): CarrierResul
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(instruction ? { delivery_note: instruction } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,

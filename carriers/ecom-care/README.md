@@ -31,8 +31,9 @@ The record must repeat the requested code. HTTP 404 with the code `NOT_FOUND` re
 
 ## Limitations
 
-- The route, the map, cargo sizes and weights and the delivery carrier's own tracking numbers are not
-  kept; those numbers belong to carriers the record does not name.
+- The route, the map, the cargo's volume and the delivery carrier's own tracking numbers are not
+  kept; those numbers belong to carriers the record does not name. A carton's size is kept only for a
+  cargo of one carton.
 
 ## Numbers
 

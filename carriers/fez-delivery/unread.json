@@ -1,0 +1,4 @@
+{
+  "order.createdAt": "When the order was made. The scans begin with the collection.",
+  "order.proofOfDelivery": "A link to the picture of the delivery."
+}

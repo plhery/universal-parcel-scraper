@@ -32,8 +32,8 @@ tracking page makes.
   summary's `DELIVERED` decides a delivery even when its scan has not come in.
 - A branch arrival names the branch's city after `PSS`, Pandu Siwi Sentosa's initials, which
   becomes the scan's location. Other scans name no place.
-- The adapter reads the weight, the consignee's name, their postcode and city as the address,
-  and the receiver that the delivered summary or the delivery scan names.
+- The consignee's postcode and city are the address, the receiver that the delivered summary or
+  the delivery scan names is the signatory, and the special instruction is the delivery note.
 
 ## Limitations
 

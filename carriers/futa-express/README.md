@@ -18,8 +18,8 @@ Vietnam's list of licensed postal enterprises. Its site, futaexpress.vn, tracks 
   arrival, and stages the bill at the step its least advanced package has reached.
 - The box shows a time's reading in UTC with no zone, as the office's clock. The adapter keeps that reading in
   `local_time` and states no instant.
-- The box also shows the parties' names and phones, the package contents, sizes, weights and charges. The adapter
-  does not read them.
+- The adapter reads the parties' names, the weight of all packages together, and the size of a bill's only package.
+  The box also shows the phones, the package contents and the charges, which are not read.
 
 ## Limitations
 

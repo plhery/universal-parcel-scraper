@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FUTA_PAGE, FutaExpressTracker, futaLookup, normalizeFutaNumber, parseFutaReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -26,7 +27,20 @@ describe('FUTA Express replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Đã đến nơi', last_update: null, last_update_local: '2026-03-03T09:45:00' });
-    expect(JSON.stringify(result)).not.toMatch(/Nguyen|Tran|0900000000|Quần áo/);
+    expect(JSON.stringify(result)).not.toMatch(/090000000|Quần áo/);
+  });
+
+  it('reads the parties, the weight of all packages and the size of an only one', () => {
+    const result = parseFutaReply(found, NUMBER);
+    expect(result).toMatchObject({ sender_name: 'Nguyen Van A', receiver_name: 'Tran Thi B', weight_kg: 3 });
+    expect(result).not.toHaveProperty('dimensions_text');
+    expect(viewerText(result)).not.toContain('Tran Thi B');
+    const only = { create_time: '2026-03-02T08:15:00Z', product_weight: 2.5, package_description: 'Sách, Kích thước: 30x20x10' };
+    const one = parseFutaReply(bill([only], { to_address_full: '1 Đường Ví Dụ, Đà Lạt', service_type_name: 'Chuyển phát nhanh' }), NUMBER);
+    expect(one).toMatchObject({ weight_kg: 2.5, dimensions_text: '30 × 20 × 10 cm', receiver_address: '1 Đường Ví Dụ, Đà Lạt', service_name: 'Chuyển phát nhanh' });
+    expect(viewerText(one)).not.toContain('Ví Dụ');
+    const bare = parseFutaReply(bill([{ ...only, product_weight: 0, package_description: 'Sách' }], { from_fullname: '', to_fullname: '' }), NUMBER);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'service_name', 'weight_kg', 'dimensions_text']) expect(bare).not.toHaveProperty(field);
   });
 
   it('calls a bill delivered once every package is, and keeps the digits of a time without a label', () => {

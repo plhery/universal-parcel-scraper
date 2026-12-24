@@ -89,6 +89,7 @@ export function parseMagicTrans(payload: unknown, number: string): CarrierResult
   const issue = dayOf(rows.get('Дата выдачи груза') ?? text('DateOfIssue'));
   const estimate = dayOf(rows.get('Ориентировочная дата выдачи') ?? text('EstimatedDateOfReceiptOfShipment'));
   const act = clockOf(text('DateTimeAct'));
+  const service = rows.get('Вид перевозки') || text('TypeTransportation');
   const scans: Scan[] = [];
   if (handover) scans.push(scan(0, 'handover', act?.startsWith(handover) ? act : handover, text('SenderWareHouse')));
   if (arrival) scans.push(scan(1, 'arrival', arrival, text('ReceiverWareHouse')));
@@ -109,6 +110,7 @@ export function parseMagicTrans(payload: unknown, number: string): CarrierResult
     last_update: null,
     last_update_local: newest.event.local_time,
     expected_delivery: !settled && estimate ? estimate : null,
+    ...(service ? { service_name: service } : {}),
     events,
   };
 }

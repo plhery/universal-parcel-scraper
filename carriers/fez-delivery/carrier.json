@@ -32,7 +32,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://web.fezdelivery.co/track-delivery/{trackingNumber}",
@@ -41,12 +42,14 @@
     "shows": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "recipient_name"
     ],
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "recipient_name"
     ],
     "discarded": [],
     "unavailable": [

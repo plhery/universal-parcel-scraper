@@ -37,7 +37,8 @@
     "history",
     "eta",
     "receiver_name",
-    "receiver_address"
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "helpUrl": "https://www.dachser.es/es/contacto-275",
@@ -57,10 +58,10 @@
       "history",
       "eta",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
-      "sender_name",
       "recipient_contact",
       "signature"
     ],

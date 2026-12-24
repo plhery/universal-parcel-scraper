@@ -45,6 +45,15 @@ describe('Easyship browser tracking', () => {
     expect(result.events!.slice(4, 6).map(event => event.description)).toEqual(['In customs authorities', 'Customs retention or investigation']);
   });
 
+  it('reads the expected day until the delivery', () => {
+    const travelling = structuredClone(usps);
+    travelling.checkpoints.shift();
+    expect(parseEasyship(travelling, DOMESTIC)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-01-30' });
+    for (const expected_delivery_date of [null, '', '2026-02-30']) {
+      expect(parseEasyship({ ...travelling, expected_delivery_date }, DOMESTIC).expected_delivery).toBeNull();
+    }
+  });
+
   it('reads an unknown id and a refused token apart', () => {
     expect(() => parseEasyship(absent, DOMESTIC)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseEasyship({ status: 'Something went wrong. Please refresh the page and try again' }, DOMESTIC))

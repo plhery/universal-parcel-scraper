@@ -100,6 +100,7 @@ export function parseFasterReply(body: string, raw: string): CarrierResult {
   const stage = lead?.stage as Stage | undefined;
   // The page heads the entry with its status, which restates the newest row.
   const status = text(entry.statusDescEn, 500) || text(entry.currentStatus, 500);
+  const service = text(entry.serviceName, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -107,6 +108,7 @@ export function parseFasterReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(service ? { service_name: service } : {}),
     events,
   };
 }

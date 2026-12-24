@@ -1,0 +1,6 @@
+{
+  "error_msg": "The sentence of a refused reply, which its status tells.",
+  "result[].from": "The town it was sent from, for which a result has no field.",
+  "result[].statuses[].statuses.trackingNumber": "The number of the waybill, which was asked for.",
+  "status": "Whether the request worked, which the result tells."
+}

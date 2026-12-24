@@ -24,7 +24,7 @@ clearance, warehousing and delivery. Its site is faster.ae.
 
 - No public number of a parcel is known. The found fixture is the answer for the sample the tracking page offers, which
   the service fills with demo rows.
-- The route, the service's name and the order number are not read. No delivery estimate, weight or delivery carrier.
+- The route and the order number are not read. No delivery estimate, weight or delivery carrier.
 
 ## Numbers
 

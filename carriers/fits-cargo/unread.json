@@ -1,0 +1,7 @@
+{
+  "booking.actual_pieces": "The number of pieces, for which a result has no field.",
+  "booking.chargeable_weight": "The weight the freight is charged by. The gross weight is read.",
+  "booking.destination_iata": "The airport it flies to, which the last rows have as their place.",
+  "booking.origin_iata": "The airport it flies from, for which a result has no field.",
+  "trackingHistory[].note.text": "A changed reply made up by a test."
+}

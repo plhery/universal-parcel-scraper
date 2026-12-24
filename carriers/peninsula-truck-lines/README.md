@@ -41,14 +41,15 @@ Columbia, based in Federal Way. Tracked by PRO through the lookup its tracking p
   row's activity, is read as the signatory.
 - A delivered line or row that notes freight delivered short, over or damaged ("DELIVERED –
   SHORT/DAMAGED") keeps that note and reads as a problem: the consignee has a claim to settle.
-- The reply can name the shipper and the consignee with their addresses, and holds the bill of
-  lading, the purchase order, a partner's PRO, the terminals and a delivery receipt flag. The
-  consignee's name and its town, state and ZIP code are read; a partner and its PRO stay in the
-  status line's wording.
+- A hand-off line gives the partner's PRO, and the partner itself when the catalog has it. The
+  reply's own field for a partner's PRO, `ilProNumber`, is not read: it doesn't say whether that
+  partner delivers the shipment or brought it.
+- The shipper's address, the bill of lading, the purchase order, the terminals and the delivery
+  receipt flag are not read.
 
 ## Limitations
 
-- No estimate, service, sender, weight or delivery receipt, and scans have no offset.
+- No estimate, service, weight or delivery receipt, and scans have no offset.
 - A PRO reaches the adapter when it is filed under Peninsula Truck Lines or opened from a
   Peninsula link: PROs are bare runs of digits many carriers issue, so no rule claims them, and
   preflight does not ask it.

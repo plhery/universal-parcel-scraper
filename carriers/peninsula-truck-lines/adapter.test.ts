@@ -7,6 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PENINSULA_API, peninsulaLookupUrl, PeninsulaTracker } from './adapter.js';
 import { normalizePeninsulaNumber, parsePeninsula, signerOf } from './parser.js';
 import { peninsulaStage, statusMap } from './status.js';
@@ -61,6 +62,7 @@ describe('Peninsula Truck Lines HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED TO JANE EXAMPLE ON 2026-03-03', last_update: null, last_update_local: '2026-03-03',
       receiver_name: 'SAMPLE SUPPLY CO', receiver_address: 'EXAMPLE FALLS, OR 00000', signed_by: 'JANE EXAMPLE',
+      sender_name: 'EXAMPLE PARTS LLC',
     });
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('expected_delivery');
@@ -74,7 +76,7 @@ describe('Peninsula Truck Lines HTTP adapter', () => {
       ['2026-03-02T15:05:00', 'PICKUP', 'accepted', 'SAMPLE CITY, WA'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.time_zone === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE PARTS|BOL-SAMPLE|PO-SAMPLE|Example Falls|Sample City/);
+    expect(JSON.stringify(result)).not.toMatch(/BOL-SAMPLE|PO-SAMPLE|Example Falls|Sample City/);
   });
 
   it('reads an in-transit log by its newest staged row, in either order', () => {
@@ -86,9 +88,13 @@ describe('Peninsula Truck Lines HTTP adapter', () => {
       ['2026-05-06T00:05:00', 'DOCK', 'in_transit', 'SAMPLE HARBOR, WA'],
       ['2026-05-05T12:20:00', 'PICKUP', 'accepted', 'SAMPLE HARBOR, WA'],
     ]);
-    expect(result).toMatchObject({ receiver_name: 'EXAMPLE OUTFITTERS' });
-    expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE MILLS/);
+    expect(result).toMatchObject({ sender_name: 'SAMPLE MILLS INC', receiver_name: 'EXAMPLE OUTFITTERS' });
+    for (const field of ['signed_by', 'receiver_address', 'delivery_tracking_number']) expect(result).not.toHaveProperty(field);
+    const addressed = parsePeninsula(shipment('in-transit', (body) => {
+      Object.assign(body, { consigneeAddress1: '1 INVENTED ST', consigneeAddress2: 'SUITE 2', consigneeCSZ: 'SAMPLEVILLE, WA 00000' });
+    }), IN_TRANSIT);
+    expect(addressed.receiver_address).toBe('1 INVENTED ST, SUITE 2\nSAMPLEVILLE, WA 00000');
+    expect(viewerText(addressed)).not.toContain('INVENTED ST');
     const reversed = parsePeninsula(shipment('in-transit', (body) => body.shipmentLog.reverse()), IN_TRANSIT);
     expect(events(reversed)).toEqual(events(result));
     // A same-day log, oldest first, whose newest row gives its day alone: the timed rows decide the order.
@@ -108,10 +114,13 @@ describe('Peninsula Truck Lines HTTP adapter', () => {
       body.proStatus = proStatus;
       change(body);
     }), IN_TRANSIT);
-    // A partner carrier delivers: the line keeps the partner and its PRO.
+    // A partner carrier delivers: its PRO is read, and the partner when the catalog has it.
     const tendered = 'TENDERED TO SAMPLE FREIGHT ON 2026-05-07 ON THEIR PRO 000111222';
     expect(headed(tendered)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: tendered, last_update_local: '2026-05-06T11:47:00' });
+      last_status_text: tendered, last_update_local: '2026-05-06T11:47:00', delivery_tracking_number: '000111222' });
+    expect(headed(tendered)).not.toHaveProperty('delivery_carrier');
+    expect(headed('TENDERED TO OLD DOMINION ON 2026-05-07 ON THEIR PRO 000-1112223'))
+      .toMatchObject({ delivery_carrier: 'old-dominion', delivery_tracking_number: '0001112223' });
     expect(headed(tendered).events).toHaveLength(3);
     expect(headed('RETURNED TO SHIPPER')).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'RETURNED TO SHIPPER' });
     // A line the rows are ahead of, or one no rule knows, leaves the newest staged row in charge.

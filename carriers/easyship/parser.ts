@@ -4,6 +4,7 @@ import { normalizeTrackingNumber, validTrackingNumber } from '../../core/detecti
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 
@@ -43,6 +44,12 @@ function scanClock(value: unknown): string {
 function stageOf(message: string): { stage: Stage; source: string } | null {
   const worded = classifyWording(message, 'in_transit');
   return worded.source === 'none' ? null : { stage: worded.stage, source: worded.source };
+}
+
+/** The day Easyship expects the delivery, until the parcel is delivered or back with its sender. */
+function expectedDay(value: unknown, stage: Stage | undefined): string | null {
+  const day = typeof value === 'string' && stage !== 'delivered' && stage !== 'returned' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
+  return day ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
 }
 
 /** The delivery partner Easyship names, when it gives the parcel a number of its own. */
@@ -96,7 +103,8 @@ export function parseEasyship(payload: unknown, raw: string): CarrierResult {
   const destination = isRecord(payload.destination_country) ? clean(payload.destination_country.name, 80) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest.stage_source } : {}),
-    last_status_text: latest.description!, last_update: null, last_update_local: latest.local_time!, expected_delivery: null,
+    last_status_text: latest.description!, last_update: null, last_update_local: latest.local_time!,
+    expected_delivery: expectedDay(payload.expected_delivery_date, stage),
     ...(service ? { service_name: service } : {}), ...(destination ? { destination_country_name: destination } : {}),
     ...handoff(payload, number), events };
 }

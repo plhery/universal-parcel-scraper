@@ -1,0 +1,5 @@
+{
+  "pieces": "The number of pieces, for which a result has no field.",
+  "weight": "A weight without a unit.",
+  "row.position*List[].weight": "The weight of the pieces in one step, without a unit."
+}

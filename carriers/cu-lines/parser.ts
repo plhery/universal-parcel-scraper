@@ -149,9 +149,15 @@ export function cuLinesLatestCycle(reply: unknown, container: string, cycles: re
 }
 
 /** A container of a booking: its number, its cycle and its latest move. */
-export type CuLinesContainer = CuLinesCycle & { number: string; latest: Move | null };
+export type CuLinesContainer = CuLinesCycle & { number: string; latest: Move | null; weightKg?: number };
 /** A booking's or a container's containers, and whether CU Lines listed fewer than it holds. */
 export type CuLinesShipment = { containers: CuLinesContainer[]; more: boolean };
+
+/** The weight of a container's cargo, "27,020.000 KGS", in kilograms. */
+function weightOf(row: Row): number | undefined {
+  const kilograms = /^(\d{1,3}(?:,\d{3})*|\d+)(\.\d+)? KGS$/.exec(text(row, 'weight', 40));
+  return kilograms ? Number(`${kilograms[1]!.replaceAll(',', '')}${kilograms[2] ?? ''}`) || undefined : undefined;
+}
 
 /**
  * A booking's containers from the eService's booking search, each named under the booking asked,
@@ -166,7 +172,7 @@ export function cuLinesShipment(reply: unknown, booking: string): CuLinesShipmen
     const number = text(row, 'cntrNo', 20);
     if (!CONTAINER.test(number) || seen.has(number)) throw new SchemaError(PROVIDER, 'CU Lines returned an invalid container');
     seen.add(number);
-    return { number, bkgNo: reference(row, 'bkgNo'), copNo: reference(row, 'copNo'), latest: text(row, 'statusNm') ? move(row) : null };
+    return { number, bkgNo: reference(row, 'bkgNo'), copNo: reference(row, 'copNo'), latest: text(row, 'statusNm') ? move(row) : null, weightKg: weightOf(row) };
   });
   return { containers, more: found.more };
 }
@@ -250,11 +256,14 @@ export function cuLinesResult(shipment: CuLinesShipment | null, details: Readonl
   if (!events.length) throw new NoHistoryError(PROVIDER, 'CU Lines lists the shipment without moves', { reason: 'listed' });
   const newest = events[0]!;
   const stage = currentStage(histories);
+  // A booking weighs what its containers do together, once each has its weight.
+  const weights = shipment.more ? [] : shipment.containers.map(container => container.weightKg);
+  const weight = weights.length && weights.every(kilograms => kilograms !== undefined) ? Math.round(weights.reduce((sum, kilograms) => sum + kilograms, 0) * 1000) / 1000 : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
+    expected_delivery: null, ...(weight ? { weight_kg: weight } : {}), ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
   };
 }
 

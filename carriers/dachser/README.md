@@ -41,9 +41,11 @@ rule.
   read in `Europe/Madrid`.
 - The estimate is the first of `fechaEntregaAplazada`, `fCompromiso`, `fechaPrimeraEntrega`,
   dropped once delivered.
-- The recipient's name and address are read as the reply gives them (`nombreDestinatario`,
-  `direccionDestinatario`). The sender, contact details, signature and internal per-event notes
-  are not.
+- The sender's name and the recipient's name and address are read as the reply gives them:
+  `nombreRemitente`, `nombreDestinatario` and `direccionDestinatario`, or the records the page's
+  script reads, `datosRemitente` and `datosConsignatario`. Contact details, the sender's address,
+  the signature and internal per-event notes are not. The script shows a weight (`peso`) without
+  its unit, so it is not read either.
 
 ## Limitations
 

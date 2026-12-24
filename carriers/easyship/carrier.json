@@ -31,7 +31,11 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "eta",
+    "service_name",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.trackmyshipment.co/shipment-tracking/{trackingNumber}",

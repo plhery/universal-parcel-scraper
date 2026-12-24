@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HR_PARCEL_API, HrParcelTracker, hrParcelLookupUrl } from './adapter.js';
 import { normalizeHrParcelNumber, parseHrParcel } from './parser.js';
 import { hrParcelStage, statusMap } from './status.js';
@@ -48,7 +49,8 @@ describe('HR Parcel HTTP adapter', () => {
     const result = parseHrParcel(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Spedizione Consegnata', last_update: null, last_update_local: '2026-03-12T17:24:50',
-      signed_by: 'Synthetic Signer' });
+      signed_by: 'Synthetic Signer', weight_kg: 0.75 });
+    for (const field of ['dimensions_text', 'receiver_address', 'shipment_number', 'piece_numbers']) expect(result).not.toHaveProperty(field);
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-03-12T17:24:50', '1003', 'delivered', 'MILANO (MI)'],
       ['2026-03-12T09:47:33', '1002', 'out_for_delivery', 'Milano (MI)'],
@@ -61,7 +63,7 @@ describe('HR Parcel HTTP adapter', () => {
       ['2026-03-05T14:51:36', '1000', 'registered', null],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-ORDER|Synthetic item|X00000001|Hub Sintetico|0\.75/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-ORDER|Synthetic item|X00000001|Hub Sintetico/);
   });
 
   it('binds one barcode of a shipment of several and gives a town its province once', () => {
@@ -72,6 +74,17 @@ describe('HR Parcel HTTP adapter', () => {
       ['1010', 'Firenze (FI)'], ['1001', null], ['1000', null],
     ]);
     expect(parseHrParcel(fixture('in-transit'), '19000000000449').events).toHaveLength(3);
+    expect(result).toMatchObject({ weight_kg: 2.4, shipment_number: '10000456', piece_numbers: ['19000000000449', '19000000000456'] });
+  });
+
+  it('reads the size of an only parcel and the recipient\'s town', () => {
+    const result = parseHrParcel(changed('delivered', (body) => {
+      Object.assign((body.response as { ShipmentData: object }).ShipmentData, { WeightKg: 0, DimXcm: 30, DimYcm: 20, DimZcm: 10 });
+      (body.shipment as { recipient: object }).recipient = { town: 'Borgo Esempio (RM)', province: 'RM' };
+    }), DELIVERED);
+    expect(result).toMatchObject({ dimensions_text: '30 × 20 × 10 cm', receiver_address: 'Borgo Esempio (RM)' });
+    expect(result).not.toHaveProperty('weight_kg');
+    expect(viewerText(result)).not.toContain('Borgo Esempio');
   });
 
   it('stages a collection, a held parcel, a lost one and a returned one by their codes', () => {

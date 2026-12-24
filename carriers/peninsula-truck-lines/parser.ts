@@ -1,3 +1,4 @@
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -30,6 +31,8 @@ const DELIVERY_DAY = /\bON\s+(\d{4})-(\d{2})-(\d{2})\b(?:\s+AT\s+(\d{1,2}:\d{2}\
 const SIGNER = /\b(?:SIGNED(?:\s+FOR)?(?:\s+BY)?|SIGNER|RECEIVED\s+BY|ACCEPTED\s+BY|REC'?D\s+BY)\s*:?\s+(.+?)\s*$/i;
 // The receiver a delivered line names: "DELIVERED TO <name> ON 2023-02-17", "DELIVERED – SHORT/DAMAGED TO <name>".
 const RECEIVER = /^DELIVERED\b.*?\bTO\s+(.+?)(?:\s+ON\s+\d{4}-\d{2}-\d{2}\b.*)?$/i;
+// The partner carrier a hand-off line names, and its PRO: "TENDERED TO <carrier> ON <date> ON THEIR PRO <number>".
+const TENDERED = /^TENDERED\s+TO\s+(.+?)\s+ON\s+\d{4}-\d{2}-\d{2}\s+ON\s+THEIR\s+PRO\s+([A-Z0-9][A-Z0-9 -]*)$/i;
 // A stage the shipment's status settles over the newest row.
 const SETTLED = new Set<Stage>(['delivered', 'returned', 'exception']);
 const MAX_ROWS = 500;
@@ -89,6 +92,15 @@ function wallClock(row: Record<string, unknown>): string {
 /** Who signed for or received the freight, as a delivered line or a scan names them. */
 export function signerOf(wording: string): string {
   return SIGNER.exec(wording)?.[1] ?? (DELIVERED.test(wording) ? RECEIVER.exec(wording)?.[1] : undefined) ?? '';
+}
+
+/** The carrier a hand-off line gives the shipment to, when the catalog has it, and that carrier's PRO. */
+function partnerOf(status: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const tendered = TENDERED.exec(status);
+  if (!tendered) return {};
+  const pro = tendered[2]!.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const carrier = carrierIdFromName(tendered[1]!);
+  return /^[A-Z0-9]{4,40}$/.test(pro) ? { ...(carrier ? { delivery_carrier: carrier } : {}), delivery_tracking_number: pro } : {};
 }
 
 function staged(event: CarrierEvent, wording: string): CarrierEvent {
@@ -151,10 +163,9 @@ function withDelivery(events: CarrierEvent[], status: string): CarrierEvent[] {
  * its status line (`proStatus`) and its log (`shipmentLog`), with an
  * `ok` status. A PRO the lookup does not have is status 30001, "The search
  * value could not be located". A reference that matches several shipments
- * lists them in `shipments` and leaves the PRO empty. The reply can also name
- * the shipper and the consignee with their addresses, the bill of lading, the
- * purchase order, an interline partner's PRO and the terminals. Only the
- * consignee's name and town are read.
+ * lists them in `shipments` and leaves the PRO empty. Of the shipper only the
+ * name is read, and the bill of lading, the purchase order and the terminals
+ * are not.
  */
 export function parsePeninsula(payload: unknown, raw: string): CarrierResult {
   const number = normalizePeninsulaNumber(raw);
@@ -187,7 +198,9 @@ export function parsePeninsula(payload: unknown, raw: string): CarrierResult {
     : scanned ? { stage: scanned.stage as Stage, source: scanned.stage_source! } : null;
   const newest = events[0];
   const receiver = text(payload, 'consigneeName', 120);
-  const address = text(payload, 'consigneeCSZ', 120);
+  const sender = text(payload, 'shipperName', 120);
+  const street = [text(payload, 'consigneeAddress1', 120), text(payload, 'consigneeAddress2', 120)].filter(Boolean).join(', ');
+  const address = [street, text(payload, 'consigneeCSZ', 120)].filter(Boolean).join('\n');
   // Who took the freight, as the status line or a delivered or signed row names them.
   const delivered = [status, ...events.map((event) => event.description!)];
   const signer = delivered.some((wording) => DELIVERED.test(wording)) ? delivered.map(signerOf).find(Boolean) : undefined;
@@ -197,9 +210,11 @@ export function parsePeninsula(payload: unknown, raw: string): CarrierResult {
     last_status_text: (settled ? status : newest?.description) || status || null,
     last_update: null,
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...partnerOf(status),
     ...(rows.length ? {} : { summary_only: true }),
     events,
   };

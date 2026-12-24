@@ -16,8 +16,7 @@ Haba Trans Logistique ships parcels by air and by sea from Quebec to Abidjan. It
   unavailable. Cloudflare's interstitial is a challenge, HTTP 429 a rate limit, and a reply that is not
   one shipment under the number asked a schema failure.
 - The firm ships to Abidjan alone, so that city gives Côte d'Ivoire as the destination country.
-- The reply also names the sender and the recipient, partly masked, and the weight. The adapter reads
-  neither.
+- The reply also names the sender and the recipient, partly masked. The adapter reads neither.
 
 ## Numbers
 

@@ -1,0 +1,15 @@
+{
+  "checkpoints[].city": "Part of the place, which is read whole.",
+  "checkpoints[].state": "Part of the place, which is read whole.",
+  "checkpoints[].country_*": "Part of the place, which is read whole.",
+  "checkpoints[].display_checkpoint_time": "The scan's clock again, written for the page.",
+  "checkpoints[].status_message_id": "Easyship's key for the status, whose name is read.",
+  "courier_tracking_url": "A link to the partner's tracking page. The partner and its number are read.",
+  "last_status_message.id": "Easyship's key for the status, whose name is read.",
+  "last_status_message.name": "The newest scan's status again.",
+  "track_dates.*": "The clock of a scan again.",
+  "last_status_message.progress_bar_class": "The step of the page's progress rail, which the status tells.",
+  "last_status_message.subtitle": "A sentence for the customer that says the status again.",
+  "m*_delivery_time": "The days in transit the service takes. The expected day is read.",
+  "origin_country": "The country it was sent from, for which a result has no field."
+}

@@ -1,6 +1,6 @@
 /**
  * Haba Trans Logistique's tracking page, `haba-trans.ca/suivi/<number>`, asks `GET /api/track/<number>`. The reply
- * gives the shipment's number, current status, mode, destination city, ship and estimated delivery dates and its
+ * gives the shipment's number, current status, mode, weight, destination city, ship and estimated delivery dates and its
  * status changes, each `status`, `note` and `at`. A number the tracker holds no shipment under is HTTP 404 with the
  * detail "Numéro de suivi introuvable", which the page shows as not found.
  */
@@ -94,6 +94,7 @@ export function parseHabaReply(reply: unknown, raw: string): CarrierResult {
     last_update: events[0]?.time ?? null,
     expected_delivery: stage === 'delivered' ? null : expected,
     ...(destination ? { destination_country: destination } : {}),
+    ...(typeof reply.weight_kg === 'number' && reply.weight_kg > 0 ? { weight_kg: reply.weight_kg } : {}),
     events,
   };
 }

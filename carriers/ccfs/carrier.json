@@ -32,7 +32,10 @@
     "history",
     "location",
     "eta",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "destination_country",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://auth.ccfs.com/track/detail/{trackingNumber}",
@@ -53,7 +56,9 @@
       "postcodes",
       "signatory",
       "office_contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "delivery_comments",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -65,7 +70,9 @@
       "destination",
       "postcodes",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "delivery_comments",
+      "destination_country"
     ],
     "discarded": [
       "departure_date",

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Settings } from 'luxon';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NotFoundError } from '../../core/errors/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { DachserTracker, parseDachserTrackingResponse, validateDachserTrackingUrl } from './adapter.js';
 import { eventLabel, shipmentStatus } from './status.js';
 
@@ -97,15 +98,16 @@ describe('Dachser response normalization', () => {
     }
   });
 
-  it('reads the recipient\'s name and address and discards the sender, contact, signature and internal notes', () => {
+  it('reads the sender\'s name and the recipient\'s name and address and discards the contact, signature and internal notes', () => {
     const result = parseDachserTrackingResponse(inTransit(), SHIPMENT_NUMBER);
-    expect(result).toMatchObject({ receiver_name: 'PRIVATE RECIPIENT', receiver_address: 'PRIVATE STREET 12' });
-    const unnamed = parseDachserTrackingResponse({ ...inTransit(), nombreDestinatario: 42, direccionDestinatario: null }, SHIPMENT_NUMBER);
+    expect(result).toMatchObject({ sender_name: 'PRIVATE SENDER SL', receiver_name: 'PRIVATE RECIPIENT', receiver_address: 'PRIVATE STREET 12' });
+    expect(viewerText(result)).not.toMatch(/PRIVATE RECIPIENT|PRIVATE STREET/);
+    const unnamed = parseDachserTrackingResponse({ ...inTransit(), nombreRemitente: ' ', nombreDestinatario: 42, direccionDestinatario: null }, SHIPMENT_NUMBER);
+    expect(unnamed.sender_name).toBeUndefined();
     expect(unnamed.receiver_name).toBeUndefined();
     expect(unnamed.receiver_address).toBeUndefined();
     const serialized = JSON.stringify(result);
     for (const privateValue of [
-      'PRIVATE SENDER SL',
       '+34000000000',
       'private@example.test',
       'PRIVATE SIGNATURE',
@@ -113,8 +115,18 @@ describe('Dachser response normalization', () => {
     ]) expect(serialized).not.toContain(privateValue);
   });
 
+  it('reads the parties from the records the page\'s script shows them from', () => {
+    const rest: Record<string, unknown> = inTransit();
+    for (const flat of ['nombreRemitente', 'nombreDestinatario', 'direccionDestinatario']) delete rest[flat];
+    const party = (nombre: string) => ({ nombre, direccion: 'CALLE INVENTADA 7', codPostal: '28001', poblacion: 'MADRID', dniNif: '00000000T', telefono: '+34000000001' });
+    const result = parseDachserTrackingResponse({ ...rest, datosRemitente: party('EXAMPLE SENDER SL'), datosConsignatario: party('ANA EJEMPLO') }, SHIPMENT_NUMBER);
+    expect(result).toMatchObject({ sender_name: 'EXAMPLE SENDER SL', receiver_name: 'ANA EJEMPLO', receiver_address: 'CALLE INVENTADA 7\n28001 MADRID' });
+    expect(JSON.stringify(result)).not.toMatch(/00000000T|\+34000000001/);
+    expect(viewerText(result)).not.toMatch(/ANA EJEMPLO|CALLE INVENTADA/);
+  });
+
   it('covers every capability declared in carrier.json', () => {
-    expect(capabilities).toEqual(['history', 'eta', 'receiver_name', 'receiver_address']);
+    expect(capabilities).toEqual(['history', 'eta', 'receiver_name', 'receiver_address', 'sender_name']);
     const result = parseDachserTrackingResponse(inTransit(), SHIPMENT_NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.expected_delivery).toBe('2026-09-15');

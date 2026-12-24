@@ -25,7 +25,7 @@ describe('Magic Trans tracker', () => {
   it('reads an issued cargo’s days newest first, the handover on the act’s clock', () => {
     const result = parseMagicTrans(delivered, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Груз выдан', last_update: null, last_update_local: '2025-07-23', expected_delivery: null });
+      last_status_text: 'Груз выдан', last_update: null, last_update_local: '2025-07-23', expected_delivery: null, service_name: 'Автоперевозка' });
     expect(result.events).toEqual([
       { local_time: '2025-07-23', description: 'Выдача груза', location: 'Пятигорск', provider_code: 'issue', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2025-07-22', description: 'Прибытие груза на терминал', location: 'Пятигорск', provider_code: 'arrival', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -46,6 +46,8 @@ describe('Magic Trans tracker', () => {
     const rowsOnly = { ...inTransit, dump: undefined };
     expect(parseMagicTrans(rowsOnly, '000000001').events?.map(e => [e.provider_code, e.local_time, e.location])).toEqual([
       ['arrival', '2026-01-13', undefined], ['handover', '2026-01-10', undefined]]);
+    const unnamed = { ...rowsOnly, rows: inTransit.rows.filter(r => r.key !== 'Вид перевозки') };
+    expect(parseMagicTrans(unnamed, '000000001')).not.toHaveProperty('service_name');
     const quiet = { ...inTransit, rows: inTransit.rows.map(r => r.key === 'Статус груза' ? { ...r, value: '--' } : r) };
     expect(parseMagicTrans(quiet, '000000001')).toMatchObject({ current_stage: 'accepted', last_status_text: 'Сдача груза' });
   });

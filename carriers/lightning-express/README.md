@@ -36,9 +36,9 @@ through the service its tracking page asks.
   return to the sender. The page's script ignores code 1; the newest stamp then decides.
 - The clocks are wall clocks without a zone, kept as `local_time`. They are Toronto's: a
   delivery photo's storage time matched its delivery stamp read there.
-- The reply also names the client that handed the parcel over, its order number, notes,
-  a return reason and the delivery and return photos. None is kept. The page's script has
-  places for the recipient's name, phone and address, which the reply does not fill.
+- The client that handed the parcel over is the sender. Its order number, the reason of a
+  return to the warehouse and the photos are not kept. The page's script has places for the
+  recipient's name, phone and address, which the reply does not fill.
 
 ## Numbers
 

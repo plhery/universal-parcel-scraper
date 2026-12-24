@@ -43,12 +43,14 @@ const dayOf = (value: unknown): string | undefined => {
   return /^\d{4}-\d{2}-\d{2}(?:$|T)/.test(raw) && !/T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(raw) ? raw.slice(0, 10) : undefined;
 };
 
+const positive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+
 const clockKey = (event: CarrierEvent): string => event.time ?? event.local_time ?? '';
 
 /**
  * Reads one `/api/tracking/<code>` record: the stages the page's journey shows, the activity rows
- * under it and the delivery estimate. Cargo, cartons, prices and the delivery carrier's own numbers
- * stay behind.
+ * under it, the delivery estimate and the cargo's weight, and the size of a cargo of one carton. Cartons,
+ * prices and the delivery carrier's own numbers stay behind.
  */
 export function parseEcomCare(payload: unknown, code: string): CarrierResult {
   const data = isRecord(payload) && isRecord(payload.data) ? payload.data : invalid('ECOMCARE returned an unreadable reply');
@@ -87,6 +89,9 @@ export function parseEcomCare(payload: unknown, code: string): CarrierResult {
   const etaFrom = eta ? dayOf(eta.from) : undefined;
   const etaTo = eta ? dayOf(eta.to) ?? etaFrom : undefined;
   const latest = events[0];
+  const cargo = isRecord(data.cargo) ? data.cargo : {};
+  const size = isRecord(cargo.packageSizeCm) && cargo.packages === 1 ? cargo.packageSizeCm : {};
+  const sides = [size.length, size.width, size.height];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -96,6 +101,8 @@ export function parseEcomCare(payload: unknown, code: string): CarrierResult {
     ...(latest?.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: stage === 'delivered' ? null : etaTo ?? null,
     ...(stage !== 'delivered' && etaFrom && etaTo && etaFrom !== etaTo ? { expected_delivery_from: etaFrom } : {}),
+    ...(positive(cargo.weightKg) ? { weight_kg: cargo.weightKg } : {}),
+    ...(sides.every(positive) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
     events,
   };
 }

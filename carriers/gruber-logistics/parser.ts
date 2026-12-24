@@ -2,7 +2,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { gruberEventName, gruberStage, statusMap, type GruberLanguage } from './status.js';
@@ -70,6 +70,30 @@ export function parseGruberReply(status: number, body: string, rawNumber: string
   return parseGruber(json(body, 'its tracking JSON'), number, language);
 }
 
+// The stops the page names "Delivery".
+const DELIVERY_STOP = /^(?:DROPOFF|DELIVERY)(?:_PARTNER)?$/;
+
+/** Where the shipment goes, from its only delivery stop: the postcode, the town and the country. */
+function destinationOf(stops: unknown): Partial<CarrierResult> {
+  const deliveries = (Array.isArray(stops) ? stops : []).filter((stop): stop is Record<string, unknown> =>
+    isRecord(stop) && typeof stop.stop_type === 'string' && DELIVERY_STOP.test(stop.stop_type));
+  const address = deliveries.length === 1 && isRecord(deliveries[0]!.address) ? deliveries[0]!.address : {};
+  const town = clean(address.city, 80);
+  const country = countryCode(address.country);
+  return { ...(town ? { receiver_address: [clean(address.zip, 16), town].filter(Boolean).join(' ') } : {}),
+    ...(country ? { destination_country: country } : {}) };
+}
+
+/** The time planned for a delivery still expected: its day, or its instant when the plan gives an hour. */
+function plannedDelivery(rows: readonly unknown[]): string | null {
+  for (const row of rows) {
+    if (!isRecord(row) || row.isExpected !== true || !isRecord(row.event_type) || gruberStage(clean(row.event_type.name, 16)) !== 'delivered') continue;
+    const planned = explicitOffsetTime(row.expected_datetime)?.iso;
+    if (planned) return planned.slice(11, 16) === '00:00' ? planned.slice(0, 10) : planned;
+  }
+  return null;
+}
+
 interface Scan { event: CarrierEvent; at: number; index: number }
 
 const folded = (value: unknown): string => (typeof value === 'string' ? value.trim().toUpperCase() : '');
@@ -110,13 +134,17 @@ export function parseGruber(payload: unknown, rawNumber: string, language: Grube
   const events = scans.map(({ event }) => event);
   // A delivery stands only while no newer event may have undone it (`leadingScan`).
   const stage = leadingScan(events, statusMap)?.stage as Stage | undefined;
+  const weight = isRecord(payload.goods_summary) ? payload.goods_summary.weight : null;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: events[0]!.description!,
     last_update: events[0]!.time ?? null,
-    expected_delivery: null,
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : plannedDelivery(rows),
+    // The page writes the summary's weight in kilograms.
+    ...(typeof weight === 'number' && weight > 0 ? { weight_kg: weight } : {}),
+    ...destinationOf(payload.stops),
     ...(delivered ? { delivered_at: delivered.time } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),

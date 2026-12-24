@@ -146,6 +146,14 @@ describe('CU Lines replies', () => {
     expect(unseen).not.toHaveProperty('current_stage');
   });
 
+  it('weighs a booking whose containers all give their weight in kilograms', () => {
+    const weight = (edit?: (reply: Reply) => void) => cuLinesResult(cuLinesShipment(fixture(`121-B-${HAIPHONG}`, edit), HAIPHONG)).weight_kg;
+    expect(weight()).toBe(27342.27);
+    expect(weight(reply => { reply.list[0]!.weight = ''; })).toBeUndefined();
+    expect(weight(reply => { reply.list[0]!.weight = '24,000.000 LBS'; })).toBeUndefined();
+    expect(weight(reply => { reply.count = '4'; })).toBeUndefined();
+  });
+
   it('takes a container\'s latest cycle by the dates of its rows, or the first listed', () => {
     const current = { bkgNo: SOKHNA, copNo: 'L2026A06847343' };
     const earlier = { bkgNo: 'CULVSOK2500017', copNo: 'L2025300000017' };

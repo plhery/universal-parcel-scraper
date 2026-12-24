@@ -32,9 +32,10 @@ makes.
 - The page leaves out the town of the first two scans, the sender's data and the hub's
   intake, and so does the adapter. A town that gives its province twice keeps it once.
 - The service's record names whoever signed for the parcel (`signatory` on the delivery scan
-  of `ShipmentStatusDetail`), which the page does not show: `signed_by`. Its order reference,
-  item description and weight are not kept, nor the departure hub, the parcel count, the
-  progress bar or the hold instructions the page shows.
+  of `ShipmentStatusDetail`), which the page does not show: `signed_by`. Its weight, the size of
+  an only parcel and the barcodes of a shipment of several are read too. Its order reference and
+  item description are not kept, nor the departure hub, the progress bar or the hold
+  instructions the page shows.
 
 ## Limitations
 

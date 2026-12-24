@@ -1,0 +1,4 @@
+{
+  "references[].*": "The shipper's own references, such as a purchase order, for which a result has no field.",
+  "serviceMsg": "The page's text for a shipment without an estimate."
+}

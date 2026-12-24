@@ -51,8 +51,8 @@ const flagged = (value: unknown) => value === '1' || value === 1 || value === tr
 
 /**
  * Reads the service's answer for one order. `{"error":true,"mensaje":"La orden no existe"}` is its
- * only not-found; the order is read only when it is the whole number asked. Names, the recipient's
- * identity number and address, the receiver and the photos stay behind.
+ * only not-found; the order is read only when it is the whole number asked. The receiver's identity
+ * number and the photos stay behind.
  */
 export function parseJetCargo(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload)) return invalid('Jet Cargo Service returned an unreadable reply');
@@ -97,6 +97,10 @@ export function parseJetCargo(payload: unknown, number: string): CarrierResult {
   const furthest = [...steps].reverse().find((step) => step.reached)!;
   const stage: Stage = jetCargoStage(estado) ?? furthest.milestone.stage;
   const weight = Number(text(order.peso, 20).replace(',', '.'));
+  const people = {
+    sender_name: text(order.nombrecliente), receiver_name: text(order.consignatario), receiver_address: text(order.direccion, 200),
+    signed_by: stage === 'delivered' ? text(order.recepcionista) : '',
+  };
   return {
     status: languageStageStatus(stage),
     current_stage: stage,
@@ -107,6 +111,7 @@ export function parseJetCargo(payload: unknown, number: string): CarrierResult {
     ...(ordered[0] ? { last_update_local: ordered[0].local_time } : {}),
     expected_delivery: null,
     ...(Number.isFinite(weight) && weight > 0 && weight < 100_000 ? { weight_kg: weight } : {}),
+    ...Object.fromEntries(Object.entries(people).filter(([, value]) => value)),
     ...(ordered.length ? {} : { summary_only: true }),
     events: ordered,
   };

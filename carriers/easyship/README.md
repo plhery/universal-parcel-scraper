@@ -31,8 +31,7 @@ page, which follows the courier it hands the shipment to.
 ## Limitations
 
 - Without TRAWL there is no lookup: the API refuses calls without the page's token.
-- The seller, insurance, destination town, postcodes, coordinates and delivery estimate are
-  not read.
+- The seller, insurance, destination town, postcodes and coordinates are not read.
 
 ## Testing
 

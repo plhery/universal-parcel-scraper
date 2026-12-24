@@ -1,0 +1,11 @@
+{
+  "emailDestinatario": "The recipient's own e-mail address.",
+  "telefonoDestinatario": "The recipient's own phone number.",
+  "fechaPrimeraEntrega": "The first day planned, read only where neither the postponed nor the promised day is given.",
+  "firmaEntrega": "A signature Dachser's page doesn't show. Whether it is a name or a picture isn't proven.",
+  "incidenciaExpedicionData[].observacionesInternas": "Dachser's internal note on an incident.",
+  "datosRemitente.*": "The sender's address and contacts.",
+  "datosConsignatario.*": "The recipient's identity number and phone.",
+  "status": "The HTTP status repeated in a failed reply.",
+  "timestamp": "The clock of a failed reply."
+}

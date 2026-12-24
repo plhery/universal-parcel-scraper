@@ -1,0 +1,4 @@
+{
+  "shipped_date": "The day it was shipped, which the history tells.",
+  "shipping_type": "Whether it goes by air or by sea, for which a result has no field."
+}

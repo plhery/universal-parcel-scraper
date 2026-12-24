@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "expected_delivery"
+    "expected_delivery",
+    "weight",
+    "dimensions"
   ],
   "portal": {
     "url": "https://ecom.care/track/{trackingNumber}",
@@ -42,12 +44,14 @@
       "destination",
       "map",
       "cargo_details",
-      "related_tracking_numbers"
+      "related_tracking_numbers",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
-      "expected_delivery"
+      "expected_delivery",
+      "weight"
     ],
     "discarded": [
       "origin",

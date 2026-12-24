@@ -1,0 +1,21 @@
+{
+  "apiStart": "The service's clock at the lookup.",
+  "apiTime": "How long the lookup took.",
+  "bol": "The number of the sender's bill of lading, for which a result has no field.",
+  "destinationTerminal*": "The carrier's terminal that delivers, for which a result has no field.",
+  "originTerminal*": "The carrier's terminal that collected, for which a result has no field.",
+  "ourCompanyName": "The carrier's own name.",
+  "ourFaxNumber": "The carrier's own address and phone numbers.",
+  "ourMailing*": "The carrier's own address and phone numbers.",
+  "ourPhoneNumber": "The carrier's own address and phone numbers.",
+  "ourTollFreeNumber": "The carrier's own address and phone numbers.",
+  "podImage": "Whether there is a picture of the signed receipt.",
+  "printDateTime": "The service's clock at the lookup.",
+  "proDate": "The day of the waybill, which the first scan gives.",
+  "proNumber.value": "A changed reply made up by a test.",
+  "purchaseOrderNumber": "The consignee's order number, for which a result has no field.",
+  "shipmentLog[].activity[]": "A changed reply made up by a test.",
+  "shipmentLog[].location.city": "A changed reply made up by a test.",
+  "shipments[].proNumber": "One of several shipments a reference matched, none of which is the one asked.",
+  "system": "The name of the service's environment."
+}

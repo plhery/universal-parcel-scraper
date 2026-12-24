@@ -26,7 +26,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://heycouriers.com.au/tracking.html?trackingNumber={trackingNumber}",
@@ -40,19 +41,21 @@
       "origin",
       "parcel_count",
       "ship_date",
-      "recipient_address"
+      "recipient_address",
+      "delivery_comments"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_address",
+      "delivery_comments"
     ],
     "discarded": [
       "location",
       "coordinates",
       "origin",
       "parcel_count",
-      "ship_date",
-      "recipient_address"
+      "ship_date"
     ],
     "unavailable": [
       "provider_code",

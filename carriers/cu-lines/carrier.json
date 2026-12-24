@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight"
   ],
   "portal": {
     "searchUrl": "https://www.culines.com/en/site/bill",
@@ -47,14 +48,14 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "vehicle",
       "eta",
-      "weight",
       "seal"
     ],
     "unavailable": [

@@ -1,0 +1,8 @@
+{
+  "data[].destination": "Where it goes, as free text naming a country and a hub in Chinese and English, seen only in the page's own demonstration.",
+  "data[].origin": "Where it was sent from, for which a result has no field.",
+  "data[].orderNumber": "The customer's order number, for which a result has no field.",
+  "data[].statusDescZh": "The status in Chinese, whose English is read.",
+  "data[].nodes[].id": "The place of the row in the list.",
+  "data[].nodes[].operator": "Who handled the scan: a hub or a role, never a person's name."
+}

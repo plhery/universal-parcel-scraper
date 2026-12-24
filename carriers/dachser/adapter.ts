@@ -116,15 +116,19 @@ export function parseDachserTrackingResponse(payload: unknown, trackingNumber: s
       }
     }
   }
-  // The recipient's name and address, as the detail page shows them.
-  const recipient = clean(payload.nombreDestinatario, 120);
-  const address = clean(payload.direccionDestinatario, 200);
+  // The parties, as the detail page shows them: in a record each, where the reply has one.
+  const consignee = isRecord(payload.datosConsignatario) ? payload.datosConsignatario : {};
+  const recipient = clean(payload.nombreDestinatario, 120) || clean(consignee.nombre, 120);
+  const town = [clean(consignee.codPostal, 20), clean(consignee.poblacion, 80)].filter(Boolean).join(' ');
+  const address = clean(payload.direccionDestinatario, 200) || [clean(consignee.direccion, 200), town].filter(Boolean).join('\n');
+  const sender = clean(payload.nombreRemitente, 120) || clean(isRecord(payload.datosRemitente) ? payload.datosRemitente.nombre : '', 120);
   return {
     status: status.status,
     last_status_text: status.text,
     last_update: lastUpdate?.toISO({ suppressMilliseconds: true }) ?? null,
     expected_delivery: expectedDelivery,
     timezone: 'Europe/Madrid',
+    ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     events,

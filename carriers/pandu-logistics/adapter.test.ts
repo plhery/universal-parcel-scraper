@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PANDU_LOGISTICS_ENDPOINT, PanduLogisticsTracker } from './adapter.js';
 import { normalizePanduLogisticsNumber, parsePanduLogistics } from './parser.js';
 import { panduLogisticsStage, statusMap } from './status.js';
@@ -47,7 +48,7 @@ describe('Pandu Logistics HTTP adapter', () => {
     const result = parsePanduLogistics(fixture('in-transit'), IN_TRANSIT);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'ARRIVED AT PSS JAKARTA', last_update: null, last_update_local: '2026-10-14T23:51:00', expected_delivery: null,
-      receiver_name: 'SAMPLE CONSIGNEE', receiver_address: '00000 JAKARTA BARAT', weight_kg: 1, events: [
+      sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE CONSIGNEE', receiver_address: '00000 JAKARTA BARAT', weight_kg: 1, events: [
         { local_time: '2026-10-14T23:51:00', location: 'JAKARTA', description: 'ARRIVED AT PSS JAKARTA', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-10-13T07:45:00', description: 'DEPARTED FROM ORIGIN', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-10-12T16:09:00', location: 'MEDAN', description: 'ARRIVED AT PSS MEDAN', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -70,13 +71,24 @@ describe('Pandu Logistics HTTP adapter', () => {
       ['2026-09-02T10:15:00', 'RECEIVED AT ORIGIN STATION', 'accepted', null],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|DOKUMEN/i);
+    expect(result.sender_name).toBe('SAMPLE SENDER');
+    expect(JSON.stringify(result)).not.toMatch(/DOKUMEN/i);
+  });
+
+  it('reads the special instruction as the delivery note, and no sender from an empty name', () => {
+    const result = parsePanduLogistics(changed('in-transit', (answer) => {
+      Object.assign(answer.detail[0]!, { special_instruction: 'TITIP KE CONTOH TETANGGA', sender_name: ' ' });
+    }), IN_TRANSIT);
+    expect(result.delivery_note).toBe('TITIP KE CONTOH TETANGGA');
+    expect(viewerText(result)).not.toContain('CONTOH TETANGGA');
+    expect(result).not.toHaveProperty('sender_name');
+    expect(parsePanduLogistics(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('delivery_note');
   });
 
   it('takes the summary’s word for a delivery, and keeps one without scans as a summary', () => {
     const summarized = parsePanduLogistics(changed('delivered', (answer) => { answer.track = []; }), DELIVERED);
     expect(summarized).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'DELIVERED', last_update: null, expected_delivery: null, receiver_name: 'SAMPLE CONSIGNEE',
+      last_status_text: 'DELIVERED', last_update: null, expected_delivery: null, sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE CONSIGNEE',
       receiver_address: '00000 DENPASAR', signed_by: 'sample receiver', weight_kg: 2, summary_only: true, events: [] });
     // A delivered summary over a history whose newest scan stops short of it decides the stage.
     const ahead = parsePanduLogistics(changed('delivered', (answer) => { answer.track.pop(); }), DELIVERED);

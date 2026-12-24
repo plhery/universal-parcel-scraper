@@ -1,0 +1,9 @@
+{
+  "[].displayStatus": "The newest scan's status again.",
+  "[].location": "The newest scan's place again.",
+  "[].shippingMethod": "The code of the shipping method, whose name is read.",
+  "[].trackingItemList[].id": "DEX-I's own key for the scan.",
+  "[].trackingItemList[].remark": "A thank-you text for every customer.",
+  "[].trackingItemList[].step": "The progress code of the scan, whose wording gives the stage.",
+  "[].uid": "DEX-I's own key for the parcel."
+}

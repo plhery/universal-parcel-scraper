@@ -39,7 +39,9 @@
     "location",
     "provider_code",
     "weight",
-    "pickup_point"
+    "pickup_point",
+    "eta",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tk-kit.ru/tracking?track_code={trackingNumber}",
@@ -67,10 +69,10 @@
       "provider_code",
       "weight",
       "pickup_point",
-      "recipient_address"
+      "recipient_address",
+      "eta"
     ],
     "discarded": [
-      "eta",
       "volume",
       "parcel_count",
       "office_contact_details",

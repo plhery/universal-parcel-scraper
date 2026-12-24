@@ -82,14 +82,23 @@ function signatoryOf(response: Record<string, unknown>, delivered: CarrierEvent)
   return '';
 }
 
-/** Whether the shipment's barcodes include the number asked. */
-function barcoded(response: Record<string, unknown>, number: string): boolean {
+/** The barcodes of the shipment's parcels. */
+function barcodesOf(response: Record<string, unknown>): string[] {
   const list = response.BarcodeList;
   if (!Array.isArray(list) || list.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'HR Parcel returned a shipment without its barcodes');
-  return list.some((entry) => {
+  return list.map((entry) => {
     if (!isRecord(entry) || typeof entry.Barcode !== 'string') throw new SchemaError(PROVIDER, 'HR Parcel returned an invalid barcode');
-    return normalizeTrackingNumber(clean(entry.Barcode, 64)) === number;
+    return normalizeTrackingNumber(clean(entry.Barcode, 64));
   });
+}
+
+/** The weight and size in the service's own record; a size it doesn't have is 0. The shipment's size is a parcel's only when it has one. */
+function measures(response: Record<string, unknown>): Partial<CarrierResult> {
+  const record = isRecord(response.ShipmentData) ? response.ShipmentData : {};
+  const positive = (value: unknown): value is number => typeof value === 'number' && value > 0;
+  const sides = record.ParcelsNr === 1 ? [record.DimXcm, record.DimYcm, record.DimZcm] : [];
+  return { ...(positive(record.WeightKg) ? { weight_kg: record.WeightKg } : {}),
+    ...(sides.length && sides.every(positive) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}) };
 }
 
 /**
@@ -114,7 +123,8 @@ export function parseHrParcel(payload: unknown, raw: string): CarrierResult {
     throw new NotFoundError(PROVIDER);
   }
   if (!Number.isSafeInteger(shipment.id) || (shipment.id as number) <= 0) throw new SchemaError(PROVIDER, 'HR Parcel returned an invalid shipment id');
-  if (!barcoded(response, number)) throw new IndeterminateError(PROVIDER, 'HR Parcel answered for another shipment');
+  const barcodes = barcodesOf(response);
+  if (!barcodes.includes(number)) throw new IndeterminateError(PROVIDER, 'HR Parcel answered for another shipment');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'HR Parcel returned an oversized history');
 
   const seen = new Set<string>();
@@ -141,6 +151,8 @@ export function parseHrParcel(payload: unknown, raw: string): CarrierResult {
   const current = newestFirst.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const signer = current?.stage === 'delivered' ? signatoryOf(response, current) : '';
+  // Only the town of the recipient's address, and often not even that.
+  const address = isRecord(shipment.recipient) ? town(shipment.recipient) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source ?? 'carrier_map' } : {}),
@@ -148,6 +160,9 @@ export function parseHrParcel(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     ...(signer ? { signed_by: signer } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...measures(response),
+    ...(barcodes.length > 1 ? { shipment_number: String(Number(shipment.id)), piece_numbers: barcodes } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

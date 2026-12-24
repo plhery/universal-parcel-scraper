@@ -1,0 +1,8 @@
+{
+  "currentStatus": "The newest milestone again, as one sentence.",
+  "destination": "The airport of destination, for which a result has no field.",
+  "origin": "The airport of departure, for which a result has no field.",
+  "routingBox[].weight": "The weight of the pieces in one step. The consignment's own is read.",
+  "segments[].weight": "The weight of the pieces in one step. The consignment's own is read.",
+  "segments[].flightDate": "The day of the flight, which the step's clock gives."
+}

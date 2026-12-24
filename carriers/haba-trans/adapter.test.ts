@@ -26,7 +26,7 @@ describe('Haba Trans Logistique', () => {
     expect(String(fetcher.mock.calls[0]![0])).toBe(`https://haba-trans.ca/api/track/${SAMPLE}`);
     expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: 'GET', redirect: 'manual', headers: { Referer: `https://haba-trans.ca/suivi/${SAMPLE}` } });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'Livré', last_status_text: 'Livré',
-      last_update: '2026-08-19T16:36:07.846Z', expected_delivery: null, destination_country: 'CI' });
+      last_update: '2026-08-19T16:36:07.846Z', expected_delivery: null, destination_country: 'CI', weight_kg: 6.2 });
     expect(result.events!.map((event) => [event.description, event.stage])).toEqual([
       ['Livré', 'delivered'], ['En livraison', 'out_for_delivery'], ['En dédouanement', 'customs'], ['Arrivé à Abidjan', 'in_transit'],
       ['En transit', 'in_transit'], ['Reçu au Québec', 'accepted'], ['En attente', 'registered'],
@@ -36,7 +36,8 @@ describe('Haba Trans Logistique', () => {
   it('keeps the estimate of a shipment on its way, a note beside its status, and a repeated change once', () => {
     const found = JSON.parse(FOUND) as Record<string, unknown> & { history: Record<string, unknown>[] };
     const history = [...found.history.slice(0, 3), found.history[2]!, { status: 'Problème / Retenu en douane', note: 'Facture demandée', at: '2026-08-12T10:00:00-04:00' }];
-    const result = parseHabaReply({ ...found, status: 'Problème / Retenu en douane', history }, SAMPLE);
+    const result = parseHabaReply({ ...found, weight_kg: null, status: 'Problème / Retenu en douane', history }, SAMPLE);
+    expect(result).not.toHaveProperty('weight_kg');
     expect(result).toMatchObject({ status: 'exception', expected_delivery: '2026-09-01', last_update: '2026-08-12T10:00:00-04:00' });
     expect(result.events!.map((event) => event.description)).toEqual(['Problème / Retenu en douane: Facture demandée', 'En transit', 'Reçu au Québec', 'En attente']);
   });

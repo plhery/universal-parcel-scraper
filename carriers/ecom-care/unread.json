@@ -1,0 +1,19 @@
+{
+  "data.cargo.packageSizeCm.*": "The size of one carton among several. A cargo of one carton has its size read.",
+  "data.cargo.packaging": "The kind of packaging, for which a result has no field.",
+  "data.cargo.pieces": "The number of pieces, for which a result has no field.",
+  "data.cargo.volumeCbm": "The volume, for which a result has no field.",
+  "data.carrierReferences[]": "The numbers of other carriers, which the record doesn't name.",
+  "data.eta.transitDays*": "The days in transit. The estimated days are read.",
+  "data.events[].id": "The record's key for the event.",
+  "data.events[].source": "Who reported the event, a kind and not a name.",
+  "data.generatedAt": "When the reply was made.",
+  "data.route.destination": "The destination as free text. A place can share its name with a country, so none is read from it.",
+  "data.route.destinationPort": "The port it arrives at, which the events have as their place.",
+  "data.route.fbaCode": "The code of the warehouse it goes to, for which a result has no field.",
+  "data.route.mode": "Whether it goes by air or by sea, for which a result has no field.",
+  "data.route.origin*": "Where it was sent from, for which a result has no field.",
+  "data.status.description": "The page's sentence for the status, whose label is read.",
+  "data.status.tone": "The colour of the status on the page.",
+  "error": "The sentence of a refused reply, which its HTTP status tells."
+}

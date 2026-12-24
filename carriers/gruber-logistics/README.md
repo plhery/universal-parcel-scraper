@@ -25,8 +25,9 @@ reports as a failure. A reply with `redirectUrl` sends the page elsewhere and is
 The reply lists events oldest first. Each has a code, an Italian description, a time with its
 offset and a place. The adapter names each code as the page does, in English, Italian or German
 for the reader, and falls back to the description for a code the page does not name. Events still
-expected carry only a planned time and are left out; a shipment without any other event is listed
-without history. The stops, references, documents and goods are left out.
+expected carry only a planned time: a delivery's gives the estimate, the others are left out, and a
+shipment without any other event is listed without history. The delivery stop gives the destination's
+postcode, town and country, and the goods their weight. The references and documents are left out.
 
 ## Stages
 

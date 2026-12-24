@@ -26,8 +26,7 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 - No order has been seen. The found fixture is synthetic, in the fields the page's script reads, and dates are read
   as the PHP service writes a MySQL date or as a Peruvian day-first date; any other date fails as a changed reply.
 - The dates keep their wall clock in Peru: the service names no zone.
-- The page also shows the sender, consignee, receiver, the receiver's identity number, the address, the pieces and
-  photos of the delivery. The adapter keeps only the weight.
+- The page also shows the receiver's identity number and photos of the delivery, which the adapter leaves out.
 - The page sends what is typed as it stands, so hyphens stay in the number asked.
 
 ## Limitations

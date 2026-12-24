@@ -35,7 +35,9 @@ proxy to the same service; it is not used because it fetches whatever address it
   then the latest open stage leads. The containers past the first three keep the latest move of
   the booking search, and the history is marked truncated.
 - Times are wall clocks: CU Lines gives the place's time without its zone.
-- Estimated dates, vessels, voyages, seals and weights are not read.
+- A booking's weight is its containers' together. A container asked alone has none: its lookup
+  names no weight.
+- Estimated dates, vessels, voyages and seals are not read.
 
 ## Limitations
 

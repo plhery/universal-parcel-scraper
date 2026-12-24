@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HEY_COURIERS_PAGE, heyCouriersLookup, heyCouriersStage, HeyCouriersTracker, normalizeHeyCouriersNumber,
   parseHeyCouriersReply } from './adapter.js';
 import { statusMap } from './status.js';
@@ -45,7 +46,17 @@ describe('Hey Couriers replies', () => {
     expect(result).toMatchObject({ status: 'delivered', last_update_local: '2026-01-23T10:14:00' });
   });
 
-  it("never keeps the recipient's address, a scan's place or its notes, and reads In Transit as the delivery round", () => {
+  it("reads the recipient's address and the delivery's note, and never a scan's place", () => {
+    const delivered = parseHeyCouriersReply(reply([row('Delivered', '01-02-2026 11:30'), row('In Transit', '01-02-2026 09:30')]), 'HYC000000000');
+    expect(delivered).toMatchObject({ current_stage: 'delivered', receiver_address: '1 Example Street, Exampleton NSW 2000', delivery_note: 'Left at the example door' });
+    expect(viewerText(delivered)).not.toMatch(/Example Street|example door/);
+    expect(JSON.stringify(delivered)).not.toMatch(/Example Road|-33\.0|151\.0/);
+    const bare = parseHeyCouriersReply(reply([{ ...row('Delivered', '01-02-2026 11:30'), additional_info: null }], { customer_address: '' }), 'HYC000000000');
+    expect(bare).not.toHaveProperty('receiver_address');
+    expect(bare).not.toHaveProperty('delivery_note');
+  });
+
+  it("never keeps a scan's place or a note before the delivery, and reads In Transit as the delivery round", () => {
     const result = parseHeyCouriersReply(reply([
       row('In Transit', '01-02-2026 09:30'),
       row('Received in Depo', '01-02-2026 07:05', null),
@@ -56,7 +67,7 @@ describe('Hey Couriers replies', () => {
       ['2026-02-01T07:05:00', 'accepted', 'carrier_map'],
     ]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'In Transit' });
-    expect(JSON.stringify(result)).not.toMatch(/Example|-33\.0|151\.0/);
+    expect(JSON.stringify(result)).not.toMatch(/example door|Example Road|-33\.0|151\.0/);
   });
 
   it('stages a status the map does not know by the shared rules, and a current status it does not know by the newest staged status', () => {

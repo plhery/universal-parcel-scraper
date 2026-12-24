@@ -28,7 +28,13 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
+    "delivery_tracking_number",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://www.peninsulatruck.com/track/?pro_number={trackingNumber}",
@@ -45,7 +51,8 @@
       "delivery_tracking_number",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -53,22 +60,22 @@
       "location",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "sender_name",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "customer_reference",
       "origin",
-      "destination",
-      "delivery_partner",
-      "delivery_tracking_number"
+      "destination"
     ],
     "unavailable": [
       "offset_timestamps",
       "eta",
       "weight",
       "service_name",
-      "provider_code",
-      "sender_name"
+      "provider_code"
     ]
   },
   "links": [

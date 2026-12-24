@@ -30,7 +30,8 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "service_name"
   ],
   "portal": {
     "url": "https://magic-trans.ru/otsledit-gruz/?id={trackingNumber}",
@@ -59,7 +60,8 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "service_name"
     ],
     "discarded": [
       "origin",
@@ -68,7 +70,6 @@
       "parcel_count",
       "volume",
       "order_contents",
-      "service_name",
       "delivery_method",
       "canonical_tracking_number",
       "office_addresses",

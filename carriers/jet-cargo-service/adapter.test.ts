@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JET_CARGO_SITE, jetCargoClock, jetCargoLookupUrl, normalizeJetCargoNumber, parseJetCargo } from './adapter.js';
 
 // Made-up numbers: the synthetic order's, and one the service answers as unknown.
@@ -46,8 +47,11 @@ describe('Jet Cargo Service', () => {
     expect(result.events!.every((event) => !event.time)).toBe(true);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO',
       last_update_local: '2026-09-12T14:05:00', weight_kg: 4.5 });
-    // Names, the identity number, the address and the receiver stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/PRUEBA|00000000/);
+    expect(result).toMatchObject({ sender_name: 'REMITENTE DE PRUEBA', receiver_name: 'CONSIGNATARIO DE PRUEBA',
+      receiver_address: 'DIRECCION DE PRUEBA 123', signed_by: 'RECEPTOR DE PRUEBA' });
+    for (const value of ['CONSIGNATARIO DE PRUEBA', 'DIRECCION DE PRUEBA', 'RECEPTOR DE PRUEBA']) expect(viewerText(result)).not.toContain(value);
+    // The identity number stays behind.
+    expect(JSON.stringify(result)).not.toContain('00000000');
     for (const event of result.events!) {
       expect(statusMapAnswer({ carrier: 'jet-cargo-service', description: event.description! })).toEqual({ kind: 'mapped', stage: event.stage });
     }
@@ -55,11 +59,14 @@ describe('Jet Cargo Service', () => {
 
   it('shows only the steps an order on its way has reached', () => {
     const payload = found();
-    Object.assign(payload.ordenes[0]!, { estadooperacion: 'EN RUTA', swdd: '0', swe: '0', fdd: null, fecharecepcion: '0000-00-00 00:00:00' });
+    Object.assign(payload.ordenes[0]!, { estadooperacion: 'EN RUTA', swdd: '0', swe: '0', fdd: null, fecharecepcion: '0000-00-00 00:00:00',
+      nombrecliente: '', consignatario: '', direccion: ' ' });
     payload.motivos = [];
     const result = parseJetCargo(payload, NUMBER);
     expect(result.events!.map((event) => event.description)).toEqual(['Despachado a destino', 'Registrado en Origen']);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'EN RUTA', last_status_text: 'EN RUTA' });
+    // Someone named before the delivery hasn't signed for it.
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'signed_by']) expect(result).not.toHaveProperty(field);
     expect(jetCargoClock('08/09/2026 16:20')).toBe('2026-09-08T16:20:00');
     expect(jetCargoClock('2026-09-08')).toBe('2026-09-08');
   });

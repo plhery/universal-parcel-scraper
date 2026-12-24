@@ -26,7 +26,8 @@ describe('Faster Express replies', () => {
       ['2026-10-03T14:30:00', 'Shipment received at Shenzhen Hub, undergoing export clearance.', 'Shenzhen Hub, China', 'customs'],
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
-      last_status_text: 'Out for final mile delivery to consignee in Dubai.', last_update: null, last_update_local: '2026-10-06T09:30:00' });
+      last_status_text: 'Out for final mile delivery to consignee in Dubai.', last_update: null, last_update_local: '2026-10-06T09:30:00',
+      service_name: 'China-GCC Air Express (中东空运特快专线)' });
   });
 
   it('reads the Chinese text when a row has no English, sorts rows and drops repeated ones', () => {
@@ -42,6 +43,7 @@ describe('Faster Express replies', () => {
       ['2026-03-02T09:30:00', '货物已到达迪拜', '阿联酋 迪拜'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'DELIVERED' });
+    expect(result).not.toHaveProperty('service_name');
   });
 
   it('reads code 404 as not found, other codes and other numbers as inconclusive', () => {

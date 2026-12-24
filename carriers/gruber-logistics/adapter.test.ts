@@ -6,6 +6,7 @@ import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { GruberLogisticsTracker } from './adapter.js';
 import { normalizeGruberNumber, parseGruber, parseGruberConfig, parseGruberReply } from './parser.js';
 import { gruberEventName, gruberStage, statusMap } from './status.js';
@@ -66,9 +67,31 @@ describe('GRUBER Logistics guest adapter', () => {
     expect(result.events!.at(-1)!.location).toBe(`${oldest.localita}, ${oldest.nazione}`);
     // A partner's event without a place has none.
     expect(result.events![1]!.location).toBeUndefined();
-    // The stops, references, goods and documents stay out.
+    // The pickup stop, references and documents stay out.
     const text = JSON.stringify(result);
-    for (const field of ['order_number', 'BARCODE', String(data.stops && (data.stops as { address: { zip: string } }[])[1]!.address.zip)]) expect(text).not.toContain(field);
+    for (const field of ['order_number', 'BARCODE', 'DDT', (data.stops as { address: { zip: string } }[])[0]!.address.zip]) expect(text).not.toContain(field);
+  });
+
+  it('reads the weight and the delivery stop, unless there are several', () => {
+    const stop = (stop_type: string, city: string) => ({ stop_type, address: { city, zip: '00000', province: '', country: 'FR' } });
+    const sample = parseGruber(fixture(), NUMBER);
+    expect(sample).toMatchObject({ weight_kg: 40, destination_country: 'FR' });
+    const one = parseGruber(changed(reply => { reply.stops = [stop('PICKUP', 'DEPARTVILLE'), stop('DROPOFF', 'EXAMPLEVILLE')]; }), NUMBER);
+    expect(one.receiver_address).toBe('00000 EXAMPLEVILLE');
+    expect(viewerText(one)).not.toContain('EXAMPLEVILLE');
+    const several = parseGruber(changed(reply => { reply.goods_summary = { weight: 0 }; reply.stops = [stop('DROPOFF', 'EXAMPLEVILLE'), stop('DROPOFF', 'OTHERVILLE')]; }), NUMBER);
+    for (const field of ['weight_kg', 'receiver_address', 'destination_country']) expect(several).not.toHaveProperty(field);
+  });
+
+  it('reads the time planned for the delivery until it is made', () => {
+    const planned = (expected_datetime: string, delivered = false) => parseGruber(changed(reply => {
+      const delivery = reply.events[6]!;
+      if (!delivered) reply.events.pop();
+      reply.events.push({ ...delivery, isExpected: true, datetime: null, expected_datetime });
+    }), NUMBER).expected_delivery;
+    expect(planned('2026-02-02T00:00:00+0100')).toBe('2026-02-02');
+    expect(planned('2026-02-02T08:30:00+0100')).toBe('2026-02-02T08:30:00+01:00');
+    expect(planned('2026-02-02T08:30:00+0100', true)).toBeNull();
   });
 
   it('names the events in the reader\'s language, and an event the page does not name by the gateway\'s wording', () => {

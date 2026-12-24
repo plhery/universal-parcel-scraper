@@ -28,7 +28,10 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "receiver_address",
+    "eta"
   ],
   "portal": {
     "url": "https://app.makesend.asia/tracking?t={trackingNumber}",
@@ -48,13 +51,13 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "recipient_address",
+      "eta"
     ],
     "discarded": [
-      "recipient_name",
       "recipient_contact",
-      "recipient_address",
-      "eta",
       "proof_of_delivery"
     ],
     "unavailable": [

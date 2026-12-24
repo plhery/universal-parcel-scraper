@@ -59,6 +59,7 @@ describe('ECOMCARE replies', () => {
     expect(parseEcomCare(FOUND, CODE)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', provider_code: 'transit',
       last_status_text: 'On the water', last_update: '2026-03-11T02:40:00.000Z', expected_delivery: '2026-04-06', expected_delivery_from: '2026-04-02',
+      weight_kg: 240.5,
       events: [
         { time: '2026-03-11T02:40:00.000Z', description: 'Vessel departed Yantian', stage: 'in_transit', stage_source: expect.stringMatching(/^wording:/) },
         { time: '2026-03-10T12:00:00.000Z', description: 'In transit', provider_code: 'transit', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -78,6 +79,16 @@ describe('ECOMCARE replies', () => {
     const cancelled = parseEcomCare(changed({ status: { code: 'cancelled', headline: 'Cancelled' }, stages: [], events: [] }), CODE);
     expect(cancelled).toMatchObject({ status: 'unknown', provider_code: 'cancelled', last_status_text: 'Cancelled', events: [] });
     expect(cancelled.current_stage).toBeUndefined();
+  });
+
+  it('reads the size of a cargo of one carton, and no weight or size the record leaves empty', () => {
+    const packageSizeCm = { length: 60, width: 40, height: 40 };
+    expect(parseEcomCare(changed({ cargo: { weightKg: 12, packages: 1, packageSizeCm } }), CODE)).toMatchObject({ weight_kg: 12, dimensions_text: '60 × 40 × 40 cm' });
+    for (const cargo of [null, { weightKg: 0, packages: 1, packageSizeCm: { ...packageSizeCm, height: 0 } }]) {
+      const result = parseEcomCare(changed({ cargo }), CODE);
+      expect(result).not.toHaveProperty('weight_kg');
+      expect(result).not.toHaveProperty('dimensions_text');
+    }
   });
 
   it('keeps a time without an offset on its wall clock', () => {

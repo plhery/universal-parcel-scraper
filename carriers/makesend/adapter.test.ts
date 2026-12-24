@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MAKESEND_LOOKUP, MAKESEND_PAGE, MAKESEND_SIGNER, MakesendTracker, normalizeMakesendNumber, parseMakesendReply,
   parseMakesendSignature } from './adapter.js';
 
@@ -29,7 +30,26 @@ describe('MAKESEND replies', () => {
     expect(result.events![0]).toMatchObject({ provider_code: 'Delivered', stage_source: 'carrier_map' });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered - ส่งสำเร็จ', last_update: null, last_update_local: '2026-03-11T16:42:10', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/Test Receiver|0000000000|Test address/);
+    expect(result).toMatchObject({ receiver_name: 'Test Receiver', receiver_address: 'Test address, Bangkok 10000' });
+    for (const value of ['Test Receiver', 'Test address']) expect(viewerText(result)).not.toContain(value);
+    // The recipient's phone stays behind.
+    expect(JSON.stringify(result)).not.toContain('0000000000');
+  });
+
+  it('gives a parcel out for delivery the deadline the page works out for it', () => {
+    const due = (from: unknown, to: unknown, round: unknown, datetime = '2026-03-11 13:05:00') => parseMakesendReply(JSON.stringify({ resCode: 200,
+      trackingID: NUMBER, pickupProvinceID: from, dropProvinceID: to, pickupRound: round, step: [{ status: 'Delivering', datetime, description: '' }] }), NUMBER);
+    expect(due(1, 6, 4)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-11T18:00:00+07:00' });
+    for (const [from, to, round] of [[1, 1, 2], [2, 9, 3], [1, 40, 1], [7, 7, 1], [7, 3, 5], [40, 1, 1]]) {
+      expect(due(from, to, round).expected_delivery, `${from} ${to} ${round}`).toBe('2026-03-11T20:00:00+07:00');
+    }
+    // Where the page has no hour for the route or the round, or the hour has passed.
+    for (const [from, to, round] of [[1, 1, 10], [7, 40, 1], [undefined, 1, 1], ['1', '1', '1']]) {
+      expect(due(from, to, round).expected_delivery, `${from} ${to} ${round}`).toBeNull();
+    }
+    expect(due(1, 1, 1, '2026-03-11 18:30:00').expected_delivery).toBeNull();
+    expect(due(1, 1, 1, '2026-03-11T18:30:00Z').expected_delivery).toBe('2026-03-12T18:00:00+07:00');
+    for (const field of ['receiver_name', 'receiver_address']) expect(due(1, 1, 1)).not.toHaveProperty(field);
   });
 
   it('reads the page’s other delivery statuses, day-first clocks and instants', () => {

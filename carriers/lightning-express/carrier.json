@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.lightningexpressca.com/track.html?id={trackingNumber}",
@@ -37,12 +38,16 @@
       "progress_rail",
       "history",
       "customer_reference",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "sender_name",
+      "delivery_comments"
     ],
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "sender_name",
+      "delivery_comments"
     ],
     "discarded": [
       "progress_rail",

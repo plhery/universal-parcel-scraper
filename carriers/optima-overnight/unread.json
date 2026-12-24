@@ -1,0 +1,10 @@
+{
+  "code": "The code of a refused lookup, which its error tells.",
+  "data.clientShipmentId": "The sender's own number for the shipment, for which a result has no field.",
+  "data.dateCreated": "When the shipment was announced, for which a result has no field.",
+  "data.packages[].packageId": "The package's number in the carrier's database.",
+  "data.packages[].podImageUrl.photos[]": "The photos of the delivery.",
+  "data.status": "The shipment's status again. The history or the package's own is read.",
+  "timestamp": "The service's clock at a refused lookup.",
+  "tracingId": "The service's own id of a refused lookup."
+}

@@ -28,7 +28,9 @@
   "capabilities": [
     "history",
     "provider_code",
-    "eta"
+    "eta",
+    "weight",
+    "destination_country"
   ],
   "portal": {
     "url": "https://haba-trans.ca/suivi/{trackingNumber}",
@@ -59,12 +61,12 @@
       "scan_times",
       "provider_code",
       "eta",
-      "destination_country"
+      "destination_country",
+      "weight"
     ],
     "discarded": [
       "destination",
       "departure_date",
-      "weight",
       "service",
       "sender_name",
       "recipient_name",

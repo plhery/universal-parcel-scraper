@@ -12,10 +12,10 @@
  * `{status: "error", error: true, errors: {errors: ["Отправление с указанным номером не зарегистрировано. …"]}}`
  * ("no shipment is registered under this number").
  *
- * The rows' notes (`details`, `note`), which can name the courier, and the points of departure and receipt are not
- * read.
+ * The rows' notes (`details`, `note`) can name the courier: "Курьер: <name>".
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -93,13 +93,16 @@ function parseJson(body: string): Record<string, unknown> {
   return reply;
 }
 
-interface Row { description: string; date: unknown }
+interface Row { description: string; date: unknown; note: string }
+
+// "Груз передан на доставку. Курьер: <name>", as the API guide shows a row's note.
+const COURIER = /(?:^|[\s.,;])Курьер:\s*(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,3})/u;
 
 /** The rows, newest first, with the stage the guide's wordings or the shared wording rules give them. */
 function resultOf(rows: readonly Row[]): CarrierResult {
   const seen = new Set<string>();
-  const kept: { event: CarrierEvent; at: number; index: number }[] = [];
-  for (const { description, date } of rows) {
+  const kept: { event: CarrierEvent; at: number; index: number; note: string }[] = [];
+  for (const { description, date, note } of rows) {
     if (!description) continue;
     const { clock, at } = clockOf(date);
     const key = JSON.stringify([clock, description]);
@@ -109,7 +112,7 @@ function resultOf(rows: readonly Row[]): CarrierResult {
     const worded = mapped ? undefined : classifyWording(description, 'in_transit');
     const staged = mapped ? { stage: mapped, stage_source: 'carrier_map' }
       : worded!.source !== 'none' ? { stage: worded!.stage, stage_source: worded!.source } : {};
-    kept.push({ at, index: kept.length, event: { ...clock, description, ...staged } });
+    kept.push({ at, index: kept.length, note, event: { ...clock, description, ...staged } });
   }
   if (!kept.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   // Newest first; rows of one minute keep the order the reply gives.
@@ -125,6 +128,8 @@ function resultOf(rows: readonly Row[]): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    // The one who brings the parcel, not who collected it.
+    ...courierFields(kept.map(({ event, note }) => (event.stage === 'out_for_delivery' ? { name: COURIER.exec(note)?.[1] } : null))),
     events,
   };
 }
@@ -135,7 +140,7 @@ function boxRows(shipment: Record<string, unknown>, depth = 0): Row[] {
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned invalid rows`);
   return (rows as unknown[]).flatMap((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
-    const own = { description: textFromHtml(row.title, 300), date: row.date };
+    const own = { description: textFromHtml(row.title, 300), date: row.date, note: textFromHtml(row.details, 500) };
     return isRecord(row.statuses) && depth < 2 ? [own, ...boxRows(row.statuses, depth + 1)] : [own];
   });
 }
@@ -157,7 +162,8 @@ export function parseExpressRuBox(body: string, raw: string): CarrierResult | nu
   const shipment = listed.find((item) => sameNumber(item.trackingNumber, number))
     ?? (listed.length === 1 && !clean(listed[0]!.trackingNumber, 64) ? listed[0] : undefined);
   if (!shipment) throw new IndeterminateError(PROVIDER, `${PROVIDER} answered for another number`);
-  return resultOf(boxRows(shipment));
+  const destination = textFromHtml(shipment.to, 200);
+  return { ...resultOf(boxRows(shipment)), ...(destination ? { receiver_address: destination } : {}) };
 }
 
 /** The waybill service's answer for one number: its rows, or not found when it says no shipment is registered. */
@@ -184,6 +190,6 @@ export function parseExpressRuStatuses(body: string, raw: string): CarrierResult
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned invalid rows`);
   return resultOf((rows as unknown[]).map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
-    return { description: textFromHtml(row.status, 300), date: row.date };
+    return { description: textFromHtml(row.status, 300), date: row.date, note: textFromHtml(row.note, 500) };
   }));
 }

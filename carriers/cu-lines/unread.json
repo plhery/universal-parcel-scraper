@@ -1,0 +1,19 @@
+{
+  "Exception": "The text of a database error in a refused reply, which fails by its result key.",
+  "list[].blNo": "The system number of the bill of lading, which CU Lines' search doesn't answer for.",
+  "list[].cntrFlg": "Whether the row is a container, which its number tells.",
+  "list[].cntrTpsz*": "The container's size and type, for which a result has no field.",
+  "list[].copDtlSeq": "The place of the move in the list, which its clock tells.",
+  "list[].copStsCd": "The state of the container's whole cycle as a code. The moves tell the stage.",
+  "list[].enblFlag": "Whether the page lets the row be opened.",
+  "list[].hashColumns[][]": "The names of the row's columns and their values again.",
+  "list[].no": "The number of the row in the list.",
+  "list[].nodCd": "The code of a place whose name is read.",
+  "list[].placeCd": "The code of a place whose name is read.",
+  "list[].yardCd": "The code of a yard whose name is read.",
+  "list[].sealNo": "The number of the container's seal, for which a result has no field.",
+  "list[].skdDirCd": "The direction of the voyage, which the wording of a move names.",
+  "list[].skdVoyNo": "The number of the voyage, which the wording of a move names.",
+  "list[].vslCd": "The code of the ship, whose name is in the wording of a move.",
+  "list[].vslEngNm": "The name of the ship, which the wording of a move names."
+}

@@ -34,7 +34,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "service_name"
   ],
   "portal": {
     "url": "https://faster.ae/track?no={trackingNumber}",
@@ -50,12 +51,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "service_name"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "service_name"
+      "destination"
     ],
     "unavailable": [
       "eta",

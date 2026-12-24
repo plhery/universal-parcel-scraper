@@ -68,8 +68,18 @@ describe('Om Logistics guest form', () => {
     expect(result.events!.map(event => event.local_time)).toEqual(['2026-01-04', '2026-01-04T15:10:00', '2026-01-03T13:10:00', '2026-01-02T06:44:00', '2026-01-01']);
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted']);
     expect(result.events!.every(event => !event.time && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/private-document|private-invoice|CN_TRANSIT_STATUS|03:10:00/);
+    expect(JSON.stringify(result)).not.toMatch(/private-|CN_TRANSIT_STATUS|03:10:00/);
     expect(result.destination_country).toBeUndefined();
+  });
+
+  it('gives the promised day until the delivery', () => {
+    const summary = structuredClone(fixture.summary), history = structuredClone(fixture.history);
+    summary.cn_enquiry[0].EXPECTED_DELIVERY_DATE = '05-JAN-26';
+    expect(parseOm(summary, history, NUMBER).expected_delivery).toBeNull();
+    history.cn_enquiry_detail.shift();
+    expect(parseOm(summary, history, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-01-05' });
+    summary.cn_enquiry[0].EXPECTED_DELIVERY_DATE = 'As per schedule';
+    expect(parseOm(summary, history, NUMBER).expected_delivery).toBeNull();
   });
 
   it('deduplicates dispatch rows with linear serialization work', () => {

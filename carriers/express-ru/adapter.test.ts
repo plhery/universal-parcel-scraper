@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { carrierTrackingNumber } from '../../core/detection/normalize.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, EXPRESS_RU_BOX, EXPRESS_RU_PAGE, ExpressRuTracker, expressRuStatuses, normalizeExpressRuNumber, parseExpressRuBox,
   parseExpressRuStatuses } from './adapter.js';
 
@@ -29,8 +30,10 @@ describe('Express.Ru replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: DELIVERY, last_update: null,
       last_update_local: '2026-11-12T09:23:48', expected_delivery: null });
-    // Neither the rows' notes nor the points of departure and receipt are read.
-    expect(JSON.stringify(result)).not.toMatch(/Курьер|Москва|Санкт/);
+    // Of the rows' notes only the courier's name is read, and the point of departure is not.
+    expect(result).toMatchObject({ courier_name: 'Иванов Иван', receiver_address: 'Санкт-Петербург' });
+    expect(JSON.stringify(result)).not.toMatch(/Курьер|Москва/);
+    expect(viewerText(result)).not.toMatch(/Иванов|Санкт/);
   });
 
   it('reads the rows’ markup, dates and offsets, and leaves wordings it does not know without a stage', () => {
@@ -53,7 +56,12 @@ describe('Express.Ru replies', () => {
   it('reads the waybill service’s rows under the number asked, and its refusal as not found', () => {
     const result = parseExpressRuStatuses(rows([{ status: DELIVERY, note: 'Курьер: Иванов Иван', date: '14.03.2026 9:23:48' }]), WAYBILL);
     expect(result).toMatchObject({ current_stage: 'out_for_delivery', events: [{ local_time: '2026-03-14T09:23:48', description: DELIVERY }] });
-    expect(JSON.stringify(result)).not.toContain('Иванов');
+    expect(result.courier_name).toBe('Иванов Иван');
+    expect(viewerText(result)).not.toContain('Иванов');
+    // A note without a name, and the courier of another step, name nobody.
+    for (const [status, note] of [[DELIVERY, 'Груз передан на доставку'], [DELIVERY, 'Курьер: '], ['Shipment picked up', 'Курьер: Иванов Иван']]) {
+      expect(parseExpressRuStatuses(rows([{ status, note, date: '14.03.2026' }]), WAYBILL)).not.toHaveProperty('courier_name');
+    }
     expect(parseExpressRuStatuses(rows([{ status: 'Оформлена накладная', date: '14.03.2026' }], 'Web-0100000001'), 'WEB0100000001'))
       .toMatchObject({ current_stage: 'registered' });
     expect(() => parseExpressRuStatuses(missing, WAYBILL)).toThrow(expect.objectContaining({ kind: 'not_found' }));

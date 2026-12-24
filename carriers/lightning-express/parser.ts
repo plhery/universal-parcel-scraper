@@ -82,8 +82,7 @@ function wallClock(row: Record<string, unknown>, key: string): string | null {
  * number, spaced as the page sends it, its status code and one wall clock for
  * each milestone it reached, the latest when it reached one twice. Every
  * stamped milestone becomes a scan; the status code settles the current stage.
- * The client's name and order number, notes and the delivery and return photos
- * are never read.
+ * The client's order number and the delivery and return photos are never read.
  */
 export function parseLightningExpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizeLightningExpressNumber(raw);
@@ -121,6 +120,8 @@ export function parseLightningExpress(payload: unknown, raw: string): CarrierRes
 
   const newest = events[0];
   const stage = (lightningExpressStage(code) ?? newest?.stage) as Stage | undefined;
+  const sender = text(data, 'company', 120);
+  const note = stage === 'delivered' ? text(data, 'complete_note') : '';
   const wording = lightningExpressLabel(code) ?? (statusName || newest?.description);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -129,6 +130,8 @@ export function parseLightningExpress(payload: unknown, raw: string): CarrierRes
     provider_code: code,
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(note ? { delivery_note: note } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

@@ -31,7 +31,9 @@
   "capabilities": [
     "history",
     "provider_code",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://fgdelivery.it/tracciabilita/?barcode={trackingNumber}",
@@ -39,13 +41,19 @@
     "helpUrl": "https://fgdelivery.it/contatti/",
     "canaryUrl": "https://fgdelivery.it/tracciabilita/",
     "shows": [
-      "status"
+      "status",
+      "recipient_name",
+      "signatory",
+      "delivery_comments"
     ],
     "scraped": [
       "status",
       "history",
       "provider_code",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "recipient_name",
+      "signatory",
+      "delivery_comments"
     ],
     "discarded": [],
     "unavailable": [

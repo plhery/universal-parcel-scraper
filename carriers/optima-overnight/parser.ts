@@ -66,9 +66,8 @@ function deliveryAddress(value: unknown): string {
  * its packages, each with its barcode, status, signatory and delivery photos,
  * and its history, oldest first, each status a wall clock with no zone.
  *
- * A package must carry the whole number asked. The delivery town and a
- * delivered package's signatory are read; the photos and each status's note
- * are not.
+ * A package must carry the whole number asked. A delivered package's signatory
+ * and the note of its delivery are read; the photos are not.
  */
 export function parseOptima(payload: unknown, raw: string): CarrierResult {
   const number = normalizeOptimaNumber(raw);
@@ -80,7 +79,8 @@ export function parseOptima(payload: unknown, raw: string): CarrierResult {
   const parcel = packages.find((item) => text(item.barcode).toUpperCase() === number);
   if (!parcel) throw new IndeterminateError(PROVIDER, 'Optima Overnight answered for another shipment');
   const address = deliveryAddress(data.address);
-  const recipient = address ? { receiver_address: address } : {};
+  const service = clean(data.service, 80);
+  const shared = { ...(address ? { receiver_address: address } : {}), ...(service ? { service_name: service } : {}) };
   const history = data.trackingHistory;
   if (!Array.isArray(history) || history.length > MAX_EVENTS) throw new SchemaError(PROVIDER, 'Optima Overnight returned an invalid history');
 
@@ -92,7 +92,7 @@ export function parseOptima(payload: unknown, raw: string): CarrierResult {
     return {
       status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
       last_status_text: status, last_update: null, last_update_local: wallClock(data.statusTime ?? data.dateCreated),
-      expected_delivery: null, ...recipient, summary_only: true, events: [],
+      expected_delivery: null, ...shared, summary_only: true, events: [],
     };
   }
 
@@ -103,6 +103,8 @@ export function parseOptima(payload: unknown, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const signer = stage === 'delivered' ? clean(parcel.signedBy, 120) : '';
+  const delivery = stage === 'delivered' ? history.filter(isRecord).reverse().find((row) => optimaMappedStage(text(row.status)) === 'delivered') : undefined;
+  const note = clean(delivery?.info, 200);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -110,8 +112,9 @@ export function parseOptima(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
-    ...recipient,
+    ...shared,
     ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events,
   };
 }

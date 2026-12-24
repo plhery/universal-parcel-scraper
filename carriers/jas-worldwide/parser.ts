@@ -56,6 +56,22 @@ function actionResult(body: string): Record<string, unknown> | undefined {
   return result?.startsWith(`${prefix}{`) ? record(json(result.slice(prefix.length))) : undefined;
 }
 
+/** What the packing lines weigh together, once every line states kilograms. */
+function weightOf(lines: unknown): number | undefined {
+  if (!Array.isArray(lines)) return undefined;
+  const weights = lines.map(record).map(line => line?.weightUnit === 'KG' ? Number(line.weight) : NaN);
+  const total = Math.round(weights.reduce((sum, weight) => sum + (weight > 0 ? weight : NaN), 0) * 1000) / 1000;
+  return total > 0 ? total : undefined;
+}
+
+/** The day of a planned delivery, as a milestone ("2026-11-19T08:51:00") or the shipment ("19 Nov 2026 08:51:00") writes it. */
+function plannedDay(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const iso = DateTime.fromISO(value, { setZone: true });
+  const day = iso.isValid ? iso : DateTime.fromFormat(value, 'dd MMM yyyy HH:mm:ss', { zone: 'utc', locale: 'en' });
+  return day.isValid && day.year > 2000 ? day.toFormat('yyyy-MM-dd') : undefined;
+}
+
 export function parseDetails(body: string, reference: Reference): CarrierResult {
   const reply = actionResult(body);
   if (!reply || !Array.isArray(reply.milestonesNew)) throw new SchemaError(provider, 'Missing MyJAS shipment details');
@@ -63,9 +79,12 @@ export function parseDetails(body: string, reference: Reference): CarrierResult 
     throw new IndeterminateError(provider, 'MyJAS answered for another shipment');
   }
   const events = new Map<string, { event: CarrierEvent; stage: ReturnType<typeof stageForCode>; sort: number }>();
+  let planned: string | undefined;
   for (const value of reply.milestonesNew) {
     const row = record(value);
     if (!row || typeof row.isCompleted !== 'boolean') throw new SchemaError(provider, 'Invalid MyJAS milestone');
+    // The shipment's own delivery, not a container's.
+    if (!row.isCompleted && typeof row.eventCode === 'string' && stageForCode(row.eventCode) === 'delivered') planned = plannedDay(row.estimatedDate);
     if (!row.isCompleted || row.actualDate === null) continue;
     const { actualDate, description, eventCode } = row;
     if (typeof description !== 'string' || !description.trim() || typeof eventCode !== 'string' ||
@@ -88,11 +107,15 @@ export function parseDetails(body: string, reference: Reference): CarrierResult 
   if (!newest) throw new NoHistoryError(provider);
   // A house bill's delivery is conclusive even when its containers were delivered at the same time.
   const stage = history.find(row => row.stage === 'delivered')?.stage ?? history.find(row => row.stage)?.stage;
+  const expected = stage === 'delivered' ? undefined : planned ?? plannedDay(reply.estimatedDelivery);
+  const weight = weightOf(reply.packingLines);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description,
     ...(newest.time ? { last_update: newest.time } : { last_update_local: newest.local_time }),
+    ...(expected ? { expected_delivery: expected } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     events: history.map(row => row.event),
   };
 }

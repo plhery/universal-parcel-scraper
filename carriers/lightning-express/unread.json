@@ -1,0 +1,9 @@
+{
+  "data.complete_img[]": "The photo of the delivery.",
+  "data.order_sn": "The client's own order number, for which a result has no field.",
+  "data.region_code": "The code of the depot's region, which starts the parcel's number too.",
+  "data.return_explain": "Why a run brought the parcel back. The page doesn't show it, and a scan has no place for it beside its wording.",
+  "data.status[]": "A changed reply made up by a test.",
+  "msg": "The service's word that the lookup worked.",
+  "time": "The service's clock at the lookup."
+}

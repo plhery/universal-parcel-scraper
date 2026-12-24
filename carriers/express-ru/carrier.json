@@ -30,7 +30,9 @@
     }
   },
   "capabilities": [
-    "history"
+    "history",
+    "courier_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.express.ru/office/tracking",
@@ -46,13 +48,13 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "driver_name",
+      "destination"
     ],
     "discarded": [
       "remarks",
-      "driver_name",
-      "origin",
-      "destination"
+      "origin"
     ],
     "unavailable": [
       "location",

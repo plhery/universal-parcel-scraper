@@ -40,8 +40,8 @@ page makes.
   `www.ccfs.com/api/public/Service/StatusDescription`. Notices, notifications, appointments and
   billing rows have no stage.
 - The consignee's town, state and ZIP code are read as the recipient's address, and the
-  delivery's signer once the shipment is delivered. The shipper's town, the pickup day, the
-  delivery's arrival, departure and comment, its images and partners' tracking links are not
+  delivery's signer and comment once the shipment is delivered. The shipper's town, the pickup
+  day, the delivery's arrival and departure, its images and partners' tracking links are not
   read. A row's place keeps its town and state without the ZIP code.
 
 ## Limitations

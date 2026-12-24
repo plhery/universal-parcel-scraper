@@ -23,8 +23,8 @@ parcels in cities across Russia through its own and franchised offices. Its site
 
 ## Limitations
 
-- No place, delivery estimate or weight. The rows' notes, which can name the courier, and the points of departure
-  and receipt, which the box shows, are not read.
+- No place, delivery estimate or weight. Of the rows' notes only the courier who brings the parcel is read, and the
+  point of departure, which the box shows, is not.
 - The layout of a found reply comes from the box's script and the API guide: no public shipment has shown one yet.
 
 ## Numbers

@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { KIT_ARRIVED, kitStage } from './status.js';
@@ -112,6 +113,12 @@ function clock(row: Record<string, unknown>): string {
   return local;
 }
 
+/** The day of an estimate's row; none for a row that states no day. */
+function estimatedDay(row: Record<string, unknown>): string | null {
+  const day = typeof row.date === 'string' ? DATE.exec(row.date.trim()) : null;
+  return day ? calendarDay(Number(day[3]), Number(day[2]), Number(day[1])) : null;
+}
+
 /** The steps, as a list or as an object of them, which the page reads alike. */
 function rows(value: unknown): unknown[] {
   const list = Array.isArray(value) ? value : isRecord(value) ? Object.values(value) : null;
@@ -165,11 +172,15 @@ export function parseKit(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const scans: { order: string; index: number; event: CarrierEvent }[] = [];
+  const estimates = new Map<string, string | null>();
   for (const [index, row] of rows(payload.status).entries()) {
     if (!isRecord(row) || typeof row.status_code !== 'string') throw new SchemaError(PROVIDER, 'TK KIT returned an invalid step');
     const code = clean(row.status_code, 16).toUpperCase();
     if (!CODE.test(code)) throw new SchemaError(PROVIDER, 'TK KIT returned an invalid step code');
-    if (ESTIMATES.has(code)) continue;
+    if (ESTIMATES.has(code)) {
+      estimates.set(code, estimatedDay(row));
+      continue;
+    }
     const local = clock(row);
     const description = text(row, 'text') || LABELS[code] || text(row, 'textMobile');
     if (!description) throw new SchemaError(PROVIDER, 'TK KIT returned a step without wording');
@@ -196,22 +207,30 @@ export function parseKit(payload: unknown, raw: string): CarrierResult {
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
   const weight = weightKg(record(details, 'EGinf'));
+  // The delivery details' receiver block is the consignee's address on a route to the door, the
+  // pickup point's without its city on a route to one, and the terminal's on others.
+  const receiver = details.EReci;
+  const street = isRecord(receiver) && typeof receiver.Address === 'string' ? clean(receiver.Address, 300) : '';
+  const address = !atTerminal && deliveryType !== 'PVZ' ? street : '';
   // The page names the terminal in the consignee's city by its address; a
   // consignment collected there waits for the consignee at that terminal.
-  const terminal = atTerminal ? text(payload, 'address') : '';
-  // The delivery details' receiver block is the consignee's address on a route to the door; on
-  // others it names the terminal or the pickup point.
-  const receiver = details.EReci;
-  const address = !atTerminal && deliveryType !== 'PVZ' && isRecord(receiver) && typeof receiver.Address === 'string'
-    ? clean(receiver.Address, 300) : '';
+  const pickup = atTerminal ? text(payload, 'address')
+    : deliveryType === 'PVZ' && street ? [...(destination && !street.includes(destination) ? [destination] : []), street].join(', ') : '';
+  // The page's "Примерная дата прибытия" until the cargo arrives: the order's own estimate, then
+  // the newest one of the steps. It is the arrival at the terminal, so only cargo collected there
+  // is delivered by it.
+  const ordered = /^(\d{4})(\d{2})(\d{2})\d{4}$/.exec(typeof payload.deliveryTime === 'string' ? payload.deliveryTime : '');
+  const planned = ordered ? calendarDay(Number(ordered[1]), Number(ordered[2]), Number(ordered[3])) : null;
+  const expected = !atTerminal ? null : newest.provider_code === '00' ? planned
+    : AT_ORIGIN.has(newest.provider_code!) ? estimates.get('F2') ?? estimates.get('F1') ?? planned : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: scans[0]!.order,
-    expected_delivery: null,
-    ...(terminal ? { pickup_point: terminal } : {}),
+    expected_delivery: expected,
+    ...(pickup ? { pickup_point: pickup } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     events,

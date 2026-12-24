@@ -1,0 +1,5 @@
+{
+  "data[].bean.tracking_remark": "The newest row's wording again.",
+  "data[].bean.tracking_status_text": "The words of the status code, which is read.",
+  "msg": "The service's word that the lookup worked."
+}

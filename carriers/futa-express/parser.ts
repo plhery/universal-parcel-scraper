@@ -5,8 +5,9 @@
  * the sending and receiving offices (`from_department_name`, `to_department_name`), the parties' names and phones, and
  * a row for each package of `trackings` with four steps, each with its time: taken in (`create_time`), on its way
  * (`go_time`), arrived (`arrival_time`) and delivered (`receive_time`). A number FUTA Express does not hold answers
- * `bill_id` 0 with every field empty, which the box words as not found. Names, phones, package contents, weights,
- * charges and delivery photos are not read.
+ * `bill_id` 0 with every field empty, which the box words as not found. A package's weight is in kilograms
+ * (`product_weight`) and its size, in centimetres, follows its contents (`package_description`: "…, Kích thước: 30x20x10").
+ * Phones, package contents, charges and delivery photos are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -32,6 +33,9 @@ const STEPS = [
   { field: 'receive_time', wording: 'Đã phát', stage: 'delivered' },
 ] as const satisfies readonly { field: string; wording: string; stage: Stage; office?: string }[];
 
+// The size the box draws beside a package's contents, under a heading in centimetres.
+const SIZE = /,\s*Kích thước:\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*$/iu;
+
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 const squeeze = (value: string) => value.toUpperCase().replace(/\s+/gu, '');
 
@@ -52,6 +56,22 @@ function stepClock(value: unknown): string | null {
   const wall = CLOCK.test(raw) ? mislabeledWallTime(raw.replace(' ', 'T'))?.replace(/\.\d+$/, '') : undefined;
   if (!wall || wall < EARLIEST) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid step time`);
   return wall;
+}
+
+/** The bill's parties, service, weight and, for one package, its size. */
+function details(bill: Record<string, unknown>, packages: readonly unknown[]): Partial<CarrierResult> {
+  const rows = packages.filter(isRecord);
+  const weights = rows.map((row) => row.product_weight);
+  const weight = weights.length && weights.every((value): value is number => typeof value === 'number' && value > 0)
+    ? Math.round(weights.reduce((sum, value) => sum + value, 0) * 1000) / 1000 : 0;
+  const sides = rows.length === 1 ? SIZE.exec(text(rows[0]!.package_description, 500))?.slice(1).map(Number) ?? [] : [];
+  const sender = text(bill.from_fullname, 120);
+  const recipient = text(bill.to_fullname, 120);
+  const address = text(bill.to_address_full, 300);
+  const service = text(bill.service_type_name, 120);
+  return { ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(service ? { service_name: service } : {}), ...(weight ? { weight_kg: weight } : {}),
+    ...(sides.length && sides.every((side) => side > 0) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}) };
 }
 
 /** The box's answer for one number: each package's steps newest first, on the clock the box shows. */
@@ -112,6 +132,7 @@ export function parseFutaReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
+    ...details(bill, packages),
     events,
   };
 }

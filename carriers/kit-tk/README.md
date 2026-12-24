@@ -36,21 +36,21 @@ or a pickup point at the end. Tracked through its tracking page's own lookup.
   when the cargo goes on to an address or a pickup point: the page then says it is being
   prepared for that delivery. Such a route has the delivery type `delivery` or `PVZ`, the
   six-step route or an ordered delivery.
-- `F1` and `F2` hold the arrival estimate the page shows, not a step, so they are left out.
+- `F1` and `F2` hold the arrival estimate the page shows, not a step, and `deliveryTime` the
+  order's first one. It is the arrival at the consignee's terminal, so it is the expected
+  delivery only on a route collected there, until the cargo arrives.
 - Acceptance and dispatch happen at the sending terminal, and the arrival and the handover to
   the driver at the consignee's, so those steps take the route's sending or receiving city. The
   issue takes the receiving city on a route collected at the terminal. The new order and a
   cancellation name no place.
 - On a route collected at the terminal, the receiving terminal's address is the pickup point.
-- Only the number, the steps, the route's cities, the gross weight, the receiving terminal's
-  address and, on a route to the door, the consignee's address from the delivery details are
-  kept; the reply's other details are not. On other routes that address names the terminal or
-  the pickup point.
+- The address of the delivery details' receiver is the consignee's on a route to the door and
+  the pickup point's, without its city, on a route to one. On other routes it is the terminal's.
 
 ## Limitations
 
-- No delivery estimate and no scan clocks as instants.
-- No pickup point for a delivery to a pickup point.
+- No delivery estimate on a route to an address or a pickup point, and no scan clocks as
+  instants.
 - The page's notice that the sender has barred issue comes without a step or a clock, and is
   not kept.
 

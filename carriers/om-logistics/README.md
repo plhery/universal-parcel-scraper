@@ -18,7 +18,8 @@ Dispatch rows distinguish Out Date and Arrival Entry. Both keep their stated
 wall clocks and date precision. Delivery and booking labels supply stages;
 numeric row types are not status codes. The summary delivery clock can disagree
 with the dispatch history, so it does not replace those scans. Invoice, item,
-vehicle and proof-of-delivery fields are omitted. No document request is made.
+vehicle and proof-of-delivery fields are omitted, and so are the weight and dimensions,
+which have no unit. No document request is made.
 
 The [OM CN Tracker Android app](https://play.google.com/store/apps/details?id=com.omlogistics.tracker)
 builds a number-only POST to

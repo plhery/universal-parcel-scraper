@@ -5,9 +5,8 @@
  * `{resCode: 200, trackingID, step}`: the page heads it with the number and draws each step, newest first, with its
  * status (`status`), time (`datetime`) and note (`description`); a "Delivering" step shows the page's own delivery
  * deadline in place of its note. Any other `resCode` is the page's "tracking number not found"; the service writes
- * `{resCode: 404, message: "Tracking ID not found"}` for a number it does not hold. The recipient's name, phone and
- * address, the provinces and pickup round the deadline is worked out from, and the proof-of-delivery photos are not
- * read.
+ * `{resCode: 404, message: "Tracking ID not found"}` for a number it does not hold. The recipient's phone and the
+ * proof-of-delivery photos are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -35,6 +34,11 @@ const STEP_STAGES: ReadonlyMap<string, Stage> = new Map([
 ]);
 // The adapter stages the page's statuses itself; leadingScan only needs a map that passes nothing over.
 const STATUS_MAP: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+
+// The page's province ids: Bangkok and its neighbours, then Chonburi and the others served from Bangkok by round.
+const METRO: ReadonlySet<unknown> = new Set([1, 2, 3, 4, 5, 6]);
+const CHONBURI = 7;
+const NEAR: ReadonlySet<unknown> = new Set([CHONBURI, 9, 10, 11, 12]);
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 const squeeze = (value: string) => value.toUpperCase().replace(/\s+/gu, '');
@@ -101,6 +105,29 @@ function stepClock(value: unknown): { time?: string; local_time?: string } {
   return { time: new Date(`${local}${zone}`).toISOString() };
 }
 
+/**
+ * The hour the page's script promises a delivery before, from the two provinces and the pickup round: 18:00 for the
+ * first round of three and 20:00 for the others, or none where the page says to ask the staff.
+ */
+function deadlineHour(from: unknown, to: unknown, round: unknown): number | undefined {
+  if (!Number.isInteger(from) || !Number.isInteger(to)) return undefined;
+  const byRound = Number.isInteger(round) && Number(round) >= 1 && Number(round) <= 9 ? (Number(round) % 3 === 1 ? 18 : 20) : undefined;
+  if (METRO.has(from)) return METRO.has(to) || NEAR.has(to) ? byRound : 20;
+  if (from === to || from !== CHONBURI) return 20;
+  return METRO.has(to) ? byRound : undefined;
+}
+
+/** When a parcel out for delivery is to come at the latest: the page's hour on the day of that step, in Thailand. */
+function deadline(step: CarrierEvent, reply: Record<string, unknown>): string | null {
+  const hour = step.provider_code?.toLowerCase() === 'delivering'
+    ? deadlineHour(reply.pickupProvinceID, reply.dropProvinceID, reply.pickupRound) : undefined;
+  if (!hour) return null;
+  // Thailand keeps +07:00 all year.
+  const left = step.local_time ?? new Date(Date.parse(step.time!) + 7 * 3_600_000).toISOString().slice(0, 19);
+  const by = `${left.slice(0, 10)}T${hour}:00:00`;
+  return left < by ? `${by}+07:00` : null;
+}
+
 /** The stage of a step's status: the page's own four, else the shared wording rules. */
 function stepStage(status: string): { stage: Stage; stage_source: string } | undefined {
   const mapped = STEP_STAGES.get(status.toLowerCase());
@@ -152,13 +179,17 @@ export function parseMakesendReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  const receiver = text(reply.receiverName, 120);
+  const address = text(reply.address, 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    expected_delivery: null,
+    expected_delivery: deadline(latest, reply),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

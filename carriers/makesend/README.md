@@ -24,14 +24,14 @@ cash on delivery. Its site is makesend.asia.
   for delivery, and stages other statuses by the shared wording rules. The note follows the status in the
   description, except on Delivering, where the page shows its deadline instead.
 - Times without an offset keep their wall clock in `local_time`; one with an offset is an instant.
-- The deadline ("before 18:00" or "before 20:00") is worked out by the page's script from the pickup and drop
-  provinces and the pickup round, not given by the service, so the adapter does not read it.
+- The service gives no deadline: the page's script works out "before 18:00" or "before 20:00" from the pickup and
+  drop provinces and the pickup round. The adapter keeps the same table, on the day the parcel went out.
 
 ## Limitations
 
 - No live sample is known: the found reply is synthetic, in the layout the page's script draws, and the format of a
   step's time is not known. The live check covers the signing, the route and its not-found answer.
-- No place, weight or delivery estimate.
+- No place or weight, and no delivery estimate before the parcel is out for delivery.
 
 ## Numbers
 

@@ -1,0 +1,15 @@
+{
+  "msg": "The sentence of a refused lookup, which its error tells.",
+  "obj[].*Time*": "The row's clock again, in another format.",
+  "obj[].gmt*": "When the row was written down. The scan's own clock is read.",
+  "obj[].avoidCascadeSaveLoops.threadLocalHashCode": "A counter of the website's software.",
+  "obj[].beforeState": "The state before the row's own, which the row before it tells.",
+  "obj[].detailMsg": "The line's step code and its wording again. The row's state gives the stage.",
+  "obj[].id": "The row's number in the website's database.",
+  "obj[].notifyResultShow": "What the website answered when it told its client of the row.",
+  "obj[].operatorName": "The login of whoever entered the row.",
+  "obj[].remark": "The line's step code and its wording again. The row's state gives the stage.",
+  "obj[].sourceId": "The parcel's number in the website's database.",
+  "obj[].traceType": "The kind of the row, the same for every one of a parcel's history.",
+  "obj[].traceTypeShow": "The kind of the row, the same for every one of a parcel's history."
+}

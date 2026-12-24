@@ -28,7 +28,11 @@
     "provider_code",
     "delivered_at",
     "offset_timestamps",
-    "location"
+    "location",
+    "weight",
+    "destination_country",
+    "receiver_address",
+    "eta"
   ],
   "portal": {
     "url": "https://glapptracking.gruber-logistics.com/?trackingId={trackingNumber}",
@@ -56,17 +60,17 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "weight",
+      "eta",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
-      "eta",
       "origin",
-      "destination",
       "order_reference",
       "customer_reference",
       "references",
-      "weight",
       "volume",
       "parcel_count"
     ],

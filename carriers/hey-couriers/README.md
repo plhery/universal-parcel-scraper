@@ -29,9 +29,9 @@ DAI Post, so many parcels it delivers carry their numbers. Its site is heycourie
 - The current status is the result's when the map lists it; otherwise the newest status the map
   or the shared wording rules know gives the stage. Its API documentation says `In Transit` is the
   delivery round, so it reads as out for delivery.
-- The reply also carries the recipient's address and, on each status, the driver's coordinates
-  and an address. The delivery's coordinates locate the recipient's door, so the parser reads none
-  of them. The origin, piece count and shipping date are not read either.
+- The recipient's address and the driver's note on the delivery are read. Each status also has the
+  driver's coordinates and an address. The delivery's locate the recipient's door, so the parser
+  reads none of them. The origin, piece count and shipping date are not read either.
 
 ## Limitations
 

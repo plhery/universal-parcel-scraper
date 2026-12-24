@@ -1,0 +1,20 @@
+{
+  "addressId": "The website's own id of the terminal's address.",
+  "baseOrder": "The number of the order the consignment belongs to, for which a result has no field.",
+  "cityIn.code": "The receiving city's code. Its name is read.",
+  "cityOut.code": "The sending city's code. Its name is read.",
+  "deliveryInfo.EGinf.Kwmeng": "The number of pieces, for which a result has no field.",
+  "deliveryInfo.EGinf.Volum": "The volume, for which a result has no field.",
+  "deliveryInfo.EReci.HouseNum1": "A part of the address that is read whole.",
+  "deliveryInfo.EReci.Street": "A part of the address that is read whole.",
+  "deliveryInfo.EStPay": "Whether the carriage is paid, for which a result has no field.",
+  "deliveryInfo.ESubi.Xblnr.value": "A changed reply made up by a test.",
+  "deliveryInfo.EsFrom.*": "The sending terminal's address, for which a result has no field.",
+  "deliveryInfo.EsTo.Werks": "The receiving terminal's code.",
+  "deliveryInfo.EsTo.value": "The receiving terminal's address, which is read from the reply itself on a route collected there.",
+  "deliveryType.type": "A changed reply made up by a test.",
+  "name": "The name of a refused request's error.",
+  "status.{}.textMobile": "The step's wording again, shorter.",
+  "status[].text[]": "A changed reply made up by a test.",
+  "worktime": "The terminal's opening hours, for which a result has no field."
+}

@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { ccfsStage } from './status.js';
@@ -141,8 +141,8 @@ function shipmentOf(payload: unknown, number: string): Record<string, unknown> {
  * number. The shipment must carry the number asked as its pro or freight bill
  * number. Its history, `Locations`, lists the rows oldest first unless the
  * reply says `Descending`. The consignee's town, state and ZIP code and,
- * once delivered, the delivery's signer are read. The shipper's town, the
- * pickup day, the delivery's arrival, departure and comment, its images and
+ * once delivered, the delivery's signer and comment are read. The shipper's
+ * town, the pickup day, the delivery's arrival and departure, its images and
  * partners' tracking links are not.
  */
 export function parseCcfs(reply: { status: number; body: unknown }, raw: string): CarrierResult {
@@ -195,6 +195,8 @@ export function parseCcfs(reply: { status: number; body: unknown }, raw: string)
   const town = [text(shipment, 'DestCity', 80), text(shipment, 'DestState', 8)].filter(Boolean).join(', ');
   const destination = [town, text(shipment, 'DestZip', 12)].filter(Boolean).join(' ');
   const signer = stage === 'delivered' ? text(shipment, 'DeliverySignatory', 120) : '';
+  const note = stage === 'delivered' ? text(shipment, 'DeliveryComment', 300) : '';
+  const country = countryCode(text(shipment, 'DestCountry', 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(decided ? { current_stage: decided.stage, current_stage_source: decided.source } : {}),
@@ -207,6 +209,8 @@ export function parseCcfs(reply: { status: number; body: unknown }, raw: string)
     ...(pro !== number && PRO.test(pro) ? { canonical_tracking_number: pro } : {}),
     ...(destination ? { receiver_address: destination } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...(rows.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

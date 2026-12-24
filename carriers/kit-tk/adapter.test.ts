@@ -113,11 +113,34 @@ describe('TK KIT HTTP adapter', () => {
     expect(atTerminal((body) => { body.deliveryType = 'PVZ'; })).toBe('in_transit');
     expect(atTerminal((body) => { body.stepCount = 6; })).toBe('in_transit');
     expect(atTerminal((body) => { body.isDeliveryRequest = true; })).toBe('in_transit');
-    expect(parseKit(changed('delivered', (body) => { body.deliveryType = 'PVZ'; }), DELIVERED)).not.toHaveProperty('pickup_point');
+    // The pickup point's address comes without its city.
+    const point = parseKit(changed('delivered', (body) => {
+      body.deliveryType = 'PVZ';
+      (body.deliveryInfo.EReci as Row).Address = 'ул. Пунктовая, 9';
+    }), DELIVERED);
+    expect(point.pickup_point).toBe('Примерово, ул. Пунктовая, 9');
     // The receiver block names the terminal or the pickup point unless the route goes to the door.
     expect(parseKit(fixture('delivered'), DELIVERED)).not.toHaveProperty('receiver_address');
     expect(parseKit(changed('delivered', (body) => { body.deliveryType = 'PVZ'; }), DELIVERED)).not.toHaveProperty('receiver_address');
     expect(parseKit(changed('delivered', (body) => { body.deliveryType = 'delivery'; }), DELIVERED).receiver_address).toBe('ул. Складская, 1');
+  });
+
+  it('expects cargo collected at the terminal on the day the page shows until it arrives', () => {
+    const until = (steps: number, estimates: Row[], change: (body: Reply) => void = () => {}) => parseKit(changed('delivered', (body) => {
+      body.status = [...body.status.slice(0, steps), ...estimates];
+      body.deliveryTime = '202603100900';
+      change(body);
+    }), DELIVERED).expected_delivery;
+    const first = { date: '11-03-2026', time: '18:00:00', status_code: 'F1', text: 'Плановая дата прибытия' };
+    const second = { date: '12-3-2026', time: '', status_code: 'F2', text: 'Плановая дата прибытия' };
+    expect(until(1, [first])).toBe('2026-03-10');
+    expect(until(2, [first])).toBe('2026-03-11');
+    expect(until(3, [first, second])).toBe('2026-03-12');
+    expect(until(3, [])).toBe('2026-03-10');
+    expect(until(3, [], (body) => { body.deliveryTime = null; })).toBeNull();
+    // Arrived, or going on to an address: the day is no longer the delivery's.
+    expect(until(4, [first])).toBeNull();
+    expect(until(3, [first], (body) => { body.deliveryType = 'delivery'; })).toBeNull();
   });
 
   it('reads a cancelled order, steps sharing a clock and steps without the reply’s own wording', () => {

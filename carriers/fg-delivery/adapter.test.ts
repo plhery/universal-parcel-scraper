@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FG_DELIVERY_API, fgDeliveryLookupUrl, FgDeliveryTracker } from './adapter.js';
 import { normalizeFgDeliveryNumber, parseFgDelivery } from './parser.js';
 import { fgDeliveryStage, statusMap } from './status.js';
@@ -61,8 +62,23 @@ describe('FG Delivery HTTP adapter', () => {
     ]);
     expect(result.events![3]).toMatchObject({ description: 'Lasciato avviso', stage_source: 'carrier_map' });
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
-    // The recipient's postcode, name and notes, the offset label and the sender's reference are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Esempio|00000"|GMT|CNITZZ|canonical/);
+    // The recipient's postcode, a missed round's note, the offset label and the sender's reference are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/Citofono|00000"|GMT|CNITZZ|canonical/);
+  });
+
+  it('reads the recipient and who signed, or where the parcel was left', () => {
+    const signed = parseFgDelivery(raw('delivered.json'), DELIVERED);
+    expect(signed).toMatchObject({ receiver_name: 'Mario Esempio', signed_by: 'Mario Esempio' });
+    expect(signed).not.toHaveProperty('delivery_note');
+    expect(viewerText(signed)).not.toContain('Esempio');
+    const left = parseFgDelivery(changed('delivered', (rows) => { rows[0]!.NomeCognome = ''; rows[0]!.NoteConsegna = 'Lasciato al portiere Esempio'; }), DELIVERED);
+    expect(left).toMatchObject({ delivery_note: 'Lasciato al portiere Esempio' });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(left).not.toHaveProperty('receiver_name');
+    expect(viewerText(left)).not.toContain('Esempio');
+    const missed = parseFgDelivery(changed('delivered', (rows) => { rows.splice(0, 3); }), DELIVERED);
+    expect(missed.current_stage).toBe('failed_attempt');
+    expect(missed).not.toHaveProperty('delivery_note');
   });
 
   it('reads a parcel at the branch', () => {

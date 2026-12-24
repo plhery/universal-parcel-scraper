@@ -31,7 +31,11 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "signed_by",
+    "weight",
+    "dimensions",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.hrparcel.com/traccia-spedizioni/?barcode={trackingNumber}",
@@ -45,14 +49,18 @@
       "origin",
       "parcel_count",
       "progress_rail",
-      "delivery_options"
+      "delivery_options",
+      "weight",
+      "dimensions"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "signatory"
+      "signatory",
+      "weight",
+      "dimensions"
     ],
     "discarded": [
       "origin",

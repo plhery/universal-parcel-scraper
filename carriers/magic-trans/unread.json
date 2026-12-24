@@ -1,0 +1,13 @@
+{
+  "dump.DateDelivery": "A day that is only seen unset, 01.01.0001.",
+  "dump.DateDeparture": "The day of the handover again, which is read from the page's row.",
+  "dump.DateOfIssuanceOfCargo1": "The day of the issue again, which is read from the page's row.",
+  "dump.DateOfIssue": "The day of the issue again, which is read from the page's row.",
+  "dump.DeliveryDate": "The day of the handover again, which is read from the page's row.",
+  "dump.EstimatedDateOfReceiptOfShipment": "The estimated day of issue again, which is read from the page's row.",
+  "dump.PlanArrivalDay": "The planned day of arrival at the terminal, not of the delivery.",
+  "dump.Status": "The status again, which is read from the page's row.",
+  "dump.TypeDelivery": "Whether the cargo goes to a terminal or to the door, for which a result has no field.",
+  "dump.TypeTransportation": "The kind of carriage again, which is read from the page's row.",
+  "timings[].tier": "Which way the browser service opened the page."
+}

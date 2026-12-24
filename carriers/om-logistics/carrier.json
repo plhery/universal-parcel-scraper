@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "service_name",
+    "eta"
   ],
   "portal": {
     "searchUrl": "https://omlogisticssupplychain.com/track-shipment",
@@ -40,13 +42,15 @@
       "service_name",
       "weight",
       "sending_date",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "eta"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "eta"
     ],
     "discarded": [
       "weight",
@@ -54,8 +58,7 @@
       "proof_of_delivery"
     ],
     "unavailable": [
-      "offset_timestamps",
-      "eta"
+      "offset_timestamps"
     ]
   },
   "links": [],

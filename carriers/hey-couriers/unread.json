@@ -1,0 +1,5 @@
+{
+  "data.count": "The number of pieces, for which a result has no field.",
+  "data.delivery_date": "A time before the parcel's first scan in the documented example, so it isn't the delivery's.",
+  "data.statuses[].place.*": "Where the driver scanned the parcel, which on a delivery is the recipient's door."
+}

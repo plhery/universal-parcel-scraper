@@ -25,7 +25,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "weight",
+    "eta"
   ],
   "portal": {
     "url": "https://myjas.com/public/shipments?shipmentNumber={trackingNumber}",
@@ -34,11 +36,15 @@
     "canaryUrl": "https://myjas.com/public/shipments",
     "shows": [
       "status",
-      "history"
+      "history",
+      "weight",
+      "eta"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "weight",
+      "eta"
     ],
     "discarded": [],
     "unavailable": []
