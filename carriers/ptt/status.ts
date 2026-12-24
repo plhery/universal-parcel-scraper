@@ -162,7 +162,7 @@ const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holdi
 // the office ("PTT İşyerinde Bekliyor"). The item stays at the office.
 const OUT_OF_STORE = /^depodan gonderi cikartildi$/;
 const OUT_OF_STORE_NOTE = 'The office taking the item out of its store, beside its wait at the office: it keeps the stage of the scan before it.';
-// "Teslim Edilen Gönderi Ücreti Yatırıldı": the amount collected on delivery paid in to the sender, two days after the
+// "Teslim Edilen Gönderi Ücreti Yatırıldı": the amount collected on delivery paid in, two days after the
 // delivery. Money, not a movement.
 const COLLECTED_PAID = /^teslim edilen gonderi ucreti yatirildi\.?$/;
 // A bank card's contract: its label printed at the start, and its check after the recipient signed it.

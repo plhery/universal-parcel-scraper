@@ -53,7 +53,8 @@ A delivery names after a slash who signed for the item, masked. The scan keeps t
 wording before it. The reply's masked recipient name is read, and so is the masked name of who
 took a delivered item, from the delivery's wording when its own field is empty. An item from abroad lists
 its customs charges in lira, which become `import_charges` when they add up to the reply's total: the tax
-with its stamp duty, and PTT's own fee for presenting the item to customs. Its postage, its
+with its stamp duty, and PTT's own fee for presenting the item to customs. A delivered item keeps them,
+and the reply has no field for whether they are paid. Its postage, its
 offices of acceptance and delivery and its sender, whose stars name no one, are not. An instruction given for the item,
 "Talimat Verildi" such as a new holding period at the office, and the label printed for it, "Talimat Etiketi Üretildi", move nothing, nor does the
 office taking the item out of its store beside its wait there, "Depodan Gönderi Çıkartıldı": each

@@ -248,40 +248,15 @@ describe('Hermes no-data response', () => {
       .toBe('2026-10-12');
     expect(estimate({ lieferdatum: '2026-10-12', lieferzeitfensterVon: 'morgens', lieferzeitfensterBis: '12:00' }))
       .toBe('2026-10-12');
+    // The day the recipient asked for is a wish Hermes has yet to confirm.
+    expect(estimate({ wunschLieferdatum: '2026-10-14', wunschLieferzeitfensterVon: '10:00', wunschLieferzeitfensterBis: '14:00' }))
+      .toBeNull();
     const result = parseHermesTrackingResponse(delivered(), DELIVERED_NUMBER);
     expect(result.status).toBe('delivered');
     expect(result.expected_delivery).toBeNull();
     expect(result.delivered_at).toBe('2026-08-05 12:50');
     expect(parseHermesTrackingResponse(onTour({ lieferdatum: '2026-10-12' }), DELIVERED_NUMBER).delivered_at)
       .toBeUndefined();
-  });
-
-  it('gives the appointment the recipient asked for while nothing else is planned and it can still hold', () => {
-    const wish = { wunschLieferdatum: '2026-10-14', wunschLieferzeitfensterVon: '10:00', wunschLieferzeitfensterBis: '14:00' };
-    const estimate = (order: Record<string, unknown>) => parseHermesTrackingResponse(onTour(order), DELIVERED_NUMBER).expected_delivery;
-    expect(estimate(wish)).toBe('2026-10-14 10:00–14:00');
-    expect(estimate({ ...wish, wunschLieferzeitfensterBis: null })).toBe('2026-10-14');
-    // The day of the round itself still holds, one before the newest scan does not.
-    expect(estimate({ ...wish, wunschLieferdatum: '2026-10-12' })).toBe('2026-10-12 10:00–14:00');
-    expect(estimate({ ...wish, wunschLieferdatum: '2026-10-11' })).toBeNull();
-    expect(estimate({ ...wish, wunschLieferdatum: 'bald' })).toBeNull();
-    // The day Hermes plans itself goes first.
-    expect(estimate({ ...wish, lieferdatum: '2026-10-15' })).toBe('2026-10-15');
-    const after = (sendungsstatusId: number, sendungsstatus: string) => {
-      const payload = onTour(wish);
-      const order = bodyOf(payload).auftragsdaten as { statusjourneyDto: { auftragstatusdaten: Order[] } };
-      order.statusjourneyDto.auftragstatusdaten.push({ sendungsstatusId, sendungsstatus, sendungsstatusBuchungszeitpunkt: '2026-10-12 12:50' });
-      return parseHermesTrackingResponse(payload, DELIVERED_NUMBER);
-    };
-    for (const [id, wording, stage] of [
-      [999, 'Deine Sendung wurde erfolgreich zugestellt.', 'delivered'],
-      [999, 'Deine Sendung konnte nicht zugestellt werden.', 'failed_attempt'],
-      [999, 'Dein Auftrag wurde storniert.', 'exception'],
-    ] as const) {
-      const result = after(id, wording);
-      expect(result.current_stage).toBe(stage);
-      expect(result.expected_delivery).toBeNull();
-    }
   });
 
   it('never projects the internal operational stream or an order reference', () => {

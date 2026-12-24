@@ -106,8 +106,9 @@ function amount(raw: unknown): number | null {
 }
 
 /**
- * What an item from abroad owes on delivery, in lira: the customs tax with its stamp duty, and PTT's fee for presenting
- * the item to customs. Only parts that add up to the reply's total are read, and none beside an amount paid back.
+ * The customs charges PTT lists for an item from abroad, in lira: the tax with its stamp duty, and PTT's fee for
+ * presenting the item to customs. A delivered item still lists them, and no field says whether they are paid. Only parts
+ * that add up to the reply's total are read, and none beside an amount paid back.
  */
 function importCharges(payload: Record<string, unknown>): ImportCharges | null {
   const [tax, stamp, fee, total] = [payload.GUMRUKVERGIUCR, payload.GUMRUKDAMGAUCR, payload.GUMRUKSUNMAUCR, payload.GUMRUKTOPLAMUCR].map(amount);
