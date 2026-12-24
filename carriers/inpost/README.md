@@ -55,6 +55,11 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 - A parcel stored in a nearby locker while its own is full is ready for pickup there, since
   the same code opens it. When that storage expires it is in transit again, on its way to
   the chosen locker.
+- A reminder of a parcel in a locker (LMD.9001) gives its last moment there. By InPost Poland's
+  [terms](https://inpost.pl/sites/default/files/docs/regulaminy/regulamin-uslugi-inpost-paczkomatr-247-obowiazujacy-od-10112026-2402308.pdf)
+  it leaves 12 hours, or 24 where it comes two days after the parcel, at a locker with opening hours. The United Kingdom's lockers
+  keep a parcel [three days](https://inpost.co.uk/blog/collect-in-3-days) and remind after two. Before the
+  reminder the reply says nothing of the end.
 - InPost [publishes its event codes](https://developers.inpost-group.com/tracking-events), and the map
   takes the ones no public parcel has shown from there. The hub's wording can say less than the code:
   "Delivery issue, contact us" is a parcel definitively missing (EOL.9001) or damaged (EOL.9002), an

@@ -12,7 +12,7 @@ import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/tra
 import { isRecord } from '../../core/types.js';
 import { classifyInpostStatus, keepsInpostStage, startsInpostReturn } from './status.js';
 import { awaitsInpostDelivery, INPOST_UK_SUMMARY, inpostUkSummaryBody, parseInpostUkExpectedDay } from './expected.js';
-import { needsInpostPickup, parseInpostPickup } from './pickup.js';
+import { inpostDeadline, needsInpostPickup, parseInpostPickup } from './pickup.js';
 import { inpostClock } from './clock.js';
 import { INPOST_UK_NUMBER } from './number.js';
 import { parseInpostShipxSummary } from './shipx.js';
@@ -221,7 +221,7 @@ export function parseInpostHubReply(payload: unknown, requested: string, reasons
   const signature = clean(payload.signature, 121);
   const signedBy = current.status === 'delivered' && signature.length <= 120 && /\p{L}/u.test(signature)
     && !/^(?:data:|https?:)/i.test(signature) ? signature : '';
-  return {
+  const result: CarrierResult = {
     status: current.status,
     current_stage: current.stage,
     last_status_text: hubWording(payload, reasons) || clean(payload.statusDescription, 500) || code,
@@ -234,6 +234,7 @@ export function parseInpostHubReply(payload: unknown, requested: string, reasons
     ...(ukCreationOnly ? { history_truncated: true } : {}),
     events,
   };
+  return { ...result, ...inpostDeadline(result) };
 }
 
 /**
@@ -251,7 +252,7 @@ export function inpostUkResult(parcel: InpostUkParcel): CarrierResult {
   const destination = parcel.destinationCountry ? { destination_country: parcel.destinationCountry } : {};
   if (!current) return { status: 'unknown', last_status_text: text, last_update: events[0]?.time ?? null, expected_delivery: null, ...destination, events };
   const delivery = current.status === 'delivered' ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none') : undefined;
-  return {
+  const result: CarrierResult = {
     status: current.status,
     current_stage: current.stage,
     last_status_text: text,
@@ -261,6 +262,7 @@ export function inpostUkResult(parcel: InpostUkParcel): CarrierResult {
     ...destination,
     events,
   };
+  return { ...result, ...inpostDeadline(result) };
 }
 
 /**

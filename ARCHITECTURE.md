@@ -527,8 +527,8 @@ shows. An answer without an estimate says nothing about an earlier one; a carrie
 estimate no longer holds, without a new one, marks the answer `expected_delivery_withdrawn`. An estimate
 ends with the delivery or the return, even when the carrier's reply still shows it. Until
 when a waiting parcel can be collected goes in `pickup_deadline`, only as the carrier states it for
-that parcel, as a day or as the days its notice gives from its scan: a rule its site prints for every parcel, such as
-seven days, is none. An adapter with `recordsSteps` reports its own lookup, so dispatch
+that parcel, as a day or as the days or hours its notice gives from its scan: a rule its site prints for every parcel,
+such as seven days, is none. An adapter with `recordsSteps` reports its own lookup, so dispatch
 does not wrap its telemetry a second time. The errors a `StepRecorder` receives keep what
 explains a failure, the tracking number, postcode or phone digits in a query or body included,
 and no house number or credential where a serializer finds it: `UpstreamHttpError` and `UpstreamNetworkError`

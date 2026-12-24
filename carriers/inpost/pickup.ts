@@ -1,12 +1,36 @@
+import { DateTime } from 'luxon';
 import { SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { lastMovement } from '../../core/result/pickup.js';
+import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { inpostClock } from './clock.js';
 
 // A reminder of a waiting parcel is still the wait; the one at an address (`pickup_reminder_sent_address`) is a failed visit.
 const READY = new Set(['ready_to_pickup', 'ready_to_pickup_from_pok', 'pickup_reminder_sent']);
+
+// InPost's codes for a parcel put in a locker and for the reminder that its time there ends.
+const IN_LOCKER = 'LMD.1005';
+const REMINDER = 'LMD.9001';
+// The hours a reminder leaves, by the country of the locker. Poland's terms: one 36 hours after the parcel came leaves 12
+// hours, and so does the one before a paid extension ends; one 48 hours after, for a locker behind a door with opening
+// hours, leaves 24. The United Kingdom's lockers keep a parcel three days and remind after two.
+const HOURS_LEFT = new Map([['PL', 12], ['GB', 24]]);
+
+/** The moment a locker's wait ends, by InPost's newest reminder. */
+export function inpostDeadline(result: CarrierResult): Pick<CarrierResult, 'pickup_deadline'> {
+  const left = HOURS_LEFT.get(result.destination_country ?? '');
+  const events = (result.events ?? []).filter((event) => event.stage && event.stage_source !== 'none');
+  const moved = events.findIndex((event) => event.stage !== 'ready_for_pickup');
+  const wait = moved < 0 ? events : events.slice(0, moved);
+  const reminder = wait.find((event) => event.provider_code === REMINDER);
+  const placed = wait.find((event) => event.provider_code !== REMINDER);
+  // A shop and a temporary locker have hours of their own.
+  if (!left || !reminder?.time || placed?.provider_code !== IN_LOCKER) return {};
+  const at = DateTime.fromISO(reminder.time, { setZone: true });
+  const after = at.diff(DateTime.fromISO(placed.time ?? '')).as('hours');
+  return collectBy(result.current_stage, at.plus({ hours: Math.abs(after - 48) < 1 ? 24 : left }).toISO({ suppressMilliseconds: true }));
+}
 
 /** Enrich collection histories only; a planned destination is not a pickup point. */
 export function needsInpostPickup(result: CarrierResult): boolean {

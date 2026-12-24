@@ -40,6 +40,32 @@ describe('InPost ShipX pickup enrichment', () => {
     expect(parseInpostPickup(visit, NUMBER, history)).toBeUndefined();
   });
 
+  it("counts a locker's last moment from InPost's reminder", () => {
+    const waiting = (country: string, ...scans: [string, string][]) => {
+      const payload = hub();
+      payload.destination = { countryCode: country };
+      payload.status = scans.at(-1)![0];
+      payload.trackingDetails = [['LMD.1001', '2026-05-01T07:00:00.000+02:00'], ...scans]
+        .map(([status, datetime]) => ({ status, statusTitle: status, datetime, place: 'Exampletown (PL)' }));
+      return parseInpostTrackingResponse(payload, NUMBER).pickup_deadline;
+    };
+    const locker: [string, string] = ['LMD.1005', '2026-05-01T09:33:00.000+02:00'];
+    const reminder: [string, string] = ['LMD.9001', '2026-05-02T21:33:00.951+02:00'];
+    expect(waiting('PL', locker, reminder)).toMatch(/^2026-05-03T09:33:00(?:\.951)?\+02:00$/);
+    expect(waiting('GB', locker, ['LMD.9001', '2026-05-03T09:33:00.000+02:00'])).toBe('2026-05-04T09:33:00+02:00');
+    // Two days after the parcel came, the reminder of a Polish locker with opening hours leaves a day too.
+    expect(waiting('PL', locker, ['LMD.9001', '2026-05-03T09:33:00.000+02:00'])).toBe('2026-05-04T09:33:00+02:00');
+    // A paid extension is reminded of again.
+    expect(waiting('PL', locker, reminder, ['LMD.9001', '2026-05-03T21:33:00.000+02:00'])).toBe('2026-05-04T09:33:00+02:00');
+    // No reminder yet, a shop, a temporary locker, another country, and a wait that is over.
+    expect(waiting('PL', locker)).toBeUndefined();
+    expect(waiting('PL', ['LMD.1004', locker[1]], reminder)).toBeUndefined();
+    expect(waiting('PL', ['LMD.9012', locker[1]], reminder)).toBeUndefined();
+    expect(waiting('IT', locker, reminder)).toBeUndefined();
+    expect(waiting('PL', locker, reminder, ['LMD.9002', '2026-05-03T09:33:00.000+02:00'])).toBeUndefined();
+    expect(waiting('PL', locker, reminder, ['EOL.1001', '2026-05-03T08:00:00.000+02:00'])).toBeUndefined();
+  });
+
   it('takes the whole second ShipX writes for the scan the hub times to the millisecond', () => {
     const history = parseInpostTrackingResponse(hub(), NUMBER);
     const at = (last_update: string) => parseInpostPickup(shipx(), NUMBER, { ...history, last_update });
