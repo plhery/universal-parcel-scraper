@@ -11,7 +11,7 @@ import { placesForEvents } from '../../places/index.js';
 import { mainZone } from '../../places/zones.js';
 import { imileCountryClock } from './clock.js';
 import { IMILE_SUPPORT, imilePutOff, imileReturnStart, imileStage, imileVendor } from './status.js';
-import { DESK_RECEIVER, IMILE_AT_STATION, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
+import { DESK_RECEIVER, IMILE_AT_STATION, driverContact, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
 
 export const PROVIDER = 'iMile';
 // A long history is a few kilobytes.
@@ -95,6 +95,12 @@ export function imileReceiver(wording: string): string {
   return '';
 }
 
+/** Where the courier left the parcel, as the receiver type of its delivery names it: a mail box or a locker. */
+function leftPlace(wording: string): string {
+  const [clause = '', receiver = ''] = [...wording.matchAll(RECEIVER)].find(([, name]) => !DESK_RECEIVER.test(name!.trim())) ?? [];
+  return placeReceiver(clause, receiver) ? clean(receiver, 60) : '';
+}
+
 /**
  * A scan's clock: a wall clock to the second with no zone. The page says it
  * is the recipient country's time, which places it once that country is known.
@@ -121,7 +127,7 @@ function stageCode(row: Record<string, unknown>): string {
   return code;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent; receiver: string; returnStart: boolean } | null {
+function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent; receiver: string; left: string; returnStart: boolean } | null {
   const code = stageCode(row);
   const written = imileWording(text(row, 'content', 2_000)) || text(row, 'trackStageTx', 120);
   if (!written) throw new SchemaError(PROVIDER, 'iMile returned a scan without wording');
@@ -140,6 +146,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   return { key: JSON.stringify([local, code, tidy(withoutContacts(description)), location]), event, receiver: staged?.stage === 'delivered' ? imileReceiver(written) : '',
+    left: staged?.stage === 'delivered' ? leftPlace(written) : '',
     returnStart: imileReturnStart(code, stagingWording(written)) };
 }
 
@@ -253,6 +260,7 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   const receivers = new Map<CarrierEvent, string>();
+  const places = new Map<CarrierEvent, string>();
   const returnStarts = new Set<CarrierEvent>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'iMile returned an invalid scan');
@@ -261,6 +269,7 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
     seen.add(scan.key);
     events.push(scan.event);
     if (scan.receiver) receivers.set(scan.event, scan.receiver);
+    if (scan.left) places.set(scan.event, scan.left);
     if (scan.returnStart) returnStarts.add(scan.event);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
@@ -284,9 +293,13 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
   const delivered = summary.current_stage === 'delivered'
     ? newestFirst.find((event) => event.stage === 'delivered' && event.stage_source !== 'none') : undefined;
   const signedBy = delivered ? receivers.get(delivered) ?? '' : '';
+  const left = delivered ? places.get(delivered) ?? '' : '';
+  const driver = newestFirst.filter((event) => event.stage === 'out_for_delivery').map((event) => driverContact(event.description ?? '')?.phone).find(Boolean);
   return {
     ...summary,
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(left ? { delivery_note: left } : {}),
+    ...(driver ? { courier_phone: driver } : {}),
     ...(resolved ? { canonical_tracking_number: answered } : {}),
     ...lastMile(newestFirst, number, normalizeTrackingNumber(text(shipment, 'lmWaybillNo', 64)).toUpperCase()),
     expected_delivery: summary.current_stage === 'delivered' || summary.current_stage === 'returned' ? null : scheduledDay(placed),

@@ -19,6 +19,7 @@ import { imileReceiver, imileSummary, imileWording, normalizeImileNumber, parseI
 import { imileRelayedStage, imileStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { IMILE_AT_STATION, imileDisplayWording } from './wording.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '6000000000001';
 const IN_TRANSIT = '6000000000002';
@@ -204,7 +205,8 @@ describe('iMile HTTP adapter', () => {
     const result = parseImile(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your order has been delivered successfully, Receiver Type: Self.', last_update: '2026-05-20T15:42:10+03:00',
-      destination_country: 'SA', signed_by: 'Self' });
+      destination_country: 'SA', signed_by: 'Self', courier_phone: '+000 500000000' });
+    expect(viewerText(result)).not.toContain('+000 500000000');
     expect(result.events).toHaveLength(15);
     expect(result.events!.slice(0, 8).map((event) => [event.provider_code, event.stage ?? null, event.description])).toEqual([
       ['2060', 'delivered', 'Your order has been delivered successfully, Receiver Type: Self.'],
@@ -240,6 +242,8 @@ describe('iMile HTTP adapter', () => {
     }), DELIVERED);
     expect(mailbox).toMatchObject({ current_stage: 'delivered', last_status_text: 'Your order has been delivered successfully, Receiver Type: Mail box.' });
     expect(mailbox).not.toHaveProperty('signed_by');
+    expect(mailbox.delivery_note).toBe('Mail box');
+    expect(viewerText(mailbox)).not.toContain('Mail box');
     expect(mailbox.events![0]).not.toHaveProperty('location');
     // Without a code, the sentence still reads as the delivery.
     const uncoded = parseImile(changed('delivered', (shipment) => {
