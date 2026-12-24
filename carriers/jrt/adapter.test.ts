@@ -742,8 +742,18 @@ describe('JRT tracking adapter', () => {
     expect(result.events?.slice(0, 8).map(({ stage }) => stage)).toEqual(['returned', 'returned', 'exception', 'exception',
       'exception', 'ready_for_pickup', 'failed_attempt', 'in_transit']);
     expect(withReturnStates(result).events!.slice(1, 6).map((event) => event.return_state)).toEqual([undefined, 'under_way', 'under_way', 'under_way', undefined]);
+    // Delivered hours after the return is announced, with no move between, the parcel went to its recipient after all.
+    rows.splice(0, 7, row('2026-03-14 19:20:00', 'the shipment has been successfully delivered'),
+      row('2026-03-14 16:40:00', 'shipment will be returned to origin-not ordered'), row('2026-03-14 16:20:00', 'not delivered-consignee could not be reached'));
+    const taken = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-03-15T00:00:00Z'))!;
+    expect(taken).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(taken.events?.slice(0, 3).map(({ stage }) => stage)).toEqual(['delivered', 'exception', 'failed_attempt']);
+    // Days later, it is the sender's.
+    rows.splice(0, 3, row('2026-03-14 19:20:00', 'the shipment has been successfully delivered'),
+      row('2026-03-12 16:40:00', 'shipment will be returned to origin-not ordered'), row('2026-03-12 16:20:00', 'not delivered-consignee could not be reached'));
+    expect(parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-03-15T00:00:00Z'))!.current_stage).toBe('returned');
     // A return the shared wording rules read alone starts no return leg.
-    rows.splice(0, 7, row('2026-03-14 17:30:00', 'the shipment has been successfully delivered'),
+    rows.splice(0, 3, row('2026-03-14 17:30:00', 'the shipment has been successfully delivered'),
       row('2026-03-14 16:40:00', 'shipment returned to sender'));
     const worded = parseJrtTrack(payload, UP_REFERENCE, Date.parse('2026-03-15T00:00:00Z'))!;
     expect(worded.events?.slice(0, 2).map(({ stage, stage_source }) => [stage, stage_source]))

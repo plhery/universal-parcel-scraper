@@ -55,7 +55,8 @@ is needed.
   Ireland ends with FedEx, whose twelve digits no rule claims alone; its product names FedEx, so
   the parcel goes to FedEx when FedEx's detection offers the number. DHL's collection after the
   hand-off is transit, and its rows of a return, the refusal included, are the return under way,
-  an exception: the delivery that follows is the one back to the sender, and is returned. Its
+  an exception: the delivery that follows is the one back to the sender, and is returned, unless it
+  comes within hours with no move between: the recipient then took the parcel after all. Its
   notes of the recipient's preferred location and of another address the recipient chose move
   nothing: the newest row that moves the parcel leads it.
 - The line into Spain ends with CTT Express. The tracker copies CTT's pre-advice ("Pendiente de

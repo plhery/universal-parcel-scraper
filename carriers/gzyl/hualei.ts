@@ -683,6 +683,11 @@ const hourApart = (left: string, right: string): boolean => Math.abs(Date.parse(
 
 const RETURN_LEG: ReadonlySet<string> = new Set(['in_transit', 'out_for_delivery', 'delivered']);
 
+// A delivery this soon after the return is announced, with no move between, is still the round's: the recipient took the
+// parcel after all. No way back to a sender abroad ends the same day.
+const SAME_ROUND_MS = 12 * 3_600_000;
+const eventClock = (event: CarrierEvent): number => Date.parse(event.time ?? `${event.local_time}Z`);
+
 // A return the shipper received ends the way back: SXW Express's seller can send the parcel again
 // under the same waybill, and the rows after it are that journey.
 const BACK_WITH_SHIPPER = /\brec(?:ei|ie)ved by (?:the )?(?:shipper|sender)\b/i;
@@ -692,19 +697,27 @@ const BACK_WITH_SHIPPER = /\brec(?:ei|ie)ved by (?:the )?(?:shipper|sender)\b/i;
  * reads as returned, a move or a delivery is the parcel going, or delivered, back to the sender,
  * and is returned too, until the shipper has it. A tenant whose rows say when the sender has it
  * (`returnArrives`) starts the way back on a problem that says so, whose moves are the return under
- * way. A return the shipper received with a scan after it is the parcel held back at the origin and
- * sent again: a problem on the way, not the parcel's end, so that the app does not hold the return
- * over the journey that follows. A return only the shared wording rules read starts none.
+ * way, but for a delivery within hours of it with no move between, the recipient's. A return the
+ * shipper received with a scan after it is the parcel held back at the origin and sent again: a
+ * problem on the way, not the parcel's end, so that the app does not hold the return over the
+ * journey that follows. A return only the shared wording rules read starts none.
  */
 function returnStages(events: readonly CarrierEvent[], { returnArrives }: HualeiTenant): Array<Pick<CarrierEvent, 'stage' | 'return_state'> | undefined> {
   const stages: Array<Pick<CarrierEvent, 'stage' | 'return_state'> | undefined> = events.map(() => undefined);
   let back = false;
   let going = false;
+  let announced: CarrierEvent | undefined;
   for (let index = events.length - 1; index >= 0; index--) {
     const { stage, stage_source: source, description } = events[index]!;
     if (back && stage && RETURN_LEG.has(stage)) stages[index] = { stage: 'returned' };
-    else if (going && stage && stage !== 'returned') stages[index] = onReturnLeg(stage as Stage);
-    else if (returnArrives && stage === 'exception' && source === 'carrier_map' && wordedReturnState(description) === 'under_way') going = true;
+    else if (going && stage === 'delivered' && announced && eventClock(events[index]!) - eventClock(announced) < SAME_ROUND_MS) going = false;
+    else if (going && stage && stage !== 'returned') {
+      stages[index] = onReturnLeg(stage as Stage);
+      announced = undefined;
+    } else if (returnArrives && stage === 'exception' && source === 'carrier_map' && wordedReturnState(description) === 'under_way') {
+      going = true;
+      announced = events[index];
+    }
     else if (stage === 'returned' && source === 'carrier_map') {
       const withShipper = BACK_WITH_SHIPPER.test(description ?? '');
       back = !withShipper;

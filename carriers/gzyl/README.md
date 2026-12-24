@@ -89,7 +89,8 @@ which takes HTTPS only, lists the carrier instead of probing it.
   it: the rows after that are the parcel sent again, and the shipper's receipt is then an
   exception, a problem on the way, since an app holds a return over the moves after it.
   A tenant whose rows say when the sender has the parcel (`returnArrives`) reads the start of a return
-  as an exception instead, and the moves after it as the return under way until that delivery.
+  as an exception instead, and the moves after it as the return under way until that delivery. A
+  delivery within hours of the start, with no move between, is the recipient's after all.
   A row that accepts the parcel again after it was accepted and moved on, such as the receiving
   point's arrival written a second time, a line's warehouse or the destination's post taking it in,
   is a hand-over on the way and in transit. The first acceptance stays, even when the platform's
