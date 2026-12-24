@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseKaribuReply } from './parser.js';
 
@@ -28,7 +29,7 @@ describe('Karibu Parcels HTTP adapter', () => {
     expect(String(url)).toBe(`${LOOKUP}${SAMPLE}`);
     expect(init).toMatchObject({ redirect: 'manual' });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Arrived', last_update: '2024-08-16T07:30:00Z' });
+      last_status_text: 'Arrived', last_update: '2024-08-16T07:30:00Z', receiver_address: 'Example Town' });
     expect(result.events!.map((event) => [event.time, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2024-08-16T07:30:00Z', 'Arrived', 'Example Town', 'in_transit'],
       ['2024-08-15T15:20:00Z', 'In Transit', 'Mombasa', 'in_transit'],
@@ -36,6 +37,9 @@ describe('Karibu Parcels HTTP adapter', () => {
       ['2024-08-15T08:40:00Z', 'Accepted', 'Diani', 'accepted'],
       ['2024-08-15T06:12:00Z', 'Booked', 'Diani', 'registered'],
     ]);
+    const elsewhere = parseKaribuReply(changed((parcel) => { parcel.to_location = 'Invented Bay'; }), SAMPLE);
+    expect(elsewhere.receiver_address).toBe('Invented Bay');
+    expect(viewerText(elsewhere)).not.toContain('Invented Bay');
     // The sender's phone stays out.
     expect(JSON.stringify(result)).not.toMatch(/0700000000/);
   });

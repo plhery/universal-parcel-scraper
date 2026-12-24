@@ -117,6 +117,7 @@ export function parseKaribuReply(body: string, raw: string): CarrierResult {
   const code = clean(parcel.current_status, 60).toLowerCase();
   // The parcel's own status says where it stands; the newest staged step stands in when it has no stage.
   const own = code ? karibuStage(code) : null;
+  const town = place(parcel.to_location);
   const lead = leadingScan(events, statusMap);
   const stage = (own?.stage ?? lead?.stage) as Stage | undefined;
   const source = own ? own.source : lead?.stage_source ?? 'carrier_map';
@@ -127,6 +128,7 @@ export function parseKaribuReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

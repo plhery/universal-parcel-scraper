@@ -31,7 +31,7 @@ rule.
   shared rules.
 - The parcel's own status code sets its stage; the newest staged step stands in for a code without one.
 - A time with an offset is an instant; one without is kept as a wall clock in `local_time`.
-- The sender's phone and the towns are dropped.
+- The town the parcel goes to is read as the recipient's address. The sender's phone is dropped.
 - No public number is known, so the parcel reply is checked against a synthetic reply in the shape the form's
   script reads, and its time format is not confirmed.
 
