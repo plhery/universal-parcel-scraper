@@ -529,6 +529,25 @@ function listedAt(row: KeptRow, rows: readonly KeptRow[]): string {
   return instant === undefined ? row.clock : DateTime.fromMillis(instant, { zone: HUALEI_ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
+const TAKE_OFF = /\bflight has (?:departed|left)$/i;
+const LANDING = /\bflight has (?:arrived|landed)$/i;
+
+/**
+ * Where each row stands in the list (`listedAt`). A landing on a wall clock nothing names reads hours before its own
+ * take-off when it is at the destination's, west of China: it comes right after the take-off of the day before it.
+ */
+function listOrder(rows: readonly KeptRow[]): Map<KeptRow, string> {
+  const order = new Map(rows.map((row) => [row, listedAt(row, rows)]));
+  const takeOffs = rows.filter(({ event }) => TAKE_OFF.test(event.description!)).map((row) => order.get(row)!);
+  for (const row of rows) {
+    if (row.zone || row.placed || !LANDING.test(row.event.description!)) continue;
+    const landed = order.get(row)!;
+    const left = takeOffs.filter((at) => at >= landed && Date.parse(`${at}Z`) - Date.parse(`${landed}Z`) < 86_400_000).sort()[0];
+    if (left) order.set(row, `${left}+`);
+  }
+  return order;
+}
+
 /**
  * The rows as scans, newest first. Tenants write whole timelines ahead, from
  * the collection to the delivery: a row written well before its own clock is
@@ -641,7 +660,7 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
   const unique = tenant.departure ? copies.filter(({ clock, event }) => event.provider_code !== tenant.departure
     || !deliveries.some((at) => Date.parse(`${clock}Z`) - at >= 86_400_000)) : copies;
   // Rows come newest first; rows on one clock keep the reply's order, unless they are a site's steps in the wrong one.
-  const order = new Map(unique.map((row) => [row, listedAt(row, unique)]));
+  const order = listOrder(unique);
   const steps = new Map(unique.map((row) => [row, siteStep(row.event)]));
   const unstepped = new Set(unique.filter((row) => steps.get(row) === null).map((row) => order.get(row)));
   unique.sort((a, b) => (order.get(a) !== order.get(b) ? (order.get(a)! < order.get(b)! ? 1 : -1)

@@ -29,7 +29,8 @@ The tracking box on `www.hnacargo.com` posts the air waybill and a four-letter v
   eleven digits bare, a shape other carriers' numbers share, so there it is suggested first among
   them. The adapter checks the serial's IATA check digit.
 - Each scan's time is the station's wall clock with no zone, under the heading "local time". One
-  history crosses several zones, so the clocks stay `local_time`.
+  history crosses several zones, so the clocks stay `local_time`, and the scans are ordered on their
+  airports' clocks: a landing in Seattle reads hours before its take-off in Beijing.
 - The location is the station's IATA code. The operation (`已制单`, or a Cargo-IMP code with its
   label, as `RCS(已接收货物)`) stages a scan and is its provider code; an operation without a record
   falls to the shared wording rules.

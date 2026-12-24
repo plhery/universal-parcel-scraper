@@ -4,7 +4,9 @@ import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { firstOccurrence } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/index.js';
+import { airportTimeZone } from '../../places/index.js';
 import { hainanCargoMappedStage, hainanCargoStage } from './status.js';
 
 export const PROVIDER = 'Hainan Airlines Cargo';
@@ -146,8 +148,15 @@ export function parseHainanCargo(html: string, raw: string): CarrierResult {
     });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
-  // Newest first by wall clock; the page lists them oldest first.
-  events.reverse().sort((left, right) => (left.local_time! < right.local_time! ? 1 : left.local_time! > right.local_time! ? -1 : 0));
+  // The page lists the scans oldest first. Each is on its station's clock: they are ordered on the clocks of their airports,
+  // so that a landing in Seattle hours "before" its take-off in Beijing comes after it, or by the wall clocks when one has none.
+  const instants = new Map(events.map((event) => {
+    const zone = airportTimeZone(event.location ?? '');
+    return [event, zone ? firstOccurrence(DateTime.fromISO(event.local_time!, { zone })).toMillis() : NaN];
+  }));
+  const placed = [...instants.values()].every(Number.isFinite);
+  const at = (event: CarrierEvent) => placed ? instants.get(event)! : Date.parse(`${event.local_time!}Z`);
+  events.reverse().sort((left, right) => at(right) - at(left));
 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);

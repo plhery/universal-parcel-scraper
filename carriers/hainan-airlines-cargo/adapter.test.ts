@@ -77,6 +77,16 @@ describe('Hainan Airlines Cargo tracking page', () => {
     expect(statusMap.stage('Departed', 'Departed')).toBeUndefined();
   });
 
+  it("puts a landing after its take-off although the destination's clock reads hours earlier", () => {
+    const found = page('found.html');
+    const rows = '<tr><td>PEK(北京首都)</td><td>2026-05-13 14:33</td><td>DEP(已离港)</td><td>HU7XXX</td><td>6</td><td>118</td></tr>'
+      + '<tr><td>SEA(西雅图)</td><td>2026-05-13 10:23</td><td>RCF(已接收货物)</td><td>HU7XXX</td><td>6</td><td>118</td></tr>';
+    const result = parseHainanCargo(found.replace(' </table></div>', ` ${rows}</table></div>`), NUMBER);
+    expect(result.events!.map((event) => [event.location, event.local_time])).toEqual([
+      ['SEA', '2026-05-13T10:23:00'], ['PEK', '2026-05-13T14:33:00'], ['HAK', '2026-05-12T09:41:07']]);
+    expect(result).toMatchObject({ last_status_text: 'RCF(已接收货物)', last_update_local: '2026-05-13T10:23:00' });
+  });
+
   it("stages the airline's receipt of the cargo from the shipper (RCS) as accepted", () => {
     const found = page('found.html');
     const received = '<tr><td>HAK(海口美兰)</td><td>2026-05-12 18:20</td><td>RCS(已接收货物)</td><td></td><td>6</td><td>118</td></tr>';

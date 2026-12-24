@@ -86,6 +86,19 @@ describe('Tianhui Hengyuan tracking adapter', () => {
     ]);
   });
 
+  it('lists a landing in America right after its take-off, whose Beijing clock reads later', () => {
+    const track = fixture('track') as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+    const rows = track[0].data[0].trackDetails.filter((row) => row.track_kind !== 'CO_C_CR');
+    const flight = (content: string, clock: string) => ({ ...rows[0]!, track_content: content, track_kind: '', track_location: '',
+      track_date: clock, track_createdate: '2026-03-05 23:00:00' });
+    track[0].data[0].trackDetails = [flight('International flight has departed', '2026-03-05 02:38:00'),
+      flight('International flight has arrived', '2026-03-04 21:40:00'), ...rows];
+    const result = parseThhyTrack(track, NUMBER, Date.parse('2026-03-06T00:00:00Z'))!;
+    expect(result.last_status_text).toBe('International flight has arrived');
+    expect(result.events?.slice(0, 2).map((event) => [event.description, event.time ?? event.local_time])).toEqual([
+      ['International flight has arrived', '2026-03-04T21:40:00'], ['International flight has departed', '2026-03-05T02:38:00+08:00']]);
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: 'NOTFOUND000002' })).rejects.toMatchObject({ kind: 'not_found' });
