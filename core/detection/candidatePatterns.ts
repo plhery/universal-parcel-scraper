@@ -19,8 +19,9 @@ const DATE = '(?:\\d{1,2}\\.\\d{1,2}\\.\\d{4}|\\d{1,2}-\\d{1,2}-\\d{4}|\\d{4}-\\
 const AMAZON_TEXT_PATTERN = `(?![A-Z]{2}${SPACE}*${DATE})${AMAZON_NUMBER_PATTERN.slice(1, -1).replaceAll('[0-9]', `(?:(?:[.-]|${SPACE})*[0-9])`)}`
   + `(?:(?<=[0-9]{10})|(?!(?:[.:-]|${SPACE})*[0-9]))`;
 // The digits of one number, a space, a dot or a hyphen between them. A space beside ten digits or more in one run, or
-// before a date, parts two numbers: "123456789012 10115 Berlin".
-const DIGIT_GROUPS = `(?:(?:[.-]|(?<![0-9]{10})${SPACE}(?![0-9]{10}|${DATE}))?\\d)`;
+// before a date, parts two numbers: "123456789012 10115 Berlin". Its look-behind stands after the space: Apple's regex
+// engine, which reads these patterns in apps, drops digits when one opens an alternative inside a counted loop.
+const DIGIT_GROUPS = `(?:(?:[.-]|${SPACE}(?<![0-9]{10}${SPACE})(?![0-9]{10}|${DATE}))?\\d)`;
 
 export const TRACKING_CANDIDATE_PATTERNS = [
   // A country's two letters set apart from Amazon's digits are capitals and no abbreviation: "es" in
