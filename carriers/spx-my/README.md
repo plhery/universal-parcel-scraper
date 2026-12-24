@@ -47,7 +47,8 @@ networks.
 - Shopee numbers asked by themselves are usually not found, so enabled providers answer them.
 - No recognition: the lookup cannot tell an unknown Shopee number from one it only finds
   through its SPXMY number.
-- No delivery estimate, weight or delivery partner.
+- No weight or delivery partner. Shopee's parcels have no delivery estimate, only the orders SPX
+  ships on its own.
 
 ## Numbers
 

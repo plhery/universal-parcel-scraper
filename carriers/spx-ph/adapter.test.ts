@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { SpxPhTracker } from './adapter.js';
 import { normalizeSpxPhNumber, parseSpxPh } from './parser.js';
 import { spxPhStage } from './status.js';
@@ -31,6 +32,37 @@ describe('SPX Philippines parser', () => {
     expect(() => parseSpxPh(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     delete value.data.sls_tracking_info.sls_tn; value.data.requested = NUMBER;
     expect(() => parseSpxPh(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+  it('reads the days an order is expected on Manila’s clock, until it is delivered or on its way back', () => {
+    const value = fixture(); const { records } = value.data.sls_tracking_info;
+    value.data.edd_info = { edd_min: 1767542400, edd_max: 1767715200 };
+    expect(parseSpxPh(value, NUMBER)).not.toHaveProperty('expected_delivery');
+    records.shift();
+    // 16:00 in UTC is midnight in Manila.
+    expect(parseSpxPh(value, NUMBER)).toMatchObject({ expected_delivery: '2026-01-07', expected_delivery_from: '2026-01-05' });
+    value.data.edd_info = { edd_min: 1767715200, edd_max: 1767719999 };
+    expect(parseSpxPh(value, NUMBER)).toMatchObject({ expected_delivery: '2026-01-07' });
+    expect(parseSpxPh(value, NUMBER)).not.toHaveProperty('expected_delivery_from');
+    records.unshift({ description: 'Parcel is being returned', tracking_code: 'F671', actual_time: 1767456000 });
+    expect(parseSpxPh(value, NUMBER)).not.toHaveProperty('expected_delivery');
+    for (const edd of [null, 'soon', { edd_min: 0, edd_max: 0 }, { edd_max: '2026-01-07' }]) {
+      const none = fixture(); none.data.sls_tracking_info.records.shift(); none.data.edd_info = edd;
+      expect(parseSpxPh(none, NUMBER)).not.toHaveProperty('expected_delivery');
+    }
+  });
+  it('names the courier of the newest round and their phone, not who collected from the seller', () => {
+    const value = fixture(); const { records } = value.data.sls_tracking_info;
+    const pickup = { description: 'Picked up', tracking_code: 'F100', actual_time: 1767337200, operator: 'Pickup Example', operator_phone: '+639000000009' };
+    records.push({ ...pickup }); Object.assign(records[1], { tracking_code: 'F600', operator: 'Rider Example', operator_phone: '+639000000001' });
+    const result = parseSpxPh(value, NUMBER);
+    expect(result).toMatchObject({ courier_name: 'Rider Example', courier_phone: '+639000000001' });
+    expect(viewerText(result)).not.toMatch(/Rider Example|639000000001/);
+    expect(JSON.stringify(result)).not.toMatch(/Pickup Example|639000000009/);
+    Object.assign(records[0], { tracking_code: 'F980', operator: 'Second Example', operator_phone: 'none' });
+    expect(parseSpxPh(value, NUMBER)).toMatchObject({ courier_name: 'Second Example' });
+    expect(parseSpxPh(value, NUMBER)).not.toHaveProperty('courier_phone');
+    records.splice(0, 2);
+    expect(parseSpxPh(value, NUMBER)).not.toHaveProperty('courier_name');
   });
   it('excludes hidden modern records and keeps all-hidden history inconclusive', () => {
     const value = fixture(); value.data.sls_tracking_info.records[0].display_flag = 0;
@@ -97,6 +129,7 @@ describe('SPX Philippines status codes', () => {
     const result = parseSpxPh(value, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       receiver_name: 'Jane Example', signed_by: 'Jane Example' });
+    expect(viewerText(result)).not.toContain('Jane Example');
     expect(result.events?.[1]?.description).toBe('Delivery attempt was unsuccessful (Nobody at home)');
     expect(result.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
       ['F980', 'delivered', 'carrier_map'], ['F650', 'failed_attempt', 'carrier_map'], ['F599', 'in_transit', 'carrier_map'],

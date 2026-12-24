@@ -38,6 +38,8 @@ the five Southeast Asian order lookups share.
   left. Only scans at SPX's hubs and sorting centres keep its coordinates: a pickup's or a
   delivery's are a person's. Of the facility addresses, only that of the pickup point a parcel waits
   at is kept, with the release code the buyer's line gives.
+- An order SPX ships on its own can carry an estimate, two instants the page shows as days
+  (`edd_info`), and so they are read, on the country's clock.
 - Tracking codes give the stages. Assigning a driver is still in transit. A return's scans
   are the return leg, an exception until the seller has the parcel, unless a delivery round
   follows them.
@@ -50,7 +52,8 @@ the five Southeast Asian order lookups share.
 - Shopee numbers asked by themselves are usually not found, so enabled providers answer them.
 - No recognition: the lookup cannot tell an unknown Shopee number from one it only finds
   through its SPXID number.
-- No delivery estimate, weight or delivery partner.
+- No weight or delivery partner. Shopee's parcels have no delivery estimate, only the orders SPX
+  ships on its own.
 
 ## Numbers
 

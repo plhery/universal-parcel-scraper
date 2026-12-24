@@ -37,8 +37,9 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
   shown row comes days after the parcel turned back.
 - Scans keep the place the reply gives, except the line-haul end, which names the place the truck
   left. Only scans at SPX's warehouses, forwarders, ports, hubs and sorting centres keep its
-  coordinates: a pickup's or a delivery's are a person's. Facility addresses, the drivers who
-  collect standalone orders from their senders, references and delivery estimates are not kept.
+  coordinates: a pickup's or a delivery's are a person's. Facility addresses, references and the
+  drivers who collect standalone orders from their senders (`driver_infos`) are not kept. The
+  `operator` of a round or a delivery, where the reply gives one, is the courier.
 - Tracking codes give the stages. The arrival at Thai customs, worded as an inspection, is
   customs. Assigning a driver is still in transit. A return's scans are the return leg, an
   exception until the seller has the parcel.
@@ -47,7 +48,8 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
 
 - Shopee numbers of parcels from abroad are not found by themselves, so enabled providers
   answer them.
-- No delivery estimate, weight or delivery partner.
+- No weight or delivery partner. Shopee's parcels have no delivery estimate, only the orders SPX
+  ships on its own.
 
 ## Numbers
 

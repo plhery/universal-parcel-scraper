@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPX_TH_API } from './adapter.js';
 import { normalizeSpxThNumber, parseSpxTh } from './parser.js';
 import { spxThStage, statusMap } from './status.js';
@@ -52,7 +53,7 @@ describe('SPX Express Thailand HTTP adapter', () => {
     ]);
   });
 
-  it('binds a standalone order by either of its numbers, without its driver, reference or estimate', () => {
+  it('binds a standalone order by either of its numbers, without the driver who collects it, its reference or estimate', () => {
     const result = parseSpxTh(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'พัสดุถูกจัดส่งสำเร็จแล้ว',
       delivered_at: '2026-05-18T22:40:00Z' });
@@ -67,6 +68,24 @@ describe('SPX Express Thailand HTTP adapter', () => {
     // Another SPX number is another order.
     expect(() => parseSpxTh(fixture('delivered'), 'SPXTH26000000009Z'))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'SPX Express Thailand answered for another shipment' }));
+  });
+
+  it('names the courier of an order SPX ships on its own, whose rows give them as the operator', () => {
+    const order = fixture('delivered');
+    const round = order.data.sls_tracking_info.records.find((row) => row.tracking_code === 'F600');
+    Object.assign(round!, { operator: 'ผู้ส่ง ตัวอย่าง', operator_phone: '+66800000001' });
+    const result = parseSpxTh(order, DELIVERED);
+    expect(result).toMatchObject({ courier_name: 'ผู้ส่ง ตัวอย่าง', courier_phone: '+66800000001' });
+    expect(viewerText(result)).not.toMatch(/ผู้ส่ง ตัวอย่าง|66800000001/);
+    expect(parseSpxTh(fixture('delivered'), DELIVERED)).not.toHaveProperty('courier_name');
+  });
+
+  it('reads the day an order SPX ships on its own is expected, and none for a parcel from abroad', () => {
+    const order = fixture('delivered');
+    order.data.sls_tracking_info.records.shift();
+    expect(parseSpxTh(order, DELIVERED)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-05-19' });
+    expect(parseSpxTh(order, DELIVERED)).not.toHaveProperty('expected_delivery_from');
+    expect(parseSpxTh(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('expected_delivery');
   });
 
   it('keeps an unknown SPX number, a Shopee number it cannot find, a gateway page and a broken reply apart', async () => {

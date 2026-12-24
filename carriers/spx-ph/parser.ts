@@ -6,7 +6,7 @@ import { epochSecondsTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { markSpxReturn } from '../spx-id/codes.js';
-import { spxSigner } from '../spx-id/regional.js';
+import { spxCourier, spxEstimate, spxSigner } from '../spx-id/regional.js';
 import { isSpxPhFacilityCode, spxPhStage } from './status.js';
 
 const PROVIDER = 'SPX Express Philippines';
@@ -79,6 +79,7 @@ export function parseSpxPh(payload: unknown, raw: string, legacy = false): Carri
   const receiver = clean(tracking.receiver_name, 120);
   return { status, ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
-    ...(status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
-    ...(signer ? { signed_by: signer } : {}), timezone: 'Asia/Manila', events: unique.slice(0, 100) };
+    ...(status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(status === 'delivered' || latest.provider_leg === 'return' ? {} : spxEstimate('spx-ph', data)), ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
+    ...(signer ? { signed_by: signer } : {}), ...spxCourier(rawEvents), timezone: 'Asia/Manila', events: unique.slice(0, 100) };
 }

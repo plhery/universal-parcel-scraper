@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPX_ID_API } from './adapter.js';
 import { normalizeSpxIdNumber, parseSpxId, SPX_ID } from './parser.js';
 import { spxSigner, SpxRegionalTracker } from './regional.js';
@@ -54,6 +55,7 @@ describe('SPX Express Indonesia HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Pesanan tiba di alamat tujuan. diterima oleh Orang Contoh.', last_update: '2026-05-19T08:40:00Z',
       delivered_at: '2026-05-19T08:40:00Z', receiver_name: 'Orang Contoh', signed_by: 'Orang Contoh' });
+    expect(viewerText(result)).not.toContain('Orang Contoh');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-05-19T08:40:00Z', 'F980', 'delivered', 'Hub Contoh'],
       ['2026-05-19T04:40:00Z', 'F600', 'out_for_delivery', 'Hub Contoh'],

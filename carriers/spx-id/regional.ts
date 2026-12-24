@@ -4,7 +4,9 @@
  * passes its host, language, number layouts and status map; `spx-my`, `spx-sg`,
  * `spx-th` and `spx-vn` share this module with `spx-id`.
  */
+import { DateTime } from 'luxon';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { carrierTimezone } from '../../core/catalog/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
@@ -52,6 +54,8 @@ const LINE_HAUL_END = 'F580';
 const RECEIVER = /\b(?:diterima oleh|received by|signed by)\b\s*:?\s*([^\r\n]+?)[\s.]*$/i;
 const NAMED = /\bdelivered\s*\[([^\]]*)\]/i;
 const FAILED = 'F650';
+// A delivery round, its failed try and its delivery: the rows whose operator is the courier.
+const ROUND: ReadonlySet<unknown> = new Set(['F600', FAILED, 'F980']);
 // The parcel waits at a pickup point: the row names the point and its address, and the line the
 // buyer reads ends with the code that releases the parcel, "[PIN Pengambilan 012345]".
 const COLLECTION = 'F601';
@@ -80,6 +84,32 @@ const nameOf = (value: unknown): string => {
 /** Who took the parcel, as a delivery's wording names them. */
 export function spxSigner(wording: string): string {
   return nameOf(RECEIVER.exec(wording)?.[1] ?? NAMED.exec(wording)?.[1]);
+}
+
+/**
+ * The courier of the newest round and their phone, which a standalone order's rows give as the `operator`. On a
+ * pickup's row it is who collects from the seller, as `driver_infos` is on every row.
+ */
+export function spxCourier(rows: readonly unknown[]): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  const row = rows.filter(isRecord).filter((scan) => ROUND.has(scan.tracking_code) && scan.display_flag !== 0 && nameOf(scan.operator))
+    .sort((a, b) => (Number(b.actual_time) || 0) - (Number(a.actual_time) || 0))[0];
+  if (!row) return {};
+  const phone = clean(row.operator_phone, 40);
+  return { courier_name: nameOf(row.operator), ...(/^\+?\d[\d ()-]{5,}$/.test(phone) ? { courier_phone: phone } : {}) };
+}
+
+/**
+ * When a standalone order is due: `edd_info`, two instants the tracker shows as days on its
+ * country's clock, one day when they fall on the same one. Zero is none, and a marketplace
+ * parcel's reply has none.
+ */
+export function spxEstimate(carrier: CarrierId, data: Record<string, unknown>): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
+  const edd = isRecord(data.edd_info) ? data.edd_info : {};
+  const day = (value: unknown) => typeof value === 'number' && value >= 1_000_000_000 && value < 10_000_000_000
+    ? DateTime.fromSeconds(value, { zone: carrierTimezone(carrier) }).toISODate() : null;
+  const from = day(edd.edd_min);
+  const to = day(edd.edd_max);
+  return to ? { expected_delivery: to, ...(from && from < to ? { expected_delivery_from: from } : {}) } : {};
 }
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -211,8 +241,11 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
     last_status_text: (delivered && newest.stage ? staged! : newest).description!,
     last_update: newest.time!,
     ...(delivered ? { delivered_at: delivered } : {}),
+    // The plan of the way out says nothing of a parcel on its way back.
+    ...(delivered || staged?.provider_leg === 'return' ? {} : spxEstimate(network.id, payload.data)),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...spxCourier(rows),
     ...collection(provider, rows, events, stage),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
