@@ -29,7 +29,8 @@ carrier for delivery abroad. Tracked through the lookup its tracking page makes.
   Istanbul and its partners' scans abroad share the field, so the clocks stay `local_time`.
   From the line partner's "Received into final destination country" on, its rows and the local
   post's are dated in the destination's zone when the country keeps one clock: the German
-  post's own scans into its round came at those minutes on Central European time.
+  post's own scans into its round came at those minutes on Central European time. A delivery
+  scan dated so is `delivered_at`.
 - The summary's `delivery_date` can be an hour off the delivered scan and is also set on parcels
   still in transit, so it is not read. `first_date` is the label scan's clock read as UTC.
 - ShipEntegra words its own three scans. Its partners' scans come as one of the tracker's fixed
@@ -54,7 +55,7 @@ carrier for delivery abroad. Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No weight, estimate, service or delivery time as an instant.
+- No weight, estimate or service.
 - The tracking page sends the number as typed, so a portal link with the 1SE prefix opens a
   page without a result.
 - A parcel on a UPS, FedEx or DHL label shows only ShipEntegra's own scans here; the delivery

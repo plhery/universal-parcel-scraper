@@ -1,0 +1,13 @@
+{
+  "activities[].event[]": "A list where the wording belongs, in a broken reply: refused.",
+  "last_mile_carrier.name": "An object where the partner's name belongs, in a broken reply: refused.",
+  "status_description[]": "A list where the status belongs, in a broken reply: refused.",
+  "tracking_number.number": "An object where the number belongs, in a broken reply: refused.",
+  "activities[].status": "The scan's sentence again: `event` holds it with the partner's own words.",
+  "summary": "The newest scan's words or the status again.",
+  "delivery_date": "Can be an hour off the delivery scan, and is set on parcels still in transit.",
+  "first_date": "The label scan's clock read as UTC.",
+  "t": "The tracker's own code for the line, never a carrier's name.",
+  "t1": "The tracker's own code for the line, never a carrier's name.",
+  "unique_id": "The seller's account at ShipEntegra."
+}

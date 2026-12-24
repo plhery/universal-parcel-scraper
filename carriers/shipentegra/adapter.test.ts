@@ -107,6 +107,12 @@ describe('ShipEntegra HTTP adapter', () => {
     expect(result).toMatchObject({ last_update: '2026-12-10T15:14:00+01:00', last_update_local: '2026-12-10T15:14:00' });
     // A destination of several clocks keeps every row local.
     expect(parcel('US').events!.every((event) => event.time === undefined)).toBe(true);
+    // A delivery is told as an instant only where its scan is one.
+    expect(result).not.toHaveProperty('delivered_at');
+    rows.unshift({ date: '2026-12-11 10:05', event: 'Package has been delivered.' });
+    expect(parcel('DE')).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-12-11T10:05:00+01:00' });
+    expect(parcel('US').current_stage).toBe('delivered');
+    expect(parcel('US')).not.toHaveProperty('delivered_at');
   });
 
   it('keeps a failed delivery’s reason and phone number, and neither the seller’s account nor the summary’s delivery date', () => {

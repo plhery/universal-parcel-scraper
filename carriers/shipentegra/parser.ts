@@ -187,8 +187,9 @@ export function parseShipentegra(payload: unknown, raw: string): CarrierResult {
   const decisive = summary === 'delivered' || summary === 'returned' || summary === 'exception' || !scanned ? summary : undefined;
   const stage = (decisive ?? scanned?.stage) as Stage | undefined;
   const source = decisive && decisive !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
-  const signer = stage === 'delivered' ? newestFirst.filter((event) => event.stage === 'delivered')
-    .map((event) => shipentegraSigner(event.description!)).find(Boolean) : undefined;
+  const deliveries = stage === 'delivered' ? newestFirst.filter((event) => event.stage === 'delivered') : [];
+  const signer = deliveries.map((event) => shipentegraSigner(event.description!)).find(Boolean);
+  const deliveredAt = deliveries[0]?.time;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -197,6 +198,7 @@ export function parseShipentegra(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(countryCode(destination) === destination ? { destination_country: destination } : {}),
+    ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...handoff(payload, number),
     events: newestFirst.slice(0, MAX_EVENTS),

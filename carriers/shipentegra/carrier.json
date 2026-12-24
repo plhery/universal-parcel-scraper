@@ -30,7 +30,9 @@
     "history",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "url": "https://track.shipentegra.com/?trackno={trackingNumber}",
@@ -44,17 +46,19 @@
       "destination_country",
       "delivery_partner",
       "delivery_tracking_number",
-      "location"
+      "location",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [
-      "delivered_at",
       "location"
     ],
     "unavailable": [
