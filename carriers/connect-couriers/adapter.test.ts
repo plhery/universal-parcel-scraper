@@ -65,7 +65,16 @@ describe('Connect Couriers HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.receiver_address).toBe('SAMPLETOWN');
     expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify({ ...result, receiver_address: undefined })).not.toMatch(/sample\.|@connect|@partner|SAMPLETOWN|100001|Package|Origin|Shipment picked up/i);
+    expect(result).toMatchObject({ shipment_number: '100001', piece_numbers: [DELIVERED] });
+    expect(JSON.stringify({ ...result, receiver_address: undefined })).not.toMatch(/sample\.|@connect|@partner|SAMPLETOWN|Package|Origin|Shipment picked up/i);
+  });
+
+  it('gives the consignment’s number with the pieces it lists, unless they name several consignments', () => {
+    expect(parseConnectCouriers(fixture('in-transit'), IN_TRANSIT)).toMatchObject({ shipment_number: '100002',
+      piece_numbers: ['00000000033', '00000000025'] });
+    const mixed = parseConnectCouriers(changed('in-transit', (data) => { data.packageData[0]!.consignmentNumber = 100003; }), IN_TRANSIT);
+    expect(mixed).not.toHaveProperty('shipment_number');
+    expect(mixed).not.toHaveProperty('piece_numbers');
   });
 
   it('keeps the scans of the piece asked out of a consignment of several', () => {

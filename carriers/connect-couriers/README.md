@@ -28,7 +28,8 @@ it on another network's waybill. Tracked through the lookup its tracking page ma
 - The scans carry no code; their wording stages them. Within a day the reply lists them in no
   order, so the adapter sorts them by clock.
 - A consignment of several pieces shares one history. Each scan lists the pieces it was made
-  for, and the adapter keeps the scans of the piece asked and those that list none.
+  for, and the adapter keeps the scans of the piece asked and those that list none. The result
+  gives the consignment's number and the numbers of its pieces.
 - The piece's headline status decides a delivery or a cancellation; otherwise the newest scan
   does.
 - Each scan names the staff account behind it, which the page does not show and the adapter

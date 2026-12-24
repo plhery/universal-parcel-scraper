@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { connectCouriersStage } from './status.js';
 
@@ -157,6 +157,14 @@ function destination(found: Record<string, unknown>): string | null {
   return countryCode(clean(found.recipient.countryCode, 8)) ?? countryCode(clean(found.recipient.country, 60));
 }
 
+/** The consignment's number and its pieces, when every piece of the reply names the same consignment. */
+function consignment(data: Record<string, unknown>, found: Record<string, unknown>): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const own = cleanScalar(found.consignmentNumber, 40);
+  const pieces = (data.packageData as unknown[]).filter(isRecord);
+  if (!own || pieces.some((entry) => cleanScalar(entry.consignmentNumber, 40) !== own)) return {};
+  return { shipment_number: own, piece_numbers: pieces.map((entry) => normalizeTrackingNumber(cleanScalar(entry.trackingNumber, 64))) };
+}
+
 /** The recipient's town, all the reply gives of their address. */
 function recipientTown(found: Record<string, unknown>): string {
   return isRecord(found.recipient) ? clean(found.recipient.cityTown, 120) : '';
@@ -200,6 +208,7 @@ export function parseConnectCouriers(payload: unknown, raw: string): CarrierResu
     ...(country ? { destination_country: country } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
+    ...consignment(data, found),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
