@@ -38,16 +38,17 @@
       "status",
       "history",
       "location",
-      "recipient_name"
+      "recipient_name",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_name",
+      "signatory"
     ],
-    "discarded": [
-      "recipient_name"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

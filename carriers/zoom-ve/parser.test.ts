@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { normalizeZoomNumber, parseZoom, validateZoomResultUrl, zoomTrackingUrl } from './parser.js';
 import { statusMap, zoomStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -9,7 +10,7 @@ const fixture = (name = 'delivered') => readFileSync(new URL(`./fixtures/${name}
 const parse = (html = fixture(), url = zoomTrackingUrl(NUMBER)) => parseZoom(html, NUMBER, url);
 
 describe('Zoom result parser', () => {
-  it('reads the exact guia, deduplicates scans and keeps local table clocks without recipient details', () => {
+  it('reads the exact guia, deduplicates scans and keeps local table clocks, with the recipient and who took the parcel for their owner', () => {
     const result = parse();
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENTREGADO AL CLIENTE', last_update: null, last_update_local: '2026-10-30T13:03:00', expected_delivery: null });
@@ -18,13 +19,18 @@ describe('Zoom result parser', () => {
       location: 'CIUDAD INVENTADA · TAQUILLA DE PRUEBA', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'in_transit', 'accepted', 'registered']);
     const output = JSON.stringify(result);
-    for (const privateText of [NUMBER, 'SENDER-SYNTHETIC', 'RECIPIENT-SYNTHETIC', 'PRIVATE-ORDER-REFERENCE', 'PRIVATE-AMOUNT', '12:27']) expect(output).not.toContain(privateText);
+    for (const privateText of [NUMBER, 'SENDER-SYNTHETIC', 'PRIVATE-ORDER-REFERENCE', 'PRIVATE-AMOUNT', '12:27']) expect(output).not.toContain(privateText);
     expect(result.events!.every(event => !event.time && !event.provider_code)).toBe(true);
+    expect(result).toMatchObject({ receiver_name: 'RECIPIENT-SYNTHETIC', signed_by: 'RECIPIENT-SYNTHETIC' });
+    const neighbour = parse(fixture().replace('CLIENTE: RECIPIENT-SYNTHETIC', 'CLIENTE: NEIGHBOUR-SYNTHETIC'));
+    expect(neighbour).toMatchObject({ receiver_name: 'RECIPIENT-SYNTHETIC', signed_by: 'NEIGHBOUR-SYNTHETIC' });
+    expect(viewerText(neighbour)).not.toMatch(/(?:RECIPIENT|NEIGHBOUR)-SYNTHETIC/);
   });
 
   it('does not let a future rail milestone complete an item held for collection', () => {
     const html = fixture().replace(/<tr><td class="nro-fila">7<\/td>[\s\S]*?<\/tr>/, '');
     expect(parse(html)).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(parse(html)).not.toHaveProperty('signed_by');
   });
 
   it('requires the whole number in the title and the summary independently', () => {

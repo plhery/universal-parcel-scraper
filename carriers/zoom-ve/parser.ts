@@ -14,6 +14,8 @@ export const ZOOM_PAGE = 'https://zoom.red/tracking-de-envios-personas/';
 // The visible ancestor waits for either a final result or the hidden widget response.
 export const ZOOM_READY_SELECTOR = '.zappi-trk-container, body:has(.cf-turnstile input[name="cf-turnstile-response"][value]:not([value=""]))';
 const BLOCKED = /_cf_chl_opt|cf-error-details|<title>\s*(?:Just a moment|Attention Required|Access Denied)|No se pudo validar la identidad del usuario/i;
+// "ENTREGADO AL CLIENTE: <who took it> | 30/10/26 12:27"
+const HANDED_TO = /^ENTREGADO AL CLIENTE\s*:\s*([^|]+)/i;
 const key = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toUpperCase().replace(/:$/, '');
 
 export function normalizeZoomNumber(raw: string): string {
@@ -108,11 +110,13 @@ export function parseZoom(html: string, raw: string, actualUrl: string): Carrier
   if (rows.length > 500) throw new SchemaError(PROVIDER, 'Zoom returned too many scans');
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const receivers = new Map<CarrierEvent, string>();
   for (const row of rows) {
     const cells = $(row).children('td');
     if (cells.length !== 6) throw new SchemaError(PROVIDER, 'Zoom returned an invalid scan row');
     const local = wallClock(cells.eq(1).text().trim(), cells.eq(2).text().trim(), anchor);
-    const description = clean(zoomWording(cells.eq(3).text().replace(/\s+/g, ' ').trim()), 500);
+    const wording = cells.eq(3).text().replace(/\s+/g, ' ').trim();
+    const description = clean(zoomWording(wording), 500);
     if (!description) throw new SchemaError(PROVIDER, 'Zoom returned an unnamed scan');
     const city = clean(cells.eq(4).text(), 160), office = clean(cells.eq(5).text(), 160);
     const location = [...new Set([city, office].filter(Boolean))].join(' · ');
@@ -120,15 +124,20 @@ export function parseZoom(html: string, raw: string, actualUrl: string): Carrier
     if (seen.has(identity)) continue;
     seen.add(identity);
     const stage = zoomStage(description);
-    events.push({ local_time: local, description, ...(location ? { location } : {}), ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
+    const event: CarrierEvent = { local_time: local, description, ...(location ? { location } : {}), ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
+    events.push(event);
+    receivers.set(event, clean(HANDED_TO.exec(wording)?.[1], 120));
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   events.sort((left, right) => right.local_time!.localeCompare(left.local_time!));
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const recipient = clean(summaryFields.get('DESTINATARIO'), 120);
+  const signatory = stage === 'delivered' ? receivers.get(current!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
-    last_status_text: events[0]!.description!, last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: null, events,
+    last_status_text: events[0]!.description!, last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}), ...(signatory ? { signed_by: signatory } : {}), events,
   };
 }
