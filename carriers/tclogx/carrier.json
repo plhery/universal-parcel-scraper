@@ -49,6 +49,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "track.tclogx.com"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "track"
+      ]
+    }
+  ],
   "detection": []
 }

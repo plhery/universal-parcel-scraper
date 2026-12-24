@@ -58,6 +58,14 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "ocolchonespack.com"
+      ],
+      "pathPattern": "^/guia\\.php$",
+      "query": "^([A-Za-z0-9-]+)$"
+    }
+  ],
   "detection": []
 }

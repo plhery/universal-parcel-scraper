@@ -56,6 +56,14 @@
       "weight"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "1008656.com"
+      ],
+      "pathPattern": "^/index\\.aspx$",
+      "query": "^(?=(?:.*&)?id=85253(?:&|$))(?:.*&)?keyword=([^&]+)"
+    }
+  ],
   "detection": []
 }

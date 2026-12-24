@@ -69,6 +69,14 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "freja.com"
+      ],
+      "pathPattern": "^/online-services/track-and-trace-road/?$",
+      "query": "^([A-Za-z0-9-]+)$"
+    }
+  ],
   "detection": []
 }

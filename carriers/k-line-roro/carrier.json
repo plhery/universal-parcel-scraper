@@ -57,6 +57,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "apps.klineglobalroro.com"
+      ],
+      "pathPattern": "^/tracking/search/?$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
   "detection": []
 }

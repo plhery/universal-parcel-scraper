@@ -70,7 +70,7 @@ samples and their sources are in [`numbers.json`](numbers.json).
 ## Links
 
 The tracker fills its box from the `tracknumbers` parameter and looks the numbers up at once, so
-the catalog links `www.sendfromchina.com/track?tracknumbers={id}`. Such links are not read back.
+the catalog links `www.sendfromchina.com/track?tracknumbers={id}`. A pasted link is read there.
 
 ## Testing
 

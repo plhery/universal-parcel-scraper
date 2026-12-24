@@ -43,8 +43,8 @@ Detection never offers the carrier: parcels reach it by an explicit carrier or a
 
 ## Links
 
-Tracking links open the platform's tracking page with 11000Miles' company id and the number. Other forwarders share
-the page and only the company id names 11000Miles, so no link rule reads it.
+Tracking links open the platform's tracking page with 11000Miles' company id and the number. Other forwarders share the
+page, so a pasted link names 11000Miles by that company id alone.
 
 ## Testing
 

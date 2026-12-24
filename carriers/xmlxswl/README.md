@@ -31,8 +31,8 @@ asked. Any other refusal, or a notice about another number, is indeterminate.
 
 ## Limitations
 
-No delivery estimate, weight, piece count or proof of delivery: the reply holds the rows alone. A pasted
-platform link is not recognized, since the domain serves many firms.
+No delivery estimate, weight, piece count or proof of delivery: the reply holds the rows alone. The domain
+serves many firms, so a pasted platform link names this one by its company id alone.
 
 ## Numbers
 

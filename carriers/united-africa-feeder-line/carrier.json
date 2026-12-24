@@ -56,6 +56,16 @@
     "unavailable": [],
     "siteName": "UAFL Container Tracking"
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "uaflshipping.com"
+      ],
+      "pathPattern": "^/Tracking/?$",
+      "params": [
+        "BookingNo"
+      ]
+    }
+  ],
   "detection": []
 }

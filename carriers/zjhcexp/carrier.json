@@ -55,6 +55,16 @@
       "weight"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "zjhcexp.com"
+      ],
+      "pathPattern": "^/track\\.html$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
   "detection": []
 }

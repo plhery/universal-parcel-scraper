@@ -55,6 +55,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "visible.leschaco.com"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "forwarderRef"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -53,6 +53,13 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "alfamensajes.com"
+      ],
+      "path": "^/consulta/([^/?#]+)/?$"
+    }
+  ],
   "detection": []
 }

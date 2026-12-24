@@ -27,6 +27,8 @@
     "discarded": ["origin", "destination", "sender_name", "recipient_name", "recipient_address", "proof_of_delivery", "weight"],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    { "domains": ["belalcazar.fivesoft.com.co"], "pathPattern": "^/tag_detail_v1\\.html$", "params": ["d"] }
+  ],
   "detection": []
 }

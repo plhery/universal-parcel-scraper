@@ -61,6 +61,13 @@
       "recipient_address"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "flyingparcel.ca"
+      ],
+      "fragment": "^/queryOrder\\?(?:.*&)?orderList=([^&]+)"
+    }
+  ],
   "detection": []
 }

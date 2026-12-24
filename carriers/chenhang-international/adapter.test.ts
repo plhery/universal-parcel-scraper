@@ -15,13 +15,14 @@ const reply = (body: string, init: ResponseInit = {}) => new Response(body, { st
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Chenhang International', () => {
-  it('takes the firm’s names, claims no shape and no link on the shared i-oms host', () => {
+  it('takes the firm’s names, claims no shape, and only its own code’s links on the shared i-oms host', () => {
     for (const name of ['Chenhang International', 'Huizhou Chenhang International Freight Forwarding Co., LTD']) {
       expect(carrierIdFromName(name), name).toBe('chenhang-international');
     }
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('chenhang-international');
-    expect(parseTrackingInput(`https://www.i-oms.cn/#/ImplantOrdertracking?to=one&serialNumber=${UNKNOWN}&options=0&companyNo=CHYT`).carrier)
-      .not.toBe('chenhang-international');
+    const page = (companyNo: string) => `https://www.i-oms.cn/#/ImplantOrdertracking?to=one&serialNumber=${UNKNOWN}&options=0&companyNo=${companyNo}`;
+    expect(parseTrackingInput(page('CHYT')).carrier).toBe('chenhang-international');
+    expect(parseTrackingInput(page('TEST')).carrier).not.toBe('chenhang-international');
   });
 
   it('posts the number with the firm’s code as the page does and reads an empty answer as not found', async () => {

@@ -54,6 +54,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "clientes.esmlogistica.com"
+      ],
+      "pathPattern": "^/seguimiento/?$",
+      "params": [
+        "guia"
+      ]
+    }
+  ],
   "detection": []
 }

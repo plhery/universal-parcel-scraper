@@ -49,8 +49,8 @@ detection has no rule. The samples and their sources are in [`numbers.json`](num
 
 ## Links
 
-`boxc.com/track/<number>` opens the tracking page with the number in its field. The link names BoxC
-only for its own numbers, so a final-mile number in it is detected on its own.
+`boxc.com/track/<number>` opens the tracking page with the number in its field. A pasted link
+names BoxC whatever number it holds: the tracker takes a final-mile number too.
 
 ## Testing
 

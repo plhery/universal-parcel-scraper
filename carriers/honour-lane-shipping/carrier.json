@@ -53,6 +53,16 @@
     "unavailable": [],
     "siteName": "HLS Online Service"
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tracking.cargolane.net"
+      ],
+      "pathPattern": "^/tracking/ShipmentInfo/?$",
+      "params": [
+        "paramNo"
+      ]
+    }
+  ],
   "detection": []
 }

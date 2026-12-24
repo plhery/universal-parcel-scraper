@@ -74,6 +74,13 @@
       "recipient_address"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "mms.intelink.net.cn"
+      ],
+      "fragment": "^/logisticsTracking\\?(?=(?:.*&)?companyId=10355(?:&|$))(?:.*&)?nos=([^&]+)"
+    }
+  ],
   "detection": []
 }

@@ -44,7 +44,7 @@ carrier: parcels reach it by an explicit carrier or a universal provider's carri
 ## Links
 
 Tracking links open the platform's tracking page with MYGO's company id and the number. Other forwarders share the
-page and only the company id names MYGO, so no link rule reads it.
+page, so a pasted link names MYGO by that company id alone.
 
 ## Testing
 

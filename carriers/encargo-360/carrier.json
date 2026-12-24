@@ -26,6 +26,8 @@
     "discarded": [],
     "unavailable": ["scan_offsets"]
   },
-  "links": [],
+  "links": [
+    { "domains": ["encargo360.gelotra.com"], "pathPattern": "^/rastrearguia/?$", "params": ["guia"] }
+  ],
   "detection": []
 }

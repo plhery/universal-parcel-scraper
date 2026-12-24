@@ -49,6 +49,14 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "stockcargo.cn"
+      ],
+      "pathPattern": "^/index\\.php$",
+      "query": "^(?=(?:.*&)?a=cargo_tracking(?:&|$))(?:.*&)?search_num=([^&]+)"
+    }
+  ],
   "detection": []
 }

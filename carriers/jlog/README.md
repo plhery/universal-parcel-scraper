@@ -54,8 +54,8 @@ rule. The adapter takes four to 32 letters and digits, as the page's form does.
 
 ## Links
 
-`jlog.co.za/tracking/<number>` opens one shipment. The link names JLog only for its own
-references, so a partner's waybill in it is detected on its own.
+`jlog.co.za/tracking/<number>` opens one shipment. A pasted link names JLog, for a
+reference of letters alone too, which reads as a number nowhere else.
 
 ## Testing
 

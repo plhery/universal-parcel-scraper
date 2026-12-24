@@ -65,7 +65,7 @@
         "www.jlog.co.za"
       ],
       "path": "^/tracking/([^/?#]+)/?$",
-      "ownNumbersOnly": true
+      "lettersOnlyIds": true
     }
   ],
   "detection": []

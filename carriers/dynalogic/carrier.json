@@ -81,6 +81,16 @@
       "weight"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "track.mydynalogic.eu"
+      ],
+      "pathPattern": "^/track/login/?$",
+      "params": [
+        "ordernumber"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -39,7 +39,7 @@ hangs gets one more try.
 
 ## Links
 
-The tracker shares a shipment as `cview.craneww.com/track/<number>`; the catalog has no link rule for it.
+The tracker shares a shipment as `cview.craneww.com/track/<number>`; a pasted link is read there.
 
 ## Testing
 

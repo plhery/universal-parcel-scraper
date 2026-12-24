@@ -90,9 +90,7 @@
         "tk-kit.com"
       ],
       "pathPattern": "^/tracking/?$",
-      "params": [
-        "track_code"
-      ]
+      "query": "(?:^|&)track_code=(?:[А-ЯЁ]{2,10})?([A-Z0-9]+)(?=&|$)"
     },
     {
       "domains": [
@@ -100,9 +98,7 @@
         "tk-kit.com"
       ],
       "pathPattern": "^/?$",
-      "params": [
-        "tracking"
-      ]
+      "query": "(?:^|&)tracking=(?:[А-ЯЁ]{2,10})?([A-Z0-9]+)(?=&|$)"
     }
   ],
   "detection": []

@@ -45,7 +45,8 @@ another HTTP answer an unavailable tracker.
 ## Links
 
 Easytrack opens a shipment from `?nttd=` followed by the number, computing the day's key in the
-browser. The catalog has no link rule and sends people to Easytrack.
+browser. A pasted link is read there; the catalog sends people to
+Easytrack's form.
 
 ## Testing
 

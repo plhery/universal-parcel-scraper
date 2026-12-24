@@ -66,8 +66,8 @@ digits, which the adapter takes but detection does not offer. Allegro publishes 
 
 `allegro.pl/allegrodelivery/sledzenie-paczki?numer={number}` and the older
 `allegro.pl/kampania/one/kurier/sledzenie-paczki?numer={number}` open the tracker with the number.
-These links name Allegro One only for a number its detection rules claim (`ownNumbersOnly`). Any
-other number they hold, the `ALE` form included, is detected on its own.
+These links name Allegro One for a number its detection rules claim (`ownNumbersOnly`), for `AD` and
+fifteen letters and digits and for the `ALE` form. Any other number they hold is detected on its own.
 
 ## Limitations
 

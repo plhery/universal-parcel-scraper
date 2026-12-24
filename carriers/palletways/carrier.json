@@ -62,7 +62,15 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "track2.palletways.com"
+      ],
+      "pathPattern": "^/(?:index\\.php)?$",
+      "query": "(?:^|&)dc_syscon=(\\d{11})(?=&|$)"
+    }
+  ],
   "detection": [
     {
       "id": "palletways-1",

@@ -26,7 +26,7 @@ The [e-Tracking page](https://cargoapps.aviancacargo.com/#/e-tracking) asks `/pp
 
 ## Links
 
-The page opens a waybill at `/#/e-tracking/details/<prefix>-<serial>`. No link rule reads it.
+The page opens a waybill at `/#/e-tracking/details/<prefix>-<serial>`. A pasted link is read there.
 
 ## Testing
 

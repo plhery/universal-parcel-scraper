@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
-import { detectCarrierMatch } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { withoutScriptCopies } from '../../providers/shared/scripts.js';
 import { parseHualeiTrack } from '../gzyl/hualei.js';
@@ -72,7 +72,9 @@ describe('Yusuda tracking adapter', () => {
   it('links its plain-HTTP tracker and names its SYD waybills', () => {
     expect(carrier.portal.url).toBe('http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
-    expect(carrier.links).toEqual([]);
+    // GZYL's links open the same page: a link names Yusuda only for a number its rules claim.
+    expect(parseTrackingInput('http://134.175.243.207:8082/trackIndex.htm?documentCode=SYD9900000017YQ')).toMatchObject({ trackingNumber: 'SYD9900000017YQ', carrier: 'yusuda', source: 'link' });
+    expect(parseTrackingInput('http://134.175.243.207:8082/trackIndex.htm?documentCode=TEST000000001').carrier).not.toBe('yusuda');
     expect(detectCarrierMatch('SYD9900000017YQ')).toMatchObject({ carrier: 'yusuda', confidence: 'high' });
     for (const near of ['SYD990000001YQ', 'SYD99000000170YQ', 'SYD9900000017']) expect(detectCarrierMatch(near).carrier, near).not.toBe('yusuda');
   });

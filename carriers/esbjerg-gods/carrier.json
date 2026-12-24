@@ -62,6 +62,13 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "t.alicetms.dk"
+      ],
+      "fragment": "^/Esbjerg-gods/TrackAndTrace/([^/?&]+)"
+    }
+  ],
   "detection": []
 }

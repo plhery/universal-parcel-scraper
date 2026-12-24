@@ -62,9 +62,7 @@
         "www.nordw.ru"
       ],
       "pathPattern": "^/tracking/?$",
-      "params": [
-        "n"
-      ]
+      "query": "(?:^|&)n=(?:НФ)?([A-Z0-9]+)(?=&|$)"
     }
   ],
   "detection": []

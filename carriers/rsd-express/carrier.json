@@ -71,6 +71,13 @@
       "recipient_address"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "rsdexp.intelink.net.cn"
+      ],
+      "fragment": "^/logisticsTracking\\?(?=(?:.*&)?companyId=10226(?:&|$))(?:.*&)?nos=([^&]+)"
+    }
+  ],
   "detection": []
 }

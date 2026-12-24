@@ -79,8 +79,7 @@
         "boxc.com",
         "www.boxc.com"
       ],
-      "path": "^/track/([^/?#]+)/?$",
-      "ownNumbersOnly": true
+      "path": "^/track/([^/?#]+)/?$"
     }
   ],
   "detection": []

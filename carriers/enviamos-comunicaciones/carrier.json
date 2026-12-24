@@ -54,6 +54,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "enviamoscym.com"
+      ],
+      "pathPattern": "^/rastreo-envios-mensajeria\\.php$",
+      "params": [
+        "codigo"
+      ]
+    }
+  ],
   "detection": []
 }

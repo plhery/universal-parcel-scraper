@@ -56,6 +56,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "epex.com.co"
+      ],
+      "pathPattern": "^/rastrea/?$",
+      "params": [
+        "id"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -57,6 +57,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "wf-express.com.cn"
+      ],
+      "pathPattern": "^/cn/tracking/?$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
   "detection": []
 }

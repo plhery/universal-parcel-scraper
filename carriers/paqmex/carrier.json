@@ -48,6 +48,16 @@
       "scan_offsets"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "paqmex.com"
+      ],
+      "pathPattern": "^/rastreo/?$",
+      "params": [
+        "guias"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -52,6 +52,16 @@
       "eta"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "183.134.79.152"
+      ],
+      "pathPattern": "^/track\\.html$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
   "detection": []
 }

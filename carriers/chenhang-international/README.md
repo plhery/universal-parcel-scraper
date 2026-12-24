@@ -37,7 +37,7 @@ by an explicit carrier or a universal provider's carrier name. The adapter takes
 ## Links
 
 The portal link opens the i-oms tracking page with the number and the firm's code; the page looks the number up. The
-i-oms host is shared, so no link to it is read as this carrier's.
+i-oms host is shared, so a pasted link is read as this carrier's by the firm's code alone.
 
 ## Testing
 

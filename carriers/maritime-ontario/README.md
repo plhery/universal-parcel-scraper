@@ -71,8 +71,8 @@ source are in [`numbers.json`](numbers.json).
 ## Links
 
 The track page takes the number in its address at `www.m-o.com/track/?t={number}` and looks it
-up on load. The page also takes bills of lading and purchase orders, so the library reads no
-number from a link. The `/di/` portal needs
+up on load. The page also takes bills of lading and purchase orders, so a pasted link is read only for
+a freight bill, an F and seven digits. The `/di/` portal needs
 a login.
 
 ## Testing

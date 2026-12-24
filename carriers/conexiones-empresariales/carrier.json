@@ -49,6 +49,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "app.conexionesempresariales.com"
+      ],
+      "pathPattern": "^/rastreo/?$",
+      "params": [
+        "txtguia"
+      ]
+    }
+  ],
   "detection": []
 }

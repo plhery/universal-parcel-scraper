@@ -56,7 +56,7 @@ A lookup that fails to reach the portal or hangs starts over once with a new gue
 ## Links
 
 The result page names the waybill in its address fragment (`#/shipments/list?type=D&values=<eleven digits>`), which
-opens the search. No link rule reads it.
+opens the search. A pasted link is read there.
 
 ## Testing
 

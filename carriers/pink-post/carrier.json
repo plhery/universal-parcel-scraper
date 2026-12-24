@@ -30,6 +30,13 @@
     "discarded": [],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "trackawb.izzygo.ro"
+      ],
+      "fragment": "^/track/([^/?&]+)"
+    }
+  ],
   "detection": []
 }

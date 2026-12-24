@@ -50,6 +50,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "smartcargo.helgasys.com"
+      ],
+      "pathPattern": "^/consulta-estado/consulta-estado/?$",
+      "params": [
+        "tracking_number"
+      ]
+    }
+  ],
   "detection": []
 }

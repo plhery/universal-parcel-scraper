@@ -48,6 +48,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "pidobox.helgasys.com"
+      ],
+      "pathPattern": "^/consulta-estado/consulta-estado/?$",
+      "params": [
+        "tracking_number"
+      ]
+    }
+  ],
   "detection": []
 }

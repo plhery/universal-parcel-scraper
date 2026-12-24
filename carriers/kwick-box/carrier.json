@@ -58,6 +58,13 @@
       "eta"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "kwick-box.com"
+      ],
+      "path": "^/(\\d{6,30})/?$"
+    }
+  ],
   "detection": []
 }

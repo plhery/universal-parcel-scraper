@@ -68,7 +68,14 @@
       "sender_name"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "offerandorder.swissworldcargo.com"
+      ],
+      "fragment": "^/shipments/list\\?(?:.*&)?values=(\\d{3}-?\\d{8})(?=&|$)"
+    }
+  ],
   "detection": [
     {
       "id": "swiss-worldcargo-1",

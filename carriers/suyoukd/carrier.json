@@ -60,6 +60,14 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "suyoukd.com"
+      ],
+      "pathPattern": "^/index\\.php$",
+      "query": "[?&]key=([^&?]+)"
+    }
+  ],
   "detection": []
 }

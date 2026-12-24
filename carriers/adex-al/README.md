@@ -42,7 +42,7 @@ page shows a whole code or its layout, so there is no rule.
 ## Links
 
 The page looks up a code given as `track_id` in its address,
-`https://adex.al/gjurmo/?track_id={code}`; no link rule reads it yet.
+`https://adex.al/gjurmo/?track_id={code}`, and a pasted link is read there.
 
 ## Testing
 

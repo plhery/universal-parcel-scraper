@@ -51,6 +51,7 @@ knows an order before any of its scans is due.
 
 Tracking links open the shared tracker's `trackIndex.htm` with the number as `documentCode`, over
 plain HTTP. The weekly canary takes HTTPS only, so it lists the carrier instead of probing it.
+GZYL's links open the same page: a pasted one names Yusuda for a number its rules claim.
 
 The help link is the contact page on ysdhy.cn, the company's own site, over plain HTTP as that site
 serves no HTTPS.

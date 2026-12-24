@@ -1921,6 +1921,44 @@ describe('carrier links limited to some pages of their host', () => {
   });
 });
 
+describe('links on a host several carriers share', () => {
+  // Made-up numbers no rule claims; the last value is the same page with another firm's code or another kind of number.
+  it.each([
+    ['gdjida56', 'TESTA00001', 'https://www.1008656.com/index.aspx?id=85253&keyword=TESTA00001', 'https://www.1008656.com/index.aspx?id=85254&keyword=TESTA00001'],
+    ['mygo-international', 'TESTA00001', 'https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10652&nos=TESTA00001', 'https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=1065&nos=TESTA00001'],
+    ['chenhang-international', 'TESTA00001', 'https://www.i-oms.cn/#/ImplantOrdertracking?to=one&serialNumber=TESTA00001&options=0&companyNo=CHYT', 'https://www.i-oms.cn/#/ImplantOrdertracking?to=one&serialNumber=TESTA00001&options=0&companyNo=TEST'],
+    ['esbjerg-gods', 'TESTA00001', 'https://t.alicetms.dk/#/Esbjerg-gods/TrackAndTrace/TESTA00001', 'https://t.alicetms.dk/#/test/TrackAndTrace/TESTA00001'],
+    ['veoy', 'TESTA00001', 'https://login.smartsys.no/smartTrackAndTrace/PublicTrackAndTrace?TenantGUID=ad936210-03b6-4ca7-9776-a491c03d4ba6&SearchFor=TESTA00001', 'https://login.smartsys.no/smartTrackAndTrace/PublicTrackAndTrace?TenantGUID=00000000-0000-0000-0000-000000000000&SearchFor=TESTA00001'],
+    ['yusuda', 'XM9TEST000001', 'http://134.175.243.207:8082/trackIndex.htm?documentCode=XM9TEST000001', 'http://134.175.243.207:8082/trackIndex.htm?documentCode=TESTA00001'],
+    ['allegro-one', 'ALE000000000001', 'https://allegro.pl/allegrodelivery/sledzenie-paczki?numer=ALE000000000001', 'https://allegro.pl/allegrodelivery/sledzenie-paczki?numer=TESTA00001'],
+    ['maritime-ontario', 'F0000001', 'https://www.m-o.com/track/?t=F0000001', 'https://www.m-o.com/track/?t=TESTA00001'],
+  ])('names %s from its own alone', (carrier, trackingNumber, own, other) => {
+    expect(parseTrackingInput(own)).toMatchObject({ trackingNumber, carrier, confidence: 'high', source: 'link' });
+    expect(parseTrackingInput(other).carrier).not.toBe(carrier);
+  });
+});
+
+describe('tracking pages that name a number their own way', () => {
+  it.each([
+    // The receipt's city letters are Cyrillic, and the tracker finds it by its digits.
+    ['kit-tk', '0000000001', 'https://tk-kit.ru/?tracking=%D0%90%D0%91%D0%92%D0%93%D0%94%D0%950000000001'],
+    ['nord-wheel', '00000001', 'https://nordw.ru/tracking/?n=%D0%9D%D0%A400000001'],
+    ['jlog', 'TESTABCDE', 'https://jlog.co.za/tracking/TESTABCDE'],
+    ['avianca-cargo', '134-00000001', 'https://cargoapps.aviancacargo.com/#/e-tracking/details/134-00000001'],
+    ['swiss-worldcargo', '72400000001', 'https://offerandorder.swissworldcargo.com/app/offerandorder/#/shipments/list?type=D&values=72400000001'],
+    ['crane-worldwide', 'TESTA00001', 'https://cview.craneww.com/track/TESTA00001'],
+    ['ziegler', '00000000001TESTABCD', 'https://www.tzg-infocenter.com/easytrack/?nttd=00000000001TESTABCD'],
+    ['haypost', 'TESTA00001', 'https://www.haypost.am/en/track-trace#TESTA00001'],
+  ])('%s', (carrier, trackingNumber, link) => {
+    expect(parseTrackingInput(link)).toMatchObject({ trackingNumber, carrier, confidence: 'high', source: 'link' });
+  });
+
+  it("leaves swftbox's token of twelve characters, which opens the recipient's delivery, out", () => {
+    expect(parseTrackingInput('https://t2.swftbox.com/TESTA00001').carrier).toBe('swftbox');
+    expect(parseTrackingInput('https://t2.swftbox.com/TESTA0000001').carrier).toBe('unknown');
+  });
+});
+
 describe('delivering partners\' links', () => {
   it.each([
     ['bpost', 'https://track.bpost.cloud/etr/light/performSearch.do?searchByItemCode=true&itemCodes='],

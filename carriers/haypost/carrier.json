@@ -67,7 +67,15 @@
       "provider_code"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "haypost.am"
+      ],
+      "pathPattern": "^/(?:[a-z]{2}/)?track-trace/?$",
+      "fragment": "^([A-Za-z0-9]+)$"
+    }
+  ],
   "detection": [
     {
       "id": "haypost-own",

@@ -69,6 +69,13 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "cview.craneww.com"
+      ],
+      "path": "^/track/([^/?#]+)/?$"
+    }
+  ],
   "detection": []
 }

@@ -52,6 +52,16 @@
     "unavailable": [],
     "siteName": "PIL Container T&T"
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "pilship.com"
+      ],
+      "pathPattern": "^/digital-solutions/?$",
+      "params": [
+        "refNo"
+      ]
+    }
+  ],
   "detection": []
 }

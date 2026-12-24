@@ -60,6 +60,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tianyun.com.my"
+      ],
+      "pathPattern": "^/index\\.php$",
+      "params": [
+        "order_tracking_search"
+      ]
+    }
+  ],
   "detection": []
 }

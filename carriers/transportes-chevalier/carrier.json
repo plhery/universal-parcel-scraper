@@ -61,6 +61,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "chevalier.fivesoft.com.co"
+      ],
+      "pathPattern": "^/tag_detail_v1\\.html$",
+      "params": [
+        "d"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -38,7 +38,7 @@ carrier: parcels reach it by an explicit carrier or a universal provider's carri
 ## Links
 
 Tracking links open the platform's tracking page with DFSJ's company id and the number. Other forwarders share the
-page and only the company id names DFSJ, so no link rule reads it.
+page, so a pasted link names DFSJ by that company id alone.
 
 ## Testing
 

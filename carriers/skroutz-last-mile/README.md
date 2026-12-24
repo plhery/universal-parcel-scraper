@@ -60,7 +60,7 @@ which stay with those carriers.
 
 Skroutz Last Mile's tracking page reads the voucher from the address fragment, so
 `skroutzlastmile.gr/#{number}` opens one parcel. Skroutz's shipment page,
-`skroutz.gr/track/{number}`, shows the same history; the library reads the voucher from it.
+`skroutz.gr/track/{number}`, shows the same history; the library reads the voucher from both.
 
 ## Testing
 

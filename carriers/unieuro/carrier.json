@@ -51,6 +51,16 @@
       "delivery_tracking_number"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tracking.unieuro.it"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "t"
+      ]
+    }
+  ],
   "detection": []
 }

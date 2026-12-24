@@ -61,6 +61,13 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "112.74.110.252"
+      ],
+      "fragment": "^/tracking\\?(?:.*&)?order=([^&]+)"
+    }
+  ],
   "detection": []
 }

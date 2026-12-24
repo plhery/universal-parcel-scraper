@@ -55,6 +55,14 @@
       "signatory"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "1008656.com"
+      ],
+      "pathPattern": "^/index\\.aspx$",
+      "query": "^(?=(?:.*&)?id=90875(?:&|$))(?:.*&)?keyword=([^&]+)"
+    }
+  ],
   "detection": []
 }

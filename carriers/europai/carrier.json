@@ -61,6 +61,13 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tghcms.yutengsoft.cc"
+      ],
+      "fragment": "^/tracking\\?(?:.*&)?order=([^&]+)"
+    }
+  ],
   "detection": []
 }

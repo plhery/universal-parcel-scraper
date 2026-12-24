@@ -46,6 +46,16 @@
       "scan_offsets"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "store.parcelninja.com"
+      ],
+      "pathPattern": "^/tracking\\.aspx$",
+      "params": [
+        "WaybillNo"
+      ]
+    }
+  ],
   "detection": []
 }

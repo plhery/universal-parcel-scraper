@@ -26,6 +26,8 @@
     "discarded": ["delivery_details", "documents"],
     "unavailable": ["scan_offsets"]
   },
-  "links": [],
+  "links": [
+    { "domains": ["estelarexpress.gelotra.com"], "pathPattern": "^/rastrearguia/?$", "params": ["guia"] }
+  ],
   "detection": []
 }

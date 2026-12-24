@@ -69,6 +69,14 @@
       "sender_name"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "hapag-lloyd.com"
+      ],
+      "pathPattern": "^/solutions/tracking/?$",
+      "fragment": "^/([A-Za-z0-9]{8,20})/?$"
+    }
+  ],
   "detection": []
 }

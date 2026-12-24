@@ -49,6 +49,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "jet-pass-logistics.com"
+      ],
+      "pathPattern": "^/cservices/tracking/?$",
+      "params": [
+        "num"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -67,6 +67,13 @@
       "domains": [
         "allegro.pl"
       ],
+      "pathPattern": "^/(?:allegrodelivery|kampania/one/kurier)/sledzenie-paczki/?$",
+      "query": "(?:^|&)numer=(AD[A-Z0-9]{15}|ALE\\d{12})(?=&|$)"
+    },
+    {
+      "domains": [
+        "allegro.pl"
+      ],
       "pathPattern": "^/allegrodelivery/sledzenie-paczki/?$",
       "params": [
         "numer"

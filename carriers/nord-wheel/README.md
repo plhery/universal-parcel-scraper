@@ -42,7 +42,7 @@ its days. A lookup that fails to reach the tracker or hangs gets one more try.
 ## Links
 
 The tracker reads the number from `n` on `nordw.ru/tracking/` and writes the short form there
-after a lookup. It is read as a link.
+after a lookup. A pasted link is read for its digits.
 
 ## Testing
 

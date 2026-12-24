@@ -71,6 +71,14 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "login.smartsys.no"
+      ],
+      "pathPattern": "^/smartTrackAndTrace/PublicTrackAndTrace/?$",
+      "query": "^(?=(?:.*&)?TenantGUID=ad936210-03b6-4ca7-9776-a491c03d4ba6(?:&|$))(?:.*&)?SearchFor=([^&]+)"
+    }
+  ],
   "detection": []
 }

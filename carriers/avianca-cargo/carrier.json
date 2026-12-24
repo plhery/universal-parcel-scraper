@@ -65,7 +65,14 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "cargoapps.aviancacargo.com"
+      ],
+      "fragment": "^/e-tracking/details/(\\d{3}-?\\d{8})/?$"
+    }
+  ],
   "detection": [
     {
       "id": "avianca-cargo-729",

@@ -87,7 +87,17 @@
       "provider_code"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "sendfromchina.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "tracknumbers"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "sfc-1",

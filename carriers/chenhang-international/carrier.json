@@ -64,6 +64,13 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "i-oms.cn"
+      ],
+      "fragment": "^/ImplantOrdertracking\\?(?=(?:.*&)?companyNo=CHYT(?:&|$))(?:.*&)?serialNumber=([^&]+)"
+    }
+  ],
   "detection": []
 }

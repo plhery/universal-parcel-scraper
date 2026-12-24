@@ -72,8 +72,8 @@ samples and their sources are in [`numbers.json`](numbers.json).
 haypost.am's tracking page reads the number from the address fragment after
 `/am/track-trace#`, which its own search form writes, and looks it up. An address without the
 language redirects to one with it and drops the fragment, and the English page shows a first
-visitor its labels' keys, so the link opens the Armenian page. Detection cannot read a fragment,
-so there is no link rule.
+visitor its labels' keys, so the link opens the Armenian page. A pasted link is read in any of
+the site's languages.
 
 ## Testing
 

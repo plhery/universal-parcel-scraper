@@ -56,8 +56,7 @@
         "qtrack.io",
         "www.qtrack.io"
       ],
-      "path": "^/home/([^/?#]+)/?$",
-      "ownNumbersOnly": true
+      "path": "^/home/([^/?#]+)/?$"
     }
   ],
   "detection": []

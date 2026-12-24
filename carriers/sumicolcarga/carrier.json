@@ -26,6 +26,8 @@
     "discarded": [],
     "unavailable": ["scan_offsets"]
   },
-  "links": [],
+  "links": [
+    { "domains": ["sumicarga.gelotra.com"], "pathPattern": "^/rastrearguia/?$", "params": ["guia"] }
+  ],
   "detection": []
 }

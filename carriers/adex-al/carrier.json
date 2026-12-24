@@ -52,6 +52,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "adex.al"
+      ],
+      "pathPattern": "^/gjurmo/?$",
+      "params": [
+        "track_id"
+      ]
+    }
+  ],
   "detection": []
 }

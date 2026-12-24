@@ -29,6 +29,14 @@
     "discarded": [],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tracking.hailify.liota.ai"
+      ],
+      "pathPattern": "^/track/?$",
+      "query": "^([A-Za-z0-9-]+)$"
+    }
+  ],
   "detection": []
 }

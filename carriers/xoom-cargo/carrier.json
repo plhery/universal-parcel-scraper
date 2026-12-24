@@ -52,6 +52,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "enviosxoomcargo.helgasys.com"
+      ],
+      "pathPattern": "^/consulta-estado/consulta-estado/?$",
+      "params": [
+        "tracking_number"
+      ]
+    }
+  ],
   "detection": []
 }

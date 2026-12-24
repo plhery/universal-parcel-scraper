@@ -66,7 +66,8 @@ in [`numbers.json`](numbers.json).
 
 `tk-kit.ru/tracking?track_code={number}` opens one consignment: the tracker page writes the
 number into that parameter as it is typed and looks it up on load. The site's earlier direct
-tracking links, `tk-kit.ru/?tracking={number}` and the same on tk-kit.com, are read too.
+tracking links, `tk-kit.ru/?tracking={number}` and the same on tk-kit.com, are read too. A
+link with the whole receipt is read for its ten digits.
 
 ## Testing
 

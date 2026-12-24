@@ -47,7 +47,7 @@ recognition asks Palletways first in the countries it serves and last elsewhere.
 ## Links
 
 The search form opens `https://track2.palletways.com/index.php?dc_syscon={id}`, one consignment's page,
-and the catalog links it. Such links are not read back.
+and the catalog links it. A pasted link is read for its consignment ID.
 
 ## Testing
 

@@ -49,6 +49,16 @@
       "location"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "manga.tsbcentral.co.nz"
+      ],
+      "pathPattern": "^/tracking-embed/?$",
+      "params": [
+        "order"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -51,8 +51,8 @@ carrier: parcels reach it by an explicit carrier or a universal provider's carri
 
 ## Links
 
-Tracking links open the platform's tracking page on RSD's host with its company id and the number. Only the company
-id names RSD, so no link rule reads it.
+Tracking links open the platform's tracking page on RSD's host with its company id and the number. A pasted link names
+RSD by that id alone.
 
 ## Testing
 

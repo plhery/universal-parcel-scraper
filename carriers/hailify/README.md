@@ -18,8 +18,8 @@ order either. Its script reads the order's `DeliveryStatus` and its `TrackingHis
 
 ## Links
 
-The page reads the number as the whole query of `tracking.hailify.liota.ai/track?<number>`, which no link rule can
-name, so only the template uses it.
+The page reads the number as the whole query of `tracking.hailify.liota.ai/track?<number>`, and a
+pasted link is read there.
 
 ## Testing
 

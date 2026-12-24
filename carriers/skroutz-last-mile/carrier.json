@@ -81,6 +81,12 @@
         "skroutz.gr"
       ],
       "path": "^/track/([A-Z0-9]{13})/?$"
+    },
+    {
+      "domains": [
+        "skroutzlastmile.gr"
+      ],
+      "fragment": "^([A-Z0-9]{13})$"
     }
   ],
   "detection": []

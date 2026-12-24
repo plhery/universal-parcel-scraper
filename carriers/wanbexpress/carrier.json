@@ -71,7 +71,17 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tracking.wanbexpress.com"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "trackingNumbers"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "wanbexpress-1",

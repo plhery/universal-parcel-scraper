@@ -42,7 +42,7 @@ letters and digits.
 
 `https://t2.swftbox.com/<id>` opens the tracker on that order, which it draws in the browser. Recipients get tracking
 links by WhatsApp of twelve characters that open their delivery, where they can change the address or pay. These links
-work as access tokens, so no link rule reads them.
+work as access tokens, so a pasted link is read only for an order id, eight or ten characters.
 
 ## Testing
 

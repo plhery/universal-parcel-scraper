@@ -57,6 +57,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "snwwe.com"
+      ],
+      "pathPattern": "^/pk-en/track-shipment/?$",
+      "params": [
+        "AWB"
+      ]
+    }
+  ],
   "detection": []
 }

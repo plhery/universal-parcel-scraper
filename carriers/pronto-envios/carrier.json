@@ -60,6 +60,16 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "prontoenvios.fivesoftcolombia.com"
+      ],
+      "pathPattern": "^/tag_detail_v1\\.html$",
+      "params": [
+        "d"
+      ]
+    }
+  ],
   "detection": []
 }

@@ -39,7 +39,7 @@
       "domains": [
         "trackandtrace.cepra.de"
       ],
-      "path": "^/Track/(\\d{20})(?:/\\d{5})?/?$"
+      "path": "^/Track/(\\d{20}|\\d{8})(?:/\\d{5})?/?$"
     }
   ],
   "detection": []
