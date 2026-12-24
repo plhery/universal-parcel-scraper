@@ -185,6 +185,22 @@ describe('DPD Poland direct tracking', () => {
     expect(noticeFirst.events?.map(event => [event.stage, event.stage_source])).toEqual([['in_transit', 'carrier_map'], ['registered', 'none']]);
   });
 
+  it("reads a pickup point's intake between two depot scans as a passage, not a wait", () => {
+    const start = [['2026-07-02', '09:00:00', 'Parcel received by DPD depot', 'ZZ1'],
+      ['2026-07-01', '09:00:00', 'Parcel collected by courier', 'ZZ1']] as [string, string, string, string][];
+    const intake: [string, string, string, string] = ['2026-07-02', '09:10:00', 'Parcel collected by pickup point', 'ZZ1/PL99001'];
+    const stages = (...rows: [string, string, string, string][]) => parseDpdPl(history(...rows, ...start), NUMBER).events?.map(event => event.stage);
+    const notice: [string, string, string, string] = ['2026-07-02', '09:12:00', 'Mail notification', 'XX1'];
+    expect(stages(['2026-07-02', '09:15:00', 'Parcel received by DPD depot', 'ZZ1'], notice, intake))
+      .toEqual(['in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted']);
+    // The newest scan, or one a dispatch, the end of a wait or a delivery stands beside, is the wait for the recipient.
+    expect(stages(intake)).toEqual(['ready_for_pickup', 'in_transit', 'accepted']);
+    expect(stages(['2026-07-03', '09:15:00', 'Parcel received by DPD depot', 'ZZ1'], intake, ['2026-07-02', '09:05:00', 'Parcel dispatched to be collected by pickup point', 'ZZ1']))
+      .toEqual(['in_transit', 'ready_for_pickup', 'in_transit', 'in_transit', 'accepted']);
+    expect(stages(['2026-07-09', '09:15:00', 'Waiting for pickup timeout', 'ZZ1'], intake)?.[1]).toBe('ready_for_pickup');
+    expect(stages(['2026-07-03', '09:15:00', 'Parcel delivered', 'ZZ1'], intake)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'accepted']);
+  });
+
   it('keeps a collection order passed to the courier before the collection', () => {
     const ordered = [['2026-07-02', '07:19:17', 'Collection request dispatched to Courier', ''],
       ['2026-07-01', '14:04:16', 'Registered parcel data, parcel not dispatched yet', ''],

@@ -81,6 +81,9 @@ asked; `delivery_tracking_number` holds the number the parcel now has.
   and rounds after it are the return under way, an exception, and a delivery
   is the parcel back with its sender. Moves scanned after a return that has a
   new number read the same way.
+- A pickup point's intake is the wait for the recipient, except directly between two depot
+  scans: the parcel then passes through the point and stays in transit. One that waits is
+  dispatched to the point first.
 - A pickup point's system can log its intake, or the end of the wait there,
   after the delivery: such a scan names no point, and the parcel stays
   delivered.

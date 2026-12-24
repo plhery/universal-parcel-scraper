@@ -141,6 +141,17 @@ export function isDpdPlReaddress(wording: string): boolean {
   return english(wording) === READDRESS;
 }
 
+const DEPOT = normalizeStatusWording('Parcel received by DPD depot');
+const POINT_INTAKE = normalizeStatusWording('Parcel collected by pickup point');
+
+/**
+ * A pickup point's intake between two depot scans: the parcel passes through the point on its route. One that waits
+ * there for its recipient is dispatched to the point first, and leaves it by a delivery, a timeout or a return.
+ */
+export function isDpdPlPointPassage(wording: string, before: string | undefined, after: string | undefined): boolean {
+  return english(wording) === POINT_INTAKE && [before, after].every(other => other !== undefined && english(other) === DEPOT);
+}
+
 const POINT_SCANS = new Set(['Parcel collected by pickup point', 'Waiting for pickup timeout'].map(normalizeStatusWording));
 
 /** A pickup point's intake of a parcel, or the end of its wait there. */

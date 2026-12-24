@@ -7,7 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import {
-  dpdPlScanStage, isDpdPlCollection, isDpdPlNotice, isDpdPlPointScan, isDpdPlReaddress, isDpdPlReturnStart,
+  dpdPlScanStage, isDpdPlCollection, isDpdPlNotice, isDpdPlPointPassage, isDpdPlPointScan, isDpdPlReaddress, isDpdPlReturnStart,
 } from './status.js';
 
 export const PROVIDER = 'DPD Poland';
@@ -188,7 +188,9 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   let moved = false;
   let returning = false;
   let decider: (typeof scans)[number] | undefined;
-  for (const scan of [...scans].reverse()) {
+  const oldestFirst = [...scans].reverse();
+  const moves = oldestFirst.filter(scan => !isDpdPlNotice(scan.wording));
+  for (const scan of oldestFirst) {
     const { wording, event } = scan;
     if (isDpdPlNotice(wording) || (previous === 'delivered' && isDpdPlPointScan(wording) && !scan.point)) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
@@ -196,6 +198,8 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     }
     decider = scan;
     let stage: Stage | undefined = isDpdPlCollection(wording) ? (moved ? 'in_transit' : 'accepted') : dpdPlScanStage(wording);
+    const move = moves.indexOf(scan);
+    if (isDpdPlPointPassage(wording, moves[move - 1]?.wording, moves[move + 1]?.wording)) stage = 'in_transit';
     if (returning && stage === 'delivered') stage = 'returned';
     else if (returning && RETURN_LEG_STAGES.has(stage ?? '')) stage = 'exception';
     returning ||= isDpdPlReturnStart(wording);
