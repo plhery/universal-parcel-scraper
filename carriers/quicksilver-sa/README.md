@@ -27,7 +27,7 @@ kingdom. Tracked through the history lookup its tracking page makes.
   lists some statuses out of order and some twice, so the adapter sorts them by clock and
   keeps a repeated one once.
 - `Picked` comes with the earliest clock, before the order was placed, so it gets no stage.
-- The driver's mobile number and the photos are not kept.
+- The delivery driver's mobile number is kept once the parcel is out for delivery. The photos are not kept.
 - No recognition: one public number backs the layout, and GLS Italy's rule covers it too.
 
 ## Limitations

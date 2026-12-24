@@ -44,13 +44,15 @@
       "location",
       "provider_code",
       "proof_of_delivery",
-      "contact_details"
+      "contact_details",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "driver_phone"
     ],
     "discarded": [
       "proof_of_delivery",

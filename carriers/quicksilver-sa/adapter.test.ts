@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, QUICKSILVER_HISTORY_API, QuicksilverTracker, quicksilverLookupUrl } from './adapter.js';
 import { normalizeQuicksilverNumber, parseQuicksilver, quicksilverWording } from './parser.js';
 import { quicksilverMappedStage, quicksilverStage, statusMap } from './status.js';
@@ -38,10 +39,10 @@ describe('Quicksilver HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a delivered history newest first by clock, once per status, without the photo or the driver\'s number', () => {
+  it('keeps a delivered history newest first by clock, once per status, with the driver’s number and without the photo', () => {
     const result = parseQuicksilver(fixture('delivered.json'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-02-11T21:14:05', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-02-11T21:14:05', expected_delivery: null, courier_phone: '+000000000000' });
     expect(result.events).toEqual([
       { local_time: '2026-02-11T21:14:05', description: 'Delivered', provider_code: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-02-11T18:40:22', description: 'Out For Delivery', provider_code: 'Out For Delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -54,7 +55,8 @@ describe('Quicksilver HTTP adapter', () => {
       { local_time: '2026-02-09T15:02:31', description: 'Place an order', provider_code: 'Place an order', stage: 'registered', stage_source: 'carrier_map' },
       { local_time: '2026-02-09T10:25:09', description: 'Picked', provider_code: 'Picked' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/media\.example|SAMPLE-PROOF|\+0{12}|driver/);
+    expect(JSON.stringify(result)).not.toMatch(/media\.example|SAMPLE-PROOF|driver/);
+    expect(viewerText(result)).not.toMatch(/\+0{12}/);
   });
 
   it('reads an in-transit history and puts out-of-order statuses in clock order', () => {

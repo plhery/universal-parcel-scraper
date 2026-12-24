@@ -102,7 +102,7 @@ function projectRow(row: Record<string, unknown>): { key: string; local: string;
  * photo and its clock. The service answers a number it does not know with
  * HTTP 404 and "Shipment not found", which the page words as a number that
  * is incorrect or does not exist. The reply must name the whole number asked.
- * The driver's number and the photos are not read.
+ * The driver's number is kept once the parcel is out for delivery; the photos are not read.
  */
 export function parseQuicksilver(payload: unknown, raw: string): CarrierResult {
   const number = normalizeQuicksilverNumber(raw);
@@ -133,6 +133,8 @@ export function parseQuicksilver(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  // The number is the delivery driver's; before the round it could be another driver's.
+  const driver = stage === 'out_for_delivery' || stage === 'delivered' ? text(payload, 'driver_mobile', 40) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -140,6 +142,7 @@ export function parseQuicksilver(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(driver ? { courier_phone: driver } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
