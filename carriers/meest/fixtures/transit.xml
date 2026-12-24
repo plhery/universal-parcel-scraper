@@ -4,7 +4,7 @@
   <apiversion>1</apiversion>
   <result_table>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>
@@ -33,7 +33,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>
@@ -62,7 +62,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>
@@ -91,7 +91,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>
@@ -120,7 +120,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>
@@ -149,7 +149,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>
@@ -178,7 +178,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>
@@ -207,7 +207,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x05000000000000000000000000000000</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ1234567AB00010G</ShipmentNumber>
       <ShipmentNumberSender>ZZ1234567AB00010G</ShipmentNumberSender>

@@ -49,15 +49,24 @@ request.
 
 Meest's American site frames `tracking-iframe.meest.com` instead, whose JSON reply merges and
 drops scans, shifts the days given without a time and words its "not found" by language. It is
-not used. The page's second request, keyed by an internal id, returns the pickup branch and the
-recipient's details; the adapter does not send it.
+not used.
+
+The page asks a second request, `get.php?what=tracking_info_n`, for the shipment's details under the
+id its rows carry. A parcel followed from a partner's feed alone has a shared id of zeros and no
+details. The adapter sends the same request, in English, once the history is read: it is optional and
+bounded, so the history stands when it fails, and recognition leaves it out. It gives the weight, the
+sending company, the service, the town the parcel goes to, or the whole address when a courier
+brings it, the estimated day, Meest's own number for a parcel asked by its sender's, and the branch
+a waiting parcel's scans don't name. An estimate in a form other than a plain date is named in
+`unread_estimates`. The recipient's name stands in that reply, but the page never shows it, so it is not
+read; their masked telephone number, the branch's opening hours and what is left to pay have no field.
 
 Rows carry their wording in Ukrainian, English and Russian. The adapter reads the English,
 then the Ukrainian, and the English city and country as the place. A row's detail message follows its
 wording in brackets, unless it holds an e-mail address. The one of a parcel ready for pickup is the branch
 that holds it, its pickup point, kept once it is collected, and ends with the last day the
 branch keeps it ("Keeping till 05.12"), its `pickup_deadline`; that day has no year and is the first one
-from the row's own day on. Status notes are not read. The page hides delivery attempts of code 1628 and the
+from the row's own day on. A final-mile carrier's shop comes with its opening hours, which stay in the scan's words. Status notes are not read. The page hides delivery attempts of code 1628 and the
 Chinese consolidator's own registration; the adapter drops them too, and keeps once a scan two
 feeds report. Codes come from Meest Post's client API documentation and the tracker. An American
 sender's dispatch to Meest ("Shipped from New Jersey, USA") comes without a code among Meest's coded
@@ -71,15 +80,17 @@ registration (code 100) that names only `CN`: it repeats the instant AliExpress'
 its last-mile notice, in UTC, so it is read as UTC. A clock of `00:00:00` or `00:00:01` is a day without a
 time, as the page shows it. The destination country comes from the rows when
 they agree. A partner feed's "To be delivered to" or "Delivery by … with barcode" note gives the
-delivery carrier once the catalog can place it, with that carrier's number.
+delivery carrier once the catalog can place it, with that carrier's number, and so does a detail that
+links the carrier's tracking page, as Nova Poshta's. "Local tracking" gives a number without its
+carrier.
 
 Polonez uses this same guest client with its own parser for its code-free rows;
 its label ownership, wording and delivery legs remain separate from Meest's coded network.
 
 ## Limitations
 
-Meest drops old histories, after which a number answers as not found. The reply has no
-estimated delivery date. A hyphenated sender number is sent without its dash.
+Meest drops old histories, after which a number answers as not found. The estimated
+delivery date comes only when the details fill it. A hyphenated sender number is sent without its dash.
 
 ## Links
 

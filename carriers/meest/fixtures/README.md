@@ -8,5 +8,6 @@ partner feed takes on to a locker abroad and names the final-mile carrier for. `
 parcel from the United States cleared and delivered in Ukraine under another barcode, with a row the
 page hides. `reference.xml` is the reply for a number Meest notes only as a partner's reference,
 `not-found.xml` for a number Meest does not know and `error.xml` for a lookup the tracker refused (code 101; the tests turn it into code 100, the backend unreachable).
+Only the parcel of `domestic.xml` has an id of its own, under which the page asks for its details.
 `page.html` is the tracking page with the salt its script signs lookups with. Numbers, places,
 clocks, branches and the salt are invented.

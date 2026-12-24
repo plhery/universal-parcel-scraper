@@ -5,8 +5,8 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, MEEST_LOOKUP, MEEST_PAGE, meestLookupUrl, meestPageSalt, MeestTracker } from './adapter.js';
-import { parseMeest } from './parser.js';
+import { adapter, MEEST_DETAILS, MEEST_LOOKUP, MEEST_PAGE, meestLookupUrl, meestPageSalt, MeestTracker } from './adapter.js';
+import { parseMeest, withMeestDetails } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -22,6 +22,12 @@ const xml = (name: string) => text(`${name}.xml`);
 const page = (salt = SALT) => new Response(text('page.html').replace(SALT, salt), { headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
 const reply = (name: string) => new Response(xml(name), { headers: { 'Content-Type': 'text/xml; charset=UTF-8' } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+// The id of domestic.xml's parcel, and its details as the page's second request brings them.
+const SHIPMENT = '0x0a1b2c3d4e5f60718293a4b5c6d7e8f9';
+const details = (changes: Record<string, unknown> = {}) => ({ barcode: 'ZZ987654321UA', parcel: DOMESTIC, address: '', branch_close_date: '', service: '',
+  payer: '', needsPayment: false, pay_cod: 0, pay_delivery: 0, condition: '', storage: '', service_id: 0, branch_id: '0x', branch_work_time: '', pdd: '', pdd_new: '',
+  return: false, s_name: 'Приватна особа', s_country: 'USA', s_city: 'Synthetic City', r_name: 'Invented Recipient', r_phone: '********0000', r_country: 'UKRAINE',
+  r_city: 'Житомир', l: 0, w: 0, h: 0, quantity: 0, weight: 0.73, check_phone: -1, b_type: 0, b_first: '', b_second: '', b_addit: '', ...changes });
 /** A transport that serves the tracking page, then the given lookup replies in turn. */
 const site = (...answers: (() => Response)[]) => vi.fn<typeof fetch>(async input => {
   if (String(input) === MEEST_PAGE) return page();
@@ -213,6 +219,82 @@ describe('Meest HTTP adapter', () => {
     const contact = parseMeest(waiting.replace('Synthetic street 1<', 'Synthetic street 1, sender@example.invalid<'), DOMESTIC);
     expect(contact.pickup_point).toBeUndefined();
     expect(contact.events![0]!.description).toBe('Shipment ready for pickup');
+  });
+
+  it("adds the details the page asks for under the parcel's id: weight, sender, service, town and Meest's own number", async () => {
+    const fetcher = site(() => reply('domestic'), () => Response.json(details({ s_name: 'SYNTHETIC SHOP', service: 'Доставка до відділення', address: 'УКРАЇНА, Житомир, вул. Умовна, 1',
+      b_first: 'Відділення №0', b_second: 'Житомир, вул. Умовна, 1', pdd: '20.03.2026' })));
+    const result = await carrier(fetcher).track({ number: DOMESTIC });
+    expect(urls(fetcher)).toEqual([MEEST_PAGE, lookup(DOMESTIC), `${MEEST_DETAILS}${SHIPMENT}`]);
+    expect(result).toMatchObject({ current_stage: 'delivered', weight_kg: 0.73, sender_name: 'SYNTHETIC SHOP', service_name: 'Доставка до відділення',
+      receiver_address: 'Житомир', canonical_tracking_number: 'ZZ987654321UA', pickup_point: 'Branch No. 0 Zhytomyr, Synthetic street 1', expected_delivery: null });
+    // The page never shows the recipient's name, and the telephone number stays out.
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(JSON.stringify(result)).not.toMatch(/Invented Recipient|0000/);
+  });
+
+  it("reads a courier's address, the estimate and a branch the scans don't name from the details, and only this parcel's", () => {
+    const moving = { status: 'in_transit', current_stage: 'in_transit', expected_delivery: null, events: [] } as const;
+    const add = (changes: Record<string, unknown>, result: Parameters<typeof withMeestDetails>[0] = moving) => withMeestDetails(result, details(changes), DOMESTIC);
+    // A private sender has no name, and a parcel without a weight comes with a zero.
+    expect(add({ weight: 0 })).toEqual({ ...moving, receiver_address: 'Житомир', canonical_tracking_number: 'ZZ987654321UA' });
+    expect(add({ service_id: 1, address: 'вул. Умовна, 1' }).receiver_address).toBe('вул. Умовна, 1\nЖитомир');
+    expect(add({ service_id: 1, address: 'Житомир, вул. Умовна, 1' }).receiver_address).toBe('Житомир, вул. Умовна, 1');
+    expect(add({ pdd: '20.03.2026' }).expected_delivery).toBe('2026-03-20');
+    expect(add({ pdd: '2026-03-20' }).expected_delivery).toBe('2026-03-20');
+    expect(add({ pdd: '20.03 - 22.03' })).toMatchObject({ expected_delivery: null, unread_estimates: ['pdd'], unread_estimate_values: { pdd: '20.03 - 22.03' } });
+    const waiting = { ...moving, current_stage: 'ready_for_pickup' };
+    const branch = { b_first: 'Відділення №0', b_second: 'Житомир, вул. Умовна, 1' };
+    expect(add(branch, waiting).pickup_point).toBe('Відділення №0\nЖитомир, вул. Умовна, 1');
+    expect(add(branch, { ...waiting, pickup_point: 'Branch No. 0' }).pickup_point).toBe('Branch No. 0');
+    expect(add(branch)).not.toHaveProperty('pickup_point');
+    for (const other of [details({ parcel: 'ZZ111111111US', barcode: 'ZZ222222222UA' }), {}, [], null, 'moved']) {
+      expect(withMeestDetails(moving, other, DOMESTIC)).toBe(moving);
+    }
+  });
+
+  it('keeps the history when the details fail, asks none for recognition or for a parcel without an id of its own, and stops when cancelled', async () => {
+    const failing = [() => new Response('', { status: 503 }), () => new Response('<html>Maintenance</html>'), () => { throw new TypeError('network'); }];
+    for (const second of failing) {
+      const result = await carrier(site(() => reply('domestic'), second)).track({ number: DOMESTIC });
+      expect(result).toMatchObject({ current_stage: 'delivered' });
+      expect(result).not.toHaveProperty('weight_kg');
+    }
+    const fetcher = site(() => reply('domestic'), () => reply('transit'));
+    await expect(carrier(fetcher).recognize!(DOMESTIC)).resolves.toMatchObject({ known: true });
+    await carrier(fetcher).track({ number: TRANSIT });
+    expect(urls(fetcher).some(url => url.startsWith(MEEST_DETAILS))).toBe(false);
+    const stop = new AbortController();
+    const cancelled = site(() => reply('domestic'), () => { stop.abort(new Error('cancelled')); throw stop.signal.reason; });
+    await expect(carrier(cancelled).track({ number: DOMESTIC }, { signal: stop.signal })).rejects.toThrow('cancelled');
+  });
+
+  it('hands a parcel to the carrier whose page a detail links, and gives a local number no carrier is named for', () => {
+    const number = '20400000000001';
+    const linked = xml('domestic').replace('<DetailMessages_EN>Synthetic preparation note</DetailMessages_EN>',
+      `<DetailMessages_EN>Number ${number} &amp;lt;a href=&quot;https://novaposhta.ua/tracking/${number}&quot; target=&quot;_blank&quot; &amp;gt;Tracking&amp;lt;/a&amp;gt;</DetailMessages_EN>`);
+    const result = parseMeest(linked, DOMESTIC);
+    expect(result).toMatchObject({ delivery_carrier: 'nova-poshta', delivery_tracking_number: number });
+    expect(result.events!.find(event => event.provider_code === '2225')!.description).toContain(`(Number ${number} Tracking)`);
+    // A link to the parcel's own page or to no carrier's tracking page hands it to nobody.
+    for (const link of [`https://t.meest-group.com/n/${DOMESTIC}`, 'https://example.invalid/tracking/1']) {
+      expect(parseMeest(linked.replace(`https://novaposhta.ua/tracking/${number}`, link), DOMESTIC)).not.toHaveProperty('delivery_carrier');
+    }
+    const local = parseMeest(xml('partner').replace(/Arrival to local HUB\. Delivery by BOXNOW with barcode \d+/, 'Arrived at local HUB. Local tracking QK0000000001')
+      .replaceAll('BOXNOW', 'Synthetic Lockers').replaceAll('Box Now', 'Synthetic Lockers'), PARTNER);
+    expect(local.delivery_tracking_number).toBe('QK0000000001');
+    expect(local).not.toHaveProperty('delivery_carrier');
+  });
+
+  it("gives a final-mile shop's name and address as the pickup point, without its opening hours", () => {
+    const reply = xml('domestic');
+    const last = reply.lastIndexOf('<items>');
+    const waiting = reply.slice(0, last) + reply.slice(reply.indexOf('</items>', last) + '</items>'.length);
+    const shop = (detail: string) => parseMeest(waiting.replace('Branch No. 0 Zhytomyr, Synthetic street 1', detail), DOMESTIC);
+    const result = shop('00000, SYNTHETIC TOWN, 1 RUE INVENTEE &lt;br&gt;SYNTHETIC SHOP&lt;br&gt;Open hours:&lt;br&gt;L/Ma/Me/J/V/S 8-20,D 9-12');
+    expect(result.pickup_point).toBe('SYNTHETIC SHOP\n1 RUE INVENTEE\n00000 SYNTHETIC TOWN');
+    expect(result.last_status_text).toBe('Shipment ready for pickup (00000, SYNTHETIC TOWN, 1 RUE INVENTEE SYNTHETIC SHOP Open hours: L/Ma/Me/J/V/S 8-20,D 9-12)');
+    expect(shop('Synthetic place&lt;br&gt;SYNTHETIC SHOP&lt;br&gt;Open hours:&lt;br&gt;L 8-20').pickup_point).toBe('SYNTHETIC SHOP\nSynthetic place');
   });
 
   it('keeps a number Meest notes only as a partner reference, and scans it hides, apart from a parcel', () => {

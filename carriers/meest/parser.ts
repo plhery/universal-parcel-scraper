@@ -1,15 +1,17 @@
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { isPolonezReference } from '../../core/detection/polonez.js';
 import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy } from '../../core/result/pickup.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay } from '../../core/time/index.js';
-import { clean, textFromHtml } from '../../core/transport/index.js';
+import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
+import { isRecord } from '../../core/types.js';
 import { CODE, codelessStage, meestStage, RETURN_START } from './status.js';
 
 export const PROVIDER = 'Meest';
@@ -33,6 +35,14 @@ const HIDDEN_CODE = '1628';
 const REGISTERED = '100';
 // A partner feed's note of the final-mile carrier: "Delivery by BOXNOW with barcode 0000000000".
 const PARTNER = /\b(?:to be delivered to|delivery by)\s+([A-Za-z][A-Za-z0-9 .&'-]{1,40}?)(?:\s+with barcode\s+([A-Z0-9]{4,40}))?\s*\.?$/i;
+
+// A partner feed's note of the number a local carrier it doesn't name gave the parcel: "Arrived at local HUB. Local tracking 00000000".
+const LOCAL_NUMBER = /\blocal tracking\s+([A-Z0-9]{6,40})\s*\.?$/i;
+// The ids of parcels without a record of their own, 0x00 to 0x05 and zeros, which the page passes over.
+const SHARED_ID = /^0x0[0-5]0{30}$/;
+// The page's label for a sender who is a private person.
+const PRIVATE_SENDER = 'Приватна особа';
+const MAX_WEIGHT_KG = 1000;
 
 /**
  * Meest's tracker looks up its own numbers, the numbers other posts and the
@@ -62,10 +72,13 @@ function field(row: XmlNode, name: string): string {
   return found[0]?.text ?? '';
 }
 
-/** Wording the page writes as HTML, with its escaped tags. */
+/** A field the page writes as HTML, its escaped tags as tags. */
+const markup = (row: XmlNode, name: string): string => field(row, name).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+
+/** The first of the fields that holds text, without its tags. */
 function wording(row: XmlNode, ...names: string[]): string {
   for (const name of names) {
-    const text = textFromHtml(field(row, name).replace(/&lt;/g, '<').replace(/&gt;/g, '>'), 300);
+    const text = textFromHtml(markup(row, name), 300);
     if (text) return text;
   }
   return '';
@@ -88,6 +101,10 @@ interface Row {
   readonly description: string;
   /** What the row adds to its wording: the branch that holds the parcel, or why it waits. */
   readonly detail: string;
+  /** The shop or locker of a final-mile carrier the detail describes: its name, then its address. */
+  readonly shop?: string;
+  /** The page of the carrier that takes the parcel on, which the detail links with its number there. */
+  readonly partner?: { readonly carrier: string; readonly number: string };
   readonly location: string;
   /** The parcel's own numbers on the row: Meest's, the sender's and the label's. */
   readonly own: readonly string[];
@@ -112,11 +129,32 @@ function detailOf(item: XmlNode): string {
   return /\p{L}/u.test(detail) && !detail.includes('@') ? detail : '';
 }
 
+/**
+ * The shop a final-mile carrier leaves a parcel at, which the detail gives in lines: "00000, TOWN, STREET", the shop's
+ * name, then "Open hours:" and its week.
+ */
+function shopOf(item: XmlNode): string | undefined {
+  const lines = markup(item, 'DetailMessages_EN').split(/<br\s*\/?>/i).map(line => textFromHtml(line, 200)).filter(Boolean);
+  const [address, name, hours] = lines;
+  if (!address || !name || !/^open(?:ing)? hours\b/i.test(hours ?? '')) return undefined;
+  const parts = /^([0-9][0-9 -]{2,8}[0-9]),\s*([^,]+),\s*(.+)$/.exec(address);
+  return [name, ...(parts ? [parts[3]!, `${parts[1]} ${parts[2]}`] : [address])].join('\n');
+}
+
+/** The carrier a detail hands the parcel to by a link to its tracking page: "Number 00000000000000 Tracking". */
+function linkedPartner(item: XmlNode): Row['partner'] {
+  const link = /\bhref="(https:\/\/[^"\s]{1,300})"/i.exec(markup(item, 'DetailMessages_EN') || markup(item, 'DetailMessages'))?.[1];
+  const read = link ? parseTrackingInput(link) : null;
+  return read?.source === 'link' && read.carrier && read.carrier !== 'meest' && read.trackingNumber
+    ? { carrier: read.carrier, number: read.trackingNumber } : undefined;
+}
+
 // How long the branch keeps the parcel, at the end of that detail: "Department №0 Zhytomyr st. Synthetic, 1, . Keeping till 05.12".
 const KEPT_UNTIL = /[\s,.]*(?<!\p{L})(?:keeping till|зберігання до|хранение до)\s+(\d{1,2})\.(\d{1,2})\.?\s*$/iu;
 
 /** The branch a waiting parcel's row names and the last day it keeps it, the first such day from the row's own on. */
 function branchOf(row: Row): { point: string; until?: string } {
+  if (row.shop) return { point: row.shop };
   const kept = KEPT_UNTIL.exec(row.detail);
   if (!kept) return { point: row.detail };
   const from = row.local.slice(0, 10);
@@ -134,12 +172,17 @@ function rowOf(item: XmlNode, index: number): Row {
   if (!local || (code ? !CODE.test(code) : !description)) throw new SchemaError(PROVIDER, 'Meest returned a scan without its clock or code');
   const city = english(clean(field(item, 'City_EN'), 80)) || clean(field(item, 'City'), 80);
   const country = english(clean(field(item, 'Country_EN'), 80)) || clean(field(item, 'Country'), 80);
+  const detail = detailOf(item);
+  const shop = detail ? shopOf(item) : undefined;
+  const partner = linkedPartner(item);
   return {
     index,
     local,
     code,
     description,
-    detail: detailOf(item),
+    detail,
+    ...(shop ? { shop } : {}),
+    ...(partner ? { partner } : {}),
     location: [city, country].filter(Boolean).join(', '),
     own: ['ShipmentNumber', 'ShipmentNumberSender', 'Barcode'].map(name => returnedTrackingNumber(field(item, name))),
     transit: returnedTrackingNumber(field(item, 'ShipmentNumberTransit')),
@@ -169,15 +212,25 @@ function readReturn(events: readonly CarrierEvent[]): void {
   }
 }
 
-/** The final-mile partner a partner feed names, newest first, and the number it gave the parcel. */
+/**
+ * The carrier that takes the parcel on, newest first, and the number it gave the parcel: the one a detail links, or the
+ * final-mile partner a partner feed names. A feed can give a local carrier's number without naming the carrier.
+ */
 function partnerOf(rows: readonly Row[], number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   for (const row of rows) {
+    if (row.partner && row.partner.number !== number && !row.own.includes(row.partner.number)) {
+      return { delivery_carrier: row.partner.carrier, delivery_tracking_number: row.partner.number };
+    }
     const match = PARTNER.exec(row.description);
     const partner = match && carrierIdFromPartner(match[1]!.trim());
     if (!partner || partner === 'meest') continue;
     const reference = match[2] ?? row.transit;
     const theirs = /^[A-Z0-9]{4,40}$/.test(reference) && reference !== number && !row.own.includes(reference);
     return { delivery_carrier: partner, ...(theirs ? { delivery_tracking_number: reference } : {}) };
+  }
+  for (const row of rows) {
+    const local = LOCAL_NUMBER.exec(row.description)?.[1]?.toUpperCase();
+    if (local && /\d/.test(local) && local !== number && !row.own.includes(local)) return { delivery_tracking_number: local };
   }
   return {};
 }
@@ -258,5 +311,60 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
     ...partnerOf(shown, number),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
+  };
+}
+
+/**
+ * The id under which the page asks for the shipment's details: the newest one of the reply that is the parcel's own. A
+ * parcel Meest follows from a partner's feed alone has none.
+ */
+export function meestShipmentId(xml: string): string | null {
+  const root = xmlDocument(xml, MEEST_MAX_BYTES);
+  const ids = (root ? children(root, 'result_table') : []).flatMap(table => children(table, 'items'))
+    .map(item => field(item, 'ShipmentIdRef').trim()).filter(id => /^0x[0-9a-f]{32}$/i.test(id) && !SHARED_ID.test(id));
+  return ids.at(-1) ?? null;
+}
+
+/** The day of the details' estimate, in either form a date is written without doubt. */
+function estimatedDay(value: string): string | undefined {
+  const [, year, month, day] = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2})?)?$/.exec(value) ?? [];
+  const [, dayFirst, monthSecond, yearLast] = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value) ?? [];
+  return calendarDay(Number(year ?? yearLast), Number(month ?? monthSecond), Number(day ?? dayFirst)) || undefined;
+}
+
+/**
+ * The shipment's details, the page's second reply (`tracking_info_n`): the weight, the sending company, the service, the
+ * town the parcel goes to and, for a courier's delivery, its address, the estimate, Meest's own number for a parcel
+ * asked by its sender's, and the branch a waiting parcel's scan does not name. The recipient's name stands in the
+ * reply but not on the page and is left out, as is their telephone number.
+ */
+export function withMeestDetails(result: CarrierResult, reply: unknown, raw: string): CarrierResult {
+  const number = normalizeMeestNumber(raw);
+  if (!isRecord(reply)) return result;
+  const numbers = [reply.parcel, reply.barcode].map(value => returnedTrackingNumber(cleanScalar(value, 64)));
+  if (!numbers.includes(number)) return result;
+  const weight = typeof reply.weight === 'number' && reply.weight > 0 && reply.weight <= MAX_WEIGHT_KG ? reply.weight : null;
+  const sender = textFromHtml(reply.s_name, 120);
+  const service = textFromHtml(reply.service, 80);
+  const town = textFromHtml(reply.r_city, 80);
+  const address = textFromHtml(reply.address, 200);
+  // 0 is a branch, 1 the recipient's door and 2 a parcel locker.
+  const courier = reply.service_id === 1;
+  const street = courier && address ? address : '';
+  const receiver = [street, street.includes(town) ? '' : town].filter(Boolean).join('\n');
+  const own = numbers[1];
+  const over = result.current_stage === 'delivered' || result.current_stage === 'returned';
+  const estimate = over ? undefined : estimatedDay(textFromHtml(reply.pdd, 32));
+  const branch = result.current_stage === 'ready_for_pickup' && !result.pickup_point && !courier
+    ? [textFromHtml(reply.b_first, 120), textFromHtml(reply.b_second, 200)].filter(Boolean).join('\n') || address : '';
+  return {
+    ...result,
+    ...(weight ? { weight_kg: weight } : {}),
+    ...(sender && sender !== PRIVATE_SENDER ? { sender_name: sender } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(receiver ? { receiver_address: receiver } : {}),
+    ...(own && own !== number ? { canonical_tracking_number: own } : {}),
+    ...(estimate ? { expected_delivery: estimate } : over ? {} : unreadEstimates({ pdd: reply.pdd })),
+    ...(branch ? { pickup_point: branch } : {}),
   };
 }

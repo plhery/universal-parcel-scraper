@@ -44,7 +44,12 @@
     "delivery_partner",
     "delivery_tracking_number",
     "pickup_point",
-    "pickup_deadline"
+    "pickup_deadline",
+    "weight",
+    "service_name",
+    "sender_name",
+    "recipient_address",
+    "eta"
   ],
   "portal": {
     "url": "https://t.meest-group.com/n/{trackingNumber}",
@@ -83,16 +88,16 @@
       "pickup_point",
       "pickup_point_address",
       "event_details",
-      "pickup_deadline"
-    ],
-    "discarded": [
-      "parcel_count",
+      "pickup_deadline",
       "eta",
       "weight",
       "service_name",
       "sender_name",
+      "recipient_address"
+    ],
+    "discarded": [
+      "parcel_count",
       "contact_details",
-      "recipient_address",
       "postcodes",
       "office_opening_hours",
       "payment_details"

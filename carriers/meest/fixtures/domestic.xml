@@ -4,7 +4,7 @@
   <apiversion>1</apiversion>
   <result_table>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber>ZZ123456789US</ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -33,7 +33,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -62,7 +62,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -91,7 +91,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -120,7 +120,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -149,7 +149,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -178,7 +178,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -207,7 +207,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -236,7 +236,7 @@
       <Status_Info>Підрозділ: синтетичний</Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>
@@ -265,7 +265,7 @@
       <Status_Info></Status_Info>
     </items>
     <items>
-      <ShipmentIdRef>0x05000000000000000000000000000001</ShipmentIdRef>
+      <ShipmentIdRef>0x0a1b2c3d4e5f60718293a4b5c6d7e8f9</ShipmentIdRef>
       <DocumentIdRef>0x00000000000000000000000000000000</DocumentIdRef>
       <ShipmentNumber></ShipmentNumber>
       <ShipmentNumberSender>ZZ123456789US</ShipmentNumberSender>

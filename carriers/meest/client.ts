@@ -5,13 +5,18 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 
 /** The tracker Meest's sites frame. Its page carries the salt every lookup is signed with. */
 export const MEEST_PAGE = 'https://t.meest-group.com/n/';
 /** The lookup the page's script sends. */
 export const MEEST_LOOKUP = 'https://t.meest-group.com/get.php';
+/** The shipment's details, which the page asks for once it has the parcel's history. */
+export const MEEST_DETAILS = 'https://t.meest-group.com/get.php?what=tracking_info_n&out=json&lang=en&number=';
 const PAGE_MAX_BYTES = 1_000_000;
+// The details are optional: their request gets a short bound and never the parcel's whole budget.
+const DETAILS_TIMEOUT_MS = 4_000;
+const DETAILS_MAX_BYTES = 100_000;
 /** The page's salt changes from day to day; reuse it for less. */
 const SALT_REUSE_MS = 60 * 60_000;
 const DEFAULT_BUDGET_MS = 15_000;
@@ -50,22 +55,25 @@ export class MeestPortalTracker {
   constructor(private readonly options: {
     carrier: string; provider: string; maxBytes: number;
     normalize: (raw: string) => string; parse: (xml: string, number: string) => CarrierResult;
+    /** The id the page asks the shipment's details under, and what they add to the result. */
+    details?: { id: (xml: string) => string | null; add: (result: CarrierResult, reply: unknown, number: string) => CarrierResult };
     fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; networkOnlyRetry?: boolean; strictRoute?: boolean;
   }) {}
 
-  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+  /** `detailed` false asks for the history only, enough to tell whether the tracker knows the number. */
+  async fetch(raw: string, context: TrackingContext = {}, detailed = true): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
     const number = this.options.normalize(raw);
     return runSteps({ carrier: this.options.carrier, budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: step => this.lookup(number, step, false,
+      { id: 'direct', run: step => this.lookup(number, step, false, detailed,
         this.options.networkOnlyRetry ? firstAttemptMs(step.remainingMs) : step.remainingMs) },
-      ...(this.options.networkOnlyRetry ? [networkRetryStep<CarrierResult>(step => this.lookup(number, step, false))] : []),
-      { id: 'refresh', recovers: error => error instanceof MeestSaltExpiredError, run: step => this.lookup(number, step, true) },
+      ...(this.options.networkOnlyRetry ? [networkRetryStep<CarrierResult>(step => this.lookup(number, step, false, detailed))] : []),
+      { id: 'refresh', recovers: error => error instanceof MeestSaltExpiredError, run: step => this.lookup(number, step, true, detailed) },
     ]);
   }
 
-  private async lookup(number: string, step: StepContext, refresh: boolean, attemptMs = step.remainingMs): Promise<CarrierResult> {
+  private async lookup(number: string, step: StepContext, refresh: boolean, detailed: boolean, attemptMs = step.remainingMs): Promise<CarrierResult> {
     const deadline = performance.now() + Math.min(step.remainingMs, attemptMs);
     const timeoutMs = () => Math.max(1, Math.floor(deadline - performance.now()));
     const userAgent = userAgentOf(this.options.userAgent);
@@ -103,8 +111,25 @@ export class MeestPortalTracker {
     if (!/^\s*<(?:\?xml|return\b)/.test(xml) && BLOCKED.test(xml.slice(0, 64_000))) {
       throw new ChallengeError(this.options.provider, 'Meest answered with a block page');
     }
-    return this.options.parse(xml, number);
+    const result = this.options.parse(xml, number);
+    return detailed ? this.withDetails(result, xml, number, step.signal, Math.min(DETAILS_TIMEOUT_MS, Math.floor(timeoutMs() / 2))) : result;
   }
+
+  /** The history stands without the details: only a cancellation ends the lookup. */
+  private async withDetails(result: CarrierResult, xml: string, number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+    const id = this.options.details?.id(xml);
+    if (!this.options.details || !id || timeoutMs < 100) return result;
+    try {
+      const { bytes } = await fetchBounded(`${MEEST_DETAILS}${id}`, { signal,
+        headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } },
+      { provider: this.options.provider, timeoutMs, maxBytes: DETAILS_MAX_BYTES, fetcher: this.options.fetcher, redirect: 'error' });
+      return this.options.details.add(result, parseJsonBytes(bytes, this.options.provider), number);
+    } catch {
+      signal.throwIfAborted();
+      return result;
+    }
+  }
+
   private checkRoute(response: Response, expected: string): void {
     if (!this.options.strictRoute) return;
     if (response.headers.get('cf-mitigated') === 'challenge') throw new ChallengeError(this.options.provider, 'The guest tracker returned verification');
