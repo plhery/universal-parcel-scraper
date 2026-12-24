@@ -5,6 +5,7 @@ import {
 } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -116,8 +117,9 @@ function payloadOf(body: string, number: string, provider: string): Record<strin
  * Reads the platform's reply for one number under a firm's company id. A waybill's reply is
  * `{"track":[{billdate, content}, …]}`, oldest first, each row dated by its day; a number the firm
  * holds no waybill under gets `{status:1,msg:'当前查询的单号：…不存在!'}`, naming it. A waybill's reply
- * does not repeat the number. The truck the platform may add (`Table1`) is not read, and the contacts,
- * signers and plates a row may name are dropped by the shared Lanqiao wording reader.
+ * does not repeat the number. The truck the platform may add (`Table1`) is not read. The contacts,
+ * signers and plates a row may name are cut from its wording by the shared Lanqiao wording reader;
+ * the driver of the round and who signed are read from the whole row.
  */
 export function parseLanqiaoPage(body: string, raw: string, tenant: LanqiaoPageTenant, readAt = Date.now()): CarrierResult {
   const { provider } = tenant;
@@ -128,23 +130,27 @@ export function parseLanqiaoPage(body: string, raw: string, tenant: LanqiaoPageT
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
   const seen = new Set<string>();
   const scans: { day: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, row] of rows.entries()) {
     if (!isRecord(row) || (row.content !== null && row.content !== undefined && typeof row.content !== 'string')) {
       throw new SchemaError(provider, `${provider} returned an invalid row`);
     }
     const { local, timed } = rowClock(row.billdate, provider);
-    const { description, location } = lqfastWording(typeof row.content === 'string' ? row.content.slice(0, 2000) : '');
+    const sentence = typeof row.content === 'string' ? row.content.slice(0, 2000) : '';
+    const { description, location } = lqfastWording(sentence);
     if (!description) continue;
     const key = JSON.stringify([local, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const time = timed ? isoTime(local, LANQIAO_PAGE_ZONE) : null;
     const staged = tenant.stage(description);
-    scans.push({ day: local.slice(0, 10), index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: LANQIAO_PAGE_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, sentence);
+    scans.push({ day: local.slice(0, 10), index, event });
   }
   if (!scans.length) throw new NoHistoryError(provider, `${provider} lists the waybill without a row`, { reason: 'listed' });
   // Newest day first; rows of one day keep the reply's order, reversed.
@@ -159,6 +165,7 @@ export function parseLanqiaoPage(body: string, raw: string, tenant: LanqiaoPageT
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

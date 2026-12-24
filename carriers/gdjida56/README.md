@@ -23,8 +23,8 @@ refusal, or a notice about another number, is indeterminate.
 - The firm hands long-distance goods to a partner network whose hubs it marks 【SX】; those rows name the hubs inside
   the sentence and keep it whole as the description. A row that starts with a branch in brackets, such as 【杏坛】,
   gives it as the location.
-- The collection row names whoever signed (签收人[…]); the shared Lanqiao wording reader drops it, with any phone or
-  plate a row gives.
+- The collection row names whoever signed (签收人[…]), which the result gives as the signer. The shared Lanqiao
+  reader cuts it from the wording, with any phone or plate a row gives.
 - The platform can add the truck carrying the goods (`Table1`); it is not read.
 
 ## Limitations

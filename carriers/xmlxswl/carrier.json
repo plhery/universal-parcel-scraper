@@ -37,12 +37,14 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "vehicle"
@@ -51,8 +53,7 @@
       "scan_times",
       "offset_timestamps",
       "eta",
-      "weight",
-      "signatory"
+      "weight"
     ]
   },
   "links": [

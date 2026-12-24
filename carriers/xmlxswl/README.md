@@ -22,8 +22,9 @@ asked. Any other refusal, or a notice about another number, is indeterminate.
   waybill's reply names neither the firm nor the number, so the adapter cannot check either.
 - Rows are dated by their day alone (`2023/11/4`), kept as `local_time`. A row that gives a clock is
   dated on China's clock with `carrier` as the basis.
-- A row starts with its place in brackets (`【厦门】开单入库`); contacts and plates inside a row are dropped by the
-  shared Lanqiao reader in [`../anjiexin56/lqfast.ts`](../anjiexin56/lqfast.ts).
+- A row starts with its place in brackets (`【厦门】开单入库`); contacts, names and plates inside a row are cut from
+  its wording by the shared Lanqiao reader in [`../anjiexin56/lqfast.ts`](../anjiexin56/lqfast.ts). The driver of
+  the round with their phone, and who signed, are fields of the result.
 - The platform matches the number against a whole-number column and answers letters with a database error, so
   the adapter takes digits only.
 - The wordings are staged by `statuses.json` through the Lanqiao status helper; others fall to the shared

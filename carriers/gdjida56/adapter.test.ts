@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { lanqiaoPageLookupUrl, normalizeLanqiaoPageNumber, parseLanqiaoPage } from '../xmlxswl/lanqiaoPage.js';
 import { adapter, GDJIDA56 } from './adapter.js';
 import { gdjida56Stage } from './status.js';
@@ -44,7 +45,7 @@ describe('Jida Logistics on Lanqiao\'s tracking platform', () => {
     });
   });
 
-  it('reads the example newest first, each row dated by its day, without the signer', () => {
+  it('reads the example newest first, each row dated by its day, with who signed', () => {
     const result = parse(delivered);
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2023-04-05', '杏坛', '办理提货', 'delivered'],
@@ -57,11 +58,14 @@ describe('Jida Logistics on Lanqiao\'s tracking platform', () => {
       ['2023-04-02', '杏坛', '分流出库', 'in_transit'],
       ['2023-04-01', '杏坛', '开单入库', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/签收人|某某/);
-    // Synthetic: a signer written in other ways, and a phone, are dropped too.
+    expect(result.signed_by).toBe('某某');
+    expect(viewerText(result)).not.toMatch(/签收人|某某/);
+    // Synthetic: a signer written in other ways is read too, and a phone is dropped.
     const body = JSON.stringify({ track: [{ billdate: '2023/4/5', content: '【杏坛】办理提货；签收人：某某 13800000000' }] });
     expect(parse(body).events).toEqual([expect.objectContaining({ location: '杏坛', description: '办理提货' })]);
-    expect(JSON.stringify(parse(body))).not.toMatch(/某某|13800000000/);
+    expect(parse(body).signed_by).toBe('某某');
+    expect(viewerText(parse(body))).not.toMatch(/某某/);
+    expect(JSON.stringify(parse(body))).not.toContain('13800000000');
   });
 
   it('stages every recorded wording', () => {

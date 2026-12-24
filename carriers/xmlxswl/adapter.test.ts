@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, lxsLookupUrl, lxsPageUrl } from './adapter.js';
 import { normalizeLxsNumber, parseLxs } from './parser.js';
 import { lxsStage, statusMap } from './status.js';
@@ -60,6 +61,18 @@ describe('Longxinshun Logistics tracker', () => {
       ['2023-11-04', undefined, undefined, '开单入库'],
     ]);
     expect(JSON.stringify(events)).not.toMatch(/张三|13900000000/);
+  });
+
+  it('reads the driver of the round and who signed from the rows, and keeps them out of the wordings', () => {
+    // Synthetic rows in the platform's templates.
+    const read = (...contents: string[]) => parseLxs(JSON.stringify({ track: contents.map((content, day) => ({ billdate: `2023/11/${day + 4}`, content })) }), number);
+    const round = '【厦门】派送中，司机：某某，电话：13800000000';
+    const result = read(round, '【厦门】已签收，签收人【李某】');
+    expect(result).toMatchObject({ current_stage: 'delivered', courier_name: '某某', courier_phone: '13800000000', signed_by: '李某' });
+    expect(viewerText(result)).not.toMatch(/某|13800000000/);
+    expect(read(round)).not.toHaveProperty('signed_by');
+    // The driver between two branches is not the parcel's courier.
+    expect(read('【厦门】分流出库，司机：某某 13800000000')).not.toHaveProperty('courier_name');
   });
 
   it('stages every recorded wording, and others by the shared rules', () => {
