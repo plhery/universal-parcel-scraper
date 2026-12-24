@@ -101,6 +101,15 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['delivery in progress', 'out_for_delivery'],
 ]);
 
+const relayedStage = (label: string): Stage | undefined =>
+  RELAYED.get(comparableText(label.replace(/\. (?:Estimated|Scheduled) delivery date\b.*$/i, '')));
+
+/** A scan under the English label ParcelsApp relays for it, which it keeps. */
+export function geodisRelayedScan(label: string): { stage: Stage; wording: string } | undefined {
+  const stage = relayedStage(label);
+  return stage && { stage, wording: label };
+}
+
 export const DELIVERED_PHRASES = [
   'livraison effectuee',
   'remis au destinataire',
@@ -156,6 +165,6 @@ export function classifyStatus(description: string): ClassifiedStatus {
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => classifyStatus(wording.replace(/ \(.*\)$/, '')).stage
-    ?? RELAYED.get(comparableText(wording.replace(/\. (?:Estimated|Scheduled) delivery date\b.*$/i, ''))),
+    ?? relayedStage(wording),
   gaps: [],
 };

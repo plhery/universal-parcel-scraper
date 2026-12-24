@@ -22,6 +22,7 @@ import { chunghwaPostScan } from '../../carriers/chunghwa-post/status.js';
 import { chronopostRelayedScan } from '../../carriers/chronopost/status.js';
 import { emileScan } from '../../carriers/emile/status.js';
 import { firstLineScan } from '../../carriers/first-line/status.js';
+import { geodisRelayedScan } from '../../carriers/geodis/status.js';
 import { gfsEstimate, gfsRelayedScan } from '../../carriers/gfs-express/status.js';
 import { hrvatskaPostaScan } from '../../carriers/hrvatska-posta/status.js';
 import { jsExpressRelayedScan } from '../../carriers/js-express/status.js';
@@ -57,6 +58,7 @@ const VOCABULARIES: Readonly<Record<string, (label: string) => CarrierScan | und
   'chunghwa-post': chunghwaPostScan,
   emile: emileScan,
   'first-line': firstLineScan,
+  geodis: geodisRelayedScan,
   'gfs-express': gfsRelayedScan,
   'hrvatska-posta': hrvatskaPostaScan,
   'js-express': jsExpressRelayedScan,

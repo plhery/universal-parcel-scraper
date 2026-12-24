@@ -63,6 +63,24 @@ it("reads DSV's milestones as DSV's own answer does: by its date types, without 
   expect(result.events![1]).not.toHaveProperty('time');
 });
 
+it("reads GEODIS's scans under the English labels ParcelsApp gives them, as GEODIS's map does", () => {
+  const geodis = '1G123GEODIS0';
+  const result = parseParcelsAppResponse({ carriers: ['GEODIS E-space'], states: [
+    { date: '2026-05-20T13:22:50Z', status: 'Delivery in progress', carrier: 0 },
+    { date: '2026-05-20T08:21:26Z', status: 'On delivery. Scheduled delivery date: 05/20/2026', carrier: 0 },
+    { date: '2026-05-19T05:15:59Z', status: 'Delivery impossible', carrier: 0 },
+    { date: '2026-05-18T14:22:09Z', status: 'Scheduled delivery. Estimated delivery date: 05/19/2026', carrier: 0 },
+    { date: '2026-05-16T13:17:23Z', status: 'Delivery postponed', carrier: 0 },
+    { date: '2026-05-16T10:12:19Z', status: 'On-going', carrier: 0 },
+    { date: '2026-05-15T21:04:13Z', status: 'On going', carrier: 0 },
+    { date: '2026-05-15T16:03:15Z', status: 'Handled', carrier: 0 },
+  ] }, geodis, identity(geodis));
+  expect(result).toMatchObject({ discovered_carrier: 'geodis', current_stage: 'out_for_delivery' });
+  expect(result.events!.map(({ stage }) => stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'failed_attempt',
+    'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
+  expect(result.events![1]).toMatchObject({ description: 'On delivery. Scheduled delivery date: 05/20/2026', stage_source: 'carrier_map' });
+});
+
 it("reads APC's own facility scans on their UTC label and a partner's scan it relays on its place's clock, as APC's own answer does", () => {
   // A synthetic number in APC's own layout.
   const apc = '12345P0000000000000001';
