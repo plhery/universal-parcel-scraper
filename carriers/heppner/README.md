@@ -46,8 +46,8 @@ for the other three.
   because `explicitOffsetTime` in `core/time` preserves the source offset instead.
 - `events[].location` is always empty: the only location-shaped field, `agency_location`,
   repeats the delivery address, not a depot, so the newest scan's is the recipient's address. The
-  recipient's name (`customer_name`) and the pickup code are read; the sender, references,
-  merchandise and appointment tokens are not.
+  sender (`sender_name`), the recipient (`customer_name`) and the pickup code are read; the
+  references, merchandise and appointment tokens are not.
 
 ## Limitations
 

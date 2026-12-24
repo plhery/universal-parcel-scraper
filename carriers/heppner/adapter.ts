@@ -233,6 +233,7 @@ export function parseHeppnerTrackingResponse(
   if (parsed.length === 0) throw new SchemaError('Heppner', 'Heppner did not return tracking history');
   const latest = parsed[0]!;
   const latestKnown = parsed.find((item) => item.status !== 'unknown');
+  const sender = cleanScalar(matching.sender_name, 160);
   const receiver = cleanScalar(matching.customer_name, 160);
   const address = deliveryAddress(matching);
   const pickupCode = cleanScalar(matching.pickup_code, 64);
@@ -244,6 +245,7 @@ export function parseHeppnerTrackingResponse(
     last_status_text: latest.event.description ?? 'Tracking information received',
     last_update: latest.event.time ?? null,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(pickupCode ? { pickup_code: pickupCode } : {}),

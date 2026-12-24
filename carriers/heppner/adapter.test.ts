@@ -129,7 +129,7 @@ describe('Heppner status vocabulary', () => {
 });
 
 describe('Heppner response normalization', () => {
-  it('parses a provider-shaped timeline with the recipient, the delivery address and the pickup code, without the other parties', () => {
+  it('parses a provider-shaped timeline with the sender, the recipient, the delivery address and the pickup code', () => {
     const result = parseHeppnerTrackingResponse(trackingPayload(), TEST_TRACKING_NUMBER);
 
     expect(result).toMatchObject({
@@ -137,6 +137,7 @@ describe('Heppner response normalization', () => {
       last_status_text: 'Returned to sender',
       last_update: '2026-07-01T13:21:00Z',
       expected_delivery: null,
+      sender_name: 'PRIVATE SENDER',
       receiver_name: 'PRIVATE RECIPIENT',
       receiver_address: 'PRIVATE ADDRESS',
       pickup_code: 'PRIVATE PICKUP CODE',
@@ -175,7 +176,6 @@ describe('Heppner response normalization', () => {
     }]);
     const serialized = JSON.stringify(result);
     for (const privateValue of [
-      'PRIVATE SENDER',
       'PRIVATE ORDER REFERENCE',
       'PRIVATE MERCHANDISE',
       'PRIVATE APPOINTMENT TOKEN',
