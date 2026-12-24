@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { BEST_VN, parseBest } from './parser.js';
 import { bestStage, statusMap } from './status.js';
 
@@ -14,7 +15,7 @@ const reply = (changes: Record<string, unknown>, data: Record<string, unknown> =
   ({ ...delivered, data: { ...delivered.data, ...data, expressList: [{ ...entry, ...changes }] } });
 
 describe('BEST Express Vietnam tracker reply', () => {
-  it('reads every scan newest first, without its courier, and its site as the place', () => {
+  it('reads every scan newest first, its words without the courier, and its site as the place', () => {
     const result = normalizeCarrierResult(parseBest(delivered, PUBLIC, BEST_VN));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Lê Trần Trí Nhu Ký nhận', last_update: '2025-11-14T04:11:10.174Z', delivered_at: '2025-11-14T04:11:10.174Z',
@@ -31,8 +32,10 @@ describe('BEST Express Vietnam tracker reply', () => {
       ['successfully ordered', null, null, 'registered'],
     ]);
     expect(result.events![6]).toMatchObject({ time: '2025-11-13T10:25:44.614Z', original_description: 'Quận 12【FS TÂN THỚI NHẤT】,Đã thu thập' });
-    // The courier's name and phone stay out of the result.
-    expect(JSON.stringify(result)).not.toMatch(/\d{9,}|Đặng Minh Phát|Duc\. Nguyen/);
+    // The courier of the round has fields of their own; the one who collected the parcel stays out.
+    expect(result).toHaveProperty('courier_name');
+    expect(JSON.stringify({ ...result, courier_name: null, courier_phone: null })).not.toMatch(/\d{9,}|Đặng Minh Phát|Duc\. Nguyen/);
+    expect(JSON.stringify(result)).not.toContain('Đặng Minh Phát');
     expect(resolveResult(result)).toMatchObject({ current_stage: 'delivered' });
   });
 
@@ -41,6 +44,16 @@ describe('BEST Express Vietnam tracker reply', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Đang giao hàng' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('signed_by');
+  });
+
+  it('names the courier of the round with their phone, for the owner alone', () => {
+    const round = (remark: string) => parseBest(reply({ traceDetails: [entry.traceDetails[0], { ...entry.traceDetails[6], remark }] }), PUBLIC, BEST_VN);
+    const named = round('Quận 1【FS NAM LONG】,【Synthetic Courier/0900000000】Đang giao hàng');
+    expect(named).toMatchObject({ courier_name: 'Synthetic Courier', courier_phone: '0900000000', last_status_text: 'Đang giao hàng' });
+    expect(viewerText(named)).not.toMatch(/Synthetic Courier|0900000000/);
+    expect(round('Quận 1【FS NAM LONG】,【Synthetic Courier/】Đang giao hàng')).toMatchObject({ courier_name: 'Synthetic Courier' });
+    expect(round('Quận 1【FS NAM LONG】,Đang giao hàng')).not.toHaveProperty('courier_name');
+    expect(parseBest(reply({ traceDetails: entry.traceDetails.slice(0, 2) }), PUBLIC, BEST_VN)).not.toHaveProperty('courier_name');
   });
 
   it('reads a scan type it does not list by its wording', () => {

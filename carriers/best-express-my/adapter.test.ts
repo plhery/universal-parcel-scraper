@@ -29,7 +29,10 @@ describe('BEST Express Malaysia tracker', () => {
     expect(result.events).toHaveLength(2);
     expect(result.events?.[0]).toMatchObject({ location: 'KLOUG, Kuala Lumpur', provider_code: '17', stage: 'delivered' });
     expect(result.events?.[1]).toMatchObject({ description: 'delivery on the way', provider_code: '04', stage: 'out_for_delivery' });
-    expect(JSON.stringify(result)).not.toMatch(/SB\.LUN|\d{9,}/);
+    // The courier of the round, in fields of their own.
+    expect(result.courier_name).toBeTruthy();
+    expect(result.courier_phone).toMatch(/^0\d{9}$/);
+    expect(JSON.stringify(result.events)).not.toMatch(/SB\.LUN|\d{9,}/);
   });
 
   it('names no signer for a photographed delivery', () => {
@@ -38,7 +41,8 @@ describe('BEST Express Malaysia tracker', () => {
     expect(result.signed_by).toBeUndefined();
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'accepted']);
     expect(result.events?.at(-1)).toMatchObject({ description: 'Pickup', location: 'SGKJG04, Kajang' });
-    expect(JSON.stringify(result)).not.toMatch(/Pandiyan|\d{9,}/);
+    expect(result.courier_name).toBeTruthy();
+    expect(JSON.stringify(result.events)).not.toMatch(/Pandiyan|\d{9,}/);
   });
 
   it.each(statuses.entries)('maps $wording', entry => {

@@ -36,7 +36,8 @@ each upright and run `node scripts/best-rotate-library.mjs <pictures-dir> <label
 
 The reply lists the scans oldest first with their instants, after the order itself. A scan's
 wording opens with its district and site, and a collection or a round names the courier with
-their phone; the site becomes the place and the courier is left out. The tracker lists a
+their phone. The site becomes the place, and the courier of the round leaves the wording for fields of
+their own; the one who collected the parcel is left out. The tracker lists a
 waybill it does not know with an empty history. A waybill in `notMatchCodeList` is shown only with
 digits of the recipient's phone, which the adapter does not ask for.
 

@@ -10,7 +10,7 @@ const PUBLIC = '66857942189018';
 const delivered = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 
 describe('BEST Express Thailand tracker reply', () => {
-  it('reads the English scans newest first, without the courier, on Bangkok time', () => {
+  it('reads the English scans newest first, their words without the courier, on Bangkok time', () => {
     const result = normalizeCarrierResult(parseBest(delivered, PUBLIC, BEST_TH));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_update: '2024-09-15T05:50:45.752Z', delivered_at: '2024-09-15T05:50:45.752Z', signed_by: 'วิลาวัลย์ กลมกล่อม',
@@ -25,8 +25,11 @@ describe('BEST Express Thailand tracker reply', () => {
       ['2024-09-13T01:49:24.019Z', 'on the way to BKK HUB', 'Wang Noi, Uthai', '02', 'in_transit'],
       ['2024-09-13T01:49:14.233Z', 'Pickup', 'Wang Noi, Uthai', '01', 'accepted'],
     ]);
-    // The couriers' names and phones stay out of the result.
-    expect(JSON.stringify(result)).not.toMatch(/\d{9,}|ธีปกรณ์|ประเสิรฐ/);
+    // The courier of the round has fields of their own; the one who collected the parcel stays out.
+    expect(result.courier_name).toBeTruthy();
+    expect(result.courier_phone).toMatch(/^0\d{9}$/);
+    expect(JSON.stringify(result)).not.toContain('ธีปกรณ์');
+    expect(JSON.stringify({ ...result, courier_name: null, courier_phone: null })).not.toMatch(/\d{9,}|ประเสิรฐ/);
   });
 
   it('names Thailand in its failures', () => {

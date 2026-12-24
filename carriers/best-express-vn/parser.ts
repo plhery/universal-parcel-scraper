@@ -1,4 +1,5 @@
 import { ChallengeError, IndeterminateError, InputRequiredError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochMillisTime } from '../../core/time/index.js';
@@ -33,6 +34,7 @@ const MAX_EVENTS = 200;
 const RISK = 'risk_001';
 // The courier who collects or delivers, with their phone, as "【name/0912345678】".
 const COURIER = /【[^【】]*\/[^【】]*】/gu;
+const NAMED = /【\s*([^【】/]{2,80}?)\s*\/\s*(\+?\d{8,14})?\s*】/u;
 // Any other run of nine or more digits, as a phone number is written.
 const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // The scan's site, after its district, at the head of the wording: "Quận 12【FS TÂN THỚI NHẤT】,".
@@ -69,7 +71,7 @@ function wordingOf(remark: string, district: string): { description: string; sit
   return { description, site, bare };
 }
 
-interface Scan { event: CarrierEvent & { time: string; description: string }; signer?: string }
+interface Scan { event: CarrierEvent & { time: string; description: string }; signer?: string; courier?: NamedCourier }
 
 function scanOf(value: unknown, region: BestRegion): Scan {
   const { provider } = region;
@@ -84,11 +86,14 @@ function scanOf(value: unknown, region: BestRegion): Scan {
   const code = cleanScalar(value.scanTypeCode, 8);
   const classified = bestStage(code, description);
   const signer = code === '17' || classified?.stage === 'delivered' ? region.signer.exec(description)?.[1] : undefined;
+  // A collection names the courier who took the parcel from its sender, not the one of the round.
+  const [, name, phone] = (classified?.stage === 'accepted' ? null : NAMED.exec(remark)) ?? [];
   return {
     event: { time: time.iso, description, ...(description !== bare ? { original_description: bare } : {}),
       ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) },
     ...(signer ? { signer: clean(signer, 120) } : {}),
+    ...(name ? { courier: { name, ...(phone ? { phone } : {}) } } : {}),
   };
 }
 
@@ -135,6 +140,7 @@ export function parseBest(payload: unknown, number: string, region: BestRegion):
     ...(staged?.stage === 'delivered' ? { delivered_at: staged.time } : {}),
     ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
     ...(province ? { receiver_address: province } : {}), ...(signer ? { signed_by: signer } : {}),
+    ...courierFields(scans.map(scan => scan.courier)),
     timezone: region.timezone, events,
   };
 }
