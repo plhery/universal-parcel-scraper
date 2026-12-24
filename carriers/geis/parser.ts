@@ -124,6 +124,12 @@ function weightOf($: CheerioAPI): number | undefined {
   return Number.isFinite(weight) && weight > 0 ? weight : undefined;
 }
 
+/** The summary's category, the service the consignment travels with ("Home Delivery Standard"). */
+function serviceOf($: CheerioAPI): string {
+  const cell = $('.trace22 tr').filter((_, tr) => clean($(tr).children('th').text(), 40) === 'Category').children('td').first();
+  return clean(cell.text(), 120);
+}
+
 /** Who took delivery, as the summary's "Delivered to" row names them; the row is empty when nobody is named. */
 function signatoryOf($: CheerioAPI): string {
   const cell = $('.trace22 tr').filter((_, tr) => clean($(tr).children('th').text(), 40) === 'Delivered to').children('td').first();
@@ -135,8 +141,8 @@ function signatoryOf($: CheerioAPI): string {
  * The English tracking page for one consignment: its status history, newest
  * first, each row with a date, a time, a country, a place and a status number.
  * The heading names the consignment the page looked up; an unknown one gets
- * a notice naming it instead. The progress rail, the pieces' references and
- * the category are never read.
+ * a notice naming it instead. The progress rail and the pieces' references are
+ * never read.
  */
 export function parseGeis(html: string, shipment: string): CarrierResult {
   const $ = load(html);
@@ -168,6 +174,7 @@ export function parseGeis(html: string, shipment: string): CarrierResult {
   const current = events.find(event => !geisQuiet(event.provider_code ?? ''));
   const stage = current?.stage as Stage | undefined;
   const weight = weightOf($);
+  const service = serviceOf($);
   const signer = stage === 'delivered' ? signatoryOf($) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -178,6 +185,7 @@ export function parseGeis(html: string, shipment: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' && current?.time ? { delivered_at: current.time } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
   };

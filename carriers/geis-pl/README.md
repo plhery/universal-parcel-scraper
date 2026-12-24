@@ -29,8 +29,8 @@ tracker or hangs gets one more try.
   in `numbers.json` for its scope, not as a Geis PL number.
 - Scan clocks follow the Geis parser: an offset is kept only where it is the one the row's country keeps, else the
   row keeps its wall clock.
-- The summary's "Delivered to" row, who took delivery, is the signatory. The progress rail, the category, the pieces
-  and their references are not read.
+- The summary's "Delivered to" row, who took delivery, is the signatory, and its category the service. The progress
+  rail, the pieces and their references are not read.
 
 ## Links
 

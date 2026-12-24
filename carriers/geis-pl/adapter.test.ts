@@ -14,10 +14,11 @@ const reply = (body: string, status = 200) => new Response(body, { status, heade
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Geis PL', () => {
-  it('reads the history newest first with the Geis Group status numbers, and leaves the category and pieces out', () => {
+  it('reads the history newest first with the Geis Group status numbers, and the category as the service, and leaves the pieces out', () => {
     const result = parseGeisPl(found, SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2025-02-13T12:27:00', expected_delivery: null, weight_kg: 9 });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2025-02-13T12:27:00', expected_delivery: null, weight_kg: 9,
+      service_name: 'Home Delivery Standard' });
     expect(result.events).toHaveLength(11);
     expect(result.events!.slice(0, 4).map((event) => [event.time ?? event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
       ['2025-02-13T12:27:00', '70', 'Delivered', 'Modletice', 'delivered'],
@@ -26,7 +27,7 @@ describe('Geis PL', () => {
       ['2025-02-11T12:00:00', '213', 'Delivery requested on another day', 'Modletice', undefined],
     ]);
     expect(result.events!.at(-1)).toMatchObject({ time: '2025-02-06T14:48:41+01:00', provider_code: '10', location: 'Modletice, CZ', stage: 'accepted' });
-    expect(JSON.stringify(result)).not.toMatch(/Home Delivery|gportal|Standard pallet|Pick up of shipment/);
+    expect(JSON.stringify(result)).not.toMatch(/gportal|Standard pallet|Pick up of shipment/);
   });
 
   it('names who took delivery when the summary does', () => {
