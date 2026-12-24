@@ -37,13 +37,19 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [
       "recipient",

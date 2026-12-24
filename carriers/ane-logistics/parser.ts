@@ -1,6 +1,7 @@
 import { isAneLogisticsReference } from '../../core/detection/aneLogistics.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -49,7 +50,7 @@ export function parseAne(payload: unknown, raw: string): CarrierResult {
   }
   if (!Array.isArray(row.scanList) || row.scanList.length > 2000) throw new SchemaError(PROVIDER, 'ANE Logistics returned an invalid scan list');
   if (!row.scanList.length) throw new NoHistoryError(PROVIDER, 'ANE Logistics returned no dated scans');
-  const events: CarrierEvent[] = [], seen = new Set<string>();
+  const events: CarrierEvent[] = [], seen = new Set<string>(), sentences = new Map<CarrierEvent, string>();
   for (const scan of row.scanList) {
     if (!isRecord(scan) || typeof scan.scanType !== 'string' || !/^[A-Z][A-Z0-9_]{0,63}$/i.test(scan.scanType)
       || scan.city != null && (typeof scan.city !== 'string' || scan.city.length > 200)) throw new SchemaError(PROVIDER, 'ANE Logistics returned an invalid scan');
@@ -62,7 +63,7 @@ export function parseAne(payload: unknown, raw: string): CarrierResult {
     const event: CarrierEvent = { local_time: clock(scan.operateTime), provider_code: code, description,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); if (typeof scan.desc === 'string') sentences.set(event, scan.desc); }
   }
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events[0]!, stage = newest.stage;
@@ -70,5 +71,7 @@ export function parseAne(payload: unknown, raw: string): CarrierResult {
   const whole = events.length <= 100 && events.at(-1)!.provider_code === 'GOT';
   return { status: stage ? languageStageStatus(stage as Stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    // The courier of the round, who signed and the point, from the scans' whole sentences.
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(whole ? {} : { history_truncated: true }), events: events.slice(0, 100) };
 }

@@ -4,6 +4,7 @@ import { hasDirectHandoffAdapter } from '../../core/catalog/handoff.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { AneLogisticsTracker } from './adapter.js';
 import { ANE_ENDPOINT, aneJson, normalizeAneNumber, parseAne } from './parser.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -84,7 +85,7 @@ describe('ANE Logistics guest adapter', () => {
     }
   });
 
-  it('reads a public waybill to its signature in the scans’ own words, without staff, phones or hotlines', () => {
+  it('reads a public waybill to its signature in the scans’ own words, with the courier of the round and who signed, without collectors, branches\' phones or hotlines', () => {
     const [, { number }] = numbers.records as { number: string }[] as [unknown, { number: string }];
     const result = parseAne(JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8')), number);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '您的快件由本人签收' });
@@ -93,7 +94,10 @@ describe('ANE Logistics guest adapter', () => {
     expect(result.events!.map(event => event.description)).toEqual(expect.arrayContaining(['【漳州市】快件交给网点：【龙海东园普洛斯S】，派件员，正在派送途中',
       '【漳州市】班车已到达【龙海东园普洛斯S】', '【漳州市】快件到达【龙海东园普洛斯S】']));
     expect(result.events!.at(-1)).toMatchObject({ stage: 'accepted', provider_code: 'GOT', location: '长沙市' });
-    expect(JSON.stringify(result)).not.toMatch(/示例|\d{11}|95344|商家/);
+    expect(result).toMatchObject({ signed_by: '本人', courier_name: '示例', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/示例|\d{11}/);
+    expect(JSON.stringify(result.events)).not.toMatch(/示例|\d{11}|95344|商家/);
+    expect(JSON.stringify(result)).not.toMatch(/95344|商家/);
   });
 
   it('leaves unfamiliar scans and a signature that speaks of a return unmapped', () => {

@@ -14,8 +14,8 @@ Scans keep `operateTime` as a local wall clock. Response construction time is no
 A scan's description is its own text without the staff, phones and hotline it names, cut by the
 FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts); a scan without text keeps its
 category and code. The stage comes from the scan type (`GOT`, `UNLOAD_IN`, `SENT_SCAN`, `SIGN`…),
-some of which are not in capitals. The recipient, addresses, signatures and delivery documents
-are not read.
+some of which are not in capitals. The courier of the round with their phone and who signed are
+read from the whole sentences. The recipient, addresses and delivery documents are not read.
 
 ## Limitations
 
