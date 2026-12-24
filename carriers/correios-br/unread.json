@@ -1,0 +1,11 @@
+{
+  "arImagem": "The scanned delivery receipt, a picture with a signature.",
+  "dtPrevista": "Read for an object in transit only, as the portal shows it.",
+  "eventos[].tokenBase64": "A token of the portal's own requests, which tells nothing about the item.",
+  "eventos[].unidade.endereco.codigoPostal": "A unit's postcode, read for the one an item waits at; the other scans name their town.",
+  "eventos[].unidade.endereco.logradouro": "A unit's street, read for the one an item waits at; the other scans name their town.",
+  "eventos[].unidade.nome": "A unit's name, read for the one an item waits at; the other scans name their town.",
+  "timings[].*": "How the browser service's own tries went.",
+  "token*": "A token of the portal's own requests, which tells nothing about the item.",
+  "unidade.*": "One scan taken out of the reply by a test."
+}
