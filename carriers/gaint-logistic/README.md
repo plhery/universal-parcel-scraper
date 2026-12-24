@@ -29,8 +29,8 @@ code.
   its status leads, staged by Gaint's map or the shared rules, then the newest staged scan.
 - Gaint's map knows `Booking Received` and reads any `RTO` wording as a return, as Indian couriers
   word one. A partner's relayed wording falls to the shared rules.
-- The courier's name, such as Gaint's own `Gaint 10Kg Courier`, becomes `service_name`. The
-  reply also gives the customer's city and the platform's order id; neither is kept.
+- The courier's name, such as Gaint's own `Gaint 10Kg Courier`, becomes `service_name`, and
+  the customer's city `receiver_address`. The platform's order id is not kept.
 
 ## Limitations
 

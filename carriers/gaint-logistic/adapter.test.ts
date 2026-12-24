@@ -49,6 +49,7 @@ describe('Gaint Logistic HTTP adapter', () => {
     for (const number of [SAMPLE, AWB]) {
       expect(parseGaint(fixture('booked'), number)).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
         last_status_text: 'Booking Received', last_update: '2026-10-10T09:36:56.625Z', expected_delivery: null, service_name: 'Gaint 10Kg Courier',
+        receiver_address: 'Sonepat',
         events: [{ time: '2026-10-10T09:36:56.625Z', description: 'Booking Received', stage: 'registered', stage_source: 'carrier_map' }] });
     }
     expect(() => parseGaint(fixture('booked'), '600011853')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

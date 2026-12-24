@@ -103,6 +103,7 @@ export function parseGaint(payload: unknown, raw: string): CarrierResult {
       : staged ? { stage: staged.stage as Stage, source: staged.stage_source! } : null;
   const delivered = current?.stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const service = text(courier, 'name', 80);
+  const city = text(order, 'customerCity', 120);
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -111,6 +112,7 @@ export function parseGaint(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(city ? { receiver_address: city } : {}),
     events,
   };
 }
