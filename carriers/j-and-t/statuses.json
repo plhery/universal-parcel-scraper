@@ -61,10 +61,10 @@
       "code": "111",
       "wording": "Shipping Issue",
       "language": "en",
-      "stage": "exception",
+      "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Indonesian app router. A disruption reported at a transit center (异常报备); the sentence gives the cause, as heavy rain."
+      "note": "Indonesian app router. A delay reported at a transit center (异常报备); the sentence gives the cause, as heavy rain. Nothing holds the parcel, so it is on its way."
     },
     {
       "code": "176",

@@ -110,7 +110,7 @@ describe('J&T Indonesia router reply', () => {
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.slice(0, 6).map((event) => [event.provider_code, event.stage, event.provider_leg])).toEqual([
       ['174', 'returned', 'return'], ['94', 'exception', 'return'], ['92', 'exception', 'return'], ['176', 'exception', 'return'],
-      ['111', 'exception', undefined], ['110', 'exception', undefined]]);
+      ['111', 'in_transit', undefined], ['110', 'exception', undefined]]);
     rows(payload).splice(0, 1);
     expect(parseJnt(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
