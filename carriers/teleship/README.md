@@ -31,14 +31,14 @@ local number once the parcel reaches the destination country.
   shipment and an alert are exceptions.
 - The page leaves the line-haul partners' names (Mark 3, SEKO, Pro Carrier) out of a scan's
   place, and so does the adapter. A delivery scan keeps who signed for it, which is read as the
-  signer, and every scan loses phone numbers. The recipient's name and address under `shipTo`
-  are read. Teleship's shipment ID and the merchant's order reference are not kept.
+  signer, and every scan loses phone numbers. The recipient's name, address and country under
+  `shipTo` are read. Teleship's shipment ID and the merchant's order reference are not kept.
 - `lastMile` is the hand-off: its number becomes `delivery_tracking_number`, and its carrier
   `delivery_carrier` when the catalog knows the name and the link, if any, is that carrier's.
 
 ## Limitations
 
-- No weight, service name or destination country. The estimate is dropped once the journey
+- No weight or service name. The estimate is dropped once the journey
   ended.
 - On Teleship's DHL service the DHL waybill is the tracking number. It stays with DHL Express,
   and the adapter only takes Teleship's own IDs.

@@ -13,8 +13,9 @@ export const UNIPOST_REFERER = `${ORIGIN}/ru`;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required)|sgcaptcha|captcha-delivery\.com/i;
 // The waybill's heading: the form's fixed 373 label, a hyphen and the number typed.
 const WAYBILL = /<strong>\s*373-(\d{1,15})\s*<\/strong>/g;
-// The recipient's line ends with the destination's code and country, after the recipient's name.
-const RECIPIENT = /<p class='left'>Получатель:<\/p><p class='right'>[^<]*,\s*[A-Z]{3}\/([A-Z]{2})\s*<\/p>/;
+// The sender's and the recipient's lines: the name, then the code of the place and its country.
+const SENDER = /<p class='left'>Отправитель:<\/p><p class='right'>([^<]*?)\s*,\s*[A-Z]{3}\/([A-Z]{2})\s*<\/p>/;
+const RECIPIENT = /<p class='left'>Получатель:<\/p><p class='right'>([^<]*?)\s*,\s*[A-Z]{3}\/([A-Z]{2})\s*<\/p>/;
 const WEIGHT = /<p class='left'>Вес, кг:<\/p><p class='right'>\s*(\d{1,5}(?:\.\d{1,3})?)\s*<\/p>/;
 const NOTICE = /<div class='track_notice'>\s*Почтовой накладной с (\S{1,40}) номером не существует\.?\s*<\/div>/;
 const ROW = /<tr\s+class='this_form_history'>([\s\S]*?)<\/tr>/g;
@@ -51,8 +52,8 @@ function placeOf(text: string): string | undefined {
  * The page for one waybill: its heading with the number, the sender, the recipient, pieces,
  * weight and type, then the history newest first. The heading and every row must name the whole
  * number asked; a notice that the waybill does not exist, naming that number, is one Unipost
- * does not know. The sender's and recipient's names and the comment column, which names who
- * signed, are never read.
+ * does not know. The comment column names who signed on the delivery's row; on another row its
+ * remark is not read.
  */
 export function parseUnipost(html: string, raw: string): CarrierResult {
   const number = normalizeUnipostNumber(raw);
@@ -77,14 +78,16 @@ export function parseUnipost(html: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, 'Unipost-Express returned an invalid history row');
   }
   const events: CarrierEvent[] = [];
+  let signer = '';
   for (const [, row] of rows) {
     const cells = [...row!.matchAll(/<td>([\s\S]*?)<\/td>/g)].map(cell => textFromHtml(cell[1], 300));
     if (cells.length !== 5) throw new SchemaError(PROVIDER, 'Unipost-Express returned an invalid history row');
-    const [waybill, place, clock, description] = cells as [string, string, string, string];
+    const [waybill, place, clock, description, comment] = cells as [string, string, string, string, string];
     if (waybill !== number) throw new SchemaError(PROVIDER, 'Unipost-Express returned a row of another waybill');
     if (!description) continue;
     // Every row carries the destination's code, the first scans included, so only the delivery is placed there.
     const stage = unipostStage(description), location = stage === 'delivered' ? placeOf(place) : undefined;
+    if (stage === 'delivered' && !events.length && /\p{L}/u.test(comment)) signer = comment;
     events.push({ local_time: clockOf(clock), description, ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
@@ -92,9 +95,12 @@ export function parseUnipost(html: string, raw: string): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER, 'Unipost-Express lists the waybill without a scan', { reason: 'listed' });
   const newest = events[0]!;
   const stage = newest.stage as ReturnType<typeof unipostStage>;
-  const destination = RECIPIENT.exec(block)?.[1];
+  const [, from, origin] = SENDER.exec(block) ?? [];
+  const [, to, destination] = RECIPIENT.exec(block) ?? [];
+  const [sender, receiver] = [textFromHtml(from, 120), textFromHtml(to, 120)];
   const weight = Number(WEIGHT.exec(block)?.[1]);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
-    ...(destination ? { destination_country: destination } : {}), ...(weight > 0 ? { weight_kg: weight } : {}), events };
+    ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(signer ? { signed_by: signer } : {}),
+    ...(origin ? { origin_country: origin } : {}), ...(destination ? { destination_country: destination } : {}), ...(weight > 0 ? { weight_kg: weight } : {}), events };
 }

@@ -111,9 +111,9 @@ function events(scans: readonly Row[], hub: string): CarrierEvent[] {
 
 /**
  * The result fragment of one tracking code: a summary with the code, the
- * current status and facts such as the service, the sender and the receiver,
- * the timeline newest first, and the hub that handles the parcel with its
- * contacts. Only the status, the service, the scans and their hubs are kept.
+ * current status and facts such as the service, the sender and the receiver
+ * with their towns, the timeline newest first, and the hub that handles the
+ * parcel with its contacts.
  */
 function parseResult(html: string, number: string): CarrierResult {
   const $ = load(html);
@@ -132,6 +132,10 @@ function parseResult(html: string, number: string): CarrierResult {
   const facts = new Map(result.find('.uot-facts .uot-fact').toArray()
     .map((fact) => [clean($(fact).children('dt').text(), 60).toLowerCase(), clean($(fact).children('dd').text(), 120)]));
   const service = facts.get('service') ?? '';
+  // The receiver's muted line is the hub that serves them.
+  const party = (label: string) => result.find('.uot-party').filter((_, node) => clean($(node).children('.uot-eyebrow').text(), 20).toLowerCase() === label).first();
+  const [sender, receiver] = ['from', 'to'].map((label) => clean(party(label).children('.uot-party__name').text(), 120));
+  const address = clean(party('to').children('.uot-party__line').not('.uot-party__line--muted').first().text(), 200);
   const hub = clean(result.find('.uot-hub .uot-hub__name').first().text(), 160);
 
   const history = events(rows($, result), hub);
@@ -152,6 +156,9 @@ function parseResult(html: string, number: string): CarrierResult {
     expected_delivery: null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events: history,
   };
 }

@@ -1,0 +1,12 @@
+{
+  "customer_id": "Trackings.GE's key for its client, whose name is the sender.",
+  "customer_logo": "The file name of the client's logo; the client's name is read.",
+  "data[].customer_id": "Trackings.GE's key for its client, whose name is the sender.",
+  "data[].address": "The address each record repeats from the parcel, where it is read.",
+  "data[].id": "Trackings.GE's key for the record.",
+  "data[].order_id": "Trackings.GE's key for the order. Its tracking code is the parcel's number.",
+  "*person_id": "A number that identifies the recipient, which stays out of a result.",
+  "error": "A changed reply made up by a test.",
+  "html": "A changed reply made up by a test.",
+  "lan": "The language of the page asked."
+}

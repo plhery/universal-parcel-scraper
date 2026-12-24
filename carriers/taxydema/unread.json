@@ -1,0 +1,9 @@
+{
+  "result.horizontalInfo.shipmentDate": "The day the waybill was made out. The scans begin with the collection.",
+  "result.horizontalInfo.newShipment": "The clock of a step of the progress rail, which a scan gives with its wording.",
+  "result.horizontalInfo.inTransit": "The clock of a step of the progress rail, which a scan gives with its wording.",
+  "result.horizontalInfo.arrival": "The clock of a step of the progress rail, which a scan gives with its wording.",
+  "result.horizontalInfo.toDeliver": "The clock of a step of the progress rail, which a scan gives with its wording.",
+  "result.info.destinationFrom": "The town the parcel comes from, for which a result has no field.",
+  "result.verticalStatus[].title": "A changed reply made up by a test."
+}

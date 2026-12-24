@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -27,6 +28,8 @@ const NOT_FOUND = /^单号(.{1,64}?)无效或暂无追踪记录[.。]?$/u;
 const LIST = /<ul class="look_list">([\s\S]*?)<\/ul>/g;
 const ROW = /<li>\s*<span>([^<]*)<\/span>([\s\S]*?)<\/li>/g;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
+// The consignee the opening row names: "收货人：…".
+const CONSIGNEE = /收货人\s*[:：]\s*([^，,；;。\s]{1,20})/u;
 // A person or a phone a row gives after a label and a colon: 收货人：….
 const LABELLED = /[，,；;\s]*(?:收货人|收件人|签收人|提货人|联系人|司机|驾驶员|车牌号?|(?:联系)?电话|手机(?:号码?)?)\s*[:：]\s*[^，,；;。\s]{1,20}/gu;
 // A phone written some other way: the wording stops before it.
@@ -68,13 +71,14 @@ function wallClock(value: string): string {
  * `local_time`, dated on China's clock with `carrier` as the basis; a clock that would date a row
  * after the read keeps its wall clock alone. A repeated row is read once.
  */
-function scans(list: string, readAt: number): CarrierEvent[] {
+function scans(list: string, readAt: number): { events: CarrierEvent[]; sentences: Map<CarrierEvent, string> } {
   const rows = [...list.matchAll(ROW)];
   // Rows the pattern did not read are a changed page.
   if (list.replace(ROW, '').trim()) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
   const events: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, [, clock, content]] of rows.entries()) {
     const local = wallClock(textFromHtml(clock, 40));
     const { description, location } = szhst56Row(content!);
@@ -84,14 +88,16 @@ function scans(list: string, readAt: number): CarrierEvent[] {
     seen.add(key);
     const time = isoTime(local, SZHST56_ZONE);
     const staged = szhst56Stage(description);
-    events.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: SZHST56_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    events.push({ local, index, event });
+    sentences.set(event, textFromHtml(content, 2000));
   }
-  return events.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
-    .map((scan) => scan.event);
+  return { sentences, events: events.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : left.index - right.index))
+    .map((scan) => scan.event) };
 }
 
 /**
@@ -117,11 +123,12 @@ export function parseSzhst56(html: string, raw: string, readAt = Date.now()): Ca
   if (missing) throw new NotFoundError(PROVIDER, `${PROVIDER} has no record under this number`);
   const lists = [...block.matchAll(LIST)];
   if (lists.length > 1) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid page`);
-  const events = lists.length ? scans(lists[0]![1]!, readAt) : [];
+  const { events, sentences } = scans(lists[0]?.[1] ?? '', readAt);
   if (!events.length) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the waybill without a row`, { reason: 'listed' });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
+  const consignee = [...sentences.values()].map((sentence) => CONSIGNEE.exec(sentence)?.[1]).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -129,6 +136,8 @@ export function parseSzhst56(html: string, raw: string, readAt = Date.now()): Ca
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(consignee ? { receiver_name: consignee } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

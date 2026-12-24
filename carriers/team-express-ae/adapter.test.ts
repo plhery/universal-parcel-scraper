@@ -9,6 +9,7 @@ import { adapter, TEAM_EXPRESS_ENDPOINT, TeamExpressTracker } from './adapter.js
 import { parseTeamExpress } from './parser.js';
 import { statusMap, teamExpressMappedStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'RAKPOS12345679';
 const EXPORT = 'SMART1234567';
@@ -31,7 +32,7 @@ const forwarded = (number: string, link: string) => page('export-delivered')
   .replace(/<strong>12345678903&nbsp;[\s\S]*?<\/a>/, `<strong>${number}&nbsp;&nbsp;&nbsp;<a href="${link}" id="button" class="btn-search">View Details</a>`);
 const CAPTCHA = '<html><body><form method="POST"><div class="g-recaptcha" data-sitekey="synthetic"></div></form></body></html>';
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={cType: \'interactive\'};</script></body></html>';
-const PRIVATE = ['Ima', 'Recipient', '000000000000000', 'SAMPLE OASIS', 'Deira', 'NA -', '02/03/2026', '12:05 PM', 'Team Express', 'partner-courier'];
+const PRIVATE = ['000000000000000', 'SAMPLE OASIS', 'Deira', 'NA -', '02/03/2026', '12:05 PM', 'Team Express', 'partner-courier'];
 
 describe('Team Express tracking adapter', () => {
   it('asks the tracking page once for the whole airwaybill through the supplied transport and records the step', async () => {
@@ -49,12 +50,12 @@ describe('Team Express tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a domestic delivery newest first as wall clocks, without the reference, the origin, the signatory or the delivery date', () => {
+  it('reads a domestic delivery newest first as wall clocks, without the reference, the origin or the delivery date', () => {
     const result = parseTeamExpress(page('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-03-03T12:05:00', expected_delivery: null,
-      service_name: 'NEXT DAY DELIVERY - NDD', destination_country: 'AE',
+      service_name: 'NEXT DAY DELIVERY - NDD', destination_country: 'AE', receiver_address: 'EXAMPLETOWN', signed_by: 'Ima Sample-Recipient',
       events: [
         { local_time: '2026-03-03T12:05:00', location: 'EXAMPLETOWN', description: 'DELIVERED', provider_code: 'DELIVERED',
           stage: 'delivered', stage_source: 'carrier_map' },
@@ -68,6 +69,20 @@ describe('Team Express tracking adapter', () => {
       ],
     });
     for (const kept of PRIVATE) expect(JSON.stringify(result), kept).not.toContain(kept);
+  });
+
+  it('keeps who signed and the town for the owner alone, and reads neither where the page gives none', () => {
+    for (const [name, number] of [['delivered', DELIVERED], ['export-delivered', EXPORT]] as const) {
+      const result = parseTeamExpress(page(name), number);
+      expect(result.signed_by).toBe('Ima Sample-Recipient');
+      expect(viewerText(result)).not.toMatch(/Ima Sample|EXAMPLETOWN/);
+    }
+    // An export names its country alone.
+    expect(parseTeamExpress(page('export-delivered'), EXPORT)).not.toHaveProperty('receiver_address');
+    const blank = parseTeamExpress(page('delivered').replace(/Ima Sample-Recipient/, '').replace('EXAMPLETOWN, NA - UNITED', 'UNITED'), DELIVERED);
+    for (const field of ['signed_by', 'receiver_address']) expect(blank).not.toHaveProperty(field);
+    const underway = page('in-transit').replace(/(<th align="left">Current Status)/, '<th align="left">Received By</th><td><strong>Ima Sample-Recipient</strong></td></tr><tr>$1');
+    expect(parseTeamExpress(underway, TRANSIT)).not.toHaveProperty('signed_by');
   });
 
   it('takes an export’s delivery abroad from the summary and hands it to the partner its link names', () => {
@@ -150,7 +165,7 @@ describe('Team Express tracking adapter', () => {
     expect(parseTeamExpress(bare(page('delivered')), DELIVERED)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'DELIVERED',
       provider_code: 'DELIVERED', last_update: null, expected_delivery: null, service_name: 'NEXT DAY DELIVERY - NDD',
-      destination_country: 'AE', summary_only: true, events: [],
+      destination_country: 'AE', receiver_address: 'EXAMPLETOWN', signed_by: 'Ima Sample-Recipient', summary_only: true, events: [],
     });
     // A current status the map does not know, or none, leaves nothing to report.
     expect(() => parseTeamExpress(bare(page('in-transit')), TRANSIT)).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));

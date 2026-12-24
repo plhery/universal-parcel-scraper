@@ -107,7 +107,19 @@ describe('Vasp Expresso HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(result.events![0]).toMatchObject({ provider_code: '12', stage: 'ready_for_pickup', location: 'Sample Kios Store' });
     expect(result.events!.at(-1)).not.toHaveProperty('location');
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Sample Kios Store' });
+  });
+
+  it('names the Kios store the recipient collects from, while it holds the parcel and once it is collected', () => {
+    const at = (...scans: Record<string, unknown>[]) => parseVaspExpresso(changed('in-transit', (body) => {
+      body.currentEvent = null;
+      scans.forEach((scan, index) => Object.assign(body.clientEvents[index]!, { eventDescriptionPT: 'Kios', incidencePT: null, incidenceENG: null, ...scan }));
+    }), IN_TRANSIT);
+    expect(at({ eventTypeId: 14, kios: null }, { eventTypeId: 12, kios: 'Sample Kios Store' })).toMatchObject({ current_stage: 'delivered', pickup_point: 'Sample Kios Store' });
+    // A store that names nothing, the one the sender used, and a parcel that went on to a round.
+    expect(at({ eventTypeId: 12, kios: null })).not.toHaveProperty('pickup_point');
+    expect(at({ eventTypeId: 13, kios: 'Sample Kios Store' })).not.toHaveProperty('pickup_point');
+    expect(at({ eventTypeId: 18, kios: null }, { eventTypeId: 12, kios: 'Sample Kios Store' })).not.toHaveProperty('pickup_point');
   });
 
   it('falls back to the English wording, and to the shared wording rules for a type it does not map', () => {

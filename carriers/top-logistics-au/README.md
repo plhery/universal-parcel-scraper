@@ -31,6 +31,8 @@ Australian delivery carriers. Its site is toplogistics.com.au.
   catalog carrier's, and detection offers that carrier for the courier's number. The courier's number is
   kept when it differs from the one asked. Allied Express, the sample's courier, tracks the parcel under
   the same number.
+- Until the delivery, the day the indicative schedule gives under "Delivery Complete" is the estimate,
+  unless a scan is dated after it. The schedule's other days are the shipment's.
 - The page's script holds the recipient's postcode to check an enquiry. It is never read.
 
 ## Limitations

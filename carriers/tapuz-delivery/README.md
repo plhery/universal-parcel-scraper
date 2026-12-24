@@ -16,14 +16,14 @@ adapter asks Tapuz's own Baldar host.
 - The page method answers `{"d": text}`. An empty text is the page's "לא נמצאו פרטים" (no details found): only that is
   not found. `ERROR`, or no text, is inconclusive.
 - Any other text lists the deliveries that match the input, then `^~^` and a JSON history. Each delivery gives its
-  number, a date and time, its status and the receiver's name. The adapter reads the delivery's status and the history
-  rows: a date, a time and a comment.
+  number, a date and time, its status and the receiver's name. The adapter reads the delivery's status, its receiver's
+  name and the history rows: a date, a time and a comment.
 - The lookup also matches the input against the orderer's name and phone, so it can list unrelated deliveries. The
   adapter reads only the delivery whose number is the input; a reply without it is inconclusive. Beside other
   deliveries, the history may be theirs, so the adapter then reads the status alone.
 - Rows give no zone: each keeps its wall clock in `local_time`. Statuses and comments are in Hebrew, which the shared
   wording rules do not read, so a parcel has no stage unless its wording is English.
-- The receiver's name and the text messages the reply carries are not read.
+- The text messages the reply carries are not read: the page doesn't show them, and no real one has been seen.
 
 ## Limitations
 

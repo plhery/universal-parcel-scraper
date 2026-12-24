@@ -50,7 +50,8 @@ describe('Teleship HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, signed for by SAMPLE PERSON', last_update: '2026-03-09T18:44:00Z', expected_delivery: null,
       delivered_at: '2026-03-09T18:44:00Z', delivery_carrier: 'usps', delivery_tracking_number: '9400100000000000000001',
-      signed_by: 'SAMPLE PERSON', receiver_name: 'Sample Recipient', receiver_address: '1 Sample Street\n00000 Sample City' });
+      signed_by: 'SAMPLE PERSON', receiver_name: 'Sample Recipient', receiver_address: '1 Sample Street\n00000 Sample City', destination_country: 'US' });
+    expect(parseTeleship(changed('delivered', (data) => { delete (data.shipTo as { address: Row }).address.country; }), DELIVERED)).not.toHaveProperty('destination_country');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-03-09T18:44:00Z', 'L_901', 'delivered', 'Sample City, US'],
       ['2026-03-09T13:05:00Z', 'L_301', 'out_for_delivery', 'Sample City, US'],

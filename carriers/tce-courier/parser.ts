@@ -110,7 +110,10 @@ export function parseTcePage(html: string, raw: string): CarrierResult {
   const view = main.find('#chronological-view');
   if (view.length !== 1) throw new SchemaError(PROVIDER, 'TCE Courier returned a shipment without its events');
   const history = events($, view);
-  const destination = countryCode(clean(fields.get('Destinație')?.find('.breadcrumb-item').first().text() ?? '', 80));
+  // The destination goes from the country over the county to the town.
+  const places = (fields.get('Destinație')?.find('.breadcrumb-item').toArray() ?? []).map((item) => clean($(item).text(), 80));
+  const destination = countryCode(places[0] ?? '');
+  const town = places.length === 3 ? places[2]! : '';
   if (!history.length) throw new NoHistoryError(PROVIDER, 'TCE Courier lists the shipment without events', { reason: 'listed' });
 
   const latest = history[0]!;
@@ -124,6 +127,7 @@ export function parseTcePage(html: string, raw: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}),
     events: history,
   };
 }

@@ -12,6 +12,7 @@ import { normalizeUpayaNumber, parseUpaya, upayaWording } from './parser.js';
 import { statusMap, upayaStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const CANCELLED = 'ZZZZZZ0001-0000001';
 const IN_TRANSIT = 'ZZZZZZ00002-0000002';
@@ -28,8 +29,8 @@ const answering = (body: () => Response) => vi.fn<typeof fetch>().mockImplementa
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const rows = (result: CarrierResult) => result.events!.map((event) => [event.time, event.location ?? null, event.description, event.stage ?? null]);
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
-// The sender, the receiver, the destination area, the order reference, the cash to collect and the hub's contacts.
-const PRIVATE = /Sample (?:Sender|Receiver|Area|Town|Street)|SAMPLE-ORDER|Rs\.|1,234|9800000000|01-0000000|Upaya Fulfillment/;
+// The sender's town, the order reference, the cash to collect and the hub's contacts.
+const PRIVATE = /Sample (?:Town|Street)|SAMPLE-ORDER|Rs\.|1,234|9800000000|01-0000000|Upaya Fulfillment/;
 
 describe('Upaya HTTP adapter', () => {
   it('asks the tracking page’s lookup for the code in capitals with its hyphen, once, through the supplied transport', async () => {
@@ -97,7 +98,17 @@ describe('Upaya HTTP adapter', () => {
     ]);
   });
 
-  it('keeps no sender, receiver, destination area, order reference, cash to collect or hub contact', () => {
+  it('names the sender, and the receiver with the area and town they live in', () => {
+    const result = parseUpaya(found('delivered', DELIVERED), DELIVERED);
+    expect(result).toMatchObject({ sender_name: 'Sample Sender Pvt Ltd', receiver_name: 'Sample Receiver', receiver_address: 'Sample Area, Sample City' });
+    for (const value of ['Sample Receiver', 'Sample Area']) expect(viewerText(result), value).not.toContain(value);
+    const bare = page('delivered').replace(/Sample Sender Pvt Ltd|Sample Receiver|Sample Area, Sample City/g, '');
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address']) {
+      expect(parseUpaya(found('delivered', DELIVERED, bare), DELIVERED)).not.toHaveProperty(field);
+    }
+  });
+
+  it('keeps no sender’s town, order reference, cash to collect or hub contact', () => {
     const results = ['cancelled', 'in-transit', 'delivered'].map((name, index) => {
       const code = [CANCELLED, IN_TRANSIT, DELIVERED][index]!;
       return parseUpaya(found(name, code), code);

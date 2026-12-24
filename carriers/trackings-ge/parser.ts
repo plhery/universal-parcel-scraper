@@ -15,6 +15,8 @@ const CHALLENGE = /cf-chl|cf-turnstile|captcha|<title>\s*(?:Just a moment|Attent
 const ROW = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
 const BADGE = /<span\b[^>]*\bclass="[^"]*\bbadge\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i;
 const MAX_ROWS = 200;
+// The address of an order sent to a pickup point says so: "<town>, <street>. Вывеска ПВЗ <company>."
+const PICKUP_POINT = /(?<!\p{L})(?:ПВЗ|пункт\p{L}* (?:выдачи|самовывоза)|pick-?\s?up point)(?!\p{L})/iu;
 
 /** A record of the reply: its code and its wall clock. */
 interface Entry { code: string; day?: string; clock?: string }
@@ -87,6 +89,11 @@ function recordsOf(rows: readonly Row[], entries: readonly Entry[], newestFirst:
   return paired;
 }
 
+/** Whose order it is: the client the page names, or Ozon, which it shows by its logo alone. */
+function senderOf(payload: Record<string, unknown>): string {
+  return textFromHtml(payload.customer_name, 120) || (payload.source === 'ozon' ? 'Ozon' : '');
+}
+
 export function parseTrackingsGe(body: string, number: string): CarrierResult {
   const text = body.trim();
   if (text.startsWith('<')) {
@@ -141,6 +148,9 @@ export function parseTrackingsGe(body: string, number: string): CarrierResult {
   const summaryStage = summary ? trackingsGeWordingStage(summary) : undefined;
   const stage = (lead?.stage ?? summaryStage) as Stage | undefined;
   const source = lead ? String(lead.stage_source) : 'carrier_map';
+  const sender = senderOf(payload);
+  const address = textFromHtml(payload.address, 250);
+  const waits = (stage === 'ready_for_pickup' || stage === 'delivered') && PICKUP_POINT.test(address);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -148,6 +158,8 @@ export function parseTrackingsGe(body: string, number: string): CarrierResult {
     last_update: null,
     last_update_local: events.find((event) => event.local_time)?.local_time ?? null,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(waits ? { pickup_point: address } : {}),
     events,
   };
 }

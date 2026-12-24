@@ -27,7 +27,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "receiver_name",
+    "receiver_address",
+    "sender_name"
   ],
   "portal": {
     "url": "https://tinypack.mx/rastreo?codigo={trackingNumber}",
@@ -53,16 +57,16 @@
       "history",
       "location",
       "scan_times",
-      "delivered_at"
+      "delivered_at",
+      "signatory",
+      "recipient_name",
+      "destination",
+      "sender_name"
     ],
     "discarded": [
       "origin",
-      "destination",
       "service_name",
-      "payment_details",
-      "recipient_name",
-      "sender_name",
-      "signatory"
+      "payment_details"
     ],
     "unavailable": []
   },

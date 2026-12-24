@@ -1,0 +1,12 @@
+{
+  "[][].CIUDADO": "The city the parcel comes from, for which a result has no field.",
+  "[][].CONDPAGO": "The payment terms between the sender and TinyPack.",
+  "[][].EVENTO": "The page's sentence for the status code, which statuses.json words.",
+  "[][].EVENTOREAL": "The staff's sentence for the status code, which statuses.json words.",
+  "[][].FECHA_ENV": "The day the parcel was handed in, which the documentation's scan has.",
+  "[][].GESUCodigo": "TinyPack's key for a branch, whose name the move has.",
+  "[][].GESUDestino": "TinyPack's key for the destination branch.",
+  "[][].GESUOrigen": "TinyPack's key for the origin branch.",
+  "[][].SUCPrefijoDestino": "The two letters of the destination branch, a code.",
+  "[][].SUCPrefijoOrigen": "The two letters of the origin branch, a code."
+}

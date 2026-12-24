@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TCI_EXPRESS_TRACKER, TciExpressTracker } from './adapter.js';
 import { normalizeTciExpressNumber, parseTciExpress } from './parser.js';
 import { statusMap, tciExpressStage } from './status.js';
@@ -73,10 +74,17 @@ describe('TCI Express HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps no pin code, station note, phone number, packet count or proof of delivery', () => {
+  it('reads the pin code the docket goes to, for the owner alone', () => {
+    const result = parseTciExpress(fixture('delivered'), DELIVERED);
+    expect(result.receiver_address).toBe('100001');
+    expect(viewerText(result)).not.toContain('100001');
+    expect(parseTciExpress(changed('delivered', /100001/, ''), DELIVERED)).not.toHaveProperty('receiver_address');
+  });
+
+  it('keeps no station note, phone number, packet count or proof of delivery', () => {
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
       const text = JSON.stringify(parseTciExpress(fixture(name), number));
-      expect(text, name).not.toMatch(/9000000000|10000[12]|ODA|SAMPLE TOWN|POD|packet|Pin/i);
+      expect(text, name).not.toMatch(/9000000000|ODA|SAMPLE TOWN|POD|packet|Pin/i);
     }
     const phone = parseTciExpress(changed('delivered', '<td> Others </td>', '<td> Consignee not available 98765 43210 </td>'), DELIVERED);
     expect(phone.events![1]).toMatchObject({ description: 'Consignee not available' });

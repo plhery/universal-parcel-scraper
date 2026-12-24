@@ -52,6 +52,20 @@ describe('Trackings.GE guest tracking', () => {
     }]);
   });
 
+  it('names the client as the sender, and the pickup point once the parcel is there', () => {
+    const at = (wording: string, fields: Record<string, unknown> = {}) => parseTrackingsGe(JSON.stringify({
+      ...JSON.parse(reply([{ code: '100', date: '2025-11-20 09:00:00' }], [['2025-11-20', wording]])) as object, track_status_smg: '', ...fields }), NUMBER);
+    // The canceled order never reached its point.
+    const canceled = parseTrackingsGe(found, NUMBER);
+    expect(canceled).toMatchObject({ sender_name: 'Ozon' });
+    expect(canceled).not.toHaveProperty('pickup_point');
+    const delivered = at('Delivered', { address: 'Exampletown, Sample str. 1. Вывеска ПВЗ Пример.' });
+    expect(delivered).toMatchObject({ current_stage: 'delivered', pickup_point: 'Exampletown, Sample str. 1. Вывеска ПВЗ Пример.' });
+    for (const address of ['Exampletown, Sample str. 1', '', null]) expect(at('Delivered', { address })).not.toHaveProperty('pickup_point');
+    expect(at('Delivered', { customer_name: '<span class="txt_bold">Example Shop</span>' })).toMatchObject({ sender_name: 'Example Shop' });
+    expect(at('Delivered', { source: 'other' })).not.toHaveProperty('sender_name');
+  });
+
   it('reads the tracker\'s own not-found answer, and only that, as not found', () => {
     expect(() => parseTrackingsGe(missing, OTHER)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseTrackingsGe('{"err_msg":"error"}', NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));

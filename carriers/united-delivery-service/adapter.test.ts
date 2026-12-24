@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, UDS_ENDPOINT, UnitedDeliveryServiceTracker } from './adapter.js';
 import { parseUds } from './parser.js';
 import { statusMap, udsMappedStage, udsStage } from './status.js';
@@ -47,15 +48,17 @@ describe('United Delivery Service tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivery as its one dated scan, with the weight and size, without proof-of-delivery details', () => {
+  it('reads a delivery as its one dated scan, with the weight and size, and where the parcel was left', () => {
     const result = parseUds(page('delivered'), DELIVERED, JANUARY);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: '2026-01-14T13:16:53-06:00', expected_delivery: null, delivered_at: '2026-01-14T13:16:53-06:00',
-      weight_kg: 1.814, dimensions_text: '18 × 14 × 6 in', summary_only: true,
+      weight_kg: 1.814, dimensions_text: '18 × 14 × 6 in', delivery_note: 'Front Door', summary_only: true,
       events: [{ time: '2026-01-14T13:16:53-06:00', location: 'EXAMPLEVILLE, IL', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' }],
     });
-    for (const kept of ['Front Door', '199999980', 'Zip', 'Signature', 'photo']) expect(JSON.stringify(result), kept).not.toContain(kept);
+    for (const dropped of ['199999980', 'Zip', 'Signature', 'photo']) expect(JSON.stringify(result), dropped).not.toContain(dropped);
+    expect(viewerText(result)).not.toContain('Front Door');
+    expect(parseUds(page('delivered').replace('Front Door', ''), DELIVERED, JANUARY)).not.toHaveProperty('delivery_note');
   });
 
   it('reads a received parcel and its estimate, whose year is the one the weekday falls on', () => {

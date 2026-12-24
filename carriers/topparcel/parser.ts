@@ -16,6 +16,9 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,40}$/;
 // "19.10.2026 11:00": a wall clock without a zone, Topparcel's own rows and the partner's on different clocks.
 const CLOCK = /^(\d{2})\.(\d{2})\.(\d{4}) ([01]\d|2[0-3]):([0-5]\d)$/;
 const COUNTRY = /^[A-Z]{2}$/;
+const WEIGHT = /^(\d{1,4}(?:\.\d{1,3})?) kg$/;
+// The second line of a post's delivery: "The delivery is ready for pickup at the post office <postcode> <address>".
+const POST_OFFICE = /^The delivery is ready for pickup at the post office (\d.{4,250})$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required)|captcha/i;
 const MAX_ROWS = 300;
 
@@ -50,14 +53,16 @@ function clockOf(value: string): string {
 }
 
 type Row = CarrierEvent & { local_time: string; description: string };
+interface Rows { events: Row[]; postOffices: Map<string, string> }
 type Cell = ReturnType<CheerioAPI>;
 
 /** The rows of the details table, newest first: Topparcel's own steps, then those of the courier or post it booked. */
-function rowsOf($: CheerioAPI): Row[] {
+function rowsOf($: CheerioAPI): Rows {
   const rows = $('table.tracking-table > tbody > tr').toArray();
   if (rows.length > MAX_ROWS) return invalid('Topparcel returned too many rows');
   const seen = new Set<string>();
-  return rows.map((row, index) => {
+  const postOffices = new Map<string, string>();
+  const events = rows.map((row, index) => {
     const cells = $(row).children('td').toArray();
     if (cells.length !== 4) return invalid('Topparcel returned an invalid row');
     const [clock, country, address, status] = cells.map((cell) => $(cell)) as [Cell, Cell, Cell, Cell];
@@ -70,16 +75,19 @@ function rowsOf($: CheerioAPI): Row[] {
     const staged = topparcelStage(description);
     const event: Row = { local_time: clockOf(clean(clock.text(), 30)), description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    const postOffice = POST_OFFICE.exec(clean(lines.eq(1).text(), 300))?.[1];
+    if (postOffice) postOffices.set(event.local_time, postOffice);
     return { index, event };
   }).filter(({ event }) => {
     const key = JSON.stringify([event.local_time, event.description, event.location ?? '']);
     return !seen.has(key) && Boolean(seen.add(key));
   }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || b.index - a.index).map(({ event }) => event);
+  return { events, postOffices };
 }
 
 /**
- * Reads the result page for one number. The parcel's weight and the post office's address stay
- * behind; rows keep their wall clock, as the page gives no zone.
+ * Reads the result page for one number. Rows keep their wall clock, as the page gives no zone; the
+ * post office a delivery names is the pickup point.
  */
 export function parseTopparcel(html: string, number: string): CarrierResult {
   const $ = load(html);
@@ -90,11 +98,15 @@ export function parseTopparcel(html: string, number: string): CarrierResult {
     return invalid('Topparcel returned an unknown page');
   }
   if (normalizeTrackingNumber(fields.get('Tracking #') ?? '') !== number) throw new IndeterminateError(PROVIDER, 'Topparcel answered for another parcel');
-  const events = rowsOf($);
+  const { events, postOffices } = rowsOf($);
   if (events.length === 0) throw new NoHistoryError(PROVIDER, 'Topparcel lists the parcel without its steps', { reason: 'listed' });
   const current = events.find((event) => event.stage);
   // "Russia, Burevestnik": the country, then the town.
-  const destination = countryCode(fields.get('Delivering to')?.split(',')[0]);
+  const [country, ...town] = (fields.get('Delivering to') ?? '').split(',');
+  const destination = countryCode(country);
+  const address = destination ? clean(town.join(','), 100) : '';
+  const weight = Number(WEIGHT.exec(fields.get('Parcel weight') ?? '')?.[1] ?? 0);
+  const postOffice = current?.stage === 'delivered' || current?.stage === 'ready_for_pickup' ? postOffices.get(current.local_time) : undefined;
   return {
     status: current ? languageStageStatus(current.stage as Stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.stage_source } : {}),
@@ -103,6 +115,9 @@ export function parseTopparcel(html: string, number: string): CarrierResult {
     last_update_local: events[0]!.local_time,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(postOffice ? { pickup_point: postOffice } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
     events,
   };
 }

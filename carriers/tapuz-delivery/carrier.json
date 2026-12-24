@@ -27,7 +27,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://crm.tapuzdelivery.co.il/Baldar/deliverystatus.aspx",
@@ -40,11 +41,10 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "recipient_name"
     ],
+    "discarded": [],
     "unavailable": [
       "location",
       "eta",

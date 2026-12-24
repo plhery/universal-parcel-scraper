@@ -108,10 +108,9 @@ function summaryDate($: CheerioAPI): { label: string; value: string } {
  * The tracker's page for one number, as HTML: a summary with the number and
  * its state, a grid of the states it went through, and the shipment's
  * details. A service order, the pickup that packages leave under numbers of
- * their own, has the same page with the pickup's states. The recipient, the
- * towns, the reference, the remarks, the agency's phone, the pickup's map link
- * and the delivery note image are not read, nor the view state, which holds
- * the address and the sender.
+ * their own, has the same page with the pickup's states. The town of origin,
+ * the reference, the remarks, the agency's phone, the pickup's map link and the
+ * delivery note image are not read, nor the view state, which holds the sender.
  */
 export function parseSzendex(html: string, raw: string): CarrierResult {
   const number = normalizeSzendexNumber(raw);
@@ -153,6 +152,7 @@ export function parseSzendex(html: string, raw: string): CarrierResult {
     ? (date.label === 'FECHA DE ENTREGA' && CLOCK.test(date.value) ? dated(wallClock(date.value)).time : events.find((event) => event.stage === 'delivered')?.time)
     : undefined;
   const service = byId($, 'lblTipoServicioData') ?? '';
+  const [recipient, town] = ['lblDestinatarioData', 'lblPoblacionDestinoData'].map((id) => byId($, id) ?? '');
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -162,6 +162,8 @@ export function parseSzendex(html: string, raw: string): CarrierResult {
     expected_delivery: current?.stage === 'delivered' ? null : expected,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(newest ? {} : { summary_only: true }),
     events,
   };

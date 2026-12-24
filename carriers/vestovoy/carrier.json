@@ -25,7 +25,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://vestovoi.ru/monitoring_dostavki/",
@@ -42,12 +44,12 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
-    ],
-    "discarded": [
-      "remarks",
+      "scan_times",
       "recipient_name",
       "recipient_address"
+    ],
+    "discarded": [
+      "remarks"
     ],
     "unavailable": []
   },

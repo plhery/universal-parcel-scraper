@@ -1,0 +1,6 @@
+{
+  "ClientStatus": "The expedition's current status code, which its newest step has too.",
+  "Files[].Id": "TDV's key for an attached document.",
+  "Files[].filename": "The name of an attached document, such as the proof of delivery, for which a result has no field.",
+  "Files[].filesize": "The size of an attached document."
+}

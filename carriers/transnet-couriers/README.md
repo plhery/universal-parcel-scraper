@@ -30,8 +30,9 @@ reach the tracker or hangs gets one more try.
   status. The delivery agent's waybill is kept when the agent is a carrier the catalog tracks and
   the waybill is one of its numbers.
 - The page's dates and times have no zone, so they are kept as wall clocks.
-- The address, pieces, weight, references, contents, instructions and the signatory's name are
-  dropped.
+- The address keeps the page's lines, the recipient's name among them when it is there. The special
+  instructions are the delivery note. The weight has no unit, so it is not read, and neither are the
+  pieces, references and contents.
 - No public number is known, so the found page is synthetic, the not-found page with its labelled
   fields filled in, and no rule offers Transnet Couriers.
 

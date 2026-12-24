@@ -22,8 +22,9 @@ Its tracker lists its own steps, then those of that courier or post.
   shared wording rules read; `statuses.json` maps the wording they misread or miss.
 - Rows keep their wall clock: the page gives no zone, and Topparcel's own rows and the partner's
   are on different clocks.
-- A row's location is its address and country. A post's delivery row adds the post office's
-  address, which is left out with the parcel's weight.
+- A row's location is its address and country. A post's delivery row can add the address of the
+  post office the parcel waited at, which is the pickup point.
+- The page names the town a parcel goes to, without its street or its recipient.
 - The tracker takes a number only in a form posted with the session's token, so no link opens a
   parcel.
 

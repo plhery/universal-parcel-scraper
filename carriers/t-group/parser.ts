@@ -52,13 +52,20 @@ function scanClock(text: string): { local: string; clock: { time: string } | { l
     ? { time: instant.toISO({ suppressMilliseconds: true }) } : { local_time: local } };
 }
 
+/** The recipient's postcode and town, the one line of its box without a label: "00002 Villa Sintetica (YY)". */
+function town($: CheerioAPI, pane: Cheerio<Element>): string {
+  const box = pane.find('.box').filter((_, node) => clean($(node).find('.box-title').first().text(), 80) === 'Destinatario');
+  const line = clean(box.find('.box-body > div').first().text(), 120);
+  return /\p{L}/u.test(line) ? line : '';
+}
+
 /** The `LABEL: value` lines of the details box under this heading, by label. */
 function details($: CheerioAPI, pane: Cheerio<Element>, heading: string): Map<string, string> {
   const fields = new Map<string, string>();
   const box = pane.find('.box').filter((_, node) => clean($(node).find('.box-title').first().text(), 80) === heading);
   if (box.length !== 1) throw new SchemaError(PROVIDER, `Tgroup returned a shipment without its ${heading} box`);
   for (const line of (box.find('.box-body').first().html() ?? '').split(/<br\s*\/?>/i)) {
-    // The address lines carry no label and are never read.
+    // The address line carries no label.
     const field = /^([^:]{1,40}):\s*(.*)$/.exec(clean(load(line, null, false).root().text(), 200));
     if (field) fields.set(field[1]!.trim().toUpperCase(), field[2]!.trim());
   }
@@ -140,6 +147,7 @@ export function parseTGroup(html: string, rawNumber: string): CarrierResult {
   const final = stage === 'delivered' || stage === 'returned';
   const deliveredAt = stage === 'delivered' ? current!.time : undefined;
   const weight = weightKg(goods.get('PESO'));
+  const address = town($, pane);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -150,6 +158,7 @@ export function parseTGroup(html: string, rawNumber: string): CarrierResult {
     expected_delivery: final ? null : plannedDay(recipient.get('DATA SCARICO PREVISTA')),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

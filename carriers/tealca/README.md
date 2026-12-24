@@ -31,8 +31,8 @@ them or hands them over at its counter. Tracked through the lookup its tracking 
 - Each scan's `city` and `state` repeat the origin store's, not where the scan happened, so
   scans have no location. The origin store and each scan's `description` are not kept.
 - The creation scan loses the guía's number it repeats. The delivery scan names the person who
-  took the parcel and an ID number; both are dropped, and so are ID card and phone numbers in
-  any other wording.
+  took the parcel and an ID number: the name is read into `signed_by`, not the scan's wording,
+  and the ID number is dropped, like ID card and phone numbers in any other wording.
 - No recognition: no detection rule claims Tealca's bare digits.
 
 ## Limitations

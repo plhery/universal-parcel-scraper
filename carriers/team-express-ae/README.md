@@ -34,8 +34,9 @@ tracking page.
   partner's tracker. The page names the partner no other way, so the partner and its number are
   reported when the link belongs to one catalog carrier and the number has that carrier's
   shape. The link is never followed.
-- The shipper's reference number, the ship date, who signed and the delivery date are not
-  kept. The delivery date is a wall clock, the partner's for an export.
+- The destination's town is the recipient's address. An export names only its country.
+- The shipper's reference number, the ship date and the delivery date are not kept. The delivery
+  date is a wall clock, the partner's for an export.
 - Team Express's other site, teamex.ae, posts the number to its own tracking page, which runs
   the same vendor's tracking plugin.
 

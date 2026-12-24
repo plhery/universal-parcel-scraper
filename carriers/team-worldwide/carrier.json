@@ -30,7 +30,9 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.teamww.com/wp-content/tracking/teamTrac.php?hbl={trackingNumber}",
@@ -62,12 +64,12 @@
       "eta",
       "eta_window",
       "postcodes",
-      "signatory"
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "terminal_eta",
       "delivered_at",
-      "destination",
       "customer_reference",
       "remarks",
       "staff_details",

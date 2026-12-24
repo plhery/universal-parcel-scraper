@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseTransnetPage, readTransnetClock } from './parser.js';
 
@@ -16,7 +17,7 @@ function withFields(fields: Record<string, string>, page = found): string {
 }
 
 describe('Transnet Couriers', () => {
-  it('reads the booking and the proof of delivery at their wall clocks, with the delivery agent, and drops names, addresses and references', () => {
+  it('reads the booking and the proof of delivery at their wall clocks, with the delivery agent, and drops references and contents', () => {
     const result = parseTransnetPage(found, ' tn20260302001 ');
     expect(result.events).toEqual([
       { local_time: '2026-03-04T10:32:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
@@ -24,13 +25,17 @@ describe('Transnet Couriers', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
       last_update_local: '2026-03-04T10:32:00', expected_delivery: null, delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784' });
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|LS1|RECEPTION|DOCUMENTS/);
+    expect(result).toMatchObject({ receiver_address: 'EXAMPLE LTD\n1 EXAMPLE STREET\nLEEDS\nLS1 1AA', signed_by: 'J EXAMPLE', delivery_note: 'LEAVE WITH RECEPTION' });
+    for (const value of ['EXAMPLE', 'RECEPTION']) expect(viewerText(result), value).not.toContain(value);
+    expect(JSON.stringify(result)).not.toMatch(/PO-EXAMPLE|DOCUMENTS|2\.5/);
   });
 
   it('reads a booked consignment as pending, and keeps the agent waybill only when it is that carrier\'s own', () => {
     const booked = parseTransnetPage(withFields({ lblPODDate: '', lblPODName: '', lblPODTime: '', lblDeliveryAgent: 'Our own van' }), 'TN20260302001');
     expect(booked).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Booked', last_update_local: '2026-03-02' });
     expect(booked).not.toHaveProperty('delivery_tracking_number');
+    const bare = parseTransnetPage(withFields({ lblPODDate: '', lblPODTime: '', lblCneeAddr: '', lblSpclInstructions: '' }), 'TN20260302001');
+    for (const name of ['receiver_address', 'signed_by', 'delivery_note']) expect(bare).not.toHaveProperty(name);
     expect(parseTransnetPage(withFields({ lblAgentHAWB: 'TN20260302001' }), 'TN20260302001')).not.toHaveProperty('delivery_carrier');
   });
 

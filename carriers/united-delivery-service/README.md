@@ -37,8 +37,9 @@ its tracker's page for a barcode.
   return that the rail does not show. Wording the map does not know goes to the shared wording
   rules.
 - The weight in pounds becomes kilograms; the size stays as shown, in inches.
-- Where the parcel was left, the signature requirement, the delivery photo behind a ZIP code
-  check, the delivery id and the issue form are not kept.
+- A delivered page's "POD Details" say where the parcel was left, which is the delivery note.
+  The signature requirement, the delivery photo behind a ZIP code check, the delivery id and the
+  issue form are not kept.
 - The tracker has other lookups: `/track/api/isbarcode/{number}` says whether it holds a
   barcode, and `/track/api/orderref/{reference}` and `/track/api/deliveryNumber/{number}` look
   up shippers' references. The embeddable widget, `/track/include/extTracking.min.js`, reads

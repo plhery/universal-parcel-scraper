@@ -116,10 +116,17 @@ function partner(value: Cheerio<AnyNode> | undefined, own: string): Pick<Carrier
   return { delivery_carrier: carrier, delivery_tracking_number: reference };
 }
 
-/** The destination's country, after the last dash: "CHINA - CHINA", "RAS AL KHAIMAH, NA - UNITED ARAB EMIRATES". */
-function destination(rows: Map<string, Cheerio<AnyNode>>): Pick<CarrierResult, 'destination_country'> {
-  const country = countryCode(textOf(rows, 'destination').split(/\s+-\s+/).at(-1));
-  return country ? { destination_country: country } : {};
+/**
+ * The destination's country, after the last dash, and the town before it, whose
+ * state is "NA": "RAS AL KHAIMAH, NA - UNITED ARAB EMIRATES". An export names its
+ * country alone, "CHINA - CHINA".
+ */
+function destination(rows: Map<string, Cheerio<AnyNode>>): Pick<CarrierResult, 'destination_country' | 'receiver_address'> {
+  const parts = textOf(rows, 'destination').split(/\s+-\s+/);
+  const country = countryCode(parts.pop());
+  if (!country) return {};
+  const town = parts.join(' - ').replace(/,\s*NA$/i, '');
+  return { destination_country: country, ...(/\p{L}/u.test(town) && countryCode(town) !== country ? { receiver_address: town } : {}) };
 }
 
 /**
@@ -152,6 +159,8 @@ export function parseTeamExpress(html: string, raw: string): CarrierResult {
   const current = textOf(rows, 'current status', 60);
   const summarized = current ? teamExpressCodeStage(current) : undefined;
   const service = textOf(rows, 'service type', 80);
+  const receivedBy = textOf(rows, 'received by', 80);
+  const signer = /\p{L}/u.test(receivedBy) ? { signed_by: receivedBy } : {};
   const facts = {
     ...(service ? { service_name: service } : {}),
     ...destination(rows),
@@ -167,7 +176,8 @@ export function parseTeamExpress(html: string, raw: string): CarrierResult {
   if (!events.length) {
     // A shipment without scans can still have the tracker's current status.
     if (!summarized) throw new NoHistoryError(PROVIDER);
-    return { ...summary(summarized), last_update: null, expected_delivery: null, ...facts, summary_only: true, events: [] };
+    return { ...summary(summarized), last_update: null, expected_delivery: null, ...facts, ...(summarized === 'delivered' ? signer : {}),
+      summary_only: true, events: [] };
   }
 
   const newest = events[0]!;
@@ -185,6 +195,7 @@ export function parseTeamExpress(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...facts,
+    ...(settled || stage === 'delivered' ? signer : {}),
     events,
   };
 }

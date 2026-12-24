@@ -28,8 +28,9 @@ Its site is tonami.co.jp.
 - The detail's current state is the result's status when the map lists it; otherwise the newest
   milestone gives the stage.
 - A parcel handed to a partner carrier shows the partner's branch on the later rows and the
-  partner's number in the detail; the partner's number is not kept. The branches' phone numbers
-  and towns, the parcel count and the volume are not read either.
+  partner's number in the detail, which becomes `delivery_tracking_number`. The partner is
+  `delivery_carrier` when the catalog knows the company the branch is named after. The branches'
+  phone numbers and towns, the parcel count and the volume are not read.
 
 ## Limitations
 

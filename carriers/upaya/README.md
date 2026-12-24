@@ -35,8 +35,9 @@ page on `upaya.com.np` makes.
   does not know gets no stage the shared rules give a recipient's pickup or delivery.
 - The summary's current status decides the stage when the map knows it; otherwise the newest
   scan with a stage does.
-- The service, such as `Door to Door Delivery`, is the service name. The page's sender, receiver,
-  order and hub contact details are not kept.
+- The service, such as `Door to Door Delivery`, is the service name. The receiver's address is
+  the area and town under their name; the line below it is the hub that serves them. The sender's
+  town, the shop's order reference, the cash to collect and the hub's contacts are not kept.
 
 ## Limitations
 

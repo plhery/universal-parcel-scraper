@@ -30,7 +30,10 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "receiver_address",
+    "pickup_point",
+    "weight"
   ],
   "portal": {
     "url": "https://topparcel.com/parcels/tracking",
@@ -43,18 +46,19 @@
       "location",
       "destination_country",
       "weight",
-      "remarks"
+      "recipient_address",
+      "pickup_point_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "destination_country"
-    ],
-    "discarded": [
+      "destination_country",
       "weight",
-      "remarks"
+      "recipient_address",
+      "pickup_point_address"
     ],
+    "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "eta",

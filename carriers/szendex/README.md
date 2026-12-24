@@ -31,9 +31,10 @@ tracker of its ERP, which the tracking page on szendex.com opens.
 - A shipment number is its service order, the pickup, followed by six digits. The service order
   has a page of its own, whose states end at the pickup.
 - The page states an expected delivery day before a delivery and the delivery's time after it.
-- The recipient's name, the towns, the reference, the remarks, the agency's phone, the pickup's
-  map link and the delivery note image are not read. The page's view state holds the address and
-  the sender, and is not read either.
+- The recipient's name and the destination town are read. The town of origin, the reference, the
+  remarks, the agency's phone, the pickup's map link and the delivery note image are not, nor the
+  weight, which has no unit. The page's view state holds the street and the sender, which the page
+  doesn't show, and is not read either.
 
 ## Limitations
 

@@ -30,8 +30,8 @@ Greece parcels Meest International sends there. Tracked through its tracking pag
   after the wording is the scan's location. The head office sends the messages to the
   recipient and is no place the parcel is.
 - A message to the recipient names the masked phone it went to, then a subject with the sender
-  and links to the parcel's delivery options or a survey. The adapter keeps only that a message
-  was sent, which moves nothing. A delivery's line names who took the parcel and when; it is
+  and links to the parcel's delivery options or a survey. The scan keeps only that a message was
+  sent, which moves nothing; the sender's name is read where the subject gives this waybill's. A delivery's line names who took the parcel and when; it is
   kept, and the name is read as who signed for it. Every line loses links, phone numbers and
   email addresses.
 - The rail's last step, dated once the parcel got there, settles a delivery, or a return when

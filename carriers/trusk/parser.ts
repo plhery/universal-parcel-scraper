@@ -4,7 +4,7 @@ import { ChallengeError, InvalidInputError, NoHistoryError, SchemaError } from '
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { truskLabel, truskStage } from './status.js';
@@ -28,6 +28,11 @@ const WAITING = 'waiting';
 const MAX_STEPS = 40;
 const MAX_TIMES = 20;
 const FINAL: ReadonlySet<Stage> = new Set(['delivered', 'returned']);
+// The page's clock is the recipient's, in France: "10h14", on the slot's day.
+const ZONE = 'Europe/Paris';
+const ARRIVAL = /^([01]\d|2[0-3])h([0-5]\d)$/;
+// A value the reply masks whole says nothing.
+const SHOWN = /[\p{L}\d]/u;
 
 /** An order's tracking number: its order id in capitals, as detection keeps it. */
 export function normalizeTruskNumber(raw: string): string {
@@ -119,12 +124,23 @@ function text(value: unknown, max: number, what: string): string {
   return typeof value === 'string' ? clean(value, max) : invalid(`Trusk returned an invalid ${what}`);
 }
 
+/** The hour the page calls estimated while it is active, on the slot's day; without one the slot stands. */
+function arrivalOf(payload: Record<string, unknown>, slot: Record<string, unknown>): { expected_delivery: string } | null {
+  const hour = payload.isEtaActive === true ? ARRIVAL.exec(clean(payload.eta, 20)) : null;
+  const start = explicitOffsetTime(slot.start);
+  if (!hour || !start) return null;
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(start.timestamp);
+  const arrival = zonedTime(`${day} ${hour[1]}:${hour[2]}`, 'yyyy-MM-dd HH:mm', ZONE);
+  return arrival ? { expected_delivery: arrival.iso } : null;
+}
+
 /**
  * The reply of `GET track.trusk.com/api/order/<order>`, the read Trusk's order page makes. It
  * holds the order's timeline (each step's key, its state and the instants it happened at), the
- * booked delivery slot, the retailer and the goods' weight. The recipient's masked name, phone
- * and address, the retailer's order number, the driver and the delivery options are never read.
- * The reply does not repeat the order id; the request names it.
+ * booked delivery slot, the driver under way with their estimated hour, the recipient's name and
+ * address as the reply masks them, the retailer and the goods' weight. The recipient's phone, the
+ * retailer's order number and the delivery options are never read. The reply does not repeat the
+ * order id; the request names it.
  */
 export function parseTrusk(payload: unknown): CarrierResult {
   if (!isRecord(payload) || !Array.isArray(payload.timeline)) return invalid('Trusk returned an order without its timeline');
@@ -137,6 +153,11 @@ export function parseTrusk(payload: unknown): CarrierResult {
   const weight = typeof details.weight === 'number' && Number.isFinite(details.weight) && details.weight > 0 && details.weight < 100_000
     ? Math.round(details.weight * 100) / 100 : null;
   const facts = { ...(brand ? { sender_name: brand } : {}), ...(weight ? { weight_kg: weight } : {}) };
+
+  const contact = isRecord(payload.contactInfos) ? payload.contactInfos : {};
+  const [receiver, address] = [text(contact.name, 120, 'recipient'), text(contact.address, 250, 'address')];
+  // The page says the driver is on the way once the order is loaded.
+  const driver = payload.isPickupCompletedSuccessful === true && isRecord(payload.truskerInfos) ? text(payload.truskerInfos.truskerName, 80, 'driver') : '';
 
   const events = eventsOf(steps);
   const delivered = payload.isDropoffCompletedSuccessful === true;
@@ -158,7 +179,7 @@ export function parseTrusk(payload: unknown): CarrierResult {
   // The slot holds once it is booked: while the recipient still has one to choose, it is none.
   const unbooked = steps.some((step) => step.code === 'waiting_for_appointment' && step.state === 'waiting');
   const estimate = (stage && FINAL.has(stage)) || unbooked || !isRecord(slot) ? { expected_delivery: null }
-    : windowEstimate(slot.start, slot.end);
+    : arrivalOf(payload, slot) ?? windowEstimate(slot.start, slot.end);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -166,6 +187,9 @@ export function parseTrusk(payload: unknown): CarrierResult {
     last_update: newest?.time ?? null,
     ...estimate,
     ...facts,
+    ...(SHOWN.test(receiver) ? { receiver_name: receiver } : {}),
+    ...(SHOWN.test(address) ? { receiver_address: address } : {}),
+    ...(/\p{L}/u.test(driver) ? { courier_name: driver } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

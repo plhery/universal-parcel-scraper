@@ -30,7 +30,9 @@
     "location",
     "delivered_at",
     "weight",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "url": "https://apis.toptrans.cz/tracking?parcel_number={trackingNumber}",
@@ -51,8 +53,9 @@
       "delivery_comments",
       "signatory",
       "customer_reference",
-      "remarks",
-      "payment_details"
+      "payment_details",
+      "driver_phone",
+      "remarks"
     ],
     "scraped": [
       "status",
@@ -60,18 +63,19 @@
       "location",
       "delivered_at",
       "weight",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory",
+      "driver_name",
+      "driver_phone",
+      "remarks"
     ],
     "discarded": [
       "parcel_count",
       "origin",
       "destination",
       "departure_date",
-      "driver_name",
       "delivery_comments",
-      "signatory",
       "customer_reference",
-      "remarks",
       "payment_details",
       "depot_code"
     ],

@@ -25,8 +25,9 @@ alert, another page, a browser check, a redirect or a refused request keeps its 
   zone. Each names the TMS's status with its code (`Comanda Introdusa (101)`) and describes it in
   English; the description is the event's wording, the code its provider code. The map stages
   the codes seen; other events are staged by the shared rules on the description.
-- The destination's first breadcrumb is its country, read as `destination_country`. The origin,
-  the order's codes and the operators are not read.
+- The destination's breadcrumbs are its country, county and town. The country is read as
+  `destination_country` and the town as the recipient's address. The origin, the order's codes and
+  the operators are not read.
 
 ## Limitations
 

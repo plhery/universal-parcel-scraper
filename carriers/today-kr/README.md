@@ -36,8 +36,9 @@ Tracked through the lookup its tracking page makes.
   answer has no state; its newest row sets the stage.
 - A pickup or delivery at an address keeps no place, and neither does a shipper's own pickup
   point, which carries the shipper's name. Stations keep their names. The receiver's name,
-  masked as the page shows it, becomes `receiver_name`. The sender's name, coordinates,
-  products and references in the answer are not kept.
+  masked as the page shows it, becomes `receiver_name`, and a shop's name `sender_name`; a
+  person's, masked, does not. The driver who last held the parcel is its courier once it is on
+  the round to a door. Coordinates, products and references in the answer are not kept.
 - A parcel handed on to Hanjin, CJ Logistics or Korea Post EMS carries the partner's name and
   number in the answer, and the page shows that number as the waybill. The adapter reports the
   hand-off when the number has the partner's shape. A parcel a broker carried part of the way
@@ -45,7 +46,8 @@ Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No weight, estimate or proof of delivery. The headline's estimate is a clock time the page
+- No weight, estimate or proof of delivery: the answer gives the parcel's weight and size
+  without a unit. The headline's estimate is a clock time the page
   works out from the departure; it is not kept.
 - The passphrase is part of the page's script. A new one makes every answer fail to open until
   the adapter has it.

@@ -1,5 +1,6 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -23,6 +24,10 @@ const CLOCK = /^(\d{2})月(\d{2})日(?: (\d{2}):(\d{2}))?$/;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required!|Access Denied)|g-recaptcha|h-captcha|The requested URL was rejected|Request Rejected/i;
 const NOT_FOUND = '該当伝票番号なし';
 const HISTORY_HEADINGS = ['状況', '日時', '店所名', '電話番号', '住所', '備考'];
+// The partner's own number, after Tonami's: "0000000011 [提携先送り状番号:1234567890]".
+const PARTNER_NUMBER = /提携先送り状番号\s*:\s*(\d[\d-]{6,24}\d)/;
+// What follows a company's name in the branch it is entrusted to: "西濃運輸(株)富山支店".
+const COMPANY_FORM = /\s*(?:\(株\)|株式会社).*$/;
 const WEIGHT = /^(\d{1,3}(?:,\d{3})*|\d{1,7})(?:\.\d{1,3})?$/;
 const MAX_ROWS = 20;
 // A leap day needs up to four years back.
@@ -121,6 +126,17 @@ function weightOf(text: string | undefined): number | null {
 }
 
 /**
+ * The number a partner carrier gave the parcel, and the partner where the branch
+ * it is entrusted to (委託店) opens with the name of a company the catalog knows.
+ */
+function partnerOf(fields: ReadonlyMap<string, string>): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const number = (PARTNER_NUMBER.exec(fields.get('お問い合わせ番号') ?? '')?.[1] ?? '').replaceAll('-', '');
+  if (!/[1-9]/.test(number)) return {};
+  const partner = carrierIdFromPartner((fields.get('委託店') ?? '').replace(COMPANY_FORM, ''));
+  return { ...(partner && partner !== CARRIER ? { delivery_carrier: partner } : {}), delivery_tracking_number: number };
+}
+
+/**
  * The tracker's page for the numbers asked, `/trc/search3/excSearch3?id[0]=`,
  * which it renders on its server: a list with a row per number, and for each
  * number it holds a detail block with the number, the current state, the
@@ -129,8 +145,7 @@ function weightOf(text: string | undefined): number | null {
  * a parcel handed to a partner adds the partner's number after it. A number it
  * does not hold, or no longer holds after about three months, gets
  * "該当伝票番号なし" in its list row and no block. The parcel count, the
- * branches' phone numbers and towns, the volume and the partner's number are not
- * kept.
+ * branches' phone numbers and towns and the volume are not kept.
  */
 export function parseTonami(html: string, raw: string, now = Date.now()): CarrierResult {
   const number = normalizeTonamiNumber(raw);
@@ -175,6 +190,7 @@ export function parseTonami(html: string, raw: string, now = Date.now()): Carrie
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...partnerOf(fields),
     timezone: TONAMI_ZONE,
     ...(newest ? {} : { summary_only: true }),
     events,

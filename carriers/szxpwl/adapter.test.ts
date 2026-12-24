@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SZXPWL_LOOKUP } from './adapter.js';
 import { normalizeSzxpwlNumber, parseSzxpwl, szxpwlWording } from './parser.js';
 import { statusMap, szxpwlStage } from './status.js';
@@ -59,14 +60,17 @@ describe('Xingpeng Logistics tracker', () => {
     expect(events.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier')).toBe(true);
   });
 
-  it('drops a clause that names a courier, a signer or a phone', () => {
+  it('drops a clause that names a courier, a signer or a phone, and reads them into the owner\'s fields', () => {
     // Synthetic rows in the service's shape, with a placeholder name and phone.
     expect(szxpwlWording('派送中，派送员：某某，电话13800000000')).toBe('派送中');
     expect(szxpwlWording('已签收，签收人：某某')).toBe('已签收');
-    const body = rows('2022-11-11 08:03:44　派送中，派送员：某某，电话13800000000', '2022-11-11 10:23:01　已签收（签收人：某某）');
+    const body = rows('2022-11-11 08:03:44　派送中，派送员：李某某，电话13800000000', '2022-11-11 10:23:01　已签收（签收人：张某某）');
     const result = parse(body);
     expect((result.events ?? []).map((event) => event.description)).toEqual(['已签收', '派送中']);
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000|派送员|签收人/);
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|13800000000|派送员|签收人/);
+    expect(result).toMatchObject({ signed_by: '张某某', courier_name: '李某某', courier_phone: '13800000000' });
+    for (const detail of ['张某某', '李某某', '13800000000']) expect(viewerText(result)).not.toContain(detail);
+    for (const field of ['signed_by', 'courier_name', 'courier_phone']) expect(parse(delivered)).not.toHaveProperty(field);
   });
 
   it('stages every recorded wording', () => {

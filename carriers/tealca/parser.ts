@@ -34,6 +34,17 @@ const RECEIVER = /\b(entregad[ao]s?|recibid[ao]s?|retirad[ao]s?)\s+(?:a|al|por)\
 // optional V-, E-, J-, G- or P- in front, as ID card and phone numbers are written.
 const ID_OR_PHONE = /(?<![A-Z\d])(?:[VEJGP]\s?-?\s?)?\+?\d(?:[\s.-]?\d){5,}(?![A-Z\d])/gi;
 
+// The person after a delivery's wording: "Guía entregada a <name> - <ID number>", "… a: <name>, <ID number>".
+const SIGNER = /\b(?:entregad[ao]s?|recibid[ao]s?|retirad[ao]s?)\s+(?:a|por)\b\s*:?\s*([^,;:()]{2,120}?)\s*(?:[,;(]|\s-\s|$)/iu;
+// A place or a role in the person's stead.
+const NOBODY = /\d|^(?:la |el |su |un |una )|^(?:tienda|plataforma|oficina|domicilio|cliente|destinatari|remitente|titular|recepci[oó]n)/iu;
+
+/** Who took the parcel, as a delivery's wording names them, without their ID number; '' where it names nobody. */
+export function tealcaSigner(raw: unknown): string {
+  const name = clean((SIGNER.exec(clean(raw, 1_000))?.[1] ?? '').replace(ID_OR_PHONE, ''), 80).replace(/[\s.\-–]+$/, '');
+  return /\p{L}/u.test(name) && !NOBODY.test(name) ? name : '';
+}
+
 /**
  * A scan's wording as the page heads it, without the guía's own number, the
  * person a delivery names or ID card and phone numbers. Stores and platforms
@@ -69,13 +80,13 @@ function identifier(value: unknown): string {
   return normalizeTrackingNumber(value.slice(0, 64));
 }
 
-/** The shipment's scans, newest first; the same scan at the same clock once. */
-function history(shipment: Record<string, unknown>): CarrierEvent[] {
+/** The shipment's scans, newest first, the same scan at the same clock once, and who the newest delivery names. */
+function history(shipment: Record<string, unknown>): { events: CarrierEvent[]; signer: string } {
   const rows = shipment.tracking ?? [];
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Tealca returned a shipment with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Tealca returned an oversized history');
   const seen = new Set<string>();
-  const scans: { event: CarrierEvent; index: number }[] = [];
+  const scans: { event: CarrierEvent; index: number; signer: string }[] = [];
   rows.forEach((row, index) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Tealca returned an invalid scan');
     if (typeof row.status !== 'string') throw new SchemaError(PROVIDER, 'Tealca returned a scan without wording');
@@ -86,15 +97,15 @@ function history(shipment: Record<string, unknown>): CarrierEvent[] {
     if (seen.has(key)) return;
     seen.add(key);
     const staged = tealcaStage(description);
-    scans.push({ index, event: {
+    scans.push({ index, signer: staged?.stage === 'delivered' ? tealcaSigner(row.status) : '', event: {
       local_time: local,
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     } });
   });
   // The reply lists scans oldest first; scans at one clock keep the order they were written in.
-  return scans.sort((a, b) => (b.event.local_time as string).localeCompare(a.event.local_time as string) || b.index - a.index)
-    .map(({ event }) => event);
+  scans.sort((a, b) => (b.event.local_time as string).localeCompare(a.event.local_time as string) || b.index - a.index);
+  return { events: scans.map(({ event }) => event), signer: scans.find((scan) => scan.signer)?.signer ?? '' };
 }
 
 /**
@@ -123,7 +134,7 @@ export function parseTealca(payload: unknown, raw: string): CarrierResult {
     throw new IndeterminateError(PROVIDER, shipments.length ? 'Tealca returned several shipments under the number' : 'Tealca answered for another shipment');
   }
   const shipment = shipments[0]!;
-  const events = history(shipment);
+  const { events, signer } = history(shipment);
   if (!events.length) throw new NoHistoryError(PROVIDER);
 
   const newest = events[0]!;
@@ -139,6 +150,7 @@ export function parseTealca(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

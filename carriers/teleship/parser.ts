@@ -4,7 +4,7 @@ import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detectio
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { teleshipStage, teleshipStatusStage } from './status.js';
@@ -90,15 +90,17 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   return { key: JSON.stringify([time, code, description, location]), event, type, signer: type === 'delivered' ? teleshipSigner(description) : '' };
 }
 
-/** The recipient the reply ships to: their name, then the street and the postcode and town. */
-function shipTo(data: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+/** The recipient the reply ships to: their name, the street, the postcode and town, and the country. */
+function shipTo(data: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
   const to = isRecord(data.shipTo) ? data.shipTo : {};
   const address = isRecord(to.address) ? to.address : {};
   const field = (from: Record<string, unknown>, key: string) => (typeof from[key] === 'string' ? clean(from[key], 160) : '');
   const name = field(to, 'name');
   const lines = [field(address, 'line1'), field(address, 'line2'), [field(address, 'postcode'), field(address, 'city')].filter(Boolean).join(' ')]
     .filter(Boolean).join('\n');
-  return { ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}), ...(/[\p{L}\d]/u.test(lines) ? { receiver_address: lines } : {}) };
+  const country = countryCode(field(address, 'country'));
+  return { ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}), ...(/[\p{L}\d]/u.test(lines) ? { receiver_address: lines } : {}),
+    ...(country ? { destination_country: country } : {}) };
 }
 
 /**

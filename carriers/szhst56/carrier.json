@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "receiver_name",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.szhst56.com/tracking.php?s={trackingNumber}",
@@ -42,12 +45,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_name"
     ],
     "discarded": [
       "destination",
-      "parcel_count",
-      "recipient_name"
+      "parcel_count"
     ],
     "unavailable": [
       "weight",

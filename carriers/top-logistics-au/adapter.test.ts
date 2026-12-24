@@ -94,6 +94,16 @@ describe('Top Logistics Australia replies', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
   });
 
+  it('takes the delivery day of the indicative schedule as the estimate until the delivery or a later scan', () => {
+    const schedule = (delivery: string) => `<table id="indicative"><thead><tr><th></th><th>Departure</th><th>Arrival to Australia</th><th>Delivery Complete</th></tr></thead>
+      <tbody><tr><td>SEA FREIGHT</td><td>22-05-2026</td><td>07-06-2026</td><td>${delivery}</td></tr></tbody></table>`;
+    const estimate = (rows: string, delivery: string) => parseTla(`${schedule(delivery)}${page(rows)}`, SAMPLE).expected_delivery;
+    expect(estimate(ON_ITS_WAY, '12-06-2026')).toBe('2026-06-12');
+    for (const none of ['10-06-2026', '01-01-1970', '31-02-2026', '']) expect(estimate(ON_ITS_WAY, none), none).toBeNull();
+    expect(estimate(ON_ITS_WAY + day('12-06-2026&emsp;Fri') + scan('12:00&emsp;&ensp;DELIVERED'), '13-06-2026')).toBeNull();
+    expect(parseTla(page(ON_ITS_WAY), SAMPLE).expected_delivery).toBeNull();
+  });
+
   it('names the courier only when it is one catalog carrier that detection offers for the courier’s number', () => {
     const auspost = (reference: string) => `AUSPOST:<a href="https://auspost.com.au" target="_blank">${reference}</a><br />`;
     expect(parseTla(page(ON_ITS_WAY, auspost('33ABC1234567')), SAMPLE)).toMatchObject({

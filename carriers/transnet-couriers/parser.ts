@@ -52,6 +52,12 @@ function field(html: string, id: string): string | null {
   return match ? textFromHtml(match[1], 300) : null;
 }
 
+/** The delivery address with its lines, as the page breaks them. */
+function addressOf(html: string): string {
+  const match = /<span\b[^>]*\bid="lblCneeAddr"[^>]*>([\s\S]{0,4000}?)<\/span>/.exec(html);
+  return (match?.[1] ?? '').split(/<br\s*\/?>/i).map((line) => textFromHtml(line, 120)).filter(Boolean).slice(0, 8).join('\n');
+}
+
 /** A calendar day, "YYYY-MM-DD", or null when the text is not one. */
 function dayOf(text: string): string | null {
   let parts: [number, number, number] | null = null;
@@ -107,7 +113,7 @@ function handoff(agent: string, waybill: string, own: string): Pick<CarrierResul
   return (detectCarrierMatch(number).candidates as string[]).includes(partner) ? { delivery_carrier: partner, delivery_tracking_number: number } : {};
 }
 
-/** The consignment's page: its booking and its proof of delivery, without the names, addresses and references. */
+/** The consignment's page: its booking, its proof of delivery and where it goes, without its references and contents. */
 export function parseTransnetPage(html: string, raw: string): CarrierResult {
   const number = normalizeTransnetNumber(raw);
   if (CHALLENGE.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, `${PROVIDER} answered with a browser check`);
@@ -139,6 +145,9 @@ export function parseTransnetPage(html: string, raw: string): CarrierResult {
   }
   const latest = events[0]!;
   const stage = latest.stage === 'delivered' ? 'delivered' : 'registered';
+  const address = addressOf(html);
+  const signer = stage === 'delivered' ? field(html, 'lblPODName') ?? '' : '';
+  const note = field(html, 'lblSpclInstructions') ?? '';
   return {
     status: stage === 'delivered' ? 'delivered' : 'pending',
     current_stage: stage,
@@ -147,6 +156,9 @@ export function parseTransnetPage(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
     ...handoff(details[7]!, details[8]!, number),
     events,
   };

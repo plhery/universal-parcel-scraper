@@ -26,7 +26,9 @@
   "capabilities": [
     "history",
     "delivery_tracking_number",
-    "delivery_carrier"
+    "delivery_carrier",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://30584626.courier-bookings.com/trackit.aspx?AWB={trackingNumber}",
@@ -54,16 +56,16 @@
       "scan_times",
       "proof_of_delivery",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address",
+      "signatory",
+      "delivery_instructions"
     ],
     "discarded": [
-      "recipient_address",
       "parcel_count",
       "weight",
       "customer_reference",
-      "order_contents",
-      "delivery_instructions",
-      "signatory"
+      "order_contents"
     ],
     "unavailable": []
   },

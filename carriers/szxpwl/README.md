@@ -23,13 +23,14 @@ changed reply, and a non-200 reply is a moved route.
   the basis.
 - An arrival row (货物到达…) names where the goods are, which becomes the row's location. A loading row names the
   next hub, so its place stays in the wording.
-- A clause that names a courier, a signer or a phone is dropped from the wording.
+- A clause that names a courier, a signer or a phone is dropped from the wording. The courier of the round and who
+  signed for a delivered shipment are read into their fields.
 - The not-found wording tells the user to ask the firm about numbers from its old system, so a waybill older than
   the current tracker reads as not found.
 
 ## Limitations
 
-No weight, piece count, expected delivery or proof of delivery. The tracking page shows its answer in a dialog and
+No weight, piece count or expected delivery. The tracking page shows its answer in a dialog and
 takes no number in its address, so there is no tracking link.
 
 ## Numbers

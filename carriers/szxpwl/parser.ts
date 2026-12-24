@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -84,6 +85,7 @@ export function parseSzxpwl(payload: unknown, raw: string, readAt = Date.now()):
   if (lines.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Xingpeng Logistics returned an oversized history');
   const seen = new Set<string>();
   const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, line] of lines.entries()) {
     const { local, wording } = rowOf(line);
     const description = szxpwlWording(wording);
@@ -95,11 +97,13 @@ export function parseSzxpwl(payload: unknown, raw: string, readAt = Date.now()):
     seen.add(key);
     const time = isoTime(local, SZXPWL_ZONE);
     const staged = szxpwlStage(description);
-    scans.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: SZXPWL_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    scans.push({ local, index, event });
+    sentences.set(event, wording);
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'Xingpeng Logistics lists the waybill without a row', { reason: 'listed' });
   // Newest first; rows at one clock keep the reply's order, which lists the newest first.
@@ -114,6 +118,7 @@ export function parseSzxpwl(payload: unknown, raw: string, readAt = Date.now()):
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

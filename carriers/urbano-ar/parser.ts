@@ -1,4 +1,4 @@
-import { load } from '../../core/transport/html.js';
+import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -30,6 +30,12 @@ const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const CODED = /^([A-Z]{2})\s*-\s*(\S.*)$/;
 // "1-PARANA", "B- UEA -C.T.P.": the branch's number or letter before its name.
 const BRANCH = /^[0-9A-Z]{1,3}\s*-\s*/;
+// "PQ - PAQUETERIA": a product's code before its name.
+const PRODUCT = /^[A-Z]{2}\s*-\s*/;
+// "3100 PARANA": the postcode and town, which the page shows as the reference.
+const TOWN = /^\d{4}\s+\S/;
+// A value the page masks whole says nothing.
+const SHOWN = /[\p{L}\d]/u;
 // A firewall's or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|_cf_chl_opt|cf-turnstile|requested URL was rejected/i;
 
@@ -49,6 +55,16 @@ export interface UrbanoRow {
   shipper: string;
   code: string;
   listed: boolean;
+  /** The recipient's name, as the page masks it. */
+  receiver: string;
+  /** The service, else the product's name. */
+  service: string;
+}
+
+/** What the detail page shows of one row: its scans and the recipient's address, as the page masks it. */
+export interface UrbanoDetail {
+  scans: Scan[];
+  address: string;
 }
 
 /** An Urbano number split the way its tracking form splits it. */
@@ -80,11 +96,17 @@ function field(record: Record<string, unknown>, key: string): string {
   return value;
 }
 
+/** The value a panel shows beside its label, unless it is masked whole. */
+function labelled($: CheerioAPI, label: string): string {
+  const value = clean($('.panel-body > div').filter((_, node) => clean($(node).text(), 40) === label).first().next('div').text(), 200);
+  return SHOWN.test(value) ? value : '';
+}
+
 /**
  * The rows of the lookup page for a number, after checking that they are this number's. An
  * unknown code gets one row with no client record (`cliId` 0), no product and "Sin información",
  * which is not found; a code the shipper registered without a guide keeps its client record and
- * has no product. The name the page shows, masked, is never read.
+ * has no product.
  */
 export function parseUrbanoLookup(html: string, asked: UrbanoNumber): UrbanoRow[] {
   const $ = load(html);
@@ -93,6 +115,7 @@ export function parseUrbanoLookup(html: string, asked: UrbanoNumber): UrbanoRow[
     invalid('Urbano did not return its tracking page');
   }
   const rows: UrbanoRow[] = [];
+  const receiver = labelled($, 'Nombre:');
   $('tr[data]').each((_, node) => {
     const data = $(node).attr('data') ?? '';
     let record: unknown;
@@ -110,6 +133,8 @@ export function parseUrbanoLookup(html: string, asked: UrbanoNumber): UrbanoRow[
       shipper: field(fields, 'shipper').trim(),
       code: field(fields, 'cliCodigo').trim().toUpperCase(),
       listed: /^\d+$/.test(client) && Number(client) > 0,
+      receiver,
+      service: [field(fields, 'servicio'), field(fields, 'proCodigo')].map((name) => clean(name, 120).replace(PRODUCT, '')).find(Boolean) ?? '',
     });
   });
   if (!rows.length) return invalid('Urbano returned its tracking page without a shipment row');
@@ -133,10 +158,10 @@ function wallClock(day: string, time: string): string {
 interface Scan { event: CarrierEvent; order: number }
 
 /**
- * The scans the detail page lists for one row, oldest first as it numbers them. The detail also
- * shows the recipient's masked street, town and phone, which are never read.
+ * The scans the detail page lists for one row, oldest first as it numbers them, and the recipient's
+ * masked street, district and town. Their phone, masked too, is never read.
  */
-export function parseUrbanoDetail(html: string): Scan[] {
+export function parseUrbanoDetail(html: string): UrbanoDetail {
   const $ = load(html);
   const heading = $('h3').filter((_, node) => clean($(node).text(), 40) === 'Seguimiento de pieza');
   if (heading.length !== 1) {
@@ -168,7 +193,8 @@ export function parseUrbanoDetail(html: string): Scan[] {
       ...(urbanoGoesBack(code, description) ? { return_state: 'under_way' as const } : {}),
     } });
   });
-  return scans;
+  const town = labelled($, 'Referencia:');
+  return { scans, address: [labelled($, 'Dirección:'), labelled($, 'Distrito:'), TOWN.test(town) ? town : ''].filter(Boolean).join('\n') };
 }
 
 /** Whether a row has a guide whose scans can be read. */
@@ -180,14 +206,14 @@ export function hasGuide(row: UrbanoRow): boolean {
  * The result for a number from its lookup rows and the scans of each row with a guide. Scans are
  * newest first; those of one minute keep the order the page numbers them in.
  */
-export function urbanoResult(rows: readonly UrbanoRow[], details: readonly Scan[][]): CarrierResult {
+export function urbanoResult(rows: readonly UrbanoRow[], details: readonly UrbanoDetail[]): CarrierResult {
   if (!rows.some(hasGuide)) {
     if (rows.some((row) => row.listed)) {
       throw new NoHistoryError(PROVIDER, 'Urbano lists the shipment without a guide', { reason: 'listed' });
     }
     throw new NotFoundError(PROVIDER, 'Urbano has no shipment under this number');
   }
-  const scans = details.flatMap((detail, index) => detail.map((scan) => ({ ...scan, row: index })));
+  const scans = details.flatMap(({ scans: listed }, index) => listed.map((scan) => ({ ...scan, row: index })));
   const events = scans
     .sort((a, b) => {
       const at = String(a.event.local_time);
@@ -200,6 +226,9 @@ export function urbanoResult(rows: readonly UrbanoRow[], details: readonly Scan[
   if (!newest) throw new NoHistoryError(PROVIDER, 'Urbano lists the shipment without scans', { reason: 'listed' });
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const receiver = rows[0]!.receiver;
+  const service = rows.find((row) => row.service)?.service;
+  const address = details.find((detail) => detail.address)?.address;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
@@ -207,6 +236,9 @@ export function urbanoResult(rows: readonly UrbanoRow[], details: readonly Scan[
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(service ? { service_name: service } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

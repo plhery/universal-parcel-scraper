@@ -30,7 +30,10 @@
     "history",
     "location",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.taxydema.gr/entopismos/{trackingNumber}",
@@ -47,7 +50,7 @@
       "destination",
       "related_awb_numbers",
       "sender_name",
-      "recipient_name",
+      "signatory",
       "contact_details",
       "delivery_options"
     ],
@@ -56,15 +59,15 @@
       "history",
       "location",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "sender_name",
+      "destination",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
       "related_awb_numbers",
-      "sender_name",
-      "recipient_name",
       "contact_details",
       "delivery_options"
     ],

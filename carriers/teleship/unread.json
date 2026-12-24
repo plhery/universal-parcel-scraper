@@ -1,0 +1,10 @@
+{
+  "customerReference": "The merchant's own order number.",
+  "events[].alias": "Teleship's internal name of the scan, whose wording, code and type are read.",
+  "events[].description[]": "A changed reply made up by a test.",
+  "messages[].code": "The HTTP status of the answer, repeated beside its message.",
+  "messages[].timestamp": "The clock of the lookup.",
+  "shipDate": "The day the label was made for, which is no scan and no delivery estimate.",
+  "shipmentId": "Teleship's internal key for the shipment.",
+  "trackingURL": "The link to Teleship's own tracking page."
+}

@@ -12,6 +12,7 @@ import { normalizeTGroupNumber, parseTGroup } from './parser.js';
 import { statusMap, tGroupStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '3010TGR00000000000001';
 const IN_TRANSIT = '3010TGR00000000000002';
@@ -89,9 +90,16 @@ describe('Tgroup HTTP adapter', () => {
     expect(parseTGroup(newestAt('5/11/2026 9:10'), IN_TRANSIT)).toMatchObject({ last_update: '2026-11-05T09:10:00+01:00' });
   });
 
-  it('keeps no address, sender, delivery note or branch number, and no weight the page leaves at zero', () => {
+  it('reads the postcode and town the parcel goes to, for the owner alone', () => {
     const result = parseTGroup(fixture('delivered'), DELIVERED);
-    expect(JSON.stringify(result)).not.toMatch(/00001|00002|Borgo Esempio \(|Villa Sintetica \(|0000000000000000000001|901-0000001|PORTO|COLLI/);
+    expect(result.receiver_address).toBe('00002 Villa Sintetica (YY)');
+    expect(viewerText(result)).not.toContain('00002 Villa Sintetica');
+    expect(parseTGroup(changed('delivered', '00002 Villa Sintetica (YY)', ''), DELIVERED)).not.toHaveProperty('receiver_address');
+  });
+
+  it('keeps no sender, delivery note or branch number, and no weight the page leaves at zero', () => {
+    const result = parseTGroup(fixture('delivered'), DELIVERED);
+    expect(JSON.stringify(result)).not.toMatch(/00001 |Borgo Esempio \(|0000000000000000000001|901-0000001|PORTO|COLLI/);
     expect(parseTGroup(changed('delivered', '12,40 Kg', '0,00 Kg'), DELIVERED)).not.toHaveProperty('weight_kg');
     expect(parseTGroup(changed('in-transit', '28/10/2026', '31/02/2026'), IN_TRANSIT)).toMatchObject({ expected_delivery: null });
   });

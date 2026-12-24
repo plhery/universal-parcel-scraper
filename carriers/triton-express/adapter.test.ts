@@ -3,6 +3,7 @@ import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { decodeText } from '../../core/transport/index.js';
 import { adapter, TRITON_LOOKUP, tritonLookupUrl, TritonExpressTracker } from './adapter.js';
 import { normalizeTritonNumber, parseTritonPage } from './parser.js';
@@ -47,7 +48,7 @@ describe('Triton Express tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'triton-express', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the scans newest first on South Africa’s clock, with the service, and nothing that names a person or a place', () => {
+  it('reads the scans newest first on South Africa’s clock, with the service, and who signed for the parcel', () => {
     const result = parseTritonPage(page('found'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'POD IMAGE AVAILABLE', last_update: '2025-04-25T23:31:00+02:00', expected_delivery: null, service_name: 'EXPRESS ROAD' });
@@ -61,8 +62,20 @@ describe('Triton Express tracking lookup', () => {
       ['2025-04-23T02:33:00+02:00', 'CAPE TOWN', 'DESP. TO DESTINATION BRANCH', 'in_transit'],
       ['2025-04-22T11:18:00+02:00', 'DURBAN', 'DATE COLLECTED', 'accepted'],
     ]);
-    // The fixture's summary places, reference and signer are synthetic; none of them reaches the result.
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE/);
+    // The fixture's summary places, reference and signer are synthetic; the signer alone reaches the result.
+    expect(result).toMatchObject({ signed_by: 'EXAMPLE SIGNER', delivered_at: '2025-04-25T16:35:00+02:00' });
+    expect(viewerText(result)).not.toContain('EXAMPLE SIGNER');
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE (?:ORIGIN|DEST)|EXAMPLEREF/);
+    const proof = /<TR id="" >[\s\S]*?<\/TR>/.exec(page('found'))![0];
+    for (const proofs of ['', proof + proof, proof.replace('EXAMPLE SIGNER', '').replace('16:35', '')]) {
+      const other = parseTritonPage(page('found').replace(proof, proofs), NUMBER);
+      expect(other).not.toHaveProperty('signed_by');
+      expect(other).not.toHaveProperty('delivered_at');
+    }
+    // A waybill not delivered yet names nobody.
+    const round = scanRows(page('found')).slice(-3).reduce((html, row) => html.replace(row, ''), page('found'));
+    expect(parseTritonPage(round, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(parseTritonPage(round, NUMBER)).not.toHaveProperty('signed_by');
     // Scans out of order, or repeated, come back newest first once.
     const rows = scanRows(page('found'));
     expect(rows).toHaveLength(8);

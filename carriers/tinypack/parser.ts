@@ -3,8 +3,8 @@
  * for the guía in `TramaDeCPoEmbarque`. It answers two lists: the guía's record and its branch moves. The record has
  * the guía (`NRASTREO`), a status code (`CODIGO_EVENTO`), whether it is delivered home or collected at the branch
  * (`TIPOENVIO`, E.A.D. or OCURRE), the dates of documentation, of reception at the destination branch and of delivery
- * (`CP_FECHA`, `FECHA_REC`, `FECHA_ENT` with `HORA_ENT`), and the sender, the recipient and who received it, which are
- * not read. Each move has a branch (`CYDSucursal`), a direction (`CYDTipoMov`, 1 for a departure) and a day (`CYDFecha`).
+ * (`CP_FECHA`, `FECHA_REC`, `FECHA_ENT` with `HORA_ENT`), the sender (`NOMBREO`), the recipient (`NOMBRED`), the city it
+ * goes to (`CIUDADD`) and who received it (`QUIEN_REC`). Each move has a branch (`CYDSucursal`), a direction (`CYDTipoMov`, 1 for a departure) and a day (`CYDFecha`).
  * A guía it does not hold gets HTTP 404 and an error row: "La Trama ingresada no existe o está cancelada."
  *
  * The page shows the days as they come, without a clock, and lists a branch's departure or arrival once.
@@ -38,6 +38,12 @@ const CODES: ReadonlyMap<number, { wording: string; stage: Stage }> = new Map(st
 export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
+
+/** A person's name or a town the record gives; "N/A" stands for none. */
+const named = (value: unknown) => {
+  const words = text(value, 120);
+  return /\p{L}/u.test(words) && !/^(?:N\/?A|NULL|NINGUNO)$/i.test(words) ? words : '';
+};
 
 /** A TinyPack guía, upper case and without spaces. */
 export function normalizeTinypackGuia(raw: string): string {
@@ -164,6 +170,10 @@ export function parseTinypackReply(body: string, raw: string, httpStatus = 200):
   const own = status && (code === 1 && text(record.TIPOENVIO, 20).toUpperCase() === 'OCURRE' ? 'ready_for_pickup' : status.stage);
   const lead = leadingScan(events, statusMap);
   const stage = own || (lead?.stage as Stage | undefined);
+  const recipient = named(record.NOMBRED);
+  const town = named(record.CIUDADD);
+  const sender = named(record.NOMBREO);
+  const signer = stage === 'delivered' ? named(record.QUIEN_REC) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: own ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -171,6 +181,10 @@ export function parseTinypackReply(body: string, raw: string, httpStatus = 200):
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(town ? { receiver_address: town } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     events,
   };
 }

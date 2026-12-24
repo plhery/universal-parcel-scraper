@@ -27,10 +27,10 @@ box on its home page opens.
   rules. The icon beside each scan is not read.
 - A scan's place is its branch's code and town, `code - TOWN`. The town is kept. The delivery
   round's scan names none.
-- The weight and the planned delivery day (`Data scarico prevista`) are kept; the planned day
-  stays on the page after the delivery, so it is dropped then. The sender's and recipient's
-  postcodes and towns, the branch's shipment number, the delivery note, the parcel count, the
-  volume, the freight terms and the loading day are not kept.
+- The weight, the recipient's postcode and town and the planned delivery day (`Data scarico
+  prevista`) are kept; the planned day stays on the page after the delivery, so it is dropped
+  then. The sender's postcode and town, the branch's shipment number, the delivery note, the
+  parcel count, the volume, the freight terms and the loading day are not kept.
 - The page names no other carrier or number, so there is no hand-off.
 
 ## Limitations

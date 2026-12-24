@@ -6,7 +6,7 @@
  * fields split by `|`: its number, a field the page does not show, a date and time, its status and the receiver's name.
  * The object's `LogData` rows (`DateAdded`, `TimeAdded`, `Comments`) are the delivery's history; the page does not draw
  * its `SmsMessages`. The lookup also matches the input against the orderer's name and phone, so only a delivery whose
- * number is the input is read. The receiver's name and the messages are not read.
+ * number is the input is read. The text messages are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -117,6 +117,7 @@ export function parseTapuzReply(body: string, raw: string): CarrierResult {
   kept.sort((a, b) => b.event.local_time!.localeCompare(a.event.local_time!) || a.index - b.index);
   const events = kept.map(({ event }) => event);
   const status = text(delivery[3], 200);
+  const receiver = text(delivery[4], 120);
   const worded = status ? classifyWording(status, 'in_transit') : null;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = worded && worded.source !== 'none' ? worded.stage : lead?.stage as Stage | undefined;
@@ -126,6 +127,7 @@ export function parseTapuzReply(body: string, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
     last_status_text: status || events[0]?.description || null,
     expected_delivery: null,
+    ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
   };
   if (!events.length) {
     if (!status) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });

@@ -1,0 +1,10 @@
+{
+  "deliveryId": "Trusk's own key for the delivery. The order id is the parcel's number.",
+  "serviceId": "Trusk's own key for the round, which its page doesn't show.",
+  "deliveryInfos.floorConfig": "How far into the home the goods are carried, a delivery option without a result field.",
+  "deliveryInfos.packages": "The count of packages, for which a result has no field.",
+  "detail": "A changed reply made up by a test.",
+  "orderNumber": "The retailer's own order number, for which a result has no field.",
+  "contactInfos.phone": "The recipient's own phone, which the reply masks.",
+  "truskerInfos.stopCount": "The count of the driver's stops, for which a result has no field."
+}

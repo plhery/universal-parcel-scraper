@@ -10,6 +10,6 @@
     {"wording": "En tránsito nacional", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
     {"wording": "Despacho de Plataforma", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The reply appends the platform and either 'con destino Plataforma' and the next one, or 'a tienda destino' and the destination store."},
     {"wording": "Recepción en tienda destino", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The reply appends the store; the summary status stays at code 2. The store either delivers the parcel or hands it over at its counter."},
-    {"wording": "Guía entregada", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "The reply appends 'a', the name of the person who took the parcel and an ID number, which the adapter drops."}
+    {"wording": "Guía entregada", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "The reply appends 'a', the name of the person who took the parcel and an ID number, which the adapter takes out of the wording."}
   ]
 }

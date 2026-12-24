@@ -26,7 +26,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://app.tceholding.ro/tms/trackings/review?id={trackingNumber}",
@@ -43,7 +44,8 @@
     "scraped": [
       "status",
       "history",
-      "destination_country"
+      "destination_country",
+      "destination"
     ],
     "discarded": [
       "origin",

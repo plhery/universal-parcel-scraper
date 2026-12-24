@@ -25,7 +25,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.tealca.com/rastrear-envio/?tracking={trackingNumber}",
@@ -38,11 +39,13 @@
       "origin",
       "event_details",
       "recipient_name",
-      "recipient_id"
+      "recipient_id",
+      "signatory"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "signatory"
     ],
     "discarded": [
       "origin",

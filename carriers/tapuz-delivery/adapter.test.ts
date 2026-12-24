@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeTapuzNumber, parseTapuzReply, TAPUZ_LOOKUP, TAPUZ_PAGE, TAPUZ_SITE, tapuzRequest, TapuzTracker } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -27,7 +28,16 @@ describe('Tapuz Delivery replies', () => {
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'נמסר', last_update: null, last_update_local: '2026-03-03T12:20:00',
       expected_delivery: null });
     expect(result).not.toHaveProperty('current_stage');
-    expect(JSON.stringify(result)).not.toMatch(/ישראל|0500000000|השליח/);
+    expect(JSON.stringify(result)).not.toMatch(/0500000000|השליח/);
+  });
+
+  it('reads the receiver of the delivery asked, for the owner alone', () => {
+    const result = parseTapuzReply(found, NUMBER);
+    expect(result.receiver_name).toBe('ישראל ישראלי');
+    expect(viewerText(result)).not.toContain('ישראל ישראלי');
+    for (const fields of [`${NUMBER}|0|x|נמסר|`, `${NUMBER}|0|x|נמסר`]) {
+      expect(parseTapuzReply(answer([fields]), NUMBER)).not.toHaveProperty('receiver_name');
+    }
   });
 
   it('reads the clock formats a Baldar page may write, and stages wording the shared rules know', () => {

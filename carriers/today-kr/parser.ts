@@ -188,6 +188,16 @@ function handoff(load: JsonObject, order: unknown): Pick<CarrierResult, 'deliver
   return partner?.issues(number) ? { delivery_carrier: partner.carrier, delivery_tracking_number: number } : {};
 }
 
+const nameOf = (party: unknown) => (isRecord(party) ? clean(party.name, 80) : '');
+
+/** The driver who holds the parcel, or brought it, on a round that ends at the recipient's door. */
+function driverOf(load: JsonObject): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  const driver = isRecord(load.lastPossessor) ? load.lastPossessor : {};
+  const name = clean(driver.driverName, 80);
+  const phone = clean(driver.driverPhone, 40);
+  return { ...(/\p{L}/u.test(name) ? { courier_name: name } : {}), ...(/^[\d+][\d*\s-]{7,20}$/.test(phone) && /[1-9]/.test(phone) ? { courier_phone: phone } : {}) };
+}
+
 /** An answer without a shipment: the number is unknown, or its details were removed. */
 function refusal(data: JsonObject, number: string): never {
   if (data.type !== 'NOT_FOUND' && data.type !== 'EXPIRED') throw new SchemaError(PROVIDER, 'To-Day returned an unknown answer');
@@ -202,9 +212,9 @@ function refusal(data: JsonObject, number: string): never {
 /**
  * The opened lookup of the tracking page for one number. A shipment must carry
  * the number asked, as To-Day's own waybill or as the number the page shows
- * for it, such as the shipper's. The receiver's name, masked as the page
- * shows it, is read; phone numbers, coordinates, products, the sender and the
- * driver are left behind.
+ * for it, such as the shipper's. The receiver's and the driver's names, masked
+ * as the answer has them, and the shop's are read; coordinates, products and
+ * the shop's phone numbers are left behind.
  */
 export function parseToday(type: TodayPageType, data: unknown, raw: string): CarrierResult {
   const number = normalizeTodayNumber(raw);
@@ -245,7 +255,13 @@ export function parseToday(type: TodayPageType, data: unknown, raw: string): Car
   const heading = type === 'LM_COLLECT'
     ? (text(load, 'deliveryClass', 40) === 'RETURNING' ? '반품 접수가 완료되었어요' : '수거 접수가 완료되었어요')
     : headline;
-  const receiver = isRecord(load.receiver) ? clean(load.receiver.name, 80) : '';
+  const receiver = nameOf(load.receiver);
+  // A person who sends a parcel back is masked; a shop is not.
+  const sender = nameOf(load.sender);
+  const handedOn = handoff(load, data.sanitizedOrder);
+  const shippingType = (isRecord(data.steps) && text(data.steps, 'shippingType', 40)) || text(load, 'shippingType', 40);
+  const onRound = TO_DOOR.has(shippingType) && !handedOn.delivery_tracking_number
+    && (stage === 'out_for_delivery' || stage === 'failed_attempt' || stage === 'delivered');
   return {
     status: languageStageStatus(stage),
     current_stage: stage,
@@ -255,7 +271,9 @@ export function parseToday(type: TodayPageType, data: unknown, raw: string): Car
     last_update: events[0]?.time ?? null,
     delivered_at: stage === 'delivered' ? delivered?.time ?? null : null,
     ...(receiver ? { receiver_name: receiver } : {}),
-    ...handoff(load, data.sanitizedOrder),
+    ...(/\p{L}/u.test(sender) && !sender.includes('*') ? { sender_name: sender } : {}),
+    ...(onRound ? driverOf(load) : {}),
+    ...handedOn,
     events,
   };
 }

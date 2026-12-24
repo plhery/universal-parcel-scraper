@@ -27,7 +27,9 @@
     "history",
     "delivered_at",
     "service_name",
-    "eta"
+    "eta",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://erp.szendex.com/DlWebTrackingVWE/?seg={trackingNumber}",
@@ -58,13 +60,13 @@
       "history",
       "eta",
       "delivered_at",
-      "service_name"
+      "service_name",
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
-      "recipient_name",
       "customer_reference",
       "parcel_count",
       "weight",

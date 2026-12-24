@@ -37,7 +37,9 @@
     "location",
     "delivered_at",
     "weight",
-    "offset_timestamps"
+    "offset_timestamps",
+    "delivery_tracking_number",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://trc1.tonami.co.jp/trc/search3/excSearch3?id%5B0%5D={trackingNumber}",
@@ -55,19 +57,21 @@
       "delivery_partner",
       "delivery_partner_reference",
       "office_contact_details",
-      "office_addresses"
+      "office_addresses",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "weight",
-      "delivered_at"
+      "delivered_at",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "volume",
       "parcel_count",
-      "delivery_partner",
       "delivery_partner_reference",
       "office_contact_details",
       "office_addresses"

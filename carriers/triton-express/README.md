@@ -24,8 +24,9 @@ The tracker needs no session, cookie or CAPTCHA. Recognition asks the same looku
 - Scans are read on South Africa's clock, which keeps UTC+2 all year.
 - The scans after a delivery that say its proof of delivery was filed keep the delivery's stage. Other events are
   staged by the carrier's map, else by the shared wording rules.
-- The summary's From, To and customer reference, and the proof of delivery's signer, are never read: they can name
-  a person or an address.
+- The proof of delivery gives who signed and when, once the waybill is delivered. More than one of them are parts of
+  a waybill, and none is read.
+- The summary's From and To are never read: the page cuts them after fifteen characters, a street or a suburb alike.
 
 ## Limitations
 

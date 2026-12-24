@@ -1,0 +1,11 @@
+{
+  "data.cod": "The cash collected at delivery, for which a result has no field.",
+  "data.orderId": "Trans Express's key for the order. The waybill is the parcel's number.",
+  "data.orderNo": "The shop's own order number, for which a result has no field.",
+  "data.orderType": "Whether the parcel is cash on delivery or domestic, a code and not a service's name.",
+  "data.originalBranch": "The branch the parcel is assigned to, which no scan of it dates.",
+  "data.phoneNumber": "The recipient's own phone, which stays out of a result.",
+  "data.trackingHistory[].changedBy": "The member of staff who entered the row, not the courier of the round.",
+  "url": "The address the lookup asks, not an answer.",
+  "basePath": "The service the lookup asks, not an answer."
+}

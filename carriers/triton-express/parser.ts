@@ -3,7 +3,7 @@
  * waybill summary with the number asked (`Waybill Number`) and the service, a proof of delivery table, then the
  * detailed scans, oldest first, each an event, a branch's town, a day (`yyyyMMdd`) and a time to the minute. A
  * number the tracker does not hold gets the form again with "No information could be found for your selection
- * criteria". The summary's places and reference and the proof of delivery's signer are never read.
+ * criteria". The summary's From and To are never read: the page cuts them short, whatever they name.
  */
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -53,6 +53,18 @@ function summary(page: string, label: string): string | null {
   return match ? textFromHtml(match[1], 200) : null;
 }
 
+/** Who signed for the parcel and when, from the proof of delivery: the signer, the day, the time and the parcels. */
+function proofOf(page: string): Pick<CarrierResult, 'signed_by' | 'delivered_at'> {
+  const table = /<B\s*>\s*Proof of Delivery\s*<\/B>([\s\S]*?)<\/TABLE>/i.exec(page)?.[1] ?? '';
+  const proofs = [...table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+    .map((row) => [...row[1]!.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((cell) => textFromHtml(cell[1], 120)))
+    .filter((cells) => cells.length === 4 && DAY.test(cells[1]!));
+  // A waybill delivered in parts has a row for each.
+  if (proofs.length !== 1) return {};
+  const [signer, day, time] = proofs[0] as [string, string, string, string];
+  return { ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}), ...(TIME.test(time) ? { delivered_at: instantOf(day, time) } : {}) };
+}
+
 function stageOf(event: string): Pick<CarrierEvent, 'stage' | 'stage_source'> {
   const mapped = tritonStage(event);
   if (mapped) return { stage: mapped, stage_source: 'carrier_map' };
@@ -61,7 +73,7 @@ function stageOf(event: string): Pick<CarrierEvent, 'stage' | 'stage_source'> {
   return worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source };
 }
 
-/** The tracker's page for one waybill: its scans newest first, with the service the summary names. */
+/** The tracker's page for one waybill: its scans newest first, with the service the summary names and who signed for it. */
 export function parseTritonPage(html: string, raw: string): CarrierResult {
   const number = normalizeTritonNumber(raw);
   const waybill = summary(html, 'Waybill Number');
@@ -104,6 +116,7 @@ export function parseTritonPage(html: string, raw: string): CarrierResult {
     last_status_text: ordered[0]!.description!,
     last_update: ordered[0]!.time!,
     expected_delivery: null,
+    ...(stage === 'delivered' ? proofOf(html) : {}),
     ...(service ? { service_name: service } : {}),
     events: ordered,
   };

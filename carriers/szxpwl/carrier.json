@@ -26,7 +26,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "searchUrl": "https://www.szxpwl.com/track.html",
@@ -34,19 +36,20 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "eta",
-      "weight",
-      "signatory"
+      "weight"
     ]
   },
   "links": [],

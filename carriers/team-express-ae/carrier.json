@@ -31,7 +31,9 @@
     "service_name",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://teamexpressme.com/tracking?trackno={trackingNumber}",
@@ -62,14 +64,14 @@
       "service_name",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "customer_reference",
       "departure_date",
-      "signatory",
       "delivered_at"
     ],
     "unavailable": [

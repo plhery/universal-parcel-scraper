@@ -32,7 +32,8 @@
     "history",
     "location",
     "provider_code",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.vaspexpresso.pt/pt/geral/track-and-trace/?search={trackingNumber}",
@@ -48,14 +49,16 @@
       "eta",
       "customer_reference",
       "proof_of_delivery",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "pickup_point_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "pickup_point_address"
     ],
     "discarded": [
       "progress_rail",

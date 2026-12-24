@@ -30,8 +30,10 @@ the lookup page its tracking form opens and the scan list that page loads.
 - Scans give a day and a minute with no zone, kept as wall clocks. The page numbers them oldest
   first; scans of one minute keep that order.
 - The branch name, without its number, is the scan's location.
-- The masked name on the lookup page and the masked street, phone and town on the scan list are
-  never read, nor the delivery photo.
+- The lookup page masks the recipient's name, and the scan list their street and town. They are
+  read as shown, unless nothing but the mask is left. The town and its postcode stand under
+  "Referencia". The masked phone and the delivery photo are never read.
+- The product, such as `PQ - PAQUETERIA`, is the service name when the page names no service.
 
 ## Limitations
 

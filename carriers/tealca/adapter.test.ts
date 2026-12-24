@@ -5,9 +5,10 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, TEALCA_API, TealcaTracker, tealcaLookupBody } from './adapter.js';
-import { normalizeTealcaNumber, parseTealca, tealcaWording } from './parser.js';
+import { normalizeTealcaNumber, parseTealca, tealcaSigner, tealcaWording } from './parser.js';
 import { statusMap, tealcaMappedStage, tealcaStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 
 const DELIVERED = '10000001';
@@ -68,9 +69,17 @@ describe('Tealca HTTP adapter', () => {
       .toBe(true);
   });
 
-  it('keeps no recipient, ID number, origin store or scan description', () => {
-    const json = JSON.stringify(parseTealca(fixture('delivered'), DELIVERED));
-    expect(json).not.toMatch(/Persona Ejemplo|00000000|Estado Muestra|En la tienda 1001|10000001/);
+  it('reads who took the parcel for the owner alone, and keeps no ID number, origin store or scan description', () => {
+    const result = parseTealca(fixture('delivered'), DELIVERED);
+    expect(result.signed_by).toBe('Persona Ejemplo');
+    expect(viewerText(result)).not.toContain('Persona Ejemplo');
+    expect(JSON.stringify(result.events)).not.toContain('Persona Ejemplo');
+    expect(JSON.stringify(result)).not.toMatch(/00000000|Estado Muestra|En la tienda 1001|10000001/);
+    expect(parseTealca(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('signed_by');
+    expect(tealcaSigner('Guía entregada a: Persona Ejemplo, V-00.000.000')).toBe('Persona Ejemplo');
+    for (const nobody of ['Guía entregada', 'Guía entregada a 00000000', 'Guía entregada al destinatario', 'Guía entregada a tienda destino 2002', 'Guía entregada a la recepción']) {
+      expect(tealcaSigner(nobody), nobody).toBe('');
+    }
   });
 
   it('reads a parcel on its way from its scans', () => {

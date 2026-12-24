@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseTinypackReply, tinypackQuery } from './parser.js';
 
@@ -14,7 +15,7 @@ const withRecord = (fields: Record<string, unknown>, moves: unknown = reply[1]) 
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('TinyPack', () => {
-  it('reads the documentation, each branch move once and the delivery newest first at their wall clocks, without the people', () => {
+  it('reads the documentation, each branch move once and the delivery newest first at their wall clocks', () => {
     const result = parseTinypackReply(found, ' mzl 0123456 ');
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location ?? null, stage])).toEqual([
       ['2026-03-05T13:45:10', 'Entregado', null, 'delivered'],
@@ -27,7 +28,17 @@ describe('TinyPack', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: null, last_update_local: '2026-03-05T13:45:10', expected_delivery: null });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|PAGADO/);
+    expect(JSON.stringify(result)).not.toContain('PAGADO');
+  });
+
+  it('reads the sender, the recipient, their city and who received the parcel, the last three for the owner alone', () => {
+    const result = parseTinypackReply(found, GUIA);
+    expect(result).toMatchObject({ receiver_name: 'EXAMPLE RECIPIENT', receiver_address: 'GUADALAJARA', signed_by: 'EXAMPLE RECEIVER', sender_name: 'EXAMPLE SENDER' });
+    expect(viewerText(result)).not.toMatch(/EXAMPLE RE|GUADALAJARA/);
+    const empty = parseTinypackReply(withRecord({ NOMBREO: '', NOMBRED: 'N/A', CIUDADD: null, QUIEN_REC: ' ' }), GUIA);
+    for (const field of ['receiver_name', 'receiver_address', 'signed_by', 'sender_name']) expect(empty).not.toHaveProperty(field);
+    // Only a delivery has someone who received it.
+    expect(parseTinypackReply(withRecord({ CODIGO_EVENTO: 8 }), GUIA)).not.toHaveProperty('signed_by');
   });
 
   it('stages the guía by its status code, a guía to collect at its destination branch as ready for pickup', () => {

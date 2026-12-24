@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, normalizeTransExpressNumber, parseTransExpress, TRANS_EXPRESS_LOOKUP, TRANS_EXPRESS_PAGE, TransExpressTracker } from './adapter.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -25,9 +26,10 @@ describe('Trans Express replies', () => {
     expect(result.events![4]).toMatchObject({ location: 'Example Sorting Centre' });
     expect(result).toMatchObject({ current_stage: 'exception', last_status_text: 'Received at HO return item', last_update: null,
       last_update_local: '2026-03-11T09:20:15', expected_delivery: null, receiver_name: 'Example Customer',
-      receiver_address: '1 Example Road', weight_kg: 1.25 });
-    // The staff, the shop, the phone and the order's own number stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Clerk|Shop|0770000000|ORDER-1|2500/);
+      receiver_address: '1 Example Road\nPeradeniya, Kandy', sender_name: 'Example Shop', weight_kg: 1.25 });
+    for (const value of ['Example Customer', '1 Example Road']) expect(viewerText(result), value).not.toContain(value);
+    // The staff, the phone and the order's own number stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Clerk|0770000000|ORDER-1|2500/);
   });
 
   it('reads the state of a parcel without rows, and the other names the page accepts for a row', () => {
@@ -37,6 +39,11 @@ describe('Trans Express replies', () => {
       { toStatusName: 'Out For Delivery', changed_at: '2026-03-09T02:45:00Z' }, { status: 'Delivered', timestamp: '2026-03-09T11:11:02+00:00' }] }), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-03-09T11:11:02Z', receiver_name: 'Example Customer' });
     expect(result.events!.map(({ time }) => time)).toEqual(['2026-03-09T11:11:02Z', '2026-03-09T02:45:00Z']);
+    expect(result).not.toHaveProperty('sender_name');
+    expect(result.receiver_address).toBe('1 Example Road');
+    // A town the address names already is not said twice.
+    const full = parcel({ deliveryAddress: '1 Example Road, Peradeniya', city: 'PERADENIYA', district: 'Kandy', status: 'Delivered', statusChangeDate: '2026-03-09 16:41:02' });
+    expect(parseTransExpress(full, NUMBER).receiver_address).toBe('1 Example Road, Peradeniya\nKandy');
   });
 
   it('reads a parcel without a state as listed without history, and other replies as unreadable', () => {

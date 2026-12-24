@@ -31,7 +31,10 @@
     "location",
     "delivered_at",
     "service_name",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://upaya.com.np/track/?tracking={trackingNumber}",
@@ -65,16 +68,16 @@
       "history",
       "location",
       "offset_timestamps",
-      "service_name"
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "destination"
     ],
     "discarded": [
       "order_date",
       "customer_reference",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
-      "destination",
       "payment_details",
       "office_contact_details"
     ],

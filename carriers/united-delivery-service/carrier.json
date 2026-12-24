@@ -58,11 +58,11 @@
       "weight",
       "dimensions",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "proof_of_delivery"
     ],
     "discarded": [
       "progress_rail",
-      "proof_of_delivery",
       "delivery_photo"
     ],
     "unavailable": [

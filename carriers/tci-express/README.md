@@ -30,8 +30,9 @@ India, by road and by air, through hubs between them. Tracked through its tracki
 - The status line above the tables sums up the newest row and is not read.
 - The booking row gives the expected delivery day and the weight in kilograms. The expected
   delivery is dropped once the docket is delivered.
-- The destination pin code and location, the packet count, the note after the delivery station
-  and the proof-of-delivery button are not kept, and delivery rows lose phone numbers.
+- The destination pin code is read as the recipient's address. The destination location, which is
+  TCI Express's own station, the packet count, the note after the delivery station and the
+  proof-of-delivery button are not kept, and delivery rows lose phone numbers.
 
 ## Limitations
 

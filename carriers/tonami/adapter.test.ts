@@ -61,8 +61,21 @@ describe('Tonami tracking', () => {
       { local_time: '2026-09-14', location: '試験支店', description: '発送', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2026-09-14', location: '試験支店', description: '荷受', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    // The phone numbers, the towns and the partner's number stay out.
-    expect(JSON.stringify(result)).not.toMatch(/000-000-0000|試験県|0000000000000/);
+    // The phone numbers and the towns stay out.
+    expect(JSON.stringify(result)).not.toMatch(/000-000-0000|試験県/);
+    // The fixture's partner number is blanked with zeros.
+    expect(result).not.toHaveProperty('delivery_tracking_number');
+  });
+
+  it('reads the partner’s number, and the partner whose company the catalog knows', () => {
+    const handed = (page: string) => {
+      const { delivery_carrier, delivery_tracking_number } = parseTonami(page, NUMBER, NOW);
+      return [delivery_carrier, delivery_tracking_number];
+    };
+    const numbered = delivered().replace('提携先送り状番号：0000000000000', '提携先送り状番号：1234567890');
+    expect(handed(numbered)).toEqual([undefined, '1234567890']);
+    expect(handed(numbered.replace(/(委託店\s*<\/th>\s*<td colspan='3'>)[^<]*/, '$1西濃運輸（株）試験支店'))).toEqual(['seino', '1234567890']);
+    expect(handed(delivered().replace(/\u3000*\[提携先送り状番号：0+\]/, ''))).toEqual([undefined, undefined]);
   });
 
   it('dates each day in the latest year that does not put it after tomorrow in Japan', () => {

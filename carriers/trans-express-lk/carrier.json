@@ -29,7 +29,8 @@
     "location",
     "receiver_name",
     "receiver_address",
-    "weight"
+    "weight",
+    "sender_name"
   ],
   "portal": {
     "searchUrl": "https://tracking.transexpress.lk/",
@@ -46,7 +47,8 @@
       "order_reference",
       "weight",
       "cod_amount",
-      "remarks"
+      "remarks",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -56,7 +58,8 @@
       "recipient_name",
       "recipient_address",
       "weight",
-      "remarks"
+      "remarks",
+      "sender_name"
     ],
     "discarded": [
       "recipient_contact",

@@ -33,6 +33,11 @@ const LAST_PIECE = 'Číslo kusů do';
 const PIECES = 'Kusů';
 const WEIGHT_LABEL = 'Hmotnost kg';
 const STATUS_LABEL = 'Stav zásilky';
+const NOTE_LABEL = 'Poznámka';
+const DRIVER_LABEL = 'Rozvozový řidič';
+const SIGNER_LABEL = 'Přijal';
+// "<name> (420)600000000": a driver with their phone.
+const DRIVER = /^(\D{2,80}?)\s*(?:\((\d{3})\)\s*(\d{6,12}))?$/;
 const NOT_FOUND = 'Zásilka nenalezena';
 const HISTORY_HEADER = ['Depo', 'Čas - Status'];
 // Bot checks a firewall or CDN could put in place of the page: F5's rejection
@@ -141,6 +146,12 @@ function holdsPiece(fields: Map<string, string>, piece: string): boolean {
   return Number.isInteger(pieces) && pieces > 0 && high - low + 1 <= pieces && low < value && value < high;
 }
 
+/** The driver of the delivery round and their phone, "+420 600000000"; never the one who collected from the sender. */
+function driverOf(fields: Map<string, string>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  const [, name, prefix, phone] = DRIVER.exec(fields.get(DRIVER_LABEL) ?? '') ?? [];
+  return { ...(name && /\p{L}/u.test(name) ? { courier_name: name } : {}), ...(phone ? { courier_phone: `+${prefix} ${phone}` } : {}) };
+}
+
 /** The shipment's weight in kilograms. */
 function weightOf(fields: Map<string, string>): number | undefined {
   const match = WEIGHT.exec(fields.get(WEIGHT_LABEL) ?? '');
@@ -151,9 +162,9 @@ function weightOf(fields: Map<string, string>): number | undefined {
 /**
  * The page TOPTRANS's tracking service on apis.toptrans.cz renders for one
  * shipment or piece number. The shipment number must be the one asked, or its
- * range of piece numbers must hold the piece asked. The pickup and delivery
- * drivers, the driver's text message, who took the shipment, the sender's
- * reference, the note and the cash on delivery are never read.
+ * range of piece numbers must hold the piece asked. The driver who collected
+ * from the sender, the delivery driver's text message, the sender's reference
+ * and the cash on delivery are never read.
  */
 export function parseToptrans(html: string, raw: string): CarrierResult {
   const { number, kind } = normalizeToptransNumber(raw);
@@ -187,6 +198,10 @@ export function parseToptrans(html: string, raw: string): CarrierResult {
   const source = scanned?.stage_source ?? shown?.source;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const weight = weightOf(fields);
+  const signer = stage === 'delivered' ? clean(fields.get(SIGNER_LABEL), 120) : '';
+  const note = clean(fields.get(NOTE_LABEL), 200);
+  // The driver who brings a shipment back to its sender is not the recipient's.
+  const onRound = events.some((event) => event.stage === 'out_for_delivery' || event.stage === 'delivered') && !events.some((event) => event.stage === 'returned');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -195,6 +210,9 @@ export function parseToptrans(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
+    ...(/\p{L}/u.test(note) ? { delivery_note: note } : {}),
+    ...(onRound ? driverOf(fields) : {}),
     ...(kind === 'piece' ? { canonical_tracking_number: shipment } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),

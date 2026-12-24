@@ -31,6 +31,9 @@ export function normalizeTaxydemaNumber(raw: string): string {
 const CONTACT = /\s*ΣΤΟ\s+(?:ΤΗΛΕΦΩΝΟ|EMAIL)\s*:[\s\S]*$/iu;
 // The rest of a delivery's wording names who took the parcel, then the delivery's date and time.
 const TAKER = /^(?:Η αποστολή )?παραδόθηκε στον παραλήπτη\s*:\s*([^,]+)/iu;
+// The sender a message's subject names before the waybill: "ΕΧΕΤΕ ΔΕΜΑ ΑΠΟ <sender> ME ΑΡ.<waybill>", "Η ΠΑΡΑΔΟΣΗ ΤΗΣ
+// ΑΠΟΣΤΟΛΗΣ ΣΑΣ ΑΠΟ <sender> ΜΕ ΑΡΙΘΜΟ <waybill>". The template mixes Greek letters with their Latin twins.
+const SENDER = /(?:ΔΕΜΑ|ΑΠΟΣΤΟΛΗΣ ΣΑΣ) ΑΠΟ (.{1,80}?) [ΜM][ΕE] ΑΡ(?:ΙΘΜΟ|\.)\s*(\d{12})(?!\d)/iu;
 // The notice number of a failed delivery, and all after it.
 const NOTICE_NUMBER = /\s*,?\s*Αρ\.?\s*Ειδοποίησης\s*:[\s\S]*$/iu;
 // A link, with or without its scheme, and a template's placeholder for one.
@@ -57,6 +60,15 @@ export function taxydemaWording(raw: string): string {
 export function taxydemaTaker(wording: string): string {
   const name = clean(TAKER.exec(wording)?.[1] ?? '', 100);
   return /\p{L}/u.test(name) ? name : '';
+}
+
+/** Who sent this parcel, as the subject of a message to its recipient names them. */
+function senderOf(rows: readonly unknown[], number: string): string {
+  for (const row of rows) {
+    const [, name = '', waybill] = SENDER.exec(clean(row, 4_000)) ?? [];
+    if (waybill === number && /\p{L}/u.test(name)) return name.trim();
+  }
+  return '';
 }
 
 /** A station's name; the head office, which sends the messages, is no place the parcel is. */
@@ -165,6 +177,7 @@ export function parseTaxydema(payload: unknown, raw: string): CarrierResult {
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   const delivery = stage === 'delivered' ? delivered?.time ?? settlement?.at : undefined;
   const taker = delivered ? taxydemaTaker(delivered.description!) : '';
+  const sender = senderOf(rows, number);
   // The town the parcel goes to is the recipient's.
   const info = isRecord(result.info) ? result.info : {};
   const town = typeof info.destinationTo === 'string' ? clean(info.destinationTo, 120) : '';
@@ -175,6 +188,7 @@ export function parseTaxydema(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivery ? { delivered_at: delivery } : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}),
     ...(taker ? { signed_by: taker } : {}),
     events,

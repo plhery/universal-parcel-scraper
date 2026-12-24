@@ -42,8 +42,10 @@ adapter reads the public tracker instead.
   is never not found, and HTTP 429 stays a rate limit.
 - The tracker takes many seconds over each lookup, found or not, so the adapter makes one read
   with the whole budget rather than splitting it for a retry.
-- The client's posting number, the order and person ids and the pickup point's address are left
-  out.
+- The sender is the client the page names, or Ozon where it shows only Ozon's logo.
+- The reply's address is the pickup point's when it says so (`ПВЗ`), and is read as that once the
+  parcel is there. Whose address another one is isn't known, so none is read. The client's posting
+  number and the order and person ids are left out.
 
 ## Limitations
 

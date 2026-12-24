@@ -22,7 +22,9 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://trackings.ge/en/track?track_num={trackingNumber}",
@@ -41,11 +43,11 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "sender_name",
+      "pickup_point_address"
     ],
     "discarded": [
-      "sender_name",
-      "pickup_point_address",
       "order_reference",
       "recipient_id"
     ],

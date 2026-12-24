@@ -1,0 +1,5 @@
+{
+  "SmsMessages[].Message": "A text message to the recipient, which the page doesn't show. No real one has been seen.",
+  "SmsMessages[].Phone": "The telephone the message went to, the recipient's own.",
+  "SmsMessages[].TimeAdded": "The clock of a text message, which is not read."
+}

@@ -17,8 +17,9 @@ Shiyan, Shenzhen. Its site's tracking page renders a waybill's rows on the serve
 ## Notes
 
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
-- The opening row names the consignee after 收货人：, which the reader drops, as it does signers,
-  drivers, plates and phones.
+- The opening row names the consignee after 收货人：, read as the recipient's name. The wording drops
+  it, as it does signers, drivers, plates and phones. Who signed for a delivered waybill and the
+  courier of its round are read into their fields where a row names them.
 - A row's location is the hub it arrives at, or the branch that opened the waybill; the next stop a
   departure row names is not a location.
 - The firm writes 己 for 已 in its rows; [`statuses.json`](statuses.json) keeps the wordings as written.

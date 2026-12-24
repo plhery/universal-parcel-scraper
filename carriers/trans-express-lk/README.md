@@ -32,8 +32,9 @@ in place of the reply, is not.
   [`statuses.json`](statuses.json) holds the states the tracker app names, because the shared
   wording rules misread several: "HO" is the head office, so its clearance is no customs hold, and
   "Returned to Branch" is a rider's parcel back at the branch that delivers it.
-- A row's comment stays with the row. The member of staff who entered it, the shop, the recipient's
-  phone and the order's own number are not read.
+- A row's comment stays with the row. The member of staff who entered it, the recipient's phone and
+  the order's own number are not read.
+- The address holds the street; the town and its district come from their own fields.
 - Times without an offset are wall clocks in Sri Lanka.
 
 ## Limitations

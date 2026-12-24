@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 import { UnipostTracker } from './adapter.js';
 import { normalizeUnipostNumber, parseUnipost, unipostTrackingUrl } from './parser.js';
 import { statusMap } from './status.js';
@@ -41,10 +42,19 @@ describe('Unipost-Express guest adapter', () => {
     expect(manifested.events!.map(event => event.location)).toEqual([undefined, undefined]);
   });
 
-  it('never reads the sender, the recipient or who signed', () => {
-    for (const [name, number] of [['delivered.html', WAYBILL], ['dubai.html', '1000814'], ['manifested.html', '1001427']] as const) {
-      expect(JSON.stringify(parseUnipost(page(name), number))).not.toMatch(/SENDER|RECIPIENT|SIGNER/);
-    }
+  it('reads the sender and the recipient, and who signed on the delivery\'s row', () => {
+    const delivered = parseUnipost(page('delivered.html'), WAYBILL);
+    expect(delivered).toMatchObject({ sender_name: 'SENDER', receiver_name: 'RECIPIENT', signed_by: 'SIGNER', origin_country: 'MD' });
+    expect(viewerText(delivered)).not.toMatch(/RECIPIENT|SIGNER/);
+    const manifested = parseUnipost(page('manifested.html').replace(/<td><\/td>/g, '<td>Example remark</td>'), '1001427');
+    expect(manifested).toMatchObject({ sender_name: 'SENDER', receiver_name: 'RECIPIENT' });
+    expect(manifested).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(manifested)).not.toContain('Example remark');
+    const nameless = parseUnipost(page('delivered.html').replace('SENDER ,', ',').replace('RECIPIENT ,', ',').replace('SIGNER', ''), WAYBILL);
+    for (const field of ['sender_name', 'receiver_name', 'signed_by']) expect(nameless).not.toHaveProperty(field);
+    expect(nameless).toMatchObject({ origin_country: 'MD', destination_country: 'RU' });
+    // A firm's name keeps its own comma.
+    expect(parseUnipost(page('delivered.html').replace('RECIPIENT ,', 'EXAMPLE, LTD ,'), WAYBILL)).toMatchObject({ receiver_name: 'EXAMPLE, LTD', destination_country: 'RU' });
   });
 
   it('reports an unknown waybill as not found only when the notice names it, and requires the whole waybill', async () => {

@@ -39,14 +39,16 @@ apis.toptrans.cz.
   toward the destination depot names no depot.
 - The delivery time comes from the delivery scan, and the weight from `Hmotnost kg`.
 - A shipment without scans takes the page's `Stav zásilky` and is marked summary only.
-- The drivers' names and phone numbers, the driver's text message, who took the shipment, the
-  sender's reference, the note, the piece count, the pickup date and depots, and the cash on
+- The driver is the one of the delivery round (`Rozvozový řidič`), once a round has begun; the
+  driver who collected from the sender (`Svozový řidič`) is not read. The delivery driver's text
+  message, the sender's reference, the piece count, the pickup date and depots, and the cash on
   delivery are not kept.
 
 ## Limitations
 
 - Czech wording only: the service has no other language.
-- No delivery estimate, sender, recipient or service name.
+- No delivery estimate, sender, recipient or service name. The delivery driver's text message can
+  announce a time, in the driver's own words.
 - TOPTRANS drops old shipments, which are then not found.
 - The website also finds a shipment by the sender's reference and the first letters of the
   ordering customer's name. The adapter takes only shipment and piece numbers.

@@ -1,0 +1,15 @@
+{
+  "clientEvents[].createdDateUtc": "The stamp of the scan's record. The scan's own clock is read.",
+  "clientEvents[].depotName.name": "A changed reply made up by a test.",
+  "clientEvents[].eventDescriptionPT[]": "A changed reply made up by a test.",
+  "clientEvents[].eventDescriptionES": "The scan's wording in Spanish. The Portuguese one is read.",
+  "clientEvents[].incidenceENG": "The incidence's reason in English. The Portuguese one is read.",
+  "clientEvents[].incidenceES": "The incidence's reason in Spanish. The Portuguese one is read.",
+  "clientEvents[].volumeEventNumber": "The count of the shipment's volumes that had the scan.",
+  "clientEvents[].volumeTotalNumber": "The count of the shipment's volumes, for which a result has no field.",
+  "currentEvent.createdDateUtc": "The stamp of the scan's record. The scan's own clock is read.",
+  "currentEvent.eventDescriptionENG": "The scan's wording in English. The Portuguese one is read.",
+  "currentEvent.eventDescriptionES": "The scan's wording in Spanish. The Portuguese one is read.",
+  "iconConfiguration.*": "Part of the page's progress rail for this kind of service. The scans give the stage.",
+  "service.clientReference": "The shop's own reference for the order, for which a result has no field."
+}

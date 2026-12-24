@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SZENDEX_TRACKER, SzendexTracker } from './adapter.js';
 import { normalizeSzendexNumber, parseSzendex } from './parser.js';
 import { statusMap, szendexMappedStage, szendexStage } from './status.js';
@@ -40,12 +41,12 @@ describe('Szendex HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the history on Madrid’s clock, newest first, with the service and the delivery, and nothing about the people', () => {
+  it('reads the history on Madrid’s clock, newest first, with the service, the delivery and the destination town', () => {
     const result = parseSzendex(shipment(), SHIPMENT);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Entregado',
       last_update: '2023-01-27T13:44:00+01:00', last_update_local: '2023-01-27T13:44:00', expected_delivery: null,
-      delivered_at: '2023-01-27T13:44:00+01:00', service_name: 'ENTREGAS 24 HORAS',
+      delivered_at: '2023-01-27T13:44:00+01:00', service_name: 'ENTREGAS 24 HORAS', receiver_address: 'ALCAIDESA, LA (LA LINEA DE LA CONCEPCION)',
       events: [
         { ...madrid('2023-01-27T13:44:00', '+01:00'), description: 'Entregado', stage: 'delivered', stage_source: 'carrier_map' },
         { ...madrid('2023-01-27T09:58:00', '+01:00'), description: 'En Reparto', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -58,8 +59,16 @@ describe('Szendex HTTP adapter', () => {
         { ...madrid('2023-01-26T16:17:00', '+01:00'), description: 'Solicitada', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // The towns, the reference and the delivery note stay on the page.
-    expect(JSON.stringify(result)).not.toMatch(/MANRESA|ALCAIDESA|W-5012|AlbDig|Imagenes/);
+    // The town of origin, the reference and the delivery note stay on the page.
+    expect(JSON.stringify(result)).not.toMatch(/MANRESA|W-5012|AlbDig|Imagenes/);
+  });
+
+  it('reads the recipient the page names, for the owner alone', () => {
+    const named = parseSzendex(shipment().replace('<span id="lblDestinatarioData"></span>', '<span id="lblDestinatarioData">ANA EJEMPLO</span>'), SHIPMENT);
+    expect(named.receiver_name).toBe('ANA EJEMPLO');
+    for (const detail of ['ANA EJEMPLO', 'ALCAIDESA']) expect(viewerText(named)).not.toContain(detail);
+    const bare = parseSzendex(shipment().replace(/(<span id="lblPoblacionDestinoData">)[^<]*/, '$1'), SHIPMENT);
+    for (const field of ['receiver_name', 'receiver_address']) expect(bare).not.toHaveProperty(field);
   });
 
   it('reads a summer clock at Madrid’s summer offset and a repeated hour at its first occurrence', () => {

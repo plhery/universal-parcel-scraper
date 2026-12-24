@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { UrbanoArTracker, normalizeUrbanoNumber, parseUrbanoDetail, parseUrbanoLookup, urbanoLookupUrl, urbanoResult } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const SAMPLE = numbers.records[0]!.number;
@@ -42,15 +43,27 @@ describe('Urbano Argentina pages', () => {
     const result = urbanoResult(parseUrbanoLookup(lookupDelivered, asked), [parseUrbanoDetail(detailDelivered)]);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', last_status_text: 'Su envio fue entregado', last_update: null,
-      last_update_local: '2023-05-09T15:49:00',
+      last_update_local: '2023-05-09T15:49:00', service_name: 'PAQUETERIA', receiver_address: '0000 LOCALIDAD',
     });
     const events = result.events ?? [];
     expect(events).toHaveLength(5);
     expect(events[0]).toMatchObject({ provider_code: 'DL', location: 'PARANA', stage: 'delivered', stage_source: 'carrier_map' });
     expect(events[1]).toMatchObject({ provider_code: 'EI', local_time: '2023-05-09T15:49:00' });
     expect(events.at(-1)).toMatchObject({ provider_code: 'AS', description: 'Su envio esta en viaje a sucursal', stage: 'in_transit' });
+    // The fixture masks the name, the street and the phone whole.
     const text = JSON.stringify(result);
-    for (const personal of ['***', 'LOCALIDAD', 'Nombre', 'cliId']) expect(text).not.toContain(personal);
+    for (const personal of ['***', 'Nombre', 'cliId']) expect(text).not.toContain(personal);
+  });
+
+  it('reads the recipient as the pages mask them, without the phone', () => {
+    const asked = normalizeUrbanoNumber(SAMPLE);
+    const lookup = lookupDelivered.replace('> ***</span>', '> EJ***** IN*****</span>').replace('&quot;servicio&quot;:&quot;&quot;', '&quot;servicio&quot;:&quot;SD - SERVICIO EJEMPLO&quot;');
+    const detail = detailDelivered.replace('>***\n', '>CALLE IN***** 1***\n').replace('>***</span>', '>343***</span>').replace('0000 LOCALIDAD', 'Timbre 2');
+    const result = urbanoResult(parseUrbanoLookup(lookup, asked), [parseUrbanoDetail(detail)]);
+    expect(result).toMatchObject({ receiver_name: 'EJ***** IN*****', receiver_address: 'CALLE IN***** 1***', service_name: 'SERVICIO EJEMPLO' });
+    for (const value of ['EJ*****', 'CALLE IN']) expect(viewerText(result), value).not.toContain(value);
+    expect(JSON.stringify(result)).not.toMatch(/343|Timbre/);
+    expect(urbanoResult(parseUrbanoLookup(lookupDelivered, asked), [parseUrbanoDetail(detailDelivered.replace('0000 LOCALIDAD', '***'))])).not.toHaveProperty('receiver_address');
   });
 
   it('reads a parcel on its way back as an exception until the sender has it', () => {

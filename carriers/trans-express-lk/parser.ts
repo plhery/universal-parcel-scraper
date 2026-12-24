@@ -121,7 +121,12 @@ export function parseTransExpress(body: string, raw: string): CarrierResult {
   const stage = lead?.stage as Stage | undefined;
   const customer = isRecord(parcel.customer) ? parcel.customer : {};
   const receiver = first(160, parcel.customerName, customer.name);
-  const address = first(300, parcel.deliveryAddress, customer.address);
+  const street = first(300, parcel.deliveryAddress, customer.address);
+  // The town and its district, unless the address names them already.
+  const town = [...new Set([text(parcel.city, 80), text(parcel.district, 80)])]
+    .filter((name) => name && !street.toLowerCase().includes(name.toLowerCase())).join(', ');
+  const address = [street, town].filter(Boolean).join('\n');
+  const shop = text(parcel.clientName, 160);
   const kilograms = weight(parcel.measuredWeight, parcel.weight);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -133,6 +138,7 @@ export function parseTransExpress(body: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(shop ? { sender_name: shop } : {}),
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     events,
   };

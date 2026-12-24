@@ -18,13 +18,15 @@ UTC, the booked delivery slot, the retailer and the goods' weight.
 - The reply does not repeat the order id; the request names it.
 - A step is staged by its key (`dropoff_completed`), shown with the page's French label. A
   failed or cancelled step that would move the order on is a problem instead.
-- The slot is the estimate once it is booked. While the recipient still has one to choose, the
-  order has none.
+- The slot is the estimate once it is booked, and the page's estimated hour replaces it while the
+  driver is on the way. While the recipient still has one to choose, the order has none.
+- The driver is named once the order is loaded, as the page announces them. The recipient's name and
+  address are read as the reply masks them, and not at all when it masks them whole.
 - An unknown id gets HTTP 404 with `{"error": "order_not_recoverable"}`, and an order the
   lookup no longer holds gets `{"error": "Not Found"}`; both are not found. Any other refusal
   stays open.
-- The recipient's masked name, phone and address, the retailer's order number, the driver,
-  the packages and the delivery options are never read.
+- The recipient's phone, the retailer's order number, the packages and the delivery options are
+  never read.
 
 ## Limitations
 

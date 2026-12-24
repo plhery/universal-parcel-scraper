@@ -37,7 +37,8 @@ makes.
   nothing. The map is in [status.ts](status.ts).
 - The wording is Portuguese, with English as a fallback. An incidence's reason follows its
   wording, as in `Incidência de distribuição: Destinatário Ausente`.
-- A scan's place is the Kios store it names, else the depot that read it.
+- A scan's place is the Kios store it names, else the depot that read it. The store that holds
+  the parcel for the recipient, or that they collected it from, is the pickup point.
 - A volume barcode finds its whole service, whose number becomes `canonical_tracking_number`.
 - The client reference, the proof of delivery, which asks for the recipient's postcode, the
   progress rail and the volume counts are not kept.

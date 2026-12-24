@@ -33,7 +33,8 @@
     "history",
     "location",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.tciexpress.in/track-your-shipment?trackshipment={trackingNumber}&dwb=dwb",
@@ -57,11 +58,11 @@
       "history",
       "location",
       "eta",
-      "weight"
+      "weight",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
-      "postcodes",
       "destination",
       "contact_details",
       "proof_of_delivery"

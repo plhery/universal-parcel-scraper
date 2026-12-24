@@ -20,6 +20,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required|Access Denied)/i;
 // The created event, whose Kios store the page does not show.
 const CREATED = '1';
+// The events at the Kios store the recipient collects from: its arrival and its collection.
+const HELD = new Set(['12', '14']);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -54,7 +56,9 @@ function scanClock(value: unknown): string {
   return `${day}T${match[4]}:${match[5]}:${match[6]}`;
 }
 
-function projectEvent(row: unknown): { key: string; event: CarrierEvent } {
+interface Scan { key: string; event: CarrierEvent; store: string }
+
+function projectEvent(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Vasp Expresso returned an invalid scan');
   const id = row.eventTypeId;
   if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 0) {
@@ -78,7 +82,7 @@ function projectEvent(row: unknown): { key: string; event: CarrierEvent } {
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, code, description, location]), event };
+  return { key: JSON.stringify([local, code, description, location]), event, store: HELD.has(code) ? kios : '' };
 }
 
 /**
@@ -113,10 +117,12 @@ export function parseVaspExpresso(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  const add = (scan: { key: string; event: CarrierEvent }) => {
+  const stores = new Map<CarrierEvent, string>();
+  const add = (scan: Scan) => {
     if (seen.has(scan.key)) return;
     seen.add(scan.key);
     events.push(scan.event);
+    if (scan.store) stores.set(scan.event, scan.store);
   };
   // The page heads the history with the current event, which the list can
   // lack: a parcel back at the depot after a failed round, for one. When the
@@ -130,6 +136,8 @@ export function parseVaspExpresso(body: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
+  // The store that holds the parcel, or that the recipient collected it from.
+  const store = decider && HELD.has(decider.provider_code!) ? stores.get(events.find((event) => stores.has(event))!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source } : {}),
@@ -137,6 +145,7 @@ export function parseVaspExpresso(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(store ? { pickup_point: store } : {}),
     ...(number !== service ? { canonical_tracking_number: service } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

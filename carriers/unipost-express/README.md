@@ -16,9 +16,9 @@ Rows give an English status, a place written as a three-letter city code and a c
 and a clock with no zone, kept as the row's wall clock. Every row shows the destination's code,
 the first scans included, so only the delivery takes it as its place, written `LED, RU` so the
 code can be placed. A row at midnight keeps its day alone: the page writes that clock for rows
-it dates by their day. The recipient's line gives the destination's country, and the page the
-weight. The sender's and recipient's names and the rows' comments, which name who signed, are
-never read.
+it dates by their day. The sender's and the recipient's lines give their names and the two
+countries, and the page the weight. The comment of the delivery's row names who signed; another
+row's comment is not read.
 
 ## Limitations
 

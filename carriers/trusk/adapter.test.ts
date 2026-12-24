@@ -4,6 +4,7 @@ import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, TRUSK_LOOKUP } from './adapter.js';
 import { normalizeTruskNumber, parseTrusk, truskOrderId } from './parser.js';
@@ -28,7 +29,7 @@ const track = (fetcher: typeof fetch, order = OTHER) => carrier(fetcher).track({
 // A synthetic order in the reply's shape: booked, loaded and on its way.
 const order = (fields: Record<string, unknown> = {}) => ({
   deliveryInfos: { brand: 'Synthetic Shop', packages: 2, weight: 31.5, floorConfig: 'curbside', installation: 'none', returnOrRemoval: 'none' },
-  contactInfos: { name: '********ith', phone: '********12', address: '9 ********' },
+  contactInfos: { name: '********ith', phone: '********12', address: '9 ********' }, isEtaActive: false,
   isPickupCompletedSuccessful: true, isDropoffCompletedSuccessful: false, orderNumber: 'SYNTHETIC-77',
   slot: { start: '2026-11-25T07:00:00.000Z', end: '2026-11-25T11:00:00.000Z' }, eta: '08h00 - 12h00', isFailed: false,
   timeline: [
@@ -37,7 +38,7 @@ const order = (fields: Record<string, unknown> = {}) => ({
     { title: 'pickup_completed', state: 'success', isNextStep: false, subtitles: ['2026-11-25T06:10:00.000Z'] },
     { title: 'dropoff', state: 'inprogress', isNextStep: true, subtitles: ['2026-11-25T06:40:00.000Z'] },
   ],
-  truskerInfos: { name: 'Driver' }, deliveryId: 'SYNTHET1C0', isRemovalOrder: false, ...fields,
+  truskerInfos: { truskerName: 'Sample Driver', stopCount: 2, isElectric: false }, deliveryId: 'SYNTHET1C0', isRemovalOrder: false, ...fields,
 });
 
 describe('Trusk order links', () => {
@@ -166,9 +167,29 @@ describe('Trusk replies', () => {
     expect(parseTrusk(order({ timeline: mixed }))).toMatchObject({ current_stage: 'accepted', last_status_text: 'Chargement effectué', events: [{ provider_code: 'appointment_validated' }] });
   });
 
-  it('never reads the recipient, the retailer’s order number, the driver or Trusk’s own ids', () => {
+  it('names the driver on the way and the recipient as the reply masks them', () => {
+    const result = parseTrusk(order());
+    expect(result).toMatchObject({ courier_name: 'Sample Driver', receiver_name: '********ith', receiver_address: '9 ********' });
+    for (const value of ['Sample Driver', '********ith', '9 ********']) expect(viewerText(result), value).not.toContain(value);
+    // An order still to load, and one the reply masks whole.
+    const waiting = parseTrusk(order({ isPickupCompletedSuccessful: false, contactInfos: { name: '********', phone: '********', address: '********' } }));
+    for (const field of ['courier_name', 'receiver_name', 'receiver_address']) expect(waiting).not.toHaveProperty(field);
+    expect(parseTrusk(order({ truskerInfos: null, contactInfos: null }))).not.toHaveProperty('courier_name');
+  });
+
+  it('takes the estimated hour while the page shows one, on the slot’s day in France', async () => {
+    const read = (fields: Record<string, unknown>) => track(async () => json(JSON.stringify(order(fields))));
+    const hour = await read({ eta: '10h14', isEtaActive: true });
+    expect(hour.expected_delivery).toBe('2026-11-25T10:14:00+01:00');
+    expect(hour).not.toHaveProperty('expected_delivery_from');
+    for (const fields of [{ eta: '10h14' }, { eta: '08h00 - 12h00', isEtaActive: true }, { eta: null, isEtaActive: true }]) {
+      await expect(read(fields)).resolves.toMatchObject({ expected_delivery: '2026-11-25T11:00:00.000Z' });
+    }
+  });
+
+  it('never reads the recipient’s phone, the retailer’s order number or Trusk’s own ids', () => {
     const answer = JSON.stringify([parseTrusk(order()), parseTrusk(JSON.parse(DELIVERED))]);
-    for (const hidden of ['********', 'SYNTHETIC-77', 'Driver', 'SYNTHET1C0', 'XXXXXXXXXX', '0000000000', '08h00']) expect(answer).not.toContain(hidden);
+    for (const hidden of ['********12', 'SYNTHETIC-77', 'SYNTHET1C0', 'XXXXXXXXXX', '0000000000', '08h00']) expect(answer).not.toContain(hidden);
   });
 
   it('refuses a changed reply', () => {

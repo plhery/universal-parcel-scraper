@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TOPPARCEL_TRACKER } from './adapter.js';
 import { normalizeTopparcelNumber, parseTopparcel } from './parser.js';
 import { statusMap, topparcelStage } from './status.js';
@@ -95,8 +96,10 @@ describe('Topparcel pages', () => {
       { local_time: '2026-10-14T16:15:00', description: 'Collected', location: 'IT', stage: 'accepted', stage_source: 'carrier_map' },
       { local_time: '2026-10-12T07:16:00', description: 'Accepted', location: 'IT', stage: 'registered', stage_source: 'carrier_map' },
     ]);
-    // The post office's address under the delivery and the parcel's weight stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/ready for pickup|Gagarina|kg"/);
+    // The town it goes to, its weight and the post office it was collected from; the scans keep their own words.
+    expect(result).toMatchObject({ receiver_address: 'Burevestnik', weight_kg: 12.9,
+      pickup_point: '607612 Nizhegorodskaya obl, Bogorodskiy r-n, sp Burevestnik, ul Gagarina, d 56' });
+    expect(JSON.stringify(result.events)).not.toMatch(/ready for pickup|Gagarina/);
   });
 
   it('merges Topparcel’s own rows with FedEx’s by their clocks, and reads FedEx’s wording by the shared rules', () => {
@@ -118,6 +121,17 @@ describe('Topparcel pages', () => {
       ['06-23T17:40', 'Accepted', 'registered'],
       ['06-23T11:40', 'Shipment information sent to FedEx', 'registered'],
     ]);
+  });
+
+  it('names a town, a weight and a post office only as the page gives them', () => {
+    const pickup = (address: string) => row('03.07.2026 10:00', 'RU', '190000, Example', 'Delivery, Delivery to the addressee', address);
+    const point = parseTopparcel(parcel({ rows: [pickup('The delivery is ready for pickup at the post office 190000 Exampletown, ul Primernaya, d 1')] }), OTHER);
+    expect(point).toMatchObject({ receiver_address: 'Ricaldone', pickup_point: '190000 Exampletown, ul Primernaya, d 1' });
+    expect(viewerText(point)).not.toContain('Ricaldone');
+    expect(parseTopparcel(parcel({ rows: [pickup('Another remark')] }), OTHER)).not.toHaveProperty('pickup_point');
+    const bare = parseTopparcel(parcel().replace('Italy, Ricaldone', 'Italy').replace('1.00 kg', ''), OTHER);
+    expect(bare).toMatchObject({ destination_country: 'IT' });
+    for (const field of ['receiver_address', 'weight_kg', 'pickup_point']) expect(bare).not.toHaveProperty(field);
   });
 
   it('answers only for the number asked', () => {

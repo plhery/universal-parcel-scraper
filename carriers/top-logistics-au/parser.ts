@@ -26,6 +26,8 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Req
 const REFERENCE = /^Details \(Reference Number: ([^()]{1,64})\)$/;
 // A day's heading in the history: "13-05-2026 Wed".
 const DAY = /^(\d{2})-(\d{2})-(\d{4}) (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/;
+// A day of the indicative schedule: "12-06-2026".
+const SCHEDULED = /^(\d{2})-(\d{2})-(20\d{2})$/;
 // A scan under its day: "20:35 Shipment info received", or "N/A" for a scan without a time.
 const SCAN = /^(?:([01]\d|2[0-3]):([0-5]\d)|N\/A) (.{1,300})$/;
 // The courier's line under "Website to track": "ALLIED:".
@@ -67,6 +69,14 @@ function courier($: CheerioAPI, body: Cheerio<Element>, number: string): Pick<Ca
     ...(fits ? { delivery_carrier: partner } : {}),
     ...(reference === number ? {} : { delivery_tracking_number: reference }),
   };
+}
+
+/** The day the frame's indicative schedule gives for the delivery, under "Delivery Complete". */
+function scheduledDelivery($: CheerioAPI): string | null {
+  const schedule = $('table#indicative').first();
+  const column = schedule.find('thead th').toArray().findIndex((heading) => /^delivery complete$/i.test(clean($(heading).text(), 60)));
+  const day = column < 0 ? null : SCHEDULED.exec(clean(schedule.find('tbody > tr').first().children('td').eq(column).text(), 20));
+  return day ? calendarDay(Number(day[3]), Number(day[2]), Number(day[1])) : null;
 }
 
 /** The scans under the history's day headings, oldest first, as the frame lists them, up to "Website to track". */
@@ -131,13 +141,15 @@ export function parseTla(body: string, raw: string): CarrierResult {
   }
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // A day the scans have passed is stale.
+  const scheduled = stage === 'delivered' || stage === 'returned' ? null : scheduledDelivery($);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time!,
-    expected_delivery: null,
+    expected_delivery: scheduled && scheduled >= newest.local_time!.slice(0, 10) ? scheduled : null,
     ...handoff,
     events,
   };

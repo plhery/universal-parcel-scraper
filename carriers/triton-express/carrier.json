@@ -23,7 +23,9 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "signed_by",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://login.tritonexpress.co.za/triton/trackit?waybillNo={trackingNumber}&pUser=PUBLIC&pLevel=P",
@@ -49,15 +51,15 @@
       "history",
       "location",
       "scan_times",
-      "service_name"
+      "service_name",
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "origin",
       "destination",
       "customer_reference",
       "awb_date",
-      "signatory",
-      "delivered_at",
       "parcel_count"
     ],
     "unavailable": [

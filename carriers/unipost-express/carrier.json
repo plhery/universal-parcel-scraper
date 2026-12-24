@@ -28,7 +28,11 @@
     "history",
     "location",
     "weight",
-    "destination_country"
+    "destination_country",
+    "sender_name",
+    "receiver_name",
+    "signed_by",
+    "origin_country"
   ],
   "portal": {
     "searchUrl": "https://www.unipost.md/",
@@ -52,15 +56,15 @@
       "history",
       "location",
       "weight",
-      "destination_country"
-    ],
-    "discarded": [
-      "origin",
-      "parcel_count",
-      "item_category",
+      "destination_country",
       "sender_name",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "origin"
+    ],
+    "discarded": [
+      "parcel_count",
+      "item_category"
     ],
     "unavailable": [
       "eta",

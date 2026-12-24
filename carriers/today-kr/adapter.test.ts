@@ -9,6 +9,7 @@ import { normalizeTodayNumber, parseToday, todayPage, type TodayPageType } from 
 import { statusMap, todayStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '100000000017';
 const IN_DELIVERY = '100000000025';
@@ -80,7 +81,7 @@ describe('To-Day HTTP adapter', () => {
     expect(todayPage('<html><title>Today</title></html>')).toBeNull();
   });
 
-  it('reads a delivered history as the page draws it, without the people, places or products', () => {
+  it('reads a delivered history as the page draws it, without the places or products', () => {
     const result = parse(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '배송완료', last_update: '2026-05-12T14:02:09+09:00', delivered_at: '2026-05-12T14:02:09+09:00' });
@@ -100,9 +101,34 @@ describe('To-Day HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('provider_code');
     expect(result).not.toHaveProperty('delivery_carrier');
-    // The receiver's name as the page masks it; the sender, phones and coordinates stay out.
+    // The receiver's name as the page masks it; phones and coordinates stay out.
     expect(result.receiver_name).toBe('샘*인');
-    expect(JSON.stringify(result)).not.toMatch(/Sample|000-0000|37\.|127\.|SAMPLE-ORDER|payload|0000-4000/);
+    expect(JSON.stringify({ ...result, sender_name: null })).not.toMatch(/Sample|000-0000|37\.|127\.|SAMPLE-ORDER|payload|0000-4000/);
+  });
+
+  it('reads the shop, and the driver on the round to a door for the owner alone', () => {
+    const phone = '010-0000-0001';
+    const named = (data: Data) => { Object.assign(data.sanitizedLoad.lastPossessor as object, { driverPhone: phone }); };
+    for (const [name, number, driver, shop] of [['delivered', DELIVERED, '샘*기', 'Sample Sender'], ['in-delivery', SHOWN, '샘*사', 'Sample Shop']] as const) {
+      const result = parse(changed(name, named), number);
+      expect(result).toMatchObject({ sender_name: shop, courier_name: driver, courier_phone: phone });
+      for (const detail of [driver, phone, '샘*인']) expect(viewerText(result)).not.toContain(detail);
+      // A phone blanked with zeros is none.
+      expect(parse(fixture(name), number)).not.toHaveProperty('courier_phone');
+    }
+    const without = parse(changed('delivered', (data) => { delete data.sanitizedLoad.lastPossessor; data.sanitizedLoad.sender = { name: '' }; }), DELIVERED);
+    for (const field of ['sender_name', 'courier_name', 'courier_phone']) expect(without).not.toHaveProperty(field);
+    // Between stations the parcel is with a line-haul driver.
+    const between = parse(changed('in-delivery', (data) => {
+      named(data);
+      data.state = data.sanitizedLoad.state = 'IN_SHIPPING';
+      data.progress.deliveryStartTime = null;
+    }), SHOWN);
+    expect(between).toMatchObject({ current_stage: 'in_transit' });
+    expect(between).not.toHaveProperty('courier_name');
+    // A person who sends a parcel back is masked, and its driver collects it.
+    const returning = parse(changed('returning', (data) => { data.sanitizedLoad.lastPossessor = { driverName: '샘*기', driverPhone: phone }; }), RETURNING);
+    for (const field of ['sender_name', 'courier_name', 'courier_phone']) expect(returning).not.toHaveProperty(field);
   });
 
   it('dates the rail’s first departure, and the first station a parcel picked up elsewhere reached, which the page lists no row for', () => {
@@ -139,7 +165,7 @@ describe('To-Day HTTP adapter', () => {
     // To-Day's own waybill finds the same parcel.
     expect(parse(fixture('in-delivery'), IN_DELIVERY).events).toEqual(result.events);
     expect(result.receiver_name).toBe('샘*인');
-    expect(JSON.stringify(result)).not.toMatch(/Sample|37\.|127\./);
+    expect(JSON.stringify({ ...result, sender_name: null })).not.toMatch(/Sample|37\.|127\./);
   });
 
   it('reads a return between its two ends, without the shipper’s return point', () => {
@@ -188,7 +214,7 @@ describe('To-Day HTTP adapter', () => {
     }), SHOWN);
     expect(result).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: '투데이가 출발지에서 물품을 픽업할 예정이에요', provider_code: 'BEFORE_COLLECT', last_update: null, delivered_at: null,
-      receiver_name: '샘*인', events: [] });
+      receiver_name: '샘*인', sender_name: 'Sample Shop', events: [] });
   });
 
   it('names the partner a parcel was handed on to only when the page links it and the number is one it issues', () => {

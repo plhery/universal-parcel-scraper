@@ -26,7 +26,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "service_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.urbano.com.ar/segui-tu-envio",
@@ -36,26 +39,29 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "service_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "scan_times",
-      "provider_code"
+      "provider_code",
+      "service_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
       "proof_of_delivery"
     ],
     "unavailable": [
       "eta",
       "offset_timestamps",
-      "sender_name",
-      "service_name"
+      "sender_name"
     ]
   },
   "links": [],

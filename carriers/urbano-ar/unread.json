@@ -1,0 +1,9 @@
+{
+  "ciclo": "The cycle the page names for the product, years older than the parcel's scans, so it dates nothing of this parcel.",
+  "estado": "The code of the newest scan without its wording. The scan list gives both.",
+  "fechaEstado": "The day of the newest scan, which the scan list gives with its time.",
+  "gui_numero": "Urbano's own key for the guide, which the page sends back to read the scans and never shows.",
+  "href": "The markup of the link around the delivery photo.",
+  "imagen": "The file name of the delivery photo.",
+  "linea": "The line of business the product belongs to. The product is read as the service."
+}

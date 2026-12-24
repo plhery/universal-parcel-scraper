@@ -4,6 +4,7 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { parseTcePage, tceWallClock } from './parser.js';
 import { tceStage } from './status.js';
@@ -40,14 +41,14 @@ describe('TCE Courier', () => {
     expect(parseTrackingInput(URL_FOR)).toMatchObject({ trackingNumber: NUMBER, carrier: 'tce-courier' });
   });
 
-  it('asks the tracker for the whole ID and reads the events on wall clocks with the destination country', async () => {
+  it('asks the tracker for the whole ID and reads the events on wall clocks with the destination\'s country and town', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(fixture('found.html')));
     const result = await adapter(environment(fetcher)).track({ number: ` ${NUMBER} ` });
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.redirect])).toEqual([[URL_FOR, 'manual']]);
     expect(result).toEqual({
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'Your order has been created and will be validated after you print the labels.',
-      last_update: null, last_update_local: '2023-10-13T14:55:49', expected_delivery: null, destination_country: 'RW',
+      last_update: null, last_update_local: '2023-10-13T14:55:49', expected_delivery: null, destination_country: 'RW', receiver_address: 'TEST',
       events: [{ local_time: '2023-10-13T14:55:49', description: 'Your order has been created and will be validated after you print the labels.',
         provider_code: '101', stage: 'registered', stage_source: 'carrier_map' }],
     });
@@ -61,6 +62,13 @@ describe('TCE Courier', () => {
       ['2023-10-14T09:10:00', '900', 'delivered'], ['2023-10-13T14:55:49', '101', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
+  it('keeps the town for the owner alone, and reads none from a destination without it', () => {
+    const named = parseTcePage(fixture('found.html').replace('>TEST<', '>ORAȘ EXEMPLU<'), NUMBER);
+    expect(named.receiver_address).toBe('ORAȘ EXEMPLU');
+    expect(viewerText(named)).not.toContain('ORAȘ EXEMPLU');
+    expect(parseTcePage(fixture('found.html').replace(/<li class="breadcrumb-item">TEST<\/li>/, ''), NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('reads the alert as not found only on the page for the ID asked', async () => {

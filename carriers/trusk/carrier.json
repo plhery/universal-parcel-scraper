@@ -37,7 +37,10 @@
     "eta_window",
     "provider_code",
     "sender_name",
-    "weight_kg"
+    "weight_kg",
+    "receiver_name",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "canaryUrl": "https://track.trusk.com/",
@@ -62,16 +65,16 @@
       "scan_times",
       "eta_window",
       "sender_name",
-      "weight"
+      "weight",
+      "recipient_name",
+      "recipient_address",
+      "driver"
     ],
     "discarded": [
       "package_count",
       "delivery_options",
       "order_reference",
-      "recipient_name",
-      "recipient_contact",
-      "recipient_address",
-      "driver"
+      "recipient_contact"
     ],
     "unavailable": [
       "location"

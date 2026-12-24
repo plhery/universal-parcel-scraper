@@ -33,7 +33,8 @@
     "location",
     "delivered_at",
     "eta",
-    "weight"
+    "weight",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://track.tgroupspa.com/ttnet/traccia_spedizione/{trackingNumber}",
@@ -63,7 +64,9 @@
       "location",
       "delivered_at",
       "eta",
-      "weight"
+      "weight",
+      "destination",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
@@ -72,9 +75,7 @@
       "customer_reference",
       "payment_details",
       "departure_date",
-      "origin",
-      "destination",
-      "postcodes"
+      "origin"
     ],
     "unavailable": [
       "provider_code",

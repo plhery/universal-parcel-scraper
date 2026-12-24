@@ -128,6 +128,8 @@ export function parseTciExpress(html: string, raw: string): CarrierResult {
   if (!echoed) throw new SchemaError(PROVIDER, 'TCI Express returned a docket without its number');
   if (echoed !== number) throw new IndeterminateError(PROVIDER, 'TCI Express answered for another docket');
 
+  // "Destination Pin code:<b>100001</b>", the postcode the docket goes to.
+  const pin = /Destination Pin code:\s*(\d{6})(?!\d)/i.exec(clean(heading.text(), 1000))?.[1];
   const found = tables($, block);
   const booking = found.get('Booking Information') ?? [];
   if (booking.length > 1) throw new SchemaError(PROVIDER, 'TCI Express returned more than one booking');
@@ -180,6 +182,7 @@ export function parseTciExpress(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: finished ? null : expected,
     ...(weight ? { weight_kg: weight } : {}),
+    ...(pin ? { receiver_address: pin } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

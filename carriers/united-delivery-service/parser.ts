@@ -100,6 +100,12 @@ function facts($: CheerioAPI): Pick<CarrierResult, 'weight_kg' | 'dimensions_tex
   return result;
 }
 
+/** Where the courier left the parcel, or what else the "POD Details" line of the delivery's message says. */
+function leftWhere($: CheerioAPI): string {
+  const lines = ($('.uds-udsFormat-msg').first().html() ?? '').split(/<br\s*\/?>/i).map((line) => textFromHtml(line, 200));
+  return lines.map((line) => /^POD Details:\s*(\S.*)$/i.exec(line)?.[1] ?? '').find(Boolean) ?? '';
+}
+
 /** The scan the current step names: its place on the first line, its clock on the last. */
 function scanOf(step: Cheerio<AnyNode>, wording: string): CarrierEvent | null {
   const meta = step.children('.m');
@@ -134,7 +140,7 @@ function stageOf(...wordings: string[]): ClassifiedWording | null {
  * The tracker's page for one barcode, rendered on the server. It shows the
  * parcel's status, the barcode, a rail of four steps of which only the
  * current one has a place and a clock, a delivery estimate before delivery,
- * the parcel's weight and size, and proof-of-delivery details. A barcode it
+ * the parcel's weight and size, and where a delivered one was left. A barcode it
  * does not hold gets "Barcode Not Found" and a notice naming the number, or
  * the tracker's plain page, whose notice names it the same way.
  */
@@ -175,6 +181,7 @@ export function parseUds(html: string, raw: string, now = Date.now()): CarrierRe
   // The status heading first: it can name a delay or a return the rail does not show.
   const staged = stageOf(status, step);
   const stage = staged?.stage;
+  const note = stage === 'delivered' ? leftWhere($) : '';
   const estimate = stage === 'delivered' ? null : estimatedDay(clean($('.uds-udsFormat-etaLine').first().text(), 80), now);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -185,6 +192,7 @@ export function parseUds(html: string, raw: string, now = Date.now()): CarrierRe
     expected_delivery: estimate,
     ...(stage === 'delivered' && scan?.stage === 'delivered' && scan.time ? { delivered_at: scan.time } : {}),
     ...facts($),
+    ...(note ? { delivery_note: note } : {}),
     // The rail's earlier steps have no clock: the page shows no history.
     summary_only: true,
     events: scan ? [scan] : [],

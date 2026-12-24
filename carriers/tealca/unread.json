@@ -1,0 +1,13 @@
+{
+  "*city": "The origin store's town. The page repeats it on every scan, wherever the parcel is.",
+  "*state": "The origin store's state. The page repeats it on every scan, wherever the parcel is.",
+  "*source": "The origin store's number, which the first scans' wording has.",
+  "*sourceName": "The origin store's name, which the first scans' wording has.",
+  "data[].tracking[].description": "The origin store's number again, as \"En la tienda\" and the number.",
+  "data[].shipment[]": "A changed reply made up by a test.",
+  "data[].tracking[].status[]": "A changed reply made up by a test.",
+  "status": "A changed reply made up by a test.",
+  "tracking[].date": "A changed reply made up by a test.",
+  "tracking[].description": "A changed reply made up by a test.",
+  "tracking[].status": "A changed reply made up by a test."
+}

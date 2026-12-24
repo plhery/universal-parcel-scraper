@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, parseSzhst56, szhst56Row } from './adapter.js';
 import { statusMap, szhst56Stage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -23,11 +24,11 @@ describe('Hongshuntong Logistics tracking page', () => {
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
   });
 
-  it('reads the example newest first, on China\'s clock, without the consignee', () => {
+  it('reads the example newest first, on China\'s clock, with the consignee in a field of their own', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '己和收货人核实下午己签收', last_update: '2023-12-30T17:35:36+08:00', last_update_local: '2023-12-30T17:35:36',
-      expected_delivery: null }));
+      expected_delivery: null, receiver_name: '某某' }));
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2023-12-30T17:35:36', undefined, '己和收货人核实下午己签收', 'delivered'],
       ['2023-12-30T11:29:52', undefined, '正在派送中', 'out_for_delivery'],
@@ -38,7 +39,17 @@ describe('Hongshuntong Logistics tracking page', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('某某');
+    expect(JSON.stringify(result.events)).not.toContain('某某');
+    expect(viewerText(result)).not.toContain('某某');
+    expect(parse(page('delivered').replace('收货人：某某，', ''))).not.toHaveProperty('receiver_name');
+  });
+
+  it('reads the signer and the courier of the round where a row names them, for the owner alone', () => {
+    const named = parse(page('delivered').replace('己和收货人核实下午己签收', '己和收货人核实下午己签收，签收人：张某某').replace('正在派送中', '正在派送中，司机：李某某，电话：13800000000'));
+    expect(named).toMatchObject({ signed_by: '张某某', courier_name: '李某某', courier_phone: '13800000000' });
+    expect(named.events!.slice(0, 2).map((event) => event.description)).toEqual(['己和收货人核实下午己签收', '正在派送中']);
+    for (const detail of ['张某某', '李某某', '13800000000']) expect(viewerText(named)).not.toContain(detail);
+    for (const field of ['signed_by', 'courier_name', 'courier_phone']) expect(parse()).not.toHaveProperty(field);
   });
 
   it('keeps people and phones out of a row', () => {

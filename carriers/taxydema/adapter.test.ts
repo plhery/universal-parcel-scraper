@@ -48,7 +48,7 @@ describe('Taxydema HTTP adapter', () => {
     const result = parseTaxydema(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ΑΠΟΣΤΟΛΗ ΕΝΗΜΕΡΩΣΗΣ ΠΑΡΑΛΗΠΤΗ', last_update: '2026-10-26T13:58:27+02:00', expected_delivery: null,
-      delivered_at: '2026-10-26T13:27:05+02:00', receiver_address: 'ΠΡΟΟΡΙΣΜΟΣ', signed_by: 'ΔΕΙΓΜΑΤΟΣ' });
+      delivered_at: '2026-10-26T13:27:05+02:00', receiver_address: 'ΠΡΟΟΡΙΣΜΟΣ', signed_by: 'ΔΕΙΓΜΑΤΟΣ', sender_name: 'SAMPLE SENDER' });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result.events!.map((event) => [event.time, event.stage ?? null, event.location ?? null, event.description])).toEqual([
       // A message to the recipient moves nothing and names no place the parcel is.
@@ -67,10 +67,18 @@ describe('Taxydema HTTP adapter', () => {
     expect(result.events!.filter((event) => event.stage).every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps who took the parcel and the town it goes to, and no phone, link, sender or origin', () => {
+  it('reads the sender only from a message about the waybill asked', () => {
+    expect(parseTaxydema(fixture('in-transit'), IN_TRANSIT).sender_name).toBe('SAMPLE SENDER');
+    for (const [from, to] of [[`ΑΡ.${IN_TRANSIT}`, 'ΑΡ.400000000031'], ['ΑΠΟ SAMPLE SENDER', 'ΑΠΟ -']] as const) {
+      const other = changed('in-transit', (result) => { result.verticalStatus = (result.verticalStatus as string[]).map((row) => row.replace(from, to)); });
+      expect(parseTaxydema(other, IN_TRANSIT)).not.toHaveProperty('sender_name');
+    }
+  });
+
+  it('keeps who took the parcel, who sent it and the town it goes to in their fields, and no phone, link or origin', () => {
     for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT]] as const) {
       const parsed = parseTaxydema(fixture(name), number);
-      const result = JSON.stringify({ ...parsed, receiver_address: undefined, signed_by: undefined, last_status_text: undefined,
+      const result = JSON.stringify({ ...parsed, receiver_address: undefined, signed_by: undefined, sender_name: undefined, last_status_text: undefined,
         events: parsed.events!.filter((event) => event.stage !== 'delivered') });
       expect(result, name).not.toMatch(/ΔΕΙΓΜΑΤΟΣ|\*{3}|00000\]|link\.example|example\.com|https?:|EvaluationLink|SAMPLE SENDER|ΘΕΜΑ|ΑΦΕΤΗΡΙΑ|ΠΡΟΟΡΙΣΜΟΣ|ΔΙΟΙΚΗΣΗ|ΤΗΛΕΦΩΝΟ|Ημ\/νια/);
     }
