@@ -31,7 +31,9 @@ const NOT_FOUND = /no\s+data\s+found/i;
 const MAX_ROWS = 20;
 const MAX_SCANS = 300;
 // The shipment details page appends the signer's name to a delivery's wording in parentheses.
-const SIGNER = /\s*\([^()]*\)\s*$/;
+const SIGNER = /\s*\(([^()]*)\)\s*$/;
+// A delivery's note names the signer too, "POD Name: <name>", before where they signed.
+const POD_NAME = /^\s*POD Name\s*:\s*([^\r\n]{2,120})/i;
 const DELIVERY = /deliver/i;
 
 /** A number PostaPlus's tracker can be asked for, upper case and without spaces or hyphens. */
@@ -94,6 +96,7 @@ export function parsePostaPlusReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const signers = new Map<CarrierEvent, string>();
   for (const scan of scans) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'PostaPlus returned an invalid scan');
     const worded = text(scan.eventName, 300);
@@ -106,8 +109,12 @@ export function parsePostaPlusReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([time, code, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    events.push({ time, description, ...(code ? { provider_code: code } : {}), ...(location ? { location } : {}),
-      ...stageOf(code, description) });
+    const event: CarrierEvent = { time, description, ...(code ? { provider_code: code } : {}), ...(location ? { location } : {}),
+      ...stageOf(code, description) };
+    const signer = event.stage === 'delivered' ? clean(POD_NAME.exec(typeof scan.note === 'string' ? scan.note : '')?.[1], 120)
+      || (description === rest ? clean(SIGNER.exec(worded)?.[1], 120) : '') : '';
+    if (signer) signers.set(event, signer);
+    events.push(event);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'PostaPlus lists the waybill without scans', { reason: 'listed' });
   // Newest first; scans at the same instant keep the reply's order, newest first.
@@ -117,12 +124,14 @@ export function parsePostaPlusReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(ordered, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const latest = ordered[0]!;
+  const signer = stage === 'delivered' ? ordered.map((event) => signers.get(event)).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events: ordered,
   };
 }

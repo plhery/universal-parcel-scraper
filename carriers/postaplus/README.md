@@ -20,8 +20,9 @@ The service needs no key, session or CAPTCHA. Recognition asks the same lookup.
   zones keep their order.
 - Scans are staged by their event code, else by their wording as the shipment details page shows it, else by the
   shared wording rules.
-- A delivery's note carries the signer's name and where they signed, and other notes the flight's arrival. The
-  adapter reads no note, and drops the signer's name the details page appends to a delivery's wording.
+- A delivery's note carries the signer's name, which the details page also appends to the delivery's wording. It
+  is the signer, and the wording keeps none. Where they signed and the other notes, such as a flight's arrival,
+  are not read.
 - The service also takes the shipper's references (`Reference1`, `Reference2`); the adapter asks by waybill only.
 
 ## Numbers

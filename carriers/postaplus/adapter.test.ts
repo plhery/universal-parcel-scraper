@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, POSTAPLUS_LOOKUP, postaPlusBody, PostaPlusTracker } from './adapter.js';
 import { normalizePostaPlusNumber, parsePostaPlusReply } from './parser.js';
 import { postaPlusStage, statusMap } from './status.js';
@@ -63,8 +64,9 @@ describe('PostaPlus tracking lookup', () => {
       ['2023-01-05T15:46:08.000Z', 'New-test', 'Dubai', 'registered'],
     ]);
     expect(result.events!.every((event) => !event.local_time)).toBe(true);
-    // The notes, the signer's name among them, are never read.
-    expect(JSON.stringify(result)).not.toContain('Example Recipient');
+    expect(result.signed_by).toBe('Example Recipient');
+    expect(viewerText(result)).not.toContain('Example Recipient');
+    // The other notes are not read.
     expect(JSON.stringify(result)).not.toContain('Arrival Date');
     // Scans out of order come back newest first; a repeated scan comes back once.
     const oldest = changed((reply) => { const dt = reply.responseResult[0]!.dt!; dt.reverse(); dt.push(dt.at(-1)!); });
@@ -73,9 +75,12 @@ describe('PostaPlus tracking lookup', () => {
 
   it('keeps a delivery’s wording without the signer’s name the details page appends', () => {
     const named = changed((reply) => { reply.responseResult[0]!.dt![0]!.eventName = 'Delivered To Customer (Example Recipient)'; reply.responseResult[0]!.dt![0]!.event = 'ZZ1'; });
-    expect(parsePostaPlusReply(named, NUMBER)).toMatchObject({ last_status_text: 'Delivered To Customer', current_stage: 'delivered' });
+    expect(parsePostaPlusReply(named, NUMBER)).toMatchObject({ last_status_text: 'Delivered To Customer', current_stage: 'delivered', signed_by: 'Example Recipient' });
+    const bare = changed((reply) => { Object.assign(reply.responseResult[0]!.dt![0]!, { eventName: 'Delivered To Customer (Another Person)', event: 'ZZ1', note: '' }); });
+    expect(parsePostaPlusReply(bare, NUMBER)).toMatchObject({ last_status_text: 'Delivered To Customer', signed_by: 'Another Person' });
     const other = changed((reply) => { reply.responseResult[0]!.dt![0]!.eventName = 'Shipment Held (Customs)'; reply.responseResult[0]!.dt![0]!.event = 'ZZ2'; });
     expect(parsePostaPlusReply(other, NUMBER)).toMatchObject({ last_status_text: 'Shipment Held (Customs)' });
+    expect(parsePostaPlusReply(other, NUMBER)).not.toHaveProperty('signed_by');
   });
 
   it('reads only the tracker’s own answer for the waybill asked', () => {

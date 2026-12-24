@@ -49,10 +49,10 @@
       "history",
       "location",
       "scan_times",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "remarks"
     ],
     "unavailable": [
