@@ -59,9 +59,9 @@ function wallClock(shown: string): string {
   return local;
 }
 
-/** The value under a label of the shipment's own card, never the sender's or the recipient's. */
-function shipmentField($: CheerioAPI, label: string): string {
-  const card = $('.card').filter((_, element) => clean($(element).find('.card-title').first().text(), 80) === 'Datos del envío:').first();
+/** The value under a label of one of the page's cards: the shipment's, the sender's, the recipient's or the scans'. */
+function cardField($: CheerioAPI, title: string, label: string): string {
+  const card = $('.card').filter((_, element) => clean($(element).find('.card-title').first().text(), 80) === title).first();
   const heading = card.find('h5').filter((_, element) => clean($(element).text(), 80) === label).first();
   return clean(heading.parent().next().text(), 120);
 }
@@ -107,7 +107,7 @@ function scans(html: string): Row[] {
  * shipment's card under a heading naming the guía, and `Traceability/Events`,
  * its scans. The search answers a guía it does not know with an empty reply,
  * which the page reports as "No se ha encontrado información de la guía"; the
- * scan table then has no rows. The card's sender, recipient, receiver and
+ * scan table then has no rows. The sender's address, the phone numbers and the
  * linked guías are not read.
  */
 export function parseFourSeventyTwo(search: string, events: string, rawNumber: string): CarrierResult {
@@ -143,7 +143,12 @@ export function parseFourSeventyTwo(search: string, events: string, rawNumber: s
   const latest = newestFirst[0]!;
   const current = newestFirst.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const service = shipmentField($, 'Tipo de servicio:').replace(TARIFF_YEAR, '');
+  const service = cardField($, 'Datos del envío:', 'Tipo de servicio:').replace(TARIFF_YEAR, '');
+  const sender = cardField($, 'Datos del remitente:', 'Nombre:');
+  const recipient = (label: string) => cardField($, 'Datos del Destinatario:', label);
+  const receiver = recipient('Nombre:');
+  const address = [recipient('Dirección:'), [...new Set([recipient('Ciudad:'), recipient('Departamento:')])].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  const taker = stage === 'delivered' ? clean(cardField($, 'Eventos del Envío:', 'Quien recibe:').replace(DIGITS, ' ')) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -152,6 +157,10 @@ export function parseFourSeventyTwo(search: string, events: string, rawNumber: s
     last_update_local: latest.local_time,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     events: newestFirst,
   };
 }

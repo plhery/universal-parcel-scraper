@@ -31,8 +31,9 @@ other posts send to Colombia, through the two requests its tracking page makes.
   giving the same scans with offsets was found, so every scan keeps its wall clock. Colombia keeps
   one zone all year, so they read the same in the catalog zone.
 - The service is the card's own name for it, without the tariff's year some services carry. The
-  card's sender, recipient, receiver, postage, weight, whose unit it does not state, and linked
-  guías are not read.
+  sender's address, the phone numbers, the postage, the weight, whose unit the card does not state,
+  and the linked guías are not read. Who received the item is read once it is delivered; on one sent
+  back it is the sender.
 
 ## Limitations
 

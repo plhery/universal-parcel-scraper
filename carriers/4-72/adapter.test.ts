@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FOUR_SEVENTY_TWO_TRACEABILITY, fourSeventyTwoLookupUrl, FourSeventyTwoTracker } from './adapter.js';
 import { normalizeFourSeventyTwoNumber, parseFourSeventyTwo } from './parser.js';
 import { DIGITIZED, fourSeventyTwoMappedStage, fourSeventyTwoStage, statusMap } from './status.js';
@@ -43,11 +44,13 @@ describe('4-72 tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered letter newest first on wall clocks, without the document’s way back or the receiver', () => {
+  it('reads a delivered letter newest first on wall clocks, without the document’s way back', () => {
     const result = parseFourSeventyTwo(text('search'), text('events-delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Digitalizado', last_update: null, last_update_local: '2026-03-04T22:38:54', expected_delivery: null,
-      service_name: 'CORREO CERTIFICADO NACIONAL' });
+      service_name: 'CORREO CERTIFICADO NACIONAL', sender_name: 'SAMPLE SENDER', receiver_name: 'SAMPLE RECIPIENT',
+      receiver_address: 'SAMPLE AVENUE 0\nSAMPLE TOWN, SAMPLE DEPARTMENT', signed_by: 'SAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE (?:RECIPIENT|RECEIVER|AVENUE|TOWN|DEPARTMENT)/);
     expect(result).not.toHaveProperty('delivered_at');
     // The visit listed twice is kept once; the scans after the delivery that carry the signed document back are left out.
     expect(result.events!.map(event => [event.local_time, event.location, event.description, event.stage])).toEqual([
@@ -60,14 +63,16 @@ describe('4-72 tracking adapter', () => {
       ['2026-03-02T09:15:42', 'CTP.CENTRO A', 'Admitido', 'accepted'],
     ]);
     expect(result.events!.every(event => event.time === undefined)).toBe(true);
-    // Nothing of the sender, recipient, receiver, postage or service order is read.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:SENDER|RECIPIENT|RECEIVER|STREET|AVENUE|TOWN)|0000000000|00000000|200,00/);
+    // The sender's address, the phone numbers, the weight and the service order are not read.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE STREET|BOGOTA|0000000000|00000000|200,00/);
   });
 
   it('reads an item sent back to its sender, and mail from abroad kept for an unpaid duty', async () => {
     const returned = await carrier(routes(card(RETURNED, 'POSTEXPRESS'), text('events-returned'))).track({ number: RETURNED });
     expect(returned).toMatchObject({ current_stage: 'returned', last_status_text: 'Digitalizado', last_update_local: '2026-03-16T16:55:00',
       service_name: 'POSTEXPRESS' });
+    // Whoever took an item sent back is its sender.
+    expect(returned).not.toHaveProperty('signed_by');
     expect(returned.events!.map(event => [event.description, event.stage])).toEqual([
       ['Digitalizado', undefined],
       ['devolución entregada a remitente', 'returned'],

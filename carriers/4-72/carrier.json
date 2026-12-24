@@ -64,19 +64,19 @@
       "history",
       "location",
       "service_name",
-      "event_details"
+      "event_details",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "departure_date",
       "weight",
       "parcel_count",
       "payment_details",
-      "sender_name",
       "sender_address",
-      "recipient_name",
-      "recipient_address",
       "contact_details",
-      "signatory",
       "related_tracking_numbers",
       "proof_of_delivery"
     ],
