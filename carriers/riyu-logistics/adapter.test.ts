@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { RiyuTracker } from './adapter.js';
 import { normalizeRiyuNumber, parseRiyu, RIYU_ENDPOINT, riyuJson } from './parser.js';
 import { statusMap } from './status.js';
@@ -44,6 +45,20 @@ describe('Riyu Logistics guest adapter', () => {
     expect(result.events!.at(-1)!.description).toBe('您的货物已揽收：广州番禺沙溪网点');
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/1[3-9]\d{9}|84666806|2026-05-08 23:43:59/);
+  });
+
+  it('names the driver of the delivery round, and nobody from another row', () => {
+    const onRound = (oprName: unknown, state = '090') => parseRiyu(edited(reply => {
+      reply.data.orderTrackList.splice(1, 0, { ...reply.data.orderTrackList[1], state, desc: '正在为您送货：武汉黄陂汉口北营业部', oprName });
+    }), DELIVERED);
+    const result = onRound('张示例');
+    expect(result.courier_name).toBe('张示例');
+    expect(viewerText(result)).not.toContain('张示例');
+    // The field holds the next site or a date on other rows, and could on this one.
+    for (const other of [onRound('张示例', '080'), onRound('武汉黄陂汉口北营业部'), onRound('2026-05-08 23:43:59'), onRound(null), parseRiyu(fixture('delivered.json'), DELIVERED)]) {
+      expect(other).not.toHaveProperty('courier_name');
+    }
+    expect(onRound('张示例')).not.toHaveProperty('courier_phone');
   });
 
   it('keeps the endpoint order when a step is dated after the delivery', () => {

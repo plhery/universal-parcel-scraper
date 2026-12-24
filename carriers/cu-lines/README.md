@@ -26,8 +26,8 @@ proxy to the same service; it is not used because it fetches whatever address it
   else is a number CU Lines does not hold; an error, a page in place of JSON or a missing address
   is not. A booking's rows must name the booking asked, and each move must carry the reference of
   the cycle asked, since the move list answers for the cycle whatever container it names.
-- Moves CU Lines only estimates are left out. Stages follow the move codes, as the wordings name
-  vessels; they are in [statuses.json](statuses.json).
+- Moves CU Lines only estimates are kept as planned steps, not as history. Stages follow the move
+  codes, as the wordings name vessels; they are in [statuses.json](statuses.json).
 - The return of the empty container is the delivery, and a full container withdrawn for the
   consignee goes out for delivery. An empty container returned before it moved is an unused one,
   and a gate in after the container moved is transit.
@@ -37,7 +37,7 @@ proxy to the same service; it is not used because it fetches whatever address it
 - Times are wall clocks: CU Lines gives the place's time without its zone.
 - A booking's weight is its containers' together. A container asked alone has none: its lookup
   names no weight.
-- Estimated dates, vessels, voyages and seals are not read.
+- Vessels, voyages and seals are read only where a move's wording names them.
 
 ## Limitations
 

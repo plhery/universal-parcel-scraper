@@ -25,6 +25,8 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|\/cdn-cgi\/challenge-platform\/|<tit
 const SIGNER = /\s*[-–,;]?\s*\b(?:Signed|Recvd|Received) By\s*:.*$/i;
 const SIGNED_BY = /\b(?:Signed|Recvd|Received) By\s*:\s*([^;]+)/i;
 const APPOINTMENT = /\bAppointment scheduled for (\d{2}\/\d{2}\/\d{4})\b/i;
+// When the freight was delivered, as the shipment's status opens: "Delivered 07/08/2026 10:42 AM;".
+const DELIVERED_AT = /^Delivered (\d{2}\/\d{2}\/\d{4}) (\d{1,2}:\d{2} [AP]M)\b/i;
 const POUNDS = /^\d{1,7}(?:\.\d+)?$/;
 const POUNDS_TO_KG = 0.453_592_37;
 const MAX_ROWS = 300;
@@ -151,6 +153,13 @@ function estimate(shipment: XmlNode, newestDay: string | null): string | null {
   return from && to ? windowEstimate(`${day} ${from}`, `${day} ${to}`).expected_delivery : day;
 }
 
+/** The wall clock of the delivery the shipment's status names, or null. */
+function deliveryClock(status: string): string | null {
+  const [, date = '', time = ''] = DELIVERED_AT.exec(status) ?? [];
+  const [day, clock] = [dayOf(date), clockTime(time)];
+  return day && clock ? `${day}T${clock}:00` : null;
+}
+
 /** The wall day of a scan's clock, in its own zone. */
 function dayOfScan(event: CarrierEvent | undefined): string | null {
   const clock = event?.time ?? event?.local_time;
@@ -220,12 +229,14 @@ export function parseSefl(xml: string, raw: string): CarrierResult {
   const signer = stage === 'delivered'
     ? seflSigner(events.find((event) => event.stage === 'delivered')?.description ?? '') || seflSigner(text(shipment, 'status', 500)) : '';
   const address = consigneeAddress(shipment);
+  // Without a scan, the status alone says when the freight was delivered.
+  const local = newest ? newest.local_time : delivered ? deliveryClock(text(shipment, 'status', 500)) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: shown?.description ?? where,
     last_update: newest?.time ?? null,
-    ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
+    ...(local ? { last_update_local: local } : {}),
     expected_delivery: stage && FINAL.has(stage) ? null : estimate(shipment, dayOfScan(newest)),
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),

@@ -160,7 +160,8 @@ export function parseTeamExpress(html: string, raw: string): CarrierResult {
   const summarized = current ? teamExpressCodeStage(current) : undefined;
   const service = textOf(rows, 'service type', 80);
   const receivedBy = textOf(rows, 'received by', 80);
-  const signer = /\p{L}/u.test(receivedBy) ? { signed_by: receivedBy } : {};
+  // "Signed" says that somebody signed, not who.
+  const signer = /\p{L}/u.test(receivedBy) && !/^signed$/i.test(receivedBy) ? { signed_by: receivedBy } : {};
   const facts = {
     ...(service ? { service_name: service } : {}),
     ...destination(rows),

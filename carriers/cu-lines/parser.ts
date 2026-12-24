@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
 import { cuLinesStage } from './status.js';
@@ -177,22 +178,24 @@ export function cuLinesShipment(reply: unknown, booking: string): CuLinesShipmen
   return { containers, more: found.more };
 }
 
+/** A container's moves in a cycle: those that happened, and those CU Lines still estimates. */
+type Moves = { moves: Move[]; estimated: Move[]; more: boolean };
+
 /**
- * A container's actual moves in a cycle, from the eService's move list. The list holds the moves
- * of the cycle asked whatever container is named, so each must carry its reference. Moves CU Lines
- * only estimates are left out.
+ * A container's moves in a cycle, from the eService's move list. The list holds the moves of the
+ * cycle asked whatever container is named, so each must carry its reference.
  */
-export function cuLinesMoves(reply: unknown, copNo: string): { moves: Move[]; more: boolean } {
+export function cuLinesMoves(reply: unknown, copNo: string): Moves {
   const found = rows(reply);
-  if (!found) return { moves: [], more: false };
-  const moves: Move[] = [];
+  if (!found) return { moves: [], estimated: [], more: false };
+  const moves: Move[] = [], estimated: Move[] = [];
   for (const row of found.rows) {
     if (text(row, 'copNo', 30) !== copNo) throw new SchemaError(PROVIDER, 'CU Lines returned the moves of another container');
     const kind = text(row, 'actTpCd', 2);
     if (kind !== 'A' && kind !== 'E') throw new SchemaError(PROVIDER, 'CU Lines returned a move that is neither actual nor estimated');
-    if (kind === 'A') moves.push(move(row));
+    (kind === 'A' ? moves : estimated).push(move(row));
   }
-  return { moves, more: found.more };
+  return { moves, estimated, more: found.more };
 }
 
 // The stages of a container that has not moved yet.
@@ -232,9 +235,10 @@ function currentStage(histories: readonly Move[][]): Stage | undefined {
 
 /**
  * The shipment from its containers: each one's moves where they were asked, its latest move
- * otherwise, merged newest first with the moves they share kept once.
+ * otherwise, merged newest first with the moves they share kept once. The moves CU Lines only
+ * estimates are planned steps.
  */
-export function cuLinesResult(shipment: CuLinesShipment | null, details: ReadonlyMap<string, { moves: readonly Move[]; more: boolean }> = new Map()): CarrierResult {
+export function cuLinesResult(shipment: CuLinesShipment | null, details: ReadonlyMap<string, Moves> = new Map()): CarrierResult {
   if (!shipment) throw new NotFoundError(PROVIDER, 'CU Lines does not hold this number');
   let truncated = shipment.more;
   const histories = shipment.containers.map(container => {
@@ -253,7 +257,8 @@ export function cuLinesResult(shipment: CuLinesShipment | null, details: Readonl
     seen.add(key);
     return true;
   });
-  if (!events.length) throw new NoHistoryError(PROVIDER, 'CU Lines lists the shipment without moves', { reason: 'listed' });
+  const steps = plannedEvents([...details.values()].flatMap(detail => detail.estimated));
+  if (!events.length) throw new NoHistoryError(PROVIDER, 'CU Lines lists the shipment without moves', { reason: 'listed', ...(steps.length ? { plannedEvents: steps } : {}) });
   const newest = events[0]!;
   const stage = currentStage(histories);
   // A booking weighs what its containers do together, once each has its weight.
@@ -263,7 +268,8 @@ export function cuLinesResult(shipment: CuLinesShipment | null, details: Readonl
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, ...(weight ? { weight_kg: weight } : {}), ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}), events: events.slice(0, MAX_ROWS),
+    expected_delivery: null, ...(weight ? { weight_kg: weight } : {}), ...(truncated || events.length > MAX_ROWS ? { history_truncated: true } : {}),
+    ...(steps.length ? { planned_events: steps } : {}), events: events.slice(0, MAX_ROWS),
   };
 }
 

@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "courier_name"
   ],
   "portal": {
     "searchUrl": "https://www.rywl.cn/cargoTracking.html",
@@ -39,13 +40,15 @@
       "branch_phone",
       "sender_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "driver_name"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "driver_name"
     ],
     "discarded": [
       "branch_phone",

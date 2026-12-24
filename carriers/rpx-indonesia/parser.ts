@@ -131,9 +131,8 @@ export function rpxRefusal(payload: unknown): CarrierError {
 /**
  * The reply of the app's `rpx/tracking/{awb}` lookup: the scans newest first
  * and the delivery details. It does not name the AWB; the request names one.
- * The details' recipient and town are kept, and who took a delivered parcel;
- * where the parcel was left, the delivery photos and the delivery coordinates
- * are not.
+ * The details' recipient and town are kept, and who took a delivered parcel
+ * and where it was left; the delivery photos and coordinates are not.
  */
 export function parseRpx(payload: unknown, raw: string): CarrierResult {
   normalizeRpxNumber(raw);
@@ -172,6 +171,7 @@ export function parseRpx(payload: unknown, raw: string): CarrierResult {
   const recipient = text(detail, 'DELIVERY_TO', 120);
   const town = text(detail, 'DELIVERY_LOC', 120);
   const signer = stage === 'delivered' ? text(detail, 'RECEIVED_BY', 120) : '';
+  const left = stage === 'delivered' ? text(detail, 'LOC_DESC', 200) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -183,6 +183,7 @@ export function parseRpx(payload: unknown, raw: string): CarrierResult {
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(/\p{L}/u.test(left) ? { delivery_note: left } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

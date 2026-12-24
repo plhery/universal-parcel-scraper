@@ -64,6 +64,9 @@ describe('HR Parcel HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-ORDER|Synthetic item|X00000001|Hub Sintetico/);
+    // The word for the recipient names nobody.
+    const unnamed = parseHrParcel(JSON.parse(JSON.stringify(fixture('delivered')).replace('Synthetic Signer', 'destinatario')), DELIVERED);
+    expect(unnamed).not.toHaveProperty('signed_by');
   });
 
   it('binds one barcode of a shipment of several and gives a town its province once', () => {

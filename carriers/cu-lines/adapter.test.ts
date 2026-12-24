@@ -99,16 +99,19 @@ describe('CU Lines replies', () => {
     expect(rows(result).slice(6, 8).map(([time, code]) => [time, code])).toEqual([['2026-11-06T05:30:00', 'VUTMDF'], ['2026-11-05T23:41:00', 'VLTMOF']]);
   });
 
-  it('leaves out the moves CU Lines only estimates', () => {
+  it('keeps the moves CU Lines only estimates as planned steps, and none once they have happened', () => {
     const result = container(SOKHNA_CONTAINERS[2]!);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update_local: '2026-10-23T16:42:00',
       last_status_text: '\'WAN FU DA 2638E\' Departure from Port of Loading' });
     expect(rows(result).map(([time, code]) => [time, code])).toEqual([
       ['2026-10-23T16:42:00', 'VDLMOF'], ['2026-10-23T09:06:00', 'VLLMOF'], ['2026-10-21T14:52:00', 'TAOMDF'], ['2026-10-13T02:19:00', 'TDOYOM'],
     ]);
-    expect(fixture(`125-${SOKHNA_CONTAINERS[2]}`).list.filter(row => row.actTpCd === 'E')).toHaveLength(9);
+    expect(result.planned_events).toHaveLength(9);
+    expect(result.planned_events!.map(step => step.stage)).toEqual([...Array(7).fill('in_transit'), 'out_for_delivery', 'delivered']);
+    expect(result.planned_events!.at(-1)!.description).toBe('Empty Container Returned from Customer');
+    expect(container(HAIPHONG_CONTAINERS[0]!)).not.toHaveProperty('planned_events');
     expect(() => container(SOKHNA_CONTAINERS[2]!, reply => { for (const row of reply.list) row.actTpCd = 'E'; }))
-      .toThrowError(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
+      .toThrowError(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed', plannedEvents: expect.objectContaining({ length: 13 }) }));
   });
 
   it('reads a gate in after the container moved as transit, and an empty container returned unused as no delivery', () => {
@@ -169,7 +172,7 @@ describe('CU Lines replies', () => {
   it('reads CU Lines\' empty answer as missing, and nothing else', () => {
     expect(cuLinesCycles(NONE)).toBeNull();
     expect(cuLinesShipment(NONE, SOKHNA)).toBeNull();
-    expect(cuLinesMoves(NONE, 'L2026A06847343')).toEqual({ moves: [], more: false });
+    expect(cuLinesMoves(NONE, 'L2026A06847343')).toEqual({ moves: [], estimated: [], more: false });
     expect(() => cuLinesResult(null)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
     const fails = (reply: unknown) => expect(() => cuLinesShipment(reply, SOKHNA), JSON.stringify(reply).slice(0, 80)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     fails({ ...NONE, TRANS_RESULT_KEY: 'F' });

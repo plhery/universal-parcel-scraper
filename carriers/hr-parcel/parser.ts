@@ -77,7 +77,8 @@ function signatoryOf(response: Record<string, unknown>, delivered: CarrierEvent)
   for (const row of rows) {
     if (!isRecord(row) || cleanScalar(row.StatusCode, 16) !== delivered.provider_code) continue;
     const name = cleanScalar(row.signatory, 120);
-    if (/\p{L}/u.test(name)) return name;
+    // "destinatario" only says that the recipient took it.
+    if (/\p{L}/u.test(name) && !/^destinatario$/i.test(name)) return name;
   }
   return '';
 }

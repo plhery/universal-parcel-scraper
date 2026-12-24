@@ -32,14 +32,17 @@ export function riyuJson(text: string): unknown {
   }
 }
 
+/** The state of the row that says a driver is out with the goods, 正在为您送货：<site>. */
+const ON_ROUND = '090';
+const PERSON = /^\p{Script=Han}{2,4}(?:·\p{Script=Han}{1,8})?$/u;
 const text = (value: unknown, max = 200) => (typeof value === 'string' ? textFromHtml(value, max) : '');
 
 /**
  * The route the endpoint gives for one waybill: one row per step, each with its three-digit
  * state code, its wording as 已到达：<site> and its China wall clock, ordered by state with the
  * latest first. Every row must be the whole waybill asked. The site after the wording's colon is
- * the location; the row's phone numbers and the operator field, which holds stray dates and
- * places, are left out.
+ * the location. The operator field names the driver on the row of the round, and holds stray dates
+ * and places on the others; that and the phone, which is the site's, are left out.
  */
 export function parseRiyu(body: unknown, raw: string): CarrierResult {
   const number = normalizeRiyuNumber(raw);
@@ -53,9 +56,10 @@ export function parseRiyu(body: unknown, raw: string): CarrierResult {
   if (!Array.isArray(list) || list.length > 500) throw new SchemaError(PROVIDER, 'Riyu returned an invalid route');
   if (!list.length) throw new NotFoundError(PROVIDER);
   const events: CarrierEvent[] = [], seen = new Set<string>();
+  let courier = '';
   for (const row of list as unknown[]) {
     if (!row || typeof row !== 'object') throw new SchemaError(PROVIDER, 'Riyu returned an invalid route row');
-    const { omsNo, state, desc, oprTime } = row as Record<string, unknown>;
+    const { omsNo, state, desc, oprTime, oprName } = row as Record<string, unknown>;
     if (omsNo !== number) throw new SchemaError(PROVIDER, 'Riyu returned another waybill');
     if (typeof state !== 'string' || !/^\d{3}$/.test(state)) throw new SchemaError(PROVIDER, 'Riyu returned an invalid state');
     const clock = typeof oprTime === 'string' ? /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)$/.exec(oprTime) : null;
@@ -65,6 +69,7 @@ export function parseRiyu(body: unknown, raw: string): CarrierResult {
     if (!description) continue;
     const location = /[:：]\s*(.{1,40})$/.exec(description)?.[1]?.trim();
     const stage = riyuStage(state);
+    if (state === ON_ROUND && !courier && PERSON.test(text(oprName, 40))) courier = text(oprName, 40);
     const event: CarrierEvent = { local_time: `${date}T${clock[4]}`, description, provider_code: state,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
@@ -75,5 +80,6 @@ export function parseRiyu(body: unknown, raw: string): CarrierResult {
   const newest = events.find(event => event.stage === 'delivered') ?? events[0]!;
   const stage = newest.stage as ReturnType<typeof riyuStage>;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 200) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(courier ? { courier_name: courier } : {}), events: events.slice(0, 200) };
 }

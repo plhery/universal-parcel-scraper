@@ -13,8 +13,10 @@ Riyu does not know. A request that fails to reach the server gets one `retry` in
 budget.
 
 The state code is the provider code and the site after the wording's colon the location. The
-rows' phone numbers and operator field are left out, and the page's other request, which returns
-the sender's and recipient's names and addresses, is not made.
+operator field names the driver on the row of the delivery round (state `090`), who is the
+`courier_name`; on the other rows it holds a stray date or site. The rows' phone numbers are the
+sites' and are left out, and the page's other request, which returns the sender's and
+recipient's names and addresses, is not made.
 
 ## Limitations
 

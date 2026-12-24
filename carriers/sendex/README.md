@@ -39,7 +39,8 @@ Coordinadora. Tracked through its tracking page's own form.
   commitment date (`Fecha Compromiso`) is the estimate until the delivery, when the page fills
   it.
 - The recipient's name, their postcode, city and state, and who received a delivered parcel
-  (`Recibió`) are read. The guía's type, the kind of shipment and the documentation date are not.
+  (`Recibió`) are read; `Recibió: FIRMA` only says that somebody signed. The guía's type, the kind
+  of shipment and the documentation date are not read.
 - The former site on `www.sendex.mx` still answers `/Home/RastreoRapido?guias={number}` with
   the guía as JSON, movement ids included, without a cookie or token. The adapter reads Sendex
   by Coordi's tracker instead.

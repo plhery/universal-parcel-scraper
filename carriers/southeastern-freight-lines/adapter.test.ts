@@ -102,6 +102,9 @@ describe('Southeastern Freight Lines Web Connect tracing', () => {
     // A delivery the history does not show yet takes its signer from the status.
     const summary = parseSefl(fixture('delivered').replace(/<detailInformation>[\s\S]*<\/detailInformation>/, ''), DELIVERED);
     expect(summary).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE SIGNER', summary_only: true });
+    // So does its clock, which names no zone.
+    expect(summary).toMatchObject({ last_update: null, last_update_local: '2026-07-08T10:42:00' });
+    expect(result).not.toHaveProperty('last_update_local');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(metadata.tracking).toMatchObject({ adapter: 'southeastern-freight-lines', steps: ['direct', 'retry'], recognition: { rank: 919 },
       localClocks: true });
@@ -113,6 +116,9 @@ describe('Southeastern Freight Lines Web Connect tracing', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered to Customer',
       expected_delivery: null });
     expect(parseSefl(edited('in-transit', ['At destination: HUB TOWN', 'Delivered to Customer']), IN_TRANSIT)).not.toHaveProperty('delivered_at');
+    // A status without a delivery's clock gives none.
+    expect(parseSefl(edited('in-transit', ['At destination: HUB TOWN', 'Delivered to Customer'],
+      [/<detailInformation>[\s\S]*<\/detailInformation>/, '']), IN_TRANSIT)).not.toHaveProperty('last_update_local');
     expect(parseSefl(withScan({ message: 'Out for Delivery on Trailer 530005', statusCode: 'CDY' }), IN_TRANSIT))
       .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Out for Delivery on Trailer 530005', expected_delivery: '2026-10-15 08:00–17:00' });
     // A wording the map does not know falls to its code, then to the shared wording rules.

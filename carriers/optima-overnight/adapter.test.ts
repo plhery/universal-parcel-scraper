@@ -71,6 +71,22 @@ describe('Optima Overnight tracking', () => {
     expect(JSON.stringify(result)).not.toMatch(/example\.invalid/);
   });
 
+  it('gives the spot a parcel was left at as the note, never as the signer, and neither before the delivery', () => {
+    const signedBy = (value: string, change: (data: Data) => void = () => {}) => parseOptima(edited((data) => {
+      data.packages[0]!.signedBy = value;
+      change(data);
+    }), NUMBER);
+    const left = signedBy('Front Door');
+    expect(left.delivery_note).toBe('Front Door');
+    expect(left).not.toHaveProperty('signed_by');
+    expect(viewerText(left)).not.toContain('Front Door');
+    // A name with such a word in it stays a name.
+    expect(signedBy('Ana Porch')).toMatchObject({ signed_by: 'Ana Porch' });
+    expect(signedBy('Ana Porch')).not.toHaveProperty('delivery_note');
+    const pending = signedBy('Front Door', (data) => { data.trackingHistory.pop(); });
+    for (const field of ['delivery_note', 'signed_by']) expect(pending, field).not.toHaveProperty(field);
+  });
+
   it('keeps scans of one second in the order Optima listed them, and an unlisted status without a stage', () => {
     const result = parseOptima(edited((data) => {
       data.trackingHistory.push({ status: 'No Attempt', info: null, time: '2026-03-05 14:12:40' },

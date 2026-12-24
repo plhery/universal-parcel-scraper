@@ -67,8 +67,8 @@ function commitment(text: string): string | null {
 
 /** The card's fields this adapter reads, by their label. */
 const FIELDS = new Set(['numero de guia', 'destinatario', 'pais', 'estado', 'ciudad', 'codigo postal', 'tipo de servicio', 'fecha compromiso']);
-// Under the movements: "Recibió: <name>".
-const RECEIVED_BY = /^Recibi[óo]\s*:\s*(.*)$/iu;
+// Under the movements: "Recibió: <name>", or only the word for a signature, which names nobody.
+const RECEIVED_BY = /^Recibi[óo]\s*:(?!\s*firma$)\s*(.*)$/iu;
 
 function fields($: CheerioAPI, card: Cheerio<AnyNode>): Map<string, string> {
   const found = new Map<string, string>();

@@ -32,7 +32,9 @@ Tracked through the Web Connect tracing service behind its tracer's live tracing
 - "Delivered to Customer" in the shipment's location decides a delivery. Otherwise the newest
   scan with a stage decides, since the location stays "At destination" through the delivery run.
 - A delivery keeps "Delivered - Signed By:" and the signer's name in its wording, and is staged
-  without it. The name is `signed_by`, from the delivery or else from the shipment's status.
+  without it. The name is `signed_by`, from the delivery or else from the shipment's status. A
+  delivered shipment without scans takes its clock from that status too, "Delivered" with the day
+  and time, which names no zone.
 - The estimate is the appointment with its hours when the status names one, else the committed day. It
   is dropped once the freight is delivered, or when it falls before the newest scan's day.
 - The weight in pounds becomes kilograms.

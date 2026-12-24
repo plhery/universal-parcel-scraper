@@ -81,6 +81,7 @@ describe('Team Express tracking adapter', () => {
     expect(parseTeamExpress(page('export-delivered'), EXPORT)).not.toHaveProperty('receiver_address');
     const blank = parseTeamExpress(page('delivered').replace(/Ima Sample-Recipient/, '').replace('EXAMPLETOWN, NA - UNITED', 'UNITED'), DELIVERED);
     for (const field of ['signed_by', 'receiver_address']) expect(blank).not.toHaveProperty(field);
+    expect(parseTeamExpress(page('delivered').replace('Ima Sample-Recipient', 'Signed'), DELIVERED)).not.toHaveProperty('signed_by');
     const underway = page('in-transit').replace(/(<th align="left">Current Status)/, '<th align="left">Received By</th><td><strong>Ima Sample-Recipient</strong></td></tr><tr>$1');
     expect(parseTeamExpress(underway, TRANSIT)).not.toHaveProperty('signed_by');
   });

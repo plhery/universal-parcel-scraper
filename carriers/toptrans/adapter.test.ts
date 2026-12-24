@@ -121,6 +121,17 @@ describe('TOPTRANS tracking adapter', () => {
     }
   });
 
+  it('lists the pieces of a shipment when their run holds as many as it has', () => {
+    const pieces = { shipment_number: DELIVERED, piece_numbers: [FIRST_PIECE, MIDDLE_PIECE, '1230000000103'] };
+    for (const number of [DELIVERED, MIDDLE_PIECE]) expect(normalizeCarrierResult(parseToptrans(delivered, number)), number).toMatchObject(pieces);
+    // One piece is still a second number of the shipment.
+    expect(parseToptrans(transit, IN_TRANSIT)).toMatchObject({ shipment_number: IN_TRANSIT, piece_numbers: ['4560000000201'] });
+    // A run of another length does not say which numbers are the shipment's.
+    for (const body of [field('Kusů', '4'), field('Kusů', ''), field('Číslo kusů do', ''), field('Číslo kusů od', '1230000000001')]) {
+      expect(parseToptrans(body, DELIVERED)).not.toHaveProperty('piece_numbers');
+    }
+  });
+
   it('binds a shipment number to the shipment the page names', () => {
     expect(() => parseToptrans(delivered, IN_TRANSIT)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseToptrans(delivered, FIRST_PIECE.slice(0, 11))).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));

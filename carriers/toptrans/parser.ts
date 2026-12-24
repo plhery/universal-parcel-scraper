@@ -46,6 +46,8 @@ const CHALLENGE = /The requested URL was rejected|Request Rejected|<title>\s*(?:
 const OUTAGE = /problém se systémem APIS/i;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 200;
+// The most parcels a result lists of one shipment.
+const MAX_PIECES = 100;
 
 export interface ToptransNumber {
   number: string;
@@ -145,6 +147,16 @@ function holdsPiece(fields: Map<string, string>, piece: string): boolean {
   return Number.isInteger(pieces) && pieces > 0 && high - low + 1 <= pieces && low < value && value < high;
 }
 
+/** The shipment's piece numbers, when the run from its first to its last holds exactly as many as it has pieces. */
+function piecesOf(fields: Map<string, string>): string[] {
+  const first = fields.get(FIRST_PIECE) ?? '';
+  const last = fields.get(LAST_PIECE) ?? '';
+  const pieces = Number(fields.get(PIECES));
+  if (!PIECE.test(first) || !PIECE.test(last) || first.length !== last.length || !Number.isInteger(pieces) || pieces < 1 || pieces > MAX_PIECES
+    || Number(last) - Number(first) + 1 !== pieces) return [];
+  return Array.from({ length: pieces }, (_, index) => String(Number(first) + index).padStart(first.length, '0'));
+}
+
 /** The driver of the delivery round and their phone, "+420 600000000"; never the one who collected from the sender. */
 function driverOf(fields: Map<string, string>): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
   const [, name, prefix, phone] = DRIVER.exec(fields.get(DRIVER_LABEL) ?? '') ?? [];
@@ -197,6 +209,7 @@ export function parseToptrans(html: string, raw: string): CarrierResult {
   const source = scanned?.stage_source ?? shown?.source;
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const weight = weightOf(fields);
+  const pieces = piecesOf(fields);
   const signer = stage === 'delivered' ? clean(fields.get(SIGNER_LABEL), 120) : '';
   // The driver who brings a shipment back to its sender is not the recipient's.
   const onRound = events.some((event) => event.stage === 'out_for_delivery' || event.stage === 'delivered') && !events.some((event) => event.stage === 'returned');
@@ -211,6 +224,7 @@ export function parseToptrans(html: string, raw: string): CarrierResult {
     ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(onRound ? driverOf(fields) : {}),
     ...(kind === 'piece' ? { canonical_tracking_number: shipment } : {}),
+    ...(pieces.length ? { shipment_number: shipment, piece_numbers: pieces } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

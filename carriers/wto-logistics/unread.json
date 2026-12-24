@@ -5,6 +5,6 @@
   "[].iStatus": "A code that is the same on every row; the wording tells the scan.",
   "[].iTransportType": "A code for the transport on some rows, whose meaning the page doesn't give.",
   "[].id": "WTO's key for the row.",
-  "[].sOperatorName": "A made-up value of a test: the reply leaves it empty, and an operator needn't be the courier on the round, whom the wording names.",
-  "[].sOperatorTel": "A made-up value of a test: the reply leaves it empty, and an operator needn't be the courier on the round, whom the wording names."
+  "[].sOperatorName": "Who entered WTO's own rows, from the warehouse to customs. The courier of the round is in the wording of the rows of China Post.",
+  "[].sOperatorTel": "The phone of who entered WTO's own rows, from the warehouse to customs."
 }

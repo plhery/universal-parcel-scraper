@@ -37,8 +37,8 @@ guest.
   are not kept.
 - The delivery details name the recipient, who took the parcel, the town, where the parcel was
   left, delivery photos and coordinates. The recipient and the town are kept, as the receiver and
-  their address, and who took the parcel once it is delivered. Their delivery estimate is kept
-  while the parcel is on its way.
+  their address, and, once the parcel is delivered, who took it and where it was left, as
+  `delivery_note`. Their delivery estimate is kept while the parcel is on its way.
 - A scan keeps its whole wording. Phone numbers in it are left out only where its stage is read.
 
 ## Limitations

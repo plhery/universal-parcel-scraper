@@ -17,6 +17,8 @@ const NUMBER = /^P\d{14}$/;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/;
 // Firewall and bot-check pages that could stand in for the lookup's JSON.
 const BLOCK = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|_cf_chl_opt|cf-turnstile|challenge-platform|captcha/i;
+// Where the driver left a parcel nobody signed for, which `signedBy` then holds in place of a name: "Front Door".
+const LEFT_AT = /^(?:(?:front|back|side) (?:door|porch|desk)|door ?step|porch|garage|lobby|reception|mail ?(?:box|room))$/i;
 const MAX_EVENTS = 200;
 
 /** A number for Optima's tracker: P and fourteen digits. */
@@ -67,8 +69,8 @@ function deliveryAddress(value: unknown): string {
  * and its history, oldest first, each status a wall clock with no zone.
  *
  * A package must carry the whole number asked. The delivery town and a
- * delivered package's signatory are read; the photos and each status's note
- * are not.
+ * delivered package's signatory, or the spot it was left at, are read; the
+ * photos and each status's note are not.
  */
 export function parseOptima(payload: unknown, raw: string): CarrierResult {
   const number = normalizeOptimaNumber(raw);
@@ -112,7 +114,7 @@ export function parseOptima(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...shared,
-    ...(signer ? { signed_by: signer } : {}),
+    ...(signer ? { [LEFT_AT.test(signer) ? 'delivery_note' : 'signed_by']: signer } : {}),
     events,
   };
 }

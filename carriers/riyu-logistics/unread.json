@@ -1,5 +1,5 @@
 {
   "code": "The answer's own result code, beside `success`, which is read.",
-  "data.orderTrackList[].oprName": "Named after the operator, but empty or filled with a stray date or place, never a name.",
+  "data.orderTrackList[].oprName": "Read on the row of the delivery round, where it names the driver. On the others it is empty or holds a stray date or site.",
   "data.orderTrackList[].tel": "The phone of the site that made the step."
 }

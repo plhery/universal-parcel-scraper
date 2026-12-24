@@ -35,6 +35,7 @@ tracking page.
   reported when the link belongs to one catalog carrier and the number has that carrier's
   shape. The link is never followed.
 - The destination's town is the recipient's address. An export names only its country.
+- `Received By` can hold only the word "Signed", which names nobody and is left out.
 - The shipper's reference number, the ship date and the delivery date are not kept. The delivery
   date is a wall clock, the partner's for an export.
 - Team Express's other site, teamex.ae, posts the number to its own tracking page, which runs

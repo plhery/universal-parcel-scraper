@@ -32,6 +32,7 @@
     "provider_code",
     "eta",
     "signed_by",
+    "delivery_note",
     "receiver_address"
   ],
   "portal": {

@@ -85,6 +85,11 @@ describe('Team Worldwide HTTP adapter', () => {
     const later = parseTeam(withRows(fixture('delivered'), [['ITR', '20260312', '1450', 'IN TRANSIT'], ['POD', '20260312', '1440', 'SIGNED FOR BY: PAT SAMPLETON']]), DELIVERED);
     expect(later).toMatchObject({ current_stage: 'delivered', last_status_text: 'SIGNED FOR BY: PAT SAMPLETON', last_update_local: '2026-03-12T14:40:00',
       signed_by: 'PAT SAMPLETON' });
+    // The dock the freight was left on, in the signer's place.
+    const dock = parseTeam(fixture('delivered').replaceAll('PAT SAMPLETON', 'ON TEAM DOCK'), DELIVERED);
+    expect(dock.delivery_note).toBe('ON TEAM DOCK');
+    expect(dock).not.toHaveProperty('signed_by');
+    expect(result).not.toHaveProperty('delivery_note');
   });
 
   it('reads an in-transit history, and the estimate from the newest delivery appointment, else the header', () => {

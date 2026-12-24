@@ -83,6 +83,7 @@ describe('Sendex tracking adapter', () => {
       .replace('Recibió: MARIA EJEMPLO', 'Recibió: —'), DELIVERED);
     for (const field of ['receiver_name', 'receiver_address', 'signed_by']) expect(bare, field).not.toHaveProperty(field);
     // Nobody has received a parcel still on its round.
+    expect(parseSendex(page('delivered').replace('Recibió: MARIA EJEMPLO', 'Recibió: FIRMA'), DELIVERED)).not.toHaveProperty('signed_by');
     const early = page('in-transit').replace('</div></div></div>', '<div class="sdx-recibio">Recibió: MARIA EJEMPLO</div></div></div></div>');
     expect(early).toContain('sdx-recibio');
     expect(parseSendex(early, TRANSIT)).not.toHaveProperty('signed_by');
