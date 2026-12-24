@@ -260,6 +260,7 @@ describe('DPD UK public history projection', () => {
     ['Your parcel will be with you today ', 'out_for_delivery'],
     ['Your parcel will be with you today between 9:05 and 10:05.', 'out_for_delivery'],
     ['Your parcel is on its way to your DPD Pickup Shop', 'in_transit'],
+    ["Great news, we have your parcel and it's on its way to you", 'in_transit'],
     ['Your parcel is ready for you to collect at your DPD Pickup Shop', 'ready_for_pickup'],
     ['Your parcel has been collected from your DPD Pickup Shop', 'delivered'],
     ['Your delivery has been cancelled, please contact Example Merchant for further details', 'exception'],

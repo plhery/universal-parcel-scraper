@@ -28,6 +28,8 @@ const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
   'the parcel has now cleared customs': 'in_transit',
   "we have your parcel and it's on its way to our depot": 'in_transit',
   "we have your parcel and it's on its way to you": 'in_transit',
+  // The headline of that scan.
+  "great news, we have your parcel and it's on its way to you": 'in_transit',
   "we have your parcel and it's on its way": 'in_transit',
   'your parcel has arrived at our airport facility in the uk for processing': 'in_transit',
   // A return under way, or being prepared at the depot: the sender does not have the parcel yet.
