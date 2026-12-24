@@ -4,6 +4,7 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ANC_API } from './adapter.js';
 import { normalizeAncNumber, parseAnc } from './parser.js';
 import { statusMap } from './status.js';
@@ -46,12 +47,12 @@ describe('ANC tracking', () => {
     expect(fetcher.mock.calls[0]![0]).toBe(`${ANC_API}${NUMBER}`);
   });
 
-  it('reads the reached steps newest first, on their wall clocks, and the recipient’s address without the driver or contacts', async () => {
+  it('reads the reached steps newest first, on their wall clocks, the driver and the recipient’s address without their contacts', async () => {
     const result = await carrier(replying(() => reply(fixture()))).track({ number: NUMBER });
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-01-06T12:33:00', expected_delivery: null,
-      receiver_address: '1 Sample Street\nSAMPLE SUBURB NSW 0000',
+      sender_name: 'Sample Retailer', receiver_address: '1 Sample Street\nSAMPLE SUBURB NSW 0000', courier_name: 'SAMPLE DRIVER',
       events: [
         { local_time: '2026-01-06T12:33:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-01-06T07:25:59', description: 'Onboard for delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -59,7 +60,8 @@ describe('ANC tracking', () => {
         { local_time: '2026-01-05T06:58:48', description: 'Booked', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE DRIVER|example\.com|0400|SYNTHETIC-REF|Sample Retailer|base64/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.com|0400|SYNTHETIC-REF|base64/);
+    expect(viewerText(result)).not.toMatch(/SAMPLE DRIVER|Sample Street/);
     // A reply with only a suburb gives only the suburb.
     const suburbOnly = { ...fixture() } as Record<string, unknown>;
     for (const key of ['streetAddress', 'state', 'postCode']) delete suburbOnly[key];
@@ -67,10 +69,12 @@ describe('ANC tracking', () => {
   });
 
   it('reads only the steps the delivery has reached', () => {
-    expect(parseAnc(upTo(2), NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Scheduled' });
+    expect(parseAnc(upTo(2), NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Scheduled', expected_delivery: '2026-01-06 08:00–18:00' });
+    expect(parseAnc(upTo(3), NUMBER)).not.toHaveProperty('courier_name');
+    expect(parseAnc(upTo(1), NUMBER).expected_delivery).toBeNull();
     const body = upTo(3);
     body.statuses.push({ title: 'Delivery attempted', timeDateStamp: '2026-01-06 15:00' });
-    expect(parseAnc(body, NUMBER)).toMatchObject({ current_stage: 'failed_attempt', last_update_local: '2026-01-06T15:00:00' });
+    expect(parseAnc(body, NUMBER)).toMatchObject({ current_stage: 'failed_attempt', last_update_local: '2026-01-06T15:00:00', expected_delivery: null });
     const delayed = upTo(2);
     delayed.statuses.push({ title: 'Delayed', timeDateStamp: '2026-01-06 09:00:00' });
     expect(parseAnc(delayed, NUMBER).events?.[0]).toMatchObject({ description: 'Delayed', stage: 'in_transit', stage_source: 'wording:language' });
