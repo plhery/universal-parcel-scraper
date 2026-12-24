@@ -15,6 +15,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
+import { roundCourierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -819,6 +820,8 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
     ...(facts.address ? { receiver_address: facts.address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(leftAt ? { delivery_note: leftAt } : {}),
+    // The couriers' sentences some lines copy name the person of the round; that of a parcel that went back is its sender's.
+    ...(events.some((event) => event.stage === 'returned') ? {} : roundCourierFields(events)),
     ...(canonical ? { canonical_tracking_number: canonical } : {}),
     ...(partner ? { delivery_carrier: partner.carrier } : {}),
     ...(deliveryTrackingNumber ? { delivery_tracking_number: deliveryTrackingNumber } : {}),

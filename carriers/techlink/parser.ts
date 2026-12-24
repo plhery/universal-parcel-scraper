@@ -9,6 +9,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { airportTimeZone } from '../../places/index.js';
 import { keepsZone } from '../../places/zones.js';
+import { hualeiLeftAt } from '../gzyl/usps-rows.js';
 import { jAndTAuRelayedStage, relaysJAndTAu } from '../j-and-t-au/status.js';
 import { techlinkStage } from './status.js';
 
@@ -197,6 +198,7 @@ export function parseTechlink(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const leftAt = stage === 'delivered' ? hualeiLeftAt(scanned!.description) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -209,6 +211,7 @@ export function parseTechlink(payload: unknown, raw: string): CarrierResult {
     // New Zealand under a courier's label there is Freightways Global's, whose page holds it before and after that courier does.
     ...(partners.size === 1 && PARTNER_NUMBER.test(partner!) ? { delivery_tracking_number: partner!,
       ...(destination === 'NZ' && isFreightwaysGlobalLabel(partner!) ? { delivery_carrier: 'freightways-global' as const } : {}) } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     events,
   };
 }

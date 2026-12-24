@@ -317,6 +317,21 @@ describe('Hualei track interface', () => {
       events: expect.arrayContaining([expect.objectContaining({ description: 'Delivered', location: 'Sampletown, 00000', stage: 'delivered' })]) });
   });
 
+  it('names the courier a copied sentence gives for the round, and none for a parcel that went back', () => {
+    const read = (...rows: [string, string][]) => parseHualeiTrack(edited((record) => {
+      record.trackDetails.unshift(...rows.map(([content, day]) => ({ ...record.trackDetails[0], track_content: content, track_date: `${day} 10:00:00`, track_createdate: `${day} 22:20:00` })));
+    }), NUMBER, { ...GZYL, split: undefined, stage: (_code, wording) => (/camino a tu domicilio/i.test(wording) ? 'out_for_delivery' : /^returned/i.test(wording) ? 'returned' : 'in_transit') }, Date.parse('2026-03-12T00:00:00Z'))!;
+    const round = (name: string): [string, string] => [`【Villa Uno】【SITE-Sur.pdv】El mensajero de J&T Express ${name} está en camino a tu domicilio. Si requieres mayor información, contáctanos al 5500000000`, '2026-03-07'];
+    const named = read(round('Ana Ejemplo'));
+    expect(named).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Ana Ejemplo' });
+    // The number after the sentence is the help line's.
+    expect(named).not.toHaveProperty('courier_phone');
+    expect(viewerText(named)).not.toContain('Ana Ejemplo');
+    // Some copies have the site's code in the name's place.
+    expect(read(round('OTRO1-DPA.pcp'))).not.toHaveProperty('courier_name');
+    expect(read(['Returned to sender', '2026-03-09'], round('Ana Ejemplo'))).not.toHaveProperty('courier_name');
+  });
+
   it('names who signed a delivered parcel, from the row, its wording or the record', () => {
     const after = Date.parse('2026-03-10T00:00:00Z');
     const XS = { ...GZYL, stage: (_code: string | null, wording: string) => (/^delivered/i.test(wording) ? 'delivered' as const : 'in_transit' as const), split: undefined };
@@ -528,14 +543,15 @@ describe('Hualei track interface', () => {
   });
 });
 
-describe('rows copied from USPS and GOFO', () => {
+describe('rows copied from USPS, GOFO and SpeedX', () => {
   it('reads where the parcel was left from the words they always use, and no town or person', () => {
     for (const [wording, spot] of [['Delivered, In/At Mailbox', 'In/At Mailbox'], ['Delivered, Door/Yard. For delivery issues, contact GOFO', 'Door/Yard'],
       ['Delivered, Front Door/Porch -> Your item was delivered', 'Front Door/Porch'], ['Delivered, Left with Individual', 'Left with Individual'], ['Delivered by Mailbox', 'Mailbox'], ['Delivered by Mailbox, PIN: No, Door NO: -.', 'Mailbox'],
-      ['Delivered, Garage or Other Location at Address', 'Garage or Other Location at Address'], ['Delivered, Parcel Locker -', 'Parcel Locker']] as const) {
+      ['Delivered, Garage or Other Location at Address', 'Garage or Other Location at Address'], ['Delivered, Parcel Locker -', 'Parcel Locker'],
+      ['Delivered. Position: Front Door', 'Front Door'], ['Delivered. Position: Lobby.', 'Lobby']] as const) {
       expect(hualeiLeftAt(wording), wording).toBe(spot);
     }
-    for (const wording of ['Delivered', 'Delivered, Example Town', 'Delivered, Individual Picked Up at Post Office', 'Delivered, signed by Jane Example', 'Delivered by Mailbox Example Shop', undefined]) {
+    for (const wording of ['Delivered', 'Delivered, Example Town', 'Delivered, Individual Picked Up at Post Office', 'Delivered, signed by Jane Example', 'Delivered by Mailbox Example Shop', 'Delivered. Position: Meet customer', 'Out for delivery. Position: Lobby', undefined]) {
       expect(hualeiLeftAt(wording), wording).toBe('');
     }
   });

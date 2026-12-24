@@ -52,8 +52,11 @@ function statedMinute(wording: string): string | undefined {
 const LEFT_AT = new RegExp(String.raw`^Delivered(?:,| by) (In/At Mailbox|Mailbox|Front Door/Porch|Porch|Door/Yard|Parcel Locker|PO Box|Mail Room`
   + String.raw`|Front Desk/Reception(?:/Mail Room)?|Garage(?:[ /or]+Other [A-Za-z/ ]+? at Address)?|Left with Individual|To Agent)(?=\s*(?:[.\-]|, PIN:|$))`, 'i');
 
-/** Where the courier left a delivered parcel, as a row copied from USPS or GOFO says it, or nothing. */
-export const hualeiLeftAt = (wording: string | undefined): string => LEFT_AT.exec(wording ?? '')?.[1] ?? '';
+// SpeedX names the place after a label: "Delivered. Position: Lobby". "Meet customer" is the recipient in person.
+const SPEEDX_LEFT_AT = /^Delivered\. Position: (?!Meet customer)([^.:]{2,60}?)\.?$/i;
+
+/** Where the courier left a delivered parcel, as a row copied from USPS, GOFO or SpeedX says it, or nothing. */
+export const hualeiLeftAt = (wording: string | undefined): string => (LEFT_AT.exec(wording ?? '') ?? SPEEDX_LEFT_AT.exec(wording ?? ''))?.[1] ?? '';
 
 const PROMISED = /^out for delivery, expected delivery (?:by|between (\d{1,2}:\d{2}) ?([ap]m) and (\d{1,2}:\d{2}) ?([ap]m))\b/i;
 

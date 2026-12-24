@@ -62,6 +62,7 @@
       "recipient_address",
       "postcodes",
       "signatory",
+      "courier_name",
       "signature",
       "proof_of_delivery",
       "payment_details"
@@ -79,7 +80,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "courier_name"
     ],
     "discarded": [
       "parcel_count",

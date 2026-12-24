@@ -46,8 +46,14 @@ function clock(value: string): string {
   return `${match[1]}-${match[2]}-${match[3]}T${match[4]}${match[5] ?? ':00'}`;
 }
 
+// A word for anyone in a name's place.
+const NOBODY = /^(?:the )?(?:customer|recipient|receiver|consignee|buyer|self|courier|driver|rider|n\/?a|nil|-+)\.?$/i;
+
 /** Whoever collected the parcel, from "PICKED UP BY A. EXAMPLE". */
-const collector = (wording: string): string => (COLLECTED.test(wording) ? wording.replace(/^picked up by\b[\s:.-]*/i, '') : '');
+function collector(wording: string): string {
+  const name = COLLECTED.test(wording) ? wording.replace(/^picked up by\b[\s:.-]*/i, '') : '';
+  return NOBODY.test(name) ? '' : name;
+}
 
 /** A status without the name of whoever collected the parcel. */
 const withoutCollector = (wording: string): string => wording.replace(COLLECTED, 'Picked up');

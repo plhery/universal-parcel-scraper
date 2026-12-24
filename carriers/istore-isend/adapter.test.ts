@@ -91,6 +91,13 @@ describe('iStore iSend tracking', () => {
     expect(() => parseIstoreIsend(orders(), NUMBER, { deliveryStatus: 'DELIVERED' })).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('takes no word for anyone as the collector\'s name', () => {
+    for (const [word, signer] of [['A. EXAMPLE', 'A. EXAMPLE'], ['CUSTOMER', undefined], ['Recipient.', undefined], ['-', undefined]] as const) {
+      const data = courier(); data.deliveryStatus = `PICKED UP BY ${word}`; data.detailList.WmsTrackingDetailView = [{ detailDate: '2026-07-06 15:47:00', detailDesc: `PICKED UP BY ${word}` }];
+      expect(parseIstoreIsend(orders(), NUMBER, data).signed_by, word).toBe(signer);
+    }
+  });
+
   it('keeps failure kinds apart: refusals, rate limits, outages and replies that are not JSON', async () => {
     const outcome = (response: Response) => tracker(vi.fn<typeof fetch>().mockResolvedValue(response)).fetch(NUMBER, { budgetMs: 5000 });
     await expect(outcome(reply('<title>Just a moment...</title>'))).rejects.toMatchObject({ kind: 'challenge' });

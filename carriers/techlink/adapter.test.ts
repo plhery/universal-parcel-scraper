@@ -6,6 +6,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TECHLINK_API, TechlinkTracker } from './adapter.js';
 import { normalizeTechlinkNumber, parseTechlink } from './parser.js';
 import { statusMap, techlinkMappedStage, techlinkStage } from './status.js';
@@ -380,6 +381,17 @@ describe('Techlink status vocabulary', () => {
     expect(techlinkStage('InTransit_Other', 'Synthetic scan -> Your item is somewhere')).not.toMatchObject({ source: 'carrier_map' });
     // Only a family's code takes a partner's reading.
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'Synthetic_Code', description: 'Delivered. Position: Front Door' })).toEqual({ kind: 'unknown' });
+  });
+
+  it('tells where SpeedX or USPS left a delivered parcel, and nothing for one handed over in person', () => {
+    const read = (description: string, code = 'Delivered_Other') => parseTechlink(changed((scans) => {
+      Object.assign(scans[0]!, { track_code: code.split('_')[0], track_sub_code: code, track_name: description, description, location: 'US', receive_country: 'US' });
+    }), IN_TRANSIT);
+    expect(read('Delivered. Position: Front Door')).toMatchObject({ current_stage: 'delivered', delivery_note: 'Front Door' });
+    expect(read('Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 1:05 pm on November 3, 2026 in EXAMPLE CITY.'))
+      .toMatchObject({ current_stage: 'delivered', delivery_note: 'In/At Mailbox' });
+    expect(viewerText(read('Delivered. Position: Front Door'))).not.toMatch(/front door/i);
+    for (const description of ['Delivered. Position: Meet customer', 'Delivered']) expect(read(description), description).not.toHaveProperty('delivery_note');
   });
 
   it('reads InPost\'s rows in the United Kingdom: a transit airport and the delivery depot on the way, and its address query after the round as a missed round', () => {

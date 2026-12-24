@@ -26,6 +26,7 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   it. SwiftX's failed delivery comes with the driver's note and SwiftX's help line after it, and
   SwiftX's map reads the failure before the note. Their own maps read such a row whatever centre or reason it names, and the sentence
   decides over the family: a failure's code on an out-for-delivery line is a new delivery round.
+  Where SpeedX's or USPS's delivery says it left the parcel is the `delivery_note`.
   A failed delivery's code (`DlvFail_…`) is read by its sentence the same way, since the round
   after the failure comes under it too.
   The pickup code (`AvailableForPickup`) is read with its wording as well: Swiss Post's arrival at

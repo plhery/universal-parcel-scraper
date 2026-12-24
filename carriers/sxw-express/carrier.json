@@ -58,6 +58,7 @@
       "recipient_address",
       "postcodes",
       "signatory",
+      "courier_name",
       "signature",
       "proof_of_delivery",
       "payment_details"
@@ -76,6 +77,7 @@
       "recipient_address",
       "postcodes",
       "signatory",
+      "courier_name",
       "pickup_point"
     ],
     "discarded": [
