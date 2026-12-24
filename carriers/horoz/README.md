@@ -28,8 +28,11 @@ goods for retailers to the home. Tracked through the delivery-note page of its t
 - The headline sums the note up, so its stage leads when it has one; the delivered headline is
   mapped and others go to the shared wording rules.
 - The note's expected delivery day is kept until the parcel is delivered.
-- The masked names, provinces and addresses, the waybill, the products, the piece count and
-  volume, the vehicle plates, the destination centres and the record clocks are not kept.
+- The recipient's district and province are `receiver_address`: the note masks the name, the street
+  and who took the parcel, so those are not kept.
+- The sender's province, the waybill, the products, the piece count, the vehicle plates, the
+  destination centres and the record clocks are not kept. Nor is the figure headed `Kg`: the page's
+  own name for it is volumetric weight.
 
 ## Limitations
 

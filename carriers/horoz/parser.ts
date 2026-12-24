@@ -133,6 +133,8 @@ export function parseHoroz(html: string, raw: string): CarrierResult {
   const current = summary ?? (latest ? { stage: latest.stage!, source: latest.stage_source! } : null);
   const stage = current?.stage as Stage | undefined;
   const expected = stage && FINAL.has(stage) ? null : expectedDay(clean($('span#lblolasiteslimtarihi').text(), 40));
+  // "İl / İlçe", the recipient's province and district, comes whole; the name and the street are masked.
+  const town = clean($('span#lblaliciil').text(), 120).split('/').map((part) => part.trim()).filter((part) => part && !part.includes('*')).reverse().join(', ');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.source } : {}),
@@ -140,6 +142,7 @@ export function parseHoroz(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: expected,
+    ...(town ? { receiver_address: town } : {}),
     events,
   };
 }

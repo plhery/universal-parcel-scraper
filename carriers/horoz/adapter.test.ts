@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HOROZ_PAGE, HorozTracker, horozLookupUrl } from './adapter.js';
 import { normalizeHorozNumber, parseHoroz } from './parser.js';
 import { horozMappedStage, horozStage, statusMap } from './status.js';
@@ -53,7 +54,9 @@ describe('Horoz Lojistik HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events![0]).not.toHaveProperty('location');
-    expect(JSON.stringify(result)).not.toMatch(/ÖRN\*|SAM\*|ÖRNEKİL|SAMPLEİL|ÖRNEK SOKAK|00ZZ|Z000017|0000000000000017|ÖRNEK DOLAP|TÜKETİCİ/);
+    expect(result).toMatchObject({ receiver_address: 'ÖRNEKKÖY, SAMPLEİL' });
+    expect(viewerText(result)).not.toMatch(/ÖRNEKKÖY|SAMPLEİL/);
+    expect(JSON.stringify(result)).not.toMatch(/ÖRN\*|SAM\*|ÖRNEKİL|ÖRNEK SOKAK|00ZZ|Z000017|0000000000000017|ÖRNEK DOLAP|TÜKETİCİ/);
   });
 
   it('reads a parcel on its way, with the delivery date the note expects', () => {
