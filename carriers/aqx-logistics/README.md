@@ -27,8 +27,9 @@ Gulf states, the United Kingdom, Europe, Australia and New Zealand. Its site is 
 - Event times are instants in UTC, kept with their offset.
 - The stage comes from the whole status wording in [`statuses.json`](statuses.json), else the
   shared wording rules.
-- The destination country is read; the destination town, the recipient's masked name and the event
-  descriptions, which can name the parcel or the person, are never read.
+- The recipient's name, whose family name the reply cuts to its initial, the destination town and
+  the country are read. The event descriptions, which repeat the status or name the parcel, are
+  never read.
 
 ## Limitations
 

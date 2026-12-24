@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AQX_LOOKUP } from './adapter.js';
 import { normalizeAqxNumber, parseAqx } from './parser.js';
 import { statusMap } from './status.js';
@@ -87,6 +88,7 @@ describe('AQX Logistics replies', () => {
     expect(parseAqx(JSON.parse(DELIVERED), DELIVERED_SAMPLE)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: null, expected_delivery: null, service_name: 'AQX Express Priority (2-4 Days)', destination_country: 'SA', weight_kg: 7.7,
+      receiver_name: 'Recipient R.', receiver_address: 'Town',
       events: [
         { time: '2026-08-31T14:40:11.394Z', description: 'Shipment Request Received', location: 'Inglewood, CA', stage: 'registered', stage_source: 'carrier_map' },
       ],
@@ -97,7 +99,7 @@ describe('AQX Logistics replies', () => {
     expect(parseAqx(JSON.parse(LABEL), LABEL_SAMPLE)).toEqual({
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'Shipment Request Received',
       last_update: '2026-11-12T20:55:48.285Z', expected_delivery: null, service_name: 'AQX Express Priority (2-4 Days)', destination_country: 'AU',
-      weight_kg: 10.5,
+      weight_kg: 10.5, receiver_name: 'Recipient R.', receiver_address: 'Town',
       events: [
         { time: '2026-11-12T20:55:48.285Z', description: 'Shipment Request Received', stage: 'registered', stage_source: 'carrier_map' },
         { time: '2026-11-12T20:55:43.062Z', description: 'AQX Air Waybill Generated', location: 'Inglewood, CA', stage: 'registered', stage_source: 'carrier_map' },
@@ -111,10 +113,14 @@ describe('AQX Logistics replies', () => {
     });
   });
 
-  it('never reads the recipient, the destination town or the event descriptions', () => {
-    const answer = JSON.stringify(parseAqx(reply(), OTHER));
-    for (const hidden of ['SYNTHETIC', 'Synthetic', 'registered.']) expect(answer).not.toContain(hidden);
-    expect(JSON.stringify(parseAqx(JSON.parse(DELIVERED), DELIVERED_SAMPLE))).not.toMatch(/Recipient|Town/);
+  it('reads the recipient’s masked name and town, only for the parcel’s owner, and never the event descriptions', () => {
+    const result = parseAqx(reply(), OTHER);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic N.', receiver_address: 'SYNTHETIC TOWN' });
+    expect(viewerText(result)).not.toMatch(/synthetic/i);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC NAME|registered\./);
+    const without = parseAqx(reply({ recipientMasked: null, destinationCity: '' }), OTHER);
+    expect(without).not.toHaveProperty('receiver_name');
+    expect(without).not.toHaveProperty('receiver_address');
   });
 
   it('keeps an unknown status visible and stands on the status alone without events', () => {

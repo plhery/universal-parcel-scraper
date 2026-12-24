@@ -73,9 +73,8 @@ export function aqxRefusal(payload: unknown, status: number): never {
 /**
  * The reply of `GET aqxlogistics.com/api/track?id=<number>`, the lookup AQX's tracking page makes.
  * A shipment's reply names its reference, its current status, the service, the origin and the
- * destination, the weight and its events, oldest first, each an instant in UTC.
- *
- * The recipient's masked name, the destination town and the event descriptions are never read.
+ * destination, the recipient's name with the family name cut to its initial, the weight and its
+ * events, oldest first, each an instant in UTC. The event descriptions are never read.
  */
 export function parseAqx(payload: unknown, raw: string): CarrierResult {
   const number = normalizeAqxNumber(raw);
@@ -96,6 +95,8 @@ export function parseAqx(payload: unknown, raw: string): CarrierResult {
   const service = text(shipment.serviceTier, 80, 'service');
   const countryName = text(shipment.destinationCountry, 60, 'destination');
   const country = countryName ? countryCode(countryName) : null;
+  const recipient = text(shipment.recipientMasked, 100, 'recipient');
+  const town = text(shipment.destinationCity, 100, 'destination town');
   const weight = shipment.totalWeightKg;
   if (weight !== null && weight !== undefined && (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0)) {
     return invalid('AQX Logistics returned an invalid weight');
@@ -104,6 +105,8 @@ export function parseAqx(payload: unknown, raw: string): CarrierResult {
     ...(service ? { service_name: service } : {}),
     ...(country ? { destination_country: country } : countryName ? { destination_country_name: countryName } : {}),
     ...(typeof weight === 'number' && weight > 0 ? { weight_kg: Math.round(weight * 1000) / 1000 } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(town ? { receiver_address: town } : {}),
   };
   const wording = text(shipment.status, 80, 'status');
   const summary = wording ? aqxStage(wording) : null;

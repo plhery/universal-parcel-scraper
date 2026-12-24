@@ -60,14 +60,14 @@
       "location",
       "scan_times",
       "service_name",
+      "destination",
       "destination_country",
-      "weight"
+      "weight",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
-      "destination",
       "piece_count",
-      "recipient_name",
       "event_details"
     ],
     "unavailable": [

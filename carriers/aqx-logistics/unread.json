@@ -1,0 +1,12 @@
+{
+  "shipment.carrier": "AQX's own name for its service.",
+  "shipment.chargeableWeightKg": "The weight the freight is billed by: the real one is read.",
+  "shipment.createdAt": "When the shipment was entered, which its first event tells.",
+  "shipment.destination": "The town and the country in one text: each is read from its own field.",
+  "shipment.events[].createdAt": "When the event was entered: its own time is read.",
+  "shipment.events[].description": "The event's status again in a sentence, which can name the parcel or the person.",
+  "shipment.events[].id": "The key of the event.",
+  "shipment.events[].shipmentId": "The key of the shipment's record.",
+  "shipment.origin": "The town the shipment comes from, for which a result has no field.",
+  "shipment.totalPieces": "The number of pieces, for which a result has no field."
+}
