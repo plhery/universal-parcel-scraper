@@ -36,7 +36,10 @@
     "pickup_point",
     "pickup_deadline",
     "delivered_at",
-    "import_charges"
+    "import_charges",
+    "service_name",
+    "delivery_partner",
+    "canonical_tracking_number"
   ],
   "portal": {
     "url": "https://track.bpost.cloud/",
@@ -52,7 +55,10 @@
       "pickup_point",
       "pickup_deadline",
       "delivered_at",
-      "import_charges"
+      "import_charges",
+      "eta",
+      "service_name",
+      "delivery_partner"
     ],
     "scraped": [
       "status",
@@ -65,7 +71,12 @@
       "delivered_at",
       "import_charges",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "eta",
+      "service_name",
+      "delivery_partner",
+      "canonical_tracking_number",
+      "delivery_detail"
     ],
     "discarded": [
       "sender",
@@ -74,7 +85,6 @@
       "proof_of_delivery"
     ],
     "unavailable": [
-      "eta",
       "offset_timestamps"
     ]
   },

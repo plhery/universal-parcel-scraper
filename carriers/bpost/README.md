@@ -49,7 +49,15 @@ sends the item to a pick-up point the next working day, which stays in transit.
 
 The receiver's country code becomes `destination_country`. The sender's
 barcode becomes `international_tracking_number` only when it is a valid S10
-number other than the one searched, as on a parcel posted abroad.
+number other than the one searched, as on a parcel posted abroad. Asked by the sender's
+barcode, bpost names its own, the `canonical_tracking_number`. When its tracker links a
+partner's page for the delivery (`partnerDeliveryTrackingUrl`), that partner is the
+`delivery_carrier`; the name "Bpack" there is bpost itself.
+
+The estimate is the day the tracker shows for the parcel's step: "Scheduled delivery"
+(`earliestAvailableTime`) on the way to a pick-up point, "Estimated delivery date"
+(`expectedDeliveryTimeRange`) with its slot otherwise, whose second day counts only while
+the parcel is being prepared.
 
 Mail from abroad reaches bpost when a caller names it, a provider names it, or
 a result gives Belgium as the destination of an S10 item. bpost answers under
@@ -66,6 +74,8 @@ that asks the recipient for the duties, and `import_charges` gives the sum: bpos
 `showPaymentRequired` is set and paid once its `customsPaymentStatus` says so. The shipper's data bpost
 records again minutes later moves nothing: the item still waits for the payment. The day by which bpost
 wants it, after which the item goes back to its sender (`customs.AdditionalDetails.PaymentDueDate`), is not read.
+
+Where a delivery's words say the parcel was left, the mailbox, a safe place or a neighbour, is the `delivery_note`.
 
 bpost's own emails link the tracker with the barcode encrypted, as `itemCode2`.
 Its API takes that code with `enc=true` and gives the barcode, which

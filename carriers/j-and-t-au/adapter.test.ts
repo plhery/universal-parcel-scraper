@@ -7,11 +7,12 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, J_AND_T_AU_API, J_AND_T_AU_APP_ID, J_AND_T_AU_SIGNING_KEY, J_AND_T_AU_ZONE, JAndTAuTracker } from './adapter.js';
 import { sameInstantIdentityPolicy } from './identity.js';
-import { jAndTReceiver, jAndTRecipient, jAndTShown } from './official.js';
+import { jAndTCourier, jAndTReceiver, jAndTRecipient, jAndTShown } from './official.js';
 import { jAndTAuWording, normalizeJAndTAuNumber, parseJAndTAu } from './parser.js';
 import { jAndTAuStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // Synthetic waybills in J&T Express Australia's layout; none is a real parcel.
 const DELIVERED = 'JTAU123406789013';
@@ -76,11 +77,19 @@ describe('J&T Express Australia HTTP adapter', () => {
     expect(result).not.toHaveProperty('last_update_local');
   });
 
+  it("gives a scan J&T's number for its type", () => {
+    const codes = (trackCode: unknown) => parseJAndTAu(changed('delivered', (answer) => { answer.details[0]!.trackCode = trackCode; }), DELIVERED)
+      .events![0]!.provider_code;
+    expect(codes(100)).toBe('100');
+    for (const none of [null, 0, undefined]) expect(codes(none)).toBeUndefined();
+  });
+
   it('keeps the delivery, who signed for it, the courier with their phone and the depot', () => {
     const result = parseJAndTAu(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'The parcel has been delivered and signed for by Sample Recipient. Courier [Sample Courier] [0400 000 000]', last_update: '2026-05-14T04:22:31Z',
-      delivered_at: '2026-05-14T04:22:31Z', signed_by: 'Sample Recipient' });
+      delivered_at: '2026-05-14T04:22:31Z', signed_by: 'Sample Recipient', courier_name: 'Sample Courier', courier_phone: '0400 000 000' });
+    for (const detail of ['Sample Recipient', 'Sample Courier', '0400']) expect(viewerText(result)).not.toContain(detail);
     expect(result.events!.slice(0, 3).map((event) => [event.stage, event.description])).toEqual([
       ['delivered', 'The parcel has been delivered and signed for by Sample Recipient. Courier [Sample Courier] [0400 000 000]'],
       ['out_for_delivery', 'The parcel is out for delivery. Courier [Sample Courier] [0400000000]'],
@@ -93,7 +102,7 @@ describe('J&T Express Australia HTTP adapter', () => {
       .toEqual(['in_transit', 'in_transit', 'accepted', 'accepted']);
     // Before the delivery nobody has signed.
     const moving = parseJAndTAu(changed('delivered', (answer) => { answer.details.shift(); }), DELIVERED);
-    expect(moving).toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(moving).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Courier', courier_phone: '0400000000' });
     expect(moving).not.toHaveProperty('signed_by');
   });
 
@@ -105,6 +114,17 @@ describe('J&T Express Australia HTTP adapter', () => {
       .toBe('Sample Recipient');
     expect(jAndTReceiver('Collected by Sample Person 0400 000 000. If you have any questions, please call')).toBe('Sample Person');
     expect(jAndTReceiver('The parcel is out for delivery. Courier [Sample Courier]')).toBe('');
+  });
+
+  it('names the courier a sentence gives in brackets, and their phone', () => {
+    expect(jAndTCourier('The parcel is out for delivery. Courier [Sample Courier] [0400 000 000]')).toEqual({ name: 'Sample Courier', phone: '0400 000 000' });
+    expect(jAndTCourier('快件已签收，签收人：【样例】。派件员【样例】0400000000')).toEqual({ name: '样例', phone: '0400000000' });
+    expect(jAndTCourier('Courier [Sample Courier]. The recipient [Jane Example] could not be reached at [0400 000 000]')).toEqual({ name: 'Sample Courier', phone: '' });
+    for (const none of ['Courier [] []', 'The courier is delivering the parcel. Please call 0400-000-000', 'The recipient [Jane Example] could not be reached']) {
+      expect(jAndTCourier(none), none).toEqual({ name: '', phone: '' });
+    }
+    const waiting = parseJAndTAu(fixture('in-transit'), IN_TRANSIT);
+    for (const field of ['courier_name', 'courier_phone', 'delivery_note']) expect(waiting).not.toHaveProperty(field);
   });
 
   it('shows a sentence whole but for the customer service line, its courtesy and the sender', () => {

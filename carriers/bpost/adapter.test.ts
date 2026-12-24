@@ -8,6 +8,7 @@ import { sameInstantIdentityPolicy } from '../../app.js';
 import { classifyBpostStatus } from './status.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '000000000000000000000001';
 const OTHER = '000000000000000000000002';
@@ -27,6 +28,13 @@ const owing = (changes: Record<string, unknown> = {}) => {
       { Code: '126', Value: '7.35', Description: 'VAT IMPORT BELGIUM' }] } },
     ...changes });
   return value;
+};
+/** A parcel bpost hands to a partner abroad, found by its own barcode or by its sender's. */
+const handedOver = (searched = 'CD123456785BE', changes: Record<string, unknown> = {}) => {
+  const value = payload();
+  Object.assign(value.items[0], { itemCode: 'CD123456785BE', searchCode: searched, senderBarcode: OTHER, productName: 'International Business',
+    partnerName: 'DHL eCommerce EU', partnerDeliveryTrackingUrl: 'https://my.dhlparcel.nl/home/tracktrace/CD123456785BE', ...changes });
+  return parseBpost(value, searched);
 };
 const POINT = 'Example Post Point\nExample Street 1\n1000 Example Town';
 
@@ -50,7 +58,8 @@ describe('bpost direct history', () => {
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.[0]?.location),
       weight: typeof result.weight_kg === 'number', dimensions: Boolean(result.dimensions_text), delivered_at: Boolean(result.delivered_at),
       pickup_point: Boolean(parseBpost(waiting, NUMBER).pickup_point), pickup_deadline: Boolean(parseBpost(waiting, NUMBER).pickup_deadline),
-      import_charges: Boolean(parseBpost(owing(), NUMBER).import_charges) };
+      import_charges: Boolean(parseBpost(owing(), NUMBER).import_charges), service_name: Boolean(handedOver().service_name),
+      delivery_partner: Boolean(handedOver().delivery_carrier), canonical_tracking_number: Boolean(handedOver(OTHER).canonical_tracking_number) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -452,6 +461,11 @@ describe('bpost direct history', () => {
       const value = payload(); value.items[0].receiver.countryCode = countryCode;
       expect(parseBpost(value, NUMBER).destination_country).toBe(expected);
     }
+    // On its way back bpost names the sender as the receiver.
+    const back = payload(); back.items[0].retourOrBackToSender = true; back.items[0].activeStep.knownProcessStep = 'DELIVERED_TO_SENDER';
+    back.items[0].receiver = { countryCode: 'BE', name: 'Sample Shop' }; back.items[0].sender = { countryCode: 'NL' };
+    expect(parseBpost(back, NUMBER).destination_country).toBe('NL');
+    expect(parseBpost(back, NUMBER)).not.toHaveProperty('receiver_name');
     const s10 = payload(); s10.items[0].senderBarcode = 'CB123456785FR';
     expect(parseBpost(s10, NUMBER).international_tracking_number).toBe('CB123456785FR');
     s10.items[0].senderBarcode = 'CB123456784FR';
@@ -459,6 +473,41 @@ describe('bpost direct history', () => {
     const same = payload();
     Object.assign(same.items[0], { itemCode: 'CB123456785BE', searchCode: 'CB123456785BE', senderBarcode: 'CB123456785BE' });
     expect(parseBpost(same, 'CB123456785BE')).not.toHaveProperty('international_tracking_number');
+  });
+
+  it("names the service, the partner that delivers and, asked by the sender's barcode, bpost's own", () => {
+    expect(handedOver()).toMatchObject({ service_name: 'International Business', delivery_carrier: 'dhl-ecommerce-nl' });
+    for (const field of ['canonical_tracking_number', 'delivery_tracking_number']) expect(handedOver()).not.toHaveProperty(field);
+    expect(handedOver(OTHER)).toMatchObject({ canonical_tracking_number: 'CD123456785BE', delivery_carrier: 'dhl-ecommerce-nl',
+      delivery_tracking_number: 'CD123456785BE' });
+    expect(handedOver(undefined, { productName: '{{bboxRebrand}} international', bboxRebrandCategory: 'bbox' }).service_name).toBe('bbox locker international');
+    // bpost's own delivery, under its former parcel brand, and a partner without its page.
+    for (const changes of [{ partnerName: 'Bpack', partnerDeliveryTrackingUrl: 'https://track.bpost.cloud/btr/web/#/search?itemCode=CD123456785BE' },
+      { partnerDeliveryTrackingUrl: null }]) expect(handedOver(undefined, changes)).not.toHaveProperty('delivery_carrier');
+    expect(handedOver(undefined, { productName: null })).not.toHaveProperty('service_name');
+  });
+
+  it("reads the delivery day, slot or pick-up day bpost's tracker shows, while the parcel is on its way", () => {
+    const estimate = (step: string, changes: Record<string, unknown>, scans = 3) => {
+      const value = payload(); value.items[0].events.splice(0, 5 - scans);
+      Object.assign(value.items[0], { activeStep: { knownProcessStep: step }, ...changes });
+      const { expected_delivery: until, expected_delivery_from: from } = parseBpost(value, NUMBER);
+      return [from, until];
+    };
+    const range = { day: '2026-01-05', day2: '2026-01-07', time1: '10:15', time2: '12:15' };
+    expect(estimate('ON_THE_WAY_TO_YOU', { expectedDeliveryTimeRange: range })).toEqual([undefined, '2026-01-05 10:15–12:15']);
+    expect(estimate('PROCESSING', { expectedDeliveryTimeRange: { day: '2026-01-05' } })).toEqual([undefined, '2026-01-05']);
+    expect(estimate('IN_PREPARATION', { expectedDeliveryTimeRange: range }, 1)).toEqual(['2026-01-05', '2026-01-07']);
+    expect(estimate('ON_THE_WAY_TO_POST_POINT', { expectedDeliveryTimeRange: range, earliestAvailableTime: { day: '2026-01-06', time: '14:00' } }))
+      .toEqual([undefined, '2026-01-06 14:00']);
+    expect(estimate('PROCESSING', { processOverview: { activeStepTextKey: 'PROCESSING_PARCEL_LOCKER' }, earliestAvailableTime: { day: '2026-01-06' } }))
+      .toEqual([undefined, '2026-01-06']);
+    for (const none of [undefined, null, {}, { day: '' }, { day: '05/01/2026' }]) {
+      expect(estimate('PROCESSING', { expectedDeliveryTimeRange: none })).toEqual([undefined, null]);
+    }
+    // The day it planned says nothing once the parcel waits, is delivered or goes back.
+    for (const scans of [4, 5]) expect(estimate('PROCESSING', { expectedDeliveryTimeRange: range }, scans)).toEqual([undefined, null]);
+    expect(estimate('PROCESSING', { expectedDeliveryTimeRange: range, retourOrBackToSender: true })).toEqual([undefined, null]);
   });
 
   it('reads the delivery time on Brussels time, only for a delivered receiver in Belgium', () => {
@@ -479,6 +528,22 @@ describe('bpost direct history', () => {
     const returned = payload(); returned.items[0].retourOrBackToSender = true;
     returned.items[0].activeStep.knownProcessStep = 'DELIVERED_TO_SENDER';
     expect(parseBpost(returned, NUMBER)).not.toHaveProperty('delivered_at');
+  });
+
+  it('notes where the words of a delivery say the parcel was left', () => {
+    const left = (description: string, scans = 5) => {
+      const value = payload(); value.items[0].events.splice(0, 5 - scans);
+      value.items[0].events[0].key.EN.description = description;
+      value.items[0].receiver.address = 'Sample Lane 2, 1000 Example Town';
+      return parseBpost(value, NUMBER);
+    };
+    for (const [description, note] of [['Item delivered in mailbox', 'mailbox'], ['Item delivered at safeplace', 'safeplace'],
+      ['Your parcel was delivered at a safe place. You can find all delivery details in your mailbox.', 'safe place'],
+      ['Your parcel was delivered at one of your neighbours. You can find all delivery details in your mailbox.', 'one of your neighbours']] as const) {
+      expect(left(description)).toMatchObject({ current_stage: 'delivered', last_status_text: description, delivery_note: note });
+      for (const detail of ['Jane Example', 'Sample Lane 2', note]) expect(viewerText(left(description))).not.toContain(detail);
+    }
+    for (const description of ['Item delivered', 'Neighbour not at home']) expect(left(description), description).not.toHaveProperty('delivery_note');
   });
 
   it('keeps only explicitly labelled positive measurements', () => {

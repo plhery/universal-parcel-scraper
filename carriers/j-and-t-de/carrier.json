@@ -28,7 +28,8 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "provider_code"
   ],
   "portal": {
     "url": "https://www.jtexpress.de/tracking?q={trackingNumber}",
@@ -44,14 +45,15 @@
       "status",
       "history",
       "offset_timestamps",
-      "delivered_at"
+      "delivered_at",
+      "provider_code",
+      "delivery_detail"
     ],
     "discarded": [
       "office_contact_details"
     ],
     "unavailable": [
       "location",
-      "provider_code",
       "eta",
       "weight"
     ]

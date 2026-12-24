@@ -13,6 +13,7 @@ export const J_AND_T_UK: JAndTNetwork = {
   // The waybill J&T Express UK prints: JTUK and twelve digits.
   number: /^JTUK\d{12}$/,
   layout: 'J&T Express UK waybills are JTUK and twelve digits',
+  note: (sentence) => /\bdelivered to a (safe location)\b/iu.exec(sentence)?.[1] ?? '',
   stage: jAndTUkStage,
 };
 

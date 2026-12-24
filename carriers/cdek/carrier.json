@@ -79,7 +79,8 @@
       "pickup_deadline",
       "pickup_point",
       "pickup_point_address",
-      "destination_country"
+      "destination_country",
+      "canonical_tracking_number"
     ],
     "discarded": [
       "destination",

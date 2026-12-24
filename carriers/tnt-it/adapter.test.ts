@@ -81,11 +81,18 @@ describe('TNT Italy HTTP adapter', () => {
       // A drop-off at a FedEx Location names no depot.
       ['2026-09-01T09:05:00+02:00', 'P', 'accepted', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|VIA ESEMPIO|SAMPLE-REF|XX0000|Economy/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|VIA ESEMPIO|SAMPLE-REF|XX0000/);
     // Without a delivery scan, the delivery clock is not taken.
     const held = parseTntItaly(fixture('delivered').replace(/<StatusDetails><StatusCode><!\[CDATA\[90[\s\S]*?<\/StatusDetails>/, ''), DELIVERED);
     expect(held).toMatchObject({ current_stage: 'ready_for_pickup', last_update: '2026-09-03T17:20:00+02:00' });
     expect(held).not.toHaveProperty('delivered_at');
+    // The page shows the depot holding the parcel, or the FedEx point the reply names.
+    expect(held.pickup_point).toBe('SAMPLE DEPOT NORD');
+    expect(result).not.toHaveProperty('pickup_point');
+    const point = '<DOPDetails><DOPName><![CDATA[EDICOLA ESEMPIO]]></DOPName><DOPAddress><![CDATA[VIA PROVA 4]]></DOPAddress>'
+      + '<DOPPostcode><![CDATA[00000]]></DOPPostcode><DOPTown><![CDATA[SAMPLE CITY]]></DOPTown><DOPProvince><![CDATA[SN]]></DOPProvince></DOPDetails>';
+    expect(parseTntItaly(fixture('delivered').replace(/<StatusDetails><StatusCode><!\[CDATA\[90[\s\S]*?<\/StatusDetails>/, '').replace('<COD>', `${point}<COD>`), DELIVERED).pickup_point)
+      .toBe('EDICOLA ESEMPIO\nVIA PROVA 4\n00000 SAMPLE CITY (SN)');
     // Nobody signed for a parcel not delivered, and a reply without recipient fields names none.
     expect(held).not.toHaveProperty('signed_by');
     const unnamed = parseTntItaly(fixture('delivered').replace(/<ReceiverDetails>[\s\S]*?<\/ReceiverDetails>/, '<ReceiverDetails></ReceiverDetails>'), DELIVERED);
@@ -108,6 +115,16 @@ describe('TNT Italy HTTP adapter', () => {
     expect(due('12.10.2026', { code: '70' })).toBe('2026-10-12');
     for (const day of ['', '31.02.2027', 'In aggiornamento']) expect(due(day), day).toBeNull();
     expect(due('12.10.2026', { name: 'delivered', number: DELIVERED })).toBeNull();
+  });
+
+  it('names the service, and the hour a timed one is due by until it has passed', () => {
+    const read = (service: string, readAt = '2026-10-10T08:00:00Z') => parseTntItaly(fixture('in-transit').replace('CDATA[Economy Express]', `CDATA[${service}]`)
+      .replace('<DeliveryDate>', '<DueDate><![CDATA[12.10.2026]]></DueDate><DeliveryDate>'), IN_TRANSIT, Date.parse(readAt));
+    expect(read('Economy Express')).toMatchObject({ service_name: 'Economy Express', expected_delivery: '2026-10-12' });
+    expect(read('12:00 Express')).toMatchObject({ service_name: '12:00 Express', expected_delivery: '2026-10-12 12:00' });
+    expect(read('9:00 Express (Docs)').expected_delivery).toBe('2026-10-12 09:00');
+    expect(read('12:00 Express', '2026-10-12T10:30:00Z').expected_delivery).toBe('2026-10-12');
+    expect(read('')).not.toHaveProperty('service_name');
   });
 
   it('follows the newest shipment when a waybill was used again', () => {

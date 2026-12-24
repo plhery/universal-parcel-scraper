@@ -86,13 +86,27 @@ function recipient(consignment: XmlNode): Pick<CarrierResult, 'receiver_name' | 
 
 /**
  * The due date, which the page shows as the planned delivery ("Data prevista consegna") of a parcel on its way until that
- * day has passed. A parcel without one has no such field.
+ * day has passed. A parcel without one has no such field. The page adds the hour a "10:00 Express" is due by, kept until
+ * it has passed.
  */
-function dueDay(consignment: XmlNode, stage: Stage | undefined, events: readonly CarrierEvent[], readAt: number): string | null {
-  const end = zonedTime(`${field(consignment, 'DueDate', 32).replaceAll('.', '/')} 23:59`, 'd/M/yyyy H:mm', ZONE);
+function dueDay(consignment: XmlNode, service: string, stage: Stage | undefined, events: readonly CarrierEvent[], readAt: number): string | null {
+  const due = (clock: string) => zonedTime(`${field(consignment, 'DueDate', 32).replaceAll('.', '/')} ${clock}`, 'd/M/yyyy H:mm', ZONE);
+  const end = due('23:59');
   if (!end || end.timestamp < readAt || !AHEAD.has(stage)) return null;
   const day = end.iso.slice(0, 10);
-  return isDayAhead(day, events, (event) => event.time) ? day : null;
+  if (!isDayAhead(day, events, (event) => event.time)) return null;
+  const hour = /^(?:9|10|12):00(?= )/.exec(service)?.[0];
+  const by = hour ? due(hour) : null;
+  return by && by.timestamp > readAt ? `${day} ${by.iso.slice(11, 16)}` : day;
+}
+
+/** Where a parcel held for collection waits, as the page shows it: the FedEx point the reply names, else the depot of its scan. */
+function heldAt(consignment: XmlNode, depot: string | undefined): string | undefined {
+  const point = children(consignment, 'DOPDetails')[0];
+  if (!point) return depot;
+  const province = field(point, 'DOPProvince', 40);
+  const town = [field(point, 'DOPPostcode', 20), field(point, 'DOPTown', 120), province && `(${province})`].filter(Boolean).join(' ');
+  return [field(point, 'DOPName', 160), field(point, 'DOPAddress', 200), town].filter(Boolean).join('\n') || depot;
 }
 
 /** Why the tracker answered without a shipment. */
@@ -153,14 +167,19 @@ export function parseTntItaly(xml: string, raw: string, readAt = Date.now()): Ca
   // The delivery's own clock, to the second; the delivery scan can be a minute apart.
   const delivered = stage === 'delivered' ? zonedTime(field(consignment, 'DeliveryDate', 32), 'd/M/yyyy, H:mm:ss', ZONE) : null;
   const signedBy = stage === 'delivered' ? field(consignment, 'CollectionName', 160) : '';
+  const details = children(consignment, 'ConsignmentDetails')[0];
+  const service = details ? field(details, 'ServiceType', 80) : '';
+  const point = stage === 'ready_for_pickup' ? heldAt(consignment, latest.location) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
-    expected_delivery: dueDay(consignment, stage, events, readAt),
+    expected_delivery: dueDay(consignment, service, stage, events, readAt),
     ...(delivered ? { delivered_at: delivered.iso } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...recipient(consignment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

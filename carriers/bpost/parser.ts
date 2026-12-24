@@ -1,8 +1,10 @@
 import { DateTime } from 'luxon';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -73,6 +75,38 @@ function deliveredInBelgium(value: unknown): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}(?::\d{2})?$/.test(clock)) return '';
   return zonedTime(`${day} ${clock}`, clock.length === 5 ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm:ss', 'Europe/Brussels')?.iso ?? '';
 }
+
+// The steps on the way to a pick-up point or locker.
+const TO_POINT = /^(?:ON_THE_WAY_TO|PROCESSING)_(?:POST_OFFICE|POST_POINT|POSTAL_OFFICE|KARIBOO_POINT|PARCEL_LOCKER)(?:_AVISE)?$/;
+
+/** A day bpost gives ("2026-01-05") with a clock of it, "HH:mm", when it gives one. */
+const dayAt = (day: unknown, time: unknown): string => [clean(day, 16), clean(time, 16)].filter(Boolean).join(' ');
+
+/**
+ * When bpost's tracker expects the delivery: its "Scheduled delivery" on the way to a pick-up point, else its
+ * "Estimated delivery date" with the slot of that day, or its two days while the parcel is being prepared.
+ */
+function estimateOf(item: Record<string, unknown>): WindowEstimate {
+  const step = isRecord(item.activeStep) ? item.activeStep.knownProcessStep : undefined;
+  const text = isRecord(item.processOverview) ? item.processOverview.activeStepTextKey : undefined;
+  if ([step, text].some((key) => typeof key === 'string' && TO_POINT.test(key))) {
+    const from = isRecord(item.earliestAvailableTime) ? item.earliestAvailableTime : {};
+    return windowEstimate(dayAt(from.day, from.time), dayAt(from.day, from.time));
+  }
+  const range = isRecord(item.expectedDeliveryTimeRange) ? item.expectedDeliveryTimeRange : {};
+  if (step === 'IN_PREPARATION' && range.day2) return windowEstimate(range.day, range.day2);
+  return range.time1 && range.time2 ? windowEstimate(dayAt(range.day, range.time1), dayAt(range.day, range.time2)) : windowEstimate(range.day, range.day);
+}
+
+/** The partner whose tracking page bpost links for the delivery, under bpost's own barcode. */
+function partnerOf(item: Record<string, unknown>, canonical: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const page = clean(item.partnerDeliveryTrackingUrl, 500);
+  const partner = page ? carrierIdFromPartner(clean(item.partnerName, 100), page) : undefined;
+  return partner && partner !== 'bpost' ? { delivery_carrier: partner, ...(canonical ? { delivery_tracking_number: canonical } : {}) } : {};
+}
+
+/** Where a delivery's words say the parcel was left: "Item delivered in mailbox", "… at a safe place", "… at one of your neighbours". */
+const LEFT = /^(?:Item|Your parcel was) delivered (?:in|at)(?: a)? (mailbox|safe ?place|one of your neighbours)\b/iu;
 
 /** bpost's own fee among the import charges, "CUSTOMS FORMALITIES BPOST": the others are the customs authority's. */
 const BPOST_FEE = '125';
@@ -262,25 +296,37 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
   const collected = current?.stage === 'delivered' && isRecord(item.activeStep)
     && typeof item.activeStep.knownProcessStep === 'string' && COLLECTED_STEPS.has(item.activeStep.knownProcessStep);
   const point = current?.stage === 'ready_for_pickup' || collected ? pickupPoint(item.deliveryPoint) : '';
+  const left = current?.stage === 'delivered' ? LEFT.exec(latest.description!)?.[1] : undefined;
   const deliveredAt = current?.status === 'delivered' && destination === 'BE' ? deliveredInBelgium(item.actualDeliveryTime) : '';
   // The sender's barcode is kept only when it is an S10 number other than the one searched.
   const senderBarcode = clean(item.senderBarcode, 32).toUpperCase();
   const international = senderBarcode !== requested && isValidS10TrackingNumber(senderBarcode) ? senderBarcode : '';
+  // On its way back bpost names the sender as the receiver and the recipient as the sender.
+  const recipient = item.retourOrBackToSender === true ? item.sender : item.receiver;
+  const recipientCountry = isRecord(recipient) ? countryCode(recipient.countryCode) : '';
+  // Asked by the sender's barcode, the item gives bpost's own.
+  const canonical = item.itemCode !== requested ? clean(item.itemCode, 40) : '';
+  const service = clean(item.productName, 80).replaceAll('{{bboxRebrand}}', lockerBrand(item.bboxRebrandCategory));
   const grams = item.weightInGrams;
   const dimensions = clean(item.dimensionsInCm, 100);
   const dimensionMatch = dimensions.match(/^(\d+(?:\.\d+)?)cm x (\d+(?:\.\d+)?)cm x (\d+(?:\.\d+)?)cm$/);
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, ...(latest.time ? {} : { last_update_local: latest.local_time }),
-    expected_delivery: null,
+    ...(current && !['delivered', 'returned', 'ready_for_pickup'].includes(current.stage) && item.retourOrBackToSender !== true
+      ? estimateOf(item) : { expected_delivery: null }),
     ...(typeof grams === 'number' && Number.isFinite(grams) && grams > 0 ? { weight_kg: grams / 1000 } : {}),
     ...(dimensionMatch && dimensionMatch.slice(1).every((value) => Number(value) > 0)
       ? { dimensions_text: `${dimensionMatch.slice(1).join(' × ')} cm` } : {}),
+    ...(service ? { service_name: service } : {}),
     ...importCharges(item),
     ...(point ? { pickup_point: point } : {}),
     ...(isRecord(item.latestAvailableTime) ? collectByDay(current?.stage, item.latestAvailableTime.day) : {}),
-    ...receiverOf(item.receiver),
+    ...receiverOf(recipient),
+    ...(left ? { delivery_note: left } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
-    ...(destination ? { destination_country: destination } : {}),
+    ...(recipientCountry ? { destination_country: recipientCountry } : {}),
+    ...(canonical ? { canonical_tracking_number: canonical } : {}),
     ...(international ? { international_tracking_number: international } : {}),
+    ...partnerOf(item, canonical),
     events: events.slice(0, 100) };
 }

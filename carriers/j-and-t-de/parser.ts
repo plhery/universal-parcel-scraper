@@ -1,4 +1,5 @@
 import type { CarrierResult } from '../../core/result/index.js';
+import { clean } from '../../core/transport/text.js';
 import { normalizeJAndTNumber, parseJAndT, type JAndTNetwork } from '../j-and-t-au/official.js';
 import { jAndTDeStage, jAndTDeStartsReturn } from './status.js';
 
@@ -22,6 +23,12 @@ export function jAndTDeWording(sentence: string): string {
     .replace(BRACKETS, (_whole, corner?: string, square?: string) => ` ${(corner ?? square ?? '').trim()} `);
 }
 
+/** Where the delivery type says the parcel was left, such as "Mailbox"; "Signed by recipient" says who took it. */
+function deliveryNote(sentence: string): string {
+  const type = clean(DELIVERY_TYPE.exec(sentence)?.[1], 120);
+  return /^signed\b/iu.test(type) ? '' : type;
+}
+
 export const J_AND_T_DE: JAndTNetwork = {
   id: 'j-and-t-de',
   provider: PROVIDER,
@@ -31,6 +38,7 @@ export const J_AND_T_DE: JAndTNetwork = {
   number: /^JTDE\d{12}$/,
   layout: 'J&T Express Germany waybills are JTDE and twelve digits',
   wording: jAndTDeWording,
+  note: deliveryNote,
   stage: jAndTDeStage,
   startsReturn: jAndTDeStartsReturn,
 };

@@ -9,6 +9,7 @@ import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { J_AND_T_APP_ID, J_AND_T_SIGNING_KEY, jAndTWording } from '../j-and-t-au/official.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, J_AND_T_DE_API, JAndTDeTracker } from './adapter.js';
 import { J_AND_T_DE_LANGUAGES, J_AND_T_DE_SENTENCES, jAndTDeEnglish, jAndTDeSentence } from './language.js';
 import { jAndTDeWording, normalizeJAndTDeNumber, parseJAndTDe } from './parser.js';
@@ -62,7 +63,8 @@ describe('J&T Express Germany HTTP adapter', () => {
     const result = parseJAndTDe(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your package has been successfully delivered. The delivery type is Left with neighbor.',
-      last_update: '2026-05-14T08:45:09Z', delivered_at: '2026-05-14T08:45:09Z', expected_delivery: null });
+      last_update: '2026-05-14T08:45:09Z', delivered_at: '2026-05-14T08:45:09Z', expected_delivery: null, delivery_note: 'Left with neighbor' });
+    expect(viewerText(result)).not.toContain('neighbor');
     expect(result.events!.map((event) => [event.time, event.stage])).toEqual([
       ['2026-05-14T08:45:09Z', 'delivered'],
       ['2026-05-14T05:37:59Z', 'out_for_delivery'],
@@ -111,6 +113,7 @@ describe('J&T Express Germany HTTP adapter', () => {
     expect(signed).toMatchObject({ status: 'delivered', signed_by: 'recipient',
       last_status_text: 'Your package has been successfully delivered. The delivery type is Signed by recipient.' });
     expect(signed.events![0]).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
+    for (const result of [signed, scan('Your package has been successfully delivered. The delivery type is【】.')]) expect(result).not.toHaveProperty('delivery_note');
     expect(scan('Your package has been successfully delivered. The delivery type is【Left with neighbor】. The neighbor is【Jane Example】.'))
       .toMatchObject({ current_stage: 'delivered',
         last_status_text: 'Your package has been successfully delivered. The delivery type is Left with neighbor. The neighbor is Jane Example.' });
@@ -201,7 +204,7 @@ describe('J&T Express Germany in the reader\'s language', () => {
       'Die Sendung ist im Umschlagzentrum eingetroffen und wird für den Weitertransport zur nächsten Station vorbereitet.',
       'Die Sendung wurde erfolgreich abgeholt und wird derzeit für den Transport vorbereitet',
     ]);
-    expect(german).toEqual({ ...english, last_status_text: german.events![0]!.description,
+    expect(german).toEqual({ ...english, last_status_text: german.events![0]!.description, delivery_note: 'Nachbar',
       events: english.events!.map((event, index) => ({ ...event, description: german.events![index]!.description })) });
     expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ waybillNos: [DELIVERED], langType: 'EN' });
 

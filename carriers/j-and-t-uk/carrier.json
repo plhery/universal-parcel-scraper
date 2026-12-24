@@ -28,7 +28,8 @@
     }
   },
   "capabilities": [
-    "history"
+    "history",
+    "provider_code"
   ],
   "portal": {
     "url": "https://www.jtexpress.uk/tracking?q={trackingNumber}",
@@ -45,7 +46,9 @@
       "history",
       "offset_timestamps",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "provider_code",
+      "delivery_detail"
     ],
     "discarded": [
       "proof_of_delivery"

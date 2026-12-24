@@ -16,12 +16,12 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { clean, cleanScalar, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
-import { jAndTReceiver, jAndTRecipient, jAndTShown, jAndTWording } from './wording.js';
+import { jAndTCourier, jAndTReceiver, jAndTRecipient, jAndTShown, jAndTWording } from './wording.js';
 
-export { jAndTReceiver, jAndTRecipient, jAndTShown, jAndTWording };
+export { jAndTCourier, jAndTReceiver, jAndTRecipient, jAndTShown, jAndTWording };
 
 export interface JAndTNetwork {
   readonly id: CarrierId;
@@ -39,6 +39,8 @@ export interface JAndTNetwork {
   /** The network's own reading of a scan, in place of `readScan`: null for one that says nothing. */
   readonly scan?: (row: Record<string, unknown>) => JAndTScan | null;
   readonly stage: (wording: string, label?: string) => ClassifiedWording | null;
+  /** Where a delivery's sentence says the parcel was left, as the network writes it; empty when it does not say. */
+  readonly note?: (sentence: string) => string;
   /** Whether a scan's sentence starts the parcel's way back to its sender. */
   readonly startsReturn?: (wording: string) => boolean;
 }
@@ -49,6 +51,8 @@ export interface JAndTScan {
   readonly wording: string;
   readonly receiver: string;
   readonly recipient: string;
+  readonly courier?: { readonly name: string; readonly phone: string };
+  readonly note?: string;
   readonly location?: string;
   readonly label?: string;
 }
@@ -74,6 +78,8 @@ const REFUSED_REQUEST = new Set([999001010, 999001030, 999001031]);
 const THROTTLED = /too many|too frequent|frequently|rate limit|请求(?:过于)?频繁|访问(?:过于)?频繁/i;
 // Fields that could name the waybill a scan belongs to.
 const IDENTITY = ['waybillNo', 'billCode', 'keyword'] as const;
+// J&T's number for the scan's type, such as 94 for a delivery round: `code` in the UK, `trackCode` in Germany and Australia.
+const SCAN_TYPE = /^[1-9]\d{0,3}$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -131,13 +137,14 @@ function scanTime(network: JAndTNetwork, row: Record<string, unknown>): string {
   return parsed.toISO({ suppressMilliseconds: true });
 }
 
-/** A scan as its sentence (`customerTracking`) tells it, and who the sentence says took the parcel and is its recipient. */
+/** A scan as its sentence (`customerTracking`) tells it, whom the sentence names and where it says the parcel was left. */
 function readScan(network: JAndTNetwork, row: Record<string, unknown>): JAndTScan | null {
   if (typeof row.customerTracking !== 'string' || !clean(row.customerTracking)) return null;
   const sentence = clean(row.customerTracking, 1000);
   const prepared = network.wording ? network.wording(sentence) : sentence;
   return { description: jAndTShown(prepared), wording: jAndTWording(prepared).slice(0, 300),
-    receiver: jAndTReceiver(prepared), recipient: jAndTRecipient(prepared) };
+    receiver: jAndTReceiver(prepared), recipient: jAndTRecipient(prepared), courier: jAndTCourier(sentence),
+    note: network.note?.(sentence) };
 }
 
 /**
@@ -145,22 +152,24 @@ function readScan(network: JAndTNetwork, row: Record<string, unknown>): JAndTSca
  * people and phones they name. A sentence that is only a phone number is no scan.
  */
 function projectRow(network: JAndTNetwork, row: Record<string, unknown>, number: string):
-{ key: string; event: CarrierEvent; receiver: string; recipient: string; back: boolean } | null {
+{ key: string; event: CarrierEvent; scan: JAndTScan; back: boolean } | null {
   checkJAndTIdentity(network, row, number);
   const scan = network.scan ? network.scan(row) : readScan(network, row);
   if (!scan) throw new SchemaError(network.provider, `${network.provider} returned a scan without wording`);
   const time = scanTime(network, row);
-  const { description, wording, receiver, recipient, location, label } = scan;
+  const { description, wording, location, label } = scan;
   if (!/\p{L}/u.test(description)) return null;
   const staged = wording || label ? network.stage(wording, label) : null;
+  const type = cleanScalar(row.trackCode ?? row.code);
+  const code = label ?? (SCAN_TYPE.test(type) ? type : undefined);
   const event: CarrierEvent = {
     time,
     description,
     ...(location ? { location } : {}),
-    ...(label ? { provider_code: label } : {}),
+    ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([time, description]), event, receiver, recipient, back: network.startsReturn?.(wording) ?? false };
+  return { key: JSON.stringify([time, description]), event, scan, back: network.startsReturn?.(wording) ?? false };
 }
 
 /** The refusal or failure a reply that is not an answer stands for. */
@@ -207,18 +216,16 @@ export function jAndTHistory(network: JAndTNetwork, answer: Record<string, unkno
 
   const seen = new Set<string>();
   const scans: { index: number; event: CarrierEvent }[] = [];
-  const receivers = new Map<CarrierEvent, string>();
-  const recipients = new Map<CarrierEvent, string>();
+  const said = new Map<CarrierEvent, JAndTScan>();
   const turns = new Set<CarrierEvent>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
-    const scan = projectRow(network, row, number);
-    if (!scan || seen.has(scan.key)) continue;
-    seen.add(scan.key);
-    scans.push({ index: scans.length, event: scan.event });
-    if (scan.receiver) receivers.set(scan.event, scan.receiver);
-    if (scan.recipient) recipients.set(scan.event, scan.recipient);
-    if (scan.back) turns.add(scan.event);
+    const read = projectRow(network, row, number);
+    if (!read || seen.has(read.key)) continue;
+    seen.add(read.key);
+    scans.push({ index: scans.length, event: read.event });
+    said.set(read.event, read.scan);
+    if (read.back) turns.add(read.event);
   }
   // A waybill the tracker knows without a scan has no history.
   if (!scans.length) throw new NoHistoryError(provider);
@@ -234,8 +241,9 @@ export function jAndTHistory(network: JAndTNetwork, answer: Record<string, unkno
   const newest = newestFirst[0]!;
   const staged = newestFirst.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
-  const signedBy = stage === 'delivered' ? receivers.get(staged!) ?? '' : '';
-  const recipient = newestFirst.map((event) => recipients.get(event)).find(Boolean);
+  const delivery = stage === 'delivered' ? said.get(staged!) : undefined;
+  const recipient = newestFirst.map((event) => said.get(event)!.recipient).find(Boolean);
+  const courier = newestFirst.map((event) => said.get(event)!.courier).find((named) => named?.name || named?.phone);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -243,8 +251,11 @@ export function jAndTHistory(network: JAndTNetwork, answer: Record<string, unkno
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
-    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(delivery?.receiver ? { signed_by: delivery.receiver } : {}),
+    ...(delivery?.note ? { delivery_note: delivery.note } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
+    ...(courier?.name ? { courier_name: courier.name } : {}),
+    ...(courier?.phone ? { courier_phone: courier.phone } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

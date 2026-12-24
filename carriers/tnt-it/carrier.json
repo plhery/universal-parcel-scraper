@@ -33,7 +33,9 @@
     "provider_code",
     "eta",
     "delivered_at",
-    "destination_country"
+    "destination_country",
+    "service_name",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.tnt.it/tracking/getTrack.html?wt=1&consigNos={trackingNumber}",
@@ -51,7 +53,9 @@
       "parcel_count",
       "customer_reference",
       "signatory",
-      "destination_country"
+      "destination_country",
+      "pickup_point",
+      "related_tracking_numbers"
     ],
     "scraped": [
       "status",
@@ -62,12 +66,16 @@
       "provider_code",
       "destination",
       "signatory",
-      "destination_country"
+      "destination_country",
+      "service_name",
+      "pickup_point"
     ],
     "discarded": [
       "origin",
       "parcel_count",
-      "customer_reference"
+      "customer_reference",
+      "related_tracking_numbers",
+      "unlabelled_weight"
     ],
     "unavailable": []
   },

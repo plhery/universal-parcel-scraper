@@ -6,7 +6,7 @@ import { jAndTWording } from './wording.js';
 const key = (wording: string) => normalizeStatusWording(jAndTWording(wording)).replace(/[\s.。]+$/u, '');
 
 /**
- * The tracker's scans carry no code, only a sentence. Those seen in replies are
+ * The tracker's sentences stage its scans. Those seen in replies are
  * mapped, in English and in the Chinese the tracker answers other languages
  * with; other wording falls to the shared rules.
  */

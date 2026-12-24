@@ -33,10 +33,12 @@ consignments belong to [TNT](../tnt/README.md). Tracked through the lookup its t
 - A courier's collection has no scan of its own. The origin depot's departure (`07`) right
   after the booking is the acceptance; after a drop-off at a FedEx Location it is in transit.
 - The due date is the expected delivery while the parcel is on its way and the day has not passed,
-  as on the page. Only some replies have one.
+  as on the page. Only some replies have one. A "10:00 Express" is due by that hour; the 19:00 the page adds to
+  every other service is the end of the working day and is left out.
+- A parcel held for collection waits at the depot of its scan, or at the FedEx point the reply names.
 - Code `65` is a delay at the destination depot, not a delivery attempt, so it stays in transit.
 - The recipient's name, address and country, the destination, are kept, and the signatory of a delivered parcel. The sender, the
-  sender's reference, the parcel count and the weights are not.
+  sender's reference, the parcel count and the weights, which have no unit, are not.
 - tnt.com's tracker refuses a national waybill and points to tnt.it.
 
 ## Limitations

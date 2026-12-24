@@ -22,17 +22,18 @@ tracking page makes, on the same J&T platform as `j-and-t-au`, whose
 ## Notes
 
 - The page shows each scan's `scanTime` and sentence (`customerTracking`). The reply adds a scan
-  type code and a Chinese scan type and status, which the page does not show; the adapter reads
-  the sentence. The map in `statuses.json` stages the sentences seen live; other sentences fall
-  to the shared wording rules.
+  type code, which goes with the scan, and a Chinese scan type and status that say no more than
+  it and are left out. The map in `statuses.json` stages the sentences seen live; other
+  sentences fall to the shared wording rules.
 - The courier's collection for the delivery round ("collected and is on its way") is out for
   delivery: the reply files it as a delivery scan. An incomplete address on the same day is a
   failed attempt.
-- Who a delivery's sentence says signed for the parcel is `signed_by`.
+- Who a delivery's sentence says signed for the parcel is `signed_by`; the safe location it was
+  left at is the `delivery_note`.
 - The reply writes `scanTime` in the zone the request names in `timezone`: the same scans come
   back eight hours later for `GMT+0800`. The adapter names `GMT+0000`, so each scan time is an
   instant in UTC, in British Summer Time as in winter.
-- The page's postcode check before showing a delivery photo is not called.
+- The page's postcode check before showing a delivery's photo and position is not called.
 
 ## Limitations
 

@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { J_AND_T_APP_ID, J_AND_T_SIGNING_KEY } from '../j-and-t-au/official.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, J_AND_T_UK_API, JAndTUkTracker } from './adapter.js';
 import { normalizeJAndTUkNumber, parseJAndTUk } from './parser.js';
 import { jAndTUkStage, statusMap } from './status.js';
@@ -68,6 +69,13 @@ describe('J&T Express UK HTTP adapter', () => {
     expect(result.events!.every((event) => !event.local_time && !event.location)).toBe(true);
   });
 
+  it('gives each scan the code of its type, and none for a scan without one', () => {
+    const codes = (code: unknown) => parseJAndTUk(changed('in-transit', (answer) => { answer.details[0]!.code = code; }), IN_TRANSIT)
+      .events!.map((event) => event.provider_code);
+    expect(codes(50)).toEqual(['50', '90', '50', '90', '10']);
+    for (const none of [null, 0, '']) expect(codes(none), String(none)).toEqual([undefined, '90', '50', '90', '10']);
+  });
+
   it('reads the collection for delivery as out for delivery and an incomplete address as a failed attempt', () => {
     const result = parseJAndTUk(fixture('failed-delivery'), FAILED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
@@ -78,12 +86,16 @@ describe('J&T Express UK HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/派件|运送中|问题件/);
   });
 
-  it('names who signed for a delivery', () => {
-    const result = parseJAndTUk(changed('failed-delivery', (answer) => {
-      answer.details[0]!.customerTracking = 'The parcel has been delivered and signed for by [Sample Person]';
-    }), FAILED);
-    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Sample Person',
+  it('names who signed for a delivery, or the safe place it was left at', () => {
+    const delivery = (sentence: string) => parseJAndTUk(changed('failed-delivery', (answer) => { answer.details[0]!.customerTracking = sentence; }), FAILED);
+    const signed = delivery('The parcel has been delivered and signed for by [Sample Person]');
+    expect(signed).toMatchObject({ current_stage: 'delivered', signed_by: 'Sample Person',
       last_status_text: 'The parcel has been delivered and signed for by Sample Person' });
+    expect(signed).not.toHaveProperty('delivery_note');
+    const left = delivery('The parcel has been successfully delivered to a safe location.');
+    expect(left).toMatchObject({ current_stage: 'delivered', delivery_note: 'safe location',
+      last_status_text: 'The parcel has been successfully delivered to a safe location.' });
+    expect(viewerText(left)).not.toContain('safe location');
   });
 
   it('keeps an unknown waybill, a moved route, a refusal and a page apart', async () => {

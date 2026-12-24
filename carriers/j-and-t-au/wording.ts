@@ -61,6 +61,9 @@ export function jAndTWording(sentence: string): string {
   return tidy(tidy(text).replace(BARE_ROLE, ''));
 }
 
+// The courier a sentence names in brackets, with the phone to reach them in the next: "Courier [Sample Person] [0400 000 000]".
+const COURIER = /(?:\b(?:courier|driver|rider)|派件员|快递员|派送员)\s*[:：]?\s*(\[[^\]]{1,120}\]|【[^】]{1,120}】)(\s*(?:\[[^\]]{1,60}\]|【[^】]{1,60}】|[+\d][\d\s().-]*))?/iu;
+
 const withoutPhone = (name: string): string => clean(name.replace(PHONE, ''), 120);
 
 /** Who a sentence says signed for, received or collected the parcel, without a phone. */
@@ -73,4 +76,10 @@ export function jAndTReceiver(sentence: string): string {
 export function jAndTRecipient(sentence: string): string {
   const match = RECIPIENT.exec(sentence);
   return match ? withoutPhone(match[1] ?? match[2] ?? '') : '';
+}
+
+/** The courier a sentence names in brackets, and the phone it gives to reach them. */
+export function jAndTCourier(sentence: string): { name: string; phone: string } {
+  const [run = '', named = ''] = COURIER.exec(sentence) ?? [];
+  return { name: withoutPhone(named.slice(1, -1)), phone: run.match(PHONE)?.[0].trim() ?? '' };
 }

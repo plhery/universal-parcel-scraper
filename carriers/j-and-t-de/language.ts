@@ -137,9 +137,11 @@ export function jAndTDeEnglish(sentence: string): string | undefined {
 /** A result with its scans worded for a reader of `language`. */
 export function jAndTDeWorded(result: CarrierResult, language: JAndTDeLanguage | 'en'): CarrierResult {
   if (language === 'en') return result;
+  const note = result.delivery_note;
   return {
     ...result,
     ...(result.last_status_text ? { last_status_text: jAndTDeSentence(result.last_status_text, language) } : {}),
+    ...(note && language === 'de' ? { delivery_note: GERMAN_DELIVERY_TYPES[note] ?? note } : {}),
     ...(result.events ? { events: result.events.map((event) => (event.description ? { ...event, description: jAndTDeSentence(event.description, language) } : event)) } : {}),
   };
 }
