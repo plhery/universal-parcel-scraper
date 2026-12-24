@@ -1,0 +1,3 @@
+{
+  "tracks[].track[].attachment[].*": "Files put beside a scan."
+}

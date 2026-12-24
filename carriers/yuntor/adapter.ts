@@ -17,6 +17,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 import { statusMap } from './status.js';
 
 const CARRIER = 'yuntor';
@@ -117,6 +118,8 @@ export function parseYuntorReply(body: string, raw: string): CarrierResult {
   const shipment = statusMap.stage(code || null, text(result.statusText, 200));
   const lead = shipment ? undefined : leadingScan(events, statusMap);
   const stage = (shipment ?? lead?.stage) as Stage | undefined;
+  const destination = text(result.destination, 120);
+  const country = chineseCountryCode(destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: shipment ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -124,6 +127,7 @@ export function parseYuntorReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(country ? { destination_country: country } : destination ? { receiver_address: destination } : {}),
     events,
   };
 }

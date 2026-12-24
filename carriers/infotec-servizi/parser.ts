@@ -7,7 +7,7 @@
  * coordinates of the scan (`Coordinate`, `lat;lng`).
  *
  * The page shows the date and time as they come, without a zone, so a movement keeps them as a wall clock, its
- * date alone when the time is `nd`. The recipient, the coordinates and the certificate are not read.
+ * date alone when the time is `nd`. The coordinates and the certificate are not read.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -143,6 +143,7 @@ export function parseInfotecReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const recipient = text(item.Destinatario, 160);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -150,6 +151,7 @@ export function parseInfotecReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(recipient ? { receiver_name: recipient } : {}),
     events,
   };
 }

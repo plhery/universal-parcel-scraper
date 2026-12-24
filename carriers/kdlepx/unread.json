@@ -1,0 +1,5 @@
+{
+  "carrierLastScrapedAt": "When the tracker last asked the delivering carrier.",
+  "carrierOfficialUrl": "The delivering carrier's own site.",
+  "currentStage": "The current step; the timeline says the same."
+}

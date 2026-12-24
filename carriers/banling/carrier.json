@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "searchUrl": "https://banlingwuliu.com/detail/track/transLogistic.html",

@@ -7,9 +7,9 @@ Andesmar Cargas is the parcel and freight arm of the Andesmar bus group from Men
 
 1. `direct`: a POST of the guide to `SeguimientoOnline`, under
    `https://andesmarcargas.com/PaginaAE/WebServices/SeguimientoOnline.asmx`, which returns the
-   guide's row with its id, current state and service. Then a POST of its letter, number and branch
-   to `GuiaDetalleHistorico`, which returns its history. Both are the requests the page sends, with
-   no session or credentials.
+   guide's row with its id, current state, service, recipient and destination. Then a POST of its
+   letter, number and branch to `GuiaDetalleHistorico`, which returns its history. Both are the
+   requests the page sends, with no session or credentials.
 2. `retry`: one more try when a request fails to reach the site or hangs. The first gets half of
    the budget, so the retry fits in the rest.
 
@@ -29,8 +29,9 @@ Andesmar Cargas is the parcel and freight arm of the Andesmar bus group from Men
 - The page shows a state that opens with a notice of delays as "En viaje", and so does the adapter.
 - History times are wall clocks with no zone, returned as `local_time` for the facade to date in
   Argentina.
-- The search row names the recipient, the invoice and the customer's own reference; history rows
-  a street and a phone number. None of it is read.
+- The recipient's name and the town the guide goes to are read. The invoice and the customer's own
+  reference are not, nor the street and phone number of a history row, which the reply does not say
+  whose they are.
 
 ## Limitations
 

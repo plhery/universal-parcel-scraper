@@ -22,7 +22,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name"
   ],
   "portal": {
     "searchUrl": "https://www.infotecservizi.it/tracking/",
@@ -36,10 +37,10 @@
     ],
     "scraped": [
       "history",
-      "scan_times"
+      "scan_times",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "coordinates",
       "proof_of_delivery"
     ],

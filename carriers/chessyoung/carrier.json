@@ -28,7 +28,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "http://chessyoung.com/",
@@ -40,11 +42,10 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "destination"
     ],
+    "discarded": [],
     "unavailable": [
       "location",
       "weight",

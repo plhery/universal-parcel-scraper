@@ -3,7 +3,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dniproEventStage, statusMap } from './status.js';
@@ -72,6 +72,18 @@ function eventOf(row: unknown): CarrierEvent {
   };
 }
 
+/** Where the parcel goes: the country or the recipient its name gives, and the town with its postcode. */
+function destinationOf(value: unknown): Pick<CarrierResult, 'destination_country' | 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(value)) return {};
+  const name = clean(value.name, 160);
+  const country = countryCode(name);
+  const address = [clean(value.city, 80), clean(value.zip, 40)].filter(Boolean).join(', ');
+  return {
+    ...(country ? { destination_country: country } : name ? { receiver_name: name } : {}),
+    ...(value.city && address ? { receiver_address: address } : {}),
+  };
+}
+
 /** The lookup's refusal: a JSON `code` such as the page's `rate_limited` or `invalid_number`. */
 export function dniproRefusal(payload: unknown, status: number): never {
   const code = isRecord(payload) && typeof payload.code === 'string' ? payload.code : '';
@@ -86,8 +98,8 @@ export function dniproRefusal(payload: unknown, status: number): never {
  * destination, container and events, newest first. An empty list is the page's "Parcel not
  * found".
  *
- * The transport, the origin, the destination (whose name the page shows as the recipient's), the
- * postcodes and the container, line, voyage and booking are never read.
+ * The page shows the destination's name as the recipient's; a real parcel gives the country there. The
+ * transport, the origin, the events' postcodes and the container, line, voyage and booking are not read.
  */
 export function parseDnipro(payload: unknown, raw: string): CarrierResult {
   const number = normalizeDniproNumber(raw);
@@ -115,6 +127,7 @@ export function parseDnipro(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...destinationOf(item.destination),
     events,
   };
 }

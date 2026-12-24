@@ -1,0 +1,5 @@
+{
+  "data.timeCost.*": "How long each leg took, for which a result has no field.",
+  "data.url": "Where the site sends a reply it refuses.",
+  "msg": "The words of the reply's code, which is read."
+}

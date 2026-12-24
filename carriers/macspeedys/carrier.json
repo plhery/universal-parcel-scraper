@@ -25,7 +25,9 @@
     ]
   },
   "capabilities": [
-    "provider_code"
+    "provider_code",
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.macspeedys.com/",
@@ -37,11 +39,11 @@
     ],
     "scraped": [
       "status",
-      "provider_code"
+      "provider_code",
+      "destination"
     ],
     "discarded": [
-      "origin",
-      "destination"
+      "origin"
     ],
     "unavailable": [
       "history",

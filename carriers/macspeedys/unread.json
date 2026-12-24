@@ -1,0 +1,5 @@
+{
+  "[].origin_name": "Where the parcel comes from, for which a result has no field.",
+  "data.status": "The HTTP status of a refusal, which the response itself gives.",
+  "message": "The site's words for an expired token, which its HTTP status already says."
+}

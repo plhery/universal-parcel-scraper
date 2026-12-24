@@ -29,7 +29,11 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "eta",
+    "destination_country",
+    "receiver_address",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.jinyuefreight.com/track?no={trackingNumber}",
@@ -48,12 +52,11 @@
       "status",
       "history",
       "location",
-      "scan_times"
-    ],
-    "discarded": [
+      "scan_times",
       "eta",
       "destination_country"
     ],
+    "discarded": [],
     "unavailable": [
       "weight",
       "signature"

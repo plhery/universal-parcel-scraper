@@ -27,7 +27,9 @@
     "history",
     "location",
     "provider_code",
-    "service_name"
+    "service_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://andesmarcargas.com/seguimiento?numero={trackingNumber}&tipo=guia",
@@ -52,12 +54,12 @@
       "history",
       "location",
       "provider_code",
-      "service_name"
+      "service_name",
+      "destination",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "recipient_name",
       "recipient_address",
       "phone_numbers",
       "customer_reference"

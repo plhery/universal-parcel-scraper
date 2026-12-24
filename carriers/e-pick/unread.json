@@ -1,0 +1,7 @@
+{
+  "events[].coords": "A map point of the delivery, which a scan keeps only beside the place it names, and no event names one.",
+  "events[].delivered_to_relation": "Who took the parcel in relation to the recipient, for which a result has no field.",
+  "events[].long_description": "Only a made-up reply fills it, so what it says isn't known.",
+  "events[].order_id": "E-Pick's own key of the order.",
+  "stage*": "The summary's step and its kind; the events give the parcel's stage."
+}

@@ -1,0 +1,7 @@
+{
+  "data[].fromCountryCode": "The country the shipment is sent from, for which a result has no field.",
+  "data[].lastEvent.*": "The newest scan again.",
+  "data[].ori*": "The code of the channel the shipment was booked on; no reply explains it.",
+  "data[].status": "The shipment's own state code; its scans give the stage.",
+  "msg": "The words of the reply's code, which is read."
+}

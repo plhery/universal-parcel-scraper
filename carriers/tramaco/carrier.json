@@ -23,7 +23,10 @@
     ]
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_name",
+    "signed_by",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.tramaco.com.ec/rastreo.html?guia={trackingNumber}",
@@ -33,16 +36,20 @@
     "shows": [
       "Guide identity",
       "Parcel milestones",
-      "Local scan clocks"
+      "Local scan clocks",
+      "Sender and recipient names",
+      "Signer"
     ],
     "scraped": [
       "Guide identity",
       "Parcel milestones",
-      "Local scan clocks"
+      "Local scan clocks",
+      "Sender and recipient names",
+      "Signer"
     ],
     "discarded": [
-      "Sender and recipient details",
-      "Signer and identity value",
+      "Sender and recipient telephones",
+      "Signer's identity value",
       "Map coordinates",
       "Contract-document containers",
       "Route bookkeeping"

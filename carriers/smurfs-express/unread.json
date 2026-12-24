@@ -1,0 +1,8 @@
+{
+  "data.returnDatas[].track.country": "The name of the country whose code is read.",
+  "data.returnDatas[].track.dateTime": "The time of the newest scan, which is read.",
+  "data.returnDatas[].track.destination": "The recorded reply gives the newest scan's place here, so whether it is where the parcel goes isn't known.",
+  "data.returnDatas[].track.status": "The state in the page's words; its code is read.",
+  "data.statusCode": "Whether the lookup was answered; its rows say the same.",
+  "httpStatus": "Whether the lookup was answered; its rows say the same."
+}

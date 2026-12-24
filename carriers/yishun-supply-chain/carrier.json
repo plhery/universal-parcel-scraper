@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.flashexp.com.cn/track.html?q={trackingNumber}",
@@ -46,11 +47,10 @@
       "status",
       "history",
       "location",
-      "delivery_tracking_number"
-    ],
-    "discarded": [
+      "delivery_tracking_number",
       "destination"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight"

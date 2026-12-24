@@ -1,0 +1,7 @@
+{
+  "[].currentCourierStatus": "The courier's words for the state, which its description gives and is read.",
+  "[].histories[].courierStatus": "The courier's own code; the wording beside it is read.",
+  "[].histories[].locationDescription": "The code of the courier's facility; no reply or page names it.",
+  "[].histories[].mbeCodeDescr": "The words of MBE's own code, which is read.",
+  "type": "The kind of an error reply, whose message is read."
+}

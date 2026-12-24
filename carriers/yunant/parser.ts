@@ -15,6 +15,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 export const PROVIDER = 'Yunant Logistics';
 export const YUNANT_MAX_BYTES = 512 * 1024;
@@ -128,6 +129,8 @@ export function parseYunantReply(body: string, raw: string): CarrierResult {
   const latest = ordered[0]!;
   const lead = leadingScan(ordered, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const destination = chineseCountryCode(text(item.destination, 80));
+  const line = text(item.channel, 80);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -135,6 +138,8 @@ export function parseYunantReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
+    ...(line.length > 1 ? { service_name: line } : {}),
     events: ordered,
     ...handoff(item, number),
   };

@@ -31,10 +31,13 @@ for another code is inconclusive.
   Nexive and Poste Italiane to Poste Italiane, BRT, UPS and FedEx, and GLS and TNT to their Italian networks for a
   shipment within Italy. The DHL key does not say which DHL network carries the shipment, so it has no hand-off.
 
+- The reply gives the day the delivery is expected, which the page does not show. It is read until a scan is newer than
+  that day, and not on a parcel delivered or on its way back.
+
 ## Limitations
 
 - The scans' explanations, the collection's booking code and dates, the delivery date and the service point are not
-  read. The reply's delivery estimate, which the page does not show, is not read.
+  read.
 
 ## Links
 

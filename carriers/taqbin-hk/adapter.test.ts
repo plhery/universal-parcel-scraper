@@ -4,6 +4,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TAQBIN_HK_API } from './adapter.js';
 import { parseTaqbinHkWaybill, TAQBIN_HK_MAX_BYTES, taqbinHkWaybill } from './parser.js';
 import { statusMap, taqbinHkStage } from './status.js';
@@ -37,18 +38,29 @@ describe('TA-Q-BIN Hong Kong waybills', () => {
     expect(taqbinHkWaybill('9800 0123 4560')).toBe(PARCEL);
   });
 
-  it('keeps the dated wall clocks and full history, stages every scan, and drops personal fields', () => {
+  it('keeps the dated wall clocks and full history, stages every scan, and names who signed but no operator', () => {
     const result = parseTaqbinHkWaybill(history());
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-05-16T17:06', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-05-16T17:06', expected_delivery: null, signed_by: 'SAMPLE RECIPIENT' });
+    expect(viewerText(result)).not.toContain('SAMPLE RECIPIENT');
     expect(result.events).toEqual([
       { local_time: '2026-05-16T17:06', description: 'Delivered', location: 'HONG KONG', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-05-16T10:19', description: 'Out for delivery', location: 'HONG KONG', stage: 'out_for_delivery', stage_source: 'carrier_map' },
       { local_time: '2026-05-15T18:10', description: 'Received', location: 'HONG KONG', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    for (const omitted of ['SAMPLE RECIPIENT', 'SAMPLE OPERATOR', 'statusreason', 'createdbyName', 'noofrecords']) expect(JSON.stringify(result)).not.toContain(omitted);
+    for (const omitted of ['SAMPLE OPERATOR', 'statusreason', 'createdbyName', 'noofrecords']) expect(JSON.stringify(result)).not.toContain(omitted);
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('history_truncated');
+  });
+
+  it('names a signer only on a delivery whose reason says who signed', () => {
+    expect(parseTaqbinHkWaybill(payload([scan('Out for delivery', '2026-05-16', '10:19')]))).not.toHaveProperty('signed_by');
+    for (const statusreason of [undefined, null, '', 'Signed by', 'Left with SAMPLE RECIPIENT', 7]) {
+      const result = parseTaqbinHkWaybill(payload([{ ...scan('Delivered'), statusreason }]));
+      expect(result.current_stage).toBe('delivered');
+      expect(result).not.toHaveProperty('signed_by');
+      expect(JSON.stringify(result)).not.toContain('SAMPLE RECIPIENT');
+    }
   });
 
   it('orders scans, preserves ties and second precision, and reads a repeated scan once', () => {

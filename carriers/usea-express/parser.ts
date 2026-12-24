@@ -1,6 +1,7 @@
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { DateTime } from 'luxon';
 import { scanStage } from './status.js';
@@ -29,10 +30,12 @@ export function parseTracking(text: string, number: string, httpStatus: number):
   if (!events.length) throw new NoHistoryError(provider);
   const newest = events[0]!;
   const stage = scanStage(newest.description);
+  const destination = countryCode(shipment.toCountryCode);
   return {
     status: stage ? languageStageStatus(stage.stage) : 'unknown',
     ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(destination ? { destination_country: destination } : {}),
     events,
   };
 }

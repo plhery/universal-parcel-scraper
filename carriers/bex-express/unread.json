@@ -1,0 +1,4 @@
+{
+  "listShipmentHistory[].reasonCode": "The code of a scan's reason; no reply or page gives its words.",
+  "listShipmentHistory[].statusDate": "The day of the scan's own clock, which is read."
+}

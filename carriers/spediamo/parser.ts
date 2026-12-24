@@ -3,7 +3,8 @@
  * `GET api.spediamo.it/v1/shipments/tracking?code=<code>` for one shipment, by Spediamo's own code in its
  * hyphenated groups. A shipment it holds answers HTTP 200 with the code, the shipment's
  * status, the courier it is booked with (`courier`, a key such as `SDA` or `BRT`) and the courier's waybill
- * (`trackingNumber`), the collection's dates and booking code, and the scans newest first (`tracking`: a
+ * (`trackingNumber`), the day it is expected (`expectedDeliveryDate`), the collection's dates and booking code,
+ * and the scans newest first (`tracking`: a
  * day `date` as `{value, localizedValue}`, a `time`, the status code, the place `site`, a description and
  * an explanation `longDescription`). A code it does not hold answers HTTP 404 with
  * `{"error":404,"message":"Not Found"}`.
@@ -60,6 +61,14 @@ function day(value: unknown): string | null {
   const date = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
   if (!date) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid date`);
   return date;
+}
+
+/** The day the shipment is expected, while it can still arrive on it; an estimate that is no day counts as none. */
+function estimate(value: unknown, stage: Stage | undefined, returning: boolean, latest: string): string | null {
+  if (returning || stage === 'delivered' || stage === 'returned') return null;
+  const match = isRecord(value) ? DAY.exec(text(value.value, 20)) : null;
+  const date = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
+  return date && date >= latest.slice(0, 10) ? date : null;
 }
 
 /** A scan's time of day, as text or a `{value}`, when the reply gives one the page could show. */
@@ -139,7 +148,7 @@ export function parseSpediamoReply(body: string, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,
-    expected_delivery: null,
+    expected_delivery: estimate(reply.expectedDeliveryDate, stage, state === 'COMING_BACK', latest.local_time!),
     ...(partner ? { delivery_carrier: partner.carrier, delivery_tracking_number: partner.number } : {}),
     events,
   };

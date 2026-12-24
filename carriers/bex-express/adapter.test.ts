@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, BEX_HISTORY_API, BexExpressTracker, bexLookupUrl } from './adapter.js';
 import { normalizeBexNumber, parseBex } from './parser.js';
@@ -65,7 +66,18 @@ describe('BEX Express HTTP adapter', () => {
     ]);
     expect(result.events!.map((event) => event.location)).toContain('Hubville');
     expect(result.events!.every((event) => event.local_time === undefined && (!event.stage || event.stage_source === 'carrier_map'))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Samp\*|060000|žiro|Primalac|Otkup je/i);
+    expect(result).toMatchObject({ receiver_name: 'Samp***', receiver_address: 'SAMP***' });
+    expect(viewerText(result)).not.toMatch(/Samp\*/i);
+    expect(JSON.stringify(result)).not.toMatch(/060000|žiro|Primalac|Otkup je/i);
+  });
+
+  it('reads the recipient only from a summary that starts with the three masked parts', () => {
+    const read = (eventPrediction: unknown) => parseBex(changed('in-transit', (_rows, body) => { body.eventPrediction = eventPrediction; }), IN_TRANSIT);
+    expect(read('Primalac: Exam***, EXAM***, 060000****')).toMatchObject({ receiver_name: 'Exam***', receiver_address: 'EXAM***' });
+    for (const summary of ['', null, {}, 'Pošiljka je preuzeta, dostavu možete očekivati narednog radnog dana do 16h.', 'Primalac: Exam***, 060000****',
+      'Primalac: Exam***, EXAM***, 060000****, 11000']) {
+      for (const field of ['receiver_name', 'receiver_address']) expect(read(summary), String(summary)).not.toHaveProperty(field);
+    }
   });
 
   it('follows a parcel from abroad through customs, and orders scans on one clock as the reply does', () => {
@@ -83,7 +95,7 @@ describe('BEX Express HTTP adapter', () => {
       ['-51:103', 'Evidentirano - Stiglo na carinu', 'customs'],
       ['-51', 'Evidentirano – Ino tranzit', 'in_transit'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Exam\*|060000|Primalac|očekivati/i);
+    expect(JSON.stringify(result)).not.toMatch(/060000|Primalac|očekivati/i);
   });
 
   it('keeps a wall clock without a usable offset local, and a timestamp’s own offset as it is', () => {
@@ -166,7 +178,7 @@ describe('BEX Express HTTP adapter', () => {
       expect(() => parseBex(changed('in-transit', change), IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
     expect(() => parseBex('[]', IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    // A missing scan code is scan 0; the summary is never read.
+    // A missing scan code is scan 0; a summary in another form is left.
     expect(parseBex(changed('in-transit', (rows, body) => { delete rows[7]!.scanCode; body.eventPrediction = { synthetic: true }; }), IN_TRANSIT))
       .toMatchObject({ current_stage: 'accepted', last_status_text: 'Preuzeto' });
   });

@@ -1,0 +1,10 @@
+{
+  "Table[].Calle": "A street beside each history row; the reply doesn't say whether it is the branch's or the recipient's.",
+  "Table[].Estado": "The row's wording again, read when the first is missing.",
+  "Table[].FechaHis_1": "The row's clock again, without its seconds.",
+  "Table[].ModalidadEntregaDescrip": "Whether the parcel goes from door to door, for which a result has no field.",
+  "Table[].NroFactura": "The sender's invoice.",
+  "Table[].NroOrdenRetiro": "The number of the collection order.",
+  "Table[].Origen": "The town the parcel comes from, for which a result has no field.",
+  "Table[].ProcesoDigitalizacionID": "Andesmar's key for the scanned paper of the guide."
+}

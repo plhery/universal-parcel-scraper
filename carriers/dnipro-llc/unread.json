@@ -1,0 +1,5 @@
+{
+  "items[].events[].zip": "The postcode of the scan's town, which is read.",
+  "items[].origin.*": "Where the parcel is sent from, for which a result has no field.",
+  "items[].transport": "Whether the parcel goes by air or sea, for which a result has no field."
+}

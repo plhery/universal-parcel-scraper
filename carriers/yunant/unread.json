@@ -1,0 +1,7 @@
+{
+  "items[].count": "How many scans the page lists.",
+  "items[].status": "The words of the newest scan, which is read.",
+  "items[].waybillNo": "The waybill of the number asked.",
+  "msg": "The page's own word on a failed lookup.",
+  "skippedCount": "How many of the numbers asked were refused; the list of them is read."
+}

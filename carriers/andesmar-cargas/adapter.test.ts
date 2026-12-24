@@ -5,6 +5,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, ANDESMAR_HISTORY, ANDESMAR_PAGE, ANDESMAR_SEARCH, AndesmarTracker } from './adapter.js';
 import { normalizeAndesmarGuide, parseAndesmar, readAndesmarGuide, readAndesmarHistory } from './parser.js';
@@ -49,7 +50,9 @@ describe('Andesmar Cargas HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Entregada',
       last_update: null, last_update_local: '2026-03-12T14:14:44', expected_delivery: null, service_name: 'EXPRESS RTO CONFORMADO',
+      receiver_name: 'Sample Recipient', receiver_address: 'El Jagüel, BUENOS AIRES',
     });
+    expect(viewerText(result)).not.toContain('Sample Recipient');
     expect(result).not.toHaveProperty('summary_only');
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.description, event.stage])).toEqual([
       ['2026-03-12T14:14:44', '1', 'El envío fue entregado', 'delivered'],
@@ -58,8 +61,8 @@ describe('Andesmar Cargas HTTP adapter', () => {
       ['2026-03-11T17:42:42', '4', 'En sucursal encargada del despacho', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.location === 'El Jagüel, BUENOS AIRES' && !('time' in event))).toBe(true);
-    // Nothing of the recipient, the invoice, the street or the phone is read.
-    expect(JSON.stringify(result)).not.toMatch(/Sample Recipient|Calle Ejemplo|0000-0000|B-0000/);
+    // Nothing of the invoice, the street or the phone is read.
+    expect(JSON.stringify(result)).not.toMatch(/Calle Ejemplo|0000-0000|B-0000/);
   });
 
   it('reads a guide written with its letter first or last, with or without separators', () => {

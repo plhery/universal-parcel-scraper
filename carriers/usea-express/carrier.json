@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://nxclient.usea56.com/tracking",
@@ -33,12 +34,14 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": []

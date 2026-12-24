@@ -61,7 +61,8 @@ function namedNumbers(payload: Record<string, unknown>, rows: readonly Record<st
 /**
  * A `newTrackLocusinfo` reply for one number. The lookup matches more than the waybill number, so the reply must
  * name the number asked: in the order's fields or in the booking row. Rows without a date are steps not yet
- * reached and are left out, as is an estimate; the rest keep their wall clocks, newest first.
+ * reached and are left out, as is an estimate; the rest keep their wall clocks, newest first. The order names the
+ * line the goods travel on, which the page shows as the service.
  */
 export function parseEquator(payload: unknown, raw: string): CarrierResult {
   const number = normalizeEquatorNumber(raw);
@@ -97,6 +98,7 @@ export function parseEquator(payload: unknown, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const latest = events[0]!;
+  const service = isRecord(payload.ddInfo) ? text(payload.ddInfo.channel_type, 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source } : {}),
@@ -105,6 +107,7 @@ export function parseEquator(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(service ? { service_name: service } : {}),
     events,
   };
 }

@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import fragilepak from './fixtures/fragilepak-delivered.json' with { type: 'json' };
 import metropolitan from './fixtures/metropolitan-delivered.json' with { type: 'json' };
@@ -66,9 +67,14 @@ it('uses only the public number-in-path endpoint and distinguishes a verificatio
   await expect(instance.track({ number: booking })).rejects.toThrow(ChallengeError);
 });
 
-it('keeps an activity that names who signed and hides the words of one that holds a PIN', () => {
-  const worded = (words: string) => parseTracking({ ...fragilepak,
-    Details: fragilepak.Details.map(row => (row.Activity === 'Delivered' ? { ...row, Activity: words } : row)) }, booking).events?.[1];
+it('reads who signed from the activity that names them, and hides the words of one that holds a PIN', () => {
+  const read = (words: string) => parseTracking({ ...fragilepak,
+    Details: fragilepak.Details.map(row => (row.Activity === 'Delivered' ? { ...row, Activity: words } : row)) }, booking);
+  const worded = (words: string) => read(words).events?.[1];
   expect(worded('Delivered, signed by Example Person')).toMatchObject({ description: 'Delivered, signed by Example Person', stage: 'delivered' });
+  const signed = read('Delivered, signed by Example Person');
+  expect(signed.signed_by).toBe('Example Person');
+  expect(viewerText(signed)).not.toContain('Example Person');
+  for (const words of ['Delivered', 'Delivered, signed by']) expect(read(words)).not.toHaveProperty('signed_by');
   expect(worded('Delivered, PIN 1234')).not.toHaveProperty('description');
 });

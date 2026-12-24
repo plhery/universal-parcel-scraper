@@ -6,6 +6,7 @@
  */
 import { InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
@@ -55,11 +56,14 @@ export function parseMacSpeedysReply(body: unknown, raw: string): CarrierResult 
   if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} answered for another number`);
   const status = text(row.status);
   if (!status) throw new SchemaError(PROVIDER, `${PROVIDER} returned a parcel without a status`);
+  const destination = clean(row.destination_name, 120);
+  const country = countryCode(destination);
   return {
     status: 'unknown',
     provider_code: status,
     last_status_text: status,
     last_update: null,
+    ...(country ? { destination_country: country } : destination ? { receiver_address: destination } : {}),
     summary_only: true,
     events: [],
   };

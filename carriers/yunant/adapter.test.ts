@@ -32,8 +32,15 @@ describe('Yunant', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, In/At Mailbox',
       last_update: null, last_update_local: '2026-03-12T14:21:00', expected_delivery: null,
-      delivery_carrier: 'usps', delivery_tracking_number: '9200190132607600833457' });
+      delivery_carrier: 'usps', delivery_tracking_number: '9200190132607600833457',
+      destination_country: 'US', service_name: '美国USPS专线' });
     expect(result.events![1]).toMatchObject({ stage: 'out_for_delivery' });
+  });
+
+  it('takes a destination only when it is a country, and does without a line', () => {
+    expect(parseYunantReply(withItem({ destination: '德国' }), NUMBER).destination_country).toBe('DE');
+    for (const value of ['洛杉矶', '', null, {}]) expect(parseYunantReply(withItem({ destination: value }), NUMBER)).not.toHaveProperty('destination_country');
+    for (const value of ['', null, {}]) expect(parseYunantReply(withItem({ channel: value }), NUMBER)).not.toHaveProperty('service_name');
   });
 
   it('keeps an offset the scan states, and names no carrier the line or the number does not confirm', () => {

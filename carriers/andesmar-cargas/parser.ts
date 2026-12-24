@@ -8,8 +8,8 @@
  * A guide the search does not find gets HTTP 500 with ASP.NET's generic "Error al procesar la
  * solicitud.", the reply an outage gets too, so it proves nothing.
  *
- * The search row names the recipient and the invoice; the history rows a street and a phone
- * number. None of it is read.
+ * The search row names the recipient and the town the guide goes to, and the invoice, which is not
+ * read; nor are the street and the phone number of the history rows.
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, IndeterminateError, SchemaError } from '../../core/errors/index.js';
@@ -86,8 +86,8 @@ function wallClock(value: unknown): string | null {
   return parts ? parts[1]! : null;
 }
 
-/** The search's row for the whole guide: its parts as the search writes them, its id, current state, service and issue time. */
-export interface AndesmarGuideRow { guide: AndesmarGuide; id: number; state: string; service: string; issued: string | null }
+/** The search's row for the whole guide: its parts as the search writes them, its id, current state, service, recipient, destination and issue time. */
+export interface AndesmarGuideRow { guide: AndesmarGuide; id: number; state: string; service: string; recipient: string; destination: string; issued: string | null }
 
 /** A guide the search writes, as branch, number and letter. */
 function writtenGuide(value: unknown): AndesmarGuide | null {
@@ -122,6 +122,8 @@ export function readAndesmarGuide(body: string, guide: AndesmarGuide): AndesmarG
     guide: writtenGuide(row.NroGuia)!, id: row.GuiaID,
     state: currentState(row.EstadoActual),
     service: clean(row.UnidadVentaDescrip, 80),
+    recipient: clean(row.Destinatario, 120),
+    destination: clean(row.Destino, 160),
     issued: wallClock(row.FechaEmision),
   };
 }
@@ -165,6 +167,8 @@ export function parseAndesmar(guide: AndesmarGuideRow, events: CarrierEvent[]): 
     last_update: null,
     ...(updated ? { last_update_local: updated } : {}),
     expected_delivery: null,
+    ...(guide.recipient ? { receiver_name: guide.recipient } : {}),
+    ...(guide.destination ? { receiver_address: guide.destination } : {}),
     ...(guide.service ? { service_name: guide.service } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,

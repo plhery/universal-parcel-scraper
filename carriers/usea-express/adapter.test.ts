@@ -9,6 +9,15 @@ describe('USEA EXPRESS public tracking', () => {
     expect(result.current_stage).toBe('delivered');
     expect(result.events?.length).toBeGreaterThan(0);
   });
+  it('reads the country the shipment goes to, and does without it', () => {
+    const to = (toCountryCode: unknown) => {
+      const reply = JSON.parse(fixture('found'));
+      reply.data[0].toCountryCode = toCountryCode;
+      return parseTracking(JSON.stringify(reply), 'USEA38270400484097', 200);
+    };
+    expect(to('DE').destination_country).toBe('DE');
+    for (const value of ['', 'Unknown', null, 49]) expect(to(value)).not.toHaveProperty('destination_country');
+  });
   it('rejects a different identity', () => {
     expect(() => parseTracking(fixture('found'), 'USEA99999999999990', 200)).toThrow();
   });

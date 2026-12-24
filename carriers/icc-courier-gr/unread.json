@@ -1,0 +1,4 @@
+{
+  "summary.*Checkpoint": "The courier's own pickup and delivery checkpoints, which a result has no field for; they are not the recipient's address.",
+  "summary.receiveDate": "The day the voucher was picked up; its checkpoints give it with the hour."
+}

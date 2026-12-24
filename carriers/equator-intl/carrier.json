@@ -28,7 +28,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "service_name"
   ],
   "portal": {
     "url": "https://track.ywcd56.com/#/MultiWaybillTrackSimple?num={trackingNumber}",
@@ -45,11 +46,11 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "service_name"
     ],
     "discarded": [
       "eta",
-      "service_name",
       "proof_of_delivery"
     ],
     "unavailable": [

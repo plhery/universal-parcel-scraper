@@ -37,7 +37,8 @@ describe('Yuntor Logistics', () => {
   it('reads the rows newest first with their stated offsets, and stages the shipment by its status code', () => {
     const parsed = parseYuntorReply(FOUND, UNKNOWN);
     expect(parsed).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map',
-      last_status_text: '南非清关中', last_update: '2026-11-20T08:15:00.123+02:00', expected_delivery: null });
+      last_status_text: '南非清关中', last_update: '2026-11-20T08:15:00.123+02:00', expected_delivery: null, receiver_address: '约翰内斯堡' });
+    expect(parsed).not.toHaveProperty('destination_country');
     expect(parsed.events!.map((event) => [event.time ?? event.local_time, event.description, event.stage])).toEqual([
       ['2026-11-20T08:15:00.123+02:00', '南非清关中', 'customs'],
       ['2026-11-14T22:40:00+08:00', '航班已起飞', 'in_transit'],
@@ -45,6 +46,13 @@ describe('Yuntor Logistics', () => {
       ['2026-11-11T09:00:00', '已下单', 'registered'],
     ]);
     expect(JSON.stringify(parsed)).not.toContain('PO-0000');
+  });
+
+  it('keeps a destination that is a country as the country, and does without one', () => {
+    const to = (destination: unknown) => parseYuntorReply(result({ state: 'FOUND', destination, events: [{ time: null, timeText: '2026-11-11 09:00', text: '已下单', status: 'ORDERED' }] }), UNKNOWN);
+    expect(to('南非')).toMatchObject({ destination_country: 'ZA' });
+    expect(to('南非')).not.toHaveProperty('receiver_address');
+    for (const value of [null, '', 7, {}]) for (const field of ['destination_country', 'receiver_address']) expect(to(value)).not.toHaveProperty(field);
   });
 
   it('never reads a busy lookup, a refused number or a malformed reply as not found', async () => {

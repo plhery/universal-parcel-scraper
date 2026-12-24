@@ -1,0 +1,7 @@
+{
+  "lstSalidaTrackGuiaWs[].estado": "The group of the milestone; its wording is read.",
+  "transaccion.fecha": "The day the guide was made; its first milestone gives it with the hour.",
+  "transaccion.*itud": "A map point; the milestones name no place to put it beside.",
+  "transaccion.origen": "Where the parcel comes from, for which a result has no field.",
+  "transaccion.parDestino": "Only a made-up reply fills it, so how it writes the destination isn't known."
+}

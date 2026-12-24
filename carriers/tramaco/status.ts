@@ -4,10 +4,18 @@ import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = new Map(statuses.entries.map(row => [normalizeStatusWording(row.wording), row.stage as Stage]));
 
+// A native delivery scan appends the signer and an identity value after this action.
+const DELIVERED = /^GUIA ENTREGADA(?:\s*-\s*(.{1,160}?)\s*-\s*\d{6,20})?$/i;
+
 export function publicTramacoWording(raw: string): string {
   const wording = raw.replace(/\s+/g, ' ').trim();
-  // A native delivery scan appends the signer and an identity value after this action.
-  return /^(?:GUIA ENTREGADA|GUIA ENTREGADA\s*-.{1,160}?\s*-\s*\d{6,20})$/i.test(wording) ? 'GUIA ENTREGADA' : wording;
+  return DELIVERED.test(wording) ? 'GUIA ENTREGADA' : wording;
+}
+
+/** Who signed, from a delivery scan's wording; never the identity value after the name. */
+export function tramacoSigner(raw: string): string | undefined {
+  const name = DELIVERED.exec(raw.replace(/\s+/g, ' ').trim())?.[1];
+  return name && /\p{L}/u.test(name) && !/\d{6}/.test(name) ? name : undefined;
 }
 
 export function ignoredTramacoWording(raw: string): boolean {

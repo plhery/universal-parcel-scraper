@@ -11,7 +11,7 @@ examples. No other public page shows one, so no rule claims them.
 
 ## Retrieval
 
-The ordering app’s guest tracker reads `/api/express/track/list/<number>` and lists the shipment’s scans newest first. Both examples printed by USEA have the same four movements. Each reply identifies the requested number. The scans cross time zones and carry no offsets, so their clocks stay local.
+The ordering app’s guest tracker reads `/api/express/track/list/<number>` and lists the shipment’s scans newest first. Both examples printed by USEA have the same four movements. Each reply identifies the requested number and names the country the shipment goes to. The scans cross time zones and carry no offsets, so their clocks stay local.
 
 ## Testing
 

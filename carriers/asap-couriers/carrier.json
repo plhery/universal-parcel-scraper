@@ -26,7 +26,10 @@
   "capabilities": [
     "history",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://asapcouriers.gr/tracking?number={trackingNumber}",
@@ -53,13 +56,13 @@
       "status",
       "history",
       "delivered_at",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
       "signer",
       "address",
-      "cod",
       "driver"
+    ],
+    "discarded": [
+      "cod"
     ],
     "unavailable": [
       "location",

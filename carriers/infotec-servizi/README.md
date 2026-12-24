@@ -31,8 +31,7 @@ gets one more try.
   dates and refuses others.
 - The item's code binds the reply to the number when it reads as one; a code without digits, such as a product
   name, binds nothing.
-- The reply also gives the recipient, each movement's coordinates and a link to the delivery certificate. The
-  adapter reads none of them.
+- The recipient's name is kept. Each movement's coordinates and the link to the delivery certificate are not read.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads, and
   no rule offers Infotec Servizi.
 

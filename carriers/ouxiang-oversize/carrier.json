@@ -30,7 +30,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "service_name"
   ],
   "portal": {
     "searchUrl": "https://sys.chaodajian.com/index.html#/cloud/app/tms/client/track?type=1",
@@ -49,10 +50,10 @@
       "status",
       "history",
       "destination_country",
-      "location"
+      "location",
+      "service"
     ],
     "discarded": [
-      "service",
       "related_tracking_numbers",
       "proof_of_delivery"
     ],

@@ -29,7 +29,8 @@ any six to forty letters or digits. No public page shows one, so there is no rul
 
 - The reply has a status and no history or time, so the result is a summary. Its statuses are free
   text whose vocabulary no public page shows, so the adapter gives them no stage.
-- Origin and destination are left out; the result has no place for them.
+- The destination is a town, or a country, and is kept as such. The origin is left out; the result has no
+  place for it.
 - A parcel's details page needs an account.
 - No public number is known, so the parcel reply is checked against a synthetic reply in the shape
   the form's script reads.

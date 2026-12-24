@@ -24,13 +24,24 @@ describe('Jinyue Freight', () => {
     ]);
     expect(result.events!.every((event) => !event.time)).toBe(true);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: '已签收',
-      last_update: null, last_update_local: '2026-03-14T15:20:00', expected_delivery: null, delivery_tracking_number: '1Z999AA10123456784' });
+      last_update: null, last_update_local: '2026-03-14T15:20:00', expected_delivery: null, delivery_tracking_number: '1Z999AA10123456784',
+      destination_country: 'US', receiver_address: '美国 洛杉矶' });
     expect(result).not.toHaveProperty('delivered_at');
     // The customer or onward number answers too, and an unmapped shipment status leaves the newest moving scan to lead.
     expect(parseJinyueReply(found, 'JY-REF-0001', NOW)).toMatchObject({ status: 'delivered' });
     const moving = parseJinyueReply(withShipment({ status: 'unknown', timeline: (reply.data.timeline as unknown[]).slice(1) }), '1Z999AA10123456784', NOW);
     expect(moving).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
     expect(moving).not.toHaveProperty('delivery_tracking_number');
+  });
+
+  it('reads the estimated day of a shipment under way, and a destination that is a country alone', () => {
+    const moving = (changes: Record<string, unknown>) => parseJinyueReply(withShipment({ status: 'unknown', timeline: (reply.data.timeline as unknown[]).slice(1), ...changes }), 'JY2026030200001', NOW);
+    expect(moving({ destination: '美国' })).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-20', destination_country: 'US' });
+    expect(moving({ destination: '美国' })).not.toHaveProperty('receiver_address');
+    expect(moving({ destination: '洛杉矶', estDelivery: '2026-02-30' })).toMatchObject({ expected_delivery: null, receiver_address: '洛杉矶' });
+    const bare = moving({ destination: null, estDelivery: {} });
+    expect(bare.expected_delivery).toBeNull();
+    for (const field of ['destination_country', 'receiver_address']) expect(bare).not.toHaveProperty(field);
   });
 
   it('reads the way back as an exception until the sender has the parcel', () => {

@@ -39,7 +39,8 @@ describe('Equator International tracking lookup', () => {
   it('reads the dated rows newest first on their wall clocks, without estimates or steps not reached', () => {
     const result = parseEquator(equatorPayload(200, found), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', provider_code: 'arrival',
-      last_status_text: '到港时间', last_update: null, last_update_local: '2099-01-23T07:30:00', expected_delivery: null });
+      last_status_text: '到港时间', last_update: null, last_update_local: '2099-01-23T07:30:00', expected_delivery: null,
+      service_name: '美森正班' });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage])).toEqual([
       ['2099-01-23T07:30:00', 'arrival', 'in_transit'],
       ['2099-01-08', 'actual_atd', 'in_transit'],
@@ -52,6 +53,7 @@ describe('Equator International tracking lookup', () => {
     // Older orders give empty order fields; the booking row still names the waybill.
     const bare = reply((payload) => { payload.ddInfo = []; payload.tdInfo = []; });
     expect(parseEquator(bare, NUMBER).events).toHaveLength(4);
+    expect(parseEquator(bare, NUMBER)).not.toHaveProperty('service_name');
     // The lookup matches more than the waybill number: a reply naming another waybill settles nothing.
     expect(() => parseEquator(equatorPayload(200, found), 'CD990101018')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     const unnamed = reply((payload) => { payload.ddInfo = []; payload.data = payload.data.filter((row) => row.code !== 'receiving_orders'); });

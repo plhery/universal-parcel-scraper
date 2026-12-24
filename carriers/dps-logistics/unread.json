@@ -1,0 +1,5 @@
+{
+  "data[].deliveryCountry.name": "The name of the country whose code is read.",
+  "data[].receiveCountry.*": "The country the parcel was received in, for which a result has no field.",
+  "msg": "The words of the reply's code, which is read."
+}

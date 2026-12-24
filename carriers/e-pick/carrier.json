@@ -24,7 +24,10 @@
   "capabilities": [
     "history",
     "provider_code",
-    "offset_timestamps"
+    "offset_timestamps",
+    "eta",
+    "eta_window",
+    "signed_by"
   ],
   "portal": {
     "url": "https://app.e-pick.com.ar/seguimiento?codigo={trackingNumber}",
@@ -46,11 +49,11 @@
       "status",
       "history",
       "scan_times",
-      "remarks"
+      "remarks",
+      "eta_window",
+      "signatory"
     ],
     "discarded": [
-      "eta_window",
-      "signatory",
       "coordinates",
       "delivery_partner",
       "delivery_tracking_number"

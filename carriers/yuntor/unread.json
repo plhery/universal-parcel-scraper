@@ -1,0 +1,6 @@
+{
+  "at": "The moment the lookup was answered.",
+  "results[].days": "How many days the shipment has been under way.",
+  "results[].po": "The seller's purchase order at Takealot, for which a result has no field.",
+  "results[].stage": "The step on the page's bar; the status code gives the stage."
+}

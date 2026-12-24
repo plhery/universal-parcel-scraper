@@ -30,7 +30,10 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://dniprollc.com/en/packages-tracking/?tracking={trackingNumber}",
@@ -54,13 +57,13 @@
       "history",
       "location",
       "scan_times",
-      "provider_code"
+      "provider_code",
+      "destination",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
-      "destination",
       "postcodes",
-      "recipient_name",
       "container_number",
       "vessel"
     ],

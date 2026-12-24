@@ -1,0 +1,4 @@
+{
+  "data[].*MileShippingProvider": "The network of the parcel's first or last leg; every reply names LEX itself.",
+  "data[].packageCode": "The platform's own code of the package."
+}

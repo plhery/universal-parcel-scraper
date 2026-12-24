@@ -25,7 +25,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "signed_by"
   ],
   "portal": {
     "url": "https://icccourier.gr/voucher/search?voucher={trackingNumber}",
@@ -45,12 +46,12 @@
       "status",
       "history",
       "location",
-      "delivery_carrier"
-    ],
-    "discarded": [
-      "pieces",
+      "delivery_carrier",
       "signer",
       "notes"
+    ],
+    "discarded": [
+      "pieces"
     ],
     "unavailable": [
       "weight",

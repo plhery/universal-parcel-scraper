@@ -1,0 +1,5 @@
+{
+  "datas.oriChannel": "The code of the channel the parcel was booked on; no reply or page explains its values.",
+  "datas.oriCountry": "The country the parcel comes from, for which a result has no field.",
+  "message": "The service's own word on the lookup, not on the parcel."
+}

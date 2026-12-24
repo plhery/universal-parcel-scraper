@@ -121,11 +121,20 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   return { key: JSON.stringify([when, providerCode, location]), event };
 }
 
+// The summary's first line, "Primalac: <name>, <town>, <phone>" ("Recipient:"), each part masked with asterisks.
+const RECIPIENT = /^Primalac:\s*([^,\r\n]{2,120}),\s*([^,\r\n]{2,120}),\s*\+?[\d*\s/-]{5,30}(?:$|[\r\n])/i;
+
+/** The recipient's name and town as the summary masks them, never the phone number after them. */
+function recipientOf(summary: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const [, name, town] = (typeof summary === 'string' ? RECIPIENT.exec(summary.trim()) : null) ?? [];
+  return name && town ? { receiver_name: clean(name), receiver_address: clean(town) } : {};
+}
+
 /**
  * The reply of `Shipments/shipmentHistory` for one number: the scans, oldest
- * first, and `eventPrediction`, a summary of the recipient, the courier's
- * notes and the cash on delivery, which is not kept. Every scan must name the
- * number asked. The service answers a number it does not know with HTTP 400
+ * first, and `eventPrediction`, a summary whose first line gives the masked
+ * recipient; the rest of it is not kept. Every scan must name the number
+ * asked. The service answers a number it does not know with HTTP 400
  * and a message saying so.
  */
 export function parseBex(payload: unknown, raw: string): CarrierResult {
@@ -166,6 +175,7 @@ export function parseBex(payload: unknown, raw: string): CarrierResult {
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...recipientOf(payload.eventPrediction),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

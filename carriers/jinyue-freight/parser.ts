@@ -12,6 +12,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 import { isRecord } from '../../core/types.js';
 import { isJinyueKey, isJinyueReturning, jinyueStage, statusMap } from './status.js';
 
@@ -56,6 +57,19 @@ function clockOf(value: unknown, readAt: number): Clock {
     throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
   }
   return { local };
+}
+
+/** The day the shipment is expected, when it is a real one. */
+function expectedDay(value: unknown): string | null {
+  const day = /^\d{4}-\d{2}-\d{2}(?=$|[ T])/.exec(text(value, 40))?.[0];
+  return day && isoTime(`${day}T00:00:00`, 'UTC')?.iso.slice(0, 10) === day ? day : null;
+}
+
+/** Where the shipment goes, "美国 洛杉矶" or a country alone: its country when the first word names one, and the place. */
+function destinationOf(value: unknown): Pick<CarrierResult, 'destination_country' | 'receiver_address'> {
+  const place = text(value, 160);
+  const country = chineseCountryCode(place) ?? chineseCountryCode(place.split(/[\s,，/-]+/u)[0]!);
+  return { ...(country ? { destination_country: country } : {}), ...(place && !chineseCountryCode(place) ? { receiver_address: place } : {}) };
 }
 
 /** The shipment for one number: its scans newest first, staged by status key or wording, and its onward number. */
@@ -128,7 +142,8 @@ export function parseJinyueReply(body: string, raw: string, readAt = Date.now())
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    expected_delivery: null,
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : expectedDay(shipment.estDelivery),
+    ...destinationOf(shipment.destination),
     ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,
   };

@@ -1,0 +1,4 @@
+{
+  "results[].date": "The day of the waybill's summary; its rows give each scan's own clock.",
+  "results[].follow.date": "The day of the linked waybill's summary; its rows give each scan's own clock."
+}

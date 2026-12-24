@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { TramacoTracker } from './adapter.js';
 import { normalizeTramacoNumber, parseTramaco, tramacoTrackingUrl } from './parser.js';
-import { ignoredTramacoWording, publicTramacoWording, tramacoStage } from './status.js';
+import { ignoredTramacoWording, publicTramacoWording, tramacoSigner, tramacoStage } from './status.js';
 
 const NUMBER = '984726193850612', OTHER = '968427105396284';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8')) as {
@@ -21,8 +22,20 @@ describe('Tramaco guest guide milestones', () => {
     expect(result.events).toHaveLength(6);
     expect(result.events?.[0]).toMatchObject({ time: '2026-02-12T10:03:00', description: 'GUIA ENTREGADA', stage: 'delivered' });
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'out_for_delivery', 'in_transit', 'in_transit', 'registered']);
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|0000000000|CONTENEDOR|INICIO RUTA|INGRESO DE RUTA|latitud|longitud/);
+    expect(result).toMatchObject({ receiver_name: 'SYNTHETIC RECIPIENT', signed_by: 'SYNTHETIC SIGNER', sender_name: 'SYNTHETIC SENDER' });
+    expect(viewerText(result)).not.toMatch(/SYNTHETIC (?:RECIPIENT|SIGNER)/);
+    expect(JSON.stringify(result)).not.toMatch(/0000000000|CONTENEDOR|INICIO RUTA|INGRESO DE RUTA|latitud|longitud/);
     expect(result.delivered_at).toBeUndefined();
+  });
+
+  it('names a signer only while the newest milestone is the delivery, and does without the names', () => {
+    const undelivered = parse({ ...fixture, lstSalidaTrackGuiaWs: fixture.lstSalidaTrackGuiaWs.slice(3) });
+    expect(undelivered).toMatchObject({ current_stage: 'out_for_delivery', receiver_name: 'SYNTHETIC RECIPIENT' });
+    expect(undelivered).not.toHaveProperty('signed_by');
+    const bare = parse({ ...fixture, remitente: null, destinatario: { nombres: 7 } });
+    expect(bare.current_stage).toBe('delivered');
+    expect(bare).not.toHaveProperty('receiver_name');
+    expect(bare).not.toHaveProperty('sender_name');
   });
 
   it('does not let later document-container or route bookkeeping undo delivery', () => {
@@ -37,7 +50,9 @@ describe('Tramaco guest guide milestones', () => {
     expect(() => parse({ ...fixture, lstSalidaTrackGuiaWs: [] })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
-  it('removes the delivery signer and identity tail rather than copying it as an original description', () => {
+  it('takes the delivery signer apart from the identity value, and both off the description', () => {
+    expect(tramacoSigner('GUIA ENTREGADA -SYNTHETIC SIGNER - 0000000000')).toBe('SYNTHETIC SIGNER');
+    for (const wording of ['GUIA ENTREGADA', 'GUIA ENTREGADA - 0000000000 - 0000000000', 'GUIA ENTREGADA - RECHAZADA']) expect(tramacoSigner(wording), wording).toBeUndefined();
     expect(publicTramacoWording('GUIA ENTREGADA -SYNTHETIC SIGNER - 0000000000')).toBe('GUIA ENTREGADA');
     expect(tramacoStage('GUIA ENTREGADA -SYNTHETIC SIGNER - 0000000000')).toMatchObject({ stage: 'delivered' });
     expect(publicTramacoWording('DR - SALIENDO A ENTREGA')).toBe('DR - SALIENDO A ENTREGA');
@@ -113,6 +128,6 @@ describe('Tramaco guest guide milestones', () => {
     expect(answer).toMatchObject({ source: 'tramaco', carrier: 'tramaco', result: { current_stage: 'delivered', last_update_local: '2026-02-12T10:03:00' } });
     expect(answer.result.events).toHaveLength(5);
     expect(answer.result.events?.[0]?.time).toBe('2026-02-12T10:03:00');
-    expect(JSON.stringify(answer.result)).not.toMatch(/SYNTHETIC SIGNER|0000000000|CONTENEDOR/);
+    expect(JSON.stringify(answer.result)).not.toMatch(/0000000000|CONTENEDOR/);
   });
 });

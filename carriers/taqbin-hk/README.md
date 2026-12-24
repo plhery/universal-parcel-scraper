@@ -13,8 +13,9 @@ official widget's [request builder](https://delivery.message.sg/YTHKtracking/tra
 or CAPTCHA. `retry` repeats only a request that failed to connect or timed out, within the same budget.
 
 The reply is bound by its single-waybill request; it does not echo an identifier. Scans keep their
-local clocks and their original precision. Delivery reasons and operator names are omitted because
-they can identify people, and the contactless-delivery capability lookup is not called.
+local clocks and their original precision. A delivery whose reason says who signed
+names the signatory. Other reasons and the operator names are omitted because they can identify
+people, and the contactless-delivery capability lookup is not called.
 
 ## Limitations
 

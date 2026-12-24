@@ -26,7 +26,9 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "delivery_carrier",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://track.kdlepx.com/?no={trackingNumber}",

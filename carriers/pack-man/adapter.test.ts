@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { normalizePackManNumber } from './number.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -34,7 +35,8 @@ describe('Pack-Man on ASAP Couriers’ tracker', () => {
     ]);
     expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: 'GET', redirect: 'manual', headers: { 'User-Agent': 'SyntheticHost/1.0' } });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-07-24T12:53:39+03:00',
-      delivered_at: '2026-07-24T12:53:39+03:00' });
+      delivered_at: '2026-07-24T12:53:39+03:00', signed_by: 'Π. ΠΑΡΑΛΗΠΤΗΣ', receiver_address: 'ΟΔΟΣ 1, ΑΘΗΝΑ', courier_name: 'ΟΔΗΓΟΣ' });
+    expect(viewerText(result)).not.toMatch(/ΠΑΡΑΛΗΠΤΗΣ|ΟΔΟΣ|ΟΔΗΓΟΣ/);
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'pack-man', step: 'direct', outcome: 'ok' }));
   });
 

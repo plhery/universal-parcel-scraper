@@ -31,9 +31,10 @@ from abroad and clear customs. Tracked through the history lookup its tracking p
 - A scan of a status the page names, with a scan code the map does not know, keeps the page's
   label and no stage. The cash on delivery waiting for or paid out to the sender comes after
   the delivery and moves nothing. The page hides status -41, and so does the adapter.
-- The summary, `eventPrediction`, gives the masked recipient name, town and phone number, the
-  courier's notes, a delivery estimate in words and the bank account the cash on delivery was
-  paid to. None of it is kept.
+- The summary, `eventPrediction`, starts with the recipient's masked name, town and phone number:
+  the name and the town are kept as masked. The phone number, the courier's notes, a delivery
+  estimate in words without a day ("the next working day") and the bank account the cash on
+  delivery was paid to are not.
 - The reply names no partner network or partner number, so there is no hand-off.
 
 ## Limitations

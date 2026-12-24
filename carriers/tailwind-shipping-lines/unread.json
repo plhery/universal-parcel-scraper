@@ -1,0 +1,5 @@
+{
+  "billOfLadings[].containers[].milestones[].location.code": "The code of the port whose name is read.",
+  "billOfLadings[].containers[].milestones[].location.type": "Whether the place is a port or a depot; its name is read.",
+  "eta": "When the ship is due to unload at the last port, as its forecast milestone says; not a delivery."
+}

@@ -15,6 +15,9 @@ const MAX_EVENTS = 100;
 // e-commerce tracker: https://www.yamatohk.com.hk/
 const ECOMMERCE = /^(?:1848|2162|276[56]|9729|[34]|9009|901[0-4]|6213|0171)\d+/;
 
+// The reason of a delivery that names who signed: "Signed by <name>".
+const SIGNED = /^signed (?:for )?by[\s:]+(\S.*)$/i;
+
 /** Only the verified waybill service; this layout alone establishes no carrier ownership. */
 export function taqbinHkWaybill(raw: string): string | null {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -35,7 +38,8 @@ function text(row: Record<string, unknown>, key: string, maxLength: number, requ
  * without an identifier echo. Retrieval binds it to the whole requested
  * waybill and the Hong Kong service, rather than a group-wide Yamato lookup.
  * The clock has no offset; its original minute or second precision stays.
- * Reasons and operator names are not read because they can identify people.
+ * A delivery's reason names who signed; other reasons and the operator names are
+ * not read because they can identify people.
  */
 export function parseTaqbinHkWaybill(payload: unknown): CarrierResult {
   if (!isRecord(payload) || typeof payload.d !== 'string') throw new SchemaError(PROVIDER, 'TA-Q-BIN Hong Kong returned an invalid waybill reply');
@@ -47,7 +51,7 @@ export function parseTaqbinHkWaybill(payload: unknown): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER, 'TA-Q-BIN Hong Kong has no history in its waybill service');
 
   let total: number | undefined;
-  const scans: { event: CarrierEvent; at: number; index: number }[] = [];
+  const scans: { event: CarrierEvent; signer?: string; at: number; index: number }[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'TA-Q-BIN Hong Kong returned an invalid scan');
@@ -69,7 +73,7 @@ export function parseTaqbinHkWaybill(payload: unknown): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = taqbinHkStage(description);
-    scans.push({ at: parsed.toMillis(), index: scans.length, event: {
+    scans.push({ at: parsed.toMillis(), index: scans.length, signer: SIGNED.exec(clean(row.statusreason, 200))?.[1], event: {
       local_time: local, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     } });
@@ -79,10 +83,12 @@ export function parseTaqbinHkWaybill(payload: unknown): CarrierResult {
   const newest = events[0]!;
   const staged = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.event === staged)?.signer : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
     last_status_text: newest.description!, last_update: null, last_update_local: newest.local_time!, expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(total! > rows.length || events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

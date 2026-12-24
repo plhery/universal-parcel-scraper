@@ -1,0 +1,5 @@
+{
+  "data[].details[].*mage": "A picture of a signature or of a receipt.",
+  "msg": "The words of the reply's code, which is read.",
+  "requestId": "The id of the lookup."
+}

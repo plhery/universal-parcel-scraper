@@ -1,0 +1,7 @@
+{
+  "[].oriChannel": "The code of the onward channel; no reply or page explains its values.",
+  "[].oriCountry": "The country the parcel comes from, for which a result has no field.",
+  "[].status": "The shipment's own state word; the page's words for it aren't known, and the scans give the stage.",
+  "code": "Only a made-up refusal fills it.",
+  "*message": "The service's own word on the lookup, not on the parcel."
+}

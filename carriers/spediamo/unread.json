@@ -1,0 +1,9 @@
+{
+  "expectedDeliveryDate.localizedValue": "The expected day in Italian form.",
+  "path": "The address the service names in an error, which a test made up.",
+  "pickupCode": "The number of the collection's booking, which is no code for the recipient.",
+  "pickupDate.*": "The day the parcel was to be collected from the sender, for which a result has no field.",
+  "scheduledPickupDate.*": "The day the parcel was to be collected from the sender, for which a result has no field.",
+  "tracking[].date.localizedValue": "The scan's day in Italian form.",
+  "tracking[].longDescription": "The page's general help on a kind of scan, not a word about this parcel."
+}
