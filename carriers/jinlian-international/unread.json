@@ -1,0 +1,7 @@
+{
+  "data[].destinationCountryName": "The destination's name: its code is read.",
+  "data[].id": "The tracker's internal key of the parcel.",
+  "data[].trajectory[].id": "The tracker's internal key of the scan.",
+  "data[].orderStatus": "The parcel's state as a code: the newest milestone's code, read first, says it closer.",
+  "message": "The reply's word for success, beside the code that is read."
+}

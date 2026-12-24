@@ -112,7 +112,7 @@ describe('Burd Delivery HTTP adapter', () => {
       (rows: Row[]) => { delete rows[0]!.barcode; },
       (rows: Row[]) => { rows[0]!.barcode = 12345600000000012; },
       (rows: Row[]) => { delete rows[0]!.statusType; },
-      (rows: Row[]) => { rows[0]!.statusType = ['delivered']; },
+      (rows: Row[]) => { rows[0]!.statusType = 7; },
       (rows: Row[]) => { rows[0]!.statusType = 'delivered now'; },
       (rows: Row[]) => { delete rows[0]!.created; },
       (rows: Row[]) => { rows[0]!.created = '2026-03-31T17:48:09'; },

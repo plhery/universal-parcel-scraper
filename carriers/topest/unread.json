@@ -1,0 +1,6 @@
+{
+  "ChannelCode": "TOPEST's internal code of the line the parcel travels on.",
+  "Country": "No reliable destination: the public reply says US on a line named for the European Union.",
+  "Status": "The waybill's state, which its newest row says.",
+  "msg": "The reply's word for success or failure, beside the code that is read."
+}

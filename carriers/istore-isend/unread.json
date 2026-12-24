@@ -1,0 +1,5 @@
+{
+  "returnObject[].clientOrderNo": "The shop's own order number.",
+  "returnObject[].courierServiceNo": "The service's own short code for the courier, which names no carrier of the catalog.",
+  "returnObject[].storageClientNo": "The warehouse's client number of the shop, whose name is read."
+}

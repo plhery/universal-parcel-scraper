@@ -1,0 +1,5 @@
+{
+  "result[].cargoSeqNo": "The carrier's number of the cargo, used only to find its transport reply.",
+  "result[].currentStatus": "The short code of the status, whose words are read.",
+  "result[].eta": "The ship's expected arrival at the port of discharge, not a delivery day."
+}

@@ -1,0 +1,4 @@
+{
+  "carrier": "Only a made-up reply fills it, so whether it names the forwarder or the carrier that delivers isn't known.",
+  "requestId": "The service's own key of one request, in its answer for an unknown number."
+}

@@ -18,6 +18,8 @@ export const ltexpLookupUrl = (number: string): string =>
 export const LTEXP_MAX_BYTES = 256 * 1024;
 const MAX_ROWS = 500;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
+// The delivering network's number: letters and digits, with a digit.
+const ONWARD = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 // A US scan's place ends with the town's ZIP code: "MODESTO, CA 95354".
 const ZIP = /\s+\d{5}(?:-\d{4})?$/;
 // The usual Chinese WAF pages and Cloudflare's, in place of the lookup's JSON.
@@ -78,8 +80,9 @@ function row(item: unknown): CarrierEvent | undefined {
 /**
  * The reply of `GET /PostalTrack.ashx?method=GetCanadaPost&number=<waybill>`: the waybill with its rows in
  * `cpInfo`, newest first, or exactly `NOT_FOUND` for a waybill the tracker does not hold. The reply must name
- * the whole waybill asked in `server_hawbcode`. The shipper's and the last-mile carrier's references
- * (`shipper_hawbcode`, `channel_hawbcode`) are never read.
+ * the whole waybill asked in `server_hawbcode`. Its numbers have the names of the rtb56 platform's reply, and
+ * `NOT_FOUND` is that platform's answer: as there, `channel_hawbcode` is the delivering network's number,
+ * without naming the network. The shipper's reference is never read.
  */
 export function parseLtexp(payload: unknown, raw: string): CarrierResult {
   const number = normalizeLtexpNumber(raw);
@@ -94,6 +97,7 @@ export function parseLtexp(payload: unknown, raw: string): CarrierResult {
   if (cpInfo !== null && cpInfo !== undefined && (!Array.isArray(cpInfo) || cpInfo.length > MAX_ROWS)) {
     throw new SchemaError(PROVIDER, 'Letian returned an invalid history');
   }
+  const onward = typeof payload.channel_hawbcode === 'string' ? normalizeTrackingNumber(payload.channel_hawbcode.slice(0, 64)) : '';
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const event of (cpInfo ?? []).map(row)) {
@@ -113,6 +117,7 @@ export function parseLtexp(payload: unknown, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,
+    ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,
   };
 }

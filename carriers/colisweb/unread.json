@@ -1,0 +1,4 @@
+{
+  "startsAt": "The start of the booked slot. It is the estimate, on French clocks, while the delivery is planned; later it is past.",
+  "endsAt": "The end of the booked slot. It is the estimate, on French clocks, while the delivery is planned; later it is past."
+}

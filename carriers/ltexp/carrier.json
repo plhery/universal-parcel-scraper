@@ -29,7 +29,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivery_tracking_number"
   ],
   "portal": {
     "searchUrl": "https://www.ltexp.com.cn/",
@@ -42,7 +43,8 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "delivery_tracking_number"
     ],
     "discarded": [],
     "unavailable": [

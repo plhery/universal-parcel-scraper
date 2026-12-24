@@ -76,6 +76,14 @@ describe('Letian Express guest adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/REFERENCE|100000001|95354|TOOEXP/);
   });
 
+  it('gives the delivering network\'s number, and no other text in its place', () => {
+    const onward = (channel: unknown) => parseLtexp(edited(reply => { reply.channel_hawbcode = channel; }), DELIVERED).delivery_tracking_number;
+    expect(onward(' 9400 0000 0000 0000 0000 00 ')).toBe('9400000000000000000000');
+    for (const channel of [DELIVERED, 'CHANNEL-REFERENCE', '12345', '', null, undefined, 9400000000]) {
+      expect(onward(channel), String(channel)).toBeUndefined();
+    }
+  });
+
   it('drops a row repeated whole, and reads an unknown wording by the shared rules or not at all', () => {
     const repeated = parseLtexp(edited(reply => { reply.cpInfo.splice(1, 0, { ...reply.cpInfo[1]! }); }), DELIVERED);
     expect(repeated.events).toHaveLength(16);

@@ -1,0 +1,4 @@
+{
+  "order.future_states[]": "The names of the steps still to come, without a day.",
+  "order.partner_order_id": "The shop's own order number."
+}

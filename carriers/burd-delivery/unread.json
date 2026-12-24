@@ -1,0 +1,6 @@
+{
+  "[].customerId": "Burd's own key for the shop, which its page doesn't show. The shop's name in words isn't in the reply.",
+  "[].orderNumber": "The shop's own order number. With the parcel's number it opens the parcel's page in Burd's e-mails.",
+  "[].destinationType": "The kind of place the parcel goes to, a home for instance, without naming it.",
+  "[].id": "Burd's internal key of the status."
+}

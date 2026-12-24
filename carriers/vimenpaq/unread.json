@@ -1,0 +1,5 @@
+{
+  "FechaRecibo": "When the guide was written: its first row has the same clock.",
+  "NumeroPaquete": "How many pieces the guide has, which the result has no field for.",
+  "PesoReal": "The guide's weight, without its unit."
+}

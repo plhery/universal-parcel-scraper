@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BOXC_LOOKUP } from './adapter.js';
 import { normalizeBoxcNumber, parseBoxc } from './parser.js';
 import { statusMap } from './status.js';
@@ -23,7 +24,7 @@ const html = (body: string, init: ResponseInit = {}) => new Response(body, { ...
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 // A synthetic shipment in the documented shape, with a delivery's place, postcode and coordinates.
 const shipment = (fields: Record<string, unknown> = {}) => ({
-  carrier: 'USPS', created: '2024-05-19T08:00:00+00:00', destination: { city: 'SYNTHETIC TOWN', country: 'US', port: 'JFK', province: 'NY' },
+  carrier: 'USPS', created: '2024-05-19T08:00:00+00:00', destination: { city: 'Exampleton', country: 'US', port: 'JFK', province: 'NY' },
   entry_point: 'TEST01', events: [
     { carrier: 'USPS', city: 'Brooklyn', code: 200, country: 'US', description: 'DELIVERED', latitude: 40.69, longitude: -73.99,
       postal_code: '11201', province: 'NY', time: '2024-05-26 14:02:10' },
@@ -112,7 +113,7 @@ describe('BoxC replies', () => {
     expect(parseBoxc(shipment(), USPS_EXAMPLE)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'DELIVERED',
       last_update: null, last_update_local: '2024-05-26T14:02:10', expected_delivery: null, service_name: 'BoxC Parcel',
-      destination_country: 'US', delivery_carrier: 'usps',
+      destination_country: 'US', receiver_address: 'Exampleton, NY', delivery_carrier: 'usps',
       events: [
         { local_time: '2024-05-26T14:02:10', description: 'DELIVERED', location: 'Brooklyn, NY, US', provider_code: '200', stage: 'delivered',
           stage_source: 'carrier_map' },
@@ -124,9 +125,17 @@ describe('BoxC replies', () => {
     });
   });
 
-  it('never reads the destination’s town, the postcode or coordinates of a scan, the order number or the images', () => {
+  it('never reads the postcode or coordinates of a scan, the order number or the images', () => {
     const answer = JSON.stringify(parseBoxc(shipment(), USPS_EXAMPLE));
-    for (const hidden of ['SYNTHETIC', '11201', '40.69', 'images.example', '10002312', 'JFK', 'TEST01']) expect(answer).not.toContain(hidden);
+    for (const hidden of ['SYNTHETIC-1', '11201', '40.69', 'images.example', '10002312', 'JFK', 'TEST01']) expect(answer).not.toContain(hidden);
+  });
+
+  it('reads the destination’s town, with its province when the reply has one', () => {
+    const address = (destination: Record<string, unknown>) => parseBoxc(shipment({ destination: { country: 'US', ...destination } }), USPS_EXAMPLE).receiver_address;
+    expect(address({ city: 'Exampleton', province: 'NY' })).toBe('Exampleton, NY');
+    for (const province of [null, '', 7]) expect(address({ city: 'Exampleton', province })).toBe('Exampleton');
+    for (const city of [undefined, null, '', 7, ['Exampleton']]) expect(address({ city, province: 'NY' })).toBeUndefined();
+    expect(viewerText(parseBoxc(shipment(), USPS_EXAMPLE))).not.toContain('Exampleton');
   });
 
   it('keeps an event the map does not know visible, and the status stands in when no event has a stage', () => {

@@ -1,0 +1,6 @@
+{
+  "created": "When the shipment was entered at BoxC, not a scan.",
+  "destination.port": "The airport the parcel enters the destination by, as a code.",
+  "entry_point": "BoxC's internal code of the warehouse that takes the parcel in.",
+  "shipment_id": "BoxC's internal key of the shipment."
+}

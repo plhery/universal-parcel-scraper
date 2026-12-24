@@ -29,7 +29,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "weight"
   ],
   "portal": {
     "searchUrl": "http://stilexpress.com.cn/track/index.html",
@@ -43,14 +45,14 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "weight"
     ],
     "discarded": [
-      "eta",
-      "signatory"
+      "eta"
     ],
     "unavailable": [
-      "weight",
       "service_name",
       "sender_name",
       "recipient_name",

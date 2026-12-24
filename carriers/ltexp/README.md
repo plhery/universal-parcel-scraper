@@ -14,8 +14,8 @@ JSON the server labels text/html: the waybill with its rows in `cpInfo`, newest 
 `{"success":0,"cnmessage":"未查询到轨迹信息",…,"order_id":0}` for a waybill it does not hold. Any
 other refusal is inconclusive.
 
-The reply must name the whole waybill asked in `server_hawbcode`. The shipper's reference and the
-line's own reference are never read.
+The reply must name the whole waybill asked in `server_hawbcode`. The shipper's reference is never
+read.
 
 ## Certificate
 
@@ -34,12 +34,15 @@ without probing it.
   on the destination's clock, so the adapter states no instant.
 - Rows are worded in Chinese; the adapter shows the English its map gives a known wording.
 - A US place ends with its ZIP code, which the adapter drops.
+- The lookup names a parcel's numbers as the rtb56 platform does, which
+  [YYPOST](../yypost/README.md) describes, and answers an unknown waybill in its words. As there,
+  `channel_hawbcode` is the delivering network's number.
 - The destination's arrival reads the same whether customs or the last-mile carrier comes next:
   in transit, not a hold.
 
 ## Limitations
 
-- The reply names no last-mile carrier, so the result names none.
+- The delivering network's number comes without the network's name, so the result names none.
 - The site opens the tracking box with no number in its address, so there is no tracking link.
 
 ## Numbers

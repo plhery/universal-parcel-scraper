@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, shengtongLookupUrl, ShengtongTracker } from './adapter.js';
 import { normalizeShengtongNumber, parseShengtong } from './parser.js';
 import { shengtongStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -32,12 +33,12 @@ describe('Shengtong International tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'shengtongscm', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the sample newest first, placeholder clocks as dates, without the signer', () => {
+  it('reads the sample newest first, placeholder clocks as dates, with its signer', () => {
     const result = parseShengtong(delivered(), NUMBER);
     const scan = (local: string, type: string, stage: string, location?: string) => ({ local_time: local, ...(location ? { location } : {}),
       description: type, provider_code: type, stage, stage_source: 'carrier_map' });
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '签收', last_update: null, last_update_local: '2026-10-30T11:26:37', expected_delivery: null, events: [
+      last_status_text: '签收', last_update: null, last_update_local: '2026-10-30T11:26:37', expected_delivery: null, signed_by: '张三', events: [
         scan('2026-10-30T11:26:37', '签收', 'delivered', '金边仓'),
         scan('2026-10-29T11:45:55', '签收', 'delivered', '金边仓'),
         scan('2026-10-23T08:52:36', '到柜', 'in_transit', '金边仓'),
@@ -49,8 +50,23 @@ describe('Shengtong International tracking lookup', () => {
         scan('2026-10-17', '发柜', 'in_transit', '广州仓'),
         scan('2026-10-15T14:24:31', '制单', 'registered', '广州仓'),
       ] });
-    expect(JSON.stringify(result)).not.toContain('张三');
-    expect(JSON.stringify(result)).not.toContain('KG');
+    expect(viewerText(result)).not.toContain('张三');
+    expect(JSON.stringify(result)).not.toMatch(/KG|签收人|STIL/);
+  });
+
+  it('reads the signer from a signing scan\'s note and the weight from the waybill\'s, and nothing else in their place', () => {
+    const noted = (made: unknown, signed: unknown, last = '签收') => parseShengtong([
+      { ...row('2026/10/15 9:00:00', '制单', '广州仓'), OUTREASON: made }, { ...row('2026/10/20 9:00:00', '签收', '金边仓'), OUTREASON: signed },
+      ...(last === '签收' ? [] : [row('2026/10/21 9:00:00', last, '金边仓')])], NUMBER);
+    expect(noted('12.5KG', '签收人：派送签收（样例甲）')).toMatchObject({ weight_kg: 12.5, signed_by: '样例甲' });
+    expect(noted('0800KG', '签收人：派送签收(Sample Person) ')).toMatchObject({ weight_kg: 800, signed_by: 'Sample Person' });
+    for (const [made, signed] of [['0000KG', '签收人：派送签收()'], ['12', '签收人：派送签收(本人)'], ['12件', '签收人：派送签收(13800000000)'],
+      [12, 7], [null, null], ['签收人：派送签收(样例甲)', '12KG']]) {
+      const result = noted(made, signed);
+      expect(result, String([made, signed])).not.toHaveProperty('weight_kg');
+      expect(result, String([made, signed])).not.toHaveProperty('signed_by');
+    }
+    expect(noted('12KG', '签收人：派送签收(样例甲)', '运输中')).not.toHaveProperty('signed_by');
   });
 
   it('keeps the later row first on equal clocks, and a type the map does not know by the shared wording rules', () => {

@@ -31,8 +31,10 @@ carriers. Its site is boxc.com.
   its offset keeps it.
 - The final-mile carrier is kept as the delivery carrier only when its name is one catalog carrier's
   and that carrier's rules fit the number asked.
-- The destination's town and province, event postcodes and coordinates, the merchant's order
-  number, BoxC's shipment id and the delivery images are never read.
+- The destination's town and province are kept as the recipient's address; the reply gives no more
+  of it.
+- Event postcodes and coordinates, the merchant's order number, BoxC's shipment id and the delivery
+  images are never read.
 
 ## Limitations
 

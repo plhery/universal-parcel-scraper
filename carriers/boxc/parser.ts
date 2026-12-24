@@ -45,6 +45,9 @@ function text(value: unknown, max: number, what: string): string {
   return typeof value === 'string' ? clean(value, max) : invalid(`BoxC returned an invalid ${what}`);
 }
 
+/** An optional word of the destination, or nothing: one of another kind is left out. */
+const place = (value: unknown): string => (typeof value === 'string' ? clean(value, 80) : '');
+
 /** An event's clock: a wall clock without a zone stays one, an instant keeps its offset. */
 function clockOf(value: unknown): Pick<CarrierEvent, 'time' | 'local_time'> {
   const raw = typeof value === 'string' ? value.trim() : '';
@@ -110,8 +113,8 @@ function refusal(payload: Record<string, unknown>): never {
  * its events, newest first. BoxC merges the first, middle and last miles into those events,
  * each on the scan's wall clock. A shipment without events stands on its status alone.
  *
- * The destination's town and province, the merchant's order number, BoxC's shipment id and the
- * delivery images are never read.
+ * The destination's town and province are the recipient's address, as far as the reply gives it.
+ * The merchant's order number, BoxC's shipment id and the delivery images are never read.
  */
 export function parseBoxc(payload: unknown, raw: string): CarrierResult {
   const number = normalizeBoxcNumber(raw);
@@ -133,9 +136,12 @@ export function parseBoxc(payload: unknown, raw: string): CarrierResult {
   const destination = isRecord(payload.destination) ? payload.destination : {};
   const country = text(destination.country, 8, 'destination').toUpperCase();
   const service = text(payload.service, 80, 'service');
+  const town = place(destination.city);
+  const address = town ? [town, place(destination.province)].filter(Boolean).join(', ') : '';
   const facts = {
     ...(service ? { service_name: service } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...deliveryPartner(payload.carrier, number),
   };
   const wording = text(payload.status, 80, 'status');

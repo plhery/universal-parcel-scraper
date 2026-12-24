@@ -9,6 +9,7 @@ import { normalizeVimenpaqNumber, parseVimenpaq, VIMENPAQ, VIMENPAQ_API } from '
 import { statusMap, vimenpaqStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'AAA0000000001';
 const IN_TRANSIT = 'BBB0000000000';
@@ -61,7 +62,25 @@ describe('Vimenpaq HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample|000-0000000|AAA 0\.0|cons#|Bolsa|Pendiente|13\/5/);
+    expect(JSON.stringify(result)).not.toMatch(/000-0000000|AAA 0\.0|cons#|Bolsa|Pendiente|13\/5/);
+  });
+
+  it('names who took a delivered parcel, never their identity card', () => {
+    const delivered = (comment: unknown, wording = 'Entregado') => parseVimenpaq(changed('delivered', (guide) => {
+      guide.Status[0]!.Comment = comment;
+      guide.Status[0]!.StatusDescription = wording.padEnd(255);
+    }), DELIVERED);
+    const result = parseVimenpaq(fixture('delivered'), DELIVERED);
+    expect(result.signed_by).toBe('Sample Person');
+    expect(viewerText(result)).not.toContain('Sample Person');
+    expect(delivered('Muestra Ejemplo-Prueba, 00000000000', 'Entregado a Tercero').signed_by).toBe('Muestra Ejemplo-Prueba');
+    for (const comment of ['Sample Person', '000-0000000-0', 'Sample Person 0000', 'AAA 0.0 A 000-0000000-0', 'Sample Person 000-0000000-0 x', '', null, 7]) {
+      expect(delivered(comment), String(comment)).not.toHaveProperty('signed_by');
+    }
+    // A delivery taken back names nobody, and neither does a parcel still waiting.
+    expect(parseVimenpaq(changed('delivered', (guide) => {
+      guide.Status.unshift(row('2026-05-14T08:00:00', 'Disponible para retiro', 'Sample Person 000-0000000-0'));
+    }), DELIVERED)).not.toHaveProperty('signed_by');
   });
 
   it('reads a guide on its way and one waiting at a branch', () => {
@@ -120,7 +139,7 @@ describe('Vimenpaq HTTP adapter', () => {
       (guide: Guide) => { guide.Status[0] = 'row' as never; },
       (guide: Guide) => { guide.NumeroGuia = 7; },
       (guide: Guide) => { guide.Status[0]!.StatusDescription = ' '.repeat(255); },
-      (guide: Guide) => { guide.Status[0]!.StatusDescription = ['Entregado']; },
+      (guide: Guide) => { guide.Status[0]!.StatusDescription = 7; },
       (guide: Guide) => { delete guide.Status[0]!.CreatedDate; },
       (guide: Guide) => { guide.Status[0]!.CreatedDate = '0001-01-01T00:00:00'; },
       (guide: Guide) => { guide.Status[0]!.CreatedDate = '2026-02-30T10:00:00'; },

@@ -1,0 +1,5 @@
+{
+  "data.TrackInfo.Data.dataList[].Data.Destination[].SourceId": "The service's internal key of the scan.",
+  "data.TrackInfo.Data.dataList[].Data.TheSenderTo[].Date": "A list the service leaves empty: a filled one is refused as a changed reply.",
+  "resultMsg": "The reply's word for success. A failure's is read, to tell what failed."
+}

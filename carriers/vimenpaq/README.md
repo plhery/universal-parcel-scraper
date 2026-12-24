@@ -26,8 +26,11 @@ through the lookup the tracking page of its app makes.
   holds the request and the parser another ControlBox tenant can share; the API address, the
   name and the status map are Vimenpaq's.
 - Each row's `CreatedDate` is a wall clock with no zone, so clocks stay `local_time`.
-- A row's comment is free text that can name who took the parcel, so it is not read. Only the
-  guide's numbers and its rows' clocks and wording are.
+- A delivery's comment names who took the parcel, then the number of their identity card: the
+  name is `signed_by` and the number is never read. A comment without such a number names nobody.
+  The comments of the other rows are not read: they hold branches, shelves and bags, and at times
+  the name of the person the parcel waits for.
+- The guide's weight comes without its unit, so it is not read.
 
 ## Tracking form
 

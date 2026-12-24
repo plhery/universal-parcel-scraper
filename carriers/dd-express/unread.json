@@ -1,0 +1,5 @@
+{
+  "data[].reference_id": "The sender's own reference of the order.",
+  "path": "The address asked, in the words of a refusal.",
+  "timestamp": "The clock of a refusal, not of a scan."
+}

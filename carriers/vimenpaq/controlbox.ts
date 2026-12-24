@@ -42,6 +42,8 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
 // Bot checks a CDN or firewall could put in place of a reply; the tracking form reads them too.
 export const CONTROLBOX_CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|requested URL was rejected|g-recaptcha|h-captcha|_Incapsula_Resource|AwsWafIntegration/i;
+// Who took a parcel, in a delivery's comment: a name, then their identity card's eleven digits.
+const TAKER = /^(\p{L}[\p{L} .'’-]{1,99}?)[\s,;:.-]*\d{3}-?\d{7}-?\d$/u;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -79,6 +81,11 @@ function wallClock(value: string, provider: string): string {
   return local;
 }
 
+/** Whoever took the parcel, from a delivery's comment, without their identity card's number. Any other comment names nobody. */
+function takerOf(comment: unknown): string {
+  return typeof comment === 'string' ? TAKER.exec(clean(comment, 300))?.[1]?.trim() ?? '' : '';
+}
+
 /**
  * The reply of `Consultas/RastreoGuia` for one number. It is the guide's
  * record: its number, the tracking number it may hold, its receipt date,
@@ -87,9 +94,10 @@ function wallClock(value: string, provider: string): string {
  * `StatusDescription` and a free-text `Comment`, padded with spaces. A number
  * the tenant does not know comes back as the same record left empty, with no
  * guide number and no rows. A guide counts only when its own number or the
- * tracking number it holds is the whole number asked. Only the rows' clocks
- * and wording are read: the comments can name who collected a parcel, and at
- * times the person a parcel waits for.
+ * tracking number it holds is the whole number asked. A delivery's comment
+ * names whoever took the parcel, before the number of their identity card,
+ * which is never read. The other comments stay behind: they hold branches,
+ * shelves and bags, and at times the name of the person a parcel waits for.
  */
 export function parseControlboxGuide(payload: unknown, raw: string, tenant: ControlboxTenant): CarrierResult {
   const { provider } = tenant;
@@ -121,7 +129,8 @@ export function parseControlboxGuide(payload: unknown, raw: string, tenant: Cont
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
-    return { event, index, wording: description.toLowerCase(), at: DateTime.fromISO(local, { zone: 'UTC' }).toMillis() };
+    const taker = staged?.stage === 'delivered' ? takerOf(row.Comment) : '';
+    return { event, taker, index, wording: description.toLowerCase(), at: DateTime.fromISO(local, { zone: 'UTC' }).toMillis() };
   });
   if (!scans.length) throw new NoHistoryError(provider);
   // Oldest first by wall clock; rows at one clock keep the reply's order, which lists them newest first.
@@ -140,6 +149,7 @@ export function parseControlboxGuide(payload: unknown, raw: string, tenant: Cont
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? [...scans].reverse().find(({ taker }) => taker)?.taker : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source! } : {}),
@@ -147,6 +157,7 @@ export function parseControlboxGuide(payload: unknown, raw: string, tenant: Cont
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

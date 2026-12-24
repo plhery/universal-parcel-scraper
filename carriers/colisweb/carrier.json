@@ -22,7 +22,9 @@
   "capabilities": [
     "history",
     "eta",
-    "sender_name"
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.colisweb.com/suivi-livraison?value={trackingNumber}",
@@ -42,12 +44,11 @@
       "history",
       "eta",
       "eta_window",
-      "sender_name"
-    ],
-    "discarded": [
+      "sender_name",
       "recipient_name",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

@@ -30,7 +30,9 @@
   "capabilities": [
     "history",
     "location",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "sender_name"
   ],
   "portal": {
     "url": "https://istoreisend.com/tracking-page/?order_no={trackingNumber}",
@@ -50,13 +52,14 @@
       "status",
       "history",
       "location",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "delivery_partner",
       "customer_reference",
-      "progress_rail",
-      "signatory"
+      "progress_rail"
     ],
     "unavailable": [
       "eta",

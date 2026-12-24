@@ -1,0 +1,5 @@
+{
+  "server_code": "The line's code for the network it uses, on one public reply only: which network it stands for isn't shown.",
+  "shipper_hawbcode": "The sender's own reference of the order.",
+  "tbs_id": "The platform's internal key of the waybill."
+}

@@ -1,0 +1,7 @@
+{
+  "estado.texto": "The state in a sentence for the reader: its title is read.",
+  "fecha_clave.etiqueta": "The label of the guide's highlighted day. Only a made-up reply fills it, so the result names the field as an estimate that isn't read.",
+  "fecha_clave.fecha": "The guide's highlighted day. Only a made-up reply fills it, so the result names the field as an estimate that isn't read.",
+  "intentos_contacto": "How many times Gintracom tried to reach the recipient, which the result has no field for.",
+  "timings[].tier": "The browser service's own note of which browser it used, not the carrier's."
+}
