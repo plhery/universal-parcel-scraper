@@ -62,7 +62,7 @@ const RECEIVER = /\s*\boleh\b[\s\S]*$/i;
 const RUN_STATUS = /\[status:\s*(Undelivered|Delivered)\s*-\s*([A-Z]{1,2}\d{0,2})\s*-\s*([^\]]*)\]/i;
 const REASON = /^[\p{L} ]{1,40}$/u;
 // The courier a run's remark names: "Kurir: … Ket: [ Kurir : Kota ]", "[kurir: …] [penerima: …]".
-const COURIER = /^\[?\s*kurir\s*:\s*(\p{L}[^\[\]:\d]{1,79}?)\s*(?:\]|\bKet\b|$)/iu;
+const COURIER = /^\[?\s*kurir\s*:\s*(\p{L}[^[\]:\d]{1,79}?)\s*(?:\]|\bKet\b|$)/iu;
 // The office a heading or a check-in remark names: "Sampai di Kantor Cabang Medan", "Keterangan: Kantor Cabang Jakarta Barat".
 const OFFICE = /^(?:Sampai di|Keluar dari|Keterangan:) Kantor (?:Cabang )?(.+)$/i;
 // The head office, the next hub and a branch without its name are no place.
