@@ -6,6 +6,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { cjStage } from '../cj-logistics/status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GS_POSTBOX_TRACKER, GsPostboxTracker } from './adapter.js';
 import { normalizeGsPostboxNumber, parseGsPostboxPage } from './parser.js';
 import { gsPostboxStage, statusMap } from './status.js';
@@ -70,10 +71,11 @@ describe('GS Postbox HTTP adapter', () => {
     expect(result.events![3]!.description).toBe('출고센터 배송준비중 입니다.');
     // GS Networks carries the parcel itself: there is no hand-off.
     expect(result).not.toHaveProperty('delivery_carrier');
-    // The recipient's masked name is read; an address of asterisks, the sender, the masked phones and the goods are not.
-    expect(result.receiver_name).toBe('나*라');
+    // The masked names are read; an address of asterisks, the masked phones and the goods are not.
+    expect(result).toMatchObject({ sender_name: '가*다', receiver_name: '나*라' });
+    expect(viewerText(result)).not.toMatch(/나\*라/);
     expect(result).not.toHaveProperty('receiver_address');
-    expect(JSON.stringify(result)).not.toMatch(/가\*다|000\*{4}0000|\*{3}|잡화|GS네트웍스|SLOW/);
+    expect(JSON.stringify(result)).not.toMatch(/000\*{4}0000|\*{3}|잡화|GS네트웍스|SLOW/);
     const addressed = parseGsPostboxPage(changed('delivered', (info) => {
       (info.receiver as Row).baseAddress = '서울 샘플구 예시로 1';
     }), DELIVERED);
