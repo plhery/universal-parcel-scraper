@@ -71,7 +71,13 @@ function dayOf(value: unknown): string | null {
   return (digits && calendarDay(Number(digits[3]), Number(digits[2]), Number(digits[1]))) || invalid('ACPL Cargo returned an unreadable day');
 }
 
-/** Reads the tracker's reply for a GC number: its booking, and the movements of its consignment. */
+/** The delivery address over the destination branch's town ("PUN-LONAVALA"). */
+function deliveryAddress(row: Record<string, unknown> | undefined): string {
+  const street = clean(row?.toAddress, 200);
+  return street ? [street, clean(row?.['to Station'], 80).replace(/^[A-Z]{2,4}-/, '')].filter(Boolean).join('\n') : '';
+}
+
+/** Reads the tracker's reply for a GC number: its booking with the delivery address, and the movements of its consignment. */
 export function parseAcplCargo(body: unknown, number: string): CarrierResult {
   if (!isRecord(body)) return invalid('ACPL Cargo returned an invalid reply');
   if (refused(body)) throw new NotFoundError(PROVIDER);
@@ -102,6 +108,7 @@ export function parseAcplCargo(body: unknown, number: string): CarrierResult {
 
   // The booking's status, which the page shows over the movements, settles a delivery they do not show.
   const bookingStatus = clean(booking.status, 80);
+  const address = deliveryAddress(details.find((row) => !errorOnly(row)));
   const scanned = events.find((event) => event.stage);
   const summary: Stage | undefined = acplCargoBookingDelivered(bookingStatus) ? 'delivered' : undefined;
   const stage = summary ?? scanned?.stage as Stage | undefined;
@@ -114,6 +121,7 @@ export function parseAcplCargo(body: unknown, number: string): CarrierResult {
     expected_delivery: stage === 'delivered' ? null : dayOf(booking.expectedDate),
     ...(delivered ? { delivered_at: delivered.time } : {}),
     timezone: ZONE,
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

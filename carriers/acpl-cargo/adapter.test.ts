@@ -9,6 +9,7 @@ import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import sample from './fixtures/gc-2531501043.json' with { type: 'json' };
 import unknown from './fixtures/not-found.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 type Reply = typeof sample;
 const NUMBER = sample.etransBookingMaster[0]!.docketNo;
@@ -34,7 +35,9 @@ describe('ACPL Cargo tracker', () => {
     const result = parseAcplCargo(sample, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2025-06-30T15:51:38+05:30', expected_delivery: null,
-      delivered_at: '2025-06-30T15:51:38+05:30', timezone: 'Asia/Kolkata' });
+      delivered_at: '2025-06-30T15:51:38+05:30', timezone: 'Asia/Kolkata',
+      receiver_address: 'RS NO 48/2, UDEY INDUSTRIAL PARK, NADURGAON\nLONAVALA' });
+    expect(viewerText(result)).not.toMatch(/UDEY/);
     expect(result.events).toHaveLength(10);
     expect(result.events![0]).toEqual({ time: '2025-06-30T15:51:38+05:30', time_zone: 'Asia/Kolkata',
       time_zone_basis: 'carrier', description: 'Delivered', location: 'PUN-LONAVALA', provider_code: 'Delivered', stage: 'delivered',

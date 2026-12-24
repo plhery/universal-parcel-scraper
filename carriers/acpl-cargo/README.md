@@ -31,8 +31,9 @@ consignments between its branches across India. Tracked through the GC tracker o
 
 - GC numbers only. A number starting with `L`, which the page sends to a separate part-load
   lookup, is not taken: no public one has been found.
-- No sender, recipient, signatory or proof of delivery. Addresses, packages, weight, the vehicle
-  number and the booking's remark are not read.
+- No sender's or recipient's name, signatory or proof of delivery. The delivery address is
+  read; the pickup address, packages, the vehicle number and the booking's remark are not, nor is
+  the weight, which the page shows without a unit.
 
 ## Numbers
 
