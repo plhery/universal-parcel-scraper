@@ -38,4 +38,11 @@ describe('the values of a reply that a parser looks at', () => {
       'table#scans > tbody > tr > td[2]': { filled: 1, look: null, sample: '2.5 kg', label: 'Weight' },
     });
   });
+
+  it('watches a page of very many words without delay', () => {
+    watchReplies();
+    takeSeen();
+    expect(load(`<p>${'x '.repeat(150_000)}</p>`)('p').text()).toHaveLength(300_000);
+    takeSeen();
+  }, 10_000);
 });

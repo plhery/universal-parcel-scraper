@@ -9,6 +9,7 @@
  * spread, `Object.entries` or the text of a whole block, counts as `copied`: the code had it and may not know it.
  */
 import { Text, type ChildNode, type Element, type ParentNode } from 'domhandler';
+import { adapter } from 'parse5-htmlparser2-tree-adapter';
 import { load } from '../../core/transport/html.js';
 
 export type Look = 'read' | 'copied';
@@ -49,6 +50,8 @@ let listed: { target: object; key: PropertyKey | null } | null = null;
 /** The text nodes a cheerio `text()` under way has read, which are marked once it is known how many there were. */
 let block: Set<TrackedText> | null = null;
 let clonedFrom: TrackedText | undefined;
+/** Whether parse5 is adding to a text, which it puts together word by word: no code looks at it then, and a stack for each word is slow. */
+let building = false;
 /** domhandler clones a node by reading its text just before it builds the copy. */
 const noteClone = (node: TrackedText) => { clonedFrom = node; };
 
@@ -177,10 +180,21 @@ export function watchReplies(): void {
   const json = Object.getOwnPropertyDescriptor(Response.prototype, 'json')!.value as (this: Response) => Promise<unknown>;
   Response.prototype.json = async function () { return watched(plain(await json.call(this))); };
 
+  const parse5 = { ...adapter };
+  const unwatched = (insert: () => void): void => {
+    building = true;
+    try {
+      insert();
+    } finally {
+      building = false;
+    }
+  };
+  adapter.insertText = (...input) => unwatched(() => parse5.insertText(...input));
+  adapter.insertTextBefore = (...input) => unwatched(() => parse5.insertTextBefore(...input));
   Object.defineProperty(Text.prototype, 'data', {
     configurable: true,
     get(this: TrackedText) {
-      if (this[LOOK] !== 'read' && this[TEXT].trim()) {
+      if (!building && this[LOOK] !== 'read' && this[TEXT].trim()) {
         const near = callers();
         if (/domhandler/.test(near[0] ?? '')) noteClone(this);
         else if (block) block.add(this);
