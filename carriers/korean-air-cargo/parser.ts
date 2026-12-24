@@ -90,6 +90,8 @@ export function parseKoreanAirCargoTracking(data: unknown, number: string): Carr
   // A status recorded after the delivery does not take it back.
   const current = events.find(event => event.provider_code === 'DLV') ?? events[0]!;
   const stage = current.provider_code ? stages.get(current.provider_code) : undefined;
+  // The shipment's weight, with IATA's code for its unit: K for kilograms.
+  const weight = isRecord(waybill.wgtDetail) && text(waybill.wgtDetail.unit).toUpperCase() === 'K' ? Number(waybill.wgtDetail.quantity) : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
@@ -97,6 +99,7 @@ export function parseKoreanAirCargoTracking(data: unknown, number: string): Carr
     ...(current.provider_code && { provider_code: current.provider_code }),
     last_update: null,
     last_update_local: current.local_time,
+    ...(Number.isFinite(weight) && weight > 0 && { weight_kg: weight }),
     events,
   };
 }

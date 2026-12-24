@@ -49,8 +49,16 @@ describe('Korean Air Cargo air waybills', () => {
     });
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', provider_code: 'DLV', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2026-11-22T03:15',
+      last_update: null, last_update_local: '2026-11-22T03:15', weight_kg: 12,
     });
+  });
+
+  it('reads the weight only in kilograms', () => {
+    for (const unit of ['L', undefined]) {
+      const copy = JSON.parse(fixture('delivered.json'));
+      copy.payLoad[0].wgtDetail.unit = unit;
+      expect(parseKoreanAirCargoTracking(copy, '18012345675')).not.toHaveProperty('weight_kg');
+    }
   });
 
   it('writes the request time on Seoul’s clock as the script does', () => {

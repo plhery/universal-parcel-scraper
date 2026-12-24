@@ -49,13 +49,13 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "weight"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "weight",
       "flight_schedule"
     ],
     "unavailable": []

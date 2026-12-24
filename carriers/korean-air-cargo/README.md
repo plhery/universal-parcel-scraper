@@ -26,7 +26,8 @@ Korean Air's cargo arm tracks freight on a master air waybill with Korean Air's 
 
 ## Limitations
 
-- The reply's flight plan, pieces, weight, commodity and temperature log are not kept.
+- The reply's flight plan, pieces, product name, commodity and temperature log are not kept. The weight is read
+  when its unit is `K`, IATA's code for kilograms.
 - The tracker opens on an empty form and keeps the waybill in the browser's session storage, so no link names a
   waybill.
 
