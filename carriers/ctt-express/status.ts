@@ -38,10 +38,12 @@ const codes: Record<string, ClassifiedStatus> = {
  * reply gives and the text the official app shows for it. The other reasons (a wrong address, a
  * refusal, missing papers, a vehicle breakdown, a wrong route) are the exception the code is.
  */
-const incidents: readonly { type: string; reason: string; status: ClassifiedStatus }[] = [
+const incidents: readonly { type: string | null; reason: string; status: ClassifiedStatus }[] = [
   { type: '2_INCT', reason: 'no pudimos contactar contigo', status: { status: 'exception', stage: 'failed_attempt' } },
   // The delivery is put off to a new round, as 2400 says it.
   { type: '101_INCT', reason: 'envío programado para nuevo reparto', status: { status: 'in_transit', stage: 'in_transit' } },
+  // Told by its text alone: a local holiday puts the delivery off, and the new round follows by itself.
+  { type: null, reason: 'envío demorado por festivo local', status: { status: 'in_transit', stage: 'in_transit' } },
 ];
 
 /** A scan's status by its code and, for a delivery incident, its type or the reason in its wording. */

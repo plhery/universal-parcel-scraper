@@ -26,9 +26,9 @@
     {"code": "CR", "wording": "Receiver closed: delivery not possible", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
     {"code": "DI", "wording": "Incorrect address details: delivery not possible", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-09", "note": "After the round: the address details do not let the courier deliver, an incidence the sender or recipient settles before the parcel moves on. Absence and a closed business are failed attempts instead."},
     {"code": "CH", "wording": "Not delivered today: delivery expected for the next working day", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "After the round, at the minute DHL's own tracking and the delivering partner write a failed delivery."},
-    {"code": "PE", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "exception", "confirmedBy": "live"},
-    {"code": "NL", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The wording PE and AI also carry, here between the arrival in Spain and the delivering depot: staged as they are."},
-    {"code": "NA", "wording": "the expected delivery date might be postponed one working day", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The wording PE, NL and AI also carry, in lower case, hours after the arrival at the delivering depot: staged as they are."},
+    {"code": "PE", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "NL", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The wording PE and AI also carry, here between the arrival in Spain and the delivering depot: staged as they are."},
+    {"code": "NA", "wording": "the expected delivery date might be postponed one working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The wording PE, NL and AI also carry, in lower case, hours after the arrival at the delivering depot: staged as they are."},
     {"code": "FM", "wording": "Force Majeure: delivery not possible", "language": "en", "stage": "exception", "confirmedBy": "live"},
     {"code": "OH", "wording": "Delivery is being managed locally, non standard goods or shipment, special handling means required", "language": "en", "stage": "exception", "confirmedBy": "live"},
     {"code": "FA", "wording": "Shipment with incidence If you are the sender, please contact DHL Parcel, if you are the recipient please contact the sender", "language": "en", "stage": "exception", "confirmedBy": "live"},
@@ -38,7 +38,7 @@
     {"code": "ES", "wording": "Parcel is on it's way to our DHL ServicePoint", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Straight after Out for delivery, the round carries the parcel to the ServicePoint, and the adapter reads it as out for delivery.", "template": "to_pickup_point"},
     {"code": "IS", "wording": "Delivered to DHL ServicePoint, ready for collection by the recipient", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "template": "ready_at_shop"},
     {"code": "RS", "wording": "Parcel picked up by recipient", "language": "en", "stage": "delivered", "confirmedBy": "live", "template": "collected_by_recipient"},
-    {"code": "AI", "wording": "Envío cargado en una ruta incorrecta/ Se entregará a la mayor brevedad posible", "language": "es", "stage": "exception", "confirmedBy": "live"},
-    {"code": "AI", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "exception", "confirmedBy": "live"}
+    {"code": "AI", "wording": "Envío cargado en una ruta incorrecta/ Se entregará a la mayor brevedad posible", "language": "es", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "AI", "wording": "The expected delivery date might be postponed one working day", "language": "en", "stage": "in_transit", "confirmedBy": "live"}
   ]
 }

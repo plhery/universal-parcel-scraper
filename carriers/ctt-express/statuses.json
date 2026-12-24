@@ -10,6 +10,7 @@
     { "code": "1600", "wording": "Incidencia en el reparto", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The reply gives most incidents a type with its text, which the scan shows as its reason. A reason without a stage of its own keeps this one." },
     { "code": "1600", "wording": "Incidencia en el reparto: No pudimos contactar contigo", "language": "es", "stage": "failed_attempt", "confirmedBy": "live" },
     { "code": "1600", "wording": "Incidencia en el reparto: Envío programado para nuevo reparto", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "The delivery is put off to a new round, as 2400 says it." },
+    { "code": "1600", "wording": "Incidencia en el reparto: Envío demorado por festivo local", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "A local holiday puts the delivery off: the new round (2400) follows by itself." },
     { "code": "1600", "wording": "Incidencia en el reparto: Dirección incorrecta", "language": "es", "stage": "exception", "confirmedBy": "live" },
     { "code": "1600", "wording": "Incidencia en el reparto: Has rechazado el envío", "language": "es", "stage": "exception", "confirmedBy": "live" },
     { "code": "1700", "wording": "Almacenado temporalmente", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "Held at the depot after a failed delivery, until a new round or a return." },

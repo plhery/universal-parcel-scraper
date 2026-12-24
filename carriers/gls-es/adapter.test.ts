@@ -109,6 +109,8 @@ describe('GLS Spain direct tracking', () => {
     }), NUMBER);
     expect(absent).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map', last_status_text: 'Absent' });
     expect(glsSpainStage('incidence', 'Refused by the consignee')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    // No round on a public holiday: the parcel is on its way, and the next round follows by itself.
+    expect(glsSpainStage('incidence', 'Public holiday at destination')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(glsSpainStage('incidence', 'Something new')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('pickupIncidence', 'Absent')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('incidence', 'Delivery point non available (Closed)')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });

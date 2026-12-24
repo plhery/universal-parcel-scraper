@@ -45,6 +45,8 @@ export const GLS_SPAIN_INCIDENCES: Readonly<Record<string, Stage>> = {
   // The driver could not deliver at the address.
   'Delivery point non available': 'failed_attempt',
   'Refused by the consignee': 'exception',
+  // No round on the holiday; the next one follows by itself.
+  'Public holiday at destination': 'in_transit',
 };
 
 // The incidence that sends the parcel on to a GLS point, followed by the point's name.

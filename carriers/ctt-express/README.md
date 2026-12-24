@@ -59,7 +59,7 @@ it, and dates its own scans to the millisecond, which tells them apart. Its own 
 hand-over or on a parcel from Portugal it delivers in Spain, keep the instant it gives.
 A delivery incident (1600) shows the reason the official app gives for it, the text of the
 incident type in the reply. No contact with the recipient is a failed attempt, a delivery put off to
-a new round is in transit like 2400, and any other reason, or none, is an exception.
+a new round or by a local holiday is in transit like 2400, and any other reason, or none, is an exception.
 A new round planned (2400, "Nuevo reparto"), which the official widget groups with the round,
 reads as in transit: the round itself (1500) follows an hour or more later.
 The reason of a failed round (`incident_type_desc`) and the delivery's note (`delivery_comments`), in a scan's

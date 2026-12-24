@@ -419,6 +419,7 @@ describe('CTT Express direct tracking', () => {
     for (const [type, text, status, stage] of [
       ['2_INCT', 'No pudimos contactar contigo', 'exception', 'failed_attempt'],
       ['101_INCT', 'Envío programado para nuevo reparto', 'in_transit', 'in_transit'],
+      ['999_INCT', 'Envío demorado por festivo local', 'in_transit', 'in_transit'],
       ['1_INCT', 'Dirección incorrecta', 'exception', 'exception'],
       ['4_INCT', 'Has rechazado el envío', 'exception', 'exception'],
       ['21_INCT', 'Documentación Incompleta', 'exception', 'exception'],

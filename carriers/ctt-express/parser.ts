@@ -159,7 +159,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     const clock = portugal && (PORTUGAL_LEG.has(code) || (code === HUB_SCAN && !ownHubScan)) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
     const reason = code === '1600' && description === INCIDENT ? incidentReason(row.detail) : '';
     const notes = scanNotes(row.detail, description);
-    const mapped = classifyCttExpressStatus(code, isRecord(row.detail) ? clean(row.detail.incident_type_code, 16) : '');
+    const mapped = classifyCttExpressStatus(code, isRecord(row.detail) ? clean(row.detail.incident_type_code, 16) : '', `: ${reason}`);
     const event: CarrierEvent = { provider_code: code, description: `${description}${reason && `: ${reason}`}${notes && ` (${notes})`}`,
       ...clock, ...(mapped ? { stage: mapped.stage } : {}) };
     if (mapped) statuses.set(event, mapped);

@@ -104,7 +104,7 @@ describe('DHL eCommerce Iberia parser', () => {
     const result = parseDhlEcommerceEs(structuredClone(delivered), INBOUND.toLowerCase());
     expect(result.status).toBe('delivered');
     expect(result.last_status_text).toBe('Entregado');
-    expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'exception',
+    expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit',
       'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'registered']);
     expect(result.events?.[2]).toEqual({ description: 'Tránsito en Valencia', location: 'Valencia', local_time: '2026-03-17T07:35:00',
       stage: 'in_transit', stage_source: 'carrier_map' });
@@ -250,10 +250,10 @@ describe('DHL eCommerce Iberia parser', () => {
     }
     expect(dhlEcommerceEsStatus(undefined, 'In transit in')).toEqual({ movement: true, stage: 'in_transit' });
     expect(dhlEcommerceEsStatus(undefined, 'Something new')).toEqual({ movement: false });
-    // The possible one-day delay, under each code that carries it.
+    // The possible one-day delay, under each code that carries it: the parcel is on its way.
     for (const code of ['PE', 'NL', 'NA', 'AI']) {
       expect(dhlEcommerceEsStatus(code, 'The expected delivery date might be postponed one working day'), code)
-        .toEqual({ movement: false, stage: 'exception' });
+        .toEqual({ movement: false, stage: 'in_transit' });
     }
   });
 });

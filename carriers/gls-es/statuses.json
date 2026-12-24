@@ -86,6 +86,15 @@
     },
     {
       "code": "incidence",
+      "wording": "Public holiday at destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-08",
+      "note": "No round on the holiday: the parcel waits at its delivery agency and goes out on the next working day."
+    },
+    {
+      "code": "incidence",
       "wording": "Shipment redirected to GLS Point <point>",
       "language": "en",
       "stage": "in_transit",
