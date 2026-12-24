@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { dpdParcelNumber, isValidDpdParcelNumber } from '../../core/detection/dpd.js';
 import { isAnotherPostItemAtChronopost } from '../../core/detection/chronopost.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { bookedDeliveryDay } from '../../core/result/booked.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
@@ -155,16 +156,10 @@ const clockDay = (event: CarrierEvent) => {
   return typeof clock === 'string' ? /^\d{4}-\d{2}-\d{2}/.exec(clock)?.[0] ?? '' : '';
 };
 
-/**
- * The coming Monday that "Livraison prévue lundi prochain" (IS) plans the delivery for. Chronopost writes it
- * after the delivery depot's Saturday sort. From Friday to Sunday "lundi prochain" can only be the coming
- * Monday; earlier in the week it could be a week later, so the scan names no day.
- */
+/** The coming Monday that "Livraison prévue lundi prochain" (IS) plans the delivery for, or null when the scan names no day. */
 function nextMonday(code: string, description: string, event: CarrierEvent): string | null | undefined {
   if (code !== 'IS' || description.trim().toLowerCase() !== 'livraison prévue lundi prochain') return undefined;
-  const day = clockDay(event);
-  const date = day ? DateTime.fromISO(day, { zone: 'UTC' }) : null;
-  return date?.isValid && date.weekday >= 5 ? date.plus({ days: 8 - date.weekday }).toISODate() : null;
+  return bookedDeliveryDay(description, clockDay(event));
 }
 
 /** Stages on the way to a planned delivery. */

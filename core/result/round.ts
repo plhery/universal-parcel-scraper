@@ -7,8 +7,9 @@ import type { CarrierEvent, CarrierResult } from './index.js';
 import { clocks } from './registration.js';
 import { comparablePlace } from './repeats.js';
 
-// "Out for Delivery, Expected Delivery by 7:40pm", or Between two clocks.
-const ROUND = /\bOut for Delivery, Expected Delivery (?:by (\d{1,2}:\d{2} ?[ap]m)|Between (\d{1,2}:\d{2} ?[ap]m) and (\d{1,2}:\d{2} ?[ap]m))$/i;
+// "Out for Delivery, Expected Delivery by 7:40pm", or Between two clocks, which a relay may follow with the town, ",
+// SAMPLETON, CA 95945", or USPS's longer sentence, " -> Your item is out for delivery on …".
+const ROUND = /\bOut for Delivery, Expected Delivery (?:by (\d{1,2}:\d{2} ?[ap]m)|Between (\d{1,2}:\d{2} ?[ap]m) and (\d{1,2}:\d{2} ?[ap]m))(?=$|, | ?->)/i;
 
 /** A 12-hour clock as "HH:MM", or null. */
 function clock24(text: string): string | null {

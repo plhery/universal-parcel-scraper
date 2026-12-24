@@ -22,12 +22,25 @@ const MONTH_FIRST = /^(?:scheduled delivery\. estimated|on delivery\. scheduled)
 const NAMED_MONTH = /\bredelivery is scheduled on ([a-z]{3})[a-z]* (\d{1,2}), (\d{4})\.?$|\bappointment date ([a-z]{3})[a-z]* (\d{1,2}), (\d{4}) and time \d{1,2}:\d{2} ?[ap]m set$/i;
 // Without a year: China Post's notice of the day before, "邮件于5月20日投递", and Deppon's "预计5月20日为您派送，…".
 const YEARLESS = /^邮件于(\d{1,2})月(\d{1,2})日投递$|^预计(\d{1,2})月(\d{1,2})日为您派送(?:[，,。]|$)/u;
-const MONTH_MS = 31 * 86_400_000;
+// Chronopost's, written after the delivery depot's Saturday sort and passed on by La Poste and DPD: from Friday to Sunday
+// "lundi prochain" can only be the coming Monday, earlier in the week it could be a week later.
+const NEXT_MONDAY = /^livraison prévue lundi prochain\.?$/i;
+const FRIDAY = 5;
+const DAY_MS = 86_400_000;
+const MONTH_MS = 31 * DAY_MS;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/** The coming Monday for a scan of `scanned`, a Friday, Saturday or Sunday, else null. */
+function comingMonday(scanned: string): string | null {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(scanned) ? Date.parse(scanned) : Number.NaN;
+  const weekday = Number.isNaN(day) ? 0 : new Date(day).getUTCDay() || 7;
+  return weekday >= FRIDAY ? new Date(day + (8 - weekday) * DAY_MS).toISOString().slice(0, 10) : null;
+}
 
 /** The delivery day a scan's words book, or null. A day without a year is one within the month after the scan's, `scanned`. */
 export function bookedDeliveryDay(description: string, scanned = ''): string | null {
   const words = description.trim().replace(/\s+/g, ' ');
+  if (NEXT_MONDAY.test(words)) return comingMonday(scanned);
   const found = (pattern: RegExp) => (pattern.exec(words) ?? []).slice(1).filter(Boolean);
   const [year, month, day] = found(BOOKED);
   if (year) return calendarDay(Number(year), Number(month), Number(day));
@@ -49,9 +62,10 @@ export function bookedDeliveryDay(description: string, scanned = ''): string | n
 const SPENT: ReadonlySet<string> = new Set(['failed_attempt', 'exception', 'ready_for_pickup', 'delivered', 'returned']);
 
 /**
- * An answer with the day its newest booking names as the expected delivery, while no failed attempt, problem or end has
- * come since, no round went out on an earlier day, and the day is not before the newest scan's. An estimate of the
- * answer's own stays, unless its day is before the booked one and had come when the day was booked, or has passed.
+ * An answer with the day its newest booking names as the expected delivery, unless that is on the way back, while no
+ * failed attempt, problem or end has come since, no round went out on an earlier day, and the day is not before the
+ * newest scan's. An estimate of the answer's own stays, unless its day is before the booked one and had come when the
+ * day was booked, or has passed.
  */
 export function readBookedDay(result: CarrierResult): CarrierResult {
   if (result.expected_delivery_withdrawn || !result.events?.some((event) => bookedDeliveryDay(event.description ?? '', clockDay(event)))) return result;
@@ -66,7 +80,7 @@ export function readBookedDay(result: CarrierResult): CarrierResult {
   for (const event of newestFirst) {
     const day = bookedDeliveryDay(event.description ?? '', clockDay(event));
     if (day) {
-      if (day < newest || (round && round < day)) return result;
+      if (event.provider_leg === 'return' || day < newest || (round && round < day)) return result;
       if (own && (own >= day || (own > clockDay(event) && own >= newest))) return result;
       const booked = { ...result, expected_delivery: day };
       delete booked.expected_delivery_from;

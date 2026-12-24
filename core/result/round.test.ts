@@ -47,6 +47,9 @@ describe('a USPS round a line copies', () => {
   it('promises its scan\'s day, or the slot it names on that day', () => {
     expect(uspsRoundDelivery(BY, '2026-12-10')).toBe('2026-12-10');
     expect(uspsRoundDelivery(BETWEEN, '2026-12-10')).toBe('2026-12-10 08:30–12:30');
+    // As a relay writes it, with the town or USPS's longer sentence after it.
+    expect(uspsRoundDelivery(`${BETWEEN}, EXAMPLE CITY, CA 90000`, '2026-12-10')).toBe('2026-12-10 08:30–12:30');
+    expect(uspsRoundDelivery(`${BY} -> Your item is out for delivery on December 10, 2026 at 6:10 am`, '2026-12-10')).toBe('2026-12-10');
   });
 
   it('is listed once, with the first promise given, when one minute has it with several and without any', () => {

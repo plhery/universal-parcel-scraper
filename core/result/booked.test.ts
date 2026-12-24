@@ -42,6 +42,13 @@ describe('a delivery day a courier books in its words', () => {
     expect(bookedDeliveryDay('邮件于1月5日投递')).toBeNull();
     expect(bookedDeliveryDay('邮件于1月5日投递', '2030-01-06')).toBeNull();
     expect(bookedDeliveryDay('邮件于1月5日投递失败', '2030-01-04')).toBeNull();
+    // Chronopost's "lundi prochain", as La Poste and DPD pass it on: the coming Monday at the end of a week, no day before,
+    // nor on the way back.
+    const monday = (time: string, more = {}) => scan(time, 'Livraison prévue lundi prochain', 'in_transit', more);
+    for (const day of ['2030-01-04', '2030-01-05', '2030-01-06']) expect(answer([monday(`${day}T05:20:00+01:00`)]), day).toBe('2030-01-07');
+    expect(answer([monday('2030-01-03T05:20:00+01:00')])).toBeUndefined();
+    expect(answer([monday('2030-01-05T05:20:00+01:00', { provider_leg: 'return' })])).toBeUndefined();
+    expect(answer([scan('2030-01-08T05:20:00+01:00', 'Tri effectué', 'in_transit'), monday('2030-01-05T05:20:00+01:00')])).toBeUndefined();
     // SpeedX books the day in the failed attempt itself.
     expect(answer([scan('2030-01-03T14:10:00-05:00', 'Attempted Delivery: No access. Redelivery is Scheduled on January 5, 2030', 'failed_attempt')])).toBe('2030-01-05');
   });
