@@ -53,7 +53,8 @@ for a timestamped timeline before using it as a fallback.
 ## Limitations
 
 The portal's local dates cannot establish freshness against another source. Signed links
-are obtained anew for each lookup and are not stored in the result.
+are obtained anew for each lookup and are not stored in the result. A guest is shown no
+recipient, estimate or signature: the page keeps further details for an account.
 
 ## Testing
 

@@ -19,8 +19,9 @@ describe('Aramex direct tracking', () => {
       .toEqual(['2026-01-03T14:00:00', '2026-01-03T08:00:00']);
     expect(result.events?.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery']);
     expect(result.events?.[0]).not.toHaveProperty('time');
-    expect(JSON.stringify(result)).not.toMatch(/Private Recipient|Example Address|progress-rail/);
-    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history', 'service_name', 'weight', 'delivery_partner', 'delivery_tracking_number']);
+    expect(JSON.stringify(result)).not.toMatch(/Example Origin|progress-rail/);
+    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities)
+      .toEqual(['history', 'service_name', 'weight', 'delivery_partner', 'delivery_tracking_number', 'destination_country', 'receiver_address']);
   });
   it('takes the status from the newest scan past contact and payment notes', () => {
     const row = (text: string) => `<tr><th class="track-check"></th><td><div class="date-time"><span class="date">03 Jan 26</span><span class="time">15:00</span></div></td><td><div class="addr"><span class="city">Example City</span><span class="country">Example Country</span></div></td><td class="activity">${text}</td></tr>`;

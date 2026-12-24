@@ -34,7 +34,9 @@
     "service_name",
     "weight",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.aramex.com/us/en/track/shipments?ShipmentNumber={trackingNumber}",
@@ -47,7 +49,9 @@
       "service_name",
       "weight",
       "parcel_count",
-      "destination_country"
+      "destination_country",
+      "origin",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -58,9 +62,14 @@
       "recipient_address"
     ],
     "discarded": [
-      "recipient"
+      "origin",
+      "parcel_count"
     ],
-    "unavailable": []
+    "unavailable": [
+      "recipient_name",
+      "eta",
+      "signatory"
+    ]
   },
   "links": [
     {
