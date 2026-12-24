@@ -44,6 +44,18 @@ npm run test:carriers:live -- carriers/<id>
 They read private inputs from environment variables or ignored files. Do not turn a blocked
 or inconclusive response into a passing test.
 
+The offline tests also watch which values of a recorded JSON or XML reply the code looks at. One that
+nothing looks at fails the run: read it into the result, or name its path in
+`carriers/<id>/unread.json` with the reason it is left out, `*` standing for any part of a path.
+
+```sh
+npm run unread -- <id>
+```
+
+lists them, and the words of a page that nothing reads, which only a person can judge.
+`testing/unread/baseline.json` holds the paths of carriers nobody has gone through yet. A carrier's own
+file replaces its entry there, and `npm run unread -- --baseline [<id>]` writes the entries anew.
+
 A daily canary run looks up wrong numbers through every public adapter and provider, and on
 Mondays also opens the search pages at phone size and requests every help page. Its issue, a good
 place to find work, is open while a check needs a look: it failed three days running, or two Mondays
