@@ -67,11 +67,11 @@ function jrtClock(row: HualeiRow, rows: readonly HualeiRow[], destination: strin
 
 // Once JRT hands a parcel over, the record's tracking number is the delivering carrier's, as
 // DHL's into Europe, CTT Express's into Spain or FedEx's on the line to Ireland, whose product
-// names FedEx, or DPD Switzerland's on the line into Switzerland, whose rows name DPD, and JRT's own number, which
-// still finds the order, is in no field.
+// names FedEx, or DPD Switzerland's on the line into Switzerland, whose rows name DPD, or DPD France's on the line
+// into France, whose product names DPD, and JRT's own number, which still finds the order, is in no field.
 export const JRT: HualeiTenant = {
   carrier: 'jrt', provider: PROVIDER, origin: JRT_ORIGIN, stage: jrtStage, english: jrtEnglish, clock: jrtClock, returnArrives: true,
-  ownNumber: /^JRT\d{10}[A-Z]{2}$/, unlabelledPartners: ['dhl', 'ctt-express'], productPartners: [[/\bFEDEX\b/i, 'fedex']],
+  ownNumber: /^JRT\d{10}[A-Z]{2}$/, unlabelledPartners: ['dhl', 'ctt-express'], productPartners: [[/\bFEDEX\b/i, 'fedex'], [/\bDPD\b/i, 'dpd-fr']],
   rowBrand: hualeiDpdRow, repeats: repeatsJrtRow,
   notice: (_code, wording) => isJrtFlightNotice(wording),
   // 转运中 and 出货 (shipped out): JRT can drop its receipt and departure once the parcel has left, keeping the platform's

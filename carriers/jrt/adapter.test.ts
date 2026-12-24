@@ -135,6 +135,14 @@ describe('JRT tracking adapter', () => {
     expect(parseJrtTrack(swiss('06080000000002'), 'JRT0000000002ZZ', readAt))
       .toMatchObject({ delivery_carrier: 'dpd', delivery_tracking_number: '06080000000002', destination_country: 'CH' });
     expect(parseJrtTrack(swiss('84260000000000'), 'JRT0000000002ZZ', readAt)).not.toHaveProperty('delivery_carrier');
+    // The line into France names DPD in its product: DPD France takes a number of a DPD parcel's shape, and none to another country.
+    const france = { productKindName: 'Example DPD-A', consigneeCountry: 'FR' };
+    expect(parseJrtTrack(handed('09999999999980', [], france), 'JRT0000000002ZZ', readAt))
+      .toMatchObject({ delivery_carrier: 'dpd-fr', delivery_tracking_number: '09999999999980', destination_country: 'FR' });
+    for (const [trackingNumber, fields] of [['99999999999980', france], ['09999999999980', { ...france, consigneeCountry: 'AT' }],
+      ['09999999999980', { ...france, productKindName: 'Example-A' }]] as const) {
+      expect(parseJrtTrack(handed(trackingNumber, [], fields), 'JRT0000000002ZZ', readAt)).not.toHaveProperty('delivery_carrier');
+    }
     // Another JRT number, a second record or a reference the record does not hold is still another shipment.
     expect(() => parseJrtTrack(handed('JRT0000000009ZZ'), 'JRT0000000002ZZ', readAt)).toThrow('another shipment');
     expect(() => parseJrtTrack(handed('CJ000000005DE', [{ trackingNumber: 'CJ000000004DE' }]), 'JRT0000000002ZZ', readAt)).toThrow('another shipment');
