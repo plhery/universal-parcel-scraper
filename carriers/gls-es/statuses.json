@@ -17,7 +17,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Collected from the sender."
+      "note": "Collected from the sender.",
+      "template": "picked_up"
     },
     {
       "code": "onTransit",

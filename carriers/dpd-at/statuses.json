@@ -146,7 +146,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "The way back to the sender begins: a problem until the sender has the parcel back."
+      "note": "The way back to the sender begins: a problem until the sender has the parcel back.",
+      "template": "returning_to_sender"
     },
     {
       "code": "RECEIVER_PICKUP",

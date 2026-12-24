@@ -243,6 +243,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "GOFO is looking for the parcel or for what went wrong; nothing moves until it knows."
+    },
+    {
+      "code": "205",
+      "wording": "Delivered, Mail Room.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_reception"
     }
   ]
 }

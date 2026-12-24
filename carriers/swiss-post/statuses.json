@@ -756,7 +756,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
-      "note": "A parcel's only delivery scan; unmapped, it left the stage to the shipment summary."
+      "note": "A parcel's only delivery scan; unmapped, it left the stage to the shipment summary.",
+      "template": "delivered"
     },
     {
       "code": "4600",
@@ -1084,6 +1085,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "out_for_delivery"
+    },
+    {
+      "code": "LETTER.*.92.4000",
+      "wording": "Recapitato",
+      "language": "it",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "wording": "Sendung wurde sortiert für die Zustellung",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_in_preparation"
     }
   ]
 }

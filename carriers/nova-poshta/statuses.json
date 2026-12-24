@@ -309,6 +309,15 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-12-23",
       "note": "Nova Poshta's API reference: nobody at the address or no contact."
+    },
+    {
+      "code": "9",
+      "wording": "Delivered at the address",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

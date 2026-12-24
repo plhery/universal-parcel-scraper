@@ -18,6 +18,6 @@
     {"wording": "Entrée en transit", "stage": "in_transit", "language": "fr", "confirmedBy": "portal"},
     {"wording": "En cours de Distribution", "stage": "out_for_delivery", "language": "fr", "confirmedBy": "portal"},
     {"wording": "Echec de Distribution", "stage": "failed_attempt", "language": "fr", "confirmedBy": "portal"},
-    {"wording": "Distribué", "stage": "delivered", "language": "fr", "confirmedBy": "portal"}
+    {"wording": "Distribué", "stage": "delivered", "language": "fr", "confirmedBy": "portal", "template": "delivered"}
   ]
 }

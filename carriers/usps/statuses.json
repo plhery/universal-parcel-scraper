@@ -16,7 +16,7 @@
     { "wording": "Arrived at USPS Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-17", "note": "A sorting facility after acceptance, not acceptance itself.", "template": "arrived_facility" },
     { "wording": "Accepted at USPS Origin Facility", "language": "en", "stage": "accepted", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Adapter result status: in_transit." },
     { "wording": "Acceptance", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-29", "note": "The origin post's posting on incoming international mail, dated on its clock, before \"Processed Through Facility\" abroad." },
-    { "wording": "USPS electronic receipt of item for mailing", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-05", "note": "Placed at a Post Office and followed by \"Departed Post Office\" with no other acceptance scan: the counter's receipt for an item handed in." },
+    { "wording": "USPS electronic receipt of item for mailing", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-05", "note": "Placed at a Post Office and followed by \"Departed Post Office\" with no other acceptance scan: the counter's receipt for an item handed in.", "template": "received_by_carrier" },
     { "wording": "USPS in possession of item", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Placed at a Post Office after the label and followed by \"Departed Post Office\": USPS taking the item in. 17TRACK can relay it under its generic transit, as \"USPS in possession of item -> USPS is now in possession of your item as of …\", before it files it under its pick-up code.", "template": "received_by_carrier" },
     { "wording": "Picked Up by Shipping Partner", "language": "en", "stage": "accepted", "confirmedBy": "prior-art", "firstSeen": "2026-09-20", "note": "Sandbox example; the partner holds the item. Adapter result status: in_transit.", "template": "picked_up" },
     { "wording": "Picked Up by Shipping Partner, USPS Awaiting Item", "language": "en", "stage": "accepted", "confirmedBy": "source", "firstSeen": "2026-11-19", "note": "USPS's event name as relays copy it. The partner holds the item; \"USPS Awaiting Item\" says only that USPS has not received it yet." },
@@ -73,6 +73,7 @@
     {"wording": "Departed Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
     {"wording": "Arrived at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
     {"wording": "Customs Clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "in_customs"},
-    {"wording": "USPS picked up item", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"}
+    {"wording": "USPS picked up item", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
+    {"wording": "Pre-Shipment Info Sent to USPS", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"}
   ]
 }

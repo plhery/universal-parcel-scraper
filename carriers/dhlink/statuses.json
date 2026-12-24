@@ -8,7 +8,7 @@
     {"code": "EUBJ009", "wording": "Shipment Departed From Original Country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Node Origin leaving; the row's own clock that ends the wording is dropped."},
     {"code": "EUBJ010", "wording": "Shipment has arriveved at destination Country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Node Destination arrived; the row's own clock that ends the wording is dropped."},
     {"code": "J013", "wording": "Scheduled for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Node Pending delivery, beside the destination post's 安排投递."},
-    {"code": "J014", "wording": "Shipment has delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Node Delivered; the row's own clock that ends the wording is dropped."},
+    {"code": "J014", "wording": "Shipment has delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Node Delivered; the row's own clock that ends the wording is dropped.", "template": "delivered"},
     {"code": "FA001", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Original Leaving, a step of the progress rail the reply sends beside the rows."},
     {"code": "AD001", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Destination Arrived, a step of the progress rail."},
     {"code": "TQ001", "wording": "Package picked up by last-mile carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The last-mile partner took the parcel over from DHLink.", "template": "handed_to_local_carrier"},

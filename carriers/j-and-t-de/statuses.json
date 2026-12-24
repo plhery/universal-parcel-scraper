@@ -50,6 +50,7 @@
     { "wording": "Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Nachbar.", "language": "de", "english": "Your package has been successfully delivered. The delivery type is Left with neighbor.", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The German, for a reader of German.", "template": "delivered_neighbor" },
     { "wording": "Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Signed by recipient.", "language": "de", "english": "Your package has been successfully delivered. The delivery type is Signed by recipient.", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered_to_recipient" },
     { "wording": "Die Zustellung der Sendung ist fehlgeschlagen, da die Adresse nicht gefunden werden konnte", "language": "de", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "wrong_address" },
-    { "wording": "Ihre Sendung wurde an der Abholstation hinterlegt. Bitte prüfen Sie Ihre E-Mails für Details", "language": "de", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup" }
+    { "wording": "Ihre Sendung wurde an der Abholstation hinterlegt. Bitte prüfen Sie Ihre E-Mails für Details", "language": "de", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup" },
+    { "wording": "Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Rezeption.", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_reception" }
   ]
 }

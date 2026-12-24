@@ -495,7 +495,8 @@
       "wording": "Pedido será devolvido ao vendedor",
       "language": "pt",
       "stage": "exception",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "returning_to_sender"
     },
     {
       "code": "F988",

@@ -193,7 +193,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Export of international mail; the page names the country it leaves."
+      "note": "Export of international mail; the page names the country it leaves.",
+      "template": "ready_for_transport"
     },
     {
       "code": "11.0",
@@ -293,7 +294,8 @@
       "stage": "delivered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Completes a return when the preceding operation or shipment flag identifies the return leg."
+      "note": "Completes a return when the preceding operation or shipment flag identifies the return leg.",
+      "template": "delivered_to_recipient"
     },
     {
       "code": "2.25",
@@ -377,7 +379,7 @@
       "note": "Operation type 14, \"Таможенное оформление\" (customs clearance), without an attribute, between the item sent to customs and its return from customs. Its attributes in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) are the clearance's outcomes; 14.1, released, reads as transit."
     },
     {"code": "2.0", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The delivery, as the English tracker words operation 2."},
-    {"code": "2.1", "wording": "Delivered to the addressee", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Operation type 2 (delivery), attribute 1, \"Вручение адресату\" (delivery to the addressee), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php). Completes a return when the preceding operation or shipment flag identifies the return leg."},
+    {"code": "2.1", "wording": "Delivered to the addressee", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Operation type 2 (delivery), attribute 1, \"Вручение адресату\" (delivery to the addressee), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php). Completes a return when the preceding operation or shipment flag identifies the return leg.", "template": "delivered_to_recipient"},
     {"code": "8.24", "wording": "Delivery receipt is sent", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Attribute 24 of type 8, \"Направлено извещение\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the notice to the addressee sent, seen at the office holding the item for collection minutes before the hand-over. It moves nothing."},
     {"code": "8.25", "wording": "Delivery receipt is handed", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Attribute 25 of type 8, \"Доставлено извещение\", in the same list: the notice to the addressee delivered, after it was sent (8.24) and before the hand-over. It moves nothing."},
     {"code": "4.3", "wording": "Forwarded to the correct address", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Operation type 4, \"Досылка почты\" (forwarding), attribute 3, \"Засылка\" (mis-sent), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): an item that reached the wrong office, sent on to the addressee's own. Seen after the item was available for collection there, before it left again: on its way."},

@@ -155,7 +155,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
-      "note": "A remark that the parcel is put on a round, before the delivery centre receives it; the round itself is Out For Delivery."
+      "note": "A remark that the parcel is put on a round, before the delivery centre receives it; the round itself is Out For Delivery.",
+      "template": "delivery_in_preparation"
     },
     {
       "wording": "Pick Up is Re-Scheduled",

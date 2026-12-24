@@ -16,6 +16,13 @@
     {"code": "ORDER_PLACED", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."},
     {"code": "SHIPPING_SOON", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."},
     {"wording": "Delivered today", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
-    {"wording": "Heute zugestellt", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"}
+    {"wording": "Heute zugestellt", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"wording": "Livré aujourd'hui", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"wording": "Entregado hoy", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"wording": "Vandaag bezorgd", "language": "nl", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"wording": "Consegnato oggi", "language": "it", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"wording": "Entregue hoje", "language": "pt", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"},
+    {"wording": "Arriving today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery_today"},
+    {"wording": "Ankunft heute", "language": "de", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery_today"}
   ]
 }

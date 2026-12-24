@@ -343,7 +343,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. A delay on the way, not a fault: the parcel moves on by itself.",
       "wording": "Colis retardé durant l'acheminement",
-      "language": "fr"
+      "language": "fr",
+      "template": "delayed"
     },
     {
       "code": "AT",
@@ -351,7 +352,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The same delay on the way under another code: the parcel moves on by itself.",
       "wording": "Colis retardé durant l'acheminement",
-      "language": "fr"
+      "language": "fr",
+      "template": "delayed"
     },
     {
       "code": "A1",
@@ -360,7 +362,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
-      "note": "The same delay on the way under a third code, as CR and AT: the parcel moves on by itself."
+      "note": "The same delay on the way under a third code, as CR and AT: the parcel moves on by itself.",
+      "template": "delayed"
     },
     {
       "code": "IS",
@@ -930,6 +933,69 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "arrived_facility"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered (Colis livré en Boîte à lettres)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered (colis récupéré en consigne)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "collected_by_recipient"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered (Colis remis contre Chrono Pass)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered (Colis remis contre Chrono Pass sécurisé)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "D",
+      "wording": "Livraison effectuée (Colis remis contre Chrono Pass sécurisé)",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered (Colis remis sur présentation du code PIN ou QR code (sans signature))",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "D",
+      "wording": "Delivered (Parcel handed over against the PIN or QR code (no signature))",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

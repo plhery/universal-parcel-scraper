@@ -1,7 +1,7 @@
 {
   "carrier": "jersey-post",
   "entries": [
-    {"wording": "Awaiting Item from sender", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Jersey Post's own scan, without a place. It can come twice, days apart, before the item is despatched, so it stays at the earlier stage."},
+    {"wording": "Awaiting Item from sender", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Jersey Post's own scan, without a place. It can come twice, days apart, before the item is despatched, so it stays at the earlier stage.", "template": "sender_preparing"},
     {"wording": "Outbound Item Despatched", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Jersey Post's own scan, without a place. The item has left Jersey."},
     {"wording": "Arrived at international distribution centre", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Item assigned to Flight", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

@@ -41,7 +41,8 @@
       "wording": "Arrived at our logistics facility",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "domestic_ob_success_in_sort_center",

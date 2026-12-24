@@ -21,6 +21,6 @@
     {"wording": "Preparing for Delivery, Arrived at Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The same scan with USPS's category ahead; the adapter keeps the shorter copy."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "USPS's round, copied."},
     {"wording": "Out for Delivery, Expected Delivery by 9:00pm", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The same round with USPS's expected time after it; the adapter keeps the shorter copy."},
-    {"wording": "Delivered, Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery into a parcel locker, copied as the last row."}
+    {"wording": "Delivered, Parcel Locker", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery into a parcel locker, copied as the last row.", "template": "delivered_locker"}
   ]
 }

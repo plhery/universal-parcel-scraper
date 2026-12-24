@@ -6,7 +6,7 @@
     {"wording": "Delivery Delayed – Change the delivery time", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "Quoted from PDN Express's tracker in a review on its Trustpilot page and repeated in PDN's reply; the delivery was postponed and the recipient may choose another time."},
     {"code": "D800", "wording": "Package information received.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The merchant's data under Pre-alert, clocked in UTC; PDN does not have the parcel yet."},
     {"code": "D830", "wording": "We've got your package.", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "PDN's intake scan under In Transit, the first with the parcel in hand."},
-    {"code": "D830", "wording": "Arrived at our facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "D830", "wording": "Arrived at our facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_facility"},
     {"code": "D830", "wording": "Departed from our facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "D830", "wording": "The package has been collected by the courier.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The courier loads the parcel for the round; out for delivery follows."},
     {"code": "D830", "wording": "Your package has been returned to the local facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Back at the depot after an attempt that did not deliver."},

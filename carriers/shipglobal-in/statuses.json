@@ -108,7 +108,8 @@
       "wording": "PROCESSING COMPLETED AT ORIGIN",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "PROCESSED AT LOCAL DISTRIBUTION CENTER",

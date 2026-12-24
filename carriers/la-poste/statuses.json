@@ -734,6 +734,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "received_by_carrier"
+    },
+    {
+      "code": "DESTIERS/DI1",
+      "wording": "Votre colis est livré à votre gardien ou à l'accueil.",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_reception"
+    },
+    {
+      "code": "EXPANN/DR1",
+      "wording": "La Poste est prête à prendre en charge votre envoi. Dès qu’il nous sera confié, vous pourrez suivre son trajet ici.",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "shipment_info_received"
     }
   ]
 }

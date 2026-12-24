@@ -497,7 +497,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
-      "note": "Relay's route booked for the parcel in the UK (Relay's code scheduled), filed under the run's code in the small hours: the run has not started."
+      "note": "Relay's route booked for the parcel in the UK (Relay's code scheduled), filed under the run's code in the small hours: the run has not started.",
+      "template": "delivery_in_preparation"
     },
     {
       "wording": "<Route not completed>",
@@ -1504,6 +1505,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "code": "LastMileDelivered",
+      "wording": "Your parcel has been delivered to your caretaker or to the reception desk.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_reception"
     }
   ]
 }

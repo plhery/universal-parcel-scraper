@@ -254,14 +254,16 @@
       "wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox",
       "language": "en",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered_mailbox"
     },
     {
       "code": "1442",
       "wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox",
       "language": "en",
       "stage": "delivered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivered_mailbox"
     },
     {
       "code": "1462",

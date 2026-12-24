@@ -58,6 +58,7 @@
     { "wording": "Sono in corso verifiche sulla spedizione", "language": "it", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-12-23" },
     { "wording": "consegna non andata a buon fine per destinatario assente. Qualora previsto, sarà effettuato un nuovo tentativo di consegna il giorno lavorativo successivo.", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "recipient_absent" },
     { "wording": "la spedizione è stata presa in carico da un nostro operatore presso l'Ufficio Postale", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "received_by_carrier" },
-    { "wording": "la spedizione è stata presa in carico da un nostro operatore presso il domicilio del mittente", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up" }
+    { "wording": "la spedizione è stata presa in carico da un nostro operatore presso il domicilio del mittente", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up" },
+    { "wording": "la spedizione è stata presa in carico presso il Punto Poste-Locker", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_locker" }
   ]
 }

@@ -21,6 +21,6 @@
     {"code": "F599", "wording": "Đơn hàng đã đến kho", "stage": "in_transit", "language": "vi", "confirmedBy": "live", "note": "Followed by the delivery hub."},
     {"code": "F600", "wording": "Đang giao hàng", "stage": "out_for_delivery", "language": "vi", "confirmedBy": "live"},
     {"code": "F650", "wording": "Giao hàng không thành công", "stage": "failed_attempt", "language": "vi", "confirmedBy": "live", "note": "Hidden on the public page."},
-    {"code": "F980", "wording": "Giao hàng thành công", "stage": "delivered", "language": "vi", "confirmedBy": "live"}
+    {"code": "F980", "wording": "Giao hàng thành công", "stage": "delivered", "language": "vi", "confirmedBy": "live", "template": "delivered"}
   ]
 }

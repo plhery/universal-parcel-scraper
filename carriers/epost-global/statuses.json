@@ -71,7 +71,7 @@
     {"wording": "The consignment has arrived in the country of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The item has arrived in the country of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The item has been processed in the country of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "The item is at customs", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "The item is at customs", "language": "en", "stage": "customs", "confirmedBy": "live", "template": "in_customs"},
     {"wording": "The item is at the PostNL sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The item is being processed by customs", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"wording": "The item is on transport to the country of destination", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

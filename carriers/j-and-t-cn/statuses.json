@@ -17,6 +17,7 @@
     {"code": "已代收", "wording": "您的快件已暂存于代收点，请凭取件码及时领取", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop"},
     {"code": "已代收", "wording": "您的快件已暂存于菜鸟驿站，请凭取件码及时领取", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_at_shop"},
     {"code": "已签收", "wording": "您的快件已从代收点取出（凭取件码）", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"},
-    {"code": "已签收", "wording": "您的快件已从菜鸟驿站取出（凭取件码）", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"}
+    {"code": "已签收", "wording": "您的快件已从菜鸟驿站取出（凭取件码）", "language": "zh", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"},
+    {"wording": "您的快件已离开【…】，正发往【…】。", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"}
   ]
 }

@@ -24,7 +24,7 @@
     {"code": "28", "wording": "Arrived At Usps Regional Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "29", "wording": "Arrived At Post Office", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "30", "wording": "Out For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
-    {"code": "50", "wording": "Delivered, Front Desk/Reception/Mail Room", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "50", "wording": "Delivered, Front Desk/Reception/Mail Room", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered_reception"},
     {"code": "26", "wording": "Arrived At Gofo Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "20", "wording": "Loaded On Vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO loads the parcel for its delivery station, hours before the out-for-delivery scan."},
     {"code": "28", "wording": "Arrived At Gofo Delivery Station", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

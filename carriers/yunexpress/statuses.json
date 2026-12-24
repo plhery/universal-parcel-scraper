@@ -31,7 +31,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "collected_from_terminal"
     },
     {
       "wording": "Start Customs Clearence",
@@ -1462,7 +1463,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "Relayed from USPS after \"Delivered to local carrier\": its intake of a parcel YunExpress already carried, a hand-over, not the parcel's acceptance."
+      "note": "Relayed from USPS after \"Delivered to local carrier\": its intake of a parcel YunExpress already carried, a hand-over, not the parcel's acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Arrived at USPS Facility",

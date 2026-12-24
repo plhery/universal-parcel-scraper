@@ -37,7 +37,8 @@
       "wording": "Arrived at origin facility",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "FIRST_MILE_DEPART",

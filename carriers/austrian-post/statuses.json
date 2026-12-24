@@ -2316,6 +2316,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "sender_preparing"
+    },
+    {
+      "code": "IZ",
+      "wording": "Sendung wurde an Lieferadresse zugestellt",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

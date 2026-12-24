@@ -502,7 +502,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The German app's progress rail, one state for the whole parcel. Seen while the return travels and after it reaches the sender, so it stays nonterminal; the return's own delivery scan ends it."
+      "note": "The German app's progress rail, one state for the whole parcel. Seen while the return travels and after it reaches the sender, so it stays nonterminal; the return's own delivery scan ends it.",
+      "template": "returning_to_sender"
     },
     {
       "code": "PKYD",
@@ -800,6 +801,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "code": "D",
+      "wording": "Livraison effectuée (Colis remis contre Chrono Pass)",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
+    },
+    {
+      "code": "SPL",
+      "wording": "Ihr Paket wird für die Lieferung vorbereitet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivery_in_preparation"
     }
   ]
 }

@@ -98,7 +98,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "Import customs inspecting the parcel minutes after the local carrier's pickup at the destination port, before the import release."
+      "note": "Import customs inspecting the parcel minutes after the local carrier's pickup at the destination port, before the import release.",
+      "template": "in_customs"
     },
     {
       "wording": "International shipment release - Import",
@@ -1627,7 +1628,8 @@
       "stage": "returned",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The return received back by the shipper, the row the parcel's Returned category (包裹退回) comes with."
+      "note": "The return received back by the shipper, the row the parcel's Returned category (包裹退回) comes with.",
+      "template": "returned_to_sender"
     },
     {
       "wording": "OUTBOUND SCANNED",
@@ -2305,7 +2307,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
-      "note": "USPS taking the parcel over from International Bridge, at the minute of its \"USPS in possession of item\", days after Yanwen's pickup: on the way, not the acceptance."
+      "note": "USPS taking the parcel over from International Bridge, at the minute of its \"USPS in possession of item\", days after Yanwen's pickup: on the way, not the acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Received by Local Unit",
@@ -3287,6 +3290,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "template": "delivered"
+    },
+    {
+      "wording": "Package processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "processing_at_facility"
     }
   ]
 }

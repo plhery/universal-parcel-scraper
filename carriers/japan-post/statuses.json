@@ -101,7 +101,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Departure from inward office of exchange",

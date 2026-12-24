@@ -107,7 +107,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "The order's first row, while the parcel is still with the shipper."
+      "note": "The order's first row, while the parcel is still with the shipper.",
+      "template": "sender_preparing"
     },
     {
       "wording": "Shipment information received",
@@ -169,7 +170,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
-      "note": "The parcel packed for its line, after the receipt scan."
+      "note": "The parcel packed for its line, after the receipt scan.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Depart from facility to service provider",

@@ -266,6 +266,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "delivered"
+    },
+    {
+      "code": "DROPOFF_CONFIRMED",
+      "wording": "Delivered (with signature)",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered"
     }
   ]
 }

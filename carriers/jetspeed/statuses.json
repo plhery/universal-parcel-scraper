@@ -7,7 +7,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-23",
-      "note": "The delivering courier's round booked, before it starts."
+      "note": "The delivering courier's round booked, before it starts.",
+      "template": "delivery_in_preparation"
     },
     {
       "wording": "Shipment entered the local delivery network.",
@@ -239,7 +240,8 @@
       "wording": "Inspection documents are being submitted",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "wording": "The customs clearance is in good condition",
@@ -638,7 +640,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
-      "note": "As shown, the place taken out of the words."
+      "note": "As shown, the place taken out of the words.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "Processing at Facility",

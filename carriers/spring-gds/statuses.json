@@ -862,6 +862,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_info_received"
+    },
+    {
+      "wording": "Shipment in letterbox",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "2004/preparing",
+      "wording": "The Item is at the shippers warehouse",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "sender_preparing"
     }
   ]
 }

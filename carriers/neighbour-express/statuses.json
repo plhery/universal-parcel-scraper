@@ -59,7 +59,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "Written again each time the parcel moves on after the hub."
+      "note": "Written again each time the parcel moves on after the hub.",
+      "template": "on_the_way"
     },
     {
       "code": "515",

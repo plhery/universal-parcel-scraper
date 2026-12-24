@@ -16,6 +16,6 @@
     {"wording": "Arrived at Post Office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "USPS's scan, copied."},
     {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "USPS's scan, copied."},
     {"wording": "Held at Post Office, At Customer Request", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "USPS holds the parcel at the post office for the recipient to collect, copied alone or with USPS's explanation after an arrow."},
-    {"wording": "Delivered, Individual Picked Up at Post Office", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery at the post office counter, copied with USPS's explanation after an arrow, which is cut."}
+    {"wording": "Delivered, Individual Picked Up at Post Office", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "USPS's delivery at the post office counter, copied with USPS's explanation after an arrow, which is cut.", "template": "collected_by_recipient"}
   ]
 }

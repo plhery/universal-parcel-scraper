@@ -26,6 +26,7 @@
     {"code": null, "wording": "Flight Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight's landing in South Africa, before the destination cargo terminal."},
     {"code": null, "wording": "Manifestado", "stage": "registered", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "A partner's Spanish status that the shipment is on its manifest, the day before CN Express's first scan of the parcel in its hands: the shipment's data, not a movement."},
     {"code": null, "wording": "En Transito Internacional", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "That partner's Spanish status that the parcel is in international transit, dated by its day alone, before the export cargo terminal and the flight: on its way."},
-    {"wording": "Your parcel has arrived at its delivery hub. We are preparing its delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The hub the round leaves from."}
+    {"wording": "Your parcel has arrived at its delivery hub. We are preparing its delivery.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The hub the round leaves from."},
+    {"wording": "Delivery Success: Your parcel has been delivered in your letter box.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_mailbox"}
   ]
 }

@@ -9,7 +9,7 @@
     {"wording": "Recoge en oficina", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Kept at the destination office for the recipient to collect."},
     {"wording": "1a entrega fallida", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The tracker numbers the attempts that did not deliver."},
     {"wording": "Esperando tu acción", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Held after a failed delivery or an uncollected wait until someone says what to do with it."},
-    {"wording": "Entregamos tu envío", "stage": "delivered", "language": "es", "confirmedBy": "live"},
+    {"wording": "Entregamos tu envío", "stage": "delivered", "language": "es", "confirmedBy": "live", "template": "delivered"},
     {"wording": "Devuelto al remitente", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "The guide ends here; the way back travels under a new guide."},
     {"wording": "Envío Admitido", "stage": "accepted", "language": "es", "confirmedBy": "portal", "note": "Seen in archived replies of the tracking API."},
     {"wording": "Ingresado a Bodega", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Entered a warehouse at origin or destination. Seen in archived replies of the tracking API."},

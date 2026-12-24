@@ -12,6 +12,7 @@
     {"code": "03", "stage": "in_transit", "confirmedBy": "live", "note": "GLS Online: arrival at the delivering depot."},
     {"code": "04", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GLS Online: on the delivery list, with the round's window."},
     {"code": "54", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "GLS Online: the driver's delivery to a parcel locker after the round began, worded \"Balikomat dorucenie\"; the recipient collects it there."},
-    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."}
+    {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."},
+    {"code": "05", "wording": "Dorucené", "language": "sk", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"}
   ]
 }

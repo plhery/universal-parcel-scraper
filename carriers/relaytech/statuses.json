@@ -28,6 +28,7 @@
     {"code": "rts_parcel_dispatched", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "Sent back to the sender."},
     {"code": "rts_failed", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "The return did not reach the sender."},
     {"code": "delayed", "language": "en", "unmapped": true, "confirmedBy": "bundle", "note": "A delay notice; the parcel is where its previous scan put it."},
-    {"code": "customer_collection_delayed", "language": "en", "unmapped": true, "confirmedBy": "bundle", "note": "A delay before the parcel reaches its collection shop; it is where its previous scan put it."}
+    {"code": "customer_collection_delayed", "language": "en", "unmapped": true, "confirmedBy": "bundle", "note": "A delay before the parcel reaches its collection shop; it is where its previous scan put it."},
+    {"code": "scheduled", "wording": "Scheduled for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_in_preparation"}
   ]
 }

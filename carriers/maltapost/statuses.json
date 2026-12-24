@@ -21,6 +21,6 @@
     { "code": "EMH/C", "wording": "Item could not be processed further. Unsuccessful attempt-Recipient notified", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "A failed delivery after which the recipient is notified. The reason that only points at the action is not read." },
     { "code": "EMH/E", "wording": "Item could not be processed further. Item not collected. Item returned to sender", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "The action sends the item back to its sender; scans after it are on the way back." },
     { "code": "EDH", "wording": "Item arrived at collection point", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Waiting at a post office for the recipient; the office is the pickup point." },
-    { "code": "EMI", "wording": "Item delivered/collected by recipient", "language": "en", "stage": "delivered", "confirmedBy": "live" }
+    { "code": "EMI", "wording": "Item delivered/collected by recipient", "language": "en", "stage": "delivered", "confirmedBy": "live", "template": "collected_by_recipient" }
   ]
 }

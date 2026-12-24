@@ -58,6 +58,8 @@
     {"code": "WI-4", "wording": "WI – Warehouse intermedio: Procesado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "processing_at_facility"},
     {"code": "LM-2", "wording": "Sucursal de entrega: En manos del cartero", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
     {"code": "PF-1", "wording": "Proceso finalizado: Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
-    {"code": "AR-1", "wording": "Arribado a país destino: Entregado por Aerolínea", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country"}
+    {"code": "AR-1", "wording": "Arribado a país destino: Entregado por Aerolínea", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_destination_country"},
+    {"code": "TD-1", "wording": "Tránsito a país destino: Camino al aeropuerto", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "on_the_way"},
+    {"code": "TD-4", "wording": "Tránsito a país destino: Vuelo", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_destination_country"}
   ]
 }

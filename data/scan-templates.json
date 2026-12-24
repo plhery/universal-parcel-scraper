@@ -237,6 +237,22 @@
         "uk": "Прибула на склад служби доставки"
       }
     },
+    "delayed": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Delayed on the way",
+        "de": "Verzögerung beim Transport",
+        "fr": "Acheminement retardé",
+        "it": "Ritardo nel trasporto",
+        "es": "Retraso en el transporte",
+        "pt": "Atraso no transporte",
+        "pt-br": "Atraso no transporte",
+        "pl": "Opóźnienie w transporcie",
+        "ru": "Задержка в пути",
+        "zh": "运输延误",
+        "uk": "Затримка в дорозі"
+      }
+    },
     "processing_at_facility": {
       "stage": "in_transit",
       "text": {
@@ -605,6 +621,22 @@
         "uk": "Прибула в країну призначення"
       }
     },
+    "collected_from_terminal": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Collected from the cargo terminal",
+        "de": "Am Frachtterminal abgeholt",
+        "fr": "Récupéré au terminal de fret",
+        "it": "Ritirato dal terminal merci",
+        "es": "Recogido en la terminal de carga",
+        "pt": "Levantada no terminal de carga",
+        "pt-br": "Retirada no terminal de cargas",
+        "pl": "Odebrana z terminalu cargo",
+        "ru": "Забрана с грузового терминала",
+        "zh": "已从货站提货",
+        "uk": "Забрана з вантажного термінала"
+      }
+    },
     "handed_to_carrier": {
       "stage": "in_transit",
       "text": {
@@ -683,6 +715,22 @@
         "ru": "Прибыла на местный склад службы доставки",
         "zh": "已到达派送网点",
         "uk": "Прибула на місцевий склад служби доставки"
+      }
+    },
+    "delivery_in_preparation": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Delivery is being prepared",
+        "de": "Zustellung wird vorbereitet",
+        "fr": "Livraison en cours de préparation",
+        "it": "Consegna in preparazione",
+        "es": "Entrega en preparación",
+        "pt": "Entrega em preparação",
+        "pt-br": "Entrega em preparação",
+        "pl": "Doręczenie jest przygotowywane",
+        "ru": "Готовится доставка",
+        "zh": "正在安排派送",
+        "uk": "Готується доставка"
       }
     },
     "driver_assigned": {
@@ -989,6 +1037,38 @@
         "uk": "Доставлена в поштову скриньку"
       }
     },
+    "delivered_locker": {
+      "stage": "delivered",
+      "text": {
+        "en": "Delivered to a parcel locker",
+        "de": "In ein Paketfach zugestellt",
+        "fr": "Livré dans un casier à colis",
+        "it": "Consegnato in un locker",
+        "es": "Entregado en un locker",
+        "pt": "Entregue num cacifo",
+        "pt-br": "Entregue em um locker",
+        "pl": "Dostarczona do skrytki na paczki",
+        "ru": "Доставлена в ячейку для посылок",
+        "zh": "已投递至快递柜",
+        "uk": "Доставлена в комірку для посилок"
+      }
+    },
+    "delivered_reception": {
+      "stage": "delivered",
+      "text": {
+        "en": "Delivered to reception or the mailroom",
+        "de": "Am Empfang oder in der Poststelle abgegeben",
+        "fr": "Remis à l’accueil ou au gardien",
+        "it": "Consegnato in portineria o alla reception",
+        "es": "Entregado en conserjería o recepción",
+        "pt": "Entregue na portaria ou receção",
+        "pt-br": "Entregue na portaria ou recepção",
+        "pl": "Dostarczona do recepcji lub portierni",
+        "ru": "Доставлена на ресепшен или консьержу",
+        "zh": "已送达前台或收发室",
+        "uk": "Доставлена на рецепцію або консьєржу"
+      }
+    },
     "delivered_neighbor": {
       "stage": "delivered",
       "text": {
@@ -1051,6 +1131,38 @@
         "ru": "Получателю отправлено уведомление",
         "zh": "已通知收件人",
         "uk": "Отримувачу надіслано сповіщення"
+      }
+    },
+    "on_hold": {
+      "stage": "exception",
+      "text": {
+        "en": "Shipment on hold",
+        "de": "Sendung angehalten",
+        "fr": "Envoi mis en attente",
+        "it": "Spedizione sospesa",
+        "es": "Envío retenido",
+        "pt": "Envio retido",
+        "pt-br": "Envio retido",
+        "pl": "Przesyłka wstrzymana",
+        "ru": "Отправление задержано",
+        "zh": "快件已暂停运送",
+        "uk": "Відправлення затримано"
+      }
+    },
+    "returned_to_sender": {
+      "stage": "returned",
+      "text": {
+        "en": "Returned to the sender",
+        "de": "An den Absender zurückgegeben",
+        "fr": "Retourné à l’expéditeur",
+        "it": "Restituito al mittente",
+        "es": "Devuelto al remitente",
+        "pt": "Devolvida ao remetente",
+        "pt-br": "Devolvida ao remetente",
+        "pl": "Zwrócona do nadawcy",
+        "ru": "Возвращена отправителю",
+        "zh": "已退回寄件人",
+        "uk": "Повернена відправнику"
       }
     },
     "returning_to_sender": {

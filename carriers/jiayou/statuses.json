@@ -148,7 +148,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The Canada Border Services Agency accepted the parcel's data ahead of its arrival."
+      "note": "The Canada Border Services Agency accepted the parcel's data ahead of its arrival.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Your parcel's electronic customs clearance data is detained by CBSA and would be under inspection after landed",
@@ -209,7 +210,8 @@
       "wording": "Parcel received by UniUni",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "Parcel received by NB",
@@ -326,6 +328,7 @@
     {"wording": "Your parcel has arrived at customs inbound warehouse", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "customs_warehouse", "note": "The bonded warehouse in the destination country, before the clearance."},
     {"wording": "Delivery assigned to drivers.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (510), copied: the parcel given to a driver, before the round."},
     {"wording": "Driver has scanned the parcel and it is waiting to be loaded.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (370), copied: at the depot, before the round."},
-    {"wording": "the shipment arrived at NB last-mile dispatch facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (515), copied: the depot that dispatches the round."}
+    {"wording": "the shipment arrived at NB last-mile dispatch facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (515), copied: the depot that dispatches the round."},
+    {"wording": "Your parcel has been collected from the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "collected_from_terminal"}
   ]
 }

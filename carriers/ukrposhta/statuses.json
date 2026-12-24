@@ -241,7 +241,8 @@
       "wording": "The postal item has been processed at the office of exchange and handed over for further transportation to the destination country",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_destination_country"
     },
     {
       "code": "82800",

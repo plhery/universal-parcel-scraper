@@ -32,7 +32,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "快件出口报关中: the export declaration in China, a routine step before the flight, as the other lines' maps read it."
+      "note": "快件出口报关中: the export declaration in China, a routine step before the flight, as the other lines' maps read it.",
+      "template": "processing_at_facility"
     },
     {
       "code": "HCAP",

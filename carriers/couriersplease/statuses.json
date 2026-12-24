@@ -34,7 +34,7 @@
     {"wording": "Depot collection arranged", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "official-doc", "note": "The parcel is set aside for collection at a depot; the help centre says to wait for collection details."},
     {"wording": "Collected from Depot", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Listed in Couriers Please's help centre article on tracking statuses."},
     {"code": "deliver", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
-    {"code": "deliver", "wording": "Delivered with Authority to Leave (ATL)", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "deliver", "wording": "Delivered with Authority to Leave (ATL)", "stage": "delivered", "language": "en", "confirmedBy": "live", "template": "delivered_safe_place"},
     {"wording": "Return to Sender In Progress", "stage": "returned", "language": "en", "confirmedBy": "official-doc", "note": "Listed in Couriers Please's help centre article on tracking statuses."},
     {"wording": "Incomplete Shipment Received", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Not all parcels of a multi-parcel shipment have arrived yet."},
     {"wording": "Delivery instructions – Rescheduled", "language": "en", "confirmedBy": "official-doc", "unmapped": true, "note": "The receiver chose a new delivery date; it moves nothing."},

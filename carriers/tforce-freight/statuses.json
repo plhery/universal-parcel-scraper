@@ -10,7 +10,7 @@
     {"wording": "SENT EMAIL. TFORCE FREIGHT IS ATTEMPTING TO OBTAIN APPOINTMENT INFORMATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An email asking the consignee for a delivery appointment."},
     {"wording": "OUT FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "On the delivery run."},
     {"wording": "Shipment not delivered. Delivery attempted after normal business hours. Tforce will attempt delivery on next business day we service this area.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The map stages every activity starting \"Shipment not delivered.\" as a failed attempt, whatever reason follows."},
-    {"wording": "SHIPMENT HAS BEEN DELIVERED TO THE CONSIGNEE.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivery, with the signer's name beside it on the page."},
+    {"wording": "SHIPMENT HAS BEEN DELIVERED TO THE CONSIGNEE.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivery, with the signer's name beside it on the page.", "template": "delivered"},
     {"wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The shipment's status beside its PRO."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The shipment's status beside its PRO."},
     {"wording": "Not Available", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "The status beside a PRO the tracker has no shipment for, with \"Please check ProNumber\" below it. The adapter reads it as not found."},

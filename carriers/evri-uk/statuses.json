@@ -61,6 +61,7 @@
     {"code": "5_SHOP/COLLECTED", "wording": "Your parcel has been collected from your local ParcelShop", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "collected_by_recipient"},
     {"code": "1/EXPECTED", "wording": "We're expecting your parcel to arrive with us soon and we'll update your tracking once we've received it", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
     {"code": "2/ARRIVED_PARCELSHOP", "wording": "We've received your parcel at the ParcelShop and will be collecting it shortly", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_shop"},
-    {"code": "2/PROCESSING_DEPOT", "wording": "Your parcel is being sorted at the senders local depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"}
+    {"code": "2/PROCESSING_DEPOT", "wording": "Your parcel is being sorted at the senders local depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility"},
+    {"code": "5_COURIER/SIGNED_NEIGHBOUR", "wording": "Your parcel has been delivered to your neighbour", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_neighbor"}
   ]
 }

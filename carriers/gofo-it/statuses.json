@@ -22,7 +22,8 @@
       "wording": "Preparazione alla consegna",
       "language": "it",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "delivery_in_preparation"
     },
     {
       "code": "201",
@@ -129,6 +130,15 @@
       "stage": "exception",
       "confirmedBy": "bundle",
       "note": "The generic alert category does not establish a failed delivery attempt; explicit failed-delivery wordings refine it."
+    },
+    {
+      "code": "205",
+      "wording": "Consegnato da Consegnato al destinatario",
+      "language": "it",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "delivered_to_recipient"
     }
   ]
 }

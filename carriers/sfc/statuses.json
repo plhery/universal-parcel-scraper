@@ -62,7 +62,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The shop sent the label data; SFC does not have the parcel yet."
+      "note": "The shop sent the label data; SFC does not have the parcel yet.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "SFC driver pick-up",

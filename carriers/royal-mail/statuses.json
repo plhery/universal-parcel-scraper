@@ -23,7 +23,8 @@
       "stage": "in_transit",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-20",
-      "note": "Arrival at a delivery office does not establish collection availability."
+      "note": "Arrival at a delivery office does not establish collection availability.",
+      "template": "arrived_delivery_depot"
     },
     {
       "wording": "In transit",
@@ -208,7 +209,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Dropped off at a Post Office or parcel shop."
+      "note": "Dropped off at a Post Office or parcel shop.",
+      "template": "dropped_off_shop"
     },
     {
       "code": "LOPPA",
@@ -279,7 +281,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "EVKPD",
@@ -560,7 +563,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-12",
-      "note": "The recipient's collection from the parcel shop that kept the item, hours after its Ready to collect there; the summary turned Collected with this scan as its last event. The bare wording alone would read as an acceptance."
+      "note": "The recipient's collection from the parcel shop that kept the item, hours after its Ready to collect there; the summary turned Collected with this scan as its last event. The bare wording alone would read as an acceptance.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "EVHOI",
@@ -587,6 +591,7 @@
     {"code": "EVKSP", "wording": "Delivered and Signed", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
     {"wording": "Available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "ready_for_pickup"},
     {"code": "EVHOE", "wording": "Item Leaving overseas", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_origin_country"},
-    {"code": "ECCSB", "wording": "Collection Request Successfully booked for item", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"}
+    {"code": "ECCSB", "wording": "Collection Request Successfully booked for item", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "awaiting_carrier_pickup"},
+    {"code": "LOPPA", "wording": "Sender dropped off an item at Parcel Locker", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "dropped_off_locker"}
   ]
 }

@@ -73,7 +73,8 @@
       "wording": "Customs service",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "code": "P_A",
@@ -128,7 +129,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Released after customs control (Zwolniona po kontroli celnej) in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf), which keeps it in Poczta Polska's own custom clearance state (OCP)."
+      "note": "Released after customs control (Zwolniona po kontroli celnej) in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf), which keeps it in Poczta Polska's own custom clearance state (OCP).",
+      "template": "in_customs"
     },
     {
       "code": "P_OWU",
@@ -136,14 +138,16 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "note": "The recipient collected the item: its state reads picked up at the point."
+      "note": "The recipient collected the item: its state reads picked up at the point.",
+      "template": "collected_by_recipient"
     },
     {
       "code": "P_ROZL_CEL",
       "wording": "Customs service",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Left unmapped: it books the duty collected at delivery, days after the item has gone, so the scan before it stays current."
+      "note": "Left unmapped: it books the duty collected at delivery, days after the item has gone, so the scan before it stays current.",
+      "template": "in_customs"
     },
     {
       "code": "P_PA",
@@ -281,7 +285,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "official-doc",
-      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as the stage before the customs declaration (Etap przed zgłoszeniem celnym)."
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as the stage before the customs declaration (Etap przed zgłoszeniem celnym).",
+      "template": "in_customs"
     },
     {
       "code": "P_ZPUCWKP",
@@ -289,7 +294,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "official-doc",
-      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as customs handling (Obsługa celna)."
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as customs handling (Obsługa celna).",
+      "template": "in_customs"
     },
     {
       "code": "P_WYPL",
@@ -424,6 +430,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "received_by_carrier"
+    },
+    {
+      "wording": "Obsługa celna",
+      "language": "pl",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "in_customs"
     }
   ]
 }

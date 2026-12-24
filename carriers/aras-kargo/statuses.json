@@ -31,7 +31,8 @@
       "language": "tr",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Current status, with the delivery time beside it. The parser makes it the delivery scan."
+      "note": "Current status, with the delivery time beside it. The parser makes it the delivery scan.",
+      "template": "delivered"
     },
     {
       "wording": "ŞUBEDE ARAÇ YÜKLEME",

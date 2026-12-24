@@ -33,6 +33,7 @@
     {"wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Shown by DPD South Africa's parcel tracker app in place of the progress rail when the summary's opsStatusId is 1, 35 or 43, read from its script. Live replies name 1 Data Received, which the adapter reads as registered."},
     {"wording": "Data Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The summary's opsStatusStr for opsStatusId 1. It stays while depot and delivery scans follow, so the newest scan decides the stage."},
     {"wording": "out on delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "source", "note": "Quoted by a Trustpilot reviewer of dpdlaser.co.za as the tracker's status."},
-    {"wording": "failed to deliver parcel", "stage": "failed_attempt", "language": "en", "confirmedBy": "source", "note": "Quoted by a Trustpilot reviewer of dpdlaser.co.za as the tracker's status. It followed an out-for-delivery status on two days running."}
+    {"wording": "failed to deliver parcel", "stage": "failed_attempt", "language": "en", "confirmedBy": "source", "note": "Quoted by a Trustpilot reviewer of dpdlaser.co.za as the tracker's status. It followed an out-for-delivery status on two days running."},
+    {"code": "4", "wording": "This shipment has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered"}
   ]
 }

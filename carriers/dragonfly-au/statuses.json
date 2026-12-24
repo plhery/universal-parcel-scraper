@@ -10,6 +10,7 @@
     { "code": "590", "wording": "We’ll try again soon! (Unable to access the property, or no one answered the door)", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal", "note": "The label with the reason the service's sentence gives. Seen in an archived reply of the tracking service." },
     { "code": "595", "wording": "Oops, there might be a problem with the address you gave", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal", "note": "Internal label Incorrect address, on the day of a round; the parcel then went back to the station and was delivered later. Seen in an archived reply of the tracking service." },
     { "code": "601", "wording": "Hooray! Your parcel is here", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Internal label Delivered - No Signature." },
-    { "code": "610", "wording": "We’ll try again soon!", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal", "note": "Internal label Returned to warehouse: the parcel went back to the local station undelivered for another day. Seen in archived replies of the tracking service." }
+    { "code": "610", "wording": "We’ll try again soon!", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal", "note": "Internal label Returned to warehouse: the parcel went back to the local station undelivered for another day. Seen in archived replies of the tracking service." },
+    { "code": "601", "wording": "Hooray! Your parcel is here (It was left at your porch or outdoor entrance)", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivered_door" }
   ]
 }

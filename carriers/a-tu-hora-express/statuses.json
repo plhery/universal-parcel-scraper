@@ -6,7 +6,7 @@
     {"code": "11", "wording": "En agencia distribución", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The parcel reached the delivering depot."},
     {"code": "2", "wording": "En reparto", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live"},
     {"code": "3", "wording": "Incidencia - Pendiente nuevo reparto", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "An incident: the delivery failed and the parcel goes out again. Incidents share code 3; the reason after the dash tells them apart."},
-    {"code": "4", "wording": "Realizado con éxito", "stage": "delivered", "language": "es", "confirmedBy": "live"},
+    {"code": "4", "wording": "Realizado con éxito", "stage": "delivered", "language": "es", "confirmedBy": "live", "template": "delivered"},
     {"code": "5", "wording": "Pendiente de realizar", "language": "es", "confirmedBy": "live", "unmapped": true, "note": "Set with an incident, at the same clock, when the delivery is to be made again. The incident carries the stage."},
     {"wording": "En realización", "stage": "out_for_delivery", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express. Shown while the delivery is under way, between En agencia distribución and the outcome."},
     {"wording": "Entregado con éxito", "stage": "delivered", "language": "es", "confirmedBy": "source", "note": "Quoted from the carrier's tracker in public OCU complaints against A Tu Hora Express."},
