@@ -8,6 +8,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import type { StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import {
   LaPosteTracker,
   adapter,
@@ -306,6 +307,7 @@ describe('La Poste import charges', () => {
     const result = await owed.result;
     expect(result.import_charges).toEqual({ currency: 'EUR', customs: 17.4, carrier_fee: 8, carrier_fee_online: 2, paid: false });
     expect(result).toMatchObject({ receiver_name: 'Camille Exemple', receiver_address: 'Bâtiment B, 1 rue des Essais\n00000 EXEMPLEVILLE' });
+    expect(viewerText(result)).not.toMatch(/Camille|Essais|EXEMPLEVILLE/);
     // The address's country is the destination where the feed gives none, or repeats the country the parcel came from.
     expect(result.destination_country).toBe('FR');
     expect((await lookup({ originCountry: 'CN', arrivalCountry: 'CN' }).result).destination_country).toBe('FR');

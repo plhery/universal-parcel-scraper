@@ -3,7 +3,6 @@
   "order.images.*": "Pictures of the parcel and of the signature.",
   "order.location.*": "The position of the delivery, which can be the recipient's door.",
   "order.orderNote": "A note on the order; nothing says whether the sender or the courier wrote it.",
-  "order.recipient.address.state": "The recipient's county; the rest of the address is read.",
   "order.recipient.contact": "A telephone or an e-mail, which a result does not keep.",
   "order.sender.contact": "A telephone or an e-mail, which a result does not keep.",
   "order.sender.email": "A telephone or an e-mail, which a result does not keep.",

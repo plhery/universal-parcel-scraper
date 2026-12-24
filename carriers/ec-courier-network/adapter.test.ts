@@ -32,7 +32,7 @@ describe('EC Express Courier Network', () => {
     // The pending notice moves nothing: the failed attempt sets the stage.
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment pending logistics updates', last_update: '2026-10-10T19:00:00Z', expected_delivery: '2026-10-11' });
-    expect(result).toMatchObject({ sender_name: 'Example Sender Ltd', receiver_name: 'Alex Example', receiver_address: '2 Example Road\nM1 1AE Manchester',
+    expect(result).toMatchObject({ sender_name: 'Example Sender Ltd', receiver_name: 'Alex Example', receiver_address: 'Manchester, Greater Manchester M1 1AE',
       destination_country: 'GB' });
     expect(viewerText(result)).not.toMatch(/Alex Example|Example Road|M1 1AE/);
     // The contacts, the sender's address, the events' postcodes, the images, the map and the notes stay out.

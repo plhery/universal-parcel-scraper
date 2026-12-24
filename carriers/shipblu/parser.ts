@@ -187,7 +187,7 @@ export function parseShipblu(payload: unknown, raw: string): CarrierResult {
   const signer = stage === 'delivered' ? scans.find((scan) => scan.signer)?.signer : undefined;
   // A return goes back to the shop, which is not its sender.
   const merchant = type === 'delivery-order' && isRecord(payload.merchant) ? payload.merchant : {};
-  const shop = part(merchant.display_name, 160) || part(merchant.name, 160);
+  const shop = part(merchant.name, 160);
   const facts = {
     expected_delivery: estimate(payload, type, current, stage),
     // The window the customer chose with the day is not read yet; a filled one is named as unread.

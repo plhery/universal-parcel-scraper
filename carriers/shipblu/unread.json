@@ -24,7 +24,7 @@
   "customer.email": "The recipient's e-mail address and telephones.",
   "customer.phone": "The recipient's e-mail address and telephones.",
   "customer.secondary_phone": "The recipient's e-mail address and telephones.",
-  "merchant.name": "The shop's name in the records, read only when it has no display name.",
+  "merchant.display_name": "The shop's name again; the page shows `name`.",
   "merchant.store_phone": "The shop's telephone.",
   "pickup_date": "The day of the pickup; the scans have their own clocks.",
   "status[]": "A changed reply made up by a test.",

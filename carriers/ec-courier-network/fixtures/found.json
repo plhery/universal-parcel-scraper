@@ -17,7 +17,7 @@
     "recipient": {
       "name": "Alex Example",
       "contact": "+44 7700 900001",
-      "address": { "street": "2 Example Road", "city": "Manchester", "state": "Greater Manchester", "postalCode": "M1 1AE", "country": "GB" }
+      "address": { "city": "Manchester", "state": "Greater Manchester", "postalCode": "M1 1AE", "country": "GB" }
     },
     "images": { "signature": "https://example.com/signature.png", "parcel": "https://example.com/parcel.jpg" },
     "location": { "lat": 53.4808, "lng": -2.2426 },

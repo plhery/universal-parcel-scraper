@@ -73,12 +73,13 @@ function reached(activeEvent: unknown, index: number, count: number): boolean {
   return index === 0 || index < reachedCount;
 }
 
-/** The sender's name, and the recipient's name, address and country. */
+/** The sender's name, and the recipient's name, town and country. */
 function parties(order: Record<string, unknown>): Partial<CarrierResult> {
   const recipient = isRecord(order.recipient) ? order.recipient : {};
   const place = isRecord(recipient.address) ? recipient.address : {};
   const [sender, name] = [text(isRecord(order.sender) ? order.sender.name : '', 160), text(recipient.name, 160)];
-  const address = [text(place.street, 200), [text(place.postalCode, 20), text(place.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  // The page draws the address as "city, state postcode, country", without a street.
+  const address = [text(place.city, 80), [text(place.state, 80), text(place.postalCode, 20)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const country = countryCode(place.country);
   return { ...(sender ? { sender_name: sender } : {}), ...(name ? { receiver_name: name } : {}),
     ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };

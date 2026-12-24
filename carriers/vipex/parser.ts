@@ -25,6 +25,9 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|captcha/i;
 // The journey the page draws from the parcel's own times, in its words.
 const MILESTONES = [['processingTime', 'Registered'], ['sentTime', 'Sent'], ['reachedDestinationAt', 'Reached destination office']] as const;
 
+// The page shows a receiver's first name and only the initials of their other names.
+const pageName = (name: string) => name.split(/\s+/).map((part, index) => index ? `${[...part][0]}${'*'.repeat([...part].length - 1)}` : part).join(' ');
+
 const squeeze = (value: string) => value.toUpperCase().replace(/[\s-]+/g, '');
 
 /** A VIPex code, upper case and without spaces or hyphens. */
@@ -110,7 +113,7 @@ export function parseVipexReply(body: string, raw: string): CarrierResult {
   const stage = (labelled?.stage ?? lead?.stage) as Stage | undefined;
   const source = labelled ? labelled.source : lead?.stage_source ?? 'carrier_map';
   const destination = clean(parcel.destinationBranch, 120);
-  const receiver = isRecord(parcel.receiver) ? clean(parcel.receiver.name, 120) : '';
+  const receiver = isRecord(parcel.receiver) ? pageName(clean(parcel.receiver.name, 120)) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),

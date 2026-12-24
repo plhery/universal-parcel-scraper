@@ -29,13 +29,14 @@ describe('VIPex HTTP adapter', () => {
     expect(String(url)).toBe(`${LOOKUP}${SAMPLE}`);
     expect(init).toMatchObject({ redirect: 'manual' });
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
-      last_status_text: 'At destination office', last_update: '2024-08-15T21:05:00Z', pickup_point: 'Kumasi Asafo', receiver_name: 'Ama Example' });
+      last_status_text: 'At destination office', last_update: '2024-08-15T21:05:00Z', pickup_point: 'Kumasi Asafo', receiver_name: 'Ama E******' });
     expect(result.events!.map((event) => [event.time, event.description, event.stage])).toEqual([
       ['2024-08-15T21:05:00Z', 'Reached destination office', 'ready_for_pickup'],
       ['2024-08-15T13:40:00Z', 'Sent', 'in_transit'],
       ['2024-08-15T09:12:00Z', 'Registered', 'accepted'],
     ]);
-    expect(viewerText(result)).not.toMatch(/Ama Example/);
+    expect(JSON.stringify(result)).not.toMatch(/Example/);
+    expect(viewerText(result)).not.toMatch(/Ama/);
     // The amounts to pay stay out.
     expect(JSON.stringify(result)).not.toMatch(/Cedis/);
   });
