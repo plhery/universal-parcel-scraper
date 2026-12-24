@@ -55,6 +55,8 @@ function trackingPage(options: {
   rows?: Array<[string, string]>;
   sender?: string;
   relay?: boolean;
+  appointment?: string;
+  note?: string;
 } = {}): string {
   const shipment = options.shipment ?? FIXTURE.shipment;
   const status = options.status ?? FIXTURE.status;
@@ -70,6 +72,11 @@ ${options.sender}</span>
 </h1>`}
         <div class="divColis"><div class="tdText">${shipment}</div></div>
         <div class="divStatut"><div class="tdText">${status}</div></div>
+        ${options.appointment === undefined ? '' : `<div class="divRDV"><div class="tdTitre">
+Date RDV
+</div><div class="tdText">
+${options.appointment}
+</div></div>`}
         <div class="divDesti"><div class="tdText">
           ${FIXTURE.recipientBlock.join('<br>')}
         </div></div>
@@ -82,6 +89,10 @@ ${options.sender}</span>
           </tr>`).join('')}
       </table>
       ${options.relay ? RELAY : ''}
+      ${options.note === undefined ? '' : `<div class="NoInstNoRecla" style="text-align: left">
+<b>Définir une date de livraison :</b><br />
+${options.note}
+</div>`}
       <div class="recipient-contact">${FIXTURE.recipientContact}</div>
     </body></html>`;
 }
@@ -278,6 +289,32 @@ describe('Colis Privé HTML normalization', () => {
       appointment, ...FIXTURE.rows])).toBeNull();
     expect(estimate(FIXTURE.status, [['30/08/2026', FIXTURE.status], appointment])).toBeNull();
     expect(estimate(appointment[1], [['29/08/2026', 'Votre rendez-vous est confirmé. le 31/02/2026']])).toBeNull();
+  });
+
+  it("reads the banner's appointment as the next delivery day, after a missed delivery too", () => {
+    const estimate = (appointment: string, rows: Array<[string, string]>) => parseColisPriveTrackingHtml(
+      trackingPage({ status: rows[0]![1], rows, appointment }), PUBLIC_SYNTHETIC_CREDENTIAL).expected_delivery;
+    expect(estimate('29/08/2026', FIXTURE.rows)).toBe('2026-08-29');
+    // The day of the missed delivery is not the next one.
+    expect(estimate('28/08/2026', FIXTURE.rows)).toBeNull();
+    expect(estimate('28/08/2026', FIXTURE.rows.slice(1))).toBe('2026-08-28');
+    expect(estimate('27/08/2026', FIXTURE.rows.slice(1))).toBeNull();
+    expect(estimate('31/02/2026', FIXTURE.rows)).toBeNull();
+    // The banner has the newer day than a row that announced one.
+    expect(estimate('31/08/2026', [['29/08/2026', 'Votre rendez-vous est confirmé. le 30/08/2026'], ...FIXTURE.rows])).toBe('2026-08-31');
+    expect(estimate('31/08/2026', [['29/08/2026', 'Votre colis a été livré en boîte aux lettres'], ...FIXTURE.rows])).toBeNull();
+  });
+
+  it('says that an incident is a parcel on its way back when the page says it was sent back', () => {
+    const note = "Nous n'avons pas pu livrer votre colis.\nIl a été retourné à l'expéditeur.\nLa replanification est donc impossible";
+    const back = (status: string, text?: string) => parseColisPriveTrackingHtml(
+      trackingPage({ status, rows: [['29/08/2026', status], ...FIXTURE.rows], note: text }), PUBLIC_SYNTHETIC_CREDENTIAL);
+    const incident = 'Incident - veuillez contacter votre expéditeur';
+    expect(back(incident, note)).toMatchObject({ status: 'exception', current_stage: 'exception', return_state: 'under_way' });
+    expect(back(incident)).not.toHaveProperty('return_state');
+    expect(back(incident, 'Votre colis ne peut être replanifié')).not.toHaveProperty('return_state');
+    expect(back('Votre colis a été livré en boîte aux lettres', note)).not.toHaveProperty('return_state');
+    expect(back("Votre colis est retourné à l'expéditeur", note)).not.toHaveProperty('return_state');
   });
 
   it('gives the relay as the pickup point while the parcel waits there or is announced there, and not after', () => {

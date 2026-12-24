@@ -100,6 +100,15 @@ function plannedDay(description: string): string | null {
   return match ? calendarDay(Number(match[3]), Number(match[2]), Number(match[1])) : null;
 }
 
+/** The day the banner prints after "Date RDV", the next time the courier comes. */
+function appointmentDay(text: string): string | null {
+  const day = dateKey(clean(text, 32));
+  return day === null ? null : new Date(day).toISOString().slice(0, 10);
+}
+
+/** What the page says beside "Définir une date de livraison" of a parcel it no longer reschedules because it went back. */
+const SENT_BACK = /\bil a ete retourne a l expediteur\b/;
+
 const SETTLED: ReadonlySet<string> = new Set(['delivered', 'returned', 'exception', 'failed_attempt', 'ready_for_pickup']);
 
 /** The same page on another Colis Privé host that a redirect names, as the bare domain sends every request to www. */
@@ -268,8 +277,14 @@ export function parseColisPriveTrackingHtml(
       .map((line) => clean(line.text(), 200)).filter(Boolean).join('\n') : '';
   const sender = senderOf(banner.find('h1').first().text());
   const latestDay = parsedEvents[0]?.timestamp;
-  const expected = planned && !(stage && SETTLED.has(stage)) && latestDay !== undefined
-    && Date.parse(`${planned}T00:00:00Z`) >= latestDay ? planned : null;
+  const appointment = appointmentDay(banner.find('.divRDV .tdText').first().text());
+  // A missed delivery has a next round only in the banner, on a day after the missed one.
+  const next = appointment ?? planned;
+  const expected = stage === 'failed_attempt'
+    ? appointment && latestDay !== undefined && Date.parse(`${appointment}T00:00:00Z`) > latestDay ? appointment : null
+    : next && !(stage && SETTLED.has(stage)) && latestDay !== undefined && Date.parse(`${next}T00:00:00Z`) >= latestDay ? next : null;
+  const sentBack = (stage === 'exception' || stage === 'failed_attempt')
+    && $('.NoInstNoRecla').get().some((note) => SENT_BACK.test(comparableText($(note).text())));
   return {
     status,
     // The banner's stage, as the map reads it, so the sync does not read the banner again by the shared rules.
@@ -282,6 +297,8 @@ export function parseColisPriveTrackingHtml(
     ...(sender ? { sender_name: sender } : {}),
     ...recipient,
     timezone: TIMEZONE,
+    // "Incident - veuillez contacter votre expéditeur" is all the row says of some parcels sent back.
+    ...(sentBack ? { return_state: 'under_way' } : {}),
     events,
   };
 }
