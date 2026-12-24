@@ -1,0 +1,6 @@
+{
+  "data[].order.countryEnName": "The destination's name beside its code, which is read.",
+  "data[].order.traceStatusDesc": "The status in words, in Chinese, beside its code, which is read and shown with the label of Shouwu's page.",
+  "data[].order.countryCodeTwo[]": "A list where Shouwu sends a text: only a test's malformed reply has it.",
+  "data[].traces[].traceLocation[]": "A list where Shouwu sends a text: only a test's malformed reply has it."
+}
