@@ -6,10 +6,13 @@ const ZIP_BEFORE_STATE = /^(\S[^,]{0,80}, ([A-Z]{2})) (\d{5}(?:-\d{4})?) \2$/;
 // The postcode a place ends with: "SAMPLE TOWN FL 00000".
 const LAST_POSTCODE = /^(.*\S)\s+(\d{4,6}(?:-\d{4})?)$/s;
 const POSTCODE_PART = /, \d{4,6}(?:-\d{4})?$/;
+// The processing centre an arrival names after Liège's airport, not Saint Lucia, whose clock is five hours behind.
+const OWN_CENTRE = 'LC';
 
-/** A place as the tracker writes it, a US town and state named once and a postcode as a part of its own after them. */
+/** A place as the tracker writes it, a US town and state named once and a postcode as a part of its own after them; empty for its own centre's code. */
 export function firstLinePlace(location: string): string {
   const place = location.trim();
+  if (place === OWN_CENTRE) return '';
   const zip = ZIP_BEFORE_STATE.exec(place);
   if (zip) return `${zip[1]}, ${zip[3]}`;
   if (POSTCODE_PART.test(place)) return place;

@@ -566,8 +566,11 @@ function detours(places: readonly (EventPlace | null)[], handled: readonly numbe
     const before = kept.filter((other) => other < index).at(-1);
     const after = kept.find((other) => other > index);
     if (after === undefined) return [];
-    if (before !== undefined) return apart(before, index) + apart(index, after) - apart(before, after) > AWAY_DETOUR_KM ? [scan] : [];
     const { country } = places[scan]!;
+    // A kept scan that names this one's country alone was in it, perhaps in this very town.
+    const inCountry = (other: number | undefined) => other !== undefined && places[handled[other]!]!.precision === 'country' && places[handled[other]!]!.country === country;
+    if (inCountry(before) || inCountry(after)) return [];
+    if (before !== undefined) return apart(before, index) + apart(index, after) - apart(before, after) > AWAY_DETOUR_KM ? [scan] : [];
     return places[handled[after]!]!.country !== country && kept.some((other) => other > after && places[handled[other]!]!.country === country) ? [scan] : [];
   });
 }

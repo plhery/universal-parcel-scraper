@@ -339,6 +339,17 @@ describe('USPS rendered page', () => {
     expect(unnamed.events?.[0]).toMatchObject({ local_time: '2025-03-14T12:17:00' });
   });
 
+  it('reads an hour as it was on its scan\'s day, also on the day summer time skips it', () => {
+    const page = TIMELINE_PAGE.replaceAll('March 11, 2025 9:45 PM', 'March 11, 2027 2:15 AM').replaceAll(', 2025', ', 2027');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      for (const now of ['2027-03-13T20:00:00Z', '2027-03-14T20:00:00Z', '2027-03-15T20:00:00Z']) {
+        vi.setSystemTime(new Date(now));
+        expect(parseUSPSTrackingHtml(page, DELIVERED_NUMBER, Date.parse(now)).events?.at(-1)?.time, now).toBe('2027-03-11T02:15:00-08:00');
+      }
+    } finally { vi.useRealTimers(); }
+  });
+
   it("reads UPS's facility scan of a Ground Saver parcel on Eastern time, and another partner's on its place's clock", () => {
     // 92612900000000000000000007 is made up, in the format of the barcode UPS prints on parcels it hands to USPS.
     const at = (number: string, description: string, place: string) => parseUSPSTrackingHtml(TIMELINE_PAGE.replaceAll(DELIVERED_NUMBER, number)

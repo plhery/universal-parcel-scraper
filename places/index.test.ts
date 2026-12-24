@@ -1397,6 +1397,11 @@ describe('placesForEvents', () => {
       ['Paris, France', 'in_transit', '2026-01-07T10:00:00Z']], 'FR')).toEqual(['Shenzhen, CN', 'Leipzig, DE', 'Paris, FR']);
     expect(scans([['Shenzhen, China', 'accepted', '2026-01-05T09:00:00Z'], ['Paris, France', 'in_transit', '2026-01-05T10:00:00Z']], 'FR'))
       .toEqual(['Shenzhen, CN', 'Paris, FR']);
+    // A landing stays before a scan that names its country alone, however far the country's nearest town is.
+    for (const country of ['Buenos Aires, Argentina', 'Argentina']) {
+      expect(scans([['MAD', 'in_transit', '2026-01-05T09:00:00Z'], ['EZE', 'in_transit', '2026-01-05T10:00:00Z'], [country, 'in_transit', '2026-01-07T10:00:00Z']], 'AR')[1],
+        country).toBe('Ezeiza, AR');
+    }
     // Without a time that says so, nothing is away.
     expect(scans([['Leipzig, Germany', 'in_transit', '2026-01-05T20:00:00'], ['Mexico City, Mexico', 'in_transit', '2026-01-05T22:00:00'],
       ['Leipzig, Germany', 'in_transit', '2026-01-06T01:00:00']], 'MX')).toEqual(['Leipzig, DE', 'Mexico City, MX', 'Leipzig, DE']);

@@ -241,7 +241,8 @@ function eventTime(partnerZone: (description: string) => string | null, dateText
   if (!zone) return null;
   const date = firstOccurrence(DateTime.fromFormat(dateMatch[0], 'MMMM d, yyyy', { locale: 'en-US', zone }));
   const clock = timeMatch[0].replace(/\./g, '').toLowerCase();
-  const time = firstOccurrence(DateTime.fromFormat(clock, /:\d{2}:\d{2}/.test(clock) ? 'h:mm:ss a' : 'h:mm a', { locale: 'en-US', zone }));
+  // Read on no zone's clock: an hour alone takes today's date, and the day summer time begins skips one.
+  const time = DateTime.fromFormat(clock, /:\d{2}:\d{2}/.test(clock) ? 'h:mm:ss a' : 'h:mm a', { locale: 'en-US', zone: 'utc' });
   if (!date.isValid || !time.isValid) return null;
   const local = date.set({ hour: time.hour, minute: time.minute, second: time.second });
   // A label its mailer wrote on UTC.
