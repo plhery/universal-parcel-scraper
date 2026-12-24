@@ -4,6 +4,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, HANJIN_ENDPOINT, HanjinTracker } from './adapter.js';
 import { parseHanjin } from './parser.js';
@@ -46,11 +47,12 @@ describe('Hanjin tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered domestic history newest first on Korean time, without names, phones or the basic table', () => {
+  it('reads a delivered domestic history newest first on Korean time, with the courier and the recipient\'s town', () => {
     const result = parseHanjin(page('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '배송완료하였습니다.', last_update: '2026-03-03T13:47:00+09:00', delivered_at: '2026-03-03T13:47:00+09:00',
+      receiver_address: '가상시', courier_name: '김가상', courier_phone: '010-0000-2222',
       events: [
         { time: '2026-03-03T13:47:00+09:00', description: '배송완료하였습니다.', location: '샘플(집)', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-03-03T10:20:00+09:00', description: '배송출발하였습니다.', location: '샘플(집)', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -63,8 +65,10 @@ describe('Hanjin tracking adapter', () => {
         { time: '2026-03-02T16:05:00+09:00', description: '고객님 상품을 접수하였습니다.', location: '가상(집)', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
+    expect(viewerText(result)).not.toMatch(/김가상|010-0000|가상시/);
+    // The collector, the masked names, the goods and the charge stay out.
     const text = JSON.stringify(result);
-    for (const kept of ['홍길동', '김가상', '010-0000', '집하사원', '배송사원', '테스트 상품', '가*상*', '예*인', '가상시', '선불', '1588']) {
+    for (const kept of ['홍길동', '010-0000-1111', '집하사원', '배송사원', '테스트 상품', '가*상*', '예*인', '선불', '1588']) {
       expect(text, kept).not.toContain(kept);
     }
   });
@@ -84,7 +88,7 @@ describe('Hanjin tracking adapter', () => {
       ['2026-04-06T10:10:00', 'SGI', '고객님 상품을 접수하였습니다.', 'accepted'],
       ['2026-04-06T09:37:00', 'WEH', '운송장 정보가 등록되었습니다.', 'registered'],
     ]);
-    for (const kept of ['이가상', '집하사원', '통관진행상태', 'unipass', 'SAMPLE ITEM', '예시군']) {
+    for (const kept of ['이가상', '집하사원', '통관진행상태', 'unipass', 'SAMPLE ITEM', '박 *']) {
       expect(JSON.stringify(result), kept).not.toContain(kept);
     }
     // A history whose newest scan is still abroad has no instant at all.
@@ -110,7 +114,11 @@ describe('Hanjin tracking adapter', () => {
       ['2026-05-11T14:58:00', 'HANEDA(SGW)', '상품이 물류센터에 입고되었습니다.', 'in_transit'],
       ['2026-05-11T13:52:00', 'NRT(SGW) Airport터미널', '운송장 정보가 등록되었습니다.', 'registered'],
     ]);
-    for (const kept of ['15881612', '010-0000', '99900000000', 'SAMPLE CO', 'KIM G', 'SAMPLE GOODS']) {
+    // The courier's mobile stands alone on an international waybill.
+    expect(result.courier_phone).toBe('010-0000-3333');
+    expect(result).not.toHaveProperty('courier_name');
+    expect(viewerText(result)).not.toMatch(/010-0000/);
+    for (const kept of ['15881612', '99900000000', 'SAMPLE CO', 'KIM G', 'SAMPLE GOODS']) {
       expect(JSON.stringify(result), kept).not.toContain(kept);
     }
     // Without a Korean customs scan, nothing on an international waybill gets an offset.

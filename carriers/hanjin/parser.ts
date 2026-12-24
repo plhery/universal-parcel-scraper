@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -36,7 +37,13 @@ const DEPARTURE = /(?:항공편|선편)으로출발대기중입니다$/;
 // The courier's or collector's name and phone, should they ever move into the wording.
 const STAFF = /\(\s*(?:배송|집하)사원\s*:[^)]*\)/g;
 const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){7,}(?!\d)/g;
+// "(배송사원 : 김가상 010-0000-2222)" after a delivery's wording: the courier, with a dash for a phone not given.
+const COURIER = /\(\s*배송사원\s*:\s*([^()\d]*?)\s*(-|\+?\d[\d-]{7,17})?\s*\)/;
+// The courier's mobile alone, as on an international waybill; a call centre's number is no mobile.
+const MOBILE = /(?<![\d-])01\d-?\d{3,4}-?\d{4}(?![\d-])/;
 const MAX_ROWS = 300;
+// The steps whose courier is the recipient's.
+const ON_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 /**
  * A Hanjin waybill as its tracker takes it: twelve digits whose last is the
@@ -70,6 +77,15 @@ interface Row {
   starred: boolean;
   location: string;
   description: string;
+  courier: NamedCourier | null;
+}
+
+/** The courier the status cell gives after its wording. The collector, "집하사원", is not the recipient's courier. */
+function courierOf(cell: string): NamedCourier | null {
+  const named = COURIER.exec(cell);
+  const phone = MOBILE.exec(named ? named[2] ?? '' : cell.replace(STAFF, ''))?.[0];
+  const name = clean(named?.[1], 60);
+  return name || phone ? { ...(name ? { name } : {}), ...(phone ? { phone } : {}) } : null;
 }
 
 /** One scan row's four cells; a row the page leaves empty is skipped, as its own script does. */
@@ -80,21 +96,23 @@ function readRow($: CheerioAPI, row: ReturnType<CheerioAPI>): Row | null {
   const date = DATE.exec(clean(cells.eq(0).text(), 40).replace(/\s+/g, ''));
   const clock = CLOCK.exec(clean(cells.eq(1).text(), 40).replace(/\s+/g, ''));
   // The status cell goes on with the courier's or collector's name and
-  // phone, or a call centre's number. Read only the wording.
+  // phone, or a call centre's number. The scan's words are the wording alone.
   const wordings = cells.eq(3).children('span.stateDesc');
   const description = wordings.length === 1
     ? clean(clean(wordings.text(), 300).replace(STAFF, '').replace(PHONE, ''), 200).replace(/\s+([.,])/g, '$1') : '';
   if (!date || !clock || !description) throw new SchemaError(PROVIDER, 'Hanjin returned a scan without a clock or wording');
   const location = clean(cells.eq(2).text(), 120);
-  return { date: date[1]!, clock: clock[1]!, starred: Boolean(date[2] || clock[2]), location: location === '-' ? '' : location, description };
+  return { date: date[1]!, clock: clock[1]!, starred: Boolean(date[2] || clock[2]), location: location === '-' ? '' : location, description,
+    courier: courierOf(clean(cells.eq(3).clone().children('span.stateDesc').remove().end().text(), 300)) };
 }
 
 /**
  * The page the tracker renders for a waybill: the number, a summary of the
  * newest scan, the basic table (goods, sender, recipient and charge, or for an
  * international waybill its master bill, goods and duties), the progress rail
- * and the scans, oldest first. The number and the scans are read; the basic
- * table's headings and the summary only tell what kind of page it is. An
+ * and the scans, oldest first. The number, the scans and the recipient's town
+ * are read; the basic table's headings and the summary only tell what kind of
+ * page it is. An
  * unknown number gets a notice page instead, or on older pages the result
  * page with the notice and no scans.
  */
@@ -136,6 +154,7 @@ export function parseHanjin(html: string, raw: string): CarrierResult {
   const entry = abroad ? rows.findIndex(row => KOREA_ENTRY.test(hanjinKey(row.description))) : 0;
 
   const events: CarrierEvent[] = [];
+  const couriers: (NamedCourier | null)[] = [];
   const seen = new Set<string>();
   rows.forEach((row, index) => {
     const wall = `${row.date}T${row.clock}:00`;
@@ -151,8 +170,12 @@ export function parseHanjin(html: string, raw: string): CarrierResult {
     const stage = hanjinStage(row.description);
     if (stage) Object.assign(event, { stage: stage.stage, stage_source: stage.source });
     events.push(event);
+    couriers.push(event.stage && ON_ROUND.has(event.stage) ? row.courier : null);
   });
   events.reverse();
+  couriers.reverse();
+  // The names in the basic table are masked; the town is whole.
+  const town = clean($('table.delivery-tbl').first().find('td[data-label="받는 주소"]').first().text(), 120);
 
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
@@ -163,6 +186,8 @@ export function parseHanjin(html: string, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
+    ...(/\p{L}{2}/u.test(town) ? { receiver_address: town } : {}),
+    ...courierFields(couriers),
     events,
   };
 }

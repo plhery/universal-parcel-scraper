@@ -31,9 +31,11 @@ Hanjin waybills on its own tracker. Tracked through the result page of its track
 - The scans are Korean sentences without a code, most naming a terminal or a flight.
   [`status.ts`](status.ts) matches them as patterns, ignoring spaces, and the newest scan gives
   the stage. The progress rail is not read.
-- The wording sits in its own element. The collector's or courier's name and phone, the call
-  centre's number and the customs link after it are not read, nor are the basic table's goods,
-  sender, recipient, town, charge, master bill and duties.
+- The wording sits in its own element. The courier's name and phone after it are read on the
+  round; an international waybill gives the mobile alone. The collector, the call centre's number
+  and the customs link are not read.
+- The basic table's town is `receiver_address`. It masks the sender and the recipient, which are
+  not read, nor are the goods, charge, master bill and duties.
 - The tracking form takes twelve or fourteen digits. On every twelve-digit waybill found the last
   digit is the rest of the first eleven divided by seven, so one that fails the check is invalid
   input. Fourteen digits are sent as they are.
