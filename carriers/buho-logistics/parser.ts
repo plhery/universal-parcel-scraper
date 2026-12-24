@@ -4,8 +4,8 @@
  * 401 with `{status: {code: "error", message: "Order not found"}}` for a number it does not hold. The page draws the
  * order's status code (`status`) on a five-step rail, its wording (`status_text`), the delivery carrier (`carrier`) and
  * that carrier's tracking link. The reply also dates the status (`last_update`) and lists the delivery incidents
- * (`incident_history`: `date`, `type`, `category`, `description`). Who took the parcel (`signed`) and the recipient
- * (`customer`) are not read.
+ * (`incident_history`: `date`, `type`, `category`, `description`) and names who took the parcel (`signed`). The
+ * recipient (`customer`) is not read.
  */
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -28,6 +28,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 const NOT_FOUND = /^order not found$/i;
 // The clause of a delivery's wording that names who took the parcel, as `signed` does.
 const RECEIVER = /,?\s*recibi[óo](?![\p{L}\p{N}]).*$/isu;
+// A branch's or a reference's code in place of a name, such as "DEV PBC01WE635599".
+const CODED = /\d{2}/u;
 
 // The status codes the page places on its rail, and the rail's Spanish labels. The page draws an incident and a return
 // on the step of the collection; their codes say more.
@@ -139,6 +141,7 @@ export function parseBuhoReply(body: string, raw: string, status = 200): Carrier
   const stage = (lead?.stage as Stage | undefined) ?? staged?.stage;
   const source = lead ? lead.stage_source : staged?.source;
   const latest = events[0];
+  const signed = stage === 'delivered' ? text(data.signed, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -147,6 +150,7 @@ export function parseBuhoReply(body: string, raw: string, status = 200): Carrier
     last_update: null,
     ...(latest ? { last_update_local: latest.local_time! } : {}),
     expected_delivery: null,
+    ...(/\p{L}{2}/u.test(signed) && !CODED.test(signed) ? { signed_by: signed } : {}),
     ...handoff(data, number),
     // The reply holds the status and the incidents, not the carrier's scans.
     summary_only: true,

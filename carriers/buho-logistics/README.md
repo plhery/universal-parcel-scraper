@@ -22,8 +22,8 @@ follows each shipment to delivery on its own tracker.
 - The reply's times give no zone: each row keeps its wall clock in `local_time`.
 - The reply names the delivery carrier. The result names it, with the number, when the catalog knows the carrier and
   the number fits one of its formats.
-- Who took the parcel and the recipient's name and address are not read; the clause of a delivery's wording that names
-  who took it is cut.
+- Who took a delivered parcel is `signed_by`, unless the reply gives a branch's code in place of a name; the clause of
+  the wording that names them is cut. The recipient's name and address are not read: their layout is not known.
 
 ## Limitations
 

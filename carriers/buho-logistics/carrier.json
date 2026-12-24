@@ -42,12 +42,12 @@
       "history",
       "scan_times",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signed_by"
     ],
     "discarded": [
       "recipient",
-      "receiver_address",
-      "signed_by"
+      "receiver_address"
     ],
     "unavailable": [
       "location",

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BUHO_LOOKUP, BUHO_PAGE, BuhoTracker, normalizeBuhoNumber, parseBuhoReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -26,7 +27,16 @@ describe('Búho Logistics replies', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregada En Sucursal', last_update: null, last_update_local: '2024-06-12T20:19:00', expected_delivery: null,
       delivery_carrier: 'paquetexpress', delivery_tracking_number: NUMBER, summary_only: true });
+    // A branch's code in place of a name says nobody took it.
     expect(JSON.stringify(result)).not.toMatch(/recibi|PBC01|251190228780|DEV /);
+  });
+
+  it('names who took a delivered parcel in its own field', () => {
+    const taken = { status_text: 'Entregado, recibió PERSONA EJEMPLO', signed: 'PERSONA EJEMPLO', last_update: '2026-03-03 12:00:00' };
+    const result = parseBuhoReply(answer({ ...taken, status: 'successful' }), OTHER);
+    expect(result).toMatchObject({ last_status_text: 'Entregado', signed_by: 'PERSONA EJEMPLO' });
+    expect(viewerText(result)).not.toContain('PERSONA EJEMPLO');
+    expect(parseBuhoReply(answer({ ...taken, status: 'started' }), OTHER)).not.toHaveProperty('signed_by');
   });
 
   it('stages the status by its code, else by its wording, and words a bare code as the page’s rail does', () => {
