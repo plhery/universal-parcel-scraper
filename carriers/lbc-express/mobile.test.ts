@@ -15,7 +15,7 @@ const instance = (fetcher: typeof fetch) => adapter({
 });
 
 describe('LBC mobile history', () => {
-  it('binds identity, keeps newest-first local clocks and discards recipient and internal data', () => {
+  it('binds identity, keeps newest-first local clocks, names the recipient apart and discards internal data', () => {
     const result = parseLbcMobile(xml(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
       last_update: null, last_update_local: '2026-10-02T15:40:01' });
@@ -24,7 +24,8 @@ describe('LBC mobile history', () => {
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-10-02T15:40:01', provider_code: '1' });
     expect(result.events?.every(event => !event.time)).toBe(true);
     expect(result.delivered_at).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|SYNTHETIC RECIPIENT/);
+    expect(result).toMatchObject({ receiver_name: 'PRIVATE SYNTHETIC RECIPIENT', signed_by: 'PRIVATE SYNTHETIC RECIPIENT' });
+    expect(JSON.stringify(result.events)).not.toMatch(/PRIVATE|SYNTHETIC RECIPIENT/);
   });
   it.each(['wrong identity', 'duplicate identity', 'missing identity', 'wrong namespace', 'malformed XML', 'DTD', 'nested text', 'bad clock'])('rejects %s without exposing raw XML', mode => {
     let body = xml();
@@ -54,7 +55,8 @@ describe('LBC mobile history', () => {
     const result = parseLbcMobile(xml().replace('<StatusId>1</StatusId>', '<StatusId>99999</StatusId>'), NUMBER);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Delivery update' });
     expect(result.current_stage).toBeUndefined();
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result.events)).not.toContain('PRIVATE');
   });
   it('reads code 0 by its wording, places branch scans and keeps names out of releases', () => {
     const scan = (code: string, day: string, time: string, wording: string, town = '', province = '') =>
@@ -86,7 +88,10 @@ describe('LBC mobile history', () => {
     ]);
     expect(parseLbcMobile(body.replace('<StatusId>5</StatusId>', '<StatusId>0</StatusId>'), NUMBER))
       .toMatchObject({ status: 'delivered', last_status_text: 'Released to authorized representative' });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Lat|Long/);
+    expect(result.signed_by).toBe('PRIVATE SYNTHETIC PERSON');
+    const claimed = body.replace('Released to authorized representative PRIVATE SYNTHETIC PERSON 10/02/2026.', 'Claimed by SYNTHETIC PERSON at LBC SYNTHETIC BRANCH on 10/02/2026.');
+    expect(parseLbcMobile(claimed, NUMBER).signed_by).toBe('SYNTHETIC PERSON');
+    expect(JSON.stringify(result.events)).not.toMatch(/PRIVATE|Lat|Long/);
     for (const entry of statuses.entries.filter(entry => 'code' in entry)) {
       const row = `<TrackingHistory><StatusId>${entry.code}</StatusId><DatePosted>10/1/2026</DatePosted><StatusandLocation>${entry.wording}</StatusandLocation></TrackingHistory>`;
       const single = xml().replace(/<TrackingHistory>\s*<TrackingHistory>[\s\S]*<\/TrackingHistory>\s*<\/TrackingHistory>/, `<TrackingHistory>${row}</TrackingHistory>`);

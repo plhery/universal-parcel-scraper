@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LBC_TRACK_PAGE, LBC_TRACK_REQUEST, LbcExpressTracker } from './adapter.js';
 import { parseLbcMobile } from './mobile.js';
 import { normalizeLbcNumber, parseLbcWebsite } from './parser.js';
@@ -22,11 +23,13 @@ const viaBrowser = () => new LbcExpressTracker({ executablePath: '/synthetic/chr
 afterEach(() => vi.restoreAllMocks());
 
 describe('LBC website history', () => {
-  it('reads the app service’s result the website copies as the mobile tier reads it, without recipient data', () => {
+  it('reads the app service’s result the website copies as the mobile tier reads it, the consignee and who took the parcel apart from the scans', () => {
     const result = parseLbcWebsite(website(), NUMBER);
     expect(result).toEqual(parseLbcMobile(mobileXml(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2026-10-02T15:40:01' });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|SYNTHETIC RECIPIENT/);
+    expect(result).toMatchObject({ receiver_name: 'PRIVATE SYNTHETIC RECIPIENT', signed_by: 'PRIVATE SYNTHETIC RECIPIENT' });
+    expect(JSON.stringify(result.events)).not.toMatch(/PRIVATE|SYNTHETIC RECIPIENT/);
+    expect(viewerText(result)).not.toContain('PRIVATE');
   });
   it('marks a capped history partial and validates scans beyond the cap', () => {
     const body = website(), original = scans(body)[0]!;

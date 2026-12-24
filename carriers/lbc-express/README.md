@@ -10,7 +10,7 @@ TRAWL binds the page's main-frame POST to the complete tracking number, decodes 
 
 A configured local Chromium remains available after the service. That local context is fresh for each lookup. The browser completes the website's automatic JavaScript protection; verification and automatic retries remain inside the lookup budget. The result must name the requested number before any history is projected. A remittance number's answer and empty history are inconclusive in all paths: neither establishes that a parcel is missing.
 
-All retrieval paths supply local scan clocks without offsets; they stay in `local_time`. No retrieval path invents an update or delivery instant. History is current first, exact duplicate rows are removed, and the names in delivered-to and released-to rows are discarded. A scan takes its branch's town and province as its location; a forwarding scan carries its destination's, so it gets none. Capped histories stay partial for enabled provider enrichment. Status code 0 covers several kinds of scan, so its stage comes from LBC's wording. Scans stored without a town, or with a representative's name, keep their identity when they gain the town or lose the name.
+All retrieval paths supply local scan clocks without offsets; they stay in `local_time`. No retrieval path invents an update or delivery instant. History is current first, exact duplicate rows are removed, and the name in a delivered-to, released-to or claimed-by row is who signed for the parcel. A scan takes its branch's town and province as its location; a forwarding scan carries its destination's, so it gets none. Capped histories stay partial for enabled provider enrichment. Status code 0 covers several kinds of scan, so its stage comes from LBC's wording. Scans stored without a town, or with a representative's name, keep their identity when they gain the town or lose the name.
 
 ## Mobile app
 
@@ -31,8 +31,8 @@ the shared tracking key is included with the maintainer's approval.
 
 The HTTPS gateway accepts the retrieved key without a browser. Its XML result supplies
 `TrackingDetails/TrackingNo` and individual `TrackingHistory` scans, including
-separate local date and time fields without a UTC offset. Recipient and sender
-details must be discarded. The service also recognizes remittance identifiers;
+separate local date and time fields without a UTC offset. The consignee's name is
+read; the sender's address and the scans' remarks are not. The service also recognizes remittance identifiers;
 that response is not evidence that a parcel is missing. The adapter uses the
 included key rather than registering an installation for each lookup. A revoked
 key needs a new release; browser retrieval remains available.

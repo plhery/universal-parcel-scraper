@@ -20,6 +20,9 @@ export function withoutRepresentative(text: string): string {
   return /^Released to authorized representative\b/i.test(text) ? RELEASED : /^Released to\b/i.test(text) ? 'Release update' : text;
 }
 
+// "Delivered to X on 10/02/2026.", "Released to authorized representative X 10/02/2026.", "Claimed by X at LBC Y on 10/02/2026."
+const TAKEN_BY = /^(?:Delivered to|Released to(?: authorized representative)?|Claimed by)\s+(\S.*?)(?:\s+at LBC\s.*|\s+(?:on\s+)?\d{1,2}\/\d{1,2}\/\d{4}.*)$/i;
+
 /** One scan of LBC's `LBCTrackAndTrace` result, which the app's SOAP reply and the website's JSON copy of it both carry. */
 export interface LbcScan {
   code: string;
@@ -41,8 +44,11 @@ function scanClock(day: string, time: string): string | null {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** The history of a result that names the requested shipment, from its oldest-first scans. */
-export function lbcHistory(scans: readonly LbcScan[]): CarrierResult {
+/**
+ * The history of a result that names the requested shipment, from its oldest-first scans, with its
+ * consignee and whoever the newest delivery, release or claim names.
+ */
+export function lbcHistory(scans: readonly LbcScan[], consignee = ''): CarrierResult {
   if (!scans.length) throw new IndeterminateError('lbc-express', 'LBC returned no shipment scans');
   if (scans.length > 500) throw new SchemaError('lbc-express', 'LBC returned too many shipment scans');
   const events: CarrierEvent[] = [];
@@ -59,7 +65,7 @@ export function lbcHistory(scans: readonly LbcScan[]): CarrierResult {
     const event: CarrierEvent = { description, ...(location ? { location } : {}), provider_code: code,
       provider_time_text: `${day}${time ? ` ${time}` : ''}`,
       ...(local ? { local_time: local } : {}), ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' } : {}) };
-    // Branch, remarks, coordinates, internal wording and recipient/sender fields are not projected.
+    // Branch, remarks, coordinates and internal wording are not projected.
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
@@ -73,9 +79,10 @@ export function lbcHistory(scans: readonly LbcScan[]): CarrierResult {
   // A row about the cash on delivery comes after the delivery and leaves it standing.
   const current = events.find(event => !isLbcPayout(String(event.provider_code), event.description!)) ?? events[0]!;
   const mapped = classifyLbcScan(String(current.provider_code), current.description!);
+  const signer = mapped?.stage === 'delivered' ? scans.map(scan => TAKEN_BY.exec(scan.wording)?.[1]).findLast(Boolean) : undefined;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description, last_update: null, ...(current.local_time ? { last_update_local: current.local_time } : {}),
-    timezone: 'Asia/Manila', events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    timezone: 'Asia/Manila', ...(consignee ? { receiver_name: consignee } : {}), ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
 
 function invalidJson(): never { throw new SchemaError('lbc-express', 'LBC returned invalid tracking JSON'); }
@@ -127,5 +134,5 @@ export function parseLbcWebsite(payload: unknown, raw: string): CarrierResult {
     code: scalar(row, 'StatusId', true, 32), wording: scalar(row, 'StatusandLocation'),
     day: scalar(row, 'DatePosted', true, 64), time: scalar(row, 'DatePostedTime', false, 64),
     town: scalar(row, 'CityName', false, 120), province: scalar(row, 'ProvinceName', false, 120),
-  })));
+  })), scalar(details[0]!, 'ConsigneeName', false, 120));
 }
