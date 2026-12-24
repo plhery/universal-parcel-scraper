@@ -78,6 +78,7 @@
       "hasPrivateDeliveryDetails",
       "holdsCollectionCode",
       "inferStage",
+      "isAddressProblem",
       "isAmazonTrackingNumber",
       "isCpfNumber",
       "isPartialAnswer",

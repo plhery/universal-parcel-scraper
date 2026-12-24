@@ -104,10 +104,15 @@ export function isRecipientAction(value: unknown): value is RecipientAction {
   return typeof value === 'string' && (RECIPIENT_ACTIONS as readonly string[]).includes(value);
 }
 
+/** A wording as the lists of whole wordings hold it: lowercased, without accents and final full stop. */
+export function foldedWording(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en-US')
+    .replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
+}
+
 /** What a scan's wording asks the recipient to do, or undefined when it asks nothing explicitly. */
 export function recipientAction(text: string | null | undefined): RecipientAction | undefined {
   if (!text) return undefined;
-  const value = text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en-US')
-    .replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
+  const value = foldedWording(text);
   return WORDINGS.find(([wording]) => wording.test(value))?.[1];
 }

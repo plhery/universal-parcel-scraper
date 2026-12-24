@@ -320,6 +320,20 @@ describe('recipient actions', () => {
   });
 });
 
+describe('wrong addresses', () => {
+  it('flags a scan that says the address is wrong, or an adapter that knows, unless the parcel is on its way back', () => {
+    const events = normalizeCarrierResult({ status: 'in_transit', events: [
+      { time: '2026-01-03T10:00:00Z', description: 'Wrong address' },
+      { time: '2026-01-03T09:00:00Z', description: 'Not delivered, code 12', address_problem: true },
+      { time: '2026-01-03T08:00:00Z', description: 'Wrong address', return_state: 'under_way' },
+      { time: '2026-01-03T07:00:00Z', description: 'Sorted', address_problem: 'no' as unknown as true },
+    ] }).events!;
+    expect(events.map((event) => event.address_problem ?? null)).toEqual([true, true, null, null]);
+    expect(events[0]).not.toHaveProperty('recipient_action');
+    expect(events[3]).not.toHaveProperty('address_problem');
+  });
+});
+
 describe('a summary without a stage', () => {
   const scans = [
     { time: '2026-01-05T10:00:00+01:00', description: 'Synthetic customs step the carrier left unstaged' },

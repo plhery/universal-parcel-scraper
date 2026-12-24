@@ -18,6 +18,7 @@ import { deliveredToDoor, isPickupDeadline } from './pickup.js';
 import { namesEmail, withoutEmail } from './email.js';
 import { jAndTGermanyTowns } from './jAndTSites.js';
 import { shownPlace, warehouseCode } from './noPlace.js';
+import { isAddressProblem } from '../status/address.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
@@ -73,6 +74,12 @@ export interface CarrierEvent extends JsonObject {
    * that says so explicitly (`recipientAction`) or a carrier code that does.
    */
   recipient_action?: RecipientAction;
+  /**
+   * The scan says that the carrier could not deliver because the address is wrong or incomplete, and it still holds
+   * the parcel (`isAddressProblem`). Only `true`. Some carriers take the right address from the recipient, others from
+   * the sender only.
+   */
+  address_problem?: true;
   /**
    * The scan's place among the answer's scans at its instant, from the oldest: the carrier's
    * own order of scans it dates alike (`withTieOrder`).
@@ -456,6 +463,9 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     const action = isRecipientAction(event.recipient_action) ? event.recipient_action : recipientAction(event.description);
     if (action) event.recipient_action = action;
     else delete event.recipient_action;
+    // On the way back the address no longer matters.
+    if (!isReturnState(event.return_state) && (event.address_problem === true || isAddressProblem(event.description))) event.address_problem = true;
+    else delete event.address_problem;
     if (event.timed_position !== true) delete event.timed_position;
     if (!isReturnState(event.return_state)) delete event.return_state;
     return event;

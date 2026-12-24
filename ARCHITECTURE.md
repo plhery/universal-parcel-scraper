@@ -420,6 +420,12 @@ wording that mentions customs, a payment or a document without saying the recipi
 sets nothing: a false alarm costs the reader more than a missed one. The scan's own `description`
 is the carrier's request; a later scan means the carrier moved on.
 
+A scan's `address_problem` says that the carrier could not deliver because the address is wrong or incomplete and
+still holds the parcel, read from a list of whole wordings the same way
+([core/status/address.ts](core/status/address.ts)). It is no `recipient_action`: some carriers take the right address
+from the recipient, others from the sender only, which no scan says, so a consumer tells the reader what works at that
+carrier.
+
 Scans dated alike, to the second or by the same day alone, carry `tie_order`, their place among
 them from the oldest: a carrier lists two scans of one second in the order they happened, which
 their times cannot tell. `normalizeCarrierResult` reads it from the order of the answer's scans, newest first or
