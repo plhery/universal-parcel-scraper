@@ -2076,6 +2076,21 @@ describe('ParcelsApp result parsing', () => {
     expect(read('US')).toContainEqual(['Data Received', 'local 2026-12-09T12:01:33.000']);
   });
 
+  it("dates J&T Express Germany's German rows in JS Express's feed an hour behind UTC, on Berlin's clock", () => {
+    const record = 'Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt';
+    const round = 'Die Sendung von 【Sampletown】 in 【Exampledorf】 ist unterwegs zur Zustellung';
+    const read = (carriers: string[]) => Object.fromEntries(parseParcelsAppResponse({ carriers, originCode: 'CN', destinationCode: 'DE', states: [
+      { date: '2026-12-18T07:15:20Z', status: round, carrier: 0 },
+      { date: '2026-12-09T13:17:45Z', status: record, carrier: 0 },
+      { date: '2026-12-09T22:17:32Z', status: 'Item inbound in sorting center.', carrier: 0, location: 'China, Transit Center' },
+    ] }, number, identity(), 'Asia/Shanghai').events!.map((scan) => [scan.description, [scan.time, scan.time_zone]]));
+    // Thirteen seconds after the sorting centre's scan, as JS Express's own feed has it: on Beijing's clock it came nine hours before.
+    for (const carriers of [['JS Express'], ['Cainiao', 'JS Express']]) {
+      expect(read(carriers)).toMatchObject({ [record]: ['2026-12-09T14:17:45.000Z', 'Europe/Berlin'], [round]: ['2026-12-18T08:15:20.000Z', 'Europe/Berlin'],
+        'Item inbound in sorting center.': ['2026-12-09T14:17:32.000Z', 'Asia/Shanghai'] });
+    }
+  });
+
   it("reads JS Express's copies of Emile's scans on Toronto's clock, whatever depot they name", () => {
     // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
     const result = parseParcelsAppResponse({ carriers: ['JS Express'], states: [

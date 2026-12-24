@@ -60,6 +60,8 @@
     {"code": "IN_TRANSIT", "wording": "Delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivery, filed under a code for transit."},
     {"code": "IN_TRANSIT", "wording": "Delivered. ID check.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same delivery, with the recipient's identity checked."},
     {"code": "抵达目的港，待卸船中", "wording": "Arrived at destination port, pending unloading.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The ship at the destination port, before it unloads."},
-    {"code": "资料已提交，开始清关", "wording": "Documents submitted, customs clearance initiated.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The declaration filed and the clearance begun, days before the ship reaches the port."}
+    {"code": "资料已提交，开始清关", "wording": "Documents submitted, customs clearance initiated.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The declaration filed and the clearance begun, days before the ship reaches the port."},
+    {"code": "未上网", "wording": "We've received your order details, and we're expecting your parcel shortly", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "DPD UK's record of the order's data, under a label that says it has no scan yet, while the truck is still on its way to the United Kingdom."},
+    {"code": "运输途中", "wording": "We have your parcel and it's on its way to our depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from DPD UK, its first scan of the parcel."}
   ]
 }

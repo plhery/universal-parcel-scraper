@@ -73,6 +73,8 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   ['清关完成，预约提柜中', 'in_transit'],
   // Handed in at the partner's depot, before the partner's own first scan.
   ['已交仓，等待上网', 'in_transit'],
+  // The delivering partner has the order's data and no scan yet, while the truck is still on its way.
+  ['未上网', 'registered'],
   ['成功签收', 'delivered'],
   // The parcel goes back to the sender in China instead of leaving the country.
   ['国内退回', 'returned'],

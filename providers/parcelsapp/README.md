@@ -590,7 +590,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   Express's own adapter. Its destination courier's "Data Received", filed without a place, is on
   the destination's clock when that keeps one, the offset JS Express's own feed always gives it:
   borrowed from the sorting centre's scans beside it, on Beijing's clock, it came seven hours
-  early. ParcelsApp files some JS Express parcels under JS Express and Cainiao,
+  early. J&T Express Germany's German rows in that feed have digits an hour behind UTC, as JS
+  Express's own adapter reads them, and show Berlin's clock. ParcelsApp files some JS Express parcels under JS Express and Cainiao,
   with JS Express's rows under Cainiao. Those take a known clock of Cainiao's wording, and are
   otherwise read as JS Express's own, borrowing no neighbour's clock nor routing's: without a
   place, a row is the destination courier's, on its clock, or one of JS Express's own steps, on

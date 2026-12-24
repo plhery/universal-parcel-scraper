@@ -235,6 +235,24 @@ describe('17FEIA HTTP adapter', () => {
     expect(result.events!.filter((event) => event.provider_code === '清关行提货到仓').map((event) => event.stage)).toEqual(['in_transit', 'customs']);
   });
 
+  it('dates DPD UK’s sentences, relayed without a country, on London’s clock when DPD UK delivers the order', () => {
+    const read = (deliveryCompany: string) => parseSeventeenFeia(changed('dhl-relayed', (order) => {
+      const row = order.currentOrderTrackInfos[0]!;
+      const relayed = { ...row, country: '', state: '', postalCode: '', timeZone: '+01:00' };
+      const milestones = order.currentOrderTrackInfos.filter((other) => other.status !== '运输途中');
+      Object.assign(order, { deliveryCompany, deliveryNumber: '15501234567890', currentOrderTrackInfos: [
+        { ...relayed, id: 'dpd-uk-2', createTime: '2026-03-19 20:10:00', location: 'DPD', status: '运输途中', description: "We have your parcel and it's on its way to our depot" },
+        { ...relayed, id: 'dpd-uk-1', createTime: '2026-03-18 03:01:00', location: 'Apex', status: '未上网',
+          description: "We've received your order details, and we're expecting your parcel shortly" },
+        { ...relayed, id: 'other', createTime: '2026-03-17 14:00:00', location: 'Apex', status: '运输途中', description: 'Synthetic partner note' },
+        ...milestones] });
+    }), RELAYED, LATER);
+    const clocks = (deliveryCompany: string) => read(deliveryCompany).events!.slice(0, 3).map((event) => [event.time ?? null, event.local_time ?? null, event.stage]);
+    expect(clocks('DPD-UK')).toEqual([['2026-03-19T20:10:00+00:00', null, 'in_transit'], ['2026-03-18T03:01:00+00:00', null, 'registered'],
+      [null, '2026-03-17T14:00:00', 'in_transit']]);
+    expect(clocks('DPD-DE').map(([time]) => time)).toEqual([null, null, null]);
+  });
+
   it('keeps a wall clock whose offset its country does not have then', () => {
     const result = parseSeventeenFeia(changed('dhl-relayed', (order) => {
       order.currentOrderTrackInfos[0]!.timeZone = '+02:00';

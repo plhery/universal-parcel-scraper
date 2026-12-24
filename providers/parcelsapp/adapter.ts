@@ -65,6 +65,7 @@ import {
 } from '../../carriers/huahan/clock.js';
 import { hrvatskaPostaForeignZone } from '../../carriers/hrvatska-posta/parser.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
+import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../../carriers/j-and-t-de/copies.js';
 import { EMILE_ZONE, isEmileScan, jsExpressChinaClock, jsExpressPartnerRecordClock, relaysEmile } from '../../carriers/js-express/clock.js';
 import { pitneyBowesPlatformClock, pitneyBowesPostalRelay } from '../../carriers/pitney-bowes/clock.js';
 import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js';
@@ -1962,6 +1963,18 @@ function jsExpressFeedCopy(payload: Record<string, unknown>, name: unknown): boo
 }
 
 /**
+ * J&T Express Germany's German row in JS Express's feed, under JS Express's name or Cainiao's (`jsExpressFeedCopy`): its
+ * digits are an hour behind UTC (carriers/j-and-t-de/copies.ts), so they go forward to Berlin's wall clock before that
+ * clock reads them. Borrowed from the warehouse in China beside it, the record of the order's data came nine hours early.
+ */
+function jAndTGermanyRelay(payload: Record<string, unknown>, name: unknown, date: unknown, status: string): { zone: string; date: string } | null {
+  if (typeof name !== 'string' || !isJAndTGermanyCopy(status.trim())
+    || (carrierIdFromName(name) !== 'js-express' && !jsExpressFeedCopy(payload, name))) return null;
+  const berlin = jAndTGermanyCopyTime(mislabeledWallTime(date) ?? '');
+  return berlin ? { zone: 'Europe/Berlin', date: berlin.replace(/[+-]\d{2}:\d{2}$/, 'Z') } : null;
+}
+
+/**
  * Whether a Passport Shipping state is an instant under Passport's UTC label: a step in Passport's own wording, or any
  * of its states on a parcel whose reply also files the partner Passport converts (`PASSPORT_UTC_PARTNERS`).
  */
@@ -2565,7 +2578,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const partner = royalMailPartnerRelay(payload, name, raw.date, raw.location);
   const mexican = correosDeMexicoRelay(name, raw.date, location, status, origin, destination);
   const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteLetterRelay(name, raw.date, location, number)
-    ?? mexican ?? partner;
+    ?? jAndTGermanyRelay(payload, name, raw.date, status) ?? mexican ?? partner;
   const pitneyBowes = relay ? undefined : pitneyBowesClock(payload, raw, status, destination);
   // ePost Global's record of the shipper's data and its label are on the shipper's clock (`epostGlobalShipperClock`).
   const shipper = epostGlobalShipperClock(payload, name, status, origin);

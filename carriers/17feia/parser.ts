@@ -7,6 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryTimeZone, firstOccurrence, usStateTimeZone, type ParsedTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { classifyDpdUkWording } from '../dpd-uk/status.js';
 import { chineseCountryCode } from '../linhan/countries.js';
 import { SEVENTEENFEIA_HOME_ZONE } from './clock.js';
 import { BROKER_LABEL, CLEARED_LABEL, DELAY_LABEL, ESTIMATE_LABELS, seventeenFeiaStage } from './status.js';
@@ -101,6 +102,13 @@ function placedTime(local: string, label: string, country: string, state: string
   return { iso: placed.toISO({ suppressMilliseconds: true }), timestamp: placed.toMillis() };
 }
 
+/**
+ * The United Kingdom for a row in DPD UK's own sentence on an order DPD UK delivers, else nothing. 17FEIA relays such a
+ * row without a country ("Apex", "DPD"), at the minute DPD UK's own tracker shows.
+ */
+const dpdUkCountry = (partner: string | undefined, country: string, description: string): string =>
+  (partner === 'dpd-uk' && !country && classifyDpdUkWording(description).source === 'carrier_map' ? 'GB' : '');
+
 /** A row's clock: its instant where its place or its step at the warehouse settles one, else its wall clock. */
 function clockOf(stamp: string, step: string, label: string, country: string, state: string): { time: string; at: number } | { local_time: string; at: number } {
   const wall = WALL_CLOCK.exec(stamp);
@@ -113,15 +121,17 @@ function clockOf(stamp: string, step: string, label: string, country: string, st
   return time ? { time: time.iso, at: time.timestamp } : { local_time: local, at: home.toMillis() };
 }
 
-function projectRow(row: unknown, readAt: number): { key: string; event: CarrierEvent } | null {
+function projectRow(row: unknown, readAt: number, partner: string | undefined): { key: string; event: CarrierEvent } | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, '17FEIA returned an invalid scan');
   const label = text(row, 'status', 64);
   const description = text(row, 'description');
   if (!description || ESTIMATE_LABELS.has(label)) return null;
   const stamp = text(row, 'createTime', 64);
   const country = text(row, 'country', 8).toUpperCase();
+  const relayed = dpdUkCountry(partner, country, description);
   // A US row's state is read only for its clock.
-  const { at, ...clock } = clockOf(stamp, label, text(row, 'timeZone', 16), country, country === 'US' ? text(row, 'state', 8).toUpperCase() : '');
+  const { at, ...clock } = clockOf(stamp, label, relayed ? '' : text(row, 'timeZone', 16), relayed || country,
+    country === 'US' ? text(row, 'state', 8).toUpperCase() : '');
   // A row dated after the read is not a scan yet.
   if (at > readAt) return null;
   const place = [text(row, 'location', 200), text(row, 'city', 200)].find((part) => part && !SYSTEM_PLACE.test(part))
@@ -142,10 +152,15 @@ function projectRow(row: unknown, readAt: number): { key: string; event: Carrier
   return { key: JSON.stringify([stamp, label, description, location]), event };
 }
 
+/** The carrier that delivers the order, when 17FEIA names one the catalog tracks. */
+function deliveringPartner(order: Record<string, unknown>): string | undefined {
+  const label = text(order, 'deliveryCompany', 64).toUpperCase();
+  return Object.hasOwn(SEVENTEENFEIA_PARTNERS, label) ? SEVENTEENFEIA_PARTNERS[label]! : undefined;
+}
+
 /** The partner's number, when 17FEIA names a partner the catalog tracks and the number is one of its own. */
 function handoff(order: Record<string, unknown>): { delivery_carrier: string; delivery_tracking_number: string } | null {
-  const label = text(order, 'deliveryCompany', 64).toUpperCase();
-  const partner = Object.hasOwn(SEVENTEENFEIA_PARTNERS, label) ? SEVENTEENFEIA_PARTNERS[label]! : undefined;
+  const partner = deliveringPartner(order);
   const raw = normalizeTrackingNumber(text(order, 'deliveryNumber', 64));
   // DPD's tracking takes the fourteen digits, without the check character a label adds.
   const number = partner === 'dpd-de' ? dpdParcelNumber(raw) : raw;
@@ -190,10 +205,11 @@ export function parseSeventeenFeia(payload: unknown, raw: string, readAt = Date.
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, '17FEIA returned an order without scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, '17FEIA returned an oversized history');
 
+  const partner = deliveringPartner(order);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of rows) {
-    const scan = projectRow(row, readAt);
+    const scan = projectRow(row, readAt, partner);
     if (!scan || seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
