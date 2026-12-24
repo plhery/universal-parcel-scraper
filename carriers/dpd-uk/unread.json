@@ -1,0 +1,12 @@
+{
+  "*data.partnerRef[].carrierCode": "The partner network's code; its name and its link are read.",
+  "*data.parcelStatusHtml": "The summary read from `trackingStatusCurrent` once more, with the page's markup.",
+  "*data.shipmentDate": "The day of the first scan, without its clock.",
+  "*data.shipperDetails.accountNumber": "The sender's account number at DPD UK.",
+  "*data.shipperDetails.customerDisplayShortName": "The sender's name again, shortened.",
+  "*data.shipperDetails.organisation": "The company behind the sender's account. The page shows the display name, which is read.",
+  "*data.issueDetails.issueCode": "The code of what holds up an area's parcels, a word made up by a test: no reply seen has one.",
+  "*data.issueDetails.issueName": "What holds up an area's parcels, a word made up by a test: no reply seen has one.",
+  "data[].consignmentNumber": "The consignment's number in the search reply. It is read from the parcel's own reply.",
+  "timings[].*": "How the browser service's own tries went."
+}

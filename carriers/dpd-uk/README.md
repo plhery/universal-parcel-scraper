@@ -105,6 +105,11 @@ on HTTP.
   records on that country's wall clock: DPD's group service gives the same
   scans with that country's offset. Such a row is read on the country's clock
   when it keeps one, beside its wall clock.
+- A parcel that goes on with another DPD network can name it and the parcel's number
+  there. They are read only when the reply's link to that network's tracker carries the
+  number, as DPD Ireland's does: the parcel is then handed to
+  [DPD Ireland](../dpd-ie/README.md) under its consignment number.
+- The consignment's number is `shipment_number`.
 - Some partners abroad are named by place: a country alone ("Saudi Arabia"), or
   the depot town, as Chronopost's in France and Portugal. The place becomes the
   scan's `location`, and the scan is on the clock there: Chronopost gives the

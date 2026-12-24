@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { Stage } from '../../generated/catalog.js';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
@@ -204,6 +205,19 @@ function clockFields(clock: string, recorder: string, sender: string, order: boo
   return instant ? { time: instant.iso } : { provider_time_text: clock };
 }
 
+/** The network abroad a parcel goes on with and its number there, when the reply's link to that network's tracker carries the number. */
+function partnerLeg(references: unknown, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const legs = (Array.isArray(references) ? references : []).filter(isRecord).flatMap(row => {
+    const reference = clean(row.carrierRef, 64).toUpperCase();
+    const link = clean(row.carrierURL, 500);
+    const carrier = carrierIdFromPartner(clean(row.carrierName, 80), link);
+    const linked = URL.canParse(link) && [...new URL(link).searchParams.values()].some(value => value.toUpperCase() === reference);
+    return carrier && carrier !== 'dpd-uk' && linked && reference !== number && /^[A-Z0-9]{8,40}$/.test(reference)
+      ? [{ delivery_carrier: carrier, delivery_tracking_number: reference }] : [];
+  });
+  return legs.length === 1 ? legs[0]! : {};
+}
+
 /** Events have no identity field; the adapter reads them under the exact validated detail handle. */
 export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknown, raw: string, code: string): CarrierResult {
   const number = normalizeDpdUkNumber(raw);
@@ -282,6 +296,7 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   // On a parcel its sender hands in, a return among them, the reply does not say which side its consumer is.
   const consumer = isRecord(detail.consumer) && !handedIn ? detail.consumer : {};
   const receiver = clean(consumer.name, 160);
+  const consignment = clean(detail.consignmentNumber, 40);
   const address = [clean(consumer.address, 300), clean(consumer.postcode, 32)].filter(Boolean).join('\n');
   return { status: current.source !== 'none' ? languageStageStatus(current.stage) : 'unknown',
     ...(current.source !== 'none' ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -289,6 +304,7 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(handedIn ? { sender_name: null } : sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}), ...(signer ? { signed_by: signer } : {}),
+    ...partnerLeg(detail.partnerRef, number), ...(/^\d{10}$/.test(consignment) ? { shipment_number: consignment } : {}),
     ...(estimate ? { expected_delivery: estimate } : stated === undefined && !past ? { expected_delivery_withdrawn: true } : {}),
     ...(past ? {} : unreadEstimates({ estimatedDeliveryDate: named ? null : detail.estimatedDeliveryDate, 'issueDetails.issueDelayDays': issue.issueDelayDays })),
     ...(current.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), events: retained };

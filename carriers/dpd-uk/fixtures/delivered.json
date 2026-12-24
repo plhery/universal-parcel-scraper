@@ -11,6 +11,7 @@
       "consumer": { "name": "Jane Example", "address": "1 Example Street, Example Town", "postcode": "ZZ9 9ZZ" },
       "partnerRef": [{ "carrierRef": "PRIVATE-SYNTHETIC", "carrierURL": "https://example.invalid/PRIVATE-SYNTHETIC" }],
       "shipperDetails": { "accountNumber": "PRIVATE-SYNTHETIC", "customerDisplayName": "Example Merchant", "customerDisplayShortName": "ExampleMerchant", "organisation": "Example Merchant Ltd" },
+      "consignmentNumber": "0000000001",
       "shipmentDate": "2026-01-05"
     }
   },

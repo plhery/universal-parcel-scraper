@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, DpdUkTracker } from './adapter.js';
@@ -49,6 +51,25 @@ describe('DPD UK public history projection', () => {
       ['2026-07-29T12:15:00+01:00', undefined],
     ]);
     expect(JSON.stringify(result.events)).not.toMatch(/Example|Sender/);
+  });
+
+  it('names the network abroad and its number when the reply links to that network\'s tracker with it', () => {
+    const ireland = { carrierCode: 'IRE', carrierName: 'DPD Ireland', carrierRef: '000000001', carrierURL: 'https://dpd.ie/tracking?consignmentNumber=000000001' };
+    const abroad = (...partnerRef: unknown[]) => { const payload = fixture('partner'); payload.detail.data.partnerRef = partnerRef; return project(payload); };
+    const result = normalizeCarrierResult(abroad(ireland));
+    expect(result).toMatchObject({ delivery_carrier: 'dpd-ie', delivery_tracking_number: '000000001' });
+    expect(deliveryHandoff('dpd-uk', NUMBER, result)).toEqual({ carrier: 'dpd-ie', number: '000000001', basis: 'partner' });
+    for (const row of [{ ...ireland, carrierRef: null }, { ...ireland, carrierRef: '000000002' }, { ...ireland, carrierURL: null }, { ...ireland, carrierURL: 'https://dpd.ie/tracking' },
+      { ...ireland, carrierName: 'DPD UK', carrierURL: 'https://track.dpd.co.uk/?reference=000000001' }, { ...ireland, carrierName: 'Example Partner', carrierURL: 'https://example.invalid/?number=000000001' }, null]) {
+      expect(abroad(row)).not.toHaveProperty('delivery_carrier');
+      expect(abroad(row)).not.toHaveProperty('delivery_tracking_number');
+    }
+    expect(abroad(ireland, { ...ireland, carrierRef: '000000002', carrierURL: 'https://dpd.ie/tracking?consignmentNumber=000000002' })).not.toHaveProperty('delivery_carrier');
+  });
+
+  it('gives the consignment\'s number, by which the parcel can be asked too', () => {
+    expect(normalizeCarrierResult(project()).shipment_number).toBe('0000000001');
+    expect(project(fixture('partner'))).not.toHaveProperty('shipment_number');
   });
 
   it('reads the sender record under the account display name, and no other account', () => {
