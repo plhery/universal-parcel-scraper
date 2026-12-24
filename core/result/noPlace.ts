@@ -1,4 +1,5 @@
 import { alpha3Country } from '../../places/alpha3.js';
+import { CHINESE_CITY_CODES } from '../../places/chineseCityCodes.js';
 import { countryCode } from '../time/index.js';
 
 // What a carrier's system writes where a scan has no place, in the wording four-px, Shouwu and Takesend relay, and
@@ -103,6 +104,18 @@ function countryOnce(place: string): string {
 export function namesNoPlace(location: string): boolean {
   const text = location.trim();
   return PLACEHOLDER.test(text) || LABEL.test(text) || BETWEEN_NAMES.test(text) || !/[\p{L}\p{N}]/u.test(text);
+}
+
+// The step at which a line from China takes a parcel in, as the software many of them share words it: "Arrived at the
+// receiving point", 到达收货点. A place named there is the line's warehouse in China or Hong Kong.
+const RECEIVING_POINT = /\breceiving point\b|收货点/i;
+const CHINA = new Set(['CN', 'HK', 'MO', 'TW']);
+
+/** Whether two letters written at a line's receiving point are its own code for a warehouse, though a country has them too: JCEX's "BT" is not Bhutan. */
+export function warehouseCode(place: string, words: string): boolean {
+  const code = place.trim();
+  return /^[A-Z]{2}$/.test(code) && RECEIVING_POINT.test(words)
+    && countryCode(code) !== null && !CHINA.has(code) && !Object.hasOwn(CHINESE_CITY_CODES, code);
 }
 
 /**

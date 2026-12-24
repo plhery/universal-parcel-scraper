@@ -199,6 +199,17 @@ describe('places', () => {
     expect(events.map((event) => event.location ?? null)).toEqual([...Array<null>(11).fill(null), 'Null Town', '4', 'B-1', 'System Street']);
   });
 
+  it("drop a line's own code for its warehouse, where it takes a parcel in, and keep the country and the towns", () => {
+    const shown = (location: string, description: string, original_description?: string) => normalizeCarrierResult({ status: 'in_transit',
+      events: [{ time: '2026-01-02T10:00:00Z', description, original_description, location }] }).events![0]!.location ?? null;
+    for (const [location, description, place] of [
+      ['BT', 'Arrive at the receiving point', null], ['BT', '到达收货点(包裹已入库)', null], ['BT', 'Flight arrival', 'BT'],
+      ['CN', 'Arrived at the receiving point', 'CN'], ['HK', 'Arrived at the receiving point', 'HK'], ['SZ', 'Arrived at the receiving point', 'SZ'],
+      ['GZ', 'Arrived at the receiving point', 'GZ'], ['Example Town', 'Arrived at the receiving point', 'Example Town'], ['Example Town, BT', 'Arrived at the receiving point', 'Example Town, BT'],
+    ] as const) expect(shown(location, description), `${location} ${description}`).toBe(place);
+    expect(shown('BT', 'Accepted', '到达收货点')).toBeNull();
+  });
+
   it('drop the labels a line writes for a place, alone or beside a town or a country', () => {
     const shown = (location: string) => normalizeCarrierResult({ status: 'in_transit', events: [{ time: '2026-01-02T10:00:00Z', description: 'In transport', location }] }).events![0]!.location ?? null;
     for (const [location, place] of [

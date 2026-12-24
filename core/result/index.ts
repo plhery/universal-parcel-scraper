@@ -17,7 +17,7 @@ import { endEstimate, isFinalStage } from './final.js';
 import { deliveredToDoor, isPickupDeadline } from './pickup.js';
 import { namesEmail, withoutEmail } from './email.js';
 import { jAndTGermanyTowns } from './jAndTSites.js';
-import { shownPlace } from './noPlace.js';
+import { shownPlace, warehouseCode } from './noPlace.js';
 import { isRecipientAction, recipientAction, type RecipientAction } from '../status/action.js';
 import { isReturnState, type ReturnState } from '../status/returnState.js';
 import { withTieOrder } from './order.js';
@@ -437,10 +437,11 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     }
     if (event.original_description === '') delete event.original_description;
     if (event.location && namesEmail(event.location)) delete event.location;
-    // A blank place or a placeholder is no place, and a label beside a town goes. A site's code is its town.
+    // A blank place or a placeholder is no place, and a label beside a town goes. A site's code is its town, and
+    // a warehouse's at a line's receiving point is no country.
     if (typeof event.location === 'string') {
       const place = towns.get(event.location.trim()) ?? shownPlace(event.location);
-      if (place) event.location = place;
+      if (place && !warehouseCode(place, event.original_description ?? event.description ?? '')) event.location = place;
       else delete event.location;
     }
     if (event.point !== undefined) {

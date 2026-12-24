@@ -8,6 +8,7 @@ import { countryCode, timeZoneCountry, usStateTimeZone } from '../core/time/inde
 import { ambiguousAddressCodes, militaryPostOffice, stateFormName, trackingPlace } from './trackingLocation.js';
 import facilityList from './facilities.json' with { type: 'json' };
 import hubList from './hubs.json' with { type: 'json' };
+import { CHINESE_CITY_CODES } from './chineseCityCodes.js';
 import { nameKey, nameKeys } from './names.mjs';
 import { COUNTRY_CODES } from './alpha3.js';
 import { mainZone, otherRegionZones, pointZone, regionZone, splitRegionZone } from './zones.js';
@@ -1640,7 +1641,8 @@ function countryNamesake(index: number, locations: readonly (string | null | und
  * not the country its letters also name (Niger), when nothing puts the parcel in that country.
  * The nearest scans before and after it that name a place of their own ("OMAHA, NE", "GA, Buford")
  * are in the state's country; at either end of the history, the one beside it also writes that
- * state after its town.
+ * state after its town, or the parcel was in that country already and another scan names one of its
+ * states alone too: "CA" after "TX" is California, not Canada.
  */
 function stateAlone(index: number, locations: readonly (string | null | undefined)[], found: readonly (Located | null)[], base: readonly string[],
   destination: string | null | undefined): Located | null {
@@ -1658,8 +1660,11 @@ function stateAlone(index: number, locations: readonly (string | null | undefine
     return null;
   };
   const around = [beside(-1), beside(1)].filter((entry): entry is { other: Located; location: string } => entry !== null);
-  if (!around.length || around.some(({ other }) => other.place.country !== destination)) return null;
-  if (around.length < 2 && !around.some(({ other, location }) => commaCode(location) === code && writesState(location, other))) return null;
+  if (around.some(({ other }) => other.place.country !== destination)) return null;
+  const before = found.slice(0, index).filter((other) => other !== null).at(-1);
+  const statesAlone = before?.place.country === destination && found.some((other, at) => other?.place.country === destination
+    && other.place.region !== undefined && other.place.region === locations[at]?.trim() && other.place.region !== code);
+  if (around.length < 2 && !statesAlone && !around.some(({ other, location }) => commaCode(location) === code && writesState(location, other))) return null;
   const inState = countryPlace(gazetteer(), destination, true);
   return inState && { ...inState, place: { ...inState.place, region: code } };
 }
@@ -2046,13 +2051,6 @@ function carrierHomes(carrier: string): string[] {
   return [...(countries.length <= HOME_COUNTRIES_MAX ? countries : []), ...(clock ? [clock] : [])];
 }
 
-/**
- * Chinese cities that forwarders based in China write by two letters that are also a country's code:
- * JCEX's and Qilin's "SH" is Shanghai, not Saint Helena, and Shouwu's and Wochi's "SZ" Shenzhen, not Eswatini.
- */
-const CHINESE_CITY_CODES: Readonly<Record<string, string>> = {
-  SH: 'Shanghai', SZ: 'Shenzhen', BJ: 'Beijing', TJ: 'Tianjin', CD: 'Chengdu', SY: 'Shenyang',
-};
 // Further codes a carrier's own wording or its next scan reads: SPX's Brazilian line at Quanzhou, "QZ", and THHY at Guangzhou.
 const CARRIER_CITY_CODES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'spx-br': { QZ: 'Quanzhou', NN: 'Nanning' }, thhy: { GZ: 'Guangzhou' },

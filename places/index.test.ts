@@ -1105,6 +1105,11 @@ describe('placesForEvents', () => {
     expect(placesForEvents(['MEMPHIS, TN', 'TN'], { destinationCountry: 'US', carriers: ['jcex'] })[1]).toMatchObject({ country: 'US', region: 'TN' });
     expect(placesForEvents(['ATLANTA, GA', 'TN'], { destinationCountry: 'US', carriers: ['jcex'] })[1]).toMatchObject({ country: 'TN', precision: 'country' });
     expect(placesForEvents(['MIAMI, FL', 'CO', 'BOGOTA, CO'], { destinationCountry: 'US', carriers: ['jcex'] })[1]).toMatchObject({ country: 'CO' });
+    // One that writes its states alone writes the last one so too, once the parcel is in their country: "DE" ahead of the US stays Germany.
+    expect(placesForEvents(['TX, Example Town', 'TX', 'TX', 'CA'], { destinationCountry: 'US', carriers: ['jcex'] })[3]).toMatchObject({ country: 'US', region: 'CA' });
+    expect(placesForEvents(['CN', 'DE', 'US', 'TX', 'CA'], { destinationCountry: 'US', carriers: ['jcex'] }).map((found) => found && [found.country, found.region]))
+      .toEqual([['CN', undefined], ['DE', undefined], ['US', undefined], ['US', 'TX'], ['US', 'CA']]);
+    expect(placesForEvents(['TX', 'CA'], { destinationCountry: 'CA', carriers: ['jcex'] })[1]).toMatchObject({ country: 'CA', precision: 'country' });
     expect(placesForEvents(['DENVER, CO', 'CO', 'DENVER, CO'], { destinationCountry: 'CO', carriers: ['jcex'] })[1]?.region).toBeUndefined();
     expect(placesForEvents(['DENVER, CO', 'CO', 'DENVER, CO'], { carriers: ['jcex'] })[1]?.region).toBeUndefined();
   });
