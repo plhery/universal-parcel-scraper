@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HLYEX_TRACK, HlyexTracker, hlyexLookupUrl, hlyexText, normalizeHlyexNumber, parseHlyex } from './adapter.js';
 import { hlyexJson } from './parser.js';
 import { hlyexCodeStage, statusMap } from './status.js';
@@ -44,7 +45,7 @@ describe('Haolaiyun tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/某某|Inuser|CreateBy/);
   });
 
-  it('reads a row of a kind the map has not seen by its sentence, without the people and phones it names', () => {
+  it('reads a row of a kind the map has not seen by its sentence, with who signed and without the people and phones it names', () => {
     const payload = json('in-transit');
     const latest = payload.data[0]!;
     payload.data.unshift({ ...latest, Fdate: '2026-09-09 15:20:00', StateType: '签收', Area: '漳州分公司', City: '漳州',
@@ -52,7 +53,12 @@ describe('Haolaiyun tracking lookup', () => {
     const result = parseHlyex(payload, NUMBER);
     expect(result.events).toHaveLength(3);
     expect(result.events![0]).toMatchObject({ location: '漳州分公司', description: '货物已签收', provider_code: '签收', stage: 'delivered' });
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: '某某' });
+    payload.data[0]!.SignName = '示例收件人';
+    const signed = parseHlyex(payload, NUMBER);
+    expect(signed).toMatchObject({ signed_by: '示例收件人' });
+    expect(viewerText(signed)).not.toMatch(/某某|示例收件人|13800000000/);
+    expect(parseHlyex({ ...payload, data: payload.data.slice(1).map((row) => ({ ...row, SignName: '示例收件人' })) }, NUMBER)).not.toHaveProperty('signed_by');
     expect(hlyexText('货物已到达[漳州分公司]，司机：某某 13800000000', NUMBER)).toBe('货物已到达[漳州分公司]');
     expect(hlyexText(`货物已揽收,运单号(${NUMBER})`, NUMBER)).toBe(`货物已揽收,运单号(${NUMBER})`);
     expect(hlyexText('货物已揽收,运单号(100002465527)', NUMBER)).toBe('货物已揽收,运单号');

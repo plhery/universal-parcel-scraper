@@ -23,14 +23,14 @@ across China. Tracked through the service its site's 货件跟踪 page asks.
 - Each row's kind (`StateType`) is its code, which `statuses.json` stages; a kind it has not seen is
   staged by the row's sentence through the shared wording rules. The branch that wrote the row is its
   place.
-- Each row names the staff who entered it, and a delivered one its signer; those fields are never read.
-  A bracket or clause of a sentence that names a person or gives a phone is left out. The waybill asked,
+- A delivered row names its signer (`SignName`), who is `signed_by`. The staff who entered a row are never
+  read. A bracket or clause of a sentence that names a person or gives a phone is left out. The waybill asked,
   which the collection row repeats, stays.
 - The signature image the page offers for a delivered waybill is not read.
 
 ## Limitations
 
-- No delivery estimate, weight, service, sender or recipient.
+- No delivery estimate, weight, service, sender or recipient's address.
 - No tracking link: the site answers 404 for any path but its home page, and its 货件跟踪 page is the
   home page's `#/logistics` route, where the catalog sends searches.
 
