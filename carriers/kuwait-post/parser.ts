@@ -31,6 +31,9 @@ export function normalizeKuwaitPostNumber(raw: string): string {
   throw new InvalidInputError(PROVIDER, 'Kuwait Post tracks S10 item codes');
 }
 
+/** A scan's signatory when it is a name: a mark, a word for no one or an identity number is none. */
+const signatoryOf = (name: string): string => /\p{L}{2}/u.test(name) && !/\d{7}|^(?:null|none|n\/a|customer|recipient|addressee|owner)$/iu.test(name) ? name : '';
+
 /** A scan's wall clock, calendar-checked. */
 function wallClock(value: unknown): string {
   const match = typeof value === 'string' ? CLOCK.exec(value) : null;
@@ -58,7 +61,7 @@ function scanOf(row: unknown): Scan {
     description: details.length ? `${wording}: ${details.join('; ')}` : wording,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, country: countryCode(row.COUNTRY) ?? countryCode(countryName), wording, signatory: clean(row.SIGNATORY_NM, 120) };
+  return { event, country: countryCode(row.COUNTRY) ?? countryCode(countryName), wording, signatory: signatoryOf(clean(row.SIGNATORY_NM, 120)) };
 }
 
 /**

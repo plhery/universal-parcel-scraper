@@ -20,7 +20,6 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -97,8 +96,7 @@ function handoff(summary: Record<string, unknown>): Pick<CarrierResult, 'deliver
  * gives a time, a place and words, or a time and words. Without a history, its latest status and that
  * status's time make one row. Rows are staged by the shared wording rules. The waybill number is canonical
  * when another of the parcel's numbers was asked. The courier, the signer and the pickup point are the ones a
- * row's sentence names. The destination is the row's country (`CountryEn`) beside the city the page shows under 目的地;
- * China, where the forwarders send from, is never taken for it.
+ * row's sentence names.
  */
 export function parseJiyunameiReply(body: string, raw: string, tenant: JiyunameiTenant): CarrierResult {
   const { provider } = tenant;
@@ -165,7 +163,6 @@ export function parseJiyunameiReply(body: string, raw: string, tenant: Jiyunamei
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const waybill = held.numbers[1]!;
-  const country = countryCode(text(held.row.CountryEn, 80)), destination = country === 'CN' ? null : country;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -175,7 +172,6 @@ export function parseJiyunameiReply(body: string, raw: string, tenant: Jiyunamei
     expected_delivery: null,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(waybill && waybill !== number && NUMBER.test(waybill) ? { canonical_tracking_number: waybill } : {}),
-    ...(destination ? { destination_country: destination } : {}),
     ...handoff(held.row),
     ...relayedFields(events, stage),
     events,

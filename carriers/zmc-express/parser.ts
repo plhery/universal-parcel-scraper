@@ -156,8 +156,8 @@ export function parseZmc(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' && lead!.time ? { delivered_at: lead!.time } : {}),
     ...(kg === undefined ? {} : { weight_kg: kg }),
-    // The tracker writes a name in Arabic as question marks.
-    ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
+    // The tracker writes a name in Arabic as question marks, some of it or all.
+    ...(/\p{L}/u.test(receiver) && !receiver.includes('??') ? { receiver_name: receiver } : {}),
     ...(town ? { receiver_address: town } : {}),
     events,
   };

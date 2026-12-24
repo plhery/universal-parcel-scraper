@@ -16,6 +16,7 @@ const DAY = /^(\d{2})\.(\d{2})\.(\d{4})$/;
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
 // The terminal the tracker appends to a scan's wording: "Отправление в пути. (Санкт-Петербург)".
 const PLACE = /\s*\(([^()]{1,80})\)\s*$/;
+const AT_OUTLET = /^Получено в\s/iu;
 // The tracker's customer service, which it names as the place of notices sent from no terminal.
 const NO_PLACE = new Set(['клиентская служба']);
 
@@ -76,7 +77,7 @@ export function parsePonyExpress(payload: unknown, asked: readonly string[]): Ca
 
   const rows = rowsOf(result[found[0]!]);
   let planned: string | undefined;
-  let signer = '';
+  let taken = '';
   let destination = '';
   const seen = new Set<string>();
   const scans: { index: number; event: CarrierEvent & { local_time: string; description: string } }[] = [];
@@ -97,8 +98,8 @@ export function parsePonyExpress(payload: unknown, asked: readonly string[]): Ca
     if (seen.has(key)) continue;
     seen.add(key);
     const stage = ponyExpressStage(description);
-    // The English reply labels the same name "Signature: …".
-    if (stage === 'delivered') signer = clean(row.Consignee, 120) || signer;
+    // The English reply labels the same name "Signature: …"; "Получено в …" is the outlet that took the parcel instead.
+    if (stage === 'delivered') taken = clean(row.Consignee, 120) || taken;
     scans.push({ index, event: {
       local_time: local, description,
       ...(place ? { original_description: original } : {}),
@@ -120,7 +121,7 @@ export function parsePonyExpress(payload: unknown, asked: readonly string[]): Ca
     // The planned delivery day stays on the rows after the delivery, when it no longer says anything.
     expected_delivery: planned && stage !== 'delivered' ? planned : null,
     ...(destination ? { receiver_address: destination } : {}),
-    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
+    ...(taken && stage === 'delivered' ? AT_OUTLET.test(taken) ? { delivery_note: taken } : { signed_by: taken } : {}),
     events: kept,
   };
 }

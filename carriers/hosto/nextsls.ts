@@ -54,6 +54,10 @@ const PLATFORM_ROWS: readonly (readonly [RegExp, Stage])[] = [
 const CONTACT = /电话|手机|致电|联系|电联|快递员|派送员|派件员|配送员|业务员|司机|姓名|签收人|代收人|收件人|收货人(?!已)|\d{7,}/u;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 
+// A forwarder without the postcode types a stand-in, such as a dash or one digit over and over.
+const POSTCODE = /^(?=.*\d)[\p{L}\d][\p{L}\d -]{2,11}$/u;
+const ONE_DIGIT = /^(\d)\1+$/;
+
 /** The stage of one of the platform's own rows, or undefined for a row a tenant's staff typed. */
 export function nextSlsPlatformStage(description: string): Stage | undefined {
   return PLATFORM_ROWS.find(([pattern]) => pattern.test(description))?.[1];
@@ -175,7 +179,7 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
   const stage = lead?.stage as Stage | undefined;
   const id = numbers[0]!;
   const destination = chineseCountryCode(text(shipment.country, 80));
-  const postcode = text(shipment.postcode, 20);
+  const postcode = text(shipment.postcode, 20), known = POSTCODE.test(postcode) && !ONE_DIGIT.test(postcode);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -185,7 +189,7 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
     expected_delivery: null,
     ...(id && id !== number && NEXTSLS_NUMBER.test(id) ? { canonical_tracking_number: id } : {}),
     ...(destination ? { destination_country: destination } : {}),
-    ...(postcode ? { receiver_address: postcode } : {}),
+    ...(known ? { receiver_address: postcode } : {}),
     ...deliveryPartner(code, delivery, number),
     ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,

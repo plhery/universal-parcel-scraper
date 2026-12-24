@@ -22,11 +22,8 @@ describe('jiyunamei platform', () => {
   it('names the courier and the signer a row names, and the destination country', () => {
     const result = parseJiyunameiReply(edit((_reply, _summary, history) => history.unshift({ a: '2026-11-26 10:00', b: '', c: '快件已签收，签收人：张三' },
       { a: '2026-11-26 08:00', b: '', c: '快件正在派送中，派送员：李四，电话：13800000000' })), 'REF0000000017', tenant);
-    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000', destination_country: 'US' });
+    expect(result).toMatchObject({ signed_by: '张三', courier_name: '李四', courier_phone: '13800000000' });
     expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
-    // The country the parcel left from is no destination.
-    const origin = edit((_reply, summary) => { summary.CountryEn = 'CHINA'; });
-    expect(parseJiyunameiReply(origin, 'REF0000000017', tenant)).not.toHaveProperty('destination_country');
   });
 
   it('reads the history newest first, without repeats, with the waybill as canonical and the express that took the parcel over', () => {

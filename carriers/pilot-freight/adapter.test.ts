@@ -64,8 +64,12 @@ describe('Pilot Freight Services HTTP adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: '2026-07-09T14:05:00-04:00', delivered_at: '2026-07-09T14:05:00-04:00', expected_delivery: null,
       service_name: 'Second Day', weight_kg: 70.534, receiver_address: 'EXAMPLEVILLE, OH', signed_by: 'J SAMPLESON',
-      sender_name: 'SAMPLE RETAILER', destination_country: 'US', delivery_note: 'Front Porch',
+      destination_country: 'US', delivery_note: 'Front Porch',
     });
+    // Who pays for the freight isn't who sent it; the shipper is, where the reply doesn't mask it.
+    expect(result).not.toHaveProperty('sender_name');
+    const shipper = JSON.parse(JSON.stringify(fixture('delivered')).replace('"PackageShipper":{"Name":"****"', '"PackageShipper":{"Name":"SAMPLE SHIPPER"')) as ReturnType<typeof fixture>;
+    expect(parsePilot(shipper, DELIVERED).sender_name).toBe('SAMPLE SHIPPER');
     expect(viewerText(result)).not.toMatch(/EXAMPLEVILLE, OH|J SAMPLESON|Front Porch/);
     const coded = JSON.parse(JSON.stringify(fixture('delivered')).replace('FRONT PORCH', 'AT_FRONTDESK')) as ReturnType<typeof fixture>;
     expect(parsePilot(coded, DELIVERED).delivery_note).toBe('At Frontdesk');

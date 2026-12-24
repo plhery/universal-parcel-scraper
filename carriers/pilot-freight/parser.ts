@@ -123,8 +123,7 @@ function placeOf(location: Record<string, unknown>): { place: string; zone: stri
 
 /**
  * One event of `TrackingEventHistory`: its `EventCode`, `EventCodeDesc`,
- * `EventType1`, clock and place. Where the freight was left
- * (`AdditionalLocationInfo`) is not read.
+ * `EventType1`, clock and place.
  */
 function projectRow(row: unknown): CarrierEvent {
   if (!isRecord(row)) invalid('Pilot returned an invalid event');
@@ -239,7 +238,7 @@ export function parsePilot(payload: unknown, raw: string): CarrierResult {
   const info = shipmentOf(payload, number);
   const rows = list(info, 'TrackingEventHistory', MAX_ROWS);
   const projected = rows.map((row) => ({ event: projectRow(row), signer: text(row as Record<string, unknown>, 'SignedForByName', 120),
-    left: titleCase(text(row as Record<string, unknown>, 'AdditionalLocationInfo', 160).replace(/_/g, ' ')) }));
+    left: titleCase(unmasked(row as Record<string, unknown>, 'AdditionalLocationInfo', 160).replace(/_/g, ' ')) }));
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const { event } of projected) {
@@ -263,8 +262,8 @@ export function parsePilot(payload: unknown, raw: string): CarrierResult {
   const receiver = unmasked(consignee, 'Name');
   const address = addressOf(consignee);
   const signer = delivery ? projected.find(({ event, signer }) => event.stage === 'delivered' && signer)?.signer : undefined;
-  // The parties the reply masks are named by asterisks; the freight's payer, which it does not mask, is the shop.
-  const sender = unmasked(record(info, 'PackageShipper'), 'Name') || unmasked(record(info, 'PackageThirdParty'), 'Name');
+  // The parties the reply masks are named by asterisks.
+  const sender = unmasked(record(info, 'PackageShipper'), 'Name');
   const country = unmasked(consignee, 'CountryCode', 8).toUpperCase();
   const left = delivery ? projected.find(({ event, left }) => event.stage === 'delivered' && left)?.left : undefined;
   return {

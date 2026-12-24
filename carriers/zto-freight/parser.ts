@@ -76,8 +76,8 @@ function people(scans: readonly Record<string, unknown>[], delivered: boolean): 
     .sort((a, b) => text(b.scanDate).localeCompare(text(a.scanDate)));
   const signer = delivered ? newest('签收').map(scan => clean(text(scan.signMan), 80)).find(Boolean) : undefined;
   return { ...courierFields(newest('派件').map(scan => ({ name: clean(text(scan.dispOrRecMan), 80), phone: clean(text(scan.dispOrRecManPhone), 40) }))),
-    // "拍照签收" says the delivery was photographed, not who took it.
-    ...(signer && !/签收/.test(signer) ? { signed_by: signer } : {}) };
+    // "拍照签收" says the delivery was photographed, "收件人" and "客户" that the recipient took it: neither is a name.
+    ...(signer && !/签收|^(?:收件人|客户)$/.test(signer) ? { signed_by: signer } : {}) };
 }
 
 export function parseZtoFreight(payload: unknown, raw: string): CarrierResult {

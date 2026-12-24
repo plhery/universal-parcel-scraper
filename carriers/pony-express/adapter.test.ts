@@ -54,6 +54,10 @@ describe('Pony Express tracking adapter', () => {
       stage: 'in_transit', stage_source: 'carrier_map' });
     expect(result).toMatchObject({ signed_by: 'ИВАНОВ', receiver_address: 'Мурманск' });
     expect(viewerText(result)).not.toContain('ИВАНОВ');
+    const outlet = JSON.parse(JSON.stringify(fixture(`waybill-${DOMESTIC}`)).replace('ИВАНОВ', 'Получено в Пример Экспресс (0000)')) as ReturnType<typeof fixture>;
+    const left = parsePonyExpress(outlet, [DOMESTIC]);
+    expect(left).toMatchObject({ current_stage: 'delivered', delivery_note: 'Получено в Пример Экспресс (0000)' });
+    expect(left).not.toHaveProperty('signed_by');
   });
 
   it('reads a shipment from abroad through customs to its pickup point and delivery', () => {

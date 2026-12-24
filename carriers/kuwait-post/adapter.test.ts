@@ -51,6 +51,9 @@ describe('Kuwait Post tracking', () => {
     const result = parseKuwaitPost({ ...fixture, data: [...fixture.data, handed] }, NUMBER);
     expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'J. EXAMPLE' });
     expect(viewerText(result)).not.toContain('EXAMPLE');
+    for (const nobody of ['-', 'null', '290010100000']) {
+      expect(parseKuwaitPost({ ...fixture, data: [...fixture.data, { ...handed, SIGNATORY_NM: nobody }] }, NUMBER).signed_by, nobody).toBeUndefined();
+    }
     // A later scan that says it isn't delivered after all takes the name away.
     const back = at('2018-08-08 09:00:00.000', { EVENT_TYPE_NM: 'Unsuccessful item delivery attempt (Inb)' });
     expect(parseKuwaitPost({ ...fixture, data: [...fixture.data, handed, back] }, NUMBER).signed_by).toBeUndefined();

@@ -44,8 +44,8 @@ tracking service. Tracked through the lookup that tracker makes.
 - The reply masks the parties' names, addresses and phones but not their towns. The adapter
   reads the consignee's name and address as far as they are not masked, usually the town and
   state only, who signed for the delivery and where the freight was left.
-- The shipper's name is masked too, but not the name of the third party the freight is billed
-  to, the shop that sold it, which is the sender when the shipper has no name.
+- The shipper's name is masked too, and then the freight has no sender: the third party it is
+  billed to, which has its name, can be a shop, a marketplace or a broker.
 - The reply also holds references, the goods' description, dimensions without a unit and piece
   counts, the proof of delivery's document link, the stations' contacts and the billing account.
   None of them is kept, and neither are the events' ZIP codes.

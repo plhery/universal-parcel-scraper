@@ -38,6 +38,8 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   return clean(value, maxLength);
 }
 
+// "PAKET DI TERAS RUMAH": the parcel is on the terrace of the house.
+const LEFT = /^(?:PAKET\b|DI\s|DITARUH)|\b(?:TERAS|RUMAH|PAGAR|DITARUH|PINTU)\b/i;
 // A delivery or a return names who took the parcel after a colon, as
 // "Success / [M] RECEIVED BY : NAME (OTHER)"; a receiver named elsewhere
 // follows "RECEIVED BY" or "DITERIMA OLEH".
@@ -115,15 +117,19 @@ function pieceOf(value: unknown, number: string, offset: number): Piece {
   return { record: value, scans: newestFirst(events.map((event, index) => ({ event, order: offset + index }))) };
 }
 
-/** Who took the newest piece delivered, from "RECEIVED BY : NAME (OTHER) 0812…", without the relation and the phone. */
-function signerOf(pieces: Piece[]): string {
+/**
+ * Who took the newest piece delivered, from "RECEIVED BY : NAME (OTHER) 0812…", without the relation and the phone, or
+ * where the courier left it, from "RECEIVED BY : PAKET DI TERAS …".
+ */
+function takenBy(pieces: Piece[]): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
   const taken = pieces.flatMap(piece => (piece.record.history as Record<string, unknown>[] | null) ?? [])
     .map(row => ({ at: text(row, 'entry_date', 40), code: text(row, 'status', 20).toUpperCase(), noted: text(row, 'noted', 600) }))
     .filter(({ code, noted }) => tikiStage(code, tikiWording(noted, code) || code)?.stage === 'delivered')
     .sort((a, b) => b.at.localeCompare(a.at))[0];
   const named = /\b(?:RECEIVED BY|DITERIMA OLEH)\b\s*:?\s*(\S.*)$/i.exec(taken?.noted ?? '')?.[1] ?? '';
   const name = clean(named.replace(PHONE, '').replace(/\s*\([^)]*\)\s*$/, ''), 100);
-  return /\p{L}/u.test(name) ? name : '';
+  if (!/\p{L}/u.test(name)) return {};
+  return LEFT.test(name) ? { delivery_note: name } : { signed_by: name };
 }
 
 /** The delivery estimate, a calendar day, or nothing. */
@@ -200,7 +206,6 @@ export function parseTiki(payload: unknown, raw: string): CarrierResult {
   const weight = weightOf(pieces);
   const expected = stage && FINAL.has(stage) ? null : estimate(first);
   const sender = text(first, 'consignor_name', 100), receiver = text(first, 'consignee_name', 100), province = text(first, 'consignee_address', 200);
-  const signer = stage === 'delivered' ? signerOf(started) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: deciding.stage_source } : {}),
@@ -213,7 +218,7 @@ export function parseTiki(payload: unknown, raw: string): CarrierResult {
     ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(province ? { receiver_address: province } : {}),
-    ...(signer ? { signed_by: signer } : {}),
+    ...(stage === 'delivered' ? takenBy(started) : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

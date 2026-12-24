@@ -56,7 +56,6 @@
       "canonical_tracking_number",
       "delivery_partner",
       "delivery_tracking_number",
-      "destination_country",
       "signatory",
       "driver_name",
       "driver_phone",
@@ -64,6 +63,7 @@
     ],
     "discarded": [
       "customer_reference",
+      "destination_country",
       "parcel_count"
     ],
     "unavailable": [

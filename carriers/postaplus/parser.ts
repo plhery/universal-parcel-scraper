@@ -32,6 +32,7 @@ const MAX_ROWS = 20;
 const MAX_SCANS = 300;
 // The shipment details page appends the signer's name to a delivery's wording in parentheses.
 const SIGNER = /\s*\(([^()]*)\)\s*$/;
+const NOBODY = /^(?:null|none|n\/a|customer|recipient|receiver)$/i;
 // A delivery's note names the signer too, "POD Name: <name>", before where they signed.
 const POD_NAME = /^\s*POD Name\s*:\s*([^\r\n]{2,120}?)\s*(?:\bLongitude\b|[\r\n]|$)/i;
 const DELIVERY = /deliver/i;
@@ -111,8 +112,8 @@ export function parsePostaPlusReply(body: string, raw: string): CarrierResult {
     seen.add(key);
     const event: CarrierEvent = { time, description, ...(code ? { provider_code: code } : {}), ...(location ? { location } : {}),
       ...stageOf(code, description) };
-    const signer = event.stage === 'delivered' ? clean(POD_NAME.exec(typeof scan.note === 'string' ? scan.note : '')?.[1], 120)
-      || (description === rest ? clean(SIGNER.exec(worded)?.[1], 120) : '') : '';
+    const signer = event.stage === 'delivered' ? [POD_NAME.exec(typeof scan.note === 'string' ? scan.note : '')?.[1], description === rest ? SIGNER.exec(worded)?.[1] : '']
+      .map((name) => clean(name, 120)).find((name) => /\p{L}{2}/u.test(name) && !NOBODY.test(name)) : undefined;
     if (signer) signers.set(event, signer);
     events.push(event);
   }

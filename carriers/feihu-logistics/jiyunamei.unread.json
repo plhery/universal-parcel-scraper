@@ -1,5 +1,6 @@
 {
   "TabList[].rsCount": "How many summary rows the reply lists.",
   "TabList[].Data[].CityCN": "The destination's city in Chinese; whether it is the address's town or the airport's isn't said.",
+  "TabList[].Data[].CountryEn": "The country of that city: the airport's can be another than the address's, and the page shows none.",
   "TabList[].Data[].Piece": "How many pieces the waybill has, for which a result has no field."
 }

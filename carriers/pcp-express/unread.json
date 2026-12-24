@@ -1,6 +1,6 @@
 {
   "list[].detail[].ReceiverDate": "The time of the receipt again; the delivery's scan has its own clock.",
-  "list[].detail[].ReceiverStatus": "Who took the parcel is to the recipient; the name itself is read.",
+  "list[].detail[].ReceiverStatus": "The words for received by, before the name, which is read.",
   "list[].detail[].StatusId[]": "A changed reply made up by a test.",
   "list[].detail[].StatusName[]": "A changed reply made up by a test.",
   "list[].header.ShipperAddress": "The sender's address, which a result does not keep."

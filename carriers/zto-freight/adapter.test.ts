@@ -55,7 +55,7 @@ describe('ZTO Freight guest adapter', () => {
     });
     expect(parseZtoFreight(named('示例客户'), DELIVERED)).toMatchObject({ courier_name: '示例员', courier_phone: '13800000000',
       receiver_address: '六安市', signed_by: '示例客户' });
-    expect(parseZtoFreight(named('拍照签收'), DELIVERED)).not.toHaveProperty('signed_by');
+    for (const nobody of ['拍照签收', '收件人', '客户']) expect(parseZtoFreight(named(nobody), DELIVERED), nobody).not.toHaveProperty('signed_by');
     const open = parseZtoFreight(edited('delivered.json', row => { row.traces = row.traces.filter(scan => scan.scanType !== '签收'); }), DELIVERED);
     expect(open).not.toHaveProperty('signed_by');
   });

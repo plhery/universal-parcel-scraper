@@ -56,6 +56,11 @@ describe('WPX', () => {
       expect(viewerText(result)).not.toMatch(/J\. EXAMPLE|CLINIC|99501/);
     }
     expect(parseWpxReply(withRow({ delivered: null, ...fields }), '41000123')).not.toHaveProperty('signed_by');
+    const left = parseWpxReply(withRow({ ...fields, pod: 'LEFT AT DOCK' }), '41000123');
+    expect(left).toMatchObject({ delivery_note: 'LEFT AT DOCK' });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(viewerText(left)).not.toContain('DOCK');
+    for (const body of [withRow({ ...fields, pod: 'NONE' }), withRow({ ...fields, statusDescription: 'CANCELED' })]) expect(parseWpxReply(body, '41000123')).not.toHaveProperty('signed_by');
     for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(parseWpxReply(withRow({ ...stop('Pickup'), ...fields }), '41000123')).not.toHaveProperty(field);
   });
 

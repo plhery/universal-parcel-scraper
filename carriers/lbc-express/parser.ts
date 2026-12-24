@@ -21,7 +21,7 @@ export function withoutRepresentative(text: string): string {
 }
 
 // "Delivered to X on 10/02/2026.", "Released to authorized representative X 10/02/2026.", "Claimed by X at LBC Y on 10/02/2026."
-const TAKEN_BY = /^(?:Delivered to|Released to(?: authorized representative)?|Claimed by)\s+(\S.*?)(?:\s+at LBC\s.*|\s+(?:on\s+)?\d{1,2}\/\d{1,2}\/\d{4}.*)$/i;
+const TAKEN_BY = /^(?:Delivered to|Released to authorized representative|Claimed by)\s+(\S.*?)(?:\s+at LBC\s.*|\s+(?:on\s+)?\d{1,2}\/\d{1,2}\/\d{4}.*)$/i;
 
 /** One scan of LBC's `LBCTrackAndTrace` result, which the app's SOAP reply and the website's JSON copy of it both carry. */
 export interface LbcScan {
@@ -113,7 +113,7 @@ function scalar(node: JsonObject, name: string, required = true, max = 1000): st
 
 /**
  * The website's `track_package` reply: the app service's result copied into
- * JSON. It holds recipient and sender details, which are never read.
+ * JSON. Of the people it names, the recipient's masked name and who took the parcel are read.
  */
 export function parseLbcWebsite(payload: unknown, raw: string): CarrierResult {
   const number = normalizeLbcNumber(raw);

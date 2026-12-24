@@ -95,6 +95,9 @@ describe('TIKI tracking adapter', () => {
     expect(result.events!.every(event => !('time' in event))).toBe(true);
     expect(result).toMatchObject({ sender_name: 'TOKO CONTOH', receiver_name: 'ANI CONTOH', receiver_address: 'Jawa Barat', signed_by: 'ANI CONTOH' });
     expect(viewerText(result)).not.toMatch(/ANI|Jawa/);
+    const left = parseTiki(answer('delivered', events => { events.find(row => /RECEIVED BY/.test(row.noted ?? ''))!.noted = 'Success / [M] RECEIVED BY : PAKET DI TERAS RUMAH (OTHER)'; }), DELIVERED);
+    expect(left).toMatchObject({ delivery_note: 'PAKET DI TERAS RUMAH' });
+    expect(left).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result.events)).not.toMatch(/ANI|CONTOH/);
     const kept = JSON.stringify(result);
     for (const dropped of ['YBS', '0812', '3456', 'DKI', '18000', '1500', 'CGK01.00', 'BDO01.00']) {

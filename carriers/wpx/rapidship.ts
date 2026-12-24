@@ -5,7 +5,7 @@
  * order dates, and lists the reply's `summaries`. A row is an on-demand order (`ONDEMAND`), with the times it was
  * ordered, picked up and delivered, or a route stop (`ROUTESTOP`), a pickup or a delivery (`typeDescription`), with
  * the times the driver arrived and completed it. A row also gives the order number (`id`), the customer's reference
- * (`reference1`), the origin and destination, the delivery estimate, the person who signed (`pod`) and
+ * (`reference1`), the origin and destination, the delivery estimate, who signed or where it was left (`pod`) and
  * `statusDescription`, which the page reads only for `CANCELED`. A delivery's destination is the recipient's.
  *
  * Each time is an object whose `timeStamp` is the instant in milliseconds, beside the date, time and zone
@@ -98,6 +98,10 @@ function place(provider: string, value: unknown): string {
   if (!isRecord(value)) throw new SchemaError(provider, `${provider} returned an invalid address`);
   return [text(value.city, 80), text(value.state, 40)].filter(Boolean).join(', ');
 }
+
+// What a driver writes for a name: a place, or a word for no one.
+const SPOT = /^(?:left|placed|dropped)\b|\b(?:door|dock|porch|garage|desk|reception|lobby|locker|gate|(?:mail|parcel) ?(?:box|room))\b/iu;
+const NOBODY = /^(?:n\/?a|none|null|unknown|pod|signed|signature|no (?:one|sign\w*)|customer|recipient|consignee|receiver)$/iu;
 
 /** Who a delivery is for and where, as its destination gives them. */
 function recipientOf(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
@@ -193,9 +197,9 @@ export function parseRapidShipReply(body: string, raw: string, provider: string)
   const stage = lead?.stage as Stage | undefined;
   const done = events.some((event) => event.stage === 'delivered');
   const eta = done || canceled ? null : readInstant(provider, row.deliverEta);
-  // The person who signed. A pickup stop's destination and signer are the sender's.
+  // Who signed, or where the driver left it. A pickup stop's destination and signer are the sender's.
   const pickup = type === 'ROUTESTOP' && !/deliver/iu.test(text(row.typeDescription, 40));
-  const signer = done && !pickup ? text(row.pod, 80) : '';
+  const pod = stage === 'delivered' && !pickup ? text(row.pod, 80) : '', named = /\p{L}{2}/u.test(pod) && !NOBODY.test(pod);
   const recipient = pickup ? {} : recipientOf(row.destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -204,7 +208,7 @@ export function parseRapidShipReply(body: string, raw: string, provider: string)
     last_update: latest.time!,
     expected_delivery: eta,
     ...recipient,
-    ...(/\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}),
+    ...(named ? SPOT.test(pod) ? { delivery_note: pod } : { signed_by: pod } : {}),
     events,
   };
 }

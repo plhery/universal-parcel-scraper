@@ -28,7 +28,7 @@ hyphens and underscores, with a digit.
 - The found reply is read as the platform's tracking page reads it: no parcel of this firm has been
   seen found, and its own wordings have not been seen. The live check covers the endpoint and its
   not-found answer.
-- No delivery estimate or weight. The destination's city and the piece count are not read.
+- No delivery estimate or weight. The destination and the piece count are not read.
 
 ## Numbers
 
