@@ -1276,6 +1276,28 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999), number).events?.[0]?.time).toBe('2026-11-30T22:33:15.000Z');
   });
 
+  it("reads USPS's step with its forecast in JS Express's copy on UTC, and leaves out the customs step its scans contradict", () => {
+    const row = (stamp: string, description: string, location: string, timezone: string, sub_status = 'InTransit_Other') => {
+      const [date, time] = stamp.split('T');
+      return { time_iso: `${stamp}${timezone}`, time_utc: null, time_raw: { date, time, timezone }, description, location, stage: null, sub_status };
+    };
+    const reply = (events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
+        tracking: { providers: [{ provider: { key: 190199, name: 'JS', country: 'CN' }, events }] } } }] });
+    const count = row('2026-11-20T01:10:00', 'The cargo tally in the supervised warehouse is in progress.', '', '+08:00');
+    const landed = row('2026-11-16T12:20:30', 'NOA-Notification of arrival from GHA', 'LAX', '-08:00');
+    expect(parse17TrackResponse(reply([
+      row('2026-11-23T17:10:00', 'In Transit, Arriving On Time', '', '-05:00'),
+      row('2026-11-23T12:30:15', 'Departed USPS Facility', 'EXAMPLE IL DISTRIBUTION CENTER', '-06:00'),
+      count,
+      row('2026-11-17T09:10:00', 'Released From Import Customs', 'LAX', '-08:00', 'InTransit_CustomsReleased'),
+      landed,
+    ]), number).events?.map((event) => event.time)).toEqual([
+      '2026-11-23T17:10:00.000Z', '2026-11-23T12:30:15.000Z', '2026-11-17T17:10:00.000Z', '2026-11-16T20:20:30.000Z']);
+    // Before the release nothing contradicts the count.
+    expect(parse17TrackResponse(reply([count, landed]), number).events).toHaveLength(2);
+  });
+
   it("reads JS Express's copies of Emile's scans on Toronto's clock, whatever depot they name or offset they state", () => {
     // Emile's feed states Toronto's offset for each scan: on Vancouver's clock, a round in Victoria came after the lookup.
     const row = (time: string, description: string, location: string) => ({

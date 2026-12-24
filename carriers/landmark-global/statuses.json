@@ -616,6 +616,12 @@
     {"wording": "Item scanned for crossing", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Item re-directed to new address", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-12-23"},
     {"wording": "Package is out for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery", "note": "The delivering partner's round, relayed."},
-    {"wording": "Package has been delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered", "note": "The delivering partner's delivery, relayed."}
+    {"wording": "Package has been delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered", "note": "The delivering partner's delivery, relayed."},
+    {"wording": "Arrival at Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility", "note": "SpeedX's processing at its origin facility, relayed, after the parcel was received in the destination country."},
+    {"wording": "Last mile enroute", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "to_next_facility", "note": "SpeedX's \"In transit to destination facility\", relayed: on the way between two of its facilities, before the round."},
+    {"wording": "Processing at Transit Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "SpeedX's scan, relayed."},
+    {"wording": "Arrival at Designated Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility", "note": "SpeedX's \"Arrival at Destination Facility\", relayed."},
+    {"wording": "Parcel processed by carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "processing_at_facility", "note": "SpeedX's \"Processing at Designated Facility\", relayed."},
+    {"wording": "Item Out For Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery", "note": "SpeedX's round, relayed."}
   ]
 }

@@ -32,7 +32,7 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   // failure, when there is one, is a later row. The partner's courier also writes its round as "In course of delivery
   // by distributor", hours after taking the parcel at its branch.
   ...['Onboard for delivery', 'Item out for delivery', 'Item in delivery', 'Out for Delivery', 'Out for delivery', 'Out for delivery - First Delivery Attempt',
-    'In course of delivery by distributor', 'Package is out for delivery.']
+    'In course of delivery by distributor', 'Package is out for delivery.', 'Item Out For Delivery']
     .map(wording => [wording, { status: 'out_for_delivery', stage: 'out_for_delivery' }] as [string, ClassifiedStatus]),
   ['Shipment Data Uploaded', { status: 'pending', stage: 'registered' }],
   // The data alone, at the minute of the upload, which the shared rules read as transit for its "arrived".
@@ -135,6 +135,9 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Package is in transit and has been received at a carrier location.',
     // That partner's departure, and its depot before the round.
     'Package has departed from a particular location in carrier network.', 'Parcel received at the depot',
+    // SpeedX's scans in Landmark's words, each at the second of SpeedX's own: its origin facility, its departure to the
+    // next one, a facility on the way, and its delivering facility's arrival and processing.
+    'Arrival at Hub', 'Last mile enroute', 'Processing at Transit Facility', 'Arrival at Designated Facility', 'Parcel processed by carrier',
     // The hand-over to the international gateway that carries the parcel abroad.
     'Tendered to International Gateway.'].map(wording => [wording, { status: 'in_transit', stage: 'in_transit' }] as [string, ClassifiedStatus]),
 ]);

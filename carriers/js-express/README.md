@@ -103,15 +103,16 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   are on the town's clock, as USPS's own delivery at the same minute shows. Those to the second,
   such as "Arrived at USPS Facility" at a distribution centre, are on UTC: a copy of USPS's label
   came at the instant USPS gave it read on UTC, and an arrival read on Chicago's clock would have
-  come hours before it happened. In a history with those, USPS's rows that do not name it, such
-  as the post office's arrival, the round, the delivery, a round that found no such address and
-  the return it starts at a bare town, are on UTC too, and so
-  are its rows on a whole minute without a state: each lands on the minute USPS's own tracker
-  gives, while the town's clock would put it hours later. The third, also to the second, writes
-  its places with their state: "Town,ST" without a space or postal code, "TOWN - ST", or any place
-  before " - US". One such place among USPS's rows, the ones that do not name it included, puts all
-  of them on their places' clocks, labels too, as USPS's own tracker gives the same acceptance,
-  arrival and label to the minute; the feed on UTC names bare towns and facilities only.
+  come hours before it happened. In a history with those, USPS's rows that do not name it, such as
+  the post office's arrival, the step between facilities ("In Transit, Arriving On Time"), the
+  round, the delivery, a round that found no such address and the return it starts at a bare town,
+  are on UTC too, and so are its rows on a whole minute without a state: each lands on the minute
+  USPS's own tracker gives, while the town's clock would put it hours later. The third, also to
+  the second, writes its places with their state: "Town,ST" without a space or postal code, "TOWN
+  - ST", or any place before " - US". One such place among USPS's rows, the ones that do not name
+  it included, puts all of them on their places' clocks, labels too, as USPS's own tracker gives
+  the same acceptance, arrival and label to the minute; the feed on UTC names bare towns and
+  facilities only.
 - La Poste's arrival in France and its passage through a platform ("Arrived at destination",
   "Handled by local carrier"), to the second at one of La Poste's sites, are on UTC, though the row
   states Paris's offset: each comes at the instant La Poste gives the same scan, as in the copies

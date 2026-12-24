@@ -64,10 +64,11 @@ const PROVINCE = /,\s*([A-Z]{2})$/;
 // USPS's scans, relayed from three feeds: to the minute with the town, state and postal code, on the town's clock, to
 // the second at bare towns on UTC's, or to the second at places written with their state, on those places' clocks.
 const USPS = /\busps\b/i;
-// USPS's rows that do not name it: its label, the delivering office's arrival, its transit between facilities, the
-// round, the delivery, a missed delivery's notice and the reminder that follows it, an address it could not deliver
-// to, the next round it books and the return it starts.
-const USPS_WORDING = /^(?:shipping label created|arrived at post office|in transit to next facility|out for delivery|delivered\b|notice left\b|delivery attempted\b|available for pickup|reminder to schedule redelivery|redelivery scheduled\b|insufficient address$|no such number$|addressee unknown$|return to sender processed$)/i;
+// USPS's rows that do not name it: its label, the delivering office's arrival, its transit between facilities ("In
+// Transit to Next Facility", or with its forecast, "In Transit, Arriving On Time"), the round, the delivery, a missed
+// delivery's notice and the reminder that follows it, an address it could not deliver to, the next round it books and
+// the return it starts.
+const USPS_WORDING = /^(?:shipping label created|arrived at post office|in transit(?: to next facility|, arriving (?:on time|late)\b)|out for delivery|delivered\b|notice left\b|delivery attempted\b|available for pickup|reminder to schedule redelivery|redelivery scheduled\b|insufficient address$|no such number$|addressee unknown$|return to sender processed$)/i;
 // A town and its state, with or without the postal code, as USPS's feed to the minute writes its places.
 const STATE = /,\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?$/;
 // USPS's places as the feed to the second on their clocks writes them: a town and its state after a comma alone or a
@@ -293,6 +294,15 @@ function contradicted(step: { local: string; description: string }, scans: reado
   const by = (scan: RegExp) => scans.some((other) => other.local <= step.local && scan.test(other.description));
   if (ORIGIN_STEPS.test(step.description)) return by(EXPORTED) || (scans.some((scan) => AT_WAREHOUSE.test(scan.description)) && !by(SENT_OUT));
   return CLEARANCE_STEPS.test(step.description) && by(RELEASED);
+}
+
+/**
+ * The rows a provider relays from JS Express that its own history leaves out: a step without a place that the parcel's
+ * scans contradict. Each row is its wall clock, its wording and its place, as the tracker gives them.
+ */
+export function jsExpressContradictedRows(rows: readonly { local: string; status: string; address: string }[]): boolean[] {
+  const scans = rows.map(({ local, status, address }) => ({ local, ...jsExpressScan(status, address) }));
+  return scans.map((scan) => !scan.location && contradicted(scan, scans));
 }
 // An airport's code as a row's whole place.
 const AIRPORT = /^[A-Z]{3}$/;

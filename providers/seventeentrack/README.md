@@ -184,7 +184,8 @@ carrier.
   feed to the second is on UTC under the destination's offset, so read, USPS's scans came five
   hours late, after 17TRACK relayed them. Its rows are read on the clocks the
   [JS Express adapter](../../carriers/js-express/README.md) reads them on, its sea line's notes on
-  Beijing's clock among them. 17TRACK files every row of JS Express's feed from the warehouse on
+  Beijing's clock among them, and a step that adapter leaves out because the parcel's scans
+  contradict it is left out here too. 17TRACK files every row of JS Express's feed from the warehouse on
   under the delivery round: such a row takes JS Express's map, so USPS's legs between facilities
   and the sea line's steps are in transit and its forecasts move nothing. Its rows at an airport's
   code are on the airport's clock, whatever offset stands beside them: JS Express states an

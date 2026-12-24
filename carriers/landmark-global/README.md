@@ -43,7 +43,8 @@ every scan is not used. Scans keep the provider's order. The catalog's
 
 The row of a parcel put on a pallet for the crossing names the pallet in brackets, which are left out.
 
-The page relays the delivery partner's scans in the partner's own wording. Landmark's wording sets
+The page relays the delivery partner's scans in the partner's own wording, SpeedX's in Landmark's
+own words, each at the second of SpeedX's scan. Landmark's wording sets
 the stage first, then the shared rules, for the parcel as for each scan. The event list of
 Landmark's Track API
 ([copy](https://github.com/karrioapi/karrio/tree/main/modules/connectors/landmark/vendor)) settles

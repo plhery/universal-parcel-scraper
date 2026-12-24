@@ -45,7 +45,7 @@ import { firstLineInChina } from '../../carriers/first-line/clock.js';
 import { SEVENTEENFEIA_HOME_ZONE, seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { quickFortRow } from '../../carriers/quick-fort/row.js';
 import { juxiExpressAbroadZone, juxiExpressFeedRows } from '../../carriers/juxi-express/clock.js';
-import { jsExpressRowZones } from '../../carriers/js-express/parser.js';
+import { jsExpressContradictedRows, jsExpressRowZones } from '../../carriers/js-express/parser.js';
 import {
   huahanAbroadZone, huahanLandmarkRelay, huahanPartnerZone, huahanRelayZones, huahanStatedWall, huahanUspsFeed, huahanUspsRow,
 } from '../../carriers/huahan/clock.js';
@@ -289,7 +289,8 @@ const JUXI_EXPRESS = 190384;
 /**
  * 17TRACK's carrier 190199, JS Express, whose rows keep the offset JS Express states: its copy of USPS's feed to the
  * second is on UTC under the destination's offset, so read, USPS's scans came five hours late, after 17TRACK relayed
- * them. Its rows are read on the clocks JS Express's adapter reads them on (`jsExpressRowZones`).
+ * them. Its rows are read on the clocks JS Express's adapter reads them on (`jsExpressRowZones`), without the steps that
+ * adapter leaves out (`jsExpressContradictedRows`).
  */
 const JS_EXPRESS = 190199;
 
@@ -1238,8 +1239,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const cne = reported.key === CNE;
     const suhu = reported.key === SUHU;
     const shouwu = reported.key === SHOUWU;
-    const jsZones = reported.key === JS_EXPRESS && provider.events.length <= MAX_EVENTS ? jsExpressRowZones(provider.events.map((raw: unknown) => (
-      isRecord(raw) ? { local: rawClock(raw) ?? '', status: text(raw.description), address: text(raw.location) } : { local: '', status: '', address: '' }))) : [];
+    const jsRows = reported.key === JS_EXPRESS && provider.events.length <= MAX_EVENTS ? provider.events.map((raw: unknown) => (
+      isRecord(raw) ? { local: rawClock(raw) ?? '', status: text(raw.description), address: text(raw.location) } : { local: '', status: '', address: '' })) : [];
+    const jsZones = jsExpressRowZones(jsRows);
+    const jsContradicted = jsExpressContradictedRows(jsRows);
     const daiPost = reported.key === DAI_POST;
     const quickRabbit = reported.key === QUICK_RABBIT;
     const dpdGroup = reported.key === DPD_GROUP;
@@ -1406,7 +1409,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
           : reported.key === CHRONOPOST ? chronopostRelayed(raw) : reported.key === QUICK_FORT ? quickFortRelayed(raw) : raw;
       try { parsed = seventeenTrackEvent(scan, operator, placed?.isValid ? placed.toUTC().toISO() ?? undefined : undefined); }
       catch (cause) { throw new SchemaError(SOURCE, '17TRACK returned an invalid tracking event', { cause }); }
-      if (!parsed || (reported.key === DHL_ECOMMERCE_US && !parsed.location && DHL_ECOMMERCE_EN_ROUTE.test(parsed.description ?? ''))) continue;
+      if (!parsed || jsContradicted[index] || (reported.key === DHL_ECOMMERCE_US && !parsed.location && DHL_ECOMMERCE_EN_ROUTE.test(parsed.description ?? ''))) continue;
       // China Post words its labels in Chinese only, on its own leg and on a forwarder's that relays them: they
       // show in English where it is known, staged as the Chinese was, with the place left to the location, or
       // taken from the label's 【】 where none is given.
