@@ -6,6 +6,7 @@ import { adapter, ARRIIVAL_LOOKUP } from './adapter.js';
 import { normalizeArriivalNumber, parseArriival } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The public sample's reply, with the sender, the recipient, the address, the driver's phone and the photo replaced.
 const SAMPLE = 'TH113308688AF';
@@ -71,14 +72,15 @@ describe('Arriival tracking adapter', () => {
 });
 
 describe('Arriival replies', () => {
-  it('reads the public sample: its scans on their wall clocks, its service, and no person', () => {
+  it('reads the public sample: its scans on their wall clocks, its service, the sender, the recipient and the driver’s phone', () => {
     const result = parseArriival(fixture(SAMPLE), SAMPLE);
     const event = (local_time: string, code: string, description: string, stage: string) =>
       ({ local_time, description, provider_code: code, stage, stage_source: 'carrier_map' });
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: '15',
       last_status_text: 'Parcel Delivered!', last_update: null, last_update_local: '2026-09-24T09:21:50', expected_delivery: null,
-      service_name: 'WM EM Freight',
+      service_name: 'WM EM Freight', sender_name: 'EXAMPLE SENDER', receiver_name: 'EXAMPLE RECIPIENT SDN BHD',
+      receiver_address: '1 JALAN CONTOH 90000 SANDAKAN SABAH', courier_phone: '0100000000',
       events: [
         event('2026-09-24T09:21:50', '15', 'Parcel Delivered!', 'delivered'),
         event('2026-09-23T15:15:50', '14', 'Your parcel is out for delivery.', 'out_for_delivery'),
@@ -91,7 +93,8 @@ describe('Arriival replies', () => {
         event('2026-09-22T18:19:02', '1', 'Order Confirmed', 'registered'),
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|JALAN|0100000000|uploadfile|Sandakan|Kuala Lumpur"/);
+    expect(JSON.stringify(result)).not.toMatch(/uploadfile|Sandakan|Kuala Lumpur"/);
+    expect(viewerText(result)).not.toMatch(/EXAMPLE RECIPIENT|JALAN|0100000000/);
   });
 
   it('answers its own waybill and no other', () => {
@@ -117,7 +120,9 @@ describe('Arriival replies', () => {
       { local_time: '2024-05-02T09:00:00', description: 'Departed to recipient\'s address for parcel delivery', provider_code: '13', stage: 'out_for_delivery', stage_source: 'carrier_map' },
       { local_time: '2024-05-02T08:00:00', description: 'Arrived at hub', provider_code: '12' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/345|0123456789/);
+    expect(result.courier_phone).toBe('+6012-345 6789');
+    expect(JSON.stringify(result.events)).not.toMatch(/345|0123456789/);
+    expect(viewerText(result)).not.toMatch(/345/);
   });
 
   it('reads the waybill’s scans without a service, and a waybill without scans as no history', () => {

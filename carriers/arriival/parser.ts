@@ -44,6 +44,16 @@ export function arriivalWaybill(payload: unknown): Record<string, unknown> {
   return isRecord(payload.data) ? payload.data : invalid('Arriival returned a reply without its waybill');
 }
 
+/** The driver's phone on the newest round that gives one: "Contact the driver at [0100000000]." */
+function driverPhone(scans: readonly { row: unknown; event: CarrierEvent }[]): string {
+  for (const { row, event } of scans) {
+    const sentence = event.stage === 'out_for_delivery' && isRecord(row) ? clean(row.orderDescription, 500) : '';
+    const phone = /\bdriver\b/i.test(sentence) ? PHONE.exec(sentence)?.[0] : undefined;
+    if (phone) return phone;
+  }
+  return '';
+}
+
 /** A scan's wording without the sentence that gives the driver's phone. */
 function wordingOf(text: string): string {
   return text.split(SENTENCE).filter((sentence) => !PHONE.test(sentence)).join(' ').trim();
@@ -64,8 +74,8 @@ function eventOf(scan: unknown): CarrierEvent & { local_time: string } {
 
 /**
  * Reads the tracker's reply for one waybill. Scans keep their wall clock, as the reply gives no zone, and name no
- * place. The sender, the recipient, the delivery address, the driver's phone and the proof-of-delivery photos stay
- * behind.
+ * place. The sender, the recipient, the delivery address and the driver's phone go in their fields; the
+ * proof-of-delivery photos stay behind.
  */
 export function parseArriival(payload: unknown, number: string): CarrierResult {
   const waybill = arriivalWaybill(payload);
@@ -77,13 +87,16 @@ export function parseArriival(payload: unknown, number: string): CarrierResult {
   // The tracker lists scans oldest first and can repeat one. Its page drops the repeats and shows the newest first,
   // the higher code first within a second, as a parcel's codes rise with its progress.
   const seen = new Set<string>();
-  const events = scans.map(eventOf).filter((event) => {
+  const read = scans.map((row) => ({ row, event: eventOf(row) })).filter(({ event }) => {
     const key = `${event.local_time}|${event.description}`;
     return !seen.has(key) && Boolean(seen.add(key));
-  }).reverse().sort((a, b) => b.local_time.localeCompare(a.local_time) || Number(b.provider_code) - Number(a.provider_code));
+  }).reverse().sort(({ event: a }, { event: b }) => b.local_time.localeCompare(a.local_time) || Number(b.provider_code) - Number(a.provider_code));
+  const events = read.map(({ event }) => event);
   if (events.length === 0) throw new NoHistoryError(PROVIDER, 'Arriival lists the waybill without scans', { reason: 'listed' });
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
   const service = clean(waybill.DeliveryType, 120).replace(/^Delivery Type\s*-\s*/i, '');
+  const sender = clean(waybill.Sender, 120), recipient = clean(waybill.Recipient, 120), address = clean(waybill.Location, 250);
+  const phone = driverPhone(read);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -93,6 +106,10 @@ export function parseArriival(payload: unknown, number: string): CarrierResult {
     last_update_local: events[0]!.local_time,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(phone ? { courier_phone: phone } : {}),
     events,
   };
 }

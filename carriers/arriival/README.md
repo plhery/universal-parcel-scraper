@@ -22,9 +22,10 @@ resells from another courier carries that courier's number.
 - Scans carry a wall clock with no zone and keep it.
 - The tracker's scan codes rise with the waybill's progress. Its page drops repeated scans and
   lists the newest first, the higher code first within a second; the adapter does the same.
-- The out-for-delivery scan gives the driver's phone in a sentence of its own, which the adapter
-  leaves out. The sender, the recipient, the delivery address and the proof-of-delivery photo stay
-  behind. So do the origin and destination towns, which have no result field.
+- The out-for-delivery scan gives the driver's phone in a sentence of its own, which goes in the
+  courier's phone and not in the scan. The sender, the recipient and the delivery address are read;
+  the proof-of-delivery photo is not, nor are the origin and destination towns, which have no
+  result field.
 - The service is the reply's delivery type, such as the WM–EM freight.
 
 ## Limitations
