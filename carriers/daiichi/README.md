@@ -31,7 +31,8 @@ site is daiichi-kamotsu.co.jp.
 - The current state is the result's status when the map lists it; otherwise the newest milestone
   gives the stage. A listed state without history rows is a summary only, and a state the map
   does not list, without rows, is a listing with no history.
-- A consignment handed to a partner carrier names the partner as the delivery row's place. The
+- A consignment handed to a partner carrier names the partner as the delivery row's place, and as
+  the delivering carrier when the catalog holds it. The partner's own number is not shown. The
   branches' phone numbers and the parcel count are not read.
 
 ## Limitations

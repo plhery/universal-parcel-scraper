@@ -59,6 +59,11 @@ describe('Daiichi Freight tracking', () => {
     expect(JSON.stringify(result)).not.toMatch(/0480|0723|個口/);
   });
 
+  it('names the partner carrier that delivers when the catalog holds it, and not Daiichi itself', () => {
+    expect(parseDaiichi(delivered().replace('大和物流', '西濃運輸'), NUMBER, NOW).delivery_carrier).toBe('seino');
+    expect(parseDaiichi(delivered().replace('大和物流', '第一貨物'), NUMBER, NOW)).not.toHaveProperty('delivery_carrier');
+  });
+
   it('dates each row in the latest year that does not put it after tomorrow in Japan', () => {
     const page = delivered().replace('11月02日 14時00分', '12月30日 14時00分').replace('11月04日 11時41分', '01月11日 11時41分');
     const times = (now: string) => parseDaiichi(page, NUMBER, Date.parse(now)).events!

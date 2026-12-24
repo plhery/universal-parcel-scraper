@@ -1,6 +1,7 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
 import type { Element } from 'domhandler';
 import { DateTime } from 'luxon';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -25,6 +26,7 @@ const PHONE = /\s*\d{2,5}[(（-]\d{1,4}[)）-]\d{3,4}$/;
 // Bot checks and firewall refusals that could stand in for the page.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required!|Access Denied)|g-recaptcha|h-captcha|The requested URL was rejected|Request Rejected/i;
 const NUMBER_HEADING = 'お問合せ番号';
+const PARTNER_HEADING = '配達会社';
 const NOT_FOUND = '登録情報なし';
 const WRONG_NUMBER = '入力番号エラー';
 const MAX_ROWS = 41;
@@ -92,6 +94,14 @@ function eventsOf($: CheerioAPI, rows: Element[], now: number): CarrierEvent[] {
   return events.reverse().sort((left, right) => right.at - left.at).map(({ event }) => event);
 }
 
+/** The catalog's id of the partner carrier the delivery row names; none for Daiichi itself or a name the catalog does not hold. */
+function partnerOf($: CheerioAPI, rows: Element[]): string | undefined {
+  const row = rows.findIndex((one) => clean($(one).children('th').text(), 40) === PARTNER_HEADING);
+  const named = row < 0 || !rows[row + 1] ? '' : clean($(rows[row + 1]).children('td').text(), 120).replace(PHONE, '');
+  const partner = carrierIdFromName(named);
+  return partner === CARRIER ? undefined : partner;
+}
+
 /**
  * The tracker's page for the numbers asked, `cgi/W3X05IM.php?KEY1=`, which it renders on its
  * server: one block per number, titled with the number, its parcel count and its state, above a
@@ -136,6 +146,7 @@ export function parseDaiichi(html: string, raw: string, now = Date.now()): Carri
   const source = listed ? 'carrier_map' : scanned?.stage_source;
   if (!newest && !listed) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const delivered = stage === 'delivered' && newest?.stage === 'delivered' && typeof newest.time === 'string' ? newest.time : null;
+  const partner = partnerOf($, rows.slice(1));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -143,6 +154,7 @@ export function parseDaiichi(html: string, raw: string, now = Date.now()): Carri
     last_update: typeof newest?.time === 'string' ? newest.time : null,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(partner ? { delivery_carrier: partner } : {}),
     timezone: DAIICHI_ZONE,
     ...(newest ? {} : { summary_only: true }),
     events,
