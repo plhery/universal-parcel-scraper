@@ -163,6 +163,8 @@ export function parseOptimusReply(body: string, raw: string): CarrierResult {
   const named = statusName ? optimusStage(statusName) : undefined;
   const lead = leadingScan(events, statusMap);
   const stage = named ?? (lead?.stage as Stage | undefined);
+  // The recipient's town, then the county.
+  const address = [text(reply.destinatar_localitate, 100), text(reply.destinatar_judet, 100)].filter(Boolean).join(', ');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -171,6 +173,7 @@ export function parseOptimusReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

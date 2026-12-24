@@ -17,7 +17,8 @@ The site has no public number field, so the catalog names no search page.
 Only reached, dated logistics rows become events. The official icons and their status
 labels establish the code mapping. The milestone view is marked partial so the delivery
 partner and enabled providers can supply detailed scans. Unknown codes keep a generic update;
-recipient prose and unfinished progress rows are excluded.
+recipient prose and unfinished progress rows are excluded. The item's country is where it
+is delivered, not Bulgaria where it starts.
 Every source row is checked before deduplication and the output cap.
 
 Scan clocks retain their displayed wall time and precision. Archived and current pages

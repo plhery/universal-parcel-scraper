@@ -20,9 +20,10 @@ const CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:
 const SHOWN = new Set(['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0013', '0031', '0032', '0033', '0035',
   '0037', '0038', '0039', '0040', '0045']);
 // The merchant's warehouse, where an order waits until PostEx picks it up:
-// "At SAMPLE STORE Warehouse". The merchant's name is not kept.
+// "At SAMPLE STORE Warehouse". The merchant is the sender, and the wording does not name them.
 const AT_MERCHANT = '0001';
 const MERCHANT_WAREHOUSE = /^At\s/i;
+const MERCHANT = /^At\s+(?!Merchant)(.{1,100}?)\s+Warehouse\b/i;
 const MERCHANT_WORDING = 'At Merchant\'s Warehouse';
 // PostEx's station code on warehouse and hub scans, as "Received at LHE Warehouse".
 const STATION = /^(?:Received at ([A-Z]{3}) Warehouse|Arrived at Transit Hub ([A-Z]{3}))$/;
@@ -53,7 +54,7 @@ export function postexWording(code: string, wording: string): string {
   return clean(wording.replace(PHONE, '').replace(/\s+([,;:.)])/g, '$1')).replace(/[\s,;:\-–]+$/, '');
 }
 
-interface Scan { key: string; at: number; event: CarrierEvent }
+interface Scan { key: string; at: number; event: CarrierEvent; merchant?: string }
 
 /** A scan as the page lists it: its wording, the station it names and its clock. */
 function readScan(row: Record<string, unknown>): Scan | null {
@@ -76,7 +77,8 @@ function readScan(row: Record<string, unknown>): Scan | null {
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([clock.timestamp, code, description]), at: clock.timestamp, event };
+  const merchant = code === AT_MERCHANT ? MERCHANT.exec(text(row, 'transactionStatusMessage'))?.[1] : undefined;
+  return { key: JSON.stringify([clock.timestamp, code, description]), at: clock.timestamp, event, ...(merchant ? { merchant } : {}) };
 }
 
 /**
@@ -97,7 +99,7 @@ function serviceError(payload: Record<string, unknown>): never {
  * `{"statusCode":"200","dist":{…}}`, the shipment under `dist` with its
  * scans newest first. A number PostEx does not know comes back without
  * `dist`, which the page reports as not found. The shipment must name the
- * number asked. The customer's name and the order date are not read.
+ * number asked. The customer is the recipient; the order date is not read.
  */
 export function parsePostex(payload: unknown, raw: string): CarrierResult {
   const number = normalizePostexNumber(raw);
@@ -133,6 +135,9 @@ export function parsePostex(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const customer = text(shipment, 'customerName', 120);
+  // A merchant can be named with the station that picks up from them, as "SAMPLE-MERCHANT-LHE".
+  const merchant = scans.find((scan) => scan.merchant)?.merchant?.replace(/-([A-Z]{3})$/, (suffix, station) => (events.some((event) => event.location === station) ? '' : suffix));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source ?? 'carrier_map' } : {}),
@@ -140,6 +145,8 @@ export function parsePostex(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
+    ...(merchant ? { sender_name: merchant } : {}),
+    ...(/\p{L}/u.test(customer) ? { receiver_name: customer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

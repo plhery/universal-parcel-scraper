@@ -28,7 +28,10 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://track.paket.cl/?id={trackingNumber}",
@@ -55,11 +58,11 @@
       "provider_code",
       "destination",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "parcel_count",
-      "sender_name",
       "recipient_contact",
       "delivery_instructions",
       "delivery_photo",

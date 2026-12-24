@@ -34,7 +34,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.smarttrack.co/tracking.php?tracking_number={trackingNumber}",

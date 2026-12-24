@@ -1,0 +1,7 @@
+{
+  "data.carrier.name": "The company that handed Peddler the parcel, such as a marketplace's logistics firm; no result field holds the carrier before this one.",
+  "data.package.events[].details.lang.en.subheading": "The page's heading on what happens next, under a step whose own headline is read.",
+  "data.package.events[].failedStatus": "The code of a failed attempt's reason, whose words `lang.en` gives beside it.",
+  "data.package.events[].status": "The name of the event's code, which is read.",
+  "timings[].tier": "The browser service's own mode for the lookup, not the tracker's."
+}

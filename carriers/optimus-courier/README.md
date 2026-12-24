@@ -28,7 +28,7 @@ tracker refuses it. A lookup that fails to reach the tracker or hangs gets one m
   status name, else from the newest staged scan. The page only colours the status badge by its id.
 - The page shows the scans' dates as they come, so they are kept as wall clocks. Their layout is not known:
   the adapter reads ISO and day-first dates, and any other layout is an unreadable reply.
-- The recipient's town and county are not kept.
+- The recipient's town and county are the address: the tracker gives neither a street nor a name.
 - LiteSpeed keeps the page and its bundle for a week, WordPress a nonce for about a day, so the cached page
   can give a nonce the tracker refuses, to the adapter as to a visitor. The adapter then asks for the page by
   the AWB's own link with jQuery's `_` stamp, which the cache does not hold: rendered anew, it gives the

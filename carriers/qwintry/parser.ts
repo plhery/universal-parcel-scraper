@@ -6,6 +6,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { qwintryStage } from './status.js';
 
@@ -20,6 +21,8 @@ const RUSSIAN_POST = /^[A-Z]{2}\d{9}RU$/;
 const CLOCK = /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}$/;
 // The courier service's delivery estimate, which older histories put before each of its scans.
 const PLANNED = /^Planned delivery date - (\d{4}-\d{2}-\d{2})\.\s*/;
+// The courier service's first estimate, in its notice to the recipient.
+const CLOSEST = /^Closest delivery on (\d{2})\.(\d{2})\.(\d{4}),/;
 // Qwintry's own scans and the courier service's in older histories name their place after the step.
 const PLACE = /^(?:Arrival scan|Departure scan|Delivering|Delivered|Problem):\s*(.+)$/i;
 // Russian Post's scans end with the office in brackets.
@@ -74,6 +77,8 @@ function projectRow($: CheerioAPI, row: Element, index: number): Scan {
   let message = clean(cells.eq(2).text(), 1000).replace(PHONE, '');
   const planned = PLANNED.exec(message);
   if (planned) message = message.slice(planned[0].length);
+  const closest = CLOSEST.exec(paddedDate(message));
+  const estimated = planned?.[1] ?? (closest ? `${closest[3]}-${closest[2]}-${closest[1]}` : undefined);
   let location = '';
   const place = PLACE.exec(message);
   if (place) {
@@ -89,7 +94,7 @@ function projectRow($: CheerioAPI, row: Element, index: number): Scan {
   if (!description) throw new SchemaError(PROVIDER, 'Qwintry returned a scan without wording');
   location = clean(location, 120);
   const staged = qwintryStage(code, description);
-  return { wall, index, key: JSON.stringify([wall, code, description, location]), ...(planned ? { planned: planned[1] } : {}), event: {
+  return { wall, index, key: JSON.stringify([wall, code, description, location]), ...(estimated ? { planned: estimated } : {}), event: {
     local_time: wall,
     ...(location ? { location } : {}),
     description,
@@ -101,6 +106,20 @@ function projectRow($: CheerioAPI, row: Element, index: number): Scan {
 /** An estimate the page printed as a calendar day. */
 function estimate(day: string | undefined): string | null {
   return day && DateTime.fromISO(day, { zone: 'UTC' }).isValid ? day : null;
+}
+
+/**
+ * Where the parcel goes, as the line under the number says it: "<town>" or "<town>, RU", before the
+ * delivery type. A town a scan already names says nothing more.
+ */
+function destinationOf(line: string, events: readonly CarrierEvent[]): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
+  const place = /^Destination:/.test(line) ? clean(line.slice('Destination:'.length).split(/\/\s*Delivery type:/)[0], 120) : '';
+  const [town = '', ...rest] = place.split(/\s*,\s*/);
+  const country = rest.length ? countryCode(rest.at(-1)!) : null;
+  return {
+    ...(town && !events.some((event) => event.location?.includes(town)) ? { receiver_address: place } : {}),
+    ...(country ? { destination_country: country } : {}),
+  };
 }
 
 /**
@@ -186,6 +205,7 @@ export function parseQwintry(html: string, rawNumber: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: ended ? null : estimate(ordered.find((scan) => scan.planned)?.planned),
     ...partnerHandoff($, number),
+    ...destinationOf(clean(headings.first().children('small').text(), 200), events),
     events: events.slice(0, MAX_EVENTS),
     ...(partial || events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

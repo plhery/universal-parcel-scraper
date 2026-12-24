@@ -113,7 +113,7 @@ function railStep(value: unknown): number | undefined {
  * rows, each with a state code, a title, a sentence and a wall clock to the second.
  *
  * The recipient's name and address come as the reply masks them, and the commune in full. The
- * recipient's phone, the delivery note, the map point, the photos and the shop's name are never read.
+ * recipient's phone, their note, the map point and the photos are never read.
  */
 export function parsePaket(payload: unknown, raw: string): CarrierResult {
   const number = normalizePaketNumber(raw);
@@ -135,7 +135,8 @@ export function parsePaket(payload: unknown, raw: string): CarrierResult {
 
   const name = detail(shipment.nombre);
   const address = [detail(shipment.direccion), detail(shipment.comuna)].filter(Boolean).join(', ');
-  const recipient = { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  const shop = isRecord(data.tienda) ? text(data.tienda.nombre_tienda, 120) : '';
+  const parties = { ...(shop ? { sender_name: shop } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 
   const progress = block(data.progreso, 'progress');
   const alert = paketAlert(text(progress.alerta, 40));
@@ -153,7 +154,7 @@ export function parsePaket(payload: unknown, raw: string): CarrierResult {
       status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
       ...(code ? { provider_code: code } : {}),
       last_status_text: headline?.label ?? (text(state.descripcion, 300) || text(state.titulo, 120) || step?.label || null),
-      last_update: null, expected_delivery: null, ...recipient, summary_only: true, events: [],
+      last_update: null, expected_delivery: null, ...parties, summary_only: true, events: [],
     };
   }
   // The newest staged row leads, under the headline; the rail's step stands in when no row leads,
@@ -167,7 +168,7 @@ export function parsePaket(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     last_update_local: newest.local_time!,
     expected_delivery: null,
-    ...recipient,
+    ...parties,
     events,
   };
 }

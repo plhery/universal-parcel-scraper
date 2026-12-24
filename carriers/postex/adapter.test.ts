@@ -8,6 +8,7 @@ import { normalizePostexNumber, parsePostex, postexWording } from './parser.js';
 import { postexStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '00000000000001';
 const IN_TRANSIT = '00000000000002';
@@ -61,7 +62,7 @@ describe('PostEx HTTP adapter', () => {
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps the delivery without the customer, the merchant, the repeated scan or a code the page leaves out', () => {
+  it('keeps the delivery with the customer and the merchant out of the wording, without the repeated scan or a code the page leaves out', () => {
     const result = parsePostex(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered to Customer', last_update: '2026-03-05T17:42:09+05:00', delivered_at: '2026-03-05T17:42:09+05:00' });
@@ -78,7 +79,19 @@ describe('PostEx HTTP adapter', () => {
       ['0031', 'accepted', 'Departed to PostEx. Warehouse'],
       ['0001', 'registered', 'At Merchant\'s Warehouse'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Customer|Store)|SAMPLE STORE|feedback|0099|2026-03-02T10:05:11\.000/);
+    expect(result).toMatchObject({ receiver_name: 'Sample Customer', sender_name: 'SAMPLE STORE' });
+    expect(viewerText(result)).not.toContain('Sample Customer');
+    expect(JSON.stringify(result.events)).not.toMatch(/Sample (?:Customer|Store)|SAMPLE STORE|feedback|0099|2026-03-02T10:05:11\.000/);
+  });
+
+  it('reads the customer and the merchant, whose name can end with the station that collects from them', () => {
+    expect(parsePostex(fixture('in-transit'), IN_TRANSIT)).toMatchObject({ receiver_name: 'Sample Recipient', sender_name: 'SAMPLE-MERCHANT' });
+    const unnamed = parsePostex(changed('in-transit', (shipment) => {
+      shipment.customerName = '-';
+      shipment.transactionStatusHistory.at(-1)!.transactionStatusMessage = 'At Merchant\'s Warehouse';
+    }), IN_TRANSIT);
+    expect(unnamed).not.toHaveProperty('receiver_name');
+    expect(unnamed).not.toHaveProperty('sender_name');
   });
 
   it('reads a history listed oldest first newest first', () => {

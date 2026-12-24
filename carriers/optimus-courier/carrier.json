@@ -25,7 +25,8 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://optimuscourier.ro/tracking/?awb_nr={trackingNumber}",
@@ -35,15 +36,15 @@
     "shows": [
       "status",
       "history",
-      "destination",
-      "awb_date"
+      "awb_date",
+      "recipient_address"
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_address"
     ],
     "discarded": [
-      "destination",
       "awb_date"
     ],
     "unavailable": []

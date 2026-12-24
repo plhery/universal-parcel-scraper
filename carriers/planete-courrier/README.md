@@ -34,7 +34,7 @@ adapter keeps them newest first.
 ## Limitations
 
 The recipient's address and the delivery signature sit behind a postcode check on the page and
-are not read. A partner other than FedEx has not been seen, so it is not named as the delivery
+are not read. The weight has no unit, so it is not read either. A partner other than FedEx has not been seen, so it is not named as the delivery
 carrier.
 
 ## Testing

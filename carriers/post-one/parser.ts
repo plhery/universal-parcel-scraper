@@ -6,7 +6,7 @@ import { ChallengeError, InvalidInputError, NoHistoryError, SchemaError } from '
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { postOneStatus } from './status.js';
 
 export const PROVIDER = 'Post One';
@@ -115,6 +115,7 @@ export function parsePostOneTrackingHtml(html: string, raw: string): CarrierResu
       } catch { /* Optional routing evidence cannot invalidate the bound own history. */ }
     }
   }
+  const destination = countryCode(compact(field('shipment_country')?.text() ?? ''));
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'Post One knows the item but returned no reached scans', { reason: 'parcel_found',
     deliveryCarrier: handoff.delivery_carrier, deliveryTrackingNumber: handoff.delivery_tracking_number });
   // Every source row is checked before deduplication, ordering and the public output cap.
@@ -128,6 +129,7 @@ export function parsePostOneTrackingHtml(html: string, raw: string): CarrierResu
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
     // This reached-milestone view must leave room for the delivery partner's detailed scans.
     history_truncated: true,
+    ...(destination ? { destination_country: destination } : {}),
     ...handoff, events: events.slice(0, MAX_EVENTS),
   };
 }

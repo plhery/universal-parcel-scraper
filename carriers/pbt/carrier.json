@@ -35,7 +35,9 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.pbt.nz/tracking-result/?consignmentNumber={trackingNumber}",
@@ -52,17 +54,20 @@
       "parcel_count",
       "volume",
       "customer_reference",
-      "booking_details"
+      "booking_details",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "weight"
+      "weight",
+      "signatory",
+      "recipient_address",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
       "volume",
       "customer_reference",
@@ -75,8 +80,7 @@
       "service_name",
       "provider_code",
       "sender_name",
-      "recipient_name",
-      "recipient_address"
+      "recipient_name"
     ]
   },
   "links": [

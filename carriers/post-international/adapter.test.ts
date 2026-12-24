@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { PostIntTracker } from './adapter.js';
 import { normalizePostIntNumber, parsePostInt, POST_INT_AJAX, POST_INT_HOME, postIntPageNonce } from './parser.js';
@@ -49,6 +50,13 @@ describe('Post-International guest adapter', () => {
       ['2024-06-04T19:42:50', 'Самостійно забране клієнтом з сортувального центру', 'delivered'],
     ]);
     expect(result.events!.every(event => !event.time && !event.location)).toBe(true);
+  });
+
+  it('reads the delivery address when the reply fills it in', () => {
+    expect(parsePostInt(fixture('delivered.json'), NUMBER)).not.toHaveProperty('receiver_address');
+    const addressed = parsePostInt(edited(html => html.replace('<strong>Адреса доставки:</strong> ', '<strong>Адреса доставки:</strong> Київ, вул. Прикладна, 1')), NUMBER);
+    expect(addressed.receiver_address).toBe('Київ, вул. Прикладна, 1');
+    expect(viewerText(addressed)).not.toContain('Прикладна');
   });
 
   it('names the onward carrier and its waybill only together with the waybill', () => {

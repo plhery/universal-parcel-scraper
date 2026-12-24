@@ -32,7 +32,9 @@
     "location",
     "provider_code",
     "weight",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tracking.olvacourier.com/?q={trackingNumber}",

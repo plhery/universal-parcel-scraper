@@ -25,7 +25,7 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
 // "[BPOST] - Machelen", "[BOXBERRY] --- ", " --- ", "DUBAI SORTING CENTRE": the partner a row comes from, then its place.
 const TITLE = /^(?:\[[A-Z][A-Z0-9 ]{0,20}\]\s*)?(.*)$/;
 // Emirates Post's delivery names whoever took the parcel after it.
-const RECEIVER = /\s*-\s*Received\s+by\s*:.*$/i;
+const RECEIVER = /\s*-\s*Received\s+by\s*:\s*(.*)$/i;
 const WEIGHT = /^(\d{1,4}(?:\.\d{1,3})?) kg\.?$/;
 const MAX_TIMELINE_CHARS = 200_000;
 const MAX_ROWS = 300;
@@ -129,6 +129,9 @@ function placeOf(title: string | undefined): string {
   return rest.replace(/^-+\s*/, '').replace(/\s*-{2,}\s*$/, '').replace(/\s*\(.*\)$/, '').trim();
 }
 
+/** A person's or a town's name; empty for the page's dashes. */
+const nameOf = (value = ''): string => (/\p{L}/u.test(value) ? value.trim() : '');
+
 // Russian names of countries, as the page names the destination: "Россия, Воронеж".
 let russianNames: Map<string, string> | undefined;
 function countryOf(name: string): string | null {
@@ -149,7 +152,7 @@ function countryOf(name: string): string | null {
 /**
  * Reads the-tracking.com's page for one number: the parcel information table and the travel
  * history its script draws. Rows keep their wall clock, as the page gives no zone; the
- * receiver's name, the partners' numbers and the destination town stay behind.
+ * partners' numbers stay behind.
  */
 export function parsePolarExpress(html: string, number: string): CarrierResult {
   if (CHALLENGE.test(html)) throw new ChallengeError(PROVIDER, 'the-tracking.com returned a verification page');
@@ -170,8 +173,11 @@ export function parsePolarExpress(html: string, number: string): CarrierResult {
   if (!/^Polar Express\b/i.test(fields.get('Service') ?? '')) throw new IndeterminateError(PROVIDER, 'the-tracking.com answered for another carrier');
 
   const seen = new Set<string>();
+  let signer = nameOf(fields.get('Signed'));
   const events = timelineRows(html).map((row, index) => {
-    const description = textFromHtml(row.content, 300).replace(RECEIVER, '');
+    const content = textFromHtml(row.content, 300);
+    const description = content.replace(RECEIVER, '');
+    signer = nameOf(RECEIVER.exec(content)?.[1]) || signer;
     if (!description) invalid('the-tracking.com returned a history row without its wording');
     const location = placeOf(row.title);
     const stage = polarExpressStage(description);
@@ -188,7 +194,8 @@ export function parsePolarExpress(html: string, number: string): CarrierResult {
   const summary = status && status !== '--' ? status : '';
   if (events.length === 0 && !summary) throw new NoHistoryError(PROVIDER, 'Polar Express lists the parcel without its history', { reason: 'listed' });
   const stage = (events.find((event) => event.stage)?.stage as Stage | undefined) ?? (summary ? polarExpressStage(summary) : undefined);
-  const country = (fields.get('Delivery location') ?? '').split(',')[0]!.trim();
+  const [country = '', ...rest] = (fields.get('Delivery location') ?? '').split(',').map((part) => part.trim());
+  const town = nameOf(rest.join(', '));
   const destination = country && country !== '--' ? countryOf(country) : null;
   const weight = WEIGHT.exec(fields.get('Weight (kg)') ?? '');
   const service = fields.get('Service type') ?? '';
@@ -200,6 +207,8 @@ export function parsePolarExpress(html: string, number: string): CarrierResult {
     ...(events[0] ? { last_update_local: events[0].local_time } : {}),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : country && country !== '--' ? { destination_country_name: country } : {}),
+    ...(town && !events.some((event) => event.location === town) ? { receiver_address: town } : {}),
+    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     ...(weight && Number(weight[1]) > 0 ? { weight_kg: Number(weight[1]) } : {}),
     ...(service && service !== '--' ? { service_name: service } : {}),
     ...(events.length ? {} : { summary_only: true }),

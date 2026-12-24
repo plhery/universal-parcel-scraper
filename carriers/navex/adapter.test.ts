@@ -7,6 +7,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { NoHistoryError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NAVEX_TRACKING, NavexTracker } from './adapter.js';
 import { navexRequestNumber } from './number.js';
 import { parseNavex } from './parser.js';
@@ -44,8 +45,10 @@ describe('Navex HTTP adapter', () => {
     expect(result).toMatchObject({
       current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Retour traité', last_update: '2026-06-01T01:00:00+01:00', expected_delivery: null,
-      sender_name: 'Ward Tn', receiver_address: 'Thala, Kasserine',
+      sender_name: 'Ward Tn', receiver_name: 'M***** r*******', receiver_address: 'Thala, Kasserine',
     });
+    for (const kept of ['M*****', 'Thala, Kasserine']) expect(viewerText(result)).not.toContain(kept);
+    for (const empty of ['', '*****']) expect(parseNavex(fixture('returned').replace('M***** r*******', empty), RETURNED)).not.toHaveProperty('receiver_name');
     expect(result).not.toHaveProperty('delivered_at');
     // Fourteen rows, two of them the same scan.
     expect(result.events).toHaveLength(13);
@@ -58,9 +61,9 @@ describe('Navex HTTP adapter', () => {
       'out_for_delivery', 'exception', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'registered', 'registered']);
     expect(result.events!.at(-1)).toEqual({ time: '2026-04-13T14:33:00+01:00', description: 'Commande créée', stage: 'registered',
       stage_source: 'carrier_map' });
-    // The notes under the rows and the masked recipient are not kept.
+    // The notes under the rows are not kept.
     const text = JSON.stringify(result);
-    for (const dropped of ['Injoignable', 'Accepter', 'Console', 'M*****', '—']) expect(text).not.toContain(dropped);
+    for (const dropped of ['Injoignable', 'Accepter', 'Console', '—']) expect(text).not.toContain(dropped);
   });
 
   it('reads a delivery from the shared rules, and keeps a wording no rule reads without a stage', () => {

@@ -99,6 +99,17 @@ describe('OCASA tracking adapter', () => {
     expect(newest({ descripcion: '' })).toMatchObject({ description: 'Entregado', stage: 'delivered' });
   });
 
+  it('reads the hours of the round under way as its slot, and the country the address ends in', () => {
+    const round = (sentence?: string) => ({ ...returned,
+      detalle: returned.detalle.slice(4).map((row, index) => index || sentence === undefined ? row : { ...row, descripcion: sentence }) });
+    expect(parseOcasa(round(), RETURNED)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-09-01 09:00–18:00',
+      destination_country: 'AR' });
+    expect(parseOcasa(round('Hoy estamos pasando a entregar el envío por el domicilio de destino.'), RETURNED).expected_delivery).toBeNull();
+    expect(parseOcasa(returned, RETURNED).expected_delivery).toBeNull();
+    const unnamed = { ...delivered, cabecera: { ...delivered.cabecera, domicilio_Destino: 'CALLE INVENTADA 1234 - 9999 - VILLA INVENTADA' } };
+    expect(parseOcasa(unnamed, DELIVERED)).not.toHaveProperty('destination_country');
+  });
+
   it('reads the milestones the page shows when it has no detail, by the names it gives their states', () => {
     const result = parseOcasa({ ...delivered, detalle: [] }, DELIVERED);
     expect(result.events!.map((event) => [event.local_time, event.description, event.provider_code, event.stage])).toEqual([

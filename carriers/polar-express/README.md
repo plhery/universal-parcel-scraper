@@ -32,9 +32,12 @@ partner that carries the parcel on: Emirates Post's EMS, bpost or Boxberry.
   seven or eight hours with the season, so neither clock is known.
 - A partner's row names the partner in brackets before its place, "[BPOST] - Machelen": the
   place is the location. A Boxberry pickup point's address after its town is left out.
-- Emirates Post's delivery row names whoever took the parcel after "Received by": the adapter
-  keeps "Delivered" alone. The partners' numbers, the ship date and the destination town are left
-  out; the partners' scans are already on the page.
+- Emirates Post's delivery row names whoever took the parcel after "Received by": the name becomes
+  `signed_by` and the row keeps "Delivered" alone. The parcel table's "Signed" field is read the
+  same way.
+- The delivery location's town is the recipient's address, unless a scan names the same place.
+- The partners' numbers are left out, as the partners' scans are already on the page and share no
+  clock with the partners' own. The ship date is left out too.
 - Some rows are notices: a delayed flight, or the day the parcel should reach Moscow. They keep
   the stage of the row before.
 

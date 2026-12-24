@@ -31,8 +31,8 @@ The page hides internal routing and bookkeeping events. Its oldest-first feed
 is reversed after those rows are checked and removed. Explicit scan offsets
 are preserved; unresolved clocks retain provider text. An explicit return scan
 starts the return leg, and a return-marked delivery scan completes it. Bounded
-history is marked incomplete. Merchant information, recipient details and
-delivery proof are excluded.
+history is marked incomplete. A reply names no merchant and no recipient; the
+delivery proof it may hold is not read.
 
 The delivery window is read as the public page reads it: days in the route's
 country, only while the order is moving towards the recipient and has a

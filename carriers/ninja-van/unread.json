@@ -1,0 +1,6 @@
+{
+  "created_at": "When the shop made the order, which is no scan.",
+  "delivery_start_date": "The planned round's first day, which the page shows only with a time slot; the recorded reply has none.",
+  "delivery_end_date": "The planned round's last day, which the page shows only with a time slot; the recorded reply has none.",
+  "events[].tags[]": "Ninja Van's own sorting of its scan types."
+}

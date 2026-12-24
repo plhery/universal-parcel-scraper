@@ -1,0 +1,15 @@
+{
+  "allPossibleTrackAndTraces[].shipment.*": "Part of an answer that lists several parcels: none of them is known to be the one asked for, so none is read.",
+  "allPossibleTrackAndTraces[].trackingEvents[].*": "Part of an answer that lists several parcels: none of them is known to be the one asked for, so none is read.",
+  "details": "The sentence of a refusal, which its errorType already tells.",
+  "errorReference": "A link into Pósturinn's own logs, on a refusal.",
+  "message": "The sentence of a refusal, which its errorType already tells.",
+  "shipment.deliveryServiceId": "The code of the service, whose name is read from the English label.",
+  "shipment.id.id": "A changed reply made up by a test.",
+  "shipment.labelId": "The number on the label, the one asked for.",
+  "shipment.statusMessage": "The status in words, often in Icelandic; the scans and the status code give the stage.",
+  "shipment.status[]": "A changed reply made up by a test.",
+  "shipment.summarizedStatus": "\"Unknown\" in every reply seen, a delivered parcel's included.",
+  "trackingEvents[].description[]": "A changed reply made up by a test.",
+  "trackingId": "The id of the request in Pósturinn's own logs, on a refusal."
+}

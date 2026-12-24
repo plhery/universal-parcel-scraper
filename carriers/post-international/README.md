@@ -22,7 +22,7 @@ repeats the whole number asked; another shipment's reply is indeterminate.
 The system writes rows it dates by their day alone at midnight with a count of seconds, 00:00:01
 and on; the adapter keeps their day. A ТТН the reply names is the result's
 `delivery_tracking_number`, with Nova Poshta or Ukrposhta as `delivery_carrier` when the delivery
-service names one. The delivery address is never read.
+service names one. The delivery address is `receiver_address` when the reply fills it in.
 
 ## Limitations
 

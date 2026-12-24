@@ -36,7 +36,8 @@
     "location",
     "provider_code",
     "destination_country",
-    "delivered_at"
+    "delivered_at",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://tracking.nipost.gov.ng/{trackingNumber}",
@@ -51,7 +52,8 @@
       "origin",
       "destination_country",
       "delivered_at",
-      "payment_link"
+      "payment_link",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -59,7 +61,8 @@
       "location",
       "provider_code",
       "destination_country",
-      "delivered_at"
+      "delivered_at",
+      "recipient_address"
     ],
     "discarded": [
       "origin",

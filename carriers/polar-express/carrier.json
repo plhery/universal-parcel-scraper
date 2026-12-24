@@ -31,7 +31,10 @@
     "history",
     "location",
     "destination_country",
-    "weight"
+    "weight",
+    "service_name",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://the-tracking.com/{trackingNumber}/",
@@ -56,13 +59,13 @@
       "location",
       "destination_country",
       "weight",
-      "service"
+      "service",
+      "destination_town",
+      "receiver"
     ],
     "discarded": [
-      "destination_town",
       "ship_date",
-      "partner_tracking_number",
-      "receiver"
+      "partner_tracking_number"
     ],
     "unavailable": [
       "offset_timestamps",

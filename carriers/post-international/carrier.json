@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://post-int.com/",
@@ -44,11 +45,10 @@
       "status",
       "history",
       "delivery_partner",
-      "delivery_tracking_number"
-    ],
-    "discarded": [
+      "delivery_tracking_number",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": [
       "location",
       "eta",

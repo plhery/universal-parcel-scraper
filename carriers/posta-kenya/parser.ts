@@ -177,10 +177,10 @@ function scanOf(day: string, cells: Cheerio<AnyNode>): { event: CarrierEvent; si
 /**
  * The result page for one item, which opens in a popup: its details, then its
  * scans, oldest first, under a heading for each day. The details must name the
- * whole requested code; of the rest the destination's country and who took
- * delivery are read. The addressee runs their name into their address in one
- * line, so it is not read, nor are the sender and the proof of delivery. A
- * page whose session holds no lookup is inconclusive.
+ * whole requested code; of the rest the destination's country, the addressee
+ * and who took delivery are read. The addressee's one line runs their name into
+ * their address. The sender's does too, so it is not read, nor is the proof of
+ * delivery. A page whose session holds no lookup is inconclusive.
  */
 export function parsePostaKenyaResult(html: string, rawNumber: string): CarrierResult {
   const number = normalizePostaKenyaNumber(rawNumber);
@@ -199,6 +199,7 @@ export function parsePostaKenyaResult(html: string, rawNumber: string): CarrierR
   let day: string | null = null;
   const items: string[] = [];
   let destination = '';
+  let addressee = '';
   let receiver = '';
   const scans: Array<{ event: CarrierEvent; signer: string }> = [];
   for (const row of rows.toArray()) {
@@ -209,6 +210,7 @@ export function parsePostaKenyaResult(html: string, rawNumber: string): CarrierR
     else if (section === 'details' && cells.length === 2) {
       if (text(0) === 'Shipment ID') items.push(text(1));
       if (text(0) === 'Destination') destination = text(1);
+      if (text(0) === 'Addressee') addressee = clean(text(1), 200);
       if (text(0) === 'Delivered to') receiver = clean(text(1), 120);
     } else if (section === 'events' && cells.length === 3) {
       if (text(1) === 'Event Location' && text(2) === 'Event Time') day = dayOf(text(0));
@@ -244,6 +246,7 @@ export function parsePostaKenyaResult(html: string, rawNumber: string): CarrierR
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...(/\p{L}/u.test(addressee) ? { receiver_address: addressee } : {}),
     ...(signer ? { signed_by: signer } : {}),
     events,
   };

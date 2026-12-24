@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { ocasaSendsBack, ocasaStage, ocasaStateName } from './status.js';
@@ -38,6 +39,9 @@ const DIGITS = /\+?\d(?:[\s().-]{0,2}\d){6,}/g;
 // The centre a sentence names in brackets after "OCASA": the same for every
 // shipment wherever it goes, so it is no place.
 const CENTRE = /\s*\([^()]*\)(?=\s*(?:[,.]|$|responsable\b))/giu;
+
+/** The hours of the round a sentence announces for its own day. */
+const HOURS = /\ben el rango horario de (\d{1,2}) a (\d{1,2}) horas\b/i;
 
 function tidy(text: string): string {
   return clean(text.replace(/\s+([,;:.])/g, '$1'), 300).replace(/^[\s,;:.\-–]+/, '');
@@ -75,6 +79,13 @@ function list(value: unknown): JsonObject[] {
   if (!Array.isArray(rows) || !rows.every(isRecord)) throw new SchemaError(PROVIDER, 'OCASA event layout changed');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'OCASA returned an oversized history');
   return rows;
+}
+
+/** The slot of a round under way: "2026-09-01 09:00–18:00". */
+function slotOf(round: CarrierEvent): string | null {
+  const [, from, to] = HOURS.exec(round.description!) ?? [];
+  return from && to && Number(from) < Number(to) && Number(to) < 24
+    ? `${round.local_time!.slice(0, 10)} ${from.padStart(2, '0')}:00–${to.padStart(2, '0')}:00` : null;
 }
 
 type Row = { clock: unknown; heading: string; sentence: string; state: string; motive: string };
@@ -142,16 +153,19 @@ export function parseOcasa(data: unknown, raw: string): CarrierResult {
   const stage = scanned?.stage as Stage | undefined;
   const signatory = stage === 'delivered'
     ? ocasaWording(clean(header.receptor, 200)) || clean(HANDED_TO.exec(scanned!.description!)?.[1], 200) : '';
+  // The address ends with its country's name.
+  const country = countryCode(address.split(' - ').at(-1));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
-    expected_delivery: null,
+    expected_delivery: stage === 'out_for_delivery' ? slotOf(scanned!) : null,
     ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

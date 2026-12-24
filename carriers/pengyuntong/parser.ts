@@ -87,6 +87,12 @@ export function parsePengyuntongSearch(html: string): string {
   return detail[1]!.toLowerCase();
 }
 
+/** One field under the rows, by its id; empty when nothing in it can be read. */
+function field(html: string, id: string, max: number): string {
+  const text = textFromHtml(new RegExp(`<span id="${id}"[^>]*>([^<]{0,400})</span>`).exec(html)?.[1] ?? '', max);
+  return /\p{L}/u.test(text) ? text : '';
+}
+
 /** A row's wall clock from its date and time cells; a time the calendar has not is a changed reply. */
 function wallClock(date: string, time: string): string {
   const day = DATE.exec(date);
@@ -103,8 +109,8 @@ function wallClock(date: string, time: string): string {
  * A waybill's history from its detail page: the number over the rows, which must be the number asked, then a
  * row per scan, oldest first, of a date, a time, the waybill's state, a hidden expected arrival and a remark. Each
  * row keeps its wall clock in `local_time`, dated on China's clock with `carrier` as the basis; a clock that would
- * date a row after the read keeps its wall clock alone. The page's signer fields, consignment details and the
- * destination branch's contacts are not read.
+ * date a row after the read keeps its wall clock alone. Under the rows, 目的地址 is where the waybill goes and
+ * 签收人信息 who signed for it; its other consignment details and the destination branch's contacts are not read.
  */
 export function parsePengyuntong(html: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizePengyuntongNumber(raw);
@@ -147,6 +153,8 @@ export function parsePengyuntong(html: string, raw: string, readAt = Date.now())
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
+  const destination = field(html, 'Lb_pEndAdd', 200);
+  const signer = stage === 'delivered' ? field(html, 'Label1', 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -154,6 +162,8 @@ export function parsePengyuntong(html: string, raw: string, readAt = Date.now())
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

@@ -4,6 +4,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, parseQalwl, qalwlUrl, qalwlWording } from './adapter.js';
 import { qalwlStage, statusMap } from './status.js';
+import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import numbers from './numbers.json' with { type: 'json' };
 
@@ -52,6 +53,15 @@ describe("Qi'anli Logistics query page", () => {
     expect(qalwlWording('【13800000000】已签收,签收人是张三')).toBe('已签收');
     expect(qalwlWording('【启安力3部】已发车,车牌号:苏E12345,快递已从苏州市网点发出')).toBe('【启安力3部】已发车,快递已从苏州市网点发出');
     expect(qalwlWording('快递已到达郑州市网点，联系电话13800000000，请保持电话畅通')).toBe('快递已到达郑州市网点');
+  });
+
+  it('reads who signed for a delivered waybill, and nobody from an empty name or an earlier row', () => {
+    const signed = (name: string) => parse(page('delivered').replace('已签收,已签收', `已签收,签收人是${name}`));
+    expect(signed('张三')).toMatchObject({ signed_by: '张三', last_status_text: '【启安力3部】已签收' });
+    expect(viewerText(signed('张三'))).not.toContain('张三');
+    expect(signed('')).not.toHaveProperty('signed_by');
+    expect(parse()).not.toHaveProperty('signed_by');
+    expect(parse(page('delivered').replace('快递已到达郑州市网点', '签收人是张三,快递已到达郑州市网点'))).not.toHaveProperty('signed_by');
   });
 
   it('reads the page cut short after its form, or an empty list, as inconclusive', () => {

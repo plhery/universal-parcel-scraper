@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, PBT_RESULT, pbtResultUrl, PbtTracker } from './adapter.js';
 import { normalizePbtNumber, parsePbt, readPbtRedirect } from './parser.js';
@@ -62,9 +63,9 @@ describe('PBT HTTP adapter', () => {
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'In Drivers Bay', last_update: null, last_update_local: '2026-10-18T09:46:00', expected_delivery: null,
-      weight_kg: 6,
+      weight_kg: 6, receiver_address: 'Exampleton',
     });
-    for (const field of ['summary_only', 'history_truncated', 'delivered_at', 'receiver_name', 'sender_name', 'canonical_tracking_number']) {
+    for (const field of ['summary_only', 'history_truncated', 'delivered_at', 'signed_by', 'receiver_name', 'sender_name', 'canonical_tracking_number']) {
       expect(result).not.toHaveProperty(field);
     }
     // The repeated row is kept once; the pickup request, stamped after the pickup, has its reference, which is not a place.
@@ -85,11 +86,12 @@ describe('PBT HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/SAMPLETON|PUC000001|SAMPLE-REF|Cubic|Express Freight Network/);
   });
 
-  it('reads a delivered consignment’s items as one history, without the receiver or the proof of delivery', () => {
+  it('reads a delivered consignment’s items as one history, with who took them and without the proof of delivery', () => {
     const result = parsePbt(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Signed as received', last_update_local: '2026-04-07T10:05:00', weight_kg: 12.5,
+      signed_by: 'SAMPLE RECEIVER',
     });
     // The rows both items share are kept once.
     expect(events(result)).toEqual([
@@ -100,13 +102,20 @@ describe('PBT HTTP adapter', () => {
       ['2026-04-06T11:13:00', 'Pickup Requested', 'registered', null],
       ['2026-04-06T10:58:00', 'Picked Up', 'accepted', 'PBT Couriers Sampleton'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE RECEIVER|example\.invalid|Proof of delivery|SAMPLE-REF/);
+    expect(viewerText(result)).not.toContain('SAMPLE RECEIVER');
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|Proof of delivery|SAMPLE-REF/);
+    // A delivery row without a name, or with a site, names nobody.
+    expect(parsePbt(fixture('delivered').replaceAll('<div>SAMPLE RECEIVER</div>', '<div></div>'), DELIVERED)).not.toHaveProperty('signed_by');
+    expect(parsePbt(fixture('delivered').replaceAll('SAMPLE RECEIVER', 'PBT Couriers Exampleton'), DELIVERED)).not.toHaveProperty('signed_by');
     // Who took the item is left out of the wording and the heading.
     const signed = headingStatus(addRow(fixture('delivered'), `${DELIVERED}002`,
       entry('08 Apr 26', '09:00', 'Delivered - signed by SAMPLE PERSON', 'SAMPLE PERSON')), `${DELIVERED}002`, 'Received by SAMPLE PERSON');
     const kept = parsePbt(signed, DELIVERED);
     expect(kept.events![0]).toEqual({ local_time: '2026-04-08T09:00:00', description: 'Delivered - signed', stage: 'delivered', stage_source: 'wording:language' });
-    expect(JSON.stringify(kept)).not.toContain('SAMPLE PERSON');
+    const own = parsePbt(headingStatus(signed, `${DELIVERED}002`, 'Delivered - signed by SAMPLE PERSON'), `${DELIVERED}002`);
+    expect(own.signed_by).toBe('SAMPLE PERSON');
+    expect(viewerText(own)).not.toContain('SAMPLE PERSON');
+    expect(`${kept.last_status_text}${JSON.stringify(kept.events)}`).not.toContain('SAMPLE PERSON');
   });
 
   it('keeps a consignment on its way until every item is delivered', () => {

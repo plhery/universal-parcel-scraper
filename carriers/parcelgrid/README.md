@@ -30,8 +30,8 @@ library adds it back. No public number can be kept as a sample, so there is no r
   dropped.
 - The parcel's own status sets its stage; the newest staged step stands in for a code the map does not know.
 - A parcel without a journey gets the times of its main steps under the labels of the steps they mirror.
-- The pickup station, with its address and town, is the pickup point. The customer's name, the destination and
-  the station's phone are dropped.
+- The customer is the recipient. The pickup station, with its address and town, is the pickup point; the
+  destination repeats it, and the station's phone is dropped.
 - The tracking page's example number is a real parcel that names its customer, so it is a live-test input
   outside the repository rather than a sample. The parcel reply is checked against a synthetic reply.
 

@@ -27,8 +27,8 @@ across Tunisia from its depots, with cash on delivery. Tracked through its publi
   delivery wording not seen yet falls to the shared rules.
 - The page lists some scans twice; a repeat of the same clock, wording and depot is kept once.
 - The note under a row, an internal step name or a reason such as the recipient not answering,
-  is not kept. The card's masked recipient name is not kept either; its merchant is the sender,
-  and its destination town and governorate the receiver's address.
+  is not kept. The card's merchant is the sender, its masked name the recipient's, and its
+  destination town and governorate the receiver's address.
 
 ## Limitations
 

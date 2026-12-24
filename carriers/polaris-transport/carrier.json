@@ -32,7 +32,9 @@
     "eta_window",
     "delivered_at",
     "offset_timestamps",
-    "weight"
+    "weight",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://polaristransport.com/en/trace-polaris.php?pro={trackingNumber}",
@@ -64,21 +66,21 @@
       "eta_window",
       "delivered_at",
       "offset_timestamps",
-      "weight"
+      "weight",
+      "signatory",
+      "recipient_address",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
       "customs",
-      "signatory",
       "delivery_partner"
     ],
     "unavailable": [
       "scan_times",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "proof_of_delivery"
     ]
   },

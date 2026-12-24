@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, POSTA_KENYA_TRACK, PostaKenyaTracker } from './adapter.js';
 import { normalizePostaKenyaNumber, parsePostaKenyaAnswer, parsePostaKenyaResult, postaKenyaFormFields } from './parser.js';
@@ -67,7 +68,8 @@ describe('Posta Kenya tracking adapter', () => {
     const result = parsePostaKenyaResult(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-04-08T10:15:00', expected_delivery: null,
-      destination_country: 'SE', signed_by: 'SAMPLE SIGNER' });
+      destination_country: 'SE', signed_by: 'SAMPLE SIGNER', receiver_address: 'SAMPLE ADDRESSEE 0 SAMPLE STREET' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE SIGNER|SAMPLE ADDRESSEE|SAMPLE STREET/);
     // A delivery abroad keeps its wall clock, so it gives no instant.
     expect(result).not.toHaveProperty('delivered_at');
     // The repeated scan is kept once, and an office written as a postcode is dropped.
@@ -85,8 +87,8 @@ describe('Posta Kenya tracking adapter', () => {
     ]);
     expect(result.events!.filter((event) => event.time).length).toBe(1);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    // The sender, the addressee's line, which runs the name into the address, and the signer's identity document are not read.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|SAMPLE ADDRESSEE|SAMPLE ID|Signed by|ID No|00000|BOX/);
+    // The sender's line, which runs the name into the address, and the signer's identity document are not read.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|SAMPLE ID|Signed by|ID No|00000|BOX/);
     expect(result).not.toHaveProperty('receiver_name');
   });
 
@@ -113,6 +115,7 @@ describe('Posta Kenya tracking adapter', () => {
       ['2026-03-20T16:23:00', null, 'Received the Shipment from customer'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/Received from|Bagged to|DE00000/);
+    expect(result).not.toHaveProperty('receiver_address');
   });
 
   it('reads places, wording and clocks the way the page gives them', () => {

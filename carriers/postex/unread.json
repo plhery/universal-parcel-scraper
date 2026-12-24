@@ -1,0 +1,5 @@
+{
+  "dist.orderPickupDate": "The order's date, which the scan at the merchant's warehouse gives as its clock.",
+  "dist.transactionStatusHistory[].transactionStatusMessage[]": "A changed reply made up by a test.",
+  "statusMessage": "The service's own word for the result code `statusCode`, which is read."
+}

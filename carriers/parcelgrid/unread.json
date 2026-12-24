@@ -1,0 +1,16 @@
+{
+  "data.currentBranch": "The branch that scanned the parcel last, which the journey gives as the step's place.",
+  "data.journey[].actor": "The member of staff or the shop's user who made the step.",
+  "data.journey[].actorType": "Which kind of user made the step.",
+  "data.journey[].description": "A sentence that names the goods and the staff who scanned them; the step's label is read.",
+  "data.journey[].title": "A title that restates the step's code, whose label is read.",
+  "data.journey[].visibility": "Who may see the step, such as `public`.",
+  "data.order.bookedAt": "When the parcel was booked, which the journey's first step gives.",
+  "data.order.destination": "The town and the pickup station, which are read as the pickup point.",
+  "data.order.destinationTown": "The pickup station's town, which is read with the station.",
+  "data.pickupPhone": "The pickup station's phone. No result field holds it.",
+  "data.returnTurnaround.status": "Whether a return was asked for and how far it got; the journey's steps give a return.",
+  "data.status": "The code `currentStatus` gives with its label, which is read.",
+  "error.message": "The refusal's sentence; its code is read.",
+  "message": "The refusal's sentence; its code is read."
+}

@@ -7,6 +7,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { actionId, discoverActionId, lookupCall, MAX_CHUNKS, pageChunks } from './action.js';
 import { adapter, NIPOST_ACTION, NIPOST_PAGE, NipostTracker } from './adapter.js';
@@ -68,7 +69,16 @@ describe('NIPOST tracking adapter', () => {
     ]);
     expect(result.events!.every(event => event.local_time === undefined)).toBe(true);
     expect(result).not.toHaveProperty('last_update_local');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE-0001|Sample State|Example State|Location:|SAMPLE TOWN/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE-0001|Sample State|Location:|SAMPLE TOWN/);
+  });
+
+  it('reads the town and state of the destination as the recipient’s address, and keeps them from viewers', () => {
+    const result = parse(text('delivered.txt'), DELIVERED);
+    expect(result.receiver_address).toBe('Example City, Example State');
+    expect(viewerText(result)).not.toContain('Example State');
+    expect(parse(text('in-transit.txt'), IN_TRANSIT).receiver_address).toBe('Example State');
+    expect(parse(edited('delivered.txt', (item) => { item.destination = { city: '', state: null, country: { code: 'NG' } }; }), DELIVERED))
+      .not.toHaveProperty('receiver_address');
   });
 
   it('keeps clocks without an offset as wall clocks, to the second, and dates no delivery from them', async () => {

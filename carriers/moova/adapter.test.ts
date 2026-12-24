@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, lookupUrl } from './adapter.js';
 import { parseMoovaReply } from './parser.js';
 
@@ -48,6 +49,25 @@ describe('Moova', () => {
     expect(unknownCode.events![0]).not.toHaveProperty('stage');
   });
 
+  it('reads the sender, the recipient, the courier who brings the parcel and who took it, but not of a return pickup', () => {
+    const people = { to_contact: 'Ana Ejemplo', address_to: { formatted_address: 'Calle Inventada 123, Villa Ejemplo, Argentina', lat: '0', lng: '0' }, to_extra: 'Piso 2',
+      to_country_iso_code: 'AR', company: { name: 'Tienda Ejemplo' }, courier: { name: 'Bruno Inventado' } };
+    const handed = { receiver_first_name: 'Carla', receiver_last_name: 'Vecina', receiver_uid: '00000000', receiver_phone: '000', receiver_type_id: 2 };
+    const at = (status: string, fields: Record<string, unknown> = {}) => parseMoovaReply(withReply({ ...people, status,
+      status_history: [row(status, '2024-04-13 00:27:36', status === 'DELIVERED' ? handed : null, 2)], ...fields }), ID);
+    const delivered = at('DELIVERED');
+    expect(delivered).toMatchObject({ sender_name: 'Tienda Ejemplo', receiver_name: 'Ana Ejemplo', receiver_address: 'Calle Inventada 123, Villa Ejemplo, Argentina (Piso 2)',
+      destination_country: 'AR', courier_name: 'Bruno Inventado', signed_by: 'Carla Vecina' });
+    for (const kept of ['Ana Ejemplo', 'Calle Inventada', 'Bruno Inventado', 'Carla Vecina']) expect(viewerText(delivered)).not.toContain(kept);
+    expect(at('INTRANSIT')).toMatchObject({ courier_name: 'Bruno Inventado' });
+    // The same courier collects the parcel from the company first.
+    expect(at('CONFIRMED')).not.toHaveProperty('courier_name');
+    const none = at('DELIVERED', { to_contact: '', address_to: null, to_extra: null, to_country_iso_code: null, company: null, courier: null, status_history: [row('DELIVERED', '2024-04-13 00:27:36')] });
+    for (const result of [none, at('DELIVERED', { shipping_type: { id: 2, name: 'reverse' } })]) {
+      for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'destination_country', 'courier_name', 'signed_by']) expect(result).not.toHaveProperty(field);
+    }
+  });
+
   it('reads a 404 naming the id as not found, a shipment without rows or creation as no history, and another shipment as inconclusive', () => {
     expect(() => parseMoovaReply(missing, UNKNOWN, 404)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseMoovaReply(missing, '00000000-0000-4000-8000-000000000002', 404)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -77,8 +97,8 @@ describe('Moova', () => {
     expect(String(url)).toBe(lookupUrl(UNKNOWN));
     const asked = new URL(String(url));
     expect(asked.pathname).toBe(`/guest/shippings/${UNKNOWN}`);
-    expect(asked.searchParams.getAll('includes[]')).toEqual(['status_history', 'shipping_type']);
-    expect(asked.searchParams.get('fields')).toBe('id,status,created_at,status_history,shipping_type');
+    expect(asked.searchParams.getAll('includes[]')).toEqual(['courier', 'company', 'status_history', 'shipping_type']);
+    expect(asked.searchParams.get('fields')).toBe('id,to_contact,address_to,to_extra,to_country_iso_code,company,courier,status,status_history,created_at,company.name,courier.name,shipping_type');
     expect(init).not.toHaveProperty('method');
     const answered = vi.fn<typeof fetch>().mockImplementation(async () => new Response(found, { status: 200 }));
     await expect(adapter(environment(answered)).recognize!(ID)).resolves.toMatchObject({ known: true });

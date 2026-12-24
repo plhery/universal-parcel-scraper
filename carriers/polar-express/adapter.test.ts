@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, polarExpressTrackerUrl } from './adapter.js';
 import { normalizePolarExpressNumber, parsePolarExpress, timelineRows } from './parser.js';
 import { statusMap } from './status.js';
@@ -71,7 +72,7 @@ describe('Polar Express pages', () => {
     expect(parsePolarExpress(fixture(SAMPLE), SAMPLE)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Arrived Helsinki', last_update: null, last_update_local: '2023-01-08T17:30:05',
-      expected_delivery: null, destination_country: 'RU', weight_kg: 9.8, service_name: 'PE_STANDARD',
+      expected_delivery: null, destination_country: 'RU', receiver_address: 'Воронеж', weight_kg: 9.8, service_name: 'PE_STANDARD',
       events: [
         { local_time: '2023-01-08T17:30:05', description: 'Arrived Helsinki', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2023-01-05T16:34:59', description: 'International Dispatch', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -93,18 +94,23 @@ describe('Polar Express pages', () => {
     expect(JSON.stringify(result)).not.toMatch(/LTN\d|landmarkglobal/);
   });
 
-  it('reads a parcel Emirates Post delivered, without the name of whoever took it', () => {
+  it('reads a parcel Emirates Post delivered, with whoever took it out of the wording', () => {
     const result = parsePolarExpress(fixture('PE967067300US'), 'PE967067300US');
-    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered', destination_country: 'RU', service_name: 'PE_EMS' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered', destination_country: 'RU', service_name: 'PE_EMS',
+      receiver_address: 'Москва', signed_by: 'Recipient Name' });
+    expect(viewerText(result)).not.toContain('Recipient Name');
+    expect(parsePolarExpress(fixture('PE967067300US').replace('Recipient Name', ''), 'PE967067300US')).not.toHaveProperty('signed_by');
     expect(result.events![0]).toEqual({ local_time: '2023-05-02T17:38:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result.events!.find((event) => event.description === 'Received at counter')).toMatchObject({ location: 'DUBAI SORTING CENTRE', stage: 'in_transit' });
     expect(result.events!.at(-1)).toMatchObject({ description: 'Scheduled for delivery', stage: 'registered' });
-    expect(JSON.stringify(result)).not.toMatch(/Recipient|Received {1,2}by|EE506906145AE/);
+    expect(JSON.stringify(result)).not.toMatch(/Received {1,2}by|EE506906145AE/);
   });
 
   it('reads a parcel collected at a Boxberry point: one copy of a repeated row, the town without the point’s address', () => {
     const result = parsePolarExpress(fixture('PE924935636US'), 'PE924935636US');
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Выдано', destination_country: 'RU' });
+    // The destination town is the pickup point's, which the scans name.
+    expect(result).not.toHaveProperty('receiver_address');
     expect(result.events).toHaveLength(9);
     expect(result.events!.slice(0, 2)).toEqual([
       { local_time: '2019-12-11T18:37:00', description: 'Выдано', location: 'Санкт-Петербург', stage: 'delivered', stage_source: 'carrier_map' },

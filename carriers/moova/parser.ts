@@ -2,9 +2,10 @@
  * Moova's tracker. The recipient's tracking page at dashboard.moova.io/external asks Moova's guest service,
  * `api-prod.moova.io/guest/shippings/{id}`, for the shipment by its id alone. It answers the shipment: its id,
  * its status code (`status`), when it was created (`created_at`), whether it is a return pickup (`shipping_type`)
- * and its status history (`status_history`: a code, a time and, for an incidence, `details.reason`). The rows
- * also carry the courier's position and the receiver's details, which are not read. An id Moova does not hold
- * gets HTTP 404 and a message naming it: "No se encontró el envío ID: …".
+ * and its status history (`status_history`: a code, a time and, for an incidence, `details.reason`), then the
+ * recipient (`to_contact`, `address_to`, `to_extra`), the company that sends it and its courier. A delivery's row
+ * names who took it (`details.receiver_first_name`, `receiver_last_name`). An id Moova does not hold gets HTTP 404
+ * and a message naming it: "No se encontró el envío ID: …".
  *
  * The page reads every time as UTC (`moment.utc`) and shows it on the destination country's clock.
  */
@@ -13,8 +14,9 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
-import { isRecord } from '../../core/types.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 export const PROVIDER = 'Moova';
@@ -53,6 +55,9 @@ const VISITS: ReadonlySet<string> = new Set(['absent_client', 'absent_recipient'
 export const statusMap: CarrierStatusMap = { stage: (code) => (code ? CODES.get(code)?.stage : undefined), gaps: [] };
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
+const named = (record: unknown, key: string, max = 120) => (isRecord(record) ? text(record[key], max) : '');
+// The stages of a parcel on its way to the recipient, whose courier is the one who comes.
+const ON_ROUND: ReadonlySet<string | undefined> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 /** A Moova shipment id: a UUID in lower case with its hyphens, as the tracking page asks for it. */
 export function normalizeMoovaId(raw: string): string {
@@ -117,6 +122,7 @@ export function parseMoovaReply(body: string, raw: string, httpStatus = 200): Ca
   const reverse = isRecord(reply.shipping_type) && reply.shipping_type.name === 'reverse';
 
   const seen = new Set<string>();
+  let signer = '';
   const listed: { event: CarrierEvent; order: number }[] = [];
   rows.forEach((row, index) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status row`);
@@ -124,7 +130,8 @@ export function parseMoovaReply(body: string, raw: string, httpStatus = 200): Ca
     if (!CODE.test(code)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status code`);
     const time = instant(row.created_at);
     if (!time) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid status time`);
-    const reason = isRecord(row.details) ? text(row.details.reason, 60) : '';
+    const reason = named(row.details, 'reason', 60);
+    if (code === 'DELIVERED') signer ||= [named(row.details, 'receiver_first_name'), named(row.details, 'receiver_last_name')].filter(Boolean).join(' ');
     const key = JSON.stringify([code, time, reason]);
     if (seen.has(key)) return;
     seen.add(key);
@@ -148,12 +155,26 @@ export function parseMoovaReply(body: string, raw: string, httpStatus = 200): Ca
   const own = code === latest.provider_code ? latest.stage as Stage | undefined : CODES.get(code)?.stage;
   const lead = leadingScan(history, statusMap);
   const stage = own ?? (lead?.stage as Stage | undefined);
+  // A return pickup goes from the page's visitor to the company, so its destination is no recipient's.
+  const forward: JsonObject = reverse ? {} : reply;
+  const recipient = text(forward.to_contact, 120);
+  const address = named(forward.address_to, 'formatted_address', 250);
+  const extra = text(forward.to_extra, 120);
+  const country = countryCode(forward.to_country_iso_code);
+  const sender = named(forward.company, 'name');
+  const courier = ON_ROUND.has(stage) ? named(forward.courier, 'name') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: own ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: extra ? `${address} (${extra})` : address } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(courier ? { courier_name: courier } : {}),
+    ...(!reverse && stage === 'delivered' && signer ? { signed_by: signer } : {}),
     events: history,
   };
 }

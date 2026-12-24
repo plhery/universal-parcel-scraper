@@ -25,12 +25,14 @@ with branches across China. Its site's query box opens the guest waybill query o
 - A row that starts with a city and a branch (深圳（西丽）已开单入库) gives them as its location, read by the
   Lanqiao-style wording reader in [`../xsb56/parser.ts`](../xsb56/parser.ts), which also drops contacts inside a
   row.
+- Under the rows, 目的地址 is the recipient's address, often a town alone, and 签收人信息 whoever signed for a
+  delivered waybill.
 - The platform and the firm's site are plain HTTP only.
 
 ## Limitations
 
-- The signer fields, the consignment's destination, weight, pieces and goods, the destination branch's contacts
-  and the progress picture are not read; the rows carry the history.
+- The page gives the consignment's weight without a unit, so it is not read. Its pieces and goods, the destination
+  branch's contacts and the progress picture are left out too.
 - No delivery estimate: the rows' expected-arrival column is hidden and empty.
 
 ## Numbers

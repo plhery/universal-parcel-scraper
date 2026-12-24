@@ -22,8 +22,8 @@ carrying part loads between its branches. Its site's 货物查询 page looks way
 - Rows are dated on China's clock with `carrier` as the basis, each keeping its wall clock.
 - 【启安力3部】 at the start of most rows is the firm's department, not a place. A row's location is
   the branch it names, as in 快递已到达郑州市网点 or 快递已从苏州市网点发出.
-- The parser drops empty or digit-only brackets, a signer after 签收人, truck plates, and anything
-  after a phone number.
+- The wording leaves out empty or digit-only brackets, a signer after 签收人, truck plates, and
+  anything after a phone number. A delivered waybill's signer is read into its own field.
 - The labels and their stages are in [`statuses.json`](statuses.json). The outside transfer
   (外部中转) and the receipt upload (回单) keep the stage before them.
 

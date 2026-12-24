@@ -11,6 +11,7 @@ import { normalizeQwintryNumber, parseQwintry } from './parser.js';
 import { qwintryStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'QR00000001';
 const IN_TRANSIT = 'QR00000002';
@@ -71,8 +72,11 @@ describe('Qwintry HTTP adapter', () => {
       ['2026-03-02T14:05:11', 'info_received', 'Electronic info received', null, 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    // The destination town, the delivery type and the batch are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Примерск|courier|000_zz|12\.1/);
+    // The delivery type and the batch are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/courier|000_zz|12\.1/);
+    expect(result).toMatchObject({ receiver_address: 'Примерск' });
+    expect(result).not.toHaveProperty('destination_country');
+    expect(viewerText(result)).not.toContain('Примерск');
     expect(result).not.toHaveProperty('history_truncated');
     expect(deliveryHandoff('qwintry', DELIVERED, result)).toEqual({ carrier: 'cdek', number: '0000000001', basis: 'partner' });
   });
@@ -92,6 +96,11 @@ describe('Qwintry HTTP adapter', () => {
     // DPD's Russian network is not in the catalog: the page names it, but nothing is handed off.
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
+    // A scan already names the destination.
+    expect(result).not.toHaveProperty('receiver_address');
+    // Before the first planned day, the notice to the recipient gives one.
+    const noticed = parseQwintry(fixture('in-transit').replace(/Planned delivery date - [\d-]+\. /g, ''), IN_TRANSIT);
+    expect(noticed).toMatchObject({ expected_delivery: '2026-07-29' });
     // Once delivered, the estimate goes.
     const delivered = parseQwintry(appended(fixture('in-transit'), row('27.07.2026 14:05:00', 'delivered', 'Planned delivery date - 2026-07-30. Delivered: Примерск [ZZ1]')), IN_TRANSIT);
     expect(delivered).toMatchObject({ current_stage: 'delivered', expected_delivery: null, last_status_text: 'Delivered: Примерск [ZZ1]' });
@@ -99,7 +108,11 @@ describe('Qwintry HTTP adapter', () => {
 
   it('reads a parcel handed to Russian Post, with the post’s operations and offices, and hands it to the post under its own number', async () => {
     const result = await carrier(answering(() => page(fixture('russian-post')))).track({ number: POSTAL.toLowerCase() });
-    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Вручение адресату', delivery_carrier: 'russian-post', delivery_tracking_number: POSTAL });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Вручение адресату', delivery_carrier: 'russian-post', delivery_tracking_number: POSTAL,
+      receiver_address: 'Sampletown, RU', destination_country: 'RU' });
+    const nowhere = parseQwintry(fixture('russian-post').replace('Sampletown, RU', ''), POSTAL);
+    expect(nowhere).not.toHaveProperty('receiver_address');
+    expect(nowhere).not.toHaveProperty('destination_country');
     expect(result.events!.slice(0, 9).map((event) => [event.provider_code, event.description, event.location, event.stage ?? null])).toEqual([
       ['delivered', 'Вручение адресату', 'Примерск 1', 'delivered'],
       ['неудачная попытка вручения', 'Временное отсутствие адресата', 'Примерск 1', 'failed_attempt'],

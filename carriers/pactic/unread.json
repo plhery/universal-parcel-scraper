@@ -1,0 +1,8 @@
+{
+  "*carrierType": "Pactic's own number for the courier it books. No public list says which courier a number is.",
+  "*operationId": "Pactic's record number for the booking.",
+  "*serviceId": "Pactic's number for the service booked. The reply gives no name for it.",
+  "data[].statusList.history_raw[].status": "The courier's raw steps. `history` holds the same steps under Pactic's codes, which are read.",
+  "statusList.history[].date": "A parcel outside its list, a changed reply made up by a test.",
+  "statusList.history[].status": "A parcel outside its list, a changed reply made up by a test."
+}

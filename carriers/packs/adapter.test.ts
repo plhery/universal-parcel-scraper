@@ -7,6 +7,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, PACKS_TRACKING_PAGE, PacksTracker } from './adapter.js';
 import { normalizePacksNumber, normalizePacksPostcode, parsePacks } from './parser.js';
@@ -25,6 +26,7 @@ const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_REC
 const lookup = (fetcher: typeof fetch, number = DELIVERED) => carrier(fetcher).track({ number, postcode: POSTCODE });
 /** A site answering every lookup with this page. */
 const site = (answer: () => Response) => vi.fn<typeof fetch>().mockImplementation(async () => answer());
+const PARTIES = { sender_name: 'Synthetic Sender BV', receiver_name: 'Erika Voorbeeld', receiver_address: 'Voorbeeldstraat 1\n9999ZZ Voorbeeldstad' };
 const CHECK = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
 
 describe('Packs tracking adapter', () => {
@@ -60,8 +62,19 @@ describe('Packs tracking adapter', () => {
     expect(result.events!.every((event) => !('location' in event))).toBe(true);
     expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(result).not.toHaveProperty('summary_only');
-    // The sender, the delivery address and the postcode in the page's links are never read.
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|Erika|Voorbeeld|9999|review/i);
+    // The page's links, which carry the postcode, are never read.
+    expect(JSON.stringify(result)).not.toMatch(/review|https?:/i);
+  });
+
+  it('reads the sender, the recipient and the address, and keeps the recipient from viewers', () => {
+    const result = parsePacks(page('delivered'), DELIVERED);
+    expect(result).toMatchObject(PARTIES);
+    expect(viewerText(result)).not.toContain('Erika Voorbeeld');
+    expect(viewerText(result)).not.toContain('Voorbeeldstraat 1');
+    // Without the row of the street, the first row may be no name.
+    const short = parsePacks(page('delivered').replace(/<div class="addr-row">Voorbeeldstraat 1 *<\/div>/, ''), DELIVERED);
+    expect(short).not.toHaveProperty('receiver_name');
+    expect(short).not.toHaveProperty('receiver_address');
   });
 
   it('reads a parcel in sorting with the repeated hour as its first occurrence, and its delivery window', () => {
@@ -76,7 +89,7 @@ describe('Packs tracking adapter', () => {
       ['2026-10-24T15:10:00+02:00', 'registered'],
     ]);
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/9999|DeliveryOptions/);
+    expect(JSON.stringify(result)).not.toMatch(/DeliveryOptions/);
   });
 
   it('reads the other ways the page states an expected delivery', () => {
@@ -98,7 +111,7 @@ describe('Packs tracking adapter', () => {
   it('reads an announced shipment, whose block above the rail names no day', () => {
     const result = parsePacks(page('registered'), ANNOUNCED);
     expect(result).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
-      last_status_text: 'Uw zending is aangemeld', last_update: '2026-04-20T09:49:00+02:00', expected_delivery: null,
+      last_status_text: 'Uw zending is aangemeld', last_update: '2026-04-20T09:49:00+02:00', expected_delivery: null, ...PARTIES,
       events: [{ time: '2026-04-20T09:49:00+02:00', description: 'Uw zending is aangemeld', stage: 'registered', stage_source: 'carrier_map' }] });
   });
 
@@ -106,7 +119,7 @@ describe('Packs tracking adapter', () => {
     const result = parsePacks(page('summary'), REFERENCE);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Uw zending is afgeleverd.', last_update: '2025-08-21T19:53:00+02:00', expected_delivery: null,
-      delivered_at: '2025-08-21T19:53:00+02:00', canonical_tracking_number: '90000004', summary_only: true, events: [] });
+      delivered_at: '2025-08-21T19:53:00+02:00', canonical_tracking_number: '90000004', ...PARTIES, summary_only: true, events: [] });
     // The delivery heading settles a delivery without its clock, and the status alone settles one without the heading.
     expect(parsePacks(page('summary').replace('21-08-2025 19:53', 'gisteren'), REFERENCE)).toMatchObject({ current_stage: 'delivered', last_update: null });
     expect(parsePacks(page('summary').replace('afgeleverd op:', 'Bezorgmoment:'), REFERENCE)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });

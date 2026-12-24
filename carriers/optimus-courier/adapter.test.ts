@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP, PAGE } from './adapter.js';
 import { optimusNonce, optimusScripts, optimusStage, parseOptimusReply } from './parser.js';
 
@@ -26,7 +27,7 @@ function site(answer: string, nonces: string[] = ['8f8927126c']) {
 }
 
 describe('Optimus Courier', () => {
-  it('reads the scans newest first at their wall clocks, once each, staged by their Romanian wording, without the recipient’s town', () => {
+  it('reads the scans newest first at their wall clocks, once each, staged by their Romanian wording', () => {
     const result = parseOptimusReply(found, ' 9000000017 ');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2026-03-13T11:47:00', 'Livrat', 'delivered'],
@@ -37,7 +38,13 @@ describe('Optimus Courier', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: '4',
       last_status_text: 'Livrat', last_update: null, last_update_local: '2026-03-13T11:47:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('Example');
+  });
+
+  it('reads the recipient’s town and county as the address, and keeps them from viewers', () => {
+    const result = parseOptimusReply(found, '9000000017');
+    expect(result.receiver_address).toBe('Example Town, Example County');
+    expect(viewerText(result)).not.toContain('Example Town');
+    expect(parseOptimusReply(withAwb({ destinatar_localitate: '', destinatar_judet: null }), '9000000017')).not.toHaveProperty('receiver_address');
   });
 
   it('reads the day-first dates Romanian trackers write, and the stage of the newest staged scan when the status name says none', () => {

@@ -35,7 +35,8 @@
   "capabilities": [
     "history",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "url": "https://postone.eu/en/track?code={trackingNumber}",
@@ -45,13 +46,15 @@
       "status",
       "history",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination_country"
     ],
     "discarded": [
       "recipient_details",

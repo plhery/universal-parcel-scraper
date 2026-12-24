@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, parsePengyuntong, parsePengyuntongSearch, pengyuntongDetailUrl, pengyuntongSearchUrl } from './adapter.js';
 import { pengyuntongStage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -30,10 +31,11 @@ describe('Pengyuntong Freight on Puhuasoft\'s 3PL waybill query', () => {
     expect(detailInit).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal), headers: { Referer: String(searchUrl) } });
   });
 
-  it('reads the test waybill newest first, on China\'s clock, without the signer or the branch\'s contacts', () => {
+  it('reads the test waybill newest first, on China\'s clock, with its destination and without the branch\'s contacts', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '货物已签收', last_update: '2024-05-13T15:22:00+08:00', last_update_local: '2024-05-13T15:22:00', expected_delivery: null }));
+      last_status_text: '货物已签收', last_update: '2024-05-13T15:22:00+08:00', last_update_local: '2024-05-13T15:22:00', expected_delivery: null, receiver_address: '宁波市' }));
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2024-05-13T15:22:00', undefined, '货物已签收', 'delivered'],
       ['2024-05-13T08:10:00', undefined, '货物正在派送中', 'out_for_delivery'],
@@ -48,7 +50,15 @@ describe('Pengyuntong Freight on Puhuasoft\'s 3PL waybill query', () => {
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
     const text = JSON.stringify(result);
-    for (const unread of ['签收人', '宁波市', '0574', '物流园']) expect(text).not.toContain(unread);
+    for (const unread of ['签收人', '0574', '物流园']) expect(text).not.toContain(unread);
+  });
+
+  it('reads who signed for a delivered waybill', () => {
+    const signed = page('delivered').replace('<span id="Label1"></span>', '<span id="Label1">示例甲</span>');
+    expect(parse(signed).signed_by).toBe('示例甲');
+    expect(viewerText(parse(signed))).not.toContain('示例甲');
+    expect(parse(signed.replace('货物已签收', '到目的仓'))).not.toHaveProperty('signed_by');
+    expect(parse(page('delivered').replace('>宁波市<', '>-<'))).not.toHaveProperty('receiver_address');
   });
 
   it('keeps the wall clock alone on a row dated after the read', () => {

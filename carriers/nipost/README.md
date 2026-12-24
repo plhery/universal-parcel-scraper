@@ -41,11 +41,12 @@ page makes.
   tracker relays scans of Nigerian offices and of the posts that send mail to Nigeria alike, so
   no zone is assigned. A delivery date counts only with an offset.
 - The page's customs payment notice links to a payment page for the item; the adapter reads
-  neither the payment details nor the link, nor the origin.
+  neither the payment details nor the link, nor the origin. The town and state of the page's
+  "Destination" are the recipient's address.
 
 ## Limitations
 
-- The tracker has no ETA, weight, service, recipient, sender or proof of delivery.
+- The tracker has no ETA, weight, service, recipient's name, sender or proof of delivery.
 - The shape of a found item comes from the fields the page's code reads; replies are checked
   strictly, so a changed field reads as a schema error rather than as missing.
 - The adapter takes only S10 codes with a valid check digit. The tracker's help says domestic

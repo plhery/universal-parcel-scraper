@@ -278,12 +278,14 @@ function entryFor(data: unknown[], number: string): Record<string, unknown> {
   return entry;
 }
 
-/** The country the item is bound for, when the reply gives its ISO code. */
-function destinationCountry(entry: Record<string, unknown>): string {
+/** Where the item is bound for, as the page's "Destination": the town and state, and the country when the reply gives its ISO code. */
+function destinationOf(entry: Record<string, unknown>): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
   const destination = record(entry, 'destination');
-  const country = destination ? record(destination, 'country') : null;
+  if (!destination) return {};
+  const place = [text(destination, 'city', 100), text(destination, 'state', 100)].filter(Boolean).join(', ');
+  const country = record(destination, 'country');
   const code = country ? text(country, 'code', 8).toUpperCase() : '';
-  return /^[A-Z]{2}$/.test(code) ? code : '';
+  return { ...(place ? { receiver_address: place } : {}), ...(/^[A-Z]{2}$/.test(code) ? { destination_country: code } : {}) };
 }
 
 /**
@@ -347,7 +349,6 @@ export function parseNipost(body: Uint8Array | string, contentType: string | nul
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? clockOf(entry.date_delivered) : null;
-  const country = destinationCountry(entry);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -356,7 +357,7 @@ export function parseNipost(body: Uint8Array | string, contentType: string | nul
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(delivered && 'time' in delivered ? { delivered_at: delivered.time } : {}),
-    ...(country ? { destination_country: country } : {}),
+    ...destinationOf(entry),
     events,
   };
 }

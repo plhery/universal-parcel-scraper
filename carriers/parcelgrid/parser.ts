@@ -144,12 +144,14 @@ export function parseParcelgridReply(body: string, raw: string): CarrierResult {
   const milestones = isRecord(parcel.milestones) ? parcel.milestones : {};
   const delivered = stage === 'delivered' ? instant(milestones.deliveredAt) : null;
   const pickup = pickupPoint(parcel);
+  const customer = isRecord(parcel.order) ? place(parcel.order.customerName) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: label || latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(customer ? { receiver_name: customer } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
     events,

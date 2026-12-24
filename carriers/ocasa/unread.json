@@ -1,0 +1,18 @@
+{
+  "cabecera.apPos": "A line number in OCASA's own system.",
+  "cabecera.centroStock": "The code of a centre, the same for every scan of the shipment.",
+  "cabecera.codigoPostalDestino": "The recipient's postcode, which stands in the address too.",
+  "cabecera.codigoPostalOrigen": "The sender's postcode.",
+  "cabecera.motivo": "The motive of the newest event, which the event itself carries.",
+  "cabecera.pais": "The code of the country, which the address names at its end.",
+  "cabecera.tipoTracking": "OCASA's code for the kind of shipment, without a name.",
+  "detalle[].centro": "The code of a centre, the same for every scan of the shipment, so no place.",
+  "lineaTiempo[].estado": "A milestone's state, read only when the reply has no events.",
+  "lineaTiempo[].fecha_Hora": "A milestone's clock, read only when the reply has no events.",
+  "lineaTiempo[].motivo": "A milestone's motive, read only when the reply has no events.",
+  "lineaTiempo[].paso": "A milestone's rank, read only when the reply has no events.",
+  "lineaTiempo[].tipo_Tracking": "\"New\" on every milestone.",
+  "progreso.etapaActual": "The step of the page's progress bar.",
+  "progreso.etapas[].clave": "The name of a step of the page's progress bar.",
+  "progreso.etapas[].estado": "Whether the page's progress bar has passed the step."
+}

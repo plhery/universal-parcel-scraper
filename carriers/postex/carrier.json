@@ -30,7 +30,9 @@
     "location",
     "provider_code",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "sender_name",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://postex.pk/tracking?cn={trackingNumber}",
@@ -52,11 +54,11 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
-      "sender_name",
       "booking_details"
     ],
     "unavailable": [

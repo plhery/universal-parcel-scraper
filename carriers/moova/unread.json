@@ -1,0 +1,11 @@
+{
+  "shipping_type.id": "Moova's number for the type of shipment, which `name` tells.",
+  "status_history[].courier_id": "Moova's own number for the courier.",
+  "status_history[].details.receiver_type_id": "A number for who took the parcel, whose meanings the page doesn't give.",
+  "status_history[].details.receiver_uid": "The identity document of whoever took the parcel.",
+  "status_history[].details.receiver_phone": "The telephone of whoever took the parcel.",
+  "status_history[].shipping_id": "The shipment's id again, which the top of the reply gives.",
+  "status_history[].user_id": "Moova's own number for who wrote the row.",
+  "address_to.lat": "The latitude of the recipient's address, which no result field takes.",
+  "address_to.lng": "The longitude of the recipient's address, which no result field takes."
+}

@@ -14,8 +14,8 @@ Its tracker takes the shipment's id, a UUID, which carries no mark of the carrie
 
 The recipient's tracking page on Moova's dashboard asks Moova's guest service,
 `api-prod.moova.io/guest/shippings/{id}`, for the shipment by its id alone, without a login or CAPTCHA.
-The adapter asks the same route for the shipment's id, status, creation, type and status history, and
-reads each row's status code and time. A lookup that fails to reach the service or hangs gets one
+The adapter asks the same route for the shipment's id, status, creation, type and status history, with
+the recipient, the sender and the courier the page shows, and reads each row's status code and time. A lookup that fails to reach the service or hangs gets one
 more try.
 
 - HTTP 404 with the message "No se encontró el envío ID" naming the id is an id Moova does not hold:
@@ -33,8 +33,11 @@ more try.
 - The page adds the shipment's creation as waiting for the package when no row says so; so does the
   adapter.
 - Times come in UTC, which the page converts to the destination's clock, so they are instants.
-- The page also asks for the recipient's contact and address, the sender and the courier. The adapter
-  does not; the courier's position and the receiver's details on the rows are not read.
+- The company the page says the parcel was sent by is the sender. Its courier collects the parcel and
+  brings it, and is named from the way to the recipient on. The delivery's row names who took it. A
+  return pickup gives none of these: it goes from the visitor to the company.
+- The courier's position and, on the delivery's row, the receiver's identity document, telephone and
+  signature are not read.
 - The found fixture is a public sample's reply, with the courier's positions blanked.
 
 ## Links

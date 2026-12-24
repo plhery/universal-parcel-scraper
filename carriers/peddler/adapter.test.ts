@@ -23,7 +23,7 @@ describe('Peddler guest tracker', () => {
   it('reads the events newest first with their instants, codes and stages', () => {
     const result = parsePeddler(fixture, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
-      last_update: '2026-03-18T11:32:17.374Z', delivered_at: '2026-03-18T11:32:17.374Z', expected_delivery: null, timezone: 'Europe/Amsterdam' });
+      last_update: '2026-03-18T11:32:17.374Z', delivered_at: '2026-03-18T11:32:17.374Z', expected_delivery: null, timezone: 'Europe/Amsterdam', delivery_note: 'in mailbox' });
     expect(result.events).toHaveLength(11);
     expect(result.events?.at(-1)).toMatchObject({ time: '2026-03-09T22:47:49.686Z', description: 'Shipment confirmed', provider_code: '100', stage: 'registered' });
     expect(result.events?.find(e => e.provider_code === '603')).toMatchObject({ description: 'Delivery attempt failed: Incomplete address; missing details', stage: 'failed_attempt' });
@@ -36,6 +36,7 @@ describe('Peddler guest tracker', () => {
     const events = fixture.data.package.events.slice(0, 5);
     expect(parsePeddler({ data: { ...fixture.data, package: { ...fixture.data.package, events } } }, NUMBER))
       .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-18T11:32:17.374Z' });
+    expect(parsePeddler({ data: { ...fixture.data, package: { ...fixture.data.package, events } } }, NUMBER)).not.toHaveProperty('delivery_note');
   });
 
   it('keeps a missing number, an empty record and another number apart', () => {

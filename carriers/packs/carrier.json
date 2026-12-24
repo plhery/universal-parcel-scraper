@@ -40,7 +40,10 @@
     "delivered_at",
     "eta",
     "eta_window",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "sender_name",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://www.packs.nl/track-trace/",
@@ -65,13 +68,13 @@
       "eta",
       "eta_window",
       "delivered_at",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
-      "recipient_name",
-      "recipient_address",
       "delivery_options"
     ],
     "unavailable": [

@@ -31,7 +31,7 @@ describe('Post One own-item HTML parser', () => {
     expect(result.events!.every(event => !event.time && !event.time_zone && !event.time_zone_basis && !event.location)).toBe(true);
     expect(result.history_truncated).toBe(true);
     expect(result).not.toHaveProperty('timezone'); expect(result).not.toHaveProperty('delivered_at');
-    expect(result).not.toHaveProperty('destination_country'); expect(result).not.toHaveProperty('receiver_name');
+    expect(result.destination_country).toBe('SK'); expect(result).not.toHaveProperty('receiver_name');
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|SIGNATURE|example\.invalid|https?:|17\/06/);
     expect(deliveryHandoff('post-one', NUMBER, result)).toEqual({ carrier: 'slovak-parcel-service', number: PARTNER, basis: 'partner' });
   });

@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "https://track.parcel100.com/",

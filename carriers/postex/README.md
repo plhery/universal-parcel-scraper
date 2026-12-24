@@ -28,11 +28,11 @@ the lookup its tracking page makes.
   adapter keeps the same ones.
 - The code stages a scan. Other codes fall to the shared wording rules.
 - The scan at the merchant's warehouse names the merchant, as `At SAMPLE STORE Warehouse`. The
-  adapter writes `At Merchant's Warehouse` instead.
+  merchant is `sender_name`, and the scan's wording is `At Merchant's Warehouse`.
 - Warehouse and hub scans name PostEx's station by a three-letter code, as `Received at LHE
   Warehouse`, which is the location. `Departed to LAHORE` names where the parcel goes next, so
   it has none.
-- The customer's name and the order date are not kept. Wording loses phone numbers.
+- The customer is the recipient. The order date is not kept, and wording loses phone numbers.
 
 ## Limitations
 

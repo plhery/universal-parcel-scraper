@@ -1,0 +1,5 @@
+{
+  "TRACE_API_Response.Pallets": "The number of pallets. No result field holds a count.",
+  "TRACE_API_Response.Pickup_by": "When the freight was due to be collected from the shipper; the collection itself is read.",
+  "TRACE_API_Response.Pickup_by_end": "When the freight was due to be collected from the shipper; the collection itself is read."
+}

@@ -91,6 +91,7 @@ export function parsePostaBezHranic(html: string, raw: string): CarrierResult {
 
   const weightText = field(html, /Package weight:/)?.value;
   const weight = weightText ? /^(\d{1,6}(?:\.\d{1,3})?)\s*kg$/i.exec(weightText)?.[1] : undefined;
+  const town = field(html, /Target city:/)?.value ?? '';
   const deliveredBy = field(html, /Delivered by:/)?.value ?? '';
   const partnerText = field(html, /Tracking number(?: [^<]{0,40})?/)?.value.replace(/\s/g, '').toUpperCase() ?? '';
   const partner = /^[A-Z0-9]{4,40}$/.test(partnerText) ? partnerText : undefined;
@@ -111,6 +112,7 @@ export function parsePostaBezHranic(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(/\p{L}/u.test(town) && !history.some((event) => event.location === town) ? { receiver_address: town } : {}),
     ...(weight ? { weight_kg: Number(weight) } : {}),
     ...(deliveryCarrier ? { delivery_carrier: deliveryCarrier } : {}),
     ...(partner ? { delivery_tracking_number: partner } : {}),

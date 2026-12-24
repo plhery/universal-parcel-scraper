@@ -34,7 +34,9 @@
     "provider_code",
     "eta",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address",
+    "destination_country"
   ],
   "portal": {
     "url": "https://logistics.qwintry.com/track?tracking={trackingNumber}",
@@ -52,7 +54,8 @@
       "delivery_partner",
       "delivery_tracking_number",
       "consolidation_batch",
-      "transit_time"
+      "transit_time",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -61,10 +64,11 @@
       "provider_code",
       "eta",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination",
+      "destination_country"
     ],
     "discarded": [
-      "destination",
       "delivery_method",
       "consolidation_batch",
       "transit_time"

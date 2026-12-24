@@ -19,6 +19,8 @@ const MAX_ROWS = 500;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$/;
 // The estimate's calendar day, "05.12.2025", in its otherwise Icelandic sentence.
 const ESTIMATE = /(?<!\d)(\d{2})\.(\d{2})\.(\d{4})(?!\d)/g;
+const LOCKER = /^Póstbox \S/;
+const POST_OFFICE = /^Pósthús \S/;
 
 /**
  * Pósturinn's tracker follows UPU S10 item codes: its own, ending IS, and
@@ -99,6 +101,12 @@ function estimateOf(shipment: Record<string, unknown>): string | null {
   return calendarDay(Number(year), Number(month), Number(day));
 }
 
+/** The locker or post office a parcel waits at, or the locker it was collected from: its newest scan's place. */
+function pointOf(stage: Stage | undefined, place = ''): string | undefined {
+  const waiting = stage === 'ready_for_pickup';
+  return LOCKER.test(place) && (waiting || stage === 'delivered') || POST_OFFICE.test(place) && waiting ? place : undefined;
+}
+
 function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
   const clock = (event: CarrierEvent) => String(event.time ?? event.local_time).slice(0, 19);
   return events.length > 1 && clock(events[0]!) < clock(events.at(-1)!) ? [...events].reverse() : events;
@@ -154,6 +162,7 @@ export function parsePosturinn(payload: unknown, rawNumber: string): CarrierResu
   const source = summary && summary !== scanned ? 'carrier_map' : current?.stage_source;
   const delivered = stage === 'delivered' && scanned === 'delivered' ? current!.time : undefined;
   const service = serviceOf(shipment.labels);
+  const point = pointOf(stage, latest.location);
   const expected = stage === 'delivered' || stage === 'returned' ? null : estimateOf(shipment);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -164,6 +173,7 @@ export function parsePosturinn(payload: unknown, rawNumber: string): CarrierResu
     expected_delivery: expected,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(point ? { pickup_point: point } : {}),
     // Domestic parcels and mail from abroad are delivered in Iceland.
     ...(domestic || inbound ? { destination_country: 'IS' } : {}),
     events,

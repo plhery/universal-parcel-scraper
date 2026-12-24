@@ -1,0 +1,3 @@
+{
+  "code": "The service's own result code; `status` and `msg` tell an answer from a refusal."
+}

@@ -33,13 +33,16 @@ delivery service takes over. Tracked through the lookup its tracking page makes.
   service's terminal code is dropped and the consolidation hub is no place. Russian Post's
   scans end with the office in brackets, which becomes the location.
 - Older histories put the courier service's `Planned delivery date` before its scans. The
-  adapter strips it from the wording and gives the newest as the estimate until delivery.
+  adapter strips it from the wording and gives the newest as the estimate until delivery. Before
+  the first one, the estimate is the day in the notice `Closest delivery on`.
+- The destination under the number is a town, some with a country's code. The town is given as the
+  recipient's address unless a scan names it.
 - Once the parcel is booked with a local carrier, a notice names it and its number and links
   its tracker. The hand-off is set only when that link is CDEK's or Russian Post's tracker and
   carries the number shown. DPD Russia and IML are not in the catalog, and Boxberry, now Yandex
   Delivery, has no link rule for its old tracker, so their notices give none.
-- Phone numbers are removed from scans. The destination town, delivery type, batch and the
-  delivery time in days on the page are not kept.
+- Phone numbers are removed from scans. The delivery type, a bare `courier` in the pages seen,
+  the batch and the delivery time in days are not kept.
 
 ## Limitations
 

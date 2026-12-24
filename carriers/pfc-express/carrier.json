@@ -53,7 +53,9 @@
     "location",
     "service_name",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "url": "https://www.pfctrack.com/?nums={trackingNumber}",

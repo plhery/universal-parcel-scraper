@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseParcelgridReply } from './parser.js';
 
 // The synthetic reply's number.
 const SAMPLE = 'DEMO#40217';
 
-type Parcel = Record<string, unknown> & { journey: Record<string, unknown>[]; milestones: Record<string, unknown> };
+type Parcel = Record<string, unknown> & { journey: Record<string, unknown>[]; milestones: Record<string, unknown>; order: Record<string, unknown> };
 
 const raw = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
 const changed = (change: (parcel: Parcel) => void): string => {
@@ -29,7 +30,7 @@ describe('ParcelGrid HTTP adapter', () => {
     expect(init).toMatchObject({ redirect: 'manual' });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2024-03-06T15:45:00+03:00', delivered_at: '2024-03-06T15:45:00+03:00',
-      pickup_point: 'Example Station\nExample Town' });
+      pickup_point: 'Example Station\nExample Town', receiver_name: 'Wanjiru Example' });
     expect(result.events!.map((event) => [event.time, event.description, event.location ?? null, event.stage])).toEqual([
       ['2024-03-06T15:45:00+03:00', 'Delivered', null, 'delivered'],
       ['2024-03-05T11:30:00+03:00', 'Ready for collection', null, 'ready_for_pickup'],
@@ -38,8 +39,10 @@ describe('ParcelGrid HTTP adapter', () => {
       ['2024-03-04T09:16:10+03:00', 'Awaiting handover', null, 'registered'],
       ['2024-03-04T09:15:00+03:00', 'Booking created (pending payment)', 'Example Shop', 'registered'],
     ]);
-    // The customer, the staff who scanned the parcel and the station's phone stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Wanjiru|Staff|0700000000/);
+    expect(viewerText(result)).not.toContain('Wanjiru');
+    // The staff who scanned the parcel and the station's phone stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Staff|0700000000/);
+    expect(parseParcelgridReply(changed((parcel) => { parcel.order.customerName = ''; }), SAMPLE)).not.toHaveProperty('receiver_name');
   });
 
   it('reads a parcel on its way, a status of its own and the main steps’ times when the journey is empty', () => {

@@ -35,6 +35,8 @@ its tracker's own lookup.
 - The delivery sentence names whoever took the parcel. It is kept, its stage is read without the
   name, and the header's receiver is the signatory. Sentences lose ID and phone numbers. The centre
   of an event is a code that is the same for every scan of a shipment, so events have no location.
+- While the round is under way, the hours its sentence gives, "de 9 a 18 horas", are the delivery's
+  slot on that day. The country is the last part of the address.
 - For a swap, the page shows the collection of the old article beside the delivery of the new one.
   Only the delivery is read.
 - The tracker holds a Mercado Libre shipment number only when OCASA handled the shipment: its
@@ -42,7 +44,8 @@ its tracker's own lookup.
 
 ## Limitations
 
-- No delivery estimate, weight, service name or proof of delivery, and no instants.
+- No delivery estimate before the day of the round, and no weight, service name, proof of delivery
+  or instants.
 - The tracker needs the browser service, and Google decides whether its address gets a token the
   API accepts.
 - The tracker does not keep every shipment: some it showed before come back as unknown numbers.

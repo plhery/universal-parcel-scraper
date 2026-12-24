@@ -1,0 +1,5 @@
+{
+  "data.status": "The item's status, which its newest step repeats; the steps are read.",
+  "data[].status": "The item's status, which its newest step repeats; the steps are read.",
+  "status": "The HTTP status, repeated in the reply."
+}

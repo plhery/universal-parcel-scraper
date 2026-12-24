@@ -19,6 +19,7 @@ export const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*
 const PAGE_NONCE = /var myajax\s*=\s*\{[^<]{0,500}?"nonce"\s*:\s*"([0-9a-f]{6,32})"/;
 const HEADING = /<h2>\s*Відправлення№\s*([^<]{0,64}?)\s*<\/h2>/g;
 const TTN = /<span id="post-int-ttn-num">([^<]{0,60})<\/span>/;
+const ADDRESS = /<strong>Адреса доставки:<\/strong>([\s\S]{0,600}?)<\/p>/;
 const ROW = /<tr>([\s\S]*?)<\/tr>/g;
 const DATE = /^(\d{2})\.(\d{2})\.(\d{4})$/;
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
@@ -112,7 +113,9 @@ export function parsePostInt(body: string, raw: string): CarrierResult {
   }
   const newest = events.at(-1)!;
   const stage = newest.stage as ReturnType<typeof postInternationalStage>;
+  const address = textFromHtml(ADDRESS.exec(html)?.[1] ?? '', 300);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
     ...(carrier ? { delivery_carrier: carrier } : {}), ...(reference ? { delivery_tracking_number: reference } : {}), events: events.slice(-200) };
 }

@@ -64,6 +64,8 @@ describe('Pósturinn tracking adapter', () => {
     ]);
     expect(result.events!.every(event => event.local_time === undefined)).toBe(true);
     expect(result.events![2]).toEqual({ time: '2026-03-05T09:02:11+00:00', location: 'Póstbox Sýnisgötu', description: 'Notifcation (Text msg./email)' });
+    // The locker it was collected from.
+    expect(result.pickup_point).toBe('Póstbox Sýnisgötu');
   });
 
   it('reads mail from abroad with the sending post’s scans by their own wall clocks, Pósturinn’s dated, and the estimate', async () => {
@@ -97,7 +99,8 @@ describe('Pósturinn tracking adapter', () => {
     }), INBOUND);
     expect(office.events!.slice(0, 2).map(event => [event.time, event.stage]))
       .toEqual([['2026-05-15T09:01:00+00:00', 'ready_for_pickup'], ['2026-05-15T09:00:00+00:00', undefined]]);
-    expect(office).toMatchObject({ current_stage: 'ready_for_pickup', last_update: '2026-05-15T09:01:00+00:00' });
+    expect(office).toMatchObject({ current_stage: 'ready_for_pickup', last_update: '2026-05-15T09:01:00+00:00', pickup_point: 'Pósthús Dæmigötu 1' });
+    expect(unknown).not.toHaveProperty('pickup_point');
   });
 
   it('keeps every scan of an item leaving Iceland as a wall clock, and no destination', () => {
@@ -118,11 +121,15 @@ describe('Pósturinn tracking adapter', () => {
       payload.trackingEvents = rows(payload).slice(0, 9);
     }), DELIVERED);
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
-      last_status_text: 'Notifcation (Text msg./email)' });
+      last_status_text: 'Notifcation (Text msg./email)', pickup_point: 'Póstbox Sýnisgötu' });
     expect(waiting).not.toHaveProperty('delivered_at');
     const worded = parsePosturinn(edited('delivered', payload => { rows(payload).splice(9, 2, { ...rows(payload)[9]!, description: 'Sample handover' }); }), DELIVERED);
     expect(worded).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
     expect(worded).not.toHaveProperty('delivered_at');
+    // A handover booked at a post office may have been at the door.
+    const booked = parsePosturinn(edited('delivered', payload => { for (const row of rows(payload).slice(9)) row.location!.name = 'Pósthús Dæmigötu 1'; }), DELIVERED);
+    expect(booked).toMatchObject({ current_stage: 'delivered' });
+    expect(booked).not.toHaveProperty('pickup_point');
     const stale = parsePosturinn(edited('delivered', payload => { payload.shipment!.status = 'AvailableForPickup'; }), DELIVERED);
     expect(stale).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-05T18:16:13+00:00' });
     const trailing = parsePosturinn(edited('inbound', payload => { payload.shipment!.status = 'InTransit'; }), INBOUND);

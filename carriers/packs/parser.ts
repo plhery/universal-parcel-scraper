@@ -102,6 +102,20 @@ function shipmentNumber($: CheerioAPI, found: Cheerio<AnyNode>): string {
   return number;
 }
 
+/** The sender's name, and the recipient's name and address, whose last row holds the postcode and the town. */
+function parties($: CheerioAPI, found: Cheerio<AnyNode>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const rowsUnder = (heading: string) => found.find('.sender-receiver-block')
+    .filter((_, block) => clean($(block).children('h2').text(), 40) === heading).first()
+    .children('.addr-row').toArray().map((row) => clean($(row).text(), 200)).filter(Boolean);
+  const [sender] = rowsUnder('Afzender');
+  const [recipient, ...address] = rowsUnder('Aflever adres');
+  const complete = address.length > 1 && /^\d{4}/.test(address.at(-1)!);
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(complete ? { receiver_name: recipient, receiver_address: address.join('\n') } : {}),
+  };
+}
+
 interface Scan { event: CarrierEvent; at: number; order: number }
 
 /** The status details, newest first: each row a clock and the tracker's sentence. */
@@ -126,8 +140,7 @@ function statusDetails($: CheerioAPI, found: Cheerio<AnyNode>): CarrierEvent[] {
  * the recipient's postcode, as Packs' tracking form sends them. A shipment's
  * page states its current status above a progress rail, then an expected or
  * actual delivery, the sender and delivery address, the shipment number and
- * the status details. Only the status, the delivery, the shipment number and
- * the details are read. The tracker's notice that it knows no such number and
+ * the status details. The tracker's notice that it knows no such number and
  * postcode combination is not found; a wrong postcode gets the same notice.
  *
  * Packs' own eight-digit number must come back as the page's shipment number.
@@ -183,6 +196,7 @@ export function parsePacks(html: string, raw: string): CarrierResult {
     ...(eta ?? { expected_delivery: null }),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(shipment !== number ? { canonical_tracking_number: shipment } : {}),
+    ...parties($, found),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

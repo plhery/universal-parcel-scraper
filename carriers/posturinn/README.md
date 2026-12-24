@@ -34,12 +34,15 @@ its tracking page makes.
 - The shipment's `status` settles a delivery, a return, a parcel waiting for collection, out
   for delivery or after a missed home delivery, unless the scans already reached a delivery or
   a return. Its other values trail the scans.
+- The pickup point is the Póstbox locker or post office the newest scan names while the parcel
+  waits there, by name alone. On a delivered parcel only a locker is one, since a post office may
+  book a delivery made at the door.
 - The estimate is the calendar day in the shipment's Icelandic estimate sentence, kept while
   the reply counts days still to go. The service is the English label of the shipment.
 
 ## Limitations
 
-- No weight, origin, pickup point, recipient or proof of delivery.
+- No weight, origin, recipient or proof of delivery.
 - Older items drop out of the tracker's records and then read as not found.
 - The adapter takes only S10 codes with a valid check digit.
 

@@ -31,7 +31,8 @@
     "location",
     "offset_timestamps",
     "delivered_at",
-    "pickup_point"
+    "pickup_point",
+    "receiver_name"
   ],
   "portal": {
     "url": "https://escrowcourier.com/track?tracking={trackingNumber}",
@@ -55,12 +56,12 @@
       "offset_timestamps",
       "location",
       "delivered_at",
-      "pickup_point"
+      "pickup_point",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
       "destination",
-      "recipient_name",
       "descriptions"
     ],
     "unavailable": [

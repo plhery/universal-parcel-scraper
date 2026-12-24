@@ -103,6 +103,8 @@ export function parseNavex(html: string, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const sender = card($, 'Expéditeur');
   const destination = card($, 'Destination');
+  // Stars after each initial: "M***** r*******".
+  const recipient = card($, 'Destinataire');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
@@ -111,6 +113,7 @@ export function parseNavex(html: string, raw: string): CarrierResult {
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
     expected_delivery: null,
     ...(sender ? { sender_name: sender } : {}),
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(destination ? { receiver_address: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

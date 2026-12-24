@@ -26,7 +26,9 @@ whether the customs documents arrived. The adapter makes the pickup and, once th
 delivered, the delivery its events, at the origin and at the current location. Their clocks keep
 the offset the service states. The status names the stage between them, worded as the trace page
 shows it ([`status.ts`](status.ts)). Until the delivery, the scheduled window's days are the
-estimate. The signer, the message and a partner's tracking link are not read.
+estimate. The destination is the recipient's town until the delivery names the same place, and
+`POD_signed_by` is who signed for a delivered shipment. The message and a partner's tracking link
+are not read.
 
 The trace page shows a BILLED PRO as delivered, except an L PRO, whose delivery date it calls an
 estimate; the adapter follows it.

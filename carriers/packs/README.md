@@ -33,8 +33,10 @@ the form on its tracking page.
 - The expected delivery above the rail is a day, or a day and a window.
 - Clocks are wall clocks without a zone, read in Dutch time, which Belgium and Luxembourg
   share.
-- The sender, the delivery address, the progress rail and the links to the delivery options
-  and review pages, which carry the postcode, are never read.
+- The recipient's name is the first row of the delivery address, and is read only when a street
+  and a row with the postcode follow it.
+- The progress rail and the links to the delivery options and review pages, which carry the
+  postcode, are never read.
 
 ## Numbers
 

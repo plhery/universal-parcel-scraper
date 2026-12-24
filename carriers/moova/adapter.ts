@@ -12,12 +12,12 @@ export const PAGE = 'https://dashboard.moova.io/external';
 export const LOOKUP = 'https://api-prod.moova.io/guest/shippings/';
 
 /**
- * The shipment's id, status, creation, type and status history: the page's own request, without the
- * recipient's contact and address, the sender and the courier it also asks for.
+ * The shipment's id, status, creation, type and status history with the recipient's name and address, the
+ * sender and the courier: the page's own request, without what it asks for its own forms.
  */
 export function lookupUrl(id: string): string {
-  const query = new URLSearchParams([['includes[]', 'status_history'], ['includes[]', 'shipping_type'],
-    ['fields', 'id,status,created_at,status_history,shipping_type']]);
+  const query = new URLSearchParams([...['courier', 'company', 'status_history', 'shipping_type'].map((part) => ['includes[]', part]),
+    ['fields', 'id,to_contact,address_to,to_extra,to_country_iso_code,company,courier,status,status_history,created_at,company.name,courier.name,shipping_type']]);
   return `${LOOKUP}${encodeURIComponent(id)}?${query}`;
 }
 

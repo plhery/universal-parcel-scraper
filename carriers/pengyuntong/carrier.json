@@ -27,7 +27,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "http://www.pyt88888.com/default.aspx",
@@ -38,15 +40,18 @@
       "location",
       "destination",
       "weight",
-      "milestones"
+      "milestones",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory",
+      "recipient_address",
+      "destination"
     ],
     "discarded": [
-      "destination",
       "weight",
       "milestones"
     ],

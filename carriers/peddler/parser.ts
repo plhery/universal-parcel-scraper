@@ -32,6 +32,12 @@ function eventOf(value: unknown): CarrierEvent & { time: string; description: st
     ...(code ? { provider_code: code } : {}), ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
 }
 
+/** Where the courier left the parcel, from a delivery's longer wording: "Package delivered in mailbox". */
+function leftOf(event: unknown): string {
+  const details = isRecord(event) && isRecord(event.details) && isRecord(event.details.lang) && isRecord(event.details.lang.en) ? event.details.lang.en : {};
+  return /^Package delivered (in .{2,60})$/i.exec(clean(details.description, 200))?.[1] ?? '';
+}
+
 /**
  * The tracker's reply for one number, as the browser service passes it on: the events oldest
  * first, each with its instant and its wording in English and Dutch. A number the tracker does
@@ -56,12 +62,14 @@ export function parsePeddler(payload: unknown, number: string): CarrierResult {
   const newest = events[0]!;
   const staged = events.find(event => event.stage);
   const delivered = staged?.stage === 'delivered';
+  const left = delivered ? list.map(leftOf).filter(Boolean).at(-1) : undefined;
   const eta = delivered ? null : explicitOffsetTime(parcel.estimatedDeliveryDate)?.iso ?? null;
   return {
     status: staged ? languageStageStatus(staged.stage as Stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.stage_source } : {}),
     last_status_text: newest.description, last_update: newest.time, expected_delivery: eta,
     ...(delivered ? { delivered_at: staged.time } : {}),
+    ...(left ? { delivery_note: left } : {}),
     timezone: 'Europe/Amsterdam', events,
   };
 }

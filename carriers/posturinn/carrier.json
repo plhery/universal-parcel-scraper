@@ -35,7 +35,8 @@
     "delivered_at",
     "eta",
     "service_name",
-    "destination_country"
+    "destination_country",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://posturinn.is/einstaklingar/mottaka/fylgstu-med-sendingunni-thinni/?q={trackingNumber}",
@@ -48,7 +49,8 @@
       "location",
       "service_name",
       "eta",
-      "progress_rail"
+      "progress_rail",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -57,7 +59,8 @@
       "service_name",
       "eta",
       "delivered_at",
-      "destination_country"
+      "destination_country",
+      "pickup_point"
     ],
     "discarded": [
       "progress_rail"
@@ -66,7 +69,6 @@
       "weight",
       "origin_country",
       "offset_timestamps",
-      "pickup_point",
       "sender_name",
       "recipient_name",
       "proof_of_delivery"

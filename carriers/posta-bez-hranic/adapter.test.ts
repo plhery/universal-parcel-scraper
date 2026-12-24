@@ -37,8 +37,9 @@ describe('Pošta bez hranic parser', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: '4',
       last_status_text: 'Your package was delivered!', last_update: null, last_update_local: '2026-05-09T10:49:00',
-      weight_kg: 0.58, delivery_carrier: 'speedy', delivery_tracking_number: '63573409970',
+      weight_kg: 0.58, delivery_carrier: 'speedy', delivery_tracking_number: '63573409970', receiver_address: 'TARGET CITY',
     });
+    expect(parsePostaBezHranic(fixture('delivered-speedy').replace('TARGET CITY', ''), SPEEDY)).not.toHaveProperty('receiver_address');
     expect(result.events!).toHaveLength(8);
     expect(result.events![0]).toEqual({ local_time: '2026-05-09T10:49:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-04-30T21:06:00', description: 'Shipment data received', stage: 'registered' });

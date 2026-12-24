@@ -38,7 +38,8 @@ number") is not found. A verification page is a challenge, and any other page a 
   their number is kept.
 - A page with a state but no dated scans is a listed parcel (`NoHistoryError`) that still carries the
   hand-off.
-- The target city, the recipient's town, is left out. The page shows no name, address or phone.
+- The target city is the recipient's address, unless a scan names the same place. The page shows no name,
+  street or phone.
 
 ## Limitations
 
