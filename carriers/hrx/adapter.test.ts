@@ -34,7 +34,7 @@ describe('HRX guest adapter', () => {
     const result = parseHrx(fixture(), NUMBER);
     expect(result).toMatchObject({ status: languageStageStatus('ready_for_pickup'), current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
       last_status_text: 'Ready for pickup - customer notified', last_update: '2026-03-04T10:20:00+02:00',
-      expected_delivery: null, destination_country: 'LV', weight_kg: 1.25, receiver_address: 'PRIVATE-ADDRESS 1\nPRIVATE-CITY' });
+      expected_delivery: null, destination_country: 'LV', weight_kg: 1.25, dimensions_text: '30 × 20 × 10 cm', receiver_address: 'PRIVATE-ADDRESS 1\nPRIVATE-CITY' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events!.map(event => event.provider_code)).toEqual(['notified', 'moved', 'delivered_to_partner', 'hrx_terminal_out',
       'hrx_terminal_in', 'hrx_picked_up', 'ready', 'created']);
@@ -51,7 +51,7 @@ describe('HRX guest adapter', () => {
     const body = readFileSync(new URL('./fixtures/public-order.json', import.meta.url), 'utf8');
     const result = parseHrxReply(200, body, 'Z3443225813');
     expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Returned', last_update: '2025-08-22T10:44:00Z',
-      destination_country: 'IT', weight_kg: 5.04 });
+      destination_country: 'IT', weight_kg: 5.04, dimensions_text: '14 × 9 × 1 cm' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events).toHaveLength(19);
     expect(result.events!.slice(-5).map(event => [event.provider_code, event.stage])).toEqual([['delivered_to_partner', 'in_transit'],

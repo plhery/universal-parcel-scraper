@@ -66,11 +66,10 @@
       "destination_country",
       "offset_timestamps",
       "weight",
-      "destination"
-    ],
-    "discarded": [
+      "destination",
       "dimensions"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "service_name"

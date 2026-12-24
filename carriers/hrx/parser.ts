@@ -41,7 +41,8 @@ export function parseHrxReply(status: number, body: string, rawNumber: string): 
   return parseHrx(payload, rawNumber);
 }
 
-function weightOf(value: unknown): number | null {
+/** A positive weight or length, or null. */
+function measure(value: unknown): number | null {
   const weight = typeof value === 'number' ? value : typeof value === 'string' && /^\d{1,5}(?:\.\d{1,6})?$/.test(value.trim()) ? Number(value) : NaN;
   return Number.isFinite(weight) && weight > 0 && weight < 100_000 ? Math.round(weight * 1000) / 1000 : null;
 }
@@ -73,7 +74,8 @@ export function parseHrx(payload: unknown, rawNumber: string): CarrierResult {
   const stage = leadingScan(events, statusMap)?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
   const country = clean(payload.delivery_location_country, 8).toUpperCase();
-  const weight = weightOf(payload.weight_kg);
+  const weight = measure(payload.weight_kg);
+  const sides = [payload.length_cm, payload.width_cm, payload.height_cm].map(measure);
   // The order's delivery address: the recipient's door, or the locker or point it goes to.
   const address = [clean(payload.delivery_location_address, 200), clean(payload.delivery_location_city, 100)].filter(Boolean).join('\n');
 
@@ -86,6 +88,7 @@ export function parseHrx(payload: unknown, rawNumber: string): CarrierResult {
     ...(delivered ? { delivered_at: delivered.time } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(sides.every(Boolean) ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
