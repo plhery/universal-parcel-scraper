@@ -1,0 +1,7 @@
+{
+  "data.eventos[].observacion": "The delivery's receiver and their cédula again, whose name is read from the scan's wording.",
+  "data.eventos[].secuencia": "The scan's place in the history, whose order is kept.",
+  "data.pagina": "Which page of the history the reply is.",
+  "data.tamanoPagina": "How many scans a page of the history has.",
+  "data.totalPaginas": "How many pages the history has; a guest gets the first whatever is asked."
+}

@@ -11,6 +11,12 @@ export function withoutReceiver(wording: string): string {
   return wording.replace(RECEIVER, '').replace(IDENTITY_DIGITS, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/** Who took a delivered item, as its wording names them, without their cédula or any other number. */
+export function receiverOf(wording: string): string {
+  const [, taker] = /\s-\s*recibid[oa] por\s*:?\s*(.*)$/is.exec(wording) ?? [];
+  return (taker ?? '').replace(/\S*\d\S*/g, ' ').replace(/\s+/g, ' ').trim().replace(/[\s,;:.-]+$/, '');
+}
+
 /**
  * The tracker's scan wordings, in Spanish and without codes, for Servicios
  * Postales del Ecuador's own scans and for those the sending post reported.

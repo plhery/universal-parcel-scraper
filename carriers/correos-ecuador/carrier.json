@@ -28,7 +28,8 @@
   "capabilities": [
     "history",
     "location",
-    "destination_country"
+    "destination_country",
+    "signed_by"
   ],
   "portal": {
     "url": "https://sipostal.serviciopostal.gob.ec/tracking?q={trackingNumber}",
@@ -48,10 +49,10 @@
       "history",
       "location",
       "scan_times",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "recipient_id"
     ],
     "unavailable": [

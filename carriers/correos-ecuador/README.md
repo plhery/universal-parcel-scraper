@@ -37,8 +37,9 @@ wording, the office and country where it was made, and whether the item was in c
   the older scans it stored and a provider with the full history may fill it. The adapter does
   not sign in.
 - A delivery's wording goes on with "Recibido por:", the receiver's name and their cédula, and the
-  remark repeats them. The adapter drops that part and the remark, and any run of ten digits or
-  more from every wording; the status map reads the delivery without them.
+  remark repeats them. The name is who signed. The adapter drops the cédula, cuts that part from
+  the wording, leaves the remark and takes any run of ten digits or more out of every wording; the
+  status map reads the delivery without them.
 - "Despachado a oficina" names the office the item was sent to, while the scan's place is the one
   it left. "Proceso de revisión aduana - importación" ends with the kind of check. The map reads
   both by their start. A wording the map does not know on a scan the tracker flags as in customs
@@ -56,7 +57,7 @@ clock comes to the second; the adapter keeps the minute, as the tracking page sh
 
 ## Limitations
 
-- No ETA, weight, service, sender, recipient or proof of delivery.
+- No ETA, weight, service, sender, addressee or proof of delivery.
 - A guest sees only the newest five scans.
 - Only an item from the United States delivered in Ecuador has been seen. Outbound items, returns,
   failed attempts and held items have not; their wording stays visible, staged by the shared

@@ -9,7 +9,7 @@ const number = process.env.CORREOS_ECUADOR_TRACKING_NUMBER ?? numbers.records[0]
 const unknown = process.env.CORREOS_ECUADOR_UNKNOWN_NUMBER;
 
 describe('Servicios Postales del Ecuador live retrieval', () => {
-  it('retrieves the requested item\'s newest scans as wall clocks, without who took it', async () => {
+  it('retrieves the requested item\'s newest scans as wall clocks, without a cédula', async () => {
     const result = await direct().track({ number });
     expect(result.current_stage).toBeTruthy();
     expect(result.events!.length).toBeGreaterThan(0);

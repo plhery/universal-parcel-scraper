@@ -3,12 +3,13 @@ import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { correosEcuadorStage, statusMap, withoutReceiver } from './status.js';
+import { correosEcuadorStage, receiverOf, statusMap, withoutReceiver } from './status.js';
 
 export const PROVIDER = 'Servicios Postales del Ecuador';
 export const CORREOS_ECUADOR_ORIGIN = 'https://sipostal.serviciopostal.gob.ec';
@@ -96,11 +97,12 @@ function placeOf(office: unknown, country: unknown): string {
   return clean(parts.join(', '), 160);
 }
 
-/** A scan, and whether it was made in Ecuador. */
-function scanOf(scan: unknown): { event: CarrierEvent; inEcuador: boolean } {
+/** A scan, whether it was made in Ecuador, and who took the item. */
+function scanOf(scan: unknown): { event: CarrierEvent; inEcuador: boolean; taker: string } {
   if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned an invalid scan');
-  // A delivery names who took the item, with their cédula; neither is kept. The remark repeats them.
-  const description = clean(withoutReceiver(clean(scan.gestion, 300)), 200);
+  // A delivery names who took the item, with their cédula, which is dropped. The remark repeats them.
+  const wording = clean(scan.gestion, 300);
+  const description = clean(withoutReceiver(wording), 200);
   if (!description) throw new SchemaError(PROVIDER, 'Servicios Postales del Ecuador returned a scan without wording');
   const location = placeOf(scan.oficina, scan.pais);
   const staged = correosEcuadorStage(description, scan.estaEnAduana === true);
@@ -109,7 +111,7 @@ function scanOf(scan: unknown): { event: CarrierEvent; inEcuador: boolean } {
     ...(location ? { location } : {}),
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-  }, inEcuador: ECUADOR.test(clean(scan.pais, 80)) };
+  }, inEcuador: ECUADOR.test(clean(scan.pais, 80)), taker: receiverOf(wording) };
 }
 
 function count(value: unknown): number | null {
@@ -121,8 +123,8 @@ function count(value: unknown): number | null {
  * repeats, and the code's newest scans, newest first, with the count of all of
  * them. A guest gets the newest five; the rest are for the account the item is
  * registered to. A scan has a day, a clock, its wording, the office and the
- * country where it was made, and whether the item was in customs. A delivery's
- * receiver and their cédula are dropped.
+ * country where it was made, and whether the item was in customs. A delivery
+ * names who took the item, whose cédula is dropped.
  */
 export function parseCorreosEcuador(reply: unknown, rawNumber: string): CarrierResult {
   const number = normalizeCorreosEcuadorNumber(rawNumber);
@@ -156,6 +158,7 @@ export function parseCorreosEcuador(reply: unknown, rawNumber: string): CarrierR
   const latest = events[0]!;
   const current = leadingScan(events, statusMap);
   const stage = current?.stage as Stage | undefined;
+  const taker = stage === 'delivered' ? read.find(({ event }) => event.stage === 'delivered')?.taker : '';
   // An item received from abroad, cleared as an import or delivered in Ecuador is delivered in Ecuador.
   const inward = read.some(({ event, inEcuador }) => INWARD.test(event.description!) || (inEcuador && event.stage === 'delivered'));
   return {
@@ -166,6 +169,7 @@ export function parseCorreosEcuador(reply: unknown, rawNumber: string): CarrierR
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(inward ? { destination_country: 'EC' } : {}),
+    ...signerOrSpot(taker ?? ''),
     // A guest sees the newest scans of a longer history.
     ...(total > scans.length ? { history_truncated: true } : {}),
     events,

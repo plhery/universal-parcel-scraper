@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { STATUS_MAPS } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, correosEcuadorEndpoint, CorreosEcuadorTracker } from './adapter.js';
 import { correosEcuadorReply, normalizeCorreosEcuadorNumber, parseCorreosEcuador } from './parser.js';
 import { correosEcuadorStage, correosEcuadorStatusStage, withoutReceiver } from './status.js';
@@ -48,11 +49,12 @@ describe('Servicios Postales del Ecuador tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the sample\'s newest scans as wall clocks, without who took the parcel, and says the history goes on', () => {
+  it('reads the sample\'s newest scans as wall clocks, with who took the parcel, and says the history goes on', () => {
     const result = parseCorreosEcuador(fixture('found'), ITEM);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado al cliente', last_update: null, last_update_local: '2022-09-01T16:19:00', expected_delivery: null,
-      destination_country: 'EC', history_truncated: true });
+      destination_country: 'EC', history_truncated: true, signed_by: 'NOMBRE APELLIDO' });
+    expect(viewerText(result)).not.toMatch(/NOMBRE|APELLIDO/);
     expect(result.events).toEqual([
       { local_time: '2022-09-01T16:19:00', location: 'Ag. CCNU, ECUADOR', description: 'Entregado al cliente', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2022-08-31T10:00:00', location: 'Ag. CCNU, ECUADOR', description: 'Recibido en oficina de Distribución', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -61,7 +63,8 @@ describe('Servicios Postales del Ecuador tracking adapter', () => {
       { local_time: '2022-08-22T10:48:00', location: 'Centro Clasificación Quito, ECUADOR', description: 'Despachado a oficina', stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/NOMBRE|APELLIDO|0000000000|Recibido por/);
+    expect(JSON.stringify(result.events)).not.toMatch(/NOMBRE|APELLIDO/);
+    expect(JSON.stringify(result)).not.toMatch(/0000000000|Recibido por/);
     // The whole history, as the item's account sees it, is not cut short.
     expect(parseCorreosEcuador(withScans(fixture('found').data.eventos, { accesoCompleto: true }), ITEM)).not.toHaveProperty('history_truncated');
   });
@@ -89,6 +92,16 @@ describe('Servicios Postales del Ecuador tracking adapter', () => {
     ]), ITEM);
     expect(abroad.events!.map((event) => event.location)).toEqual(['United States of America', 'United States of America', undefined]);
     expect(abroad).not.toHaveProperty('destination_country');
+  });
+
+  it('names who took an item only once it is delivered, without a number', () => {
+    const signer = (...wordings: string[]) => parseCorreosEcuador(withScans(wordings.map((wording, index) =>
+      scan(`2024-05-0${9 - index}T10:00:00`, '10:00:00', wording))), ITEM).signed_by;
+    expect(signer('Entregado al cliente  - Recibido por: NOMBRE APELLIDO 0000000000', 'Recibido en oficina')).toBe('NOMBRE APELLIDO');
+    expect(signer('Entregado al cliente - recibida por NOMBRE APELLIDO, 000000000-0')).toBe('NOMBRE APELLIDO');
+    for (const taker of ['', '0000000000', '-', 'N/A 0000000000']) expect(signer(`Entregado al cliente - Recibido por: ${taker}`), taker).toBeUndefined();
+    expect(signer('Recibido en oficina - Recibido por: NOMBRE APELLIDO')).toBeUndefined();
+    expect(signer('Recibido en oficina', 'Entregado al cliente - Recibido por: NOMBRE APELLIDO')).toBeUndefined();
   });
 
   it('drops a receiver and any identity number from a wording', () => {
