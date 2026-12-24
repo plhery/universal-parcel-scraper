@@ -913,6 +913,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived at depot": ["arrived_facility","en"],
       "arrived at import airport": ["arrived_destination_airport","en"],
       "arrived at the delivery company": ["arrived_delivery_depot","en"],
+      "arrived at warehouse": ["arrived_facility","en"],
       "arrived export airport": ["arrived_origin_airport","en"],
       "delivered - left as authorised": ["delivered","en"],
       "depart from local facility": ["departed_facility","en"],
@@ -3567,6 +3568,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "nz-post": {
     wordings: {
       "handover to airline": ["handed_to_airline","en"],
+      "in transit": ["on_the_way","en"],
       "in transit to local depot": ["to_next_facility","en"],
       "international arrival": ["arrived_destination_country","en"],
       "processed at depot": ["processing_at_facility","en"],
@@ -4834,6 +4836,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrival at processing center in the destination country": ["arrived_sorting_center","en"],
       "arrived at the origin international airport": ["arrived_origin_airport","en"],
       "arrived in the destination country": ["arrived_destination_country","en"],
+      "customs declaration completed": ["export_customs_cleared","en"],
       "flight arrived": ["flight_landed","en"],
       "goods leave the operation center": ["departed_facility","en"],
       "international flight has arrived": ["flight_landed","en"],

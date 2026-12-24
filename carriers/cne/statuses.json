@@ -651,6 +651,16 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "CNE's sorting centre in China weighs and measures the parcel again."
+    },
+    {
+      "code": "2",
+      "wording": "Arrived At Warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "template": "arrived_facility",
+      "note": "The last mile's warehouse in the United States, half a day after its hub sent the parcel on."
     }
   ]
 }

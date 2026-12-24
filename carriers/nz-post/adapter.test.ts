@@ -290,6 +290,8 @@ describe('NZ Post courier labels and international mail', () => {
     // An item for abroad: picked up, at the outbound depot, its flight planned, moved to the next flight, then sent back to its sender.
     expect(['6022', '6057', '6058', '6070', '6043'].map(code => classifyNzPostStatus(code)?.stage))
       .toEqual(['accepted', 'in_transit', 'in_transit', 'in_transit', 'exception']);
+    // On its way between two depots, before the courier takes it.
+    expect(['5361', '5324'].map(code => classifyNzPostStatus(code)?.stage)).toEqual(['in_transit', 'in_transit']);
     // A carded parcel handed over to an outlet is not yet ready for collection.
     expect(classifyNzPostStatus('144')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });

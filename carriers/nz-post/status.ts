@@ -36,6 +36,8 @@ const MOVEMENT = new Set(['142', '144', '591', '595', '5002', '5007', '5015', '5
   '6057', '6058',
   // The connecting flight of a transit airport.
   '6070',
+  // On its way between two depots, before the round.
+  '5324', '5361',
   '5341', '6054', '6063', '6068', '6069', '6071']);
 // The border agency's hold, the item presented to it after its arrival, the Ministry of Health's
 // Medsafe assessment of medicines it holds at the border, and the item presented for assessment there.

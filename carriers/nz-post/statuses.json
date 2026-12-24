@@ -595,6 +595,26 @@
       "firstSeen": "2026-12-23",
       "note": "The label the tracking page's script gives this code.",
       "sourceUrl": "https://www.nzpost.co.nz/tools/tracking"
+    },
+    {
+      "code": "5361",
+      "wording": "In Transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Between the regional depot that sorted the parcel and the depot that delivers it, before the round.",
+      "template": "on_the_way"
+    },
+    {
+      "code": "5324",
+      "wording": "In Transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "At the depot that delivers, hours after the first In Transit there (5361) and before the courier takes the parcel.",
+      "template": "on_the_way"
     }
   ]
 }

@@ -35,6 +35,7 @@
     {"wording": "Shipment is in transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "to_next_facility", "note": "A partner line, relayed: sent on to its next site."},
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_origin_airport", "note": "A partner line, relayed: the airport the flight leaves from."},
     {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "flight_departed", "note": "A partner line, relayed: the take-off."},
-    {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "flight_landed", "note": "A partner line, relayed: the landing, on the destination's clock."}
+    {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "flight_landed", "note": "A partner line, relayed: the landing, on the destination's clock."},
+    {"wording": "Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "export_customs_cleared", "note": "A partner line, relayed: China's export declaration, before the flight: the parcel is not held."}
   ]
 }
