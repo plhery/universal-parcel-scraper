@@ -36,8 +36,6 @@ export interface GetOnlineMember {
   readonly normalize: (raw: string) => string;
   /** A scan's stage from its event number and wording, or null. */
   readonly stage: (code: string, wording: string) => ClassifiedWording | null;
-  /** Whether the result names the recipient's town and a delivery's signatory, as the page shows them. */
-  readonly recipient?: boolean;
 }
 
 // A long history is under 200 kB; the page carries its styles and scripts inline.
@@ -57,6 +55,8 @@ const NO_TRACKING = '$(".no-trackingstatus").show();';
 const SHIPMENT = '$(".trackingstatus-connote").show();';
 // Each scan opens by writing the shipment's number into the page's heading.
 const SHIPMENT_NUMBER = new RegExp(String.raw`\$\("\.cn"\)\.html\(${LITERAL}\);`, 'g');
+// The service the shipment was sent with, "Export Documents - Retail"; "NA" is the page's own blank.
+const SERVICE = new RegExp(String.raw`\$\("\.servicetype"\)\.html\(${LITERAL}\);`);
 const DESTINATION = new RegExp(String.raw`\$\("\.destination"\)\.html\(${LITERAL}\);`);
 const WORDING = new RegExp(String.raw`langtag="event_'\s*\+\s*(\d{1,6})\s*\+\s*'">'\s*\+\s*${LITERAL}\s*\+\s*'</span>'`);
 const LOCATION = new RegExp(String.raw`var TrackingLocation = ${LITERAL};`);
@@ -135,11 +135,6 @@ function scanOf(segment: string, member: GetOnlineMember): CarrierEvent {
   };
 }
 
-/** The country at the end of the shipment's destination, "MISSISSAUGA CANADA"; the town is not kept. */
-function destinationCountry(script: string): string | null {
-  return destinationParts(script)?.country ?? null;
-}
-
 /** The shipment's destination, "MISSISSAUGA CANADA", as the town before the country and the country's code. */
 function destinationParts(script: string): { town: string; country: string } | null {
   const words = textFromHtml(literal(DESTINATION.exec(script)?.[1] ?? ''), 120).split(' ');
@@ -151,15 +146,18 @@ function destinationParts(script: string): { town: string; country: string } | n
 }
 
 /**
- * The recipient as the page shows them: the destination's town, before its country,
- * and on a delivered shipment the delivery's notes, its masked signatory.
+ * What the page shows over the history: the service, the destination's country, and the recipient, as the
+ * destination's town before its country and, on a delivered shipment, the delivery's notes, its masked signatory.
+ * A city that is its country, "SINGAPORE SINGAPORE", names no town.
  */
-function recipientOf(script: string, segments: readonly string[], events: readonly CarrierEvent[], stage: Stage | undefined):
-  Pick<CarrierResult, 'receiver_address' | 'signed_by'> {
-  const town = destinationParts(script)?.town ?? '';
+function detailsOf(script: string, segments: readonly string[], events: readonly CarrierEvent[], stage: Stage | undefined):
+  Pick<CarrierResult, 'service_name' | 'destination_country' | 'receiver_address' | 'signed_by'> {
+  const service = textFromHtml(literal(SERVICE.exec(script)?.[1] ?? ''), 80);
+  const { town = '', country } = destinationParts(script) ?? {};
   const delivery = stage === 'delivered' ? events.findIndex((event) => event.stage === 'delivered') : -1;
   const signer = delivery < 0 ? '' : textFromHtml(literal(NOTES.exec(segments[delivery]!)?.[1] ?? ''), 120);
-  return { ...(town ? { receiver_address: town } : {}), ...(signer ? { signed_by: signer } : {}) };
+  return { ...(/\p{L}{3}/u.test(service) ? { service_name: service } : {}), ...(country ? { destination_country: country } : {}),
+    ...(town && countryCode(town) !== country ? { receiver_address: town } : {}), ...(signer ? { signed_by: signer } : {}) };
 }
 
 /**
@@ -193,7 +191,6 @@ export function parseGetOnline(html: string, rawNumber: string, member: GetOnlin
   // A notice has no stage; the newest scan with one sets the parcel's.
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const country = destinationCountry(script);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -201,8 +198,7 @@ export function parseGetOnline(html: string, rawNumber: string, member: GetOnlin
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
-    ...(country ? { destination_country: country } : {}),
-    ...(member.recipient ? recipientOf(script, segments, events, stage) : {}),
+    ...detailsOf(script, segments, events, stage),
     events,
   };
 }

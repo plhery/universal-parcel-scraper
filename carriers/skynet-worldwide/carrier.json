@@ -61,10 +61,11 @@
       "provider_code",
       "location",
       "destination_country",
-      "signatory"
+      "signatory",
+      "service_name",
+      "recipient_address"
     ],
     "discarded": [
-      "service_type",
       "customer_reference"
     ],
     "unavailable": [

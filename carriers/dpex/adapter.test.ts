@@ -8,6 +8,7 @@ import { adapter, DpexTracker } from './adapter.js';
 import { DPEX_CHINA_TRACKER, DPEX_TRACKER, normalizeDpexNumber, parseDpex, parseDpexChina } from './parser.js';
 import { dpexStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '200000000001';
 const IN_TRANSIT = '200000000012';
@@ -50,7 +51,8 @@ describe('DPEX Worldwide HTTP adapter', () => {
     const result = parseDpex(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-16T14:41:00+08:00', expected_delivery: null, destination_country: 'SG',
-      receiver_address: 'SAMPLETOWN', signed_by: 'S*******' });
+      service_name: 'Export Non Documents - Retail', receiver_address: 'SAMPLETOWN', signed_by: 'S*******' });
+    expect(viewerText(result)).not.toMatch(/SAMPLETOWN|S\*{7}/);
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage, event.location])).toEqual([
       ['2026-03-16T14:41:00+08:00', '1', 'delivered', 'Singapore - SINGAPORE'],
       ['2026-03-16T09:05:00+08:00', '15', 'out_for_delivery', 'Singapore - SINGAPORE'],
@@ -59,8 +61,6 @@ describe('DPEX Worldwide HTTP adapter', () => {
       ['2026-03-15T18:20:00+08:00', '3', 'in_transit', 'Hong Kong - HONG KONG'],
       ['2026-03-15T00:00:00+08:00', '4', 'in_transit', 'Hong Kong - HONG KONG'],
     ]);
-    // The service type is not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Export Non Documents/);
   });
 
   it('keeps the GETOnline scans in Australia, which has several zones, as wall clocks', () => {
@@ -74,7 +74,7 @@ describe('DPEX Worldwide HTTP adapter', () => {
       ['2026-04-19T16:40:00+08:00', null, '4', 'Singapore - SINGAPORE'],
     ]);
     expect(result.receiver_address).toBe('SAMPLEVILLE');
-    expect(JSON.stringify(result)).not.toMatch(/eCommerce/);
+    expect(result.service_name).toBe('eCommerce - Signature Req (SR)');
   });
 
   it('counts a GETOnline history only when every scan names the number asked', () => {

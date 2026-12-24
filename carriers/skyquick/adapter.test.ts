@@ -8,6 +8,7 @@ import { adapter, SkyquickTracker } from './adapter.js';
 import { normalizeSkyquickNumber, parseSkyquick, SKYQUICK_TRACKER } from './parser.js';
 import { skyquickStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The Trustpilot sample in numbers.json, whose reply is delivered.html.
 const DELIVERED = '711952411623';
@@ -68,9 +69,10 @@ describe('SkyQuick International HTTP adapter', () => {
     expect(result.events!.every((event) => !event.local_time)).toBe(true);
     expect(result.events![0]!.description).toBe('Successful Delivery');
     expect(result.events!.at(-2)!.description).toBe('Departed SkyQuick Facility');
-    // The masked signatory, the service type and the sender's reference are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/M\*{7}|Worldwide Express Non Documents|131510698/);
-    expect(result).not.toHaveProperty('signed_by');
+    expect(result).toMatchObject({ service_name: 'Worldwide Express Non Documents', signed_by: 'M*******' });
+    expect(viewerText(result)).not.toMatch(/M\*{7}/);
+    // The sender's reference is not kept, and Singapore is the country, not a town.
+    expect(JSON.stringify(result)).not.toMatch(/131510698/);
     expect(result).not.toHaveProperty('receiver_address');
   });
 

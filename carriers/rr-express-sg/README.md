@@ -29,11 +29,12 @@ Frontier Force hosts for it under the member id `stid=rr`. Tracked through that 
 - Each scan's clock is the station's wall clock to the minute, dated on Singapore's clock.
 - The event number stages a scan. A return to the sending station is a movement, back to the courier RR
   had the parcel from, though it also fits a return to the sender.
-- The service type and the sender's reference are not kept.
+- The service (`service_name`), the destination's town (`receiver_address`) and a delivery's masked
+  signatory (`signed_by`) are read. The sender's reference is not kept.
 
 ## Limitations
 
-- No ETA, weight, service name or delivery time as an instant.
+- No ETA, weight or delivery time as an instant.
 
 ## Numbers
 

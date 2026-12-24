@@ -8,6 +8,7 @@ import { adapter, AirpakTracker } from './adapter.js';
 import { AIRPAK_TRACKER, normalizeAirpakNumber, parseAirpak } from './parser.js';
 import { airpakStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '200000000002';
 const IN_TRANSIT = '81000000001';
@@ -38,7 +39,8 @@ describe('Airpak Express HTTP adapter', () => {
   it('dates every scan in Malaysia on its clock and stages a delivery after failed attempts', () => {
     const result = parseAirpak(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-03-12T13:00:00+08:00', expected_delivery: null, destination_country: 'MY' });
+      last_status_text: 'Delivered', last_update: '2026-03-12T13:00:00+08:00', expected_delivery: null, destination_country: 'MY',
+      service_name: 'E-Parcel', receiver_address: 'SAMPLE STATE', signed_by: 'S*******' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location])).toEqual([
       ['2026-03-12T13:00:00+08:00', '1', 'delivered', 'Sampletown - MALAYSIA'],
       ['2026-03-12T09:37:00+08:00', '50', 'ready_for_pickup', 'Sampletown - MALAYSIA'],
@@ -55,8 +57,9 @@ describe('Airpak Express HTTP adapter', () => {
       ['2026-03-08T15:12:00+08:00', '2', 'accepted', 'Sampleport - MALAYSIA'],
     ]);
     expect(result.events!.every((event) => !event.local_time)).toBe(true);
-    // The masked signatory, the service type, the sender's reference and the destination's state are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/S\*{7}|E-Parcel|SAMPLEREF01|SAMPLE STATE/);
+    // The sender's reference is not kept.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLEREF01/);
+    expect(viewerText(result)).not.toMatch(/S\*{7}|SAMPLE STATE/);
   });
 
   it('dates the scans in Singapore and Malaysia, midnight included, with the documents prepared before the collection', () => {

@@ -30,14 +30,15 @@ that Frontier Force hosts for it under the member id `stid=skyquick`. Tracked th
   with one clock is dated on it; a scan in a country with several zones stays `local_time`.
 - The event number stages a scan. A message to the recipient and a return to the depot move
   nothing.
-- The service type, the sender's reference and the masked signatory are not kept. The
-  proof of delivery, behind a check of the recipient's phone number, is not read.
+- The service (`service_name`), the destination's town (`receiver_address`) and a delivery's masked
+  signatory (`signed_by`) are read. The sender's reference is not kept. The proof of
+  delivery, behind a check of the recipient's phone number, is not read.
 - The site's tracking box opens `skyquickinternational.com/tracking.aspx?cn=`, a summary of the
   same records that shows the signatory's name in full. The adapter reads the GETOnline page.
 
 ## Limitations
 
-- No ETA, weight, service name or delivery time as an instant.
+- No ETA, weight or delivery time as an instant.
 
 ## Numbers
 

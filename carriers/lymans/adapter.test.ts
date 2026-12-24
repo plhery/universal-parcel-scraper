@@ -32,7 +32,7 @@ describe('LYMANS Courier Logistic HTTP adapter', () => {
 
   it('stages a GETOnline history by the network’s event numbers and keeps every scan’s own clock', () => {
     const result = parseLymans(network('returned'), SAMPLE);
-    expect(result).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map', destination_country: 'SG' });
+    expect(result).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map', destination_country: 'SG', service_name: 'Domestic Parcel' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null])).toEqual([
       ['2021-12-29T09:21:00+08:00', '45', null],
       ['2021-12-28T13:46:00+08:00', '18', 'failed_attempt'],

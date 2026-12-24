@@ -27,7 +27,7 @@ export function normalizeDpexNumber(raw: string): string {
 
 export const DPEX: GetOnlineMember = {
   carrier: 'dpex', provider: PROVIDER, name: 'DPEX', stid: 'dpexwwe', tracker: DPEX_TRACKER,
-  normalize: normalizeDpexNumber, stage: dpexStage, recipient: true,
+  normalize: normalizeDpexNumber, stage: dpexStage,
 };
 
 /** The GETOnline page for one air waybill, `go/plm-tracking?stid=dpexwwe&cn=`. */

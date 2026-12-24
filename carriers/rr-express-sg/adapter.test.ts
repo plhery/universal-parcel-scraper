@@ -39,7 +39,10 @@ describe('RR Express HTTP adapter', () => {
   it('dates the scans on Singapore’s clock and reads the hand-back after a failed attempt as a movement', () => {
     const result = parseRrExpress(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Shipment Returned to Sending Station', last_update: '2021-12-29T09:21:00+08:00', expected_delivery: null, destination_country: 'SG' });
+      last_status_text: 'Shipment Returned to Sending Station', last_update: '2021-12-29T09:21:00+08:00', expected_delivery: null, destination_country: 'SG',
+      service_name: 'Domestic Parcel' });
+    // Singapore is the country, and names no town.
+    expect(result).not.toHaveProperty('receiver_address');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location, event.description])).toEqual([
       ['2021-12-29T09:21:00+08:00', '45', 'in_transit', 'SINGAPORE', 'Shipment Returned to Sending Station'],
       ['2021-12-28T13:46:00+08:00', '18', 'failed_attempt', 'SINGAPORE', 'Delivery Attempted - No One Available/Home'],
@@ -48,8 +51,8 @@ describe('RR Express HTTP adapter', () => {
       ['2021-12-27T17:15:00+08:00', '4', 'in_transit', 'SINGAPORE', 'Arrived Hub'],
     ]);
     expect(result.events!.every((event) => !event.local_time)).toBe(true);
-    // The service type and the sender's reference are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Domestic Parcel|131510698/);
+    // The sender's reference is not kept.
+    expect(JSON.stringify(result)).not.toMatch(/131510698/);
   });
 
   it('counts a history only when every scan names the number asked', () => {

@@ -33,7 +33,7 @@ function wallClock(event: CarrierEvent): string {
  * China's scans from before its first: the documents, the collection and the
  * first legs. DPEX China's history stands alone when it holds a later scan.
  * DPEX China names who signed for a delivery both show, where the GETOnline
- * page masks them; only the GETOnline page gives the destination's town.
+ * page masks them; only the GETOnline page gives the destination's town and the service.
  */
 function combine(getOnline: CarrierResult | undefined, china: CarrierResult | undefined): CarrierResult | undefined {
   if (!getOnline || !china) return getOnline ?? china;
@@ -43,6 +43,7 @@ function combine(getOnline: CarrierResult | undefined, china: CarrierResult | un
   if (!clocks.length || theirs.at(-1)! > clocks.at(-1)!) {
     const country = china.destination_country ?? getOnline.destination_country;
     return { ...china, ...(country ? { destination_country: country } : {}),
+      ...(getOnline.service_name ? { service_name: getOnline.service_name } : {}),
       ...(getOnline.receiver_address ? { receiver_address: getOnline.receiver_address } : {}) };
   }
   const earlier = (china.events ?? []).filter((event) => wallClock(event) < clocks[0]!);

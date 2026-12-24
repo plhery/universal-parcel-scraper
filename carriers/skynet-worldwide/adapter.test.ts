@@ -9,6 +9,7 @@ import { normalizeSkynetNumber, parseSkynet, skynetScanZone } from './parser.js'
 import { skynetStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const IN_TRANSIT = '000000000001';
 const DELIVERED = '000000000002';
@@ -39,7 +40,7 @@ describe('SkyNet Worldwide Express HTTP adapter', () => {
     const result = parseSkynet(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2025-10-29T14:47:00', expected_delivery: null,
-      destination_country: 'CA', receiver_address: 'SAMPLETOWN', signed_by: 'S*******' });
+      service_name: 'Export Non Documents - Intl', destination_country: 'CA', receiver_address: 'SAMPLETOWN', signed_by: 'S*******' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage ?? null, event.location])).toEqual([
       ['2025-10-29T14:47:00', '1', 'delivered', 'SAMPLETOWN - CANADA'],
       ['2025-10-29T08:05:00', '15', 'out_for_delivery', 'SAMPLETOWN - CANADA'],
@@ -58,9 +59,8 @@ describe('SkyNet Worldwide Express HTTP adapter', () => {
     ]);
     // Canada keeps several clocks: its scans stay wall clocks.
     expect(result.events!.filter((event) => event.location!.endsWith('CANADA')).every((event) => event.local_time && !event.time)).toBe(true);
-    // The service type is not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Non Documents|SAMPLETOWN CANADA/);
-    expect(result).not.toHaveProperty('service_name');
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLETOWN CANADA/);
+    expect(viewerText(result)).not.toMatch(/SAMPLETOWN|S\*{7}/);
   });
 
   it('reads a parcel held by customs, newest notice first, as at customs', () => {

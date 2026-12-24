@@ -52,7 +52,7 @@ trace-and-track system of its own. Tracked through both.
   round, a failed attempt or a problem follows the scan's wording in brackets; its notes on the
   first legs and its references are not kept. The GETOnline page gives the destination's town, the
   recipient's address, and a masked signatory, which counts when DPEX China names none. Its
-  service type is not read. The proof of delivery, behind a check of the recipient's phone number or
+  service type is `service_name`. The proof of delivery, behind a check of the recipient's phone number or
   email, is not read.
 - The track-and-trace page's search button opens `dpexonline.com/trace-and-track/index?id=`,
   another copy of DPEX's own system, which did not know air waybills the other two track. The
@@ -60,7 +60,7 @@ trace-and-track system of its own. Tracked through both.
 
 ## Limitations
 
-- No ETA, weight, service name or delivery time as an instant.
+- No ETA, weight or delivery time as an instant.
 - No hand-off: neither tracker names a delivering partner or its number.
 
 ## Numbers

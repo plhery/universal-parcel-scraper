@@ -31,16 +31,16 @@ for it under the member id `stid=airpak`. Tracked through that page.
   would stay `local_time`.
 - The event number stages a scan. The documents prepared before the collection are a
   registration. A hold in the depot moves nothing.
-- The destination's state, the service type, the sender's reference and the masked signatory
-  are not kept. The proof of delivery, behind a check of the recipient's phone number, is not
-  read.
+- The service (`service_name`), the destination's state (`receiver_address`) and a delivery's masked
+  signatory (`signed_by`) are read. The sender's reference is not kept. The proof of delivery,
+  behind a check of the recipient's phone number, is not read.
 - The site's tracking box opens `tracking_search.aspx`, whose search page asks the tracker's
   summary lookup and opens this page when it finds one shipment. The adapter reads the page
   directly.
 
 ## Limitations
 
-- No ETA, weight, service name or delivery time as an instant.
+- No ETA, weight or delivery time as an instant.
 
 ## Numbers
 

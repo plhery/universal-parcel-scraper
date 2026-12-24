@@ -31,14 +31,14 @@ mix the two. Tracked through the network's tracking page.
 - The event number stages a scan. Holds in branch, returns to the sending station and messages
   to the recipient move nothing.
 - The destination's town, before its country, is `receiver_address`, and a delivery's notes, the
-  masked signatory, are `signed_by`. The service type and the references are not kept.
+  masked signatory, are `signed_by`. The service type is `service_name`. The references are not kept.
 - `POST go/plm-tracking_search` with `action=gettrack-summary` answers the newest scan only, so
   the adapter reads the page.
 - A run of zeros is a placeholder, not an air waybill, and is refused without a request.
 
 ## Limitations
 
-- No ETA, weight, service name or delivery time as an instant.
+- No ETA, weight or delivery time as an instant.
 - Scans in countries with several zones, such as the United States and Canada, stay wall
   clocks.
 

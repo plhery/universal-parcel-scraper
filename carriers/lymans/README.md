@@ -31,13 +31,14 @@ id. Tracked through that page.
   and digits.
 - Each scan's clock is the station's wall clock to the minute, with no zone. A scan in a country
   with one clock is dated on it; a scan in a country with several zones stays `local_time`.
-- The service type and the sender's reference are not kept.
+- The service (`service_name`), the destination's town (`receiver_address`) and a delivery's masked
+  signatory (`signed_by`) are read. The sender's reference is not kept.
 - LYMANS's reply for an unknown number is the same markup as RR Express's, so the tests read RR
   Express's fixtures.
 
 ## Limitations
 
-- No ETA, weight, service name or delivery time as an instant.
+- No ETA, weight or delivery time as an instant.
 - The parser has not seen a LYMANS history.
 
 ## Numbers
