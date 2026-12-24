@@ -10,6 +10,7 @@ import { adapter, ZAJEL_SCANS, ZAJEL_TRACKING, ZajelTracker, zajelResultsUrl } f
 import { normalizeZajelNumber, parseZajel, readZajelScans } from './parser.js';
 import { statusMap, zajelStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // Public samples: a delivered Emirates ID card and one at the delivery hub. The fixtures are their
 // replies, with the sender's, the recipient's and the delivery's details replaced.
@@ -63,8 +64,11 @@ describe('Zajel HTTP adapter', () => {
       ['2026-06-18T11:09:45', 'pickup_awaited', 'registered'],
     ]);
     expect(result.events!.at(-1)).toMatchObject({ description: 'Yet to receive', location: 'Zajel GDRFA' });
-    // Nothing of the sender, the recipient or the delivery's proof is read.
-    expect(JSON.stringify(result)).not.toMatch(/Sample|example\.com|25\.2/);
+    // The parties' names, the weight and who took the parcel are read; what the page blurs is not.
+    expect(result).toMatchObject({ sender_name: 'Sample Sender', receiver_name: 'Sample Receiver', signed_by: 'Sample Receiver',
+      weight_kg: 1, destination_country: 'AE' });
+    expect(viewerText(result)).not.toMatch(/Sample Receiver/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Street|Building|note)|971000|example\.com|25\.2/);
   });
 
   it('keeps the current status the tracking service names', () => {
@@ -73,6 +77,11 @@ describe('Zajel HTTP adapter', () => {
       last_update_local: '2026-09-09T11:08:22',
       events: [{ description: 'Reached at Zajel Delivery Hub', location: 'ZAJEL HQ', provider_code: 'inscan_at_hub' }, {}, {}, {}],
     });
+    // Nobody has taken a parcel that is still on its way, and a detail of another type is none.
+    const odd = JSON.stringify({ ...JSON.parse(fixture('track-at-hub')) as object, proofOfDelivery: { receivedBy: 'Sample Receiver' }, sender: 'x',
+      receiver: { name: 5 }, service: { weightKg: '1' }, destination: null });
+    const early = parseZajel(odd, null, AT_HUB);
+    for (const field of ['signed_by', 'sender_name', 'receiver_name', 'weight_kg', 'destination_country']) expect(early).not.toHaveProperty(field);
   });
 
   it('reads a parcel on its way back from its scan and from the headline', () => {

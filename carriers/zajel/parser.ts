@@ -7,15 +7,17 @@
  * timeline when there are any. A number the tracking service does not hold gets HTTP 502 with
  * "Unexpected end of JSON input", and the booking service HTTP 204.
  *
- * Both replies name the sender and the recipient, with their addresses and phone numbers; the
- * tracking service adds the destination's coordinates and who took the parcel, the booking
- * service signature images. None of it is read.
+ * Both replies name the sender and the recipient, with their addresses and phone numbers. The page
+ * shows the names, the weight and who took the parcel to everyone, and an address or a phone only
+ * once the visitor types the recipient's phone digits: those stay out, as do the destination's
+ * coordinates, the delivery's notes, which the page never shows, and the signature images.
  */
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { zajelCode, zajelStage } from './status.js';
@@ -145,6 +147,20 @@ function timelineScans(steps: unknown[], proof: unknown): CarrierEvent[] {
   return done.sort((a, b) => b.local_time!.slice(0, 10).localeCompare(a.local_time!.slice(0, 10)) || rank(b) - rank(a));
 }
 
+/** The parties, the weight, the country and, once delivered, who took the parcel, as the page shows them to everyone. */
+function shipmentDetails(data: Record<string, unknown>, delivered: boolean): Partial<CarrierResult> {
+  const of = (key: string, field: string) => (isRecord(data[key]) ? clean(data[key][field], 120) : '');
+  const [sender, recipient, taker] = [of('sender', 'name'), of('receiver', 'name'), delivered ? of('proofOfDelivery', 'receivedBy') : ''];
+  const weight = isRecord(data.service) ? data.service.weightKg : null;
+  // "DUBAI, UNITED ARAB EMIRATES".
+  const country = countryCode(clean(data.destination, 120).split(',').at(-1)!.trim());
+  return {
+    ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}), ...(taker ? { signed_by: taker } : {}),
+    ...(typeof weight === 'number' && weight > 0 && weight < 5_000 ? { weight_kg: weight } : {}),
+    ...(country ? { destination_country: country } : {}),
+  };
+}
+
 /**
  * The shipment the tracking service returns for the whole air waybill, with the booking service's
  * scans when it has any, else the timeline's dated steps.
@@ -177,6 +193,7 @@ export function parseZajel(trackBody: string, scans: CarrierEvent[] | null, raw:
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
+    ...shipmentDetails(data, staged?.stage === 'delivered'),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
