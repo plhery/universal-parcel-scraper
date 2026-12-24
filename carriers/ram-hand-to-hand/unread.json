@@ -1,0 +1,4 @@
+{
+  "groups[].events[].description[]": "A changed reply made up by a test.",
+  "referenceNo": "The sender's reference."
+}

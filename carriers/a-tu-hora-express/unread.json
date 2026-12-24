@@ -1,0 +1,17 @@
+{
+  "bul": "The number of parcels, for which a result has no field.",
+  "codAgeOri": "The code of the origin agency.",
+  "estados[].desInc": "The reason of an incident, which the row's own words (`des`) say.",
+  "*iconoEstado": "The name of the row's icon.",
+  "*latitud": "The scan's position, which can place the recipient's door.",
+  "*longitud": "The scan's position, which can place the recipient's door.",
+  "nomEst": "The newest scan's words again.",
+  "nomOri": "The page's sender. The carrier's replies seen hold a customer account's code in it, not a name.",
+  "obs": "A remark on the shipment, whose author isn't told and which can hold a telephone.",
+  "pod.dni": "The identity number of whoever took the parcel.",
+  "pod.fecEntr": "The day beside whoever took the parcel. No reply seen fills it, and the delivery's scan gives a day of its own.",
+  "pod.horaEntr": "The clock beside whoever took the parcel. No reply seen fills it, and the delivery's scan gives a clock of its own.",
+  "ref": "The sender's reference.",
+  "urlModDest": "Link to change the delivery, which opens the parcel without its postcode.",
+  "volumen": "The volume in cubic metres, for which a result has no field."
+}

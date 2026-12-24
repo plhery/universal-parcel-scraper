@@ -1,0 +1,12 @@
+{
+  "body.abstellgenehmigung.erteiltUm": "When the recipient allowed the delivery to be left; the place is read.",
+  "body.auftragsdaten.auftragId": "Hermes's key for the order.",
+  "body.auftragsdaten.auftragsart": "The kind of order, such as a delivery (`Lieferung`).",
+  "body.auftragsdaten.statusjourneyDto.statusdaten[].sendungsstatus": "Hermes's own list of scans, which repeats itself and runs ahead of the recipient's list that is read.",
+  "body.auftragsdaten.statusjourneyDto.statusdaten[].sendungsstatusBuchungszeitpunkt": "The clock of a scan in Hermes's own list, which runs ahead of the recipient's list that is read.",
+  "body.auftragsdaten.statusjourneyDto.statusdaten[].sendungsstatusId": "The code of a scan in Hermes's own list, which runs ahead of the recipient's list that is read.",
+  "body.details[].value": "What an error reply says is wrong with the field whose `key` is read.",
+  "body.versenderdaten.auftraggeber": "Hermes's number for the sender, whose name is read.",
+  "body.versenderdaten.fachhaendler.strasse": "The dealer's street, for which a result has no field.",
+  "statusCode": "The HTTP status in words."
+}

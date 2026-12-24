@@ -1,0 +1,14 @@
+{
+  "*expediteur.adresse1": "The sender's street, for which a result has no field.",
+  "*expediteur.nomContact": "The sender's contact person.",
+  "*expediteur.telephoneContact": "The sender's telephone.",
+  "*listImagesBordereauxLivr[].url": "Link to a picture of the signed delivery slip.",
+  "*listJoursSuivis[].suivis[].adresse": "An address beside the agency's name (`libelleCentre`): no reply seen fills it, so whose it is isn't shown.",
+  "*nbColis": "The number of parcels, for which a result has no field.",
+  "*prestationCommerciale.code": "The service's code, whose name (`libelle`) is read.",
+  "*timeline.listTimesteps[].position": "The step's place on the page's bar; `actif` marks the current one.",
+  "*timeline.positionCourante": "The number of the current step, which `actif` marks.",
+  "noSuivi": "Read as `contenu.noSuivi`: the fixture holds the reply without the envelope its test puts around it.",
+  "poids": "Read as `contenu.poids`: the fixture holds the reply without the envelope its test puts around it.",
+  "dateLivraisonPrevue": "Read as `contenu.dateLivraisonPrevue`: the fixture holds the reply without the envelope its test puts around it."
+}

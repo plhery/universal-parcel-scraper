@@ -1,0 +1,15 @@
+{
+  "store.lang": "The language of the page.",
+  "store.localInfo.currency": "The currency the link asks for, which is the sharer's.",
+  "store.localInfo.language": "The language of the page.",
+  "store.localInfo.region": "The region the link asks for, which is the sharer's.",
+  "store.query._bg_fs": "A parameter of the page's address.",
+  "store.query.locale_override": "A parameter of the page's address: the region, language and currency.",
+  "store.query.record_id": "The key of the shared link, which opens the parcel to whoever has it.",
+  "store.query.use_locale": "A parameter of the page's address.",
+  "store.recordId": "The key of the shared link, which opens the parcel to whoever has it.",
+  "store.trackInfo.shareInfo.shareDescText": "How long the shared link stays open.",
+  "store.trackInfo.trackInfoList[].trackStyle": "How the page draws the row.",
+  "store.trackInfo.userInfo.avatar": "The picture of whoever shared the link.",
+  "store.trackInfo.userInfo.nickName": "The nickname of whoever shared the link, who needn't be the recipient."
+}

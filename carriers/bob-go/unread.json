@@ -1,0 +1,12 @@
+{
+  "[].checkpoints[].location": "The courier's code for its hub, which can read as another country's place.",
+  "[].checkpoints[].time_string": "The clock of `time` again, which is read.",
+  "[].courier_name": "The courier company. The reply gives no number of its own for it, so it would be asked about Bob Go's reference.",
+  "[].courier_slug": "The courier company's name for addresses. The reply gives no number of its own for it.",
+  "[].last_checkpoint_time": "The newest checkpoint's instant again.",
+  "[].pin": "Made up by a test. The page can show a PIN for a delivery as well as for a collection, and a code asked at the door is no pickup code.",
+  "[].service_level_delivery_type": "Whether the service goes to a door or to a pickup point.",
+  "[].shipment_time_created": "When the shop booked the shipment.",
+  "[].type": "The kind of record.",
+  "data.code": "The number of an error reply, whose message is read."
+}

@@ -1,0 +1,9 @@
+{
+  "result.status[].deliveryLatitude": "The position of the delivery address, which places the recipient's door.",
+  "result.status[].deliveryLongitude": "The position of the delivery address, which places the recipient's door.",
+  "result.status[].driverLatitude": "The driver's position.",
+  "result.status[].driverLongitude": "The driver's position.",
+  "result.status[].imageUrl": "Link to a picture of the delivery.",
+  "result.status[].imageUrls[]": "Link to a picture of the delivery.",
+  "x": "A changed reply made up by a test."
+}

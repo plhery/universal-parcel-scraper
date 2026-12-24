@@ -1,0 +1,12 @@
+{
+  "*arrivalTime.name": "The label of the time read beside it.",
+  "exceptionText": "The sentence of an error reply, whose `lastError` is read.",
+  "*progressBar.level": "How full the page's bar is, in percent.",
+  "*progressBar.statusBar[].imageText": "The caption of a step on the page's bar.",
+  "*progressBar.statusBar[].status": "The code of a step on the page's bar; `statusInfo` names the current one and is read.",
+  "*progressBar.statusText": "The title of the current step, read only when the step has no sentence of its own.",
+  "tuStatus[].progressBar.colourIndex": "The colour of the page's bar.",
+  "tuStatus[].progressBar.evtNos[]": "The event numbers behind the page's bar; the scans carry their own.",
+  "references[].value": "The sender's order reference. Only a reference that is a GLS number is read.",
+  "signature.name": "The label of the signature, whose `value` is read."
+}

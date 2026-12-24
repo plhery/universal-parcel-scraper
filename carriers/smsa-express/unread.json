@@ -1,0 +1,14 @@
+{
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.ShipmentDetails.Payment_code": "By its name a payment code; the replies seen leave it empty.",
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.ShipmentDetails.ShipDate": "When it was shipped, without a zone; the scans tell it with theirs.",
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.ShipmentDetails.ShipmentOriginCity": "The town it was sent from, for which a result has no field.",
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.ShipmentDetails.ShipmentOriginCountry": "The country it was sent from, for which a result has no field.",
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.ShipmentDetails.ShipmentPieces": "The number of parcels, for which a result has no field.",
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.ShipmentDetails.ShipmentReference": "The sender's reference.",
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.TrackingDetailsList.TrackingDetails.Comment": "The staff's shorthand on the scan, which can hold a telephone or a colleague's name.",
+  "Body.AllTrackDetailsResponse.AllTrackDetailsResult.TrackingDetailsList.TrackingDetails.CountryCode": "Often `SA` for a scan abroad, so it can't stand beside the office.",
+  "Body.Fault.faultcode": "The code of an error reply.",
+  "Body.Fault.faultstring": "The words of an error reply.",
+  "body.p": "The words of a web page that came in place of the reply.",
+  "head.title": "The title of a web page that came in place of the reply."
+}

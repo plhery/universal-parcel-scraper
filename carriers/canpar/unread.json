@@ -1,0 +1,15 @@
+{
+  "result*[].events[].address.country": "The country beside the town and province, which are read.",
+  "result*[].events[].address.phone": "A telephone beside the scan's address, without a word on whose it is.",
+  "result*[].events[].employee_num": "The number of the employee who scanned.",
+  "result*[].events[].image_url": "By its name a link to a picture; no reply seen fills it.",
+  "result*[].events[].route_num": "The number of the driver's route.",
+  "result*[].events[].time_shift": "Not reliably a UTC offset, and Canpar's page ignores it.",
+  "result*[].events[].web_description_en": "Canpar's help text for the kind of scan.",
+  "result[].reference_num": "The sender's reference.",
+  "result[].shipping_date": "The day it was shipped, which the scans tell.",
+  "result.packages[].shipping_date": "The day it was shipped, which the scans tell.",
+  "result[].signature_url": "Link to a picture of the signature.",
+  "result[].status": "A bare number, given for unknown barcodes too; the scans tell the status.",
+  "result.packages[].status": "A bare number, given for unknown barcodes too; the scans tell the status."
+}

@@ -1,0 +1,21 @@
+{
+  "body.list[].carrCd": "The airline's code.",
+  "body.list[].carrNm": "The airline that flew the parcel, for which a result has no field.",
+  "body.list[].currEvntCont1": "The newest scan's words again, shortened.",
+  "body.list[].currEvntDt": "The newest scan's clock again.",
+  "body.list[].engLocNm": "The newest scan's country again.",
+  "body.list[].evntCd": "The newest scan's code again.",
+  "body.list[].fdestNm": "The destination country's name, whose code (`podNatnCd`) is read.",
+  "body.list[].fltVslNm": "The flight, for which a result has no field.",
+  "body.list[].polNm": "The country it left from, for which a result has no field.",
+  "body.list[].soNo": "LX Pantos's own order number.",
+  "body[].evntCd2": "The scan's code (`evntCd`) again, or `DTL` on the two delivery scans.",
+  "body[].evntDt": "The clock of `eventDt` again, which is read.",
+  "body[].evntDt2": "The clock of `eventDt` again, which is read.",
+  "body[].mblNo": "The master bill, which names every shipment flown under it.",
+  "body[].trkType": "A bare letter, the same on every scan, which the reply doesn't explain.",
+  "header.action": "The name of the portal's action that answered.",
+  "header.trackingInfo": "Names the request, not the parcel.",
+  "reqContent": "The request, sent back.",
+  "trackingInfo": "Names the request, not the parcel."
+}

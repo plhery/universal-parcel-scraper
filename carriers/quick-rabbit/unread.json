@@ -1,0 +1,10 @@
+{
+  "current_status": "The newest status of the timeline again.",
+  "current_status_category": "The category of the newest status of the timeline again.",
+  "error": "The HTTP status in words, of an error reply.",
+  "estimated_delivery_date": "No promise: it lies a few days after the lookup, even for a parcel returned long ago.",
+  "progress_percentage": "How full the page's bar is, in percent.",
+  "status_description": "A sentence on the status, which its label says.",
+  "timeline[].latitude": "The courier's position, which can place the recipient's door.",
+  "timeline[].longitude": "The courier's position, which can place the recipient's door."
+}

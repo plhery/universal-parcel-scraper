@@ -1,0 +1,10 @@
+{
+  "items[].account": "The sender's customer account, which a test adds to the reply.",
+  "items[].houseCode": "Another code of the shipment, which a test adds to the reply; `codigo` is read.",
+  "items[].codigo[]": "A changed reply made up by a test.",
+  "items[].anvisa": "Whether the health regulator has to clear the shipment; no field, and the scans name its inspection.",
+  "items[].ibama": "Whether the environment agency has to clear the shipment, for which a result has no field.",
+  "items[].map": "Whether the ministry of agriculture has to clear the shipment, for which a result has no field.",
+  "items[].totalPackageQuantity": "The number of parcels, for which a result has no field.",
+  "messages[]": "The words of an error reply, whose `success` is read."
+}

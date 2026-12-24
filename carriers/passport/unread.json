@@ -1,0 +1,13 @@
+{
+  "carrier_service_id": "Passport's key for the last-mile line.",
+  "id": "Passport's key for the parcel.",
+  "merchant_id": "Passport's key for the shop.",
+  "country": "The delivery address's country, which `country_to` gives and is read.",
+  "delivery_est": "The estimate as one instant, which can lie days off the day the page prints; the page's day or window is read.",
+  "lastMileDeliveryEst": "The estimate as one instant, which can lie days off the day the page prints; the page's day or window is read.",
+  "lastMileCarrierName": "The partner's name, read from the page's own block, where its link has to agree with it.",
+  "service_name": "Passport's name for the last-mile line, which the page doesn't show.",
+  "milestone_id": "Passport's number for the step; the scans' words tell it.",
+  "stage": "Passport's number for a wider step; the scans' words tell it.",
+  "reference": "The shop's order reference."
+}

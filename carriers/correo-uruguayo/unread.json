@@ -1,0 +1,10 @@
+{
+  "[].eventos[].codigosubevento": "A second number beside the scan's code, which the reply doesn't explain; the words are read.",
+  "[].eventos[].codigosucursal": "The office's code, whose name is read.",
+  "[].eventos[].evento[]": "A changed reply made up by a test.",
+  "[].eventos[].infoentrega": "How the item is handed over, such as at the counter (`Ventanilla`), for which a result has no field.",
+  "[].eventos[].operador": "The code of the operator who scanned.",
+  "[].eventos[].ruta": "The name of the delivery round.",
+  "[].fechaArchivado": "The day shown for an item in the archive, whose history has expired.",
+  "[].informacionComplementaria": "The sentence for the item's state (`estado`), which is read."
+}

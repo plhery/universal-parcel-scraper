@@ -1,0 +1,19 @@
+{
+  "globalBoxtalState": "The newest scan's state letter again.",
+  "globalTrackingUrl": "The parcel's tracking link again, which is read beside the parcel.",
+  "packageTrackings[].carrierCode": "Boxtal's four letters for the carrier, which the tracking link names.",
+  "packageTrackings[].clientReference": "The shop's order reference.",
+  "packageTrackings[].packageReference": "The carrier's number again, which `carrierReference` gives.",
+  "packageTrackings[].serviceCode": "Boxtal's code for the service, not the name the carrier sells it under.",
+  "packageTrackings[].lines[].boxtalReference": "The parcel's reference again, on every scan.",
+  "packageTrackings[].lines[].carrierCode": "Boxtal's four letters for the carrier again, on every scan.",
+  "packageTrackings[].lines[].carrierReference": "The carrier's number again, on every scan.",
+  "packageTrackings[].lines[].carrierState": "The carrier's own code for the scan, which Boxtal's letter sorts into the states its page shows.",
+  "packageTrackings[].lines[].carrierSubState": "The carrier's own code for the scan's detail, whose words are read.",
+  "packageTrackings[].lines[].clientReference": "The shop's order reference again, on every scan.",
+  "packageTrackings[].lines[].emcState": "A coarser code for the state, whose letter (`boxtalState`) is read.",
+  "packageTrackings[].lines[].message[]": "A changed reply made up by a test.",
+  "packageTrackings[].lines[].packageReference": "The carrier's number again, on every scan.",
+  "packageTrackings[].lines[].serviceCode": "Boxtal's code for the service again, on every scan.",
+  "packageTrackings[].lines[].type": "How Boxtal got the scan from the carrier."
+}
