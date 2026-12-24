@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, AMPM_PAGE, AmpmTracker, ampmLookupUrl } from './adapter.js';
 import { normalizeAmpmNumber, parseAmpm } from './parser.js';
 import { ampmMappedStage, ampmStage, statusMap } from './status.js';
@@ -46,7 +47,11 @@ describe('Grupo ampm HTTP adapter', () => {
       { local_time: '2026-03-17T08:10:44', location: 'HUB EJEMPLO', description: 'ENTRADA A CENTRO OPERATIVO', provider_code: 'AE', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2026-03-16T11:20:15', location: 'HUB EJEMPLO', description: 'ENVIO RECOLECTADO', provider_code: 'ER-01', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/MUESTRA|Pueblo Ejemplo|Cliente|ESTANDAR|000000000001|SAMPLE-TOKEN|podrastreo/);
+    // "Cliente" stands where the page doesn't name the recipient.
+    expect(result).toMatchObject({ receiver_address: 'Pueblo Ejemplo, EJ', service_name: 'ESTANDAR' });
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(viewerText(result)).not.toContain('Pueblo Ejemplo');
+    expect(JSON.stringify(result)).not.toMatch(/Cliente|000000000001|SAMPLE-TOKEN|podrastreo/);
   });
 
   it('reads a run that ended with the parcel returned, without the delivery details', () => {
@@ -57,7 +62,7 @@ describe('Grupo ampm HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/Cliente|No Disponible|2026-02-12T15:27:00-06:00|SAMPLE-TOKEN/);
   });
 
-  it('reads a delivery by its wording, keeps a row the page lists twice once and drops who received it', () => {
+  it('reads a delivery by its wording, keeps a row the page lists twice once and names who received it', () => {
     const result = parseAmpm(text('delivered.html'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'ENTREGADO', last_update_local: '2026-03-04T13:05:47', expected_delivery: null });
@@ -67,7 +72,12 @@ describe('Grupo ampm HTTP adapter', () => {
       ['2026-03-03T07:20:31', 'AE', 'CEDIS EJEMPLO', 'in_transit'],
       ['2026-03-02T10:15:00', 'ER-01', 'HUB EJEMPLO', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/MUESTRA|INE|Domicilio|Puerto Ejemplo|2026-03-04T13:05:00-06:00/);
+    expect(result).toMatchObject({ sender_name: 'MUESTRA TIENDA SUR', receiver_address: 'Puerto Ejemplo, EJ', signed_by: 'MUESTRA RECEPTOR' });
+    expect(viewerText(result)).not.toMatch(/MUESTRA RECEPTOR|Puerto Ejemplo/);
+    expect(JSON.stringify(result)).not.toMatch(/INE|Domicilio|2026-03-04T13:05:00-06:00/);
+    const named = parseAmpm(text('delivered.html').replace('>Cliente<', '>M**** EJEMPLO<'), DELIVERED);
+    expect(named.receiver_name).toBe('M**** EJEMPLO');
+    expect(viewerText(named)).not.toContain('M**** EJEMPLO');
   });
 
   it('puts every movement after a return on the way back, and keeps an exception', () => {
@@ -79,7 +89,7 @@ describe('Grupo ampm HTTP adapter', () => {
       ['5561', 'exception'], ['PI', 'returned'], ['SR', 'returned'], ['PDEV', 'returned'], ['VI', 'returned'], ['PI', 'returned'],
       ['DAC', 'returned'], ['RC', 'returned'], ['TE', 'exception'], ['AE', 'in_transit'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/CAINIAO|E-COMERCE/);
+    expect(result).not.toHaveProperty('signed_by');
   });
 
   it('puts the movements in clock order when the page does not, and leaves an unknown wording without a stage', () => {

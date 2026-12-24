@@ -60,17 +60,17 @@
       "history",
       "location",
       "provider_code",
-      "eta"
-    ],
-    "discarded": [
-      "progress_rail",
+      "eta",
       "sender_name",
-      "origin",
       "recipient_name",
       "destination",
       "service_name",
+      "signatory"
+    ],
+    "discarded": [
+      "progress_rail",
+      "origin",
       "tracking_alias",
-      "signatory",
       "delivered_at",
       "recipient_id",
       "proof_of_delivery"

@@ -32,9 +32,9 @@ Tracked through its tracking page's own lookup.
 - `DEVOLUCION A CENTRAL` (back to the central hub) is in transit on its own: a parcel that was
   not delivered goes there too.
 - The promised delivery day is the estimate until a delivery or a return.
-- The sender, the recipient's town (the page shows "Cliente" for the name), the rail, the
-  service, the guía, the delivery details (receiver, time, ID) and the link to the proof of
-  delivery are not kept.
+- The sender, the recipient's town, the service and who took a delivered parcel are read. The
+  page writes "Cliente" where it doesn't name a person. The rail, the guía, the time and ID of
+  the delivery details and the link to the proof of delivery are not kept.
 - No recognition: the tracker's only answer for a number it has nothing for is the
   inconclusive one, and the numbers it takes are shapes other carriers print.
 

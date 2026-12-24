@@ -68,6 +68,22 @@ function estimate($: CheerioAPI): string | null {
   return local ? local.slice(0, 10) : null;
 }
 
+/** The text of a named cell, without the words the page puts in place of a person it doesn't name. */
+function named($: CheerioAPI, id: string): string {
+  const text = clean($(`span#${id}`).first().text(), 160);
+  return /\p{L}/u.test(text) && !/^(?:cliente|no disponible|n\/?a)$/i.test(text) ? text : '';
+}
+
+/** Who sent the parcel, whom and which town it goes to, and its service. */
+function parties($: CheerioAPI): Partial<CarrierResult> {
+  const [sender, receiver] = [named($, 'lblRemitente'), named($, 'lblDestinatario')];
+  const town = [named($, 'lblCiudadDestino'), named($, 'lblEstadoDestino')].filter(Boolean).join(', ');
+  const services = $('table').filter((_, table) => /^SERVICIOS\s*GUÍA/u.test(clean($(table).text(), 60)));
+  const service = clean(services.first().find('tr').eq(1).children('td').first().text(), 80);
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}), ...(service ? { service_name: service } : {}) };
+}
+
 /**
  * The page Grupo ampm's tracker serves at `/rastreador/?tracking-id={number}`.
  * Each number asked gets a heading naming it, `RASTREO: {number}`. A shipment
@@ -76,9 +92,9 @@ function estimate($: CheerioAPI): string | null {
  * guía, and the delivery's details once a run ended. A number the tracker has
  * nothing for gets the heading with "Número de guía inválido o sin información".
  *
- * The heading must name the whole number asked. The sender, the recipient,
- * the rail, the service, the guía, the delivery's details and the link to the
- * proof of delivery are not read.
+ * The heading must name the whole number asked. The rail, the guía, the
+ * identity document of whoever took the parcel and the link to the proof of
+ * delivery are not read.
  */
 export function parseAmpm(html: string, raw: string): CarrierResult {
   const number = normalizeAmpmNumber(raw);
@@ -139,6 +155,7 @@ export function parseAmpm(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? named($, 'lblRecibio') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -147,6 +164,8 @@ export function parseAmpm(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     // The promise is for the outward delivery, which a delivery or a return ends.
     expected_delivery: returning || stage === 'delivered' ? null : estimate($),
+    ...parties($),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
