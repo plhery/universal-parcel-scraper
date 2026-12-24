@@ -30,7 +30,7 @@ reads the number's row. A lookup that fails to reach the tracker or hangs gets o
 - The two dates become the milestones sent and delivered, kept as Poznań wall clocks. The status's own
   words set the parcel's stage when the shared wording rules read them; otherwise the newest milestone
   does. An empty cell or the database's zero date is no milestone.
-- The recipient is left out.
+- The recipient column (Odbiorca) gives the recipient's name.
 - No public number is known, so the found reply is synthetic, in the layout of the table, and no rule
   offers Maraton.
 

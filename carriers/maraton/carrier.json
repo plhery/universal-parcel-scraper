@@ -38,11 +38,10 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
-    ],
-    "discarded": [
+      "scan_times",
       "recipient_name"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

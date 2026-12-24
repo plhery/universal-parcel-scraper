@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseMaratonReply } from './parser.js';
 
@@ -12,15 +13,17 @@ const withRow = (cells: readonly string[]) => found.replace(/(<\/tr>\s*<tr>)[\s\
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Maraton', () => {
-  it('reads the milestones newest first at their wall clocks, staged by the status, without the recipient', () => {
+  it('reads the milestones newest first at their wall clocks, staged by the status, and the recipient', () => {
     const result = parseMaratonReply(found, ' test 0000000001 ');
     expect(result.events).toEqual([
       { local_time: '2026-03-05T14:20:00', description: 'Doręczenie', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-03-05T09:41:00', description: 'Nadanie', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
-      last_status_text: 'Doręczona', last_update: null, last_update_local: '2026-03-05T14:20:00', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toContain('ODBIORCA');
+      last_status_text: 'Doręczona', last_update: null, last_update_local: '2026-03-05T14:20:00', expected_delivery: null,
+      receiver_name: 'ODBIORCA PRZYKŁADOWY' });
+    expect(viewerText(result)).not.toContain('ODBIORCA');
+    expect(parseMaratonReply(withRow(['TEST0000000001', '2026-03-05', '', '', '']), 'TEST0000000001')).not.toHaveProperty('receiver_name');
   });
 
   it('takes the stage from the newest milestone when the status words none, in either date layout', () => {

@@ -87,6 +87,7 @@ export function parseMaratonReply(body: string, raw: string): CarrierResult {
 
   const worded = status ? classifyWording(status, 'in_transit') : null;
   const latest = events[0];
+  const recipient = row[3]!;
   const stage = worded && worded.source !== 'none' ? worded.stage : latest?.stage as Stage | undefined;
   const source = worded && worded.source !== 'none' ? worded.source : 'carrier_map';
   return {
@@ -96,6 +97,7 @@ export function parseMaratonReply(body: string, raw: string): CarrierResult {
     last_update: null,
     ...(latest ? { last_update_local: latest.local_time! } : {}),
     expected_delivery: null,
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
