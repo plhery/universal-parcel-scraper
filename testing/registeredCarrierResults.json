@@ -727,6 +727,7 @@
       "delivered_at": "2026-01-03T13:00:00Z",
       "receiver_name": "Example recipient",
       "receiver_address": "Synthetic address",
+      "sender_name": "Example sender",
       "events": [
         {
           "description": "Delivered",
@@ -2014,7 +2015,6 @@
       "last_update": "2026-01-06T12:00:00+02:00",
       "last_update_local": "2026-01-06T12:00:00.000",
       "expected_delivery": null,
-      "receiver_name": "PRIVATE recipient",
       "service_name": "Economy",
       "events": [
         {
@@ -2930,7 +2930,6 @@
       "last_update": "2026-01-06T12:00:00+02:00",
       "last_update_local": "2026-01-06T12:00:00.000",
       "expected_delivery": null,
-      "receiver_name": "PRIVATE recipient",
       "events": [
         {
           "local_time": "2026-01-06T12:00:00.000",
@@ -2974,7 +2973,6 @@
       "last_update": "2026-01-06T12:00:00+02:00",
       "last_update_local": "2026-01-06T12:00:00.000",
       "expected_delivery": null,
-      "receiver_name": "PRIVATE recipient",
       "events": [
         {
           "local_time": "2026-01-06T12:00:00.000",
