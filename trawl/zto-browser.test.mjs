@@ -320,3 +320,11 @@ test('a fading puzzle is not ready merely because it has a bounding box', () => 
     }
   }
 });
+
+test('a browser that never opens a context is replaced', async () => {
+  const stopped = fixture(), asked = [];
+  stopped.options.handle.browser.newContext = () => new Promise(() => {});
+  stopped.options.handle.requestBrowserReplacement = reason => { asked.push(reason); };
+  await runZtoBrowser({ ...stopped.options, maxTimeout: 20 });
+  assert.deepEqual(asked, ['ZTO context arrived after its deadline']);
+});

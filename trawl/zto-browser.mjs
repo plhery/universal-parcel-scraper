@@ -131,7 +131,7 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
   if (!number) return undefined;
   const start = Date.now(), abort = new AbortController();
   const combined = signal ? AbortSignal.any([signal, abort.signal]) : abort.signal;
-  let context, page, onRequest, onResponse, timer, terminal = false, accepting = true, statusCode = 0, bytesRead = 0;
+  let context, page, onRequest, onResponse, timer, terminal = false, accepting = true, opening = false, statusCode = 0, bytesRead = 0;
   let reply = null, firstCode = null, firstPuzzleMs = null, replacements = 0, refreshes = 0, stop = null;
   const entries = [], attempted = new Set(), puzzles = [], shown = new Map(), refreshed = new WeakSet();
   const verifications = new WeakMap();
@@ -166,7 +166,9 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
     combined.addEventListener('abort', rejectAbort, { once: true });
     timer = setTimeout(() => abort.abort(), maxTimeout);
     return await Promise.race([interrupted, (async () => {
+      opening = true;
       const created = await handle.browser.newContext();
+      opening = false;
       handle.noteTemporaryContext?.();
       if (combined.aborted) { await close(created); return result(); }
       context = created;
@@ -339,6 +341,7 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
     combined.removeEventListener('abort', rejectAbort); abort.abort();
     if (page && onResponse) page.off('response', onResponse);
     if (page && onRequest) page.off('request', onRequest);
+    if (opening) handle.requestBrowserReplacement?.('ZTO context arrived after its deadline');
     if (context) await close(context);
     // The next lookup gets a browser with another generated fingerprint, unless this one holds
     // a session another carrier keeps (FedEx's), which a replacement would end.
