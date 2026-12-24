@@ -31,6 +31,13 @@ it('asks the group airline API for the waybill and reads its history newest firs
   });
 });
 
+it('keeps the stated weight when its unit is kilograms', () => {
+  const reply = JSON.parse(delivered) as { unit_of_measures: { weight: string } };
+  expect(parseTracking(delivered, 200, waybill).weight_kg).toBe(740);
+  reply.unit_of_measures.weight = 'lb';
+  expect(parseTracking(JSON.stringify(reply), 200, waybill)).not.toHaveProperty('weight_kg');
+});
+
 it('drops repeated records and bookings saved again unchanged', () => {
   const { events = [] } = parseTracking(delivered, 200, waybill);
   expect(events.map(event => event.provider_code)).toEqual(

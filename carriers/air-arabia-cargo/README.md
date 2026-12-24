@@ -20,7 +20,7 @@ passes, and recognition asks its tracker: other carriers' eleven digits can look
 
 ## Limitations
 
-- Flight numbers stay in the event wording. Pieces, weights, ULDs and planned flight times are not returned as fields.
+- Flight numbers stay in the event wording. The waybill's stated weight is kept when the reply's unit is kilograms. Pieces, the volume, ULDs and planned flight times are not returned as fields.
 - The public sample is an Air Arabia waybill. The other group airlines' paths are checked only with an unknown waybill, which they answer as not found.
 
 ## Testing

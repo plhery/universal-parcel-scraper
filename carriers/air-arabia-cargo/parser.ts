@@ -129,9 +129,12 @@ export function parseTracking(body: string, status: number, waybill: Waybill): C
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Air Arabia Cargo listed the waybill without dated activity', { reason: 'listed' });
   const stage = events.find(event => event.stage)?.stage as Stage | undefined;
+  const unit = isRecord(reply.unit_of_measures) && typeof reply.unit_of_measures.weight === 'string' ? reply.unit_of_measures.weight.trim().toLowerCase() : '';
+  const weight = typeof summary.stated_weight === 'number' && summary.stated_weight > 0 ? summary.stated_weight : 0;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description ?? null, last_update: latest.time ?? null, events,
+    last_status_text: latest.description ?? null, last_update: latest.time ?? null,
+    ...(unit === 'kg' && Number.isFinite(weight) && weight ? { weight_kg: weight } : {}), events,
   };
 }
