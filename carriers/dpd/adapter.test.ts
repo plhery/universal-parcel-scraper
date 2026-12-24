@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { dpdShipmentParcel, isValidDpdParcelNumber } from '../../core/detection/dpd.js';
 import type { StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { DPD_DE_APP_API } from '../dpd-de/service.js';
 import {
   DPDChallengeError,
@@ -80,7 +81,7 @@ const SHOP = { name: 'Kiosk Example', address: 'EXAMPLE STREET 1\n0000 EXAMPLE T
 
 describe('DPD guest API projection', () => {
   it('returns every declared capability across the fixtures', () => {
-    const collection = parseDPDTrackingApi(READY_FOR_COLLECTION, TRACKING_NUMBER, true);
+    const collection = parseDPDTrackingApi({ ...READY_FOR_COLLECTION, pickupPassParcelShop: { pinCode: '482913' } }, TRACKING_NUMBER, true);
     const delivered = parseDPDTrackingApi(DELIVERED_VERIFIED, TRACKING_NUMBER, true);
     const round = parseDPDTrackingApi({ ...READY_FOR_COLLECTION, status: { ...(READY_FOR_COLLECTION.status as object), description: 'OUT_FOR_DELIVERY' },
       parcelEvents: (READY_FOR_COLLECTION.parcelEvents as unknown[]).slice(1) }, TRACKING_NUMBER, true);
@@ -91,6 +92,7 @@ describe('DPD guest API projection', () => {
       if (result.expected_delivery) produced.add('eta');
       if (result.sender_name) produced.add('sender_name');
       if (result.pickup_point) produced.add('pickup_point');
+      if (result.pickup_code) produced.add('pickup_code');
       if (result.weight_kg) produced.add('weight');
       if (result.destination_country) produced.add('destination_country');
       if (result.delivered_at) produced.add('delivered_at');
@@ -108,6 +110,16 @@ describe('DPD guest API projection', () => {
     const result = parseDPDTrackingApi(READY_FOR_COLLECTION, TRACKING_NUMBER);
     expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Private Street 7, 8000 Zürich' });
     for (const dropped of ['+41000000000', 'signature image']) expect(JSON.stringify(result)).not.toContain(dropped);
+  });
+
+  it('gives the pickup shop\'s code while the parcel waits, to its owner alone', () => {
+    const withPass = (payload: Record<string, unknown>, pinCode: unknown) => parseDPDTrackingApi({ ...payload,
+      pickupPassParcelShop: { ...(DELIVERED_VERIFIED.pickupPassParcelShop as object), pinCode } }, TRACKING_NUMBER, true);
+    const waiting = withPass(READY_FOR_COLLECTION, '482913');
+    expect(waiting.pickup_code).toBe('482913');
+    expect(viewerText(waiting)).not.toContain('482913');
+    for (const empty of [null, '', '-']) expect(withPass(READY_FOR_COLLECTION, empty)).not.toHaveProperty('pickup_code');
+    expect(withPass(DELIVERED_VERIFIED, '482913')).not.toHaveProperty('pickup_code');
   });
 
   it('never names the recipient as the pickup point', () => {

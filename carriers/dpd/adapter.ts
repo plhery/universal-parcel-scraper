@@ -658,6 +658,8 @@ export function parseDPDTrackingApi(
   const status = apiStatus(currentDescription, statusText, events.length > 0);
   const sender = apiSender(payload, current);
   const pickupPoint = apiPickupPoint(payload, current, stage);
+  const pickupPass = isRecord(payload.pickupPassParcelShop) ? payload.pickupPassParcelShop : {};
+  const pickupCode = currentStage === 'ready_for_pickup' ? known(pickupPass.pinCode) : '';
   const weight = apiWeight(payload.weight);
   const deliveredAt = status === 'delivered'
     ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none')?.time
@@ -679,7 +681,7 @@ export function parseDPDTrackingApi(
   const timeline = events.filter((event) => !(NOTICE_SCANS.has(event.provider_code ?? '') && DELIVERY_NOTICE.test(event.description ?? '') && noticeEstimate(event.description ?? '')));
   // Never projected: the recipient's e-mail address, phone, position and door
   // codes, the sender's id and address, `customerReference1/2`, `podUrl` and
-  // `product`, DPD's name for the service.
+  // `product`, which can hold the recipient's delivery preference.
   const result: CarrierResult = {
     status,
     ...(currentStage ? { current_stage: currentStage } : {}),
@@ -702,6 +704,7 @@ export function parseDPDTrackingApi(
     ...(sender ? { sender_name: sender } : {}),
     ...apiRecipient(payload),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(pickupCode ? { pickup_code: pickupCode } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
   };

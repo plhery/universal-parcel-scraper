@@ -51,7 +51,8 @@
     "weight",
     "delivered_at",
     "provider_code",
-    "destination_country"
+    "destination_country",
+    "pickup_code"
   ],
   "portal": {
     "url": "https://www.dpdgroup.com/ch/mydpd/my-parcels/incoming?parcelNumber={trackingNumber}",
@@ -67,7 +68,8 @@
       "sender_name",
       "pickup_point",
       "weight",
-      "destination_country"
+      "destination_country",
+      "pickup_code"
     ],
     "scraped": [
       "status",
@@ -82,7 +84,8 @@
       "provider_code",
       "recipient_name",
       "recipient_address",
-      "destination_country"
+      "destination_country",
+      "pickup_code"
     ],
     "discarded": [],
     "unavailable": []

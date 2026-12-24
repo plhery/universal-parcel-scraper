@@ -137,7 +137,8 @@ signal.
   app's `getParcelShopByID` ([shared service](../dpd-de/service.ts)) answers
   for Swiss shops too, and its record must name the same id. It gives the
   street and town in capitals. The reply's own shop name wins over the
-  record's. A delivered parcel has none, collected there or not.
+  record's. A delivered parcel has none, collected there or not. The PIN of the parcel's pickup pass
+  (`pickupPassParcelShop`) is the pickup code while it waits.
 - That service needs an anonymous session, which takes tens of seconds to
   open. DPD Germany shares it, and a long-lived host opens it ahead with
   `warmDpdSession()` ([how it is kept](../dpd-de/README.md#app-service)). A
@@ -158,7 +159,8 @@ Recognition uses only the guest tier; an outage remains a failure instead of
 classifying the number as unknown. Without a postcode, places, verified scans
 the pickup shop's address and the recipient are unavailable. The recipient's
 e-mail address, phone and position, the sender's address, references,
-delivery-proof URLs and preference links are not kept.
+delivery-proof URLs and preference links are not kept, nor is `product`, which can hold the
+recipient's delivery preference.
 
 The guest API has no shop lookup by PUDO id. DPD Switzerland's website lists
 shops near a coordinate, with ids and addresses, from
