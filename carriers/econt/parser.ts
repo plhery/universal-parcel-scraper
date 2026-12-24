@@ -55,6 +55,9 @@ interface Scan {
   readonly index: number;
 }
 
+/** Scans whose text the page shows after their wording. */
+const NAMED = new Set(['courier_direction', 'courier', 'client', 'info', 'redirect', 'return', 'destroy']);
+
 /**
  * One scan as the tracker shows it. A delivery keeps the name of who took the
  * parcel, and a courier scan the courier's. An order changing the delivery
@@ -67,7 +70,7 @@ function projectScan(row: Record<string, unknown>, code: string): Omit<Scan, 'wa
   let description = scan.wording;
   let location = '';
   if (code === 'office') location = text;
-  else if ((code === 'courier_direction' || code === 'courier' || code === 'client') && text) description = `${scan.wording}: ${text}`;
+  else if (NAMED.has(code) && text) description = `${scan.wording}: ${text}`;
   else if (code === 'instruction') {
     const subject = /\bfor:\s*(.{1,120})$/i.exec(clean(row.nameLatin, 200)) ?? /\bза:\s*(.{1,120})$/i.exec(name);
     if (subject) description = `${scan.wording}: ${subject[1]!.trim()}`;

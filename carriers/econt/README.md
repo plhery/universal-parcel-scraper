@@ -34,7 +34,8 @@ and keeps a clock in the hour a clock change skips or repeats as local time.
 
 Each scan has a kind, worded as the tracker's English page text words it. Its text names the
 office for an office scan, which becomes the location, the line for a line-haul scan, the courier
-for a courier scan and who took the parcel for a delivery, all three added to the wording. The
+for a courier scan and who took the parcel for a delivery, all three added to the wording, as is the
+text of a notice, a redirection, a return and a destruction. The
 newest delivery's name is the signatory, the newest round's is the courier, and the reply's sender
 and recipient name fields are read. An order's number is dropped; an order changing the delivery
 terms keeps its subject. A courier scan before any office or line scan is a pickup from the sender,

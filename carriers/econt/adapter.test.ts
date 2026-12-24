@@ -128,6 +128,14 @@ describe('Econt HTTP adapter', () => {
     expect(unmapped.events![0]).toEqual({ time: '2026-07-09T04:00:00+03:00', provider_code: 'weighed', description: 'weighed' });
   });
 
+  it('keeps the text the page shows after a notice, a redirection, a return and a destruction', () => {
+    const told = fixture('ready');
+    track(told).trace = ['info', 'redirect', 'return', 'destroy'].map((event, index) => (
+      { event, time: `2026-07-0${index + 1} 09:00:00`, name: 'Примерен текст', nameLatin: 'Sample text' }));
+    expect(parseEcont(told, READY).events!.map((event) => event.description).reverse()).toEqual([
+      'Information: Sample text', 'Shipment forwarding: Sample text', 'Delivery return: Sample text', 'Shipment destruction: Sample text']);
+  });
+
   it('reads the way back from the scan that starts it until the sender has the parcel', () => {
     const way = fixture('ready');
     track(way).shortDeliveryStatus = 'Arrived in office';
