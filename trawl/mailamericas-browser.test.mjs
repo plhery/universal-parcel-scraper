@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mailamericasBrowserNumber, projectMailamericas, runMailamericasBrowser } from './mailamericas-browser.mjs';
 const number = 'MLAR000000002EX', api = 'https://mailamericas.com/api/tracking';
 const url = `https://mailamericas.com/tracking?number_id=${number}`, capture = { captureResponses: [api] };
-const payload = { data: { trackingNumber: number, status: 'delivered', lastMileProviderName: 'Sample Courier', buyerName: 'PRIVATE', proof: 'PRIVATE',
+const payload = { data: { trackingNumber: number, status: 'delivered', lastMileProviderName: 'Sample Courier', client: 'Example Shop',
+  buyerName: 'Ann Example', city: 'Example City', state: 'Example State', buyerPhone: 'PRIVATE', proof: 'PRIVATE',
   events: [{ date: '2026-01-02', time: '10:20', code: 'PF-1', status: 'Finished', description: 'Delivered by PRIVATE', proof: 'PRIVATE' }] } };
 const request = (value = number, address = api, method = 'POST') => ({ url: () => address, method: () => method, postDataJSON: () => ({ trackingNumber: value }) });
 const response = (req, status = 200, overrides = {}) => ({ request: () => req, url: req.url, status: () => status,
@@ -23,12 +24,13 @@ test('only the exact carrier page, whole identifier and single capture endpoint 
     url.replace('mailamericas.com', 'user@mailamericas.com'), url.replace(number, number + '%20')]) assert.equal(mailamericasBrowserNumber(other, capture), null);
   assert.equal(mailamericasBrowserNumber(url, { captureResponses: [api, api] }), null);
 });
-test('captures decoded tracking, strips private fields and closes the fresh context', async () => {
+test('captures decoded tracking with the shop, the buyer and their town, strips other private fields and closes the fresh context', async () => {
   const f = fixture(), result = await runMailamericasBrowser(f.options);
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
   assert.equal(result.capturedResponses[0].trackingNumberSubmitted, number);
   assert.equal(JSON.parse(result.capturedResponses[0].body).data.events.length, 1);
-  assert.equal(JSON.parse(result.capturedResponses[0].body).data.lastMileProviderName, 'Sample Courier');
+  const { lastMileProviderName, client, buyerName, city, state } = JSON.parse(result.capturedResponses[0].body).data;
+  assert.deepEqual([lastMileProviderName, client, buyerName, city, state], ['Sample Courier', 'Example Shop', 'Ann Example', 'Example City', 'Example State']);
   assert.equal(f.state.closed, 1); assert.deepEqual(f.handlers, {});
   assert.deepEqual(projectMailamericas({ data: null }), { data: null });
   assert.deepEqual(projectMailamericas({ data: null, error: 'PRIVATE' }), { data: null, error: true });

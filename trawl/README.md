@@ -7,7 +7,7 @@ the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
 only tracking POSTs for the requested number. It retains bounded refusals and retries without
-cookies, challenge tokens, recipient fields or rendered pages.
+cookies, challenge tokens or rendered pages.
 
 Onlog Express uses the canonical guest form and its own Turnstile callback. When the CDN
 loads before the page defines that callback, the helper invokes the existing initializer

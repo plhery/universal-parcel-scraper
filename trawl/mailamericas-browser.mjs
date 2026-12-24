@@ -15,7 +15,7 @@ export function mailamericasBrowserNumber(rawUrl, capture = {}) {
   return number;
 }
 
-/** Keep tracking fields only; recipient, proof and verification fields never leave the context. */
+/** Keeps the fields the adapter reads, the shop, the buyer and their town included; proof and verification fields never leave the context. */
 export function projectMailamericas(payload) {
   if (!record(payload)) return null;
   if (payload.data === null) return { data: null, ...(payload.error ? { error: true } : {}) };
@@ -23,12 +23,12 @@ export function projectMailamericas(payload) {
   const data = payload.data;
   const pick = (row, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(row, key))
     .map(key => [key, record(row[key]) || Array.isArray(row[key]) ? null : row[key]]));
-  const projected = pick(data, ['trackingNumber', 'status', 'origin', 'destination', 'state', 'service',
-    'estimatedDelivery', 'isRetainedAtOrigin', 'isCustomsIntervention', 'lastMileProviderName']);
+  const projected = pick(data, ['trackingNumber', 'status', 'origin', 'destination', 'state', 'city', 'service',
+    'client', 'buyerName', 'estimatedDelivery', 'isRetainedAtOrigin', 'isCustomsIntervention', 'lastMileProviderName']);
   projected.events = Array.isArray(data.events) && data.events.length <= 500 ? data.events.map(row => {
     if (!record(row)) return null;
     const scan = pick(row, ['date', 'time', 'code', 'status', 'description', 'location']);
-    // The adapter applies the same wording policy to the carrier's HTTP reply.
+    // Stored scans were told without the words after "by" and without telephone numbers.
     if (typeof scan.description === 'string' && /^(?:PF|LM)-/i.test(String(scan.code ?? ''))) {
       scan.description = scan.description.replace(/\s*[,;:.\-–]?\s*\b(?:by|por|pelo|pela)\b[\s\S]*$/i, '');
     }
