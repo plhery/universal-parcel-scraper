@@ -183,6 +183,15 @@ function weightKg(shipment: Record<string, unknown>): number | null {
   return Math.round(Number(pounds) * POUNDS_TO_KG * 1000) / 1000;
 }
 
+/** The shipper, and the consignee with the street, then the town, state and postal code. */
+function parties(shipment: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const sender = text(shipment, 'From');
+  const receiver = text(shipment, 'To');
+  const region = clean(`${text(shipment, 'DestinationState', 20)} ${text(shipment, 'DestinationZipCode', 20)}`, 40);
+  const address = [text(shipment, 'DestinationAddress'), [text(shipment, 'DestinationCity', 80), region].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /**
  * The shipment's answer: its history, under the summary's current status when
  * that is newer than every row. Every clock is the scanning terminal's wall
@@ -216,6 +225,7 @@ export function centralTransportResult(trace: CentralTransportTrace, history: re
     last_update_local: newest.local_time,
     expected_delivery: estimate(shipment, stage),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...parties(shipment),
     ...(rows.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

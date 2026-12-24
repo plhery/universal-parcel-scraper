@@ -40,9 +40,8 @@ through the lookups its tracking page's script makes.
   the status of old shipments, moves nothing.
 - A row's place is the town and state the history gives it. The weight is the shipment's, in
   pounds. The estimate is the summary's delivery day and is dropped once delivered.
-- The reply also carries the shipper's and consignee's names, streets and postcodes, the bill of
-  lading, purchase order and reference numbers, handling unit labels and the piece count. None
-  of them is read.
+- The shipper, the consignee and the consignee's address are read. The shipper's address, the bill
+  of lading, purchase order and reference numbers, handling unit labels and the piece count are not.
 
 ## Limitations
 

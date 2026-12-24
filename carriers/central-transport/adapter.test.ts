@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CENTRAL_TRANSPORT_HISTORY, CENTRAL_TRANSPORT_TRACE, CentralTransportTracker } from './adapter.js';
 import {
   centralTransportResult, normalizeCentralTransportNumber, parseCentralTransportHistory, parseCentralTransportTrace,
@@ -77,7 +78,9 @@ describe('Central Transport HTTP adapter', () => {
     ]);
     expect(delivered.events!.every((event) => event.time === undefined && event.provider_code === undefined)).toBe(true);
     expect(delivered).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(delivered)).not.toMatch(/SAMPLE (?:SHIPPER|CONSIGNEE)|SAMPLE ST|EXAMPLE AVE|0000[01]\b|SAMPLEBOL|SAMPLEPO|SAMPLHU|1000001/);
+    expect(delivered).toMatchObject({ sender_name: 'SAMPLE SHIPPER CO', receiver_name: 'SAMPLE CONSIGNEE', receiver_address: '2 EXAMPLE AVE\nEXAMPLE CITY, OH 00001' });
+    expect(viewerText(delivered)).not.toMatch(/SAMPLE CONSIGNEE|EXAMPLE AVE|00001/);
+    expect(JSON.stringify(delivered)).not.toMatch(/SAMPLE ST|00000\b|SAMPLEBOL|SAMPLEPO|SAMPLHU|1000001/);
   });
 
   it('keeps the summary’s newer status at its current location, the estimate and a row flagged as a service exception', () => {
