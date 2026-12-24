@@ -12,9 +12,20 @@ const WORDS = new Map<string, Stage>([
   // The same depot's next scan, which says no more than that.
   ['scan activity', 'in_transit'],
 ]);
+// "Delivered to <name>": the courier's note of who took the parcel. Handed to a carrier or left at a point, the
+// recipient does not have it.
+const DELIVERED_TO = /^delivered to (?!.*\b(?:agent|carrier|courier|depot|branch|warehouse|partner|locker|store|shop|collection|delivery|point|post)\b)([\p{L}…][\p{L}\p{M}'’. -]{0,60})$/iu;
+// A spot at the address, which is no one's name.
+const SPOT = /^(?:(?:the|your) )?(?:letter ?box|mail ?box|(?:front |back |side )?door|door ?step|porch|garage|reception|front desk|mail ?room|safe place|address|recipient|neighbou?r)$/i;
+/** Who took the parcel, by a delivery's wording: "Delivered to <name>". */
+export function freightwaysGlobalReceiver(wording: string): string {
+  const name = DELIVERED_TO.exec(wording.trim())?.[1]!.replace(/[\s.]+$/, '') ?? '';
+  return SPOT.test(name) ? '' : name;
+}
 const DATA = /^customs data (?:processed|received)\s*[–—-]\s*shipment on route to destination country$/;
 export function freightwaysGlobalStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDS.get(normalizeStatusWording(wording));
+  const words = normalizeStatusWording(wording);
+  return WORDS.get(words) ?? (DELIVERED_TO.test(words) ? 'delivered' : undefined);
 }
 export const statusMap: CarrierStatusMap = { stage: freightwaysGlobalStage, gaps: [],
   gapNote: (_code, wording) => DATA.test(wording) ? 'Customs data processing is administrative: the parcel keeps the stage of the scan before it.' : undefined };

@@ -407,6 +407,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['收货扫描', { status: 'in_transit', stage: 'in_transit' }],
   ['已称重', { status: 'in_transit', stage: 'in_transit' }],
   ['已打包', { status: 'in_transit', stage: 'in_transit' }],
+  ['空运预报', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed From Origin', { status: 'in_transit', stage: 'in_transit' }],
   ['Flight Arrived', { status: 'in_transit', stage: 'in_transit' }],
   ['Shipment Received at Customs Facility', { status: 'in_transit', stage: 'customs' }],

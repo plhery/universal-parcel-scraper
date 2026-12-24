@@ -329,6 +329,7 @@
     {"wording": "Delivery assigned to drivers.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (510), copied: the parcel given to a driver, before the round."},
     {"wording": "Driver has scanned the parcel and it is waiting to be loaded.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (370), copied: at the depot, before the round."},
     {"wording": "the shipment arrived at NB last-mile dispatch facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Neighbour Express's row (515), copied: the depot that dispatches the round."},
-    {"wording": "Your parcel has been collected from the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "collected_from_terminal"}
+    {"wording": "Your parcel has been collected from the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "collected_from_terminal"},
+    {"wording": "The shipment is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "UniUni's facility in Canada sending the parcel on, after it received it and before its round."}
   ]
 }

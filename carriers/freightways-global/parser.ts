@@ -7,7 +7,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
-import { freightwaysGlobalStage } from './status.js';
+import { freightwaysGlobalReceiver, freightwaysGlobalStage } from './status.js';
 
 export const PROVIDER = 'Freightways Global';
 /**
@@ -37,7 +37,7 @@ function wording(value: string): { description: string; staged: string; signer: 
   const words = text.split(/\bphone\b/i, 1)[0]!.trim();
   if (!words || /[<>@]|\d{7,}/.test(words) || /[<>@]/.test(text)) throw new SchemaError(PROVIDER, 'Freightways Global returned no logistics description');
   const bare = words.split(/\b(?:recipient|consignee|signed by)\s*[:：]?/i, 1)[0]!.trim();
-  const signer = /\bsigned by\s*[:：]?\s*(.*\p{L}.*)$/iu.exec(words)?.[1]!.replace(/[\s.,;]+$/, '') ?? '';
+  const signer = /\bsigned by\s*[:：]?\s*(.*\p{L}.*)$/iu.exec(words)?.[1]!.replace(/[\s.,;]+$/, '') ?? freightwaysGlobalReceiver(words);
   return { description: text, staged: bare || words, signer };
 }
 function place(value: string): string {

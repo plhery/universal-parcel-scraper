@@ -65,6 +65,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "The rural depot's scan after its notice of the longer delivery: the parcel is there, on its way."
+    },
+    {
+      "wording": "Delivered to …",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "The delivery with who took the parcel, whose name follows. Handed to a carrier or left at a pickup point, it is no delivery to the recipient and stays unread."
     }
   ]
 }

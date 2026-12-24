@@ -54,6 +54,12 @@ describe('Freightways Global inbound history', () => {
     expect(result.last_status_text).toBe('Processing update. Recipient: PRIVATE');
     const signed = parseFreightwaysGlobal(fixture().replace('Delivered', 'Delivered Signed by: SAMPLE PERSON'), NUMBER);
     expect(signed).toMatchObject({ status: 'delivered', last_status_text: 'Delivered Signed by: SAMPLE PERSON', signed_by: 'SAMPLE PERSON' });
+    // The name of who took the parcel; a spot at the address is no one's name, and a depot no delivery.
+    const received = (words: string) => parseFreightwaysGlobal(fixture().replace('Delivered', words), NUMBER);
+    expect(received('Delivered to SAMPLE')).toMatchObject({ status: 'delivered', last_status_text: 'Delivered to SAMPLE', signed_by: 'SAMPLE' });
+    expect(received('Delivered to letterbox')).toMatchObject({ status: 'delivered' });
+    expect(received('Delivered to letterbox').signed_by).toBeUndefined();
+    expect(received('Delivered to rural depot').current_stage).toBeUndefined();
     const called = parseFreightwaysGlobal(fixture().replace('On courier vehicle for delivery', 'On courier vehicle for delivery Phone: 0000000000'), NUMBER);
     expect(called.events![1]).toMatchObject({ description: 'On courier vehicle for delivery Phone: 0000000000', stage: 'out_for_delivery' });
     expect(parseFreightwaysGlobal(fixture().replace('Blenheim', '1 Sample Road, Blenheim'), NUMBER).events![0]!.location).toBe('1 Sample Road, Blenheim');
