@@ -39,9 +39,9 @@ of one of the consignment's items.
   is the estimate.
 - A consignment whose status says some of its pieces are not delivered yet, such as "1 of 2
   Delivered", is still on its way.
-- The proof of delivery gives the delivery's time when the delivery milestone has none. The
-  receiver's name and signature it carries are not read, nor the name an item's delivery row gives
-  after "Signed By:".
+- The proof of delivery gives the delivery's time when the delivery milestone has none. Who signed
+  is the receiver's name it carries, or the name an item's delivery row gives after "Signed By:".
+  The signature's image is not read.
 
 ## Limitations
 

@@ -33,7 +33,7 @@ const CODE = /^[A-Za-z]{2,40}$/;
 const ITEM_ROW = /^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{2}) ([01]\d|2[0-3]):([0-5]\d) +(\S.{0,300})$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // A delivery row names whoever signed for it.
-const SIGNER = /\s*Signed By:.*$/is;
+const SIGNER = /\s*Signed By:\s*(.*)$/is;
 const PICKED_UP = /^Picked Up (\S.{0,60})$/i;
 const ARRIVED = /^Arrived (\S.{0,60}) Depot$/i;
 // "1 of 2 Delivered": how many of the consignment's pieces are delivered.
@@ -141,17 +141,17 @@ function milestoneScan(row: Record<string, unknown>): Scan | null {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
 }
 
-/** The newest proof of delivery that is one, by its clock. */
-function proofOfDelivery(payload: Record<string, unknown>): Clock | null {
+/** The newest proof of delivery that is one, by its clock, with the receiver's name. */
+function proofOfDelivery(payload: Record<string, unknown>): { clock: Clock; signer: string } | null {
   const pods = payload.pod ?? [];
   if (!Array.isArray(pods) || pods.length > MAX_ROWS) return invalid('Fliway returned an invalid proof of delivery');
-  const clocks = pods.map((pod) => {
+  const proofs = pods.map((pod) => {
     if (!isRecord(pod)) return invalid('Fliway returned an invalid proof of delivery');
-    // The receiver's name and signature stay behind; the name only tells a placeholder from a delivery.
-    if (textOf(pod, 'PODName', 120) === NO_POD) return null;
-    return clockOf(textOf(pod, 'PODDateTime', 40));
-  }).filter((clock): clock is Clock => clock !== null);
-  return clocks.sort((a, b) => b.local_time.localeCompare(a.local_time))[0] ?? null;
+    const signer = textOf(pod, 'PODName', 120);
+    const clock = signer === NO_POD ? null : clockOf(textOf(pod, 'PODDateTime', 40));
+    return clock && { clock, signer };
+  }).filter((proof) => proof !== null);
+  return proofs.sort((a, b) => b.clock.local_time.localeCompare(a.clock.local_time))[0] ?? null;
 }
 
 /**
@@ -196,7 +196,7 @@ function summarized(events: Scan[], text: string, stageOf: (events: Scan[]) => C
  * The reply must echo the whole number asked. Each milestone with a scan clock is a scan, its depot named by its
  * code, or in words where an item's history names it; the milestones not reached, and the residential milestones
  * that carry no clock, are none. Every clock is a wall clock on New Zealand's clock. A proof of delivery gives the
- * delivery's clock when the delivery milestone has none; the receiver's name and signature stay behind. A
+ * delivery's clock when the delivery milestone has none, and the receiver's name; the signature stays behind. A
  * consignment some of whose pieces are not delivered yet is not delivered.
  */
 export function parseFliwayConsignment(payload: unknown, number: string): CarrierResult {
@@ -209,7 +209,7 @@ export function parseFliwayConsignment(payload: unknown, number: string): Carrie
   const scans = milestones.map(milestoneScan).filter((scan): scan is Scan => scan !== null);
   const pod = proofOfDelivery(payload);
   if (pod && !scans.some((scan) => scan.stage === 'delivered')) {
-    scans.push({ ...pod, description: fliwayMilestoneText('Delivered')!, provider_code: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' });
+    scans.push({ ...pod.clock, description: fliwayMilestoneText('Delivered')!, provider_code: 'Delivered', stage: 'delivered', stage_source: 'carrier_map' });
   }
   const events = newestFirst(scans);
   if (events.length === 0) throw new NoHistoryError(PROVIDER, 'Fliway lists the consignment without a scan', { reason: 'listed' });
@@ -218,8 +218,10 @@ export function parseFliwayConsignment(payload: unknown, number: string): Carrie
   const pieces = PIECES.exec(text);
   const partly = pieces !== null && Number(pieces[1]) < Number(pieces[2]);
   // While pieces are still on their way, the newest scan of another stage leads.
-  const result = summarized(events, text, (scanned) => leadingScan(partly ? scanned.filter((event) => event.stage !== 'delivered') : scanned, statusMap));
-  if (result.current_stage === 'delivered') return result;
+  const service = textOf(payload, 'service', 60);
+  const result = { ...summarized(events, text, (scanned) => leadingScan(partly ? scanned.filter((event) => event.stage !== 'delivered') : scanned, statusMap)),
+    ...(service ? { service_name: service } : {}) };
+  if (result.current_stage === 'delivered') return { ...result, ...(pod?.signer ? { signed_by: pod.signer } : {}) };
   const delivery = milestones.find((row) => row.trackEvent === 'Delivered') ?? milestones.at(-1);
   return { ...result, ...estimateOf(delivery, events[0]) };
 }
@@ -246,7 +248,7 @@ function itemScan(row: unknown): Scan | null {
  * Reads the item lookup's reply: `{trackNum, location, trackingRecords: ["17 Jul 24 13:29 Picked Up East Tamaki",
  * ...]}`, the rows oldest first and `location` the item's status. The reply must echo the whole number asked. Each
  * row keeps its wall clock, to the minute, on New Zealand's clock; the place is the suburb a pickup names or the
- * depot an arrival names. The name a delivery row gives after "Signed By:" stays behind.
+ * depot an arrival names. The name a delivery row gives after "Signed By:" is who signed.
  */
 export function parseFliwayItem(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload)) return invalid('Fliway returned an invalid reply');
@@ -256,5 +258,7 @@ export function parseFliwayItem(payload: unknown, number: string): CarrierResult
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) return invalid('Fliway returned an invalid item history');
   const events = newestFirst(rows.map(itemScan).filter((scan): scan is Scan => scan !== null));
   if (events.length === 0) throw new NoHistoryError(PROVIDER, 'Fliway lists the item without a scan', { reason: 'listed' });
-  return summarized(events, textOf(payload, 'location', 120), (scanned) => leadingScan(scanned, statusMap));
+  const result = summarized(events, textOf(payload, 'location', 120), (scanned) => leadingScan(scanned, statusMap));
+  const signer = result.current_stage === 'delivered' ? rows.map((row) => SIGNER.exec(clean(row, 400))?.[1]?.trim()).findLast(Boolean) : undefined;
+  return { ...result, ...(signer ? { signed_by: signer } : {}) };
 }

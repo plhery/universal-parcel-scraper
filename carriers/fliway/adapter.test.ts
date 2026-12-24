@@ -5,6 +5,7 @@ import { STATUS_MAPS, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fetchTrusting } from '../../core/transport/https.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FLIWAY_LOOKUP, FliwayTracker } from './adapter.js';
 import { ISRG_ROOT_YR_X1 } from './certificate.js';
 import { fliwayMissing, normalizeFliwayNumber, parseFliwayConsignment, parseFliwayItem } from './parser.js';
@@ -89,8 +90,10 @@ describe('Fliway adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Pacific/Auckland' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    // The receiver's name, the signature and the consignment's ids stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/Receiver Name|base64|data:|17729261|37549773/);
+    expect(result).toMatchObject({ signed_by: 'Receiver Name', service_name: 'STANDARD' });
+    expect(viewerText(result)).not.toContain('Receiver Name');
+    // The signature and the consignment's ids stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/base64|data:|17729261|37549773/);
   });
 
   it('reads a summer clock on New Zealand’s summer offset, and keeps a depot it cannot name by its code', () => {
@@ -163,7 +166,8 @@ describe('Fliway adapter', () => {
       ['2024-07-17T13:29:00', 'Arrived AUCKLAND Depot', 'Auckland', 'in_transit'],
       ['2024-07-17T13:29:00', 'Picked Up East Tamaki', 'East Tamaki', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Receiver Name|Signed By/i);
+    expect(result.signed_by).toBe('Receiver Name');
+    expect(JSON.stringify(result.events)).not.toMatch(/Receiver Name|Signed By/i);
   });
 
   it('reads an item row it has no rule for by the shared wording rules, and rejects a row without its clock', () => {
