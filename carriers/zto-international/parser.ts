@@ -93,6 +93,12 @@ function descriptionOf(code: string, english: string, chinese: string): string {
   return courier.length ? `${fromEnglish.replace(/\.$/, '')} (${courier.join(', ')})` : fromEnglish;
 }
 
+/** The courier a round's Chinese line names, unless by a staff account ("@name 0000000000"), and their phone. */
+function courierOf(chinese: string): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  const [name, phone] = [COURIER, COURIER_PHONE].map((pattern) => clean(pattern.exec(chinese)?.[1], 60));
+  return { ...(name && !/[@\d]/.test(name) ? { courier_name: name } : {}), ...(phone ? { courier_phone: phone } : {}) };
+}
+
 /**
  * The place a Chinese line names: the station a delivery was signed at, else
  * its first bracket, which is the station, warehouse, city or country of the
@@ -177,6 +183,7 @@ export function parseZtoInternational(payload: unknown, raw: string): CarrierRes
   const events: CarrierEvent[] = [];
   let signer = '';
   let point = '';
+  let courier: ReturnType<typeof courierOf> | undefined;
   for (const row of rows) {
     const event = projectRow(row, number);
     const key = event && JSON.stringify([event.local_time, event.provider_code, event.description, event.location]);
@@ -186,6 +193,7 @@ export function parseZtoInternational(payload: unknown, raw: string): CarrierRes
     // The newest delivery that names who signed for it, and the newest station that took the parcel in.
     const chinese = isRecord(row) ? clean(row.message, 1000) : '';
     if (event.stage === 'delivered') signer ||= clean(SIGNER.exec(chinese)?.[1], 60);
+    if (event.stage === 'out_for_delivery') courier ??= courierOf(chinese);
     point ||= clean(HELD_BY.exec(chinese)?.[1], 100);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'ZTO International has no scans for the waybill yet', { reason: 'listed' });
@@ -208,6 +216,7 @@ export function parseZtoInternational(payload: unknown, raw: string): CarrierRes
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...courier,
     ...((stage === 'delivered' || stage === 'ready_for_pickup') && point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

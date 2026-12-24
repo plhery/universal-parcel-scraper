@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ZTO_INTERNATIONAL_API, ZtoInternationalTracker } from './adapter.js';
 import { normalizeZtoInternationalNumber, parseZtoInternational } from './parser.js';
 import { statusMap, ztoInternationalStage } from './status.js';
@@ -81,6 +82,16 @@ describe('ZTO International HTTP adapter', () => {
     // The signer and the station are read; the warehouses' operators stay out.
     expect(result).toMatchObject({ signed_by: '家人', pickup_point: '样例驿站0001号店' });
     expect(JSON.stringify(result)).not.toMatch(/yangliuser|操作员|感谢/);
+  });
+
+  it('gives the owner the courier of the newest round, and no staff account as a name', () => {
+    const result = parseZtoInternational(fixture('delivered'), DELIVERED);
+    expect(result).toMatchObject({ courier_name: '张样例', courier_phone: '13000000003' });
+    expect(viewerText(result)).not.toMatch(/张样例|13000000003/);
+    const abroad = parseZtoInternational(fixture('outbound'), OUTBOUND);
+    expect(abroad.courier_phone).toBe('000000000');
+    expect(abroad).not.toHaveProperty('courier_name');
+    expect(parseZtoInternational(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('courier_phone');
   });
 
   it('keeps a parcel waiting at customs, without the operator code in a line haul', () => {

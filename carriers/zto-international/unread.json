@@ -1,0 +1,5 @@
+{
+  "data[].mail.isSign": "Whether the parcel is delivered, which the scans tell.",
+  "data[].mail.startNo": "The number of the parcel's first leg, which the reply doesn't tie to a carrier.",
+  "data[].tracks[].status.code": "A changed reply made up by a test."
+}
