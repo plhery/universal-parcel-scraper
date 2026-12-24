@@ -41,6 +41,12 @@ function canadaPostNumber(item: Record<string, unknown>, rows: readonly unknown[
   return /^(?:\d{16}|[A-Z]{2}\d{9}CA)$/.test(number) && rows.some(row => isRecord(row) && /^CPC\b/.test(clean(row.reasonCode, 40))) ? number : '';
 }
 
+/** The shipment's number, its first package's, and every package's, where the reply lists all of several. */
+function shipmentNumbers(shipment: Record<string, unknown>, packages: readonly Record<string, unknown>[]): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const [number = '', ...pieces] = [shipment.shipmentPin, ...packages.map(entry => entry.pin)].map(pin => cleanScalar(pin, 40).toUpperCase());
+  return number && pieces.length > 1 && shipment.pieceTotalCount === pieces.length && pieces.every(Boolean) ? { shipment_number: number, piece_numbers: pieces } : {};
+}
+
 export function parsePurolator(payload: unknown, number: string): CarrierResult {
   const requested = normalizePurolatorNumber(number);
   if (!isRecord(payload) || !Array.isArray(payload.searchResult) || payload.searchResult.length !== 1 || !isRecord(payload.searchResult[0])
@@ -109,6 +115,7 @@ export function parsePurolator(payload: unknown, number: string): CarrierResult 
     expected_delivery: expected,
     // Without a day the page prints a number of business days, from no day it states.
     ...(expected || ['delivered', 'returned', 'ready_for_pickup'].includes(mapped?.stage ?? '') ? {} : unreadEstimates({ 'package.transitDays': item.transitDays })),
+    ...shipmentNumbers(shipment, shipment.package),
     ...(partner ? { delivery_carrier: 'canada-post', delivery_tracking_number: partner } : {}),
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),

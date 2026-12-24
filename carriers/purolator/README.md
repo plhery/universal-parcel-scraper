@@ -26,7 +26,8 @@ for freshness checks or the dated timeline. Each scan uses its own event code; u
 codes keep their wording without inheriting an older milestone. The driver's collection at the
 shipper's site, hours before the terminal records the pickup, is already accepted. Pickup availability is
 distinct from parcel delivery. Shipment-level weight is retained only for a single-piece
-shipment. The estimated delivery day, with the time or the evening's hours the page prints after it, is kept while the parcel is on its way and dropped
+shipment. A shipment of several packages has the first one's number and lists them all: the result
+names them, while the scans are the asked package's alone. The estimated delivery day, with the time or the evening's hours the page prints after it, is kept while the parcel is on its way and dropped
 once a newer day's scan arrives or the parcel is delivered, returned or waiting at a
 counter. Without a day the page can print a number of business days instead (`transitDays`), named as an unread
 estimate since no day says where they start. A parcel handed to Canada Post has the number the page links there

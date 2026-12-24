@@ -1,0 +1,10 @@
+{
+  "location.street": "The street of a scan's place, in a reply made up by a test.",
+  "shipment[].details.shipperReference": "The sender's own reference.",
+  "shipment[].package[].details.deliveryDetails.deliveryDateTime": "The delivery scan's time again.",
+  "shipment[].package[].details.deliveryDetails.proofUrl": "The link to the proof of delivery, which shows a signature.",
+  "shipment[].package[].events[].location.street": "The street of a scan, which is the recipient's at a delivery; the scan's town is its place.",
+  "shipment[].package[].lastEvent.*": "The newest scan again; only its partner's number is read.",
+  "shipment[].package[].status.*": "The package's state, which its scans tell.",
+  "shipment[].status.*": "The shipment's state, which its scans tell."
+}

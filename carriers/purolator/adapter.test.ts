@@ -108,6 +108,19 @@ describe('Purolator direct tracking', () => {
     expect(parsePurolator(delivered, NUMBER)).not.toHaveProperty('unread_estimates');
   });
 
+  it('names the shipment and its packages when the reply lists all of several', () => {
+    expect(parsePurolator(payload(), NUMBER)).not.toHaveProperty('shipment_number');
+    const value = payload(); const shipment = value.shipment[0];
+    const pieces = [NUMBER, '199999999985', '199999999993'];
+    shipment.package.push({ pin: pieces[1], events: null }, { pin: pieces[2], events: null });
+    shipment.pieceTotalCount = 3;
+    expect(parsePurolator(value, NUMBER)).toMatchObject({ shipment_number: NUMBER, piece_numbers: pieces });
+    shipment.pieceTotalCount = 4;
+    const partial = parsePurolator(value, NUMBER);
+    expect(partial).not.toHaveProperty('shipment_number');
+    expect(partial).not.toHaveProperty('piece_numbers');
+  });
+
   it("gives Canada Post's number for a parcel handed to it, beside the scan the page links it from", () => {
     const value = payload(); const item = value.shipment[0].package[0]; item.events.splice(0, 4);
     item.lastEvent = { ...item.events[0], partnerPin: '1000000000000001' };
