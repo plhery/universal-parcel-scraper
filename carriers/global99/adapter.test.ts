@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GLOBAL99_PAGE, Global99Tracker, global99LookupUrl } from './adapter.js';
 import { global99Text, normalizeGlobal99Number, parseGlobal99 } from './parser.js';
 import { global99Stage, statusMap } from './status.js';
@@ -59,7 +60,8 @@ describe('Global Courier International tracking lookup', () => {
     ]);
     expect(events.find((event) => event.description === '快件等待清关')).toMatchObject({ time: '2026-10-21T10:05:47+08:00',
       location: 'EAST CHINA AREA - CHINA, PEOPLES REPUBLIC', stage: 'customs' });
-    expect(JSON.stringify(result)).not.toMatch(/\*|13800000000|021-|电话|快递员|热线|95720/);
+    expect(result).toMatchObject({ delivery_note: '家门口', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/\*|13800000000|021-|电话|快递员|热线|95720/);
   });
 
   it('dates the Bali branch on Bali\'s clock and hands the parcel to ZTO Freight under its waybill', () => {
@@ -80,7 +82,8 @@ describe('Global Courier International tracking lookup', () => {
     expect(events.find((event) => event.description === '已安排提货清关，请耐心等待')).toEqual({ local_time: '2025-06-13T14:08:16',
       description: '已安排提货清关，请耐心等待', original_description: '已安排提货清关，请耐心等待 PEOPLES REPUBLIC', stage: 'customs',
       stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/\*|13800000000|致电|业务员|热线|95708/);
+    expect(result).toMatchObject({ signed_by: '本人', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/\*|13800000000|致电|业务员|热线|95708/);
   });
 
   it('takes the courier, phones, hotlines and the courtesy after them out of a row\'s text', () => {

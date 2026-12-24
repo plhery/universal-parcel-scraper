@@ -6,6 +6,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
@@ -198,7 +199,8 @@ function dated(local: string, zone: string | undefined, basis: string, readAt: n
  * the rows under it, newest first. The firm's own rows end their clock in dots and name an
  * overseas branch or a place as "CITY - COUNTRY"; that place's country, when it keeps one clock,
  * dates the row. Once the firm hands the parcel to a courier in China, it copies that courier's rows
- * above its own, on China's clock. Couriers, phones and hotlines are left out.
+ * above its own, on China's clock. Couriers, phones and hotlines are left
+ * out of the scans; the courier of the round, who signed and where the parcel was left are fields of the result.
  */
 export function parseGlobal99(body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeGlobal99Number(raw);
@@ -206,6 +208,7 @@ export function parseGlobal99(body: string, raw: string, readAt = Date.now()): C
   const handoff = handoffOf(rows);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   let destination = handoff ? 'CN' : undefined;
   let origin: string | undefined;
   for (const [index, row] of rows.entries()) {
@@ -221,14 +224,16 @@ export function parseGlobal99(body: string, raw: string, readAt = Date.now()): C
       if (placed.country === 'CN') destination = 'CN';
     }
     const staged = global99Stage(placed.description);
-    events.push({
+    const event: CarrierEvent = {
       ...dated(row.local, placed.zone, domestic ? 'destination' : 'place', readAt),
       local_time: row.local,
       ...(placed.location ? { location: placed.location } : {}),
       description: placed.description,
       ...(placed.description !== text ? { original_description: text } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    sentences.set(event, clean(row.raw, 2000));
+    events.push(event);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const latest = events[0]!;
@@ -241,6 +246,7 @@ export function parseGlobal99(body: string, raw: string, readAt = Date.now()): C
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     ...(origin && origin !== destination ? { origin_country: origin } : {}),
     ...(destination ? { destination_country: destination } : {}),

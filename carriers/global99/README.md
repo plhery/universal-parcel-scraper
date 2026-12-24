@@ -31,7 +31,7 @@ through the site's online query page.
   clock alone, and a consumer dates them by the rows around them.
 - The courier's rows are dated on China's clock, with `destination` as the basis. Their courier, mobiles,
   depot phones, hotlines and the courtesy after them are taken out; the station or city they name is the
-  location.
+  location. The courier of the round, who signed and where the parcel was left are result fields.
 - The hand-off row names the courier and its number, as 转国内中通快递，单号：…. That courier is the delivery
   carrier, with that number, when the number is one ZTO Express or ZTO Freight tracks. A hand-off or a place in
   China gives China as the destination, and the oldest place abroad the origin.
@@ -39,7 +39,7 @@ through the site's online query page.
 
 ## Limitations
 
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name, sender or recipient's address.
 - An own row in a country with several zones keeps its wall clock alone.
 
 ## Numbers
