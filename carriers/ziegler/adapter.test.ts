@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, easytrackKey, LOOKUP } from './adapter.js';
 import { parseZieglerReply } from './parser.js';
 
@@ -28,7 +29,15 @@ describe('Ziegler', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-05T11:42:00', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|00000000001|\+00/);
+    expect(viewerText(result)).not.toMatch(/EXAMPLE|00000000001|\+00/);
+  });
+
+  it('keeps the weight, and the signatory once the shipment is delivered', () => {
+    expect(parseZieglerReply(found, NUMBER)).toMatchObject({ weight_kg: 120, signed_by: 'EXAMPLE SIGNATORY' });
+    expect(parseZieglerReply(withShipment({ poidsTotal: '12,5' }), NUMBER).weight_kg).toBe(12.5);
+    const moving = parseZieglerReply(withShipment({ poidsTotal: '', tabTracking: [scan({})] }), NUMBER);
+    expect(moving).not.toHaveProperty('weight_kg');
+    expect(moving).not.toHaveProperty('signed_by');
   });
 
   it('reads the estimate before the delivery, a cancelled shipment, the solution codes and the time layouts', () => {

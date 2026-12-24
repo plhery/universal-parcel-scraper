@@ -9,8 +9,8 @@
  * The page shows a scan's time as the reply gives it, without a zone, so it is kept as a wall clock.
  * Dornach, which runs Easytrack, gives dates day first (dd/mm/yyyy) in its Easytrack webhook
  * documentation. The parties' names and places, which the reply gives only with the recipient's
- * postcode, the scans' comments, the delivering agency, the map's points, the signatory, the
- * references, the documents and the invoices are not read.
+ * postcode, the scans' comments, the delivering agency, the map's points, the references, the
+ * documents and the invoices are not read.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -143,6 +143,9 @@ export function parseZieglerReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage: Stage | undefined = cancelled ? 'exception' : lead?.stage as Stage | undefined;
   const expected = stage === 'delivered' || cancelled ? null : estimate(shipment.dateArrPrev);
+  // The page writes " Kg" after the weight and "Signatory" before `geo_sign`.
+  const kilograms = Number(cleanScalar(shipment.poidsTotal, 16).replace(',', '.'));
+  const signatory = stage === 'delivered' ? textFromHtml(shipment.geo_sign, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: cancelled ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -150,6 +153,8 @@ export function parseZieglerReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: expected,
+    ...(kilograms > 0 && Number.isFinite(kilograms) ? { weight_kg: kilograms } : {}),
+    ...(signatory ? { signed_by: signatory } : {}),
     events,
   };
 }

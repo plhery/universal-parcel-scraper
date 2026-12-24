@@ -37,7 +37,9 @@ another HTTP answer an unavailable tracker.
   as Heppner's tracker reads the same codes; other scans are staged by the shared wording rules.
 - A shipment with a cancellation notice (`eventCancel`) is an exception. The estimated delivery
   date (`dateArrPrev`) is kept until the delivery.
-- The scans' comments, the delivering agency, the map's points, the signatory, the references,
+- The total weight, which the page shows in kilograms, is kept, and so is the signatory
+  (`geo_sign`) once the shipment is delivered.
+- The scans' comments, the delivering agency, the map's points, the volume, the references,
   the per-parcel scans, the documents and the invoices are not read.
 - No public number is known to give a found reply: the found fixture is synthetic, in the layout
   the details page's script reads.
