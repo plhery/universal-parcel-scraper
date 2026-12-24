@@ -123,9 +123,12 @@ unrecognized labels are described as neutral tracking updates, so an older
 delivery does not become current; their wording is their original one. The
 delivery PIN is read as the pickup code,
 and a delivered parcel's proof-of-delivery name as its signatory. The
-localizador's `nombre_cliente` is the recipient's name. Contact fields and the
-signature are not read, nor are the localizador's reference, cash-on-delivery
-and parcel fields.
+localizador's `nombre_cliente` is the recipient's name. It also gives the
+weight of a shipment of one parcel, in kilograms with decimals, where Correos's
+own parcels have whole grams in the same field. The labels of the shipment's
+parcels bind a label to its shipment and are not reported, since each holds the
+recipient's postcode. Contact fields and the signature are not read, nor are
+the localizador's reference and cash-on-delivery amount.
 
 The initial page contains every error message hidden in its markup. A form
 negative requires the server-selected no-history code and the matching request

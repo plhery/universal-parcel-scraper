@@ -7,8 +7,8 @@ active shipment whose notes are none of the carrier's fixed sentences, `explaine
 shipment with fixed explanations and notes after them, and `failed-round.html` a
 delivered one with a failed round and pickup-point scans. `feed.json` follows the shape of the
 Correos localizador's reply for that active shipment: its scans oldest first, each with a date,
-a clock to the second, a situation code or none and an explanation, and the shipment's
-associated parcel label.
+a clock to the second, a situation code or none and an explanation, the weight, and the
+shipment's associated parcel label.
 
 Numbers, places, dates, clocks and notes are invented. The fixed explanation sentences are the
 carrier's own. Every field the parser must leave out holds a `PRIVATE_SYNTHETIC` marker, as does

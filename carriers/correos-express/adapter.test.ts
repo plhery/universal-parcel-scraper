@@ -616,6 +616,21 @@ describe('Correos Express history from the Correos localizador', () => {
     }
   });
 
+  it('tells the weight of a shipment of one parcel', () => {
+    const weight = (change: object = {}) => {
+      const read = parseCorreosExpressFeed(feedPayload((envelope) => { Object.assign(envelope, change); }), NUMBER)!;
+      expect(correosExpressFeedResult(read, NUMBER).weight_kg).toBe(read.weight);
+      return parseCorreosExpress(html, NUMBER, read).weight_kg;
+    };
+    expect(weight()).toBe(1.2);
+    // Whole digits are the grams of a parcel of Correos's own, and the weight of several parcels is not one's.
+    for (const change of [{ peso: '1500' }, { peso: '0.0' }, { peso: '' }, { peso: null }, { totalBultos: '2.0' }, { totalBultos: null }]) {
+      expect(weight(change), JSON.stringify(change)).toBeUndefined();
+    }
+    // Another shipment's weight is not this one's.
+    expect(parseCorreosExpress(html, NUMBER, { ...feed, shipment: OTHER }).weight_kg).toBeUndefined();
+  });
+
   it('answers from the localizador alone only with Correos Express situation codes', () => {
     const result = normalizeCarrierResult(correosExpressFeedResult(feed, NUMBER));
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null,

@@ -224,6 +224,11 @@ function canonical(shipment: string): { canonical_tracking_number?: string } {
   return shipment.length === 16 ? { canonical_tracking_number: shipment } : {};
 }
 
+/** What the localizador tells of the shipment besides its scans. */
+function shipmentFacts({ recipient, weight }: CorreosExpressFeed): Partial<CarrierResult> {
+  return { ...(recipient ? { receiver_name: recipient } : {}), ...(weight ? { weight_kg: weight } : {}) };
+}
+
 /** Calendar and clock digits as local time. UTC only validates them; no instant or offset is emitted. */
 function localTime(digits: string, format: string): string | undefined {
   const date = DateTime.fromFormat(digits, format, { zone: 'UTC' });
@@ -248,19 +253,30 @@ export interface CorreosExpressFeedScan {
   note?: string;
 }
 
-/** The localizador's history of a shipment, oldest first, the shipment it names and the recipient's name it gives. */
+/** The localizador's history of a shipment, oldest first, the shipment it names and what it tells of it. */
 export interface CorreosExpressFeed {
   shipment: string;
   scans: CorreosExpressFeedScan[];
   recipient?: string;
+  /** The kilograms of a shipment of one parcel. */
+  weight?: number;
+}
+
+/**
+ * The weight of a shipment of one parcel. Correos Express writes its weights and counts with decimals ("0.7", "1.0"),
+ * in kilograms, where Correos's own parcels have whole grams in the same field.
+ */
+function feedWeight(envelope: Record<string, unknown>): number {
+  const written = cleanScalar(envelope.peso, 16);
+  return Number(cleanScalar(envelope.totalBultos, 8)) === 1 && /^\d{1,4}\.\d{1,3}$/.test(written) ? Number(written) : 0;
 }
 
 /**
  * The Correos group's localizador reply for a Correos Express number. The
  * localizador knows a parcel label by its shipment, which it names, and lists
  * the label among the shipment's associated parcels. Null when it has no trace
- * of the number. Its `nombre_cliente` is the recipient's name; its reference,
- * cash-on-delivery and parcel details are not read.
+ * of the number. Its `nombre_cliente` is the recipient's name; its reference
+ * and cash on delivery are not read.
  */
 export function parseCorreosExpressFeed(payload: unknown, raw: string): CorreosExpressFeed | null {
   const number = normalizeCorreosExpressNumber(raw);
@@ -292,7 +308,8 @@ export function parseCorreosExpressFeed(payload: unknown, raw: string): CorreosE
     return { local_time: clock, ...(code ? { code } : {}), explanation: sentences, ...(rest ? { note: rest } : {}) };
   });
   const recipient = clean(envelope.nombre_cliente, 120);
-  return { shipment, scans, ...(recipient ? { recipient } : {}) };
+  const weight = feedWeight(envelope);
+  return { shipment, scans, ...(recipient ? { recipient } : {}), ...(weight ? { weight } : {}) };
 }
 
 /**
@@ -588,7 +605,7 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   const dropped = scans.findIndex((scan) => namedPoint(scan));
   const point = dropped >= 0 && scans.slice(0, dropped).every((scan) => scan.mapped?.stage === 'ready_for_pickup') ? namedPoint(scans[dropped]!) : undefined;
   return { unread, result: project(events, { expected_delivery: active && day && latestDay && day >= latestDay ? day : null,
-    ...(shipment ? canonical(shipment) : {}), ...(bound && feed.recipient ? { receiver_name: feed.recipient } : {}),
+    ...(shipment ? canonical(shipment) : {}), ...(bound ? shipmentFacts(feed) : {}),
     ...(signatory ? { signed_by: signatory } : {}), ...(pin ? { pickup_code: pin } : {}), ...(point ? { pickup_point: point } : {}) }) };
 }
 
@@ -610,6 +627,5 @@ export function correosExpressFeedResult(feed: CorreosExpressFeed, raw: string, 
   const ordered = [...distinct.values()].sort((left, right) => (left.scan.local_time < right.scan.local_time ? 1
     : left.scan.local_time > right.scan.local_time ? -1 : right.index - left.index));
   const events = ordered.map(({ scan }) => described(feedScan(scan, language)));
-  return project(events, { ...(feed.shipment === number ? {} : canonical(feed.shipment)),
-    ...(feed.recipient ? { receiver_name: feed.recipient } : {}) });
+  return project(events, { ...(feed.shipment === number ? {} : canonical(feed.shipment)), ...shipmentFacts(feed) });
 }

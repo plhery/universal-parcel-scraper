@@ -1,0 +1,9 @@
+{
+  "[].numReferencia1": "The sender's own reference, as a shop's order number.",
+  "[].eur_reembolso": "The cash to pay at the delivery: there is no result field for it.",
+  "[].observaciones": "Notes on the shipment: whose they are and what they say isn't known.",
+  "[].numBulto": "Which of the shipment's parcels the label is, as its own digits tell.",
+  "[].eventos[].desTextoResumen": "The scan's label, which its code gives.",
+  "[].enviosAsociados[].*": "The newest scan of each parcel, in the words of Correos's own system.",
+  "[].error.desError": "The words of an error, whose code is read."
+}

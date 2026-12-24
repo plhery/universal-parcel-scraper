@@ -33,7 +33,8 @@
     "eta",
     "receiver_name",
     "signed_by",
-    "pickup_code"
+    "pickup_code",
+    "weight"
   ],
   "portal": {
     "url": "https://s.correosexpress.com/c?n={trackingNumber}",
@@ -55,11 +56,13 @@
       "delivery_comments",
       "recipient_name",
       "signatory",
-      "pickup_code"
+      "pickup_code",
+      "weight"
     ],
     "discarded": [
       "proof_of_delivery",
-      "contact_details"
+      "contact_details",
+      "parcel_count"
     ],
     "unavailable": [
       "offset_timestamps"
