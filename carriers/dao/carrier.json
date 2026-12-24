@@ -39,7 +39,9 @@
     "provider_code",
     "pickup_point",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://dao.as/find-din-pakke/#q={trackingNumber}",

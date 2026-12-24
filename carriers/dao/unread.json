@@ -1,0 +1,10 @@
+{
+  "parcel.events[].date.*": "The page's own split of the clock read from the scan's record.",
+  "parcel.events[].description": "The page's wording and place in one line; both are read from the scan's record.",
+  "parcel.latest_event.*": "The newest scan again, read from the list of scans.",
+  "parcel.pickup.latitude": "The pickup point's position: a result places scans on the map, not the point.",
+  "parcel.pickup.longitude": "The pickup point's position: a result places scans on the map, not the point.",
+  "parcel.pickup.opening_hours.*": "The shop's opening hours; a result has no field for them.",
+  "parcel.pickup.shop_id": "dao's internal number of the shop, which it does not print on the shop.",
+  "parcel.sender_masked": "dao shows the first letter of the sender's name and stars, which names nobody."
+}
