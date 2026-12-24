@@ -4,6 +4,7 @@ import {
 } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
@@ -89,6 +90,7 @@ export function parseXsb(html: string, raw: string, readAt = Date.now()): Carrie
   if (!rows.length) throw new NotFoundError(PROVIDER, 'Xinshengbang Logistics has no waybill under this number');
   const seen = new Set<string>();
   const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const [index, [, , clock, content]] of rows.entries()) {
     const cell = textFromHtml(clock, 80);
     const sentence = textFromHtml(content, 2000);
@@ -104,11 +106,13 @@ export function parseXsb(html: string, raw: string, readAt = Date.now()): Carrie
     seen.add(key);
     const time = isoTime(local, XSB_ZONE);
     const staged = xsbStage(description);
-    scans.push({ local, index, event: {
+    const event: CarrierEvent = {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: XSB_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    sentences.set(event, sentence);
+    scans.push({ local, index, event });
   }
   // A table of contact rows alone holds no scan of the waybill.
   if (!scans.length) return invalid('Xinshengbang Logistics returned a table without a scan');
@@ -123,6 +127,7 @@ export function parseXsb(html: string, raw: string, readAt = Date.now()): Carrie
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events,
   };
 }

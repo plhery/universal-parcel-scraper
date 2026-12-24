@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, xsbPageUrl } from './adapter.js';
 import { normalizeXsbNumber, parseXsb, xsbWording } from './parser.js';
 import { statusMap, xsbStage } from './status.js';
@@ -56,6 +57,15 @@ describe('Xinshengbang Logistics tracker', () => {
     expect(xsbWording('深圳(龙华)已开单入库')).toEqual({ description: '已开单入库', location: '深圳 龙华' });
     expect(xsbWording('今日派送【查询电话：0755-00000000】')).toEqual({ description: '今日派送' });
     expect(xsbWording('已签收，签收人【张三】')).toEqual({ description: '已签收' });
+  });
+
+  it('reads the driver of the round and who signed from the rows, and keeps them out of the wordings', () => {
+    // Synthetic rows in the platform's templates.
+    const round = delivered.replace('<td>今日派送</td>', '<td>今日派送，司机：某某，电话：13800000000</td>');
+    const result = parseXsb(round.replace('<td>3月10号回访客户已签收</td>', '<td>已签收，签收人【李某】</td>'), number);
+    expect(result).toMatchObject({ current_stage: 'delivered', courier_name: '某某', courier_phone: '13800000000', signed_by: '李某' });
+    expect(viewerText(result)).not.toMatch(/某|13800000000/);
+    expect(parseXsb(round, number)).not.toHaveProperty('signed_by');
   });
 
   it('stages every recorded wording, and others by the shared rules', () => {

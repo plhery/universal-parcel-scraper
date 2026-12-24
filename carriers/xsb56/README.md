@@ -18,8 +18,9 @@ about another number is indeterminate; a page without the number or the table is
 
 - Rows keep their wall clock as `local_time` and are dated on China's clock with `carrier` as the basis.
 - The table can list a transfer enquiry phone as a row of its own (中转查询电话:), with no clock; it is not a
-  scan and is left out. Contacts inside a row are dropped as the shared Lanqiao reader in
-  [`../anjiexin56/lqfast.ts`](../anjiexin56/lqfast.ts) drops them.
+  scan and is left out. Contacts and names inside a row are cut from its wording as the shared Lanqiao
+  reader in [`../anjiexin56/lqfast.ts`](../anjiexin56/lqfast.ts) cuts them. The driver of the round with
+  their phone, and who signed, are fields of the result.
 - A row that starts with a city and a branch (深圳(深圳)已开单入库) gives them as its location.
 - The wordings are staged by `statuses.json` through the Lanqiao status helper; others fall to the shared
   wording rules.
