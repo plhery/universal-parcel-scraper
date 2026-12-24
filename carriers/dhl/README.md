@@ -233,7 +233,9 @@ how a consumer learns that DHL holds one behind a postcode.
   rows name their day ("Die Sendung wurde am <day> ausgeliefert.", in English "The item was
   posted on <day>."). When a row at midnight
   names its own day, every row at midnight keeps its day alone (`local_time` without a
-  time), so no midnight scan is shown.
+  time), so no midnight scan is shown. DHL publishes no hour for them, registered letters
+  among others, and a provider's copy has none either, so its own answer is not held back for one
+  (`tracking.dateOnlyScans`).
   The delivery window (`zustellzeitfensterVon` to `…Bis`) keeps both clocks when
   they fall on one day; otherwise it is that day, or the days it spans. DHL leaves the window empty
   for letters and for parcels two people carry, and names their delivery in a scan: the day after

@@ -98,6 +98,13 @@ it("reads J&T Express Australia's round with its customer service line as out fo
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Scheduled for delivery' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
 });
 
+it("reads USPS's round with the window it is expected in, and its delivery at the front door", () => {
+  for (const [description, stage] of [['Out for Delivery, Expected Delivery Between 10:00am and 2:00pm', 'out_for_delivery'],
+    ['Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery'], ['Delivered, Front Door/Porch', 'delivered']] as const) {
+    expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+  }
+});
+
 it("reads J&T Express Australia's delivery with its customer service line as delivered, with its number or without", () => {
   for (const description of ['Your parcel has been delivered.If you have any questions,please call customer service:. We look forward to serving you again.',
     'Your parcel has been delivered.If you have any questions,please call customer service:0000 000 000. We look forward to serving you again.']) {

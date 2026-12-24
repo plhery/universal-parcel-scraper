@@ -249,6 +249,9 @@ export const statusMap: CarrierStatusMap = {
     wording: 'consignee notified: by email',
     note: "Colis Privé's note that it emailed the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {
+    wording: 'notification colis met : email',
+    note: "Colis Privé's note in French that it emailed the recipient, as ParcelsApp relays it: not a scan, so it keeps the stage the parcel already had.",
+  }, {
     wording: 'the consignee was informed by mail about the delivery/pickup attempt.',
     note: "GLS's email to the recipient about a delivery or pickup attempt, as ParcelsApp relays it beside the attempt's own row: not a scan, so it keeps the stage the parcel already had.",
   }, {

@@ -71,7 +71,7 @@ describe('whole sentences providers relay', () => {
 
   it.each([
     'Delivery may take longer because of bad weather',
-    'Mail notification', '受异常天气影响，快件时限可能有所延长，请您耐心等待。', 'Last Mile Tracking Number: AB123456789',
+    'Mail notification', 'Notification Colis MET : email', '受异常天气影响，快件时限可能有所延长，请您耐心等待。', 'Last Mile Tracking Number: AB123456789',
     'Пратката беше пренасочена. Тя ще бъде обработена според заявката, веднага щом бъде предадена на куриера.',
     'Delivery notice(Last mile courier=Sample. Tracking No.: AB123456789 Tel: 000)', 'Hora estimada de salida 12/18 18:55',
     'Delivery Delay, Local Weather Issue, Sample City, UT 00000', 'Hold at location', 'Collection',

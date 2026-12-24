@@ -35,11 +35,12 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
     'delivered, …. for delivery issues & tracking support, contact gofo at …'],
   // InPost's delivery without its farewell, and with its locker's code.
   [/^delivered\.(?: locker【[^【】]{1,40}】)?$/, 'delivered'],
-  // Aramex New Zealand's delivery with the courier's depot, USPS's round with the hour it is expected to end by, and a
+  // Aramex New Zealand's delivery with the courier's depot, USPS's round with the hour or the window it is expected in, and a
   // last mile's delivery with where it left the parcel.
   [/^your parcel has been delivered by your local courier driver based at [a-z][a-z .'-]{0,40} depot\. any questions\? please contact us\.?$/,
     'your parcel has been delivered by your local courier driver based at … depot. any questions? please contact us'],
   [/^out for delivery, expected delivery by \d{1,2}:\d{2} ?[ap]m$/, 'out for delivery, expected delivery by …'],
+  [/^out for delivery, expected delivery between \d{1,2}:\d{2} ?[ap]m and \d{1,2}:\d{2} ?[ap]m$/, 'out for delivery, expected delivery between … and …'],
   // DPD Poland's delivery with the recipient's name masked.
   [/^parcel delivered, recipient: \S.{0,60}$/, 'parcel delivered, recipient: …'],
   [/^delivered\. position: \S.{0,60}$/, 'delivered. position: …'],

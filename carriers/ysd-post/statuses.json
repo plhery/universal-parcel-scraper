@@ -37,6 +37,7 @@
     {"wording": "Package information is created in the system", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Straightship's record of the shipper's data, seconds after the line's own pickup in China: the parcel is already moving, so it does not go back to registered as on Straightship's own tracker."},
     {"wording": "Package Received with Origin Scan warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Straightship's first scan in Canada, which on Straightship's own tracker accepts the parcel: the line has had it since China. The row adds the town and province in brackets."},
     {"wording": "Parcel received by ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A US partner's facility, named by its code."},
-    {"wording": "Delivery, Your order has arrived at 【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "iMile's centre in Germany, before the round."}
+    {"wording": "Delivery, Your order has arrived at 【…】", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "iMile's centre in Germany, before the round."},
+    {"wording": "Export Customs Cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "export_customs_cleared", "note": "The export release, between the departure from the line's sort facility and the arrival at the airport of origin."}
   ]
 }

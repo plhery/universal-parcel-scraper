@@ -44,6 +44,7 @@
       "pattern": "^(?:\\d{12}|00\\d4016138\\d{10})$"
     },
     "localClocks": true,
+    "dateOnlyScans": true,
     "browser": true
   },
   "capabilities": [

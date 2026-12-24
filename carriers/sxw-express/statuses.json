@@ -308,6 +308,8 @@
     {"wording": "【…】Delivered, Receiver Type:【…】.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "iMile in Germany, with who or what took the parcel, such as its neighbours."},
     {"wording": "Your parcel is out for delivery. If you have any questions, please call customer service:, Thank you for your patience.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "out_for_delivery"},
     {"wording": "【<hub>】Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "delivered"},
-    {"wording": "【<hub>】Parcel shipped.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "to_next_facility", "note": "iMile's hub sending the parcel on, the next site left out where the row names none."}
+    {"wording": "【<hub>】Parcel shipped.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "to_next_facility", "note": "iMile's hub sending the parcel on, the next site left out where the row names none."},
+    {"wording": "Out for Delivery, Expected Delivery Between … and …", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from USPS: the round, with the window it is expected in. Its pattern covers any hours."},
+    {"wording": "Delivered, Front Door/Porch", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Copied from USPS: the delivery, at the front door or porch."}
   ]
 }

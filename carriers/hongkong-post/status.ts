@@ -15,6 +15,7 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   // that its sender is preparing it.
   ['warehouse collection and delivery', { status: 'pending', stage: 'registered' }],
   ['posted', { status: 'in_transit', stage: 'accepted' }],
+  ['posted (electronic customs information submitted)', { status: 'in_transit', stage: 'accepted' }],
   ['customs clearance information submitted to the destination customs', { status: 'in_transit', stage: 'in_transit' }],
   ['electronic customs cleared', { status: 'in_transit', stage: 'in_transit' }],
   ['arrived at processing centre', { status: 'in_transit', stage: 'in_transit' }],

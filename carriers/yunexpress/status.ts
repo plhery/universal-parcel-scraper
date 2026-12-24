@@ -509,6 +509,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // Royal Mail's scans at its distribution centre on the outward leg and at its inward mail centre, by hand.
   ['Outward RDC - Handheld Acceptance', { status: 'in_transit', stage: 'in_transit' }],
   ['Inward MC - Handheld Acceptance', { status: 'in_transit', stage: 'in_transit' }],
+  ['Outward MC - Handheld Acceptance', { status: 'in_transit', stage: 'in_transit' }],
   // Sagawa Express's rows in Japan: its driver found nobody in, the parcel brought back to the office and kept there, and
   // the recipient's request for another delivery, which the next round follows.
   ['ご不在', FAILED_ATTEMPT],
