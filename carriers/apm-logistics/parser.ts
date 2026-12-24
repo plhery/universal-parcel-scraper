@@ -1,7 +1,7 @@
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { apmLogisticsStage } from './status.js';
 
@@ -11,6 +11,8 @@ const MAX_EVENTS = 300;
 const CLOCK = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})$/;
 const DAY = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?$/;
 const TIME = /^\d{2}:\d{2}(?::\d{2})?$/;
+// The weight, which the page writes in kilograms with or without its unit.
+const WEIGHT = /^(\d{1,5}(?:[.,]\d{1,2})?) ?(?:kg)?$/i;
 // The tracker's answer for a waybill it does not know.
 const UNKNOWN = 'Shipment tidak ditemukan';
 // What the tracker shows for a handover to a partner.
@@ -58,6 +60,22 @@ function delivery(value: unknown, destination: string): Scan | null {
   return scan(clock ? `${day[1]}T${seconds(clock)}` : day[1]!, status.toUpperCase(), status, destination);
 }
 
+/** What stands in a field, the tracker's dash for an empty one aside. */
+const filled = (value: unknown, max: number): string => {
+  const text = cleanScalar(value, max);
+  return text === '-' ? '' : text;
+};
+
+/** Where the shipment goes, its weight and who took it, as the page shows them. */
+function details(shipment: Record<string, unknown>, handover: unknown, town: string, delivered: boolean): Partial<CarrierResult> {
+  const place = filled(shipment.dest, 160) || town;
+  const weight = Number(WEIGHT.exec(filled(shipment.weight, 20))?.[1]?.replace(',', '.') ?? 0);
+  const taker = delivered && isRecord(handover) ? filled(handover.name, 120) : '';
+  const relation = taker && isRecord(handover) ? filled(handover.relation, 60) : '';
+  return { ...(place ? { receiver_address: place } : {}), ...(weight > 0 ? { weight_kg: weight } : {}),
+    ...(taker ? { signed_by: relation ? `${taker} (${relation})` : taker } : {}) };
+}
+
 /** Reads the tracker's reply, as the browser service passes it on, for the waybill asked. */
 export function parseApmLogistics(body: unknown, number: string): CarrierResult {
   if (!isRecord(body) || typeof body.success !== 'boolean') throw new SchemaError(PROVIDER, 'APM Logistics returned an invalid reply');
@@ -89,6 +107,7 @@ export function parseApmLogistics(body: unknown, number: string): CarrierResult 
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...details(body.shipment, body.delivery, destination, stage === 'delivered'),
     events,
   };
 }

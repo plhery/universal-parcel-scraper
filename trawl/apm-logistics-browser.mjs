@@ -35,7 +35,7 @@ export function apmLogisticsPayload(text) {
   return payload;
 }
 
-/** Tracking fields only: names, addresses, phones, rates, staff and couriers stay behind. */
+/** The tracking fields the page shows whole: the sender's and the recipient's names, which it masks, addresses, phones, rates, staff and couriers stay behind. */
 export function projectApmLogisticsReply(payload) {
   const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const text = (x, n = 100) => typeof x === 'string' ? x.slice(0, n) : x === null || typeof x === 'number' || typeof x === 'boolean' ? x : null;
@@ -43,7 +43,7 @@ export function projectApmLogisticsReply(payload) {
   if (!record(payload)) return 'null';
   const out = { success: payload.success === true ? true : payload.success === false ? false : null };
   if (typeof payload.messages === 'string') out.messages = payload.messages.slice(0, 100);
-  if (Object.hasOwn(payload, 'shipment')) out.shipment = pick(payload.shipment, ['awb', 'origin_hub', 'dest_hub']);
+  if (Object.hasOwn(payload, 'shipment')) out.shipment = pick(payload.shipment, ['awb', 'origin_hub', 'dest_hub', 'dest', 'weight']);
   for (const side of ['origin', 'destination']) {
     if (Object.hasOwn(payload, side)) out[side] = record(payload[side]) ? { city: text(payload[side]['Kota / Kabupaten']) } : null;
   }
@@ -51,7 +51,7 @@ export function projectApmLogisticsReply(payload) {
     out.checkpoint = Array.isArray(payload.checkpoint) ? payload.checkpoint.slice(0, 301)
       .map(x => pick(x, ['datetime', 'awb_number', 'code_checkpoint', 'origin_citycode', 'origin_branch'])) : null;
   }
-  if (Object.hasOwn(payload, 'delivery')) out.delivery = pick(payload.delivery, ['status', 'date', 'time']);
+  if (Object.hasOwn(payload, 'delivery')) out.delivery = pick(payload.delivery, ['status', 'date', 'time', 'name', 'relation']);
   return JSON.stringify(out);
 }
 

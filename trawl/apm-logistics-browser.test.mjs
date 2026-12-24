@@ -8,7 +8,7 @@ const capture = { captureResponses: [trace] }, frame = {};
 const payload = { success: true, success_detail: { code_customer: 'PRIVATE', shr_name: 'PRIVATE', shp_rates: 1 }, messages: 'Shipment ditemukan',
   volumetric: [],
   shipment: { awb: number, reff: 'PRIVATE', branch: 'APM LOGISTICS MEDAN', shr_phone: 'PRIVATE', origin: 'PRIVATE', origin_hub: 'MES',
-    dest: 'PRIVATE', dest_hub: 'JKTM1', user: 'PRIVATE', payment_rates: 'PRIVATE' },
+    dest: 'Sample District', dest_hub: 'JKTM1', weight: '12', user: 'PRIVATE', payment_rates: 'PRIVATE' },
   shipper: { name: 'PRIVATE', address: 'PRIVATE' }, consignee: { name: 'PRIVATE', address: 'PRIVATE' },
   checkpoint: [
     { datetime: '2026-01-13 17:09:26', awb_number: number, code_checkpoint: 'PAKET DITERIMA CABANG', consolidate_number: 'PRIVATE',
@@ -17,7 +17,7 @@ const payload = { success: true, success_detail: { code_customer: 'PRIVATE', shr
     { datetime: '2026-01-13 17:10:25', awb_number: number, code_checkpoint: 'PAKET DITERIMA VENDOR', origin_citycode: 'KAB. DELI SERDANG',
       origin_branch: 'APM LOGISTICS MEDAN', vendor_name: 'PRIVATE' },
   ],
-  delivery: { status: '-', name: 'PRIVATE', date: '-', time: '-', val_image: 'PRIVATE', relation: 'PRIVATE', user: 'PRIVATE' },
+  delivery: { status: '-', name: 'Sample Taker', date: '-', time: '-', val_image: 'PRIVATE', relation: 'Sample Relation', user: 'PRIVATE' },
   origin: { Kecamatan: 'PRIVATE', 'Kota / Kabupaten': 'KAB. DELI SERDANG', Provinsi: 'SUMATERA UTARA', Hub: 'MES' },
   destination: { Kecamatan: 'PRIVATE', 'Kota / Kabupaten': 'KOTA JAKARTA TIMUR', Provinsi: 'DKI JAKARTA', Hub: 'JKTM1' } };
 // The tracker sends its JSON as a JSON string.
@@ -81,11 +81,11 @@ test('reads the reply sent as a JSON string, and passes on tracking fields only'
   assert.deepEqual(apmLogisticsPayload(JSON.stringify(payload)), payload);
   const x = JSON.parse(projectApmLogisticsReply(payload));
   assert.equal(JSON.stringify(x).includes('PRIVATE'), false);
-  assert.deepEqual(x.shipment, { awb: number, origin_hub: 'MES', dest_hub: 'JKTM1' });
+  assert.deepEqual(x.shipment, { awb: number, origin_hub: 'MES', dest_hub: 'JKTM1', dest: 'Sample District', weight: '12' });
   assert.deepEqual(x.destination, { city: 'KOTA JAKARTA TIMUR' });
   assert.deepEqual(x.checkpoint[0], { datetime: '2026-01-13 17:09:26', awb_number: number, code_checkpoint: 'PAKET DITERIMA CABANG',
     origin_citycode: 'KAB. DELI SERDANG', origin_branch: 'APM LOGISTICS MEDAN' });
-  assert.deepEqual(x.delivery, { status: '-', date: '-', time: '-' });
+  assert.deepEqual(x.delivery, { status: '-', date: '-', time: '-', name: 'Sample Taker', relation: 'Sample Relation' });
   for (const y of [null, [], 'x']) assert.equal(projectApmLogisticsReply(y), 'null');
   assert.deepEqual(JSON.parse(projectApmLogisticsReply({ success: false, messages: 'Shipment tidak ditemukan' })),
     { success: false, messages: 'Shipment tidak ditemukan' });

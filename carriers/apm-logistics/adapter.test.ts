@@ -4,6 +4,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ApmLogisticsTracker, apmLogisticsPageUrl, apmLogisticsTraceUrl, normalizeApmLogisticsNumber, parseApmLogistics } from './adapter.js';
 import { apmLogisticsStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -51,6 +52,21 @@ describe('APM Logistics tracker', () => {
     expect(parseApmLogistics(delivered, NUMBER).events![0]).toMatchObject({ local_time: '2025-01-16', stage: 'delivered' });
     delivered.delivery = { status: 'TERKIRIM', date: '-', time: '-' };
     expect(() => parseApmLogistics(delivered, NUMBER)).toThrow(SchemaError);
+  });
+
+  it('reads the destination, the weight and who took the parcel, as the page shows them', () => {
+    const reply = copy() as unknown as { shipment: Record<string, unknown>; delivery: Record<string, unknown> };
+    expect(parseApmLogistics(reply, NUMBER)).toMatchObject({ receiver_address: sample.destination.city });
+    Object.assign(reply.shipment, { dest: 'Sample District', weight: '12,5' });
+    Object.assign(reply.delivery, { name: 'Sample Taker', relation: 'Sample Relation' });
+    expect(parseApmLogistics(reply, NUMBER)).not.toHaveProperty('signed_by');
+    Object.assign(reply.delivery, { status: 'TERKIRIM', date: '2026-01-20', time: '10:15' });
+    const delivered = parseApmLogistics(reply, NUMBER);
+    expect(delivered).toMatchObject({ receiver_address: 'Sample District', weight_kg: 12.5, signed_by: 'Sample Taker (Sample Relation)' });
+    expect(viewerText(delivered)).not.toMatch(/Sample/);
+    Object.assign(reply.shipment, { dest: '-', weight: '-' });
+    Object.assign(reply.delivery, { name: '-', relation: '-' });
+    for (const field of ['weight_kg', 'signed_by']) expect(parseApmLogistics(reply, NUMBER)).not.toHaveProperty(field);
   });
 
   it('keeps a checkpoint it cannot stage, once, in the order the tracker gives', () => {

@@ -9,7 +9,8 @@ road, sea and air. Tracked through the waybill tracker on its website.
    `apmlogistics.id/cek-resi?resi=<waybill>`. The page gets its own reCAPTCHA v3 token and posts
    it with the waybill to `POST /api/proxy.php?ep=trace`. The service's
    [helper](../../trawl/apm-logistics-browser.mjs) captures that post alone and passes on the
-   checkpoints and delivery status without names, addresses, phones, rates or staff.
+   checkpoints, the destination, the weight and the delivery with who took it. Other names, addresses,
+   phones, rates and staff stay behind.
 
 - The tracker checks the token: without one, or with one reCAPTCHA scores too low, it answers
   `Google Captcha Error`. The helper then reloads the page once for a new token; a second refusal
@@ -28,12 +29,14 @@ road, sea and air. Tracked through the waybill tracker on its website.
   a stage.
 - Checkpoint times are wall clocks without a zone, and APM Logistics' branches span Indonesia's
   zones, so they stay in `local_time`.
+- The destination the page shows is the recipient's address. Who took the parcel comes with their
+  relation to the recipient in brackets, as on the page.
 - A checkpoint is placed at the town the reply gives for it, or else at its branch.
 
 ## Limitations
 
-- No sender, recipient, signatory or proof of delivery. The waybill's date, weight, pieces,
-  reference and districts of origin and destination are not read.
+- No proof of delivery, nor the sender's and the recipient's names, of which the page shows only the
+  first and the last letter. The waybill's date, pieces, reference and origin are not read.
 
 ## Numbers
 

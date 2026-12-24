@@ -1,7 +1,7 @@
 {
   "checkpoint[].origin_branch": "The company's branch that made the scan, whose town is read.",
   "origin.city": "The town the shipment comes from, for which a result has no field.",
-  "shipment.dest_hub": "The code of the hub the shipment goes to, not the recipient's town.",
+  "shipment.dest_hub": "The code of the hub the shipment goes to: its town is read.",
   "shipment.origin_hub": "The code of the hub the shipment comes from.",
   "timings[].tier": "The browser service's own record of how it opened the page."
 }
