@@ -44,6 +44,13 @@
       "note": "Scan code (operationCode). 【office】退回, here with 备注:安检退回 (sent back at the centre's security check), under the state label 运送中; the centre deals with it and dispatches the item again. Not a return to the sender."
     },
     {
+      "code": "482",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Scan code (operationCode). 【office】退回 at an international exchange office, two weeks after the item left it for export: the item came back. Not a return to the sender by this scan alone."
+    },
+    {
       "code": "404",
       "stage": "in_transit",
       "confirmedBy": "live",

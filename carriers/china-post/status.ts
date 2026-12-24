@@ -44,6 +44,8 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   // check (【…】退回，备注:安检退回), under the state label 运送中. Not a return to the sender, which 711 and its
   // labels give.
   '447': EXCEPTION,
+  // The international exchange office sending the item back into China after its export dispatch.
+  '482': EXCEPTION,
   // Arrived at the destination's processing centre (到达寄达地处理中心).
   '459': IN_TRANSIT,
   '460': IN_TRANSIT,
