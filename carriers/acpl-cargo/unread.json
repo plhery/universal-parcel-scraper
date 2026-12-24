@@ -1,5 +1,8 @@
 {
   "etransDispatchDetails[].docNo": "The number of the movement's own paper, such as the consignment note or a dispatch sheet.",
   "etransDispatchDetails[].sortOrder": "The row's rank; the rows are sorted by their clocks.",
-  "expiresAt": "When the page's token ends."
+  "expiresAt": "When the page's token ends.",
+  "etransBookingMaster[].pickupDate": "The day of the booking, which its scan gives.",
+  "etransBookingDetails[].expectedDelDate": "The estimate again: `expectedDate` is read.",
+  "etransBookingDetails[].weight": "The page and the reply give no unit."
 }

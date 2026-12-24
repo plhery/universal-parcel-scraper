@@ -22,5 +22,6 @@
   "receiver*": "A single record instead of a list, made up by a test.",
   "sender*": "A single record instead of a list, made up by a test.",
   "status*": "A single record instead of a list, made up by a test.",
-  "vehicleNo": "A single record instead of a list, made up by a test."
+  "vehicleNo": "A single record instead of a list, made up by a test.",
+  "[].receiverContact": "The recipient's own phone, masked."
 }

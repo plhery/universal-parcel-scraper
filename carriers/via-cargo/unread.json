@@ -28,5 +28,7 @@
   "ok[].objeto.portes": "Whether the sender or the recipient pays.",
   "ok[].objeto.retornoEnvio": "Whether a signed paper goes back to the sender.",
   "ok[].objeto.tipoTrackingServicio": "Which tracker the service has.",
-  "ok[].objeto.valor": "The declared value."
+  "ok[].objeto.valor": "The declared value.",
+  "ok[].objeto.nitDestinatario": "The recipient's identity number.",
+  "ok[].objeto.telefonoDestinatario": "The recipient's own phone."
 }
