@@ -42,11 +42,11 @@ describe('City-Link Express HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the delivery newest first, dated on Malaysia’s clock, without the people it names or the repeated scan', () => {
+  it('keeps the delivery newest first, dated on Malaysia’s clock, with the people it names beside the scans, once each', () => {
     const result = parseCitylink(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Package Delivered', last_update: '2026-03-07T15:20:30+08:00', expected_delivery: null,
-      delivered_at: '2026-03-07T15:20:30+08:00', weight_kg: 1.25 });
+      delivered_at: '2026-03-07T15:20:30+08:00', weight_kg: 1.25, courier_name: 'Sample Courier', signed_by: 'Sample Person' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage, event.description])).toEqual([
       ['2026-03-07T15:20:30+08:00', 'DL:91', 'delivered', 'Package Delivered'],
       ['2026-03-07T09:44:00+08:00', 'OD', 'out_for_delivery', 'With City-Link delivery courier'],
@@ -63,7 +63,17 @@ describe('City-Link Express HTTP adapter', () => {
     ]);
     expect(result.events![0]).toMatchObject({ location: 'Sample Town, Malaysia' });
     expect(result.events!.at(-1)!.location).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Courier|Person)|SAMPLE PERSON|Signed for/);
+    expect(JSON.stringify(result.events)).not.toMatch(/Sample (?:Courier|Person)|SAMPLE PERSON|Signed for/);
+  });
+
+  it('names the newest courier without their phone, and a signer only on a delivery', () => {
+    const result = parseCitylink(changed('in-transit', (data) => {
+      Object.assign(data.trackDetails[4]!, { CP_Code: 'OD', status: 'With City-Link delivery courier: Sample Courier' });
+      Object.assign(data.trackDetails[5]!, { CP_Code: 'OD', status: 'With City-Link delivery courier: Sample Rider 000-000 0000' });
+    }), IN_TRANSIT);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Rider' });
+    expect(result).not.toHaveProperty('courier_phone');
+    expect(result).not.toHaveProperty('signed_by');
   });
 
   it('reads an in-transit parcel and drops the shipper’s record prefix', () => {

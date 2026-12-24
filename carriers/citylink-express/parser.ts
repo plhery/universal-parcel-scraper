@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -56,6 +57,16 @@ export function citylinkWording(raw: string): string {
   return clean(own).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
+// The person a scan's wording ends with, after its label and a colon.
+const COURIER_NAME = /\b(?:courier|rider|driver)\s*:\s*(\S[\s\S]*)$/i;
+const SIGNER_NAME = /\b(?:signed for by|received by|collected by)\s*:\s*(\S[\s\S]*)$/i;
+
+/** The person the pattern finds in a scan's wording, without a phone number. */
+function person(row: Record<string, unknown>, pattern: RegExp): string {
+  const name = clean(pattern.exec(clean(text(row, 'status', 500)).replace(PHONE, ''))?.[1], 120).replace(/[\s,;:.\-–(]+$/, '');
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /** A scan's `detDate` (`DD/MM/YYYY`) and `detTime` (`HHmmss`) as an offset-less wall clock. */
 function wallClock(row: Record<string, unknown>): string {
   const date = DATE.exec(paddedDate(text(row, 'detDate', 16)));
@@ -90,7 +101,7 @@ export function citylinkCode(row: Record<string, unknown>): string {
   return code && disposal ? `${code}:${disposal}` : code;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; wall: string; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>): { key: string; wall: string; event: CarrierEvent; courier: string; signer: string } {
   const description = citylinkWording(text(row, 'status', 500));
   if (!description) throw new SchemaError(PROVIDER, 'City-Link returned a scan without wording');
   const wall = wallClock(row);
@@ -105,7 +116,9 @@ function projectRow(row: Record<string, unknown>): { key: string; wall: string; 
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([wall, code, description, location]), wall, event };
+  return { key: JSON.stringify([wall, code, description, location]), wall, event,
+    courier: staged?.stage === 'out_for_delivery' ? person(row, COURIER_NAME) : '',
+    signer: staged?.stage === 'delivered' ? person(row, SIGNER_NAME) : '' };
 }
 
 /** The weight in kilograms the reply gives as a decimal string; none when it is missing or zero. */
@@ -124,8 +137,8 @@ export function isCitylinkNotFound(payload: unknown): boolean {
  * The reply of the tracking page's `/wp-json/wp/v2/getTracking` for one
  * number: City-Link's answer in `req.data`, its scans oldest first. A number it
  * has no record of is an HTTP 404 instead (see `isCitylinkNotFound`). The
- * shipment must name the number asked. Only its number, weight and scans are
- * read.
+ * shipment must name the number asked. Only its number, weight and scans, with
+ * the courier and the signer they name, are read.
  */
 export function parseCitylink(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCitylinkNumber(raw);
@@ -162,6 +175,7 @@ export function parseCitylink(payload: unknown, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const deliveredAt = stage === 'delivered' ? current!.time : undefined;
   const kilograms = weight(data);
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.signer)?.signer : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -171,6 +185,8 @@ export function parseCitylink(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
+    ...courierFields(scans.map((scan) => ({ name: scan.courier }))),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

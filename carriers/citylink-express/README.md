@@ -33,11 +33,12 @@ makes.
   provider code keeps after a colon, as `SP:60`, and only the reason seen is mapped. Other codes
   fall to the shared wording rules.
 - The page drops `SR - ` from the shipper's record's wording, and so does the adapter.
-- The courier an out-for-delivery scan names and the person a delivery scan says signed are
-  dropped from the wording, and so are phone numbers.
+- The courier an out-for-delivery scan names and the person a delivery scan says signed are read
+  from the wording into their own fields. Phone numbers are dropped from it.
 - The scans decide the stage. The page's four-step progress rail is not read.
 - The weight is kept, in kilograms. The origin and destination station codes, the sender's
-  reference, the kind of shipment and the child pieces are not.
+  reference, the kind of shipment, the dimensions, which give no unit, and the child pieces are
+  not.
 
 ## Limitations
 
