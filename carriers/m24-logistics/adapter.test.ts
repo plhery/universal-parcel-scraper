@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { discoverActionId } from './action.js';
 import { adapter, M24_ACTION } from './adapter.js';
 import { parseM24, readActionReply } from './parser.js';
@@ -61,6 +62,17 @@ describe('M24 Logistics tracking', () => {
     expect(result.events!.filter((event) => event.provider_code === '54')).toHaveLength(6);
     const times = result.events!.map((event) => Date.parse(event.time!));
     expect(times).toEqual([...times].sort((left, right) => right - left));
+  });
+
+  it('reads the shop and the shipping address, not the courier, the instructions or a name the page never shows', () => {
+    const orders = reply('delivered-courier-it.txt') as Record<string, unknown>[];
+    Object.assign(orders[0]!, { DeliveryName: 'Sample Recipient', DeliveryAddress1: '1 Sample Street', DeliveryAddress2: 'Sample Park', DeliveryAddress3: '',
+      DeliveryAddress4: 'Sampletown', DeliveryPostalCode: '0000', DeliveryPhone: '0990000000', SpecialInstructions: 'Sample instructions' });
+    const result = parseM24(orders, 'O2001531786');
+    expect(result).toMatchObject({ sender_name: 'Woolworths Holdings Limited', receiver_address: '1 Sample Street, Sample Park, Sampletown\n0000',
+      destination_country: 'ZA' });
+    expect(JSON.stringify(result)).not.toMatch(/Sample Recipient|Sample instructions|0990000000|Courier IT/);
+    expect(viewerText(result)).not.toMatch(/Sample Street|Sampletown/);
   });
 
   it('keeps M24\'s order for scans written at the same minute', () => {

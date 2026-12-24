@@ -30,6 +30,8 @@ history through the server action its order page calls. Select the carrier expli
   customer; the order's own summary files the same scans under the round and is read only when
   the parcels list none. A scan repeated across parcels is kept once.
 - The signee is read only for an order of one parcel, the one the page shows it for.
+- The page's customer name is the shop, read as the sender, and its shipping address the
+  recipient's. `ShipperName` is the partner courier.
 
 ## Limitations
 
@@ -37,6 +39,8 @@ history through the server action its order page calls. Select the carrier expli
   rounds.
 - The partner courier is named without its own number for the parcel, so no delivery carrier is
   kept.
+- The recipient's name and delivery instructions, which the reply holds and the page never shows,
+  are not kept, nor are a parcel's weight and size, which name no unit.
 - References the tracker holds several orders for fail the lookup; the page asks the visitor to
   pick one.
 

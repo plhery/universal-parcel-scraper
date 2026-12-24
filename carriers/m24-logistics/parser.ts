@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { isoTime } from '../../core/time/index.js';
+import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { m24Stage } from './status.js';
@@ -297,6 +297,13 @@ export function parseM24(reply: unknown, number: string): CarrierResult {
   const delivered = stage === 'delivered' ? current : undefined;
   const signee = delivered && parcels.length === 1 ? text(parcels[0]!, 'DeliverySignee', 120) : '';
   const service = text(order, 'ServiceName', 120);
+  // The page's "Customer name" is the shop; its "Courier" is `ShipperName`, who is no sender.
+  const shop = text(order, 'PrimaryCustomerName', 120);
+  // Its "Shipping Address", line by line, with the postcode under it.
+  const address = ['DeliveryAddress1', 'DeliveryAddress2', 'DeliveryAddress3', 'DeliveryAddress4'].map(key => text(order, key, 160))
+    .filter(Boolean).join(', ');
+  const place = [address, text(order, 'DeliveryPostalCode', 16)].filter(Boolean).join('\n');
+  const country = countryCode(text(order, 'DeliveryCountry', 60));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -306,6 +313,9 @@ export function parseM24(reply: unknown, number: string): CarrierResult {
     ...(delivered ? { delivered_at: delivered.time! } : {}),
     ...(signee ? { signed_by: signee } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(shop ? { sender_name: shop } : {}),
+    ...(place ? { receiver_address: place } : {}),
+    ...(country ? { destination_country: country } : {}),
     events: ordered,
   };
 }
