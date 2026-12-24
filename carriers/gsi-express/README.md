@@ -34,8 +34,8 @@ receipt number.
 - The page also has a flight table and a domestic section that can list Korea Post's scans.
   Their rows are not read; when the page lists any, the history is marked partial and the
   enabled universal providers are asked too.
-- The master air waybill, the merchant's order number and the masked recipient and address
-  are not kept.
+- The recipient's name and address are read as the page masks them. The master air waybill and
+  the merchant's order number are not kept.
 
 ## Limitations
 

@@ -21,6 +21,7 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Req
 // The page's field labels, each heading one row.
 const RECEIPT = 'GSI 접수번호';
 const WAYBILL = '운송장번호';
+const RECIPIENT = '받으시는 분';
 const DEPARTED = '출고시간';
 const FLIGHTS = 'Flight Plan Information';
 const CLEARED = '통관완료일';
@@ -150,6 +151,10 @@ export function parseGsiExpress(html: string, rawNumber: string): CarrierResult 
   const events = [...(day ? [scan(day, '통관완료')] : []), ...(left ? [scan(left, '출고')] : [])];
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const newest = events[0]!;
+  // "이름 : 홍*동", then "주소 : 가상시 샘플구 예시로", masked as the page shows them.
+  const recipient = /^이름\s*:\s*(.*?)\s*주소\s*:\s*(.*)$/u.exec(fieldValue($, RECIPIENT) ?? '');
+  const shown = (value = '') => (/[\p{L}\p{N}]/u.test(value) ? value : '');
+  const [name, address] = [shown(recipient?.[1]), shown(recipient?.[2])];
   const stage = newest.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -158,6 +163,8 @@ export function parseGsiExpress(html: string, rawNumber: string): CarrierResult 
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(name ? { receiver_name: name } : {}),
+    ...(address ? { receiver_address: address } : {}),
     // The clearance row is Korean customs'.
     ...handoff($, cleared !== null),
     events,

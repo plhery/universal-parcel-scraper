@@ -7,6 +7,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { UpstreamNetworkError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GSI_EXPRESS_TRACKING, GsiExpressTracker } from './adapter.js';
 import { normalizeGsiExpressNumber, parseGsiExpress } from './parser.js';
 import { gsiExpressStage, statusMap } from './status.js';
@@ -47,6 +48,7 @@ describe('GSI Express HTTP adapter', () => {
     expect(result).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: '통관완료', last_update: null, last_update_local: '2026-03-05', expected_delivery: null,
+      receiver_name: '홍*동', receiver_address: '가상시 샘플구 예시로',
       delivery_carrier: 'korea-post', delivery_tracking_number: '6000000000001',
       events: [
         { local_time: '2026-03-05', description: '통관완료', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -54,8 +56,9 @@ describe('GSI Express HTTP adapter', () => {
         { local_time: '2026-03-03T04:20:15', description: '출고', stage: 'in_transit', stage_source: 'carrier_map' },
       ],
     });
-    // The master air waybill, the order number and the recipient are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/000-00000001|20260301|홍|가상시|예시로/);
+    // The master air waybill and the order number are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/000-00000001|20260301/);
+    expect(viewerText(result)).not.toMatch(/홍|가상시|예시로/);
     expect(deliveryHandoff('gsi-express', CLEARED, result)).toEqual({ carrier: 'korea-post', number: '6000000000001', basis: 'partner' });
   });
 
