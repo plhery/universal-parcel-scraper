@@ -30,10 +30,6 @@ export const readerValueCases = {
   'arrow-xl': { number: '8CLG00927291A087', postcode: 'SW1A 1AA', answer: 'portal_not_found' },
   asendia: { number: 'AHOY1X39DP45', postcode: '10115', answer: 'not_found' },
   'colis-prive': { number: 'DG0013200753', postcode: '75001', answer: 'not_found' },
-  'dpd-be': { number: '05222389179587', postcode: '1000', answer: 'not_found' },
-  'dpd-de': { number: '09446323296905', postcode: '10115', answer: 'not_found' },
-  'dpd-group': { number: '10974002958764', postcode: '1000', answer: 'unverified', expired: 'not_found' },
-  'dpd-nl': { number: '08448879984203', postcode: '1012AB', answer: 'unverified', expired: 'not_found' },
   dx: { number: 'G9819598', postcode: 'SW1A 1AA', answer: 'portal_not_found' },
   'gebrueder-weiss': { number: '579027961', postcode: '1010', answer: 'not_found' },
   'gls-at': { number: '95389069659', postcode: '1010', answer: 'not_found' },
@@ -61,6 +57,7 @@ export const readerValueCases = {
 const OWN_TEST = 'its own live test asks with a value that is not the parcel\'s';
 const BROWSER = 'its page needs the browser service, which the canary has not';
 const NO_SAMPLE = 'no public parcel is known that takes the value';
+const DPD_GUEST_API = 'Cloudflare blocks the canary\'s network from DPD\'s guest API';
 
 /** The other carriers that take a reader's value, and why no case asks them. */
 export const readerValuesUnasked = {
@@ -68,6 +65,10 @@ export const readerValuesUnasked = {
   canpar: NO_SAMPLE,
   dhl: 'the postcode only tells apart shipments that share a number, and no public one does',
   dpd: OWN_TEST,
+  'dpd-be': DPD_GUEST_API,
+  'dpd-de': 'its app\'s service answers the canary\'s network with a 404',
+  'dpd-group': DPD_GUEST_API,
+  'dpd-nl': DPD_GUEST_API,
   ghn: BROWSER,
   'gls-ch': NO_SAMPLE,
   heppner: OWN_TEST,
