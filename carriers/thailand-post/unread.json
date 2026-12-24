@@ -20,5 +20,6 @@
   "{}[].serviceType": "A number for the service, without a key to it.",
   "{}[].tndStatusID": "A second number for the scan's step; the first one is read.",
   "{}[].trnstnNbr": "The post's internal key of the transaction.",
-  "{}[].userName": "The employee who made the scan, who is not named."
+  "{}[].userName": "The employee who made the scan, who is not named.",
+  "{}[].partnerNo": "The code of a posting partner, without its name."
 }

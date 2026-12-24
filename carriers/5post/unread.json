@@ -21,5 +21,8 @@
   "*priceCurrency": "The currency of the order's price, for which a result has no field.",
   "*totalPrice": "The order's price, for which a result has no field.",
   "*receiverName": "The kind of the pickup point, such as a parcel locker, not a person's name.",
-  "*storeBrandType": "The chain whose shop holds the point: the point's own name is read."
+  "*storeBrandType": "The chain whose shop holds the point: the point's own name is read.",
+  "*receiveTimeSlotStart": "An hour without a day, on orders that wait at a pickup point.",
+  "*receiveTimeSlotEnd": "An hour without a day, on orders that wait at a pickup point.",
+  "*locationInfo.receiver.regionCode": "The number of the region, whose town is read."
 }

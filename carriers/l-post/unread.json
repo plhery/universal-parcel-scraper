@@ -13,5 +13,6 @@
   "data.trackingData.PickupMetro": "The metro station near the pickup point, whose address and directions are read.",
   "data.trackingData.SellerName.name": "A changed reply made up by a test.",
   "data.trackingData.TXT_Status_RU[]": "A changed reply made up by a test.",
-  "history[].ID_StatusPrev": "The status before the row's, which the row below it has."
+  "history[].ID_StatusPrev": "The status before the row's, which the row below it has.",
+  "data.trackingData.ID_PickupPoint": "L-POST's key of the pickup point, whose address is read."
 }

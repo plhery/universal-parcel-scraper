@@ -24,5 +24,7 @@
   "parcel-status-data.message": "The refusal in words.",
   "parcel-tracking-data.PudoDetails[]": "A changed reply made up by a test.",
   "parcel-tracking-data.Statuses[].StatusCode.code": "A changed reply made up by a test.",
-  "parcel-tracking-data.Statuses[].StatusDescription[]": "A changed reply made up by a test."
+  "parcel-tracking-data.Statuses[].StatusDescription[]": "A changed reply made up by a test.",
+  "Statuses[].PudoCode": "The code of the pickup point, which `PudoDetails` names.",
+  "parcel-tracking-data.Statuses[].PudoCode": "The code of the pickup point, which `PudoDetails` names."
 }

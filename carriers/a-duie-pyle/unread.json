@@ -11,5 +11,6 @@
   "response.shipmentStatus.result[].statusHistory[].description[]": "A changed reply made up by a test.",
   "response.shipmentStatus.result[].shipmentDetails.pieces": "The number of pieces, for which a result has no field.",
   "response.shipmentStatus.result[].shipper.name": "The page shows only the shipper's town and keeps the name back.",
-  "response.shipmentStatus.result[].shipper.*": "The sender's address, which a result does not keep."
+  "response.shipmentStatus.result[].shipper.*": "The sender's address, which a result does not keep.",
+  "response.shipmentStatus.result[].estimatedDeliveryTimeUTC": "The offset of the estimate, of which only the day is read."
 }

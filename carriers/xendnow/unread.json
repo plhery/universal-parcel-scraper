@@ -1,3 +1,6 @@
 {
-  "[].carton": "The number of cartons, for which a result has no field."
+  "[].address": "Nothing shows whether it is the recipient's or the collection point's.",
+  "[].carton": "The number of cartons, for which a result has no field.",
+  "[].hp": "A phone; nothing shows whether it is the recipient's or the collection point's.",
+  "[].receiver_ic": "The recipient's identity number."
 }

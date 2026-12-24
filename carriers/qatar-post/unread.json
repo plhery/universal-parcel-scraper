@@ -16,5 +16,12 @@
   "otherDetails.response[].track_trace_details[].expected_time": "The scan's own clock again.",
   "otherDetails.response[].track_trace_details[].remarks": "A free remark that can name people.",
   "otherDetails.response[].track_trace_details[].source": "The computer system the scan comes from.",
-  "paymentBankReferenceNumber": "The bank's reference of a payment."
+  "paymentBankReferenceNumber": "The bank's reference of a payment.",
+  "deliveryDate": "The expected day again, beside `expectedDeliveryDate`.",
+  "pickupSlot": "\"NA\" in the only reply seen.",
+  "deliverySlot": "\"NA\" in the only reply seen.",
+  "receiverBoxNumber": "\"NA\" in the only reply seen.",
+  "receiverAddress.customerType": "The address record's own data.",
+  "receiverAddress.recordStatus": "The address record's own data.",
+  "receiverAddress.createdDate": "The address record's own data."
 }

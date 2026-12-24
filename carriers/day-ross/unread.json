@@ -4,6 +4,8 @@
   "from.countryCode": "The shipper's name and address, which the tracker does not show.",
   "from.postalCode": "The shipper's name and address, which the tracker does not show.",
   "from.provinceCode": "The shipper's name and address, which the tracker does not show.",
+  "orderItems[].destinationTerminal": "The code of the terminal the freight goes to.",
+  "orderItems[].pickupDone": "Whether the freight was collected, which the scans say.",
   "to.companyName": "The consignee's name, contact and postcode, which the tracker does not show.",
   "to.contactEmail": "The consignee's name, contact and postcode, which the tracker does not show.",
   "to.contactName": "The consignee's name, contact and postcode, which the tracker does not show.",

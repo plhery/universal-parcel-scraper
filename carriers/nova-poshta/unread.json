@@ -5,5 +5,7 @@
   "data[].PhoneRecipient": "The recipient's own phone.",
   "errors[]": "The words of an error reply.",
   "sender.settlement": "The town the parcel comes from, for which a result has no field.",
-  "tracking[].number": "The parcel's number again, on every scan."
+  "tracking[].number": "The parcel's number again, on every scan.",
+  "parcels[].actual_weight": "The weight of one piece: the shipment's own is read.",
+  "parcelActions.*": "Whether the recipient may still ask for a safe place, not one that was chosen."
 }

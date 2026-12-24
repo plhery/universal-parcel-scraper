@@ -32,5 +32,7 @@
   "access": "The service's own word on the call.",
   "data.path": "The service's own word on the call.",
   "statusMessage": "The service's own word on the call.",
-  "url": "The service's own word on the call."
+  "url": "The service's own word on the call.",
+  "Parcels[].EstimatedDeliveryDateRangeEn": "The estimate's day again.",
+  "Parcels[].EstimatedDeliveryDateRangeFr": "The estimate's day again."
 }
