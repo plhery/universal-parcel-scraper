@@ -32,7 +32,8 @@ digits. No public page shows a real code, so there is no rule.
   it. Scans are staged by [D Express](../d-express/README.md)'s wording map, else the shared
   wording rules.
 - Scan times are wall clocks with no zone and stay `local_time`.
-- The summary, the fiscal receipt link and the recipient's service panels are not read.
+- The recipient's masked name is read from the summary, and the masked address with the town
+  under it. The fiscal receipt link and the recipient's service panels are not read.
 - No public code is known, so the found reply is synthetic, in the layout the page's script reads,
   and no rule offers Hopexpress.
 

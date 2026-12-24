@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HOPEXPRESS_PAGE, HopexpressTracker } from './adapter.js';
 import { parseHopexpress } from './parser.js';
 
@@ -30,8 +31,10 @@ describe('Hopexpress', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Pošiljka je isporučena primaocu',
       last_update: null, last_update_local: '2026-03-04T13:20:41', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    // The summary's recipient, address and town, and the service panels, stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Sam\*|Sample|Primalac|panel/);
+    expect(result).toMatchObject({ receiver_name: 'Sam********', receiver_address: 'Sam********\nSample Town' });
+    expect(viewerText(result)).not.toMatch(/Sam\*/);
+    expect(JSON.stringify(result)).not.toMatch(/Primalac|panel/);
+    expect(parseHopexpress(changed((body) => { body.htmlTable = ''; }), FOUND)).not.toHaveProperty('receiver_name');
   });
 
   it('keeps equal clocks in the reply’s order, the later one newer, and reads the year-first clock', () => {

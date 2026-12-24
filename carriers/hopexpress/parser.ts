@@ -6,7 +6,7 @@
  * (`historyStatuses`: `statusTime`, `statusValue`), a fiscal receipt link and the recipient's service
  * panels. The page shows each scan's time as it comes, so a time without an offset is a wall clock.
  *
- * The summary names the recipient and the panels offer the recipient's options; neither is read.
+ * The summary's masked recipient, address and town are read. The panels, which offer the recipient's options, are not.
  *
  * The site runs D Express's tracking theme, block for block, on its own tracker, so its scans are
  * staged by D Express's wording map, else the shared wording rules.
@@ -16,6 +16,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { load } from '../../core/transport/html.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { dexpressStage, statusMap } from '../d-express/status.js';
@@ -32,6 +33,26 @@ const YEAR_FIRST = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/;
 const NOT_FOUND = /^Po(?:s|š)iljka ne postoji\.?$/i;
 const MAX_ROWS = 200;
 const MAX_EVENTS = 100;
+
+/** The recipient's name and their address with the town under it, masked, from the summary's label and value pairs. */
+function recipientOf(html: unknown): { name: string; address: string } {
+  const fields = new Map<string, string>();
+  let label = '';
+  if (typeof html === 'string') {
+    const $ = load(html.slice(0, 64_000));
+    $('dl').first().children().each((_index, node) => {
+      const item = $(node);
+      const value = clean(item.text(), 200);
+      if (item.is('dt')) label = value.replace(/\s*:$/, '');
+      else if (item.is('dd') && label) {
+        // The page's own placeholder for a missing value.
+        fields.set(label, value === '-' ? '' : value);
+        label = '';
+      }
+    });
+  }
+  return { name: fields.get('Primalac') ?? '', address: [fields.get('Adresa'), fields.get('Grad')].filter(Boolean).join('\n') };
+}
 
 /** A Hopexpress code in capitals and without spaces, as the page sends it. */
 export function normalizeHopexpressNumber(raw: string): string {
@@ -94,6 +115,7 @@ export function parseHopexpress(payload: unknown, raw: string): CarrierResult {
   const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const lead = leadingScan(events, statusMap);
+  const recipient = recipientOf(payload.htmlTable);
   const stage = lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -102,6 +124,8 @@ export function parseHopexpress(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(recipient.name ? { receiver_name: recipient.name } : {}),
+    ...(recipient.address ? { receiver_address: recipient.address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
