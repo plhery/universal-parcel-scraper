@@ -25,7 +25,8 @@ through the route its tracking page posts to.
 - After customs the tracker relays SF Express's scans. The row 已转【顺丰速递】派送，运单号 … names SF's waybill;
   it becomes the delivery carrier and the delivery tracking number when SF Express's rules offer the number.
 - SF's last row, a second after the delivery, points to the signature picture and the signer on SF's site. It is
-  no scan and is left out, as is any courier, signer or phone a relayed row names.
+  no scan and is left out. A courier, signer or phone a relayed row names is taken out of the scan; the courier of
+  the round and who took the parcel are result fields.
 
 ## Limitations
 
@@ -33,7 +34,7 @@ through the route its tracking page posts to.
   `coostone.com`, whose software it is, runs the same tracker but does not know BMXPS's orders. Lookups fail until
   the site is back.
 - No public sample shows a parcel from China to the US, or a hand-off to a courier other than SF Express.
-- No delivery estimate, weight, service name, sender or recipient.
+- No delivery estimate, weight, service name, sender or recipient's address.
 
 ## Numbers
 

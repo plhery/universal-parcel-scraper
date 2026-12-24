@@ -1,6 +1,7 @@
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochMillisTime } from '../../core/time/index.js';
@@ -102,6 +103,7 @@ interface Read {
   readonly at: number;
   readonly tie: number;
   readonly event: CarrierEvent;
+  readonly sentence: string;
 }
 
 /**
@@ -109,7 +111,8 @@ interface Read {
  * the order's rows oldest first, each a `Message` and an `EventTime` in epoch milliseconds, so every row is an
  * instant. The warehouse rows name the Baltimore warehouse in brackets and SF Express's relayed rows its
  * branches; the first bracket is kept as the location, except on the hand-off row, whose bracket names the
- * courier. Couriers, signers and phones are taken out. The courier in China a hand-off row names becomes the
+ * courier. Couriers, signers and phones are taken out; the courier
+ * of the round and the signer are fields of the result. The courier in China a hand-off row names becomes the
  * delivery carrier, with its waybill, when that courier's rules offer the number.
  */
 export function parseBmxps(payload: unknown, raw: string): CarrierResult {
@@ -140,10 +143,11 @@ export function parseBmxps(payload: unknown, raw: string): CarrierResult {
     read.push({ at: time.timestamp, tie: index, event: {
       time: time.iso, ...(place && !CONTACT.test(place) ? { location: place } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    }, sentence: entry.Message });
   }
   if (!read.length) throw new NoHistoryError(PROVIDER);
   const events = read.sort((left, right) => right.at - left.at || right.tie - left.tie).map((entry) => entry.event);
+  const sentences = new Map(read.map((entry) => [entry.event, entry.sentence]));
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
@@ -153,6 +157,7 @@ export function parseBmxps(payload: unknown, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     ...(china || handoff ? { destination_country: 'CN' } : {}),
     ...(handoff ? { delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
     events,

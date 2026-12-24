@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BMXPS_API, BmxpsTracker } from './adapter.js';
 import { bmxpsText, normalizeBmxpsNumber, parseBmxps } from './parser.js';
 import { bmxpsStage, statusMap } from './status.js';
@@ -66,6 +67,14 @@ describe('BMXPS tracking lookup', () => {
     expect(result.events![0]).toEqual({ time: '2022-03-16T04:22:27Z', description: '已签收(丰巢签收),感谢使用顺丰,期待再次为您服务（主单总件数：1件）',
       stage: 'delivered', stage_source: 'carrier_map' });
     expect(JSON.stringify(result)).not.toMatch(/签收图|签收人信息/);
+    expect(result).toMatchObject({ signed_by: '丰巢' });
+  });
+
+  it('reads the courier of the round and who signed from the relayed rows', () => {
+    const result = parseBmxps(withRows((rows) => rows.map((row) => (row.Message.startsWith('已签收') ? { ...row, Message: '已签收(李四签收),感谢使用顺丰' }
+      : row.Message.startsWith('快件到达 【广州增城') ? { ...row, Message: '快件交给张三，正在派送途中（联系电话：13800000000）' } : row))), NUMBER);
+    expect(result).toMatchObject({ signed_by: '李四', courier_name: '张三', courier_phone: '13800000000' });
+    expect(viewerText(result)).not.toMatch(/张三|李四|13800000000/);
   });
 
   it('hands the parcel to the courier the row names only when that courier\'s rules offer the number', () => {
