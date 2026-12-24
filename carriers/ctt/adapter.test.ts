@@ -8,6 +8,7 @@ import {
   CttTracker,
   CttMaintenanceError,
 } from './adapter.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { CTT_POINTS, cttPointSearch } from './points.js';
 import { classifyCttStatus, statusMap } from './status.js';
 
@@ -377,6 +378,7 @@ describe('CTT response parsing', () => {
     const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record() } }, TRACKING_NUMBER);
     expect(result).toMatchObject({ sender_name: 'Secret Sender', receiver_name: 'Secret Recipient', receiver_address: '1 Example Street\n1000-001 Lisboa',
       signed_by: 'Secret Receptor' });
+    expect(viewerText(result)).not.toMatch(/Secret Rec|Example Street/);
     const serialized = JSON.stringify(result);
     for (const secret of ['sender@example.invalid', 'SenderEmail', 'RecipientAddress', 'ReceptorName']) {
       expect(serialized).not.toContain(secret);

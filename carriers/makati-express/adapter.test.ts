@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../app.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MakatiExpressTracker } from './adapter.js';
 import { normalizeMakatiExpressNumber, parseMakatiExpress } from './parser.js';
 import { makatiExpressMappedStage, makatiExpressStage } from './status.js';
@@ -32,6 +33,7 @@ describe('Makati Express direct tracking', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-03-08', expected_delivery: null,
       sender_name: 'SAMPLE SHIPPER', receiver_name: 'SAMPLE CONSIGNEE', receiver_address: 'SAMPLETOWN', signed_by: 'SAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE CONSIGNEE|SAMPLETOWN|SAMPLE RECEIVER/);
     expect(result.events).toEqual([
       { local_time: '2026-03-08', description: 'DELIVERED', stage: 'delivered', stage_source: 'carrier_map', tie_order: 1 },
       { local_time: '2026-03-08', description: 'OUT FOR DELIVERY', stage: 'out_for_delivery', stage_source: 'carrier_map', tie_order: 0 },
