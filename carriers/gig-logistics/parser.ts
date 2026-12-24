@@ -21,6 +21,9 @@ const CODE = /^[A-Z0-9]{1,12}$/;
 // A service centre's name. Digits or commas, which an address or a phone number has, are never read.
 const PLACE = /^\p{L}[\p{L} .'&()/-]{0,59}$/u;
 const UNKNOWN_WAYBILL = /^Invalid waybill number\b/i;
+// The page's text of a delivery names who took the shipment: "SHIPMENT DELIVERED TO <name> AT TERMINAL".
+const DELIVERED_TO = /^SHIPMENT DELIVERED TO (.{2,80}?)(?: AT (?:THE )?TERMINAL)?\.?$/i;
+const NOT_A_NAME = /^(?:THE )?(?:CUSTOMER|RECEIVER|RECIPIENT|OWNER)\b|\b(?:ADDRESS|HOME|TERMINAL|CENTRE|CENTER)\b/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -76,9 +79,9 @@ function place(row: Record<string, unknown>): string {
  * the code's fixed wording in `ScanStatus`. A waybill it does not have gets
  * `Code` "400" and "Invalid waybill number!!". Only scans naming the whole
  * waybill asked are read, and of them only the code, its wording, the clock
- * and the service centre. The destination address is the recipient's; the
- * origin address, the incident text the page shows and the scanning staff are
- * never read.
+ * and the service centre. The incident text the page shows gives who took a
+ * delivered shipment and nothing else. The destination address is the
+ * recipient's; the origin address and the scanning staff are never read.
  */
 export function parseGigLogistics(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGigLogisticsNumber(raw);
@@ -99,6 +102,7 @@ export function parseGigLogistics(payload: unknown, raw: string): CarrierResult 
 
   const seen = new Set<string>();
   const scans: { event: CarrierEvent; clock: Clock; index: number }[] = [];
+  const signers = new Map<CarrierEvent, string>();
   let others = 0;
   for (const row of rows) {
     if (!isRecord(row) || typeof row.Waybill !== 'string') throw new SchemaError(PROVIDER, 'GIG Logistics returned an invalid scan');
@@ -118,14 +122,17 @@ export function parseGigLogistics(payload: unknown, raw: string): CarrierResult 
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = gigLogisticsStage(scanCode, description);
-    scans.push({ clock, index: scans.length, event: {
+    const event: CarrierEvent = {
       // A scan without an offset keeps its wall clock.
       ...(clock.instant ? { time: clock.instant.iso } : { local_time: clock.local }),
       ...(location ? { location } : {}),
       description,
       provider_code: scanCode,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    const taker = staged?.stage === 'delivered' ? DELIVERED_TO.exec(text(status, 'Incident'))?.[1]?.trim() : undefined;
+    if (taker && !NOT_A_NAME.test(taker)) signers.set(event, taker);
+    scans.push({ clock, index: scans.length, event });
   }
   if (!scans.length) {
     if (others) throw new IndeterminateError(PROVIDER, 'GIG Logistics answered for another waybill');
@@ -143,6 +150,7 @@ export function parseGigLogistics(payload: unknown, raw: string): CarrierResult 
   const scanned = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
   const address = text(shipment, 'Destination', 300);
+  const signer = stage === 'delivered' ? signers.get(scanned!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source } : {}),
@@ -152,6 +160,7 @@ export function parseGigLogistics(payload: unknown, raw: string): CarrierResult 
     expected_delivery: null,
     ...(stage === 'delivered' && scanned?.time ? { delivered_at: scanned.time } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

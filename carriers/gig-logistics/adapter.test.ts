@@ -8,6 +8,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GIG_LOGISTICS_API, GIG_LOGISTICS_PAGE, GigLogisticsTracker } from './adapter.js';
 import { normalizeGigLogisticsNumber, parseGigLogistics } from './parser.js';
 import { gigLogisticsStage, statusMap } from './status.js';
@@ -55,7 +56,8 @@ describe('GIG Logistics HTTP adapter', () => {
     const result = parseGigLogistics(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'SHIPMENT COLLECTED BY CUSTOMER', last_update: null, last_update_local: '2026-04-16T09:39:12', expected_delivery: null,
-      receiver_address: '2 Example Road, Sample City 300001, Edo, Nigeria' });
+      receiver_address: '2 Example Road, Sample City 300001, Edo, Nigeria', signed_by: 'SAMPLE RECEIVER' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE RECEIVER|Example Road/);
     // No instant to give it.
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
@@ -75,7 +77,7 @@ describe('GIG Logistics HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => !('time' in event) && event.stage_source === 'carrier_map')).toBe(true);
     const json = JSON.stringify(result);
-    for (const excluded of ['Sample Staff', 'SAMPLE RECEIVER', 'Sample Street', '100001', 'Sample Close', 'Example Town', 'NotSpecified', 'WHEN SHIPMENT']) {
+    for (const excluded of ['Sample Staff', 'Sample Street', '100001', 'Sample Close', 'Example Town', 'NotSpecified', 'WHEN SHIPMENT']) {
       expect(json).not.toContain(excluded);
     }
   });

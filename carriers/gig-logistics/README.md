@@ -25,7 +25,7 @@ one more when the first fails to connect or hangs.
   waybill only is inconclusive.
 - A scan is read by its code (`Status`, such as `OKT`), which stages it, and the code's fixed
   wording (`ScanStatus.Reason`). The page shows the scan's incident text instead, which can name
-  the receiver, so it is not read.
+  the receiver: of it only who took a delivered shipment is read.
 - A scan's place is the service centre's name. Anything with digits or commas, as an address
   has, is dropped.
 - Scan times carry no offset. Each scan keeps its wall clock in `local_time`, and Node lookups
