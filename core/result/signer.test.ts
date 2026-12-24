@@ -4,7 +4,10 @@ import { signerOrSpot } from './signer.js';
 describe('signerOrSpot', () => {
   it('tells a person from a spot and from nobody', () => {
     expect(signerOrSpot('Sample Person')).toEqual({ signed_by: 'Sample Person' });
-    for (const spot of ['Front door', 'LEFT AT DOCK 4', 'Reception', 'parcel box']) expect(signerOrSpot(spot)).toEqual({ delivery_note: spot });
-    for (const nobody of ['', '-', 'X', '12', 'N/A', 'na', 'Customer', 'no signature']) expect(signerOrSpot(nobody)).toEqual({});
+    for (const spot of ['Front door', 'LEFT AT DOCK 4', 'Reception', 'parcel box', 'RECEPCION', 'Vigilancia', 'portaria']) expect(signerOrSpot(spot)).toEqual({ delivery_note: spot });
+    for (const nobody of ['', '-', 'X', '12', 'N/A', 'na', 'Customer', 'no signature', 'STAMP & SIGN', 'signature', 'Stamped', 'EL MISMO', 'Titular', 'POR ASIGNAR', 'CC 12345678']) expect(signerOrSpot(nobody)).toEqual({});
+    for (const numbered of ['Sample Person CC 12345678', 'Sample Person - 12.345.678', 'Sample Person (12345678)']) {
+      expect(signerOrSpot(numbered)).toEqual({ signed_by: 'Sample Person' });
+    }
   });
 });
