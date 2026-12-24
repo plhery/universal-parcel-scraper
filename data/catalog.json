@@ -39124,10 +39124,27 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "dhl-ecommerce-nl",
+      "requirements": [
+        {
+          "field": "postcode",
+          "validator": "internationalPostcode",
+          "optional": true,
+          "showsMore": true,
+          "label": "Delivery postcode",
+          "type": "text",
+          "placeholder": "1012 AB",
+          "help": "Optional. DHL names the pickup point of a parcel only with its delivery postcode.",
+          "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+          "maxLength": 12,
+          "inputMode": "text",
+          "autoComplete": "postal-code"
+        }
+      ],
       "recognitionRank": 660
     },
     "canaryUrl": "https://my.dhlecommerce.nl/home/tracktrace",
     "trackingUrlTemplate": "https://my.dhlecommerce.nl/home/tracktrace/{trackingNumber}",
+    "postcodeTrackingUrlTemplate": "https://my.dhlecommerce.nl/home/tracktrace/{trackingNumber}/{postcode}",
     "trackingSearchUrl": "https://my.dhlecommerce.nl/home/tracktrace/",
     "helpUrl": "https://www.dhlecommerce.nl/nl/consument/support/ontvangen/pakket-vertraagd-zoek",
     "linkRules": [
@@ -39138,7 +39155,8 @@
           "dhlecommerce.be",
           "dhlparcel.be"
         ],
-        "path": "^/home/tracktrace/([^/?#]+)/?$"
+        "path": "^/home/tracktrace/([^/?#]+)(?:/[^/?#]+)?/?$",
+        "postcodePath": "^/home/tracktrace/[^/?#]+/([^/?#]+)/?$"
       },
       {
         "domains": [
@@ -39151,6 +39169,9 @@
         "params": [
           "tc",
           "pid"
+        ],
+        "postcodeParams": [
+          "pc"
         ]
       },
       {
@@ -39160,6 +39181,9 @@
         "pathPattern": "^/(?:nl|en)/(?:consument|consumer)/[a-z-]+/?$",
         "params": [
           "tc"
+        ],
+        "postcodeParams": [
+          "pc"
         ]
       }
     ],

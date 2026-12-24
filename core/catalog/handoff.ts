@@ -180,6 +180,10 @@ function reportedDhlNetwork(reported: unknown): string | undefined {
   return networks.size === 1 ? [...networks][0] : undefined;
 }
 
+// Carriers that find a parcel by a partner's number alone, though they take an optional input:
+// DHL eCommerce Netherlands' postcode only adds the pickup point.
+const FOUND_BY_NUMBER_ALONE: ReadonlySet<string> = new Set(['dhl-ecommerce-nl']);
+
 export function hasDirectHandoffAdapter(carrier: string, number: string): boolean {
   if (!AUTOMATIC_CARRIER_IDS.has(carrier) || carrierAdapter(carrier) === 'universal') return false;
   if (REFERENCES_LOOKED_UP[carrier]?.(number) === false) return false;
@@ -190,6 +194,7 @@ export function hasDirectHandoffAdapter(carrier: string, number: string): boolea
   // A country's post is asked about any post's: it delivers them under the
   // sender's number (PostNL, whose optional postcode covers them).
   return activeRequirements(carrier, number).length === 0
+    || FOUND_BY_NUMBER_ALONE.has(carrier)
     || detectCarrierMatch(number).candidates.includes(carrier as CarrierId)
     || (isValidS10TrackingNumber(number) && nationalPostCandidate(CARRIER_DEFINITIONS[carrier as CarrierId]?.countries?.[0]) === carrier);
 }

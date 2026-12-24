@@ -4,6 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dhlEcommerceNlStatus, keepsStage, startsReturn, statusForStage } from './status.js';
 
@@ -15,6 +16,8 @@ const NOT_FOUND = 'No parcel found for the given key(s)';
 const RELABELED = 'PARCEL_RELABELED_FOR_RETURN_TO_SHIPPER';
 /** Stages that end a parcel's journey; a later notice or reminder does not undo them. */
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
+/** The destinations that are a pickup point; the others are the recipient's address, a neighbour, a depot or the sender. */
+const POINTS: readonly unknown[] = ['PARCEL_SHOP', 'PARCEL_STATION'];
 
 /** A shipper's SSCC behind its GS1 `00`, unless detection selects DHL Paket, which issues its own. */
 function isShipperSscc(number: string): boolean {
@@ -89,18 +92,42 @@ function returnLabelScans(payload: readonly unknown[], shipment: Record<string, 
     && dhlEcommerceNlStatus(row.status, row.category).stage !== 'registered');
 }
 
-export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): CarrierResult {
-  const number = normalizeDhlEcommerceNlNumber(rawNumber);
+/** The one shipment of the reply that names the parcel asked for. */
+function shipmentOf(payload: unknown, number: string): { shipment: Record<string, unknown>; listed: readonly unknown[] } {
   if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, 'DHL eCommerce Netherlands returned an invalid tracking response');
   const matches = payload.filter(isRecord).filter((shipment) => shipment.barcode === number
     || (Array.isArray(shipment.barcodes) && shipment.barcodes.includes(number)));
   if (matches.length !== 1) throw new SchemaError(PROVIDER, 'DHL eCommerce Netherlands did not return one matching shipment');
-  const shipment = matches[0]!;
+  return { shipment: matches[0]!, listed: payload };
+}
+
+/** The ServicePoint or parcel locker of a reply opened with the postcode: its name, then its street and its town. */
+export function parseDhlEcommerceNlPoint(payload: unknown, rawNumber: string): string | null {
+  const { shipment } = shipmentOf(payload, normalizeDhlEcommerceNlNumber(rawNumber));
+  // The page shows the last known destination before the one the parcel was sent to.
+  const place = isRecord(shipment.lastKnownDestination) ? shipment.lastKnownDestination : shipment.destination;
+  if (!isRecord(place) || !POINTS.includes(place.type)) return null;
+  const name = clean(place.name, 160);
+  if (!name) return null;
+  const address = isRecord(place.address) ? place.address : {};
+  const join = (...parts: unknown[]) => parts.map((part) => clean(part, 120)).filter(Boolean).join(' ');
+  return [name, join(address.street, address.houseNumber, address.addition), join(address.postalCode, address.city)].filter(Boolean).join('\n');
+}
+
+/** Whether the parcel waits at a pickup point, or was collected after a wait at one. */
+export function dhlEcommerceNlWaited(result: CarrierResult): boolean {
+  return result.current_stage === 'ready_for_pickup'
+    || (result.current_stage === 'delivered' && Boolean(result.events?.some((event) => event.stage === 'ready_for_pickup')));
+}
+
+export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): CarrierResult {
+  const number = normalizeDhlEcommerceNlNumber(rawNumber);
+  const { shipment, listed: shipments } = shipmentOf(payload, number);
   if (!Array.isArray(shipment.events) || shipment.events.length > MAX_SCANS) {
     throw new SchemaError(PROVIDER, 'DHL eCommerce Netherlands returned invalid tracking events');
   }
   const own: readonly unknown[] = shipment.events;
-  const underReturnLabel = new Set<unknown>(returnLabelScans(payload, shipment, own));
+  const underReturnLabel = new Set<unknown>(returnLabelScans(shipments, shipment, own));
   // The parcel's own scans can go on for a while after the relabelling. The sort keeps the order of scans at one instant.
   const clock = (row: unknown) => isRecord(row) ? parsedInstant(row.timestamp)?.timestamp ?? parsedInstant(row.localTimestamp)?.timestamp : undefined;
   const rows: unknown[] = [...own, ...underReturnLabel];

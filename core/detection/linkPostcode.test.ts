@@ -7,6 +7,8 @@ describe('the delivery postcode a pasted carrier link holds', () => {
   it.each([
     ['https://parcel.trunkrs.nl/400000001/0000AA', 'trunkrs', '0000AA'],
     ['https://parcel.trunkrs.nl/400000001/0000%20aa/', 'trunkrs', '0000 AA'],
+    ['https://my.dhlecommerce.nl/home/tracktrace/JVGL09999999000000000000/0000AA?lang=nl-NL', 'dhl-ecommerce-nl', '0000AA'],
+    ['https://my.dhlecommerce.nl/go-track-trace?tc=JVGL09999999000000000000&pc=0000+aa&lc=nl-NL', 'dhl-ecommerce-nl', '0000 AA'],
     ['https://www.gls-info.nl/tracking?parcelNo=12345678901&zipCode=0000AA', 'gls-nl', '0000AA'],
     ['https://www.gls-info.nl/tracking?trackid=12345678901&zipcode=0000+aa', 'gls-nl', '0000 AA'],
     ['https://track.relaytech.co/orders/RELR00000000?pcv=ZZ1%201ZZ', 'relaytech', 'ZZ1 1ZZ'],

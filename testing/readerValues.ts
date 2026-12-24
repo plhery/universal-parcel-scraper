@@ -30,6 +30,7 @@ export const readerValueCases = {
   'arrow-xl': { number: '8CLG00927291A087', postcode: 'SW1A 1AA', answer: 'portal_not_found' },
   asendia: { number: 'AHOY1X39DP45', postcode: '10115', answer: 'not_found' },
   'colis-prive': { number: 'DG0013200753', postcode: '75001', answer: 'not_found' },
+  'dhl-ecommerce-nl': { number: 'MDP511MPVNE', postcode: '1012AB', answer: 'unverified', expired: 'not_found' },
   dx: { number: 'G9819598', postcode: 'SW1A 1AA', answer: 'portal_not_found' },
   'gebrueder-weiss': { number: '579027961', postcode: '1010', answer: 'not_found' },
   'gls-at': { number: '95389069659', postcode: '1010', answer: 'not_found' },

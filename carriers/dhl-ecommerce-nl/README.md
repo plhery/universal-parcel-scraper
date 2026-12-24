@@ -10,7 +10,9 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 1. `direct`: `GET api-gw.dhlparcel.nl/track-trace?key=…`, the request
    `my.dhlecommerce.nl` makes for a parcel opened without a postcode. It returns
    the shipment with an oldest-first event feed. An unknown key is a 404 with a
-   fixed sentence, which is the only answer read as a missing parcel.
+   fixed sentence, which is the only answer read as a missing parcel. A parcel
+   that waits at a pickup point, or was collected there, is asked a second time
+   with the delivery postcode when there is one.
 
 ## Notes
 
@@ -18,9 +20,16 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
   `.be` twin with the number as `tc`, or as `pid` in
   [earlier emails](https://web.archive.org/cdx/search/cdx?url=my.dhlecommerce.nl/go-track-trace&matchType=prefix&limit=5);
   the page redirects to `/home/tracktrace/<number>`, and both links name this carrier.
-- The key is sent without a postcode. The gateway then leaves out the
-  recipient, the address, the signature and the ServicePoint, so there is
-  nothing personal to discard and no place on a scan.
+- The key is sent without a postcode for the history. The gateway then leaves
+  out the recipient, the address, the signature and the ServicePoint, so there
+  is nothing personal to discard and no place on a scan.
+- The gateway names the ServicePoint or parcel locker, with its address, only to
+  a key that ends in `+` and the delivery postcode (`lastKnownDestination`, or
+  `destination`, of type `PARCEL_SHOP` or `PARCEL_STATION`). From that reply only
+  the point is read. A wrong postcode gets the answer of an unknown key: the
+  history stands, without the point and with `dpd_postcode_verified: false`.
+- DHL's links can hold the postcode, as `pc` in `go-track-trace` and after the
+  number in `/home/tracktrace/`. A pasted link gives it.
 - Events carry a status code and a category, no text. The wording is the
   English translation the tracking page loads, kept in
   [statuses.json](statuses.json) with the stage of each code. It is stored
@@ -80,6 +89,7 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 ## Limitations
 
 - Scans have no location.
+- Without the delivery postcode, no request or page of DHL's names the pickup point.
 - A DHL `3S` barcode with a four-letter customer code is detected as PostNL,
   except those of [B2C Europe](../maersk-ecommerce/README.md), `3SABCM` and
   nine digits; the adapter reads the others when the carrier is named. A few PostNL barcodes have

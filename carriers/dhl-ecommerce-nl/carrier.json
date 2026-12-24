@@ -24,6 +24,22 @@
   "tracking": {
     "mode": "automatic",
     "adapter": "dhl-ecommerce-nl",
+    "requirements": [
+      {
+        "field": "postcode",
+        "validator": "internationalPostcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "placeholder": "1012 AB",
+        "help": "Optional. DHL names the pickup point of a parcel only with its delivery postcode.",
+        "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+        "maxLength": 12,
+        "inputMode": "text",
+        "autoComplete": "postal-code"
+      }
+    ],
     "steps": [
       "direct"
     ],
@@ -34,10 +50,12 @@
   "capabilities": [
     "history",
     "eta",
-    "delivered_at"
+    "delivered_at",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://my.dhlecommerce.nl/home/tracktrace/{trackingNumber}",
+    "postcodeUrl": "https://my.dhlecommerce.nl/home/tracktrace/{trackingNumber}/{postcode}",
     "searchUrl": "https://my.dhlecommerce.nl/home/tracktrace/",
     "helpUrl": "https://www.dhlecommerce.nl/nl/consument/support/ontvangen/pakket-vertraagd-zoek",
     "canaryUrl": "https://my.dhlecommerce.nl/home/tracktrace",
@@ -56,13 +74,13 @@
       "history",
       "eta",
       "eta_window",
-      "delivered_at"
+      "delivered_at",
+      "pickup_point"
     ],
     "discarded": [],
     "unavailable": [
       "recipient_address",
-      "signature",
-      "pickup_point"
+      "signature"
     ]
   },
   "links": [
@@ -73,7 +91,8 @@
         "dhlecommerce.be",
         "dhlparcel.be"
       ],
-      "path": "^/home/tracktrace/([^/?#]+)/?$"
+      "path": "^/home/tracktrace/([^/?#]+)(?:/[^/?#]+)?/?$",
+      "postcodePath": "^/home/tracktrace/[^/?#]+/([^/?#]+)/?$"
     },
     {
       "domains": [
@@ -86,6 +105,9 @@
       "params": [
         "tc",
         "pid"
+      ],
+      "postcodeParams": [
+        "pc"
       ]
     },
     {
@@ -95,6 +117,9 @@
       "pathPattern": "^/(?:nl|en)/(?:consument|consumer)/[a-z-]+/?$",
       "params": [
         "tc"
+      ],
+      "postcodeParams": [
+        "pc"
       ]
     }
   ],
