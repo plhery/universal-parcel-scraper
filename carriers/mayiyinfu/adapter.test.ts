@@ -149,6 +149,11 @@ describe('Mayi Yinfu tracking adapter', () => {
       ['2026-03-22 17:41:31', 'LHR', 'Customs clearance completed'], ['2026-03-22 13:41:16', 'LHR', 'Arrived at customs clearance warehouse'],
       ['2026-03-20 21:33:48', 'LHR', 'Arrived at Destinated Airport'],
     ], 'LX000000005CN'))).toEqual(['2026-03-24T12:59:27', '2026-03-23T08:10:59', '2026-03-22T17:41:31+08:00', '2026-03-22T13:41:16+08:00', '2026-03-20T21:33:48+08:00']);
+    // So are its hand-over and its landing spelled right; the airport's own row is not.
+    expect(clocks(record([
+      ['2026-03-23 11:49:20', '', 'Delivery to final service provider'], ['2026-03-23 08:10:59', '', 'Shipment Received in Depot'],
+      ['2026-03-20 21:33:48', 'LHR', 'Arrived at Destination Airport'], ['2026-03-20 14:20:00', 'LHR', 'Arrived at destination airport'],
+    ], 'LX000000005CN'))).toEqual(['2026-03-23T11:49:20+08:00', '2026-03-23T08:10:59', '2026-03-20T21:33:48+08:00', '2026-03-20T14:20:00']);
     // A delivery that is not the newest row gives no delivery time.
     const after = record([
       ['2026-03-24 09:00:00', 'ES', 'The shipment has been processed in the parcel center'],

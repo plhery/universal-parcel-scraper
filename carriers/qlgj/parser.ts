@@ -17,6 +17,8 @@ const CHINESE = /[一-鿿]/;
 const ECHO = /\s*[(（]中文[:：].*$/s;
 // The line's own steps abroad in English, at the airport or without a place.
 const LINE_ABROAD = /^(?:arrived at destinated airport|arrived at customs clearance warehouse|customs clearance completed)\.?$/i;
+// The landing as the line spells it since, with these capitals: in others it is the airport's own row, on its clock.
+const LINE_LANDING = /^Arrived at Destination Airport\.?$/;
 // The deliverer's scans without a place: Royal Mail's or another courier's, and Sameday's in Bulgaria.
 const DELIVERER = new RegExp(`^(?:${[
   'shipment received in depot', 'out for delivery', 'delivered(?: to sender)?', 'undeliverable - return to sender', 'shipment misrouted',
@@ -73,7 +75,7 @@ function qlgjClock(row: HualeiRow): 'platform' | 'wall' | HualeiZoneClock | Hual
   const place = row.location.trim();
   const content = row.content.replace(ECHO, '').trim();
   if (isQlgjDhlRow(row.content)) return 'wall';
-  if (CHINESE.test(content) || LINE_ABROAD.test(content)) return 'platform';
+  if (CHINESE.test(content) || LINE_ABROAD.test(content) || LINE_LANDING.test(content)) return 'platform';
   if (!place && LABEL_IN_UTC.test(content)) return { offset: '+00:00' };
   const deliverer = hualeiBritishClock(row) ?? hualeiColissimoClock(row);
   if (deliverer) return deliverer;

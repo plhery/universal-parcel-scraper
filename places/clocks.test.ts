@@ -308,6 +308,28 @@ describe('dateLocalClocks', () => {
     expect(scans().map((event) => event![1])).toEqual(['Asia/Shanghai', 'Asia/Shanghai', 'Asia/Shanghai']);
   });
 
+  it('keeps a landing on the way, and the next flight, on the clock of the country the parcel left', () => {
+    // China Post's flights as Mayi Yinfu and JS Express copy them, synthetic histories.
+    const scans = (carrier: string, later: CarrierEvent[]) => dateLocalClocks(carrier, { status: 'in_transit', destination_country: 'CH', events: [
+      { local_time: '2026-03-07T11:27:00', description: 'Handed over to carrier', location: '成都市' },
+      { local_time: '2026-03-08T08:01:00', description: 'Airline departure' },
+      { local_time: '2026-03-08T10:41:00', description: 'Plane has landed' },
+      ...later,
+    ] }).events!.map((event) => event.time).slice(1);
+    const onward = [
+      { local_time: '2026-03-09T00:44:00', description: 'Airline departure' },
+      { local_time: '2026-03-09T06:57:00', description: 'Plane has landed' },
+      { local_time: '2026-03-10T07:20:00', description: 'Arrived at processing centre' },
+    ];
+    for (const carrier of ['mayiyinfu', 'js-express']) {
+      expect(scans(carrier, onward), carrier).toEqual(['2026-03-08T08:01:00+08:00', '2026-03-08T10:41:00+08:00', '2026-03-09T00:44:00+08:00',
+        '2026-03-09T06:57:00+01:00', '2026-03-10T07:20:00+01:00']);
+      expect(scans(carrier, []), carrier).toEqual(['2026-03-08T08:01:00+08:00', '2026-03-08T10:41:00+01:00']);
+      // A departure after the arrival in the country, such as the way back's, leaves the landing abroad.
+      expect(scans(carrier, [{ local_time: '2026-03-08T15:00:00', description: 'Arrived at destination' }, ...onward.slice(0, 1)])[1], carrier).toBe('2026-03-08T10:41:00+01:00');
+    }
+  });
+
   it('dates customs after the export\'s clearance, and the scans after it, on the destination\'s clock', () => {
     // Evri's own wording, a synthetic history: export cleared in the Netherlands, customs and delivery in the UK.
     const scans = (destination_country?: string) => dateLocalClocks('evri', { status: 'delivered', destination_country, events: [

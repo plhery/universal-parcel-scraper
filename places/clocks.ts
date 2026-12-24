@@ -46,12 +46,22 @@ const landed = (event: CarrierEvent): boolean => {
 // Clearance Complete", or FedEx International Connect's "CUSTOMS CLEARED" after its "DEPARTED TO DESTINATION COUNTRY".
 const EXPORT_CLEARED = /\bexport\b.*\b(?:complete|completed|cleared)\b|\bdeparted to (?:the )?destination country\b/i;
 const CUSTOMS = /\bcustoms\b/i;
-/** Whether each scan, oldest first, says the parcel came off a crossing: a landing, or customs after the export's clearance. */
+// China Post's landing and airline departure (飞机进港, 航空公司启运) in the English the lines that copy them show. A landing
+// another departure follows is a stop on the way, on China's clock as its flights are.
+const PLANE_LANDED = /^plane has landed\b/i;
+const AIRLINE_DEPARTURE = /^airline departure\b/i;
+/** Whether a landing is a stop before the arrival abroad, given the scans after it, oldest first. */
+function stopover(event: CarrierEvent, since: readonly CarrierEvent[]): boolean {
+  if (!PLANE_LANDED.test(text(event.description))) return false;
+  const next = since.find((other) => AIRLINE_DEPARTURE.test(text(other.description)) || (landed(other) && !PLANE_LANDED.test(text(other.description))));
+  return AIRLINE_DEPARTURE.test(text(next?.description));
+}
+/** Whether each scan, oldest first, says the parcel came off a crossing: a landing but for a stop, or customs after the export's clearance. */
 function crossings(scans: readonly CarrierEvent[]): boolean[] {
   let exported = false;
-  return scans.map((event) => {
+  return scans.map((event, at) => {
     const description = text(event.description);
-    const crossed = landed(event) || (exported && CUSTOMS.test(description) && !NOT_LANDED.test(description));
+    const crossed = (landed(event) && !stopover(event, scans.slice(at + 1))) || (exported && CUSTOMS.test(description) && !NOT_LANDED.test(description));
     exported ||= EXPORT_CLEARED.test(description);
     return crossed;
   });
@@ -121,7 +131,7 @@ function destinationZone(carrier: string, country: string, home: string | null):
  * delivers there; else from the carrier's home clock. A place that names only
  * a country with several zones, and none of its states, borrows the zone of a
  * town in that country the same way. The zone of a scan does not depend on
- * the scans that follow its leg. The scan keeps `local_time` and gains
+ * the scans that follow its leg, but for a landing that another departure shows to be a stop on the way. The scan keeps `local_time` and gains
  * `time`, `time_zone` and `time_zone_basis`. `last_update_local` gives a
  * missing `last_update` the same way. Scans dated by their day alone and
  * offset-less `time` values are left as they are. A scan its zone would date

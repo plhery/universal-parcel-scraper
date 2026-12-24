@@ -15,9 +15,11 @@ export const MAYIYINFU: HualeiTenant = { carrier: 'mayiyinfu', provider: PROVIDE
 
 // Mayi Yinfu's own rows carry Chinese; the rows it copies from DHL are English only.
 const HAN = /\p{Script=Han}/u;
-// The British line's own steps at the destination airport, in the words of the feed Qilin International copies too, which wrote
-// its landing down hours before Heathrow's clock reached it: they are on Beijing time.
-const LINE_ABROAD = /^(?:arrived at destinated airport|arrived at customs clearance warehouse|customs clearance completed)\.?$/i;
+// The British line's own steps from the destination airport to its hand-over, in the words of the feed Qilin International
+// copies too, which wrote its landing down hours before Heathrow's clock reached it: they are on Beijing time.
+const LINE_ABROAD = /^(?:arrived at destinated airport|arrived at customs clearance warehouse|customs clearance completed|delivery to final service provider)\.?$/i;
+// The landing as the line spells it since, with these capitals: in others it can be the airport's own row, on its clock.
+const LINE_LANDING = /^Arrived at Destination Airport\.?$/;
 
 /**
  * The zone a row's wall clock keeps, where the record settles it. A row at a
@@ -31,8 +33,9 @@ const LINE_ABROAD = /^(?:arrived at destinated airport|arrived at customs cleara
 function scanZone(event: CarrierEvent, dhl: boolean): string | null {
   const place = event.location ?? '';
   const country = place ? countryCode(place) : null;
-  if (country === 'CN' || LINE_ABROAD.test(event.description?.trim() ?? '')) return HUALEI_ZONE;
-  return dhl && country === place && !event.provider_code && !HAN.test(event.description ?? '') ? HUALEI_ZONE : null;
+  const words = event.description?.trim() ?? '';
+  if (country === 'CN' || LINE_ABROAD.test(words) || LINE_LANDING.test(words)) return HUALEI_ZONE;
+  return dhl && country === place && !event.provider_code && !HAN.test(words) ? HUALEI_ZONE : null;
 }
 
 /**

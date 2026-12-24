@@ -134,6 +134,7 @@ describe('Qilin International tracking adapter', () => {
       ['2026-05-27 17:15:00', '抵达【ATH】', 'ATH', '2026-05-27T17:15:00+08:00'],
       ['2026-05-27 12:15:00', 'Arrived at destination airport', 'ATH', null],
       ['2026-05-26 19:39:00', 'Arrived at Destinated Airport', 'LHR', '2026-05-26T19:39:00+08:00'],
+      ['2026-05-26 18:20:00', 'Arrived at Destination Airport', 'LHR', '2026-05-26T18:20:00+08:00'],
       ['2026-05-26 03:03:00', 'Customs clearance completed', 'LHR', '2026-05-26T03:03:00+08:00'],
       ['2026-05-25 09:00:00', '包裹已交付邮局', 'US', '2026-05-25T09:00:00+08:00'],
       ['2026-05-24 06:50:58', 'shipment information received', '', '2026-05-24T06:50:58Z'],
