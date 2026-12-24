@@ -1,0 +1,6 @@
+{
+  "message": "The platform's word for its answer, whose code is read.",
+  "result[].date": "A date the page sets after the route without saying what of.",
+  "result[].from": "Where the route starts, for which a result has no field.",
+  "result[].logisticName": "The name the page heads the parcel with; it doesn't say whether that is a service or a courier."
+}

@@ -15,6 +15,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 const CARRIER = 'aiwenqi';
 const PROVIDER = 'Aiwenqi Logistics';
@@ -104,6 +105,8 @@ export function parseAiwenqiReply(body: string, raw: string): CarrierResult {
   const worded = lead ? undefined : status ? classifyWording(status, 'in_transit') : undefined;
   const stage = (lead?.stage ?? (worded && worded.source !== 'none' ? worded.stage : undefined)) as Stage | undefined;
   const source = lead ? lead.stage_source ?? 'carrier_map' : worded?.source;
+  // The page draws the route as "<from> >>> <to>".
+  const destination = chineseCountryCode(text(entry.to, 80));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && source ? { current_stage: stage, current_stage_source: source } : {}),
@@ -111,6 +114,7 @@ export function parseAiwenqiReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
     events,
   };
 }

@@ -38,6 +38,12 @@ describe('Aiwenqi Logistics', () => {
     for (const event of result.events!) expect(event).not.toHaveProperty('time');
   });
 
+  it('reads the country the route ends in, by its code or its name', () => {
+    const country = (to: unknown) => parseAiwenqiReply(FOUND.replace('"to":"US"', `"to":${JSON.stringify(to)}`), UNKNOWN).destination_country;
+    expect([country('US'), country('德国')]).toEqual(['US', 'DE']);
+    for (const to of ['', 'LAX', '洛杉矶', null, 7]) expect(country(to), String(to)).toBeUndefined();
+  });
+
   it('never reads another refusal, another number or a malformed reply as not found', async () => {
     const read = (body: string) => () => parseAiwenqiReply(body, UNKNOWN);
     expect(read('{"code":10000,"message":"运单号不能为空"}')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

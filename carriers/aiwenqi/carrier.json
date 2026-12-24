@@ -27,7 +27,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "destination_country"
   ],
   "portal": {
     "url": "https://track.51kdlm.com/",
@@ -42,12 +43,12 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "destination"
     ],
     "discarded": [
       "service_name",
-      "origin",
-      "destination"
+      "origin"
     ],
     "unavailable": [
       "eta",

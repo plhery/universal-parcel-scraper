@@ -14,7 +14,9 @@ Aiwenqi (爱文琪, 上海爱文琪货运代理有限公司) is a Shanghai freig
   refusal, or a reply code other than 0, is not.
 - Scans keep their text and wall clock, newest first; the system writes no zone. They are staged by the shared
   wording rules, and the entry's own status stands in when the scans stage nothing.
-- The delivering line's name and the route the page shows are not kept.
+- The page heads the scans with the line's name, the status and the route (`from >>> to`). The country the route
+  ends in is the destination. The line's name, which may be a service or a courier, and where the route starts are
+  not kept.
 
 ## Limitations
 
