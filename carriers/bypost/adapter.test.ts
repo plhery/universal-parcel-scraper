@@ -38,7 +38,7 @@ describe('Bypost guest adapter', () => {
     const result = parseBypost(fixture(), NUMBER);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', last_status_text: 'Klar for henting',
       last_update: '2026-03-03T11:05:00Z', expected_delivery: null, destination_country: 'NO', weight_kg: 2.4, pickup_point: 'Synthetic Hentested',
-      receiver_address: '0002 Synthetic Destination' });
+      dimensions_text: '40 × 30 × 20 cm', receiver_address: '0002 Synthetic Destination' });
     expect(result.delivered_at).toBeUndefined();
     // The signatory is kept only for a delivery.
     expect(result.signed_by).toBeUndefined();
@@ -49,7 +49,7 @@ describe('Bypost guest adapter', () => {
       { time: '2026-03-02T17:40:00+01:00', description: 'Ankommet terminal', provider_code: 'AT_TERMINAL', location: 'Synthetic By B', stage: 'in_transit', stage_source: 'carrier_map' },
       { time: '2026-03-02T08:15:00+01:00', description: 'Levert til transportør', provider_code: 'HANDED_IN', location: 'Synthetic By A', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example\.invalid|dimensions|length_cm|signature/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example\.invalid|length_cm|signature/);
   });
 
   it('reads the same package by its own number, and one package of several', () => {
@@ -69,6 +69,7 @@ describe('Bypost guest adapter', () => {
     });
     const waiting = parseBypost(partly, NUMBER);
     expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', weight_kg: 3.5, last_status_text: 'Klar for henting' });
+    expect(waiting).not.toHaveProperty('dimensions_text');
     expect(waiting.delivered_at).toBeUndefined();
     expect(waiting.pickup_point).toBeUndefined();
     expect(waiting.events).toHaveLength(5);
@@ -105,7 +106,7 @@ describe('Bypost guest adapter', () => {
     const registered = changed(d => { d.status = 'PREPARING'; d.packages[0].events = []; delete d.packages[0].detail; });
     expect(parseBypost(registered, NUMBER)).toEqual({ status: expect.any(String), current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'Sendingen er registrert og gjøres klar for transport.', last_update: null, expected_delivery: null,
-      destination_country: 'NO', weight_kg: 2.4, receiver_address: '0002 Synthetic Destination', summary_only: true, events: [] });
+      destination_country: 'NO', weight_kg: 2.4, dimensions_text: '40 × 30 × 20 cm', receiver_address: '0002 Synthetic Destination', summary_only: true, events: [] });
     const cancelled = parseBypost(changed(d => { d.status = 'CANCELLED'; }), NUMBER);
     expect(cancelled).toMatchObject({ current_stage: 'exception', last_status_text: 'Sendingen er kansellert.' });
     expect(cancelled.events).toHaveLength(4);

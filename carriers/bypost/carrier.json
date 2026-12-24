@@ -62,11 +62,11 @@
       "pickup_point",
       "destination",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "dimensions"
     ],
     "discarded": [
       "origin",
-      "dimensions",
       "proof_of_delivery"
     ],
     "unavailable": [

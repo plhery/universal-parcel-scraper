@@ -40,6 +40,13 @@ function weightOf(packages: readonly Record<string, unknown>[]): number | null {
   return Math.round(weights.reduce((sum, weight) => sum + weight, 0) * 1000) / 1000;
 }
 
+/** The three sides of a single package, which the service gives in centimetres. */
+function sidesOf(packages: readonly Record<string, unknown>[]): string {
+  const sides = packages.length === 1 && isRecord(packages[0]!.dimensions) ? packages[0]!.dimensions : {};
+  const read = [sides.length_cm, sides.width_cm, sides.height_cm];
+  return read.every((side) => typeof side === 'number' && side > 0 && side < 10_000) ? `${read.join(' × ')} cm` : '';
+}
+
 /** One package's events, newest first, and the stage its newest staged event gives it. */
 function packageScans(item: Record<string, unknown>, offset: number): { scans: Scan[]; stage?: Stage } {
   if (!Array.isArray(item.events) || item.events.length > 500) throw new SchemaError(PROVIDER, 'Bypost returned an invalid history');
@@ -106,6 +113,7 @@ export function parseBypost(payload: unknown, rawNumber: string): CarrierResult 
   const address = isRecord(payload.destination)
     ? [clean(payload.destination.postal_code, 16), clean(payload.destination.city, 120)].filter(Boolean).join(' ') : '';
   const weight = weightOf(packages);
+  const sides = sidesOf(packages);
   const detail = packages.length === 1 && isRecord(packages[0]!.detail) ? packages[0]!.detail : undefined;
   const pickupPoint = detail ? clean(detail.pickup_point_name, 160) : '';
   // Who signed: the newest delivery's signature, else the single package's.
@@ -117,6 +125,7 @@ export function parseBypost(payload: unknown, rawNumber: string): CarrierResult 
     expected_delivery: null,
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(sides ? { dimensions_text: sides } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}),
