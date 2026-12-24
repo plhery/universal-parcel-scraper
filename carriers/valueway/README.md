@@ -35,7 +35,7 @@ is GB2312 HTML. It only adds the delivery carrier, so a page that fails leaves t
   flight notice, are on Toronto's. Each event says how its zone was chosen, and the rows are listed by their
   instants. A row the zone would date after the lookup keeps its wall clock alone.
 - The domestic rows can name the courier with their phone, who signed, and where the parcel was left. They keep
-  their sentence without these, and without the notices in brackets.
+  their sentence without these, and without the notices in brackets; each is a result field.
 - `statuses.json` writes the place or facility in a sentence as `…`. The flight delay notice moves nothing.
   `STATE` 3 is what the tracking page shows as delivered, with `ADATE` as the delivery time, and the parcel
   reads as delivered from it.

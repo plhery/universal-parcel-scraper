@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, VALUEWAY_API, VALUEWAY_SITE, ValuewayTracker, valuewayLookupUrl, valuewayPageUrl } from './adapter.js';
 import { normalizeValuewayNumber, parseValueway, valuewayHandoff, valuewayRow, valuewayZone } from './parser.js';
 import { statusMap, valuewayStage } from './status.js';
@@ -72,8 +73,16 @@ describe('Valueway Express tracking lookup', () => {
       ['2023-01-11T16:58:00-05:00', 'America/Toronto', 'place', 'in_transit'],
       ['2023-01-12T00:19:00+08:00', 'Asia/Shanghai', 'carrier', 'in_transit'],
       ['2022-12-30T14:26:00+08:00', 'Asia/Shanghai', 'carrier', 'accepted']]);
-    // The signer note, the call notice and the piece count stay out.
-    expect(JSON.stringify(result)).not.toMatch(/门卫|联系电话|安全呼叫|主单总件数|如有疑问|70KY/);
+    // The signer note is a field; the call notice and the piece count stay out.
+    expect(result.signed_by).toBe('保安/门卫');
+    expect(viewerText(result)).not.toMatch(/门卫|联系电话|安全呼叫|主单总件数|如有疑问|70KY/);
+  });
+
+  it('names the courier of the round and who took the parcel from the domestic rows as written', () => {
+    const named = parseValueway(raw('delivered').replace('快件交给，正在派送途中（联系电话：，', '快件交给示例某，正在派送途中（联系电话：13800000000，')
+      .replace('代签收（保安/门卫签收）', '签收，签收人：示例乙'), NUMBER, READ_AT);
+    expect(named).toMatchObject({ signed_by: '示例乙', courier_name: '示例某', courier_phone: '13800000000', last_status_text: '您的快件签收' });
+    expect(viewerText(named)).not.toMatch(/示例|13800000000/);
   });
 
   it('keeps a row dated after the lookup on its wall clock alone, and leaves out one dated after it on China\'s clock', () => {

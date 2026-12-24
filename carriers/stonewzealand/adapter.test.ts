@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, STONEWZEALAND_API, STONEWZEALAND_SITE, StonewzealandTracker, stonewzealandLookupUrl } from './adapter.js';
 import { normalizeStonewzealandNumber, parseStonewzealand, stonewzealandPlace, stonewzealandRow, stonewzealandZone } from './parser.js';
 import { statusMap, stonewzealandStage } from './status.js';
@@ -61,13 +62,14 @@ describe('Stone New Zealand tracking lookup', () => {
       { local_time: '2025-12-02', location: '新西兰', description: '货件进入仓库分拣中心', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
     expect(events.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(result.signed_by).toMatch(PEOPLE);
+    expect(result).toMatchObject({ signed_by: '某某', courier_name: '李四', courier_phone: '13900000000' });
+    expect(viewerText(result)).not.toMatch(PEOPLE);
     // The couriers, the recipient and every phone stay out of the rows, with the hotline notices.
     expect(JSON.stringify(events)).not.toMatch(PEOPLE);
     expect(JSON.stringify(result)).not.toMatch(/如遇|公众号|外呼|\d{3,4}-\d{7}/u);
   });
 
-  it('reads a parcel YTO left at a pickup point, without the collector, the courier or the point\'s address', () => {
+  it('reads a parcel YTO left at a pickup point, with the collector, the courier and the point\'s address out of its rows', () => {
     const result = parseStonewzealand(raw('yto'), YTO, READ_AT);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
       last_status_text: '您的快件已到达代收点，请及时取件', last_update: '2026-06-13T17:49:00+08:00',
@@ -79,8 +81,10 @@ describe('Stone New Zealand tracking lookup', () => {
     expect(events[1]).toMatchObject({ description: '【福建省福州市福清市龙江路】正在为您派件', stage: 'out_for_delivery' });
     expect(events.find((event) => event.local_time === '2026-06-11T14:38'))
       .toMatchObject({ description: '您的快件在【天津市宁河县】已揽收', location: '天津市宁河县', stage: 'in_transit' });
-    expect(JSON.stringify(result)).not.toMatch(PEOPLE);
-    expect(JSON.stringify(result)).not.toMatch(/炸鸡|228号|揽收人|95554/u);
+    expect(result).toMatchObject({ courier_name: '赵六', courier_phone: '13500000000', pickup_point: '苍霞村中美炸鸡对面228号店' });
+    expect(viewerText(result)).not.toMatch(PEOPLE);
+    expect(JSON.stringify(events)).not.toMatch(PEOPLE);
+    expect(JSON.stringify(events)).not.toMatch(/炸鸡|228号|揽收人|95554/u);
   });
 
   it('reads a parcel at customs with Yunda\'s waybill assigned', () => {

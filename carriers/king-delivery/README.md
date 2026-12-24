@@ -25,7 +25,7 @@ kuaidaexp.com, which HGD, SRJ and Yi Long Express also run.
   service and `TRANS_NBR` JD's waybill, which is reported as the delivery carrier's number when JD's own
   rules claim it whole. `REFER_NBR` holds an order reference and is not kept.
 - The rows name the couriers and their phones and add care notices after the first sentence. A row keeps
-  its first sentence, without the courier's name and phone or a signatory.
+  its first sentence without them; the courier of the round, their phone and who signed are result fields.
 - `PLACE` names the facility, except on a put-off collection, where it repeats the reason the wording gives
   in brackets; that reason is not read as a place.
 - The rows come out of order and start with a blank one; they are sorted by their wall clocks, which state no
@@ -33,11 +33,11 @@ kuaidaexp.com, which HGD, SRJ and Yi Long Express also run.
 - `statuses.json` writes the facility in a sentence as `…`. The courier's call to the recipient moves
   nothing. `STATE` 3 is what the tracking page shows as delivered, with `ADATE` as the delivery time, and
   the parcel reads as delivered from it.
-- The weight is kept. The destination is a Chinese town, not read as a country.
+- `EMSKIND` names the service, which is kept with the weight. The destination is a Chinese town, not read as a country.
 
 ## Limitations
 
-- No delivery estimate, service name, sender or recipient.
+- No delivery estimate, sender or recipient.
 - Only JD's hand-off is read; other services in `TRANSKIND` name no delivery carrier.
 
 ## Numbers

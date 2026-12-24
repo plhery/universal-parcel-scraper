@@ -11,6 +11,7 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
@@ -92,6 +93,8 @@ export interface GinfoTenant {
    * time: the record then reads as delivered whatever its rows say.
    */
   readonly deliveredState?: true;
+  /** The record's `EMSKIND` names the service the parcel was booked on, and not the forwarder or a label of its shipper's. */
+  readonly service?: true;
   /** The encoding the tenant's server answers in, for one whose replies are not UTF-8. */
   readonly encoding?: string;
   /** The tenant's server offers HTTP/2 but refuses its requests, so it is asked over HTTP/1.1. */
@@ -161,13 +164,15 @@ function wallClock(provider: string, value: string): string {
  * once. A row without clock, place or wording is a blank line some tenants
  * open their rows with. A tenant that names a row's zone has the row dated
  * on it, unless that dates it after the lookup. Who signed and the pickup point
- * come from the newest row that names them.
+ * come from the newest row that names them. `words` holds each row's text as written.
  */
-function scans(tenant: GinfoTenant, rows: string, readAt: number): { events: CarrierEvent[]; signedBy?: string; pickupPoint?: string } {
+function scans(tenant: GinfoTenant, rows: string, readAt: number): {
+  events: CarrierEvent[]; words: ReadonlyMap<CarrierEvent, string>; signedBy?: string; pickupPoint?: string;
+} {
   const { provider } = tenant;
   const seen = new Set<string>();
   // Rows sort by their wall clocks, or by their instants for a tenant that names their zones.
-  const read: { order: string | number; event: CarrierEvent; text: GinfoRowText }[] = [];
+  const read: { order: string | number; event: CarrierEvent; text: GinfoRowText; words: string }[] = [];
   const matches = [...rows.matchAll(ROW)];
   // Rows the pattern did not read are a changed reply.
   if (rows.replace(ROW, '').trim()) throw new SchemaError(provider, `${provider} returned an invalid scan`);
@@ -191,7 +196,7 @@ function scans(tenant: GinfoTenant, rows: string, readAt: number): { events: Car
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: zone?.zone ?? ZONE }));
     const time = zone && local.includes('T') && instant.toMillis() <= readAt + CLOCK_SKEW_MS
       ? instant.toISO({ suppressMilliseconds: true }) : null;
-    read.push({ order: tenant.zone ? instant.toMillis() : local, text, event: {
+    read.push({ order: tenant.zone ? instant.toMillis() : local, text, words: textFromHtml(info, 1000), event: {
       ...(zone && time ? { time, time_zone: zone.zone, time_zone_basis: zone.basis } : {}),
       local_time: local,
       ...(location ? { location } : {}),
@@ -204,7 +209,8 @@ function scans(tenant: GinfoTenant, rows: string, readAt: number): { events: Car
   // Newest first: the tracker's order reversed, then by clock, which keeps equal clocks in that order. A row
   // dated by its day alone comes after that day's timed rows.
   const sorted = read.reverse().sort((left, right) => (left.order < right.order ? 1 : left.order > right.order ? -1 : 0));
-  return { events: sorted.map((scan) => scan.event), signedBy: sorted.find((scan) => scan.text.signedBy)?.text.signedBy,
+  return { events: sorted.map((scan) => scan.event), words: new Map(sorted.map((scan) => [scan.event, scan.words])),
+    signedBy: sorted.find((scan) => scan.text.signedBy)?.text.signedBy,
     pickupPoint: sorted.find((scan) => scan.text.pickupPoint)?.text.pickupPoint };
 }
 
@@ -244,8 +250,9 @@ function transfer(tenant: GinfoTenant, info: string, number: string): GinfoOnwar
  * The record a tenant's server returns for one number: a return code on the
  * first line, then the waybill's summary in `EMS_INFO` and its rows in
  * `TRACK_DATA`. `-102` is the answer for a number the tracker holds nothing
- * under. The waybill must be the whole number asked. `SIGN` holds who signed. The
- * sender's address and the forwarder's inner number are never kept.
+ * under. The waybill must be the whole number asked. `SIGN` holds who signed; the rows a
+ * courier in China wrote can name them too, with the courier and where the parcel waits or
+ * was left. The sender's address and the forwarder's inner number are never kept.
  */
 export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readAt = Date.now()): CarrierResult {
   const { provider } = tenant;
@@ -261,7 +268,7 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
   if (normalizeTrackingNumber(field(provider, info, 'TRCKING_NBR', 64)) !== number) {
     throw new SchemaError(provider, `${provider} did not answer for the parcel asked`);
   }
-  const { events, signedBy, pickupPoint } = scans(tenant, block(provider, body, 'TRACK_DATA'), readAt);
+  const { events, words, signedBy, pickupPoint } = scans(tenant, block(provider, body, 'TRACK_DATA'), readAt);
   const latest = events[0]!;
   const staged = leadingScan(events, tenant.statusMap);
   const scanned = staged?.stage as Stage | undefined;
@@ -271,8 +278,10 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
   const country = itdidaCountry(field(provider, info, 'DES', 60));
   const weight = field(provider, info, 'WEIGHT', 16);
   const kilograms = WEIGHT.test(weight) && Number(weight) > 0 ? Number(weight) : null;
+  const service = tenant.service ? field(provider, info, 'EMSKIND', 60) : '';
   const reference = field(provider, info, 'REFER_NBR', 64);
   const signature = hualeiSigner(field(provider, info, 'SIGN'));
+  const relayed = relayedFields(events, stage, (event) => words.get(event));
   const signer = signedBy || (NOT_A_SIGNER.test(signature) ? '' : signature);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -283,6 +292,8 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...relayed,
     ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     ...((stage === 'delivered' || stage === 'ready_for_pickup') && pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(transfer(tenant, info, number)

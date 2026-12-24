@@ -25,8 +25,8 @@ export const { stage: goexStage, statusMap: GOEX_MAP } = ginfoStatus(statuses.en
 
 /**
  * Shianda Express's tenant of the GInfo server, which answers in GB like the pages it serves. After customs a record
- * relays the Chinese courier's rows whole, with the courier, the recipient and their phones, which are left out as
- * Stone New Zealand's are; it names that courier by kuaidi100's code in TRANSKIND and its waybill in TRANS_NBR.
+ * relays the Chinese courier's rows whole, with the courier, the recipient and their phones, which a scan leaves out
+ * as Stone New Zealand's do; it names that courier by kuaidi100's code in TRANSKIND and its waybill in TRANS_NBR.
  */
 export const GOEX: GinfoTenant = {
   carrier: 'goex', provider: PROVIDER, api: GOEX_API, site: GOEX_SITE, normalize: normalizeGoexNumber,

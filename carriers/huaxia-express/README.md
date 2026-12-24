@@ -25,8 +25,9 @@ through its own tracking server, a Neoman GInfo system on huaxiaglobal.ca.
   SF's interface (丰桥接口) and `TRANS_NBR` SF's waybill, reported as the delivery carrier's number when
   SF's own rules claim it whole.
 - SF's rows name the courier and their phone, where the parcel was left, and notes after the first
-  sentence. A row keeps its sentence without them, through Valueway's reader of the same copied rows; a
-  station cut short at its address keeps its closing bracket.
+  sentence. A row keeps its sentence without them, through Valueway's reader of the same copied rows, and a
+  station cut short at its address keeps its closing bracket. The courier, their phone and where the parcel
+  was left are result fields.
 - The rows mix two clocks, neither with a zone. A row placed in Richmond, the airport and the flight leaving
   Vancouver are on Vancouver's clock; a row placed in a Chinese city and the Chinese port's customs on
   China's. Each row is dated on its own clock and the rows are listed by their instants.

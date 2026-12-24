@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HUAXIA_API, HUAXIA_SITE, HuaxiaTracker, huaxiaLookupUrl } from './adapter.js';
 import { huaxiaRow, huaxiaZone, normalizeHuaxiaNumber, parseHuaxia } from './parser.js';
 import { huaxiaStage, statusMap } from './status.js';
@@ -60,8 +61,10 @@ describe('Huaxia Express tracking lookup', () => {
       ['2025-07-17T12:28:00-07:00', 'America/Vancouver', 'place', undefined, 'in_transit'],
       ['2025-07-17T10:33:00-07:00', 'America/Vancouver', 'place', 'Richmond', 'in_transit'],
       ['2025-07-15T15:39:00-07:00', 'America/Vancouver', 'place', 'Richmond', 'accepted']]);
-    // The courier's name and phone, where the parcel was left and the notes after them stay out.
-    expect(JSON.stringify(result)).not.toMatch(/张三|13800000000|家门口|电话|地址|如有疑问|如有任何/);
+    // The courier with their phone and where the parcel was left are the owner's fields; the notes after them stay out.
+    expect(result).toMatchObject({ courier_name: '张三', courier_phone: '13800000000', delivery_note: '家门口' });
+    expect(viewerText(result)).not.toMatch(/张三|13800000000|家门口/);
+    expect(JSON.stringify(events)).not.toMatch(/张三|13800000000|家门口|电话|地址|如有疑问|如有任何/);
   });
 
   it('drops the courier\'s name and phone, a signatory and the notes after them, and keeps Huaxia\'s own rows', () => {

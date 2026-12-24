@@ -68,8 +68,8 @@ export function holdingPoint(sentence: string): string {
     const name = match?.[1]!.replace(/[，,]?\s*(?:联系|自提点)?(?:电话|手机).*$/u, '').replace(/\s*如有.*$/u, '').trim();
     if (!name || UNNAMED.test(name) || !/\p{L}/u.test(name)) continue;
     const address = [match![2], ADDRESS.exec(text)?.[1]].map((part) => part?.replace(/[，,]\s*(?:上班|营业).*$/u, '').trim()).find((part) => part && !NO_ADDRESS.test(part)) ?? '';
-    // An address that only lengthens the name stands for both.
-    return address.startsWith(name) ? address : [name, address].filter(Boolean).join('\n');
+    // Of a name and an address where one only lengthens the other, the longer stands for both.
+    return address.startsWith(name) ? address : [name, name.startsWith(address) ? '' : address].filter(Boolean).join('\n');
   }
   return '';
 }

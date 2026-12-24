@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KING_DELIVERY_API, KING_DELIVERY_SITE, KingDeliveryTracker, kingDeliveryLookupUrl } from './adapter.js';
 import { kingDeliveryPlace, kingDeliveryRow, normalizeKingDeliveryNumber, parseKingDelivery } from './parser.js';
 import { kingDeliveryStage, statusMap } from './status.js';
@@ -64,8 +65,10 @@ describe('King Delivery tracking lookup', () => {
       ['2023-01-06T18:53', undefined, 'registered'], ['2023-01-06T14:58', undefined, 'registered']]);
     expect(events.at(-1)).toEqual({ local_time: '2023-01-06T09:20', description: '揽收任务已分配给快递员', stage: 'registered',
       stage_source: 'carrier_map' });
-    // The courier's name and phone, the care notices, the signatory and the order reference stay out.
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000|疫苗|外呼结果|20221219628/);
+    // The courier of the round and who signed are the owner's fields; the care notices and the order reference stay out.
+    expect(result).toMatchObject({ signed_by: '门卫', courier_name: '某某', courier_phone: '13800000000', service_name: '快达直邮U3' });
+    expect(viewerText(result)).not.toMatch(/某某|13800000000|门卫/);
+    expect(JSON.stringify(events)).not.toMatch(/某某|13800000000|疫苗|外呼结果|20221219628/);
   });
 
   it('keeps only the first sentence of a row, without a courier\'s name, phone or signatory', () => {

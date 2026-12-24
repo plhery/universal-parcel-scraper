@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GOEX, GOEX_API, GOEX_SITE, goexLookupUrl, normalizeGoexNumber } from './adapter.js';
 
 // Made-up numbers: the synthetic record's waybill, and one the tracker answers as unknown.
@@ -53,7 +54,7 @@ describe('Shianda Express', () => {
     await expect(adapter(environment(other)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'schema' });
   });
 
-  it('leaves out the people and phones in the Chinese courier’s relayed rows and names that courier', async () => {
+  it('keeps the people and phones of the Chinese courier’s relayed rows in the owner’s fields and names that carrier', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(bytes('relayed.txt')));
     const result = await adapter(environment(fetcher)).track({ number: RELAYED });
     expect(result.events!.map(({ local_time: local, description, stage }) => [local, description, stage])).toEqual([
@@ -65,7 +66,8 @@ describe('Shianda Express', () => {
       ['2026-09-20', '已接收到订单', undefined],
     ]);
     expect(JSON.stringify(result.events)).not.toMatch(/\d{5,}|收件人|电联|-示例/);
-    expect(result).toMatchObject({ status: 'delivered', delivery_carrier: 'yunda', delivery_tracking_number: '432000000000017' });
+    expect(viewerText(result)).not.toMatch(/\b1\d{10}\b|收件人/);
+    expect(result).toMatchObject({ status: 'delivered', signed_by: '示例', courier_name: '示例', courier_phone: '13800000000', delivery_carrier: 'yunda', delivery_tracking_number: '432000000000017' });
   });
 
   it('reads anything else as a failure, never as not found', async () => {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HYESHIP_API, HYESHIP_SITE, HyeshipTracker, hyeshipLookupUrl } from './adapter.js';
 import { hyeshipPlace, hyeshipRow, hyeshipZone, normalizeHyeshipNumber, parseHyeship } from './parser.js';
 import { hyeshipStage, statusMap } from './status.js';
@@ -62,15 +63,19 @@ describe('Hongyuan Express tracking lookup', () => {
       [null, null, '2018-10-19', '鸿远发货仓库', '货物已发出，发往目的地', 'in_transit'],
       [null, null, '2018-10-17', '鸿远仓库', '货物已入库', 'accepted'],
     ]);
-    expect(result.signed_by).toBe('某某超市');
+    // The courier, who signed and the pickup point are the owner's fields, and the record's EMSKIND the service.
+    expect(result).toMatchObject({ signed_by: '某某超市', courier_name: '某某', courier_phone: '13800000000',
+      pickup_point: '吉林主城庆丰服务部某某街寄存点', service_name: 'B包关税无身份证' });
+    expect(viewerText({ ...result, pickup_point: null })).not.toMatch(/某某|13800000000/u);
     // Neither the courier, the mobile, who signed nor the pickup point's name reaches the rows.
     expect(JSON.stringify(result.events)).not.toMatch(/某某|13800000000|代签收|联系/u);
   });
 
   it('leaves out the courier, the phones and the signer, and keeps only a pickup point\'s kind', () => {
-    expect(hyeshipRow('到达： 某某服务部某某路驿站 指定：某某(13800000000)派送')).toEqual({ description: '到达： 驿站 指定派送' });
+    expect(hyeshipRow('到达： 某某服务部某某路驿站 指定：某某(13800000000)派送')).toEqual({ description: '到达： 驿站 指定派送', pickupPoint: '某某服务部某某路驿站' });
     expect(hyeshipRow('到达： 某某服务部 指定：某某（021-12345678）派送')).toEqual({ description: '到达： 某某服务部 指定派送' });
     expect(hyeshipRow('已签收 : 由 某某。(某某 ) 代签收，如有问题联系某某(13800000000)')).toEqual({ description: '已签收' });
+    expect(hyeshipRow('到达： 驿站', '某某服务部某某街寄存点')).toEqual({ description: '到达： 驿站', pickupPoint: '某某服务部某某街寄存点' });
     expect(hyeshipRow('到达： 吉林长春分拨中心 发往：')).toEqual({ description: '到达： 吉林长春分拨中心' });
     expect(hyeshipRow('货物已入库')).toEqual({ description: '货物已入库' });
     expect(hyeshipPlace('某某服务部某某街寄存点')).toBe('');

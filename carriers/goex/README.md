@@ -21,9 +21,10 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
   the same `-102` for an unknown number. The adapter asks the platform's record instead and reads it only when its
   waybill is the whole number asked.
 - Its own rows are short Chinese sentences, from the order to customs. After customs the record relays the Chinese
-  courier's rows whole, with the courier's name and phone, the recipient and the depot's numbers: these are left out
-  as for Stone New Zealand, whose rows are the same couriers'. The status map holds no wording: the shared wording
-  rules stage the rows they read, and the rest keep no stage.
+  courier's rows whole, with the courier's name and phone, the recipient and the depot's numbers. A scan leaves these
+  out as for Stone New Zealand, whose rows are the same couriers', and the courier and who took the parcel are
+  result fields. The status map holds no wording: the shared wording rules stage the rows they read, and the rest
+  keep no stage.
 - The record names the Chinese courier by kuaidi100's code in `TRANSKIND` and its waybill in `TRANS_NBR`. Yunda,
   `KD100-yunda`, is named as the delivery carrier when its rules take that waybill; no other code has been seen.
 - The server's pages are GB and its replies UTF-8, so a reply is read as UTF-8 when its bytes are, else as GB.
