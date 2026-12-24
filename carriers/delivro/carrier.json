@@ -29,7 +29,8 @@
     "offset_timestamps",
     "delivered_at",
     "eta",
-    "eta_window"
+    "eta_window",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://delivro.dsapp.io/customer/{trackingNumber}",

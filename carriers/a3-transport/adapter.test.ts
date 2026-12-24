@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, A3_TRANSPORT_BASE, A3TransportTracker } from './adapter.js';
 import { normalizeA3TransportNumber, parseA3Transport } from './parser.js';
 import { a3TransportStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('A3 Transport tracking lookup', () => {
       ['2026-04-14T15:47:00', 'Hentet', 'accepted'],
       ['2026-04-14T09:18:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Ola|Oppdiktet|Fiktiv|R14|R21|TRM|resepsjonen|iVBOR|12,4/);
+    expect(result).toMatchObject({ sender_name: 'Fiktiv Grossist AS', receiver_name: 'Ola Prøvemann' });
+    expect(viewerText(result)).not.toContain('Ola Prøvemann');
+    expect(JSON.stringify(result)).not.toMatch(/Oppdiktet gate 7|Testveien 4|R14|R21|TRM|resepsjonen|iVBOR|12,4/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

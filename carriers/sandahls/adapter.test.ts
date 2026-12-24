@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SANDAHLS_BASE, SandahlsTracker } from './adapter.js';
 import { normalizeSandahlsNumber, parseSandahls } from './parser.js';
 import { sandahlsStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Sandahls tracking lookup', () => {
       ['2026-10-13T17:53:00', 'Hämtad', 'accepted'],
       ['2026-10-13T10:12:00', 'Order skapad', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Försöksson|Försöksvägen 6|Exempelgrossisten|F73|VRNM|Kvitterad av granne|iVBOR|22,9/);
+    expect(result).toMatchObject({ sender_name: 'Exempelgrossisten AB', receiver_name: 'Karin Försöksson' });
+    expect(viewerText(result)).not.toContain('Karin Försöksson');
+    expect(JSON.stringify(result)).not.toMatch(/Försöksvägen 6|Lagervägen 14|F73|VRNM|Kvitterad av granne|iVBOR|22,9/);
   });
 
   it('reads its page\'s dates only, year first, and the page\'s delivery progress over the newest row', () => {

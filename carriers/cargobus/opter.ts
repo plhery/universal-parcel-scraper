@@ -147,11 +147,30 @@ function result(rows: readonly Row[], extra: { delivered?: boolean; eta?: unknow
   };
 }
 
+/**
+ * Who sent the order and who it goes to, as the office's page shows them: its settings can hide the
+ * recipient, the addresses, or the addresses of a delivered order, and what they hide is not read.
+ * The sender's own address never is.
+ */
+function parties(order: Record<string, unknown>, delivered: boolean): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
+  const sender = clean(order.From_Name, 120);
+  const hidden = order.IOS_TTHideReceiver === true;
+  const receiver = hidden ? '' : clean(order.To_Name, 120);
+  const addressed = !hidden && order.IOS_TTShowAddresses === true && (!delivered || order.IOS_TTShowAddressesAfterDelivered === true);
+  const address = addressed ? [clean(order.To_Street, 200), clean(order.To_ZipAndCity, 120)].filter(Boolean).join('\n') : '';
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+  };
+}
+
 /** An order the number found, by its freight bill or one of its packages. */
 function readOrder(order: Record<string, unknown>, tenant: OpterTenant): CarrierResult {
   const rows = logRows(order.OrderStatuses, tenant);
   if (!rows.length) throw new NoHistoryError(tenant.provider, `${tenant.provider} lists the shipment without a tracking log`, { reason: 'listed' });
-  return result(rows, { delivered: order.DeliveryProgress === DELIVERED, eta: order.EstimatedTimeOfArrival });
+  const read = result(rows, { delivered: order.DeliveryProgress === DELIVERED, eta: order.EstimatedTimeOfArrival });
+  return { ...read, ...parties(order, read.current_stage === 'delivered') };
 }
 
 /** A package or freight bill the system scanned without an order, which the page lists with its scans. */

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HURTIG_GUTTA_BASE, HurtigGuttaTracker } from './adapter.js';
 import { normalizeHurtigGuttaNumber, parseHurtigGutta } from './parser.js';
 import { hurtigGuttaStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Hurtig-Gutta tracking lookup', () => {
       ['2026-05-18T15:32:00', 'Hentet', 'accepted'],
       ['2026-05-18T10:17:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Siri|Prøvliveien|Eksempel|HG31|SKJ|Levert i|iVBOR|12,4/);
+    expect(result).toMatchObject({ sender_name: 'Eksempel Lager AS', receiver_name: 'Siri Prøvlie' });
+    expect(viewerText(result)).not.toContain('Siri Prøvlie');
+    expect(JSON.stringify(result)).not.toMatch(/Prøvliveien 3|Lagerveien 12|HG31|SKJ|Levert i|iVBOR|12,4/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

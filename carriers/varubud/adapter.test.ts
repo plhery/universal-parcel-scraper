@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, VARUBUD_BASE, VarubudTracker } from './adapter.js';
 import { normalizeVarubudNumber, parseVarubud } from './parser.js';
 import { varubudStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Varubud tracking lookup', () => {
       ['2026-05-05T16:45:00', 'Hämtad', 'accepted'],
       ['2026-05-05T09:38:00', 'Order skapad', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Provsson|Provvägen 8|Exempel|D31|VSTE|Lämnad vid dörren|iVBOR|6,1/);
+    expect(result).toMatchObject({ sender_name: 'Exempel Leverantör AB', receiver_name: 'Anna Provsson' });
+    expect(viewerText(result)).not.toContain('Anna Provsson');
+    expect(JSON.stringify(result)).not.toMatch(/Provvägen 8|Exempelgatan 5|D31|VSTE|Lämnad vid dörren|iVBOR|6,1/);
   });
 
   it('reads its page\'s dates only, year first, and the page\'s delivery progress over the newest row', () => {

@@ -28,7 +28,8 @@
     "offset_timestamps",
     "delivered_at",
     "eta",
-    "eta_window"
+    "eta_window",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://qms.dsapp.io/customer/{trackingNumber}",
@@ -56,12 +57,13 @@
       "progress_rail",
       "delivered_at",
       "eta",
-      "eta_window"
+      "eta_window",
+      "destination",
+      "event_details",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "event_details",
       "office_contact_details",
       "coordinates",
       "signature"
@@ -71,7 +73,6 @@
       "weight",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "service_name",
       "delivery_partner"
     ]

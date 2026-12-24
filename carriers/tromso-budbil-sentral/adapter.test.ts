@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TROMSO_BUDBIL_BASE, TromsoBudbilTracker } from './adapter.js';
 import { normalizeTromsoBudbilNumber, parseTromsoBudbil } from './parser.js';
 import { tromsoBudbilStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Tromsø Budbil Sentral tracking lookup', () => {
       ['2026-01-19T13:25:00', 'Hentet', 'accepted'],
       ['2026-01-19T08:12:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Ingrid|Prøvsundveien|Testkontor|TB7|TOS|Overlevert på|iVBOR|1,8/);
+    expect(result).toMatchObject({ sender_name: 'Testkontor AS', receiver_name: 'Ingrid Prøvsund' });
+    expect(viewerText(result)).not.toContain('Ingrid Prøvsund');
+    expect(JSON.stringify(result)).not.toMatch(/Prøvsundveien 10|Kontorveien 1|TB7|TOS|Overlevert på|iVBOR|1,8/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

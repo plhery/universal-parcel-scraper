@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, MEYERSHIP_BASE, MeyershipTracker } from './adapter.js';
 import { normalizeMeyershipNumber, parseMeyership } from './parser.js';
 import { meyershipStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Meyership tracking lookup', () => {
       ['2026-09-15T15:24:00', 'Hentet', 'accepted'],
       ['2026-09-15T09:06:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Prøvestad|Prøvebakken 5|Eksempel|M61|MORN|Satt i garasjen|iVBOR|7,6/);
+    expect(result).toMatchObject({ sender_name: 'Eksempel Verksted AS', receiver_name: 'Siri Prøvestad' });
+    expect(viewerText(result)).not.toContain('Siri Prøvestad');
+    expect(JSON.stringify(result)).not.toMatch(/Prøvebakken 5|Verkstedveien 21|M61|MORN|Satt i garasjen|iVBOR|7,6/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones only, and the page\'s delivery progress over the newest row', () => {

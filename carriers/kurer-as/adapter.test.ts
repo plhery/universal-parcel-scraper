@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KURER_BASE, KurerTracker } from './adapter.js';
 import { normalizeKurerNumber, parseKurer } from './parser.js';
 import { kurerStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Kurér tracking lookup', () => {
       ['2026-03-09T16:20:00', 'Hentet', 'accepted'],
       ['2026-03-09T11:02:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Kari|Prøvegata|Eksempel|B12|KGV|Satt ved|iVBOR|3,2/);
+    expect(result).toMatchObject({ sender_name: 'Eksempel Avsender AS', receiver_name: 'Kari Prøvesen' });
+    expect(viewerText(result)).not.toContain('Kari Prøvesen');
+    expect(JSON.stringify(result)).not.toMatch(/Prøvegata 2|Eksempelveien 1|B12|KGV|Satt ved|iVBOR|3,2/);
   });
 
   it('reads its page\'s dates only, year first, and the page\'s delivery progress over the newest row', () => {

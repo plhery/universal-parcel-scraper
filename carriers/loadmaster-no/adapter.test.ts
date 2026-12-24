@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOADMASTER_BASE, LoadMasterTracker } from './adapter.js';
 import { normalizeLoadMasterNumber, parseLoadMaster } from './parser.js';
 import { loadMasterStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('LoadMaster tracking lookup', () => {
       ['2026-09-01T14:02:00', 'Hentet', 'accepted'],
       ['2026-09-01T08:43:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Nils|Prøvestadveien|Eksempel|L22|LIL|Båret inn|iVBOR|61,5/);
+    expect(result).toMatchObject({ sender_name: 'Eksempel Møbler AS', receiver_name: 'Nils Prøvestad' });
+    expect(viewerText(result)).not.toContain('Nils Prøvestad');
+    expect(JSON.stringify(result)).not.toMatch(/Prøvestadveien 14|Møbelveien 2|L22|LIL|Båret inn|iVBOR|61,5/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

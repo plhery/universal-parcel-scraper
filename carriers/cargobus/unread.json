@@ -1,0 +1,22 @@
+{
+  "SearchResults[].OFF_Id": "Opter's internal key of the office.",
+  "SearchResults[].UniqueId": "Opter's internal key of the order.",
+  "SearchResults[].Latest_Status": "The newest status again, which the log gives with its time.",
+  "SearchResults[].OrderDeliveredText": "The page's sentence for a delivered order, which its progress and its log already say.",
+  "SearchResults[].From_Street": "The sender's address, which stays out: the sender's name is read.",
+  "SearchResults[].From_ZipAndCity": "The sender's address, which stays out: the sender's name is read.",
+  "SearchResults[].DEL_CalculatedWeight": "The weight, for which the reply states no unit.",
+  "SearchResults[].DEL_CalculatedVolume": "The volume, for which a result has no field.",
+  "SearchResults[].DEL_CalculatedPackages": "The number of packages, for which a result has no field.",
+  "SearchResults[].DEL_Packages": "The number of packages, for which a result has no field.",
+  "SearchResults[].PAC_Count": "The number of packages, for which a result has no field.",
+  "SearchResults[].OrderStatuses[].POD_Comment": "The comment on the proof of delivery. Only a made-up reply fills it, so whether it says where the parcel was left isn't known.",
+  "SearchResults[].OrderStatuses[].POD_Descr": "The remark on the proof of delivery. Only a made-up reply fills it, so what it means isn't known.",
+  "SearchResults[].OrderStatuses[].Latitude": "Where the scan was made, which at a delivery is the recipient's door.",
+  "SearchResults[].OrderStatuses[].Longitude": "Where the scan was made, which at a delivery is the recipient's door.",
+  "SearchResults[].OrderStatuses[].Resource": "The driver or the vehicle: the reply doesn't tell the two apart.",
+  "SearchResults[].OrderStatuses[].PodSignatureImage": "The picture of the signature, which stays out.",
+  "SearchResults[].OrderStatuses[].Packages[].Statuses[].PodSignatureImage": "The picture of the signature, which stays out.",
+  "SearchResults[].OrderStatuses[].Packages[].Statuses[].DateAndTime": "The time the status was set on one package: the status's own time is read.",
+  "UnknownSearchResult.PackageStatuses[].Statuses[].Resource": "The driver or the vehicle: the reply doesn't tell the two apart."
+}

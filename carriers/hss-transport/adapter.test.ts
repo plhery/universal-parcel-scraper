@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HSS_BASE, HssTracker } from './adapter.js';
 import { normalizeHssNumber, parseHss } from './parser.js';
 import { hssStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('HSS Transport tracking lookup', () => {
       ['2026-02-22T13:48:00', 'Hentet', 'accepted'],
       ['2026-02-22T08:55:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Per|Eksempelstien|Testbygg|K14|SAN|Satt på|iVBOR|38,0/);
+    expect(result).toMatchObject({ sender_name: 'Testbygg Engros AS', receiver_name: 'Per Eksempelsen' });
+    expect(viewerText(result)).not.toContain('Per Eksempelsen');
+    expect(JSON.stringify(result)).not.toMatch(/Eksempelstien 5|Engrosveien 7|K14|SAN|Satt på|iVBOR|38,0/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

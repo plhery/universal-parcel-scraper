@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, JET_EXPRESS_BASE, JetExpressTracker } from './adapter.js';
 import { normalizeJetExpressNumber, parseJetExpress } from './parser.js';
 import { jetExpressStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Jet Express tracking lookup', () => {
       ['2026-07-07T17:29:00', 'Pickup', 'accepted'],
       ['2026-07-07T12:47:00', 'Order created', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Katsetaja|Katse põik 3|Näidis|K23|TLLT|Left with neighbour|iVBOR|2,4/);
+    expect(result).toMatchObject({ sender_name: 'Näidis Kaubandus OÜ', receiver_name: 'Jaan Katsetaja' });
+    expect(viewerText(result)).not.toContain('Jaan Katsetaja');
+    expect(JSON.stringify(result)).not.toMatch(/Katse põik 3|Näidise tee 6|K23|TLLT|Left with neighbour|iVBOR|2,4/);
   });
 
   it('reads its page\'s dates only, year first, and the page\'s delivery progress over the newest row', () => {

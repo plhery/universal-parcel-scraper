@@ -1,0 +1,14 @@
+{
+  "pickupCity": "The town it was picked up in, for which a result has no field.",
+  "dropoffFromTime": "The start of the delivery window, read until the order is delivered.",
+  "dropoffToTime": "The end of the delivery window, read until the order is delivered.",
+  "dropoffTimeZone.*": "The time zone's names and usual offset: each time states its own offset.",
+  "history[].timeZone.*": "The time zone's names and usual offset: each time states its own offset.",
+  "history[].status": "The order's status when the checkpoint was written, not the checkpoint's own: a hold keeps \"picked up\".",
+  "history[].supportPhoneNumber": "The courier's support line beside a hold, not the telephone of the person on the round.",
+  "imageUrl": "The courier's logo on its page.",
+  "mainColor": "The colour of the courier's page.",
+  "languages.*": "The languages of the courier's page.",
+  "traceId": "The key of the request in the answer for an order it doesn't know.",
+  "type": "The framework's link to what HTTP 404 means, in the answer for an order it doesn't know."
+}

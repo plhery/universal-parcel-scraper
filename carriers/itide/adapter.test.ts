@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ITIDE_BASE, ItideTracker } from './adapter.js';
 import { normalizeItideNumber, parseItide } from './parser.js';
 import { itideStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('itide tracking lookup', () => {
       ['2026-06-07T16:40:00', 'Henteregistrering', 'accepted'],
       ['2026-06-07T11:34:00', 'Ordre opprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Liv|Testesens|Prøvehandel|T08|STK|Ved bakdøren|iVBOR|2,1/);
+    expect(result).toMatchObject({ sender_name: 'Prøvehandel AS', receiver_name: 'Liv Testesen' });
+    expect(viewerText(result)).not.toContain('Liv Testesen');
+    expect(JSON.stringify(result)).not.toMatch(/Testesens gate 8|Handelsveien 21|T08|STK|Ved bakdøren|iVBOR|2,1/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {

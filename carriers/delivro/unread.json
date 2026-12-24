@@ -1,0 +1,15 @@
+{
+  "pickupCity": "The town it was picked up in, for which a result has no field.",
+  "dropoffTimeZone.*": "The time zone's names and usual offset: each time states its own offset.",
+  "history[].timeZone.*": "The time zone's names and usual offset: each time states its own offset.",
+  "history[].status": "The order's status when the checkpoint was written, not the checkpoint's own: a hold keeps \"picked up\".",
+  "history[].supportPhoneNumber": "The courier's support line beside a hold, not the telephone of the person on the round.",
+  "history[].description.text": "A changed reply made up by a test.",
+  "deliveryLocation.*": "The delivery's position on the page's map, for which a result has no field: the delivery's town is read.",
+  "driverLocation.*": "The driver's position at the moment of the lookup, for which a result has no field.",
+  "imageUrl": "The courier's logo on its page.",
+  "mainColor": "The colour of the courier's page.",
+  "languages.*": "The languages of the courier's page.",
+  "traceId": "The key of the request in the answer for an order it doesn't know.",
+  "type": "The framework's link to what HTTP 404 means, in the answer for an order it doesn't know."
+}

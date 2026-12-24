@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BRINK_TRANSPORT_BASE, BrinkTransportTracker } from './adapter.js';
 import { normalizeBrinkTransportNumber, parseBrinkTransport } from './parser.js';
 import { brinkTransportStage, statusMap } from './status.js';
@@ -40,7 +41,9 @@ describe('Brink Transport tracking lookup', () => {
       ['2026-09-15T13:56:00', 'Afhentet', 'accepted'],
       ['2026-09-15T10:09:00', 'Ordre oprettet', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Mette|Fiktivgade|Opdigtet|KOL3|KOL8|BRB|bagdøren|iVBOR|15,3/);
+    expect(result).toMatchObject({ sender_name: 'Opdigtet Engros ApS', receiver_name: 'Mette Eksempelsen' });
+    expect(viewerText(result)).not.toContain('Mette Eksempelsen');
+    expect(JSON.stringify(result)).not.toMatch(/Fiktivgade 2|Prøvevej 6|KOL3|KOL8|BRB|bagdøren|iVBOR|15,3/);
   });
 
   it('reads its page\'s day-first dates and Opter\'s year-first ones, and the page\'s delivery progress over the newest row', () => {
