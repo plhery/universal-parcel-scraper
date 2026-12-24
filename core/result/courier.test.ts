@@ -13,6 +13,17 @@ describe('the courier a sentence names', () => {
     [`快递员[示例][${PHONE}]正在派件`, { name: '示例', phone: PHONE }],
     ['快递员 Example Courier 正在派件 13800000000', { name: 'Example Courier', phone: PHONE }],
     [`快递员：示例·某某${PHONE} ，感谢您的配合`, { name: '示例·某某', phone: PHONE }],
+    [`快件交给示例某，正在派送途中（联系电话：${PHONE},顺丰已开启“安全呼叫”保护您的电话隐私,请放心接听！）`, { name: '示例某', phone: PHONE }],
+    [`到达：示例服务部示例路驿站 指定：示例某(${PHONE})派送`, { name: '示例某', phone: PHONE }],
+    [`派送员-示例某（${PHONE}）正在派送`, { name: '示例某', phone: PHONE }],
+    [`快件派送中，配送员为：示例某，电话：${PHONE}`, { name: '示例某', phone: PHONE }],
+    [`派送人：示例某,${PHONE}`, { name: '示例某', phone: PHONE }],
+    [`日日顺小哥：【示例甲】【${PHONE}】正在为您配送`, { name: '示例甲', phone: PHONE }],
+    ['快递员示例某正在派件', { name: '示例某' }],
+    ['快递员示例为您派件', { name: '示例' }],
+    [`订单待快递员提货配送，请您耐心等待保持电话通畅，快递员【示例某${PHONE}】`, { name: '示例某', phone: PHONE }],
+    [`您的快件已派送至【示例驿站】，自提点电话:0755-12345678，如有疑问请电联快递员【电话:${PHONE}】`, { phone: PHONE }],
+    [`【示例站】的业务员 【*** ${PHONE}】正在派件`, { phone: PHONE }],
     ['Your package is on the way; the courier is 【EXP-Example Courier，500000000】, please be patient.', { name: 'EXP-Example Courier', phone: '500000000' }],
     [`Out for delivery, the courier is 【Example Courier，${PHONE}】, please wait`, { name: 'Example Courier', phone: PHONE }],
   ])('reads %s', (sentence, courier) => {
@@ -26,7 +37,7 @@ describe('the courier a sentence names', () => {
     expect(namedCourier(`您的快件已到达【示例站】，电话：${PHONE}`)).toEqual({});
   });
 
-  it.each(['快递员正在为您派送，请保持电话畅通', '您的快件将由快递员上门取件', 'The driver is out for delivery', 'DRIVER EN ROUTE',
+  it.each(['快递员正在为您派送，请保持电话畅通', '快递小哥今日体温正常', '快件已交给快递员，正在派送途中', '您的快件将由快递员上门取件', 'The driver is out for delivery', 'DRIVER EN ROUTE',
     'Delivery to local courier', '【示例市】快件已到达 示例中转部', '95720为中通快递员外呼专属号码'])('names nobody in %s', (sentence) => {
     expect(namedCourier(sentence)).toEqual({});
   });
