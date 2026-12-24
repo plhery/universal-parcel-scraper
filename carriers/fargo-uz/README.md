@@ -33,8 +33,8 @@ not the Kenyan Wells Fargo courier. Tracked through the lookup its tracking page
   stay registered, as the page's progress rail has them. Problems collecting from the sender,
   courier assignments, bare updates and the cash passed on to the shop move nothing.
 - The current status passes over a bare update, as the page does.
-- A scan's location is its warehouse and town, as the page shows them. The courier's name and
-  account are not kept.
+- A scan's location is its warehouse and town, as the page shows them. The courier of the
+  delivery attempts is named, without the staff number before the name; the account is not kept.
 - The reply names no other carrier or number, so there is no hand-off.
 
 ## Limitations

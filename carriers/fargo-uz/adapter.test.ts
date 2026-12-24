@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
@@ -64,8 +65,13 @@ describe('Fargo tracking adapter', () => {
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('history_truncated');
-    // The courier is not kept.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE COURIER|"driver"|123456789/);
+    // The courier of the round, without the staff number before the name or the account.
+    expect(result.courier_name).toBe('SAMPLE COURIER');
+    expect(viewerText(result)).not.toMatch(/SAMPLE COURIER/);
+    expect(JSON.stringify(result)).not.toMatch(/000 SAMPLE|"driver"|123456789/);
+    const collected = fixture('delivered');
+    collected.data.list = collected.data.list.slice(4);
+    expect(parseFargoUz(collected, DELIVERED)).not.toHaveProperty('courier_name');
   });
 
   it('reads an order between warehouses as in transit, passing over a bare update as the page does', async () => {

@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -50,11 +51,21 @@ function locationOf(row: Record<string, unknown>): string {
   return [...new Set([name, town].filter(Boolean))].join(' · ');
 }
 
-interface Scan { event: CarrierEvent; order: number; index: number }
+// The outcomes and attempts of a round; a driver named before them collects the parcel or moves it.
+const ROUND = new Set<string | undefined>(['out_for_delivery', 'failed_attempt', 'delivered']);
+
+/** The courier an item names, "123 Name Surname" without the staff number before the name. */
+function driverOf(row: Record<string, unknown>): NamedCourier | null {
+  if (!isRecord(row.driver) || typeof row.driver.name !== 'string') return null;
+  const name = clean(row.driver.name, 120).replace(/^\d+\s*[-–.:]?\s*/, '');
+  return /\p{L}{2}/u.test(name) ? { name } : null;
+}
+
+interface Scan { event: CarrierEvent; order: number; index: number; driver: NamedCourier | null }
 
 /**
  * One history item. Its `date` is an instant, which the page shows on
- * Tashkent's clock. The courier, and any field the page does not show, is not read.
+ * Tashkent's clock. The courier's account, and any field the page does not show, is not read.
  */
 function scanOf(row: unknown, index: number): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Fargo returned an invalid scan');
@@ -74,7 +85,7 @@ function scanOf(row: unknown, index: number): Scan {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(fargoUzWayBack(code) ? { return_state: 'under_way' as const } : {}),
   };
-  return { event, order: instant.toMillis(), index };
+  return { event, order: instant.toMillis(), index, driver: ROUND.has(event.stage) ? driverOf(row) : null };
 }
 
 /**
@@ -105,7 +116,8 @@ export function parseFargoUz(payload: unknown, raw: string): CarrierResult {
   });
   // Newest first; items at the same instant keep the reply's order, which puts
   // the outcome of a delivery attempt above the attempt.
-  const events = scans.sort((left, right) => right.order - left.order || left.index - right.index).map(({ event }) => event);
+  scans.sort((left, right) => right.order - left.order || left.index - right.index);
+  const events = scans.map(({ event }) => event);
   // The page passes over a bare update for the current status.
   const latest = events.find((event) => event.provider_code !== 'update') ?? events[0]!;
   const current = events.find((event) => event.stage);
@@ -118,6 +130,7 @@ export function parseFargoUz(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
     ...(typeof total === 'number' && total > list.length ? { history_truncated: true } : {}),
+    ...courierFields(scans.map(({ driver }) => driver)),
     events,
   };
 }
