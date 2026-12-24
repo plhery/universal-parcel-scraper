@@ -30,8 +30,9 @@ agencies. Tracked through the lookup its tracking page makes.
   address as its pickup point.
 - The weight is the reply's total for the guide's parcels, kept when it is positive.
 - The sender's and recipient's names and the delivery address are read as the guide gives them,
-  with the sides of a guide's only parcel when it was measured. The payment, the size name and the
-  agency's coordinates and phone are not kept.
+  with the sides of a guide's only parcel when it was measured. The arrival at the destination
+  agency has the agency's coordinates. The payment, the size name and the agency's phone are not
+  kept.
 
 ## Limitations
 

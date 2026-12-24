@@ -1,0 +1,15 @@
+{
+  "DatosEnvio.AgenciaDestino.TelefonoAtencionAlPublico": "The telephone of the destination agency.",
+  "DatosEnvio.Destino": "The town of the agency at either end; the destination agency's own address and the delivery address are read.",
+  "DatosEnvio.Origen": "The town of the agency at either end; the destination agency's own address and the delivery address are read.",
+  "DatosEnvio.DetalleBultos.Bultos[].Identificador": "The number of a piece within the guide.",
+  "DatosEnvio.DetalleBultos.Bultos[].PesoKg": "The weight of one piece; the guide's total is read.",
+  "DatosEnvio.DetalleBultos.Bultos[].Talle": "The name of a size, without its sides.",
+  "DatosEnvio.DetalleBultos.Bultos[].UbicacionActual": "Where a piece is, in words; the events give it for the guide.",
+  "DatosEnvio.DetalleBultos.CantidadBultos": "The number of pieces, for which a result has no field.",
+  "DatosEnvio.TipoPago": "How the carriage is paid.",
+  "DatosEnvio.Tipo[]": "A changed reply made up by a test.",
+  "VentaEventos[].LocalidadNombre.nombre": "A changed reply made up by a test.",
+  "EstadoActual.*": "The newest event again, with the page's own sentence; its name is read.",
+  "Mapped.*": "The step of the page's progress rail, worked out from the current state."
+}

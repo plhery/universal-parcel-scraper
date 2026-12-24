@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -17,6 +17,8 @@ const GUIDE = /^(?:IPE)?(\d{1,4})([ABCP])(\d{1,8})$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 // The delivery type of a parcel the recipient collects at the destination agency.
 const AT_AGENCY = 2;
+// The arrival at the destination agency, which the reply words "Tu paquete llegó a la sucursal de destino."
+const AT_DESTINATION = /^en destino$/i;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 
@@ -122,8 +124,8 @@ function dimensions(shipment: Record<string, unknown>): string {
  * current state, the guide's identity and parcels, and its events oldest
  * first. It answers HTTP 200 with an empty list for a guide it does not know.
  * The guide must be the one asked. The sender's and recipient's names, the
- * delivery address and a single parcel's sides are read; the payment and the
- * page's own progress step are not.
+ * delivery address, a single parcel's sides and the place of the destination
+ * agency are read; the payment and the page's own progress step are not.
  */
 export function parseIntegralPack(payload: unknown, raw: string): CarrierResult {
   const guide = normalizeIntegralPackGuide(raw);
@@ -158,6 +160,10 @@ export function parseIntegralPack(payload: unknown, raw: string): CarrierResult 
   // Newest first by wall clock; of two events in one second the later row is newer.
   const events = scans.sort((a, b) => String(b.event.local_time).localeCompare(String(a.event.local_time)) || b.index - a.index)
     .map((scan) => scan.event);
+
+  // The reply places the destination agency, where the parcel arrives; the other events name a town alone.
+  const agency = isRecord(shipment.AgenciaDestino) ? eventPoint(shipment.AgenciaDestino.Latitud, shipment.AgenciaDestino.Longitud) : null;
+  if (agency) for (const event of events) if (AT_DESTINATION.test(event.description!)) event.point = agency;
 
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);

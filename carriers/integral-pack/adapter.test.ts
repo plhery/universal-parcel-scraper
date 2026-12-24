@@ -64,11 +64,12 @@ describe('Integral Pack HTTP adapter', () => {
       events: [
         { local_time: '2026-05-12T11:40:05', location: 'VILLA EJEMPLO', description: 'Entregada', stage: 'delivered', stage_source: 'carrier_map' },
         // The repeated event is kept once.
-        { local_time: '2026-05-10T17:31:23', location: 'VILLA EJEMPLO', description: 'En destino', stage: 'in_transit', stage_source: 'carrier_map' },
+        { local_time: '2026-05-10T17:31:23', location: 'VILLA EJEMPLO', description: 'En destino', stage: 'in_transit', stage_source: 'carrier_map',
+          point: { latitude: -30.1235, longitude: -60.7654 } },
         { local_time: '2026-05-08T18:25:44', location: 'PUEBLO MUESTRA', description: 'Creada', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/Telefono|-30\.12|-60\.76|Tu paquete|00000001-1/);
+    expect(JSON.stringify(result)).not.toMatch(/Telefono|Tu paquete|00000001-1/);
     expect(viewerText(result)).not.toMatch(/Sample r|calle falsa/);
   });
 

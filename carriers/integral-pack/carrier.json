@@ -43,6 +43,7 @@
       "progress_rail",
       "history",
       "location",
+      "coordinates",
       "origin",
       "destination",
       "sender_name",
@@ -59,8 +60,11 @@
       "status",
       "history",
       "location",
+      "coordinates",
       "pickup_point",
       "weight",
+      "dimensions",
+      "sender_name",
       "recipient_name",
       "recipient_address"
     ],
@@ -68,11 +72,9 @@
       "progress_rail",
       "origin",
       "destination",
-      "sender_name",
       "payment_details",
       "delivery_method",
-      "parcel_count",
-      "dimensions"
+      "parcel_count"
     ],
     "unavailable": [
       "provider_code",
