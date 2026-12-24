@@ -39,5 +39,6 @@
   "Body.*.TrackingData.OrderInfo.ParcelNo": "The parcel's number again.",
   "Body.*.TrackingData.OrderInfo.Reference1": "The sender's own reference.",
   "Body.*.TrackingScanList.TrackingScan.ServiceCode": "The number of the service whose name is read.",
-  "type": "The kind of record, always a normal one."
+  "type": "The kind of record, always a normal one.",
+  "parcelEvents[].pudoType": "The kind of the pickup point, whose name and address are read."
 }
