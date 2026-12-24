@@ -1360,7 +1360,11 @@ describe('17TRACK result parsing', () => {
       row('2026-10-26', '06:33:00', 'Parcel arrived at branch', 'FR'), row('2026-11-09', '14:26:00', 'Item was released by Customs', 'MISSISSAUGA,ON'),
       row('2026-11-06', '09:09:22', 'Sorted for delivery', 'Zürich Briefzentrum')]), number).events?.map((event) => event.time))
       .toEqual(['2026-11-09T19:26:00.000Z', '2026-11-08T07:27:13.000Z', '2026-11-06T08:09:22.000Z', '2026-10-26T05:33:00.000Z']);
-    // So is a Royal Mail office the gazetteer does not know.
+    // The customs row at Kennedy, on the line to Canada, is on UTC: it follows Mississauga's by seconds.
+    expect(parse17TrackResponse(reply(190384, 'CA', [row('2026-11-09', '19:26:05', 'Customs Clearance Completed', 'KENNEDY CA'),
+      row('2026-11-09', '14:26:00', 'Customs Clearance Completed', 'MISSISSAUGA CA')]), number).events?.map((event) => [event.time, event.time_zone]))
+      .toEqual([['2026-11-09T19:26:05.000Z', undefined], ['2026-11-09T19:26:00.000Z', 'America/Toronto']]);
+    // A Royal Mail office the gazetteer does not know is on Britain's clock too.
     expect(parse17TrackResponse(reply(190384, 'GB', [row('2026-11-09', '07:33:10', 'OUT FOR DELIVERY', 'GB SAMPLEWAITE DO')]), number).events?.[0])
       .toMatchObject({ time: '2026-11-09T07:33:10.000Z', time_zone: 'Europe/London' });
     // A delivery with no place is the delivering post's, on the destination's clock: on Beijing's it came seven hours

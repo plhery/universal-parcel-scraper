@@ -1,6 +1,7 @@
 import { trackingLanguageStage } from '../../core/status/language.js';
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { kennedyCustomsInUtc } from '../ock-cn/clock.js';
 
 // Juxi Express's own rows, at its warehouses in China and with no place, are on Beijing's clock.
 const HOME = new Set(['CN', 'HK', 'MO']);
@@ -67,9 +68,11 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
  * the gazetteer does not find, except a Royal Mail office under "GB": on Beijing's clock its round
  * would leave before midnight and deliver before three in the morning. Juxi's order and station rows at a US station name it so,
  * and on the state's clock a station's receipt and departure came hours after the check that
- * first returned them; on Beijing's they came before it.
+ * first returned them; on Beijing's they came before it. The customs row at Kennedy, on the line to
+ * Canada, is on UTC (`kennedyCustomsInUtc`).
  */
 export function juxiExpressAbroadZone(location: string, wording: string, destination: string | null): string | null | undefined {
+  if (kennedyCustomsInUtc(wording, location)) return 'UTC';
   const bound = countryCode(destination);
   if (!location.trim() && bound && !HOME.has(bound)
     && (trackingLanguageStage(wording) === 'delivered' || GOFO_PLACELESS.has(WORDING_KEY(wording)))) return countryTimeZone(bound);

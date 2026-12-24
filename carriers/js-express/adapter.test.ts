@@ -707,6 +707,15 @@ describe('JS Express tracking adapter', () => {
       .toEqual([null, null, 'UTC', 'UTC', null]);
   });
 
+  it('reads the customs row at Kennedy, on the line to Canada, on UTC, seconds after the one at Mississauga', () => {
+    const toronto = (date: string, address: string, status: string) => ({ ...row(date, address, status), timeZone: '-05:00' });
+    const rows = [toronto('2026-01-15 19:26:05', 'KENNEDY', 'CLEARED CUSTOMS'), toronto('2026-01-15 14:26:00', 'MISSISSAUGA', 'ITEM WAS RELEASED BY CUSTOMS')];
+    expect(parseJsExpress(waybill(rows, { country: 'Canada' }), DELIVERED).events!.map((event) => event.time ?? event.local_time))
+      .toEqual(['2026-01-15T19:26:05Z', '2026-01-15T14:26:00']);
+    expect(jsExpressRowZones(rows.map(({ date, address, status }) => ({ local: String(date).replace(' ', 'T'), status: String(status), address: String(address) }))))
+      .toEqual(['UTC', null]);
+  });
+
   it("reads the destination courier's sorting before its own scans, and GOFO France's departure relayed, as transit", () => {
     for (const description of [
       'Being processed at local sorting center', 'Sorting completed, awaiting transshipment', 'The package left sorting center',

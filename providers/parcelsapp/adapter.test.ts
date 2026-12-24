@@ -2431,9 +2431,12 @@ describe('ParcelsApp result parsing', () => {
       ['Item inbound in sorting center.', '2026-10-30T07:16:55.000Z'],
     ]);
     expect(parse('Canada', [
+      { date: '2026-11-09T19:26:05+00:00', status: 'Customs Clearance Completed', carrier: 0, location: 'KENNEDY CA' },
       { date: '2026-11-09T14:26:00+00:00', status: 'Item was released by Customs', carrier: 0, location: 'MISSISSAUGA,ON' },
       { date: '2026-11-05T10:00:00+00:00', status: 'In transit', carrier: 0, location: 'US' },
     ])).toEqual([
+      // The customs row at Kennedy, on the line to Canada, is on UTC.
+      ['Customs Clearance Completed', '2026-11-09T19:26:05.000Z'],
       ['Item was released by Customs', '2026-11-09T19:26:00.000Z'],
       // The United States alone keeps several clocks: the wall clock stays.
       ['In transit', 'local 2026-11-05T10:00:00.000'],

@@ -15,6 +15,7 @@ import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
 import { isJAndTGermanyCopy, jAndTGermanyCopyTime, withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
+import { kennedyCustomsInUtc } from '../ock-cn/clock.js';
 import { jsExpressChinaClock, jsExpressEmileClock, jsExpressJapanClock, jsExpressLandmarkRecordClock, jsExpressLaPosteClock, jsExpressSeaNoteClock, relaysEmile } from './clock.js';
 import { imileReceiver } from '../imile/parser.js';
 import { readImileStationReturns } from '../imile/status.js';
@@ -179,13 +180,14 @@ function canadianTown(location: string, label: string): boolean {
  * JS Express's notes on its sea line are on Beijing's, wherever they are placed (`jsExpressSeaNoteClock`).
  * La Poste's transit scans to the second are on UTC (`jsExpressLaPosteClock`).
  * Landmark Global's record of the data at Liège Airport is on Belgium's (`jsExpressLandmarkRecordClock`).
+ * The customs row at Kennedy, on a line to Canada, is on UTC (`kennedyCustomsInUtc`).
  * DHL Paket's rows in its own words, without a place or at Germany alone, are on Germany's, its notice of the sender's data before the flight among them.
  * Null otherwise: airports' codes, other rows without a place and other
  * couriers' rows.
  */
 function scanZone(local: string, description: string, location: string, label: string, straightship: boolean, uspsFeed: UspsFeed,
   emile: boolean): string | null {
-  if (isMicroExpressCopy(description)) return 'UTC';
+  if (isMicroExpressCopy(description) || kennedyCustomsInUtc(description, location)) return 'UTC';
   const sea = jsExpressSeaNoteClock(description);
   if (sea) return sea;
   const toronto = jsExpressEmileClock(description, emile);

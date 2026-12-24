@@ -16,6 +16,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
 import type { TrackQuerySite } from '../first-line/trackQuery.js';
+import { kennedyCustomsInUtc } from './clock.js';
 import { ockStage, statusMap } from './status.js';
 
 export const PROVIDER = 'OCK';
@@ -40,10 +41,6 @@ const CHINA_PLACE = /^(?:shen\s*zhen|guang\s*zhou|dong\s*guan|hong\s*kong|china|
 // What the line files in Shenzhen about the flight to come, under the airport the parcel is bound for: Yanwen's copies
 // of these rows state Beijing's offset at the same digits.
 const FILED_AHEAD = /^(?:begin cleance|customs clearance started|estimated time of arrival.*)$/i;
-// The customs row of the line to Canada at Kennedy comes in UTC: Yanwen's and 4PX's copies state it so,
-// and Mississauga's row of it is five hours earlier by its digits.
-const CUSTOMS_CLEARED = /^customs clearance completed$/i;
-const CUSTOMS_IN_UTC = /^kennedy,? ca$/i;
 const MAX_BLOCKS = 10;
 const MAX_ROWS = 300;
 
@@ -110,7 +107,7 @@ function rowsOf(block: string): Row[] {
  * place, but for the customs row that comes in UTC.
  */
 function clockOf(row: Row, beforeAbroad: boolean): Pick<CarrierEvent, 'time' | 'local_time'> {
-  if (CUSTOMS_CLEARED.test(row.description) && CUSTOMS_IN_UTC.test(row.location)) return { time: `${row.local}Z` };
+  if (kennedyCustomsInUtc(row.description, row.location)) return { time: `${row.local}Z` };
   if (!(row.location ? inChina(row.location) || FILED_AHEAD.test(row.description) : beforeAbroad)) return { local_time: row.local };
   return { time: firstOccurrence(DateTime.fromISO(row.local, { zone: CHINA_ZONE })).toISO({ suppressMilliseconds: true })! };
 }

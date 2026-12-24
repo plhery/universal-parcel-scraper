@@ -117,6 +117,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   states Paris's offset: each comes at the instant La Poste gives the same scan, as in the copies
   YunExpress and 4PX relay. Transport rows to the minute and the delivery office's scans keep
   Paris's clock.
+- "Cleared customs" at Kennedy, on a line to Canada, is on UTC though the row states Toronto's
+  offset: read so, it comes seconds after Mississauga's row of the same release
+  ([OCK's rule](../ock-cn/clock.ts)).
 - A row can come without an address but with its country, its province and an offset, as JS
   Express's collection and outbound sorting do. When that country keeps one clock and the offset is
   that clock's, the row is dated at it: it would otherwise take the clock of a scan beside it, at
