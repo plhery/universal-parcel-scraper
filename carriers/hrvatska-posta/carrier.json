@@ -50,7 +50,7 @@
       "location",
       "weight",
       "postcodes",
-      "delivery_unit_logo",
+      "service_name",
       "destination_country"
     ],
     "scraped": [
@@ -60,14 +60,12 @@
       "weight",
       "pickup_point",
       "postcodes",
+      "service_name",
       "destination_country"
     ],
-    "discarded": [
-      "delivery_unit_logo"
-    ],
+    "discarded": [],
     "unavailable": [
       "eta",
-      "service_name",
       "sender_name",
       "recipient_name",
       "offset_timestamps"

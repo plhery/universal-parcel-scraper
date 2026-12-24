@@ -70,12 +70,13 @@ its wall clock there too; ParcelsApp's other Croatia Post scans are read on Zagr
 The pickup point is the post office or parcel locker where the item waits, named by the scan
 that made it ready for collection, while it waits there or once it was collected there. The
 weight is given in grams and kept in kilograms; an item without a measured weight shows 0 g. The
-page's logo of the delivering unit, Paket24 or the post office, is not read.
+page names the delivering unit by a logo: Paket24's is the parcel's service, the post office's names none.
 
 ## Limitations
 
 The tracker keeps an item's history for a limited time, after which the item answers like an
-unknown number. The barcode shapes other than S10 codes have not been seen with live history. The page has no estimated delivery date or service name.
+unknown number. The barcode shapes other than S10 codes have not been seen with live history. The page has no estimated delivery date
+and no last day for a waiting item.
 
 ## Links
 

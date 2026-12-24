@@ -215,6 +215,9 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
   const weights = header.find('span.Text-Style-4').filter((_, node) => clean($(node).text(), 40) === 'Weight');
   const weight = weights.length === 1 ? weightKg(clean(weights.next('span').text(), 40)) : undefined;
 
+  // "Delivered by" shows a logo without text: Paket24's names the parcel service, the post office's no service.
+  const express = /\/paket-24[^/]*$/i.test(header.find('img').attr('src') ?? '');
+
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest.stage_source } : {}),
@@ -225,6 +228,7 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
     ...(point ? { pickup_point: point } : {}),
     ...(destination && destination !== 'HR' && destination !== issuer ? { destination_country: destination } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(express ? { service_name: 'Paket24' } : {}),
     events,
   };
 }

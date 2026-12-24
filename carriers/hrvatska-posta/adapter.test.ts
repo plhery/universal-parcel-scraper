@@ -43,7 +43,7 @@ describe('Hrvatska pošta tracking adapter', () => {
     const result = parseHrvatskaPosta(page('locker'), LOCKER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Item delivered', last_update: '2026-03-05T10:15:45+01:00', expected_delivery: null,
-      pickup_point: 'Paketomat Primjer Trgovina', weight_kg: 1.25 });
+      pickup_point: 'Paketomat Primjer Trgovina', weight_kg: 1.25, service_name: 'Paket24' });
     // Each scan once, although the page repeats it in a mobile row.
     expect(rows(result)).toEqual([
       ['2026-03-05T10:15:45+01:00', 'Item delivered', 'Paketomat Primjer Trgovina', 'delivered'],
@@ -73,6 +73,8 @@ describe('Hrvatska pošta tracking adapter', () => {
   it('orders scans grouped by milestone by their clocks and reads a return as such, not as a delivery or a pickup', () => {
     const result = parseHrvatskaPosta(page('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Item delivered to sender', weight_kg: 0.009 });
+    // The post office's logo names no service.
+    expect(result).not.toHaveProperty('service_name');
     expect(result.pickup_point).toBeUndefined();
     // The repeated office scan appears once.
     expect(rows(result)).toEqual([
