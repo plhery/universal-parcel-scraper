@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { hopNhatTrackingUrl, normalizeHopNhatNumber, parseHopNhat } from './parser.js';
@@ -48,12 +49,15 @@ describe('Hợp Nhất Express', () => {
       ['2019-10-25T06:35:00+07:00', 'SYDNEY AUSTRALIA', 'in_transit', 'Đã chuyển ra khỏi HNC AU - Sydney (SYDNEY AUSTRALIA) tới HO CHI MINH'],
       ['2019-10-24T10:25:00+07:00', 'SYDNEY AUSTRALIA', 'accepted', 'Nhận vào HNC AU - Sydney (SYDNEY AUSTRALIA)'],
     ]);
+    expect(result).toMatchObject({ signed_by: 'OANH' });
+    expect(result).not.toHaveProperty('shipment_number');
+    expect(viewerText(result)).not.toContain('OANH');
     // The narrow screens' table repeats the timeline and is not read again; the masked names and dates are not kept.
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !event.local_time)).toBe(true);
     expect(result).not.toHaveProperty('delivered_at');
   });
 
-  it('reads a partner number the tracker knows, with two updates on one day, and leaves HNC\'s own waybill out', () => {
+  it('reads a partner number the tracker knows, with two updates on one day, and HNC\'s own waybill as the shipment\'s number', () => {
     expect(timeline(partner, PARTNER.toLowerCase()).slice(1, 3)).toEqual([
       ['2019-11-01T18:48:00+07:00', 'HA NOI', 'in_transit', 'Đã chuyển ra khỏi Tổ vận hành Ecom MB (HA NOI) tới BUU DIEN HA NOI (HA NOI)'],
       ['2019-11-01T17:57:00+07:00', 'HA NOI', 'in_transit', 'Tổ vận hành Ecom MB (HA NOI) đã nhận được'],
@@ -61,7 +65,9 @@ describe('Hợp Nhất Express', () => {
     const result = parseHopNhat(partner, PARTNER);
     expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2019-11-04T15:54:00+07:00' });
     expect(result.events!.at(-1)).toMatchObject({ location: 'TEXAS', stage: 'accepted' });
-    expect(result).not.toHaveProperty('canonical_tracking_number');
+    expect(result).toMatchObject({ shipment_number: '893041010202106' });
+    // The name comes with a staff number: HNC's courier, not who took the parcel.
+    expect(result).not.toHaveProperty('signed_by');
   });
 
   it('reads the not-found notice as not found, a shipment without updates as no history, and another number as a changed page', () => {

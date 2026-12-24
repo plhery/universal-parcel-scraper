@@ -32,6 +32,8 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention
 const OFFICE = [/^Nhận vào (.+)$/u, /^(.+?) đã nhận được$/u, /^Đã chuyển ra khỏi (.+?) tới .+$/u];
 // The town an office names in brackets, as "Tổ vận hành Ecom (HO CHI MINH)".
 const TOWN = /\(([^()]{2,80})\)$/u;
+// Who a delivery was handed to: "Đã chuyển tới ông(bà) OANH vào lúc 15:49:00".
+const TAKEN = /^Đã chuyển tới ông\(bà\) (.{1,120}?) vào lúc /u;
 const MAX_ROWS = 500;
 
 const squeeze = (value: string) => value.toUpperCase().replace(/\s+/gu, '');
@@ -78,7 +80,7 @@ function locationOf(description: string): string | undefined {
   return undefined;
 }
 
-/** The page for one number: its updates, newest first, once each. The details box is not kept. */
+/** The page for one number: its updates, newest first, once each, who took the parcel and HNC's own waybill of a partner number. */
 export function parseHopNhat(html: string, raw: string): CarrierResult {
   const number = normalizeHopNhatNumber(raw);
   const $ = load(html);
@@ -89,7 +91,8 @@ export function parseHopNhat(html: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, `${PROVIDER} returned a page without an answer`);
   }
   if (box.length !== 1) throw new SchemaError(PROVIDER, `${PROVIDER} returned an unexpected number of shipments`);
-  const echoed = details($).get('Mã vận đơn');
+  const shown = details($);
+  const echoed = shown.get('Mã vận đơn');
   if (!echoed) throw new SchemaError(PROVIDER, `${PROVIDER} returned a shipment without its number`);
   if (squeeze(echoed) !== number) throw new SchemaError(PROVIDER, `${PROVIDER} answered for a different number`);
 
@@ -122,12 +125,17 @@ export function parseHopNhat(html: string, raw: string): CarrierResult {
   const newest = ordered[0]!;
   const lead = leadingScan(ordered, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  // A name with a staff number is HNC's own courier.
+  const taker = stage === 'delivered' ? TAKEN.exec(ordered.find((event) => event.stage === 'delivered')?.description ?? '')?.[1]?.trim() : undefined;
+  const waybill = shown.get('Mã bill HNC');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     expected_delivery: null,
+    ...(taker && !/\d/.test(taker) ? { signed_by: taker } : {}),
+    ...(waybill && /^[A-Z0-9]{6,30}$/i.test(waybill) ? { shipment_number: waybill.toUpperCase() } : {}),
     events: ordered,
   };
 }

@@ -40,13 +40,15 @@
       "offset_timestamps",
       "delivered_at",
       "progress_rail",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "delivered_at",

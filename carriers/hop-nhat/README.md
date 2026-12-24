@@ -28,8 +28,9 @@ shipment came in under, such as a UPS number, which stays UPS's. The public numb
 - Updates name their office: received into an HNC office abroad, moved out of one office to the next, received by an
   office, and handed to the recipient by name. The location is the town the office names in brackets.
 - The page lists the updates twice, for wide and narrow screens; the wide one is read.
-- The box above the updates, with the masked sender and recipient, the dates taken and delivered, the state, and HNC's
-  own waybill for a partner number, is not kept.
+- The name a delivery gives is who signed, unless a staff number follows it: that is HNC's own courier.
+- The box above the updates gives HNC's own waybill for a partner number, kept as `shipment_number`. Its masked sender
+  and recipient, its dates taken and delivered and its state are not kept.
 
 ## Links
 
