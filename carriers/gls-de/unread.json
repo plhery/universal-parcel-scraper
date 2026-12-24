@@ -1,8 +1,8 @@
 {
-  "history[].address.street1": "The street of a scan at the recipient's door, which `addresses` gives as the parcel's.",
-  "owners[].code": "The GLS company asking, which the detail request takes from the overview; the delivery owner's code is read.",
-  "signature.name": "The page's label for the signature, \"Signature:\"; the name stands in `value`.",
-  "tuStatus[].history[].address.street1": "The street of a scan, which the detail gives with the recipient's address.",
+  "history[].address.street1": "The street of a scan again; the recipient's and the ParcelShop's are read from their own addresses.",
+  "tuStatus[].history[].address.street1": "The street of a scan again; the recipient's and the ParcelShop's are read from their own addresses.",
+  "owners[].code": "The GLS company that took the order, which the detail request uses; the company that delivers is read.",
   "tuStatus[].owners[].code[]": "A changed reply made up by a test.",
-  "tuStatus[].signature.name": "The page's label for the signature, \"Signature:\"; the name stands in `value`."
+  "signature.name": "The label beside the signer's name, which is read.",
+  "tuStatus[].signature.name": "The label beside the signer's name, which is read."
 }
