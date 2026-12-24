@@ -32,7 +32,8 @@ No account, cookie or browser is needed.
 - Data rows name no place. JiaYou's own ("Parcel data received") is on China's clock. A partner's notice comes seconds
   after a row of JiaYou's, so the clock that puts it there is its own: China's, UTC or a Canadian province's. Away from
   such a row, a notice in UniUni's or Neighbour Express's own wording is on UTC, the instant UniUni's tracker gives it;
-  a copy in lower case, or a notice written on two clocks, keeps its wall clock alone.
+  a copy in lower case, or a notice written on two clocks, keeps its wall clock alone. Canada Post's notice keeps the
+  digits of its own answer, Toronto's.
 - The partner whose own newest row names it (UniUni, NB for Neighbour Express, or Canada Post) is reported as the
   delivery carrier, else Canada Post when JiaYou assigns the parcel a number of sixteen digits, else the one whose
   notice says it expects the parcel. UniUni and Neighbour Express track the parcel under JiaYou's number; Canada Post

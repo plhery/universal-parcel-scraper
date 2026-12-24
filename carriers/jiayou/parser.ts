@@ -30,6 +30,8 @@ const PRE_ALERT = /^shipping information received\b|\bgenerated in NB system$/i;
 // JiaYou's own system files this row, on China's clock, without a place.
 const OWN_DATA = /^Parcel data received\b/i;
 const NB_DATA = /\bgenerated in NB system$/;
+// Canada Post's notice of the sender's data, copied with its own digits, which are Toronto's.
+const CANADA_POST_DATA = /^Electronic information submitted by shipper\.?$/i;
 // The border's approval of the parcel's data, which names Canada alone and comes before the flight lands.
 const BORDER_DATA = /\bapproved by CBSA$/i;
 // UniUni's and Neighbour Express's own wordings. A notice in lower case is a copy on the clock of a Canadian province.
@@ -76,12 +78,12 @@ export function jiayouCodeRefused(body: string): boolean {
  * are on China's clock; Hong Kong's on Hong Kong's. The partners' rows in Canada name a town and its province and are
  * on that province's clock, and the rows at Toronto's airport name Toronto. A row that names only Canada is on either
  * clock (a flight booked from China is written so on China's) and keeps its wall clock alone, but the border's approval of
- * the parcel's data (`settleApproval`). JiaYou's data row names no place and is on China's clock, and Neighbour Express's
- * names its own depot and is on Toronto's.
+ * the parcel's data (`settleApproval`). JiaYou's data row names no place and is on China's clock; Neighbour Express's,
+ * which names its own depot, and Canada Post's, which names no place, are on Toronto's.
  */
 function clockOf(location: string, description: string): { zone: string; basis: string } | null {
-  if (!location) return OWN_DATA.test(description) ? { zone: CHINA, basis: 'carrier' } : null;
-  if (NB_DATA.test(description)) return { zone: 'America/Toronto', basis: 'carrier' };
+  if (!location && OWN_DATA.test(description)) return { zone: CHINA, basis: 'carrier' };
+  if ((!location && CANADA_POST_DATA.test(description)) || (location && NB_DATA.test(description))) return { zone: 'America/Toronto', basis: 'carrier' };
   const zone = zoneOf(location);
   return zone ? { zone, basis: 'place' } : null;
 }

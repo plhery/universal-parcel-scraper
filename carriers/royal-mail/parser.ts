@@ -186,7 +186,7 @@ export function royalMailEstimate(value: unknown): { estimatedDelivery?: Record<
 
 /**
  * A delivery estimate: the window its start and end give on its day, or else
- * its calendar day.
+ * its calendar day. A window that opens at midnight is no slot, only the day up to the end of its rounds.
  */
 function expectedDelivery(value: unknown): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
   const day = isRecord(value) ? /^\d{4}-\d{2}-\d{2}/.exec(cleanScalar(value.date, 64))?.[0] : undefined;
@@ -198,7 +198,7 @@ function expectedDelivery(value: unknown): Pick<CarrierResult, 'expected_deliver
   };
   const start = clock(value.startOfEstimatedWindow);
   const end = clock(value.endOfEstimatedWindow);
-  return start && end && Date.parse(start) < Date.parse(end)
+  return start && end && Date.parse(start) < Date.parse(end) && !start.includes('T00:00')
     ? { expected_delivery_from: start, expected_delivery: end } : { expected_delivery: day };
 }
 

@@ -180,6 +180,13 @@ describe('JiaYou Express', () => {
     expect(answer('Delivered to your community mailbox, parcel locker or apt./condo mailbox')).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 
+  it("dates Canada Post's notice of the sender's data on Toronto's clock, not JiaYou's beside it", () => {
+    const { events } = parseJiayouReply(reply([row('2026-01-15 09:18:20', 'China', 'The package has arrived at the warehouse and scanning is complete'),
+      row('2026-01-15 09:18:29', '', 'Electronic information submitted by shipper')]), UNKNOWN, READ_AT);
+    expect(events!.find((event) => event.description!.startsWith('Electronic')))
+      .toMatchObject({ time: '2026-01-15T09:18:29-05:00', time_zone: 'America/Toronto', time_zone_basis: 'carrier' });
+  });
+
   it('names Canada Post with the sixteen digits JiaYou assigns the parcel for it, never the reference it assigns for UniUni', () => {
     // Made up: a parcel JiaYou hands to Canada Post, under the number Canada Post tracks it by.
     const assigned = [row('2026-11-20 15:58:00', 'Dongguan', 'The package has arrived at the warehouse and scanning is complete'),

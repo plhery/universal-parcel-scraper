@@ -155,6 +155,8 @@ describe('Royal Mail structured response', () => {
       { startOfEstimatedWindow: '08:00:00', endOfEstimatedWindow: '11:00:00' },
       { startOfEstimatedWindow: '2026-06-21T08:00:00+01:00', endOfEstimatedWindow: '2026-06-21T11:00:00+01:00' },
       { endOfEstimatedWindow: '11:00:00+01:00' },
+      // The day up to the end of its rounds, which is no slot.
+      { startOfEstimatedWindow: '00:00:00+01:00', endOfEstimatedWindow: '20:30:00+01:00' },
     ]) expect(estimate({ date: '2026-06-20', ...window })).toEqual({ expected_delivery: '2026-06-20', expected_delivery_from: undefined });
     expect(estimate({ startOfEstimatedWindow: '08:00:00+01:00', endOfEstimatedWindow: '11:00:00+01:00' }))
       .toEqual({ expected_delivery: null, expected_delivery_from: undefined });

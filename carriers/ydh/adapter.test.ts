@@ -260,6 +260,16 @@ describe('YDH status vocabulary', () => {
     expect(notice('', '')).not.toHaveProperty('time');
   });
 
+  it("dates DHL's notice of the sender's data on Germany's clock", () => {
+    const { events } = parseYdh(changed((item) => {
+      Object.assign(item, { details: [scan('2026-01-15 18:20:30', 'Shipment information received'),
+        scan('2026-01-16 10:20:30', 'The instruction data for this shipment have been provided by the sender to DHL electronically')] });
+    }), DELIVERED);
+    expect(events!.find((event) => event.description!.startsWith('The instruction data')))
+      .toMatchObject({ time: '2026-01-16T10:20:30+01:00', local_time: '2026-01-16T10:20:30', time_zone: 'Europe/Berlin', time_zone_basis: 'carrier' });
+    expect(events!.find((event) => event.description!.startsWith('Shipment'))).not.toHaveProperty('time');
+  });
+
   it("reads a German partner's round and the missed delivery after it, its places in brackets", () => {
     for (const [wording, code, stage] of [
       ['Die Sendung von 【Sample Town】 in 【Example Town】 ist unterwegs zur Zustellung.Bei Fragen oder Problemen wenden Sie sich bitte an <0>', '', 'out_for_delivery'],
