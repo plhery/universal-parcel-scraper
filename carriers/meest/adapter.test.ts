@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, MEEST_DETAILS, MEEST_LOOKUP, MEEST_PAGE, meestLookupUrl, meestPageSalt, MeestTracker } from './adapter.js';
@@ -234,8 +235,8 @@ describe('Meest HTTP adapter', () => {
   });
 
   it("reads a courier's address, the estimate and a branch the scans don't name from the details, and only this parcel's", () => {
-    const moving = { status: 'in_transit', current_stage: 'in_transit', expected_delivery: null, events: [] } as const;
-    const add = (changes: Record<string, unknown>, result: Parameters<typeof withMeestDetails>[0] = moving) => withMeestDetails(result, details(changes), DOMESTIC);
+    const moving: CarrierResult = { status: 'in_transit', current_stage: 'in_transit', expected_delivery: null, events: [] };
+    const add = (changes: Record<string, unknown>, result = moving) => withMeestDetails(result, details(changes), DOMESTIC);
     // A private sender has no name, and a parcel without a weight comes with a zero.
     expect(add({ weight: 0 })).toEqual({ ...moving, receiver_address: 'Житомир', canonical_tracking_number: 'ZZ987654321UA' });
     expect(add({ service_id: 1, address: 'вул. Умовна, 1' }).receiver_address).toBe('вул. Умовна, 1\nЖитомир');
@@ -243,7 +244,7 @@ describe('Meest HTTP adapter', () => {
     expect(add({ pdd: '20.03.2026' }).expected_delivery).toBe('2026-03-20');
     expect(add({ pdd: '2026-03-20' }).expected_delivery).toBe('2026-03-20');
     expect(add({ pdd: '20.03 - 22.03' })).toMatchObject({ expected_delivery: null, unread_estimates: ['pdd'], unread_estimate_values: { pdd: '20.03 - 22.03' } });
-    const waiting = { ...moving, current_stage: 'ready_for_pickup' };
+    const waiting: CarrierResult = { ...moving, current_stage: 'ready_for_pickup' };
     const branch = { b_first: 'Відділення №0', b_second: 'Житомир, вул. Умовна, 1' };
     expect(add(branch, waiting).pickup_point).toBe('Відділення №0\nЖитомир, вул. Умовна, 1');
     expect(add(branch, { ...waiting, pickup_point: 'Branch No. 0' }).pickup_point).toBe('Branch No. 0');
