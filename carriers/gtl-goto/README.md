@@ -37,13 +37,15 @@ from pickup to delivery under its own number. Tracked through its tracking page'
   waits for the next leg's driver, so it stays in transit rather than ready for pickup.
 - Each scan's hub becomes its location, without the `-` placeholder. The earlier lookup gave a
   `location` instead, mostly empty, which the adapter also reads.
-- A delivery can name who took the parcel after "oleh" ("by"). The adapter keeps the sentence
-  up to "diterima" and takes phone numbers out of every scan.
+- A delivery can name who took the parcel after "oleh" ("by"). The name is `signed_by`; the scan
+  keeps the sentence up to "diterima", and phone numbers are taken out of every scan.
+- The summary gives the sender and the receiver as a name and an address behind a comma. The
+  receiver's are both read, the sender's name alone. The driver of the round, with their phone, is
+  the courier; the one who collected the parcel is not.
 
 ## Limitations
 
-- No delivery estimate. Only the number and the scans are kept; the reply's summary and the
-  people it names are not.
+- No delivery estimate. The weight has no unit and is not read.
 
 ## Numbers
 

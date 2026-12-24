@@ -9,6 +9,7 @@ import { gtlRequestNumber, gtlWording, normalizeGtlNumber, parseGtl } from './pa
 import { gtlStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'GTL0000000001';
 const IN_TRANSIT = 'TKGTL000000SAMPL';
@@ -50,7 +51,7 @@ describe('GoTo Logistics HTTP adapter', () => {
     expect(JSON.parse(String(fetcher.mock.calls[1]![1]!.body))).toEqual({ awb: DELIVERED });
   });
 
-  it('keeps the delivery and each scan’s instant and hub, without the receiver, a phone or the repeated scan', () => {
+  it('keeps the delivery and each scan’s instant and hub, and who took it, without a phone or the repeated scan', () => {
     const result = parseGtl(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Paket sudah sampai dan diterima', last_update: '2026-03-12T07:41:09Z', expected_delivery: null });
@@ -69,10 +70,12 @@ describe('GoTo Logistics HTTP adapter', () => {
       ['2026-03-11T05:43:02Z', 'accepted', null, 'Proceeding to carrier facility'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Person|Keluarga|0812|0000-0000/);
+    expect(result.signed_by).toBe('Sample Person (Keluarga)');
+    expect(viewerText(result)).not.toMatch(/Sample Person|Keluarga/);
+    expect(JSON.stringify(result)).not.toMatch(/0812|0000-0000/);
   });
 
-  it('reads the current reply oldest first, staged by its codes, on local clocks and without people', () => {
+  it('reads the current reply oldest first, staged by its codes, on local clocks, with the parties, who took it and the driver of the round', () => {
     const result = parseGtl(fixture('current'), 'GTL0000000002');
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Paket sudah sampai dan diterima', last_update: null, last_update_local: '2026-04-03T11:00:00' });
@@ -91,7 +94,10 @@ describe('GoTo Logistics HTTP adapter', () => {
       ['2026-04-01T09:00:00', null, 'registered', 'GTL Sample Hub'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Person|Driver|Shop|Street)|0812|example\.invalid/);
+    expect(result).toMatchObject({ signed_by: 'Sample Person', sender_name: 'Sample Shop', receiver_name: 'Sample Person',
+      receiver_address: 'Sample Street 3', courier_name: 'Sample Driver', courier_phone: '0812-0000-0001' });
+    expect(viewerText(result)).not.toMatch(/Sample (?:Person|Driver|Street)|0812/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Street [12]|example\.invalid/);
   });
 
   it('reads the earlier reply’s location and a parcel between sorting centres', () => {

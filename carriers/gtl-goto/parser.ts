@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochMillisTime, explicitOffsetTime, EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
@@ -51,11 +52,26 @@ const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8
 // sampai dan diterima oleh …".
 const HANDOVER = /\b(?:diterima|delivered|received)\b/i;
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:oleh|by|kepada|to)\b[\s\S]*$/i;
+const SIGNER = /\b(?:diterima\s+oleh|received\s+by)\b\s*:?\s*([\s\S]+)$/i;
+// The steps whose driver is on the round; the driver of the collection is another.
+const ON_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 /** A scan's wording, without phone numbers or the person a delivery names. */
 export function gtlWording(status: string): string {
   const own = HANDOVER.test(status) ? status.replace(RECEIVER, '') : status;
   return clean(own.replace(PHONE, '').replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+}
+
+/** Who took the parcel, as a delivery names them, without the phone beside the name. */
+function signerOf(status: string): string {
+  const name = clean((SIGNER.exec(status)?.[1] ?? '').replace(PHONE, ''), 120).replace(/^[\s,;:.\-–]+|[\s,;:.\-–]+$/g, '');
+  return /\p{L}/u.test(name) ? name : '';
+}
+
+/** A party of the shipment's summary, "Sample Person, Sample Street 3": the name before the first comma, then the address. */
+function partyOf(value: unknown): { name: string; address: string } {
+  const [name = '', ...address] = clean(value, 400).split(',');
+  return { name: name.trim(), address: address.join(',').trim() };
 }
 
 /**
@@ -84,7 +100,7 @@ function scanClock(value: unknown): { time?: string; local_time?: string; order:
   throw new SchemaError(PROVIDER, 'GoTo Logistics returned an invalid scan time');
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; order: number; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>): { key: string; order: number; event: CarrierEvent; signer: string; courier: NamedCourier | null } {
   const description = gtlWording(text(row, 'status'));
   if (!description) throw new SchemaError(PROVIDER, 'GoTo Logistics returned a scan without wording');
   const code = text(row, 'status_code', 64);
@@ -99,7 +115,10 @@ function projectRow(row: Record<string, unknown>): { key: string; order: number;
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([clock.time ?? clock.local_time, description, location]), order, event };
+  const driver = staged && ON_ROUND.has(staged.stage) && isRecord(row.driver) ? row.driver : null;
+  return { key: JSON.stringify([clock.time ?? clock.local_time, description, location]), order, event,
+    signer: staged?.stage === 'delivered' ? signerOf(text(row, 'status')) : '',
+    courier: driver ? { name: cleanScalar(driver.name, 120), phone: cleanScalar(driver.phone, 40) } : null };
 }
 
 /**
@@ -128,7 +147,7 @@ export function parseGtl(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'GoTo Logistics returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { order: number; event: CarrierEvent }[] = [];
+  const scans: ReturnType<typeof projectRow>[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'GoTo Logistics returned an invalid scan');
     const scan = projectRow(row);
@@ -144,6 +163,9 @@ export function parseGtl(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const detail = isRecord(data.detail) ? data.detail : {};
+  const [sender, receiver] = [partyOf(detail.sender), partyOf(detail.receiver)];
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.signer)?.signer : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
@@ -151,6 +173,11 @@ export function parseGtl(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
+    ...(sender.name ? { sender_name: sender.name } : {}),
+    ...(receiver.name ? { receiver_name: receiver.name } : {}),
+    ...(receiver.address ? { receiver_address: receiver.address } : {}),
+    ...(events.some((event) => event.stage === 'returned') ? {} : courierFields(scans.map((scan) => scan.courier))),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
