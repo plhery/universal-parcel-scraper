@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { FIRST_LOGISTICS_PAGE, firstLogisticsLookup, FirstLogisticsTracker, normalizeFirstLogisticsNumber, parseFirstLogisticsReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -10,7 +11,7 @@ const NUMBER = 'FL2603010001';
 const rows = (...history: unknown[]) => JSON.stringify({ consignee: { last_status: { track_history: history } } });
 
 describe('First Logistics replies', () => {
-  it('reads the rows newest first, once each, staged by the page\'s wordings, without people', () => {
+  it('reads the rows newest first, once each, staged by the page\'s wordings, with the people the page names', () => {
     const result = parseFirstLogisticsReply(found, NUMBER.toLowerCase());
     expect(result.events!.map(({ local_time, description, location, provider_code, stage }) => [local_time, description, location, provider_code, stage])).toEqual([
       ['2026-03-04T15:20:00', 'BERHASIL TERKIRIM', 'BANDUNG', 'BERHASIL TERKIRIM', 'delivered'],
@@ -23,8 +24,16 @@ describe('First Logistics replies', () => {
       ['2026-03-01T09:05:00', 'DATA KIRIMAN TELAH DITERIMA', 'JAKARTA', 'DATA KIRIMAN TELAH DITERIMA', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'BERHASIL TERKIRIM', last_update: null,
-      last_update_local: '2026-03-04T15:20:00', expected_delivery: null, service_name: 'REGULAR' });
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|pod\.jpg|ORDER-0001/);
+      last_update_local: '2026-03-04T15:20:00', expected_delivery: null, service_name: 'REGULAR',
+      sender_name: 'EXAMPLE STORE', receiver_name: 'EXAMPLE RECIPIENT', receiver_address: 'EXAMPLE STREET 1\nEXAMPLE DISTRICT, BANDUNG', signed_by: 'EXAMPLE RECIPIENT' });
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE SENDER|pod\.jpg|ORDER-0001/);
+    expect(viewerText(result)).not.toMatch(/EXAMPLE (?:RECIPIENT|STREET|DISTRICT)/);
+    // On its way it has the estimate, and nobody has received it.
+    const reply = JSON.parse(found) as { consignee: { last_status: { track_history: unknown[] } } };
+    reply.consignee.last_status.track_history.splice(0, 1);
+    const moving = parseFirstLogisticsReply(JSON.stringify(reply), NUMBER);
+    expect(moving).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-05' });
+    expect(moving).not.toHaveProperty('signed_by');
     // A date can come day first.
     expect(parseFirstLogisticsReply(rows({ status: 'TIBA', date_time: '03/02/2026 06:45', city: '' }), NUMBER).events)
       .toEqual([{ local_time: '2026-02-03T06:45:00', description: 'TIBA', provider_code: 'TIBA', stage: 'in_transit', stage_source: 'carrier_map' }]);

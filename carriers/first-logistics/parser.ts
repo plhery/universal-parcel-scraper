@@ -4,13 +4,15 @@
  * (`last_status.track_history`), newest first, each with a status, a date and time, a city and who received it. A
  * number it does not hold gets `{"Error": "Shipment tidak ditemukan !"}`.
  *
- * The reader keeps each row's status, time and city, and the service. It drops the shipper, the consignee, the
- * receivers, the delivery photo and the messages. Times are wall clocks at the scanning city.
+ * The reader keeps each row's status, time and city, the service, the shipper, the consignee with their address, who
+ * received a delivered shipment and the estimate while it is on its way. It drops the sender's contact, the weight,
+ * which the page shows without its unit, the delivery photo and the messages. Times are wall clocks at the scanning city.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { firstLogisticsCode, statusMap } from './status.js';
@@ -95,14 +97,25 @@ export function parseFirstLogisticsReply(body: string, raw: string): CarrierResu
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   const service = text(reply.service, 80);
+  const consignee = reply.consignee as Record<string, unknown>;
+  const sender = text(reply.shipper, 160);
+  const receiver = text(consignee.consignee_name, 160);
+  const town = [text(consignee.destination_district, 80), text(consignee.destination_city, 80)].filter(Boolean).join(', ');
+  const address = [text(consignee.address, 300), town].filter(Boolean).join('\n');
+  const signer = stage === 'delivered' ? text((latest as Record<string, unknown>).receiver, 160) : '';
+  const estimate = stage === 'delivered' || stage === 'returned' ? null : /^(\d{4})-(\d{2})-(\d{2})(?![\d-])/.exec(text(reply.dlv_estimate, 40));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time!,
-    expected_delivery: null,
+    expected_delivery: estimate ? calendarDay(Number(estimate[1]), Number(estimate[2]), Number(estimate[3])) : null,
     ...(service ? { service_name: service } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

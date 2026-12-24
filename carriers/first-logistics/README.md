@@ -22,8 +22,10 @@ delivered to data received; the adapter stages rows the same way. A row that neg
 such as a failed delivery, and other wordings go to the shared wording rules. Times are wall clocks
 at the scanning city: Indonesia spans three zones and the reply names none.
 
-The adapter keeps each row's status, time and city, and the service. It drops the shipper, the
-consignee, the receivers, the delivery photo and the messages.
+The adapter keeps each row's status, time and city, the service, the shipper, the consignee with
+their address, who received a delivered shipment, and the estimate while it is on its way. It drops
+the sender's contact, the delivery photo, the messages and the weight, which the page shows without
+its unit.
 
 ## Limitations
 
