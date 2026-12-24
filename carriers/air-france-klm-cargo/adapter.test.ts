@@ -38,7 +38,7 @@ describe('Air France KLM Martinair Cargo air waybills', () => {
   it('reads a waybill flown in parts by its instants, until its pieces can be picked up', () => {
     const result = parseAirFranceKlm(split, SAMPLE);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Ready to be picked up',
-      last_update: '2026-10-12T06:15:00+05:30', weight_kg: 1900,
+      last_update: '2026-10-12T06:15:00+05:30', weight_kg: 1900, service_name: 'GENERAL',
       pickup_point: 'Room no 218 Export Building ,gate no 3 cargo Terminal ,IGI Airport\n110037 New Delhi' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('planned_events');

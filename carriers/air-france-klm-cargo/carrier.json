@@ -59,7 +59,8 @@
       "origin",
       "destination",
       "parcel_count",
-      "contents"
+      "contents",
+      "service_name"
     ],
     "scraped": [
       "status",
@@ -70,7 +71,8 @@
       "offset_timestamps",
       "pickup_point",
       "flight_schedule",
-      "weight"
+      "weight",
+      "service_name"
     ],
     "discarded": [
       "origin",

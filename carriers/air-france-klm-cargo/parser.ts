@@ -94,12 +94,13 @@ export function parseAirFranceKlm(reply: unknown, waybill: string): CarrierResul
     const [from, to] = [airport(segment.departureLocation), airport(segment.arrivalLocation)];
     return time && flight && from && to ? [{ time, description: `Flight ${flight} to ${to}`, location: from, stage: 'in_transit' }] : [];
   }));
-  const { value: weight, unit } = record(characteristics.totalGrossWeight);
+  const { value: weight, unit } = record(characteristics.totalGrossWeight), product = clean(characteristics.airlineProductName, 80);
   return {
     ...history,
     ...(ready ? { expected_delivery: ready } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...(planned.length ? { planned_events: planned } : {}),
     ...(typeof weight === 'number' && weight > 0 && unit === 'KG' ? { weight_kg: weight } : {}),
+    ...(product ? { service_name: product } : {}),
   };
 }
