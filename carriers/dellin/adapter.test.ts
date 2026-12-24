@@ -60,7 +60,9 @@ describe('Delovye Linii HTTP adapter', () => {
   it('keeps the dated milestones newest first as calendar days, and reads the order’s state', () => {
     const result = parseDellin(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Заказ завершен', last_update: null, last_update_local: '2026-03-06', expected_delivery: null });
+      last_status_text: 'Заказ завершен', last_update: null, last_update_local: '2026-03-06', expected_delivery: null,
+      receiver_address: 'Примерово г (Примерная обл.)' });
+    expect(result).not.toHaveProperty('pickup_point');
     expect(result.events!.map((event) => [event.local_time, event.description, event.location ?? null, event.stage ?? null])).toEqual([
       ['2026-03-06', 'доставлен на адрес получения', null, 'delivered'],
       ['2026-03-05', 'прибыл на терминал г. Примерово', 'Примерово', 'in_transit'],
@@ -86,13 +88,21 @@ describe('Delovye Linii HTTP adapter', () => {
     expect(parseDellin(repeated, IN_TRANSIT).events).toHaveLength(2);
   });
 
+  it('names the arrival terminal once the cargo waits there', () => {
+    const stored = changed('in-transit', (order) => { Object.assign(order, { state: 'warehousing', stateName: 'Груз прибыл на терминал. Платное хранение' }); });
+    expect(parseDellin(stored, IN_TRANSIT)).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: '000000, Примерная обл., Примерово г, Тестовая ул, д 1' });
+    const airport = changed('in-transit', (order) => { Object.assign(order, { state: 'airport_warehousing' }); });
+    expect(parseDellin(airport, IN_TRANSIT)).not.toHaveProperty('pickup_point');
+  });
+
   it('reads an order without dated milestones as its state alone', () => {
     const waiting = changed('in-transit', (order) => {
       Object.assign(order, { state: 'waiting', stateName: 'Ожидает сдачи на терминал', stateDate: '2026-04-09', orderDatesExtended: null });
     });
     expect(parseDellin(waiting, IN_TRANSIT)).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'Ожидает сдачи на терминал', provider_code: 'waiting', summary_only: true, last_update: null,
-      last_update_local: '2026-04-09', expected_delivery: null, events: [] });
+      last_update_local: '2026-04-09', expected_delivery: null, receiver_address: 'Примерово г (Примерная обл.)', events: [] });
     const unknownState = changed('in-transit', (order) => { Object.assign(order, { state: 'synthetic', stateName: null }); });
     expect(parseDellin(unknownState, IN_TRANSIT)).toMatchObject({ status: 'unknown', last_status_text: 'принят на терминале отправки' });
     expect(parseDellin(unknownState, IN_TRANSIT)).not.toHaveProperty('current_stage');

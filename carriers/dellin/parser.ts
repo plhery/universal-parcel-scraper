@@ -86,6 +86,7 @@ function milestones(order: Record<string, unknown>): CarrierEvent[] {
  * unknown number is HTTP 400 with error 717001, "Заказ не найден". The order
  * must carry the whole number asked as one of its documents or as itself.
  * The order's `state` decides the stage; its dated milestones are the history.
+ * Its `arrival` names the town the cargo goes to and the terminal there.
  */
 export function parseDellin(payload: unknown, raw: string): CarrierResult {
   const number = normalizeDellinNumber(raw);
@@ -112,6 +113,10 @@ export function parseDellin(payload: unknown, raw: string): CarrierResult {
   const newest = events[0];
   const day = text(order, 'stateDate', 16);
   const updated = newest?.local_time ?? (DATE.test(day) ? day : undefined);
+  const arrival = isRecord(order.arrival) ? order.arrival : {};
+  const town = text(arrival, 'city', 120);
+  // Only cargo in storage at the arrival terminal waits at its address; before that the order may still go to the door.
+  const terminal = state.toLowerCase() === 'warehousing' ? text(arrival, 'terminalAddress') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -120,6 +125,8 @@ export function parseDellin(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     ...(updated ? { last_update_local: updated } : {}),
     expected_delivery: null,
+    ...(town ? { receiver_address: town } : {}),
+    ...(terminal ? { pickup_point: terminal } : {}),
     events,
   };
 }

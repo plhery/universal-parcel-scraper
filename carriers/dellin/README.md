@@ -35,8 +35,10 @@ through the order search its customer app makes for a guest.
 - The order's `state` decides the stage, and its Russian name is the status text. A state of
   paid storage at a terminal or an airport is cargo waiting there for collection. An order
   without dated milestones is its state alone.
-- The reply's calculated schedule (`orderDates`), the origin and destination towns, the
-  terminal's address, hours and phones and the order's sums are not kept. A guest gets no
+- The town the cargo goes to is read as the recipient's. The arrival terminal's address is the
+  pickup point once the cargo is in storage there: before that, an order to the door names a
+  terminal too. The reply's calculated schedule (`orderDates`), which forecasts the arrival at the
+  terminal, the origin, the terminal's hours and phones and the order's sums are not kept. A guest gets no
   parties, cargo details or weights; the tracker shows them only after a code sent to a phone
   on the waybill.
 
