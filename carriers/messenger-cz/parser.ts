@@ -61,7 +61,7 @@ const isoOf = (time: DateTime | null) => (time ? iso(time) : undefined);
 
 /**
  * A scan's wording. A documented state keeps its name only: what follows it
- * names who took or handed over the parcel. Other text loses bracketed
+ * names who took or handed over the parcel, which `signed_by` gives for a delivery. Other text loses bracketed
  * details and phone numbers.
  */
 export function messengerWording(note: string): string {
@@ -102,6 +102,25 @@ function pickupPoint(details: unknown): string {
   const label = details.isAlzabox === true && !/^alza\s*box\b/i.test(name) ? `AlzaBox ${name}` : name;
   const street = [clean(details.street, 120), cleanScalar(details.houseNumber, 20)].filter(Boolean).join(' ');
   return [label, street, clean(details.city, 80)].filter(Boolean).join('\n');
+}
+
+/** Who sent it, who receives it and where, and once delivered who took it, whom the delivery's text names in brackets. */
+function partiesOf(data: Record<string, unknown>, notes: readonly unknown[], delivered: boolean): Partial<CarrierResult> {
+  const sender = clean(data.initialFirm, 160);
+  const receiver = clean(data.terminalFirm, 160);
+  const street = [clean(data.terminalStreet, 120), cleanScalar(data.terminalHouseNumber, 20)].filter(Boolean).join(' ');
+  const town = [cleanScalar(data.terminalPostcode, 20), clean(data.terminalCity, 80)].filter(Boolean).join(' ');
+  const address = [street, town].filter(Boolean).join('\n');
+  const signer = delivered ? notes.map((note) => {
+    const state = messengerState(clean(note, 300));
+    return state && messengerMappedStage(state.name) === 'delivered' ? /^\s*\(([^()]{2,120})\)\s*$/.exec(state.rest)?.[1]?.trim() : undefined;
+  }).find(Boolean) : undefined;
+  return {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+  };
 }
 
 /** The delivery window the page shows for a parcel on its way, when both ends read. */
@@ -172,6 +191,7 @@ export function parseMessenger(payload: unknown, raw: string): CarrierResult {
     last_update: updated ?? null,
     ...(settled ? { expected_delivery: null } : deliveryWindow(payload)),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...partiesOf(payload, [payload.state, ...rows.map((row) => (isRecord(row) ? row.note : undefined))], stage === 'delivered'),
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(stage, payload.latestDayPersonalDelivery),
     ...(service ? { service_name: service } : {}),

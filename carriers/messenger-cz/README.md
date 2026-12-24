@@ -29,16 +29,17 @@ abroad. Tracked through the lookup its tracking page makes.
   other clock is a changed reply.
 - Scans carry a date and a text, with no state code. A text that opens with a state of
   Messenger's API documentation keeps that name, which stages the scan; the documentation says
-  what follows a state names who took or handed over the parcel, so it is dropped. Other text
-  loses bracketed details and phone numbers.
+  what follows a state names who took or handed over the parcel, so it is dropped from the scan,
+  and on a delivery it is who signed. Other text loses bracketed details and phone numbers.
 - The consignment's `state` settles a delivery or a return the scans have not reached, and
   stages a consignment without scans, which is then summary only.
 - The delivery window is the expected delivery while the parcel is on its way. The pickup point
   or AlzaBox, its street and town, is kept while the parcel waits there or after it was
   collected from it. The last day to collect it is given while it waits. The product name is the
   service.
-- Sender and recipient names and addresses, postcodes, cash on delivery, the phone digits for
-  changing a delivery, coordinates and the courier's live position are not kept.
+- The sender's name and the recipient's name and address are read. The sender's address, cash on
+  delivery, the parcel's size, the phone digits for changing a delivery, coordinates and the
+  courier's live position are not kept.
 - No detection rule claims Messenger's numbers: eight characters are shared by many carriers.
   Preflight therefore never asks Messenger, so the adapter declares no recognition. A number
   reaches it when the caller names Messenger or pastes a tracking link.

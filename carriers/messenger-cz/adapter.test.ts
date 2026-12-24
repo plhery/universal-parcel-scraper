@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, MESSENGER_API, MESSENGER_ORIGIN, MessengerTracker } from './adapter.js';
 import { messengerWording, normalizeMessengerNumber, parseMessenger } from './parser.js';
@@ -44,7 +45,7 @@ describe('Messenger tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a door delivery newest first from epoch clocks, keeping a repeated scan once and no names', () => {
+  it('reads a door delivery newest first from epoch clocks, keeping a repeated scan once and no names in its scans', () => {
     const result = parseMessenger(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'uzavřena', last_update: '2026-09-15T10:21:00+02:00', expected_delivery: null,
@@ -62,7 +63,11 @@ describe('Messenger tracking adapter', () => {
     ]);
     expect(result).not.toHaveProperty('pickup_point');
     expect(result).not.toHaveProperty('expected_delivery_from');
-    expect(JSON.stringify(result)).not.toMatch(/Sample|Kurýr|Vzorová|Ukázková|000 00|\+420|CZK|"lat"/);
+    expect(result).toMatchObject({ sender_name: 'Sample Sender s.r.o.', receiver_address: 'Ukázková 2\n000 00 Sample Town', signed_by: 'Sample Recipient' });
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Person|Courier)|Kurýr|Vzorová|\+420|CZK|"lat"/);
+    expect(JSON.stringify(result.events)).not.toContain('Sample');
+    expect(viewerText(result)).not.toMatch(/Sample Recipient|Ukázková/);
+    expect(parseMessenger(edited('delivered', (body) => { body.terminalFirm = 'Sample Firm'; }), DELIVERED)).toMatchObject({ receiver_name: 'Sample Firm' });
   });
 
   it('reads a parcel waiting at an AlzaBox from wall clocks, in Slovakia where a scan names it, oldest first', () => {
@@ -79,7 +84,9 @@ describe('Messenger tracking adapter', () => {
       ['2026-10-24T16:00:00+02:00', 'přijata', 'registered'],
     ]);
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Shop|Stop|note)|Ukážková|\+421|example\.com/);
+    expect(result).toMatchObject({ sender_name: 'Sample Shop a.s.', receiver_address: 'Ukážková 4\n000 00 Bratislava' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Stop|note)|\+421|example\.com/);
   });
 
   it('keeps an offset the reply gives, and names a pickup point only while the parcel waits there or was collected from it', () => {
