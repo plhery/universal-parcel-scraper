@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -161,7 +162,7 @@ export function parseNorthline(payload: unknown, raw: string): CarrierResult {
     expected_delivery: expected,
     delivered_at: delivered,
     ...receiver,
-    ...(/\p{L}{2}/u.test(signer) ? { signed_by: signer } : {}),
+    ...signerOrSpot(signer),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

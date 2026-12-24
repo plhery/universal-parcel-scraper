@@ -19,6 +19,7 @@ import {
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
+import { signerOrSpot } from '../../core/result/signer.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -98,10 +99,6 @@ function place(provider: string, value: unknown): string {
   if (!isRecord(value)) throw new SchemaError(provider, `${provider} returned an invalid address`);
   return [text(value.city, 80), text(value.state, 40)].filter(Boolean).join(', ');
 }
-
-// What a driver writes for a name: a place, or a word for no one.
-const SPOT = /^(?:left|placed|dropped)\b|\b(?:door|dock|porch|garage|desk|reception|lobby|locker|gate|(?:mail|parcel) ?(?:box|room))\b/iu;
-const NOBODY = /^(?:n\/?a|none|null|unknown|pod|signed|signature|no (?:one|sign\w*)|customer|recipient|consignee|receiver)$/iu;
 
 /** Who a delivery is for and where, as its destination gives them. */
 function recipientOf(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
@@ -199,7 +196,7 @@ export function parseRapidShipReply(body: string, raw: string, provider: string)
   const eta = done || canceled ? null : readInstant(provider, row.deliverEta);
   // Who signed, or where the driver left it. A pickup stop's destination and signer are the sender's.
   const pickup = type === 'ROUTESTOP' && !/deliver/iu.test(text(row.typeDescription, 40));
-  const pod = stage === 'delivered' && !pickup ? text(row.pod, 80) : '', named = /\p{L}{2}/u.test(pod) && !NOBODY.test(pod);
+  const pod = stage === 'delivered' && !pickup ? text(row.pod, 80) : '';
   const recipient = pickup ? {} : recipientOf(row.destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -208,7 +205,7 @@ export function parseRapidShipReply(body: string, raw: string, provider: string)
     last_update: latest.time!,
     expected_delivery: eta,
     ...recipient,
-    ...(named ? SPOT.test(pod) ? { delivery_note: pod } : { signed_by: pod } : {}),
+    ...signerOrSpot(pod),
     events,
   };
 }

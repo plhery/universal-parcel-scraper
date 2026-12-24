@@ -82,6 +82,7 @@ describe('Northline HTTP adapter', () => {
     const signed = parseNorthline(changed('delivered', (data) => { data.signatureName = 'EXAMPLE PERSON'; }), DELIVERED);
     expect(signed.signed_by).toBe('EXAMPLE PERSON');
     expect(viewerText(signed)).not.toContain('PERSON');
+    expect(parseNorthline(changed('delivered', (data) => { data.signatureName = 'Left at dock'; }), DELIVERED)).toMatchObject({ delivery_note: 'Left at dock' });
     expect(JSON.stringify(result)).not.toMatch(/SAMPLE ORDER|SAMPLEVILLE|QLD|1ABC00"|10000001|2000000/);
   });
 

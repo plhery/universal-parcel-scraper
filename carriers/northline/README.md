@@ -37,8 +37,8 @@ tracking page makes.
 - The estimate is a calendar day and is dropped after a delivery. The delivery's instant is
   the delivered milestone's.
 - The receiver's suburb, state and postcode are read, and who signed (`signatureName`) once the
-  consignment is delivered. The account code, the sender's reference and the sender's place are
-  not kept.
+  consignment is delivered. A spot in the signer's place, such as a dock, is the delivery note.
+  The account code, the sender's reference and the sender's place are not kept.
 - No recognition: no detection rule offers Northline's numbers.
 
 ## Limitations
