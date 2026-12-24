@@ -364,6 +364,25 @@ describe('same-instant identity policies', () => {
     expect(matches({ ...incoming, description: 'Arrived at the hub. Flight' }, stored)).toBe(false);
   });
 
+  it('lets a universal copy told in another language, or with a stop, take over the row of its scan', () => {
+    const matches = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true })!.matches!;
+    const stored = { stage: 'in_transit', description: 'Die Sendung ist im Zielland/Zielgebiet eingetroffen', location: 'Frankreich', providerCode: '' };
+    const english = { ...stored, description: 'The shipment has arrived in the destination country/destination area', location: 'France' };
+    for (const [incoming, held] of [[english, stored], [stored, english], [{ ...english, location: '' }, stored],
+      [{ ...english, description: `${english.description}.`, location: 'FR' }, english],
+      [{ ...stored, description: 'Customs clearance at the destination has started.', stage: 'customs', location: '' },
+        { ...stored, description: '目的地清关开始', stage: 'customs', location: '' }]] as const) {
+      expect(matches(incoming, held), `${incoming.description} @${incoming.location}`).toBe(true);
+    }
+    // Another country, a town the retold scan leaves out, another stage, code or template, or two wordings of one language.
+    for (const [incoming, held] of [[{ ...english, location: 'Belgium' }, stored], [{ ...english, location: '' }, { ...stored, location: 'Sampleville' }],
+      [{ ...english, stage: 'customs' }, stored], [{ ...english, providerCode: 'A1' }, { ...stored, providerCode: 'B2' }],
+      [{ ...english, description: 'The shipment has arrived at the parcel center' }, stored],
+      [{ ...english, description: 'Arrival at inward office of exchange' }, english]] as const) {
+      expect(matches(incoming, held), `${incoming.description} @${incoming.location}`).toBe(false);
+    }
+  });
+
   it('lets a PostNet event read once take over its row stored with its name repeated in brackets', () => {
     const policy = sameInstantIdentityPolicy('postnet-za', { supportsScanMatching: true });
     const stored = { stage: 'out_for_delivery', description: 'Out For Delivery (Out For Delivery)', location: 'Example Town', providerCode: '' };

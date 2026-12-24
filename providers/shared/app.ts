@@ -6,7 +6,10 @@ import { paackScan } from '../../carriers/paack/status.js';
 import { withoutYtoContacts, ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
 import { withoutChineseMobiles } from '../../core/result/phone.js';
+import { scanTemplate } from '../../core/status/templates.js';
+import { countryCode } from '../../core/time/index.js';
 import { chronopostOfficeLabel } from '../seventeentrack/chronopost.js';
+import { isRestated } from './restated.js';
 import { officeAhead, place, trailingPlace, withoutEcho, withoutOwnPlace } from './result.js';
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
@@ -149,12 +152,39 @@ function matchesMailamericasLeg(incoming: SameInstantScan, stored: SameInstantSc
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
+const withoutStop = (value: string) => normalized(value).replace(/[\s.!。]+$/u, '');
+
+/**
+ * A scan a provider tells in another language than it was stored in, or with a stop its sentence was stored without:
+ * ParcelsApp answers a DHL parcel in German one day and in English the next, its place "Frankreich", "France" or "FR".
+ * Two languages are one scan when both wordings stand for one scan template, or for one step of a feed the providers
+ * give in one wording since (`withOneWording`). The stage and the place agree, a
+ * country's code being its name's; a stored country can go where the retold scan names none.
+ */
+function matchesRetold(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  if (['', 'unknown'].includes(incoming.stage) || incoming.stage !== stored.stage
+    || (incoming.providerCode && stored.providerCode && incoming.providerCode !== stored.providerCode)) return false;
+  const country = countryCode(stored.location);
+  if (stored.location.trim() && normalized(incoming.location) !== normalized(stored.location)
+    && (country === null || (incoming.location.trim() !== '' && countryCode(incoming.location) !== country))) return false;
+  const words = withoutStop(incoming.description);
+  // A row in the same words at the same place is the scan itself, not a copy of it.
+  if (words !== '' && words === withoutStop(stored.description)) {
+    return normalized(incoming.description) !== normalized(stored.description) || normalized(incoming.location) !== normalized(stored.location);
+  }
+  if (isRestated(stored.description, incoming.description)) return true;
+  const told = scanTemplate('unknown', { description: incoming.description });
+  const held = told && scanTemplate('unknown', { description: stored.description });
+  return held !== undefined && held.id === told!.id && held.language !== told!.language;
+}
+
 const matchesCopy = (incoming: SameInstantScan, stored: SameInstantScan): boolean => matchesLocationEnrichment(incoming, stored)
   || matchesRereadLocation(incoming, stored, place) || matchesDroppedLocation(incoming, stored, (label) => isChronopostSender(stored.description, label))
   || matchesChinaPostEnglish(incoming, stored)
   || matchesTrailingPlace(incoming, stored) || matchesOwnPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
   || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored)
-  || matchesEcho(incoming, stored) || matchesPaackLabel(incoming, stored) || matchesMailamericasLeg(incoming, stored);
+  || matchesEcho(incoming, stored) || matchesPaackLabel(incoming, stored) || matchesMailamericasLeg(incoming, stored)
+  || matchesRetold(incoming, stored);
 
 /**
  * A scan stored without the courier's mobile number its words give, which the providers' copies once left out
@@ -175,7 +205,8 @@ function matchesWithoutMobiles(incoming: SameInstantScan, stored: SameInstantSca
 // its wording or drop the location it repeated there, give the courier's mobile
 // number a row was stored without, or leave out a YTO courier's contact, a Cainiao carrier's note or
 // the office ahead of an Israel Post line or a Cainiao step, or read once a row stored with
-// itself in brackets after it, or give a Paack label the wording of Paack's adapter, or head a MailAmericas scan with its leg.
+// itself in brackets after it, or give a Paack label the wording of Paack's adapter, or head a MailAmericas scan with its leg,
+// or tell the scan in another language or with a stop at its end.
 // A delivery stored as a bare "Delivered" takes the carrier's own words.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'unknown', storedSources: ['unknown'], requireProviderCode: false,

@@ -47,6 +47,11 @@ function restatedStep(carrier: string | null, description: string): string | und
   return undefined;
 }
 
+/** Whether a row stored in one wording of a feed's step is that step under the words it now comes in, whichever feed's. */
+export function isRestated(stored: string, incoming: string): boolean {
+  return [...STEPS.keys()].some((carrier) => restatedStep(carrier, stored) === incoming.trim());
+}
+
 /**
  * A provider's answer with each step of a feed that comes in several wordings (`STEPS`) in one of them, so the step
  * keeps one row whichever wording and provider the next lookup brings. The words are read again where the provider gave
