@@ -383,6 +383,22 @@ describe('Royal Mail structured response', () => {
     expect(filed('2026-01-20T12:26:00Z', 'Incorrectly addressed. Returning to sender.').events![0]).toMatchObject({ stage: 'exception' });
   });
 
+  it('keeps an item its mail centres go on scanning a problem when the summary files it as returned without saying so', () => {
+    const moving = (statusDescription: string) => parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: IN_TRANSIT_NUMBER,
+      summary: { statusCategory: 'Returned to sender', statusDescription, lastEventCode: 'EVKAI', lastEventDateTime: '2026-01-14T12:26:00Z' },
+      events: [
+        { eventCode: 'EVIMC', eventName: 'Item Received', eventDateTime: '2026-01-15T20:10:00Z', locationName: 'Example MC' },
+        { eventCode: 'EVKAI', eventName: 'Couldn\'t deliver your parcel due to incorrect address', eventDateTime: '2026-01-14T12:26:00Z', locationName: 'Example DO' },
+      ],
+    } }, IN_TRANSIT_NUMBER);
+    const result = moving('Sorry, we couldn\'t deliver your parcel');
+    expect(result.events![0]).toMatchObject({ stage: 'in_transit' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // A summary that says the item is back with its sender is the return.
+    expect(moving('Returned to sender')).toMatchObject({ current_stage: 'returned' });
+  });
+
   it('places a customs release and the redelivery after a missed delivery by their codes', () => {
     const result = parseRoyalMailTrackingResponse({ mailPieces: {
       mailPieceId: IN_TRANSIT_NUMBER,

@@ -96,7 +96,8 @@ errors and confirmed answers. An unavailable browser fails fast.
 - The summary "Returned to sender" is the return once it is later than the scan that sends the item
   back. At that scan's own time the sender does not have the item yet. Filed over a failed round with
   words that name no return ("Sorry, we couldn't deliver your parcel"), it reads as that failed
-  attempt, since the item then went out on a round again.
+  attempt, since the item then went out on a round again. Once a mail centre scans the item after
+  that round, it is an exception: the sender does not have it yet.
 - A delivery's scan time becomes `delivered_at`. The details reply's
   destination country becomes `destination_country`.
 - An estimate whose start and end clocks fall on its day becomes that window;

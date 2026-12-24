@@ -379,7 +379,9 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const sentBack = newest?.stage === 'exception' && (lastTime ? lastTime === newest.time : lastLocal ? lastLocal === newest.local_time
     : cleanScalar(summary.lastEventCode, 64) === newest.provider_code);
   const goingBack = summaryStage === 'returned' && (royalMailReturning(statusText) || sentBack);
-  const stage = goingBack ? 'exception' : repeated && (kept || missed || furtherAlong(summaryStage, newest.stage)) ? newest.stage as Stage : summaryStage;
+  // Nor while mail centres go on scanning it after that missed delivery: it goes back or out again, a problem either way.
+  const stillMoving = summaryStage === 'returned' && newest?.stage === 'in_transit' && royalMailStage(statusText) !== 'returned';
+  const stage = goingBack || stillMoving ? 'exception' : repeated && (kept || missed || furtherAlong(summaryStage, newest.stage)) ? newest.stage as Stage : summaryStage;
   const delivered = stage === 'delivered';
   // A summary that calls the item collected or delivered on a Customer Service Point's collection
   // makes that collection the recipient's: the delivery.
