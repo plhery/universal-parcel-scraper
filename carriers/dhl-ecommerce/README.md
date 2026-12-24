@@ -127,7 +127,9 @@ DHL eCommerce Asia's shipment id is a low suggestion too: five capitals, the fir
 then twenty-six digits. A shop's email prints it as the tracking number and DHL eCommerce's own email as
 the Shipment Id. Its prefix is the one DHL gives the shipper's account
 ([API credentials](https://support.aftership.com/en/shipping/articles/15380685-dhl-ecommerce-asia-api-credentials)),
-and no other carrier's rule fits the shape.
+and no other carrier's rule fits the shape. AU, three more capitals and nine digits is one from Australia,
+a low suggestion as well: DHL eCommerce's tracker answers it. Other countries' codes with nine digits are left
+out, as DSV's numbers have that shape in Europe.
 
 Webtrack has regional coverage. The global route needs local Chromium because
 UTAPI challenges direct requests; the page passes the challenge and repeats the

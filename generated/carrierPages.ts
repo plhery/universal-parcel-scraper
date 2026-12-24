@@ -2842,7 +2842,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"on-time-messenger-service":{"trackingSearchUrl":"https://ontime.e-courier.com/ontime/home/Wizard_tracking.asp"}',
   '"on-time-services":{"trackingSearchUrl":"https://on-time.pt/pt/tracking"}',
   '"ondot-courier":{"trackingSearchUrl":"https://www.ondotcourier.in/tracking","helpUrl":"https://www.ondotcourier.in/contact"}',
-  '"one-express-au":{"trackingSearchUrl":"https://www.one-express.cn/app/Index/track"}',
+  '"one-express-au":{"trackingSearchUrl":"https://www.one-express.cn/app/Index/track","helpUrl":"https://www.one-express.cn/index.php/web/Index/newdetail/id/4"}',
   '"one-hour-messenger":{"trackingSearchUrl":"https://00890.cxtsoftware.net/rapidship/#/track-order"}',
   '"one-stop-logistics":{"trackingSearchUrl":"https://onestop.couriernavigator-secure.com/tracking","helpUrl":"https://onestop-logistics.com/contact-2/"}',
   '"one-world-express":{"trackingSearchUrl":"https://www.oneworldexpress.com/tracking","helpUrl":"https://www.oneworldexpress.com/contact-us"}',

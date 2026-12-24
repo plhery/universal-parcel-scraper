@@ -924,6 +924,15 @@ describe('DHL eCommerce Asia shipment ids', () => {
     expect(normalizeDHLEcommerceNumber(SHIPMENT_ID)).toBe(SHIPMENT_ID);
   });
 
+  it('suggests DHL eCommerce for an Australian account\'s nine digits, and for no other country\'s', () => {
+    expect(detectCarrierMatch('AUQZX999999980')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['dhl-ecommerce'], preferred: [] });
+    expect(recognitionAskedCarriers('AUQZX999999980', {})).toEqual(['dhl-ecommerce']);
+    expect(normalizeDHLEcommerceNumber('AUQZX 999 999 980')).toBe('AUQZX999999980');
+    for (const number of ['AUQZX99999980', 'AUQZX9999999980', 'AUQZ9999999980', 'SEQZX999999980', 'MYQZX999999980']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhl-ecommerce');
+    }
+  });
+
   it('leaves other lengths and layouts alone', () => {
     for (const number of [`MYQZ${'9'.repeat(25)}01`, `MYQZX${'9'.repeat(25)}01`, `MYQZX${'9'.repeat(23)}01`, `MY0ZX${'9'.repeat(24)}01`]) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('dhl-ecommerce');

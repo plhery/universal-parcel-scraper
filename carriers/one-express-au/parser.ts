@@ -109,7 +109,8 @@ export function parseOneExpress(html: string, raw: string, readAt = Date.now()):
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     });
   }
-  if (!read.length) throw new NoHistoryError(PROVIDER);
+  // The page names the parcel, so OneExpress holds it.
+  if (!read.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
   const events = read.reverse();
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);

@@ -23,6 +23,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 118
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -34,6 +37,7 @@
   ],
   "portal": {
     "searchUrl": "https://www.one-express.cn/app/Index/track",
+    "helpUrl": "https://www.one-express.cn/index.php/web/Index/newdetail/id/4",
     "canaryUrl": "https://www.one-express.cn/",
     "shows": [
       "status",
@@ -59,5 +63,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "one-express-au-dg",
+      "pattern": "^DG\\d{12}$",
+      "confidence": "low"
+    }
+  ]
 }

@@ -985,6 +985,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^AU[A-Z]{3}\\d{9}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^EEUS\\d{9}[A-Z]{2}\\d$",
         "confidence": "low"
       },
@@ -1951,6 +1955,10 @@
       },
       {
         "pattern": "^NX\\d{9}FR$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^MP\\d{9}FR$",
         "confidence": "low"
       }
     ]
@@ -103681,12 +103689,19 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "one-express-au",
+      "recognitionRank": 118,
       "localClocks": true
     },
     "canaryUrl": "https://www.one-express.cn/",
     "trackingSearchUrl": "https://www.one-express.cn/app/Index/track",
+    "helpUrl": "https://www.one-express.cn/index.php/web/Index/newdetail/id/4",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^DG\\d{12}$",
+        "confidence": "low"
+      }
+    ]
   },
   "one-hour-messenger": {
     "displayName": "One Hour Messenger",

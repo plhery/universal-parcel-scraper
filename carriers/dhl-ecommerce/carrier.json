@@ -163,6 +163,11 @@
       "confidence": "low"
     },
     {
+      "id": "dhl-ecommerce-australia",
+      "pattern": "^AU[A-Z]{3}\\d{9}$",
+      "confidence": "low"
+    },
+    {
       "id": "dhl-ecommerce-9",
       "pattern": "^EEUS\\d{9}[A-Z]{2}\\d$",
       "confidence": "low"

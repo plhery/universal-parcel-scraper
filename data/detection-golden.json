@@ -106241,6 +106241,17 @@
     "candidates": []
   },
   {
+    "input": "AUQZX999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-ecommerce"
+    ],
+    "asked": [
+      "dhl-ecommerce"
+    ]
+  },
+  {
     "input": "AUS000000",
     "carrier": "unknown",
     "confidence": "none",
@@ -114215,6 +114226,17 @@
     "asked": [
       "la-poste",
       "pro-carrier"
+    ]
+  },
+  {
+    "input": "DG999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "one-express-au"
+    ],
+    "asked": [
+      "one-express-au"
     ]
   },
   {
@@ -132128,6 +132150,17 @@
       "colis-prive",
       "aramex-au",
       "aramex-nz"
+    ]
+  },
+  {
+    "input": "MP999999998FR",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chronopost"
+    ],
+    "asked": [
+      "chronopost"
     ]
   },
   {

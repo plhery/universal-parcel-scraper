@@ -458,6 +458,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "olva-courier": 911,
   "omgo": 450,
   "omniva": 300,
+  "one-express-au": 118,
   "one-world-express": 846,
   "ontrac": 650,
   "optima-overnight": 53,

@@ -182,6 +182,11 @@
       "id": "chronopost-nx",
       "pattern": "^NX\\d{9}FR$",
       "confidence": "low"
+    },
+    {
+      "id": "chronopost-mp",
+      "pattern": "^MP\\d{9}FR$",
+      "confidence": "low"
     }
   ]
 }

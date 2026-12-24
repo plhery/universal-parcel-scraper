@@ -1,5 +1,21 @@
 {
   "carrier": "one-express-au",
   "gap": "No public page shows an OneExpress number.",
-  "records": []
+  "records": [
+    {
+      "number": "DG999999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-24",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "one-express-au"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel from China that OneExpress's own tracker answered with its rows: DG and twelve digits. Its serial sits far beyond the range in use."
+    }
+  ]
 }

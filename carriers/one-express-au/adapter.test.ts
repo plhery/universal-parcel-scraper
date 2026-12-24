@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, normalizeOneExpressNumber, ONE_EXPRESS_CAPTCHA, ONE_EXPRESS_PAGE, OneExpressTracker, oneExpressRefusedCode, parseOneExpress } from './adapter.js';
+import numbers from './numbers.json' with { type: 'json' };
 import { oneExpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -50,7 +52,15 @@ describe('OneExpress numbers', () => {
     for (const other of ['ZZ00001', 'ABCDEFGHIJKLM', `${PARCEL}<b>`, '1'.repeat(31)]) {
       expect(() => normalizeOneExpressNumber(other)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
-    expect(detectCarrierMatch(PARCEL).candidates).not.toContain('one-express-au');
+  });
+
+  it('suggests OneExpress alone for DG and twelve digits, and asks its tracker', () => {
+    const number = numbers.records[0]!.number;
+    expect(detectCarrierMatch(number)).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['one-express-au'], preferred: [] });
+    expect(recognitionAskedCarriers(number, {})).toEqual(['one-express-au']);
+    for (const other of [PARCEL, 'DG99999999980', 'DG9999999999980', 'DH999999999980', 'DG99999999998A']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('one-express-au');
+    }
   });
 });
 
@@ -107,7 +117,7 @@ describe('OneExpress result page', () => {
     expect(() => parseOneExpress('<html><head><title>安全验证</title></head><body></body></html>', PARCEL)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseOneExpress('<html><body>Service Unavailable</body></html>', PARCEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseOneExpress(page('found').replace('2026-10-07 15:21:06', '2026-02-30 15:21:06'), PARCEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseOneExpress(page('found').replace(/<tr style="height:20px;"[\s\S]*<\/tr>/, ''), PARCEL)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    expect(() => parseOneExpress(page('found').replace(/<tr style="height:20px;"[\s\S]*<\/tr>/, ''), PARCEL)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
   });
 });
 
@@ -147,10 +157,18 @@ describe('OneExpress tracker', () => {
     await Promise.all([unknown.close(), blocked.close(), moved.close()]);
   });
 
+  it('recognizes a parcel it has rows for, and none it does not know', async () => {
+    const environment = { recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null };
+    // The shared model reads the picture itself.
+    await expect(adapter({ ...environment, fetcher: site() }).recognize!(PARCEL, {})).resolves.toMatchObject({ known: true });
+    await expect(adapter({ ...environment, fetcher: site({ page: page('not-found'), number: UNKNOWN }) }).recognize!(UNKNOWN, {})).resolves.toEqual({ known: false });
+  }, 30_000);
+
   it('refuses a number the firm does not issue before any request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
     await expect(tracker.track({ number: 'ABC' }, {})).rejects.toMatchObject({ kind: 'invalid_input' });
+    await expect(tracker.recognize!('ABC', {})).resolves.toEqual({ known: false });
     expect(fetcher).not.toHaveBeenCalled();
   });
 });

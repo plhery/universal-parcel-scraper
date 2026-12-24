@@ -35,8 +35,14 @@ www.one-express.cn. Tracked through that site's tracking form, behind a four-dig
 
 ## Numbers
 
-No public page shows one of its tracking numbers or states their layout, so detection does not offer OneExpress, and the
-adapter answers explicit selection of any number of 8 to 30 letters and digits.
+DG and twelve digits is a low suggestion: OneExpress's tracker answers such a parcel, and no other carrier's rule takes
+the shape. No public page shows a number or states the layout. Recognition asks the tracker, whose not-found is clean and
+which answers without a browser. The adapter takes explicit selection of any number of 8 to 30 letters and digits.
+
+## Links
+
+The search link is the tracking form, and the help link the contact page (联系我们), with the warehouses, the shops and
+their phone numbers.
 
 ## Testing
 
