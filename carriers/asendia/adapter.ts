@@ -35,7 +35,7 @@
  * Events keep their time, wording, code, city, province, country and postal
  * code. The address of a delivery is the recipient's; a facility's street is
  * never read. Nothing else from the summary is copied except the destination
- * country, weight and the declared last-mile reference.
+ * country, weight, service and the declared last-mile reference.
  */
 import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
@@ -337,6 +337,7 @@ export function parseAsendiaA1TrackingResponse(payload: unknown, rawTrackingNumb
   const handoff = handoffNumber(link, partner) || vendor;
   const destination = clean(summary.destinationCountryIso2, 2).toUpperCase();
   const weight = weightKg(summary.weight);
+  const service = clean(summary.service, 80);
   const address = parsed.find((event) => event.address)?.address;
   return {
     status,
@@ -346,6 +347,7 @@ export function parseAsendiaA1TrackingResponse(payload: unknown, rawTrackingNumb
     ...(latest?.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(service ? { service_name: service } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(partner && partner !== 'asendia' ? { delivery_carrier: partner } : {}),

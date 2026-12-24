@@ -125,6 +125,7 @@ describe('Asendia A1 reply projection', () => {
       last_update: '2026-04-05T00:11:21Z',
       expected_delivery: null,
       weight_kg: 7.67,
+      service_name: 'e-PAQ Select Direct Access Canada DDP',
       destination_country: 'CA',
       receiver_address: '1 Private Street\nT0T 0T0 Calgary',
       delivery_tracking_number: VENDOR_REFERENCE,
@@ -154,11 +155,8 @@ describe('Asendia A1 reply projection', () => {
     expect(classifyAsendiaA1Event('Broadreach', 'B10', 'Synthetic partner scan')).toBeNull();
   });
 
-  it('keeps the order reference and the service out of the result', () => {
-    const serialized = JSON.stringify(parseAsendiaA1TrackingResponse(delivered(), NUMBER));
-    for (const privateValue of [CUSTOMER_REFERENCE, 'e-PAQ']) {
-      expect(serialized).not.toContain(privateValue);
-    }
+  it('keeps the order reference out of the result', () => {
+    expect(JSON.stringify(parseAsendiaA1TrackingResponse(delivered(), NUMBER))).not.toContain(CUSTOMER_REFERENCE);
   });
 
   it('binds the reply through any reference A1 reports for the shipment', () => {
@@ -337,6 +335,7 @@ describe('Asendia A1 reply projection', () => {
     const result = parseAsendiaA1TrackingResponse(delivered(), NUMBER);
     const checks: Record<string, (value: CarrierResult) => boolean> = {
       history: (value) => (value.events?.length ?? 0) > 0,
+      service_name: (value) => Boolean(value.service_name),
       location: (value) => (value.events ?? []).some((event) => Boolean(event.location)),
       provider_code: (value) => (value.events ?? []).some((event) => Boolean(event.provider_code)),
       weight: (value) => value.weight_kg != null,

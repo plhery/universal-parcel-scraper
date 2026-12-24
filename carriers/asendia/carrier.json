@@ -65,6 +65,7 @@
     "history",
     "location",
     "provider_code",
+    "service_name",
     "weight"
   ],
   "portal": {
@@ -76,12 +77,14 @@
       "status",
       "history",
       "location",
+      "service_name",
       "weight"
     ],
     "scraped": [
       "status",
       "history",
       "location",
+      "service_name",
       "weight",
       "recipient_name",
       "recipient_address"

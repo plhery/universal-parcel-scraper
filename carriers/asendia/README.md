@@ -114,7 +114,8 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   tracker holds Asendia's scans too. Recognition asks Asendia first, on A1 alone. Asendia's other layouts are selected outright and need no recognition.
 - A1 events keep time, wording, code, city/province/country and postal code. A partner's scan can give
   its town in the address line in place of the city. A delivery's address line, postal code and city
-  are `receiver_address`. A facility's street, the service name and the order reference are never read.
+  are `receiver_address`. The summary's service, such as "e-PAQ Select", is the `service_name`. A
+  facility's street and the order reference are never read.
 - The global portal's parcel names the recipient and their address, read as `receiver_name` and
   `receiver_address`. Its order reference and the recipient's e-mail are not read.
 
