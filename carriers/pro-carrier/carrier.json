@@ -64,12 +64,13 @@
       "weight",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
-      "event_details",
-      "destination"
+      "event_details"
     ],
     "unavailable": [
       "location",

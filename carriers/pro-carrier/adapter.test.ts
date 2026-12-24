@@ -12,6 +12,7 @@ import { normalizeProCarrierNumber, parseProCarrier } from './parser.js';
 import { proCarrierStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 // Synthetic Pro Carrier numbers.
 const DELIVERED = 'DG00000000001';
@@ -49,7 +50,8 @@ describe('Pro Carrier HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'parcel delivered in mailbox', last_update: null, last_update_local: '2026-03-12T13:05:00',
       expected_delivery: null, service_name: 'PCPL', weight_kg: 0.42, destination_country: 'FR',
-      delivery_carrier: 'colis-prive', delivery_tracking_number: 'ZZ9999999980' });
+      delivery_carrier: 'colis-prive', delivery_tracking_number: 'ZZ9999999980', receiver_address: 'SAMPLEVILLE', signed_by: 'A Sample' });
+    expect(viewerText(result)).not.toMatch(/A Sample|SAMPLEVILLE/);
     expect(summary(result)).toEqual([
       ['2026-03-12T13:05:00', 'parcel delivered in mailbox', 'delivered'],
       ['2026-03-12T08:31:00', 'parcel out for delivery', 'out_for_delivery'],
@@ -70,8 +72,8 @@ describe('Pro Carrier HTTP adapter', () => {
     ]);
     // Scan clocks name no zone and stay local.
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
-    // Comments, the town and the partner link's query are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/A Sample|07000|letterbox|distributor|SAMPLEVILLE|numColis|ZZ000000000199999/i);
+    // The rest of the comments and the partner link's query are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/07000|letterbox|distributor|numColis|ZZ000000000199999/i);
   });
 
   it('reads a history the page lists oldest first newest first', () => {

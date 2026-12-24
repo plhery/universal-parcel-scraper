@@ -36,14 +36,14 @@ first one after that asks plain HTTP again. Recognition stays HTTP-only.
   partners' scans it relays, mapped in [`statuses.json`](statuses.json). On a return from the
   US, USPS's delivery to Pro Carrier's returns address arrives as "arrived at processing
   centre", which stays in transit. Email notices to the recipient have no stage.
-- Each scan's comments are not read: they repeat the event name or carry the partner's free
-  text, which can name who took the parcel.
+- Who took the parcel is `signed_by`, from the comment of the delivery. The other comments are not
+  read: they repeat the event name or carry the partner's free text.
 - The partner button's host and path name the delivering carrier; its query is never read,
   because Colis Privé's carries the recipient's postcode. InPost's UK tracker is mapped here.
   The Carrier Tracking Number becomes `delivery_tracking_number`. Colis Privé's tracker needs
   the postcode as well, so its parcels get no automatic hand-off, and a longer Colis Privé
   value is not kept.
-- The service code and weight are kept. Of the destination, only the country is kept.
+- The service code and weight are kept. The destination's town is `receiver_address`.
 
 ## Limitations
 

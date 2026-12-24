@@ -29,6 +29,9 @@ const PARTNER_NUMBER = /^(?=.*\d)[A-Z0-9]{4,40}$/;
 const PARTNER_BUTTON = /\bpartner site\b/i;
 const MAX_ROWS = 300;
 
+// Who took the parcel, in a delivery's comment: "delivered to letterbox, signed by <name> <phone>".
+const SIGNER = /\bsigned (?:for )?by\s*:?\s*(\p{L}[\p{L}\p{M}'’. -]{1,79}?)(?=\s*(?:[,;(]|\+?\d|$))/iu;
+
 /** A Pro Carrier number in capitals; anything else is not one it issues. */
 export function normalizeProCarrierNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
@@ -66,15 +69,17 @@ function wallClock(text: string): string {
 /**
  * The Shipment History list, given newest first. The page has listed it in either
  * order, which its first and last clocks tell. Each row has a clock and the
- * tracker's event name, then the comments below it, which are not read.
+ * tracker's event name, then the comments below it, of which only a delivery's
+ * signer is read.
  */
-function scans($: CheerioAPI, details: Cheerio<AnyNode>): CarrierEvent[] {
+function scans($: CheerioAPI, details: Cheerio<AnyNode>): { events: CarrierEvent[]; signer: string } {
   const lists = details.find('ul.accordion--shipping');
   if (lists.length !== 1) throw new SchemaError(PROVIDER, 'Pro Carrier returned a shipment without its history');
   const rows = lists.children('li.accordion-item').toArray();
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Pro Carrier returned an oversized history');
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const signers = new Map<CarrierEvent, string>();
   for (const row of rows) {
     const title = $(row).children('a.accordion-title').children('dl.detail-list');
     if (title.length !== 1) throw new SchemaError(PROVIDER, 'Pro Carrier returned an invalid scan');
@@ -85,9 +90,12 @@ function scans($: CheerioAPI, details: Cheerio<AnyNode>): CarrierEvent[] {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = proCarrierStage(description);
-    events.push({ local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    const event: CarrierEvent = { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+    events.push(event);
+    if (event.stage === 'delivered') signers.set(event, clean(SIGNER.exec(clean($(row).children('.accordion-content').children('p').text(), 500))?.[1], 80));
   }
-  return events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time! ? events.reverse() : events;
+  if (events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time!) events.reverse();
+  return { events, signer: signers.get(events.find((event) => event.stage === 'delivered')!) ?? '' };
 }
 
 /**
@@ -140,7 +148,7 @@ export function parseProCarrier(html: string, raw: string): CarrierResult {
   if (!echoed) throw new SchemaError(PROVIDER, 'Pro Carrier returned a shipment without its number');
   if (returnedTrackingNumber(echoed).toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'Pro Carrier answered for another number');
 
-  const events = scans($, details);
+  const { events, signer } = scans($, details);
   if (!events.length) throw new NoHistoryError(PROVIDER);
 
   // The partner that moves or delivers the parcel, under its own number.
@@ -151,8 +159,10 @@ export function parseProCarrier(html: string, raw: string): CarrierResult {
     && (partner !== 'colis-prive' || reference.length === 12) ? reference : '';
   const service = values.get('service') ?? '';
   const weight = Number(WEIGHT.exec(values.get('weight') ?? '')?.[1]);
-  // "Town, FR": only the country is kept.
-  const country = countryCode((values.get('destination') ?? '').split(',').at(-1));
+  // "Town, FR": the recipient's town and country.
+  const destination = (values.get('destination') ?? '').split(',');
+  const country = countryCode(destination.at(-1));
+  const town = country ? clean(destination.slice(0, -1).join(','), 80) : '';
 
   // Clocks come from several countries and keep no zone, so the page's order stands.
   const newest = events[0]!;
@@ -168,6 +178,8 @@ export function parseProCarrier(html: string, raw: string): CarrierResult {
     ...(service && service !== '-' ? { service_name: service } : {}),
     ...(weight > 0 ? { weight_kg: weight } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...(/\p{L}/u.test(town) ? { receiver_address: town } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     ...(handoff ? { ...(partner ? { delivery_carrier: partner } : {}), delivery_tracking_number: handoff } : {}),
     events,
   };
