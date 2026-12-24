@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { FEDEX_HOLD_MAX_AGE_MS, FEDEX_HOLD_MAX_LOOKUPS, FEDEX_HOLD_MAX_MEMORY_SHARE, FEDEX_SESSION_IDLE_MS,
-  FEDEX_PACE_AFTER, FEDEX_SESSION_MAX_AGE_MS, FedExSessions, fedexBrowserPool, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
+  FEDEX_NEW_PAGE_MS, FEDEX_PACE_AFTER, FEDEX_PAGE_MS, FEDEX_SESSION_MAX_AGE_MS, FedExSessions, fedexBrowserPool, fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
 
 const API = 'https://api.fedex.com/track/v2/shipments';
 const NUMBER = '999999999999';
@@ -23,7 +23,8 @@ function fixture(replies = [], settings = {}) {
     const context = { closed: false, async close() { this.closed = true; }, async newPage() { return page; } };
     contexts.push(context);
     page.isClosed = () => context.closed;
-    page.goto = async target => { navigations++; assert.equal(target, 'https://www.fedex.com/fedextrack/'); await settings.navigationGate; };
+    page.goto = async (target, { timeout }) => { navigations++; settings.pageTimeouts?.push(timeout);
+      assert.equal(target, 'https://www.fedex.com/fedextrack/'); await settings.navigationGate; };
     page.content = async () => '<html><body>Tracking</body></html>';
     let entered, opened = false;
     page.locator = () => ({ first: () => ({
@@ -125,6 +126,20 @@ test('tells whether a browser holds a verified session, for the retry worker\'s 
   await accepted.close();
   assert.equal(sessions.verified(accepted.browser), false);
   await refused.close();
+});
+
+test('a new session gives its page less time than a kept one, and never more than the lookup has left', async t => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const pageTimeouts = [];
+  const f = fixture([{}, {}, { status: 403 }, {}, {}], { pageTimeouts });
+  await f.run(NUMBER, { maxTimeout: 40_000 });
+  await f.run(OTHER, { maxTimeout: 40_000 });
+  assert.deepEqual(pageTimeouts, [FEDEX_NEW_PAGE_MS, FEDEX_PAGE_MS]);
+  // The refusal ends the kept session, so the lookup after it opens a new one.
+  await f.run(NUMBER, { maxTimeout: 8_000 });
+  await f.run(NUMBER, { maxTimeout: 40_000 });
+  assert.deepEqual(pageTimeouts.slice(2), [8_000, FEDEX_NEW_PAGE_MS]);
+  await f.close();
 });
 
 test('ignores a response for another submitted number', async () => {

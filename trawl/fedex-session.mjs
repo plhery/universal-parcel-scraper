@@ -92,6 +92,11 @@ async function bounded(promise, ms, message) {
 // costs one read, as a new one does, so a working session is kept for a long time.
 export const FEDEX_SESSION_IDLE_MS = 2 * 60 * 60_000;
 export const FEDEX_SESSION_MAX_AGE_MS = 8 * 60 * 60_000;
+// How long the tracking page may take to load. A new session the edge accepts loads it in about four seconds, 97 in 100
+// within fifteen, and the adapter's next step answers a lookup whose page did not load, so a new session waits no
+// longer; a kept one is worth the wait.
+export const FEDEX_PAGE_MS = 25_000;
+export const FEDEX_NEW_PAGE_MS = 15_000;
 // The edge accepts about one new session in five while it works, and in spells of hours it refuses them all: forty
 // exits were refused for hours. Each refused context costs a page load through the proxy and its caller thirteen
 // seconds or more, while the adapter's next step answers a lookup turned away at once in half that. So past six in a
@@ -486,7 +491,8 @@ export class FedExSessions {
     page.on('requestfailed', onFailure);
     page.on('request', onRequest);
     try {
-      await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: timeout(25_000) });
+      await page.goto(PAGE, { waitUntil: 'domcontentloaded',
+        timeout: timeout(session.lastVerifiedAt === undefined ? FEDEX_NEW_PAGE_MS : FEDEX_PAGE_MS) });
       mark('pageMs');
       const consent = page.getByRole('button', { name: 'REJECT OPTIONAL COOKIES', exact: true });
       marks.consent = 'absent';

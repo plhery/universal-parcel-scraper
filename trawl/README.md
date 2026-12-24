@@ -644,6 +644,8 @@ the adapter does not retry; kept sessions still serve. The first acceptance ends
 `fedex_retry_unaccepted_sessions` gives the run so far. A worker started while another under
 `FEDEX_WARMUP_PEER` serves goes on from that one's run, unless it holds an accepted session; one
 started alone, as after a crash, begins at none.
+A new session's page gets fifteen seconds to load and a kept one's twenty-five: past that the
+lookup fails, and the adapter's next step answers it.
 The `fedex.session` warning of a paced new session counts the lookups turned away before it, and
 `fedex_retry_requests_total` counts them as `paced`.
 
