@@ -56,6 +56,12 @@ sender's and reads as returned. The
 pickup point is the post office or Balíkovna point named by the row that made the item ready for
 collection, while it waits there or once it was collected there, unless the item was sent back.
 
+A row gives the point's name and postcode. Its street comes from the post's directory of offices, partners
+and parcel boxes, `b2c.cpost.cz/services/PostOfficeInformation/getDataAsJson?postCode={postcode}`
+([office.ts](office.ts)), when the one place it has there bears the row's name. The postcode of a partner or a box
+numbers the point and is no address, so its town stands without one. Without that answer the point keeps the row's name
+and postcode. The directory's opening hours, phones and emails are not read.
+
 The office's postcode ends a row's place. The row of a delivery attempt gives the attempt's clock,
 which follows its words in brackets, and coordinates that place the recipient, which are not read.
 Neither is the contact phone or cash on delivery. The last day to collect (`ulozeniDo`) stays in the

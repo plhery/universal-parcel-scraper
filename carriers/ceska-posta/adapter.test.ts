@@ -43,6 +43,32 @@ describe('Česká pošta tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'ceska-posta', step: 'direct', outcome: 'ok' }));
   });
 
+  it("adds the street of the point an item waited at from the post's directory, by its postcode and name", async () => {
+    const place = (change: Record<string, unknown> = {}, area = '99902') => [{
+      attributes: { name: 'Example Town', commune: 'Example Town', cityPart: 'Old Town', street: 'Sample Street', houseNumber: 681, houseNumberLetter: '',
+        orientationNumber: 2, orientationNumberLetter: 'a', postCode: '99902', email: 'PRIVATE', phone: 'PRIVATE', ...change },
+      openingHours: ['PRIVATE'], addressDetail: { storingPost: [{ type: 'postentries', postCode: area, address: 'Example Town' }] } }];
+    const track = async (answer: () => Response, body = text('collected')) => {
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input) => String(input).includes('/PostOfficeInformation/') ? answer() : reply(body));
+      const result = await carrier(fetcher).track({ number: JSON.parse(body)[0].id });
+      return { result, asked: fetcher.mock.calls.slice(1).map(([url]) => String(url)) };
+    };
+    const { result, asked } = await track(() => Response.json(place()));
+    expect(asked).toEqual(['https://b2c.cpost.cz/services/PostOfficeInformation/getDataAsJson?postCode=99902']);
+    expect(result.pickup_point).toBe('Example Town\nSample Street 681/2a\n99902 Example Town');
+    const point = async (payload: unknown) => (await track(() => Response.json(payload))).result.pickup_point;
+    // A partner's or a box's postcode is no address: the town stands alone. One without a house number is its street.
+    expect(await point(place({ houseNumber: 9999, orientationNumber: 0, orientationNumberLetter: '' }, '99900'))).toBe('Example Town\nSample Street\nExample Town');
+    expect(await point(place({ street: '', houseNumber: 207, orientationNumber: 0, orientationNumberLetter: '' }))).toBe('Example Town\nOld Town 207\n99902 Example Town');
+    // Another place, two places, none or an error leave the point as the row names it.
+    for (const other of [place({ name: 'Example Town 2' }), place({ postCode: '99903' }), [...place(), ...place()], [], { code: 400 }, place({ street: '', houseNumber: 0, orientationNumber: 0 })]) {
+      expect(await point(other), JSON.stringify(other).slice(0, 80)).toBe('Example Town, 99902');
+    }
+    expect((await track(() => reply('', 503))).result).toMatchObject({ status: 'delivered', pickup_point: 'Example Town, 99902' });
+    // An item with no point asks for none.
+    expect((await track(() => Response.json(place()), text('pre-advice'))).asked).toEqual([]);
+  });
+
   it('orders an item collected from a post office newest day first, keeps calendar days and drops the service line', () => {
     const result = parseCeskaPosta(JSON.parse(text('collected')), COLLECTED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -233,9 +259,11 @@ describe('Česká pošta tracking adapter', () => {
   });
 
   it('tries once more after a failed connection, inside the caller’s budget', async () => {
-    const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(text('collected')));
+    const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(text('collected')))
+      .mockResolvedValueOnce(reply('[]'));
     await expect(carrier(flaky).track({ number: COLLECTED })).resolves.toMatchObject({ status: 'delivered' });
-    expect(flaky).toHaveBeenCalledTimes(2);
+    // The third request reads the point's address.
+    expect(flaky.mock.calls.map(([url]) => String(url).includes('/PostOfficeInformation/'))).toEqual([false, false, true]);
     const immediate = vi.fn<typeof fetch>().mockResolvedValue(reply(text('collected')));
     await expect(carrier(immediate).track({ number: COLLECTED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     await expect(carrier(immediate).track({ number: COLLECTED }, { budgetMs: 0 })).rejects.toMatchObject({ kind: 'budget' });

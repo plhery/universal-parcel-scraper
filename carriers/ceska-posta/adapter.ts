@@ -5,6 +5,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { ceskaPostaOfficeAddress, ceskaPostaOfficeUrl, ceskaPostaPointKey } from './office.js';
 import { CESKA_POSTA_MAX_BYTES, normalizeCeskaPostaNumber, parseCeskaPosta, PROVIDER } from './parser.js';
 
 // Česká pošta's public B2C tracking service, which it documents for anyone to
@@ -13,6 +14,10 @@ export const CESKA_POSTA_ENDPOINT = 'https://b2c.cpost.cz/services/ParcelHistory
 // The F5 firewall in front of the service rejects a request with an HTML page.
 const BLOCKED = /Request Rejected|The requested URL was rejected|support ID|TSPD/i;
 
+// The directory is asked once the history is in hand, while time remains.
+const OFFICE_TIMEOUT_MS = 5_000;
+const OFFICE_MIN_MS = 1_500;
+
 export function ceskaPostaUrl(number: string): string {
   return `${CESKA_POSTA_ENDPOINT}?idParcel=${encodeURIComponent(number)}&language=en`;
 }
@@ -20,7 +25,31 @@ export function ceskaPostaUrl(number: string): string {
 export class CeskaPostaTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
+  /** The point's name and address in the post's directory. The history, and the point as its row names it, stand without them. */
+  private async pointAddress(point: string | null | undefined, leftMs: number, context: TrackingContext): Promise<string | null> {
+    const key = ceskaPostaPointKey(point);
+    if (!key || leftMs < OFFICE_MIN_MS) return null;
+    try {
+      const { bytes } = await fetchBounded(ceskaPostaOfficeUrl(key.postcode), { signal: context.signal,
+        headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } },
+      { provider: PROVIDER, timeoutMs: Math.min(OFFICE_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: CESKA_POSTA_MAX_BYTES, fetcher: this.options.fetcher });
+      return ceskaPostaOfficeAddress(parseJsonBytes(bytes, PROVIDER), key);
+    } catch {
+      context.signal?.throwIfAborted();
+      return null;
+    }
+  }
+
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    const budgetMs = context.budgetMs ?? 15_000;
+    const startedAt = performance.now();
+    const result = await this.history(raw, { ...context, budgetMs });
+    const point = await this.pointAddress(result.pickup_point, budgetMs - (performance.now() - startedAt), context);
+    return point ? { ...result, pickup_point: point } : result;
+  }
+
+  /** The item's own answer, without the directory's. */
+  async history(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeCeskaPostaNumber(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       let bytes: Uint8Array;
@@ -60,7 +89,7 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'ceska-posta', recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.history(number, context),
       () => accepted(() => normalizeCeskaPostaNumber(number))),
   };
 };
