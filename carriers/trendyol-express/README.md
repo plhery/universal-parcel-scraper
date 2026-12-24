@@ -5,33 +5,30 @@ the optional TRAWL browser service.
 
 ## Retrieval
 
-The `trawl` step opens `kargotakip.trendyol.com/?orderNumber={number}` in the ordinary browser
-tiers. Cloudflare guards the page's JSON lookup, so the adapter reads the rendered page.
-It waits for the shipment summary or the missing-shipment notice; the initial app loader
-is not a tracking result.
-The result must repeat the whole requested shipment number in its delivery details. A
-not-found notice must also quote that number; an empty form or unresolved browser check is
-never a missing shipment.
-Despite the URL parameter's name, the shipment must match the page's delivery number,
-not its separate marketplace order reference.
+The `trawl` step asks the lookup that the tracker's page makes for the number in its address,
+`apigw.trendyol.com/delivery-cargo-tracking-bff/api/track?trackingNumber={number}`. Cloudflare refuses a plain
+request to it, so the browser service asks: over HTTP first, in a browser where Cloudflare wants one.
+The result must repeat the whole requested shipment number as its delivery number, not as its separate
+marketplace order reference. Only an HTTP 404 in the lookup's own words is a missing shipment.
 
-The page renders its entire history inside a collapsed section. Expanding it only changes
-its height, so no click or custom TRAWL helper is needed. The progress rail contains future
-steps and is not used to stage the shipment. Scans use the existing wording map, retain their
-wall clocks and read the town field as their place. A scan's detail line and a delivery's
-acknowledgement follow its label in brackets, and the acknowledgement of the delivery is read as
-who took the parcel. The page's recipient and delivery address are read too.
+The rendered page is not read, because it prints each scan on the clock of the browser that opened it, without
+saying which. The reply dates scans in epoch milliseconds, and the adapter gives them on Istanbul's clock.
 
-The progress card's estimated delivery day ("Tahmini Teslim Tarihi") is the expected delivery until
-the parcel is delivered, its return begins, the day passes or its round misses. It is printed without
-a year, so it takes the year that puts it nearest the newest scan.
+A scan's facility and a delivery's acknowledgement follow its label in brackets, as the page shows them, and the
+acknowledgement of the delivery is read as who took the parcel. The recipient and the delivery address are read
+where the page shows them: for a parcel on its way to a recipient. The steps of the progress rail are still to
+come and don't stage the shipment.
+
+The estimated delivery day is the expected delivery until the parcel is delivered, its return begins, the day
+passes or its round misses. For a parcel the recipient fetches at a branch it is the day it gets there, so it
+is left out.
 
 ## Recognition
 
 Shipment numbers are sixteen digits, from 101 or 733 in the public samples. Other carriers print
 sixteen digits too, so the rule is `servedCountryLookupsOnly`: only a lookup from Turkey asks
 Trendyol Express. No HTTP recognition is offered; browser recognition
-makes the same page lookup.
+makes the same lookup.
 
 ## Limitations
 
@@ -43,4 +40,4 @@ remain available when browser verification prevents retrieval.
 
 `npm run test:carriers:live -- carriers/trendyol-express`, with `FLARESOLVERR_URL` and
 `TRENDYOL_EXPRESS_TRACKING_NUMBER` set outside the repository. An optional
-`TRENDYOL_EXPRESS_UNKNOWN_NUMBER` checks the bound not-found notice.
+`TRENDYOL_EXPRESS_UNKNOWN_NUMBER` checks the answer for a number it does not hold.

@@ -1,0 +1,71 @@
+{
+  "actionDate": 1775975412345,
+  "appointmentDate": "2026-04-11",
+  "deliveryNumber": "7330123456789012",
+  "estimatedDeliveryDate": "2026-04-14",
+  "history": [
+    {
+      "actionDate": 1775975412345,
+      "description": "Gönderi Yolda",
+      "type": "ON_JOURNEY_TO_TRANSFER_CENTER",
+      "xdockType": "SORTING_CENTER"
+    },
+    {
+      "actionDate": 1775934640120,
+      "description": "Transfer Merkezinde",
+      "location": "İstanbul",
+      "type": "AT_TRANSFER_CENTER",
+      "xdockName": "SAMPLE FACILITY",
+      "xdockType": "SORTING_CENTER"
+    },
+    {
+      "actionDate": 1775911505007,
+      "description": "Gönderi Alındı",
+      "location": "İstanbul",
+      "type": "ACCEPTED",
+      "xdockName": "SAMPLE BRANCH",
+      "xdockType": "XDOCK"
+    }
+  ],
+  "isXDockDispatch": false,
+  "orderNumber": "987654321",
+  "packageAccepted": true,
+  "packageType": {
+    "type": "HD"
+  },
+  "progress": {
+    "desc": "Gönderiniz Transfer Sürecinde",
+    "points": [
+      {
+        "description": "Gönderi Alındı",
+        "status": "accepted"
+      },
+      {
+        "description": "Transfer Sürecinde",
+        "status": "transferring"
+      },
+      {
+        "description": "Teslim Edildi",
+        "status": "delivered"
+      }
+    ],
+    "status": "transferring"
+  },
+  "receiver": {
+    "address": {
+      "address": "SAMPLE ADDRESS"
+    },
+    "name": "SAMPLE RECIPIENT",
+    "phoneNumber": "SAMPLE PHONE"
+  },
+  "sender": {
+    "address": {
+      "address": "SENDER ADDRESS"
+    },
+    "name": "SAMPLE SENDER",
+    "phoneNumber": "SENDER PHONE"
+  },
+  "showEstimatedDeliveryDate": false,
+  "tenant": "TRENDYOL",
+  "trackingToken": "SAMPLE TOKEN"
+}

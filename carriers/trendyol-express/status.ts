@@ -5,8 +5,8 @@ import statuses from './statuses.json' with { type: 'json' };
 const STAGES = new Map<string, Stage>(statuses.entries.map(entry => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 const CODES = new Map<string, Stage>(statuses.entries.flatMap(entry => entry.code ? [[entry.code, entry.stage as Stage] as const] : []));
 
-export function trendyolStage(wording: string): ClassifiedWording | null {
-  const stage = STAGES.get(normalizeStatusWording(wording));
+export function trendyolStage(wording: string, code?: string): ClassifiedWording | null {
+  const stage = (code ? CODES.get(code) : undefined) ?? STAGES.get(normalizeStatusWording(wording));
   if (stage) return { stage, source: 'carrier_map' };
   const classified = classifyWording(wording, 'in_transit');
   return classified.source === 'none' ? null : classified;

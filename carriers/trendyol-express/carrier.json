@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "provider_code",
+    "eta"
   ],
   "portal": {
     "url": "https://kargotakip.trendyol.com/?orderNumber={trackingNumber}",
@@ -49,16 +51,15 @@
       "status",
       "history",
       "location",
+      "provider_code",
+      "eta",
       "recipient_name",
       "recipient_address"
     ],
-    "discarded": [
-      "eta"
-    ],
+    "discarded": [],
     "unavailable": [
       "weight",
-      "service_name",
-      "provider_code"
+      "service_name"
     ]
   },
   "links": [
