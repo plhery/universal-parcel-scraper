@@ -97,6 +97,21 @@ describe('La Poste tracking input', () => {
     expect(result.sender_name).toBeUndefined();
     expect(result.pickup_point).toBeUndefined();
   });
+  it('counts the last day to collect from the notice at a shop or a locker, not at a post office or an unnamed point', () => {
+    const lastDay = (removalPoint: unknown, shopDays = 14) => {
+      const data = deliveredFixture();
+      Object.assign(data[0]!.shipment, { isFinal: false, contextData: { removalPoint } });
+      data[0]!.shipment.event[1] = { ...data[0]!.shipment.event[1]!, group: 'DISMAD', code: 'AG1', date: '2026-01-08T23:40:00+01:00',
+        label: `Votre Colissimo vous attend dans votre point de retrait. Le délai de retrait est de 5 jours en consigne Pickup et ${shopDays} jours en relais commerçant (en jours calendaires). Pour le retirer, n'oubliez pas votre pièce d'identité originale` };
+      return parseLaPosteTrackingResponse(data, TRACKING_NUMBER).pickup_deadline;
+    };
+    expect(lastDay({ type: 'A2P', name: 'EPICERIE EXEMPLE' })).toBe('2026-01-22');
+    expect(lastDay({ type: 'A2P', name: 'EPICERIE EXEMPLE' }, 8)).toBe('2026-01-16');
+    expect(lastDay({ type: 'A2P', name: 'CONSIGNE PICKUP EXEMPLE' })).toBe('2026-01-13');
+    expect(lastDay({ type: 'LP', name: 'BUREAU EXEMPLE', endDepositDate: '2026-01-23T01:00:00.000' })).toBe('2026-01-23');
+    expect(lastDay({ type: 'LP', name: 'BUREAU EXEMPLE' })).toBeUndefined();
+    expect(lastDay({ type: 'A2P', name: '' })).toBeUndefined();
+  });
   it('ignores an arrival country that only repeats the origin while scans happen elsewhere', () => {
     const data = deliveredFixture();
     Object.assign(data[0]!.shipment, { contextData: { arrivalCountry: 'US', originCountry: 'US' } });

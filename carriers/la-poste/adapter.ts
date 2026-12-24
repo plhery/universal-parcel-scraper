@@ -7,6 +7,7 @@ import { s10CheckDigit } from '../../core/detection/s10CheckDigit.js';
 import { CarrierError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import { isFinalStage } from '../../core/result/final.js';
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
+import { daysAfterScan } from '../../core/result/waiting.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
@@ -367,6 +368,23 @@ export function parseLaPosteTrackingResponse(
   return parseShipment(payload, trackingNumber).result;
 }
 
+/** A shop or locker of the Pickup network, in `removalPoint.type`; a post office is LP. */
+const SHOP_OR_LOCKER = 'A2P';
+// "Votre Colissimo vous attend dans votre point de retrait. Le délai de retrait est de 5 jours en consigne Pickup et
+// 14 jours en relais commerçant (en jours calendaires)."
+const NOTICE = /\bdélai de retrait est de (\d{1,2}) jours en consigne Pickup et (\d{1,2}) jours en relais commerçant\b/i;
+const LOCKER = /\b(?:consigne|locker|casier)\b/i;
+
+/** The last day to collect a parcel from the shop or locker `point`, by the notice among the newest scans that keep it there. */
+function noticeDeadline(events: readonly CarrierEvent[], point: string): string | null {
+  for (const event of events) {
+    if (event.stage && event.stage !== 'ready_for_pickup') return null;
+    const [, locker, shop] = NOTICE.exec(event.description ?? '') ?? [];
+    if (shop) return daysAfterScan(event, Number(LOCKER.test(point) ? locker : shop));
+  }
+  return null;
+}
+
 /** `point` is the locator id of the pickup point the result names, else empty; `owed` says the import's duties are still to pay. */
 function parseShipment(payload: unknown, trackingNumber: string): { result: CarrierResult; point: string; owed: boolean } {
   const requested = normalizeLaPosteTrackingNumber(trackingNumber);
@@ -495,8 +513,10 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const removal = isRecord(context.removalPoint) ? context.removalPoint : {};
   const pickupPoint = latest?.stage === 'ready_for_pickup' && clean(removal.type, 20) ? clean(removal.name, 200) : '';
   const point = clean(removal.idPoint, 40);
-  // A post office's last day to collect: a midnight without a clock, which stays after the parcel left.
-  const deadline = latest?.stage === 'ready_for_pickup' ? expectedDate(removal.endDepositDate) : null;
+  // A post office's last day to collect: a midnight without a clock, which stays after the parcel left. A shop's or a
+  // locker's comes without one, so its notice's days count.
+  const deadline = latest?.stage === 'ready_for_pickup' ? expectedDate(removal.endDepositDate)
+    ?? (clean(removal.type, 20) === SHOP_OR_LOCKER && pickupPoint ? noticeDeadline(events, pickupPoint) : null) : null;
   // A Chronopost item names Chronopost, whose own tracking holds the scans after
   // export and the partner references this feed can omit. Its number there is
   // the feed's identity, which only differs from the input by a check character.

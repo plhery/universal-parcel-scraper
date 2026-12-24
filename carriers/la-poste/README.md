@@ -190,7 +190,9 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   follow the name on their own lines. The point's phone, opening hours and
   coordinates are not read. A delivered parcel has none, collected there or not.
   A post office also gives the last day to collect (`endDepositDate`), which
-  the feed keeps after the parcel left; a shop or locker gives none.
+  the feed keeps after the parcel left. A shop or locker gives none: there it is
+  the day the notice's delay ends, counted from its scan, 5 days in a locker
+  (its name says CONSIGNE) and longer in a shop.
 - `arrivalCountry` repeats `originCountry` on some international items, inbound
   ones included. Such a pair stands only while every scan stays in that
   country; otherwise a delivery scan's country is the destination. A foreign
