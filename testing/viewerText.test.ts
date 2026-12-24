@@ -20,3 +20,13 @@ it('shows a detail that landed anywhere else', () => {
   expect(viewerText({ ...result, sender_name: 'Ann Example' })).toContain('Ann Example');
   expect(viewerText({ ...result, receiver_name: null })).toContain('ANN EXAMPLE');
 });
+
+it('keeps a whole name of two Chinese, Japanese or Korean characters apart, and no other text that short', () => {
+  const named = (name: string) => viewerText({ current_stage: 'out_for_delivery', courier_name: name, events: [
+    { time: '2026-01-02T08:00:00Z', stage: 'out_for_delivery', description: `快递员${name}正在派件` },
+  ] });
+  expect(named('张三')).not.toContain('张三');
+  expect(named('佐藤')).not.toContain('佐藤');
+  expect(named('김철')).not.toContain('김철');
+  expect(named('AB')).toContain('AB');
+});
