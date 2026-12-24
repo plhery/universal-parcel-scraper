@@ -47,10 +47,10 @@
       "history",
       "scan_times",
       "offset_timestamps",
-      "pickup_point"
+      "pickup_point",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "payment_details"
     ],
     "unavailable": [

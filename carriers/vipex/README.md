@@ -28,7 +28,7 @@ shows a whole code or its layout, so there is no rule.
 - The parcel's status label sets its stage; the newest staged step stands in when the label is not mapped.
   "At destination office" waits for collection at the destination office, which becomes the pickup point.
 - When the timeline is empty, the history is the three journey times the page draws, in its own words.
-- The receiver's name and the amounts paid and to pay are dropped.
+- The amounts paid and to pay are dropped.
 - No public code is known, so the parcel reply is checked against a synthetic reply in the shape the page's
   script reads.
 

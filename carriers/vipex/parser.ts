@@ -110,6 +110,7 @@ export function parseVipexReply(body: string, raw: string): CarrierResult {
   const stage = (labelled?.stage ?? lead?.stage) as Stage | undefined;
   const source = labelled ? labelled.source : lead?.stage_source ?? 'carrier_map';
   const destination = clean(parcel.destinationBranch, 120);
+  const receiver = isRecord(parcel.receiver) ? clean(parcel.receiver.name, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -118,6 +119,7 @@ export function parseVipexReply(body: string, raw: string): CarrierResult {
     expected_delivery: null,
     // A parcel that reached its destination office waits there for collection.
     ...(destination && parcel.reachedDestinationAt ? { pickup_point: destination } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
     events,
   };
 }

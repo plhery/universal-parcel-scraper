@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseVipexReply } from './parser.js';
 
@@ -28,14 +29,15 @@ describe('VIPex HTTP adapter', () => {
     expect(String(url)).toBe(`${LOOKUP}${SAMPLE}`);
     expect(init).toMatchObject({ redirect: 'manual' });
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
-      last_status_text: 'At destination office', last_update: '2024-08-15T21:05:00Z', pickup_point: 'Kumasi Asafo' });
+      last_status_text: 'At destination office', last_update: '2024-08-15T21:05:00Z', pickup_point: 'Kumasi Asafo', receiver_name: 'Ama Example' });
     expect(result.events!.map((event) => [event.time, event.description, event.stage])).toEqual([
       ['2024-08-15T21:05:00Z', 'Reached destination office', 'ready_for_pickup'],
       ['2024-08-15T13:40:00Z', 'Sent', 'in_transit'],
       ['2024-08-15T09:12:00Z', 'Registered', 'accepted'],
     ]);
-    // The receiver's name and the amounts to pay stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Ama Example|Cedis/);
+    expect(viewerText(result)).not.toMatch(/Ama Example/);
+    // The amounts to pay stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Cedis/);
   });
 
   it('reads a parcel on its way, and the page’s journey times when the timeline is empty', () => {
