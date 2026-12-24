@@ -1,11 +1,14 @@
 import type { Stage } from '../../core/status/index.js';
 
+/** The action id of an arrival at an office. */
+export const INWARD = '2';
+
 /**
  * Travel rows by their action id: 2 is the inward scan worded "Shipment Reached at", 3 the
  * outward one worded "Shipment Forwarded from … To …". Both move the parcel between offices.
  */
 const ACTIONS = new Map<string, Stage>([
-  ['2', 'in_transit'],
+  [INWARD, 'in_transit'],
   ['3', 'in_transit'],
 ]);
 

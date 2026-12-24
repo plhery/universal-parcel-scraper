@@ -23,7 +23,9 @@ of the number. The adapter uses the platform's route, which needs neither.
 The clocks are Indian wall clocks without an offset, so scans keep them as local times. A delivery
 record has only a delivery date, which stays a date and comes after the scans of its day. The
 booking date becomes a "Booked" scan at the booking office. The text of a travel row is shown in
-parts; the adapter joins them and leaves out the office's phone number.
+parts; the adapter joins them and leaves out the office's phone number. The scan of an arrival keeps
+its office's coordinates when the reply gives them; a departure's can be the next office's, and are
+left out.
 
 The website shows the booking's status as the shipment's. The adapter takes it as the current
 stage when it names a delivery, since scans can still be written at a hub after a delivery

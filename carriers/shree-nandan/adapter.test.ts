@@ -59,6 +59,9 @@ describe('Shree Nandan Courier', () => {
       ['2026-10-24T15:45:17', 'Booked', 'RAJKOT - MAVDI', 'accepted'],
     ]);
     expect(result.events?.every((event) => event.time === undefined)).toBe(true);
+    expect(result.events?.filter((event) => event.point).map((event) => [event.location, event.point])).toEqual([
+      ['BHARUCH', { latitude: 21.7008, longitude: 72.9866 }],
+    ]);
   });
 
   it('keeps the booking\'s delivered status over scans written after the delivery, and same-clock rows in order', () => {
@@ -66,6 +69,8 @@ describe('Shree Nandan Courier', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-10-05T10:54:31', receiver_address: '382427 AHMEDABAD' });
     expect(viewerText(result)).not.toMatch(/382427 AHMEDABAD/);
     for (const field of ['receiver_name', 'signed_by', 'courier_name']) expect(result).not.toHaveProperty(field);
+    // The departure from Surat's hub gives a point, which can be the next office's.
+    expect(result.events?.some((event) => event.point)).toBe(false);
     expect(result.events?.map((event) => [event.local_time, event.description])).toEqual([
       ['2026-10-05T10:54:31', 'Shipment Reached at SURAT HUB'],
       ['2026-10-03', 'Delivered'],

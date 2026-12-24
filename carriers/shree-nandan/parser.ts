@@ -1,9 +1,9 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { courierFields } from '../../core/result/courier.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { BOOKED_STAGE, statusStage, travelStage } from './status.js';
+import { BOOKED_STAGE, INWARD, statusStage, travelStage } from './status.js';
 
 export const provider = 'shree-nandan';
 
@@ -83,8 +83,10 @@ function travelEvent(row: unknown, number: string): Dated | undefined {
   const action = text(row.ta_id);
   const stage = travelStage(action);
   const location = text(row.org_name);
+  // An inward row gives its own office's place; an outward one can give the office the parcel goes to.
+  const point = location && action === INWARD ? eventPoint(row.latitude, row.longitude) : null;
   return {
-    ...clockOf(wallClock(created), created), ...(location ? { location } : {}), description,
+    ...clockOf(wallClock(created), created), ...(location ? { location } : {}), ...(point ? { point } : {}), description,
     ...(action ? { provider_code: action } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
   };
 }
