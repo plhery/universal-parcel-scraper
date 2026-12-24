@@ -102,9 +102,9 @@ function activityOf(description: string): string {
  * The tracking page after its form posted one AWB. A known AWB adds a summary
  * (the booking day, shipper, consignee, their city, the box count, a status,
  * the delivery day and who received it) and the progress table, one day and
- * activity per row, numbered from the oldest. The progress, the consignee,
- * their city and who received the box are kept. An unknown AWB adds the tracker's "Data not found" line. Either names the AWB,
- * which must be the one asked.
+ * activity per row, numbered from the oldest. The progress, the
+ * shipper, the consignee, their city and who received the box are kept. An unknown AWB adds the
+ * tracker's "Data not found" line. Either names the AWB, which must be the one asked.
  */
 export function parseMakatiExpress(html: string, raw: string): CarrierResult {
   const number = normalizeMakatiExpressNumber(raw);
@@ -144,7 +144,8 @@ export function parseMakatiExpress(html: string, raw: string): CarrierResult {
   const status = wording(field($, 'Status') ?? '');
   const recipient = field($, "Consignee's Name");
   const city = field($, 'City of Consignee');
-  const consignee = { ...(recipient ? { receiver_name: recipient } : {}), ...(city ? { receiver_address: city } : {}) };
+  const shipper = field($, "Shipper's Name");
+  const parties = { ...(shipper ? { sender_name: shipper } : {}), ...(recipient ? { receiver_name: recipient } : {}), ...(city ? { receiver_address: city } : {}) };
   // Who received the box, once it is delivered.
   const signatory = (stage?: Stage) => {
     const receiver = stage === 'delivered' ? field($, 'Receiver Name') : null;
@@ -160,7 +161,7 @@ export function parseMakatiExpress(html: string, raw: string): CarrierResult {
       last_status_text: status,
       last_update: null,
       expected_delivery: null,
-      ...consignee,
+      ...parties,
       ...signatory(staged?.stage),
       summary_only: true,
       events: [],
@@ -176,7 +177,7 @@ export function parseMakatiExpress(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
-    ...consignee,
+    ...parties,
     ...signatory(stage),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

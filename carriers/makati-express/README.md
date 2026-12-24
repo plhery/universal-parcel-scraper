@@ -33,10 +33,10 @@ and other countries to addresses across the Philippines. Tracked through its tra
   `EXPECTED ARRIVAL AT MANILA PORT`, carry the day the branch expects. They are forecasts, not
   scans, and are dropped. The summary's status can be one of them, so the stage comes from the
   rows. A booking without rows is reported with the summary's status alone.
-- The summary's consignee is the recipient and their city is the address; its receiver is who
-  took a delivered box. The shipper, the box count, the booking day and the delivery day are not
-  kept, nor are the rows' customer and office notes. A delivery row keeps who took the box, and
-  every row loses phone numbers.
+- The summary's shipper is the sender, its consignee the recipient and their city the address;
+  its receiver is who took a delivered box. The box count, the booking day and the delivery day
+  are not kept, nor are the rows' customer and office notes. A delivery row keeps who took the
+  box, and every row loses phone numbers.
 
 ## Limitations
 

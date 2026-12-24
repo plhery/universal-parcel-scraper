@@ -55,11 +55,11 @@
       "history",
       "recipient_name",
       "destination",
-      "signatory"
+      "signatory",
+      "sender_name"
     ],
     "discarded": [
       "awb_date",
-      "sender_name",
       "parcel_count",
       "delivered_at",
       "event_details",
