@@ -5,6 +5,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, ZTCCE } from './adapter.js';
 import { KDFEI_API, kdfeiStage, kdfeiText, KdfeiTracker, normalizeKdfeiNumber, parseKdfei, type KdfeiSite } from './kdfei.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
@@ -80,6 +81,13 @@ describe('ZTCCE tracking lookup', () => {
     expect(handed({ expresscom: '顺丰北', expressid: '' })).not.toHaveProperty('delivery_carrier');
     expect(handed({ expresscom: '顺丰北', expressid: '1234' })).not.toHaveProperty('delivery_carrier');
     expect(handed({ expresscom: '顺丰北', expressid: AUSTIN })).not.toHaveProperty('delivery_carrier');
+  });
+
+  it('gives the recipient\'s city, for the owner alone', () => {
+    const to = (endcity: unknown) => parseKdfei(ZTCCE, JSON.stringify({ ...json('austin'), endcity }), AUSTIN, READ_AT);
+    expect(to('杭州市').receiver_address).toBe('杭州市');
+    expect(viewerText(to('杭州市'))).not.toContain('杭州');
+    for (const none of ['*', '', ' ', null, 330100]) expect(to(none)).not.toHaveProperty('receiver_address');
   });
 
   it('leaves a row the zone would date after the lookup its wall clock alone', () => {

@@ -34,12 +34,12 @@ waybill page asks.
 - `expresscom` and `expressid` name the courier in China and its number. They become the delivery carrier and the
   delivery tracking number when `expresscom` names one courier and that courier's rules offer the number.
 - `phone` is never read; it was empty on every reply seen. The text of a row naming a courier, a signer or a phone
-  would lose that clause. `endcity`, the recipient's city, is not read.
+  would lose that clause. `endcity` is the recipient's city, the only part of the address the service gives.
 
 ## Limitations
 
 - No public sample shows the courier's own rows or a parcel from China to the US.
-- No delivery estimate, weight, service name, location, sender or recipient.
+- No delivery estimate, weight, service name, location, sender or recipient's name.
 
 ## Numbers
 

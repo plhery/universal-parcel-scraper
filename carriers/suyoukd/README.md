@@ -26,14 +26,15 @@ such as Yunda delivers. Tracked through the kdfei.cn forwarding platform its sea
   韵达物流信息暂时无法查询. It is no scan of the parcel, and the reader leaves it out.
 - `expresscom` and `expressid` name the courier in China and its number. They become the delivery carrier and the
   delivery tracking number when that courier's rules offer the number.
-- `phone` is never read; it was empty on every reply seen. `endcity`, the recipient's city, is not read.
+- `phone` is never read; it was empty on every reply seen. `endcity` is the recipient's city, the only
+  part of the address the service gives.
 
 ## Limitations
 
 - The page also asks for the number with `-1`, `-2` and so on after it, the pieces of a waybill split into
   parcels; the adapter reads the waybill itself.
 - No public sample shows a row past the warehouse, or the courier's own rows.
-- No delivery estimate, weight, service name, location, sender or recipient.
+- No delivery estimate, weight, service name, location, sender or recipient's name.
 
 ## Numbers
 

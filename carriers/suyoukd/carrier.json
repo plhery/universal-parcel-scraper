@@ -30,7 +30,8 @@
     "provider_code",
     "destination_country",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://suyoukd.com/index.php?m=content&c=index&a=lists&catid=19?key={trackingNumber}",
@@ -46,7 +47,8 @@
       "history",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "discarded": [],
     "unavailable": [
@@ -56,7 +58,6 @@
       "location",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "offset_timestamps"
     ]
   },

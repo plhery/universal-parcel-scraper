@@ -148,7 +148,7 @@ function handoffOf(waybill: Record<string, unknown>, number: string): Handoff | 
  * else they keep their wall clock alone; from the arrival in China on, they are on China's clock. A zone that
  * would date a row after the lookup leaves it its wall clock alone. The platform's note that the courier in China
  * did not answer it is no scan and is left out. `phone` is never read. The courier in China
- * `expresscom` names becomes the delivery carrier, with `expressid`.
+ * `expresscom` names becomes the delivery carrier, with `expressid`; `endcity` is the recipient's city.
  */
 export function parseKdfei(site: KdfeiSite, body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeKdfeiNumber(site, raw);
@@ -204,6 +204,7 @@ export function parseKdfei(site: KdfeiSite, body: string, raw: string, readAt = 
   const lead = leadingScan(events, site.statusMap);
   const stage = lead?.stage as Stage | undefined;
   const handoff = handoffOf(payload, number);
+  const town = clean(payload.endcity, 80);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -213,6 +214,7 @@ export function parseKdfei(site: KdfeiSite, body: string, raw: string, readAt = 
     expected_delivery: null,
     ...(arrival >= 0 || handoff ? { destination_country: 'CN' } : {}),
     ...(handoff ? { delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
+    ...(/\p{L}{2}/u.test(town) ? { receiver_address: town } : {}),
     events,
   };
 }
