@@ -143,7 +143,7 @@ export function starkenMissing(payload: unknown): never {
   throw new SchemaError(PROVIDER, 'Starken returned an unexpected missing-order reply');
 }
 
-/** A recipient field as text, masked as the service masks it, or nothing; these never fail a lookup. */
+/** A sender's or recipient's field as text, masked as the service masks it, or nothing; these never fail a lookup. */
 function detail(payload: Record<string, unknown>, key: string): string {
   const value = payload[key];
   return typeof value === 'string' ? clean(value, 200) : '';
@@ -165,7 +165,8 @@ function homeAddress(payload: Record<string, unknown>): string {
  * The opened reply of the tracking page's `historialClOfs` for one order: its
  * summary and, per package, its days of scans. It must name the order asked,
  * both as the order consulted and as the order found. Of the recipient's
- * masked details, the name, the home address and who took the parcel are read.
+ * masked details, the name, the home address and who took the parcel are read,
+ * and of the sender's the name.
  */
 export function parseStarken(payload: unknown, raw: string): CarrierResult {
   const number = normalizeStarkenNumber(raw);
@@ -186,6 +187,7 @@ export function parseStarken(payload: unknown, raw: string): CarrierResult {
   const source = closed === null ? scanned?.stage_source : 'carrier_map';
   const expected = ended || closed !== null ? null : estimate(payload);
   const receiver = [detail(payload, 'destinatarioNombres'), detail(payload, 'destinatarioApellidos')].filter(Boolean).join(' ');
+  const sender = detail(payload, 'remitenteNombres');
   const address = homeAddress(payload);
   const taker = stage === 'delivered' ? detail(payload, 'nombreEntregado') : '';
   return {
@@ -196,6 +198,7 @@ export function parseStarken(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: expected,
+    ...(/\p{L}/u.test(sender) ? { sender_name: sender } : {}),
     ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),

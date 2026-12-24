@@ -55,13 +55,13 @@
       "provider_code",
       "eta",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "sender_name"
     ],
     "discarded": [
       "progress_rail",
       "origin",
       "destination",
-      "sender_name",
       "delivery_method",
       "payment_details",
       "proof_of_delivery",

@@ -8,6 +8,7 @@ import { normalizeStarkenNumber, parseStarken } from './parser.js';
 import { starkenStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '199999980';
 const IN_TRANSIT = '100000002';
@@ -98,10 +99,11 @@ describe('Starken HTTP adapter', () => {
       ['2026-03-09T18:02:11', 'EMITIDO', 'registered', 'EMITIDO'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
-    // The recipient's masked name, home address and who took the parcel are read; the rest stays out.
-    expect(result).toMatchObject({ receiver_name: 'PERSONA *********', receiver_address: 'CALLE FICTICIA 123, 0000000\nVILLA PRUEBA',
+    // The sender's and recipient's masked names, the home address and who took the parcel are read; the rest stays out.
+    expect(viewerText(result)).not.toMatch(/PERSONA|FICTICIA|VILLA PRUEBA/);
+    expect(result).toMatchObject({ sender_name: 'TIENDA******', receiver_name: 'PERSONA *********', receiver_address: 'CALLE FICTICIA 123, 0000000\nVILLA PRUEBA',
       signed_by: 'PERSONA*******' });
-    const rest = { ...result, receiver_name: undefined, receiver_address: undefined, signed_by: undefined };
+    const rest = { ...result, sender_name: undefined, receiver_name: undefined, receiver_address: undefined, signed_by: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/PERSONA|FICTICIA|TIENDA|VILLA PRUEBA|569|example\.invalid|9000000000000|CENTRO DE PRUEBA|PAGADO/);
   });
 
