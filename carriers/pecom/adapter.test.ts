@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { wordedReturnState } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PECOM_API, PecomTracker } from './adapter.js';
 import { normalizePecomNumber, parsePecom } from './parser.js';
 import { pecomStage, statusMap } from './status.js';
@@ -14,7 +15,7 @@ const IN_TRANSIT = '100000000025';
 const UNKNOWN = '100000000033';
 
 type Row = Record<string, unknown>;
-type Cargo = Row & { statuses: (Row & { clientStatus: Row })[]; detailsCargoStatus: Row[] | null; currentStatus: Row | null };
+type Cargo = Row & { places: Row[]; statuses: (Row & { clientStatus: Row })[]; detailsCargoStatus: Row[] | null; currentStatus: Row | null };
 type Reply = Row & { result: { data: Row & { cargo: Cargo } } };
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')) as Reply;
@@ -50,8 +51,8 @@ describe('PEC HTTP adapter', () => {
     const result = parsePecom(fixture('delivered'), DELIVERED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Выдан получателю', last_update: null, last_update_local: '2026-05-07T18:45:10', expected_delivery: null,
-      receiver_name: 'Получателев Пётр Тестович', pickup_point: 'Тестовск Садовая 5\nгород Тестовск, Садовая улица, 5', weight_kg: 11.5,
-      events: expect.any(Array) });
+      sender_name: 'Отправителев Иван Тестович', receiver_name: 'Получателев Пётр Тестович',
+      pickup_point: 'Тестовск Садовая 5\nгород Тестовск, Садовая улица, 5', weight_kg: 11.5, events: expect.any(Array) });
     expect(result.events!.map((event) => [event.local_time, event.description, event.location ?? null, event.stage])).toEqual([
       ['2026-05-07T18:45:10', 'Выдан получателю', 'Тестовск', 'delivered'],
       ['2026-05-06T11:30:00', 'Прибыл', 'Тестовск', 'in_transit'],
@@ -62,8 +63,19 @@ describe('PEC HTTP adapter', () => {
     ]);
     expect(result.events![0]).toMatchObject({ point: { latitude: 53.2345, longitude: 50.1234 }, stage_source: 'carrier_map' });
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    // The sender and the recipient's phone are not read.
-    expect(JSON.stringify(result)).not.toMatch(/Отправителев|\+7000/);
+    // The recipient's phone is not read.
+    expect(JSON.stringify(result)).not.toMatch(/\+7000/);
+    expect(viewerText(result)).not.toMatch(/Получателев/);
+  });
+
+  it('reads the size of a cargo of one place, in metres in the reply', () => {
+    const sized = (more: Record<string, unknown>) => parsePecom(changed('delivered', (cargo) => {
+      cargo.places = [{ ...cargo.places[0]!, countPlaces: 1, ...more }];
+    }), DELIVERED).dimensions_text;
+    expect(sized({})).toBe('50 × 40 × 30 cm');
+    expect(sized({ length: 1.255 })).toBe('125.5 × 40 × 30 cm');
+    expect(sized({ height: 0 })).toBeUndefined();
+    expect(sized({ countPlaces: 2 })).toBeUndefined();
   });
 
   it('reads the corrected arrival date as the forecast of a cargo on its way, with its transit rows', () => {
@@ -100,6 +112,11 @@ describe('PEC HTTP adapter', () => {
     const underWay = changed('in-transit', (cargo) => { cargo.currentStatus = { Id: 16, ClientStatus: 'Выполняется адресная доставка' }; });
     expect(parsePecom(underWay, IN_TRANSIT)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', expected_delivery: null });
     expect(parsePecom(underWay, IN_TRANSIT)).not.toHaveProperty('pickup_point');
+    // The date of the delivery order is no known estimate; a delivered cargo has none.
+    const ordered = changed('in-transit', (cargo) => { cargo.cargoDelivery = { deliveryDate: '2026-06-18T00:00:00' }; });
+    expect(parsePecom(ordered, IN_TRANSIT)).toMatchObject({ unread_estimates: ['cargoDelivery.deliveryDate'],
+      unread_estimate_values: { 'cargoDelivery.deliveryDate': '2026-06-18T00:00:00' } });
+    expect(result).not.toHaveProperty('unread_estimates');
   });
 
   it('reads a cargo without dated statuses as its current status alone', () => {

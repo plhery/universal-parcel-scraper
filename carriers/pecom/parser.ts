@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -161,12 +162,22 @@ function transit(cargo: Record<string, unknown>, arrived: boolean): Row[] {
   return dated;
 }
 
-/** The recipient as PEC files a person: surname, first name and patronymic. */
-function recipientName(cargo: Record<string, unknown>): string {
+/** The sender or the recipient as PEC files a person: surname, first name and patronymic. */
+function personName(cargo: Record<string, unknown>, side: 'sender' | 'recipient'): string {
   const counterparts = isRecord(cargo.counterparts) ? cargo.counterparts : {};
-  const person = isRecord(counterparts.recipient) && isRecord(counterparts.recipient.person) ? counterparts.recipient.person : {};
+  const party = counterparts[side];
+  const person = isRecord(party) && isRecord(party.person) ? party.person : {};
   return ['lastName', 'firstName', 'middleName']
     .map((key) => (typeof person[key] === 'string' ? clean(person[key], 60) : '')).filter(Boolean).join(' ');
+}
+
+/** The size of a cargo of one place. The reply has it in metres: its sides multiply to the volume beside them. */
+function size(cargo: Record<string, unknown>): string {
+  const place: unknown = Array.isArray(cargo.places) && cargo.places.length === 1 ? cargo.places[0] : null;
+  if (!isRecord(place) || place.countPlaces !== 1) return '';
+  const sides = [place.length, place.width, place.height]
+    .map((side) => (typeof side === 'number' && side > 0 && side < 100 ? Math.round(side * 1000) / 10 : null));
+  return sides.every((side) => side !== null) ? `${sides.join(' × ')} cm` : '';
 }
 
 /**
@@ -174,7 +185,7 @@ function recipientName(cargo: Record<string, unknown>): string {
  * makes for a cargo's details. PEC answers a code it does not know with a
  * JSON-RPC error. The cargo must carry the whole code asked. Its current
  * status decides the stage; its dated statuses and transit rows are the
- * history. The recipient's name is read; the sender and the contacts are not.
+ * history. The sender's and the recipient's names are read; their contacts are not.
  */
 export function parsePecom(payload: unknown, raw: string): CarrierResult {
   const number = normalizePecomNumber(raw);
@@ -217,7 +228,9 @@ export function parsePecom(payload: unknown, raw: string): CarrierResult {
     || [current, ...events.map((event) => event.description)].some((wording) => /^доставлен получателю$/iu.test(wording ?? ''));
   const pickup = !door && target ? [target.name, target.address].filter(Boolean).join('\n') : '';
   const expected = !arrival.reached && (!stage || BEFORE_ARRIVAL.has(stage)) ? arrival.forecast ?? null : null;
-  const receiver = recipientName(cargo);
+  const sender = personName(cargo, 'sender');
+  const receiver = personName(cargo, 'recipient');
+  const dimensions = size(cargo);
   const weight = typeof cargo.totalWeight === 'number' && Number.isFinite(cargo.totalWeight) && cargo.totalWeight > 0 ? cargo.totalWeight : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -227,9 +240,13 @@ export function parsePecom(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
     expected_delivery: expected,
+    // The delivery order's date: whether it is the day planned for the door or the day it was ordered is unproven.
+    ...(stage !== 'delivered' && isRecord(cargo.cargoDelivery) ? unreadEstimates({ 'cargoDelivery.deliveryDate': cargo.cargoDelivery.deliveryDate }) : {}),
+    ...(sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
+    ...(dimensions ? { dimensions_text: dimensions } : {}),
     events,
   };
 }

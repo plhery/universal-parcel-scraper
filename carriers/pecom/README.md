@@ -40,8 +40,10 @@ cargo's details.
   a collection and "Доставлен получателю" a door delivery.
 - A cargo without a door delivery is collected at the receiving department, whose name and
   address are the pickup point.
-- The recipient's name is read, surname first. The sender, contacts, the payment, the cargo's
-  contents, volume and pieces, and the departments' hours and phones are not kept.
+- The sender's and the recipient's names are read, surname first, and the size of a cargo of
+  one place, which the reply gives in metres. The date of a door delivery's order is reported
+  as an unread estimate until the delivery. Contacts, the payment, the cargo's contents, and the
+  departments' hours and phones are not kept.
 
 ## Limitations
 
