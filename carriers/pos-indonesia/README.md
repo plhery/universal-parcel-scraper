@@ -38,8 +38,8 @@ page needs a browser for its check.
 - Older scans are an Indonesian sentence alone, which names its step: the waybill made at the counter, a
   process at an office, the postman's run sheet or the delivery. The step gives the stage.
 - The wording is kept as the page writes it, with the staff member who scanned the item and, after a
-  delivery, who took it; who took it is read from the newest delivered scan. Locations are the last office a
-  sentence names and its postcode, without the letters of its office code.
+  delivery, who took it; who took it is read from the newest delivered scan. The postman of the newest round is
+  `courier_name`, and a clerk or a staff number is not read. Locations are the last office a sentence names and its postcode, without the letters of its office code.
 - Indonesia keeps three time zones and the page names none, so scan clocks stay local times.
 - The reply also names the sender, the recipient and their addresses, masked, which the helper drops, and the
   product, which is the service name.

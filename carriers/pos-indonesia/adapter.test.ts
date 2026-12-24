@@ -12,6 +12,7 @@ import { adapter, posIndonesiaPageUrl, PosIndonesiaTracker } from './adapter.js'
 import { normalizePosIndonesiaNumber, parsePosIndonesia, posIndonesiaWording } from './parser.js';
 import { posIndonesiaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = delivered.receiptId;
 const PAGE = posIndonesiaPageUrl(NUMBER);
@@ -71,6 +72,22 @@ describe('Pos Indonesia tracker', () => {
       ['2024-07-11T19:30:46', null, 'in_transit', 'AGEN SANGKALI, 40199'],
       ['2024-07-11T19:25:35', null, 'in_transit', 'AGEN SANGKALI, 40199'],
       ['2024-07-11T19:15:58', null, 'accepted', 'AGEN SANGKALI, 40199']]);
+  });
+
+  it('names the postman of the newest round, and no clerk, role or staff number', () => {
+    const reply = (...descriptions: string[]) => parsePosIndonesia(shipment(descriptions.map((description, index) =>
+      ({ date: `2026-07-0${index + 1} 08:00:00`, description }))), NUMBER);
+    const assigned = 'On Delivery | Budi Contoh sudah ditugaskan dan paket siap diantar';
+    const sheet = 'Barang anda telah diproses DeliveryRunsheet oleh Citra Loket (990000001) di KC CONTOH 99999 dan diterima oleh Dewi Contoh (990000002)';
+    const result = reply(assigned, 'Delivered | Paket telah diterima oleh ( Eka Penerima ) - ( DITERIMA KELUARGA )');
+    expect(result).toMatchObject({ current_stage: 'delivered', courier_name: 'Budi Contoh', signed_by: 'Eka Penerima' });
+    expect(viewerText(result)).not.toMatch(/Budi|Eka/);
+    expect(reply(sheet).courier_name).toBe('Dewi Contoh');
+    expect(reply(sheet, 'Barang anda gagal antar oleh Fajar Contoh dengan alasan alamat tidak jelas').courier_name).toBe('Fajar Contoh');
+    expect(reply('Barang anda selesai dikirim oleh Gita Contoh (990000003) dan diterima oleh Eka Penerima (DITERIMA KELUARGA)'))
+      .toMatchObject({ courier_name: 'Gita Contoh', signed_by: 'Eka Penerima' });
+    for (const nobody of ['Barang anda selesai dikirim oleh (PETUGAS POS) dan diterima oleh Eka Penerima (DITERIMA KELUARGA)',
+      'Connote telah dibuat oleh Citra Loket di lokasi KOTACONTOH 80999']) expect(reply(nobody)).not.toHaveProperty('courier_name');
   });
 
   it('reads scan wording for the wording rules without staff, recipients and office codes', () => {

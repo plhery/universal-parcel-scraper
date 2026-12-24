@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -40,6 +41,22 @@ const OFFICE_CODE = /(?<=[A-Za-z.)])\s+(?:\d{5}(?:[A-Z]\d?)?|\d{4}[A-Z]\d?)(?=$|
 const PLACE = /\b(?:di|dari)\s+(?:lokasi\s+)?(?!bag\b)(.+?)(?=\s+(?:dengan|dan|oleh)\b|\s+\d{1,2}:\d{2}$|$)/gi;
 // The person a delivery names after "diterima oleh", in brackets or before how they relate to the addressee.
 const RECEIVER = /\bditerima\s+oleh\s+(?:\(\s*([^()]+?)\s*\)|([^()]+?)\s*(?:\(|$))/i;
+
+// The postman a round's sentence names: assigned to it ("<name> sudah ditugaskan dan paket siap diantar"), given its run
+// sheet by a clerk ("DeliveryRunsheet oleh <clerk> … dan diterima oleh <name> (<id>)"), or done with it ("selesai dikirim
+// oleh <name> (<id>)", "gagal antar oleh <name> dengan alasan …"). "(PETUGAS POS)", the postman, names nobody.
+const POSTMAN = [
+  /^([^()|]+?)\s+sudah\s+ditugaskan\s+dan\s+paket\s+siap\s+diantar\b/i,
+  /\bDeliveryRunsheet\b[\s\S]*\bditerima\s+oleh\s+([^()]+?)\s*(?:\(|$)/i,
+  /\b(?:selesai\s+dikirim|gagal\s+antar)\s+oleh\s+([^()]+?)(?=\s*(?:\(|$)|\s+(?:di|dan|dengan)\b)/i,
+];
+const PERSON = /^\p{L}[\p{L}\p{M}'’. -]{1,79}$/u;
+
+function postmanOf(description: string): string {
+  const sentence = LABELLED.exec(description)?.[2] ?? description;
+  const name = clean(POSTMAN.map((pattern) => pattern.exec(sentence)?.[1]).find(Boolean) ?? '', 80);
+  return PERSON.test(name) && !/^(?:petugas|kurir)(?:\s+pos)?$/i.test(name) ? name : '';
+}
 
 /**
  * A scan's Indonesian sentence as the shared wording rules read it: without the staff member who scanned
@@ -154,6 +171,7 @@ export function parsePosIndonesia(reply: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...courierFields(events.map(({ description }) => ({ name: postmanOf(description!) }))),
     events: events.slice(0, MAX_EVENTS),
   };
 }

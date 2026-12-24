@@ -61,7 +61,8 @@
       "service_name",
       "signatory",
       "staff_details",
-      "postcodes"
+      "postcodes",
+      "driver_name"
     ],
     "discarded": [
       "sender_name",
