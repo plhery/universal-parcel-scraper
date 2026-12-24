@@ -55,9 +55,10 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
   waits at are kept. The point is named only when the scan that left the parcel there names it
   too; otherwise the reply's point is the destination depot.
 - A scan's reason (`reaseon`, as GLS spells it) follows its sentence in brackets.
-- The destination's address, as far as the reply gives it, who received a delivered parcel
-  and the point's PIN and last day to collect are read. The sender, the receiver's identity
-  document, the point's QR code and the sender's reference are not.
+- The sender's name, the destination's name, address and country, as far as the reply gives
+  them, the notes for its delivery, who received a delivered parcel and the point's PIN and last
+  day to collect are read. Anyone's phone or e-mail, the receiver's identity document, the
+  point's QR code, the sender's reference and what is to be paid at the door are not.
 
 ## Numbers
 
@@ -92,7 +93,7 @@ from the group tracker's `?match=`. GLS Portugal's links take the same forms on
 
 - A reference with characters other than letters and digits cannot be looked up.
 - A shipment forwarded or returned under a new number is not followed.
-- No scan location, service name or sender name.
+- No scan location or service name.
 - The service refuses searches from some networks, such as a data centre in Germany, with
   HTTP 403 and `Expedition search forbidden`, which is a challenge. Enabled universal
   providers remain available.

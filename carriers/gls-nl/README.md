@@ -48,8 +48,16 @@ with the delivery postcode.
   time is added to the clock of the lookup, and only the day is kept as the pickup deadline.
 - The recipient's address is their own, also when the parcel goes to a ParcelShop or a locker. The
   reply leaves the name empty there: it comes from the driver's delivery list, or from a locker's
-  address. `signedBy` gives who signed. The sender, the parcel's dimensions and the delivery's
-  coordinates are not kept.
+  address. `signedBy` gives who signed.
+- The sender is the one on the label: the account a parcel was booked on can be GLS's own, for
+  imports. The weight is the one GLS took; the sender's declared one is often wrong and is left
+  out. The place the recipient lets GLS leave the parcel is the delivery note, except for a parcel
+  only the addressee may take, where the page drops it too.
+- A shipment's other parcels are read when the reply lists more than one. The services are codes of
+  options the page does not name, and the delivery's coordinates are the recipient's door: neither
+  is kept.
+- `parcelNo` is the canonical number and `gpNo`, the number the parcel has at GLS in other
+  countries, the international one.
 
 ## Limitations
 

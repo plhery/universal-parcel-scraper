@@ -18,7 +18,8 @@ const text = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, i
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'application/json; charset=UTF-8' } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
-interface Row { event_timestamp?: unknown; event_code?: unknown; event?: unknown; office?: string; country?: string; country_code?: string; event_group_sequence_number?: unknown }
+interface Row { event_timestamp?: unknown; event_code?: unknown; event?: unknown; office?: string; country?: string; country_code?: string; event_group_sequence_number?: unknown;
+  non_delivery_reason?: string; non_delivery_action?: string }
 interface Reply { status?: number; data?: Row[]; info?: string }
 const edited = (name: string, change: (payload: Reply) => void): Reply => {
   const payload = JSON.parse(text(name)) as Reply;
@@ -47,7 +48,7 @@ describe('Latvijas Pasts tracking adapter', () => {
   it("reads an item from abroad collected from a customer centre, each scan on its country's clock and once", () => {
     const result = parseLatvijasPasts(JSON.parse(text('collected')), COLLECTED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Item delivered', last_update: '2026-03-12T12:12:56+02:00', expected_delivery: null,
+      last_status_text: 'Item delivered', last_update: '2026-03-12T12:12:56+02:00', delivered_at: '2026-03-12T12:12:56+02:00', expected_delivery: null,
       pickup_point: 'Customer centre: Example' });
     expect(rows(result)).toEqual([
       ['2026-03-12T12:12:56+02:00', '37', 'delivered', 'Customer centre: Example'],
@@ -119,6 +120,19 @@ describe('Latvijas Pasts tracking adapter', () => {
       payload.data!.find(({ event_code, country_code }) => event_code === '3' && country_code === 'DE')!.event_code = '30';
     });
     expect(parseLatvijasPasts(crossed, COLLECTED.replace('DE', 'CN')).destination_country).toBe('LV');
+    // The code names a country whose name reads as none.
+    const unread = edited('abroad', payload => { for (const row of payload.data!.slice(0, 3)) row.country = 'EXAMPLELAND'; });
+    expect(parseLatvijasPasts(unread, ABROAD).destination_country).toBe('FR');
+  });
+
+  it('says why a delivery failed and what the office does next after the wording of the scan', () => {
+    const failed = (reason: string, action: string) => parseLatvijasPasts(edited('collected', payload => {
+      payload.data![0] = { ...payload.data![0]!, event_code: '36', event: 'Unsuccessful delivery attempt', non_delivery_reason: reason, non_delivery_action: action };
+    }), COLLECTED);
+    expect(failed('Addressee absent', 'Item kept at the post office')).toMatchObject({ current_stage: 'failed_attempt',
+      last_status_text: 'Unsuccessful delivery attempt: Addressee absent. Item kept at the post office' });
+    expect(failed('', 'Item kept at the post office').last_status_text).toBe('Unsuccessful delivery attempt: Item kept at the post office');
+    expect(failed('Unsuccessful delivery attempt', '').last_status_text).toBe('Unsuccessful delivery attempt');
   });
 
   it("reads a shop's item carried through a transit location by its named codes, on local clocks without a place", () => {

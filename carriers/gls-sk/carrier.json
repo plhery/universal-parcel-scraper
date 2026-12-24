@@ -33,6 +33,10 @@
   "capabilities": [
     "history",
     "location",
+    "eta",
+    "eta_window",
+    "pickup_point",
+    "weight",
     "provider_code"
   ],
   "portal": {
@@ -45,14 +49,24 @@
       "history",
       "location",
       "eta",
-      "pickup_point"
+      "pickup_point",
+      "pickup_point_address",
+      "weight"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "eta",
+      "eta_window",
+      "pickup_point",
+      "pickup_point_address",
+      "weight"
     ],
-    "discarded": [],
+    "discarded": [
+      "customer_reference",
+      "office_contact_details"
+    ],
     "unavailable": []
   },
   "links": [

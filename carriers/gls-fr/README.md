@@ -50,7 +50,8 @@ this confirmation before they can identify the French network.
   nothing, so it keeps the stage of the scan before it, and a parcel whose newest event it
   is keeps that scan's status and its estimate.
 - An event's reason (`codefamille.codemotif.codesousmotifEvenement`) says where some
-  deliveries were left or collected, and the map words those. The driver's delivery (`LIV`)
+  deliveries were left or collected, and why a parcel was not delivered, is late or goes
+  back. The map words both as the portal explains them to the recipient. The driver's delivery (`LIV`)
   comes again within minutes as information (`INF`), with or without the reason, and takes
   the driver's words so that both read as one scan.
 - `REC`, a receipt at a GLS depot, is the parcel's acceptance only before it
@@ -63,8 +64,11 @@ this confirmation before they can identify the French network.
 - GLS France can enter a departure at its planned time, such as an evening dispatch dated the
   coming midnight. A scan dated more than five minutes after the lookup is held back until it
   is due (`plannedScans`).
-- Scans carry no place. GLS gives only a facility code (`FR0012`, or `FR9900` for the shipment
-  data), which names nothing a reader or a map can find.
+- A scan names its depot by a code only. [depots.ts](depots.ts) gives the town and coordinates
+  of the depots whose record was read; the code's digits are not always the department's, so an
+  unlisted depot stays without a place. `FR9900`, the shipment data, is no depot.
+- `numeroGp` is the 11-digit number of a parcel another GLS network sent, and is returned as
+  `canonical_tracking_number` when the lookup used the French code.
 - The estimate is the day part of `dateTheoriqueLivraison`. It is dropped once the
   parcel is delivered, waiting for collection, or in exception: the portal then
   shows the scan's own day. When `deliveryDateReliability` is `0` the portal presents
@@ -90,7 +94,8 @@ this confirmation before they can identify the French network.
   data as JSON.
 - The parser reads an allowlist of fields. The recipient's name and address come from the
   `adresse` block as the portal prints them, and a delivered parcel's signatory from
-  `nomSignataireColis`. Contacts and the free text of delivery instructions are not read.
+  `nomSignataireColis`. The free text of `commentairesLivraison` is the delivery note. Contacts
+  are not read.
 
 ## Limitations
 
@@ -107,7 +112,8 @@ this confirmation before they can identify the French network.
   recipient's postcode, which this reply does not give then, and GLS group's overview has a
   progress bar but no scans, so the adapter asks neither. Providers that carry those scans
   serve them meanwhile.
-- No weight or dimensions in the response, so those capabilities are not declared.
+- No weight, dimensions or named service in the response. `produitUnique` and `servicesUnique`
+  are letters the portal does not explain.
 - The endpoint only keeps recent parcels: older numbers answer the "no command
   found" 404.
 

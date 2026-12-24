@@ -54,7 +54,13 @@
     "weight",
     "delivered_at",
     "destination_country",
-    "provider_code"
+    "provider_code",
+    "dimensions",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "signed_by",
+    "canonical_tracking_number"
   ],
   "portal": {
     "url": "https://www.gls-info.nl/tracking",
@@ -75,7 +81,9 @@
       "sender_name",
       "recipient_name",
       "recipient_address",
-      "coordinates"
+      "coordinates",
+      "delivery_notes",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -91,11 +99,12 @@
       "provider_code",
       "recipient_name",
       "recipient_address",
-      "signatory"
-    ],
-    "discarded": [
+      "signatory",
       "dimensions",
       "sender_name",
+      "delivery_notes"
+    ],
+    "discarded": [
       "coordinates"
     ],
     "unavailable": [

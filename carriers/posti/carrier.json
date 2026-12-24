@@ -40,7 +40,11 @@
     "eta",
     "eta_window",
     "pickup_point",
-    "pickup_deadline"
+    "pickup_deadline",
+    "delivered_at",
+    "receiver_name",
+    "receiver_address",
+    "pickup_code"
   ],
   "portal": {
     "url": "https://www.posti.fi/en/tracking/{trackingNumber}",
@@ -58,7 +62,8 @@
       "pickup_point",
       "pickup_deadline",
       "pickup_code",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -71,7 +76,8 @@
       "pickup_point",
       "pickup_deadline",
       "pickup_code",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at"
     ],
     "discarded": [],
     "unavailable": [

@@ -5,7 +5,7 @@ import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundErro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
-import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { GLS_SPAIN_WAY_BACK, glsSpainStage } from './status.js';
@@ -106,9 +106,10 @@ function streetAddress(place: unknown): string {
  * The `found` shipment of `POST /expeditions/find`. The service looked the
  * whole number up with the postcode; the reply names the shipment it
  * resolved, which may hold the number as a parcel barcode or reference it does
- * not echo. The destination's address, who received a delivered parcel, the
- * scans' reasons and the point's address and PIN are read; the sender, the
- * receiver's document and the point's QR code are not.
+ * not echo. The sender's name, the destination's name and address, who received
+ * a delivered parcel, the scans' reasons and the point's address and PIN are
+ * read; anyone's phone or e-mail, the receiver's document and the point's QR
+ * code are not.
  */
 export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGLSSpainNumber(raw);
@@ -156,7 +157,12 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const point = pickupPoint(found, events, stage);
   const weight = isRecord(found.attributes) ? found.attributes.weight : undefined;
-  const address = streetAddress(found.destination);
+  const sender = isRecord(found.sender) ? text(found.sender, 'name', 160) : '';
+  const destination = isRecord(found.destination) ? found.destination : {};
+  const address = streetAddress(destination);
+  const receiver = text(destination, 'name', 160);
+  const note = text(destination, 'notes', 300);
+  const country = isRecord(destination.address) ? countryCode(destination.address.country) : null;
   const receivedBy = stage === 'delivered' ? text(state, 'receiverName', 160) : '';
   const pin = isRecord(state.parcelShop) ? text(state.parcelShop, 'pin', 32) : '';
   const lastText = newest?.description ?? stateText;
@@ -171,8 +177,12 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(stage, state.parcelShopExpirationDate),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 && weight <= 10_000 ? { weight_kg: weight } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...(receivedBy ? { signed_by: receivedBy } : {}),
+    ...(note ? { delivery_note: note } : {}),
     ...(pin ? { pickup_code: pin } : {}),
     ...(shipment !== number ? { canonical_tracking_number: shipment } : {}),
     ...(events.length ? {} : { provider_code: stateCode, summary_only: true }),

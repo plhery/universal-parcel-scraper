@@ -66,8 +66,10 @@ An unsuccessful delivery (36) at the second of a redirection's relabelling (1127
 redirection, not a round, so it is in transit: the item goes on to its new address.
 
 An office without an English name comes back as "Pasts", the company's name, and gets no
-location, nor does the sender's data, whose office reads "Data import from Mans Pasts". An office's postcode, when its name carries one, ends the location. The delivery office
-named ahead of the delivery and the non-delivery reason and action are not read.
+location, nor does the sender's data, whose office reads "Data import from Mans Pasts". An office's postcode, when its name carries one, ends the location. Why a delivery failed and
+what the office does with the item next stand in fields of their own, `non_delivery_reason` and
+`non_delivery_action`, and follow the event's wording. The office an item is on its way to
+(`next_office`) is not read as a pickup point: a courier may bring the item from there.
 
 ## Limitations
 

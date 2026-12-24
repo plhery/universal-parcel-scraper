@@ -33,8 +33,11 @@ Express One Hungary, a domestic parcel courier. Tracked through its public track
 - A parcel sent back gets a second history under "Return history". Every scan in it is
   staged `returned`, including its final delivery to the sender.
 - Times are wall clocks without an offset. Hub scans name their place, kept as the location.
-- The progress rail repeats the history and is not read. Neither is the courier's arrival
-  window, which shows no date, nor the signature or any notice beside the history.
+- While a parcel is out for delivery the page gives the courier's window by its clock alone. It
+  is read on the day the round started, in Hungary's time, until any scan follows the start of the
+  round, as one may move the day.
+- The progress rail repeats the history and is not read. Neither are the parcel's and the
+  courier's stops on the tour, the signature or any notice beside the history.
 
 ## Numbers
 
@@ -52,7 +55,9 @@ have all missed the number. No rule claims thirteen digits.
 
 ## Limitations
 
-- No delivery estimate, weight or service.
+- No delivery estimate before the round, no weight and no service.
+- The page has a card for a pickup point, with a deadline and a locker's PIN. No parcel seen shows
+  it, so it is not read.
 - Reference and document-number lookups need the sender's company code and are not supported.
 
 ## Testing

@@ -1,6 +1,6 @@
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
@@ -52,7 +52,7 @@ interface Scan {
 /**
  * The place the tracking page shows for an event: a post office, BalíkoBOX or
  * PoštaPOINT by its display name, the last two with their town; an older
- * organisational unit by its name. Coordinates and phone numbers are never read.
+ * organisational unit by its name. Phone numbers are never read.
  */
 function branchName(on: Record<string, unknown>): string {
   if ('kind' in on) {
@@ -112,8 +112,10 @@ function scanOf(value: unknown): Scan {
   const desc = isRecord(value.desc) ? value.desc : {};
   // Older wordings leave a placeholder for the branch, which the page fills in.
   const wording = (clean(desc.en, 300) || clean(desc.sk, 300)).replaceAll('{office}', place).replace(/\s+/g, ' ').trim();
+  // The branch's own coordinates.
+  const point = place && Array.isArray(on!.gps) ? eventPoint(on!.gps[0], on!.gps[1]) : null;
   const event: CarrierEvent = { ...clockOf(value.at, abroad), description: wording || code, provider_code: code,
-    ...(location ? { location } : {}) };
+    ...(location ? { location } : {}), ...(point ? { point } : {}) };
   return { event, code, point: place ? branchPoint(on!) : '' };
 }
 

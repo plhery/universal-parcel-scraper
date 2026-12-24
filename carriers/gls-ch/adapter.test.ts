@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import type { JsonObject } from '../../core/types.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
@@ -170,6 +171,7 @@ describe('GLS Switzerland response normalization', () => {
       receiver_address: 'Example Street 1\n8000 Example Town',
       signed_by: 'Jane Example',
     });
+    for (const detail of ['Jane Example', 'Example Street']) expect(viewerText(result)).not.toContain(detail);
     expect(result.events).toEqual([{
       time: '2026-06-19T10:59:00+02:00',
       location: 'Switzerland Zurich, 8000',
@@ -199,7 +201,7 @@ describe('GLS Switzerland response normalization', () => {
   it('covers every capability declared in carrier.json', () => {
     expect(capabilities).toEqual([
       'history', 'location', 'eta', 'pickup_point', 'weight', 'service_name', 'delivered_at', 'provider_code',
-      'destination_country',
+      'destination_country', 'receiver_name', 'receiver_address', 'signed_by',
     ]);
     const delivered = parseGLSSwitzerlandTrackingResponse(detailedFixture(), OFFICIAL_TEST_PARCEL_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);

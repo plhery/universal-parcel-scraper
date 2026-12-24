@@ -1,10 +1,10 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { helthjemCode, helthjemLabel, helthjemStage, STATE } from './status.js';
 
@@ -103,10 +103,25 @@ function deliveredAt(events: readonly CarrierEvent[]): string | undefined {
   return events[index]!.time;
 }
 
+const postTown = (at: Record<string, unknown>) => [cleanScalar(at.postalCode, 12), clean(at.postalArea, 80)].filter(Boolean).join(' ');
+
+/** The pickup point's name, then its street and its postcode and town on their own lines. */
+function pointText(point: Record<string, unknown>): string {
+  const [name, street, town] = [clean(point.name, 160), clean(point.address, 160), postTown(point)];
+  return name && street && town ? `${name}\n${street}\n${town}` : name;
+}
+
+/** The recipient's postcode, with its town when the parcel goes to their mailbox or door. */
+function recipientTown(parcel: Record<string, unknown>): string {
+  const postcode = isRecord(parcel.receiver) ? cleanScalar(parcel.receiver.postalCode, 12) : '';
+  const to = isRecord(parcel.deliveryPoint) ? parcel.deliveryPoint : {};
+  return postcode && cleanScalar(to.postalCode, 12) === postcode && to.type !== 'PICKUP_POINT' ? postTown(to) : postcode;
+}
+
 /**
  * The tracking service's reply for one number: the parcel's state, its scans
  * newest first, each with a state, an event code, Norwegian wording and a
- * clock with its offset, and the shop and pickup point. A number it does not
+ * clock with its offset, the shop, the pickup point and postcodes. A number it does not
  * know, or no longer keeps, comes back as null.
  */
 export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResult {
@@ -166,9 +181,14 @@ export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResul
   // The night a booking names, while no scan but a terminal's has followed it.
   const booking = scans.find(scan => scan.state !== 'IN_TRANSIT')?.event;
   const night = booking && stage === 'in_transit' ? bookedNight(booking) : null;
-  // The point a parcel waits at, or was collected from, by its name alone.
-  const point = state === 'READY_FOR_PICKUP' || state === 'PICKED_UP'
-    ? (isRecord(parcel.servicePoint) ? clean(parcel.servicePoint.name, 160) : '') : '';
+  const service = isRecord(parcel.servicePoint) ? parcel.servicePoint : {};
+  // The point a parcel waits at, or was collected from.
+  const point = state === 'READY_FOR_PICKUP' || state === 'PICKED_UP' ? pointText(service) : '';
+  const spot = isRecord(service.coordinates) ? eventPoint(service.coordinates.northing, service.coordinates.easting) : null;
+  const name = clean(service.name, 160);
+  // A scan at the point names it before its town.
+  if (spot && name) for (const event of events) if (event.location?.startsWith(`${name}, `)) event.point = spot;
+  const address = recipientTown(parcel);
   const shop = isRecord(parcel.shop) ? clean(parcel.shop.name, 120) : '';
   // The page sends a PostNord parcel's recipient to PostNord's tracker with the shipment number.
   const shipment = clean(parcel.shipmentNumber, 40);
@@ -186,6 +206,7 @@ export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResul
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...(shop ? { sender_name: shop } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(postnord ? { delivery_carrier: 'postnord', delivery_tracking_number: shipment } : {}),
     ...(label ? { canonical_tracking_number: label } : {}),
     events: events.slice(0, MAX_EVENTS),

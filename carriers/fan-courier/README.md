@@ -54,8 +54,15 @@ any other shape without a request.
   an AWB of its own, which the page shows and the adapter does not follow.
 - The page hides the events after the last delivery, and so does the adapter.
 - Clocks carry no offset and stay local wall times, read in the catalog zone.
-- The masked name of the person who signed a delivery is `signed_by`. The contents, weight,
-  dimensions, payment date and related AWBs are never read.
+- The masked name of the person who signed a delivery is `signed_by`. Weight and sides are the
+  label's, in whole kilograms and centimetres, which FAN's page does not show; a size with two
+  sides of one centimetre is a form left at its least and is not read. The reply numbers the
+  service, and [services.ts](services.ts) holds the names FAN's
+  [API documentation](https://www.fancourier.ro/wp-content/uploads/2025/09/EN_FANCourier_API_130825-1.pdf)
+  gives those numbers.
+- The contents are what the sender typed, an order number or a list of goods, and the payment date
+  is the sender's cash on delivery: neither is read. Nor are the AWBs of the return, the
+  redirection, the reimbursement and the signed paper, which are other shipments.
 - Recognition asks the tracker and knows an AWB when it returns events.
 
 ## Links

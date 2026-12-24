@@ -203,6 +203,7 @@ export function parseDpdIe(html: string, raw: string): CarrierResult {
     expected_delivery: window?.expected_delivery ?? null,
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}),
     ...(stage === 'delivered' && decider.time ? { delivered_at: decider.time } : {}),
+    shipment_number: consignment,
     events: events.slice(0, MAX_EVENTS),
   };
 }

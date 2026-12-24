@@ -37,7 +37,8 @@
     "weight",
     "delivered_at",
     "destination_country",
-    "pickup_point"
+    "pickup_point",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://www.posta.rs/cir/alati/pracenje-posiljke.aspx",

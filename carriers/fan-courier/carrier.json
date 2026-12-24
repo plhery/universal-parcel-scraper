@@ -29,7 +29,11 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "weight",
+    "dimensions",
+    "service_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.fancourier.ro/awb-tracking/?tracking={trackingNumber}",
@@ -48,15 +52,16 @@
       "history",
       "location",
       "provider_code",
-      "signatory"
+      "signatory",
+      "weight",
+      "dimensions",
+      "service_name"
     ],
     "discarded": [
       "milestones",
       "awb_date",
       "related_awb_numbers",
       "order_contents",
-      "weight",
-      "dimensions",
       "payment_details",
       "service_options"
     ],

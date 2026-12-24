@@ -33,8 +33,9 @@ numbers, which share that shape.
 
 ## Limitations
 
-- No pickup point or delivery estimate: the group's detail request needs the recipient's
-  postcode, which this carrier does not ask for, and GLS Online's info column is left out.
+- No delivery estimate before the parcel is out on its round: the group's detail request needs
+  the recipient's postcode, which this carrier does not ask for. GLS Online gives the round's
+  window, the weight and the locker or ParcelShop, as for [GLS Hungary](../gls-hu/README.md).
 - GLS Online answers only the network's own numbers: an international parcel that passes
   through gets the overview's status alone.
 - A 12-digit number, the 11 digits with GLS's check digit, is not taken: the overview answers

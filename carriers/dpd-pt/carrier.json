@@ -32,6 +32,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "eta_window",
     "pickup_point",
@@ -45,6 +46,7 @@
     "shows": [
       "status",
       "history",
+      "location",
       "provider_code",
       "progress_rail",
       "coordinates",
@@ -57,19 +59,19 @@
     "scraped": [
       "status",
       "history",
+      "location",
       "provider_code",
       "eta_window",
       "pickup_point",
-      "signatory"
+      "signatory",
+      "coordinates"
     ],
     "discarded": [
       "progress_rail",
-      "coordinates",
       "depot_code",
       "proof_of_delivery"
     ],
     "unavailable": [
-      "location",
       "offset_timestamps",
       "eta",
       "weight",

@@ -60,8 +60,12 @@ describe('Slovenská pošta tracking adapter', () => {
       ['2026-03-03T16:05:19+01:00', 'PODOD', 'accepted', 'Pošta Vzorovo 1, 99999'],
     ]);
     expect(result.events!.every(event => !('local_time' in event))).toBe(true);
+    // Each branch comes with its coordinates, latitude first; unreadable ones are left out.
+    expect(result.events![0]!.point).toEqual({ latitude: 48.9999, longitude: 18.9999 });
+    const blank = parseSlovenskaPosta(edited('collected', parcel => { parcel.events![0]!.on = { ...parcel.events![0]!.on as object, gps: ['', null] }; }), COLLECTED);
+    expect(blank.events![0]).not.toHaveProperty('point');
     const kept = JSON.stringify(result);
-    for (const dropped of ['0900000000', '48.9999', '999902', 'príkladnáves2', 'Vyzdvihnutá']) {
+    for (const dropped of ['0900000000', '999902', 'príkladnáves2', 'Vyzdvihnutá']) {
       expect(kept, dropped).not.toContain(dropped);
     }
     // Brought to the door, an item has no pickup point.
@@ -139,7 +143,7 @@ describe('Slovenská pošta tracking adapter', () => {
     expect(result.expected_delivery).toBeNull();
     expect(result.events![1]).toEqual({ time: '2026-04-01T18:00:00+02:00', description: 'Change of delivery day', provider_code: 'ZDD',
       stage: 'in_transit', stage_source: 'none' });
-    expect(JSON.stringify(result)).not.toMatch(/48\.9999|0900000000|20550/);
+    expect(JSON.stringify(result)).not.toMatch(/0900000000|20550/);
     // Without events, the state alone is a summary.
     const summary = parseSlovenskaPosta(edited('retained', parcel => { parcel.events = []; }), RETAINED);
     expect(summary).toEqual({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',

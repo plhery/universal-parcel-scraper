@@ -35,7 +35,10 @@
     "location",
     "provider_code",
     "eta",
-    "pickup_point"
+    "pickup_point",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://cyp.acscourier.net/en/quick-access/non-registered-users/track-and-trace/?trackingNumber={trackingNumber}",

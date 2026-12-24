@@ -22,6 +22,8 @@
     { "code": "NLP", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "ParcelShop delivery unsuccessful." },
     { "code": "RET", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Returning to sender, an exception until the sender has the parcel (LIR)." },
     { "code": "PBA", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-09-12", "note": "Not delivered for a problem with the address.", "template": "wrong_address" },
+    { "code": "PBA", "wording": "Not delivered: the address needs more details", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Our words for the reason 3.13.6.", "template": "address_incomplete" },
+    { "code": "NLI", "wording": "Not delivered: nobody was home", "language": "en", "stage": "failed_attempt", "confirmedBy": "official-doc", "firstSeen": "2026-12-24", "note": "Our words for the reason 8.1.1, which can stand under another code.", "template": "recipient_absent" },
     { "code": "SIN", "stage": "exception", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Shipment incident. Reclassified to exception 2026-09-12." },
     { "code": "LIP", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Waiting at a GLS ParcelShop." },
     { "code": "LTP", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Waiting at a GLS ParcelShop." },

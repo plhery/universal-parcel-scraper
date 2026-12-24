@@ -76,13 +76,19 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   the address while the list loads for the next one. A list that could not be read is not asked
   again for ten minutes. The server leaves out its certificate's intermediate, which the adapter
   trusts itself. Recognition does not ask for it.
-- The map links give coordinates, which for a delivery or a failed attempt point at the
-  recipient's address; they are not kept, and the scans have no place. The proof of delivery
-  image is not read.
+- The map links give coordinates. On a depot's scan, and on the round's, scanned as the courier
+  loads the van, they are the depot's: [depots.ts](depots.ts) names its town, read off the map
+  those links open, and the scan takes that town and point. On a delivery, a failed attempt or a
+  hand-over to a pickup point they are the recipient's address or the point's, so they are never
+  read. A depot abroad has no link and its comment gives a country, in two letters or as the
+  number DPD's labels use. The proof of delivery image is not read.
+- A failed attempt's `AP…` comment is the number of the card left at the door, a collection's
+  the sender's order, and the one beside a return (611) the new parcel that goes back to the
+  sender: none is a number of this parcel.
 
 ## Limitations
 
-- No places, weight, sender or service, and no delivery estimate before DPD's first message to
+- A depot missing from the table has no place. No weight, sender or service, and no delivery estimate before DPD's first message to
   the recipient.
 - Older parcels drop out of the tracker, which then gives its not-found notice for them.
 

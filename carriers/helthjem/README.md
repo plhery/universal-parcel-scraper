@@ -8,8 +8,8 @@ tracking page asks.
 `helthjem.no/sporing/{number}` asks `POST https://services.helthjem.no/graphql` for the parcel,
 without an account, key, cookie or token. The page loads reCAPTCHA, but its tracking query sends
 no token. The adapter sends one query, which asks only for the parcel's numbers, state and scans,
-the shop's name and the pickup point's name; a request that fails to reach Helthjem is sent once
-more within the budget.
+the shop's name, the pickup point and where the parcel goes; a request that fails to reach Helthjem
+is sent once more within the budget.
 
 The reply must name the requested number as the parcel's SSCC or shipment number. A parcel can be
 relabelled on its way, as a home delivery sent on to a pickup point is, and the reply then names the
@@ -48,10 +48,13 @@ parcel's state takes the stage of its newest scan in that state. The page hides 
 sorter, which it names `VestbySorter`; the adapter keeps them. A delivery is often scanned twice,
 seconds apart, and the first scan of the latest run is the delivery time.
 
-The shop is the sender. The pickup point is named only while a parcel waits there or once it was
-collected. A parcel the page sends to PostNord's tracker keeps its shipment number as the
-delivery tracking number. Recipient and sender postcodes, the pickup point's address, phone and
-opening hours, scan help texts and proof-of-delivery images are not requested.
+The shop is the sender. The pickup point is given only while a parcel waits there or once it was
+collected, and its coordinates place the scan made there. The service's `deliveryPoint` is the
+pickup point of a parcel sent to one, so the recipient's own town is read only when its postcode is
+theirs, and their postcode alone otherwise. A parcel the page sends to PostNord's tracker keeps its
+shipment number as the delivery tracking number. The sender's postcode, which can be a
+warehouse's, the pickup point's phone and opening hours, notices, scan help texts and
+proof-of-delivery images are not requested.
 
 ## Limitations
 

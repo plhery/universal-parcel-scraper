@@ -72,13 +72,29 @@ function placeOf(row: Record<string, unknown>): { name: string; office: boolean 
   return { name: clean(row.country, 100), office: false };
 }
 
-interface Scan { readonly event: CarrierEvent; readonly wall: string; readonly office: boolean; readonly group: number; readonly index: number }
+/** The scan's wording, then why a delivery failed and what the office does with the item, as the tracker's page lists them. */
+function wordsOf(row: Record<string, unknown>): string {
+  const event = clean(row.event, 300);
+  const more = [row.non_delivery_reason, row.non_delivery_action].map(value => clean(value, 160))
+    .filter((value, index, all) => value && value !== event && all.indexOf(value) === index);
+  return event && more.length ? `${event}: ${more.join('. ')}` : event;
+}
+
+interface Scan {
+  readonly event: CarrierEvent;
+  readonly wall: string;
+  readonly office: boolean;
+  /** The code beside a foreign post's country, for a name nothing else reads. */
+  readonly country: string | null;
+  readonly group: number;
+  readonly index: number;
+}
 
 /**
  * The tracker's reply for one item: its scans newest first, each with an event
- * code, wording, a wall clock and the office, or the country of a foreign
- * post's event, or a notice instead. The reply does not repeat the number; it
- * answers for the one number the request names.
+ * code, wording, the reason of a failed delivery, a wall clock and the office,
+ * or the country of a foreign post's event, or a notice instead. The reply does
+ * not repeat the number; it answers for the one number the request names.
  */
 export function parseLatvijasPasts(payload: unknown, rawNumber: string): CarrierResult {
   const issuer = normalizeLatvijasPastsNumber(rawNumber).slice(-2);
@@ -104,14 +120,15 @@ export function parseLatvijasPasts(payload: unknown, rawNumber: string): Carrier
     if (!CODE.test(code) || !time) throw new SchemaError(PROVIDER, 'Latvijas Pasts returned a scan without a code or clock');
     const place = placeOf(row);
     const zone = place.office ? HOME_ZONE : countryTimeZone(place.name);
-    const event: CarrierEvent = { ...clockOf(time, zone), description: clean(row.event, 300) || code, provider_code: code,
+    const event: CarrierEvent = { ...clockOf(time, zone), description: wordsOf(row) || code, provider_code: code,
       ...(place.name ? { location: place.name } : {}) };
     // A foreign post's event can come twice.
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;
     seen.add(identity);
     const group = Number(row.event_group_sequence_number);
-    scans.push({ event, wall: time, office: place.office, group: Number.isInteger(group) ? group : 0, index });
+    scans.push({ event, wall: time, office: place.office, country: countryCode(cleanScalar(row.country_code, 2)),
+      group: Number.isInteger(group) ? group : 0, index });
   });
   if (!scans.length) throw new IndeterminateError(PROVIDER, 'Latvijas Pasts returned no scans');
   // Newest first. Scans at the same second follow the tracker's progress
@@ -140,7 +157,7 @@ export function parseLatvijasPasts(payload: unknown, rawNumber: string): Carrier
   const point = waiting?.office ? waiting.event.location ?? '' : '';
   // The country whose office of exchange took the item in last, unless that one sent it on abroad. The issuer's own
   // is where it left from.
-  const country = (scan: Scan) => scan.office ? 'LV' : countryCode(scan.event.location ?? '');
+  const country = (scan: Scan) => scan.office ? 'LV' : countryCode(scan.event.location ?? '') ?? scan.country;
   const reached = scans.find(scan => [EXCHANGE_ARRIVAL, SENT_ABROAD].includes(scan.event.provider_code!) && ![null, issuer].includes(country(scan)));
   const destination = reached?.event.provider_code === EXCHANGE_ARRIVAL ? country(reached) : null;
 
@@ -151,6 +168,7 @@ export function parseLatvijasPasts(payload: unknown, rawNumber: string): Carrier
     last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
+    ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...(destination ? { destination_country: destination } : {}),
     events: events.slice(0, MAX_EVENTS),

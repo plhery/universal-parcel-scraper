@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, PIN_AG_ENDPOINT, PinAgTracker } from './adapter.js';
 import { normalizePinAgNumber, parsePinAg } from './parser.js';
 import { pinAgStatus, statusMap } from './status.js';
@@ -53,6 +54,7 @@ describe('PIN AG HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE DEPOT|PRIVATE CUSTOMER|0000000/);
+    expect(viewerText(result)).not.toMatch(/PRIVATE NAME|PRIVATE STREET/);
   });
 
   it('reads the recipient from the newest status, and as much of the address as it gives', () => {

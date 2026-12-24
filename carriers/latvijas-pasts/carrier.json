@@ -33,7 +33,8 @@
     "location",
     "provider_code",
     "pickup_point",
-    "destination_country"
+    "destination_country",
+    "delivered_at"
   ],
   "portal": {
     "url": "https://mans.pasts.lv/track?locale=lv-LV&id={trackingNumber}",
@@ -45,7 +46,8 @@
       "history",
       "location",
       "event_details",
-      "destination_country"
+      "destination_country",
+      "delivered_at"
     ],
     "scraped": [
       "status",
@@ -53,7 +55,8 @@
       "location",
       "provider_code",
       "pickup_point",
-      "destination_country"
+      "destination_country",
+      "delivered_at"
     ],
     "discarded": [
       "event_details"

@@ -30,11 +30,16 @@
   },
   "capabilities": [
     "history",
+    "location",
     "eta",
     "pickup_point",
     "sender_name",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "canonical_tracking_number",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
     "url": "https://moncolis.gls-france.com/fr/{trackingNumber}",
@@ -65,11 +70,11 @@
       "delivered_at",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "delivery_instructions"
     ],
     "discarded": [
-      "recipient_contact",
-      "delivery_instructions"
+      "recipient_contact"
     ],
     "unavailable": []
   },

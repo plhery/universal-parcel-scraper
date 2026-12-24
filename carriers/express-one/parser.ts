@@ -6,6 +6,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { expressOneQuiet, expressOneStage } from './status.js';
 
@@ -29,6 +30,10 @@ const CLOCK = /^(\d{2}):(\d{2})(?::(\d{2}))?$/;
 const CODE = /^[A-Z0-9]{2,4}$/;
 // A hub scan ends with its place, "(HU - Budapest)".
 const PLACE = /^(.*?)\s*\(([A-Z]{2}) - ([^()]{1,80})\)$/;
+// The parcel's stop on the courier's tour, then its window: "31.; 13:00 - 15:00".
+const ARRIVAL = /^(?:\d{1,4}\.;\s*)?(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/;
+// The company delivers in Hungary.
+const ZONE = 'Europe/Budapest';
 const MAX_ROWS = 300;
 const MAX_EVENTS = 200;
 
@@ -105,12 +110,22 @@ function stageOf(row: Row, scanned: boolean): Stage | undefined {
   return expressOneStage(row.code);
 }
 
+/** The courier's window for a parcel out on a round that started on `day`: the page gives its clock alone. */
+function arrivalOn($: CheerioAPI, day: string): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> | null {
+  const label = $('.courier td').filter((_, cell) => clean($(cell).text(), 40) === 'Estimated arrival:');
+  const window = ARRIVAL.exec(clean(label.first().next('td').text(), 40));
+  if (!window || window[1]! >= window[2]!) return null;
+  const from = isoTime(`${day}T${window[1]}:00`, ZONE)?.iso;
+  const to = isoTime(`${day}T${window[2]}:00`, ZONE)?.iso;
+  return from && to ? { expected_delivery_from: from, expected_delivery: to } : null;
+}
+
 /**
  * The tracker's page for one parcel: its scans, with the return leg's when the
- * parcel went back. The page shows no parcel field; it binds to the number its
- * link to the other language looks up. An unknown number returns HTTP 404 with
- * the form and a notice. The progress rail, the courier's arrival window and
- * the signature are never read.
+ * parcel went back, and the courier's window while it is out for delivery. The
+ * page shows no parcel field; it binds to the number its link to the other
+ * language looks up. An unknown number returns HTTP 404 with the form and a
+ * notice. The progress rail and the signature are never read.
  */
 export function parseExpressOne(html: string, raw: string, status = 200): CarrierResult {
   const number = normalizeExpressOneNumber(raw);
@@ -163,6 +178,8 @@ export function parseExpressOne(html: string, raw: string, status = 200): Carrie
   // A rescheduled day keeps the stage of the scan before it.
   const current = scans.find(({ quiet }) => !quiet)?.event;
   const stage = current?.stage as Stage | undefined;
+  // Any scan after the start of the round may have moved the day.
+  const arrival = stage === 'out_for_delivery' && current === newest ? arrivalOn($, newest.local_time!.slice(0, 10)) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -170,6 +187,7 @@ export function parseExpressOne(html: string, raw: string, status = 200): Carrie
     last_update: null,
     last_update_local: newest.local_time!,
     expected_delivery: null,
+    ...arrival,
     events: events.slice(0, MAX_EVENTS),
   };
 }

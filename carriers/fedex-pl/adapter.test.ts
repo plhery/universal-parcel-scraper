@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FEDEX_PL_API, FedexPlTracker } from './adapter.js';
 import { normalizeFedexPlNumber, parseFedexPl } from './parser.js';
 import { fedexPlStage, fedexPlSummaryStage, statusMap } from './status.js';
@@ -71,6 +72,7 @@ describe('FedEx Poland HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Przesyłka doręczona do odbiorcy.', last_update: '2026-01-14T13:05:10+01:00',
       delivered_at: '2026-01-14T13:05:10+01:00', signed_by: 'SAMPLE RECIPIENT', expected_delivery: null, weight_kg: 3.2 });
+    expect(viewerText(result)).not.toContain('SAMPLE RECIPIENT');
     // The courier's window is over once the parcel is delivered.
     expect(result).not.toHaveProperty('expected_delivery_from');
     expect(result.events).toHaveLength(10);

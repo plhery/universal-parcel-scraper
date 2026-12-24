@@ -242,11 +242,13 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   // The code that releases the parcel, while it is not yet delivered or sent back.
   const code = current?.stage === 'delivered' || current?.stage === 'returned' ? ''
     : cleanScalar(isRecord(point.pickupDetails) ? point.pickupDetails.pinCode : '', 40);
+  const deliveredAt = current?.stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const result: CarrierResult = {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),
     last_status_text: events[0]?.description || hit.status.main,
     last_update: events[0]?.time || null,
+    ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     provider_status: hit.status.main,
     weight_kg: measurement(measurements.weight, { kg: 1, g: 0.001 }),
     dimensions_text: dimensions.every((value) => value !== null) ? `${dimensions.join(' × ')} cm` : null,

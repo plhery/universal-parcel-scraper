@@ -105,7 +105,7 @@ describe('DPD Ireland direct tracking', () => {
   });
 
   it('reads the consignment a parcel number finds, and a depot named with an ampersand on Irish time', () => {
-    expect(parseDpdIe(html, PARCEL)).toMatchObject({ status: 'delivered', last_update: '2026-03-05T10:48:00+00:00' });
+    expect(parseDpdIe(html, PARCEL)).toMatchObject({ status: 'delivered', last_update: '2026-03-05T10:48:00+00:00', shipment_number: NUMBER });
     for (const consignment of ['', `${NUMBER}00`, PARCEL, 'SAMPLE']) {
       expect(() => parseDpdIe(edit($ => $('.tracking-status-info strong').first().text(consignment)), PARCEL), consignment)
         .toThrowError(expect.objectContaining({ kind: 'schema' }));

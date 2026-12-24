@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, POSTA_SRBIJE_ENDPOINT, PostaSrbijeTracker } from './adapter.js';
 import { parsePostaSrbije } from './parser.js';
 import { postaSrbijeCodeStage, statusMap } from './status.js';
@@ -58,6 +59,7 @@ describe('Pošta Srbije tracking adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-07-06T10:20:00+02:00', delivered_at: '2026-07-06T10:20:00+02:00',
       expected_delivery: null, weight_kg: 1.25, signed_by: 'Primer Primerović' });
+    expect(viewerText(result)).not.toContain('Primerović');
     expect(result.last_update_local).toBeUndefined();
     expect(rows(result)).toEqual([
       ['2026-07-06T10:20:00+02:00', 'UR', 'delivered', 'Germany'],

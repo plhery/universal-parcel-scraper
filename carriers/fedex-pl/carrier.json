@@ -33,7 +33,9 @@
     "eta",
     "delivered_at",
     "weight",
-    "offset_timestamps"
+    "offset_timestamps",
+    "signed_by",
+    "eta_window"
   ],
   "portal": {
     "url": "https://fds2tracking.emea.fedex.com/#/preview?packages={trackingNumber}&trackingKey={trackingNumber}",
@@ -52,7 +54,8 @@
       "destination",
       "departure_date",
       "return_number",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -62,7 +65,8 @@
       "eta_window",
       "delivered_at",
       "weight",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",

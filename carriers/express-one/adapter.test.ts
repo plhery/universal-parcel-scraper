@@ -42,8 +42,22 @@ describe('Express One direct tracking', () => {
       ['2026-06-01T22:10:00', 'PRE', 'Shipping details received, shipment not yet handed over to EXOHU', undefined, 'registered'],
     ]);
     expect(result.events?.every(event => event.time === undefined && (event.stage === undefined || event.stage_source === 'carrier_map'))).toBe(true);
-    // The progress rail, the attempt counter and the courier's arrival window stay out.
+    // The progress rail and the attempt counter stay out, and so does the courier's window of a round that is over.
     expect(JSON.stringify(result)).not.toMatch(/Loaded to delivery tour|attempt|13:00 - 15:00|09:40|extend/i);
+  });
+
+  it("reads the courier's window on the day of the round, while the parcel is out on it", () => {
+    const round = day('03-06-2026', ['07:21:09', 'OFD', 'Out for delivery']);
+    expect(normalizeCarrierResult(parseExpressOne(history(round), NUMBER))).toMatchObject({ current_stage: 'out_for_delivery',
+      expected_delivery_from: '2026-06-03T13:00:00+02:00', expected_delivery: '2026-06-03T15:00:00+02:00' });
+    const moved = history(day('03-06-2026', ['07:21:09', 'OFD', 'Out for delivery'], ['09:00:00', 'E17', 'Delivery date shifted due to time constraint']));
+    const missed = history(day('03-06-2026', ['07:21:09', 'OFD', 'Out for delivery'], ['14:00:00', 'E12', 'Consignee not at home']));
+    for (const body of [html, moved, missed, ...['31.;', '31.; 15:00 - 13:00', '31.; 25:00 - 26:00', ''].map(arrival =>
+      history(round).replace('31.; 13:00 - 15:00', arrival))]) {
+      const result = parseExpressOne(body, NUMBER);
+      expect(result.expected_delivery).toBeNull();
+      expect(result).not.toHaveProperty('expected_delivery_from');
+    }
   });
 
   it('files the return leg as returned, in either language', () => {

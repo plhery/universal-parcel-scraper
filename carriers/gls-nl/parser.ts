@@ -149,6 +149,32 @@ function signatory(payload: JsonObject): string {
   return isRecord(payload.deliveryScanInfo) ? text(payload.deliveryScanInfo.signedBy, 120) : '';
 }
 
+/** Who sent the parcel, as its label names them: the account it was booked on can be GLS's own for imports. */
+function sender(payload: JsonObject): string {
+  const info = isRecord(payload.addressInfo) ? payload.addressInfo : {};
+  return isRecord(info.from) ? text(info.from.name, 120) : '';
+}
+
+/** Where the recipient lets GLS leave the parcel. The page drops it for one only the addressee may take. */
+function safePlace(payload: JsonObject): string {
+  const list = isRecord(payload.deliveryListInfo) ? payload.deliveryListInfo : {};
+  return text(payload.services).includes('AddresseeOnlyService') ? '' : text(list.depositLocation, 120);
+}
+
+/** The label's sides in whole centimetres, in the order the page gives them. */
+function dimensions(payload: JsonObject): string {
+  const sides = [payload.length, payload.width, payload.height];
+  return sides.every((side) => integer(side)) ? `${sides.join(' × ')} cm` : '';
+}
+
+/** The numbers of a shipment of several parcels. One of a single parcel only repeats that parcel's number. */
+function shipment(payload: JsonObject): Pick<CarrierResult, 'shipment_number' | 'piece_numbers'> {
+  const pieces = (Array.isArray(payload.parcels) ? payload.parcels : [])
+    .map((parcel) => (isRecord(parcel) ? normalizeTrackingNumber(text(parcel.parcelNo, 32)) : ''));
+  const number = normalizeTrackingNumber(text(payload.shipmentNo, 32));
+  return number && pieces.length > 1 && pieces.every(Boolean) ? { shipment_number: number, piece_numbers: pieces } : {};
+}
+
 /** The delivery window GLS shows: its earliest and latest times, or the day alone when it gives one time at midnight. */
 function estimate(payload: JsonObject): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
   const status = isRecord(payload.deliveryStatus) ? payload.deliveryStatus : {};
@@ -213,6 +239,9 @@ export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.no
   const kilos = weight(payload);
   const point = pickupPoint(payload);
   const signer = stage === 'delivered' ? signatory(payload) : '';
+  const [from, place, sides] = [sender(payload), safePlace(payload), dimensions(payload)];
+  // The label's number, and the one it has at GLS in other countries.
+  const [label, abroad] = [payload.parcelNo, payload.gpNo].map((value) => normalizeTrackingNumber(text(value, 32)));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -223,8 +252,14 @@ export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.no
     ...(point && (stage === 'ready_for_pickup' || stage === 'delivered') ? { pickup_point: point } : {}),
     ...recipient(payload),
     ...(signer ? { signed_by: signer } : {}),
+    ...(from ? { sender_name: from } : {}),
+    ...(place ? { delivery_note: place } : {}),
     ...collectBy(stage, lastDay(payload, readAt)),
     ...(kilos !== null ? { weight_kg: kilos } : {}),
+    ...(sides ? { dimensions_text: sides } : {}),
+    ...(label ? { canonical_tracking_number: label } : {}),
+    ...(abroad ? { international_tracking_number: abroad } : {}),
+    ...shipment(payload),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     timezone: GLS_NL_ZONE,
     events: events.slice(0, MAX_EVENTS),

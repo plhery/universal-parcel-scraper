@@ -24,8 +24,13 @@ Hungary, through the group's tracking service under Hungary's own path.
   for a collection GLS calls off after the delivery scan (heading CANCELED), which is a later
   pickup order's and leaves the parcel delivered. The
   page's heading must name the whole requested number, which it gives an 11-digit number as its
-  10 digits after the zero. Its info column is left out: beside the delivery window it holds the
-  sender's MyGLS account and ParcelShop ids.
+  10 digits after the zero.
+- GLS Online's last row gives the weight the hub took. Of its info column two things are read:
+  the window of the round (`04`), as the expected delivery while that round is the newest scan
+  and on the clock of the country the parcel reached, and the locker or ParcelShop the parcel
+  was left at, with its address and place on the map. Such a scan is placed in the point's town:
+  the depot beside it is the one that serves the point. The column also holds the sender's MyGLS
+  account and hub lanes, which are left out.
 - A locker drop (`97`) before GLS moved the parcel is the sender handing it over, read as the
   acceptance; after, it is GLS's locker for the recipient, ready for pickup, as is the driver's
   delivery to a parcel locker (`54`) after the round began. A collection label
@@ -63,8 +68,8 @@ under it. A pre-advised parcel, not yet handed to GLS, is not known.
 
 ## Limitations
 
-- No pickup point or delivery estimate: the group's detail request needs the recipient's
-  postcode, which this carrier does not ask for, and GLS Online's info column is left out.
+- No delivery estimate before the parcel is out on its round: the group's detail request needs
+  the recipient's postcode, which this carrier does not ask for.
 - GLS Online answers only the network's own numbers: an international parcel that passes
   through Hungary gets the overview's status alone.
 - Ten digits outside 30, 33 and 34, and eleven digits, offer no rule: they overlap other

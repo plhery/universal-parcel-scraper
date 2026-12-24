@@ -10,6 +10,7 @@ import { normalizeCarrierResult, type CarrierEvent } from '../../core/result/ind
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, GLS_NL_API, GlsNlTracker, glsNlDetailsUrl } from './adapter.js';
 import { normalizeGlsNlNumber, normalizeGlsNlPostcode, parseGlsNl } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -106,7 +107,10 @@ describe('GLS Netherlands replies', () => {
     for (const number of [reply.gpNo!, reply.uniqueNo.toLowerCase()]) expect(parsed('delivered-abroad', number)).toEqual(result);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'The parcel has been delivered.', last_update: '2026-10-20T14:13:42+02:00',
-      delivered_at: '2026-10-20T14:13:42+02:00', expected_delivery: null, weight_kg: 4.95, destination_country: 'NL', timezone: 'Europe/Amsterdam' });
+      delivered_at: '2026-10-20T14:13:42+02:00', expected_delivery: null, weight_kg: 4.95, dimensions_text: '52 × 26 × 14 cm',
+      sender_name: 'FULFILIO SP. Z O.O.', destination_country: 'NL', canonical_tracking_number: reply.parcelNo,
+      international_tracking_number: reply.gpNo, timezone: 'Europe/Amsterdam' });
+    expect(result).not.toHaveProperty('shipment_number');
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events![0]).toEqual({ time: '2026-10-20T14:13:42+02:00', local_time: '2026-10-20T14:13:42', time_zone: 'Europe/Amsterdam',
       time_zone_basis: 'carrier', description: 'The parcel has been delivered.', location: 'Amsterdam, NL', provider_code: '3/0',
@@ -274,6 +278,23 @@ describe('GLS Netherlands recipient', () => {
     const bare = reply('delivered', { recipient: {}, list: { address: null } });
     expect(bare).not.toHaveProperty('receiver_name');
     expect(bare).not.toHaveProperty('receiver_address');
+  });
+
+  it('keeps the recipient, who signed and the place the parcel is left at from whoever it is shared with', () => {
+    const left = reply('delivered', { list: { depositLocation: 'Behind the example shed' }, scan: { signedBy: 'Sam Example' } });
+    expect(left).toMatchObject({ delivery_note: 'Behind the example shed', sender_name: 'Conrad Electronic Benelux BV' });
+    for (const detail of ['Jane Example', 'Sam Example', 'Example Street', 'example shed']) expect(viewerText(left)).not.toContain(detail);
+    const payload = fixture('delivered') as unknown as Record<string, unknown>;
+    Object.assign(payload, { services: 'AddresseeOnlyService', deliveryListInfo: { depositLocation: 'Behind the example shed' } });
+    expect(parseGlsNl(payload, fixture('delivered').parcelNo)).not.toHaveProperty('delivery_note');
+  });
+
+  it("lists a shipment's parcels, and leaves out sides GLS did not take", () => {
+    const planned = parsed('planned');
+    expect(planned).toMatchObject({ dimensions_text: '52 × 42 × 40 cm', shipment_number: fixture('planned').parcelNo });
+    expect(planned.piece_numbers).toHaveLength(2);
+    expect(planned.piece_numbers).toContain(fixture('planned').parcelNo);
+    expect(parsed('registered')).not.toHaveProperty('dimensions_text');
   });
 
   it('does not take a ParcelShop or a locker for the recipient, whom the address of a locker names', () => {

@@ -71,6 +71,8 @@ export const DPD_PT_WINDOW = '706';
 export const DPD_PT_EXPECTED_DAY = '700';
 /** The rows that leave the expected day standing: DPD's other messages, and the depots' and hubs' scans before the round. */
 export const DPD_PT_BEFORE_ROUND: ReadonlySet<string> = new Set(['706', '709', 'INB', 'HUB', 'PEC']);
+/** The scans made at a depot or a hub, the round's own included, which the courier starts by loading the van there. */
+export const DPD_PT_AT_DEPOT: ReadonlySet<string> = new Set(['INB', 'HUB', 'PEC', 'OFD', '402', '403', '410', '413', '419', '420']);
 /** The notice that DPD set an expected delivery day, dated then and naming no day: the history leaves it out. */
 export const DPD_PT_FORECAST = '714';
 

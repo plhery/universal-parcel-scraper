@@ -21,11 +21,13 @@ import { EXPLICIT_OFFSET_PATTERN, firstOccurrence, type ParsedTime } from '../..
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { Stage } from '../../generated/catalog.js';
+import { DEPOTS } from './depots.js';
 import {
   FAILED_DELAYED_DELIVERY,
   INSTRUCTION,
   glsFranceDeliveryWords,
   glsFranceInstruction,
+  glsFranceProblemWords,
   glsFranceStatusCode,
   glsFranceStatusMetadata,
   type GLSFranceStatusMetadata,
@@ -145,7 +147,11 @@ function parseEvent(raw: JsonObject): ParsedEvent | null {
   const description = instruction
     ? glsFranceInstruction([raw.categorieActionEvenement, raw.codeActionEvenement].map((part) => cleanScalar(part, 8)).join('.'),
       cleanScalar(raw.relaisglsEvenement, 20))
-    : (metadata?.stage === 'delivered' ? glsFranceDeliveryWords(reason) : undefined) ?? metadata?.description;
+    : (metadata?.stage === 'delivered' ? glsFranceDeliveryWords(reason) : undefined)
+      ?? (metadata ? glsFranceProblemWords(code, metadata, reason) : undefined)
+      ?? metadata?.description;
+  // An instruction is given nowhere: the depot beside it is only the one that delivers.
+  const depot = instruction ? undefined : DEPOTS[cleanScalar(raw.codelieuEvenement, 8).toLocaleUpperCase('en-US')];
   const time = parsedTime(raw.datereference) ?? parsedTime(raw.datecreation);
   if (!code && !time) return null;
   return {
@@ -157,6 +163,7 @@ function parseEvent(raw: JsonObject): ParsedEvent | null {
       // GLS sends codes and no words. An unmapped code carries neither words nor a stage: the sync
       // classifies and records it, and the apps name the stage it gives.
       ...(description ? { description } : {}),
+      ...(depot ? { location: depot.town, point: { latitude: depot.latitude, longitude: depot.longitude } } : {}),
       ...(metadata ? { stage: metadata.stage } : {}),
       ...(code ? { provider_code: code } : {}),
     },
@@ -295,8 +302,9 @@ function parseTracking(payload: unknown, trackingNumber: string): ParsedTracking
     }
     if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
     if (event.stage && event.stage !== 'registered' && event.stage !== 'accepted') moved = true;
-    // The driver's delivery (`LIV`), filed again as information (`INF`) within minutes, is read once: in one wording.
-    if (typeCode === 'INF' && event.stage === 'delivered' && before?.typeCode === 'LIV' && before.event.stage === 'delivered') {
+    // The driver's delivery or attempt (`LIV`), filed again as information (`INF`) within minutes, is read once: in one wording.
+    if (typeCode === 'INF' && before?.typeCode === 'LIV' && before.event.stage === event.stage
+      && (event.stage === 'delivered' || before.event.provider_code === event.provider_code)) {
       event.description = before.event.description;
     }
     previous = (event.stage as Stage | undefined) ?? previous;
@@ -330,6 +338,9 @@ function parseTracking(payload: unknown, trackingNumber: string): ParsedTracking
   const deliveredAt = status === 'delivered' ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none')?.time : undefined;
   const receiver = recipient(payload.adresse);
   const signedBy = status === 'delivered' ? clean(parcel.nomSignataireColis, 160) : '';
+  const note = clean(parcel.commentairesLivraison, 300);
+  // A parcel from another GLS network keeps the 11-digit number that network knows it by beside its French code.
+  const groupNumber = cleanScalar(parcel.numeroGp, 32);
   return {
     result: {
       status,
@@ -345,6 +356,8 @@ function parseTracking(payload: unknown, trackingNumber: string): ParsedTracking
       ...(receiver.name ? { receiver_name: receiver.name } : {}),
       ...(receiver.address ? { receiver_address: receiver.address } : {}),
       ...(signedBy ? { signed_by: signedBy } : {}),
+      ...(note ? { delivery_note: note } : {}),
+      ...(/^\d{11}$/.test(groupNumber) && groupNumber !== requested ? { canonical_tracking_number: groupNumber } : {}),
       timezone: TIMEZONE,
       events,
     },

@@ -4,6 +4,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../../core/cata
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FanCourierTracker } from './adapter.js';
 import { normalizeFanCourierNumber, parseFanCourier } from './parser.js';
 import { fanCourierStage, statusMap } from './status.js';
@@ -16,7 +17,8 @@ describe('FAN Courier events', () => {
   it('reads coded events newest first on local clocks, up to the delivery, with who signed and without other private detail', () => {
     const result = normalizeCarrierResult(parseFanCourier(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2026-01-07T14:05:51', signed_by: 'P****E N***E' });
+      last_update: null, last_update_local: '2026-01-07T14:05:51', signed_by: 'P****E N***E',
+      weight_kg: 2, dimensions_text: '30 × 20 × 10 cm', service_name: 'Standard' });
     // The tracker hides the warehouse scan after the delivery.
     expect(result.events).toHaveLength(10);
     expect(result.events?.[0]).toEqual({ description: 'Delivered', provider_code: 'S2', local_time: '2026-01-07T14:05:51',
@@ -26,10 +28,33 @@ describe('FAN Courier events', () => {
     expect(result.events?.[5]).toMatchObject({ provider_code: 'C1', stage: 'out_for_delivery' });
     expect(result.events?.at(-1)).toMatchObject({ provider_code: 'C0', stage: 'accepted', location: 'Exampleville' });
     expect(result.events?.every(event => !('time' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|4000000000099|weight|dimensions|confirmation|payment/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|4000000000099|confirmation|payment/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'provider_code']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'provider_code', 'weight', 'dimensions', 'service_name', 'signed_by']);
     expect(metadata.tracking).toMatchObject({ adapter: 'fan-courier', steps: ['direct'], localClocks: true });
+  });
+
+  it("names the service from its number and leaves out a size the sender didn't measure", () => {
+    const parsed = (fields: object) => parseFanCourier({ ...fixture(), ...fields }, NUMBER);
+    expect(parsed({ serviceId: 27, weight: 1, dimensions: { height: 23, width: 1, length: 33 } }))
+      .toMatchObject({ service_name: 'FANbox', weight_kg: 1, dimensions_text: '33 × 1 × 23 cm' });
+    for (const dimensions of [{ height: 1, width: 1, length: 1 }, { height: 1, width: 1, length: 40 }, { height: 0, width: 20, length: 30 }, { height: 10 }, null]) {
+      expect(parsed({ dimensions }), JSON.stringify(dimensions)).not.toHaveProperty('dimensions_text');
+    }
+    const bare = parsed({ serviceId: 99, weight: 0 });
+    expect(bare).not.toHaveProperty('service_name');
+    expect(bare).not.toHaveProperty('weight_kg');
+    expect(parsed({ serviceId: null })).not.toHaveProperty('service_name');
+  });
+
+  it('gives the name of who signed in its own field and nowhere else', () => {
+    const value = fixture();
+    value.confirmation.name = 'ANA EXEMPLU';
+    const result = normalizeCarrierResult(parseFanCourier(value, NUMBER));
+    const { signed_by, ...rest } = result;
+    expect(signed_by).toBe('ANA EXEMPLU');
+    expect(JSON.stringify(rest)).not.toMatch(/ANA|EXEMPLU/i);
+    expect(viewerText(result)).not.toContain('ANA EXEMPLU');
   });
 
   it('reads a refusal and a return as an exception, and keeps the return AWB out', () => {

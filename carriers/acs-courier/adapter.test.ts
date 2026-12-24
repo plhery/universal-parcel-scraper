@@ -4,6 +4,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../../core/cata
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { ACS_PAGE, ACS_SEARCH, AcsCourierTracker, adapter } from './adapter.js';
 import { parseAcs } from './parser.js';
 import { statusMap } from './status.js';
@@ -92,13 +93,14 @@ describe('ACS Courier HTTP adapter', () => {
     expect(urls(fetcher)).toEqual([ACS_PAGE, `${ACS_SEARCH}${DELIVERED}`]);
   });
 
-  it('reads a parcel collected from a SmartPoint newest first, without names, notes, reasons or phones', () => {
+  it('reads a parcel collected from a SmartPoint newest first, without the sender, notes, reasons or phones', () => {
     const result = parseAcs(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery via SmartPoint', last_update: null, last_update_local: '2030-03-07T15:55:24',
       expected_delivery: null, pickup_point: 'SMARTPOINT LOCKER SAMPLEVILLE',
       // The recipient and the signatory as ACS masks them.
       receiver_name: 'J*** D**', receiver_address: 'S*******', signed_by: 'J*** D**' });
+    expect(viewerText(result)).not.toMatch(/J\*|S\*/);
     expect(result.delivered_at).toBeUndefined();
     expect(result.events!.map(event => [event.local_time, event.stage, event.stage_source, event.description, event.location])).toEqual([
       ['2030-03-07T15:55:24', 'delivered', 'carrier_map', 'Delivery via SmartPoint', 'SMARTPOINT LOCKER SAMPLEVILLE'],
@@ -128,7 +130,7 @@ describe('ACS Courier HTTP adapter', () => {
     expect(result.events![1]).toMatchObject({ local_time: '2030-03-05T15:20:10', description: 'Not delivered (DIFFICULT TO ACCESS AREA)',
       stage: 'failed_attempt', stage_source: 'carrier_map' });
     expect(result.pickup_point).toBeUndefined();
-    // The sender's name on the pickup scan stays out, and nobody signed for the parcel.
+    // ACS masks the sender, whose name stands in full on the pickup scan: it stays out. Nobody signed for the parcel.
     expect(JSON.stringify(result)).not.toMatch(/EXAMPLE SHOP/);
     expect(result).toMatchObject({ receiver_name: 'J*** D**', receiver_address: 'S*******' });
     expect(result).not.toHaveProperty('signed_by');

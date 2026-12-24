@@ -30,7 +30,9 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "delivered_at",
+    "signed_by"
   ],
   "portal": {
     "url": "https://www.cargus.ro/personal/urmareste-coletul/?tracking_number={trackingNumber}",
@@ -44,13 +46,15 @@
       "signatory",
       "delivery_pin",
       "customer_reference",
-      "parcel_count"
+      "parcel_count",
+      "delivered_at"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "signatory"
+      "signatory",
+      "delivered_at"
     ],
     "discarded": [
       "delivery_pin",

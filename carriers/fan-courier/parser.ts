@@ -7,6 +7,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { SERVICES } from './services.js';
 import { fanCourierStage } from './status.js';
 
 export const PROVIDER = 'FAN Courier';
@@ -35,6 +36,17 @@ function clock(raw: unknown): { local_time?: string; provider_time_text?: string
     : text ? { provider_time_text: text } : {};
 }
 
+/** The label's weight in kilograms and its sides in centimetres, whole numbers that start at 1. */
+function measures(payload: Record<string, unknown>): Pick<CarrierResult, 'weight_kg' | 'dimensions_text'> {
+  const size = isRecord(payload.dimensions) ? payload.dimensions : {};
+  const measure = (value: unknown, most: number) => typeof value === 'number' && value > 0 && value <= most ? value : null;
+  const weight = measure(payload.weight, 9_999);
+  const sides = [size.length, size.width, size.height].map(side => measure(side, 999));
+  // Two sides of one centimetre are a label its sender left at the least the form takes.
+  const measured = sides.every(Boolean) && sides.filter(side => side === 1).length < 2;
+  return { ...(weight ? { weight_kg: weight } : {}), ...(measured ? { dimensions_text: `${sides.join(' × ')} cm` } : {}) };
+}
+
 /**
  * Whether a scan of the box size (S55) ends a round: the courier, out with the parcel, finds it too
  * big for the FANbox. At the depot's sorting the same code leaves the parcel on its way.
@@ -47,9 +59,9 @@ function sizeRefused(newestFirst: readonly { code: string }[], index: number): b
 
 /**
  * The tracker's reply for one AWB: its events, oldest first, each with its
- * code, wording, town and wall clock. The masked name of whoever signed is
- * read from `confirmation`; the contents, weight, dimensions, the payment date
- * and the related AWBs are never read.
+ * code, wording, town and wall clock, the label's weight, size and service. The
+ * masked name of whoever signed is read from `confirmation`; the contents, the
+ * payment date and the related AWBs are never read.
  */
 export function parseFanCourier(payload: unknown, raw: string): CarrierResult {
   const number = normalizeFanCourierNumber(raw);
@@ -101,8 +113,9 @@ export function parseFanCourier(payload: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const stage = latest.stage as Stage | undefined;
   const signedBy = delivered !== -1 && isRecord(payload.confirmation) ? clean(payload.confirmation.name, 160) : '';
+  const service = SERVICES.get(Number(cleanScalar(payload.serviceId, 4)));
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description ?? null, last_update: null, last_update_local: latest.local_time ?? null,
-    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}), ...(service ? { service_name: service } : {}), ...measures(payload),
     events };
 }

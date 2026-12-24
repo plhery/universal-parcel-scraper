@@ -31,7 +31,9 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "eta",
+    "eta_window"
   ],
   "portal": {
     "url": "https://tracking.expressone.hu/?plc_number={trackingNumber}",
@@ -51,10 +53,11 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "eta",
+      "eta_window"
     ],
     "discarded": [
-      "eta_window",
       "progress_rail",
       "signature"
     ],

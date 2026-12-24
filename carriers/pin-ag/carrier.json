@@ -31,7 +31,9 @@
   },
   "capabilities": [
     "history",
-    "provider_code"
+    "provider_code",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://sendungsverfolgung.pin-ag.de/?sendung={trackingNumber}",

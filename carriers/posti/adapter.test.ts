@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { PostiTracker, adapter, normalizePostiTrackingNumber, parse } from './adapter.js';
 import { postiPlace, sameInstantIdentityPolicy } from './identity.js';
 import { postiEventStage, postiStatus, statusMap } from './status.js';
@@ -20,13 +21,15 @@ describe('Posti projection', () => {
     const result = parse(data, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', weight_kg: 0.5,
       dimensions_text: '25 × 15 × 10 cm', pickup_point: 'Example pickup point\nExample street 1\n00000 Example city',
-      timezone: 'Europe/Helsinki', receiver_name: 'PRIVATE_NAME', receiver_address: 'PRIVATE_ADDRESS\nPRIVATE_POSTCODE PRIVATE_CITY' });
+      delivered_at: '2026-01-12T13:00:00Z', timezone: 'Europe/Helsinki', receiver_name: 'PRIVATE_NAME', receiver_address: 'PRIVATE_ADDRESS\nPRIVATE_POSTCODE PRIVATE_CITY' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'pending', 'ready_for_pickup', 'in_transit', 'in_transit']);
+    expect(viewerText(result)).not.toMatch(/PRIVATE/);
     expect(result.last_update).toBe('2026-01-12T13:00:00Z');
     // A collected parcel's pickup code no longer releases anything.
     expect(result).not.toHaveProperty('pickup_code');
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities;
-    expect(capabilities).toEqual(['history', 'location', 'weight', 'dimensions', 'eta', 'eta_window', 'pickup_point', 'pickup_deadline']);
+    expect(capabilities).toEqual(['history', 'location', 'weight', 'dimensions', 'eta', 'eta_window', 'pickup_point', 'pickup_deadline',
+      'delivered_at', 'receiver_name', 'receiver_address', 'pickup_code']);
     expect(result.events?.every((event) => event.description && event.time)).toBe(true);
   });
 
@@ -86,6 +89,8 @@ describe('Posti projection', () => {
     const result = parse(data, NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup',
       pickup_point: 'Example parcel locker\nExample street 1\n00000 EXAMPLE CITY', pickup_code: 'PRIVATE_CODE' });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(viewerText(result)).not.toContain('PRIVATE_CODE');
     expect(result).not.toHaveProperty('pickup_deadline');
     hit(data).pickupPoint.lastCollectionDate = '2026-01-19';
     expect(parse(data, NUMBER).pickup_deadline).toBe('2026-01-19');

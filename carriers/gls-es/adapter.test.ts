@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../app.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GLS_SPAIN_ENDPOINT, GLS_SPAIN_SIGNING_SECRET, GLSSpainTracker, glsSpainLookupBody, glsSpainSignature } from './adapter.js';
 import { normalizeGLSSpainNumber, normalizeGLSSpainPostcode, parseGLSSpain, parseGLSSpainReply } from './parser.js';
 import { glsSpainStage } from './status.js';
@@ -30,7 +31,7 @@ describe('GLS Spain direct tracking', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-06T10:21:00Z', delivered_at: '2026-03-06T10:21:00Z',
       expected_delivery: null, pickup_point: 'Example Point Shop\nExample Street 2\n99997 Point Town', weight_kg: 1.2,
-      receiver_address: 'PRIVATETOWN', signed_by: 'PRIVATE RECEIVER' });
+      sender_name: 'PRIVATE SENDER', receiver_address: 'PRIVATETOWN', signed_by: 'PRIVATE RECEIVER' });
     // The repeated scan is kept once.
     expect(result.events).toHaveLength(8);
     expect(result.events!.map((event) => [event.provider_code, event.stage])).toEqual([
@@ -42,23 +43,36 @@ describe('GLS Spain direct tracking', () => {
     expect(result.events!.every((event) => /Z$/.test(event.time ?? '') && !('location' in event))).toBe(true);
     expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(result).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE(?!TOWN| RECEIVER)|SAMPLE|Sample|99998|000000000|Mon to Fri/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE(?!TOWN| RECEIVER| SENDER)|SAMPLE|Sample|99998|000000000|Mon to Fri/);
     // The reason of an incidence follows its sentence, and leaves its stage.
     expect(result.events![2]!.description).toBe('Shipment redirected to GLS Point Example Point Shop (Nobody at home)');
     const absent = (reaseon: unknown) => parseGLSSpain(shipment((found) => { found.tracking[3]!.reaseon = reaseon; }), NUMBER).events![3];
     expect(absent('Doorbell out of order')).toMatchObject({ description: 'Absent (Doorbell out of order)', stage: 'failed_attempt', stage_source: 'carrier_map' });
     for (const none of [null, '', '-', 12, 'absent']) expect(absent(none)!.description, String(none)).toBe('Absent');
     expect(result).not.toHaveProperty('pickup_code');
-    // A fuller destination address gives its street, then its postcode and town.
-    const street = parseGLSSpain(shipment((found) => {
-      found.destination = { address: { street: 'Calle Ejemplo 1', postalCode: '99999', locality: 'Pueblo' } };
-    }), NUMBER);
-    expect(street.receiver_address).toBe('Calle Ejemplo 1\n99999 Pueblo');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(metadata.tracking).toMatchObject({ adapter: 'gls-es', steps: ['direct', 'retry'],
       requirements: [expect.objectContaining({ field: 'postcode', validator: 'internationalPostcode' })] });
     expect(metadata.tracking).not.toHaveProperty('recognition');
     expect(metadata.tracking).not.toHaveProperty('localClocks');
+  });
+
+  it('reads who the parcel is for, their address and country, and keeps the person from whoever it is shared with', () => {
+    const result = parseGLSSpain(shipment((found) => {
+      found.tracking.splice(0, 2);
+      found.state = { code: 'receivedOnParcel', description: 'Received in GLS Point', parcelShop: { pin: '4821' } };
+      found.destination = { name: 'Ana Ejemplo', address: { street: 'Calle Ejemplo 1', postalCode: '99999', locality: 'Pueblo', country: 'ES' },
+        phones: [{ number: '600000000' }], emails: ['ana@example.com'], nif: '00000000T', notes: 'Portal azul' };
+    }), NUMBER);
+    // The street, then the postcode and town.
+    expect(result).toMatchObject({ sender_name: 'PRIVATE SENDER', receiver_name: 'Ana Ejemplo',
+      receiver_address: 'Calle Ejemplo 1\n99999 Pueblo', destination_country: 'ES', pickup_code: '4821', delivery_note: 'Portal azul' });
+    expect(JSON.stringify(result)).not.toMatch(/600000000|ana@|00000000T/);
+    for (const detail of ['Ana Ejemplo', 'Calle Ejemplo', '4821', 'Portal azul']) expect(viewerText(result)).not.toContain(detail);
+    expect(viewerText(parseGLSSpain(fixture(), NUMBER))).not.toContain('PRIVATE RECEIVER');
+    // A bare reply names neither, and an unreadable country is no country.
+    const bare = parseGLSSpain(shipment((found) => { delete found.sender; found.destination = { address: { country: 'Example' } }; }), NUMBER);
+    for (const field of ['sender_name', 'receiver_name', 'receiver_address', 'destination_country']) expect(bare).not.toHaveProperty(field);
   });
 
   it('names the point only while the parcel waits there or once collected from it, and only when its scan names it too', () => {

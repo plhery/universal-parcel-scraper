@@ -8,8 +8,9 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
+import { dpdPtCountry, dpdPtDepot } from './depots.js';
 import {
-  DPD_PT_BEFORE_ROUND, DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_EXPECTED_DAY, DPD_PT_FORECAST, DPD_PT_POINT_HANDOVER, DPD_PT_POINT_RECEIPT, DPD_PT_RETURN,
+  DPD_PT_AT_DEPOT, DPD_PT_BEFORE_ROUND, DPD_PT_COLLECTION, DPD_PT_DELIVERY, DPD_PT_EXPECTED_DAY, DPD_PT_FORECAST, DPD_PT_POINT_HANDOVER, DPD_PT_POINT_RECEIPT, DPD_PT_RETURN,
   DPD_PT_RETURNED, DPD_PT_WINDOW, dpdPtStage, isDpdPtNotice,
 } from './status.js';
 
@@ -170,7 +171,11 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     // The page lists some scans twice.
     if (seen.has(key)) continue;
     seen.add(key);
-    scans.push({ code, comment, event: { local_time, description, provider_code: code } });
+    // A depot's scan names its place by a map link or, abroad, by its country. Every other link is the
+    // courier's position at the recipient's door, or the pickup point's.
+    const depot = DPD_PT_AT_DEPOT.has(code) ? dpdPtDepot(cells.eq(5).find('a').attr('href') ?? '') : null;
+    const country = !depot && DPD_PT_AT_DEPOT.has(code) ? dpdPtCountry(comment) : '';
+    scans.push({ code, comment, event: { local_time, description, provider_code: code, ...depot, ...(country ? { location: country } : {}) } });
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER);
 

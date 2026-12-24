@@ -5,7 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { settleRecognition } from '../../core/recognition/index.js';
 import { outsideCountryLast } from '../../core/testing/recognition.js';
 import { adapter, GLSHungaryTracker, glsHungaryOverviewUrl, glsHungaryParcelDay, normalizeGLSHungaryNumber, parseGLSHungaryOverview } from './adapter.js';
-import { glsOnlineUrl, parseGLSOnlinePage } from './online.js';
+import { glsOnlineUrl, parseGLSOnlinePage, withGLSOnlineScans } from './online.js';
 import { statusMap } from './status.js';
 
 // GLS Online's replies for public samples in numbers.json: a parcel delivered in the Czech Republic, and a number the
@@ -85,6 +85,7 @@ describe('GLS Hungary retrieval', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2025-07-30T14:27:48', timezone: 'Europe/Budapest' });
     expect(result.summary_only).toBeUndefined();
     expect(result.events).toHaveLength(7);
+    expect(result.weight_kg).toBe(1.9);
   });
 
   it("keeps the overview's summary when GLS Online fails or does not know the number", async () => {
@@ -157,7 +158,8 @@ describe('GLS Hungary retrieval', () => {
 
 describe('GLS Online', () => {
   it('reads every scan with its wall clock, code, wording and depot, newest first', () => {
-    const scans = parseGLSOnlinePage('GLS Hungary', DELIVERED, '90482101783')!;
+    const online = parseGLSOnlinePage('GLS Hungary', DELIVERED, '90482101783')!;
+    const scans = online.events;
     expect(scans.map((scan) => [scan.local_time, scan.provider_code, scan.stage, scan.location])).toEqual([
       ['2025-07-30T14:27:48', '05', 'delivered', 'Svitavy'],
       ['2025-07-30T07:53:38', '04', 'out_for_delivery', 'Svitavy'],
@@ -169,14 +171,15 @@ describe('GLS Online', () => {
     ]);
     expect(scans[0]).toMatchObject({ description: 'Kiszállítva', stage_source: 'carrier_map' });
     expect(scans[0]!.time).toBeUndefined();
-    // The info column, the sender's MyGLS account among it, is left out.
-    expect(JSON.stringify(scans)).not.toMatch(/MyGLS|ASFS/);
+    // The hub's weight; a delivered parcel's window is over, and the sender's MyGLS account beside it is left out.
+    expect(online).toEqual({ events: scans, weight_kg: 1.9 });
+    expect(JSON.stringify(online)).not.toMatch(/MyGLS|ASFS/);
   });
 
   it('binds the page to the whole requested number', () => {
     expect(() => parseGLSOnlinePage('GLS Hungary', DELIVERED, '90482101784')).toThrow(expect.objectContaining({ kind: 'schema' }));
     // An 11-digit number is headed by its 10 digits after the leading zero.
-    expect(parseGLSOnlinePage('GLS Hungary', DELIVERED.replace('90482101783;', '9048210178;'), '09048210178')).toHaveLength(7);
+    expect(parseGLSOnlinePage('GLS Hungary', DELIVERED.replace('90482101783;', '9048210178;'), '09048210178')!.events).toHaveLength(7);
     expect(() => parseGLSOnlinePage('GLS Hungary', DELIVERED.replace('90482101783;', '9048210178;'), '19048210178'))
       .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
@@ -184,7 +187,9 @@ describe('GLS Online', () => {
   it("reads a sender's locker drop as the acceptance, a locker or ParcelShop for the recipient as ready, and notices as no move", () => {
     // GLS Slovenia's public sample, handed over in a GLS locker and collected from it.
     const locker = parseGLSOnlinePage('GLS Slovenia', fixture('../../gls-si/fixtures/online-locker-pickup.html'), '7014649674')!;
-    expect(locker.map((scan) => [scan.provider_code, scan.stage, scan.stage_source]).reverse()).toEqual([
+    expect(locker).toMatchObject({ weight_kg: 0.1 });
+    expect(locker).not.toHaveProperty('pickup_point');
+    expect(locker.events.map((scan) => [scan.provider_code, scan.stage, scan.stage_source]).reverse()).toEqual([
       ['51', 'registered', 'carrier_map'], ['97', 'accepted', 'carrier_map'], ['84', 'accepted', 'none'], ['85', 'accepted', 'none'],
       ['86', 'accepted', 'carrier_map'], ['01', 'in_transit', 'carrier_map'], ['04', 'out_for_delivery', 'carrier_map'], ['05', 'delivered', 'carrier_map'],
     ]);
@@ -195,23 +200,58 @@ describe('GLS Online', () => {
     const shop = parseGLSOnlinePage('GLS Czech Republic', page(
       ['2026-11-06 15:44:56', '05-Doručený'], ['2026-11-06 15:03:12', '55-Doručení do ParcelShopu'], ['2026-11-06 15:03:11', '58-Alternativní doručení'],
       ['2026-11-06 08:15:31', '04-Na doručení'], ['2026-11-05 07:41:51', '51-data received'],
-    ), '1000000001')!;
+    ), '1000000001')!.events;
     expect(shop.map((scan) => [scan.provider_code, scan.stage])).toEqual([
       ['05', 'delivered'], ['55', 'ready_for_pickup'], ['58', 'out_for_delivery'], ['04', 'out_for_delivery'], ['51', 'registered'],
     ]);
-    const box = parseGLSOnlinePage('GLS Czech Republic', page(['2026-11-06 10:00:00', '97-Uloženo do Parcel Boxu'], ['2026-11-06 06:14:48', '03-depo vstup']), '1000000001')!;
+    const box = parseGLSOnlinePage('GLS Czech Republic', page(['2026-11-06 10:00:00', '97-Uloženo do Parcel Boxu'], ['2026-11-06 06:14:48', '03-depo vstup']), '1000000001')!.events;
     expect(box[0]).toMatchObject({ provider_code: '97', stage: 'ready_for_pickup' });
     // A locker's own three-digit problem code, then the ParcelShop the driver chose instead.
     expect(parseGLSOnlinePage('GLS Hungary', page(['2026-11-06 11:00:00', '55-Delivery to ParcelShop'], ['2026-11-06 10:00:00', '401-Parcellocker capacity problem'],
-      ['2026-11-06 06:14:48', '04-Delivery list']), '1000000001')!.map((scan) => scan.stage)).toEqual(['ready_for_pickup', 'out_for_delivery', 'out_for_delivery']);
+      ['2026-11-06 06:14:48', '04-Delivery list']), '1000000001')!.events.map((scan) => scan.stage)).toEqual(['ready_for_pickup', 'out_for_delivery', 'out_for_delivery']);
     // The sender's cash-on-delivery data, received with its parcel data, moves nothing: its locker drop is the acceptance.
     const cod = parseGLSOnlinePage('GLS Hungary', page(
       ['2026-12-10 10:00:00', '97-Placed in GLS Locker'], ['2026-12-09 14:09:40', '52-Ügyfeles utánvét adat fogadva'],
       ['2026-12-09 14:09:40', '51-Ügyfeles adat fogadva'],
-    ), '1000000001')!;
+    ), '1000000001')!.events;
     expect(cod.map((scan) => [scan.provider_code, scan.stage, scan.stage_source])).toEqual([
       ['97', 'accepted', 'carrier_map'], ['52', 'registered', 'carrier_map'], ['51', 'registered', 'carrier_map'],
     ]);
+  });
+
+  it("reads the weight, the locker a parcel is left in with its address and place, and the round's window until it is over", () => {
+    // The rows GLS Hungary lists for a parcel left in a locker, whose info links it on a map; the depot stands in another town.
+    const rows = (...statuses: [string, string, string, string][]) => `<table class="cbst-2"><tr><th colspan="4">Csomagszám: 1000000001;&emsp;Ügyfél hivatkozás: -</th></tr>${
+      statuses.map(cells => `<tr><td>${cells.join('</td><td>')}</td></tr>`).join('')}<tr><td colspan=2>Súly:</td><td colspan=2>0.8 Kg</td></tr></table>`;
+    const locker = '<a class="tooltip" href="http://maps.google.com/?q=46.19781,18.72368" target="_blank"><b>HU7140-PLOCKER002</b> <span><table>'
+      + '<tr><td><b>HU7140-PLOCKER002</b></td></tr><tr><td>Irányítószám:</td><td>7140</td></tr><tr><td>Város:</td><td>BÁTASZÉK</td></tr>'
+      + '<tr><td>Utca, hsz.:</td><td>Budai út 116</td></tr><tr><td>Kapcsolattartó:</td><td></td></tr><tr><td>Vasárnap</td><td>00:00-24:00</td></tr></table></span></a>';
+    const round: [string, string, string, string][] = [['2026-11-10 07:29:51', '04-Kézbesítésre átvéve', '71 SZEKSZÁRD', '10:00-13:00'],
+      ['2026-11-09 23:59:59', '01-Irányítás és súly rögzítése, beérkezés', '0 Hungary', '61']];
+    const left: [string, string, string, string] = ['2026-11-10 11:05:19', '54-CsomagAutomatában elhelyezve', '71 SZEKSZÁRD', locker];
+    const read = (heading: string, page: string) => withGLSOnlineScans(parseGLSHungaryOverview({ tuStatus: [row('1000000001', heading)] }, '1000000001'),
+      parseGLSOnlinePage('GLS Hungary', page, '1000000001'));
+    expect(read('INDELIVERY', rows(...round))).toMatchObject({ current_stage: 'out_for_delivery', weight_kg: 0.8,
+      expected_delivery_from: '2026-11-10T10:00:00+01:00', expected_delivery: '2026-11-10T13:00:00+01:00' });
+    // Abroad the window is on the recipient's clock.
+    expect(read('INDELIVERY', rows(round[0]!, ['2026-11-10 01:00:00', '01-Beérkezés', '0 Romania', ''], round[1]!)).expected_delivery)
+      .toBe('2026-11-10T13:00:00+02:00');
+    const point = 'HU7140-PLOCKER002\nBudai út 116\n7140 BÁTASZÉK';
+    const waiting = read('INDELIVERY', rows(left, ...round));
+    expect(waiting).toMatchObject({ weight_kg: 0.8, pickup_point: point });
+    expect(waiting.events![0]).toMatchObject({ location: 'BÁTASZÉK', point: { latitude: 46.19781, longitude: 18.72368 }, stage: 'ready_for_pickup' });
+    expect(waiting.expected_delivery ?? null).toBeNull();
+    const collected = read('DELIVERED', rows(['2026-11-10 12:42:03', '05-Kiszállítva', '0 Hungary', '-'], left, ...round));
+    expect(collected).toMatchObject({ status: 'delivered', pickup_point: point });
+    expect(collected.expected_delivery ?? null).toBeNull();
+    // One the driver took back out of the locker was brought to the door, and one sent back waits nowhere.
+    for (const after of ['04-Kézbesítésre átvéve', '23-Vissza a feladónak']) {
+      expect(read('INDELIVERY', rows(['2026-11-11 07:42:03', after, '71 SZEKSZÁRD', '-'], left, ...round)), after).not.toHaveProperty('pickup_point');
+    }
+    // A window that is none, or a weight the hub has yet to take, says nothing.
+    const bare = read('INDELIVERY', rows(['2026-11-10 07:29:51', '04-Kézbesítésre átvéve', '71 SZEKSZÁRD', '-']).replace('0.8 Kg', ' Kg'));
+    expect(bare.expected_delivery ?? null).toBeNull();
+    expect(bare).not.toHaveProperty('weight_kg');
   });
 
   it("reads the search form as a number it does not know, and another page as no answer", () => {

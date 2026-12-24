@@ -43,7 +43,8 @@
     "delivered_at",
     "pickup_point",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "url": "https://myspeedy.speedy.bg/pub/tracking/{trackingNumber}",
@@ -58,10 +59,10 @@
       "delivered_at",
       "pickup_point",
       "pickup_point_address",
-      "recipient_name",
       "proof_of_delivery",
       "delivery_partner",
-      "return_number"
+      "return_number",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -73,10 +74,10 @@
       "pickup_point",
       "delivery_partner",
       "delivery_tracking_number",
-      "pickup_point_address"
+      "pickup_point_address",
+      "signatory"
     ],
     "discarded": [
-      "recipient_name",
       "proof_of_delivery",
       "return_number",
       "facility_identifiers"

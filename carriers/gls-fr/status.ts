@@ -86,6 +86,31 @@ export function glsFranceDeliveryWords(reason: string): string | undefined {
   return DELIVERY_REASONS.get(reason);
 }
 
+/** Why a parcel was not delivered, is late or goes back, by the same reason, as the portal explains it to the recipient. */
+const CAUSES: ReadonlyMap<string, string> = new Map(([
+  [['2.1.0', '2.3.5', '2.6.1', '2.7.5', '2.8.0', '2.8.7', '2.13.0', '2.14.0', '2.14.7', '49.2.0'], 'refused by the recipient'],
+  [['2.15.7', '2.15.8', '2.15.9', '2.15.10', '2.15.11'], 'the planned GLS ParcelShop could not take it'],
+  [['58.2.0', '58.2.1', '58.2.2', '58.2.3'], 'the planned GLS Locker could not take it'],
+  [['3.13.6'], 'the address needs more details'],
+  [['3.13.10'], 'intercom name or key code missing'],
+  [['3.13.13'], 'problem with the postcode or town'],
+  [['43.5.0'], 'address problem'],
+  [['8.1.1'], 'nobody was home'],
+  [['15.1.0', '15.1.4', '15.1.11', '15.2.6', '15.2.9', '33.1.0', '33.2.10', '33.3.0', '33.4.0', '33.4.8', '33.5.0', '33.6.0', '33.7.12',
+    '36.0.0', '43.3.0', '43.17.0', '43.19.0', '43.20.0', '43.21.0'], 'incident'],
+  [['15.2.10', '43.8.0'], 'waiting for the other parcels of the order'],
+  [['43.13.0', '43.13.3'], 'the recipient asked for another day'],
+  [['58.3.0', '58.5.0'], 'not collected in time'],
+] as const).flatMap(([reasons, cause]) => reasons.map((reason) => [reason, cause] as const)));
+
+/** Our description of a failed, late or returning parcel with this reason, or undefined when the portal gives none. */
+export function glsFranceProblemWords(code: string, { stage, description }: GLSFranceStatusMetadata, reason: string): string | undefined {
+  const cause = CAUSES.get(reason);
+  if (!cause) return undefined;
+  if (code === 'RET' || (code === 'DEL' && stage === 'in_transit')) return `${description}: ${cause}`;
+  return stage === 'failed_attempt' || stage === 'exception' ? `Not delivered: ${cause}` : undefined;
+}
+
 /** The type of an event that is the recipient's or the sender's instruction, which moves nothing. */
 export const INSTRUCTION = 'ACT';
 /** The instructions, by `categorieActionEvenement.codeActionEvenement`, as the portal words them. */

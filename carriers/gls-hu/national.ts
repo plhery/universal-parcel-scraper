@@ -2,12 +2,12 @@ import { accepted, lookupBudget, recognizeFromLookup, type AdapterFactory, type 
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { GLS_OVERVIEW_NOT_FOUND, glsLastError, parseGLSParcel } from '../gls-ch/adapter.js';
-import { glsOnlineUrl, parseGLSOnlinePage, withGLSOnlineScans } from './online.js';
+import { glsOnlineUrl, parseGLSOnlinePage, withGLSOnlineScans, type GLSOnlineParcel } from './online.js';
 
 /**
  * A GLS national network whose own parcel numbers exist only under its country's path of the
@@ -94,13 +94,13 @@ export class GLSNationalTracker {
     const number = normalizeGLSNationalNumber(this.network, raw);
     const budget = lookupBudget(context, 2 * TIMEOUT_MS);
     const summary = parseGLSNationalOverview(this.network, await this.overview(number, budget), number);
-    let scans: CarrierEvent[] | null = null;
+    let online: GLSOnlineParcel | null = null;
     try {
-      scans = await this.scans(number, budget);
+      online = await this.online(number, budget);
     } catch (error) {
       if (context.signal?.aborted) throw error;
     }
-    return withGLSOnlineScans(summary, scans);
+    return withGLSOnlineScans(summary, online);
   }
 
   /**
@@ -143,8 +143,8 @@ export class GLSNationalTracker {
     return parseJsonBytes(bytes, provider);
   }
 
-  /** GLS Online's scans of the parcel, or null when it does not know the number or the budget has no time left for it. */
-  private async scans(number: string, budget: LookupBudget): Promise<CarrierEvent[] | null> {
+  /** GLS Online's page of the parcel, or null when it does not know the number or the budget has no time left for it. */
+  private async online(number: string, budget: LookupBudget): Promise<GLSOnlineParcel | null> {
     const { provider } = this.network;
     const timeoutMs = Math.min(TIMEOUT_MS, budget.remainingMs());
     if (timeoutMs < 1_000) return null;

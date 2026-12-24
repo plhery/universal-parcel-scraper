@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HELTHJEM_ENDPOINT, HELTHJEM_QUERY, HelthjemTracker } from './adapter.js';
 import { normalizeHelthjemNumber, parseHelthjem } from './parser.js';
 import { helthjemStage, statusMap } from './status.js';
@@ -47,8 +48,8 @@ describe('Helthjem tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'helthjem', step: 'direct', outcome: 'ok' }));
   });
 
-  it('asks only for fields without addresses, postcodes, phone numbers or coordinates', () => {
-    expect(HELTHJEM_QUERY).not.toMatch(/address|postal|phone|coordinates|easting|northing|sender|deliveryPoint|noticeData|description|logoUrl|openingHours/i);
+  it('asks for no phone number, opening hours, notice, help text or picture', () => {
+    expect(HELTHJEM_QUERY).not.toMatch(/phone|sender|noticeData|description|logoUrl|openingHours/i);
   });
 
   it('reads a home delivery newest first, with its scans’ own offsets, terminals and codes', () => {
@@ -129,18 +130,25 @@ describe('Helthjem tracking adapter', () => {
     }
   });
 
-  it('names the pickup point a parcel waits at by its name alone, and sorts scans by clock', () => {
+  it('names the pickup point a parcel waits at with its address, places the scan made there, and sorts scans by clock', () => {
+    const point = 'Example Kiosk Sampleby\nEXAMPLE ROAD 1\n0001 SAMPLEBY';
     const result = parseHelthjem(JSON.parse(text('pickup')), PICKUP);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Example Kiosk Sampleby',
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: point,
       sender_name: 'Sample Store', last_status_text: 'Pakken er klar til henting.', last_update: '2026-06-03T09:15:00+02:00' });
     expect(rows(result).map(row => row[1])).toEqual(['READY_FOR_PICKUP/903', 'DELIVERING_TO_STORE/902', 'CONVERTED_TO_STORE/901', 'IN_TRANSIT/002', 'REGISTERED/001']);
+    expect(result.events!.map(event => event.point ?? null)).toEqual([{ latitude: 59.1235, longitude: 10.1235 }, null, null, null, null]);
+    // The page's delivery point is the shop there: only the recipient's own postcode tells where they live.
+    expect(result.receiver_address).toBe('0002');
+    expect(viewerText(result)).not.toContain('0002');
+    const nameless = parseHelthjem(edited('pickup', parcel => { parcel.servicePoint = { name: 'Example Kiosk Sampleby' }; }), PICKUP);
+    expect(nameless.pickup_point).toBe('Example Kiosk Sampleby');
     // A scan without wording takes the page's label for its state.
     expect(result.events![1]!.description).toBe('Leveres til hentested');
     const collected = parseHelthjem(edited('pickup', parcel => {
       parcel.status = 'PICKED_UP';
       parcel.events.push({ apiKey: '904', status: 'PICKED_UP', createdAt: '2026-06-04T16:00:00+02:00', location: null, message: { content: 'Synthetic pickup' } });
     }), PICKUP);
-    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-06-04T16:00:00+02:00', pickup_point: 'Example Kiosk Sampleby' });
+    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-06-04T16:00:00+02:00', pickup_point: point });
     // A point the parcel is not at, or no longer bound for, is not named.
     const returning = parseHelthjem(edited('pickup', parcel => { parcel.status = 'RETURN_TO_STORE'; }), PICKUP);
     expect(returning).toMatchObject({ current_stage: 'exception' });
@@ -193,17 +201,21 @@ describe('Helthjem tracking adapter', () => {
     expect(long).toMatchObject({ current_stage: 'in_transit', history_truncated: true });
   });
 
-  it('drops addresses, postcodes, phone numbers and the long help text even if the service sends them', () => {
+  it("gives the recipient's postcode and town, and keeps them from whoever the parcel is shared with", () => {
+    const result = parseHelthjem(JSON.parse(text('delivered')), DELIVERED);
+    expect(result.receiver_address).toBe('0002 EXAMPLETOWN');
+    expect(viewerText(result)).not.toContain('0002');
+  });
+
+  it("drops the sender's postcode, phone numbers and the long help text even if the service sends them", () => {
     const result = parseHelthjem(edited('pickup', parcel => {
-      parcel.servicePoint = { name: 'Example Kiosk Sampleby', address: 'Example Road 1', postalCode: '0001', postalArea: 'SAMPLEBY', phoneNumber: '+47 00000000',
-        coordinates: { easting: 1, northing: 2 } };
-      parcel.deliveryPoint = { postalCode: '0002', postalArea: 'EXAMPLETOWN', type: 'MAILBOX' };
+      parcel.servicePoint = { ...parcel.servicePoint as object, phoneNumber: '+47 00000000' };
       parcel.sender = { postalCode: '0003', postalArea: 'SAMPLE CITY' };
       parcel.shop = { id: 7, logoUrl: 'https://example.invalid/logo.png', name: 'Sample Store' };
       parcel.events[0]!.message = { content: 'Nettbutikken har meldt at en pakke er på vei!', description: 'Synthetic help text' };
     }), PICKUP);
     const kept = JSON.stringify(result);
-    for (const dropped of ['Example Road', '0001', '0002', '0003', 'SAMPLEBY', 'EXAMPLETOWN', 'SAMPLE CITY', '+47', 'MAILBOX', 'logo', 'Synthetic help text', 'easting']) {
+    for (const dropped of ['0003', 'SAMPLE CITY', '+47', 'logo', 'Synthetic help text', 'easting']) {
       expect(kept, dropped).not.toContain(dropped);
     }
   });

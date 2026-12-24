@@ -121,5 +121,6 @@ export function parseCargus(payload: unknown, raw: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.event.stage_source } : {}),
     last_status_text: newest.event.description!, last_update: newest.event.time!,
+    ...(stage === 'delivered' ? { delivered_at: newest.event.time! } : {}),
     ...(signer ? { signed_by: signer } : {}), expected_delivery: null, events: events.slice(0, 100) };
 }

@@ -8,6 +8,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { CARGUS_APP_API, readCargusApp } from './app.js';
 import { normalizeCargusNumber, parseCargus } from './parser.js';
@@ -53,9 +54,10 @@ describe('Cargus app history', () => {
   it('keeps newest-first clocks on UTC+3 with town and county, and names who signed without the PIN or the sender reference', async () => {
     const result = normalizeCarrierResult(await instance(service(() => reply(json('delivered.json')))).track({ number: '1000000001' }));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-03-03T11:45:30+03:00', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: '2026-03-03T11:45:30+03:00', delivered_at: '2026-03-03T11:45:30+03:00', expected_delivery: null });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.signed_by).toBe('Synthetic Signer');
+    expect(viewerText(result)).not.toContain('Synthetic Signer');
     expect(result.summary_only).toBeUndefined();
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage])).toEqual([
       ['2026-03-03T11:45:30', 'Delivered', 'ARAD', 'delivered'],
@@ -115,6 +117,7 @@ describe('Cargus app history', () => {
     const result = back('Cluj', 'CLUJ-NAPOCA');
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered' });
     expect(result).not.toHaveProperty('signed_by');
+    expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'in_transit']);
     expect(result.events![1]).toMatchObject({ return_state: 'under_way' });
     // The town that wrote the return takes the parcel out again: the recipient gets it.

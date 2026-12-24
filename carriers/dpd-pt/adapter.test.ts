@@ -9,6 +9,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { IndeterminateError, NotFoundError } from '../../core/errors/index.js';
 import { adapter, DPD_PT_TRACKER, dpdPtLookupUrl, type DpdPtGroupLookup, DpdPtTracker } from './adapter.js';
 import { normalizeDpdPtNumber, parseDpdPt } from './parser.js';
@@ -65,6 +66,7 @@ describe('DPD Portugal tracking adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'PROVA DE ENTREGA', last_update: null, last_update_local: '2026-03-05T11:30:00', expected_delivery: null,
       signed_by: 'ANA EXEMPLO' });
+    expect(viewerText(result)).not.toContain('ANA EXEMPLO');
     expect(result.pickup_point).toBeUndefined();
     expect(result.events?.map(event => [event.local_time, event.provider_code, event.description, event.stage, event.stage_source])).toEqual([
       ['2026-03-05T11:30:00', 'POD', 'PROVA DE ENTREGA', 'delivered', 'carrier_map'],
@@ -236,6 +238,25 @@ describe('DPD Portugal tracking adapter', () => {
     const back = history(['POD', '03-11-2026', '11:00', 'PROVA DE ENTREGA'], ['HUB', '31-10-2026', '06:10', 'PASSAGEM POR HUB'], ...returning);
     expect(parseDpdPt(back, DELIVERED)).toMatchObject({ current_stage: 'returned', last_status_text: 'PROVA DE ENTREGA' });
     expect(stages(back).slice(0, 3)).toEqual([['POD', 'returned'], ['HUB', 'exception'], ['611', 'exception']]);
+  });
+
+  it("places a depot's scan by its map link or its country, and never the recipient's door", () => {
+    const link = (at: string) => `https://www.google.com/maps/search/?api=1&query=${at}`;
+    const body = edit($ => $('tbody').html(([
+      ['POD', 'PROVA DE ENTREGA', 'ANA EXEMPLO', '38.817974%2C-9.178996'], ['506', 'AUSÊNCIA DO DESTINATÁRIO', '', '38.817974%2C-9.178996'],
+      ['OFD', 'EM DISTRIBUIÇÃO', '', '38.602583%2C-9.058444'], ['PEC', 'ENTRADA EM ARMAZÉM', '', '40.628165%2C-7.883411'],
+      ['402', 'RETORNO ARMAZÉM PARA ENTREGA', '', '37.100000%2C-8.100000'], ['410', 'ENVIO EM ARMAZÉM', 'SAC', ''],
+      ['HUB', 'PASSAGEM POR HUB', 'NL', ''], ['INB', 'ENTRADA EM ARMAZÉM', '276', ''], ['HUB', 'PASSAGEM POR HUB', '955', ''],
+    ] as const).map(([code, wording, comment, at], index) => `<tr><td>${code}</td><td>${20 - index}-10-2026</td><td>08:00</td><td>${wording}</td>
+      <td>${comment}</td><td class="map-link">${at ? `<a href="${link(at)}">Ver Mapa</a>` : ''}</td></tr>`).join('')));
+    const { events } = normalizeCarrierResult(parseDpdPt(body, DELIVERED));
+    expect(events?.map(event => [event.provider_code, event.location, event.point])).toEqual([
+      ['POD', undefined, undefined], ['506', undefined, undefined],
+      ['OFD', 'Seixal', { latitude: 38.6026, longitude: -9.0584 }], ['PEC', 'Viseu', { latitude: 40.6282, longitude: -7.8834 }],
+      // A depot the table doesn't know, the department that holds the parcel, and a number that is no country's.
+      ['402', undefined, undefined], ['410', undefined, undefined],
+      ['HUB', 'Netherlands', undefined], ['INB', 'Germany', undefined], ['HUB', undefined, undefined],
+    ]);
   });
 
   it('leaves out the expected delivery day, which is dated when DPD set it', () => {

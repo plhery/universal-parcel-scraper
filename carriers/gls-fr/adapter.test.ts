@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { SchemaError } from '../../core/errors/index.js';
 import {
   GLSFranceTracker,
@@ -288,10 +289,10 @@ describe('GLS France response normalization', () => {
       provider_code: 'CON',
     }]);
     expect(result).toMatchObject({ receiver_name: 'Private Company', receiver_address: '10 Private Street\n99999 PRIVATE TOWN',
-      signed_by: 'Private Recipient' });
+      signed_by: 'Private Recipient', delivery_note: 'Private delivery instruction' });
+    expect(viewerText(result)).not.toMatch(/Private (?:Company|Recipient|delivery)|10 Private Street/);
     const serialized = JSON.stringify(result);
     for (const privateValue of [
-      'Private delivery instruction',
       'private@example.test',
       '+33000000000',
       'private reference',
@@ -352,7 +353,10 @@ describe('GLS France response normalization', () => {
   });
 
   it('returns every capability declared in carrier.json', async () => {
-    const result = parseGLSFranceTrackingResponse(outForDeliveryFixture(), TRACKING_NUMBER);
+    const round = outForDeliveryFixture();
+    round.colis.numeroGp = NUMERIC_TRACKING_NUMBER;
+    round.evenements[1]!.codelieuEvenement = 'FR0051';
+    const result = parseGLSFranceTrackingResponse(round, TRACKING_NUMBER);
     const delivered = parseGLSFranceTrackingResponse(deliveredFixture(), TRACKING_NUMBER);
     const waiting = await pickupLookup(waitingFixture()).tracker.fetch(TRACKING_NUMBER);
     const checks: Record<string, () => boolean> = {
@@ -363,6 +367,10 @@ describe('GLS France response normalization', () => {
       pickup_point: () => Boolean(waiting.pickup_point),
       provider_code: () => (result.events ?? []).some((event) => Boolean(event.provider_code)),
       delivered_at: () => Boolean(delivered.delivered_at),
+      canonical_tracking_number: () => result.canonical_tracking_number === NUMERIC_TRACKING_NUMBER,
+      receiver_name: () => Boolean(result.receiver_name),
+      receiver_address: () => Boolean(result.receiver_address),
+      signed_by: () => Boolean(delivered.signed_by),
     };
     expect(CAPABILITIES.length).toBeGreaterThan(0);
     for (const capability of CAPABILITIES) {
@@ -465,14 +473,14 @@ describe('GLS France response normalization', () => {
     ];
     const result = parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER);
     expect(result).toMatchObject({
-      status: 'exception', last_status_text: 'Not delivered: address problem', expected_delivery: '2026-08-29', last_update: '2026-08-29T15:20:00+02:00',
+      status: 'exception', last_status_text: 'Not delivered: the address needs more details', expected_delivery: '2026-08-29', last_update: '2026-08-29T15:20:00+02:00',
     });
     expect(result.events!.map(({ description, stage, provider_code, stage_source }) => [description, stage, provider_code, stage_source])).toEqual([
       ['Delivery instruction saved', 'failed_attempt', 'ACT', 'none'],
       ['Instruction saved: delivery to a GLS Locker', 'failed_attempt', 'ACT', 'none'],
       ['Instruction saved: delivery to a GLS ParcelShop', 'failed_attempt', 'ACT', 'none'],
       ['Instruction saved: new address', 'failed_attempt', 'ACT', 'none'],
-      ['Not delivered: address problem', 'failed_attempt', 'PBA', undefined],
+      ['Not delivered: the address needs more details', 'failed_attempt', 'PBA', undefined],
       ['Out for delivery', 'out_for_delivery', 'TRV', undefined],
       ['Parcel received at GLS depot', 'accepted', 'REC', undefined],
     ]);
@@ -505,6 +513,46 @@ describe('GLS France response normalization', () => {
     expect(delivered('LIV', reason('47.2.1'))).toBe('Delivered, left at the requested place');
     expect(delivered('LIV', reason('47.3.0'), {})).toBe('Delivered, collected at GLS ParcelShop');
     expect(statusMap.stage(null, 'delivered, collected at gls parcelshop')).toBe('delivered');
+  });
+
+  it('says why a parcel was not delivered, is late or goes back, by its reason', () => {
+    const problem = (status: string, type: string, why: string) => {
+      const fixture = deliveredFixture();
+      fixture.colis.statutColis = status;
+      fixture.evenements = [event('29 07:20', 'TRV', 'TRV'), event('29 11:42', status, type, reason(why))];
+      const result = parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER);
+      expect(result.events![0]!.description).toBe(result.last_status_text);
+      return [result.last_status_text, result.events![0]!.stage];
+    };
+    expect(problem('NLI', 'LIV', '8.1.1')).toEqual(['Not delivered: nobody was home', 'failed_attempt']);
+    expect(problem('NLI', 'INF', '2.3.5')).toEqual(['Not delivered: refused by the recipient', 'failed_attempt']);
+    expect(problem('DEL', 'LIV', '8.1.1')).toEqual(['Not delivered: nobody was home', 'failed_attempt']);
+    expect(problem('DEL', 'INF', '43.8.0')).toEqual(['Delivery delayed: waiting for the other parcels of the order', 'in_transit']);
+    expect(problem('RET', 'INF', '58.3.0')).toEqual(['Returning to sender: not collected in time', 'exception']);
+    expect(problem('PBA', 'INF', '0.0.0')).toEqual(['Not delivered: address problem', 'failed_attempt']);
+    expect(problem('TRV', 'TRV', '8.1.1')).toEqual(['Out for delivery', 'out_for_delivery']);
+    const back = deliveredFixture();
+    back.colis.statutColis = 'RET';
+    back.evenements = [event('29 11:42', 'RET', 'INF', reason('2.1.0'))];
+    expect(withReturnStates(parseGLSFranceTrackingResponse(back, TRACKING_NUMBER)).events![0])
+      .toMatchObject({ description: 'Returning to sender: refused by the recipient', return_state: 'under_way' });
+  });
+
+  it("puts a scan at its depot's town, and leaves an unlisted depot and an instruction without a place", () => {
+    const fixture = deliveredFixture();
+    fixture.evenements = [event('27 08:10', 'CON', 'CON', { codelieuEvenement: 'FR9900' }), event('28 21:10', 'EXP', 'EXP', { codelieuEvenement: 'FR0094' }),
+      event('29 07:20', 'REC', 'ACT', { codelieuEvenement: 'FR0051' }), event('29 11:42', 'LIV', 'LIV', { codelieuEvenement: 'fr0a05' })];
+    expect(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER).events!.map(({ location, point }) => [location, point])).toEqual([
+      ['Gap', { latitude: 44.5645, longitude: 6.1035 }], [undefined, undefined], ['Fleury-Mérogis', { latitude: 48.643, longitude: 2.3892 }], [undefined, undefined],
+    ]);
+  });
+
+  it('names the number the network the parcel came from knows it by', () => {
+    const fixture = deliveredFixture();
+    expect(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER)).not.toHaveProperty('canonical_tracking_number');
+    fixture.colis.numeroGp = Number(NUMERIC_TRACKING_NUMBER);
+    expect(parseGLSFranceTrackingResponse(fixture, TRACKING_NUMBER)).toHaveProperty('canonical_tracking_number', NUMERIC_TRACKING_NUMBER);
+    expect(parseGLSFranceTrackingResponse(fixture, NUMERIC_TRACKING_NUMBER)).not.toHaveProperty('canonical_tracking_number');
   });
 
   it('lets a stored scan keep its row in other words, and an instruction the row of the receipt it was read as', () => {
@@ -654,9 +702,9 @@ describe('GLS France pickup point', () => {
       redirect: 'error',
       headers: expect.objectContaining({ Origin: 'https://moncolis.gls-france.com' }),
     });
-    expect(result).toMatchObject({ receiver_name: 'Private Company' });
+    expect(result).toMatchObject({ receiver_name: 'Private Company', delivery_note: 'Private delivery instruction' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify(result)).not.toMatch(/MONDAY|09:00|0\.000000|Private (?:Recipient|delivery)|private/);
+    expect(JSON.stringify(result)).not.toMatch(/MONDAY|09:00|0\.000000|Private Recipient|private/);
 
     const collected = waitingFixture();
     collected.colis.statutColis = 'LIV';

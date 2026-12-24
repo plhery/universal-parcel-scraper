@@ -18,7 +18,9 @@ export const HELTHJEM_QUERY = `query GetTracking($parcelReference: String!) {
     status
     isPostnordProduct
     events { apiKey status createdAt location message { content } }
-    servicePoint { name }
+    servicePoint { name address postalCode postalArea coordinates { easting northing } }
+    deliveryPoint { type postalCode postalArea }
+    receiver { postalCode }
     shop { name }
   }
 }`;

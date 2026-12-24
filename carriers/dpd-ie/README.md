@@ -24,8 +24,8 @@ fourteen-digit DPD numbers, through that tracker and DPD's group-wide guest serv
 A fourteen-digit parcel number, with or without the check character its label prints, is asked
 of the tracker and of DPD's guest service at once, as [DPD Belgium](../dpd-be/README.md) reads
 it. The tracker finds a consignment by the whole parcel number, and only by it, and its result
-page then names the consignment instead; the guest service gives the same consignment as the
-parcel's original code. The guest service gives each milestone once, without places, so the
+page then names the consignment instead, kept as `shipment_number`; the guest service gives the
+same consignment as the parcel's original code. The guest service gives each milestone once, without places, so the
 tracker's history answers when it holds more scans and is not behind the milestones, under the
 rule the tracker applies to fallbacks. Otherwise the milestones answer, as either does when the
 other fails. Not found needs both. Recognition asks the tracker alone: every DPD network's

@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { DevToolsCapture, DevToolsVisit } from '../../core/transport/devtoolsBrowser.js';
 import type { TrawlClient, TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SPEEDY_ENDPOINT, speedyPageRequest, SpeedyTracker } from './adapter.js';
 import { parseSpeedy, parseSpeedyReply } from './parser.js';
 import { speedyOperation, speedyPhase, statusMap } from './status.js';
@@ -59,6 +60,7 @@ describe('Speedy HTTP adapter', () => {
       ['2026-03-02T09:15:00+02:00', '148', 'registered', null],
     ]);
     expect(result.events![1]).toEqual({ time: '2026-03-04T17:01:00+02:00', description: 'Refuse contents check/test', provider_code: '195' });
+    expect(viewerText(result)).not.toContain('ABC**');
     const kept = JSON.stringify({ ...result, signed_by: undefined });
     for (const dropped of ['ABC**', 'received from', 'SYNTHETIC-POD-TOKEN', 'officesmap', 'Expected Delivery']) {
       expect(kept).not.toContain(dropped);

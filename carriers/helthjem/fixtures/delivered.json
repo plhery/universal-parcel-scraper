@@ -16,7 +16,9 @@
         { "apiKey": "003", "status": "IN_TRANSIT", "createdAt": "2026-03-11T17:02:10+01:00", "location": "ExampletownSorter", "message": { "content": "Pakken er under transport." } },
         { "apiKey": "001", "status": "REGISTERED", "createdAt": "2026-03-08T21:15:37+01:00", "location": null, "message": { "content": "Nettbutikken har meldt at en pakke er på vei!" } }
       ],
-      "servicePoint": null,
+      "servicePoint": { "name": null, "address": null, "postalCode": null, "postalArea": null, "coordinates": { "easting": null, "northing": null } },
+      "deliveryPoint": { "type": "MAILBOX", "postalCode": "0002", "postalArea": "EXAMPLETOWN" },
+      "receiver": { "postalCode": "0002" },
       "shop": { "name": "Example Shop" }
     }
   }
