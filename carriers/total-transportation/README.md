@@ -32,13 +32,13 @@ The adapter reads a PRO from TTD's XML trace on Carrier Logistics.
   it, as the appointment notice does.
 - The lifecycle or the delivered flag settles a delivery. Otherwise the newest staged row leads.
 - The weight is given in pounds and kept in kilograms.
-- The references and quote number, the towns and ZIP codes of the shipper and consignee, the
-  terminals, the pallets and pieces, and the delivery's clock, status line and signer are not
-  read.
+- The consignee's town and ZIP code become the recipient's address, and who received a delivered
+  shipment signs for it. The references and quote number, the shipper's town, the terminals, the
+  pallets and pieces, and the delivery's clock and status line are not read.
 
 ## Limitations
 
-- No offsets, no estimate, no sender, recipient or signer.
+- No offsets, no estimate, no sender and no recipient's name.
 - A PRO reaches the adapter when it is filed under Total Transportation: a plain number is a shape
   many carriers share, so no rule claims it and preflight does not ask it.
 

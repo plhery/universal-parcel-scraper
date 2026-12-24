@@ -53,15 +53,15 @@
       "history",
       "location",
       "scan_times",
-      "weight"
+      "weight",
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "delivered_at",
       "parcel_count",
       "customer_reference",
-      "origin",
-      "destination",
-      "signatory"
+      "origin"
     ],
     "unavailable": [
       "offset_timestamps",

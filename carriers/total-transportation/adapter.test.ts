@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, TOTAL_TRANSPORTATION_TRACE, TotalTransportationTracker, totalTransportationTraceUrl } from './adapter.js';
 import numbers from './numbers.json' with { type: 'json' };
 import { normalizeTotalTransportationNumber, parseTotalTransportation } from './parser.js';
@@ -55,11 +56,12 @@ describe('Total Transportation tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'total-transportation', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the delivered public sample with its wall clocks, without the references or the signer', () => {
+  it('reads the delivered public sample with its wall clocks, the consignee’s town and who signed, without the references', () => {
     const result = parseTotalTransportation(DELIVERED, PRO);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2023-10-16T11:52:00', weight_kg: 126.099,
+      signed_by: 'SIGNER NAME', receiver_address: 'La Puente, CA 91744',
       events: expect.any(Array),
     });
     expect(rows(result)).toEqual([
@@ -70,7 +72,8 @@ describe('Total Transportation tracking adapter', () => {
       ['2023-10-10T00:00:00', null, 'Appointment Required For Delivery', null],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SIGNER|SHIPPER|Chino|91710|MLA|764157/);
+    expect(viewerText(result)).not.toMatch(/SIGNER|91744/);
+    expect(JSON.stringify(result)).not.toMatch(/SHIPPER|Chino|91710|MLA|764157/);
   });
 
   it('leads with the newest staged row before a delivery, past the en-route and appointment rows', () => {
