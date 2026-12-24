@@ -8,6 +8,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter } from './adapter.js';
 import { AN_POST_APP_API } from './app.js';
 import { AN_POST_OFFICES_URL, officeWithAddress } from './office.js';
@@ -243,6 +244,22 @@ describe('An Post guest history', () => {
     const summary = (reason: string) => parseAnPostSummary(summaryOf([{ ...summaryItem(), status: '', reason }]), NUMBER);
     expect(summary('DELIVERED SYNTHETIC').status).toBe(ATTEMPT_DELIVERED);
     for (const reason of ['UNDELIVERED SYNTHETIC', 'NOT DELIVERED - NO ACCESS']) expect(summary(reason).status, reason).toBe(ATTEMPT_MADE);
+  });
+
+  it('names the safe spot or the neighbour an item was left with, to its owner alone', () => {
+    const left = (traceCode: number, activity: string, reason = '') => {
+      const row = { ...eventRows()[0], traceCode, activity, reason };
+      return parseAnPostEvents(eventsOf([row, ...eventRows().slice(1)]), summaryFor(row, traceCode === 16 ? '' : activity));
+    };
+    const spot = left(14, 'Your item has been delivered to your safe spot.');
+    expect(spot).toMatchObject({ current_stage: 'delivered', delivery_note: 'your safe spot' });
+    expect(spot.events?.[0]?.description).toBe('Your item has been delivered to your safe spot.');
+    expect(viewerText(spot)).not.toContain('safe spot');
+    const neighbour = left(16, '', 'DELIVERED TO NEIGHBOUR');
+    expect(neighbour).toMatchObject({ current_stage: 'delivered', delivery_note: 'NEIGHBOUR' });
+    expect(viewerText(neighbour)).not.toContain('NEIGHBOUR');
+    expect(left(14, 'Your item has been delivered')).not.toHaveProperty('delivery_note');
+    expect(left(4, 'Your item will be delivered to your safe spot')).not.toHaveProperty('delivery_note');
   });
 
   it("takes over the row stored without the scan's reason", () => {

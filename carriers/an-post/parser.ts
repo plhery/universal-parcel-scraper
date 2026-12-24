@@ -39,6 +39,8 @@ export interface AnPostSummary {
   date: string | null;
 }
 
+/** Where a delivery's fixed wording, or its fixed reason, says the item was left: "to your safe spot", "(DELIVERED TO NEIGHBOUR)". */
+const LEFT_AT = /\bdelivered to ((?:your |a )?(?:safe (?:spot|place)|neighbou?r))\b/i;
 const S10 = /^[A-Z]{2}\d{9}[A-Z]{2}$/;
 // The sender's reference from the postage label, as the website takes it: letters and digits, at most 35.
 const REFERENCE = /^(?=[A-Z]*\d)[A-Z\d]{6,35}$/;
@@ -287,6 +289,7 @@ export function parseAnPostEvents(payload: unknown, summary: AnPostSummary): Car
   const pickup = pickupPoint(scans, current);
   // A summary ahead of the history is no listed scan, so it keeps its wall clock.
   const time = scans.includes(current as Scan) ? (current as Scan).event.time : undefined;
+  const leftAt = current.stage?.stage === 'delivered' ? LEFT_AT.exec(current.text)?.[1] : undefined;
   return { status: current.stage ? languageStageStatus(current.stage.stage) : 'unknown',
     ...(current.stage ? { current_stage: current.stage.stage, current_stage_source: current.stage.source } : {}),
     last_status_text: current.text, last_update: time ?? null, last_update_local: current.local,
@@ -294,5 +297,6 @@ export function parseAnPostEvents(payload: unknown, summary: AnPostSummary): Car
     ...(summary.receiver ? { receiver_name: summary.receiver } : {}),
     // The summary names who signed for the item; it is read once the item is delivered.
     ...(summary.signer && current.stage?.stage === 'delivered' ? { signed_by: summary.signer } : {}),
+    ...(leftAt ? { delivery_note: leftAt } : {}),
     ...(summary.reference ? { canonical_tracking_number: summary.number } : {}), events: scans.slice(0, 100).map(({ event }) => event) };
 }

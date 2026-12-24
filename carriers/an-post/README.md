@@ -98,7 +98,8 @@ guest tracking client. It is included with the maintainer's approval.
   listed scan current. Exact duplicate scans are removed; provider order is kept, and at
   most the first 100 scans are returned.
 - The summary's recipient name is read as `receiver_name`, and its signatory
-  (`geisDeliveryName`) as `signed_by` once the item is delivered. Its delivery office
+  (`geisDeliveryName`) as `signed_by` once the item is delivered. A delivery whose wording or
+  reason says it went to the recipient's safe spot or a neighbour names it in `delivery_note`. The summary's delivery office
   (`geisDeliveryOffice`), sender reference and origin country are not projected. The sender reference is read only to bind a lookup by it.
 - A refused key is a JSON 401 and the gateway firewall answers an HTML 403; both are
   challenges, as is any web page in place of JSON. API Management answers a spent call
