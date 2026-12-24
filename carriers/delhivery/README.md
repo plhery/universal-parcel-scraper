@@ -60,7 +60,9 @@ statuses](https://github.com/dhirajgiri3/Shipcrowd/blob/HEAD/docs/Resources/API/
 in a copy of Delhivery's API documentation settles that "Dispatched" of a return pickup, type `PP`, is the courier
 on the way to collect the parcel; the reasons are in a [seller tool's
 table](https://github.com/spandan9898/somereference_trck/blob/HEAD/src/apps/delhivery/constant.js). The recipient's
-name and address are read where a reply gives them. Coordinates, references and phone fields are excluded.
+name and street are read where a reply gives them, and the postcode and town of nearly every reply; a customer's own
+return names the customer's town, which is not where it goes. The person on the round is the one its scan's remark
+names. The LR number of a freight reply is the consignment's, `shipment_number`. The shop's reference is left out.
 
 ## Limitations
 

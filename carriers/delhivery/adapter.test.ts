@@ -7,9 +7,11 @@ import { classifyDelhiveryStatus, statusMap } from './status.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { normalizeCarrierResult } from '../../core/result/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '0000000000001';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -44,7 +46,8 @@ describe('Delhivery direct tracking', () => {
     expect(result.events?.map(event => event.description)).toEqual(['DELIVERED (Private instruction)', 'Delivered (Private remark)', 'In Transit']);
     expect(result).toMatchObject({ last_status_text: 'DELIVERED (Private instruction)', receiver_name: 'Private Recipient', receiver_address: 'Example Address' });
     expect(JSON.stringify(result)).not.toMatch(/private-reference|Out For Delivery/);
-    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history', 'delivered_at']);
+    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities)
+      .toEqual(['history', 'delivered_at', 'eta', 'location', 'destination_country', 'receiver_name', 'receiver_address']);
   });
   it('requires one matching identity and the specific negative outcome', () => {
     for (const value of [null, {}, { statusCode: 200, data: [] }, { ...payload(), data: [payload().data[0], payload().data[0]] }]) {
@@ -303,16 +306,29 @@ describe('Delhivery direct tracking', () => {
     ]);
     expect(result.events?.filter(event => !event.time).map(event => [event.description, event.location, event.stage])).toEqual([
       ['In Transit', 'Example Gateway', 'in_transit'], ['In Transit', 'Example Hub', 'in_transit'],
-      ['Dispatched', 'Example City', 'out_for_delivery'], ['Delivered (Private remark)', 'Example City', 'delivered'],
+      ['Dispatched (Our executive Asha Sample is on their way to deliver your package)', 'Example City', 'out_for_delivery'], ['Delivered (Private remark)', 'Example City', 'delivered'],
     ]);
-    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Example Address' });
+    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Example Address\n100001 Example City',
+      courier_name: 'Asha Sample', shipment_number: '100000001', destination_country: 'IN' });
     expect(JSON.stringify(result)).not.toMatch(/private-/);
+    expect(viewerText(normalizeCarrierResult(result))).not.toMatch(/Private Recipient|Example Address|Asha Sample/);
     // Without a dated delivered milestone, the status still dates the delivery.
     const undated = freight();
     undated.data[0].trackingStates[3].date = 'Mon, 2 Mar';
     const snapshot = parseDelhivery(undated, FREIGHT);
     expect(snapshot.events?.[0]).toMatchObject({ description: 'DELIVERED (Private instruction)', time: '2026-03-04T10:00:00+05:30', stage: 'delivered', summary_snapshot: true });
     expect(snapshot.delivered_at).toBe('2026-03-04T10:00:00+05:30');
+  });
+  it('gives the town of a reply that names no street, and none on a customer\'s own return', () => {
+    const read = (change: Record<string, unknown>) => parseDelhivery({ ...payload(), data: [{ ...payload().data[0], ...change }] }, NUMBER);
+    const town = { city: 'EXAMPLETOWN', pincode: '100001', state: 'Example State' };
+    const result = read({ addressInfo: town });
+    expect(result).toMatchObject({ receiver_address: '100001 EXAMPLETOWN' });
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(read({ addressInfo: { pincode: '100001', city: '' } })).toMatchObject({ receiver_address: '100001' });
+    expect(read({ addressInfo: town, currentFlow: 'Reverse' })).not.toHaveProperty('receiver_address');
+    const bare = read({ addressInfo: { city: '', pincode: '', state: '' }, lrn: '' });
+    for (const field of ['receiver_address', 'courier_name', 'shipment_number', 'destination_country']) expect(bare).not.toHaveProperty(field);
   });
   it('adds no snapshot for a status repeating the milestone dated at its minute', () => {
     const value = freight();

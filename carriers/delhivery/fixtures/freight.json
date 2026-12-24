@@ -1,18 +1,20 @@
 {
   "statusCode": 200, "message": "Success", "data": [{
-    "awb": "00000000000001", "productType": "B2B", "currentFlow": "Forward", "currentTrackIndex": 3,
-    "referenceNo": "private-reference", "lrn": "private-lr",
-    "addressInfo": { "name": "Private Recipient", "address": "Example Address" },
+    "awb": "00000000000001", "productType": "B2B", "productTypeB2B": "FoD", "paymentTerms": "Prepaid", "isMaster": true, "bag_count": 3,
+    "isInternational": false, "isDirectPTL": false, "dropUAID": "EX_EXMPL_EXMPL_private|private", "currentFlow": "Forward", "currentTrackIndex": 3,
+    "referenceNo": "private-reference", "lrn": "100000001",
+    "addressInfo": { "name": "Private Recipient", "address": "Example Address", "city": "Example City", "pincode": "100001", "state": "Example State" },
     "status": { "status": "DELIVERED", "statusType": "DL", "statusDateTime": "2026-03-04T10:00:00.000000", "instructions": "Private instruction" },
     "trackingStates": [
       { "label": "Picked Up", "date": "Tue, 24 Feb, 9:15 AM", "scanDateTime": "", "scans": null },
       { "label": "On the Way", "date": "Fri, 27 Feb, 6:00 AM", "scanDateTime": "", "scans": [
-        { "scan": "In Transit", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example Gateway" },
-        { "scan": "In Transit", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example Hub" },
-        { "scan": "In Transit", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example Hub" }
+        { "scan": "In Transit", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example Gateway", "scannedLocation": "Example_Gateway_GW (Example State)" },
+        { "scan": "In Transit", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example Hub", "scannedLocation": "Example_Hub_H (Example State)" },
+        { "scan": "In Transit", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example Hub", "scannedLocation": "Example_Hub_H (Example State)" }
       ] },
       { "label": "Out for Delivery", "date": "Mon, 2 Mar, 10:30 AM", "scanDateTime": "", "scans": [
-        { "scan": "Dispatched", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example City" }
+        { "scan": "Dispatched", "scanType": "UD", "scanDateTime": "", "cityLocation": "Example City", "scannedLocation": "Example_City_D (Example State)",
+          "scanNslRemark": "Our executive Asha Sample is on their way to deliver your package" }
       ] },
       { "label": "Delivered", "date": "Mon, 2 Mar, 7:45 PM", "scanDateTime": "", "scans": [
         { "scan": "Delivered", "scanType": "DL", "scanDateTime": "", "cityLocation": "Example City", "scanNslRemark": "Private remark" }

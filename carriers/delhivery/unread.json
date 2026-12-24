@@ -1,0 +1,16 @@
+{
+  "request_id": "Names the request.",
+  "data[].addressInfo.state": "Often another state than the town's: Haryana beside Bangalore.",
+  "data[].bag_count": "The number of boxes, for which a result has no field.",
+  "data[].deliveryPillLabel": "The label of the page's badge, which repeats the status.",
+  "data[].dropUAID": "Delhivery's key for the address.",
+  "data[].pickupUAID": "Delhivery's key for the address.",
+  "data[].isDirectPTL": "Delhivery's own sorting of its freight.",
+  "data[].isMaster": "Whether the waybill is a consignment's first; `lrn` names the consignment.",
+  "data[].paymentTerms": "How the sender pays.",
+  "data[].productType": "B2B or B2C, the kind of customer that sends, not a service's name.",
+  "data[].productTypeB2B": "A payment term of the freight contract.",
+  "data[].referenceNo": "The shop's own reference, which can be a person's name.",
+  "data[].subText": "The page's general sentence on the status.",
+  "data[].trackingStates[].scans[].scannedLocation": "The facility's code. `cityLocation` names its town."
+}

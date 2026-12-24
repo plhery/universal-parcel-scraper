@@ -61,6 +61,16 @@ export function normalizeDelhiveryNumber(raw: string): string {
   return number;
 }
 
+/** The town the parcel is addressed to, postcode first. A customer's own return goes to the seller, and its reply still names the customer's town. */
+function addressedTown(item: Record<string, unknown>, address: Record<string, unknown>): string {
+  if (item.currentFlow === 'Reverse') return '';
+  const pincode = typeof address.pincode === 'string' && /^[1-9]\d{5}$/.test(address.pincode.trim()) ? address.pincode.trim() : '';
+  return [pincode, noteText(address.city, 80)].filter(Boolean).join(' ');
+}
+
+/** The person on the round, whom the remark of its scan names: "Our executive Asha Sample is on their way to deliver your package". */
+const COURIER = /^Our executive (\p{L}[\p{L}\p{M} .'-]{1,60}?) is on (?:their|his|her) way to deliver your (?:package|shipment)\b/iu;
+
 /** A status's words. "Dispatched" of a return pickup (type PP) is the courier on the way to collect the parcel, not to deliver it. */
 const typedLabel = (label: string, type: unknown): string => type === 'PP' && /^dispatched$/i.test(label) ? 'Dispatched for pickup' : label;
 
@@ -97,7 +107,10 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const instructions = noteText(item.status.instructions);
   const recipient = isRecord(item.addressInfo) ? item.addressInfo : {};
   const receiverName = noteText(recipient.name);
-  const receiverAddress = noteText(recipient.address, 400);
+  const receiverAddress = [noteText(recipient.address, 400), addressedTown(item, recipient)].filter(Boolean).join('\n');
+  // A freight waybill is one box or the master of a consignment, which Delhivery numbers apart (its LR number).
+  const consignment = clean(typeof item.lrn === 'number' ? String(item.lrn) : item.lrn, 40);
+  let courier: string | undefined;
   const events: CarrierEvent[] = [];
   // A scan's own label, beside the wording that adds its remark.
   const labels = new Map<CarrierEvent, string>();
@@ -147,6 +160,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
       const location = clean(scan.cityLocation, 160);
       const returnScan = scan.scanType === 'RT' || item.currentFlow === 'Reverse';
       const remark = noteText(scan.scanNslRemark);
+      courier = COURIER.exec(remark)?.[1] ?? courier;
       const key = `${time?.timestamp ?? timeText}\u0000${label}\u0000${remark}\u0000${location}\u0000${returnScan ? 'return' : ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -207,6 +221,8 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
     expected_delivery: day && isDayAhead(day, [status, ...dated, ...undated], scanDay) ? day : null,
     ...(mapped?.status === 'delivered' && deliveryTime ? { delivered_at: deliveryTime.iso } : {}),
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
+    ...(courier ? { courier_name: courier } : {}), ...(/^\d{6,20}$/.test(consignment) ? { shipment_number: consignment } : {}),
+    ...(item.isInternational === false ? { destination_country: 'IN' } : {}),
     timezone: 'Asia/Kolkata', events: [...dated, ...undated].slice(0, 100) };
 }
 

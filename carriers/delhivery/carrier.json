@@ -30,7 +30,12 @@
   },
   "capabilities": [
     "history",
-    "delivered_at"
+    "delivered_at",
+    "eta",
+    "location",
+    "destination_country",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.delhivery.com/track-v2/package/{trackingNumber}",
@@ -40,16 +45,29 @@
     "shows": [
       "status",
       "history",
-      "delivered_at"
+      "delivered_at",
+      "location",
+      "eta",
+      "recipient_name",
+      "recipient_address",
+      "courier_name"
     ],
     "scraped": [
       "status",
       "history",
       "delivered_at",
-      "recipient"
+      "location",
+      "eta",
+      "destination_country",
+      "recipient_name",
+      "recipient_address",
+      "courier_name"
     ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "weight",
+      "scan_times"
+    ]
   },
   "links": [
     {
