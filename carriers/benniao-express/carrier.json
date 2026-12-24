@@ -46,13 +46,13 @@
       "status",
       "history",
       "location",
-      "provider_code"
-    ],
-    "discarded": [
-      "office_contact_details",
+      "provider_code",
       "driver_name",
       "driver_phone",
       "signatory"
+    ],
+    "discarded": [
+      "office_contact_details"
     ],
     "unavailable": [
       "weight",

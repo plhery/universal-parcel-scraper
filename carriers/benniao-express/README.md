@@ -17,7 +17,9 @@ scheme changed.
 The reply names the waybill without its BN, and must name the whole waybill asked. An unknown
 waybill comes back with no history. Rows are oldest first on China wall clocks, each with its city
 as the location. A row's scan, such as 已到达, is its code. The wording leaves out the phone numbers
-in brackets after each branch, the courier, the signatory and the customer service notice.
+in brackets after each branch, the courier, the signatory and the customer service notice. The
+courier of the round with their phone and who signed are read as fields, but not after an
+interception, when the round and the signature can be the sender's.
 
 An interception (已操作拦截扫描), usually on the sender's request, and a problem scan
 (已操作问题件扫描) are exceptions; a parcel stopped this way often travels back and is signed for

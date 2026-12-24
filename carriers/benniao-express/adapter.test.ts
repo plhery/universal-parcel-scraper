@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { BenniaoTracker, benniaoSignature } from './adapter.js';
 import { BENNIAO_ENDPOINT, BENNIAO_ORIGIN, benniaoJson, normalizeBenniaoNumber, parseBenniao } from './parser.js';
 import { statusMap } from './status.js';
@@ -47,7 +48,17 @@ describe('Benniao Express guest adapter', () => {
     expect(result.events!.find(event => event.local_time === '2026-11-03T06:10:00')!.description).toBe('已到达【漯河分拨中心】');
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-11-02T15:57:31', description: '【安徽阜阳颍上分部】已揽收', stage: 'accepted' });
     expect(result.events!.every(event => event.local_time && !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/王丽丹|本人|派件员|签收人|客服|物流问题|\d{7,}/);
+    expect(JSON.stringify(result.events)).not.toMatch(/王丽丹|本人|派件员|签收人|客服|物流问题|\d{7,}/);
+  });
+
+  it('names the courier of the round with their phone and who signed, for the parcel\'s owner only', () => {
+    const result = parseBenniao(edited(reply => {
+      const rows = reply.result[0]!.waybillStateInfo!;
+      rows.at(-2)!.msg = String(rows.at(-2)!.msg).replace(/派件员是【[^】]*】/, '派件员是【示例名13800000000】');
+      rows.at(-1)!.msg = String(rows.at(-1)!.msg).replace('本人', '示例收');
+    }), DELIVERED);
+    expect(result).toMatchObject({ courier_name: '示例名', courier_phone: '13800000000', signed_by: '示例收' });
+    expect(viewerText(result)).not.toMatch(/示例|13800000000/);
   });
 
   it('marks an interception and a problem scan as exceptions and keeps the later scans', () => {
@@ -55,6 +66,7 @@ describe('Benniao Express guest adapter', () => {
     expect(intercepted.events!.find(event => event.provider_code === '已操作拦截扫描')).toMatchObject({
       local_time: '2026-08-25T16:09:15', description: '【广东东莞市场一部】已操作拦截扫描，原因【拦截】', location: '东莞市', stage: 'exception' });
     expect(intercepted).toMatchObject({ status: 'delivered', last_update_local: '2026-09-15T02:44:17' });
+    // The round and the signature after an interception can be the sender's.
     expect(JSON.stringify(intercepted)).not.toMatch(/王文强|李冠新|前台|0769|\d{7,}/);
     const problem = parseBenniao(fixture('problem.json'), PROBLEM);
     expect(problem.events!.find(event => event.provider_code === '已操作问题件扫描')).toMatchObject({

@@ -1,6 +1,7 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/text.js';
@@ -74,26 +75,29 @@ export function parseBenniao(body: unknown, raw: string): CarrierResult {
   if (waybillNum !== digits) throw new SchemaError(PROVIDER, 'Benniao returned another waybill');
   if (waybillStateInfo === null || (Array.isArray(waybillStateInfo) && !waybillStateInfo.length)) throw new NotFoundError(PROVIDER);
   if (!Array.isArray(waybillStateInfo) || waybillStateInfo.length > 500) throw new SchemaError(PROVIDER, 'Benniao returned an invalid history');
-  const events: CarrierEvent[] = [], seen = new Set<string>();
+  const events: CarrierEvent[] = [], seen = new Set<string>(), sentences = new Map<CarrierEvent, string>();
   for (const row of waybillStateInfo as unknown[]) {
     if (!row || typeof row !== 'object') throw new SchemaError(PROVIDER, 'Benniao returned an invalid history row');
     const { date: stamp, location: city, msg: message } = row as Record<string, unknown>;
     const clock = typeof stamp === 'string' ? /^(\d{4})-(\d{2})-(\d{2}) ((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)$/.exec(stamp) : null;
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
     if (!clock || !date) throw new SchemaError(PROVIDER, 'Benniao returned an invalid scan time');
-    const description = wording(text(message, 400));
+    const sentence = text(message, 400), description = wording(sentence);
     if (!description) continue;
     const type = code(description), stage = type ? benniaoStage(type) : undefined, location = text(city, 40);
     const event: CarrierEvent = { local_time: `${date}T${clock[4]}`, description, ...(type ? { provider_code: type } : {}),
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); sentences.set(event, sentence); }
   }
   if (!events.length) throw new NotFoundError(PROVIDER);
   // Newest first; rows on the same clock keep the endpoint's order reversed.
   events.reverse().sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events[0]!;
   const stage = newest.stage as ReturnType<typeof benniaoStage>;
+  // An intercepted parcel often goes back: its later round and signature can be the sender's.
+  const intercepted = events.some((event) => event.provider_code === '已操作拦截扫描');
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events: events.slice(0, 200) };
+    last_status_text: newest.description, last_update: null, last_update_local: newest.local_time,
+    ...(intercepted ? {} : relayedFields(events, stage, (event) => sentences.get(event))), events: events.slice(0, 200) };
 }
