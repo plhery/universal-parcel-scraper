@@ -32,7 +32,8 @@ delivery system on HOMEXPRESS's own host. Tracked through the lookup its trackin
   `local_time`.
 - A scan is staged by its `action` code, which the tracking page's own script also reads for a
   delivery. A code the map does not know falls to the shared wording rules.
-- The out-for-delivery scan names the driver, whose name is dropped, as are phone numbers.
+- The out-for-delivery scan names the driver, who is the result's courier; the scan drops the name, and
+  phone numbers.
 - The reply names no other carrier or number, so there is no hand-off.
 
 ## Limitations

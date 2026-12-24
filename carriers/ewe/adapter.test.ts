@@ -9,6 +9,7 @@ import { eweWording, normalizeEweNumber, parseEweLookup } from './parser.js';
 import { eweStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'AMZ0000000001';
 const EMETRO = 'EMC00000000001';
@@ -62,13 +63,18 @@ describe('EWE HTTP adapter', () => {
     ]);
     expect(result.events![5]!.description).toBe('Pick-up by eMetro.');
     expect(result.events!.every((event) => event.time === undefined && event.provider_code === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sampleton|SAMPLE PARK|EMA0|0000"/);
+    expect(result.receiver_address).toBe('SAMPLE PARK NSW 0000');
+    expect(viewerText(result)).not.toMatch(/SAMPLE PARK/);
+    expect(JSON.stringify(result)).not.toMatch(/Sampleton|EMA0/);
   });
 
   it('reads the scans relayed from the delivery system, listed oldest first', async () => {
     const result = await carrier(answering(lookup('lookup-relayed'))).track({ number: DELIVERED });
     expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your parcel has been delivered.', last_update: null, last_update_local: '2026-08-11T13:40:00' });
+    expect(result.courier_name).toBe('Sample Driver');
+    expect(result).not.toHaveProperty('receiver_address');
+    expect(viewerText(result)).not.toContain('Sample Driver');
     // The warehouse's name stays, the driver's goes.
     expect(result.events!.map((event) => [event.local_time, event.stage, event.description])).toEqual([
       ['2026-08-11T13:40:00', 'delivered', 'Your parcel has been delivered.'],
@@ -87,8 +93,10 @@ describe('EWE HTTP adapter', () => {
     expect(result.events!.map((event) => event.stage ?? null).reverse()).toEqual(['registered', 'in_transit', 'accepted', 'in_transit',
       'in_transit', 'in_transit', 'in_transit', 'customs', 'customs', null, 'accepted', 'in_transit', 'in_transit', 'in_transit', 'in_transit',
       'in_transit', 'out_for_delivery', 'delivered']);
-    // The courier's staff, their phones, the hotline and the signer are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/某|1380000|95554|DPL/);
+    // The courier's staff, their phones, the hotline and the signer are not in the scans.
+    expect(JSON.stringify(result.events)).not.toMatch(/某|1380000|95554|DPL/);
+    expect(result).toMatchObject({ courier_name: '某乙', courier_phone: '13800000002', signed_by: '某店', receiver_address: '重庆市' });
+    expect(viewerText(result)).not.toMatch(/某|1380000|95554|DPL/);
     // The consignment stands for the order alone.
     expect(() => parseEweLookup(lookup('lookup-order'), EMETRO)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseEweLookup(lookup('lookup-order', (entry) => { entry.ConsignmentNo = 'EMC00000000009'; entry.ArticleNos = ''; }), ORDER))

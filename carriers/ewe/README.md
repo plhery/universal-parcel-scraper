@@ -31,13 +31,15 @@ States. Tracked through the lookup its tracking page makes.
   words, since they name the depot or warehouse. "Fully Complete", eMetro closing the
   consignment after the delivery, moves nothing.
 - A parcel to China carries the scans of the courier that delivers it there. Their names, phones and
-  courtesies are cut by the FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts), and the row
+  courtesies are cut from the scan by the FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts); the
+  courier of the round, who signed and the station that holds the parcel are result fields. The row
   naming the courier (国内转运公司) gives `delivery_carrier` and `delivery_tracking_number` when that
   courier's rules know the number.
 - The status map also keeps the codes of EWE's delivery system, which
   [HOMEXPRESS](../homexpress/README.md)'s tracker returns.
-- The out-for-delivery scan names the driver, whose name is dropped, as are phone numbers. The
-  sender's and recipient's suburbs, the article numbers and their count are not kept.
+- The out-for-delivery scan names the driver, who is the result's courier; the scan drops the name, and
+  phone numbers. `Destination`, the recipient's suburb, is kept. The sender's suburb, the article numbers
+  and their count are not.
 
 ## Limitations
 

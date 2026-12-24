@@ -1,10 +1,11 @@
 /**
  * What the lookups of EWE and HOMEXPRESS share. One delivery system feeds
  * both, so its scans read alike: the request, the fields' bounds, the wording
- * without the driver's name, and the history's order.
+ * without the driver's name, the driver, and the history's order.
  */
 import { ChallengeError, NoHistoryError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { relayedFields } from '../../core/result/relayed.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -62,6 +63,9 @@ export function scanWording(raw: string): string {
   return clean(raw.replace(DRIVER, '$1').replace(PHONE, '')).replace(/\s+([,;:.])/g, '$1');
 }
 
+// One driver after the word: "Our driver Sample will deliver your parcel to you", "Delivered by driver Sample Person."
+const NAMED_DRIVER = /\bdriver\s+(?!will\b|is\b|has\b)(\p{L}[^.,;!?]{0,60}?)(?=\s+(?:will|is|has)\b|[.,;!?]|$)/iu;
+
 /** Newest first; scans on one clock keep their order, read in the direction the reply lists them. */
 export function newestFirst(events: readonly CarrierEvent[], clock: (event: CarrierEvent) => number): CarrierEvent[] {
   const listed = [...events];
@@ -71,12 +75,16 @@ export function newestFirst(events: readonly CarrierEvent[], clock: (event: Carr
     .map(({ event }) => event);
 }
 
-/** The result of a history, newest scan first. */
-export function summarize(events: readonly CarrierEvent[], provider: string): CarrierResult {
+/**
+ * The result of a history, newest scan first. `sentences` holds each scan's message as the reply gives it, which names
+ * the driver, or the courier, the signer and the station of a parcel delivered in China.
+ */
+export function summarize(events: readonly CarrierEvent[], provider: string, sentences: ReadonlyMap<CarrierEvent, string>): CarrierResult {
   if (!events.length) throw new NoHistoryError(provider);
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const driver = events.map((event) => NAMED_DRIVER.exec(sentences.get(event) ?? '')?.[1]).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -84,6 +92,8 @@ export function summarize(events: readonly CarrierEvent[], provider: string): Ca
     last_update: typeof newest.time === 'string' ? newest.time : null,
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    ...(driver ? { courier_name: driver } : {}),
+    ...relayedFields(events, stage, (event) => sentences.get(event)),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

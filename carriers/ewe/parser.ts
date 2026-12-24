@@ -66,9 +66,10 @@ function wallClock(value: string): string {
   return local;
 }
 
-function lookupEvent(row: unknown): { key: string; event: CarrierEvent } {
+function lookupEvent(row: unknown): { key: string; event: CarrierEvent; sentence: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'EWE returned an invalid scan');
-  const description = eweWording(text(row, 'Message'));
+  const sentence = text(row, 'Message');
+  const description = eweWording(sentence);
   if (!description) throw new SchemaError(PROVIDER, 'EWE returned a scan without wording');
   const local = wallClock(text(row, 'DateString', 32));
   const location = text(row, 'Place', 120);
@@ -79,7 +80,7 @@ function lookupEvent(row: unknown): { key: string; event: CarrierEvent } {
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, description, location]), event };
+  return { key: JSON.stringify([local, description, location]), event, sentence };
 }
 
 // EWE's order number of a parcel to China, which the lookup answers with the consignment it left under, "DPL…MI".
@@ -105,6 +106,7 @@ function consignmentFor(rows: unknown[], number: string): Record<string, unknown
  * The reply of the lookup EWE's tracking page makes, which answers eMetro
  * consignments and the parcels of EWE's delivery system alike. It answers a
  * number it does not know with HTTP 200, no scans and a `Status` saying so.
+ * `Destination` is the recipient's town.
  */
 export function parseEweLookup(payload: unknown, raw: string): CarrierResult {
   const number = normalizeEweNumber(raw);
@@ -118,14 +120,19 @@ export function parseEweLookup(payload: unknown, raw: string): CarrierResult {
   }
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const row of rows) {
     const scan = lookupEvent(row);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
+    sentences.set(scan.event, scan.sentence);
   }
   // The reply lists eMetro's scans newest first and the delivery system's oldest first.
   const onward = onwardOf(rows.map((row) => (isRecord(row) ? text(row, 'Message') : '')), number);
-  return { ...summarize(newestFirst(events, (event) => DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis()), PROVIDER),
+  // The recipient's town with its state and postcode: "SAMPLE PARK NSW 0000".
+  const destination = text(entry, 'Destination', 200);
+  return { ...summarize(newestFirst(events, (event) => DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis()), PROVIDER, sentences),
+    ...(destination ? { receiver_address: destination } : {}),
     ...(onward ?? {}) };
 }

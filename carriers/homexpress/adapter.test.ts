@@ -12,6 +12,7 @@ import { normalizeHomexpressNumber, parseHomexpressTrace } from './parser.js';
 import { homexpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'TMS00000000001';
 const IN_TRANSIT = 'TMS00000000002';
@@ -79,7 +80,8 @@ describe('HOMEXPRESS HTTP adapter', () => {
     expect(result.events![2]!.description).toBe('Parcel has left warehouse SYDDC-1. Our driver will deliver your parcel to you.');
     // The reply names no zone: no instant is made up for a scan.
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('Sample Driver');
+    expect(result.courier_name).toBe('Sample Driver');
+    expect(viewerText(result)).not.toContain('Sample Driver');
   });
 
   it('turns round a history listed oldest first', () => {

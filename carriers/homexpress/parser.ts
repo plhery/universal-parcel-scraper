@@ -28,12 +28,13 @@ function wallClock(value: string): string {
   return value.replace(' ', 'T');
 }
 
-function traceEvent(row: unknown, number: string): { key: string; event: CarrierEvent } {
+function traceEvent(row: unknown, number: string): { key: string; event: CarrierEvent; sentence: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'HOMEXPRESS returned an invalid scan');
   if (typeof row.orderNo !== 'string') throw new SchemaError(PROVIDER, 'HOMEXPRESS returned a scan without its number');
   if (clean(row.orderNo, 64).toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'HOMEXPRESS answered for another shipment');
   const code = cleanScalar(row.action, 40);
-  const description = scanWording(textField(PROVIDER, row, 'routingDescription'));
+  const sentence = textField(PROVIDER, row, 'routingDescription');
+  const description = scanWording(sentence);
   if (!description) throw new SchemaError(PROVIDER, 'HOMEXPRESS returned a scan without wording');
   const local = wallClock(textField(PROVIDER, row, 'operatorTime', 32));
   const staged = homexpressStage(code, description);
@@ -43,7 +44,7 @@ function traceEvent(row: unknown, number: string): { key: string; event: Carrier
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, code, description]), event };
+  return { key: JSON.stringify([local, code, description]), event, sentence };
 }
 
 /**
@@ -59,11 +60,13 @@ export function parseHomexpressTrace(payload: unknown, raw: string): CarrierResu
   if (!isRecord(payload.data)) throw new SchemaError(PROVIDER, 'HOMEXPRESS returned an invalid envelope');
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const sentences = new Map<CarrierEvent, string>();
   for (const row of scanRows(payload.data.orderRoutes, PROVIDER)) {
     const scan = traceEvent(row, number);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
+    sentences.set(scan.event, scan.sentence);
   }
-  return summarize(newestFirst(events, (event) => DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis()), PROVIDER);
+  return summarize(newestFirst(events, (event) => DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis()), PROVIDER, sentences);
 }
