@@ -170,6 +170,9 @@
     {"code": "InTransit_Other", "wording": "Arrived at Hong Kong Airport (HKG)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_origin_airport"},
     {"code": "InTransit_Other", "wording": "Arrived at HKG", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_origin_airport"},
     {"code": "InTransit_Other", "wording": "抵达香港机场，Arrived at HKG", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_origin_airport"},
-    {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "USPS's status while the parcel moves between its facilities on schedule, relayed without a code; the row with USPS's sentence comes under one."}
+    {"wording": "In Transit, Arriving On Time", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "USPS's status while the parcel moves between its facilities on schedule, relayed without a code; the row with USPS's sentence comes under one."},
+    {"wording": "The international shipment has been processed in the parcel center of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from DHL without a code.", "template": "processed_sorting_center"},
+    {"code": "InTransit_Other", "wording": "The shipment has been processed in the parcel center of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from DHL.", "template": "processed_sorting_center"},
+    {"code": "InTransit_Other", "wording": "The international shipment has been processed in the export parcel center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Relayed from DHL.", "template": "processed_sorting_center"}
   ]
 }
