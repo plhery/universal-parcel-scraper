@@ -25,8 +25,9 @@ University of Copenhagen's veterinary lab. Its tracker takes the barcode on a DA
 - The status codes and their wording come from the legend under the tracker's table. `CNA`
   stands for a failed pickup as well as a failed delivery, so it reads as an exception.
 - Scans keep their wall clock: the reply gives no zone, and DANX's terminals span two time zones.
-- A delivery scan names its signer, which is left out with the names, addresses, weight and
-  notes. The terminal of any other scan is its location.
+- A delivery scan names its signer, and the terminal of any other scan is its location. The
+  customer the shipment was picked up from, the recipient with the delivery address and the weight
+  are read; the pickup address, the volume and the notes are not.
 - The link the tracking form opens carries the number in base64, which link rules cannot read.
 
 ## Limitations

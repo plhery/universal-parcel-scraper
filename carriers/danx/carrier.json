@@ -56,13 +56,13 @@
       "status",
       "history",
       "location",
-      "destination_country"
-    ],
-    "discarded": [
+      "destination_country",
       "sender",
       "receiver",
       "signatory",
-      "weight",
+      "weight"
+    ],
+    "discarded": [
       "volume",
       "remarks",
       "customer_reference"

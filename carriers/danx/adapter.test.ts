@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DANX_LOOKUP, danxTrackerUrl } from './adapter.js';
 import { normalizeDanxNumber, parseDanx } from './parser.js';
 import { statusMap } from './status.js';
@@ -72,6 +73,8 @@ describe('DANX replies', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'POD',
       last_status_text: 'Successfully delivered', last_update: null, last_update_local: '2025-02-03T09:00:32',
       expected_delivery: null, destination_country: 'DK',
+      sender_name: 'Pickup Clinic', receiver_name: 'Delivery Institute', receiver_address: 'Delivery Street 1\n0000 Delivery Town',
+      signed_by: 'Signer', weight_kg: 0.4,
       events: [
         { local_time: '2025-02-03T09:00:32', description: 'Successfully delivered', provider_code: 'POD', stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2025-02-03T07:55:03', description: 'Consolidated', provider_code: 'CONS', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -79,8 +82,15 @@ describe('DANX replies', () => {
         { local_time: '2025-01-31T11:50:00', description: 'Pickup collected', provider_code: 'PSIP', stage: 'accepted', stage_source: 'carrier_map' },
       ],
     });
-    // The signer, names, addresses, weight and note stay behind.
-    expect(JSON.stringify(result)).not.toMatch(/Signer|Clinic|Institute|Street|Town|Note|KG/);
+    // The pickup address, the volume and the note stay behind.
+    expect(JSON.stringify(result)).not.toMatch(/Pickup (?:Street|Town)|Note|KG/);
+    expect(viewerText(result)).not.toMatch(/Signer|Institute|Delivery (?:Street|Town)/);
+  });
+
+  it('names a signer only for a delivery that has one', () => {
+    const open = parseDanx(replyOf([row({ code: 'TERM', scans: [scan('TERM', '03-02-2025 07:54:26', 'ISJ - Ishøj')] })]), LABEL);
+    const unsigned = parseDanx(replyOf([row({ scans: [scan('POD', '03-02-2025 09:00:32')] })]), LABEL);
+    for (const result of [open, unsigned]) expect(result).not.toHaveProperty('signed_by');
   });
 
   it('follows a label used again to its newest shipment', () => {

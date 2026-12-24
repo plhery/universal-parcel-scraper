@@ -21,6 +21,8 @@ const CODE = /^[A-Z][A-Z0-9]{1,7}$/;
 const TERMINAL = /^[A-Z0-9]{2,5} - \S.{0,80}$/;
 // A detail row of the table's hidden column: its label in bold, then its value.
 const FIELD = /<div class=['"]row['"]><div[^>]*><b>([^<]{1,40})<\/b><\/div><div[^>]*>(.*?)<\/div><\/div>/gs;
+// "0.4 KG", the only weight of the shipment.
+const WEIGHT = /^(\d{1,5}(?:\.\d{1,3})?) KG$/i;
 const LINE = /<br\s*\/?>/i;
 const BLOCK = /(?:<br\s*\/?>\s*){2,}/i;
 const MAX_ROWS = 200;
@@ -61,9 +63,12 @@ function clockOf(value: string, pattern: RegExp): string | undefined {
   return parts[4] ? `${date}T${parts[4]}:${parts[5]}:${parts[6] ?? '00'}` : date;
 }
 
-interface Shipment { events: (CarrierEvent & { local_time: string })[]; code: string; destination: string | null; pickup: string }
+interface Shipment {
+  events: (CarrierEvent & { local_time: string })[]; code: string; destination: string | null; pickup: string;
+  sender: string; recipient: string; address: string; signer: string; weight: number | null;
+}
 
-/** One table row: its scans, newest first, the status code it heads with and where it goes. */
+/** One table row: its scans, newest first, the status code it heads with, its parties and where it goes. */
 function shipmentOf(row: string[]): Shipment {
   const fields = new Map([...row[7]!.matchAll(FIELD)].map((match) => [textFromHtml(match[1], 40), match[2]!]));
   const status = fields.get('Status');
@@ -80,23 +85,33 @@ function shipmentOf(row: string[]): Shipment {
     const stage = danxCodeStage(code);
     const event: CarrierEvent & { local_time: string } = { local_time: localTime, description: danxStatusText(code) ?? code,
       provider_code: code, ...(terminal ? { location: terminal } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
-    return { index, event };
+    // The delivery scan's own line after its clock is who signed.
+    const signer = stage === 'delivered' ? rest.find((line) => /\p{L}/u.test(line)) ?? '' : '';
+    return { index, event, signer };
   }).filter(({ event }) => {
     const key = JSON.stringify([event.local_time, event.provider_code, event.location ?? '']);
     return !seen.has(key) && Boolean(seen.add(key));
-  }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || a.index - b.index).map(({ event }) => event);
+  }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || a.index - b.index);
   const code = textFromHtml(row[8], 20);
   if (code && !CODE.test(code)) return invalid('DANX returned an invalid status');
-  const address = (fields.get('Delivery Address') ?? '').split(LINE).map((line) => textFromHtml(line, 80)).filter(Boolean);
+  // The consignee's name, then the street, the postcode with the town and the country.
+  const address = (fields.get('Delivery Address') ?? '').split(LINE).map((line) => textFromHtml(line, 80)).slice(1).filter(Boolean);
+  const destination = countryCode(address.at(-1));
+  const weight = WEIGHT.exec(textFromHtml(fields.get('Weight') ?? '', 40))?.[1];
   const pickup = row[3] ? clockOf(textFromHtml(row[3], 20), DAY) ?? invalid('DANX returned an invalid pickup date') : '';
-  return { events, code, destination: countryCode(address.at(-1)), pickup };
+  return {
+    events: events.map(({ event }) => event), code, destination, pickup,
+    sender: textFromHtml(row[4], 120), recipient: textFromHtml(row[5], 120),
+    address: (destination ? address.slice(0, -1) : address).join('\n'),
+    signer: events[0]?.signer ?? '', weight: Number(weight) || null,
+  };
 }
 
 const newest = (shipment: Shipment) => shipment.events[0]?.local_time ?? shipment.pickup;
 
 /**
- * Reads the table for one number. Names, addresses, the signer, the weight and notes stay
- * behind; the scans keep their wall clock, as the reply gives no zone.
+ * Reads the table for one number. The pickup address, the volume and the notes stay behind; the
+ * scans keep their wall clock, as the reply gives no zone.
  */
 export function parseDanx(payload: unknown, number: string): CarrierResult {
   const rows = danxRows(payload).filter((row) => same(row[2], number) || same(row[1], number));
@@ -110,7 +125,7 @@ export function parseDanx(payload: unknown, number: string): CarrierResult {
   const shipment = (labelled.length ? labelled : rows).map(shipmentOf)
     .reduce((latest, candidate) => (newest(candidate) > newest(latest) ? candidate : latest));
 
-  const { events, code, destination } = shipment;
+  const { events, code, destination, sender, recipient, address, signer, weight } = shipment;
   const coded = code ? danxCodeStage(code) : undefined;
   const staged = events.find((event) => event.stage);
   const stage = (coded ?? staged?.stage) as Stage | undefined;
@@ -124,6 +139,11 @@ export function parseDanx(payload: unknown, number: string): CarrierResult {
     ...(events[0] ? { last_update_local: events[0].local_time } : {}),
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...(weight ? { weight_kg: weight } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };
