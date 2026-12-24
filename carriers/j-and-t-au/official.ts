@@ -80,6 +80,8 @@ const THROTTLED = /too many|too frequent|frequently|rate limit|请求(?:过于)?
 const IDENTITY = ['waybillNo', 'billCode', 'keyword'] as const;
 // J&T's number for the scan's type, such as 94 for a delivery round: `code` in the UK, `trackCode` in Germany and Australia.
 const SCAN_TYPE = /^[1-9]\d{0,3}$/;
+/** The steps of a parcel's round, whose sentences name the courier who brings it. */
+const ON_ROUND: ReadonlySet<string | undefined> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -243,7 +245,9 @@ export function jAndTHistory(network: JAndTNetwork, answer: Record<string, unkno
   const stage = staged?.stage as Stage | undefined;
   const delivery = stage === 'delivered' ? said.get(staged!) : undefined;
   const recipient = newestFirst.map((event) => said.get(event)!.recipient).find(Boolean);
-  const courier = newestFirst.map((event) => said.get(event)!.courier).find((named) => named?.name || named?.phone);
+  // The courier who collects a parcel from its sender or a shop is nobody the recipient waits for.
+  const courier = newestFirst.filter((event) => ON_ROUND.has(event.stage)).map((event) => said.get(event)!.courier)
+    .find((named) => named?.name || named?.phone);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),

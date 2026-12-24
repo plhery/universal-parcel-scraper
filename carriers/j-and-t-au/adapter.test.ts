@@ -104,6 +104,14 @@ describe('J&T Express Australia HTTP adapter', () => {
     const moving = parseJAndTAu(changed('delivered', (answer) => { answer.details.shift(); }), DELIVERED);
     expect(moving).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Courier', courier_phone: '0400000000' });
     expect(moving).not.toHaveProperty('signed_by');
+    // The one who collected the parcel is not the round's.
+    const collected = parseJAndTAu(changed('delivered', (answer) => {
+      answer.details.splice(0, 2);
+      answer.details[0]!.customerTracking = 'The parcel has been picked up. Courier [Other Courier] [0400 000 001]';
+    }), DELIVERED);
+    expect(collected.events![0]!.description).toContain('Other Courier');
+    expect(collected.current_stage).not.toBe('out_for_delivery');
+    for (const field of ['courier_name', 'courier_phone']) expect(collected).not.toHaveProperty(field);
   });
 
   it('keeps who signed for, received or collected the parcel, in brackets or not', () => {
