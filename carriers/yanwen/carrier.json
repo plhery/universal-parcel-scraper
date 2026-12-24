@@ -27,7 +27,9 @@
     "history",
     "location",
     "delivered_at",
-    "delivery_partner"
+    "delivery_partner",
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://track.yw56.com.cn/en/querydel?nums={trackingNumber}",
@@ -42,19 +44,25 @@
       "order_references",
       "contact_details",
       "postcodes",
-      "delivery_pin"
+      "delivery_pin",
+      "destination_country",
+      "delivery_tracking_number",
+      "proof_of_delivery"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_partner",
-      "postcodes"
+      "postcodes",
+      "destination_country",
+      "delivery_tracking_number",
+      "delivery_pin"
     ],
     "discarded": [
       "order_references",
       "contact_details",
-      "delivery_pin"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "eta"

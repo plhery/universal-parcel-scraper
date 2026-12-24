@@ -149,8 +149,9 @@ Speedy's) names none. UPS hands its lightest parcels to USPS under a USPS
 package number, which goes to USPS, as UPS's own tracker hands it. Without notes,
 a scan place that starts with a carrier's name ("iMile Köln DC Center") names
 the partner on the same terms, and an `NZC` or `PHC` label bound for New Zealand
-goes to Freightways Global, whose page shows the scans Yanwen relays and later ones. Contact numbers and the
-customer's order number are not read. Scan locations keep the town and region, then a
+goes to Freightways Global, whose page shows the scans Yanwen relays and later ones. The partner's site and
+contact number in the notes are its own, the order number is the shop's, and the page's
+proof-of-delivery photos ask for the recipient's postcode: none is read. Scan locations keep the town and region, then a
 Canadian postcode or a US ZIP code as a part of its own ("EXAMPLE TOWN, ZZ, 00000"). A partner's "Not Available", bare
 "AA", a code of one or two digits and the partner's own name ("INPOST") are no
 place. Scans stored with such a placeholder as their place keep their row, on
