@@ -202,7 +202,7 @@ describe('Kazpost tracking adapter', () => {
       receiver_address: 'Город Образцово, улица Вымышленная, дом 9, квартира 9, 000009', summary_only: true, events: [] });
     const [summary, events] = replies('summary-only');
     const hidden = history(SUMMARY_ONLY, [{ date: '01.02.2026', activity: [scan('10:00:00', 'TRN'), scan('09:00:00', 'Act_G')] }]);
-    expect(parseKazpost({ ...summary, status: 'Выдан', status_code: 'BOXISS', weight: 0, receiver: {} }, hidden, SUMMARY_ONLY))
+    expect(parseKazpost({ ...summary, status: 'Выдан', status_code: 'BOXISS', weight: 0, sender: {}, receiver: {} }, hidden, SUMMARY_ONLY))
       .toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Выдан',
         provider_code: 'BOXISS', last_update: null, expected_delivery: null, summary_only: true, events: [] });
     const unworded = parseKazpost({ ...summary, status: '', status_code: 'SAMPLE' }, events, SUMMARY_ONLY);
