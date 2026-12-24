@@ -27,8 +27,9 @@ adapter adds. The only public number is the example the tracking form prints, so
 ## Notes
 
 - Rows are staged by their status code, from the codes the page's script names; the parcel's own code leads.
-- The courier's note is free text that can hold a telephone number, so it is not read; nor are the parcel's
-  names, contacts, places and confirmation.
+- The place it is delivered to, the courier with their phone once they have the parcel, and who received it with
+  the confirmation's note are read, under the page's own labels. A history row's note is free text that can hold
+  a telephone number, so it is not read; nor are the customer and the company, whose part the page does not say.
 - Numbers run in sequence, so tests never send an invented one: the parcel reply is checked against a synthetic
   reply with a number years ahead of the series.
 

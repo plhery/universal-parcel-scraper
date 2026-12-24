@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP, PAGE } from './adapter.js';
 import { parseGlobalExpressRefusal, parseGlobalExpressReply } from './parser.js';
 
@@ -40,7 +41,23 @@ describe('Global Express Logistics HTTP adapter', () => {
       ['2024-03-14T08:33:15Z', 'Courier Assigned', 'Example Street', 'assigned', 'registered'],
       ['2024-03-14T08:28:04Z', 'Order Created', 'Example Street', 'pending', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Example (?:note|Customer|Driver|Recipient|Company)|0000000000/);
+    expect(result).toMatchObject({ receiver_address: 'Example Avenue', courier_name: 'Example Driver', courier_phone: '0000000000', signed_by: 'Example Recipient' });
+    expect(result).not.toHaveProperty('delivery_note');
+    // Whose the customer and the company are is not said, and the couriers' notes are free text.
+    expect(JSON.stringify(result)).not.toMatch(/Example (?:note|Customer|Company)/);
+    expect(viewerText(result)).not.toMatch(/Example (?:Driver|Recipient)|0000000000/);
+  });
+
+  it('names the courier once one has the parcel, and who took it with their note once it is delivered', () => {
+    const confirmation = { receivedBy: 'Sample Neighbour', note: 'Left at the sample desk' };
+    expect(parseGlobalExpressReply(changed((parcel) => { parcel.confirmation = confirmation; }), SAMPLE))
+      .toMatchObject({ signed_by: 'Sample Neighbour', delivery_note: 'Left at the sample desk' });
+    const moving = parseGlobalExpressReply(changed((parcel) => { parcel.status = 'in_transit'; parcel.confirmation = confirmation; }), SAMPLE);
+    expect(moving).toMatchObject({ current_stage: 'in_transit', courier_name: 'Example Driver', receiver_address: 'Example Avenue' });
+    expect(moving).not.toHaveProperty('signed_by');
+    expect(moving).not.toHaveProperty('delivery_note');
+    const created = parseGlobalExpressReply(changed((parcel) => { parcel.status = 'assigned'; }), SAMPLE);
+    expect(created).not.toHaveProperty('courier_name');
   });
 
   it('stages the parcel by its status code, then by its newest staged row, and reads a parcel listed without history', () => {

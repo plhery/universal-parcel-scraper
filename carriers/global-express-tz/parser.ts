@@ -6,6 +6,7 @@
  */
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -65,7 +66,7 @@ function scan(row: unknown): CarrierEvent | null {
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
 }
 
-/** The parcel's history, newest first, staged by its status code. */
+/** The parcel's history, newest first, staged by its status code, with where it goes, its courier and who took it. */
 export function parseGlobalExpressReply(text: string, raw: string): CarrierResult {
   const asked = normalizeTrackingNumber(normalizeGlobalExpressNumber(raw));
   const body = reply(text);
@@ -93,12 +94,22 @@ export function parseGlobalExpressReply(text: string, raw: string): CarrierResul
   const stage = globalExpressStage(code) ?? (events.find((event) => event.stage)?.stage as Stage | undefined);
   if (!events.length && !stage) throw new NoHistoryError(PROVIDER, `${PROVIDER} lists the parcel without a history`, { reason: 'listed' });
   const latest = events[0];
+  // The page's "Delivery", "Courier", and under "Delivery confirmed" its "Received by" and "Note".
+  const address = clean(parcel.deliveryLocation, 200);
+  const courier = stage && stage !== 'registered' ? { name: clean(parcel.driver, 120), phone: clean(parcel.driverPhone, 40) } : null;
+  const confirmation = stage === 'delivered' && isRecord(parcel.confirmation) ? parcel.confirmation : {};
+  const signer = clean(confirmation.receivedBy, 120);
+  const note = clean(confirmation.note, 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: label || latest?.description || null,
     last_update: latest?.time ?? null,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
+    ...courierFields([courier]),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
     events,
     ...(events.length ? {} : { summary_only: true }),
   };
