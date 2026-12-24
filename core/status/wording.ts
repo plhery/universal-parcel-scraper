@@ -11,8 +11,8 @@ import type { Stage } from '../../generated/catalog.js';
 import { deliveryForecastRemainder, trackingLanguageStage } from './language.js';
 
 // A German delivery booked, chosen, planned, being arranged, simplified, put off, delayed or stopped, which no round has
-// started, and a van still to be loaded.
-const DELIVERY_ARRANGED = /verzöger|fehlgeleitet|zurückgestellt|erneute zustellung|avisiert|vorbereitet|wunsch|gebucht|gewählt|gewünscht|festgelegt|beauftragt|angefordert|vereinbart|\bplan(?:en|t|ung)\b|geplant|terminabstimmung|terminvereinbarung|vereinfacht|gestoppt|angehalten/;
+// started, one for a later day ("Zustellung am nächsten Werktag"), and a van still to be loaded.
+const DELIVERY_ARRANGED = /verzöger|fehlgeleitet|zurückgestellt|erneute zustellung|avisiert|vorbereitet|wunsch|gebucht|gewählt|gewünscht|festgelegt|beauftragt|angefordert|vereinbart|\bplan(?:en|t|ung)\b|geplant|terminabstimmung|terminvereinbarung|vereinfacht|gestoppt|angehalten|(?:nächste|folgende)[nr]? (?:werk|arbeits|zustell)?tag\b|\bfolgetag|(?<!heute )\bmorgen\b/;
 // The round itself, whatever else the scan says of it: "Die Sendung befindet sich in der Zustellung", "In Zustellung".
 const GERMAN_ROUND = /(?:^|\b(?:ist|sind|befindet sich|befinden sich) (?:(?:bereits|schon|nun|jetzt|heute|aktuell|derzeit) )*)in (?:der )?zustellung\b/;
 

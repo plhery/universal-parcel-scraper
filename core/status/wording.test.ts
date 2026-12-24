@@ -126,15 +126,21 @@ describe('classifyWording', () => {
   });
 
   it('reads a German delivery under way as out for delivery, and one booked, chosen or stopped as no round', () => {
-    for (const wording of ['Zustellung heute', 'Ihre Sendung befindet sich in der Zustellung', 'Die Sendung wurde zur Zustellung übergeben']) {
+    for (const wording of ['Zustellung heute', 'Zustellung heute Morgen', 'Ihre Sendung befindet sich in der Zustellung', 'Die Sendung wurde zur Zustellung übergeben']) {
       expect(classifyWording(wording), wording).toEqual({ stage: 'out_for_delivery', source: 'wording:out_for_delivery' });
     }
     for (const wording of ['Ein WunschTag für die Zustellung wurde gebucht.', 'Wunschzustellung gebucht', 'Zustellung an Nachbarn gewünscht',
       'Ablageort für die Zustellung festgelegt', 'Zustellung ist gestoppt',
       'Wir planen aktuell die Zustellung deiner Bestellung.', 'Die Zustellung ist in Planung',
-      'Zur Terminabstimmung für die Zustellung rufen wir dich an.']) {
+      'Zur Terminabstimmung für die Zustellung rufen wir dich an.',
+      'Aufgrund des Feiertags erfolgt die Zustellung am nächsten Werktag', 'Zustellung am folgenden Tag', 'Die Zustellung erfolgt morgen']) {
       expect(classifyWording(wording), wording).toEqual({ stage: 'in_transit', source: 'none' });
     }
+  });
+
+  it("reads CTT Express's incident of a local holiday as on its way, as providers relay it", () => {
+    expect(classifyWording('Incidencia en el reparto: Envío demorado por festivo local')).toEqual({ stage: 'in_transit', source: 'wording:language' });
+    expect(classifyWording('Incidencia en el reparto').stage).toBe('exception');
   });
 
   it("reads FAN Courier's round as ParcelsApp relays it as out for delivery", () => {

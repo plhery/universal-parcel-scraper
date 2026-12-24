@@ -859,6 +859,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // waits for the agent at the airport, not for the recipient.
   if (/^customs (?:agent|broker)\s*:\s*ready (?:for|to be) (?:pick ?up|picked up|collect)/.test(text)) return 'customs';
   if (/(?:shipment|parcel|package) (?:is )?(?:held|blocked|on hold)|held pending|awaiting (?:your )?instructions|action required|(?:colis|envoi|pli) (?:bloque|retenu)|en attente d'instructions|action requise|sendung (?:blockiert|zuruckgehalten|angehalten)|wartet auf anweisungen|handlung erforderlich|spedizione (?:bloccata|trattenuta)|in attesa di istruzioni|envio (?:bloqueado|retenido)|en espera de instrucciones|accion requerida|encomenda (?:bloqueada|retida)|aguarda instrucoes|acao necessaria|przesylka (?:zatrzymana|wstrzymana)|oczekuje na instrukcje/.test(text)) return 'exception';
+  // CTT Express's incident of a local holiday, "Incidencia en el reparto: Envío demorado por festivo local", as providers
+  // relay it: the new round follows by itself, so the parcel is on its way.
+  if (/\benvio demorado por festivo\b/.test(text)) return 'in_transit';
   if (/\bincident\b|\banomal(?:y|ie|ia)\b|delivery exception|shipment exception|irregularit|unregelmassigkeit|storung|vorfall|inconveniente|incidencia|nieprawidlowosc/.test(text)) return 'exception';
   // Carriers' own codes file a cancellation as an exception (17TRACK's
   // Exception_Cancel, Delhivery, Ninja Van, FedEx): it will not be delivered.
