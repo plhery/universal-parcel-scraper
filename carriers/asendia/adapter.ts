@@ -37,10 +37,10 @@
  * never read. Nothing else from the summary is copied except the destination
  * country, weight and the declared last-mile reference.
  */
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
-import { BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
+import { BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { languageStageStatus, wordingStage, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type ParsedTime } from '../../core/time/index.js';
@@ -51,6 +51,7 @@ import { uspsScanZone } from '../usps/clock.js';
 import { uspsStage } from '../usps/status.js';
 import { classifyAsendiaA1Event, comparableText, type ClassifiedAsendiaStatus } from './status.js';
 import { asendiaBrowser } from './browser.js';
+import { ASENDIA_REFERENCE } from './probe.js';
 import { PageRest } from '../../core/runner/pageRest.js';
 import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -61,8 +62,11 @@ const SCRIPT_URL = `${PAGE_URL}js/main.js`;
 const API_HOST_SUFFIXES = ['asendiaprod.com', 'asendia.io', 'asendia.com', 'asendiausa.com'];
 const GUID = /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/gi;
 const DEFAULT_BUDGET_MS = 25_000;
-/** What the global portal's page gets while its check refuses the browser: an open page answers within eight seconds. */
-const REFUSED_PORTAL_MS = 22_000;
+/**
+ * What the global portal's page gets while its check refuses the browser, and to confirm a reference: an open page
+ * answers within eight seconds.
+ */
+const SHORT_PORTAL_MS = 22_000;
 const MAX_REQUEST_MS = 10_000;
 /** The longest delay a timer holds; a longer one fires at once. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -568,17 +572,36 @@ interface RequestBudget {
 
 export const adapter: AdapterFactory = (environment) => {
   const a1 = new AsendiaA1Tracker({ fetcher: environment.fetcher, userAgent: environment.userAgent });
+  const rest = new PageRest('asendia', environment.trawl);
+  const portal = (number: string, signal: AbortSignal, remainingMs: number, postcode: string | null = null) =>
+    rest.read(PROVIDER, () => asendiaBrowser(environment.trawl!, number, signal,
+      rest.refusing ? Math.min(SHORT_PORTAL_MS, remainingMs) : remainingMs, postcode));
   return {
     id: 'asendia',
     recordsSteps: true,
     steps: ['direct', 'trawl'],
-    // A1 only: recognition never opens the global portal's browser.
+    // A1 only: the global portal's browser is asked by the browser phase, about the references A1 never knows.
     recognize: (number, context) => recognizeFromLookup(() => a1.fetch(number, context),
       () => accepted(() => normalizeAsendiaA1TrackingNumber(number))),
+    recognizeWithBrowser: async (number, context) => {
+      const reference = comparable(number);
+      if (!ASENDIA_REFERENCE.test(reference)) return { known: false, lastActivityAt: null };
+      if (!environment.trawl) throw new ChallengeError(PROVIDER, "Asendia's global portal needs a browser service; configure FLARESOLVERR_URL");
+      return recognizeFromBrowserLookup(() => runSteps({ carrier: 'asendia', signal: context?.signal,
+        budgetMs: context?.budgetMs ?? SHORT_PORTAL_MS, recorder: environment.recorder }, [
+        { id: 'trawl', run: async ({ signal, remainingMs }) => {
+          const result = await portal(reference, signal, remainingMs);
+          // The portal can keep the scans for the recipient: naming the parcel still shows that Asendia holds it.
+          if (!result.events?.length) {
+            throw new NoHistoryError(PROVIDER, 'Asendia lists the parcel and shows its scans to the recipient only', { reason: 'listed' });
+          }
+          return result;
+        } },
+      ]));
+    },
     track: (input, context) => {
       const number = normalizeAsendiaA1TrackingNumber(input.number);
       const browserEligible = !!environment.trawl && /^[A-Z0-9]{8,40}$/.test(number) && /\d/.test(number);
-      const rest = new PageRest('asendia', environment.trawl);
       return runSteps({ carrier: 'asendia', signal: context?.signal,
         budgetMs: context?.budgetMs ?? (browserEligible ? 65_000 : DEFAULT_BUDGET_MS), recorder: environment.recorder }, [
       { id: 'direct', run: ({ signal, remainingMs }) => a1.fetch(number,
@@ -587,8 +610,7 @@ export const adapter: AdapterFactory = (environment) => {
         recovers: error => error instanceof NotFoundError || recoverableByDefault(error),
         run: async ({ signal, remainingMs, previousError }) => {
           try {
-            return await rest.read(PROVIDER, () => asendiaBrowser(environment.trawl!, number, signal,
-              rest.refusing ? Math.min(REFUSED_PORTAL_MS, remainingMs) : remainingMs, input.postcode?.trim() || null));
+            return await portal(number, signal, remainingMs, input.postcode?.trim() || null);
           }
           catch (error) {
             // The global portal cannot erase a failure from A1.

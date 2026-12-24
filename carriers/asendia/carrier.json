@@ -51,7 +51,12 @@
       "trawl"
     ],
     "recognition": {
-      "rank": 675
+      "rank": 675,
+      "pattern": "^(?!(?:AW|BOOM)\\d{9}$)[A-Z0-9]+$"
+    },
+    "browserRecognition": {
+      "rank": 675,
+      "pattern": "^(?:AW|BOOM)\\d{9}$"
     },
     "localClocks": true,
     "browser": true
@@ -133,6 +138,11 @@
     {
       "id": "asendia-6",
       "pattern": "^AW\\d{9}$",
+      "confidence": "low"
+    },
+    {
+      "id": "asendia-8",
+      "pattern": "^BOOM\\d{9}$",
       "confidence": "low"
     }
   ]

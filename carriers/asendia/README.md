@@ -102,15 +102,16 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
 - A1 also accepts customer references, merchant references and last-mile numbers. They are
   not specific to Asendia, so there is no detection rule for them. S10 numbers issued by a
   partner post stay with that post.
-- The global portal also finds a parcel by a customer reference of AW and nine digits, as
-  parcels for Germany carry. Its answer names the parcel by its last-mile number, such as a
-  Hermes barcode, which becomes `delivery_tracking_number` for the hand-off. The rule is low:
-  GLS Italy's two letters and nine digits share the layout. References of BOOM and nine digits are
-  answered the same way; they have no rule, since only the portal's browser finds them.
+- The global portal also finds a parcel by a customer reference of AW or BOOM and nine digits.
+  Its answer names the parcel by its last-mile number, such as a Hermes barcode, which becomes
+  `delivery_tracking_number` for the hand-off. A1 knows none of these references, so recognition
+  leaves them out over HTTP and asks the portal in the browser phase, where a parcel shown
+  without scans counts as known. The rules are low: GLS Italy's two letters and nine digits
+  share the AW layout, and GLS Italy is asked first, over HTTP.
 - eBay International Shipping's `EEUS`, nine digits, the destination's country code and a
   digit are a low suggestion with DHL eCommerce: A1 answers some and DHL eCommerce's tracker
   others. eBay's `ESUS` numbers are [Easyship](../easyship/README.md) shipment ids, whose
-  tracker holds Asendia's scans too. Recognition asks Asendia first: A1, as the lookup does, but never the global portal's browser. Asendia's other layouts are selected outright and need no recognition.
+  tracker holds Asendia's scans too. Recognition asks Asendia first, on A1 alone. Asendia's other layouts are selected outright and need no recognition.
 - A1 events keep time, wording, code, city/province/country and postal code. A partner's scan can give
   its town in the address line in place of the city. A delivery's address line, postal code and city
   are `receiver_address`. A facility's street, the service name and the order reference are never read.

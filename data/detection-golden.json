@@ -106174,8 +106174,7 @@
       "gls-it"
     ],
     "asked": [
-      "gls-it",
-      "asendia"
+      "gls-it"
     ]
   },
   {
@@ -106226,8 +106225,7 @@
       "gls-it"
     ],
     "asked": [
-      "gls-it",
-      "asendia"
+      "gls-it"
     ]
   },
   {
@@ -107918,6 +107916,14 @@
     "confidence": "high",
     "candidates": [
       "bookurier"
+    ]
+  },
+  {
+    "input": "BOOM999999901",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "asendia"
     ]
   },
   {

@@ -2380,6 +2380,9 @@
         }
       ],
       "recognitionRank": 675,
+      "recognitionPattern": "^(?!(?:AW|BOOM)\\d{9}$)[A-Z0-9]+$",
+      "browserRecognitionRank": 675,
+      "browserRecognitionPattern": "^(?:AW|BOOM)\\d{9}$",
       "localClocks": true,
       "browser": true
     },
@@ -2428,6 +2431,10 @@
       },
       {
         "pattern": "^AW\\d{9}$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^BOOM\\d{9}$",
         "confidence": "low"
       }
     ]

@@ -691,6 +691,36 @@ describe('Asendia recognition', () => {
     expect(idle.fetcher).not.toHaveBeenCalled();
   });
 
+  it('confirms a customer reference on the global portal, which alone finds it', async () => {
+    const reference = 'AW999999901';
+    const answer = (data: unknown[]) => async () => ({ capturedResponses: [{ url: asendiaTrackingApiUrl(), status: 200,
+      trackingNumberSubmitted: reference, body: JSON.stringify({ context_code: 1000, data }), error: null, truncated: false, base64Encoded: false }] });
+    const idle = upstream({});
+    const confirm = (scrape: () => Promise<unknown>, number = reference) =>
+      adapter(environment(idle.fetcher, vi.fn(scrape))).recognizeWithBrowser!(number, { budgetMs: 40_000 });
+    const parcel = { tracking_id: 'H1000000000000000001', status: 'In transit' };
+    await expect(confirm(answer([{ ...parcel, events: [{ harmonized_label: 'In transit', event_time: '2026-01-05T10:00:00+01:00' }] }]))).resolves.toMatchObject({
+      known: true, lastActivityAt: '2026-01-05T09:00:00.000Z', result: { delivery_tracking_number: parcel.tracking_id },
+    });
+    // Without the recipient's postcode the portal can show the status alone.
+    await expect(confirm(answer([parcel]))).resolves.toEqual({ known: true, lastActivityAt: null });
+    await expect(confirm(answer([]))).resolves.toEqual({ known: false, lastActivityAt: null });
+    await expect(confirm(async () => ({ capturedResponses: [] }))).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(adapter({ ...environment(idle.fetcher), trawl: null }).recognizeWithBrowser!(reference)).rejects.toMatchObject({ kind: 'challenge' });
+    const unasked = vi.fn<() => Promise<unknown>>();
+    await expect(confirm(unasked, OTHER_NUMBER)).resolves.toEqual({ known: false, lastActivityAt: null });
+    expect(unasked).not.toHaveBeenCalled();
+    expect(idle.fetcher).not.toHaveBeenCalled();
+  });
+
+  it('is asked about its customer references in the browser phase alone', () => {
+    for (const [number, http] of [['AW999999901', ['gls-it']], ['BOOM999999901', []]] as const) {
+      expect(recognitionAskedCarriers(number)).toEqual(http);
+      expect(recognitionCandidates(number, { phase: 'browser' }).map(({ carrier }) => carrier)).toEqual(['asendia']);
+    }
+    expect(recognitionCandidates('EEUS000000001GB1', { phase: 'browser' }).map(({ carrier }) => carrier)).not.toContain('asendia');
+  });
+
   it('leaves eBay ESUS numbers to Easyship, which issues them', () => {
     for (const number of ['ESUS000000001', 'ESUS123456780']) {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'easyship', confidence: 'high', candidates: ['easyship'] });
