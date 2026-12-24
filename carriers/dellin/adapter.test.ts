@@ -91,10 +91,14 @@ describe('Delovye Linii HTTP adapter', () => {
   });
 
   it('names the arrival terminal once the cargo waits there', () => {
-    const stored = changed('in-transit', (order) => { Object.assign(order, { state: 'warehousing', stateName: 'Груз прибыл на терминал. Платное хранение' }); });
-    expect(parseDellin(stored, IN_TRANSIT)).toMatchObject({ current_stage: 'ready_for_pickup',
+    const stored = (orderedDeliveryToAddress: boolean, state = 'warehousing') => changed('in-transit', (order) => {
+      Object.assign(order, { state, stateName: 'Груз прибыл на терминал. Платное хранение', orderedDeliveryToAddress });
+    });
+    expect(parseDellin(stored(false), IN_TRANSIT)).toMatchObject({ current_stage: 'ready_for_pickup',
       pickup_point: '000000, Примерная обл., Примерово г, Тестовая ул, д 1' });
-    const airport = changed('in-transit', (order) => { Object.assign(order, { state: 'airport_warehousing' }); });
+    // An order to the door names a terminal too.
+    expect(parseDellin(stored(true), IN_TRANSIT)).not.toHaveProperty('pickup_point');
+    const airport = stored(false, 'airport_warehousing');
     expect(parseDellin(airport, IN_TRANSIT)).not.toHaveProperty('pickup_point');
   });
 

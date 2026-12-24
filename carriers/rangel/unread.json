@@ -15,5 +15,5 @@
   "responseObject.totalVolumes": "The number of pieces, for which a result has no field.",
   "responseObject.trackingStateCode": "A coarse number for the state, read only when the state's own id is not known.",
   "responseObject.volumeM3": "The volume, for which a result has no field.",
-  "responseObject[].signature": "The signature the page prints beside a row; who signed is read from the shipment."
+  "responseObject[].signature": "The signature the page prints beside a row. Who signed is read from the shipment, else from the delivery's row."
 }

@@ -727,7 +727,6 @@
       "delivered_at": "2026-01-03T13:00:00Z",
       "receiver_name": "Example recipient",
       "receiver_address": "Synthetic address",
-      "sender_name": "Example sender",
       "events": [
         {
           "description": "Delivered",

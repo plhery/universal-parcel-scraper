@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, SERVICES } from './adapter.js';
 import { parseFastTrackReply } from './parser.js';
 
@@ -30,9 +29,7 @@ describe('Fast Track', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'Entregado', last_update: null, last_update_local: '2026-03-05T14:32:00', expected_delivery: '2026-03-06' });
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(result.signed_by).toBe('EXAMPLE RECEIVER');
-    expect(JSON.stringify(result.events)).not.toContain('EXAMPLE RECEIVER');
-    expect(viewerText(result)).not.toContain('EXAMPLE RECEIVER');
+    expect(JSON.stringify(result)).not.toContain('EXAMPLE RECEIVER');
   });
 
   it('takes the stage from the shipment state, else from the scans, and reads other date layouts', () => {
@@ -46,9 +43,6 @@ describe('Fast Track', () => {
     expect(iso.events!.map(({ local_time, stage }) => [local_time, stage])).toEqual([
       ['2026-03-04T11:20:00', 'customs'], ['2026-03-03T10:15:30', 'in_transit'], ['2026-03-02', undefined]]);
     expect(iso).toMatchObject({ current_stage: 'customs', expected_delivery: null });
-    // Only a delivered parcel has someone who received it.
-    const waiting = parseFastTrackReply(withShipment({ estado: '', fechas: [{ estado: 'En camino', hora: '10:15', fecha: '2026-03-03', receptor: 'EXAMPLE RECEIVER' }] }), 'FT0000000002');
-    expect(waiting).not.toHaveProperty('signed_by');
     expect(parseFastTrackReply(withShipment({ estado: '' }, { fecha_pactada: 'Sin fecha' }), 'FT0000000002')).toMatchObject({ expected_delivery: null });
   });
 

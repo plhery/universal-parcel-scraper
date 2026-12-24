@@ -58,7 +58,11 @@ describe('Rangel', () => {
     Object.assign(named, { shipperName: 'Loja Exemplo', receptor: 'Pessoa Exemplo' });
     expect(parseRangelShipment(named, 'TEST0000000001')).toMatchObject({ sender_name: 'Loja Exemplo', signed_by: 'Pessoa Exemplo' });
     Object.assign(named, { receptor: null });
-    (named.history as Record<string, unknown>[])[5]!.receiverName = 'Vizinha Exemplo';
+    const rowOf = (state: number) => (named.history as Record<string, unknown>[]).find((row) => Number(row.stateId) === state)!;
+    // A name beside an earlier row is not the delivery's.
+    rowOf(1377).receiverName = 'Outra Pessoa';
+    expect(parseRangelShipment(named, 'TEST0000000001')).not.toHaveProperty('signed_by');
+    rowOf(5).receiverName = 'Vizinha Exemplo';
     expect(parseRangelShipment(named, 'TEST0000000001').signed_by).toBe('Vizinha Exemplo');
     expect(viewerText(parseRangelShipment(named, 'TEST0000000001'))).not.toContain('Vizinha');
   });

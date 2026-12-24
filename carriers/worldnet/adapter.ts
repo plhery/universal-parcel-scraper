@@ -86,7 +86,7 @@ export interface WorldnetShipment {
   destinationCity?: string;
   /** Who signed, which the page shows as "Signed By". */
   signer?: string;
-  /** The day the page shows as "Estimated Delivery Date/Time" until someone signs. */
+  /** The day, with its hour when there is one, that the page shows as "Estimated Delivery Date/Time" until someone signs. */
   estimate?: string;
 }
 
@@ -117,7 +117,10 @@ export function parseWorldnetShipment(body: string, raw: string): WorldnetShipme
   const city = text(row.destination_city, 120), signer = text(row.recipient, 120);
   // The page labels `actual_delivery_date` an estimate while `recipient` is empty.
   const day = DATE.exec(text(row.actual_delivery_date, 20));
-  const estimate = day && !signer ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
+  const planned = day && !signer ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
+  const hour = planned ? /^(?:[01]\d|2[0-3]):[0-5]\d/.exec(text(row.actual_delivery_time, 20))?.[0] : undefined;
+  // Midnight stands for a day without its hour.
+  const estimate = planned && hour && hour !== '00:00' ? `${planned} ${hour}` : planned;
   return { shipment: text(row.pp_id, 64), status: text(row.status, 200), ...(/^[A-Z]{2}$/.test(country) ? { destinationCountry: country } : {}),
     ...(city ? { destinationCity: city } : {}), ...(signer.length > 1 ? { signer } : {}), ...(estimate ? { estimate } : {}) };
 }
@@ -165,7 +168,8 @@ export function worldnetResult(shipment: WorldnetShipment, events: CarrierEvent[
     last_status_text: shipment.status || latest!.description!,
     last_update: null,
     ...(latest ? { last_update_local: latest.local_time! } : {}),
-    expected_delivery: stage !== 'delivered' ? shipment.estimate ?? null : null,
+    // The page keeps the estimate beside a shipment that is held, refused or waiting for collection.
+    expected_delivery: stage && ['delivered', 'returned', 'exception', 'ready_for_pickup'].includes(stage) ? null : shipment.estimate ?? null,
     ...(shipment.destinationCountry ? { destination_country: shipment.destinationCountry } : {}),
     ...(shipment.destinationCity ? { receiver_address: shipment.destinationCity } : {}),
     ...(stage === 'delivered' && shipment.signer ? { signed_by: shipment.signer } : {}),

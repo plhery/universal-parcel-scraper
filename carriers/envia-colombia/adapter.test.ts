@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, ENVIA_API, EnviaTracker } from './adapter.js';
 import { normalizeEnviaNumber, parseEnvia, readEnviaShipment } from './parser.js';
 import { enviaStage, statusMap } from './status.js';
@@ -55,6 +56,7 @@ describe('Envía HTTP adapter', () => {
       last_status_text: 'Entregado', last_update: '2026-05-14T15:42:00-05:00', delivered_at: '2026-05-14T15:42:00-05:00',
       expected_delivery: null, service_name: 'PAQUETE EXPRESS', sender_name: 'SAMPLE SENDER SAS', receiver_name: 'SAMPLE RECIPIENT',
       receiver_address: 'KR 4 5 6 SAMPLE\nPUEBLO MUESTRA-ANTIOQUIA' });
+    expect(viewerText(result)).not.toMatch(/SAMPLE RECIPIENT|KR 4/);
     // The record's current state shares the delivery's clock, so the milestone tells it.
     expect(result.events).toEqual([
       { time: '2026-05-14T15:42:00-05:00', description: 'Entregado', location: 'PUEBLO MUESTRA-ANTIOQUIA', stage: 'delivered', stage_source: 'carrier_map' },

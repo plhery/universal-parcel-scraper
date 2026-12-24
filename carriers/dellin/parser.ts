@@ -115,8 +115,8 @@ export function parseDellin(payload: unknown, raw: string): CarrierResult {
   const updated = newest?.local_time ?? (DATE.test(day) ? day : undefined);
   const arrival = isRecord(order.arrival) ? order.arrival : {};
   const town = clean(arrival.city, 120);
-  // Only cargo in storage at the arrival terminal waits at its address; before that the order may still go to the door.
-  const terminal = state.toLowerCase() === 'warehousing' ? clean(arrival.terminalAddress, 300) : '';
+  // Only cargo in storage at the arrival terminal waits at its address, and an order to the door names a terminal too.
+  const terminal = state.toLowerCase() === 'warehousing' && order.orderedDeliveryToAddress !== true ? clean(arrival.terminalAddress, 300) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),

@@ -35,8 +35,8 @@ describe('Patuen', () => {
     expect(instant).toMatchObject({ last_update: '2026-03-14T02:32:05.000Z', last_status_text: 'In transit' });
     expect(instant.events![0]).not.toHaveProperty('location');
     expect(instant).not.toHaveProperty('destination_country');
-    // A country the reader does not know keeps its name.
-    expect(parsePatuenReply(withRow({ logisticsInfo: { ...row.logisticsInfo, shipToCN: '某国' } }), 'PT2026030200001')).toMatchObject({ destination_country_name: '某国' });
+    // A text that names no country the reader knows is no destination.
+    expect(parsePatuenReply(withRow({ logisticsInfo: { ...row.logisticsInfo, shipToCN: '未知' } }), 'PT2026030200001')).not.toHaveProperty('destination_country_name');
   });
 
   it('reads an empty row as not found, a summary without scans as no history, and a refusal or another row as inconclusive', () => {

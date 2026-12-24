@@ -23,8 +23,8 @@ asked. Any other refusal, or a notice about another number, is indeterminate.
 - Rows are dated by their day alone (`2023/11/4`), kept as `local_time`. A row that gives a clock is
   dated on China's clock with `carrier` as the basis.
 - A row starts with its place in brackets (`【厦门】开单入库`); contacts, names and plates inside a row are cut from
-  its wording by the shared Lanqiao reader in [`../anjiexin56/lqfast.ts`](../anjiexin56/lqfast.ts). The driver of
-  the round with their phone, and who signed, are fields of the result.
+  its wording by the shared Lanqiao reader in [`../anjiexin56/lqfast.ts`](../anjiexin56/lqfast.ts). Who signed
+  is a field of the result, as is a driver the row of a round names (司机), which no reply has shown yet.
 - The platform matches the number against a whole-number column and answers letters with a database error, so
   the adapter takes digits only.
 - The wordings are staged by `statuses.json` through the Lanqiao status helper; others fall to the shared

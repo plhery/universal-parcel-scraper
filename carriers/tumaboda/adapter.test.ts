@@ -55,8 +55,10 @@ describe('TumaBoda HTTP adapter', () => {
     expect(delivered.events![0]).toMatchObject({ description: 'Delivered', stage: 'delivered' });
     expect(parseTumabodaReply(changed((delivery) => { delivery.status = 'arrived_at_dropoff'; }), SAMPLE))
       .toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Arriving' });
-    expect(parseTumabodaReply(changed((delivery) => { delivery.status = 'cancelled'; delivery.cancellationReason = 'Example'; }), SAMPLE))
-      .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Cancelled', expected_delivery: null });
+    const cancelled = parseTumabodaReply(changed((delivery) => { delivery.status = 'cancelled'; delivery.cancellationReason = 'Example'; }), SAMPLE);
+    expect(cancelled).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Cancelled', expected_delivery: null });
+    expect(cancelled).not.toHaveProperty('courier_name');
+    expect(delivered.courier_name).toBe('Example');
     // A status the map does not know gives way to the newest staged step.
     expect(parseTumabodaReply(changed((delivery) => { delivery.status = 'example'; }), SAMPLE)).toMatchObject({ current_stage: 'in_transit' });
     const local = parseTumabodaReply(changed((delivery) => {

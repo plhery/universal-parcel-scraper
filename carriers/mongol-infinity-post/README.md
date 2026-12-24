@@ -34,9 +34,9 @@ for online shops. Tracked through the search its home page makes.
   leaves the branch out once the parcel is with the courier, delivered or sent back, and so
   does the adapter.
 - Each hit also carries the order. The shop or the sender's name, the recipient's name and
-  address, and the last mile's courier with their phone once the parcel is out for delivery are
-  read. The sender's address, the phones of the sender and the recipient, positions, the staff
-  member, the signature and the declared goods are not, nor are the field meant for who took the
+  address are read. The sender's address, the phones of the sender and the recipient, positions, the
+  staff member, the signature and the declared goods are not. Nor are the two delivery men, who are
+  one and the same account's login wherever they have been seen, nor the field meant for who took the
   parcel, which no reply has shown filled, and the scan's own note, which repeats its status.
 - The customs reply's mail, order, bag and bill-of-lading references are not kept.
 

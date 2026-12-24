@@ -108,8 +108,7 @@ export function parsePatuenReply(body: string, raw: string): CarrierResult {
   events.sort((a, b) => (sortKey(a) < sortKey(b) ? 1 : sortKey(a) > sortKey(b) ? -1 : 0));
   const latest = events[0]!;
   const parcel = summary ? PARCEL_STAGES.get(text(summary.transitStatus, 40).toUpperCase()) : undefined;
-  const country = summary ? text(summary.shipToCN, 60) : '';
-  const iso = chineseCountryCode(country);
+  const country = summary ? chineseCountryCode(text(summary.shipToCN, 60)) : undefined;
   const lead = leadingScan(events, statusMap);
   const stage = parcel ?? (lead?.stage as Stage | undefined);
   return {
@@ -119,7 +118,7 @@ export function parsePatuenReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
-    ...(iso ? { destination_country: iso } : country ? { destination_country_name: country } : {}),
+    ...(country ? { destination_country: country } : {}),
     events,
   };
 }

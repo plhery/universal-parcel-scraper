@@ -8,7 +8,6 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, DOMEX_TRACKING, domexTrackingUrl, DomexTracker } from './adapter.js';
 import { domexLine, normalizeDomexNumber, parseDomex } from './parser.js';
 import { domexStage, statusMap } from './status.js';
@@ -39,8 +38,8 @@ const row = (when: string, what: string) => `
 `;
 const events = (result: ReturnType<typeof parseDomex>) => result.events!.map((event) => [event.time, event.description,
   event.location ?? null, event.stage ?? null]);
-// What the page shows of the sender's place, the phones and the payment, none of which is kept.
-const UNREAD = /SAMPLE RIDER|EXAMPLE ROAD|SAMPLETOWN|0700000|COD/;
+// What a rendered page shows of the people, the phones and the payment, none of which is kept.
+const UNREAD = /SAMPLE STORE|TEST RECEIVER|Riverside|SAMPLE RIDER|EXAMPLE ROAD|SAMPLETOWN|0700000|COD/;
 
 describe('Domex HTTP adapter', () => {
   it('asks the tracking page for the whole waybill, through the supplied transport', async () => {
@@ -103,10 +102,7 @@ describe('Domex HTTP adapter', () => {
       ['2026-03-02T10:15:00+05:30', 'Waiting To Pickup By Customer location', null, 'registered'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && !('provider_code' in event))).toBe(true);
-    expect(result).toMatchObject({ sender_name: 'SAMPLE STORE (TEST)', receiver_name: 'TEST RECEIVER', receiver_address: 'Riverside',
-      signed_by: 'TEST RECEIVER', weight_kg: 0.5 });
     expect(JSON.stringify(result)).not.toMatch(UNREAD);
-    expect(viewerText(result)).not.toMatch(/TEST RECEIVER|Riverside/);
   });
 
   it('reads an in-transit history by its newest staged scan', () => {
@@ -123,8 +119,6 @@ describe('Domex HTTP adapter', () => {
       ['2026-10-10T18:45:00+05:30', 'Parcel Send to Sort Facility', 'Northbay', 'in_transit'],
       ['2026-10-10T11:20:00+05:30', 'Waiting To Pickup By Customer location', null, 'registered'],
     ]);
-    expect(result).toMatchObject({ sender_name: 'SAMPLE STORE (TEST)', receiver_name: 'TEST RECEIVER', receiver_address: 'Riverside' });
-    for (const field of ['signed_by', 'weight_kg']) expect(result).not.toHaveProperty(field);
     expect(JSON.stringify(result)).not.toMatch(UNREAD);
     // A line the map does not know is kept without a stage; the newest staged scan decides.
     const unlabelled = parseDomex(withRows(fixture('in-transit'), (rows) => `${rows}${row('2026-10-11 @ (8:00 am)', 'Sample Status By Hilltown')}`), IN_TRANSIT);

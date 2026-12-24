@@ -1,7 +1,6 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { courierFields } from '../../core/result/courier.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -56,9 +55,6 @@ function instant(value: unknown): { iso: string; timestamp: number } {
   if (!parsed) throw new SchemaError(PROVIDER, 'Mongol Infinity Post returned an invalid scan time');
   return parsed;
 }
-
-// The scans of the last mile, which the courier it names makes.
-const ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 
 interface Scan {
   at: number;
@@ -133,7 +129,7 @@ function projectRow(source: Record<string, unknown>): Scan {
   } };
 }
 
-/** A person's names as one, the given name first as the reply lists them. */
+/** A person's names as one, in the reply's order: the site's own form calls `fname` the last name. */
 function person(value: unknown): string {
   return isRecord(value) ? clean([value.fname, value.lname].filter((part) => typeof part === 'string').join(' '), 120) : '';
 }
@@ -147,27 +143,15 @@ function addressOf(receiver: unknown, zip: unknown): string {
   return [typeof address.detail === 'string' ? clean(address.detail, 200) : '', [code, town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
 }
 
-/**
- * The people of the parcel, from its rows newest first: the shop or the sender, the recipient and the address, and the
- * courier of the last mile once the parcel is with them.
- */
-function people(rows: readonly { source: Record<string, unknown>; scan: Scan }[]): Partial<CarrierResult> {
-  const [newest] = rows;
-  if (!newest) return {};
-  const { source } = newest;
+/** The people of the parcel, from its newest row: the shop or the sender, the recipient and the address. */
+function people(source: Record<string, unknown> | undefined): Partial<CarrierResult> {
+  if (!source) return {};
   const order = isRecord(source.order) ? source.order : {};
   const sender = clean(order.customerName, 120) || person(source.sender) || person(order.sender);
   const receiver = person(source.receiver) || person(order.receiver);
   const address = addressOf(source.receiver, source.receiverZipcode) || addressOf(order.receiver, '');
-  const round = rows.filter(({ scan }) => ROUND.has(String(scan.event.stage))).map((row) => {
-    const member = isRecord(row.source.lastDeliveryMan) && isRecord(row.source.lastDeliveryMan.member) ? row.source.lastDeliveryMan.member : {};
-    const phone = cleanScalar(member.phone, 20);
-    const name = person(member);
-    // A login in place of a name, as "driver_01".
-    return { ...(/[_\d]/.test(name) ? {} : { name }), ...(/^\+?\d{6,15}$/.test(phone) ? { phone } : {}) };
-  });
   return { ...(sender ? { sender_name: sender } : {}), ...(receiver ? { receiver_name: receiver } : {}),
-    ...(address ? { receiver_address: address } : {}), ...courierFields(round) };
+    ...(address ? { receiver_address: address } : {}) };
 }
 
 /**
@@ -197,7 +181,7 @@ export function parseMongolInfinityPostHistory(payload: unknown, raw: string): C
   const rows = own.map(({ source }) => ({ source, scan: projectRow(source) }));
   return result(rows.map(({ scan }) => scan), {
     ...(barcode && barcode !== number ? { canonical_tracking_number: barcode } : {}),
-    ...people([...rows].sort((left, right) => right.scan.at - left.scan.at)),
+    ...people([...rows].sort((left, right) => right.scan.at - left.scan.at)[0]?.source),
   });
 }
 

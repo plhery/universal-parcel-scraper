@@ -48,12 +48,16 @@ describe('King Solutions public tracking reply', () => {
     expect(viewerText(named)).not.toMatch(/Sample Person|Sampletown/);
   });
 
-  it('names the line that hauls the shipment with its own number, and the estimated day until the delivery', () => {
+  it('names the line that hauls the shipment with its own number, and the estimated day while it is on its way', () => {
     expect(parseReply(found, number)).toMatchObject({ expected_delivery: null, delivery_carrier: 'aaa-cooper', delivery_tracking_number: '510463391' });
     const reply = JSON.parse(found);
     Object.assign(reply.trackResults[0].trackItem, { status: 'Enroute', actualDeliveryDate: null, carrier: 'Invented Lines' });
     const riding = parseReply(JSON.stringify(reply), number);
     expect(riding).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2024-04-23' });
+    for (const status of ['Cancelled', 'On Hold', 'Available for pickup']) {
+      reply.trackResults[0].trackItem.status = status;
+      expect(parseReply(JSON.stringify(reply), number).expected_delivery, status).toBeNull();
+    }
     expect(riding).not.toHaveProperty('delivery_carrier');
     expect(riding).not.toHaveProperty('delivery_tracking_number');
   });

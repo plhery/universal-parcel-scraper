@@ -28,8 +28,8 @@ shows a whole code or its layout, so there is no rule.
 - The parcel's status label sets its stage; the newest staged step stands in when the label is not mapped.
   "At destination office" waits for collection at the destination office, which becomes the pickup point.
 - When the timeline is empty, the history is the three journey times the page draws, in its own words.
-- The reply holds the receiver's whole name; the page shows the first name and the other names' initials, and so does
-  the result. The amounts paid and to pay are dropped.
+- The reply holds the receiver's whole name; the page shows the first name and the other names' initials, or two
+  letters of a name of one word, and so does the result. The amounts paid and to pay are dropped.
 - No public code is known, so the parcel reply is checked against a synthetic reply in the shape the page's
   script reads.
 

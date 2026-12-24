@@ -25,8 +25,12 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|captcha/i;
 // The journey the page draws from the parcel's own times, in its words.
 const MILESTONES = [['processingTime', 'Registered'], ['sentTime', 'Sent'], ['reachedDestinationAt', 'Reached destination office']] as const;
 
-// The page shows a receiver's first name and only the initials of their other names.
-const pageName = (name: string) => name.split(/\s+/).map((part, index) => index ? `${[...part][0]}${'*'.repeat([...part].length - 1)}` : part).join(' ');
+// Of a receiver, the page shows the first name and the initials of the others, or two letters of a name of one word.
+const masked = (part: string, shown: number) => [...part].slice(0, shown).join('') + '*'.repeat(Math.max(0, [...part].length - shown));
+const pageName = (name: string) => {
+  const [first = '', ...others] = name.split(/\s+/);
+  return others.length ? [first, ...others.map((part) => masked(part, 1))].join(' ') : masked(first, 2);
+};
 
 const squeeze = (value: string) => value.toUpperCase().replace(/[\s-]+/g, '');
 

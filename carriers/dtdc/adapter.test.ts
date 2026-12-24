@@ -35,7 +35,8 @@ describe('DTDC parser', () => {
     expect(result.last_update).toBe(new Date(1767445200000).toISOString().replace('.000', ''));
     expect(result.delivered_at).toBe(result.last_update);
     expect(result.weight_kg).toBeUndefined();
-    expect(result).toMatchObject({ sender_name: 'Example sender', receiver_name: 'Example recipient', receiver_address: 'Synthetic address' });
+    expect(result).toMatchObject({ receiver_name: 'Example recipient', receiver_address: 'Synthetic address' });
+    expect(result).not.toHaveProperty('sender_name');
     expect(JSON.stringify(result)).not.toMatch(/private-example|private_instruction/);
   });
 

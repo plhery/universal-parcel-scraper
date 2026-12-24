@@ -24,7 +24,8 @@ it.
    with one more try the same way.
 
 The adapter reads the shipment's state, the scans' state, detail, date and hour, and the agreed
-delivery date.
+delivery date. The name each scan holds (`receptor`) is left out: the page prints it without a label,
+so it may be the addressee as well as who took the parcel.
 
 - The national service's "Tracker no encontrado." is a code it does not hold. A code that both
   services answer so is not found.

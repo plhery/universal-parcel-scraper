@@ -49,6 +49,9 @@ describe('VIPex HTTP adapter', () => {
     });
     expect(parseVipexReply(sent, SAMPLE)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Sent' });
     expect(parseVipexReply(sent, SAMPLE)).not.toHaveProperty('pickup_point');
+    // Of a name of one word the page shows two letters.
+    const single = changed((parcel) => { parcel.receiver = { ...parcel.receiver as object, name: 'Example' }; });
+    expect(parseVipexReply(single, SAMPLE).receiver_name).toBe('Ex*****');
     const bare = changed((parcel) => {
       parcel.timeline = [];
       parcel.status = {};

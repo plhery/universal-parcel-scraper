@@ -184,8 +184,9 @@ export function parseRangelShipment(shipment: Record<string, unknown>, raw: stri
     throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed',
       ...(partner ? { deliveryCarrier: partner.delivery_carrier, deliveryTrackingNumber: partner.delivery_tracking_number } : {}) });
   }
-  // The page shows `receptor` under "signed by", else beside the delivery's row its `receiverName`, and the weight in kilograms.
-  const signer = stage === 'delivered' ? text(shipment.receptor) || rows.map((row) => isRecord(row) ? text(row.receiverName) : '').filter(Boolean).at(-1) : '';
+  // The page shows `receptor` under "signed by", a row's `receiverName` beside that row, and the weight in kilograms.
+  const handover: unknown = rows.find((row) => isRecord(row) && statusMap.stage(id(row.stateId), '') === 'delivered' && text(row.receiverName));
+  const signer = stage === 'delivered' ? text(shipment.receptor) || text(isRecord(handover) ? handover.receiverName : '') : '';
   const country = countryCode(text(shipment.recipientCountryDescription));
   const people = {
     ...(text(shipment.shipperName) ? { sender_name: text(shipment.shipperName) } : {}),

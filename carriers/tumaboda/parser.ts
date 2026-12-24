@@ -109,9 +109,10 @@ export function parseTumabodaReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, statusMap);
   const stage = (own?.stage ?? lead?.stage) as Stage | undefined;
   const source = own ? own.source : lead?.stage_source ?? 'carrier_map';
-  // The rider who collects the parcel brings it; before that they are on their way to the sender.
+  // The rider who collects the parcel brings it; before that they are on their way to the sender. The page names none
+  // on a delivery that failed or was cancelled.
   const underWay = events.some((event) => event.description === tumabodaLabel('picked_up'));
-  const rider = underWay && isRecord(reply.rider) ? clean(reply.rider.firstName, 80) : '';
+  const rider = underWay && (status === 'delivered' || !TERMINAL.has(status)) && isRecord(reply.rider) ? clean(reply.rider.firstName, 80) : '';
   const place = isRecord(reply.dropoff) ? clean(reply.dropoff.name, 200) : '';
   const delivered = status === 'delivered' ? when(reply.timeline.deliveredAt)?.time ?? null : null;
   // The live ETA of a delivery under way, in epoch milliseconds.

@@ -2,5 +2,10 @@
   "data[].businessType": "Whether the shipment goes as freight, a kind and not a service's name.",
   "data[].events[].eventLocation.street1": "The street of a scan's place. Its town, state and country are read.",
   "data[].events[].rawEventText": "The event in the sender's system's own words. It is read for an event without a type the page knows.",
-  "msg": "The reply's status in words. Its code is read."
+  "msg": "The reply's status in words. Its code is read.",
+  "data[].events[].receiptLocation": "Who took the parcel or where it was left: the page shows it only once the recipient's name was typed.",
+  "data[].events[].receiverName": "Who took the parcel or where it was left: the page shows it only once the recipient's name was typed.",
+  "data[].events[].consignee": "Who took the parcel or where it was left: the page shows it only once the recipient's name was typed.",
+  "data[].events[].recipientRelationship": "Who took the parcel or where it was left: the page shows it only once the recipient's name was typed.",
+  "data[].events[].deliveryLocation": "Who took the parcel or where it was left: the page shows it only once the recipient's name was typed."
 }

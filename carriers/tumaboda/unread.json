@@ -8,5 +8,6 @@
   "rider.photoUrl": "The rider's photo.",
   "rider.rating": "The rider's rating.",
   "riderLocation.*": "The rider's live position.",
-  "timeline.arrivedAtPickupAt": "When the rider reached the sender, which the tracker doesn't show as a step."
+  "timeline.arrivedAtPickupAt": "When the rider reached the sender, which the tracker doesn't show as a step.",
+  "cancellationReason": "Why a delivery was cancelled: no reply has shown whose words it holds."
 }

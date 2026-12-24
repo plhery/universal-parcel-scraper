@@ -17,7 +17,6 @@
   "orders[].orderDatesExtended[].date": "The milestone's day in words: its full date is read.",
   "orders[].orderedAt": "When the order was placed.",
   "orders[].orderedDeliveryFromAddress": "Whether the collection at the door was ordered.",
-  "orders[].orderedDeliveryToAddress": "Whether the delivery to the door was ordered.",
   "orders[].paymentState": "Whether the order is paid.",
   "orders[].progressPercent": "How far the page's bar goes.",
   "orders[].statedValue": "The declared value of the cargo.",

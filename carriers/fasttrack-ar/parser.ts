@@ -2,7 +2,7 @@
  * Fast Track's tracker. The tracking page at fasttrack.com.ar asks one of two JSON services on its own
  * site, `wp-json/package-tracker/v1/nacional` or `.../internacional`, with the code as `code`. A code the
  * service holds gets `status` "ok", the shipment's state (`guia.estado`), its dated scans (`guia.fechas`:
- * `estado`, `descripcion`, `fecha`, `hora`, and `receptor`, who received it) and an agreed delivery date
+ * `estado`, `descripcion`, `fecha`, `hora`, and `receptor`, a name) and an agreed delivery date
  * (`fecha_pactada`). A code the national service does not hold gets `status` "error" and the message
  * "Tracker no encontrado.".
  *
@@ -91,7 +91,6 @@ export function parseFastTrackReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const read: CarrierEvent[] = [];
-  const receivers = new Map<CarrierEvent, string>();
   for (const scan of scans) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
     const state = text(scan.estado, 160);
@@ -107,7 +106,6 @@ export function parseFastTrackReply(body: string, raw: string): CarrierResult {
     const stage = staged(state) ?? staged(detail);
     const event: CarrierEvent = { local_time, description, ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
     read.push(event);
-    receivers.set(event, text(scan.receptor, 120));
   }
   if (!read.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 
@@ -120,8 +118,6 @@ export function parseFastTrackReply(body: string, raw: string): CarrierResult {
   const lead = state ? undefined : leadingScan(events, statusMap);
   const stage = (state?.stage ?? lead?.stage) as Stage | undefined;
   const agreed = readDay(reply.fecha_pactada);
-  // Who received the parcel, as its delivery names them.
-  const signatory = stage === 'delivered' ? events.map((event) => (event.stage === 'delivered' ? receivers.get(event) : '')).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: state?.source ?? lead?.stage_source ?? 'carrier_map' } : {}),
@@ -129,7 +125,6 @@ export function parseFastTrackReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: agreed?.day ?? null,
-    ...(signatory ? { signed_by: signatory } : {}),
     events,
   };
 }

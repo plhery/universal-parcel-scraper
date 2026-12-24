@@ -72,20 +72,12 @@ describe('Mongol Infinity Post HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('names the shop, the recipient with the address, and the courier of the last mile', () => {
+  it('names the shop and the recipient with the address, and no courier', () => {
     const result = parseMongolInfinityPostHistory(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ sender_name: 'Synthetic Shop', receiver_name: 'Synthetic Receiver Person',
-      receiver_address: 'Synthetic Receiver street 1\n00000 Synthetic bag, Synthetic district, Synthetic city',
-      courier_name: 'Synthetic Courier', courier_phone: '00000000' });
-    expect(viewerText(result)).not.toMatch(/Synthetic (?:Re|bag|Courier)|0000/);
-    // A courier's account can hold a login for a name.
-    const login = parseMongolInfinityPostHistory(changed('delivered', (hits) => { for (const hit of hits) ((hit._source.lastDeliveryMan as Row).member as Row).fname = 'driver_01'; }), DELIVERED);
-    expect(login).toMatchObject({ courier_phone: '00000000' });
-    expect(login).not.toHaveProperty('courier_name');
-    // A parcel still between branches has no courier on its round.
-    const riding = parseMongolInfinityPostHistory(fixture('in-transit'), IN_TRANSIT);
-    expect(riding.receiver_name).toBe('Synthetic Receiver Person');
-    for (const field of ['courier_name', 'courier_phone']) expect(riding).not.toHaveProperty(field);
+      receiver_address: 'Synthetic Receiver street 1\n00000 Synthetic bag, Synthetic district, Synthetic city' });
+    expect(viewerText(result)).not.toMatch(/Synthetic (?:Re|bag)|0000/);
+    for (const field of ['courier_name', 'courier_phone']) expect(result).not.toHaveProperty(field);
     const unsold = changed('delivered', (hits) => { for (const hit of hits) (hit._source.order as Row).customerName = ''; });
     expect(parseMongolInfinityPostHistory(unsold, DELIVERED).sender_name).toBe('Synthetic Sender Person');
   });

@@ -54,11 +54,13 @@ describe('Worldnet International', () => {
     ]);
   });
 
-  it('reads the destination city, who signed once delivered, and the day the page estimates before that', () => {
+  it('reads the destination city, who signed once delivered, and when the page estimates the delivery before that', () => {
     const read = (fields: Record<string, unknown>) => worldnetResult(parseWorldnetShipment(shipment([row(fields)]), UNKNOWN), []);
     const estimate = { actual_delivery_date: '2026-12-04', actual_delivery_time: '12:00:00' };
     const estimated = read(estimate);
-    expect(estimated).toMatchObject({ receiver_address: 'Milan', expected_delivery: '2026-12-04' });
+    expect(estimated).toMatchObject({ receiver_address: 'Milan', expected_delivery: '2026-12-04 12:00' });
+    for (const actual_delivery_time of [null, '00:00:00', 'noon']) expect(read({ ...estimate, actual_delivery_time }).expected_delivery).toBe('2026-12-04');
+    for (const status of ['On Hold', 'Refused', 'Ready for pickup']) expect(read({ ...estimate, status }).expected_delivery, status).toBeNull();
     expect(viewerText(estimated)).not.toMatch(/Milan/);
     expect(read(estimate)).not.toHaveProperty('signed_by');
     const delivered = read({ ...estimate, status: 'Delivered', recipient: 'J EXAMPLE' });

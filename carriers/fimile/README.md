@@ -43,8 +43,8 @@ A lookup that fails to reach the tracker or hangs gets one more try.
 
 ## Limitations
 
-- The delivery's event gives where the parcel was left and who took it. The proof of delivery's
-  photos and signature are not read; some are behind the recipient's name and the sender's e-mail.
+- Where the parcel was left, who took it and the proof of delivery's photos and signature are not
+  read: the page shows them only to somebody who types the recipient's name.
 - The FedEx number the page shows on a return is not read.
 
 ## Links

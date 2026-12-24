@@ -71,7 +71,8 @@ export function parseReply(body: string, number: string): CarrierResult {
   const sender = clean(item.pickupName, 120);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(read ? { current_stage: read.stage, current_stage_source: read.source } : {}),
     last_status_text: item.status, last_update: [delivery, events[0]?.time].filter(Boolean).sort().at(-1) ?? null,
-    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimatedDay(item.estDeliveryDate),
+    // The record keeps its first estimate once the shipment is held, refused or waiting for collection.
+    expected_delivery: stage && ['delivered', 'returned', 'exception', 'ready_for_pickup'].includes(stage) ? null : estimatedDay(item.estDeliveryDate),
     ...(sender ? { sender_name: sender } : {}), ...consignee(item), ...haulier(item, number), ...(signer ? { signed_by: signer } : {}),
     ...(delivery ? { delivered_at: delivery } : {}), ...(!events.length ? { summary_only: true } : {}), ...(omitted ? { history_truncated: true } : {}), events };
 }

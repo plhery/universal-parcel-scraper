@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseFimileReply } from './parser.js';
 import { statusMap } from './status.js';
@@ -31,17 +30,11 @@ describe('FIMILE', () => {
       last_status_text: 'Delivery documentation.', last_update: '2026-03-13T20:33:00.000Z', expected_delivery: null });
   });
 
-  it('reads where the parcel was left, in the page’s words, and who took it, once delivered', () => {
-    expect(parseFimileReply(found, 'FM2026031000001')).toMatchObject({ delivery_note: 'Front Door' });
-    const delivered = (fields: Record<string, unknown>, eventType = 'DELIVERED') => parseFimileReply(withRow({
-      events: [{ eventType, eventTime: '2026-03-13T20:32:05Z', ...fields }] }), 'FM2026031000001');
-    const result = delivered({ receiptLocation: 'Behind the blue gate', receiverName: 'J***', consignee: 'Sample Person' });
-    expect(result).toMatchObject({ delivery_note: 'Behind the blue gate', signed_by: 'Sample Person' });
-    expect(viewerText(result)).not.toMatch(/blue gate|Sample Person/);
-    for (const other of [delivered({}), delivered({ receiverName: 'J***' }), delivered({ deliveryLocation: 'garage', consignee: 'Sample Person' }, 'OUT_FOR_DELIVERY')]) {
-      expect(other).not.toHaveProperty('delivery_note');
-      expect(other).not.toHaveProperty('signed_by');
-    }
+  it('leaves out what the page shows only for the recipient’s name: where the parcel was left and who took it', () => {
+    const delivered = parseFimileReply(withRow({ events: [{ eventType: 'DELIVERED', eventTime: '2026-03-13T20:32:05Z',
+      receiptLocation: 'Behind the blue gate', receiverName: 'Sample Taker', consignee: 'Sample Person', recipientRelationship: 'Sample Neighbour' }] }), 'FM2026031000001');
+    expect(delivered.current_stage).toBe('delivered');
+    expect(JSON.stringify([delivered, parseFimileReply(found, 'FM2026031000001')])).not.toMatch(/blue gate|Sample|Front/);
   });
 
   it('reads a freight shipment’s partner codes and wall clocks, its cancellation and its unknown codes as the page does', () => {

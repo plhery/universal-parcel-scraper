@@ -24,8 +24,8 @@ Guangzhou. Its site's waybill page (运单查询, `pg-kd.html`) looks a number u
   and is dated on China's clock, with `carrier` as the basis.
 - A signer, a driver, a plate and any phone number are cut from the wordings through the Lanqiao
   reader's rules in [`../anjiexin56/lqfast.ts`](../anjiexin56/lqfast.ts), as its wordings are the
-  platform's templates (已收件入库, 已分流出库). The driver of the round with their phone, and who
-  signed, are fields of the result.
+  platform's templates (已收件入库, 已分流出库). Who signed is a field of the result, as is a driver
+  the row of a round names (司机), which no reply has shown yet.
 - The test number's newest row reads 测试 (test), a row the firm wrote with no place. It is left
   without a stage, so the waybill keeps the stage of the row before it.
 - The firm's wordings are in [`statuses.json`](statuses.json).

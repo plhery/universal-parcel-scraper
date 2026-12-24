@@ -17,7 +17,8 @@ technology clients. Its site's "Track a Shipment" link opens tracking.lightening
   error is an unfinished lookup.
 - Only the row whose `pp_id` is the number asked is read. Its `status` is the current status, and its destination
   city and country are kept. `recipient` is who signed: the page shows it as "Signed By". Until someone signs, the
-  page shows `actual_delivery_date` as the estimated delivery, and its day is the estimate.
+  page shows `actual_delivery_date` and `actual_delivery_time` as the estimated delivery. They are the
+  estimate while the shipment is on its way.
 - Steps are read newest first. The page says its times are the destination's local time; they carry no zone and are
   kept as wall clocks. A step without a date or time has not happened yet and is left out.
 - The row's weight, which has no unit and which the page does not show, and its pieces are not kept.

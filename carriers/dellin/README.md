@@ -36,8 +36,8 @@ through the order search its customer app makes for a guest.
   paid storage at a terminal or an airport is cargo waiting there for collection. An order
   without dated milestones is its state alone.
 - The town the cargo goes to is read as the recipient's. The arrival terminal's address is the
-  pickup point once the cargo is in storage there: before that, an order to the door names a
-  terminal too. The reply's calculated schedule (`orderDates`), which forecasts the arrival at the
+  pickup point once the cargo is in storage there, unless the delivery to the door was ordered,
+  which names a terminal too. The reply's calculated schedule (`orderDates`), which forecasts the arrival at the
   terminal, the origin, the terminal's hours and phones and the order's sums are not kept. A guest gets no
   parties, cargo details or weights; the tracker shows them only after a code sent to a phone
   on the waybill.
