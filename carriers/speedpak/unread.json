@@ -1,0 +1,5 @@
+{
+  "result.notExistsTrackingNumbers[]": "The numbers SpeedPAK doesn't know, read when it finds no shipment; beside a shipment only a test's reply has one.",
+  "result.waybills[].consigneeCityCode": "The code of the recipient's town, whose name is read.",
+  "result.waybills[].isEventCode": "The newest scan's state again."
+}

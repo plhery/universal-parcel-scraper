@@ -1,0 +1,7 @@
+{
+  "msg": "The word beside the reply's `code`.",
+  "data[].new_track.*": "The newest scan once more, which `track_list` holds.",
+  "data[].track_list[].create_date": "When Techlink stored the scan. Read when the scan has no time of its own.",
+  "data[].track_list[].ship_country": "The country the parcel was sent from, for which a result has no field.",
+  "data[].track_list[].system_code": "Techlink's own mark of the system the scan came from."
+}

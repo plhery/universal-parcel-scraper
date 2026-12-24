@@ -1,0 +1,5 @@
+{
+  "deliveryDateBegin": "The start of the delivery window, read only while the parcel is on its way.",
+  "deliveryDateEnd": "The end of the delivery window, read only while the parcel is on its way.",
+  "recipient": "No recorded reply shows what it holds."
+}

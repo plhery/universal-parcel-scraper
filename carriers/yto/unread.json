@@ -1,0 +1,5 @@
+{
+  "[].requested": "The number asked for, which `waybillNo` answers.",
+  "[].waybillProcessInfo[].opEmpName": "The employee at the scan. The courier of the round is read from the scan's text.",
+  "[].waybillProcessInfo[].weight": "A weight without a unit."
+}

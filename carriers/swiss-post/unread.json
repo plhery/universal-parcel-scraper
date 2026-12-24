@@ -1,0 +1,21 @@
+{
+  "documents[].documentId": "The key of a proof of delivery, whose picture shows a signature.",
+  "documents[].documentType": "The kind of a document that is not opened.",
+  "events[].subtitle": "The second line under a scan: its place or its detail, which the scan's own fields give.",
+  "mailpieces[].international": "The search only finds the parcel; the parcel's own record says whether it crosses a border.",
+  "*physicalDimensions.dimensions": "The measures as one text; the figures it is made of are read.",
+  "*physicalDimensions.weight": "The weight as text; its figure is read.",
+  "mailpieces[].product.description": "The search only finds the parcel; the parcel's own record names the service.",
+  "*product.name": "The wide kind of item, such as a parcel; the service itself is read.",
+  "*recipientAddress.addressType": "Whether the address is written in lines or in parts; its lines are read.",
+  "*recipientAddress.details.city": "The recipient's town, which the address lines end with.",
+  "*recipientAddress.details.country": "The recipient's country, which the address lines name when it is abroad.",
+  "*recipientAddress.postboxDelivery": "Whether the address is a post office box, which its lines say.",
+  "*recipientAddress.title": "The page's heading above the address.",
+  "*senderAddress.addressType": "Whether the sender's address is written in lines or in parts.",
+  "*senderAddress.address[]": "The sender's postcode and town. No result field takes a sender's address.",
+  "*status.title": "The page's heading for the state, which the newest scan states; it is read for a delivered item.",
+  "*status.subtitle": "The promised window or the delivery's time in words, which are read from their own fields.",
+  "*summaryDescription": "Whether the sender is in Switzerland or abroad. No result field takes it.",
+  "*tags[]": "The page's mark for a parcel that is open or closed."
+}

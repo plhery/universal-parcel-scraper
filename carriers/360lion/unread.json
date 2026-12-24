@@ -1,0 +1,14 @@
+{
+  "data.groupList[].groupCode": "A tab of the page that sorts the numbers searched by state.",
+  "data.groupList[].quantity": "How many of the numbers searched are under that tab.",
+  "data.trackList[].consignee": "A changed reply made up by a test.",
+  "data.trackList[].podUrl": "A changed reply made up by a test.",
+  "data.trackList[].hawbCode[]": "A changed reply made up by a test.",
+  "data.trackList[].deliveredDay": "The number of days the parcel has been under way, which the scans give.",
+  "data.trackList[].departureCountry*": "The country the parcel comes from. No result field takes it.",
+  "data.trackList[].destinationCountry": "The destination's name in Chinese; its English name is read.",
+  "data.trackList[].last*": "The newest scan and its state again; the scans and the state's English name are read.",
+  "data.trackList[].trackSub.toCountry": "The code of the destination, whose name is read.",
+  "data.trackList[].trackSub.transmitType": "The means of transport between the countries. No result field takes it.",
+  "data.trackList[].trackSub.*": "The page's progress bar and its line for the newest scan, which the scans give."
+}

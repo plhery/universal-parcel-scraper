@@ -1,0 +1,11 @@
+{
+  "delivery.deliverer_latitude": "The courier's position, which is not the parcel's place.",
+  "pin_entrega": "The code that proves the recipient's identity at the door: whoever holds it can take the parcel.",
+  "pin_locker": "The code that opens the locker: whoever holds it can take the parcel.",
+  "qr": "The picture of the code that releases the parcel.",
+  "remitente.direccion": "The sender's address, which is not kept.",
+  "remitente.nombre": "The sender's name under a second key, which only a test's reply holds; the contact name is read.",
+  "situaciones[].comentario_bbdd": "The scan's comment as the database holds it, which can hold a phone number; the comment the page shows is read.",
+  "situaciones[].id_grupo_situacion": "The number of the group of states whose name is read.",
+  "situaciones[].nombre_comunicacion": "The name of the message sent about the scan; the scan's own description is read."
+}

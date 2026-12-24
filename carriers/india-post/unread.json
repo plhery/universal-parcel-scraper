@@ -1,0 +1,10 @@
+{
+  "checksum": "The page framework's seal on its own state.",
+  "components[].effects.dispatches[].params.consignment_number": "The number asked, in the event the page sends to its own parts.",
+  "components[].effects.xjs[].expression": "A script the page runs in the browser.",
+  "data.status[].class": "The name of the program type behind the state of the search form.",
+  "data.status[].s": "The page framework's mark for the kind of a value.",
+  "id": "The key of the page part or of the request.",
+  "tracking_events[].pincode_info.contact_number": "The phone number of the post office of the scan. No result field takes it.",
+  "tracking_events[].recipient_address": "The recipient's address, which only a test's reply holds: a guest gets none."
+}

@@ -1,0 +1,8 @@
+{
+  "api": "The name of the service asked.",
+  "v": "The version of the service asked.",
+  "msg": "The sentence of a refusal, whose code is read.",
+  "dmsg": "The detail of a refusal, whose code is read.",
+  "data[].fromCountry": "The country the parcel comes from. No result field takes it.",
+  "module[].mailNoSource": "A number in a changed reply made up by a test."
+}

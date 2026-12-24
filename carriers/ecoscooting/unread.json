@@ -1,0 +1,15 @@
+{
+  "cainiaoId": "Cainiao's own key of the parcel.",
+  "errorCode": "The code of a failed reply, whose `errorMsg` is read.",
+  "feature": "Cainiao's routing data for the parcel, as one unlabelled text.",
+  "packageParam.toCity.name": "A changed reply made up by a test.",
+  "popStationParam.officeTime": "The pickup point's opening hours, for which a result has no field.",
+  "popStationParam.phone": "The pickup point's phone, for which a result has no field.",
+  "popStationParam.popStationId": "The key of the pickup point, whose name and address are read.",
+  "solutionParam.*": "Cainiao's codes of the contract the parcel is sent under, without a name.",
+  "statuses[].deliveryL*": "Where the courier's phone was at the delivery, which is the recipient's door.",
+  "statuses[].imgUrl": "The photo of the delivery, for which a result has no field.",
+  "statuses[].opCode": "The staff number of whoever made the scan.",
+  "statuses[].opRemark": "An employee's remark on the scan, which can hold a name or a phone.",
+  "statuses[].timezone": "The offset of the scan's town. Its time is an instant, which needs none."
+}
