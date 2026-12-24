@@ -48,8 +48,10 @@ which opens the same shipments as CEVA Trak.
   scheduled day.
 - A hub named by code alone has no location. The destination terminal's events name the
   customer's town.
-- Signers and staff ids, the remarks with each window's times, references, packages, freight
-  terms, the exception log and the postcode fields are not kept.
+- An event's `signature` is who signed on a delivery and a staff login anywhere else, so only the
+  delivery's is read. The size is read when the shipment is one piece.
+- The remarks with each window's times, references, freight terms, the exception log and the
+  postcode fields are not kept.
 
 ## Limitations
 

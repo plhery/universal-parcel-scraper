@@ -164,7 +164,7 @@ function place(group: Record<string, unknown>): string {
 const written = (event: CarrierEvent): string => event.local_time ?? event.time!.slice(0, 19);
 
 /** The events the reply groups by terminal, with the event's own name; remarks and who logged it stay out. */
-function history(groups: unknown[]): CarrierEvent[] {
+function history(groups: unknown[], signers: string[]): CarrierEvent[] {
   if (groups.length > MAX_GROUPS) throw new SchemaError(PROVIDER, 'CEVA returned an oversized history');
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
@@ -183,6 +183,9 @@ function history(groups: unknown[]): CarrierEvent[] {
       if (seen.has(key)) continue;
       seen.add(key);
       const staged = cevaLogisticsStage(code, description);
+      // On a delivery this is who signed; on any other event it is the login of the staff.
+      const signer = code === 'POD' ? text(row, 'signature', 100) : '';
+      if (signer && !/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(signer)) signers.push(signer);
       events.push({
         ...(UTC_CLOCKS.has(code) ? { time: `${clock}Z` } : { local_time: clock }),
         ...(location ? { location } : {}),
@@ -207,6 +210,15 @@ function kilograms(summary: Record<string, unknown>): number | null {
     return value > 0 ? Math.round(value * 1000) / 1000 : null;
   }
   return null;
+}
+
+/** The size of a shipment of one piece. */
+function size(details: Record<string, unknown>): string {
+  const [piece, ...others] = list(details, 'packages');
+  if (others.length || !isRecord(piece) || piece.quantity !== 1) return '';
+  const { length_cm: length, width_cm: width, height_cm: height } = record(piece, 'dimensions');
+  const sides = [length, width, height];
+  return sides.every((side) => typeof side === 'number' && side > 0) ? `${sides.join(' × ')} cm` : '';
 }
 
 /** The day the page shows as the estimated arrival, or the scheduled one without an estimate. */
@@ -234,7 +246,8 @@ export function parseCevaLogisticsDetails(payload: unknown, raw: string, match?:
   if (!shipment) throw new SchemaError(PROVIDER, 'CEVA returned a shipment without its house bill');
   if (shipment !== expected) throw new IndeterminateError(PROVIDER, 'CEVA answered for another shipment');
 
-  const events = history(list(payload, 'event_history'));
+  const signers: string[] = [];
+  const events = history(list(payload, 'event_history'), signers);
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const milestone = text(record(summary, 'latest_milestone'), 'code', 40);
   const filed = cevaLogisticsMilestoneStage(milestone);
@@ -247,7 +260,7 @@ export function parseCevaLogisticsDetails(payload: unknown, raw: string, match?:
   // terminals' in the Americas, so the newest event of the stage, not the newest event, heads the result.
   const newest = events.find((event) => stage && event.stage === stage) ?? scanned ?? events[0]!;
   const source = stage && stage !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
-  const weight = kilograms(summary);
+  const weight = kilograms(summary), dimensions = size(record(payload, 'shipment_details'));
   const country = text(record(summary, 'destination'), 'country', 8).toUpperCase();
   const eta = stage === 'delivered' || stage === 'exception' ? null : estimate(summary);
   return {
@@ -258,6 +271,8 @@ export function parseCevaLogisticsDetails(payload: unknown, raw: string, match?:
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: eta,
     ...(weight ? { weight_kg: weight } : {}),
+    ...(dimensions ? { dimensions_text: dimensions } : {}),
+    ...(stage === 'delivered' && signers[0] ? { signed_by: signers[0] } : {}),
     ...(COUNTRY.test(country) ? { destination_country: country } : {}),
     ...(shipment !== number ? { canonical_tracking_number: shipment } : {}),
     events: events.slice(0, MAX_EVENTS),

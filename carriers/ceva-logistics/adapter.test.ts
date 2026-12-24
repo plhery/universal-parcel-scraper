@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CEVA_SHIPMENTS, CevaLogisticsTracker } from './adapter.js';
 import { normalizeCevaLogisticsNumber, parseCevaLogisticsDetails, parseCevaLogisticsSearch } from './parser.js';
 import { cevaLogisticsMilestoneStage, cevaLogisticsStage, statusMap } from './status.js';
@@ -88,10 +89,11 @@ describe('CEVA Logistics HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ description: 'Booking Created', stage_source: 'carrier_map' });
   });
 
-  it('keeps the delivery without its signer, remarks, references or the repeated scan', () => {
+  it('keeps the delivery and who signed for it, without staff, remarks, references or the repeated scan', () => {
     const result = parseCevaLogisticsDetails(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update_local: '2026-03-09T13:41:00', expected_delivery: null, weight_kg: 120.502,
+      dimensions_text: '150 × 50 × 80 cm', signed_by: 'SAMPLE SIGNER',
       destination_country: 'US' });
     expect(result.events).toHaveLength(13);
     // A window confirmation and a final-mile check-out logged after the delivery do not undo it.
@@ -99,7 +101,8 @@ describe('CEVA Logistics HTTP adapter', () => {
       ['APPSET', null, '2026-03-09T17:00:01Z'], ['CHKOFD', 'in_transit', '2026-03-09T15:02:10'], ['POD', 'delivered', '2026-03-09T13:41:00'],
     ]);
     expect(result.events!.filter((event) => event.stage === undefined).map((event) => event.provider_code)).toEqual(['APPSET', 'APPOFR', 'UNACTC']);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SIGNER|sample\.|Sample Dialer|ED 03\/09|7999980|SAMPLEBOL|exception|zipCode|Third Party/);
+    expect(viewerText(result)).not.toContain('SAMPLE SIGNER');
+    expect(JSON.stringify(result)).not.toMatch(/sample\.|Sample Dialer|ED 03\/09|7999980|SAMPLEBOL|exception|zipCode|Third Party/);
   });
 
   it('takes the milestone’s word for a delivery or a closure, and a cancelled booking as an exception', () => {
