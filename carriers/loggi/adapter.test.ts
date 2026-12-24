@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { PAGE_REST_MS } from '../../core/runner/pageRest.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LoggiTracker, loggiTrackingUrl, normalizeLoggiNumber, parseLoggi } from './adapter.js';
 
 const NUMBER = 'TEST1234';
@@ -81,6 +82,22 @@ describe('Loggi tracking data', () => {
       expect(plain.events?.[0]?.description).toBe('Entregue');
       expect(plain).not.toHaveProperty('signed_by');
     }
+  });
+
+  it('reads where a delivered parcel was left, which only its owner sees, and no other words there', () => {
+    const left = (details: object) => parseLoggi(html({ ...shipment(), details: { ...shipment().details, ...details } }), NUMBER);
+    const result = left({ deliveryInfo: 'Na portaria', senderName: 'L****A' });
+    expect(result.delivery_note).toBe('Na portaria, Deixado com o porteiro');
+    expect(result).not.toHaveProperty('sender_name');
+    expect(viewerText(result)).not.toMatch(/Jane Exemplo|portaria|porteiro/);
+    expect(left({ deliveryInfo: 'Na portaria', deliveryNotes: '$undefined' }).delivery_note).toBe('Na portaria');
+    for (const deliveryInfo of ['$undefined', '', null, 'Porteiro']) expect(left({ deliveryInfo, deliveryNotes: null })).not.toHaveProperty('delivery_note');
+  });
+
+  it('names Correios and its number when the page gives one', () => {
+    const handed = (correios: unknown) => parseLoggi(html({ ...shipment(), trackingCode: { loggi: NUMBER, correios } }), NUMBER);
+    expect(handed('AA000000005BR')).toMatchObject({ delivery_carrier: 'correios-br', delivery_tracking_number: 'AA000000005BR' });
+    for (const correios of ['$undefined', '', null, NUMBER, 'AA000000006BR']) expect(handed(correios)).not.toHaveProperty('delivery_tracking_number');
   });
 
   it.each(layouts)('requires a matching route and whole tracking code with $name', ({ assets }) => {

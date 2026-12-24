@@ -11,8 +11,10 @@ challenge alone does not confirm a parcel. Unknown codes render the tracker's mi
 
 The parser retains scan wording and facility towns. A scan's own description and, on the
 delivery, its notes follow the wording in brackets, and whoever took a delivered parcel is
-`signed_by`. Their document and the verification state stay out of results. The history supplies calendar days,
-so scans keep dates without invented times or offsets and retain the page's order within a day.
+`signed_by`. Where it was left, as `Na portaria`, and those notes are its `delivery_note`. A Correios number beside
+Loggi's code names Correios as the delivery partner. The person's document, the sender's name, which the page masks
+down to its first and last letters, and the verification state stay out of results. The history supplies calendar
+days, so scans keep dates without invented times or offsets and retain the page's order within a day.
 
 ## Limitations
 

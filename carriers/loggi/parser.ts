@@ -1,6 +1,6 @@
 import { load } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
@@ -132,10 +132,15 @@ export function parseLoggi(html: string, raw: string): CarrierResult {
   // The page lists newest first; equal dates retain that order.
   events.sort((a, b) => String(b.local_time).localeCompare(String(a.local_time)));
   const current = loggiStage(text(shipment, 'status'));
-  // Who took a delivered parcel and the delivery's notes sit beside the history, with the person's document, which is not read.
+  // Who took a delivered parcel, where and the delivery's notes sit beside the history, with the person's document, which is not read.
   const delivery = current?.stage === 'delivered' ? events.findIndex(event => event.stage === 'delivered') : -1;
   const receiver = delivery >= 0 ? note(shipment.details, 'receiverName', 120) : '';
   const deliveryNotes = delivery >= 0 ? note(shipment.details, 'deliveryNotes') : '';
+  const deliveryInfo = delivery >= 0 ? note(shipment.details, 'deliveryInfo') : '';
+  // Only words that start as a place does, "Na portaria", say where it was left.
+  const left = [/^n[ao]s?\s/i.test(deliveryInfo) ? deliveryInfo : '', deliveryNotes].filter(Boolean).join(', ');
+  // Correios' own number, when Loggi hands the parcel to it.
+  const correios = note(shipment.trackingCode, 'correios', 64).toUpperCase();
   if (deliveryNotes && !events[delivery]!.description!.toLowerCase().includes(deliveryNotes.toLowerCase())) {
     const words = events[delivery]!.description!;
     events[delivery] = { ...events[delivery]!, description: words.endsWith(')') ? `${words.slice(0, -1)}, ${deliveryNotes})` : `${words} (${deliveryNotes})` };
@@ -144,5 +149,7 @@ export function parseLoggi(html: string, raw: string): CarrierResult {
   return { status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: text(shipment, 'status') || newest.description!, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, ...(receiver ? { signed_by: receiver } : {}), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    expected_delivery: null, ...(receiver ? { signed_by: receiver } : {}), ...(left ? { delivery_note: left } : {}),
+    ...(isValidS10TrackingNumber(correios) ? { delivery_carrier: 'correios-br', delivery_tracking_number: correios } : {}),
+    events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

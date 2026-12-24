@@ -1,0 +1,5 @@
+{
+  "timings[].reason": "The browser service's own word on a page it could not open, not Loggi's.",
+  "[][].details.receiverDocument": "The identity number of whoever took the parcel.",
+  "[][].details.senderName": "The sender's name masked down to its first and last letters, which names nobody."
+}

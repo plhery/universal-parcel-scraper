@@ -27,13 +27,13 @@
       "rank": 130
     }
   },
-  "capabilities": ["history", "location"],
+  "capabilities": ["history", "location", "delivery_partner", "delivery_tracking_number", "signed_by"],
   "portal": {
     "url": "https://app.loggi.com/rastreador/{trackingNumber}",
     "helpUrl": "https://ajuda.loggi.com/hc/pt-br",
     "canaryUrl": "https://www.loggi.com/rastreador/",
-    "shows": ["status", "history", "location", "recipient_name", "delivery_comments", "sender_name"],
-    "scraped": ["status", "history", "location", "recipient_name", "delivery_comments"],
+    "shows": ["status", "history", "location", "recipient_name", "delivery_comments", "sender_name", "delivery_partner", "delivery_tracking_number"],
+    "scraped": ["status", "history", "location", "recipient_name", "delivery_comments", "delivery_partner", "delivery_tracking_number"],
     "discarded": ["sender_name"],
     "unavailable": ["eta", "weight", "dimensions", "service_name", "pickup_point"]
   },
