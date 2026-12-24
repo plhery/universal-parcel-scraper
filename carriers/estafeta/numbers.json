@@ -158,6 +158,21 @@
       "note": "Made-up full guide in the shape of one Estafeta's tracker returned: twelve digits, two letters and eight digits. Its serial sits far beyond the range in use."
     },
     {
+      "number": "999999999999980A000001",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "official_shape",
+      "shapeConfirmed": "2026-12-24",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "estafeta"
+        ]
+      },
+      "note": "Made-up guide with a letter among its last seven characters. Estafeta's tracking form takes any 22 letters and digits as a guide. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "8055895301604722163704",
       "role": "shipment",
       "evidence": "public_shipment_report",

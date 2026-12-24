@@ -11,6 +11,7 @@ import { estafetaStatus } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
+import { universalCarrierHints } from '../../providers/shared/hints.js';
 
 const NUMBER = '9000000001';
 const GUIDE = '100000000000000A00TEST';
@@ -361,6 +362,9 @@ describe('Estafeta direct retrieval', () => {
     const digits = '9999999999991799999999';
     expect(recognitionAskedCarriers(digits, { countryHint: 'MX' })).toContain('estafeta');
     expect(askedOnlyWhenNamed(digits, 'estafeta', { countryHint: 'US' })).toBe(true);
+    // A provider's name leads to Estafeta, whose own lookup, for a parcel filed under it, takes the number.
+    expect(universalCarrierHints(['Estafeta'], digits).discovered_carrier).toBe('estafeta');
+    expect(normalizeEstafetaNumber(digits)).toBe(digits);
     expect(recognitionAskedCarriers('999999999999999999999A', { countryHint: 'US' })).toContain('estafeta');
   });
   it('stops after one request for collision, piece and generic unknown responses', async () => {

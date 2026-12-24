@@ -7,6 +7,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { askedOnlyWhenNamed, outsideCountryLast } from '../../core/testing/recognition.js';
+import { universalCarrierHints } from '../../providers/shared/hints.js';
 import { adapter, YundaTracker } from './adapter.js';
 import { solveYundaSlider } from './challenge.js';
 import { normalizeYundaNumber, parseYunda } from './parser.js';
@@ -304,6 +305,9 @@ describe('Yunda anonymous retrieval', () => {
       expect(detectCarrierMatch(other).candidates, other).toContain('yunda');
       expect(recognitionCandidates(other, { countryHint: 'CN' }).map(({ carrier }) => carrier), other).toContain('yunda');
       for (const countryHint of [undefined, 'IT']) expect(askedOnlyWhenNamed(other, 'yunda', { countryHint }), other).toBe(true);
+      // 17TRACK's name for Yunda leads to it, and Yunda's own lookup, for a parcel filed under it, takes the number.
+      expect(universalCarrierHints(['uda International'], other).discovered_carrier, other).toBe('yunda');
+      expect(normalizeYundaNumber(other)).toBe(other);
     }
     expect(outsideCountryLast('319999999999990', 'yunda', { countryHint: 'IT' })).toBe(true);
     expect(detectCarrierMatch(NUMBER).candidates).toContain('yunda');
