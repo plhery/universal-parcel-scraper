@@ -33,16 +33,16 @@ tracking page makes.
 - A scan's wording is its `remarks`, then each part of `additional_remarks` that says something
   more, joined by ` | ` as the page shows them, such as `Order Delivery Failed | Future Date
   Delivery | Not available`. A part with a phone number, an e-mail address, a code or a link is
-  left out, and a clause naming who took the parcel is cut. A scan without remarks gets its
-  status name.
+  left out, and a clause naming who took the parcel is cut and becomes the delivered parcel's
+  signatory. A scan without remarks gets its status name.
 - `status_code` stages a scan. The tracker numbers a pickup by Logistiq's drivers 109, which the
   webhook documentation does not list; there, `PICKED_UP` is 105. A customer's return, from the
   customer to the merchant, has codes of its own.
 - A pickup scan's `scan_location` is the sender's address, and a return pickup's the
   customer's, so only a hub's code becomes the location.
-- The destination's country is kept, its town is not. The order details the page shows, such as
-  the merchant's references, the invoice, the cash-on-delivery amount and the contents, are not
-  kept.
+- The order's brand is the sender and the destination's town the recipient's address, except on
+  a customer's return. The merchant's references, the invoice, the cash-on-delivery amount and
+  the contents are not kept.
 - `cp_name` names the courier that carries the parcel, `Logistiqcp` for Logistiq's own fleet.
   The reply names no airwaybill but the one asked, so there is no hand-off.
 

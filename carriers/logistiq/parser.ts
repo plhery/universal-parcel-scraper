@@ -49,6 +49,7 @@ function count(row: Record<string, unknown>, key: string): number | null {
 
 // Who took the parcel, after a delivery's wording.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:received|collected|signed)\s+by\b[\s\S]*$/i;
+const SIGNER = /\b(?:received|collected|signed)\s+by\b\s*[:\-–]?\s*([\s\S]+)$/i;
 // A part with a phone number (nine or more digits, with spaces, brackets, dots or hyphens
 // between them, a date aside), an e-mail address, the recipient's code or a link, such as a
 // proof of delivery.
@@ -75,6 +76,15 @@ export function logistiqWording(remarks: string, additional: string, status: str
   return name ? name[0]!.toUpperCase() + name.slice(1) : '';
 }
 
+/** Who took the parcel, as a delivery's wording names them: `Received by …`. */
+function logistiqSigner(...wordings: string[]): string {
+  for (const part of wordings.flatMap((wording) => wording.split('|'))) {
+    const name = PRIVATE.test(part) ? '' : clean(SIGNER.exec(part)?.[1], 80).replace(/[\s,;:.\-–]+$/g, '');
+    if (/\p{L}/u.test(name) && !name.includes('*')) return name;
+  }
+  return '';
+}
+
 /**
  * A scan's instant: `scan_time`, else `time_stamp`, the record's own, as the
  * tracker shows it. Both are UTC; the page shows them in the visitor's zone,
@@ -95,12 +105,15 @@ interface Scan {
   event: CarrierEvent;
   millis: number;
   sequence: number;
+  signer: string;
 }
 
 function projectRow(row: Record<string, unknown>): Scan {
   const code = count(row, 'status_code');
   const provider = code === null ? '' : String(code);
-  const description = logistiqWording(text(row, 'remarks'), text(row, 'additional_remarks', 500), text(row, 'status', 80));
+  const remarks = text(row, 'remarks');
+  const additional = text(row, 'additional_remarks', 500);
+  const description = logistiqWording(remarks, additional, text(row, 'status', 80));
   if (!description) throw new SchemaError(PROVIDER, 'Logistiq returned a scan without wording');
   const { iso, millis } = scanTime(row);
   const place = text(row, 'scan_location', 200);
@@ -114,7 +127,17 @@ function projectRow(row: Record<string, unknown>): Scan {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(isLogistiqReturning(provider) ? { return_state: 'under_way' as const } : {}),
   };
-  return { key: JSON.stringify([iso, provider, description, location]), event, millis, sequence: count(row, 'status_sequence') ?? 0 };
+  return { key: JSON.stringify([iso, provider, description, location]), event, millis, sequence: count(row, 'status_sequence') ?? 0,
+    signer: staged?.stage === 'delivered' ? logistiqSigner(remarks, additional) : '' };
+}
+
+/** The shop and the recipient's town, of a parcel on its way to its recipient: a customer's return has them the other way round. */
+function parties(data: Record<string, unknown>): Pick<CarrierResult, 'sender_name' | 'receiver_address'> {
+  if (!/^(?:forward)?$/i.test(text(data, 'delivery_type', 40))) return {};
+  const shop = isRecord(data.order_info) ? text(data.order_info, 'brand_name', 120) : '';
+  const place = text(data, 'destination_location', 200);
+  const town = destinationCountry(data) ? clean(place.slice(0, place.lastIndexOf(','))) : place;
+  return { ...(shop ? { sender_name: shop } : {}), ...(town ? { receiver_address: town } : {}) };
 }
 
 /** The country `destination_location` ends with, as in `Sample Town, AE`. */
@@ -168,6 +191,7 @@ export function parseLogistiq(payload: unknown, raw: string): CarrierResult {
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const country = destinationCountry(data);
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.signer)?.signer : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -176,6 +200,8 @@ export function parseLogistiq(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...parties(data),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

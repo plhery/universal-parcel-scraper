@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
@@ -48,11 +49,12 @@ describe('Logistiq HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads each scan as an instant and keeps the delivery once, without the sender’s address, the phone or the order', () => {
+  it('reads each scan as an instant and keeps the delivery once, with the shop and the town and without the sender’s address, the phone or the order', () => {
     const result = parseLogistiq(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Order Delivered', last_update: '2026-01-14T15:20:01Z', expected_delivery: null,
-      delivered_at: '2026-01-14T15:20:01Z', destination_country: 'AE' });
+      delivered_at: '2026-01-14T15:20:01Z', destination_country: 'AE', sender_name: 'Sample Brand', receiver_address: 'Sample Town' });
+    expect(viewerText(result)).not.toMatch(/Sample Town/);
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null, event.description]))
       .toEqual([
         ['2026-01-14T15:20:01Z', '112', 'delivered', 'LOGSMP', 'Order Delivered'],
@@ -66,7 +68,7 @@ describe('Logistiq HTTP adapter', () => {
         ['2026-01-10T08:00:00Z', '101', 'registered', null, 'Booked'],
       ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Store|City|Town|Brand|Item)|Example Street|SAMPLE-|0500000000|Logistiqcp|COD/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Store|City|Item)|Example Street|SAMPLE-|0500000000|Logistiqcp|COD/);
   });
 
   it('reads a parcel between hubs on its way to Saudi Arabia', () => {
@@ -124,6 +126,20 @@ describe('Logistiq HTTP adapter', () => {
     expect(offset.events!.slice(0, 2).map((event) => [event.provider_code, event.time])).toEqual([
       ['110', '2026-02-02T22:40:00+04:00'], ['106', '2026-02-02T18:40:00Z'],
     ]);
+  });
+
+  it('names who took a delivered parcel, and no shop or town for a customer’s return', () => {
+    const signed = (additional_remarks: string, change: (data: Reply['data']) => void = () => {}) => parseLogistiq(changed('delivered', (data) => {
+      Object.assign(data.scans.at(-1)!, { additional_remarks });
+      data.current_status = null;
+      change(data);
+    }), DELIVERED);
+    const result = signed('Delivered | Received by : Mona Example.');
+    expect(result).toMatchObject({ signed_by: 'Mona Example', last_status_text: 'Order Delivered' });
+    expect(viewerText(result)).not.toMatch(/Mona/);
+    expect(signed('Delivered | Received by 050 000 0000')).not.toHaveProperty('signed_by');
+    const returned = signed('Delivered', (data) => { Object.assign(data, { delivery_type: 'REVERSE' }); });
+    for (const field of ['signed_by', 'sender_name', 'receiver_address']) expect(returned).not.toHaveProperty(field);
   });
 
   it('takes people, phone numbers, codes and links out of the wording', () => {
