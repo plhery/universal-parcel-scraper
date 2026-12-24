@@ -1468,6 +1468,13 @@ describe('JS Express tracking adapter', () => {
       ['HKG', 'Item Flight departure'], ['China', 'Item inbound in sorting center.']]);
   });
 
+  it('leaves out a row that holds a bare number, and keeps one with a number and words', () => {
+    const rows = [row('2026-05-04 09:10:00', '', '38'), row('2026-05-03 14:00:00', 'Sample Center', 'Hub 38'), row('2026-05-02 08:20:00', 'Sample Center', 'Delivered')];
+    const result = parseJsExpress(waybill(rows), DELIVERED);
+    expect(result.events?.map((event) => event.description)).toEqual(['Hub 38', 'Delivered']);
+    expect(() => parseJsExpress(waybill(rows.slice(0, 1)), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+  });
+
   it("keeps a Colissimo leg's announced return open until the parcel is back with its sender", () => {
     const announced = parseJsExpress(withList([
       row('2026-05-03 14:00:00', 'Sample Center', "Votre Colissimo n'a pas pu vous être livré en raison d'un problème d'adresse. Il va être retourné à l'expéditeur.")]), DELIVERED);

@@ -128,6 +128,7 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   state: GOFO's, SpeedX's and YWE's own trackers give the same scans at the same instants, at a bare town
   or no place at all. SwiftX's rows name a state, whose clock the offset must be. JS Express's own
   rows at US airports state other cities' offsets, and so do USPS's, so neither is read this way.
+- A row whose whole wording is a bare number says nothing of the parcel and is left out.
 - A flight listed twice at the same second, at the airport's code and at the country's name alone,
   is kept at the airport.
 - Other rows' offsets are often another place's: Straightship's rows carry China's,

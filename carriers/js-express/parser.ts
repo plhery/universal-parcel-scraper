@@ -462,6 +462,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const local = wallClock(clean(row.date, 32));
     const { description, location } = jsExpressScan(row.status, label);
     if (!description) throw new SchemaError(PROVIDER, 'JS Express returned a scan without wording');
+    // A row can hold a bare number, such as "38", which says nothing of the parcel.
+    if (/^\d{1,4}$/.test(description)) continue;
     // The wording as the tracker shows it, with who took the parcel and the courier's phone.
     const whole = jsExpressScan(row.status, label, { whole: true }).description;
     const key = JSON.stringify([local, location, whole]);
@@ -473,6 +475,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     listed.push({ local, label: clean(label, 120), description, whole, location, offset: optional(row, 'timeZone'),
       country: countryCode(optional(row, 'country')), state: optional(row, 'province'), code: CODE.test(code) ? code : null, added });
   }
+  if (!listed.length) throw new NoHistoryError(PROVIDER);
   // The steps JS Express writes for the courier abroad on its own clock, which that courier's first scan can follow by days.
   // Its steps at origin and in customs stay unless the parcel's own scans contradict them.
   const kept = listed.filter((scan) => (scan.location && scan.location.toUpperCase() !== country)
