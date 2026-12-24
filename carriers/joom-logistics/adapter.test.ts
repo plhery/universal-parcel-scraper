@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { adapter, JOOM_LOGISTICS_API, JoomLogisticsTracker, joomLogisticsLookupUrl } from './adapter.js';
@@ -201,6 +202,15 @@ describe('Joom Logistics HTTP adapter', () => {
       parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:00Z', message: 'Sample note' });
     }), US);
     expect(unknown).toMatchObject({ current_stage: 'delivered', last_status_text: 'Sample note' });
+  });
+
+  it('reads where the post left a delivered parcel from the words of its delivery', () => {
+    const left = (message: string) => parseJoomLogistics(changed((parcel) => { parcel.checkpoints.at(-1)!.message = message; }), US);
+    const mailbox = parseJoomLogistics(fixture('delivered-us'), US);
+    expect(mailbox.delivery_note).toBe('MAILBOX');
+    expect(viewerText(mailbox)).not.toContain('MAILBOX');
+    expect(left('Package delivered – left at front door/porch').delivery_note).toBe('front door/porch');
+    for (const plain of ['Package delivered', 'Package received', 'Package delivered – left at post office']) expect(left(plain)).not.toHaveProperty('delivery_note');
   });
 
   it('keeps a scan listed twice once, and sorts scans by their clock', () => {

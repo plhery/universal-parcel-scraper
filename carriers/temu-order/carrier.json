@@ -46,7 +46,10 @@
     "history",
     "provider_code",
     "offset_timestamps",
-    "delivered_at"
+    "delivered_at",
+    "delivery_partner",
+    "signed_by",
+    "courier_name"
   ],
   "portal": {
     "helpUrl": "https://www.temu.com/support-center.html",
@@ -54,14 +57,20 @@
     "shows": [
       "status",
       "history",
-      "delivery_partner"
+      "delivery_partner",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "scraped": [
       "status",
       "history",
       "offset_timestamps",
       "delivered_at",
-      "delivery_partner"
+      "delivery_partner",
+      "signatory",
+      "driver_name",
+      "driver_phone"
     ],
     "discarded": [],
     "unavailable": [

@@ -5,6 +5,7 @@ import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { validateTemuShareUrl } from '../../core/catalog/urls.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlScrapeRequest } from '../../core/transport/trawl.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, sharedPageUrl } from './adapter.js';
 import { isMaskOf, parseTemuOrder } from './parser.js';
 import { temuOrderStage } from './status.js';
@@ -77,6 +78,9 @@ describe('Temu shared tracking pages', () => {
       'customs', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
     // The round names its courier. The scanning clerks and the person who shared the link stay out.
     expect(events[1]!.description).toMatch(/^【ONS-NORTH UNITY】scanned for delivery.*Courier B/);
+    expect(result.courier_name).toBe('Courier B');
+    expect(result).not.toHaveProperty('courier_phone');
+    expect(viewerText(result)).not.toContain('Courier B');
     expect(JSON.stringify(result)).not.toMatch(/Clerk A|A Friend/);
   });
 
@@ -85,6 +89,20 @@ describe('Temu shared tracking pages', () => {
       row('Delivered', '【Parcel delivered】 and Received by【Sample Person】', 'May 17, 2026, 1:39 pm'), SHIPPED] }), NUMBER);
     expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-05-17T13:39:00Z', signed_by: 'Sample Person',
       last_status_text: '【Parcel delivered】 and Received by【Sample Person】' });
+    expect(viewerText(result)).not.toContain('Sample Person');
+  });
+
+  it('names the courier of the newest round, with the phone the scan gives, and not the one who collected the parcel', () => {
+    const round = (courier: string, time: string) => row('Out for Delivery', `【Site A】scanned for delivery; The delivery courier is ${courier}.`, time);
+    const read = (...rows: Record<string, unknown>[]) => parseTemuOrder(phonePage({ track_info_list: [...rows, SHIPPED] }), NUMBER);
+    const result = read(round('【Ben Example】【0000000000】', 'May 17, 2026, 8:00 am'), round('【Cy Example】', 'May 16, 2026, 8:00 am'));
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Ben Example', courier_phone: '0000000000' });
+    expect(viewerText(result)).not.toMatch(/Ben Example|0000000000/);
+    for (const none of [read(round('【】', 'May 17, 2026, 8:00 am')),
+      read(row('In Transit', 'Received in 【Site A】，Pick-Up Courier is【Dee Example】', 'May 16, 2026, 8:00 am'))]) {
+      expect(none).not.toHaveProperty('courier_name');
+      expect(none).not.toHaveProperty('courier_phone');
+    }
   });
 
   it('hands the parcel over to the carrier the page names, under the same number', () => {

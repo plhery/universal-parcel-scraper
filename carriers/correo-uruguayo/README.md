@@ -42,7 +42,10 @@ lookup its tracking page makes.
   scan does.
 - An item with two codes, the one it came with and the one the post gave it, reports the other
   as `international_tracking_number` or `canonical_tracking_number`.
-- The scan's office code, source, operator, round and delivery note, and the entry's notice,
+- An item the post holds at an office is collected at the office of that scan, for as many days as
+  its wording counts.
+- `infoentrega` is the way of delivery: `Ventanilla` is the counter, where the page offers the
+  office's address. It, the scan's office code, source, operator and round, and the entry's notice,
   are not kept.
 
 ## Limitations

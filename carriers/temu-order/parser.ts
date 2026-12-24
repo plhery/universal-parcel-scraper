@@ -88,6 +88,21 @@ function instant(value: string, zone: string): string {
   return iso;
 }
 
+// The courier of a round, in 【】 after Speedaf's label, then their phone in a second pair where the country shows it.
+const ROUND_COURIER = /(?:(?:delivery|the) courier is|派件员是)\s*【([^】]*)】(?:\s*【([^】]*)】)?/i;
+
+/** The courier the newest round names, with their phone when it is whole. */
+function roundCourier(newestFirst: readonly CarrierEvent[]): Pick<CarrierResult, 'courier_name' | 'courier_phone'> {
+  for (const { stage, description } of newestFirst) {
+    const match = stage === 'out_for_delivery' ? ROUND_COURIER.exec(description ?? '') : null;
+    const name = clean(match?.[1], 100);
+    if (!/\p{L}/u.test(name)) continue;
+    const phone = clean(match![2], 40);
+    return { courier_name: name, ...(/^\+?[\d\s().-]{6,}$/.test(phone) ? { courier_phone: phone } : {}) };
+  }
+  return {};
+}
+
 interface Step { heading: string; wording: string; time: string; stage: Stage | null; source: string | null }
 
 function step(row: unknown, zone: string): Step {
@@ -143,6 +158,7 @@ export function parseTemuOrder(html: string, number: string): CarrierResult {
     last_update: events[0]?.time ?? null,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...roundCourier(events),
     // The parcel's number is the delivery carrier's own: its name says who holds it, else the number's shape may.
     ...(partner ? { delivery_carrier: partner } : { delivery_tracking_number: number }),
     events: events.slice(0, MAX_EVENTS),

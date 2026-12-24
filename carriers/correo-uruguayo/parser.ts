@@ -3,6 +3,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -84,9 +85,25 @@ const DELIVERED_TO = /^ENTREGADO A:\s*(.*)$/i;
 // its marks: "ENTREGADO A: 12345678 MARIA".
 const IDENTITY_DOCUMENT = /\s+[\d.]+-\d$|(?<=:.*)\s+\d[\d.]{5,9}\d$|(?<=:)\s*\d[\d.]{5,9}-?\d(?=\s+\p{L})/u;
 
+// "DISPONIBLE PARA RETIRAR EN SUCURSAL POR LOS PROXIMOS 30 DIAS CORRIDOS": calendar days from the scan's own.
+const HELD_DAYS = /\bPOR LOS PR[OÓ]XIMOS (\d{1,2}) D[IÍ]AS CORRIDOS\b/i;
+
+/** The office an item waits at, or was collected from, its town on the last line, and the last day to collect it. */
+function collection(stage: Stage | undefined, newestFirst: readonly CarrierEvent[]): Pick<CarrierResult, 'pickup_point' | 'pickup_deadline'> {
+  if ((stage !== 'ready_for_pickup' && stage !== 'delivered') || lastMovement(newestFirst) !== 'ready_for_pickup') return {};
+  const notice = newestFirst.find((event) => event.stage === 'ready_for_pickup')!;
+  // The international exchange's scans name the country, not the office.
+  const point = notice.time_zone === ZONE ? (notice.location ?? '').replace(/, (?=[^,]*$)/, '\n') : '';
+  const days = HELD_DAYS.exec(notice.description ?? '')?.[1];
+  return {
+    ...(point ? { pickup_point: point } : {}),
+    ...(days ? collectBy(stage, DateTime.fromISO(notice.local_time!, { zone: 'UTC' }).plus({ days: Number(days) }).toISODate()) : {}),
+  };
+}
+
 /**
  * A scan's clock, office, wording and code, and who took a delivered item; its office code,
- * source, operator, round and delivery note are left out. A scan of the post's own offices also gets its instant.
+ * source, operator, round and way of delivery are left out. A scan of the post's own offices also gets its instant.
  */
 function scanOf(row: unknown): { event: CarrierEvent; signatory: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Correo Uruguayo returned an invalid scan');
@@ -189,6 +206,7 @@ export function parseCorreoUruguayo(payload: unknown, rawNumber: string): Carrie
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(signatory ? { signed_by: signatory } : {}),
+    ...collection(stage, events),
     ...(other && isValidS10TrackingNumber(other)
       ? number === national ? { international_tracking_number: other } : { canonical_tracking_number: other } : {}),
     events,

@@ -6,6 +6,7 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CORREO_URUGUAYO_API, CorreoUruguayoTracker } from './adapter.js';
 import { normalizeCorreoUruguayoNumber, parseCorreoUruguayo } from './parser.js';
 import { correoUruguayoEventStage, correoUruguayoStage, statusMap, summaryStage } from './status.js';
@@ -49,6 +50,7 @@ describe('Correo Uruguayo tracking adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENTREGADO A: MARIA EJEMPLO MUESTRA', last_update: '2026-04-09T11:05:00-03:00', last_update_local: '2026-04-09T11:05:00',
       expected_delivery: null, signed_by: 'MARIA EJEMPLO MUESTRA' });
+    expect(viewerText(result)).not.toContain('MARIA EJEMPLO');
     // The international exchange's copy of the delivery, in the same minute, is kept once.
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-04-09T11:05:00', 'Sucursal Muestra, SUC, VILLA EJEMPLO', 'ENTREGADO A: MARIA EJEMPLO MUESTRA', '16', 'delivered'],
@@ -80,6 +82,25 @@ describe('Correo Uruguayo tracking adapter', () => {
     expect(taken('ENTREGADO A: 12345678 MARIA EJEMPLO')).toMatchObject({ signed_by: 'MARIA EJEMPLO', last_status_text: 'ENTREGADO A: MARIA EJEMPLO' });
     expect(taken('ENTREGADO A: 12345678')).toMatchObject({ current_stage: 'delivered', last_status_text: 'ENTREGADO A:' });
     expect(taken('ENTREGADO A: 12345678')).not.toHaveProperty('signed_by');
+  });
+
+  it('names the office that holds an item, its town on the last line, and the last of the days it counts', () => {
+    const notice = { fecha: '20/12/2026 09:15', evento: 'DISPONIBLE PARA RETIRAR EN SUCURSAL POR LOS PROXIMOS 30 DIAS CORRIDOS', codigoevento: '4' };
+    const held = (change: Scan = {}, ...newer: Scan[]) => parseCorreoUruguayo(edited('in-transit', (item) => {
+      const office = item.eventos[1]!;
+      item.eventos = [...newer.map((scan) => ({ ...office, ...scan })), { ...office, ...notice, ...change }, ...item.eventos];
+    }), IN_TRANSIT);
+    expect(held()).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Sucursal Ejemplo EJEM\nPUEBLO MUESTRA', pickup_deadline: '2027-01-19' });
+    // The office stays on an item collected there; the last day does not.
+    const collected = held({}, { fecha: '22/12/2026 10:00', evento: 'ENTREGADO A: ANA EJEMPLO', codigoevento: '16' });
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Sucursal Ejemplo EJEM\nPUEBLO MUESTRA', signed_by: 'ANA EJEMPLO' });
+    expect(collected).not.toHaveProperty('pickup_deadline');
+    // The exchange's copy names the country, and an item that moved on waits nowhere.
+    expect(held({ ubicacion: 'URUGUAY', fuenteevento: 'IPS' })).not.toHaveProperty('pickup_point');
+    const moved = held({}, { fecha: '21/12/2026 10:00', evento: 'ASIGNADO A DISTRIBUCION', codigoevento: '4' });
+    expect(moved.current_stage).toBe('out_for_delivery');
+    expect(moved).not.toHaveProperty('pickup_point');
+    expect(moved).not.toHaveProperty('pickup_deadline');
   });
 
   it('reads an item between offices as in transit', async () => {

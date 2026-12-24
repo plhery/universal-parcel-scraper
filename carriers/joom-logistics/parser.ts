@@ -32,6 +32,9 @@ const WHOLE_MINUTE = /:00(?:\.0+)?Z$/;
 // The order system's record of its own status change, "Order(s) ABC123 updated to status 'checkIn'", beside the warehouse's check-in.
 const ORDER_LOG = /^Order\(s\) \S+ updated to status '[^']*'$/i;
 
+// Where the post left the parcel, in the words of its delivery: "DELIVERED IN/AT MAILBOX", "Package delivered – left at front door/porch".
+const LEFT = /^(?:delivered,? in\/at (mailbox)|package delivered\s*[–-]\s*left at ([\p{L} /]*(?:box|door|porch|garage|reception)[\p{L} /]*))\.?$/iu;
+
 /** A number in upper case, as the tracker reads it; it finds nothing in lower case. */
 export function normalizeJoomLogisticsNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -208,12 +211,15 @@ export function parseJoomLogistics(payload: unknown, raw: string): CarrierResult
     stage = 'delivered';
     stageSource = 'carrier_map';
   }
+  const left = stage === 'delivered' ? LEFT.exec(events.find((event) => event.stage === 'delivered')?.description ?? '') : null;
+  const note = left?.[1] ?? left?.[2];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: stageSource } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     last_update_local: newest.local_time ?? null,
+    ...(note ? { delivery_note: note } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...partner,
     events,

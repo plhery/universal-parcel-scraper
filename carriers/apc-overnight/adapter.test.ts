@@ -6,6 +6,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, APC_OVERNIGHT_ENDPOINT, ApcOvernightTracker } from './adapter.js';
 import { parseApcOvernight } from './parser.js';
 import { apcOvernightScanStage, statusMap } from './status.js';
@@ -101,6 +102,7 @@ describe('APC Overnight tracking adapter', () => {
     const signed = parseApcOvernight(page('delivered').replaceAll('<p>Delivered (08-Jan-2026 10:23)</p>',
       '<p>Delivered (08-Jan-2026 10:23)</p><p>Signed by A. Example</p>'), DELIVERED);
     expect(signed).toEqual({ ...result, signed_by: 'A. Example' });
+    expect(viewerText(signed)).not.toContain('A. Example');
     // A known consignment without a row is no history, not a missing one.
     const empty = page('delivered').replace(/\s*<div class="pod-details">\s*<p>[^<]*<\/p>\s*<\/div>/g, '');
     expect(() => parseApcOvernight(empty, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));

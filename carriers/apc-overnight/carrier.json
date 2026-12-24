@@ -33,7 +33,8 @@
   "capabilities": [
     "history",
     "weight",
-    "service_name"
+    "service_name",
+    "signed_by"
   ],
   "portal": {
     "url": "https://apcchoice.apc-overnight.com/track-parcel?id={trackingNumber}",
@@ -48,13 +49,15 @@
       "parcel_count",
       "customer_reference",
       "office_contact_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "weight",
-      "service_name"
+      "service_name",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",

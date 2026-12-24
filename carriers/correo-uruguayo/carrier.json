@@ -32,7 +32,9 @@
   "capabilities": [
     "history",
     "location",
-    "signed_by"
+    "signed_by",
+    "pickup_point",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://ahiva.correo.com.uy/servicioConsultaTntIps-web/?codigoPieza={trackingNumber}",
@@ -43,13 +45,18 @@
       "status",
       "history",
       "location",
-      "notices"
+      "notices",
+      "signatory",
+      "pickup_point",
+      "pickup_deadline"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "signatory"
+      "signatory",
+      "pickup_point",
+      "pickup_deadline"
     ],
     "discarded": [
       "notices"
