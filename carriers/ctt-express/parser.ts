@@ -13,6 +13,8 @@ import { classifyCttExpressStatus, PORTUGAL_LEG } from './status.js';
 
 /** A reply that carries an error in place of the shipment. */
 export class CttExpressErrorReply extends IndeterminateError {}
+/** The reply of a tracker whose own token for the history service has lapsed or is missing. */
+export class CttExpressTokenReply extends CttExpressErrorReply {}
 
 export function normalizeCttExpressNumber(raw: string): string {
   const number = raw.replace(/[\s.-]/g, '');
@@ -108,7 +110,7 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     const text = isRecord(error) ? error.errorDescription ?? error.message : error;
     if (text === 'Invalid token.' || text === 'JWT Token is required.') {
       const named = text === 'Invalid token.' ? 'invalid token' : 'missing token';
-      throw new CttExpressErrorReply('CTT Express', `CTT Express returned an inconclusive tracking response (${named})`, { reason: 'carrier_unavailable' });
+      throw new CttExpressTokenReply('CTT Express', `CTT Express returned an inconclusive tracking response (${named})`, { reason: 'carrier_unavailable' });
     }
     throw new CttExpressErrorReply('CTT Express', 'CTT Express returned an inconclusive tracking response (carrier error)', { reason: 'carrier_error' });
   }

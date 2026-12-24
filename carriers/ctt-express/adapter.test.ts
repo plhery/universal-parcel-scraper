@@ -102,11 +102,11 @@ describe('CTT Express direct tracking', () => {
       { data: { shipping_code: NUMBER, shipping_history: { item_code: null, events: [] } }, error: null }]) {
       expect(() => parseCttExpress(payload, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     }
-    // The token error is the tracker's own: it answers it for every shipment for an hour or so, so it is not read again at once.
+    // The token error is the tracker's own, which it answers for every shipment: read once more, and then it stays inconclusive.
     const lapsed = vi.fn(async () => json({ error: 'Invalid token.' })) as unknown as typeof fetch;
     await expect(new CttExpressTracker({ fetcher: lapsed }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate',
       reason: 'carrier_unavailable', message: 'CTT Express returned an inconclusive tracking response (invalid token)' });
-    expect(lapsed).toHaveBeenCalledTimes(1);
+    expect(lapsed).toHaveBeenCalledTimes(2);
     expect(() => parseCttExpress({ error: 'JWT Token is required.' }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate',
       reason: 'carrier_unavailable', message: 'CTT Express returned an inconclusive tracking response (missing token)' }));
     // Another error reply is not read again at once either; its description names none of its words.
@@ -121,6 +121,8 @@ describe('CTT Express direct tracking', () => {
   it.each([
     ['a body that is not JSON', async () => new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } })],
     ['a failed request', () => Promise.reject(new TypeError('fetch failed'))],
+    ['a lapsed token of the tracker', async () => json({ error: 'Invalid token.' })],
+    ['a missing token of the tracker', async () => json({ error: 'JWT Token is required.' })],
   ])('reads once more after %s, recording the retry', async (_name, failure) => {
     const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(failure).mockResolvedValueOnce(json(fixture));
     const steps: unknown[] = [];

@@ -4,7 +4,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { normalizeCttExpressNumber, parseCttExpress } from './parser.js';
+import { CttExpressTokenReply, normalizeCttExpressNumber, parseCttExpress } from './parser.js';
 
 const ENDPOINT = 'https://wct.cttexpress.com/p_track_redis_v2.php';
 
@@ -48,12 +48,13 @@ export class CttExpressTracker {
       return parseCttExpress(payload, number);
     };
     // A body that is not JSON, like a request that fails to reach the service, is read once
-    // more. An error reply is not: CTT gives the same one to every shipment for a quarter of an
-    // hour or more, and the parcel reads normally on a later poll.
+    // more. So is the reply of a tracker without its own token, which costs a tenth of a second:
+    // the request carries no token to renew, so the second read only helps when the tracker has just
+    // renewed its own. Any other error reply is not read again.
     return runSteps({ carrier: 'ctt-express', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, remainingMs * FIRST_READ_SHARE) },
-      { id: 'retry', recovers: (error) => error instanceof UnreadableReply || isNetworkFailure(error),
+      { id: 'retry', recovers: (error) => error instanceof UnreadableReply || error instanceof CttExpressTokenReply || isNetworkFailure(error),
         run: ({ signal, remainingMs }) => read(signal, remainingMs) },
     ]);
   }
