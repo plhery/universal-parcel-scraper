@@ -36,8 +36,9 @@ Tracked through the lookup its tracking page makes.
   `Undelivered: Customer not available`. Older terminal scans put the town and province before
   that reason; the adapter takes them as the location. A phone number in a place or a reason stays
   in it.
-- The consignee's name and address are read. The shipper's, the merchant's
-  references, scan coordinates and proof of delivery in the reply are not.
+- The consignee's name, address and country and the shipper's name are read. The shipper's
+  address, the merchant's references, scan coordinates, which are the driver's at the door, and proof
+  of delivery in the reply are not.
 - The reply has final-mile and middle-mile carrier fields, but they are empty, so no hand-off is
   reported.
 

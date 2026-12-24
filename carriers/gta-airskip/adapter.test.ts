@@ -63,8 +63,9 @@ describe('GTA AirSkip HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('last_update_local');
-    expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: '2 Example Road\nSAMPLE DESTINATION, ON A0A 0A0' });
-    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined })).not.toMatch(/Sample (?:Shipper|Recipient|Merchant)|Sample Lane|Example Road|SAMPLE|A0A|example\.invalid|photo|[^0-9]1\.5|Discard/);
+    expect(result).toMatchObject({ sender_name: 'Sample Shipper Ltd', destination_country: 'CA', receiver_name: 'Sample Recipient',
+      receiver_address: '2 Example Road\nSAMPLE DESTINATION, ON A0A 0A0' });
+    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined })).not.toMatch(/Sample (?:Recipient|Merchant)|Sample Lane|Example Road|SAMPLE|A0A|example\.invalid|photo|[^0-9]1\.5|Discard/);
   });
 
   it('reads a parcel sent back after a failed delivery, with the reason the driver gave', () => {

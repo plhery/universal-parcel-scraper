@@ -165,8 +165,9 @@ function consigneeAddress(shipment: Record<string, unknown>): string {
  * The reply of `trackings/track-my-package`, the lookup the tracking page
  * makes, for one number: `{"Data":[…],"IsSuccess":true}`. An empty `Data` is
  * the page's "Shipment Not Found". The shipment must name the number asked.
- * The consignee's name and address are read; the shipper's, the references,
- * scan coordinates and proof-of-delivery links are not.
+ * The consignee's name and address and the shipper's name are read; the
+ * shipper's address, the references, scan coordinates and proof-of-delivery
+ * links are not.
  */
 export function parseGtaAirskip(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGtaAirskipNumber(raw);
@@ -209,7 +210,9 @@ export function parseGtaAirskip(payload: unknown, raw: string): CarrierResult {
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   const service = text(shipment, 'Service', 60);
   const weight = weightKg(shipment);
+  const shipper = text(shipment, 'Shipper', 160);
   const consignee = text(shipment, 'Consignee', 160);
+  const country = text(shipment, 'ConsigneeCountry', 8).toUpperCase();
   const address = consigneeAddress(shipment);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -220,6 +223,8 @@ export function parseGtaAirskip(payload: unknown, raw: string): CarrierResult {
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(/[A-Z]/i.test(service) && !/^n\/a$/i.test(service) ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
+    ...(shipper ? { sender_name: shipper } : {}),
     ...(consignee ? { receiver_name: consignee } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
