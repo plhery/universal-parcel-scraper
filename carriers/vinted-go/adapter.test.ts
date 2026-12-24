@@ -153,6 +153,13 @@ describe('Vinted Go HTTP adapter', () => {
       await expect(carrier(answers(redirected, map)).track({ number: READY }))
         .resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '2 Sample Road, Exampleville, PT' });
     }
+    // So they do when the map is still silent as the lookup's time runs out.
+    const silent = vi.fn<typeof fetch>(async (url, init) => (String(url).startsWith(VINTED_GO_ENDPOINT)
+      ? new Response(JSON.stringify(redirected), { status: 200, headers: { 'Content-Type': json } })
+      : new Promise((_, reject) => { init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason); }); })));
+    await expect(carrier(silent).track({ number: READY }, { budgetMs: 1_200 }))
+      .resolves.toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '2 Sample Road, Exampleville, PT' });
+    expect(silent).toHaveBeenCalledTimes(2);
     // A point the scans name in full, or that has no id, asks nothing more.
     rows(redirected)[0]!.metadata = { address: '2 Sample Road, Exampleville, PT', point_id: '900002' };
     for (const payload of [fixture('ready'), redirected]) {

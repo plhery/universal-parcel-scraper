@@ -441,6 +441,11 @@ describe('SpeedX adapter', () => {
       () => map(), () => new Response('Forbidden', { status: 403 }), () => rsc('0:{')]) {
       expect(await track(at('57701'), answer)).toMatchObject({ stage: 'ready_for_pickup', point: undefined });
     }
+    // So it does when the map is still silent as the lookup's time runs out.
+    const silent = vi.fn<typeof fetch>(async (url, init) => (String(url).startsWith('https://tracking.speedx.io/') ? rsc(at('57701'))
+      : new Promise((_, reject) => { init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason); }); })));
+    const late = await new SpeedxTracker({ fetcher: silent }).fetch(NUMBER, { budgetMs: 1_200 });
+    expect([late.current_stage, late.pickup_point, silent.mock.calls.length]).toEqual(['ready_for_pickup', undefined, 2]);
     // Without the shop's own position nothing is asked, nor for a parcel left at the recipient's door.
     for (const page of [at('57701', { latitude: null, longitude: null }), at('57701', { latitude: '0.000000', longitude: '0.000000' }), DELIVERED]) {
       expect((await track(page, () => map())).asked).toEqual([]);

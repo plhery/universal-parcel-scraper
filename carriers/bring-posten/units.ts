@@ -6,6 +6,8 @@ const MAPS: Readonly<Record<string, string>> = {
   'www.posten.no/kart': 'NO', 'www.bring.no/kart': 'NO', 'www.bring.se/karta': 'SE', 'www.bring.dk/kort': 'DK',
 };
 const LIST_TIMEOUT_MS = 6_000;
+// What the list leaves of the lookup's time, so that its end never becomes the lookup's.
+const LIST_RESERVE_MS = 500;
 // Norway's list is five megabytes unpacked, half a megabyte on the way.
 const LIST_MAX_BYTES = 16_000_000;
 const LIST_KEPT_MS = 24 * 3_600_000;
@@ -46,11 +48,12 @@ export class BringUnits {
     const country = MAPS[unit.map]!;
     const kept = this.lists.get(country);
     if (kept && kept.until > Date.now()) return kept.addresses.get(unit.id) ?? null;
-    if (leftMs < 500) return null;
+    const timeoutMs = Math.min(LIST_TIMEOUT_MS, Math.floor(leftMs) - LIST_RESERVE_MS);
+    if (timeoutMs < 500) return null;
     try {
       const { bytes } = await fetchBounded(`https://${unit.map}/_/service/no.posten.map/enonicUnits?country=${country}`,
         { signal, headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } },
-        { provider: 'Bring', timeoutMs: Math.min(LIST_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: LIST_MAX_BYTES, fetcher: this.options.fetcher });
+        { provider: 'Bring', timeoutMs, maxBytes: LIST_MAX_BYTES, fetcher: this.options.fetcher });
       const addresses = bringAddresses(parseJsonBytes(bytes, 'Bring'));
       if (addresses.size) this.lists.set(country, { addresses, until: Date.now() + LIST_KEPT_MS });
       return addresses.get(unit.id) ?? null;

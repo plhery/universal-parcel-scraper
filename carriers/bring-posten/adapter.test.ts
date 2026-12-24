@@ -238,6 +238,12 @@ describe('Bring fields, pieces and causes', () => {
     for (const list of [() => new Response('Unavailable', { status: 503 }), () => Response.json({ error: 'Not available' }), () => Response.json({ units: [units.units[0]] })]) {
       await expect(new BringTracker({ fetcher: serving(list) }).fetch(number)).resolves.toEqual(parseBring(value, number));
     }
+    // So does one still silent as the lookup's time runs out.
+    const silent = vi.fn<typeof fetch>(async (url, init) => (String(url).includes('enonicUnits')
+      ? new Promise((_, reject) => { init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason); }); })
+      : new Response(bringConsignmentPage(number, value))));
+    await expect(new BringTracker({ fetcher: silent }).fetch(number, { budgetMs: 1_200 })).resolves.toEqual(parseBring(value, number));
+    expect(silent).toHaveBeenCalledTimes(2);
     // Only a national map's own link names a unit, and by the same id.
     const link = (expectedPickupUnitURL: unknown, expectedPickupUnitId: unknown = '591167') => bringUnit({ expectedPickupUnitId, expectedPickupUnitURL });
     expect(link('https://www.bring.dk/kort?ID=591167')).toEqual({ id: '591167', map: 'www.bring.dk/kort' });

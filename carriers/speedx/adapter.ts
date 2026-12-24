@@ -15,6 +15,8 @@ const PAGE = 'https://tracking.speedx.io/';
 const DEFAULT_BUDGET_MS = 45_000;
 const FIRST_REQUEST_MS = 25_000;
 const SHOP_TIMEOUT_MS = 5_000;
+// What the map leaves of the lookup's time, so that its end never becomes the lookup's.
+const SHOP_RESERVE_MS = 500;
 
 export class SpeedxTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -53,11 +55,12 @@ export class SpeedxTracker {
 
   /** The parcelshop at a position, from Vinted Go's public map. The history stands without it. */
   private async shop(position: ShopPosition, signal: AbortSignal, leftMs: number): Promise<string | null> {
-    if (leftMs < 500) return null;
+    const timeoutMs = Math.min(SHOP_TIMEOUT_MS, Math.floor(leftMs) - SHOP_RESERVE_MS);
+    if (timeoutMs < 500) return null;
     try {
       const { bytes } = await fetchBounded(shopMapUrl(position), { signal, headers: {
         RSC: '1', Accept: 'text/x-component', 'User-Agent': userAgentOf(this.options.userAgent),
-      } }, { provider: 'Vinted Go', timeoutMs: Math.min(SHOP_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: 1_000_000, fetcher: this.options.fetcher });
+      } }, { provider: 'Vinted Go', timeoutMs, maxBytes: 1_000_000, fetcher: this.options.fetcher });
       return shopAt(flightRows(decodeText(bytes, 'utf-8')).rows, position);
     } catch {
       signal.throwIfAborted();

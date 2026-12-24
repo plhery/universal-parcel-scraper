@@ -17,6 +17,8 @@ export const VINTED_GO_ENDPOINT = 'https://carrier.vintedgo.com/public/v3/tracki
 // visitor's own; the country does not limit the points it finds.
 export const VINTED_GO_MAP = 'https://vintedgo.com/en/carrier-locations?country=fr&region=europe&selected_point=';
 const MAP_TIMEOUT_MS = 3_000;
+// What the map leaves of the lookup's time, so that its end never becomes the lookup's.
+const MAP_RESERVE_MS = 500;
 const REDIRECTS = [301, 302, 303, 307, 308];
 // Cloudflare's challenge page, which can come instead of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>Just a moment/i;
@@ -67,11 +69,12 @@ export class VintedGoTracker {
    * point's address and id alone. The history stands without it.
    */
   private async mapPoint(point: VintedGoPoint, signal: AbortSignal, leftMs: number): Promise<string | null> {
-    if (!point.id || (point.name && point.address) || leftMs < 500) return null;
+    const timeoutMs = Math.min(MAP_TIMEOUT_MS, Math.floor(leftMs) - MAP_RESERVE_MS);
+    if (!point.id || (point.name && point.address) || timeoutMs < 500) return null;
     try {
       const { bytes } = await fetchBounded(`${VINTED_GO_MAP}${point.id}`, { signal, headers: {
         Accept: 'text/x-component', RSC: '1', 'User-Agent': userAgentOf(this.options.userAgent),
-      } }, { provider: PROVIDER, timeoutMs: Math.min(MAP_TIMEOUT_MS, Math.floor(leftMs)), maxBytes: VINTED_GO_MAX_BYTES,
+      } }, { provider: PROVIDER, timeoutMs, maxBytes: VINTED_GO_MAX_BYTES,
         fetcher: this.options.fetcher });
       const mapped = parseVintedGoMapPoint(decodeText(bytes), point.id);
       return mapped && (vintedGoPointText({ name: point.name || mapped.name, address: point.address || mapped.address }) || null);
