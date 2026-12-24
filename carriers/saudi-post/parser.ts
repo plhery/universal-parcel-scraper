@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
@@ -86,10 +86,13 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const local = scanClock(row);
   const code = String(step);
   const { description, location } = placed(line, office(row, step));
+  // The office that made the scan, which `Office` names on every row that keeps a place; zeros for an office without coordinates.
+  const point = location ? eventPoint(row.Latitude, row.Longitude) : null;
   const staged = saudiPostStage(code, description);
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
+    ...(point ? { point } : {}),
     description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),

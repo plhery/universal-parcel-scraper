@@ -1,0 +1,9 @@
+{
+  "[].Destination": "The destination, which is the delivery town in many replies and names the wrong country for an item delivered abroad.",
+  "[].Source": "The country or town the parcel was posted in; the first scan names the office that took it.",
+  "[].TrackingInfoItemList[].EventDate": "The day of the scan, which its full time gives.",
+  "[].TrackingInfoItemList[].EventTime": "The hour of the scan, which its full time gives.",
+  "[].TrackingInfoItemList[].EventDescription[]": "A changed reply made up by a test.",
+  "[].TrackingInfoItemList[].IMessage": "The page's standard explanation of the step, the same for every parcel.",
+  "[].TrackingInfoItemList[].Message": "A standard message to the customer about the step, with links to the operator's forms."
+}

@@ -72,7 +72,11 @@ describe('Saudi Post HTTP adapter', () => {
       'Your shipment has arrived Central post office - SAMPLE CITY',
       'Thank you for trusting us with your shipment Sample office - SAMPLE CITY',
     ]));
-    expect(JSON.stringify(result)).not.toMatch(/Sample Store|Dear valued customer|consecutive days|SAUDI ARABIA|Latitude|10\.1/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Store|Dear valued customer|consecutive days|SAUDI ARABIA/);
+    // An "on its way to" scan carries the office it leaves under the name of the next one, so it gets no point.
+    expect(result.events!.filter((event) => event.point).map((event) => [event.local_time, event.point])).toEqual([
+      ['2026-04-04T07:31:09', { latitude: 10.3, longitude: 20.4 }], ['2026-04-03T21:40:12', { latitude: 10.1, longitude: 20.2 }],
+    ]);
   });
 
   it('keeps a parcel from abroad in transit with its estimate, its customs steps and its origin post’s scan', () => {

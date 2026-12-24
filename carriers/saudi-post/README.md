@@ -35,10 +35,11 @@ out of the country. Tracked through the lookup its tracking page makes.
 - The location is the office the page shows under a scan. On SPL's "Your shipment is on its way
   to" that office is the next one, so it completes the line and is not the parcel's place. An
   office the reply names only by a code, as `<country> - <code>`, is no place: its country can be
-  wrong. The office of the sender's announcement is the sender, and is dropped.
+  wrong. The office of the sender's announcement is the sender, and is dropped. A place keeps the
+  coordinates its scan states, which are zeros for many offices and for every partner.
 - The reply's origin and destination are not kept. The destination is often the delivery town,
   and an EMS item delivered abroad showed Saudi Arabia. The customer messages and links under a
-  scan and the office coordinates are not kept either.
+  scan are not kept either.
 - After the return step (9) the scans are the way back, an exception, and a delivery is the sender's, unless the
   same town takes the parcel out again.
 - The delivery estimate is a calendar day, dropped once the parcel is delivered or goes back.
