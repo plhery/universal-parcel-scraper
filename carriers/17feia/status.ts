@@ -41,6 +41,7 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   ['卡车进入欧盟境内', 'in_transit'],
   ['卡车到达波兰', 'in_transit'],
   ['卡车到达拉脱维亚', 'in_transit'],
+  ['卡车到达立陶宛', 'in_transit'],
   // Into the United Kingdom on the same road, after Poland and before import clearance; this label names no truck.
   ['进入英国境内', 'in_transit'],
   // The truck reaching the place of import clearance, as a flight lands at the clearance port, before the broker has it.
@@ -99,7 +100,11 @@ export const PORT_ESTIMATE_LABEL = '预计到达目的港时间';
 /** The estimates the adapter drops. */
 export const ESTIMATE_LABELS: ReadonlySet<string> = new Set([ESTIMATE_LABEL, OLDER_ESTIMATE_LABEL, SAILING_ESTIMATE_LABEL, ARRIVAL_ESTIMATE_LABEL, PORT_ESTIMATE_LABEL]);
 /** A delayed flight, written between the estimate and the take-off: the row keeps the stage of the one before it. */
-export const DELAY_LABEL = '航班延误';
+const FLIGHT_DELAY_LABEL = '航班延误';
+/** The truck's exit from China delayed, with the new estimate in its wording: the row keeps that stage too. */
+const TRUCK_DELAY_LABEL = '出境口岸卡车出境延误，预计出境时间';
+/** The delays that move nothing. */
+export const DELAY_LABELS: ReadonlySet<string> = new Set([FLIGHT_DELAY_LABEL, TRUCK_DELAY_LABEL]);
 /** The order data, the one row that comes without a label. */
 const DATA_WORDING = 'item information received.';
 
@@ -142,7 +147,7 @@ function relayedStage(wording: string): ClassifiedWording {
  * the shared rules on the wording. Null when nothing reads it.
  */
 export function seventeenFeiaStage(label: string, wording: string): ClassifiedWording | null {
-  if (label === DELAY_LABEL) return null;
+  if (DELAY_LABELS.has(label)) return null;
   const mapped = seventeenFeiaLabelStage(label, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (isRelayed(label)) return relayedStage(wording);
@@ -159,6 +164,7 @@ export const statusMap: CarrierStatusMap = {
     { code: SAILING_ESTIMATE_LABEL, note: 'An estimated sailing date written with the export declaration, before the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: ARRIVAL_ESTIMATE_LABEL, note: 'An estimated landing at the clearance port written while the flight is in the air: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: PORT_ESTIMATE_LABEL, note: 'An estimated arrival at the destination port written while the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
-    { code: DELAY_LABEL, note: 'A delayed flight, not a movement: the parcel keeps the stage it had.' },
+    { code: FLIGHT_DELAY_LABEL, note: 'A delayed flight, not a movement: the parcel keeps the stage it had.' },
+    { code: TRUCK_DELAY_LABEL, note: "The truck's exit from China delayed, with a new estimate: not a movement, so the parcel keeps the stage it had." },
   ],
 };

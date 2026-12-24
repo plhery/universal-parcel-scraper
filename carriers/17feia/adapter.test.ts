@@ -373,6 +373,13 @@ describe('17FEIA HTTP adapter', () => {
     }), RELAYED, Date.parse('2026-03-13T20:00:00+08:00'));
     expect(result.events![0]).toMatchObject({ description: 'Flight delayed.', provider_code: '航班延误', stage: 'in_transit', stage_source: 'none' });
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Flight delayed.' });
+    // So does a truck held up at China's border.
+    const truck = parseSeventeenFeia(changed('dhl-relayed', (order) => {
+      order.currentOrderTrackInfos.splice(9, 0, { status: '出境口岸卡车出境延误，预计出境时间',
+        description: 'Truck cross-border departure delay, estimated delay until: 2026-03-14 16:30:00', createTime: '2026-03-13 09:00:00', timeZone: '+01:00', country: '' });
+    }), RELAYED, Date.parse('2026-03-13T20:00:00+08:00'));
+    expect(truck.events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
+    expect(truck).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
   });
 
   it('hands over to a partner only through the table, with a number of the partner’s own', () => {

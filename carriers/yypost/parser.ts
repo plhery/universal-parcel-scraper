@@ -6,6 +6,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode, isoTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { PAYMENT_REQUIRED } from '../bpost/status.js';
 import { RTB56_MAX_BYTES, rtb56Clock, rtb56Entry, rtb56SignedBy, rtb56Text, rtb56Wording } from './rtb56.js';
 import { yypostStage } from './status.js';
 
@@ -73,6 +74,8 @@ export function parseYypost(payload: unknown, raw: string): CarrierResult {
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      // bpost's request for the import charges, on a parcel for Belgium.
+      ...(bare.description === PAYMENT_REQUIRED ? { recipient_action: 'duties' } : {}),
     });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });

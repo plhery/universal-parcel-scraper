@@ -39,7 +39,8 @@ CN.
   YYpost's, and the parcel's summary status, which repeats the newest scan's, is not read. The
   onward network's shipment order, recorded after the parcel has left the warehouse, is no step
   back.
-- China Post's Chinese sentences come after the place and a comma, and read without it. Once one
+- China Post's Chinese sentences come after the place and a comma, and read without it, as China Post's
+  map reads a relayed one. Once one
   says the parcel is back with its sender, a delivery YYpost records later is the sender's: the
   parcel is returned.
 - `channel_hawbcode`, the onward network's number, becomes `delivery_tracking_number`, and the

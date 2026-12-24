@@ -92,6 +92,7 @@
     {"code": "20", "wording": "Out for Delivery, Your shipment is out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The local courier's round.", "template": "out_for_delivery"},
     {"code": "20", "wording": "Delivery, Delivery attempt finished,return to Local logistics company warehouse.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_failed"},
     {"code": "20", "wording": "Delivery, Your order has been shipped from ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
-    {"code": "15", "wording": "Received, 【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"}
+    {"code": "15", "wording": "Received, 【…】Your order has been received.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
+    {"code": "20", "wording": "Preparing for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_in_preparation", "note": "GOFO Italy's step before its round, relayed at the second of its own scan."}
   ]
 }

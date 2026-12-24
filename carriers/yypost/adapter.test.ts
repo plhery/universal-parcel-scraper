@@ -98,6 +98,29 @@ describe('YYpost HTTP adapter', () => {
     expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'returned', 'delivered']);
   });
 
+  it("reads China Post's sentences and bpost's steps on the way to Belgium, its request for the import charges among them", () => {
+    const rows: [wording: string, stage: string][] = [
+      ['Payment required', 'customs'],
+      ['境外进口海关留存待验(等待提交给边境机构/安全部门)', 'customs'],
+      ['Shipment arrived from outside EU', 'in_transit'],
+      ['Arrival in the country of destination', 'in_transit'],
+      ['示例市, 邮件离开【示例市国际互换局】，正在发往下一站', 'in_transit'],
+      ['示例市, 【示例市国际互换局】已出口直封', 'in_transit'],
+      ['示例市, 送交出口海关', 'customs'],
+      ['示例市, 邮件已在【示例营业部】完成分拣，准备发出', 'in_transit'],
+      ['示例市, 邮件离开【示例营业部】，正在发往【示例国际】', 'in_transit'],
+      ['Item deposited to local postal operator', 'in_transit'],
+      ['示例市, 中国邮政已收取邮件', 'accepted'],
+    ];
+    const result = parseYypost(changed((item) => {
+      item.details = rows.map(([wording], index) => scan(`2026-01-${String(20 - index).padStart(2, '0')} 10:00:00`, wording));
+    }), PARCEL);
+    expect(result.events!.map((event) => [event.description, event.stage])).toEqual(rows);
+    expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
+    expect(result.events!.map((event) => event.recipient_action)).toEqual(['duties', ...rows.slice(1).map(() => undefined)]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs' });
+  });
+
   it('keeps the parcel where it was when the shipment order comes after it left the warehouse', () => {
     const result = parseYypost(changed((item) => {
       item.details = [scan('2026-05-07 17:24:00', 'create, Shipment order created', '', ''), scan('2026-05-06 23:50:00', 'Has left the warehouse', 'SHENZHEN'),

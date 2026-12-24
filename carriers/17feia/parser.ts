@@ -10,7 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { classifyDpdUkWording } from '../dpd-uk/status.js';
 import { chineseCountryCode } from '../linhan/countries.js';
 import { SEVENTEENFEIA_HOME_ZONE } from './clock.js';
-import { BROKER_LABEL, CLEARED_LABEL, DELAY_LABEL, ESTIMATE_LABELS, seventeenFeiaStage } from './status.js';
+import { BROKER_LABEL, CLEARED_LABEL, DELAY_LABELS, ESTIMATE_LABELS, seventeenFeiaStage } from './status.js';
 
 export const PROVIDER = '17FEIA';
 // A long history is a few dozen kilobytes.
@@ -215,19 +215,20 @@ export function parseSeventeenFeia(payload: unknown, raw: string, readAt = Date.
     events.push(scan.event);
   }
   if (!events.length) throw new IndeterminateError(PROVIDER, '17FEIA has no scans for the order yet');
-  // Oldest first: a delayed flight keeps the stage of the row before it, and the broker taking a
+  // Oldest first: a delay keeps the stage of the row before it, and the broker taking a
   // shipment customs have released to its warehouse moves it on.
+  const isDelay = (event: CarrierEvent) => DELAY_LABELS.has(event.provider_code ?? '');
   let previous: string | undefined;
   let cleared = false;
   for (const event of [...events].reverse()) {
     if (event.provider_code === BROKER_LABEL && cleared) event.stage = 'in_transit';
     cleared ||= event.provider_code === CLEARED_LABEL;
-    if (event.provider_code !== DELAY_LABEL) previous = event.stage ?? previous;
+    if (!isDelay(event)) previous = event.stage ?? previous;
     else if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
   }
 
   const newest = events[0]!;
-  const current = events.find((event) => event.stage && event.provider_code !== DELAY_LABEL);
+  const current = events.find((event) => event.stage && !isDelay(event));
   const stage = current?.stage as Stage | undefined;
   const destination = text(order, 'destination', 64);
   const country = chineseCountryCode(destination);

@@ -12,6 +12,9 @@ export function isReturnedToLandmark(description: string): boolean {
   return description.startsWith(SENT_BACK);
 }
 
+/** The import charges bpost asks the addressee to pay before it brings the item. */
+export const PAYMENT_REQUIRED = 'Payment required';
+
 const WORDINGS: Record<string, ClassifiedStatus> = {
   'Item delivered': { status: 'delivered', stage: 'delivered' },
   'Item delivered in mailbox': { status: 'delivered', stage: 'delivered' },
@@ -74,9 +77,10 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   'Departure to country of destination': { status: 'in_transit', stage: 'in_transit' },
   'Arrival at international depot': { status: 'in_transit', stage: 'in_transit' },
   // Mail from abroad waits for customs at the international depot, which clears it
-  // without charges before it leaves for the national network.
+  // without charges before it leaves for the national network, or holds it until the addressee pays them.
   'Awaiting presentation to Customs': { status: 'in_transit', stage: 'customs' },
   'No extra costs': { status: 'in_transit', stage: 'in_transit' },
+  [PAYMENT_REQUIRED]: { status: 'in_transit', stage: 'customs' },
   // The clearance at the export and at the import, and the destination post's hold until the addressee answers.
   'Customs cleared : authorized': { status: 'in_transit', stage: 'in_transit' },
   'Item presented to customs for control': { status: 'in_transit', stage: 'customs' },

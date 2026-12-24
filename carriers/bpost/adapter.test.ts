@@ -13,6 +13,21 @@ const NUMBER = '000000000000000000000001';
 const OTHER = '000000000000000000000002';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 const payload = () => structuredClone(fixture);
+/** Mail from outside the EU that waits for its import charges, the shipper's data recorded again after the request. */
+const owing = (changes: Record<string, unknown> = {}) => {
+  const value = payload();
+  const scan = (time: string, description: string) => ({ date: '2026-01-05', time, key: { EN: { description } } });
+  Object.assign(value.items[0], {
+    events: [scan('20:10', 'Confirmation of preparation of the shipment received'), scan('19:57', 'Payment required'),
+      scan('19:43', 'Awaiting presentation to Customs'), scan('19:42', 'Arrival at international depot'),
+      scan('08:00', 'Item is announced / Landmark Global (bpost) received the information')],
+    showPaymentRequired: true, activeStep: { name: 'awaiting_payment', knownProcessStep: 'AWAITING_CUSTOMS_PAYMENT' },
+    customs: { Amount: 30.45, Currency: 'EUR', AdditionalDetails: { PaymentDueDate: '2026-01-20T19:57:00.000Z', Codes: [
+      { Code: '123', Value: '3.10', Description: 'BELGIAN CUSTOMS RIGHTS' }, { Code: '125', Value: '20.00', Description: 'CUSTOMS FORMALITIES BPOST' },
+      { Code: '126', Value: '7.35', Description: 'VAT IMPORT BELGIUM' }] } },
+    ...changes });
+  return value;
+};
 const POINT = 'Example Post Point\nExample Street 1\n1000 Example Town';
 
 describe('bpost direct history', () => {
@@ -34,7 +49,8 @@ describe('bpost direct history', () => {
     waiting.items[0].latestAvailableTime = { day: '2026-01-16' };
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.[0]?.location),
       weight: typeof result.weight_kg === 'number', dimensions: Boolean(result.dimensions_text), delivered_at: Boolean(result.delivered_at),
-      pickup_point: Boolean(parseBpost(waiting, NUMBER).pickup_point), pickup_deadline: Boolean(parseBpost(waiting, NUMBER).pickup_deadline) };
+      pickup_point: Boolean(parseBpost(waiting, NUMBER).pickup_point), pickup_deadline: Boolean(parseBpost(waiting, NUMBER).pickup_deadline),
+      import_charges: Boolean(parseBpost(owing(), NUMBER).import_charges) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -218,6 +234,30 @@ describe('bpost direct history', () => {
     expect(policy.matches!(scan, { ...scan, location: 'FRXXXA France FR, FR', description: 'Departure to distribution network' })).toBe(false);
     expect(policy.matches!(scan, { ...scan, location: 'PTLISL Portugal PT, PT' })).toBe(false);
     expect(policy.matches!({ ...scan, location: 'Example hub, FR' }, { ...scan, location: 'Example hub, FR' })).toBe(false);
+  });
+
+  it('asks for the import charges mail from outside the EU owes, until they are paid', () => {
+    const result = normalizeCarrierResult(parseBpost(owing(), NUMBER));
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_status_text: 'Payment required',
+      last_update: '2026-01-05T19:57:00+01:00', import_charges: { currency: 'EUR', customs: 10.45, carrier_fee: 20, paid: false } });
+    // The shipper's data recorded after the request is a notice under it.
+    expect(result.events!.map((event) => [event.stage, event.stage_source, event.recipient_action])).toEqual([
+      ['customs', 'none', undefined], ['customs', undefined, 'duties'], ['customs', undefined, undefined],
+      ['in_transit', undefined, undefined], ['registered', undefined, undefined]]);
+    const paid = normalizeCarrierResult(parseBpost(owing({ showPaymentRequired: false, customsPaymentStatus: 'PAID' }), NUMBER));
+    expect(paid.import_charges).toEqual({ currency: 'EUR', customs: 10.45, carrier_fee: 20, paid: true });
+    expect(paid.events!.some((event) => event.recipient_action)).toBe(false);
+    // A sum without bpost's own fee stands whole, one bpost no longer asks for says nothing of its payment, and none owed says nothing.
+    const charges = (customs: unknown) => parseBpost(owing({ showPaymentRequired: false, customs }), NUMBER).import_charges;
+    expect(charges({ Amount: 12.5, Currency: 'EUR' })).toEqual({ currency: 'EUR', customs: 12.5 });
+    for (const none of [{ Amount: 0, Currency: 'EUR' }, { Amount: '12.50', Currency: 'EUR' }, { Amount: 12.5 }, null]) expect(charges(none)).toBeUndefined();
+  });
+
+  it('files the same data recorded once the item moved on as it files any late record', () => {
+    const moved = owing();
+    moved.items[0].events.splice(1, 0, { date: '2026-01-05', time: '20:05', key: { EN: { description: 'Departure to distribution network' } } });
+    expect(parseBpost(moved, NUMBER).events!.slice(0, 3).map((event) => [event.stage, event.stage_source]))
+      .toEqual([['registered', undefined], ['in_transit', undefined], ['customs', undefined]]);
   });
 
   it("keeps arrivals written at the minute of Landmark Global's announcement as notices without a place", () => {

@@ -374,6 +374,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-23",
       "note": "Left at the safe place the recipient chose, told by the notice in the mailbox."
+    },
+    {
+      "wording": "Payment required",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-24",
+      "note": "Mail from abroad whose import charges the addressee has to pay before bpost brings it, where \"No extra costs\" says there are none."
     }
   ]
 }

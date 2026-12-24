@@ -35,7 +35,8 @@
     "dimensions",
     "pickup_point",
     "pickup_deadline",
-    "delivered_at"
+    "delivered_at",
+    "import_charges"
   ],
   "portal": {
     "url": "https://track.bpost.cloud/",
@@ -50,7 +51,8 @@
       "dimensions",
       "pickup_point",
       "pickup_deadline",
-      "delivered_at"
+      "delivered_at",
+      "import_charges"
     ],
     "scraped": [
       "status",
@@ -61,6 +63,7 @@
       "pickup_point",
       "pickup_deadline",
       "delivered_at",
+      "import_charges",
       "recipient_name",
       "recipient_address"
     ],

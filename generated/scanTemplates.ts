@@ -7022,6 +7022,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "inbound in sorting center": ["received_by_carrier","en"],
       "out for delivery, your shipment is out for delivery": ["out_for_delivery","en"],
       "outbound in sorting center": ["departed_sorting_center","en"],
+      "preparing for delivery": ["delivery_in_preparation","en"],
       "ready for pickup": ["ready_for_pickup","en"],
       "released by custom house and handed over to delivery": ["import_customs_cleared","en"],
       "shipment arrived at a carrier facility": ["arrived_facility","en"],
@@ -7978,6 +7979,8 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "yypost": {
     wordings: {
+      "arrival at facilities": ["arrived_facility","en"],
+      "arrival in the country of destination": ["arrived_destination_country","en"],
       "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
       "customs clearance completed": ["customs_cleared","en"],
       "delivery attempt failed": ["delivery_failed","en"],
@@ -8219,6 +8222,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrival from abroad": ["arrived_destination_country","en"],
   "arrival in depot": ["arrived_facility","en"],
   "arrival in destination country": ["arrived_destination_country","en"],
+  "arrival in the country of destination": ["arrived_destination_country","en"],
   "arrival processing center": ["received_by_carrier","en"],
   "arrival processing is in progress": ["processing_at_facility","en"],
   "arrival scan": ["arrived_facility","en"],

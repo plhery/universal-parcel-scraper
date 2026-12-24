@@ -1,12 +1,12 @@
 import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { classifyBpostStatus, isReturnedToLandmark, NOT_COLLECTED } from './status.js';
+import { classifyBpostStatus, isReturnedToLandmark, NOT_COLLECTED, PAYMENT_REQUIRED } from './status.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import type { Stage } from '../../core/status/index.js';
 
@@ -72,6 +72,27 @@ function deliveredInBelgium(value: unknown): string {
   const clock = clean(value.time, 16);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}(?::\d{2})?$/.test(clock)) return '';
   return zonedTime(`${day} ${clock}`, clock.length === 5 ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm:ss', 'Europe/Brussels')?.iso ?? '';
+}
+
+/** bpost's own fee among the import charges, "CUSTOMS FORMALITIES BPOST": the others are the customs authority's. */
+const BPOST_FEE = '125';
+
+/**
+ * The import charges bpost lists for an item from outside the EU, and whether they are paid: its tracker shows them as
+ * due while `showPaymentRequired` is set, and as paid by `customsPaymentStatus`. Nothing owed says nothing.
+ */
+function importCharges(item: Record<string, unknown>): { import_charges?: ImportCharges } {
+  const customs = isRecord(item.customs) ? item.customs : {};
+  const total = customs.Amount;
+  const currency = clean(customs.Currency, 3);
+  if (typeof total !== 'number' || !Number.isFinite(total) || total <= 0 || !/^[A-Z]{3}$/.test(currency)) return {};
+  const listed = isRecord(customs.AdditionalDetails) ? customs.AdditionalDetails.Codes : null;
+  const charge = Array.isArray(listed) ? listed.filter(isRecord).find((entry) => entry.Code === BPOST_FEE) : undefined;
+  const value = clean(charge?.Value, 12);
+  const fee = /^\d{1,6}(?:\.\d{1,2})?$/.test(value) && Number(value) <= total ? Number(value) : 0;
+  const paid = item.customsPaymentStatus === 'PAID' ? true : item.showPaymentRequired === true ? false : undefined;
+  return { import_charges: { currency, customs: Math.round((total - fee) * 100) / 100, ...(fee ? { carrier_fee: fee } : {}),
+    ...(paid === undefined ? {} : { paid }) } };
 }
 
 /**
@@ -197,7 +218,8 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     }
     const stage = atPoint ? 'ready_for_pickup' : returnDelivery && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
     events.push({ ...(time ? { time } : { local_time: local }), description, ...(location ? { location } : {}),
-      ...(stage ? { stage } : {}), ...(isReturnedToLandmark(description) ? { return_state: 'under_way' } : {}),
+      ...(stage ? { stage } : {}), ...(description === PAYMENT_REQUIRED && item.customsPaymentStatus !== 'PAID' ? { recipient_action: 'duties' } : {}),
+      ...(isReturnedToLandmark(description) ? { return_state: 'under_way' } : {}),
       ...(item.retourOrBackToSender === true ? { provider_leg: 'return' } : {}) });
   }
   // bpost lists the parcel, as it does once the shipper's data arrives, without a scan yet.
@@ -213,6 +235,11 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     delete event.location;
     Object.assign(event, { stage: 'registered', stage_source: 'none' });
   }
+  // bpost records the shipper's data again minutes after it asks for the import charges: the item still waits for the
+  // payment, so that record is a notice under the request.
+  for (let index = events.findIndex(({ description }) => description === PAYMENT_REQUIRED) - 1; events[index]?.stage === 'registered'; index -= 1) {
+    Object.assign(events[index]!, { stage: 'customs', stage_source: 'none' });
+  }
   // The post abroad's own sorting comes under bpost's line for a return label's parcel, also on a parcel bpost does not
   // call a return, and up to weeks after its delivery: that parcel stays delivered.
   const abroad = item.retourOrBackToSender !== true && destination !== 'BE';
@@ -224,7 +251,7 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
   const uncollected = item.retourOrBackToSender === true ? events.findIndex((event) => event.description === NOT_COLLECTED) : -1;
   const back = Math.max(uncollected, events.map((event) => isReturnedToLandmark(event.description!)).lastIndexOf(true));
   for (const event of events.slice(0, Math.max(back, 0))) if (event.stage) Object.assign(event, onReturnLeg(event.stage as Stage));
-  const latest = events.find((event) => event.stage !== 'delivered' || event.stage_source !== 'none')!;
+  const latest = events.find((event) => event.stage === 'registered' || event.stage_source !== 'none')!;
   const notice = latest.stage_source === 'none';
   const mapped = notice ? { status: 'pending' as const, stage: 'registered' as const } : classifyBpostStatus(latest.description!);
   const current = returnDelivery && mapped?.stage === 'delivered' ? { status: 'exception' as const, stage: 'returned' as const }
@@ -248,6 +275,7 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     ...(typeof grams === 'number' && Number.isFinite(grams) && grams > 0 ? { weight_kg: grams / 1000 } : {}),
     ...(dimensionMatch && dimensionMatch.slice(1).every((value) => Number(value) > 0)
       ? { dimensions_text: `${dimensionMatch.slice(1).join(' × ')} cm` } : {}),
+    ...importCharges(item),
     ...(point ? { pickup_point: point } : {}),
     ...(isRecord(item.latestAvailableTime) ? collectByDay(current?.stage, item.latestAvailableTime.day) : {}),
     ...receiverOf(item.receiver),

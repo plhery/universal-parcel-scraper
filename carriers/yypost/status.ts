@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { chinaPostRelayedStage } from '../china-post/status.js';
 import { withoutGofoSupportLine } from '../gofo/support.js';
 import { imileSentenceStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -32,8 +33,9 @@ const IMILE_LEG = /^delivery, (?=\S)/;
 const PTT_TRANSFER = /^[^,]{1,60}, (?:transfer process|in intrastate_transfer)(?:,|$)/;
 const PTT_TO_CUSTOMS = /\bg[uü]mr[uü][gğ]e sevk edildi/;
 
-// China Post's Chinese sentence as YYpost relays it, after the place and a comma: "广州市, 您的邮件…".
-const CHINA_POST_PLACE = /^[^,，。]{1,40}, (?=\p{Script=Han})/u;
+// China Post's Chinese sentence as YYpost relays it, after the place and a comma: "广州市, 您的邮件…". Its movements
+// and customs steps read as China Post's own map reads a relayed sentence.
+const CHINA_POST_PLACE = /^[^,，。]{1,40}, (?=[【\p{Script=Han}])/u;
 
 /**
  * The map's stage for a wording, as it came or in `normalizeStatusWording` form, null for one that moves
@@ -46,7 +48,7 @@ function mappedStage(wording: string): Stage | null | undefined {
   const mapped = WORDINGS.get(normalizeStatusWording(text)) ?? (GOFO_ATTEMPT.test(lower) || FAILED_ATTEMPT.test(lower) ? 'failed_attempt'
     : PTT_TRANSFER.test(lower) ? PTT_TO_CUSTOMS.test(lower) ? 'customs' : 'in_transit' : undefined);
   const leg = mapped ? null : IMILE_LEG.exec(lower);
-  return leg ? imileSentenceStage('', text.slice(leg[0].length)) : mapped;
+  return leg ? imileSentenceStage('', text.slice(leg[0].length)) : mapped ?? chinaPostRelayedStage(wording.replace(CHINA_POST_PLACE, ''));
 }
 
 /** A scan's stage: the map, else the shared wording rules, else nothing. */

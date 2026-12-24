@@ -60,6 +60,13 @@ the `etr/light` search on track.bpost.cloud, names bpost. Other pages of
 track.bpost.cloud name no one: Landmark Global's portal there tracks the parcels
 of every postal partner.
 
+When an item from outside the EU owes import charges, bpost's "Payment required" is a customs step
+that asks the recipient for the duties, and `import_charges` gives the sum: bpost's own fee
+("CUSTOMS FORMALITIES BPOST") as `carrier_fee`, everything else as `customs`. They are unpaid while bpost's
+`showPaymentRequired` is set and paid once its `customsPaymentStatus` says so. The shipper's data bpost
+records again minutes later moves nothing: the item still waits for the payment. The day by which bpost
+wants it, after which the item goes back to its sender (`customs.AdditionalDetails.PaymentDueDate`), is not read.
+
 bpost's own emails link the tracker with the barcode encrypted, as `itemCode2`.
 Its API takes that code with `enc=true` and gives the barcode, which
 [the shop link resolver](../../core/shopLinks/bpost.ts) reads.
