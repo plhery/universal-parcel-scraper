@@ -31,7 +31,8 @@ reach the tracker or hangs gets one more try.
   it, and the code is kept beside the wording. The order's status sets the current stage when it says
   delivered (`ARCHIVE`, "Заказ доставлен") or asks for a duty, documents or a payment, which hold the
   order at customs.
-- The shop, goods, delivery address and order date are dropped.
+- The shop, the delivery address and the goods' total weight, which the page gives in grams, are read. The
+  goods, their price and the order date are dropped.
 - A scan's time without an offset is kept as a wall clock, as the page shows it.
 - No public number is known, so the found reply is synthetic, in the layout the search page's order card
   reads, and no rule offers ATC Express.

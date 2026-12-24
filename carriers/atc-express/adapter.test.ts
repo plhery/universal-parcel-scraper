@@ -12,7 +12,7 @@ const withReply = (fields: Record<string, unknown>) => JSON.stringify({ ...reply
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('ATC Express', () => {
-  it('reads the scans newest first at their wall clocks, once each, in Russian with their codes, without the order details', () => {
+  it('reads the scans newest first at their wall clocks, once each, in Russian with their codes, without the goods', () => {
     const result = parseAtcExpressReply(found, ' atc2026030200001 ');
     expect(result.events!.map(({ local_time, location, description, provider_code, stage }) => [local_time, location, description, provider_code, stage])).toEqual([
       ['2026-03-11T16:45:00', 'Москва', 'Выпущено таможней', 'RELEASED', 'in_transit'],
@@ -21,9 +21,12 @@ describe('ATC Express', () => {
       ['2026-03-02T14:05:00', 'Гуанчжоу', 'Принят на складе в Китае', 'ACCEPTED', undefined],
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
-      last_status_text: 'Выпущено таможней', last_update: null, last_update_local: '2026-03-11T16:45:00', expected_delivery: null });
+      last_status_text: 'Выпущено таможней', last_update: null, last_update_local: '2026-03-11T16:45:00', expected_delivery: null,
+      sender_name: 'Example Shop', receiver_address: 'Москва, Примерная улица, 1', weight_kg: 0.5 });
     const kept = JSON.stringify(result);
-    for (const dropped of ['Примерная', 'Example Shop', 'Образцы', 'example.com', 'tie_order']) expect(kept).not.toContain(dropped);
+    for (const dropped of ['Образцы', 'example.com', 'tie_order']) expect(kept).not.toContain(dropped);
+    const bare = parseAtcExpressReply(withReply({ marketplace: '', address: null, goods: { weight: 0 } }), 'ATC2026030200001');
+    for (const field of ['sender_name', 'receiver_address', 'weight_kg']) expect(bare).not.toHaveProperty(field);
     expect(parseAtcExpressReply(found, 'ATC-0000001').events).toHaveLength(4);
   });
 

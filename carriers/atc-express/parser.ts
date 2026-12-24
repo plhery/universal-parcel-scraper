@@ -79,7 +79,7 @@ export function isAtcExpressNotFound(body: string): boolean {
 
 /**
  * The order for the number asked: its scans newest first, staged by their wording, and the order's status.
- * The shop, goods, address and order date are dropped.
+ * The page shows the shop, the delivery address and the goods' weight in grams; the goods and the order date are dropped.
  */
 export function parseAtcExpressReply(body: string, raw: string): CarrierResult {
   const number = normalizeAtcExpressNumber(raw);
@@ -128,6 +128,9 @@ export function parseAtcExpressReply(body: string, raw: string): CarrierResult {
   const ordered = ORDER_STAGES.get(orderStatus);
   const lead = leadingScan(events, statusMap);
   const stage = ordered ?? (lead?.stage as Stage | undefined);
+  const shop = text(reply.marketplace, 200);
+  const address = text(reply.address, 300);
+  const grams = isRecord(reply.goods) ? reply.goods.weight : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: ordered ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
@@ -135,6 +138,9 @@ export function parseAtcExpressReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(shop ? { sender_name: shop } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(typeof grams === 'number' && grams > 0 && grams <= 1_000_000 ? { weight_kg: grams / 1000 } : {}),
     events,
   };
 }
