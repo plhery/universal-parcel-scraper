@@ -1,0 +1,11 @@
+{
+  "actionBoxStatus": "What the page lets the recipient change.",
+  "error": "The kind of an error reply, which its type tells.",
+  "parcelHistory[].status": "The number of the enumeration read from `description`.",
+  "parcelType": "Whether the app files the parcel under received or sent ones.",
+  "shipmentOriginalCode": "The number the sender filed the parcel under: the parcel's own with its shipping day, or a reference.",
+  "shipmentType": "The kind of record, always a shipment.",
+  "status.deliveryType": "Whether the parcel goes to a door or to a pickup point, without the point's name.",
+  "status.status": "The number of the enumeration read from `description`.",
+  "type": "The kind of record, always a normal one."
+}
