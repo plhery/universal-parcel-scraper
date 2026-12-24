@@ -1,0 +1,17 @@
+{
+  "msg": "The service's words for its answer, whose code is read.",
+  "rows[].allowPublic": "Whether customers may see the row.",
+  "rows[].class": "The name of the record's type.",
+  "rows[].companyId": "The firm's key.",
+  "rows[].deptId": "The key of the branch the row was made at.",
+  "rows[].eventId": "The row's record key.",
+  "rows[].eventType": "The number of the kind of record.",
+  "rows[].eventTypeValue": "The kind of record, such as one the system wrote.",
+  "rows[].relationData1*": "The kind of device the row was entered on.",
+  "rows[].relationData2*": "The way the row was entered, such as at a computer while unloading.",
+  "rows[].routeId": "The key of the waybill's history.",
+  "rows[].terminalBrand": "The make of the device the row was entered on.",
+  "rows[].terminalType": "The model of the device the row was entered on.",
+  "rows[].userCode": "The staff number of whoever entered the row.",
+  "rows[].userName": "The member of staff who entered the row."
+}

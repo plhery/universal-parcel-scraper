@@ -46,14 +46,14 @@
       "status",
       "history",
       "location",
+      "signatory",
       "provider_code",
       "offset_timestamps"
     ],
     "discarded": [
       "driver_name",
       "vehicle",
-      "contact_details",
-      "signatory"
+      "contact_details"
     ],
     "unavailable": [
       "eta"

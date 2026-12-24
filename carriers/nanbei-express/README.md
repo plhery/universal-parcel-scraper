@@ -23,7 +23,8 @@ indeterminate.
 - The event codes are staged by `statuses.json`; an unknown code falls to the shared wording rules on its
   name, then its sentence.
 - The sentence is the description, without the phone numbers the platform writes into station names, the
-  trucks' plates, the drivers' names and who signed. The recording branch or sorting centre is the location.
+  trucks' plates, the drivers' names and who signed. Who signed is read from the delivery's sentence
+  (`货物已由【…】签收`). The recording branch or sorting centre is the location.
 - The site itself is plain HTTP; the route service also answers HTTPS, which the adapter uses.
 
 ## Limitations

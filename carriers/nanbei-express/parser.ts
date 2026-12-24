@@ -30,7 +30,7 @@ const PHONE = new RegExp(String.raw`(?<![\dA-Za-z])[-–—\s]*(?:${MOBILE}|${LA
 // A truck's plate, its driver, a courier or a contact, each in brackets after its label.
 const LABELLED = /[，,；;]?\s*(?:车牌号?|驾驶员|司机|派送员|派件员|送货员|快递员|业务员|收件员|签收人|联系人|联系电话|联系方式|电话|手机)[:：]?\s*【[^【】]*】/gu;
 // "货物已由【…】签收": the person who signed, left out of "货物已签收".
-const SIGNER = /由【[^【】]{1,30}】(代?签收)/gu;
+const SIGNER = /由【([^【】]{1,30})】(代?签收)/gu;
 // A phone label left without its number.
 const BARE_LABEL = /[，,；;]?\s*(?:联系电话|联系方式|电话|手机)[:：]?\s*(?=$|[，,；;。）)])/gu;
 
@@ -50,14 +50,20 @@ function withoutPhones(text: string, number: string): string {
 
 /**
  * A row's sentence without the people and phones it names: a station's phone, a truck's plate and
- * driver, and who signed. Station and city names stay.
+ * driver, and who signed, whom `signatoryOf` reads. Station and city names stay.
  */
 export function nanbeiWording(sentence: string, number: string): string {
-  return withoutPhones(sentence.replace(LABELLED, '').replace(SIGNER, '$1'), number).replace(BARE_LABEL, '')
+  return withoutPhones(sentence.replace(LABELLED, '').replace(SIGNER, '$2'), number).replace(BARE_LABEL, '')
     .replace(/【\s*】/gu, '').replace(/^[，,；;\s]+|[，,；;\s]+$/gu, '').trim();
 }
 
-interface Scan { readonly index: number; readonly millis: number; readonly event: CarrierEvent }
+/** Who signed, as a row's sentence names them, without a phone; empty when it names nobody. */
+function signatoryOf(sentence: string, number: string): string {
+  const [match] = sentence.matchAll(SIGNER);
+  return match ? withoutPhones(match[1]!, number).trim() : '';
+}
+
+interface Scan { readonly index: number; readonly millis: number; readonly event: CarrierEvent; readonly signatory: string }
 
 function scan(row: unknown, number: string, index: number): Scan {
   if (!isRecord(row)) return invalid('Nanbei Express returned an invalid row');
@@ -74,13 +80,14 @@ function scan(row: unknown, number: string, index: number): Scan {
   }
   const code = cleanScalar(row.eventNode, 16);
   const name = clean(row.eventNodeValue, 40);
-  const sentence = nanbeiWording(clean(row.eventLog, 600), number).slice(0, 300);
+  const written = clean(row.eventLog, 600);
+  const sentence = nanbeiWording(written, number).slice(0, 300);
   const description = sentence || name;
   if (!description) return invalid('Nanbei Express returned a row without a wording');
   const location = withoutPhones(clean(row.deptName, 80), number).trim();
   const staged = nanbeiStage(code, name, sentence);
   const time = DateTime.fromMillis(millis, { zone: ZONE }).toISO({ suppressMilliseconds: true })!;
-  return { index, millis, event: {
+  return { index, millis, signatory: signatoryOf(written, number), event: {
     time, description, ...(code ? { provider_code: code } : {}), ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } };
@@ -106,19 +113,22 @@ export function parseNanbei(body: string, raw: string): CarrierResult {
   if (!rows.length) throw new NotFoundError(PROVIDER, 'Nanbei Express has no shipment under this number');
   if (rows.length > MAX_SCANS) invalid('Nanbei Express returned too many rows');
   const seen = new Set<string>();
-  const events = rows.map((row, index) => scan(row, number, index)).filter(({ event }) => {
+  const scans = rows.map((row, index) => scan(row, number, index)).filter(({ event }) => {
     const key = JSON.stringify([event.time, event.provider_code, event.description]);
     return !seen.has(key) && Boolean(seen.add(key));
-  }).sort((a, b) => b.millis - a.millis || b.index - a.index).map(({ event }) => event);
+  }).sort((a, b) => b.millis - a.millis || b.index - a.index);
+  const events = scans.map(({ event }) => event);
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
+  const signatory = stage === 'delivered' ? scans.find(({ event }) => event.stage === 'delivered')?.signatory : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(signatory ? { signed_by: signatory } : {}),
     events,
   };
 }

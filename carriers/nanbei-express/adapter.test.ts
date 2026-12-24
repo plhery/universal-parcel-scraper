@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, NANBEI_ROUTES } from './adapter.js';
 import { nanbeiWording, normalizeNanbeiNumber, parseNanbei } from './parser.js';
 import { nanbeiStage, statusMap } from './status.js';
@@ -55,8 +56,9 @@ describe('Nanbei Express tracker', () => {
     ]);
   });
 
-  it('keeps the stations\' names but no phone, plate, driver or signer', () => {
-    const { events = [] } = parseNanbei(delivered, number);
+  it('keeps the stations\' names but no phone, plate or driver, and names who signed for the owner alone', () => {
+    const result = parseNanbei(delivered, number);
+    const { events = [] } = result;
     expect(events.map((event) => event.description)).toEqual([
       '货物已签收',
       '货物已由【佛山市】【南北广州分拨】卸货入库',
@@ -65,8 +67,15 @@ describe('Nanbei Express tracker', () => {
       '货物已由【芜湖分公司】发往【芜湖分拨中心】',
       `货物已由【芜湖分公司】揽收，信息已录入系统，运单号【${number}】`,
     ]);
-    const text = JSON.stringify(parseNanbei(delivered, number));
+    expect(result.signed_by).toBe('张三');
+    const text = JSON.stringify({ ...result, signed_by: null });
     for (const leak of ['0553', '0757', '皖A', '测试司机', '司机123', '张三', 'NB测试员', 'NB0000']) expect(text).not.toContain(leak);
+    expect(viewerText(result)).not.toContain('张三');
+    // Synthetic: a phone beside the signer goes, a delivery signed on their behalf names who did, and one naming nobody has no signer.
+    const signed = (sentence: string) => parseNanbei(withRows((rows) => { rows[5]!.eventLog = sentence; }), number);
+    expect(signed('货物已由【李四 13900000000】代签收')).toMatchObject({ signed_by: '李四', last_status_text: '货物已代签收' });
+    expect(signed('货物已签收')).not.toHaveProperty('signed_by');
+    expect(parseNanbei(withRows((rows) => { rows.pop(); }), number)).not.toHaveProperty('signed_by');
     // Synthetic: a waybill shaped like a mobile number stays; a courier's mobile does not.
     expect(nanbeiWording('货物已由【合肥分公司】揽收，运单号【13800000000】，派送员【李四】，电话：13900000000', '13800000000'))
       .toBe('货物已由【合肥分公司】揽收，运单号【13800000000】');
