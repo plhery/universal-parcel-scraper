@@ -1,0 +1,7 @@
+{
+  "count": "How many characters the captcha's picture holds.",
+  "tip[]": "A character the captcha asks for.",
+  "data[].Detail[].recipient": "Filled only in a made-up reply: no recorded one shows whom it names.",
+  "data[].Shipper_Hawbcode": "The shop's own reference of the order.",
+  "data[].Status": "The parcel's state as Huahan sums it up: the scans are read."
+}

@@ -1,0 +1,8 @@
+{
+  "colli.{}.sender.address.*": "The sender's address.",
+  "colli.{}.sender.names.personName": "A person at the sender's, used only when no company is named.",
+  "colli.{}.statusPhase.index": "The number of the phase, whose message is read.",
+  "data.items[].signatureUrl": "The link of a signature's picture.",
+  "status": "The state of the reply, not of the parcel.",
+  "token_type": "The kind of the visitor's token, always Bearer."
+}

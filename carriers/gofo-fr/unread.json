@@ -1,0 +1,16 @@
+{
+  "data[].createTime": "When the order was made, which the first scan tells.",
+  "*frCountry": "The country the parcel comes from, for which a result has no field.",
+  "data[].intervalDays": "The number of days the parcel has been under way.",
+  "data[].intervalWorkdays": "The number of working days the parcel has been under way.",
+  "data[].lastTrackEvent.subContent": "The newest scan's second line again.",
+  "data[].lastTrackEvent.trackStatus": "The number of the page's step the newest scan is in.",
+  "data[].trackEventList[].trackStatus": "The number of the page's step the scan is in.",
+  "data[].noticeContents[]": "A general notice of the page.",
+  "data[].number": "The shop's own reference.",
+  "data[].thirdNo": "The shop's own reference.",
+  "data[].podImgList[]": "A picture that proves the delivery.",
+  "data[].sign": "Filled only in a made-up reply, which doesn't tell whether it is a picture or a name.",
+  "data[].waybillNo.value": "A changed reply made up by a test.",
+  "msg": "The state of the reply, not of the parcel."
+}

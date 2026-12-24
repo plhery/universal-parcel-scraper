@@ -1,0 +1,10 @@
+{
+  "Errors[].*": "An error reply's own words or code.",
+  "TicketId": "The key of an error reply.",
+  "*[].carrierCode": "The line's own name on a leg.",
+  "[].intervalInDay": "The number of days the parcel has been under way.",
+  "[].lastTrackingDetail*": "The newest scan again, with the kind of its leg.",
+  "[].originCountry": "The country the parcel comes from, for which a result has no field.",
+  "[].podFromPdf": "The document that proves the delivery.",
+  "[].trackingServiceDiscription": "The line's own name."
+}

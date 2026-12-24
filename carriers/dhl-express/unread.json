@@ -1,0 +1,8 @@
+{
+  "[].checkpoints[].pIds[]": "The numbers of the shipment's pieces a scan is for.",
+  "[].signature.link.url": "The link of the proof of delivery.",
+  "authentication.provider": "Part of the adapter's own request, which a test reads.",
+  "shipments[].details.proofOfDelivery": "The link of the proof of delivery.",
+  "shipments[].events[].location.address.streetAddress": "The street of a scan's place, which can be the recipient's: the town is read.",
+  "timings[].*": "The browser service's record of its own attempts."
+}

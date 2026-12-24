@@ -1,0 +1,10 @@
+{
+  "data[].bizEmpCode": "The courier's staff number.",
+  "data[].opEmpCode": "The staff number of who made the scan.",
+  "data[].opEmpName": "Who made the scan, not the courier: that one is `bizEmpName`.",
+  "data[].nextOrgCode": "STO's code of the site the parcel goes to next.",
+  "data[].opOrgCode": "STO's code of the site, whose name is read.",
+  "data[].opOrgTel": "The phone of the site that made the scan, for which a result has no field.",
+  "msg": "The words of an error reply.",
+  "traceId": "The key of an error reply."
+}

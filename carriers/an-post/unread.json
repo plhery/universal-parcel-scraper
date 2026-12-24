@@ -1,0 +1,8 @@
+{
+  "[].OpeningHours": "The office's opening hours, for which a result has no field.",
+  "[].Phone": "The office's phone, for which a result has no field.",
+  "*countryOfOrigin": "The country the parcel comes from, for which a result has no field.",
+  "*geisDeliveryOffice": "The delivery office, filled only in a made-up reply.",
+  "*senderNo": "The sender's own reference.",
+  "statusCode": "The HTTP status of a refusal, repeated in it."
+}

@@ -1,0 +1,8 @@
+{
+  "data[].details[].deliveryName": "The courier's name, which J&T masks: the browser helper leaves it out.",
+  "data[].details[].remark1": "A free remark, which the browser helper leaves out with the reply's other personal data.",
+  "data[].details[].scanTypeName": "J&T's Chinese name of the scan's kind, which the scan's code tells.",
+  "data[].details[].sigPicUrl": "The link of a signature's picture.",
+  "data[].details[].staffCode": "A staff number.",
+  "data[].recipient": "Made up by a test: the browser helper leaves the recipient's fields out of the reply."
+}

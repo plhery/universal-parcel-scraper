@@ -1,0 +1,4 @@
+{
+  "data[].details[].isSignPicturePush": "Whether J&T holds a picture of the signature.",
+  "data[].details[].sigPicUrl": "The link of a signature's picture."
+}

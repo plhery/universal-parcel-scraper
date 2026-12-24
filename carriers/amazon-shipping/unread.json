@@ -1,0 +1,6 @@
+{
+  "eventHistory[].location.addressLine1": "The street of a scan's place, whose town is read.",
+  "eventHistory[].recipientName": "A name on a scan: who took the parcel is read from `recipientDetails`, as the page does.",
+  "proofOfDeliveryImage": "The picture that proves the delivery.",
+  "summary.metadata.expectedDeliveryDate.date": "The promised day again, read from `progressTracker` when that has it."
+}

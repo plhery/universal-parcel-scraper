@@ -1,0 +1,9 @@
+{
+  "actionBoxStatus": "Whether the page offers the recipient a change of delivery.",
+  "parcelHistory[].status": "DPD's number of the scan's step: the scan's words are read.",
+  "parcelType": "Whether the visitor receives or sends the parcel.",
+  "shipmentType": "Whether the parcel is a shipment or a return.",
+  "status.*": "The newest scan again.",
+  "timings[].reason": "The browser service's record of its own attempts.",
+  "type": "The kind of page DPD builds from the data."
+}

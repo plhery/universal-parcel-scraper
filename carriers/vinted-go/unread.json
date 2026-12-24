@@ -1,0 +1,9 @@
+{
+  "error": "The words of an error reply, whose HTTP status is read.",
+  "message": "The words of an error reply, whose HTTP status is read.",
+  "meta.banner": "The banner of the newest scan again.",
+  "meta.contextual_faq[].*": "A general question and answer of the page's help.",
+  "tracking_events[].banner_message": "The page's explanation of a scan, whose own words are read.",
+  "tracking_events[].group.name": "A changed reply made up by a test.",
+  "tracking_events[].group_header": "The page's heading over a group of scans."
+}

@@ -1,0 +1,7 @@
+{
+  "data[].wayBillTrackItemDtoList[].podUrl": "The link of the picture that proves the delivery.",
+  "data[].wayBillTrackItemDtoList[].trackNodeList[].hasPodUrl": "Whether a scan has a picture that proves the delivery.",
+  "msg": "The state of the reply, not of the parcel.",
+  "*categoryName": "The page's heading over a group of scans.",
+  "*attachment": "A picture beside a scan."
+}
