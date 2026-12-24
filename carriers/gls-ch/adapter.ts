@@ -47,6 +47,15 @@ export function glsPostcodeMismatch(provider: string): InputRequiredError {
   return new InputRequiredError(provider, 'postcode', `${provider} has the parcel, but not for this postcode`, { reason: 'postcode_mismatch' });
 }
 
+/**
+ * The answer when GLS refuses the postcode: the overview's status, which it shows to anyone, with the postcode
+ * marked as not accepted. Any other failure stays one, and so does the refusal over an overview without a status.
+ */
+export function glsWithoutPostcode(failure: unknown, overview: CarrierResult): CarrierResult {
+  if (!(failure instanceof InputRequiredError) || failure.reason !== 'postcode_mismatch' || overview.status === 'unknown') throw failure;
+  return { ...overview, ...(overview.events?.length ? {} : { summary_only: true }), dpd_postcode_verified: false };
+}
+
 /** GLS's own `lastError` code in a reply's body, or nothing when the body is not GLS's reply. */
 export function glsLastError(bytes: Uint8Array): string {
   try {
@@ -768,12 +777,17 @@ export class GLSSwitzerlandTracker {
     if (!parcelNumber) {
       throw new SchemaError(PROVIDER, 'GLS did not return a numeric parcel number');
     }
-    const detail = await this.request(glsSwitzerlandDetailApiUrl(
-      parcelNumber,
-      rawPostcode,
-      this.now(),
-      ownerCode(parcel),
-    ), budget, GLS_DETAIL_NOT_FOUND, GLS_POSTCODE_MISMATCH).catch((error) => { throw glsDetailRefusal(error, parcelNumber, trackingNumber); });
+    let detail: unknown;
+    try {
+      detail = await this.request(glsSwitzerlandDetailApiUrl(
+        parcelNumber,
+        rawPostcode,
+        this.now(),
+        ownerCode(parcel),
+      ), budget, GLS_DETAIL_NOT_FOUND, GLS_POSTCODE_MISMATCH);
+    } catch (error) {
+      return glsWorded(glsWithoutPostcode(glsDetailRefusal(error, parcelNumber, trackingNumber), parseGLSParcel(parcel)), language);
+    }
     const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, trackingNumber));
     return glsWorded({ ...result, ...glsDeliveryReference(parseGLSParcel(parcel)) }, language);
   }

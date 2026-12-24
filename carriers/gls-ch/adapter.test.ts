@@ -750,13 +750,23 @@ describe('GLS Switzerland tracker', () => {
     await expect(tracker.fetch(OFFICIAL_TEST_PARCEL_NUMBER, '8000')).rejects.toThrow('different shipment');
   });
 
-  it.each(['E609', 'E800'])('asks for the postcode again when GLS has the parcel but not for that postcode (%s)', async (lastError) => {
+  it.each(['E609', 'E800'])('answers with the overview\'s status when GLS has the parcel but not for that postcode (%s), and says so', async (lastError) => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json(deliveredOverviewFixture()))
       .mockResolvedValueOnce(Response.json({ lastError }, { status: 404 }));
     await expect(new GLSSwitzerlandTracker({ fetcher, now: () => FIXED_MILLIS }).fetch(OFFICIAL_TEST_PARCEL_NUMBER, '8000'))
-      .rejects.toMatchObject({ kind: 'input_required', field: 'postcode', reason: 'postcode_mismatch' });
+      .resolves.toMatchObject({ status: 'delivered', events: [], summary_only: true, dpd_postcode_verified: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for the postcode again when GLS refuses it and the overview has no status', async () => {
+    const statusless = deliveredOverviewFixture();
+    for (const parcel of statusless.tuStatus as JsonObject[]) parcel.progressBar = { level: 0, statusBar: [] };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(statusless))
+      .mockResolvedValueOnce(Response.json({ lastError: 'E609' }, { status: 404 }));
+    await expect(new GLSSwitzerlandTracker({ fetcher, now: () => FIXED_MILLIS }).fetch(OFFICIAL_TEST_PARCEL_NUMBER, '8000'))
+      .rejects.toMatchObject({ kind: 'input_required', field: 'postcode', reason: 'postcode_mismatch' });
   });
 
   it('reads an expired parcel on the detail request as not found', async () => {

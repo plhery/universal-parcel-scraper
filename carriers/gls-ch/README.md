@@ -29,9 +29,11 @@ A 404 with GLS's own `lastError` code means "no such parcel" and raises
 `GLSSwitzerlandTrackingError` (a `NotFoundError`; gls-de narrows on it with
 `instanceof`, so keep the class): `E000` for an expired parcel or `E206` for an
 unknown number on the overview, and `E000` on the detail. `E609` or `E800` on
-the detail is a postcode that does not match the parcel the overview found: an
-`input_required` error for the postcode with reason `postcode_mismatch`, so the
-owner is asked to correct it rather than told the parcel is unknown. Any other
+the detail is a postcode that does not match the parcel the overview found: the
+answer is the overview's status, as without a postcode, with
+`dpd_postcode_verified: false`, so the owner sees where the parcel is and can
+correct the postcode. When the overview has no status either, it is an
+`input_required` error for the postcode with reason `postcode_mismatch`. Any other
 404 is inconclusive, and a 400 or 403 can be a challenge, so it stays an
 upstream error.
 

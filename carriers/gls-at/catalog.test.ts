@@ -111,9 +111,9 @@ describe('GLS Austria', () => {
     expect(requested(fetcher)[0]!.searchParams.has('postalCode')).toBe(false);
   });
 
-  it('asks for the postcode again when it does not match the parcel', async () => {
+  it('answers with the overview\'s status when the postcode does not match the parcel, and says so', async () => {
     const fetcher = replies('overview-delivered.json', Response.json({ lastError: 'E800' }, { status: 404 }));
-    await expect(track(fetcher, DELIVERED, '9999')).rejects.toMatchObject({ attempts: [{ source: 'gls-at', kind: 'input_required' }] });
+    await expect(track(fetcher, DELIVERED, '9999')).resolves.toMatchObject({ result: { status: 'delivered', summary_only: true, dpd_postcode_verified: false } });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 

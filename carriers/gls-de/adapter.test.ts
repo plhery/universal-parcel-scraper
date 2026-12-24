@@ -25,6 +25,9 @@ function parcel(tuNo = NUMBER): JsonObject {
   return { ...base, tuNo };
 }
 
+/** The overview of the same parcel: its status, without scans. */
+const overview = (): JsonObject => ({ ...parcel(), history: [] });
+
 afterEach(() => vi.restoreAllMocks());
 
 describe('GLS Germany', () => {
@@ -251,13 +254,25 @@ describe('GLS Germany', () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
-  it.each(['E609', 'E800'])('asks for the postcode again when GLS does not match it (%s), as GLS Switzerland does', async (lastError) => {
+  it.each(['E609', 'E800'])('answers with the overview\'s status when GLS does not match the postcode (%s), and says so', async (lastError) => {
     const fetcher = vi.fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json({ tuStatus: [parcel()] }))
-      .mockResolvedValueOnce(Response.json({ lastError }, { status: 404 }));
+      .mockResolvedValueOnce(Response.json({ tuStatus: [overview()] }))
+      .mockResolvedValueOnce(Response.json({ lastError }, { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ tuStatus: [overview()] }));
+    const tracker = new GLSGermanyTracker({ fetcher });
+    const refused = await tracker.fetch(NUMBER, '8001');
+    expect(refused).toMatchObject({ status: 'delivered', summary_only: true, timezone: 'Europe/Berlin', dpd_postcode_verified: false });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    // The same answer as without a postcode.
+    expect({ ...await tracker.fetch(NUMBER, ''), dpd_postcode_verified: false }).toEqual(refused);
+  });
+
+  it('asks for the postcode again when GLS does not match it and the overview has no status', async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ tuStatus: [{ ...overview(), progressBar: { level: 0, statusBar: [] } }] }))
+      .mockResolvedValueOnce(Response.json({ lastError: 'E609' }, { status: 404 }));
     await expect(new GLSGermanyTracker({ fetcher }).fetch(NUMBER, '8001'))
       .rejects.toMatchObject({ kind: 'input_required', field: 'postcode', reason: 'postcode_mismatch', provider: 'GLS Germany' });
-    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it.each([

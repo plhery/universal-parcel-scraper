@@ -36,9 +36,10 @@ optional for theirs.
   for that shape too, ahead of the carriers whose numbers carry no check.
 - HTTP 404 is a not-found when the body has GLS's `lastError: E000` for an expired
   parcel or `E206` for a number it does not know. On the detail request, `E609` or
-  `E800` means the postcode does not match the parcel the overview found: it is
-  an `input_required` error for the postcode with reason `postcode_mismatch`, as
-  on GLS Switzerland, so the owner is asked to correct it. An overview can name
+  `E800` means the postcode does not match the parcel the overview found: the
+  answer is the overview's status, as without a postcode, with `dpd_postcode_verified: false`,
+  so the owner sees where the parcel is and can correct the postcode, as
+  on GLS Switzerland. An overview can name
   no owner; the detail request then goes without `tuOwnerCode` and still answers
   for the right postcode. GLS also answers `E609` to a malformed request,
   so gls-ch's tests pin the detail request's shape. Any other code, or a 404 without GLS's reply, is

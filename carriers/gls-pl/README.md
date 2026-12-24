@@ -19,8 +19,8 @@ adapter of its own: `tracking.adapter` is [`gls-de`](../gls-de/README.md), whose
   a fuller history from an enabled universal provider replaces. An overview without a status
   asks for the postcode.
 - An expired number is GLS's `E000` on the overview and an unknown one `E206`; both are not
-  found. A postcode that does not match is `E609` or `E800` on the detail, which asks for the
-  postcode again (`postcode_mismatch`).
+  found. A postcode that does not match is `E609` or `E800` on the detail: the answer is then the
+  overview's status, as without a postcode, with `dpd_postcode_verified: false`.
 
 ## Notes
 

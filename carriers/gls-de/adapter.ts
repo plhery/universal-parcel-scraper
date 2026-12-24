@@ -15,6 +15,7 @@ import {
   glsDeliveryReference,
   glsDetailParcelNumber,
   glsDetailRefusal,
+  glsWithoutPostcode,
   glsSwitzerlandOverviewApiUrl,
   GLSSwitzerlandTrackingError,
   normalizeGLSSwitzerlandPostcode,
@@ -100,9 +101,14 @@ export class GLSGermanyTracker {
     }
     const owners = Array.isArray(parcel.owners) ? parcel.owners.filter(isRecord) : [];
     const owner = owners.find((row) => row.type === 'REQUEST');
-    const detail = await this.request(glsSwitzerlandDetailApiUrl(
-      parcelNumber, postcode, this.now(), cleanScalar(owner?.code, 64), 'any',
-    ), budget, true).catch((error) => { throw glsDetailRefusal(error, parcelNumber, number); });
+    let detail: unknown;
+    try {
+      detail = await this.request(glsSwitzerlandDetailApiUrl(
+        parcelNumber, postcode, this.now(), cleanScalar(owner?.code, 64), 'any',
+      ), budget, true);
+    } catch (error) {
+      return glsWorded({ ...glsWithoutPostcode(glsDetailRefusal(error, parcelNumber, number), summary), timezone: 'Europe/Berlin' }, language);
+    }
     try {
       const result = parseGLSParcel(selectGLSDetail(detail, parcelNumber, number));
       // Both services use CET/CEST; expose the regional timezone to clients.
