@@ -114,6 +114,11 @@ const DHL_PARCEL_PARTNERS: Readonly<Record<string, CarrierId | null>> = {
   BG: null, CH: null, ES: null, FI: 'postnord', IT: null, LT: null, LV: null, PL: null, SK: 'slovak-parcel-service', UA: 'meest',
 };
 
+// The letters UPU's S10 standard gives mail between countries: parcels, EMS, letter post and e-commerce
+// parcels. The others are each post's own, for mail within its country or one agreed with another post
+// (https://upu.int/UPU/media/upu/files/postalSolutions/programmesAndServices/standards/S10-12.pdf).
+const INTERNATIONAL_S10 = /^[CEHLMQRUV]/;
+
 // Waybills that take the S10 layout without being postal items: Morning Global's carry
 // Madagascar's code, and one in ten passes the check digit. M-ONE's carry Serbia's
 // code, and M-ONE delivers them itself. TTK Europe's carry the United Kingdom's code, and
@@ -223,9 +228,11 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
     && (carrier !== 'chronopost' || isAnotherPostItemAtChronopost(reference))) {
     // Origins such as An Post name no destination. The recipient of an item
     // from abroad is likely the one looking it up; in the issuer's own
-    // country it is more likely the sender.
+    // country it is more likely the sender. A post's own item under no
+    // letter for mail between countries stays at home, wherever it is looked up from.
     const hint = countryHint?.trim().toUpperCase();
-    const looked = destination === undefined && hint && /^[A-Z]{2}$/.test(hint) && hint !== reference.slice(-2) ? hint : undefined;
+    const domestic = !INTERNATIONAL_S10.test(reference) && nationalPostCandidate(reference.slice(-2)) === carrier;
+    const looked = destination === undefined && !domestic && hint && /^[A-Z]{2}$/.test(hint) && hint !== reference.slice(-2) ? hint : undefined;
     const country = countryCode(destination ?? looked);
     const partner = /^C[A-Z]\d{9}DE$/.test(reference) && country && Object.hasOwn(DHL_PARCEL_PARTNERS, country)
       ? DHL_PARCEL_PARTNERS[country] : undefined;

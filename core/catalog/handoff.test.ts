@@ -143,6 +143,18 @@ describe('general delivery handoff candidates', () => {
     expect(deliveryHandoff('la-poste', '1234567890', {}, 'FI')).toBeNull();
     expect(deliveryHandoff('posti', 'LX123456785IE', {}, 'FI')).toBeNull();
   });
+  it('leaves a post\'s domestic item with it, wherever it is looked up from', () => {
+    for (const [post, number, hint] of [['ctt', 'DW123456785PT', 'GB'], ['correios-br', 'AP123456785BR', 'US'],
+      ['elta', 'PW123456785GR', 'RO'], ['royal-mail', 'IG123456785GB', 'US']] as const) {
+      expect(deliveryHandoff(post, number, { status: 'in_transit' }, hint), number).toBeNull();
+    }
+    // Its answer can still say the item leaves the country, and its international items are asked about.
+    expect(deliveryHandoff('ctt', 'DW123456785PT', { destination_country: 'GB' })?.carrier).toBe('royal-mail');
+    expect(deliveryHandoff('ctt', 'RR123456785PT', { status: 'in_transit' }, 'GB')?.carrier).toBe('royal-mail');
+    expect(deliveryHandoff('ctt', 'HH123456785PT', { status: 'in_transit' }, 'GB')?.carrier).toBe('royal-mail');
+    // Asendia's items carry the sending country's code under letters of its own and go abroad.
+    expect(deliveryHandoff('asendia', 'AS123456785US', { status: 'in_transit' }, 'GB')?.carrier).toBe('royal-mail');
+  });
   it('asks the lookup country\'s post about a Deutsche Post item DHL holds no scan for', () => {
     // DHL's answer for an item Deutsche Post does not scan: no history, no destination.
     const unscanned: CarrierResult = { status: 'unknown', last_update: null, expected_delivery: null, events: [] };

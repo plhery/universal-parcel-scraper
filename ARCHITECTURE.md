@@ -370,8 +370,9 @@ S10 item with no partner named proposes the post of the destination country its 
 reports, or for a DHL Paket parcel the partner DHL names there, if that partner looks up
 DHL's number. When none is reported, a consumer may give
 `deliveryHandoff` the country the parcel is looked up from, which stands in unless it issued
-the item. A `delivery_tracking_number` without a partner proposes the carrier whose
-high-confidence rule claims it, else the only carrier serving that same country whose rule fits it
+the item. It does not stand in for a post's own item whose first letter S10 does not give to mail
+between countries, as `D` on CTT's: that item stays at home. A `delivery_tracking_number` without a
+partner proposes the carrier whose high-confidence rule claims it, else the only carrier serving that same country whose rule fits it
 and whose adapter can look it up, such as iMile for its dated waybills on a forwarder's parcel to
 Germany. Of several, it is the only one number evidence backs, then the only one at home there. An
 importer's labels go to its own page, which follows them before the courier that delivers them. A
