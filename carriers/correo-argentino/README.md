@@ -64,8 +64,9 @@ it does not know goes to the shared rules. After "PLAZO VENCIDO NO RECLAMO", nob
 item in time and it goes back to its sender, so its later movements are its return. A shop's parcel
 starts with "PREIMPOSICION", its label, at a plant that is only the post's own name and is left out.
 
-The AFIP customs box, the payment line, the import footnote, the domestic number of an item from
-abroad and the label's code of a shop's parcel are not read.
+The code on a shop's label is the `canonical_tracking_number` of its reference. The AFIP customs box
+and the payment line carry neither a date nor an amount, so they are not read, nor is the domestic
+number of an item from abroad, whose history is already joined.
 
 ## Limitations
 

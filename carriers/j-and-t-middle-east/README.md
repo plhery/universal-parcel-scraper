@@ -45,26 +45,31 @@ lookup its tracking page makes.
   (`Delivering`) it is that round failing, a failed attempt. `Return`, after such rounds, is the parcel on its way
   back to the sender: the scans from it on carry the return leg. A transit or round among them reads
   as the return under way, the signature as the parcel back with its sender.
-- A round out for delivery adds its courier and their phone to the label in brackets, and a
-  problem its reason and remark. The reply leaves the fields for the reason empty on most problem
+- A round out for delivery adds its courier and their phone to the label in brackets, and they are
+  `courier_name`, without the station J&T can write after the name, and `courier_phone`. A
+  problem adds its reason and remark. The reply leaves the fields for the reason empty on most problem
   parcels and gives it in the sentence under the label ("abnormal reason is [No answer]-[]"), so it
-  is read there too. A sentence that opens with "Scheduled to [" names the day the delivery was put
-  off to, which is the expected delivery until the next problem or a later day's scan.
+  is read there too. A sentence that opens with "Scheduled to [" names the day and hours the delivery was put
+  off to, which are the expected delivery until the next problem or a later day's scan. The tracker turns those
+  hours into the zone the request names, as it does the scan times.
+- A cancelled order says who cancelled it only in Chinese, in `remark4`, which the adapter puts in English in
+  brackets. On other scans that field holds a reason's number or the means of transport and is not read.
 - The sentence under each label (`customerTracking`) is the scan's original wording. The delivery's
   signer is `signed_by`, and a recipient a sentence names in brackets `receiver_name`.
-- A scan's location is its branch's town and province. The branch's contact and the delivery
-  pictures are not read.
+- A scan's location is its branch's town, province and country, which J&T writes by codes of its own for Saudi
+  Arabia (`KSA`) and the Emirates (`UAE`). The branch's contact and the pictures of a delivery or a problem, which
+  need a signed link, are not read.
 - The tracker gives each `scanTime` in the zone the request's `timezone` names, the page's
   visitor's, without an offset: the same scan reads an hour later for `GMT+0400` than for
   `GMT+0300`. The adapter asks for Saudi Arabia's `GMT+0300` and reads every scan as an
   instant at `+03:00`; a scan whose branch is in one of the Emirates is then shown at `+04:00`.
-  None of the three countries has daylight saving.
-- `GET /official/waybillOrder/getDetailByNo` on the same host has the sender's and receiver's
-  towns. The adapter makes no second request.
+  None of the countries it delivers in has daylight saving.
+- `GET /official/waybillOrder/getDetailByNo` on the same host has only the sender's and receiver's
+  towns and the same status. The adapter makes no second request.
 
 ## Limitations
 
-- No ETA or weight.
+- No estimate but the slot a failed delivery is put off to. The scans' `weight` is always empty.
 - A scan in the UAE has its instant at `+03:00`, not at the UAE's own `+04:00`.
 - A label neither the map nor the wording rules know has no stage.
 - While J&T's captcha switch is on, every lookup is a challenge.

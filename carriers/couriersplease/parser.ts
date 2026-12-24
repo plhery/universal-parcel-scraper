@@ -18,6 +18,11 @@ const TOKEN = /<meta\s+name="csrf-token"\s+content="([A-Za-z0-9+/=_:-]{16,512})"
 // `POD` texts that name nobody: where the driver may leave the parcel, or no text at all.
 const LEFT = /\bauthority\b|\bATL\b|\bleave\b|\bleft\b/i;
 const NOBODY = /^(?:n\/?a|none|nil|unknown|signed|signature|[\W_]*)$/i;
+// The kinds of rows a depot scans, and the cities its number names, "9419(melbourne)"; an agent's says "EXTERNAL".
+const DEPOT_KINDS = new Set(['accept', 'deconsolidate', 'reweigh', 'transit']);
+const DEPOT = /^\d+\((adelaide|brisbane|canberra|gold coast|melbourne|newcastle|perth|sydney)\)$/i;
+const WEIGHT = /^(?:[a-z]+ )?(\d{1,5}(?:\.\d+)?) ?kg$/i;
+const DELIVERED_AT = /^(\d{1,2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2})\b/;
 const MAX_ITEMS = 100;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -71,16 +76,18 @@ function wallClock(date: string, time: string): string {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** The consignment's labelled facts: `time` names the field and `action` holds its value. */
-function facts(rows: unknown): Map<string, string> {
+/** The consignment's labelled facts: `time` names the field and `action` holds its value. Its items are one fact each, or one list. */
+function facts(rows: unknown): { found: Map<string, string>; pieces: string[] } {
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'CouriersPlease returned invalid consignment details');
   const found = new Map<string, string>();
+  const pieces: string[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'CouriersPlease returned invalid consignment details');
     const label = text(row, 'time', 60);
-    if (label && !found.has(label)) found.set(label, text(row, 'action', 300));
+    if (label === 'Items/Coupons') pieces.push(...text(row, 'action', 6_500).toUpperCase().split(/[,\s]+/).filter(Boolean));
+    else if (label && !found.has(label)) found.set(label, text(row, 'action', 300));
   }
-  return found;
+  return { found, pieces };
 }
 
 /** Each item's rows, or null for an item the tracker has no rows for. */
@@ -102,6 +109,13 @@ function itemNumber(rows: Record<string, unknown>[]): string {
   const [first] = rows;
   if (!first || first.action !== null || first.nodeType !== null) return '';
   return text(first, 'date', 64).toUpperCase();
+}
+
+/** A row's state, after the city of the depot that scanned it when its number names one. */
+function place(row: Record<string, unknown>, code: string): string {
+  const state = text(row, 'stateName', 60);
+  const city = state && DEPOT_KINDS.has(code) && typeof row.contractor === 'string' ? DEPOT.exec(clean(row.contractor, 60))?.[1] : undefined;
+  return city ? `${city.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase())}, ${state}` : state;
 }
 
 interface Scan { event: CarrierEvent; key: string; wall: string; order: number }
@@ -126,7 +140,7 @@ function itemScans(rows: Record<string, unknown>[], order: { next: number }): Sc
     if (code === 'manifest' && pickedUp) continue;
     if (code === 'status' && /despatched to couriersplease/i.test(description)) continue;
     const wall = wallClock(date, text(row, 'time', 16));
-    const location = text(row, 'stateName', 60);
+    const location = place(row, code);
     const providerCode = /^[a-z][a-z-]{0,39}$/.test(code) ? code : '';
     const staged = couriersPleaseStage(providerCode, description);
     const event: CarrierEvent = {
@@ -146,6 +160,15 @@ function estimate(value: string | undefined): string | null {
   if (!value || !DATE.test(value)) return null;
   const parsed = DateTime.fromFormat(value, 'd MMM yyyy', { zone: 'UTC', locale: 'en-US' });
   return parsed.isValid ? parsed.toISODate() : null;
+}
+
+/**
+ * The delivery's instant: the details' `Delivered at`, "25 Mar 2026 01:05:28 by driver 198", in UTC. It is kept when
+ * Sydney's clock then showed the minute the delivery's row gives, as on the replies seen from every state.
+ */
+function deliveredAt(value: string | undefined, wall: string | undefined): string | null {
+  const parsed = DateTime.fromFormat(DELIVERED_AT.exec(value ?? '')?.[1] ?? '', 'd MMM yyyy HH:mm:ss', { zone: 'UTC', locale: 'en-US' });
+  return parsed.isValid && parsed.setZone('Australia/Sydney').toFormat("yyyy-MM-dd'T'HH:mm:00") === wall ? parsed.toISO({ suppressMilliseconds: true }) : null;
 }
 
 /**
@@ -170,7 +193,7 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
   }
   const entry = payload.data.root[0];
   if (!isRecord(entry.statusInfo)) throw new SchemaError(PROVIDER, 'CouriersPlease returned a result without its status');
-  const details = facts(entry.consignmentInfo ?? []);
+  const { found: details, pieces } = facts(entry.consignmentInfo ?? []);
   const tracks = items(entry);
   const consignment = (details.get('Consignment #') ?? '').toUpperCase();
   const listed = tracks.flatMap((rows) => rows?.length ? [rows] : []);
@@ -218,6 +241,10 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
   // details are all there is.
   const announced = events.every((event) => event.provider_code === 'manifest');
   const expected = stage === 'delivered' || stage === 'returned' || announced ? null : estimate(details.get('Delivery ETA'));
+  const delivered = stage === 'delivered' ? deliveredAt(details.get('Delivered at'), current!.local_time) : null;
+  const weight = Number(WEIGHT.exec(details.get('Dead Weight') ?? '')?.[1] ?? 0);
+  // "delivered1 of 3": the list of items is whole when it has as many as the status counts.
+  const whole = pieces.length > 0 && Number(/\d+ of (\d+)$/.exec(details.get('Status') ?? '')?.[1]) === pieces.length;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -225,7 +252,11 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
     last_update: null,
     last_update_local: shown.local_time,
     expected_delivery: expected,
+    ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(LEFT.test(pod) && !/^ATL$/i.test(pod) ? { delivery_note: pod } : {}),
+    ...(weight > 0 ? { weight_kg: weight } : {}),
+    ...(consignment && whole ? { shipment_number: consignment, piece_numbers: pieces } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

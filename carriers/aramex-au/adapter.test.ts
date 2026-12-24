@@ -13,6 +13,7 @@ import { adapter, ARAMEX_AU_ENDPOINT, AramexAuTracker, aramexAuUrl } from './ada
 import { normalizeAramexAuNumber, parseAramexAu } from './parser.js';
 import { aramexAuMappedStage, aramexAuStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'QX0000000042';
 const TRANSIT = '2Q0000000017';
@@ -59,6 +60,7 @@ describe('Aramex Australia tracking adapter', () => {
       last_update: null, last_update_local: '2026-03-05T13:09:14', expected_delivery: null, service_name: 'Economy Delivery',
       receiver_name: 'Signer Fixture, Fixture Pty Ltd', receiver_address: '1 Fixture Lane\n2999 Wattle Creek',
     });
+    for (const value of ['Signer Fixture', '1 Fixture Lane']) expect(viewerText(result), value).not.toContain(value);
     // The signature is a picture's link here, which names no one.
     expect(result.signed_by).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
@@ -124,6 +126,9 @@ describe('Aramex Australia tracking adapter', () => {
     const result = parseAramexAu(waiting, TRANSIT);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Fixture Newsagency\n9 Fixture Road\n2999 Wattle Creek' });
     expect(result.events![0]!.original_description).toBe('Ready for collection: Your parcel is waiting at a collection point.');
+    // The scan that left the parcel there has the point's coordinates; a scan that only names the point ahead has none.
+    expect(result.events![0]!.point).toEqual({ latitude: -33, longitude: 151 });
+    expect(parseAramexAu(fixture('in-transit'), TRANSIT).events!.some((event) => event.point)).toBe(false);
     const missed = edited('delivered', (result) => {
       Object.assign(result.Scans.at(-1), { Status: 'CCL', Description: 'Calling card left', StatusDescription: 'No one was home.', Type: 'T' });
     });

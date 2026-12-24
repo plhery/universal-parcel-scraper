@@ -8,6 +8,7 @@ import { normalizeNzPostNumber, parseNzPost } from './parser.js';
 import { classifyNzPostStatus } from './status.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '00000000000000000001';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -23,6 +24,7 @@ describe('NZ Post exact-reference projection', () => {
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'accepted', 'registered']);
     expect(result.events?.[0]).toMatchObject({ location: 'Example Depot', description: 'Delivered (Signed for by JANE EXAMPLE)', provider_code: '22' });
     expect(result.signed_by).toBe('JANE EXAMPLE');
+    expect(viewerText(result)).not.toContain('JANE EXAMPLE');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|seqref|run_name|source/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length),

@@ -60,12 +60,12 @@
       "provider_code",
       "signatory",
       "driver_name",
-      "contact_details"
+      "contact_details",
+      "coordinates"
     ],
     "discarded": [
       "recipient_name",
-      "proof_of_delivery",
-      "coordinates"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "eta"

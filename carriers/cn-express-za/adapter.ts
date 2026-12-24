@@ -25,6 +25,8 @@ const MAX_BYTES = 512 * 1024;
 const MAX_ROWS = 300;
 // The page sends what is typed; its example is CN and thirteen digits. Taken here as 6 to 40 letters and digits.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
+// The firm's own number for a parcel, as detection offers it.
+const OWN = /^CN\d{12,13}$/;
 // The scan time as the page's date library reads it: a date and a time, on the offset its row names.
 const WALL = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 // A row's offset, as `GMT+02:00` for a scan in Johannesburg.
@@ -70,7 +72,7 @@ function scanTime(value: unknown, offset: string): string {
  * The reply for one number. `code` 0 with the not-found message is a number the firm does not hold; any other refusal
  * is not read as not found. A known number with no scans has no history. Each scan keeps its status as its
  * description with the detail after it, its place, and its time on the offset its row names. The transfer number is the
- * onward number, without a carrier, since the reply names none.
+ * onward number, without a carrier, since the reply names none; asked by it, the parcel keeps the firm's own number.
  */
 export function parseCnExpressReply(body: string, raw: string): CarrierResult {
   const number = normalizeCnExpressNumber(raw);
@@ -128,6 +130,8 @@ export function parseCnExpressReply(body: string, raw: string): CarrierResult {
     last_status_text: latest.description!,
     last_update: latest.time!,
     expected_delivery: null,
+    ...(stage === 'delivered' ? { delivered_at: lead!.time! } : {}),
+    ...(OWN.test(order) && order !== number ? { canonical_tracking_number: order } : {}),
     ...(NUMBER.test(transfer) && transfer !== number && transfer !== order ? { delivery_tracking_number: transfer } : {}),
     events,
   };

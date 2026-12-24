@@ -257,6 +257,8 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
     expected_delivery: null,
     ...(stage === 'delivered' && zoned?.stage === 'delivered' ? { delivered_at: zoned.time! } : {}),
     ...(office ? { pickup_point: office } : {}),
+    // The number on a shop's label, which the national form answers too.
+    ...(shop ? { canonical_tracking_number: named } : {}),
     events,
   };
 }

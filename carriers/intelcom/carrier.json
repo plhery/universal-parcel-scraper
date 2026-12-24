@@ -44,7 +44,8 @@
       "sender_name",
       "driver_name",
       "recipient_details",
-      "recipient_name"
+      "recipient_name",
+      "delivery_place"
     ],
     "scraped": [
       "status",
@@ -52,10 +53,11 @@
       "eta",
       "sender_name",
       "recipient_name",
-      "recipient_details"
+      "recipient_details",
+      "driver_name",
+      "delivery_place"
     ],
     "discarded": [
-      "driver_name",
       "proof_of_delivery"
     ],
     "unavailable": [

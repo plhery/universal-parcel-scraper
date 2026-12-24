@@ -6,6 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, IntelcomTracker } from './adapter.js';
 import { normalizeIntelcomNumber, parseIntelcom } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = 'INTLCM0000000000';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -18,7 +19,8 @@ describe('Canadian Intelcom / Dragonfly response', () => {
       last_status_text: 'Hooray! Your package is here', delivered_at: '2026-01-03T17:00:00Z' });
     expect(result.events?.map(row => row.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(result.events?.every(row => row.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE-SYNTHETIC');
+    // The driver has a field of their own, and no scan names them.
+    expect(JSON.stringify({ ...result, courier_name: null })).not.toContain('PRIVATE-SYNTHETIC');
     payload.data.result.last_status.status = 860; payload.data.result.last_status.statusCode = 860;
     payload.data.result.last_status.step = -2; payload.data.result.last_status.isDelivered = false;
     payload.data.result.last_status.labels.shortLabel.en = "Uh-oh! We're unable to locate your package";
@@ -52,14 +54,15 @@ describe('Canadian Intelcom / Dragonfly response', () => {
     expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'delivered', current_stage_source: 'carrier_map' });
   });
 
-  it('projects English milestone labels, explicit scan clocks and the recipient, without the driver or the address', () => {
+  it('projects English milestone labels, explicit scan clocks and the recipient, without the address', () => {
     const result = parseIntelcom(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-03T17:00:00Z',
       receiver_name: 'Synthetic recipient' });
+    expect(viewerText(result)).not.toContain('Synthetic recipient');
     expect(result.events).toHaveLength(3);
     expect(result.events?.[1]).toMatchObject({ description: 'Out for delivery', stage: 'out_for_delivery', provider_code: 'OFD' });
     expect(result.events?.[0]?.stage_source).toMatch(/^wording:/);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic driver|Private details|street/);
+    expect(JSON.stringify(result)).not.toMatch(/Private details|street/);
   });
 
   it('rejects wrong identity, malformed rows and excessive history', () => {
@@ -127,14 +130,37 @@ describe('Canadian Intelcom / Dragonfly response', () => {
     // The current status carries the sentence; its copy in the history need not.
     list[0] = { ...latest, dropoff: null, package_location: { address: { city: 'Example Town', state_province: 'QC', zip: 'X0X 0X0', address_line1: '' } } };
     const result = parseIntelcom(payload, NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', receiver_address: 'Example Town, QC X0X 0X0',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', receiver_address: 'Example Town, QC X0X 0X0', delivery_note: 'It was left at your porch or outdoor entrance',
       last_status_text: 'Delivered (It was left at your porch or outdoor entrance)' });
-    expect(result.events![0]).toMatchObject({ description: 'Delivered (It was left at your porch or outdoor entrance)', location: 'Example Town, QC, X0X 0X0',
+    expect(viewerText(result)).not.toMatch(/Example Town|porch/);
+    expect(result.events![0]).toMatchObject({ description: 'Delivered (It was left at your porch or outdoor entrance)', location: 'Example Town, QC X0X 0X0',
       original_description: 'Great news! Your package has been delivered today. It was left at your porch or outdoor entrance. Happy unboxing!' });
     // A depot's town is the scan's place, not the recipient's.
     const depot = fixture(); depot.data.result.status_list[2].package_location = { address: { city: 'Sampleville', state: 'QC' } };
     expect(parseIntelcom(depot, NUMBER).events![2]).toMatchObject({ location: 'Sampleville, QC' });
     expect(parseIntelcom(depot, NUMBER)).not.toHaveProperty('receiver_address');
+  });
+
+  it('names the driver of a round or a delivery beside the history, whose words stay the service\'s', () => {
+    const payload = fixture(); const { last_status: latest, status_list: list } = payload.data.result;
+    payload.data.result.driver_name = 'Synthetic driver';
+    latest.driver = { status: 601, label: { en: '{driver} has delivered your package.', fr: '{driver} a livré votre colis.' } };
+    list[0] = { ...latest };
+    const delivered = parseIntelcom(payload, NUMBER);
+    expect(delivered).toMatchObject({ courier_name: 'Synthetic driver', last_status_text: 'Delivered' });
+    expect(viewerText(delivered)).not.toContain('Synthetic driver');
+    expect(JSON.stringify(delivered.events)).not.toMatch(/Synthetic driver|\{driver\}/);
+    // On its round, and not before it.
+    list.shift(); payload.data.result.last_status = { ...list[0] };
+    expect(parseIntelcom(payload, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Synthetic driver' });
+    list.shift(); payload.data.result.last_status = { ...list[0] };
+    expect(parseIntelcom(payload, NUMBER)).not.toHaveProperty('courier_name');
+    // Who collects a return is not the recipient's courier.
+    const back = fixture(); back.data.result.driver_name = 'Synthetic driver'; back.data.result.last_status.task_type = 'last_mile_pickup';
+    expect(parseIntelcom(back, NUMBER)).not.toHaveProperty('courier_name');
+    // A delivery to a person leaves no place.
+    const handed = fixture(); handed.data.result.last_status.dropoff = { label: { en: 'Great news! Your parcel has been delivered today. It was handed directly to you or someone in your household. Happy unboxing!' } };
+    expect(parseIntelcom(handed, NUMBER)).not.toHaveProperty('delivery_note');
   });
 
   it('accepts the website\'s older direct label shape and numeric-string steps', () => {

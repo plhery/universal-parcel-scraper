@@ -31,7 +31,9 @@
     "history",
     "location",
     "provider_code",
-    "eta"
+    "eta",
+    "delivered_at",
+    "weight"
   ],
   "portal": {
     "url": "https://www.couriersplease.com.au/tools-track?no={trackingNumber}",
@@ -58,12 +60,12 @@
       "history",
       "location",
       "provider_code",
-      "eta"
+      "eta",
+      "delivered_at",
+      "weight"
     ],
     "discarded": [
-      "delivered_at",
       "parcel_count",
-      "weight",
       "volume",
       "customer_reference",
       "recipient_name",

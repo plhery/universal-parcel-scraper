@@ -23,6 +23,7 @@ const DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 const TIME = /^(\d{1,2}):(\d{2}):(\d{2}) ([AP]M)$/;
 // A day as ASP.NET writes it: midnight on the East Coast, in milliseconds.
 const ASP_DATE = /^\/Date\((\d{1,15})\)\/$/;
+const PICKED_UP = /^Picked Up in (.+)$/i;
 const DEPARTED = /^Departed (.+?) in route to .+$/i;
 const ARRIVED = /^Arrived at (.+)$/i;
 const TERMINAL = /^(?:origin|destination) terminal$/i;
@@ -81,10 +82,9 @@ function placeOf(value: string): string | undefined {
 }
 
 /**
- * One history row, in its whole wording. A pickup names the shipper's town,
- * which is not taken as its location. A departure is located at the terminal
- * it leaves and an arrival at the one it reaches, unless the row names it only
- * as the origin or destination terminal.
+ * One history row, in its whole wording. A pickup is located in the town it
+ * names, a departure at the terminal it leaves and an arrival at the one it
+ * reaches, unless the row names it only as the origin or destination terminal.
  */
 function scanOf(row: unknown): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'R+L Carriers returned an invalid history row');
@@ -92,9 +92,9 @@ function scanOf(row: unknown): CarrierEvent {
   const clock = clockOf(text(row, 'Date', 16), text(row, 'Time', 16));
   if (!status || !clock) throw new SchemaError(PROVIDER, 'R+L Carriers returned a history row without its status or clock');
   const description = status;
-  const departed = DEPARTED.exec(status)?.[1];
+  const left = (PICKED_UP.exec(status) ?? DEPARTED.exec(status))?.[1];
   const arrived = ARRIVED.exec(status)?.[1];
-  const location = departed ? placeOf(departed) : arrived && !TERMINAL.test(arrived) ? placeOf(arrived) : undefined;
+  const location = left ? placeOf(left) : arrived && !TERMINAL.test(arrived) ? placeOf(arrived) : undefined;
   const staged = rlStage(status);
   return { local_time: clock, description, ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
@@ -119,25 +119,26 @@ function currentStage(scan: CarrierEvent | undefined, summary: Stage | undefined
   return ahead ? { stage: summary, source: 'carrier_map' } : { stage, source: scan!.stage_source! };
 }
 
-/** The consignee among the billing parties: their name, and their street above the town, state and ZIP code. */
-function consignee(parties: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+/** The shipper's name alone, and the consignee's name with their street above the town, state and ZIP code. */
+function partiesOf(parties: unknown): Pick<CarrierResult, 'sender_name' | 'receiver_name' | 'receiver_address'> {
   if (parties === null || parties === undefined) return {};
   if (!Array.isArray(parties) || parties.length > 10) throw new SchemaError(PROVIDER, 'R+L Carriers returned invalid billing parties');
-  const party = parties.find((candidate) => isRecord(candidate) && candidate.Type === 'CONSIGNEE') as Record<string, unknown> | undefined;
-  if (!party) return {};
+  const partyOf = (type: string) => parties.find((candidate) => isRecord(candidate) && candidate.Type === type) as Record<string, unknown> | undefined;
+  const shipper = clean(partyOf('SHIPPER')?.Name, 120);
+  const party = partyOf('CONSIGNEE') ?? {};
   const name = text(party, 'Name', 120);
   const town = [text(party, 'City', 80), text(party, 'State', 8)].filter(Boolean).join(', ');
   const address = [text(party, 'StreetAddress', 160), [town, text(party, 'Zip', 12)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  return { ...(shipper ? { sender_name: shipper } : {}), ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /**
  * The result page of a PRO search. Its hidden `shipment_list` field holds one
  * entry per number searched: the summary (`Head`), the shipment's dates,
  * pieces and weight (`Detail`) and the history, oldest first, or an error
- * naming the number when R+L has no record of it. The entry also lists the
- * shipper, consignee and bill-to parties, the bill of lading number and the
- * shipment's documents; of them, only the consignee is read.
+ * naming the number when R+L has no record of it. Of the parties the entry
+ * lists, the consignee and the shipper's name are read; the bill-to party, the
+ * bill of lading number and the shipment's documents are not.
  *
  * The tracer can answer a PRO search with another PRO's shipment; the result
  * then names that PRO as the canonical tracking number.
@@ -204,7 +205,7 @@ export function parseRlCarriers(html: string, raw: string): CarrierResult {
     ...(service ? { service_name: service } : {}),
     ...(weightKg !== null ? { weight_kg: weightKg } : {}),
     ...(pro !== number ? { canonical_tracking_number: pro } : {}),
-    ...consignee(entry.BillingParties),
+    ...partiesOf(entry.BillingParties),
     ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

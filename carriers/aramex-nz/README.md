@@ -53,7 +53,8 @@ does not offer it.
   with NZ Post's label, when the reply flags the hand-on and NZ Post's detection takes the label
   whole. The parcel keeps Aramex's own scans and status.
 - The person, company and address the newest scan after the pickup names are the recipient's. Their
-  note follows a delivery's heading in brackets, "Delivered (Leave in the safe place)", and the
+  note is `delivery_note` and follows a delivery's heading in brackets, "Delivered (Leave in the safe
+  place)", and the
   delivery scan's signature is `signed_by`. A collection point is `pickup_point` while the parcel
   waits there.
 - A delivery, a missed one and a parcel to collect keep the scan's longer explanation in

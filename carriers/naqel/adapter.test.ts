@@ -9,6 +9,7 @@ import { adapter, NAQEL_TRACK, NaqelTracker } from './adapter.js';
 import { naqelWording, normalizeNaqelNumber, parseNaqel } from './parser.js';
 import { naqelStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = '199999980';
 const IN_TRANSIT = '200000002';
@@ -48,7 +49,8 @@ describe('Naqel HTTP adapter', () => {
   it('keeps each scan’s wall clock local and stages it by its wording, newest first', () => {
     const result = parseNaqel(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-09-14T12:12:00', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-09-14T12:12:00', expected_delivery: null, receiver_address: 'EASTWICK' });
+    expect(viewerText(result)).not.toContain('EASTWICK');
     expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.local_time, event.location, event.stage, event.description])).toEqual([
@@ -81,9 +83,10 @@ describe('Naqel HTTP adapter', () => {
     expect(parseNaqel(unpadded, IN_TRANSIT)).toMatchObject({ last_update_local: '2026-11-04T22:00:00', expected_delivery: '2027-01-08' });
   });
 
-  it('keeps no destination, pickup day, payment method, piece count or footer contact', () => {
-    const text = JSON.stringify(parseNaqel(fixture('in-transit'), IN_TRANSIT));
-    expect(text).not.toMatch(/Prepaid|13-10-2026|8000000000|care@|"NORTHFIELD"/);
+  it('keeps the destination, but no pickup day, payment method, piece count or footer contact', () => {
+    const result = parseNaqel(fixture('in-transit'), IN_TRANSIT);
+    expect(result.receiver_address).toBe('NORTHFIELD');
+    expect(JSON.stringify(result)).not.toMatch(/Prepaid|13-10-2026|8000000000|care@/);
   });
 
   it('takes the stage of a delivered summary over the scans, and an unknown wording keeps no stage', () => {
@@ -117,12 +120,16 @@ describe('Naqel HTTP adapter', () => {
     const round = parseNaqel(changed('delivered', '>Out For Delivery with Courier</p>', '>Out For Delivery with Courier 0500000000</p>'), DELIVERED);
     expect(round.events!.find((event) => event.stage === 'out_for_delivery')).toMatchObject({ stage_source: 'carrier_map',
       description: 'Out For Delivery with Courier 0500000000' });
+    expect(round.courier_phone).toBe('0500000000');
+    expect(viewerText(round)).not.toContain('0500000000');
+    expect(parseNaqel(fixture('delivered'), DELIVERED)).not.toHaveProperty('courier_phone');
     expect(naqelWording('On Hold : Technical : 2026-9-12')).toBe('On Hold : Technical : 2026-9-12');
     expect(naqelWording('Load to Trip : SAMPLE1 - tripID - 1234')).toBe('Load to Trip : SAMPLE1 - tripID - 1234');
     const signed = parseNaqel(changed('delivered', '>Delivered</p>', '>Shipment Delivered – signed by Sample Person</p>'), DELIVERED);
     expect(signed.events![0]).toMatchObject({ description: 'Shipment Delivered – signed by Sample Person', stage: 'delivered',
       stage_source: 'carrier_map' });
     expect(signed.signed_by).toBe('Sample Person');
+    expect(viewerText(signed)).not.toContain('Sample Person');
   });
 
   it('binds a piece label to its waybill and keeps the waybill as the canonical number', () => {

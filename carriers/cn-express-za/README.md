@@ -15,7 +15,7 @@ carries online orders, Temu's among them, to South African buyers. ParcelsApp na
   replies are errors.
 - The reply names the parcel's order number and the transfer number it went to the last-mile courier under. The
   tracker answers for the transfer number too; a reply that names neither as the number asked is rejected. The transfer
-  number is the onward number, unless it is the number asked.
+  number is the onward number, unless it is the number asked: then the order number is `canonical_tracking_number`.
 - Each row states the offset of its scan time, `GMT+02:00` for scans in South Africa, and the time keeps it. A row
   without one is read on the page's label, GMT +08:00.
 - A scan's status and its detail are joined as its description, and its address is its place, except 接口对接 ("API

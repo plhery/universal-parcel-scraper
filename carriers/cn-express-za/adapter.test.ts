@@ -83,15 +83,18 @@ describe('CN Express', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-11-17T18:37:26+02:00',
       last_status_text: 'Delivery Success: Your parcel has been delivered' });
     expect(result.events![0]).toMatchObject({ location: 'Johannesburg' });
+    expect(result).toMatchObject({ delivered_at: '2026-11-17T18:37:26+02:00', canonical_tracking_number: 'CN261107024285' });
     // Asked by the order number, the transfer number is the onward one, which the reply gives no carrier for.
     const ordered = parseCnExpressReply(DELIVERED, 'CN261107024285');
     expect(ordered.events).toEqual(result.events);
     expect(ordered.delivery_tracking_number).toBe('D60012157810');
     expect(ordered).not.toHaveProperty('delivery_carrier');
+    expect(ordered).not.toHaveProperty('canonical_tracking_number');
     expect(result).not.toHaveProperty('delivery_tracking_number');
     for (const transfer_no of ['', null, UNKNOWN, 'see invoice']) {
       const own = parseCnExpressReply(answer([scan('2026-11-12 18:30:00', 'Shipment info received')], { transfer_no }), UNKNOWN);
       expect(own, String(transfer_no)).not.toHaveProperty('delivery_tracking_number');
+      expect(own, String(transfer_no)).not.toHaveProperty('delivered_at');
     }
     expect(() => parseCnExpressReply(DELIVERED, 'D60012157811')).toThrow(expect.objectContaining({ kind: 'schema' }));
   });

@@ -38,19 +38,22 @@ approval.
   to the shared classifier. J&T's developer pages list the codes its networks share
   ([Brazil's](https://open.jtjms-br.com/#/apiDoc/logistics/query)): 172 is the return scan.
 - A scan shows the customer sentence as the router writes it, courier included: an
-  out-for-delivery sentence ("Package will be delivered to …") names the courier, whose phone
-  follows in brackets, and a hold its reason, with the scan's note (`remark2`) in brackets where it
-  has words. The
+  out-for-delivery sentence ("Package will be delivered to your address by …") names the courier,
+  whose phone follows in brackets, and both are `courier_name` and `courier_phone`. A hold gives its
+  reason, with the scan's note (`remark2`) in brackets where it has words. The
   name a delivered sentence gives is the signatory. The scan's English label takes the place of
   a missing sentence and of a returned parcel's, which names the sender.
 - A hold that opens the history is registered: J&T has yet to pick the parcel up. After any other
   scan a hold is an exception.
-- A scan's location is its town and province. A departure's town fields name the next stop,
-  so departures keep only their sentence. Scans from the router's own system network
+- A scan's location is its town and province, with the scanning facility's coordinates as its
+  point. A departure's town fields name the next stop and a confirmed return's (code 176) the town
+  the parcel goes back to, while their coordinates stay the facility's, so these keep only their
+  sentence. Scans from the router's own system network
   (`SISTEM` codes, `_AUTO` names) carry its registered town, not the parcel's, so they keep
   no place, nor a sentence that names one.
-- The sender's name, the facility's phone, the other remarks, the coordinates and the pictures
-  are not read.
+- The sender's name, the facility's phone and the pictures are not read. The other remarks repeat
+  the sentence or are codes. Arrivals give a `weight`, another at each facility and down to zero, so
+  it says nothing sure of the parcel's.
 - Times: `scanTime` is a wall clock without a zone, and Indonesia has three. The scans read
   live were all made at facilities on Western Indonesian Time, which does not show whether
   facilities elsewhere keep their own clock. The clock stays in `local_time`; no offset or

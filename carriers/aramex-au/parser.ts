@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { isValidSscc, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
@@ -112,7 +112,7 @@ function placeOf(row: Record<string, unknown>, code: string, heading: string, ne
 // The scans whose longer explanation says how a delivery ended.
 const EXPLAINED: ReadonlySet<Stage> = new Set(['delivered', 'failed_attempt', 'ready_for_pickup']);
 
-/** The note a scan carries with the recipient's address, such as "Leave in the safe place". */
+/** The note a scan carries with the recipient's address: where the parcel was left or shall be, "Leave in the safe place". */
 function noteOf(row: Record<string, unknown>): string {
   return isRecord(row.CompanyInfo) ? clean(row.CompanyInfo.comment, 200) : '';
 }
@@ -121,8 +121,9 @@ function noteOf(row: Record<string, unknown>): string {
  * One scan: its heading, the depot, the code and the wall clock the depot
  * recorded, read in `zone` when the network keeps one. A delivery carries the
  * recipient's note in brackets, and a delivery, a missed one or a parcel to
- * collect keeps the scan's longer explanation beside the heading. The
- * courier's id is never read.
+ * collect keeps the scan's longer explanation beside the heading. A parcel to
+ * collect is at its collection point, whose coordinates it has. The courier's
+ * id is never read.
  */
 function eventOf(row: unknown, network: AramexNetwork, zone: string | null): CarrierEvent | null {
   const { provider } = network;
@@ -137,10 +138,12 @@ function eventOf(row: unknown, network: AramexNetwork, zone: string | null): Car
   const staged = network.stage(code, description);
   const clock = zone ? { time: firstOccurrence(DateTime.fromISO(local, { zone })).toISO({ suppressMilliseconds: true })! } : { local_time: local };
   const note = staged?.stage === 'delivered' ? noteOf(row) : '';
+  const agent = staged?.stage === 'ready_for_pickup' && isRecord(row.ParcelConnectAgent) ? row.ParcelConnectAgent : null;
+  const point = location && agent ? eventPoint(agent.latitude, agent.longitude) : null;
   const explanation = staged && EXPLAINED.has(staged.stage) ? text(row, 'StatusDescription', provider, 500) : '';
   return { ...clock, description: note ? `${description} (${note})` : description,
     ...(explanation && explanation !== description ? { original_description: `${description}: ${explanation}` } : {}),
-    ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
+    ...(location ? { location } : {}), ...(point ? { point } : {}), ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
 }
 
@@ -229,6 +232,7 @@ export function parseAramex(payload: unknown, raw: string, network: AramexNetwor
   const delivery = stage === 'delivered' ? scans.find(({ event }) => event === current) : undefined;
   const signer = delivery ? signerOf(delivery.row, result) : '';
   const waiting = stage === 'ready_for_pickup' ? scans.find(({ event }) => event === current) : undefined;
+  const note = addressed ? noteOf(addressed.row) : '';
   const point = waiting ? collectionPoint(waiting.row.ParcelConnectAgent) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -240,6 +244,7 @@ export function parseAramex(payload: unknown, raw: string, network: AramexNetwor
     ...(typeof priority === 'boolean' ? { service_name: priority ? 'Priority Delivery' : 'Economy Delivery' } : {}),
     ...recipientOf(addressed?.row.CompanyInfo),
     ...(signer ? { signed_by: signer } : {}),
+    ...(note ? { delivery_note: note } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...network.handoff?.(result),
     // Asked by its SSCC, the parcel keeps Aramex's own label.

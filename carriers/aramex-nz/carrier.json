@@ -71,16 +71,16 @@
       "delivery_tracking_number",
       "signatory",
       "pickup_point",
-      "pickup_point_address"
+      "pickup_point_address",
+      "coordinates",
+      "delivery_instructions"
     ],
     "discarded": [
       "progress_rail",
-      "delivery_instructions",
       "customer_reference",
       "signature",
       "proof_of_delivery",
       "office_opening_hours",
-      "coordinates",
       "pickup_code"
     ],
     "unavailable": [

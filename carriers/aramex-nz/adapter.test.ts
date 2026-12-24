@@ -15,6 +15,7 @@ import { adapter, ARAMEX_NZ_ORIGIN, AramexNzTracker, aramexNzUrl } from './adapt
 import { normalizeAramexNzNumber, parseAramexNz } from './parser.js';
 import { aramexNzMappedStage, aramexNzStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'QZ0000000042';
 const TRANSIT = 'QZ0000000017';
@@ -62,8 +63,10 @@ describe('Aramex New Zealand tracking adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered (Leave in the safe place)',
       signed_by: 'Signer Fixture', receiver_name: 'Recipient Fixture, Fixture Ltd', receiver_address: '1 Fixture Lane, Southvale',
+      delivery_note: 'Leave in the safe place',
       last_update: '2026-04-06T11:42:09+12:00', delivered_at: '2026-04-06T11:42:09+12:00', expected_delivery: null,
     });
+    expect(viewerText(result)).not.toMatch(/safe place|(?:Signer|Recipient) Fixture|Fixture Lane/);
     expect(result.last_update_local).toBeUndefined();
     // The page names no service, and the tracker keeps no SSCC beside the label.
     expect(result.service_name).toBeUndefined();

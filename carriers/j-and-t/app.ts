@@ -5,10 +5,10 @@
  * the waybill it was asked about; anything else is refused as a schema error.
  * The scan code, its English label, the scan clock, the scanning town and the
  * customer sentence are projected, with who took the parcel, a round's courier
- * and their phone, and a hold's note. The sender, the facility's phone,
- * coordinates and proof-of-delivery links are not. The scan network's code and
- * name are read only to recognize the router's own system network, whose scans
- * name no place.
+ * and their phone, a hold's note and the scanning facility's coordinates. The
+ * sender, the facility's phone and proof-of-delivery links are not. The scan
+ * network's code and name are read only to recognize the router's own system
+ * network, whose scans name no place.
  */
 import { createHash } from 'node:crypto';
 import { DateTime } from 'luxon';
@@ -17,7 +17,7 @@ import {
   CarrierError, ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError,
   UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { eventPoint, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -42,8 +42,12 @@ const INDONESIAN_WAYBILL = /^J[DOPXY]\d{10}$/;
 /** Shapes the router is asked about: Indonesia's own, and the J&T shapes other networks share with it. */
 const ACCEPTED = /^(?:J[A-Z]\d{10}|JT\d{13}|\d{12})$/;
 
-/** A departure names the next stop's town in its scan fields, not the place the parcel leaves. */
+/**
+ * A departure names the next stop's town in its scan fields, not the place the
+ * parcel leaves, and a confirmed return the town the parcel goes back to.
+ */
 const DEPARTURE = '50';
+const RETURN_CONFIRMED = '176';
 /**
  * The router's own network (code SISTEM01, name DP_AUTO) files automatic holds
  * under its registered town, which says nothing about where the parcel is.
@@ -52,12 +56,13 @@ const SYSTEM_NETWORK_CODE = /^SISTEM/i;
 const SYSTEM_NETWORK_NAME = /_AUTO$/i;
 /** A delivery sentence and who took the parcel. */
 const DELIVERED_TO = /^Package has been delivered to (\S.*)$/;
+/** A round's sentence, which names its courier, with their phone as `describe` adds it. */
+const BROUGHT_BY = /^Package will be delivered to your address by (\S.*?)(?: \((\+?\d[\d\s-]{5,30})\))?$/;
 /** A facility the router names in a sentence, after its town. */
 const FACILITY = /\b(?:Drop Point|Drop Center|Transit Center)\b/;
 /** The codes of a round out for delivery and of a hold, whose fields add the courier's phone and a note. */
 const ROUND = '94';
 const HOLD = '110';
-const RETURN_CONFIRMED = '176';
 /** A link, such as a picture's. */
 const LINK = /(?:https?:\/\/|www\.)\S+/giu;
 
@@ -124,10 +129,12 @@ function project(row: unknown, number: string): CarrierEvent {
   const description = describe(row, code, label, system);
   if (!description) invalid('J&T returned an empty scan');
   // A system scan's town is the network's registered one, not the parcel's.
-  const location = code === DEPARTURE || system ? ''
+  const location = code === DEPARTURE || code === RETURN_CONFIRMED || system ? ''
     : [clean(row.scanNetworkCity, 100), clean(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
+  // The coordinates are the scanning facility's, so they go with the town of a scan that names its own.
+  const point = location ? eventPoint(row.scanSiteLatitude, row.scanSiteLongitude) : null;
   const mapped = jntCodeStatus(code);
-  return { local_time: scanClock(row.scanTime), description, ...(location ? { location } : {}), provider_code: code,
+  return { local_time: scanClock(row.scanTime), description, ...(location ? { location } : {}), ...(point ? { point } : {}), provider_code: code,
     ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' } : {}) };
 }
 
@@ -184,11 +191,16 @@ export function parseJnt(payload: unknown, raw: string): CarrierResult {
   const current = events[0]!;
   const stage = current.stage as Stage | undefined;
   const signedBy = stage === 'delivered' ? clean(DELIVERED_TO.exec(current.description ?? '')?.[1], 120) : '';
+  // Whoever takes a parcel back to its sender is not the recipient's courier.
+  const [, courier, phone] = events.filter((event) => event.provider_code === ROUND && !event.provider_leg)
+    .map((event) => BROUGHT_BY.exec(event.description ?? '')).find(Boolean) ?? [];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description, last_update: null, last_update_local: current.local_time,
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(courier ? { courier_name: clean(courier, 120) } : {}),
+    ...(phone ? { courier_phone: phone } : {}),
     events: events.slice(0, 100),
   };
 }

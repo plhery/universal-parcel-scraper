@@ -58,6 +58,12 @@ function signerOf(event: CarrierEvent | undefined): string {
   return /\p{L}/u.test(name) ? name : '';
 }
 
+/** The phone a round's wording gives to reach its courier: "Out For Delivery with Courier 0500000000". */
+function courierPhone(events: readonly CarrierEvent[]): string {
+  const round = events.find((event) => event.stage === 'out_for_delivery');
+  return /\bwith Courier\s+(\+?\d(?:[\s().-]{0,2}\d){8,})$/i.exec(round?.description ?? '')?.[1] ?? '';
+}
+
 /** The summary's labelled values; the page gives each once. */
 function summary($: CheerioAPI): Map<string, string> {
   const values = new Map<string, string>();
@@ -101,8 +107,9 @@ function binds(number: string, shipment: string): boolean {
  * The page `www.naqelexpress.com/en/Track/TrackShipment/{number}` answers.
  * Its summary must name the waybill asked, or the waybill of the piece
  * asked. The history lists the scans newest first under day headings, each
- * with its wording, place and time. Destination city, pickup date, payment
- * method and piece count are not kept.
+ * with its wording, place and time. The summary's destination is the town the
+ * parcel is addressed to; its pickup date, payment method and piece count are
+ * not kept.
  */
 export function parseNaqel(html: string, raw: string): CarrierResult {
   const number = normalizeNaqelNumber(raw);
@@ -163,6 +170,8 @@ export function parseNaqel(html: string, raw: string): CarrierResult {
   const stage = (summarized ?? scanned?.stage) as Stage | undefined;
   const source = summarized && summarized !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const signer = stage === 'delivered' ? signerOf(newestFirst.find((event) => event.stage === 'delivered')) : '';
+  const phone = courierPhone(newestFirst);
+  const destination = stage === 'returned' ? '' : values.get('DESTINATION:') ?? '';
   const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(values.get('EXPECTED DELIVERY:') ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -171,7 +180,9 @@ export function parseNaqel(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: expected,
+    ...(destination ? { receiver_address: destination } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(phone ? { courier_phone: phone } : {}),
     ...(shipment !== number ? { canonical_tracking_number: shipment } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

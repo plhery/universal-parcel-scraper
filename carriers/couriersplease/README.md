@@ -38,7 +38,9 @@ collection points such as newsagencies. Tracked through the lookup its tracking 
   details' `Delivered at`, which reads as UTC, matches delivery rows outside New South Wales on
   Sydney's clock rather than the state's. Without an offset in the reply, the rows stay
   `local_time`.
-- A row's place is its state, as the page shows it. The depot and its city are not kept.
+- A row's place is its state, as the page shows it, after the city of the depot that scanned it when
+  the depot's number names one ("9419(melbourne)"). The city stays out of a pickup and a delivery,
+  which happen at an address of the driver's round.
 - The rows the page hides are left out: rows without wording, the page's "Overdue" marker, a
   sender's note that the parcel was despatched to CouriersPlease, and the shipment details a
   sender sends after the pickup.
@@ -54,15 +56,18 @@ collection points such as newsagencies. Tracked through the lookup its tracking 
   the sender's details are the only row, the page shows it as still to be confirmed, so there
   is none.
 - The details' `POD` holds the receiver's name, which becomes `signed_by`, or the authority to
-  leave, which follows the delivery's wording in brackets when it does not say so itself. The
-  weight, the volume, the sender's references, `Delivered at` and the driver's number it names
-  are not kept.
+  leave, with the place it can name, which becomes `delivery_note` and follows the delivery's wording
+  in brackets when that does not say so itself. Its
+  `Delivered at` is the delivery's instant while it agrees with the delivery's row on Sydney's
+  clock, and its items are the consignment's pieces when the status counts as many. The weight is
+  the one the sender declared. The volume, the sender's references and the driver's number are not
+  kept.
 
 ## Limitations
 
 - A consignment of several items merges their rows into one history, and the newest staged row
   gives its stage. One item's delivery can stand for a consignment whose other item is late.
-- No service name, and no scan time as an instant.
+- No service name, and no scan time as an instant but the delivery's.
 
 ## Numbers
 

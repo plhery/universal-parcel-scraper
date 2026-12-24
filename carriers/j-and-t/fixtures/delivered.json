@@ -32,7 +32,7 @@
             "status": "On Delivery",
             "scanTypeName": "派件",
             "scanTime": { "date": { "year": 2026, "month": 1, "day": 4 }, "time": { "hour": 8, "minute": 2, "second": 30, "nano": 0 } },
-            "customerTracking": "Package will be delivered to PRIVATE COURIER",
+            "customerTracking": "Package will be delivered to your address by PRIVATE COURIER",
             "scanNetworkName": "KOTA TUJUAN SYNTHETIC",
             "scanNetworkCity": "KOTA TUJUAN",
             "scanNetworkProvince": "PROVINSI TUJUAN",

@@ -49,9 +49,11 @@ Australia. `MX` labels are Aramex New Zealand's, so the rule leaves them out.
   and while that day has not passed at the pickup depot. The service is "Priority Delivery" or
   "Economy Delivery", as on the page.
 - The person, company and address the newest scan after the pickup names are the recipient's. Their
-  note follows a delivery's heading in brackets, "Delivered (Leave in the safe place)". The signature
+  note is `delivery_note` and follows a delivery's heading in brackets, "Delivered (Leave in the safe
+  place)". The signature
   gives `signed_by` when it is a name; Australia's is a picture's link. A collection point is
-  `pickup_point` while the parcel waits there.
+  `pickup_point` while the parcel waits there, and the scan that left the parcel there has its
+  coordinates. Its opening hours have no field.
 - A delivery, a missed one and a parcel to collect keep the scan's longer explanation in
   `original_description`. The couriers' ids, the links to the signature and the delivery photo, and
   the sender's reference are never read.

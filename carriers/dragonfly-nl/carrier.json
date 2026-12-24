@@ -43,11 +43,10 @@
     "scraped": [
       "status",
       "history",
-      "eta"
-    ],
-    "discarded": [
+      "eta",
       "delivery_place"
     ],
+    "discarded": [],
     "unavailable": [
       "sender_name",
       "recipient_name",

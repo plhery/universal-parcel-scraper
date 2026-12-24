@@ -34,7 +34,8 @@
     "eta",
     "service_name",
     "weight",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "sender_name"
   ],
   "portal": {
     "url": "https://www.rlcarriers.com/freight/shipping/shipment-tracing?pro={trackingNumber}&docType=PRO&source=web",
@@ -53,7 +54,8 @@
       "sender_town",
       "sender_details",
       "recipient_details",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -64,7 +66,8 @@
       "weight",
       "canonical_tracking_number",
       "recipient_details",
-      "sender_town"
+      "sender_town",
+      "sender_name"
     ],
     "discarded": [
       "parcel_count",

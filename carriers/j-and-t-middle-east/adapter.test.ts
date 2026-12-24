@@ -10,6 +10,7 @@ import { adapter, J_AND_T_MIDDLE_EAST_API, J_AND_T_MIDDLE_EAST_CAPTCHA_SWITCH, J
 import { normalizeJAndTMiddleEastNumber, parseJAndTMiddleEast } from './parser.js';
 import { jAndTMiddleEastStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'JTE399999999980';
 const IN_TRANSIT = 'JTE300000000002';
@@ -75,6 +76,7 @@ describe('J&T Express Middle East HTTP adapter', () => {
   it('keeps the sentence under each label and who signed for the parcel', () => {
     const result = parseJAndTMiddleEast(fixture('delivered'), DELIVERED);
     expect(result.signed_by).toBe('Sample Recipient');
+    expect(viewerText(result)).not.toContain('Sample Recipient');
     expect(result.events!.map((event) => event.original_description)).toEqual([
       '【Sample City】Your parcel was signed for by Sample Recipient. Courier [Sample Courier] [0500000000]',
       '【Sample City】Courier [Sample Courier] [0500000000] is delivering your parcel',
@@ -88,6 +90,17 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(parseJAndTMiddleEast(worded, DELIVERED).signed_by).toBe('Sample Recipient');
     const moving = changed('delivered', (answer) => { answer.details.shift(); });
     expect(parseJAndTMiddleEast(moving, DELIVERED)).not.toHaveProperty('signed_by');
+  });
+
+  it('reads the round’s courier and their phone, without the station J&T writes after the name', () => {
+    const courier = (edit: (details: Record<string, unknown>[]) => void) => parseJAndTMiddleEast(changed('delivered', (answer) => { edit(answer.details); }), DELIVERED);
+    const result = courier((details) => { details.shift(); Object.assign(details[0]!, { deliveryName: 'Sample Courier - Sample Station' }); });
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', courier_name: 'Sample Courier', courier_phone: '0500000000' });
+    expect(viewerText(result)).not.toMatch(/Sample Courier|0500000000/);
+    // Not who picked the parcel up.
+    const collected = courier((details) => { details.splice(0, 5); Object.assign(details[0]!, { deliveryName: 'Sample Collector', deliveryMobile: '0511111111' }); });
+    expect(collected.current_stage).toBe('accepted');
+    expect(collected).not.toHaveProperty('courier_name');
   });
 
   it('takes the current stage from the newest scan with one', () => {
@@ -189,13 +202,35 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(reasons.map((result) => [result.current_stage, result.expected_delivery])).toEqual(reasons.map(() => ['failed_attempt', null]));
 
     const putOff = ['2026-07-02 18:30:50', 'Abnormal Parcel', problem('[Customer not home]', 'Scheduled to [2026-07-03 09:00-12:00，')] as const;
-    expect(told([round, putOff])).toMatchObject({ last_status_text: 'Abnormal Parcel (Customer not home)', expected_delivery: '2026-07-03' });
-    expect(told([round, putOff, ['2026-07-03 08:30:00', 'Delivering']]).expected_delivery).toBe('2026-07-03');
+    expect(told([round, putOff])).toMatchObject({ last_status_text: 'Abnormal Parcel (Customer not home)', expected_delivery_from: '2026-07-03T09:00:00+03:00',
+      expected_delivery: '2026-07-03T12:00:00+03:00' });
+    expect(told([round, putOff, ['2026-07-03 08:30:00', 'Delivering']]).expected_delivery).toBe('2026-07-03T12:00:00+03:00');
+    // The day alone, where the sentence gives no hours or some that are no window.
+    for (const slot of ['', ' 12:00-09:00', ' 09:00-25:00']) {
+      const day = told([round, ['2026-07-02 18:30:50', 'Abnormal Parcel', problem('[Customer not home]', `Scheduled to [2026-07-03${slot}，`)]]);
+      expect(day.expected_delivery).toBe('2026-07-03');
+      expect(day).not.toHaveProperty('expected_delivery_from');
+    }
     // A later day's scan, another problem, the delivery and the return each end it.
     for (const next of [['2026-07-04 08:30:00', 'Delivering'], ['2026-07-03 14:00:00', 'Abnormal Parcel', problem('[No answer]-[]')],
       ['2026-07-03 11:00:00', 'Signed'], ['2026-07-03 11:00:00', 'Return']] as const) {
       expect(told([round, putOff, next]).expected_delivery).toBeNull();
     }
+  });
+
+  it('names the branch’s country, and why the order was cancelled', () => {
+    const scan = (fields: Record<string, unknown>) => parseJAndTMiddleEast(changed('in-transit', (answer) => {
+      answer.details = [{ ...answer.details.at(-1)!, statusCode: 5, status: 'In transit', ...fields }];
+    }), IN_TRANSIT).events![0]!;
+    const branch = (scanNetworkCity: string | null, scanNetworkProvince: string | null, scanNetworkCountryCode: string | null) =>
+      scan({ scanNetworkCity, scanNetworkProvince, scanNetworkCountryCode }).location;
+    expect([branch('Amman', 'Amman', 'JOR'), branch('Riyadh', 'Riyadh Province', 'KSA'), branch('Jabal Ali', 'Dubai', 'UAE'), branch('SAFAT', 'CAPITAL GOVERNATE', 'KWT'),
+      branch('Riyadh', 'Riyadh Province', null), branch('Riyadh', 'Riyadh Province', '???'), branch(null, null, 'KSA')])
+      .toEqual(['Amman, JO', 'Riyadh, Riyadh Province, SA', 'Jabal Ali, Dubai, AE', 'SAFAT, CAPITAL GOVERNATE, KW', 'Riyadh, Riyadh Province', 'Riyadh, Riyadh Province', undefined]);
+    const cancelled = scan({ status: 'Cancel the order', customerTracking: 'Order cancelled', remark4: '客户取消订单' });
+    expect(cancelled).toMatchObject({ description: 'Cancel the order (customer cancelled the order)', original_description: 'Order cancelled', stage: 'exception' });
+    // What the field holds on other rows, a means of transport or a reason's number, is not read.
+    for (const remark4 of ['Road transport', '110079']) expect(scan({ remark4 }).description).toBe('In transit');
   });
 
   it('reads the scans after the return as the way back to the sender, the signature as the parcel back with its sender', () => {

@@ -37,7 +37,8 @@
     "history",
     "location",
     "eta",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.naqelexpress.com/en/Track/TrackShipment/{trackingNumber}",
@@ -61,11 +62,11 @@
       "history",
       "location",
       "eta",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
-      "destination",
       "departure_date",
       "payment_details",
       "parcel_count"

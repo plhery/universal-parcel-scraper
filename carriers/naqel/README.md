@@ -34,9 +34,9 @@ delivers there. Tracked through its tracking page.
 - Scans the system records, such as the waybill's creation, give `SYSTEM` as their place,
   which is not kept as a location.
 - The former page named who signed for a delivery after its wording. That name stays in the
-  scan's wording and is `signed_by`, and a phone number in the wording, such as the courier's,
-  stays too. The destination city, pickup date, payment method, piece count and progress rail
-  are not kept.
+  scan's wording and is `signed_by`. A phone number in the wording stays too, and the one of a
+  round ("Out For Delivery with Courier …") is `courier_phone`. The summary's destination is a town, kept as the recipient's address. Its pickup
+  date and progress rail repeat the scans, and its piece count comes without the pieces' numbers.
 - The UAE site's form at `/en/ae/tracking/` finds the same waybills and words some scans
   differently. The Arabic page `/ar/Track/TrackShipment/{number}` has the same scans in Arabic.
 

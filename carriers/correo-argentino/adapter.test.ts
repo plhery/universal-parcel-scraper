@@ -139,7 +139,9 @@ describe('Correo Argentino tracking adapter', () => {
     const fetcher = site();
     const result = await carrier(fetcher).track({ number: SHOP.toLowerCase() });
     expect(String(fetcher.mock.calls[0]![1]!.body)).toBe(`action=ecommerce&id=${SHOP}`);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-17T10:20:00-03:00' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-17T10:20:00-03:00',
+      canonical_tracking_number: 'HC000000045AR' });
+    expect(parseCorreoArgentino(page('delivered'), DELIVERED)).not.toHaveProperty('canonical_tracking_number');
     expect(rows(result)).toEqual([
       ['2026-03-17T10:20:00-03:00', 'INTENTO DE ENTREGA: ENTREGADO', 'CDD VILLA EJEMPLO', 'delivered'],
       ['2026-03-17T08:15:00-03:00', 'EN PODER DEL DISTRIBUIDOR', 'CDD VILLA EJEMPLO', 'out_for_delivery'],

@@ -33,6 +33,11 @@ const SHOWN_CLIENTS: Readonly<Record<string, string>> = {
   WALMART: 'WALMART', WOOFPACK: 'Woof Pack',
 };
 
+// The stages of a parcel that is, or was, with the driver of its round.
+const DRIVEN: ReadonlySet<string | undefined> = new Set<Stage>(['out_for_delivery', 'failed_attempt', 'delivered']);
+// A delivery's sentence that says where the parcel is, not that somebody took it.
+const LEFT = /^It was left /i;
+
 export function normalizeIntelcomNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^[A-Z0-9]{6,40}$/.test(number)) throw new InvalidInputError(PROVIDER, 'Intelcom requires an alphanumeric tracking number');
@@ -61,6 +66,10 @@ function dropoffOf(raw: JsonObject): string {
   return isRecord(raw.dropoff) && isRecord(raw.dropoff.label) ? labelText(raw.dropoff.label.en) : '';
 }
 
+/** That sentence without its greetings: "Great news! Your package has been delivered today. It was left at your porch or outdoor entrance. Happy unboxing!" */
+const withoutGreetings = (dropoff: string): string => dropoff
+  .replace(/^Great news! Your (?:package|parcel) has been delivered today\.\s*/i, '').replace(/\s*Happy unboxing!$/i, '').replace(/\.$/, '');
+
 /**
  * Why a round did not deliver the parcel, from the service's sentence: "We attempted to deliver your package today but
  * the business was closed. Don't worry! …". One that "didn’t go as planned" gives no reason.
@@ -70,10 +79,11 @@ function failureReason(sentence: string): string {
   return reason && reason[0]!.toUpperCase() + reason.slice(1);
 }
 
-/** The town, state and postcode a scan's address gives. */
-function townOf(raw: JsonObject): { town: string; state: string; postcode: string } {
+/** The town, state and postcode a scan's address gives, as an address writes them: "Sampleville, QC X0X 0X0". */
+function townOf(raw: JsonObject): string {
   const address = isRecord(raw.package_location) && isRecord(raw.package_location.address) ? raw.package_location.address : {};
-  return { town: clean(address.city, 80), state: clean(address.state, 40) || clean(address.state_province, 40), postcode: cleanScalar(address.zip, 16) };
+  const town = clean(address.city, 80), state = clean(address.state, 40) || clean(address.state_province, 40);
+  return town && [town, [state, cleanScalar(address.zip, 16)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
 
 /** One scan. `latest` is the current status, which can carry the delivery's sentence when its copy in the history does not. */
@@ -93,12 +103,9 @@ function scan(raw: unknown, service: DragonflyService, latest: unknown = raw): C
   const time = scanTime(raw.timestamp);
   const same = isRecord(latest) && latest.timestamp === raw.timestamp && latest.status === raw.status ? latest : raw;
   const dropoff = mapped.stage === 'delivered' ? dropoffOf(raw) || dropoffOf(same) : '';
-  // "Great news! Your package has been delivered today. It was left at your porch or outdoor entrance. Happy unboxing!"
-  const left = dropoff.replace(/^Great news! Your (?:package|parcel) has been delivered today\.\s*/i, '').replace(/\s*Happy unboxing!$/i, '').replace(/\.$/, '');
   const attempt = mapped.stage === 'failed_attempt' && isRecord(labels.longLabel) ? labelText(labels.longLabel.en) : '';
-  const note = left || failureReason(attempt);
-  const { town, state, postcode } = townOf(raw);
-  const location = town ? [town, state, postcode].filter(Boolean).join(', ') : '';
+  const note = withoutGreetings(dropoff) || failureReason(attempt);
+  const location = townOf(raw);
   return { description: note ? `${description} (${note})` : description, ...(note ? { original_description: dropoff || attempt } : {}),
     ...(location ? { location } : {}), provider_code: code, ...(time ? { time: time.iso } : { provider_time_text: cleanScalar(raw.timestamp) || undefined }),
     ...(mapped.source !== 'none' ? { stage: mapped.stage, stage_source: mapped.source } : {}) };
@@ -157,10 +164,12 @@ export function parseDragonflyTracking(payload: unknown, number: string, service
   // The town of a round or a delivery is the recipient's.
   const door = !collected ? [latestRaw, ...(history as JsonObject[])].find((row, index) => {
     const stage = (index ? events[index - 1]! : latest).stage;
-    return (stage === 'out_for_delivery' || stage === 'delivered') && townOf(row).town;
+    return (stage === 'out_for_delivery' || stage === 'delivered') && townOf(row);
   }) : undefined;
-  const { town, state, postcode } = townOf(door ?? {});
-  const address = town && [town, [state, postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const address = townOf(door ?? {});
+  // Who has the parcel on its round, or brought it: the page writes the name into "{driver} has delivered your package."
+  const driver = !collected && DRIVEN.has(latest.stage) ? clean(result.driver_name, 80) : '';
+  const left = latest.stage === 'delivered' ? withoutGreetings(dropoffOf(latestRaw)) : '';
   const output: CarrierResult = { status: latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown',
     last_status_text: latest.description!, last_update: latest.time ?? null,
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
@@ -169,6 +178,8 @@ export function parseDragonflyTracking(payload: unknown, number: string, service
     ...(collected ? { sender_name: null } : client ? { sender_name: client } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(/\p{L}/u.test(driver) ? { courier_name: driver } : {}),
+    ...(LEFT.test(left) ? { delivery_note: left } : {}),
     ...(events.length ? { events: events.slice(0, 100) } : { summary_only: true, events: [] }) };
   return output;
 }

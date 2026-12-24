@@ -11,6 +11,7 @@ import { adapter, POST_HASTE_API, PostHasteTracker } from './adapter.js';
 import { parsePostHaste, postHasteQuery } from './parser.js';
 import { statusMap } from './status.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'ZZZZ 01234566';
 const IN_TRANSIT = '01234567';
@@ -91,6 +92,7 @@ describe('Post Haste HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered (Authority to leave)', last_update: '2026-03-10T23:45:12.500Z', delivered_at: '2026-03-10T23:45:12.500Z',
       expected_delivery: null, signed_by: 'Sample Signer' });
+    expect(viewerText(result)).not.toContain('Sample Signer');
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       ['2026-03-10T23:45:12.500Z', 'D', 'delivered', 'Sample Hills, Sample District, 0000'],

@@ -12,6 +12,7 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 import { universalCarrierHints } from '../../providers/shared/hints.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '9000000001';
 const GUIDE = '100000000000000A00TEST';
@@ -54,6 +55,7 @@ describe('Estafeta bound history', () => {
   it('binds the short-code alias to the canonical guide and retains local clocks, who took the parcel and the postcode of its delivery', () => {
     const result = normalizeCarrierResult(parseEstafetaHistory(historyHtml(), lookup()));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', canonical_tracking_number: GUIDE, last_update: null, last_update_local: '2026-01-04T12:00:00', expected_delivery: null, signed_by: 'JANE EXAMPLE' });
+    expect(viewerText(result)).not.toContain('JANE EXAMPLE');
     expect(result.events).toHaveLength(4);
     expect(result.events?.[0]).toMatchObject({ description: 'Entregado', location: 'Example City, 00000', local_time: '2026-01-04T12:00:00' });
     // Only the scan the summary dates gains the postcode, and only when both name the same town.

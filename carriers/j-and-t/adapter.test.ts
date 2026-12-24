@@ -6,11 +6,12 @@ import { adapter } from './adapter.js';
 import { JNT_ROUTER, JNT_SIGNING_SECRET, parseJnt } from './app.js';
 import { JNT_CODES } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // Every waybill, name, town, phone number, secret and time here is invented.
 const NUMBER = 'JX0000000001';
 const PRIVATE = /PRIVATE|SYNTHETIC|\+62|example\.invalid|\.000001/;
-// The sender, the facility's name and phone, the pictures and the coordinates.
+// The sender, the facility's name and phone, the pictures and the coordinates to the desk.
 const INTERNAL = /PRIVATE (?:SENDER|SORTER|-)|SYNTHETIC|\+62000000000[234]|example\.invalid|\.00000[12]/;
 
 interface Row { billCode: string; code: number | string; status?: string; customerTracking?: string;
@@ -35,7 +36,8 @@ describe('J&T Indonesia router reply', () => {
     const result = parseJnt(JSON.parse(wire()), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Package has been delivered to PRIVATE RECIPIENT', last_update: null, last_update_local: '2026-01-04T10:15:00',
-      signed_by: 'PRIVATE RECIPIENT' });
+      signed_by: 'PRIVATE RECIPIENT', courier_name: 'PRIVATE COURIER', courier_phone: '+620000000001' });
+    expect(viewerText(result)).not.toMatch(/PRIVATE (?:RECIPIENT|COURIER)|\+620000000001/);
     expect(result.timezone).toBeUndefined();
     expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([
       ['100', 'delivered'], ['94', 'out_for_delivery'], ['110', 'exception'], ['92', 'in_transit'],
@@ -43,7 +45,7 @@ describe('J&T Indonesia router reply', () => {
     ]);
     expect(result.events?.map((event) => event.description)).toEqual([
       'Package has been delivered to PRIVATE RECIPIENT',
-      'Package will be delivered to PRIVATE COURIER (+620000000001)',
+      'Package will be delivered to your address by PRIVATE COURIER (+620000000001)',
       'Shipment process is being delayed for the reason: Telepon tidak diangkat atau non-aktif (PRIVATE NOTE)',
       'Package has been arrived at KOTA TUJUAN Drop Point',
       'Package will be departed to KOTA TUJUAN Drop Point',
@@ -52,11 +54,12 @@ describe('J&T Indonesia router reply', () => {
       'Pick-Up',
     ]);
     expect(result.events?.[0]).toEqual({ local_time: '2026-01-04T10:15:00', description: 'Package has been delivered to PRIVATE RECIPIENT',
-      location: 'KOTA TUJUAN, PROVINSI TUJUAN', provider_code: '100', stage: 'delivered', stage_source: 'carrier_map' });
-    // A departure's scan fields name the next stop, not the place it leaves.
+      location: 'KOTA TUJUAN, PROVINSI TUJUAN', point: { latitude: -1, longitude: 101 }, provider_code: '100', stage: 'delivered', stage_source: 'carrier_map' });
+    // A departure's scan fields name the next stop, not the place it leaves, where its coordinates are.
     expect(result.events?.[4]).not.toHaveProperty('location');
+    expect(result.events?.[4]).not.toHaveProperty('point');
     expect(result.events?.[5]?.location).toBe('KOTA ASAL, PROVINSI ASAL');
-    expect(result.events?.every((event) => event.time === undefined && event.point === undefined)).toBe(true);
+    expect(result.events?.every((event) => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(INTERNAL);
   });
 
@@ -107,6 +110,9 @@ describe('J&T Indonesia router reply', () => {
     });
     const result = parseJnt(payload, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned' });
+    // The confirmed return names the town the parcel goes back to, not the one it is in.
+    expect(result.events![3]).not.toHaveProperty('location');
+    expect(result.events![3]).not.toHaveProperty('point');
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.slice(0, 6).map((event) => [event.provider_code, event.stage, event.provider_leg])).toEqual([
       ['174', 'returned', 'return'], ['94', 'exception', 'return'], ['92', 'exception', 'return'], ['176', 'exception', 'return'],
@@ -153,6 +159,7 @@ describe('J&T Indonesia router reply', () => {
       description: 'Shipment process is being delayed for the reason: Pengiriman dihentikan/diterminasi (PRIVATE NOTE)' });
     expect(result.events?.[3]).toMatchObject({ description: 'On Shipping', stage: 'in_transit' });
     expect(result.events?.[3]).not.toHaveProperty('location');
+    expect(result.events?.[3]).not.toHaveProperty('point');
     expect(result.events?.[5]).toMatchObject({ description: 'On Shipping', stage: 'in_transit' });
     expect(result.events?.[5]).not.toHaveProperty('location');
     expect(result.events?.[6]?.location).toBe('KOTA ASAL, PROVINSI ASAL');

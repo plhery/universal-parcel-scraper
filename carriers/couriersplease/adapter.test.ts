@@ -9,6 +9,7 @@ import { couriersPleaseToken, couriersPleaseWording, normalizeCouriersPleaseNumb
 import { couriersPleaseStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const DELIVERED = 'CPBZZZZ0000014';
 const IN_TRANSIT = 'CPBZZZZ0000028';
@@ -64,19 +65,19 @@ describe('CouriersPlease HTTP adapter', () => {
     const result = parseCouriersPlease(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered with Authority to Leave (ATL)', last_update: null, last_update_local: '2026-03-06T12:05:00',
-      expected_delivery: null, signed_by: 'Sample Receiver' });
-    expect(result).not.toHaveProperty('delivered_at');
-    expect(result).not.toHaveProperty('weight_kg');
+      expected_delivery: null, delivered_at: '2026-03-06T01:05:00Z', signed_by: 'Sample Receiver', weight_kg: 3,
+      shipment_number: DELIVERED, piece_numbers: [DELIVERED] });
+    expect(viewerText(result)).not.toContain('Sample Receiver');
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage ?? null, event.location ?? null, event.description]))
       .toEqual([
         ['2026-03-06T12:05:00', 'deliver', 'delivered', 'SA', 'Delivered with Authority to Leave (ATL)'],
-        ['2026-03-06T06:56:00', 'accept', 'out_for_delivery', 'SA', 'Onboard for delivery'],
+        ['2026-03-06T06:56:00', 'accept', 'out_for_delivery', 'Adelaide, SA', 'Onboard for delivery'],
         ['2026-03-05T18:45:00', 'offboard-depot', 'failed_attempt', 'SA', 'Delivery rescheduled for next business day'],
         ['2026-03-05T16:33:00', 'faildeliver', 'exception', 'SA', 'Unable to deliver'],
-        ['2026-03-05T07:05:00', 'accept', 'out_for_delivery', 'SA', 'Onboard for delivery'],
-        ['2026-03-05T04:01:00', 'deconsolidate', 'in_transit', 'SA', 'Arrived at delivery centre'],
-        ['2026-03-03T17:23:00', 'transit', 'in_transit', 'VIC', 'In transit to delivery centre (Melbourne - Adelaide)'],
-        ['2026-03-03T16:53:00', 'reweigh', 'in_transit', 'VIC', 'Arrived at facility for processing'],
+        ['2026-03-05T07:05:00', 'accept', 'out_for_delivery', 'Adelaide, SA', 'Onboard for delivery'],
+        ['2026-03-05T04:01:00', 'deconsolidate', 'in_transit', 'Adelaide, SA', 'Arrived at delivery centre'],
+        ['2026-03-03T17:23:00', 'transit', 'in_transit', 'Melbourne, VIC', 'In transit to delivery centre (Melbourne - Adelaide)'],
+        ['2026-03-03T16:53:00', 'reweigh', 'in_transit', 'Melbourne, VIC', 'Arrived at facility for processing'],
         ['2026-03-03T15:30:00', 'pickup', 'accepted', 'VIC', 'Your parcel has been picked up'],
         ['2026-03-02T22:01:00', 'futile', 'exception', 'VIC', 'Pickup attempt was unsuccessful. Awaiting rebook confirmation by sender'],
         ['2026-03-02T09:15:00', 'manifest', 'registered', 'VIC', 'Shipment information received'],
@@ -85,23 +86,41 @@ describe('CouriersPlease HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/driver|SAMPLE-REF|Declared|support\.couriersplease|0901|adelaide\)|Despatched/);
   });
 
+  it('leaves out a delivery instant its row does not bear out, an undeclared weight, a partial list of items and a depot without a city', () => {
+    const result = parseCouriersPlease(changed('delivered', (entry) => {
+      const detail = (label: string) => (entry.consignmentInfo as Record<string, unknown>[]).find((row) => row.time === label)!;
+      detail('Delivered at').action = '06 Mar 2026 02:05:00 by driver 900';
+      detail('Dead Weight').action = 'Declared 0 kg';
+      detail('Status').action = 'delivered1 of 2';
+      entry.trakingInfo[0]!.tracker.track!.find((row) => row.nodeType === 'reweigh')!.contractor = '9903(EXTERNAL)';
+    }), DELIVERED);
+    for (const field of ['delivered_at', 'weight_kg', 'shipment_number', 'piece_numbers']) expect(result, field).not.toHaveProperty(field);
+    expect(result.events!.find((event) => event.provider_code === 'reweigh')!.location).toBe('VIC');
+  });
+
   it('adds an authority to leave to a delivery that does not name it, and takes no placeholder for a signer', () => {
     const delivered = (pod: string, action: string) => parseCouriersPlease(changed('delivered', (entry) => {
       (entry.consignmentInfo as Record<string, unknown>[]).find((row) => row.time === 'POD')!.action = pod;
       entry.trakingInfo[0]!.tracker.track!.find((row) => row.nodeType === 'deliver')!.action = action;
     }), DELIVERED);
     const left = delivered('Authority to leave - front porch', 'Delivered');
-    expect(left).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered (Authority to leave - front porch)' });
+    expect(left).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered (Authority to leave - front porch)',
+      delivery_note: 'Authority to leave - front porch' });
+    expect(viewerText(left)).not.toContain('front porch');
     expect(left).not.toHaveProperty('signed_by');
     expect(statusMap.stage('deliver', 'delivered (authority to leave - front porch)')).toBe('delivered');
     expect(delivered('ATL', 'Delivered with Authority to Leave (ATL)').last_status_text).toBe('Delivered with Authority to Leave (ATL)');
+    // The abbreviation alone notes nothing the delivery does not say.
+    expect(delivered('ATL', 'Delivered')).not.toHaveProperty('delivery_note');
     for (const pod of ['', '-', 'N/A']) expect(delivered(pod, 'Delivered')).not.toHaveProperty('signed_by');
   });
 
   it('merges the items of a consignment on its way, with the estimate and without the sender’s details after the pickup', () => {
     const result = parseCouriersPlease(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'In transit to regional delivery centre', last_update_local: '2026-03-05T08:09:00', expected_delivery: '2026-03-09' });
+      last_status_text: 'In transit to regional delivery centre', last_update_local: '2026-03-05T08:09:00', expected_delivery: '2026-03-09', weight_kg: 8,
+      shipment_number: IN_TRANSIT, piece_numbers: ['CPBZZZZ0000028001', 'CPBZZZZ0000028002'] });
+    expect(result).not.toHaveProperty('delivered_at');
     // The pickup both items share is kept once; the details the sender sent after it are left out, as on the page.
     expect(result.events!.map((event) => [event.local_time, event.description])).toEqual([
       ['2026-03-05T08:09:00', 'In transit to regional delivery centre'],

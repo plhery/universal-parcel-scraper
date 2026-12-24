@@ -10,6 +10,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { alpha3Country } from '../../places/alpha3.js';
 import { jAndTReceiver, jAndTRecipient, jAndTShown } from '../j-and-t-au/wording.js';
 import { jAndTMiddleEastLabel, jAndTMiddleEastStage, jAndTStartsReturn } from './status.js';
 
@@ -40,9 +41,16 @@ const MAX_EVENTS = 100;
 // J&T's problem parcel, as its trackers name it in English.
 const PROBLEM_PARCEL: ReadonlySet<string> = new Set(['Abnormal Parcel', 'Unusual package'].map(normalizeStatusWording));
 // The reason a problem parcel's sentence gives in brackets, with a remark that is mostly empty after it: "abnormal
-// reason is [No answer]-[]"; and the new delivery it opens with: "Scheduled to [2026-01-31 09:00-12:00，".
+// reason is [No answer]-[]"; and the new delivery it opens with: "Scheduled to [2026-01-31 09:00-12:00，", whose hours
+// the tracker turns into the zone the request names, as it does the scan times.
 const SENTENCE_REASON = /\breason is \[([^\]]{1,200})\](?:\s*-\s*\[([^\]]{1,200})\])?/iu;
-const SCHEDULED = /^\W*Scheduled to \[(\d{4}-\d{2}-\d{2})\b/iu;
+const SCHEDULED = /^\W*Scheduled to \[(\d{4}-\d{2}-\d{2})\b(?: (\d{2}:\d{2})-(\d{2}:\d{2}))?/iu;
+// Why an order was cancelled, which the reply gives in Chinese alone, in `remark4`; other rows have a code or a means of transport there.
+const CANCELLED: ReadonlyMap<string, string> = new Map([['客户取消订单', 'customer cancelled the order']]);
+// The countries J&T writes by a code of its own, not the ISO one.
+const J_AND_T_COUNTRIES: ReadonlyMap<string, string> = new Map([['KSA', 'SA'], ['UAE', 'AE']]);
+// The scans of a round to the recipient, whose courier is the recipient's.
+const ROUND: ReadonlySet<string | undefined> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 // The state of an order J&T has not picked up, which the tracker lists as a scan at the moment of the lookup.
 const WAITING = normalizeStatusWording('Waiting for pick up');
 
@@ -110,22 +118,53 @@ function checkIdentity(row: Record<string, unknown>, number: string, { provider 
  * A scan's instant. The tracker turns each `scanTime` into the zone the request
  * names, so it is read at that offset, whichever country scanned the parcel.
  */
-function scanInstant(row: Record<string, unknown>, { provider, requestOffset, zone }: JAndTOperation): { iso: string; timestamp: number } {
+function scanInstant(row: Record<string, unknown>, operation: JAndTOperation): { iso: string; timestamp: number } {
   const match = WALL_CLOCK.exec(typeof row.scanTime === 'string' ? row.scanTime.trim() : '');
-  const local = match ? `${match[1]}T${match[2]}` : '';
-  const parsed = firstOccurrence(DateTime.fromISO(local, { zone: FixedOffsetZone.instance(requestOffset) }));
-  // Luxon rolls 24:00 over to the next day; only a clock that reads back unchanged is kept.
-  const iso = match && parsed.isValid && parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") === local
-    ? (zone ? parsed.setZone(zone) : parsed).toISO({ suppressMilliseconds: true }) : null;
-  if (!iso) throw new SchemaError(provider, `${provider} returned an invalid scan time`);
-  return { iso, timestamp: parsed.toMillis() };
+  const instant = match ? instantOf(`${match[1]}T${match[2]}`, operation) : null;
+  if (!instant) throw new SchemaError(operation.provider, `${operation.provider} returned an invalid scan time`);
+  return instant;
 }
 
-/** Who took the parcel and who it is for, as a scan names them. */
-interface People { readonly signer: string; readonly recipient: string }
+/** The instant of a wall clock in the zone the request names; null for one that does not exist. */
+function instantOf(local: string, { requestOffset, zone }: JAndTOperation): { iso: string; timestamp: number } | null {
+  const parsed = firstOccurrence(DateTime.fromISO(local, { zone: FixedOffsetZone.instance(requestOffset) }));
+  // Luxon rolls 24:00 over to the next day; only a clock that reads back unchanged is kept.
+  const iso = parsed.isValid && parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") === local
+    ? (zone ? parsed.setZone(zone) : parsed).toISO({ suppressMilliseconds: true }) : null;
+  return iso ? { iso, timestamp: parsed.toMillis() } : null;
+}
 
-/** What a scan adds to its label: the round's courier and their phone, or why a delivery failed and the courier's remark. */
+/** The delivery a problem parcel was put off to: its day, and its hours where the sentence gives them. */
+interface Scheduled { readonly day: string; readonly from?: string; readonly to?: string }
+
+function scheduledDelivery(sentence: string, operation: JAndTOperation): Scheduled | null {
+  const match = SCHEDULED.exec(sentence);
+  if (!match) return null;
+  const day = match[1]!;
+  const [from, to] = [match[2], match[3]].map((clock) => (clock ? instantOf(`${day}T${clock}:00`, operation) : null));
+  return from && to && from.timestamp < to.timestamp ? { day, from: from.iso, to: to.iso } : { day };
+}
+
+/** The scanning branch's town, province and country, a province named as its town once. */
+function branchPlace(row: Record<string, unknown>): string {
+  const code = clean(row.scanNetworkCountryCode, 8).toUpperCase();
+  const town = clean(row.scanNetworkCity, 100);
+  const province = clean(row.scanNetworkProvince, 100);
+  const named = [town, province.toLowerCase() === town.toLowerCase() ? '' : province].filter(Boolean);
+  return named.length ? [...named, J_AND_T_COUNTRIES.get(code) ?? alpha3Country(code)].filter(Boolean).join(', ') : '';
+}
+
+/** Who took the parcel, who it is for and who brings it, as a scan names them. */
+interface People { readonly signer: string; readonly recipient: string; readonly courier: Courier }
+interface Courier { readonly name: string; readonly phone: string }
+
+/** A round's courier and their phone. J&T can write their station after the name: "Sample Courier - Sample Station". */
+const courierOf = (row: Record<string, unknown>): Courier => ({ name: clean(row.deliveryName, 80).replace(/\s+-\s.*$/, ''), phone: clean(row.deliveryMobile, 30) });
+
+/** What a scan adds to its label: the round's courier and their phone, why a delivery failed and the courier's remark, or why the order was cancelled. */
 function scanNote(row: Record<string, unknown>, stage: string | undefined, sentence: string): string {
+  const cancelled = CANCELLED.get(clean(row.remark4, 40));
+  if (cancelled) return cancelled;
   const told = [clean(row.failReason, 200), clean(row.remark, 200)];
   const parts = stage === 'out_for_delivery' ? [clean(row.deliveryName, 80), clean(row.deliveryMobile, 30)]
     : told.some(Boolean) ? told : (SENTENCE_REASON.exec(sentence)?.slice(1) ?? []).map((part) => clean(part, 200).replace(/\s*\.$/, ''));
@@ -135,10 +174,10 @@ function scanNote(row: Record<string, unknown>, stage: string | undefined, sente
 /**
  * One scan: its instant, the label the page heads it with, what the scan adds to it in brackets, the
  * sentence under it (`customerTracking`) as its original wording, its status code and the scanning
- * branch's town and province. The label stages it. The branch's contact and the pictures are not read. The
+ * branch's town, province and country. The label stages it. The branch's contact and the pictures are not read. The
  * row of an order that waits for its pickup is no scan: its clock is the lookup's own, so it keeps none.
  */
-function projectRow(row: Record<string, unknown>, number: string, operation: JAndTOperation): { key: string; timestamp: number; event: CarrierEvent; people: People; scheduled: string } {
+function projectRow(row: Record<string, unknown>, number: string, operation: JAndTOperation): { key: string; timestamp: number; event: CarrierEvent; people: People; scheduled: Scheduled | null } {
   const { provider } = operation;
   checkIdentity(row, number, operation);
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
@@ -149,10 +188,11 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
   const sentence = clean(row.customerTracking, 1000);
   const label = CLEARED.test(sentence) ? CLEARED_LABEL : headed;
   const province = clean(row.scanNetworkProvince, 100);
-  const { iso, timestamp } = scanInstant(row, EMIRATE.test(province) ? { ...operation, zone: 'Asia/Dubai' } : operation);
+  const clock = EMIRATE.test(province) ? { ...operation, zone: 'Asia/Dubai' } : operation;
+  const { iso, timestamp } = scanInstant(row, clock);
   const raw = cleanScalar(row.statusCode, 8);
   const code = /^\d{1,4}$/.test(raw) ? raw : '';
-  const location = [clean(row.scanNetworkCity, 100), province].filter(Boolean).join(', ');
+  const location = branchPlace(row);
   const staged = operation.stage(label);
   const note = scanNote(row, staged?.stage, sentence);
   const description = note ? `${label} (${note})` : label;
@@ -166,8 +206,9 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  const people = { signer: clean(row.signer, 120) || clean(row.signName, 120) || jAndTReceiver(sentence), recipient: jAndTRecipient(sentence) };
-  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event, people, scheduled: SCHEDULED.exec(sentence)?.[1] ?? '' };
+  const people = { signer: clean(row.signer, 120) || clean(row.signName, 120) || jAndTReceiver(sentence), recipient: jAndTRecipient(sentence),
+    courier: courierOf(row) };
+  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event, people, scheduled: scheduledDelivery(sentence, clock) };
 }
 
 const isProblem = (event: CarrierEvent): boolean => PROBLEM_PARCEL.has(normalizeStatusWording(jAndTMiddleEastLabel(event.description ?? '')));
@@ -211,7 +252,7 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; index: number; event: CarrierEvent; people: People; scheduled: string }[] = [];
+  const scans: { timestamp: number; index: number; event: CarrierEvent; people: People; scheduled: Scheduled | null }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
     const scan = projectRow(row, number, operation);
@@ -244,18 +285,22 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   const delivered = stage === 'delivered' ? staged!.time as string : null;
   const signer = stage === 'delivered' ? sorted[newestFirst.indexOf(staged!)]!.people.signer : '';
   const recipient = sorted.map(({ people }) => people.recipient).find(Boolean);
+  // The newest scan of a round names its courier; who collected the parcel is somebody else.
+  const courier = sorted.find(({ people }, index) => people.courier.name && ROUND.has(newestFirst[index]!.stage))?.people.courier;
   // The day the newest problem parcel was put off to stands until the parcel is back with its sender, delivered or scanned on a later day.
-  const planned = sorted.find(({ event }) => isProblem(event))?.scheduled ?? '';
-  const expected = planned && stage !== 'delivered' && !newest.provider_leg && planned >= (newest.time ?? '').slice(0, 10) ? planned : null;
+  const planned = sorted.find(({ event }) => isProblem(event))?.scheduled;
+  const expected = planned && stage !== 'delivered' && !newest.provider_leg && planned.day >= (newest.time ?? '').slice(0, 10) ? planned : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
-    expected_delivery: expected,
+    expected_delivery: expected ? expected.to ?? expected.day : null,
+    ...(expected?.from ? { expected_delivery_from: expected.from } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
+    ...(courier ? { courier_name: courier.name, ...(courier.phone ? { courier_phone: courier.phone } : {}) } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

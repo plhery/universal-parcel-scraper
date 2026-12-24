@@ -32,7 +32,7 @@ J&T Express Middle East, with `JTE` numbers, is a separate entry. Tracked throug
 
 ## Limitations
 
-- No ETA or weight.
+- No estimate but the slot a failed delivery is put off to, and no weight.
 - A label neither the map nor the wording rules know has no stage.
 - A history longer than 100 scans keeps the newest 100.
 
