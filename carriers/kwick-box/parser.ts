@@ -3,7 +3,8 @@
  * `system.kwick-box.com/api/public/track`. Only HTTP 200 is a shipment, which the page draws whole: its number
  * (`number`), its reference (`uniqueReference`), the shipper, the delivery address, weight, dimensions, description and
  * rows (`trackingEntries`: `date`, `status`). The page names five status codes and shows any other as it is. A number
- * the service does not hold gets HTTP 400 with `shipmenT_NOT_FOUND`. Only the rows are read.
+ * the service does not hold gets HTTP 400 with `shipmenT_NOT_FOUND`. The rows, the shipper and the delivery address are
+ * read; the page writes the weight and the dimensions without a unit.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -120,6 +121,8 @@ export function parseKwickBoxReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  const sender = text(reply.shipperName, 160);
+  const address = text(reply.address, 300);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -127,6 +130,8 @@ export function parseKwickBoxReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

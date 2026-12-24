@@ -17,7 +17,8 @@ its home page.
   the adapter stages the five by the page's titles and the rest by the shared wording rules.
 - The page shows a row's date as the service writes it. A date with an offset is an instant; one without keeps its wall
   clock in `local_time`.
-- The shipper, reference, delivery address, weight, dimensions and description the page shows are not read.
+- The shipper and the delivery address are read. The weight and dimensions, which the page writes without a unit, the
+  reference and the description are not.
 
 ## Limitations
 

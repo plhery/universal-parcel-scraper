@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, KWICK_BOX_LOOKUP, KWICK_BOX_SITE, kwickBoxPage, kwickBoxRefusal, KwickBoxTracker, normalizeKwickBoxNumber,
   parseKwickBoxReply } from './adapter.js';
 
@@ -25,7 +26,10 @@ describe('KwickBox replies', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-03T13:15:00', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/Example|Clothes|ORDER-1001/);
+    expect(result).toMatchObject({ sender_name: 'Example Store', receiver_address: 'Example Street, Riyadh' });
+    expect(result).not.toHaveProperty('weight_kg');
+    expect(JSON.stringify(result)).not.toMatch(/Clothes|ORDER-1001|20x15x10/);
+    expect(viewerText(result)).not.toContain('Example Street');
   });
 
   it('reads a clock with an offset as an instant, and shows a code the page does not name as it is', () => {
