@@ -71,7 +71,9 @@ fifteen letters and digits and for the `ALE` form. Any other number they hold is
 
 ## Limitations
 
-- No location, pickup point, delivery estimate, weight, service, sender or recipient.
+- No location, pickup point, delivery estimate, weight, service, sender or recipient. The service has
+  one version, `v1`, whose scans hold a time and a wording. The buyer picks the point with
+  the purchase, and it stays in the buyer's account.
 - The reply names neither the partner carrying an Allegro Delivery parcel nor that partner's
   number.
 
