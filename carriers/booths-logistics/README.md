@@ -25,12 +25,14 @@ track and trace takes a consignment number.
   New Zealand's at that instant; otherwise the event keeps its wall clock.
 - The status is the job's own; when its wording is not mapped, the newest staged milestone sets
   the stage. A cancelled job is an exception.
-- Origin and destination are addresses, so they stay behind with the weights, volumes and the
-  container's details.
+- The destination's name and address are the recipient's, and a container's gross weight is the
+  consignment's when it is in kilograms. The origin, the contacts, the volumes and the container's
+  other details stay behind.
 
 ## Limitations
 
-- No delivery estimate.
+- No delivery estimate: the reply has a field for one, which the public sample leaves empty, so it is
+  only named as an unread estimate.
 - Codes and wordings beyond the public sample's come from the tracker's script and Booth's guides.
 
 ## Numbers

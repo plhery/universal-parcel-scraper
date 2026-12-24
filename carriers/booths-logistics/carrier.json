@@ -51,13 +51,13 @@
       "status",
       "milestones",
       "history",
-      "location"
+      "location",
+      "destination",
+      "weight"
     ],
     "discarded": [
       "origin",
-      "destination",
       "eta",
-      "weight",
       "volume",
       "map"
     ],

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, BOOTHS_PAGE_KEY, BOOTHS_RESULTS_PAGE, BOOTHS_SEARCH, boothsConsignmentUrl } from './adapter.js';
 import { boothsHit, normalizeBoothsNumber, parseBooths } from './parser.js';
 import { statusMap } from './status.js';
@@ -93,7 +94,7 @@ describe('Booth\'s replies', () => {
     const result = parseBooths(CONSIGNMENT, SAMPLE);
     expect(result).toEqual({
       status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
-      last_status_text: 'Cancelled', last_update: '2024-10-30T15:33:36+13:00', expected_delivery: null,
+      last_status_text: 'Cancelled', last_update: '2024-10-30T15:33:36+13:00', expected_delivery: null, weight_kg: 15000,
       events: [
         { time: '2024-10-30T15:33:36+13:00', description: 'Cancelled', provider_code: 'Cancelled', stage: 'exception', stage_source: 'carrier_map' },
         { time: '2024-10-15T14:35:35+13:00', description: 'Booked', provider_code: 'Booked', stage: 'registered', stage_source: 'carrier_map' },
@@ -144,6 +145,19 @@ describe('Booth\'s replies', () => {
       { local_time: '2025-06-02T15:40:00', description: 'Picked Up', provider_code: 'PickedUp', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
     expect(parseBooths(consignment({ status: 'Draft', events: [] }), OTHER)).toMatchObject({ status: 'unknown', summary_only: true, events: [] });
+  });
+
+  it('reads where the consignment goes and its container\'s gross weight in kilograms', () => {
+    const moving = consignment({ status: 'Draft', events: [] });
+    const data = moving.data as Record<string, unknown>;
+    data.destination = { ...(data.destination as object), locationName: 'Sample Store', address1: '1 Sample Road', suburb: 'Sampleton', postcode: '0000', contact: 'Sample Person', phone: '090000000' };
+    data.estimatedDelivery = { dateAndTime: '2025-06-04T00:00:00+12:00' };
+    const result = parseBooths(moving, OTHER);
+    expect(result).toMatchObject({ receiver_name: 'Sample Store', receiver_address: '1 Sample Road\nSampleton 0000', weight_kg: 15000, unread_estimates: ['estimatedDelivery'] });
+    expect(JSON.stringify(result)).not.toMatch(/Sample Person|090000000/);
+    expect(viewerText(result)).not.toMatch(/Sample/);
+    // The public sample's addresses are blank.
+    expect(parseBooths(CONSIGNMENT, SAMPLE)).not.toHaveProperty('receiver_address');
   });
 
   it('refuses a changed reply', () => {

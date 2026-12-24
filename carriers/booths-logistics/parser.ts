@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -125,10 +126,28 @@ function eventOf(value: unknown): Read | undefined {
   };
 }
 
+/** A record's text, or nothing: the consignment's facts never fail its history. */
+const fact = (row: unknown, key: string, max: number) => (isRecord(row) && typeof row[key] === 'string' ? clean(row[key], max) : '');
+
+/** Who the consignment goes to and where, and its container's gross weight where the reply gives it in kilograms. */
+function factsOf(data: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'weight_kg'> {
+  const to = data.destination;
+  const street = [fact(to, 'address1', 120), fact(to, 'address2', 120)].filter(Boolean).join(', ');
+  const town = [fact(to, 'suburb', 80), fact(to, 'state', 40), fact(to, 'postcode', 16)].filter(Boolean).join(' ');
+  const name = fact(to, 'locationName', 160);
+  const weight = isRecord(data.container) ? data.container.weight : null;
+  const kilos = isRecord(weight) && weight.measureTypeSystemName === 'Gross' && weight.measureUnitTypeSystemName === 'Kilogram' ? weight.measure : null;
+  return {
+    ...(name ? { receiver_name: name } : {}),
+    ...(town ? { receiver_address: [street, town].filter(Boolean).join('\n') } : {}),
+    ...(typeof kilos === 'number' && kilos > 0 && kilos < 100_000 ? { weight_kg: kilos } : {}),
+  };
+}
+
 /**
  * A `ConsignmentTrack/{id}` reply: the consignment's milestones newest first, each once per place
- * as the tracker shows them, and its status. Addresses, contacts, weights and the container's
- * details stay behind.
+ * as the tracker shows them, its status, where it goes and its container's weight. The origin,
+ * the contacts and the container's other details stay behind.
  */
 export function parseBooths(payload: unknown, number: string): CarrierResult {
   const data = dataOf(payload);
@@ -159,6 +178,8 @@ export function parseBooths(payload: unknown, number: string): CarrierResult {
     last_update: latest?.time ?? null,
     ...(latest?.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...unreadEstimates({ estimatedDelivery: stage === 'delivered' ? null : isRecord(data.estimatedDelivery) ? data.estimatedDelivery.dateAndTime : data.estimatedDelivery }),
+    ...factsOf(data),
     ...(stage === 'delivered' && latest?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
