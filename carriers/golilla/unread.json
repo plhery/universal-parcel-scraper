@@ -1,0 +1,15 @@
+{
+  "tracking.avanzamenti[].*": "The shipment's progress steps, which repeat the parcels' scans without a branch.",
+  "tracking.codServizio": "A service's code, whose name isn't given.",
+  "tracking.colli[].clientReferenceNumber": "The sender's reference of the parcel.",
+  "tracking.colli[].packageIdentifier": "The key of the parcel's record.",
+  "tracking.colli[].esiti[].ID": "The key of the scan's record.",
+  "tracking.colli[].esiti[].descEsito[]": "A changed reply made up by a test.",
+  "tracking.colli[].esiti[].eventRegistrationDateTime": "When the scan was entered. The clock of the scan itself is read.",
+  "tracking.dataSp": "The day the shipment was filed, which is a scan of its own.",
+  "tracking.descFiliale": "The branch that delivers, which the scans there name.",
+  "tracking.filiale": "The code of the branch that delivers, which the scans there name.",
+  "tracking.numColli": "The number of parcels, for which a result has no field.",
+  "tracking.podId": "The key of the proof of delivery.",
+  "tracking.rifMittente": "The sender's own reference."
+}

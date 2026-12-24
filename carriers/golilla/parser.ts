@@ -135,6 +135,14 @@ function estimate(tracking: Record<string, unknown>, current: Scan | undefined):
   return day(tracking, 'estimatedArrivalDate') ?? day(tracking, 'dataPrevistaConsegnaAggiornata') ?? day(tracking, 'dataPrevistaConsegnaTeorica');
 }
 
+/** The recipient's postcode, town and province, of the whole address the reply gives, and the sender where `rsm` is a name rather than a shop's code. */
+function parties(tracking: Record<string, unknown>): Pick<CarrierResult, 'receiver_address' | 'sender_name'> {
+  const town = [clean(tracking.capDest, 16), clean(tracking.localitaDest, 120)].filter(Boolean).join(' ');
+  const address = [town, clean(tracking.provinciaDest, 40)].filter(Boolean).join(', ');
+  const sender = clean(tracking.rsm, 160);
+  return { ...(address ? { receiver_address: address } : {}), ...(/\p{L}/u.test(sender) && !/[\d*]/.test(sender) ? { sender_name: sender } : {}) };
+}
+
 /** The slot on the delivery day, which the adapter does not read yet: named when the reply fills its start or finish. */
 function unreadSlot(tracking: Record<string, unknown>): Pick<CarrierResult, 'unread_estimates'> {
   return unreadEstimates({
@@ -150,9 +158,9 @@ function summaryScan(tracking: Record<string, unknown>): Scan | null {
 
 /**
  * The reply of the tracker's `/tracking/{number}` for one shipment, which must
- * give back the shipment asked. The recipient's town, province, postcode and
- * position, the sender and its references, the parcels' references, the staff,
- * the proof of delivery and the shipment's progress steps are not kept.
+ * give back the shipment asked. The recipient's position, the sender's
+ * references, the parcels' references, the staff, the proof of delivery and the
+ * shipment's progress steps are not kept.
  */
 export function parseGolilla(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGolillaNumber(raw);
@@ -177,6 +185,7 @@ export function parseGolilla(payload: unknown, raw: string): CarrierResult {
       last_update: summary.event.time!,
       expected_delivery: estimate(tracking, summary),
       ...unreadSlot(tracking),
+      ...parties(tracking),
       summary_only: true,
       events: [],
     };
@@ -192,6 +201,7 @@ export function parseGolilla(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: estimate(tracking, current),
     ...unreadSlot(tracking),
+    ...parties(tracking),
     ...(stage === 'delivered' ? { delivered_at: events.find((event) => event.stage === 'delivered')!.time! } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

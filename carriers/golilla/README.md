@@ -40,9 +40,10 @@ Leroy Merlin's home deliveries. Tracked through the lookup its tracking page mak
   as last updated, else the first planned. A shipment delivered, returned or on its way back
   has none. A filled `estimatedArrivalTimeStart` or `estimatedArrivalTimeFinish`, a slot on
   that day which the adapter does not read yet, is named in `unread_estimates`.
-- The recipient's town, province, postcode and position, the sender and its references, the
-  parcels' references, the staff who entered each scan, the proof of delivery and the shipment's
-  progress steps are not kept.
+- The recipient's postcode, town and province are `receiver_address`, all of the address the reply
+  gives. `rsm` is the sender, kept when it is a name rather than a shop's code. The recipient's
+  position, the sender's and the parcels' references, the staff who entered each scan, the proof of
+  delivery and the shipment's progress steps are not kept.
 
 ## Limitations
 

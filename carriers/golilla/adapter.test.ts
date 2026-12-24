@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GOLILLA_API, GolillaTracker } from './adapter.js';
 import { normalizeGolillaNumber, parseGolilla } from './parser.js';
 import { golillaStage, statusMap } from './status.js';
@@ -70,8 +71,12 @@ describe('Golilla HTTP adapter', () => {
       ['2026-02-27T15:32:19+01:00', '50', 'registered'],
     ]);
     expect(result.events!.every((event) => event.location === 'Golilla Milano Est' && event.description)).toBe(true);
-    // The recipient's place, the sender and its references, the parcels' references and the proof of delivery stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Cesano|20090|LEROYMERLIN|005-035|00801796541302615736|11192008|661951|avanzament|CONSEGNA PRENOTATA/);
+    expect(result).toMatchObject({ receiver_address: '20090 Cesano Boscone, MI', sender_name: 'LEROYMERLIN' });
+    expect(viewerText(result)).not.toMatch(/Cesano|20090/);
+    // The sender's and the parcels' references and the proof of delivery stay out.
+    expect(JSON.stringify(result)).not.toMatch(/005-035|00801796541302615736|11192008|661951|avanzament|CONSEGNA PRENOTATA/);
+    // A shop's code names no sender.
+    expect(parseGolilla(changed('delivered', (tracking) => { tracking.rsm = 'LM000'; }), DELIVERED)).not.toHaveProperty('sender_name');
     expect(result).not.toHaveProperty('local_time');
   });
 
@@ -145,7 +150,8 @@ describe('Golilla HTTP adapter', () => {
     }), DELIVERED);
     expect(registered).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'RICEZIONE FILE', provider_code: '50', last_update: '2026-02-27T15:32:19+01:00',
-      expected_delivery: '2026-03-03', summary_only: true, events: [] });
+      expected_delivery: '2026-03-03', receiver_address: '20090 Cesano Boscone, MI', sender_name: 'LEROYMERLIN',
+      summary_only: true, events: [] });
     expect(() => parseGolilla(changed('delivered', (tracking) => {
       tracking.colli = [];
       Object.assign(tracking, { codEvento: null, descEvento: null, dateTimeEv: null });

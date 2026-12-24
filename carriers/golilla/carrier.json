@@ -45,7 +45,9 @@
       "parcel_count",
       "destination",
       "postcodes",
-      "coordinates"
+      "coordinates",
+      "recipient_address",
+      "sender_name"
     ],
     "scraped": [
       "status",
@@ -54,22 +56,22 @@
       "location",
       "delivered_at",
       "eta",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address",
+      "sender_name",
+      "destination",
+      "postcodes"
     ],
     "discarded": [
       "progress_rail",
       "parcel_count",
-      "destination",
-      "postcodes",
       "coordinates",
       "eta_window"
     ],
     "unavailable": [
       "weight",
       "service_name",
-      "sender_name",
       "recipient_name",
-      "recipient_address",
       "pickup_point"
     ]
   },
