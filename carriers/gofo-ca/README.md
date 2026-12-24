@@ -29,8 +29,8 @@ so the two carriers share one status map.
 
 ## Limitations
 
-Proof images and weight are left out, as on GOFO US.
-`expected_delivery` is GOFO's `estimatedArrivalTime`, as on GOFO US.
+Proof images are left out, as on GOFO US. The weight is in kilograms and `expected_delivery` is
+GOFO's `estimatedArrivalTime`, as there.
 
 ## Testing
 

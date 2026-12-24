@@ -68,20 +68,27 @@ describe('GOFO US history', () => {
     const value = fixture(); item(value).trackEventCount = count;
     expect(() => parseGofo(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
-  it('binds both identities and uses per-scan offsets, keeping the delivery wording without unlabelled weight', () => {
+  it('binds both identities and uses per-scan offsets, keeping the delivery wording and the weight', () => {
     const result = normalizeCarrierResult(parseGofo(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-04T12:00:00-08:00', delivered_at: '2026-01-04T12:00:00-08:00', expected_delivery: null, destination_country: 'US',
-      service_name: 'GOFO EXPRESS' });
+      service_name: 'GOFO EXPRESS', weight_kg: 0.5 });
+    // GOFO writes a number, a national service at times text; a parcel nobody weighed has zero or none.
+    for (const [weight, read] of [['0.612', 0.612], [0, undefined], [null, undefined], ['1 lb', undefined]] as const) {
+      const value = fixture(); item(value).weight = weight;
+      expect(parseGofo(value, NUMBER).weight_kg, String(weight)).toBe(read);
+    }
+    expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(parseGofo(counterFixture(), NUMBER)).not.toHaveProperty('service_name');
     expect(result.events).toHaveLength(4);
     expect(result.events?.[0]).toMatchObject({ time: result.last_update, description: 'Delivered, Door/Yard. PRIVATE_SYNTHETIC_DETAIL',
       location: 'Example City, EX', stage: 'delivered' });
     expect(result.last_status_text).toBe('Delivered, Door/Yard. PRIVATE_SYNTHETIC_DETAIL');
-    expect(JSON.stringify(result)).not.toMatch(/weight|processDept|proof/);
+    expect(JSON.stringify(result)).not.toMatch(/processDept|proof/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const active = fixture(); item(active).trackEventList.shift(); item(active).estimatedArrivalTime = '2026-01-08'; bind(active);
+    const paired = JSON.parse(JSON.stringify(fixture()).replaceAll(`"trackingNumber":"${NUMBER}"`, '"trackingNumber":"CR000000000001"'));
     const evidence: Record<string, boolean> = { history: !!result.events?.length, location: !!result.events?.some(event => event.location), delivered_at: !!result.delivered_at,
-      service_name: !!result.service_name, eta: !!parseGofo(active, NUMBER).expected_delivery };
+      service_name: !!result.service_name, eta: !!parseGofo(active, NUMBER).expected_delivery, weight: !!result.weight_kg, canonical_tracking_number: !!parseGofo(paired, 'CR000000000001').canonical_tracking_number };
     for (const capability of metadata.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -131,6 +138,8 @@ describe('GOFO US history', () => {
     for (const asked of [NUMBER, cr]) {
       expect(parseGofo(value, asked)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     }
+    expect(parseGofo(value, cr).canonical_tracking_number).toBe(NUMBER);
+    expect(parseGofo(value, NUMBER)).not.toHaveProperty('canonical_tracking_number');
     expect(() => parseGofo(value, 'CR000000000002')).toThrow(expect.objectContaining({ kind: 'schema' }));
     const older = structuredClone(value);
     for (const row of [item(older), ...item(older).trackEventList]) if (row.waybillNo != null) row.waybillNo = 'GF0000000000001';

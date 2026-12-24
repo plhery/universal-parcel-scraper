@@ -17,7 +17,7 @@ describe('GOFO Canada history', () => {
   it('reads the requested Toronto clocks in each scan\'s zone, without the support line', () => {
     const result = parseGofo(fixture(), NUMBER, GOFO_CANADA);
     expect(result).toMatchObject({ status: 'delivered', last_update: '2026-01-04T12:00:00-05:00', delivered_at: '2026-01-04T12:00:00-05:00',
-      destination_country: 'CA', service_name: 'CIRRO Parcel' });
+      destination_country: 'CA', service_name: 'CIRRO Parcel', weight_kg: 0.5 });
     expect(result.events?.map(event => [event.time, event.description, event.stage])).toEqual([
       ['2026-01-04T12:00:00-05:00', 'Delivered, Front Desk/Reception.', 'delivered'],
       ['2026-01-04T08:00:00-05:00', 'Out for Delivery', 'out_for_delivery'],
