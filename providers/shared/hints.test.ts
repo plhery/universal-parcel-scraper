@@ -297,6 +297,13 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['uda International'], '43000000000001')).toEqual({ reported_carriers: ['uda International'] });
   });
 
+  it('proposes Boxtal for its own references only', () => {
+    // Synthetic: ParcelsApp names Boxtal, whose scans it shows, for a parcel under Mondial Relay's eight digits.
+    expect(universalCarrierHints(['Mondial Relay', 'Boxtal'], '10000001').discovered_carrier).toBe('mondial-relay');
+    expect(universalCarrierHints(['Boxtal'], '10000001')).toEqual({ reported_carriers: ['Boxtal'] });
+    expect(universalCarrierHints(['Chronopost', 'Boxtal'], '2601010001CHRPAAAAFR').discovered_carrier).toBe('boxtal');
+  });
+
   it('keeps DPD France for the eighteen-digit 1660 numbers its adapter takes', () => {
     // Synthetic: ParcelsApp files these numbers under DPD France, which tracks them.
     expect(universalCarrierHints(['DPD France'], '166000000000000017').discovered_carrier).toBe('dpd-fr');

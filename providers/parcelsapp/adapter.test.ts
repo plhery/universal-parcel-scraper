@@ -1384,6 +1384,15 @@ describe('ParcelsApp result parsing', () => {
     expect(reply(['DHL Express', 'Cainiao']).discovered_carrier).toBe('dhl-express');
   });
 
+  it('takes the carrier listed beside Boxtal, whose tracker does not know the carrier\'s number, though every scan names Boxtal', () => {
+    const digits = '10000001';
+    const reply = parseParcelsAppResponse({ carriers: ['Mondial Relay', 'Boxtal'], states: [
+      { date: '2026-07-03T08:30:00+00:00', status: 'In transit', carrier: 1 },
+      { date: '2026-07-02T08:30:00+00:00', status: 'Shipment information received', carrier: 1 },
+    ] }, digits, identity(digits));
+    expect(reply).toMatchObject({ reported_carriers: ['Mondial Relay', 'Boxtal'], discovered_carrier: 'mondial-relay' });
+  });
+
   it('reads scans named "Finland Post" on Posti\'s clock and proposes Posti', () => {
     // The name is the catalog's Posti, so its scans take the carrier's zone
     // before their own location, as every catalog carrier's do.

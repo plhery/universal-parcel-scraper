@@ -12,6 +12,7 @@ import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { followsPartnerNumbers, partnerNumberOwner, tracksPartnerNumbers } from '../../core/catalog/partners.js';
 import { brandCarrierIds, brandNameCountry, brandTimeZones, carrierBrand, carrierIdFromName, carrierNameCountryZone, isAmbiguousBrandName, isCarrierFeedName } from '../../core/catalog/hints.js';
+import { isBoxtalReference } from '../../core/detection/boxtal.js';
 import { checksumFailures } from '../../core/detection/detect.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { fedexTrackedNumber } from '../../core/detection/fedex.js';
@@ -100,9 +101,12 @@ const NAME_CHECKED_RULES: ReadonlySet<string> = new Set(['fedex-1']);
  * input before any request. Providers name FedEx for 18-digit SSCCs that
  * shippers print, which FedEx's tracker does not know. 17TRACK's "uda
  * International" entry stands for Yunda, whose domestic feed refuses its
- * international identifiers.
+ * international identifiers. ParcelsApp names Boxtal, whose copy of the scans
+ * it shows, beside the carrier that numbered the parcel, while Boxtal's own
+ * tracker takes its booking references alone.
  */
 const ADAPTER_NUMBERS: Readonly<Record<string, (trackingNumber: string) => boolean>> = {
+  boxtal: isBoxtalReference,
   fedex: (trackingNumber) => fedexTrackedNumber(trackingNumber) !== null,
   yunda: isYundaDomesticWaybill,
 };

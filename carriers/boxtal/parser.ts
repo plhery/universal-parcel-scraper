@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { isBoxtalReference } from '../../core/detection/boxtal.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -14,9 +15,6 @@ export const PROVIDER = 'Boxtal';
 export const CARRIER = 'boxtal';
 // A delivered booking of one parcel is under four kilobytes.
 export const BOXTAL_MAX_BYTES = 512 * 1024;
-// Ten digits that start with the booking's date, the collecting carrier's four letters, four letters or digits
-// and a country's two letters, such as FR within France or NO for a parcel sent to Norway.
-const REFERENCE = /^\d{10}[A-Z]{4}[A-Z0-9]{4}[A-Z]{2}$/;
 const WALL_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 // Boxtal's state letter for a scan.
 const STATE = /^[A-Z]$/;
@@ -30,7 +28,7 @@ const MAX_LINES = 500;
 /** A Boxtal reference, in capitals as the tracker needs it; anything else is not one Boxtal issues. */
 export function normalizeBoxtalReference(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!REFERENCE.test(number)) {
+  if (!isBoxtalReference(number)) {
     throw new InvalidInputError(PROVIDER, 'Boxtal references are ten digits, four letters, four letters or digits and a country code');
   }
   return number;
