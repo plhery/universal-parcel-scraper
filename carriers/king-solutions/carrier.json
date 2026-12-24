@@ -32,12 +32,18 @@
     "canaryUrl": "https://kingsolutionsglobal.com/track/",
     "shows": [
       "status",
-      "history"
+      "history",
+      "sender_name",
+      "delivery_tracking_number",
+      "eta"
     ],
     "scraped": [
       "status",
       "history",
-      "delivered_at"
+      "delivered_at",
+      "sender_name",
+      "delivery_tracking_number",
+      "eta"
     ],
     "discarded": [],
     "unavailable": []

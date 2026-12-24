@@ -1,3 +1,4 @@
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, holdsCollectionCode, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
@@ -15,6 +16,20 @@ function consignee(item: Record<string, unknown>): Pick<CarrierResult, 'receiver
   const [name, city, state, zip] = ['destName', 'destCity', 'destState', 'destZip'].map((key) => (typeof item[key] === 'string' ? clean(item[key], 120) : ''));
   const address = [city, [state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** The line that hauls the shipment and its own pro number, when the catalog knows the line. */
+function haulier(item: Record<string, unknown>, asked: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const carrier = typeof item.carrier === 'string' ? carrierIdFromName(clean(item.carrier, 120)) : null;
+  const pro = clean(item.carrierProNum, 40).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (!carrier || !/^(?=.*\d)[A-Z0-9]{4,40}$/.test(pro)) return {};
+  return { delivery_carrier: carrier, ...(pro === asked ? {} : { delivery_tracking_number: pro }) };
+}
+
+/** The estimated delivery's day. Its hour repeats the pickup's, four o'clock in Minnesota, so only the day says something. */
+function estimatedDay(value: unknown): string | null {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0 || value > 8.64e15) return null;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(value));
 }
 
 /** A status's stage: the map, else the shared wording rules, else none. */
@@ -53,8 +68,10 @@ export function parseReply(body: string, number: string): CarrierResult {
   events.sort((a, b) => b.time!.localeCompare(a.time!));
   const signer = stage === 'delivered' ? events.map((event) => SIGNER.exec(event.description!)?.[1]).find(Boolean) : undefined;
   const delivery = stage === 'delivered' && item.actualDeliveryDate ? instant(item.actualDeliveryDate) : undefined;
+  const sender = clean(item.pickupName, 120);
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(read ? { current_stage: read.stage, current_stage_source: read.source } : {}),
-    last_status_text: item.status, last_update: [delivery, events[0]?.time].filter(Boolean).sort().at(-1) ?? null, expected_delivery: null,
-    ...consignee(item), ...(signer ? { signed_by: signer } : {}),
+    last_status_text: item.status, last_update: [delivery, events[0]?.time].filter(Boolean).sort().at(-1) ?? null,
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimatedDay(item.estDeliveryDate),
+    ...(sender ? { sender_name: sender } : {}), ...consignee(item), ...haulier(item, number), ...(signer ? { signed_by: signer } : {}),
     ...(delivery ? { delivered_at: delivery } : {}), ...(!events.length ? { summary_only: true } : {}), ...(omitted ? { history_truncated: true } : {}), events };
 }

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { viewerText } from '../../testing/viewerText.js';
 import { parseReply } from './parser.js';
 
 const found = readFileSync(new URL('./fixtures/found.json', import.meta.url), 'utf8');
@@ -36,10 +37,25 @@ describe('King Solutions public tracking reply', () => {
     expect(parseReply(found, number)).not.toHaveProperty('history_truncated');
   });
 
-  it('gives the consignee and its town, state and ZIP code, never the pickup side', () => {
+  it('gives the consignee and its town, state and ZIP code, and the sender’s name without its place', () => {
     const result = parseReply(found, number);
     expect(result).toMatchObject({ receiver_name: '1916 Boren Life Science Bldg', receiver_address: 'Seattle, WA 98101' });
-    expect(JSON.stringify(result)).not.toContain('55428');
+    expect(JSON.stringify(result)).not.toMatch(/55428|Brooklyn Park/);
+    const reply = JSON.parse(found);
+    Object.assign(reply.trackResults[0].trackItem, { pickupName: 'Sample Shipper', destName: 'Sample Person', destCity: 'Sampletown' });
+    const named = parseReply(JSON.stringify(reply), number);
+    expect(named).toMatchObject({ sender_name: 'Sample Shipper', receiver_name: 'Sample Person', receiver_address: 'Sampletown, WA 98101' });
+    expect(viewerText(named)).not.toMatch(/Sample Person|Sampletown/);
+  });
+
+  it('names the line that hauls the shipment with its own number, and the estimated day until the delivery', () => {
+    expect(parseReply(found, number)).toMatchObject({ expected_delivery: null, delivery_carrier: 'aaa-cooper', delivery_tracking_number: '510463391' });
+    const reply = JSON.parse(found);
+    Object.assign(reply.trackResults[0].trackItem, { status: 'Enroute', actualDeliveryDate: null, carrier: 'Invented Lines' });
+    const riding = parseReply(JSON.stringify(reply), number);
+    expect(riding).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2024-04-23' });
+    expect(riding).not.toHaveProperty('delivery_carrier');
+    expect(riding).not.toHaveProperty('delivery_tracking_number');
   });
 
   it('rejects a reply for another number and an unexpected page', () => {
