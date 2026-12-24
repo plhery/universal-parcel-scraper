@@ -61,6 +61,7 @@
       "sender_name",
       "service_name",
       "recipient details",
+      "destination",
       "signatures"
     ],
     "discarded": [

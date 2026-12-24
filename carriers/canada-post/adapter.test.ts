@@ -13,6 +13,7 @@ import { BudgetExceededError, carrierErrorKind, IndeterminateError, SchemaError,
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { isoTime } from '../../core/time/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const NUMBER = '0073938000999999';
 const MOVING_NUMBER = '0073938000888888';
@@ -49,6 +50,22 @@ describe('Canada Post native history', () => {
     const p = delivered(); p.events[2].locationAddr.postCd = null;
     expect(parse(p).events?.[2]?.location).toBe('EXAMPLE CITY, ON');
     expect(parse(moving(), MOVING_NUMBER)).not.toHaveProperty('signed_by');
+  });
+
+  it('tells the town the parcel goes to, before its postcode', () => {
+    const address = (place: unknown, postCd: unknown, changes: object = {}) => {
+      const p = Object.assign(delivered(), changes, { addtnlDestInfo: place }); p.shipToAddr.postCd = postCd;
+      return parse(p).receiver_address;
+    };
+    expect(address('EXAMPLE CITY, ON', 'Z9Z 9Z9')).toBe('EXAMPLE CITY, ON, Z9Z 9Z9');
+    // Most replies give the postcode as a digest.
+    expect(address("ST. EXAMPLE'S, NL", 'a1b2c3d4e5f60718293a4b5c6d7e8f90')).toBe("ST. EXAMPLE'S, NL");
+    expect(address('EXAMPLE, MT, US', '')).toBe('EXAMPLE, MT, US');
+    for (const place of [null, '', 'AU', ', ON', '-, ON']) expect(address(place, ''), String(place)).toBeUndefined();
+    // On its way back it goes to its sender.
+    expect(address('EXAMPLE CITY, ON', 'Z9Z 9Z9', { returnedToSender: true })).toBeUndefined();
+    const p = delivered(); p.addtnlDestInfo = 'EXAMPLE CITY, ON';
+    expect(viewerText(normalizeCarrierResult(parse(p)))).not.toMatch(/JANE|EXAMPLE CITY|Z9Z/);
   });
 
   it('dates the delivery under a signature row that comes without its type', () => {

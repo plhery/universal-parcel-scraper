@@ -260,6 +260,12 @@ function destinationCountry(payload: JsonObject, rows: readonly Row[]): string |
   return payload.canadianDest === true ? 'CA' : null;
 }
 
+/** The town the item goes to ("EXAMPLE, ON"), then its postcode. A reply can name the country alone. */
+function recipientAddress(payload: JsonObject, postCd: string): string {
+  const town = clean(payload.addtnlDestInfo, 120);
+  return [/^\p{L}[^,]+, ?[A-Z]{2}/u.test(town) ? town : '', postCd].filter(Boolean).join(', ');
+}
+
 /** The post office a scan says the parcel waits at, then its place. */
 function postOffice(row: Row | undefined): string | null {
   return row?.office ? [row.office, row.event.location].filter(Boolean).join('\n') : null;
@@ -426,7 +432,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const waiting = rows.find(row => row.event.stage === 'ready_for_pickup');
   const office = current === 'ready_for_pickup' || current === 'delivered'
     ? postOffice(rows.find(row => row.event.stage === 'ready_for_pickup' && row.office)) : null;
-  const receiver = person(shipTo.name), receiverPostcode = postcode(shipTo.postCd);
+  const receiver = person(shipTo.name), address = currentReturn ? '' : recipientAddress(payload, postcode(shipTo.postCd));
   return { status: current ? statusForStage(current) : 'unknown', ...(current ? { current_stage: current } : {}),
     last_status_text: snapshot === 'return' ? 'Return to sender' : current === 'delivered' ? (snapshot ? 'Delivered' : delivery?.event.description ?? 'Delivered')
       : current === 'returned' ? RETURNED_TO_SENDER : latest.event.description,
@@ -436,6 +442,6 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}), ...(deliveredAt ? { delivered_at: deliveredAt } : {}), ...(sender ? { sender_name: sender } : {}),
     ...(service ? { service_name: service } : {}), ...(destination ? { destination_country: destination } : {}),
     ...(office ? { pickup_point: office } : {}), ...collectByDay(current ?? undefined, lastDay(waiting)),
-    ...(receiver ? { receiver_name: receiver } : {}), ...(receiverPostcode ? { receiver_address: receiverPostcode } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
     ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
 }

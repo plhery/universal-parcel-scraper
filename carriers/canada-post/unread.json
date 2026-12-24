@@ -1,0 +1,8 @@
+{
+  "attemptedDlvryDate": "The day of the first attempt, which its scan tells.",
+  "deliveryOptions[].descEn": "What the sender booked for the delivery, as a signature or no safe drop: there is no result field for it.",
+  "error.descEn": "The words of an error, whose code is read.",
+  "*locationAddr.addressLine1": "The street of a scan's place, which can be the recipient's own door.",
+  "*webCd": "The tracking page's own number for the wording, beside the scan's code.",
+  "photoConfURL": "A picture of the delivery."
+}
