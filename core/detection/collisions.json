@@ -4807,6 +4807,26 @@
       "zto",
       "sending",
       "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "amazon-in"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain, SF Express first when its own check passes; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. Amazon India's numbers are the twelve digits from 37 with a passing GS1 check digit, listed first."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
       "smsa-express",
       "interrapidisimo",
       "chilexpress"

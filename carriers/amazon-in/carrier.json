@@ -1,0 +1,88 @@
+{
+  "id": "amazon-in",
+  "displayName": "Amazon India",
+  "aliases": [
+    "Amazon Shipping India",
+    "Amazon Shipping (IN)",
+    "Amazon Logistics India",
+    "Amazon Transportation Services"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#ff9900"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "amazon-in",
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 557,
+      "servedCountriesOnly": true
+    }
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "provider_code",
+    "delivered_at"
+  ],
+  "portal": {
+    "url": "https://track.amazon.in/tracking/{trackingNumber}",
+    "searchUrl": "https://track.amazon.in/",
+    "helpUrl": "https://track.amazon.in/contact-us",
+    "canaryUrl": "https://track.amazon.in/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signature",
+      "delivery_photo"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "provider_code",
+      "delivered_at",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "discarded": [
+      "sender_name",
+      "signature",
+      "delivery_photo"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "track.amazon.in"
+      ],
+      "path": "^/tracking/(\\d{12})/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "amazon-in-1",
+      "pattern": "^37\\d{10}$",
+      "confidence": "low",
+      "checksum": "gs1",
+      "preferred": true
+    }
+  ]
+}

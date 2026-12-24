@@ -1,0 +1,15 @@
+{
+  "carrier": "amazon-in",
+  "entries": [
+    {"code": "CreationConfirmed", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The label, before the pickup. The codes are those of Amazon's other sites: carriers/amazon-shipping/statuses.json holds the rest.", "template": "shipment_info_received"},
+    {"code": "PickupDone", "wording": "Shipment picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
+    {"code": "Received", "wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_sorting_center"},
+    {"code": "Departed", "wording": "Departed facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "departed_facility"},
+    {"code": "Undeliverable", "wording": "Undeliverable", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Amazon gave the delivery up. Written again on the way back, where it is the reason the parcel goes back."},
+    {"code": "ReadyForReturn", "wording": "Returning to sender", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The parcel goes back to its seller."},
+    {"code": "OutForDelivery", "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "out_for_delivery"},
+    {"code": "ReturnedToSeller", "wording": "Returned to sender", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Written at the second of the last Delivered scan: the seller has the parcel back."},
+    {"code": "RETURNED_UNDELIVERABLE", "wording": "Returned to sender", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The summary's status once the seller has the parcel back."},
+    {"code": "TRACKING_ID_NOT_FOUND", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Error code, not a stage: the tracker holds no parcel under the number."}
+  ]
+}

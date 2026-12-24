@@ -1340,6 +1340,9 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'amazon-shipping', number: 'FR0000000000',
     route: /^https:\/\/track\.amazon\.fr\/tracking\//,
     marker: /Numéro de suivi|Tracking number|Suivre un colis/i },
+  { carrier: 'amazon-in', number: '000000000000',
+    route: /^https:\/\/track\.amazon\.in\/tracking\/000000000000/,
+    marker: /Tracking number|Tracking ID|Track your package/i },
   // Amazon Logistics parcels are tracked from the signed-in order history.
   { carrier: 'amazon-logistics', number: 'TBA000000000000',
     route: /^https:\/\/www\.amazon\.com\/(?:ap\/signin|gp\/your-account\/order-history|your-orders)/,

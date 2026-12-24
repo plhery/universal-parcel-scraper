@@ -36,6 +36,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "allegro-one": 390,
   "alphastline": 716,
   "am-home-delivery": 626,
+  "amazon-in": 557,
   "ambro-express": 306,
   "amerijet": 636,
   "an-post": 343,

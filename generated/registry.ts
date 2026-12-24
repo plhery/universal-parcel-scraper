@@ -119,6 +119,7 @@ import { adapter as amPlusServices } from '../carriers/am-plus-services/adapter.
 import { adapter as amaInternational } from '../carriers/ama-international/adapter.js';
 import { adapter as amalgamatedDistribution } from '../carriers/amalgamated-distribution/adapter.js';
 import { adapter as amass } from '../carriers/amass/adapter.js';
+import { adapter as amazonIn } from '../carriers/amazon-in/adapter.js';
 import { adapter as amazonOrder } from '../carriers/amazon-order/adapter.js';
 import { adapter as amazonShipping } from '../carriers/amazon-shipping/adapter.js';
 import { adapter as ambroExpress } from '../carriers/ambro-express/adapter.js';
@@ -3459,6 +3460,7 @@ export const REGISTRY: RegistryDefinition = {
     "ama-international": amaInternational,
     "amalgamated-distribution": amalgamatedDistribution,
     "amass": amass,
+    "amazon-in": amazonIn,
     "amazon-order": amazonOrder,
     "amazon-shipping": amazonShipping,
     "ambro-express": ambroExpress,
@@ -6920,6 +6922,7 @@ export const REGISTRY: RegistryDefinition = {
     "amalgamated-distribution": "amalgamated-distribution",
     "amass": "amass",
     "amazon-air-cargo": "universal",
+    "amazon-in": "amazon-in",
     "amazon-logistics": null,
     "amazon-order": "amazon-order",
     "amazon-shipping": "amazon-shipping",

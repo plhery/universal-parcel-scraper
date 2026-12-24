@@ -297,6 +297,15 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "wysłana z sortowni": ["departed_sorting_center","pl"],
     },
   },
+  "amazon-in": {
+    wordings: {
+      "arrived at sorting center": ["arrived_sorting_center","en"],
+      "departed facility": ["departed_facility","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "shipment picked up": ["picked_up","en"],
+    },
+  },
   "amazon-order": {
     wordings: {
       "ankunft heute": ["out_for_delivery_today","de"],

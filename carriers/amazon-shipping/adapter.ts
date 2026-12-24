@@ -45,8 +45,8 @@ export interface AmazonShippingOptions {
 
 /** A confirmed absence, with a public reason consumers can inspect. */
 export class AmazonShippingNotFoundError extends NotFoundError {
-  constructor() {
-    super(PROVIDER, undefined, { reason: 'shipment_not_found' });
+  constructor(provider = PROVIDER) {
+    super(provider, undefined, { reason: 'shipment_not_found' });
     this.name = 'AmazonShippingNotFoundError';
   }
 }
@@ -58,8 +58,8 @@ export class AmazonShippingNotFoundError extends NotFoundError {
  * `instanceof` to store the history-expired marker and stop scheduling syncs.
  */
 export class AmazonShippingHistoryExpiredError extends IndeterminateError {
-  constructor() {
-    super(PROVIDER, 'Amazon Shipping tracking history has expired', { reason: 'history_expired' });
+  constructor(provider = PROVIDER) {
+    super(provider, `${provider} tracking history has expired`, { reason: 'history_expired' });
     this.name = 'AmazonShippingHistoryExpiredError';
   }
 }
@@ -128,23 +128,23 @@ function parseDate(value: unknown): ParsedDate | null {
   return iso ? { iso, timestamp: parsed.toMillis() } : null;
 }
 
-function parseSerializedRecord(value: unknown, field: string): JsonObject {
+function parseSerializedRecord(value: unknown, field: string, provider: string): JsonObject {
   if (isRecord(value)) return value;
   if (typeof value !== 'string' || !value.trim()) {
-    throw new SchemaError(PROVIDER, `Amazon Shipping returned an invalid ${field}`);
+    throw new SchemaError(provider, `${provider} returned an invalid ${field}`);
   }
   try {
     const parsed: unknown = JSON.parse(value);
     if (isRecord(parsed)) return parsed;
   } catch (error) {
-    throw new SchemaError(PROVIDER, `Amazon Shipping returned an invalid ${field}`, { cause: error });
+    throw new SchemaError(provider, `${provider} returned an invalid ${field}`, { cause: error });
   }
-  throw new SchemaError(PROVIDER, `Amazon Shipping returned an invalid ${field}`);
+  throw new SchemaError(provider, `${provider} returned an invalid ${field}`);
 }
 
-function optionalSerializedRecord(value: unknown, field: string): JsonObject | null {
+function optionalSerializedRecord(value: unknown, field: string, provider: string): JsonObject | null {
   if (value == null || value === 'null' || value === '') return null;
-  return parseSerializedRecord(value, field);
+  return parseSerializedRecord(value, field, provider);
 }
 
 function isNotFoundError(value: unknown): boolean {
@@ -171,8 +171,8 @@ function location(raw: unknown): string {
 }
 
 /** Who the parcel is for and where, from the reply's `addresses`: the street, then the postcode and town. */
-function recipient(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const destination = optionalSerializedRecord(value, 'addresses')?.destination;
+function recipient(value: unknown, provider: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const destination = optionalSerializedRecord(value, 'addresses', provider)?.destination;
   if (!isRecord(destination)) return {};
   const field = (name: string, length = 160) => cleanScalar(destination[name], length);
   const name = field('recipientName');
@@ -345,13 +345,15 @@ export function amazonShippingTrackingApiUrl(rawTrackingNumber: string): string 
   return `${amazonShippingOrigin(trackingNumber)}/api/tracker/${encodeURIComponent(trackingNumber)}`;
 }
 
-export function parseAmazonShippingTrackingResponse(payload: unknown, zone: string | null = 'Europe/Paris', trackingNumber?: string): CarrierResult {
+export function parseAmazonShippingTrackingResponse(
+  payload: unknown, zone: string | null = 'Europe/Paris', trackingNumber?: string, provider = PROVIDER,
+): CarrierResult {
   if (!isRecord(payload)) {
-    throw new SchemaError(PROVIDER, 'Amazon Shipping returned an invalid tracking response');
+    throw new SchemaError(provider, `${provider} returned an invalid tracking response`);
   }
-  const progress = parseSerializedRecord(payload.progressTracker, 'progress tracker');
+  const progress = parseSerializedRecord(payload.progressTracker, 'progress tracker', provider);
   const errors = Array.isArray(progress.errors) ? progress.errors : [];
-  if (errors.some(isNotFoundError)) throw new AmazonShippingNotFoundError();
+  if (errors.some(isNotFoundError)) throw new AmazonShippingNotFoundError(provider);
 
   // The endpoint is shipment-scoped but does not normally echo identity. Reject a
   // contradictory ID when supplied; never accept a generic page or status alone.
@@ -359,15 +361,15 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
   const identityMetadata = isRecord(identitySummary.metadata) ? identitySummary.metadata : {};
   for (const identity of [payload.trackingId, payload.trackingID, progress.trackingId, metadataValue(identityMetadata, 'trackingId')]) {
     if (trackingNumber && identity != null && (typeof identity !== 'string' || identity.toUpperCase() !== trackingNumber)) {
-      throw new SchemaError(PROVIDER, 'Amazon Shipping returned a different tracking number');
+      throw new SchemaError(provider, `${provider} returned a different tracking number`);
     }
   }
-  if (!['SWA', 'MCF'].includes(String(progress.trackerSource))) throw new AmazonShippingNotFoundError();
+  if (!['SWA', 'MCF'].includes(String(progress.trackerSource))) throw new AmazonShippingNotFoundError(provider);
   if (errors.length && errors.every((error) => isRecord(error) && error.errorCode === 'SHIPMENT_OLDER_THAN_SUPPORTED_AGE')) {
-    throw new AmazonShippingHistoryExpiredError();
+    throw new AmazonShippingHistoryExpiredError(provider);
   }
-  if (errors.length) throw new SchemaError(PROVIDER, 'Amazon Shipping returned tracking errors');
-  const history = optionalSerializedRecord(payload.eventHistory, 'event history');
+  if (errors.length) throw new SchemaError(provider, `${provider} returned tracking errors`);
+  const history = optionalSerializedRecord(payload.eventHistory, 'event history', provider);
   const seen = new Set<string>();
   const parsedEvents: ParsedEvent[] = [];
   eventRecords(history).slice(0, MAX_EVENTS_TO_INSPECT).forEach((raw) => {
@@ -420,7 +422,7 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
     : returning ? (latestKnown?.classified === RETURNED ? RETURNED : RETURNING)
       : current.status !== 'unknown' && !echoesNewest && !unscannedDelivery && !intakeNewest ? current : latestKnown?.classified;
   if (!active) {
-    throw new SchemaError(PROVIDER, 'Amazon Shipping returned incomplete tracking details');
+    throw new SchemaError(provider, `${provider} returned incomplete tracking details`);
   }
 
   const fallbackUpdate = [
@@ -453,7 +455,7 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
     expected_delivery: !due || !expected ? null : promiseDay(expected.timestamp, zone, trackingNumber),
     ...(delivery ? { delivered_at: delivery } : {}),
     ...(zone ? { timezone: zone } : {}),
-    ...recipient(payload.addresses),
+    ...recipient(payload.addresses, provider),
     events,
   };
 }
@@ -489,17 +491,30 @@ export function amazonShippingTimezone(number: string): string | null {
   return zones[number.slice(0, 2)] ?? 'Europe/Paris';
 }
 
+/** One of Amazon's tracker sites, with the numbers it holds and the name its carrier has. */
+export interface AmazonTrackerSite {
+  provider: string;
+  normalize(raw: string): string;
+  origin(trackingNumber: string): string;
+  /** The zone whose day an expected delivery is given on, or null when the number does not settle it. */
+  timezone(trackingNumber: string): string | null;
+}
+
+const SHIPPING_SITE: AmazonTrackerSite = {
+  provider: PROVIDER, normalize: normalizeAmazonShippingTrackingNumber, origin: amazonShippingOrigin, timezone: amazonShippingTimezone,
+};
+
 export class AmazonShippingTracker {
   readonly timeoutMs: number;
   readonly #fetcher: typeof fetch | undefined;
   readonly #userAgent: string;
 
-  constructor(options: number | AmazonShippingOptions = {}) {
+  constructor(options: number | AmazonShippingOptions = {}, private readonly site: AmazonTrackerSite = SHIPPING_SITE) {
     const { timeoutMs = DEFAULT_TIMEOUT_MS, fetcher, userAgent } = typeof options === 'number'
       ? { timeoutMs: options, fetcher: undefined, userAgent: undefined }
       : options;
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-      throw new TypeError('Amazon Shipping timeout must be positive');
+      throw new TypeError(`${site.provider} timeout must be positive`);
     }
     this.timeoutMs = timeoutMs;
     this.#fetcher = fetcher;
@@ -507,34 +522,36 @@ export class AmazonShippingTracker {
   }
 
   async fetch(rawTrackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    const trackingNumber = normalizeAmazonShippingTrackingNumber(rawTrackingNumber);
+    const { provider } = this.site;
+    const trackingNumber = this.site.normalize(rawTrackingNumber);
+    const origin = this.site.origin(trackingNumber);
     const budget = lookupBudget(context, this.timeoutMs);
-    const { bytes } = await fetchBounded(amazonShippingTrackingApiUrl(trackingNumber), {
+    const { bytes } = await fetchBounded(`${origin}/api/tracker/${encodeURIComponent(trackingNumber)}`, {
       signal: budget.signal,
       headers: {
         Accept: 'application/json',
         'Accept-Language': 'en-US,en;q=0.9',
-        Referer: amazonShippingTrackingUrl(trackingNumber),
+        Referer: `${origin}/tracking/${encodeURIComponent(trackingNumber)}`,
         'User-Agent': this.#userAgent,
       },
     }, {
-      provider: 'Amazon Shipping tracking',
+      provider: `${provider} tracking`,
       timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()),
       maxBytes: MAX_RESPONSE_BYTES,
       ...(this.#fetcher ? { fetcher: this.#fetcher } : {}),
     });
     const head = decodeText(bytes.subarray(0, 64_000));
     if (/^\s*</.test(head)) {
-      if (CAPTCHA.test(head)) throw new ChallengeError(PROVIDER, 'Amazon Shipping asked for a captcha');
-      throw new IndeterminateError(PROVIDER, 'Amazon Shipping answered with its tracking page instead of tracking data');
+      if (CAPTCHA.test(head)) throw new ChallengeError(provider, `${provider} asked for a captcha`);
+      throw new IndeterminateError(provider, `${provider} answered with its tracking page instead of tracking data`);
     }
     let payload: unknown;
     try {
-      payload = parseJsonBytes(bytes, PROVIDER);
+      payload = parseJsonBytes(bytes, provider);
     } catch (cause) {
-      throw new SchemaError(PROVIDER, 'Amazon Shipping returned invalid tracking JSON', { cause });
+      throw new SchemaError(provider, `${provider} returned invalid tracking JSON`, { cause });
     }
-    return parseAmazonShippingTrackingResponse(payload, amazonShippingTimezone(trackingNumber), trackingNumber);
+    return parseAmazonShippingTrackingResponse(payload, this.site.timezone(trackingNumber), trackingNumber, provider);
   }
 }
 

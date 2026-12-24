@@ -1,0 +1,69 @@
+{
+  "carrier": "amazon-in",
+  "records": [
+    {
+      "number": "375834350974",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1e3e0f6d4943ee6d56400f",
+        "date": "2026-12-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Amazon Shipping",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "amazon-in",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A customer review gives this number for a parcel sent through Shiprocket. Amazon's Indian tracker answers it with its scans, up to the return to its seller."
+    },
+    {
+      "number": "370000000028",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "shapeConfirmed": "2026-12-24",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "amazon-in",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "Made-up number in the shape of an Amazon India waybill: twelve digits from 37 with a GS1 check digit, far from the serials in use."
+    }
+  ]
+}

@@ -333,6 +333,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "amazon-in",
           "mondial-relay",
           "colis-prive",
           "mrw",

@@ -13209,6 +13209,47 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "amazon-in": {
+    "displayName": "Amazon India",
+    "color": "#ff9900",
+    "aliases": [
+      "Amazon Shipping India",
+      "Amazon Shipping (IN)",
+      "Amazon Logistics India",
+      "Amazon Transportation Services"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "amazon-in",
+      "recognitionRank": 557,
+      "recognitionServedCountriesOnly": true
+    },
+    "canaryUrl": "https://track.amazon.in/",
+    "trackingUrlTemplate": "https://track.amazon.in/tracking/{trackingNumber}",
+    "trackingSearchUrl": "https://track.amazon.in/",
+    "helpUrl": "https://track.amazon.in/contact-us",
+    "linkRules": [
+      {
+        "domains": [
+          "track.amazon.in"
+        ],
+        "path": "^/tracking/(\\d{12})/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^37\\d{10}$",
+        "confidence": "low",
+        "checksum": "gs1",
+        "preferred": true
+      }
+    ]
+  },
   "amazon-order": {
     "displayName": "Amazon order",
     "displayNames": {

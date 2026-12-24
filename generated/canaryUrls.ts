@@ -310,6 +310,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"amalgamated-distribution":"https://www.amaldist.com.au/"',
   '"amass":"https://www.amassfreight.com/trace/"',
   '"amazon-air-cargo":"https://www.amazonaircargo.com/"',
+  '"amazon-in":"https://track.amazon.in/"',
   '"amazon-order":"https://www.amazon.com/progress-tracker/package/share/"',
   '"ambro-express":"https://ambroexpress.pl/"',
   '"ameex":"https://ameex.ma/en/tracking"',

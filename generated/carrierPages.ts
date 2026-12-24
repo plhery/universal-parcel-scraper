@@ -312,6 +312,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"amalgamated-distribution":{"trackingSearchUrl":"https://online.amaldist.com.au/track/","helpUrl":"https://www.amaldist.com.au/contact"}',
   '"amass":{"trackingSearchUrl":"https://www.amassfreight.com/trace/","helpUrl":"https://www.amassfreight.com/"}',
   '"amazon-air-cargo":{"helpUrl":"https://www.amazonaircargo.com/faq"}',
+  '"amazon-in":{"trackingSearchUrl":"https://track.amazon.in/","helpUrl":"https://track.amazon.in/contact-us"}',
   '"amazon-order":{"helpUrl":"https://www.amazon.com/gp/help/customer/contact-us"}',
   '"ambro-express":{"trackingSearchUrl":"https://ambroexpress.pl/sledzenie-przesylek","helpUrl":"https://ambroexpress.pl/kontakt"}',
   '"ameex":{"trackingSearchUrl":"https://ameex.ma/en/tracking"}',
