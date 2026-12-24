@@ -32,8 +32,9 @@ carriers hand over to it. Tracked through the lookup its tracking page makes.
   kept without a stage, and an `N` scan's details come before its line, as the page shows them.
 - A scan's site is its branch or terminal. A delivery can name the agency that delivered it,
   such as a partner carrier's branch, without that carrier's number.
-- The driver's name and phone number, the delivery photo, the vehicle plate and the staff ids
-  in the reply are not kept, and a site that names a person is dropped.
+- The courier is the driver a scan of the round names, with their phone number; a driver on
+  another scan is not. The delivery photo, the vehicle plate and the staff ids in the reply
+  are not kept, and a site that names a person is dropped.
 
 ## Limitations
 

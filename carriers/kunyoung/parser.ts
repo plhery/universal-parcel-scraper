@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { courierFields, type NamedCourier } from '../../core/result/courier.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
@@ -25,6 +26,8 @@ const NO_SITE = '-';
 const PERSON = /[*＊]|기사/;
 // A run of nine or more digits, with hyphens, dots, spaces or brackets between them, as phone numbers are written.
 const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){8,}(?!\d)/g;
+// Scans whose driver is the one on the round.
+const ON_ROUND: ReadonlySet<unknown> = new Set(['out_for_delivery', 'failed_attempt', 'delivered']);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -64,6 +67,13 @@ function site(value: string): string {
   return !name || name === NO_SITE || PERSON.test(name) ? '' : name;
 }
 
+/** The driver a scan names, with their phone number; a masked one is none. */
+function driver(row: Row): NamedCourier {
+  const name = text(row, 'userName', 80);
+  const phone = text(row, 'phoneNumber', 40);
+  return { ...(name && name !== NO_SITE && !/[*＊]/.test(name) ? { name } : {}), ...(/^\+?\d[\d ()-]{7,20}$/.test(phone) ? { phone } : {}) };
+}
+
 /**
  * The reply of `mj.kunyoung.com/webinvoicetracehistory/selectListInvoiceTraceHistory.do`,
  * the lookup Kunyoung's tracking page makes. `msgCode` `0` with no rows is the
@@ -71,8 +81,8 @@ function site(value: string): string {
  * error the page shows instead of a result. Rows are the scans, newest first,
  * each with its clock, site, one-letter code and status line. The reply does
  * not repeat the number: the service matches only the whole number asked. The
- * driver's name and phone number, the delivery photo and the staff and vehicle
- * fields are never read.
+ * driver of the round's scans, with their phone number, is the courier; the
+ * delivery photo and the staff and vehicle fields are never read.
  */
 export function parseKunyoung(payload: unknown, raw: string): CarrierResult {
   normalizeKunyoungNumber(raw);
@@ -85,6 +95,7 @@ export function parseKunyoung(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const couriers = new Map<CarrierEvent, NamedCourier>();
   for (const row of rows) {
     if (!isRecord(row)) invalid('Kunyoung Express returned an invalid scan');
     const code = text(row, 'goodsTypeSP', 8);
@@ -99,13 +110,15 @@ export function parseKunyoung(payload: unknown, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = kunyoungStage(code || null, description);
-    events.push({
+    const event: CarrierEvent = {
       time,
       ...(location ? { location } : {}),
       description,
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    events.push(event);
+    if (ON_ROUND.has(staged?.stage)) couriers.set(event, driver(row));
   }
   // Newest first; the reply lists the scans that way.
   const newestFirst = events[0]!.time! < events.at(-1)!.time! ? events.reverse() : events;
@@ -120,6 +133,7 @@ export function parseKunyoung(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: scanned!.time! } : {}),
+    ...courierFields(newestFirst.map((event) => couriers.get(event))),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

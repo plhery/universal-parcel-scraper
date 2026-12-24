@@ -5,6 +5,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
@@ -55,12 +56,12 @@ describe('Kunyoung Express HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'kunyoung', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a delivered history newest first as Korean clocks, without the driver, phone numbers or photo', () => {
+  it('reads a delivered history newest first as Korean clocks, with the driver who delivered it and without the photo', () => {
     const result = parseKunyoung(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '배송을 완료하였습니다.', last_update: '2026-03-05T06:20:30Z', expected_delivery: null,
-      delivered_at: '2026-03-05T06:20:30Z',
+      delivered_at: '2026-03-05T06:20:30Z', courier_name: '홍길동', courier_phone: '010-0000-0000',
     });
     for (const field of ['summary_only', 'receiver_name', 'sender_name', 'history_truncated']) expect(result).not.toHaveProperty(field);
     expect(events(result)).toEqual([
@@ -70,7 +71,8 @@ describe('Kunyoung Express HTTP adapter', () => {
       ['2026-03-04T10:10:00Z', 'A', '배송 예정인 상품을 접수하였습니다.', 'accepted', null],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/홍길동|010-0000-0000|00가0000|example\.invalid|SAMPLE|H0000|U0000|완료"|도착"|접수"/);
+    expect(viewerText(result)).not.toMatch(/홍길동|010-0000-0000/);
+    expect(JSON.stringify(result)).not.toMatch(/00가0000|example\.invalid|SAMPLE|H0000|U0000|완료"|도착"|접수"/);
   });
 
   it('reads an in-transit history by its newest staged scan', () => {
