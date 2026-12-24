@@ -1,0 +1,6 @@
+{
+  "data[].code": "The waybill's code, OIT whatever happened, on a delivered parcel too.",
+  "data[].waybillId": "JS Express's internal id of the waybill.",
+  "data[].waybillType": "An internal kind of waybill, which the page neither shows nor names.",
+  "data[].tracking[].id": "The scan's internal id."
+}

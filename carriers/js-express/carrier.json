@@ -62,11 +62,11 @@
       "delivery_tracking_number",
       "eta",
       "signatory",
-      "contact_details"
+      "contact_details",
+      "provider_code",
+      "offset_timestamps"
     ],
     "discarded": [
-      "provider_code",
-      "offset_timestamps",
       "proof_of_delivery"
     ],
     "unavailable": [
