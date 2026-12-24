@@ -1561,7 +1561,8 @@
       "service_name": "GROUND",
       "signed_by": "J Example",
       "receiver_name": "Jane Example",
-      "receiver_address": "1 Example Street, Example City, EX, X0X 0X0",
+      "delivery_note": "Left at front door",
+      "receiver_address": "1 Example Street\nExample City, EX, X0X 0X0",
       "events": [
         {
           "description": "Our Package was Delivered (Left at front door)",

@@ -30,7 +30,8 @@
     "offset_timestamps",
     "delivered_at",
     "provider_code",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://web.quickrabbit.es/es/tracking?ref={trackingNumber}",
@@ -44,14 +45,16 @@
       "eta",
       "destination",
       "customer_reference",
-      "location"
+      "location",
+      "delivery_detail"
     ],
     "scraped": [
       "status",
       "history",
       "offset_timestamps",
       "provider_code",
-      "destination"
+      "destination",
+      "delivery_detail"
     ],
     "discarded": [
       "eta",

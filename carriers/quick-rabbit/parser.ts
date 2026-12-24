@@ -97,13 +97,15 @@ export function parseQuickRabbit(payload: unknown, raw: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const city = clean(payload.destination_city, 120);
+  // Who or where else took it, as the page labels the delivery: "Delivered to Reception", "Delivered to Neighbor".
+  const left = /^Delivered to (?!Recipient$)(.+)$/.exec(current?.description ?? '')?.[1];
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     expected_delivery: null,
-    ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
+    ...(stage === 'delivered' ? { delivered_at: current!.time!, ...(left ? { delivery_note: left } : {}) } : {}),
     ...(/\p{L}/u.test(city) ? { receiver_address: city } : {}),
     ...(identity(payload.tracking_code) !== identity(code) && CODE.test(payload.tracking_code)
       ? { canonical_tracking_number: payload.tracking_code } : {}),

@@ -37,7 +37,9 @@
     "service_name",
     "delivery_partner",
     "delivery_tracking_number",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "signed_by",
+    "eta"
   ],
   "portal": {
     "url": "https://web.parcelhub.net/Tracking/reference/{trackingNumber}",
@@ -53,7 +55,9 @@
       "delivery_tracking_number",
       "sender_reference",
       "recipient_reference",
-      "signatory"
+      "signatory",
+      "delivery_detail",
+      "eta"
     ],
     "scraped": [
       "status",
@@ -62,14 +66,15 @@
       "service_name",
       "delivery_partner",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "delivery_detail",
+      "eta"
     ],
     "discarded": [
       "sender_reference",
       "recipient_reference"
     ],
     "unavailable": [
-      "eta",
       "weight",
       "sender_name",
       "recipient_name",

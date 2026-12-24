@@ -31,7 +31,9 @@
     "offset_timestamps",
     "delivered_at",
     "sender_name",
-    "service_name"
+    "service_name",
+    "eta",
+    "signed_by"
   ],
   "portal": {
     "url": "https://track.bobgo.co.za/{trackingNumber}",
@@ -46,7 +48,8 @@
       "service_name",
       "delivery_partner",
       "eta",
-      "pickup_point"
+      "pickup_point",
+      "signatory"
     ],
     "scraped": [
       "status",
@@ -54,7 +57,9 @@
       "offset_timestamps",
       "delivered_at",
       "sender_name",
-      "service_name"
+      "service_name",
+      "eta",
+      "signatory"
     ],
     "discarded": [
       "location",

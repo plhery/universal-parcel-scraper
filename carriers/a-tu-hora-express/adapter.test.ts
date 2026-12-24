@@ -12,6 +12,7 @@ import { aTuHoraCredential, carriesPostcode, parseATuHora, parseATuHoraGuid } fr
 import { aTuHoraStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const POSTCODE = '99999';
 const DELIVERED = '0000009990000017';
@@ -172,10 +173,24 @@ describe('A Tu Hora Express HTTP adapter', () => {
     expect(parseATuHora(fixture('delivered'), DELIVERED_CREDENTIAL, DELIVERED_GUID))
       .toMatchObject({ receiver_name: 'DESTINATARIA DE MUESTRA', receiver_address: '99999 POBLACION DE MUESTRA' });
     expect(parseATuHora(changed('delivered', (data) => { data.dirDes = 'CALLE DE MUESTRA 1'; }), DELIVERED_CREDENTIAL, DELIVERED_GUID))
-      .toMatchObject({ receiver_address: 'CALLE DE MUESTRA 1, 99999 POBLACION DE MUESTRA' });
+      .toMatchObject({ receiver_address: 'CALLE DE MUESTRA 1\n99999 POBLACION DE MUESTRA' });
     const bare = parseATuHora(changed('delivered', (data) => { Object.assign(data, { nomDes: null, pobDes: null }); }), DELIVERED_CREDENTIAL, DELIVERED_GUID);
     expect(bare).not.toHaveProperty('receiver_name');
     expect(bare).not.toHaveProperty('receiver_address');
+  });
+
+  it('names who received the parcel and the driver\'s remark once it is delivered, never the identity number', () => {
+    const pod = { nom: 'Ana Ejemplo', dni: '00000000T', fecEntr: '06/05/2026', horaEntr: '13:41', obs: 'Entregado a la vecina del 2' };
+    const result = parseATuHora(changed('delivered', (data) => { Object.assign(data, { pod, dirDes: 'CALLE DE MUESTRA 1' }); }), DELIVERED_CREDENTIAL, DELIVERED_GUID);
+    expect(result).toMatchObject({ signed_by: 'Ana Ejemplo', delivery_note: 'Entregado a la vecina del 2' });
+    expect(JSON.stringify(result)).not.toContain('00000000T');
+    for (const kept of ['Ana Ejemplo', 'la vecina', 'DESTINATARIA DE MUESTRA', 'CALLE DE MUESTRA 1']) expect(viewerText(result)).not.toContain(kept);
+    for (const none of [null, {}, { ...pod, nom: '', obs: ' ' }, { ...pod, nom: '-', obs: 'Tel. 600 00 00 00' }, { ...pod, nom: '00000000T', obs: null }]) {
+      const bare = parseATuHora(changed('delivered', (data) => { Object.assign(data, { pod: none }); }), DELIVERED_CREDENTIAL, DELIVERED_GUID);
+      expect(bare, JSON.stringify(none)).not.toHaveProperty('signed_by');
+      expect(bare, JSON.stringify(none)).not.toHaveProperty('delivery_note');
+    }
+    expect(parseATuHora(changed('in-transit', (data) => { Object.assign(data, { pod }); }), IN_TRANSIT_CREDENTIAL, IN_TRANSIT_GUID)).not.toHaveProperty('signed_by');
   });
 
   it('keeps no sender, reference, remark, link, coordinates or shipment identifier', () => {

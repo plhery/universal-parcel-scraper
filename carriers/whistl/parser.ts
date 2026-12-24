@@ -30,11 +30,13 @@ const PLACED = /^(.*?) \(([^()]*) - ([^()]*)\)(?: |$)/;
 const FINAL_MILE = /^Final Mile Tracking Number changed to:\s*([A-Za-z0-9]{4,40})$/;
 // The slot a relayed round names in its wording: "Delivery 14:00 - 16:00 today".
 const ROUND_SLOT = /^Delivery (\d{2}:\d{2}) ?[-–] ?(\d{2}:\d{2}) today$/i;
+// A delivery's comment that says where the parcel was left: "Left with a neighbour at number 9". One with a telephone is not read.
+const LEFT = /^left\s(?!.*\d(?:[ -]?\d){5})/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 200;
 
 /** `words` is the scan's own wording; the event's description adds the comment under it. */
-interface Row { event: CarrierEvent; code: string; words: string; index: number; signatory: string }
+interface Row { event: CarrierEvent; code: string; words: string; index: number; signatory: string; comment: string }
 
 /** A reference as Whistl's tracker takes it: letters and digits, at least one digit. */
 export function normalizeWhistlNumber(raw: string): string {
@@ -108,7 +110,7 @@ function rowsOf($: CheerioAPI, card: ReturnType<CheerioAPI>): Row[] {
     const identity = JSON.stringify([local, code, words, location ?? null]);
     if (seen.has(identity)) return;
     seen.add(identity);
-    rows.push({ event, code, words, index, signatory });
+    rows.push({ event, code, words, index, signatory, comment });
   });
   return rows;
 }
@@ -185,7 +187,10 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const leading = rows.find(({ code, words }) => !whistlQuiet(code, words));
   const current = leading?.event;
   const stage = current?.stage as Stage | undefined;
-  const signer = rows.find(({ event }) => event.stage === 'delivered')?.signatory;
+  const handover = rows.find(({ event }) => event.stage === 'delivered');
+  const signer = handover?.signatory;
+  // Where the parcel was left, by the comment under its delivery.
+  const left = handover && LEFT.test(handover.comment) ? handover.comment : '';
 
   // The carrier the shipment travels with. Whistl's own parcel names a final-mile
   // number when another carrier delivers it abroad; another carrier's parcel
@@ -207,6 +212,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
     ...roundSlot(leading),
     ...(service ? { service_name: service } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(left ? { delivery_note: left } : {}),
     ...(own && parcel.number !== number ? { canonical_tracking_number: parcel.number } : {}),
     ...(partner && partner !== 'whistl' ? { delivery_carrier: partner } : {}),
     ...(delivery ? { delivery_tracking_number: delivery } : {}),

@@ -13,8 +13,9 @@
             "city": "Example City",
             "province": "EX",
             "country": "CA",
-            "name": "Jane Example",
-            "street1": "1 Example Street",
+            "name": null,
+            "address_line_1": "1 Example Street",
+            "address_line_2": "UNIT Jane Example",
             "postal_code": "X0X 0X0",
             "phone": "PRIVATE"
           },
@@ -34,7 +35,7 @@
             "province": "EX",
             "country": "CA",
             "name": "PRIVATE",
-            "street1": "PRIVATE",
+            "address_line_1": "PRIVATE",
             "postal_code": "X0X 0X0",
             "phone": "PRIVATE"
           },
@@ -54,7 +55,7 @@
             "province": "EX",
             "country": "CA",
             "name": "PRIVATE",
-            "street1": "PRIVATE",
+            "address_line_1": "PRIVATE",
             "postal_code": "X0X 0X0",
             "phone": "PRIVATE"
           },
@@ -74,7 +75,7 @@
             "province": "EX",
             "country": "CA",
             "name": "PRIVATE",
-            "street1": "PRIVATE",
+            "address_line_1": "PRIVATE",
             "postal_code": "X0X 0X0",
             "phone": "PRIVATE"
           },
@@ -94,7 +95,7 @@
             "province": "EX",
             "country": "CA",
             "name": "PRIVATE",
-            "street1": "PRIVATE",
+            "address_line_1": "PRIVATE",
             "postal_code": "X0X 0X0",
             "phone": "PRIVATE"
           },
@@ -114,7 +115,7 @@
             "province": "EX",
             "country": "CA",
             "name": "PRIVATE",
-            "street1": "PRIVATE",
+            "address_line_1": "PRIVATE",
             "postal_code": "X0X 0X0",
             "phone": "PRIVATE"
           },

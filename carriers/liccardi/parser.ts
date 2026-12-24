@@ -56,7 +56,13 @@ function instant(value: unknown): DateTime | null {
 
 const iso = (time: DateTime) => time.toISO({ suppressMilliseconds: true })!;
 
-interface Scan { at: number; code: number; branch: string; note: string; event: CarrierEvent }
+// The driver's note of a delivery: "Firmato" and who signed, or "Lasciato" and where the parcel was left.
+const SIGNED = /^firmato\s+(?:da\s+)?(.+)$/i;
+const LEFT = /^lasciat[oa]\s/i;
+// A telephone in a note.
+const LONG_DIGITS = /\d(?:[ ./-]?\d){5}/;
+
+interface Scan { at: number; code: number; branch: string; note: string; driver: string; event: CarrierEvent }
 
 /**
  * A scan with the driver's note beside its wording, such as who signed or the
@@ -69,7 +75,7 @@ function withNote(event: CarrierEvent, note: string): CarrierEvent {
   return event.stage ? { ...event, description: words } : { ...event, original_description: words };
 }
 
-/** One of a parcel's `esiti`. The driver's name is not read. */
+/** One of a parcel's `esiti`. */
 function projectScan(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Liccardi returned an invalid scan');
   const time = instant(row.eventDateTime);
@@ -81,7 +87,7 @@ function projectScan(row: unknown): Scan {
   const staged = liccardiStage(String(code), description);
   const note = text(row, 'note', 300);
   return {
-    at: time.toMillis(), code, branch: text(row, 'filiale', 40) || location, note,
+    at: time.toMillis(), code, branch: text(row, 'filiale', 40) || location, note, driver: clean(row.autista, 120),
     event: {
       time: iso(time),
       ...(location ? { location } : {}),
@@ -127,9 +133,17 @@ function history(parcels: Scan[][]): Scan[] {
 /** The recipient's name and address, of which most replies give the town, province and postcode alone. */
 function recipient(tracking: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const name = clean(tracking.rsd, 120);
-  const town = [clean(tracking.capDest, 16), clean(tracking.localitaDest, 120)].filter(Boolean).join(' ');
-  const address = [clean(tracking.indirizzoDest, 200), town, clean(tracking.provinciaDest, 40)].filter(Boolean).join(', ');
+  const place = [clean(tracking.capDest, 16), clean(tracking.localitaDest, 120)].filter(Boolean).join(' ');
+  const town = [place, clean(tracking.provinciaDest, 40)].filter(Boolean).join(', ');
+  const address = [clean(tracking.indirizzoDest, 200), town].filter(Boolean).join('\n');
   return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** Who signed for the parcel or where it was left, by the driver's note on the delivery. */
+function handover(note: string): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  if (LONG_DIGITS.test(note)) return {};
+  const signer = SIGNED.exec(note)?.[1] ?? '';
+  return { ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}), ...(LEFT.test(note) ? { delivery_note: note } : {}) };
 }
 
 /**
@@ -191,8 +205,8 @@ function summaryScan(tracking: Record<string, unknown>): Scan | null {
  * The reply of the tracker's `/tracking/{number}` for one shipment. The
  * service finds a shipment by its own number (`ldv`) or by its label's
  * thirteen digits (`courierLdv`); the reply must give back the one asked. The
- * sender's references, the drivers' names, the proof of delivery and the
- * pickup the parcel came in are not kept.
+ * sender's references, the proof of delivery and the pickup the parcel came
+ * in are not kept.
  */
 export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
   const number = normalizeLiccardiNumber(raw);
@@ -231,6 +245,7 @@ export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = currentScan(parcels);
   const stage = current?.event.stage as Stage | undefined;
+  const driver = scans.find((scan) => /\p{L}/u.test(scan.driver))?.driver;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.event.stage_source! } : {}),
@@ -238,7 +253,9 @@ export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: closed(current) ? null : estimate(tracking),
     ...unreadSlot(tracking),
-    ...(stage === 'delivered' ? { delivered_at: events.find((event) => event.stage === 'delivered')!.time! } : {}),
+    ...(stage === 'delivered' ? { delivered_at: events.find((event) => event.stage === 'delivered')!.time!,
+      ...handover(scans.find((scan) => scan.event.stage === 'delivered')!.note) } : {}),
+    ...(driver ? { courier_name: driver } : {}),
     ...handoff,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

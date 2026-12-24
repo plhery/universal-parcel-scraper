@@ -9,6 +9,7 @@ import { adapter, quickRabbitTrackingUrl, QuickRabbitTracker } from './adapter.j
 import { normalizeQuickRabbitCode, parseQuickRabbit } from './parser.js';
 import { quickRabbitStage, quickRabbitWording, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const CODE = 'PKG00620260301000000017';
 const REFERENCE = 'XX0000000000000017';
@@ -95,6 +96,8 @@ describe('Quick Rabbit HTTP adapter', () => {
     expect(result.receiver_address).toBe('Synthetic City');
     for (const value of ['2026-03-09', REFERENCE, '40.0000001', '-3.0000001', 'latitude']) expect(serialized, value).not.toContain(value);
     expect(result.canonical_tracking_number).toBeUndefined();
+    // Handed to the recipient, it was left with no one else.
+    expect(result).not.toHaveProperty('delivery_note');
   });
 
   it('reads the digits the page shows as Madrid’s wall clock, in summer and after the change', () => {
@@ -162,7 +165,8 @@ describe('Quick Rabbit HTTP adapter', () => {
       ];
     });
     const result = parseQuickRabbit(reply, CODE);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivery_note: 'Reception' });
+    expect(viewerText(result)).not.toContain('Reception');
     expect(result.events!.slice(0, 5).map((event) => [event.provider_code, event.stage ?? null])).toEqual([
       ['DELIVERED_RECEPTION', 'delivered'], ['CUSTOMER_CONTACTED_WITH_SOLUTION', null], ['REJECTED', 'failed_attempt'],
       ['LOCAL_WAREHOUSE', 'in_transit'], ['ABSENT', 'failed_attempt'],

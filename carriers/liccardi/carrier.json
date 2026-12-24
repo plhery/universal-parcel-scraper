@@ -36,7 +36,11 @@
     "delivered_at",
     "eta",
     "offset_timestamps",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by",
+    "receiver_name",
+    "receiver_address",
+    "courier_name"
   ],
   "portal": {
     "url": "https://my.liccarditrasporti.com/segui?ldv={trackingNumber}",
@@ -66,7 +70,12 @@
       "offset_timestamps",
       "delivery_tracking_number",
       "destination",
-      "postcodes"
+      "postcodes",
+      "signatory",
+      "delivery_detail",
+      "driver_name",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
@@ -78,8 +87,6 @@
       "weight",
       "service_name",
       "sender_name",
-      "recipient_name",
-      "recipient_address",
       "pickup_point"
     ]
   },

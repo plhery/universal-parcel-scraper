@@ -46,9 +46,11 @@ makes.
 - `pesoOri` is the weight the page shows, kept when above zero.
 - The recipient, `nomDes`, is returned as `receiver_name`, and the street and town, `dirDes` and
   `pobDes`, with the delivery postcode as `receiver_address`.
-- Each scan's coordinates, the sender, the references, the remarks for the whole shipment, the
-  parcel count, the volume, the proof of delivery and the link to change the delivery are not
-  kept. The internal identifier opens the parcel without its postcode, so it is neither kept nor
+- Once a parcel is delivered, the page shows who received it, `pod.nom`, and the driver's remark,
+  `pod.obs`: they are `signed_by` and `delivery_note`. A remark that holds a telephone is left out.
+- The receiver's identity number beside them, each scan's coordinates, the sender, which is an
+  account code, the references, the remarks for the whole shipment, the parcel count, the volume
+  and the link to change the delivery are not kept. The internal identifier opens the parcel without its postcode, so it is neither kept nor
   logged.
 
 ## Limitations

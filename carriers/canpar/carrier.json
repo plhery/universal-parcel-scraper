@@ -45,7 +45,11 @@
     "history",
     "location",
     "eta",
-    "service_name"
+    "service_name",
+    "signed_by",
+    "receiver_name",
+    "receiver_address",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.canpar.com/en/tracking/track.htm?barcode={trackingNumber}",
@@ -68,7 +72,9 @@
       "recipient",
       "addresses",
       "comments",
-      "signatory"
+      "signatory",
+      "pickup_point",
+      "delivery_detail"
     ],
     "discarded": [
       "proof_of_delivery",

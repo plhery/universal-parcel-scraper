@@ -34,9 +34,12 @@ movement or delivery. The service, such as `GROUND`, is kept in English as
 `service_name`. The expected delivery day is kept while the parcel is on its way and
 dropped once a newer day's scan arrives or the parcel is delivered or returned.
 A scan's postal code is part of its place. The comment of a delivery, a missed round, a hold or
-a return follows its wording in brackets. A delivered parcel gives who signed (`signed_by`) and
-its delivery scan's name and address as the recipient's; a parcel waiting at a shop gives that
-scan's as the pickup point. References, contacts, signature and proof images are excluded.
+a return follows its wording in brackets, and a delivery's, which says where the parcel was left,
+is also the `delivery_note`. A delivery scan's address is the recipient's, whose name stands on
+its second line after `UNIT`; every other scan's is Canpar's terminal, but for a parcel waiting at
+a shop, whose name and address are the pickup point and stay so once it is collected there. The
+shop then signs with a number of its own, which is not read, and a parcel collected at Canpar's
+counter gives no recipient. References, contacts, signature and proof images are excluded.
 
 Detection offers Canpar for full barcodes only; the other forms are tracked
 when Canpar is chosen. Reference searches need the shipper number or a postal

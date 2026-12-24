@@ -52,7 +52,8 @@ to the shared wording rules with the scan's wording.
 The description cell prints the scan's wording, its depot when it has one and the signatory.
 The adapter keeps the wording and the depot's name, and the newest delivery's signatory becomes
 `signed_by`. The comment under a scan, such as the neighbour who took the parcel, follows the
-wording in brackets. It never reads the depot's code or the sender's and recipient's references.
+wording in brackets, and the one under the delivery that starts with "Left" is the `delivery_note`.
+It never reads the depot's code or the sender's and recipient's references.
 Scan clocks carry no
 offset and are kept as local times: Whistl's are UK times, a relayed carrier's are its own.
 

@@ -9,6 +9,7 @@ import { adapter, WHISTL_ENDPOINT, WhistlTracker } from './adapter.js';
 import { normalizeWhistlNumber, parseWhistl } from './parser.js';
 import { statusMap, whistlCodeStage, whistlQuiet, whistlStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 const OWN = 'WHI0000GB00000000123';
 const FINAL_MILE = '00000000000000000123';
@@ -82,6 +83,12 @@ describe('Whistl tracking adapter', () => {
     expect(rows(result).slice(0, 3).map(([, description]) => description)).toEqual(['Delivered (Left with A NEIGHBOUR at number 9)', 'Shipment is Out for Delivery', 'In transit']);
     expect(JSON.stringify(result)).not.toMatch(/B COURIER/);
     expect(result.signed_by).toBe('A RECIPIENT');
+    expect(result.delivery_note).toBe('Left with A NEIGHBOUR at number 9');
+    for (const kept of ['A RECIPIENT', 'A NEIGHBOUR']) expect(viewerText(result)).not.toContain(kept);
+    // Another comment, or one with a telephone, says nothing of where it was left.
+    for (const comment of ['', 'Thank you for using Whistl', 'Left with A NEIGHBOUR, call 07000 000000']) {
+      expect(parseWhistl(page('own').replace('Left with A NEIGHBOUR at number 9', comment), OWN), comment).not.toHaveProperty('delivery_note');
+    }
     const placed = parseWhistl(page('partner').replace('(WHISTL TESTTOWN - 101)  ', '(WHISTL TESTTOWN - 101) C SIGNER '), SHIPMENT);
     expect(JSON.stringify(placed)).not.toMatch(/C SIGNER/);
     expect(rows(placed)[3]).toEqual(['2026-06-18T16:00:00', 'Handed over to Royal Mail', 'WHISTL TESTTOWN', 'in_transit']);

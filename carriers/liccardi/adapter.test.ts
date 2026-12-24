@@ -11,6 +11,7 @@ import { adapter, LICCARDI_API, LiccardiTracker, parseLiccardiCapture } from './
 import { normalizeLiccardiNumber, parseLiccardi } from './parser.js';
 import { liccardiStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { viewerText } from '../../testing/viewerText.js';
 
 // The shipment numbers of the fixtures, and their labels' thirteen digits.
 const DELIVERED = '90000001';
@@ -75,8 +76,8 @@ describe('Liccardi HTTP adapter', () => {
       ['2026-03-23T21:30:59+01:00', '50', 'registered', 'SAMPLE ORIGIN'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.description)).toBe(true);
-    // Drivers, references, the pickup and the proof of delivery stay out.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE DRIVER|SAMPLE (?:SENDER|PARCEL)|SAMPLE-REF|Ritiro|podId|101|102/);
+    // References, the pickup and the proof of delivery stay out.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:SENDER|PARCEL)|SAMPLE-REF|Ritiro|podId|101|102/);
     expect(result).not.toHaveProperty('local_time');
   });
 
@@ -87,7 +88,7 @@ describe('Liccardi HTTP adapter', () => {
     expect(result).toMatchObject({ receiver_address: '00000 Sample Town, SC' });
     expect(result).not.toHaveProperty('receiver_name');
     expect(parseLiccardi(changed('delivered', (tracking) => { Object.assign(tracking, { rsd: 'Jane Example', indirizzoDest: 'Via Esempio 1' }); }), DELIVERED))
-      .toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Via Esempio 1, 00000 Sample Town, SC' });
+      .toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Via Esempio 1\n00000 Sample Town, SC' });
     // A repeated scan is kept once, with the note of the parcel that has one.
     const second = parseLiccardi(changed('delivered', (tracking) => {
       for (const parcel of tracking.colli) parcel.esiti.at(-1)!.note = '';
@@ -101,6 +102,28 @@ describe('Liccardi HTTP adapter', () => {
     expect(forecast.description).not.toContain('(');
     expect(forecast.original_description).toBe(`${forecast.description} (Consegnato al vicino)`);
     expect(forecast).not.toHaveProperty('stage');
+  });
+
+  it('names who signed, where the parcel was left and the newest scan’s driver', () => {
+    const noted = (note: string) => parseLiccardi(changed('delivered', (tracking) => {
+      Object.assign(tracking, { rsd: 'Jane Example', indirizzoDest: 'Via Esempio 1' });
+      for (const parcel of tracking.colli) parcel.esiti.at(-1)!.note = note;
+    }), DELIVERED);
+    const signed = noted('Firmato Sample Recipient');
+    expect(signed).toMatchObject({ signed_by: 'Sample Recipient', courier_name: 'SAMPLE DRIVER TWO' });
+    expect(signed).not.toHaveProperty('delivery_note');
+    const left = noted('Lasciato in portineria');
+    expect(left).toMatchObject({ delivery_note: 'Lasciato in portineria' });
+    expect(left).not.toHaveProperty('signed_by');
+    for (const result of [signed, left]) {
+      for (const kept of ['Sample Recipient', 'SAMPLE DRIVER', 'portineria', 'Jane Example', 'Via Esempio 1']) expect(viewerText(result)).not.toContain(kept);
+    }
+    for (const note of ['', 'Firmato -', 'Firmato Sample Recipient 000 0000000', 'Lasciato al vicino 000 0000000', 'Avvisato Sample Neighbour']) {
+      expect(noted(note), note).not.toHaveProperty('signed_by');
+      expect(noted(note), note).not.toHaveProperty('delivery_note');
+    }
+    const unnamed = parseLiccardi(changed('delivered', (tracking) => { for (const parcel of tracking.colli) for (const row of parcel.esiti) row.autista = ' '; }), DELIVERED);
+    expect(unnamed).not.toHaveProperty('courier_name');
   });
 
   it('finds the shipment by its label’s thirteen digits as by its own number', () => {
@@ -130,7 +153,7 @@ describe('Liccardi HTTP adapter', () => {
       ['4', 'accepted', 'SAMPLE HUB'],
       ['50', 'registered', 'SAMPLE ORIGIN'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE DRIVER|latitude|currentPosition/);
+    expect(JSON.stringify(result)).not.toMatch(/latitude|currentPosition/);
     // The day the page shows over the history comes first, then the first planned day.
     expect(parseLiccardi(changed('in-transit', (tracking) => { tracking.estimatedArrivalDate = '2026-05-24'; }), IN_TRANSIT))
       .toMatchObject({ expected_delivery: '2026-05-24' });

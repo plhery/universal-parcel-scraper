@@ -49,7 +49,10 @@
     "history",
     "provider_code",
     "eta",
-    "weight"
+    "weight",
+    "signed_by",
+    "receiver_name",
+    "receiver_address"
   ],
   "portal": {
     "searchUrl": "https://mydelivery.atuhoraexpress.com/",
@@ -70,7 +73,10 @@
       "volume",
       "remarks",
       "proof_of_delivery",
-      "delivery_options"
+      "delivery_options",
+      "signatory",
+      "delivery_detail",
+      "recipient_address"
     ],
     "scraped": [
       "status",
@@ -79,7 +85,10 @@
       "eta",
       "weight",
       "recipient_name",
-      "destination"
+      "destination",
+      "signatory",
+      "delivery_detail",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",

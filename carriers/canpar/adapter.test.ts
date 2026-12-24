@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, CanparTracker, canparRequest } from './adapter.js';
 import { canparNumber, parseCanpar } from './parser.js';
 import { canparStatus } from './status.js';
@@ -27,26 +28,48 @@ describe('Canpar parcel history', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|time_shift|reference_num|signature|estimated_delivery|web_description/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'eta', 'service_name']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'eta', 'service_name', 'signed_by', 'receiver_name', 'receiver_address', 'pickup_point']);
     const unnamed = fixture(); unnamed.result[0].service_description_en = null;
     expect(parseCanpar(unnamed, NUMBER)).not.toHaveProperty('service_name');
   });
 
   it('gives who signed, the delivery address, where the parcel was left and why a round failed', () => {
     const result = parseCanpar(fixture(), NUMBER);
-    expect(result).toMatchObject({ signed_by: 'J Example', receiver_name: 'Jane Example', receiver_address: '1 Example Street, Example City, EX, X0X 0X0' });
+    expect(result).toMatchObject({ signed_by: 'J Example', receiver_name: 'Jane Example',
+      receiver_address: '1 Example Street\nExample City, EX, X0X 0X0', delivery_note: 'Left at front door' });
+    for (const kept of ['Jane Example', 'J Example', '1 Example Street', 'Left at front door']) expect(viewerText(result)).not.toContain(kept);
     expect(result.events?.map(event => event.description)).toEqual(['Our Package was Delivered (Left at front door)', 'Out for Delivery-Almost There!',
       'Package Has Arrived at Our Facility', 'Returned to Sender', "Can't Find the Address-Checking Again! (No unit number)", 'Picked Up and On the Move!']);
     expect(result).not.toHaveProperty('pickup_point');
+    // A unit's number is part of the street, a comment without words or with a telephone is no note, and a blank signature is nobody's.
+    const bare = fixture(); Object.assign(bare.result[0], { signed_by: ' ' });
+    Object.assign(bare.result[0].events[0], { comment: '-' }); bare.result[0].events[0].address.address_line_2 = 'UNIT 5B';
+    const unnamed = parseCanpar(bare, NUMBER);
+    expect(unnamed.receiver_address).toBe('1 Example Street, UNIT 5B\nExample City, EX, X0X 0X0');
+    for (const field of ['signed_by', 'receiver_name', 'delivery_note']) expect(unnamed).not.toHaveProperty(field);
+    bare.result[0].events[0].comment = 'Call 0005550100';
+    expect(parseCanpar(bare, NUMBER)).not.toHaveProperty('delivery_note');
+    // Collected at Canpar's own counter, whose address is not the recipient's.
+    const counter = fixture(); counter.result[0].events[0].address.address_line_2 = 'UNIT CANPAR';
+    expect(parseCanpar(counter, NUMBER)).not.toHaveProperty('receiver_address');
+    expect(parseCanpar(counter, NUMBER)).not.toHaveProperty('receiver_name');
   });
 
   it('names the shop where a parcel waits, not a recipient', () => {
     const value = fixture(); value.result[0].signed_by = null;
     Object.assign(value.result[0].events[0], { code: 'DRP', code_description_en: 'Ready for Pickup at Your Local SMARTSpot', comment: null });
-    Object.assign(value.result[0].events[0].address, { name: 'Example Shop' });
+    Object.assign(value.result[0].events[0].address, { name: 'Example Shop', address_line_2: null });
     const result = parseCanpar(value, NUMBER);
-    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Shop\n1 Example Street, Example City, EX, X0X 0X0' });
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Shop\n1 Example Street\nExample City, EX, X0X 0X0' });
     expect(result).not.toHaveProperty('receiver_name');
+    // Once collected, the delivery gives no street and the shop's own number stands as the signature.
+    const waiting = value.result[0].events[0];
+    value.result[0].signed_by = 'S00000000000';
+    value.result[0].events.unshift({ ...waiting, code: 'DEL', code_description_en: 'Our Package was Delivered', local_date_time: '20260106 100000',
+      address: { city: null, province: 'EXAMPLE', postal_code: 'X0X 0X0', name: null, address_line_1: null, address_line_2: null } });
+    const collected = parseCanpar(value, NUMBER);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Example Shop\n1 Example Street\nExample City, EX, X0X 0X0' });
+    for (const field of ['signed_by', 'receiver_name', 'receiver_address', 'delivery_note']) expect(collected).not.toHaveProperty(field);
   });
 
   it('keeps the expected delivery day only while the parcel is on its way', () => {

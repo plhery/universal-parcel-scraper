@@ -21,6 +21,8 @@ const POSTCODE = /^\d{5}$/;
 const GUID = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
 const CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/;
 const DAY = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+// A telephone or an identity number in the driver's remark.
+const LONG_DIGITS = /\d(?:[ .-]?\d){5}/;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 const POSTCODE_MESSAGE = 'A Tu Hora Express shows a shipment only with its five-digit delivery postcode';
@@ -152,8 +154,20 @@ function weight(data: Record<string, unknown>): number | null {
 function recipient(data: Record<string, unknown>, postcode: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const name = clean(data.nomDes, 120);
   const town = clean(data.pobDes, 120);
-  const address = [clean(data.dirDes, 200), town ? `${postcode} ${town}` : ''].filter(Boolean).join(', ');
+  const address = [clean(data.dirDes, 200), town ? `${postcode} ${town}` : ''].filter(Boolean).join('\n');
   return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/**
+ * What the page shows of the delivery ("Datos entrega") once the parcel is delivered: who received it ("Receptor") and
+ * the driver's remark ("Observaciones"). The receiver's identity number ("DNI") beside them is never read.
+ */
+function handover(pod: unknown): Pick<CarrierResult, 'signed_by' | 'delivery_note'> {
+  if (!isRecord(pod)) return {};
+  const name = clean(pod.nom, 120);
+  const remark = clean(pod.obs, 300);
+  const told = (value: string) => /\p{L}/u.test(value) && !LONG_DIGITS.test(value);
+  return { ...(told(name) ? { signed_by: name } : {}), ...(told(remark) ? { delivery_note: remark } : {}) };
 }
 
 /**
@@ -208,6 +222,7 @@ export function parseATuHora(payload: unknown, credential: ATuHoraCredential, gu
     expected_delivery: expected && (!departed || expected >= departed) ? expected : null,
     ...(kg === null ? {} : { weight_kg: kg }),
     ...recipient(payload, credential.postcode),
+    ...(stage === 'delivered' ? handover(payload.pod) : {}),
     events: ordered.slice(0, MAX_EVENTS),
     ...(ordered.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

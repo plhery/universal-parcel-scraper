@@ -73,12 +73,24 @@ function estimatedDay(value: unknown, stage: string | undefined, latest: Carrier
 /** Stages whose comment says where the parcel was left, why it was not delivered or where it waits. */
 const COMMENTED = ['delivered', 'failed_attempt', 'exception', 'ready_for_pickup', 'returned'];
 
+// A delivery prints the recipient on the second address line, after "UNIT". A unit's own number or letter is part of the street.
+const RECIPIENT = /^UNIT\s+(\D*\p{L}{3}\D*)$/iu;
+// The recipient of a parcel collected at Canpar's own counter, beside the counter's address.
+const COUNTER = /^CANPAR\b/i;
+
 interface Place { name: string; address: string }
 
 /** The name and address a scan carries: the recipient's at the door, the shop's where a parcel waits. */
-function placeOf(address: Record<string, unknown> | null): Place {
-  const street = clean(address?.street1, 160);
-  return { name: clean(address?.name, 160), address: street ? [street, clean(address?.city, 100), clean(address?.province, 20), postcode(address)].filter(Boolean).join(', ') : '' };
+function placeOf(address: Record<string, unknown> | null, delivered: boolean): Place {
+  const second = clean(address?.address_line_2, 160);
+  const recipient = delivered ? clean(RECIPIENT.exec(second)?.[1], 160) : '';
+  if (COUNTER.test(recipient)) return { name: '', address: '' };
+  const street = [clean(address?.address_line_1, 160), recipient ? '' : second].filter(Boolean).join(', ');
+  return { name: delivered ? recipient : clean(address?.name, 160), address: street ? [street, townOf(address)].filter(Boolean).join('\n') : '' };
+}
+
+function townOf(address: Record<string, unknown> | null): string {
+  return [clean(address?.city, 100), clean(address?.province, 20), postcode(address)].filter(Boolean).join(', ');
 }
 
 function postcode(address: Record<string, unknown> | null): string {
@@ -117,6 +129,7 @@ export function parseCanpar(payload: unknown, rawNumber: string): CarrierResult 
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   const places = new Map<CarrierEvent, Place>();
+  const notes = new Map<CarrierEvent, string>();
   // The official widget displays this newest-first sequence without sorting.
   // Preserve equal-clock positions and cross-region local clocks.
   for (const row of item.events) {
@@ -126,28 +139,36 @@ export function parseCanpar(payload: unknown, rawNumber: string): CarrierResult 
     if (!code || !wording) throw new SchemaError('Canpar', 'Canpar returned a scan without status or wording');
     const mapped = canparStatus(code);
     const address = isRecord(row.address) ? row.address : null;
-    const location = address ? [clean(address.city, 100), clean(address.province, 20), postcode(address)].filter(Boolean).join(', ') : '';
+    const location = townOf(address);
     const comment = mapped && COMMENTED.includes(mapped.stage) ? clean(row.comment, 300) : '';
     const description = /\p{L}/u.test(comment) ? `${wording} (${comment})` : wording;
     const event: CarrierEvent = { description, provider_code: code, ...clock(row.local_date_time),
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); places.set(event, placeOf(address)); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); places.set(event, placeOf(address, mapped?.stage === 'delivered')); notes.set(event, comment); }
   }
   const latest = events[0]!;
   const mapped = canparStatus(latest.provider_code!);
   const service = clean(item.service_description_en, 80);
   const place = places.get(latest)!;
+  const delivered = mapped?.stage === 'delivered';
+  // A parcel collected at a shop is signed for with the shop's own number.
   const signer = clean(item.signed_by, 160);
-  const shop = [place.name, place.address].filter(Boolean).join('\n');
+  // Where the driver left it: "Front Porch", "Left in Mailbox".
+  const note = notes.get(latest)!;
+  // A parcel collected at a shop has a delivery without a street, after the scan that brought it there.
+  const waiting = mapped?.stage === 'ready_for_pickup' ? latest
+    : delivered && !place.address ? events.find(({ stage }) => stage === 'ready_for_pickup') : undefined;
+  const shop = waiting ? Object.values(places.get(waiting)!).filter(Boolean).join('\n') : '';
   // RTN describes a completed return scan, not an instruction to relabel
   // every later scan. Native histories can resume movement and delivery.
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null,
     expected_delivery: estimatedDay(item.estimated_delivery_date, mapped?.stage, latest),
     ...(service ? { service_name: service } : {}), ...(barcode !== asked.number ? { canonical_tracking_number: barcode } : {}),
-    ...(mapped?.stage === 'delivered' ? { ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
-      ...(/\p{L}/u.test(place.name) ? { receiver_name: place.name } : {}), ...(place.address ? { receiver_address: place.address } : {}) } : {}),
-    ...(mapped?.stage === 'ready_for_pickup' && shop ? { pickup_point: shop } : {}),
+    ...(delivered ? { ...(/\p{L}/u.test(signer) && !/\d{4}/.test(signer) ? { signed_by: signer } : {}),
+      ...(place.name ? { receiver_name: place.name } : {}), ...(place.address ? { receiver_address: place.address } : {}),
+      ...(/\p{L}/u.test(note) && !/\d{6}/.test(note) ? { delivery_note: note } : {}) } : {}),
+    ...(shop ? { pickup_point: shop } : {}),
     events: events.slice(0, 100) };
 }
