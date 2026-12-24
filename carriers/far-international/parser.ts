@@ -51,7 +51,14 @@ function scanTime(clock: string, zone: string): Pick<CarrierEvent, 'time' | 'loc
 const BARE_AIRPORT = new Map([['EZE', 'EZE, AR']]);
 
 // FAR's steps where the parcel lands: its import, and the hand-over to the last-mile carrier.
-const LANDED = /^(?:Picked up by Customs clearance company|In clearance processing-import|Handover To Last Mile|Received by Last Mile Provider)$/i;
+const LANDED = /^(?:Picked up by Customs clearance company|In clearance processing-import|Handover To Last Mile|Delivery to local carrier|Received by Last Mile Provider)$/i;
+
+// InPost's depots in Britain, "【… SERVICE CENTRE】": the last mile of FAR's line there. That line's page leaves the zone
+// of every scan empty and has them all on Beijing's clock, InPost's too: a delivery comes eight hours after the clock the
+// driver's round is due at, and a scan shows hours before its digits come on British clocks.
+const BRITISH_DEPOT = /\bSERVICE CENTRE\b/i;
+const DEPOT_RECEIPT = /^We have your parcel\b/i;
+const BEIJING = 'GMT+08:00';
 
 /** "【San Francisco,CA,US】" as "San Francisco, CA, US"; a place of one letter is none. */
 function place(text: string): string {
@@ -105,13 +112,14 @@ export function parseFar(html: string, raw: string): CarrierResult {
   const rows = entry.find('.search_resultxlcon > dl > dd').toArray();
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'FAR International returned an oversized history');
 
+  const texts = rows.map((row) => $(row).children('span').toArray().map((cell) => $(cell).text()));
+  const unzoned = texts.every((cells) => !clean(cells[2], 16)) && texts.some((cells) => BRITISH_DEPOT.test(cells[1] ?? '')) ? BEIJING : '';
   const seen = new Set<string>();
   const listed: CarrierEvent[] = [];
   const signers = new Map<CarrierEvent, string>();
-  for (const row of rows) {
-    const cells = $(row).children('span').toArray().map((cell) => $(cell).text());
+  for (const cells of texts) {
     if (cells.length !== 4) throw new SchemaError(PROVIDER, 'FAR International returned an incomplete scan');
-    const time = scanTime(clean(cells[0], 32), clean(cells[2], 16));
+    const time = scanTime(clean(cells[0], 32), clean(cells[2], 16) || unzoned);
     const shown = clean(cells[3], 300);
     // A row without wording says nothing.
     if (!shown) continue;
@@ -136,10 +144,11 @@ export function parseFar(html: string, raw: string): CarrierResult {
   const events = withoutZoneTwins(listed);
 
   // The page lists the newest first. Scans that all state their offset are ordered by instant;
-  // a wall clock without one keeps the page's order.
+  // a wall clock without one keeps the page's order. InPost's receipt at the second of another scan came before it.
   if (events.every((event) => event.time)) {
-    const at = new Map(events.map((event, index) => [event, { ms: Date.parse(event.time!), index }]));
-    events.sort((left, right) => at.get(right)!.ms - at.get(left)!.ms || at.get(left)!.index - at.get(right)!.index);
+    const at = new Map(events.map((event, index) => [event, { ms: Date.parse(event.time!), receipt: Number(DEPOT_RECEIPT.test(event.description!)), index }]));
+    events.sort((left, right) => at.get(right)!.ms - at.get(left)!.ms || at.get(left)!.receipt - at.get(right)!.receipt
+      || at.get(left)!.index - at.get(right)!.index);
   }
   const newest = events[0]!;
   // The last-mile label, listed after the parcel has reached the departure hub, is no step back.

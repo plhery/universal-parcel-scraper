@@ -52,6 +52,18 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('Reached Example hub for return', { carrier: 'valmo', provider: 'ParcelsApp' })).toBeUndefined();
   });
 
+  it("reads FAR International's line to Britain relayed as its own map reads it", () => {
+    const rules = SCOPED_WORDINGS.filter((rule) => rule.carrier === 'far-international');
+    expect(rules.length).toBe(6);
+    for (const rule of rules) {
+      expect(statusMapAnswer({ carrier: 'far-international', providerCode: null, description: rule.wording }), rule.wording).toEqual({ kind: 'mapped', stage: rule.stage });
+      expect(scopedWordingStage(rule.wording.toUpperCase(), { carrier: 'far-international', provider: '17TRACK' }), rule.wording).toBe(rule.stage);
+    }
+    const DUE = 'Your parcel is with one of our drivers for delivery (due between 10:30 - 12:30)';
+    expect(scopedWordingStage(DUE, { carrier: 'far-international', provider: '17TRACK' })).toBe('out_for_delivery');
+    expect(scopedWordingStage('Delivery to local carrier', { carrier: 'la-poste', provider: '17TRACK' })).toBeUndefined();
+  });
+
   it('reads a word for its carrier and provider only', () => {
     expect(scopedWordingStage('RETURNS', { carrier: 'buffalo-ex', provider: 'ParcelsApp' })).toBe('failed_attempt');
     expect(scopedWordingStage('  returns ', { carrier: 'buffalo-ex', provider: 'ParcelsApp' })).toBe('failed_attempt');

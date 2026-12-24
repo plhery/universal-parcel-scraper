@@ -122,17 +122,18 @@ const HOURS: ReadonlyArray<readonly [RegExp, string]> = [
 
 /**
  * An answer whose newest scan is a round that names its hours, with them as the expected delivery on that scan's day. An
- * estimate of its own stays, and a scan later than the hours it names is dated on another clock.
+ * estimate of its own stays, and a scan later than the hours it names is dated on another clock. A scan of the round's
+ * own second counts unless the answer lists it before the round, as InPost's receipt at the depot that sends the driver out.
  */
 export function readRoundHours(result: CarrierResult): CarrierResult {
   if (result.expected_delivery != null || result.expected_delivery_withdrawn || !result.events) return result;
   const at = clocks(result.events);
   const newest = Math.max(...at.map((clock) => clock ?? -Infinity));
   const last = result.events.filter((_, index) => at[index] === newest);
-  if (!last.length || last.some((event) => event.stage !== 'out_for_delivery')) return result;
   for (const [pattern, zone] of HOURS) {
-    const round = last.find((event) => pattern.test(words(event)));
+    const round = last.find((event) => event.stage === 'out_for_delivery' && pattern.test(words(event)));
     if (!round) continue;
+    if (last.some((event) => event.stage !== 'out_for_delivery' && !(event.tie_order! < round.tie_order!))) return result;
     const [first, second] = pattern.exec(words(round))!.slice(1).map((hour) => clock24(hour) ?? hour.padStart(5, '0'));
     const scanned = round.time ? DateTime.fromISO(round.time).setZone(zone) : DateTime.fromISO(round.local_time ?? '');
     const until = second ?? first!;

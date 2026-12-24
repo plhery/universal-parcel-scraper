@@ -95,6 +95,11 @@ describe('a USPS round a line copies', () => {
     expect(expected([out('2026-12-18T11:32:00+00:00', "We're sorry we've had to reschedule your delivery. Your courier now estimates they'll deliver between 12:30 and 14:30 today")]))
       .toBe('2026-12-18 12:30–14:30');
     expect(expected([out('2026-12-18T01:06:04Z', 'Package will be delivered before 9:00pm (Sampleton, ON)')])).toBe('2026-12-17 21:00');
+    // The receipt at the depot that sends the driver out, at the round's own second: listed before the round, not after it.
+    const receipt = { time: '2026-12-11T17:21:20+08:00', description: 'We have your parcel', stage: 'in_transit' };
+    const earlier = { time: '2026-12-11T08:21:20+08:00', description: 'At your delivery depot', stage: 'in_transit' };
+    expect(expected([out('2026-12-11T17:21:20+08:00', INPOST), receipt, earlier])).toBe('2026-12-11 12:52–14:52');
+    expect(expected([receipt, out('2026-12-11T17:21:20+08:00', INPOST), earlier])).toBeUndefined();
     // An estimate of the answer's own, a scan since, and a scan dated after the hours it names.
     expect(expected([out('2026-12-11T09:21:20+00:00', INPOST)], { expected_delivery: '2026-12-12' })).toBe('2026-12-12');
     expect(expected([{ time: '2026-12-11T13:21:20+00:00', description: 'Delivered', stage: 'delivered' }, out('2026-12-11T09:21:20+00:00', INPOST)], { stage: 'delivered' })).toBeUndefined();

@@ -16,12 +16,16 @@ adapter reads FAR's own results page for its waybills.
 - Only the entry whose number is the whole number asked is read.
 - A scan with an offset in its zone column gets an instant at that offset, and the scans are then
   ordered by instant. Older parcels have an empty zone column: those scans keep their wall clock
-  and the page's order, and consumers can date them by place. Newer parcels show "【H】" as the
-  place of their China leg: a place of one letter names nothing and is left out. Import steps in
-  Argentina stand at `EZE` alone, Buenos Aires's airport: it gets the country every other place
-  names. The country where the parcel is imported and handed to the last-mile carrier is its
-  `destination_country`. ParcelsApp names the carrier "FAR" and drops the offsets, so its copies keep their wall
-  clock too.
+  and the page's order, and consumers can date them by place.
+- FAR's line to Britain leaves the zone column empty too, but its page is on Beijing's clock
+  throughout, InPost's depots included: a delivery comes eight hours after the clock its round is
+  due at. A page without zones that has a scan at one of those depots ("… SERVICE CENTRE") is read
+  at +08:00.
+- Newer parcels show "【H】" as the place of their China leg: a place of one letter names nothing
+  and is left out. Import steps in Argentina stand at `EZE` alone, Buenos Aires's airport: it
+  gets the country every other place names. The country where the parcel is imported and handed
+  to the last-mile carrier is its `destination_country`. ParcelsApp names the carrier "FAR" and
+  drops the offsets, so its copies keep their wall clock too.
 - For some days the page can list one scan twice, with one clock under two offsets. The copy at the
   offset the parcel's other scans mostly state is kept, as the page does later.
 - Older scans pair Chinese wording with its English translation, of which the English is kept.

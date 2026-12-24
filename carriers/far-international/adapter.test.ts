@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -110,6 +111,41 @@ describe('FAR International HTTP adapter', () => {
     }
     // A place without its country names none.
     expect(parseFar(rows(row('2026-03-09 16:27:40', '【H】', '', 'Handover To Last Mile'), departed), PARCEL)).not.toHaveProperty('destination_country');
+  });
+
+  it('reads the line to Britain, whose page states no zone, on Beijing’s clock, its last mile’s scans there included', () => {
+    const DEPOT = '【SAMPLETON SERVICE CENTRE】';
+    const notice = row('2026-03-02 02:10:05', DEPOT, '', "We're expecting your parcel from your sender. We will provide updates here once we receive it");
+    const british = [
+      row('2026-03-10 16:20:30', DEPOT, '', 'We have your parcel. Please check back for updates'),
+      row('2026-03-10 16:20:30', DEPOT, '', 'Your parcel is with one of our drivers for delivery (due between 10:00 - 12:00)'),
+      row('2026-03-10 09:05:15', DEPOT, '', 'Your parcel has arrived at your delivery depot'),
+      row('2026-03-09 13:30:45', '【EXAMPLETON】', '', 'Your parcel is at our national hub'),
+      row('2026-03-09 08:00:20', DEPOT, '', "We've updated your preferred safe place"),
+      row('2026-03-08 18:00:00', '【GB】', '', 'Delivery to local carrier'),
+      row('2026-03-08 11:00:00', '【GB】', '', 'Clearance proceseeing compeletd-import'),
+      row('2026-03-06 05:00:00', '【H】', '', 'International flight has departed')];
+    const read = (...scans: string[]) => finishAdapterAnswer('far-international', parseFar(rows(...scans), PARCEL));
+    const out = read(...british, notice);
+    // The depot's receipt at the second of the round came before it.
+    expect(out.events!.map((event) => [event.time, event.location, event.stage])).toEqual([
+      ['2026-03-10T16:20:30+08:00', 'SAMPLETON SERVICE CENTRE', 'out_for_delivery'],
+      ['2026-03-10T16:20:30+08:00', 'SAMPLETON SERVICE CENTRE', 'in_transit'],
+      ['2026-03-10T09:05:15+08:00', 'SAMPLETON SERVICE CENTRE', 'in_transit'],
+      ['2026-03-09T13:30:45+08:00', 'EXAMPLETON', 'in_transit'],
+      ['2026-03-09T08:00:20+08:00', 'SAMPLETON SERVICE CENTRE', undefined],
+      ['2026-03-08T18:00:00+08:00', 'GB', 'in_transit'],
+      ['2026-03-08T11:00:00+08:00', 'GB', 'in_transit'],
+      ['2026-03-06T05:00:00+08:00', undefined, 'in_transit'],
+      ['2026-03-02T02:10:05+08:00', 'SAMPLETON SERVICE CENTRE', 'registered']]);
+    // The round's hours are Britain's, as it words them.
+    expect(out).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-10 10:00–12:00', destination_country: 'GB' });
+    // 11:15 in Britain, within those hours.
+    expect(read(row('2026-03-10 19:15:00', DEPOT, '', 'Your parcel has been delivered to a safe place'), ...british, notice))
+      .toMatchObject({ status: 'delivered', delivered_at: '2026-03-10T19:15:00+08:00' });
+    // Another page without zones keeps its wall clocks, and one that states a zone is read by it.
+    expect(parseFar(rows(row('2026-03-08 18:00:00', '【GB】', '', 'Delivery to local carrier')), PARCEL).events![0]).toMatchObject({ local_time: '2026-03-08T18:00:00' });
+    expect(parseFar(rows(notice, row('2026-03-01 10:00:00', '【HKG】', 'GMT+08:00', 'Pickup completed, scanned')), PARCEL).events![0]).toMatchObject({ local_time: '2026-03-02T02:10:05' });
   });
 
   it('keeps a wall clock beside instants in the page’s order', () => {
@@ -285,7 +321,12 @@ describe('FAR International HTTP adapter', () => {
 
 describe('FAR International status vocabulary', () => {
   it('maps every wording it recorded to the stage recorded for it', () => {
-    for (const entry of statuses.entries) {
+    // The safe place its recipient chose moves nothing.
+    const [notice] = statuses.entries.filter((entry) => !entry.stage);
+    expect(notice!.wording).toBe("We've updated your preferred safe place");
+    expect(farStage(notice!.wording)).toBeNull();
+    expect(statusMapAnswer({ carrier: 'far-international', providerCode: null, description: notice!.wording })).toEqual({ kind: 'intentional_gap', note: notice!.note });
+    for (const entry of statuses.entries.filter((candidate) => candidate.stage)) {
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'far-international', providerCode: null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });

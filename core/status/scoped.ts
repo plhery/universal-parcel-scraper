@@ -379,6 +379,32 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "The recipient taking the parcel out of an InPost locker, hours after InPost said it was ready to collect there. "
       + 'Elsewhere a parcel collected is one a courier took from its sender.',
   },
+  // FAR International's line to Britain, which 17TRACK relays whole under FAR's name, InPost's sentences included, as FAR's
+  // own page shows it and its map reads it.
+  {
+    carrier: 'far-international', wording: 'clearance proceseeing compeletd-import', stage: 'in_transit',
+    note: "The end of the import clearance in Britain, spelt as FAR writes it: the parcel is no longer held.",
+  },
+  {
+    carrier: 'far-international', wording: 'delivery to local carrier', stage: 'in_transit',
+    note: "FAR's hand-over to its last mile in Britain, hours to a day before the first depot. Elsewhere the words can name the delivery round.",
+  },
+  {
+    carrier: 'far-international', wording: 'we have your parcel. please check back for updates', stage: 'in_transit',
+    note: "A depot of FAR's last mile taking the parcel in after the flight and the hand-over. Elsewhere it is a carrier's first acceptance.",
+  },
+  {
+    carrier: 'far-international', wording: 'your parcel is at our national hub', stage: 'in_transit',
+    note: "InPost UK's national hub on a FAR parcel, before the depot that delivers.",
+  },
+  {
+    carrier: 'far-international', wording: 'your parcel is with one of our drivers for delivery', stage: 'out_for_delivery',
+    note: "InPost UK's driver's round on a FAR parcel.",
+  },
+  {
+    carrier: 'far-international', wording: 'your parcel is with one of our drivers for delivery (due between … - …)', stage: 'out_for_delivery',
+    note: 'The same round with the two hours the parcel is due between.',
+  },
 ];
 
 // A rule whose wording has ellipses reads any wording that fills each of them with a short run.
