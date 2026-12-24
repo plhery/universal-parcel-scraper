@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDmExpressReply } from './parser.js';
+import { viewerText } from '../../testing/viewerText.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
@@ -26,7 +27,17 @@ describe('DM Express', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Dostavljen', last_update: null, last_update_local: '2026-03-03T11:52:47', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
-    expect(result).not.toHaveProperty('canonical_tracking_number');
+    expect(result).toMatchObject({ receiver_address: 'Bar' });
+    for (const field of ['canonical_tracking_number', 'sender_name', 'receiver_name', 'unread_estimates']) expect(result).not.toHaveProperty(field);
+  });
+
+  it('reads the parties without a phone, and names the delivery date of a parcel on its way', () => {
+    const parties = { sender_name: 'Example Shop', sender_phone: '067000001', receiver_name: 'Example Recipient', receiver_phone: '067000002', receiver_address: 'Example Street 1' };
+    const result = parseDmExpressReply(withReply({}, { ...parties, status: 'U transportu' }), 'EDXX10XX01');
+    expect(result).toMatchObject({ sender_name: 'Example Shop', receiver_name: 'Example Recipient', receiver_address: 'Example Street 1\nBar',
+      expected_delivery: null, unread_estimates: ['package.delivery_date'] });
+    expect(JSON.stringify(result)).not.toMatch(/06700000|Podgorica/);
+    expect(viewerText(result)).not.toMatch(/Example (?:Recipient|Street)/);
   });
 
   it('reads the status names of the tracking page, an instant with an offset, and a shipment found by its external number', () => {

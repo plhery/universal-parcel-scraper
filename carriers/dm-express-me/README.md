@@ -31,8 +31,9 @@ The reply holds the shipment and its timeline: the status names it went through,
   status the script does not name leaves the stage to the timeline.
 - A date without an offset is kept as a wall clock, as the page shows it.
 - A shipment found by its external number gives DM Express's own number as the canonical number.
-- Names, phones, addresses, towns, the pickup and delivery dates and the vehicle's position are not
-  read.
+- The sender's name and the recipient's name, address and town are read. Phones, the sender's town,
+  the pickup date and the vehicle's position are not. What the delivery date means before a delivery
+  is not proven, so a parcel on its way only names it in `unread_estimates`.
 - No public number is known, so the found reply is synthetic, in the layout the tracking page's
   script reads, and no rule offers DM Express.
 

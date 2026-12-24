@@ -12,6 +12,7 @@
  */
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -101,7 +102,14 @@ export function parseDmExpressReply(body: string, raw: string, httpStatus = 200)
 
   const current = text(shipment.status, 200);
   const coded = current ? dmExpressStage(current) : undefined;
-  const identity = ownNumber !== number ? { canonical_tracking_number: ownNumber } : {};
+  const [sender, receiver] = [text(shipment.sender_name, 160), text(shipment.receiver_name, 160)];
+  const address = [text(shipment.receiver_address, 200), text(shipment.receiver_city, 100)].filter(Boolean).join('\n');
+  const identity = {
+    ...(ownNumber !== number ? { canonical_tracking_number: ownNumber } : {}),
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+  };
   if (!events.length) {
     // A shipment the tracker holds, with its status and no dated step.
     const worded = current ? dmExpressWording(current) : null;
@@ -112,6 +120,7 @@ export function parseDmExpressReply(body: string, raw: string, httpStatus = 200)
       last_update: null,
       expected_delivery: null,
       ...identity,
+      ...(worded?.stage === 'delivered' ? {} : unreadEstimates({ 'package.delivery_date': shipment.delivery_date })),
       summary_only: true,
       events,
     };
@@ -132,6 +141,8 @@ export function parseDmExpressReply(body: string, raw: string, httpStatus = 200)
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...identity,
+    // The day beside a delivered parcel; no reply has shown whether it is a plan before that.
+    ...(stage === 'delivered' ? {} : unreadEstimates({ 'package.delivery_date': shipment.delivery_date })),
     events,
   };
 }
