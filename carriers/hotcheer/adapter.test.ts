@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, HOTCHEER_LOOKUP, HOTCHEER_ORIGIN, HotcheerTracker, normalizeHotcheerNumber, parseHotcheerReply } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -24,7 +25,16 @@ describe('Hotcheer International Freight replies', () => {
       ['2026-03-07T11:00:00', '已入库', undefined],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
-      last_update_local: '2026-03-12T15:20:00', expected_delivery: null });
+      last_update_local: '2026-03-12T15:20:00', expected_delivery: null, delivery_tracking_number: '1Z0000000000000001' });
+  });
+
+  it('reads the country, postcode and onward number the page labels, the postcode for the owner alone', () => {
+    const row = [{ localDate: '2026-03-12 09:05', info: 'Out for delivery', location: '' }];
+    const result = parseHotcheerReply(answer(row, { trackingNumber: '1Z0000000000000001', country: '美国', recipientZipCode: '99950' }), NUMBER);
+    expect(result).toMatchObject({ destination_country: 'US', receiver_address: '99950', delivery_tracking_number: '1Z0000000000000001' });
+    expect(viewerText(result)).not.toContain('99950');
+    const without = parseHotcheerReply(answer(row, { trackingNumber: NUMBER, country: '', recipientZipCode: '-' }), NUMBER);
+    for (const field of ['destination_country', 'receiver_address', 'delivery_tracking_number']) expect(without, field).not.toHaveProperty(field);
   });
 
   it('reads the entry’s own rows when it has them', () => {

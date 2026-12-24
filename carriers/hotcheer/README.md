@@ -16,6 +16,8 @@ tenant of the qzlinks TMS at hotcheer.qzlinks.com.
 - An entry the system holds names its order and its onward number. The adapter reads the entry's own rows, or, as the
   page does, the rows of the onward parcel that carries the entry's onward number. An order with no row yet is listed
   without a history.
+- The page labels the entry's onward number (转单号), the recipient's country (收件国家) and postcode (收件邮编), which
+  are read; the postcode is all it gives of the address. It doesn't name the onward carrier.
 - Places drop four- to six-digit runs, which are postcodes. Rows are staged by the shared wording rules.
 - Rows give no zone: each keeps its wall clock in `local_time`.
 
@@ -23,7 +25,8 @@ tenant of the qzlinks TMS at hotcheer.qzlinks.com.
 
 - No live sample is known: the found reply is synthetic, in the layout the page's script draws. The live check covers
   the route and its not-found answer.
-- The order number, onward numbers, destination, reference and piece count are not kept. No delivery estimate or weight.
+- The order number, the numbers of other onward parcels, the reference and the piece count are not kept. No delivery
+  estimate or weight.
 
 ## Numbers
 

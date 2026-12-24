@@ -26,7 +26,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country",
+    "delivery_tracking_number",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://hotcheer.qzlinks.com/web/tms/track?language=zh&numbers={trackingNumber}",
@@ -45,14 +48,14 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "destination_country",
       "related_tracking_numbers",
-      "customer_reference",
-      "parcel_count",
       "postcodes"
+    ],
+    "discarded": [
+      "customer_reference",
+      "parcel_count"
     ],
     "unavailable": [
       "eta",

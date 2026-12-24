@@ -2,16 +2,17 @@
  * 昊琪运通's tracker, its tenant of the qzlinks TMS at `hotcheer.qzlinks.com/web/tms/track`. The page posts
  * `{"trackNumbers": "<number>"}` to `/tms/api/getTrackInfo`, which answers `{code, message, data}` with one entry per
  * number asked. An entry the system holds carries its order (`orderNo`), its onward number (`trackingNumber`), the
- * rows in `data` newest first (`localDate`, `info`, `location`) and the onward parcels in `subTracking`; one it does
- * not hold carries the number asked (`searchNo`) alone.
+ * rows in `data` newest first (`localDate`, `info`, `location`) and the onward parcels in `subTracking`, beside the
+ * recipient's country (`country`, 收件国家) and postcode (`recipientZipCode`, 收件邮编); one it does not hold carries the number asked (`searchNo`) alone.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 
 export const PROVIDER = 'Hotcheer International Freight';
 export const HOTCHEER_MAX_BYTES = 512 * 1024;
@@ -117,6 +118,10 @@ export function parseHotcheerReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  // The page heads the entry with 转单号 and this number when it is another than the one asked.
+  const onward = squeeze(text(entry.trackingNumber, 64));
+  const country = chineseCountryCode(text(entry.country, 80));
+  const postcode = cleanScalar(entry.recipientZipCode, 20);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -124,6 +129,9 @@ export function parseHotcheerReply(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(country ? { destination_country: country } : {}),
+    ...(/\d/.test(postcode) ? { receiver_address: postcode } : {}),
+    ...(NUMBER.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,
   };
 }

@@ -1,0 +1,4 @@
+{
+  "data[].subTracking[].status": "The state the system gives an onward parcel, which its rows tell.",
+  "message": "The system's words for its answer, whose code is read."
+}
