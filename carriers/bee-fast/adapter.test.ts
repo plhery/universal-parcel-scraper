@@ -28,8 +28,9 @@ describe('BeeFast replies', () => {
       ['2026-03-02T09:30:00', 'Shipment created', null, '0', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-04T14:20:00' });
-    expect(JSON.stringify(result)).not.toMatch(/Example|Sample|example\.com|2000|3000/);
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-04T14:20:00',
+      receiver_address: 'Melbourne', signed_by: 'A. Example' });
+    expect(JSON.stringify(result)).not.toMatch(/Example Street|Sample|example\.com|2000|3000/);
   });
 
   it('calls a code 23 row with a problem type a delivery exception, and keeps stated offsets', () => {
@@ -40,6 +41,9 @@ describe('BeeFast replies', () => {
     });
     expect(parseBeeFastReply(answer(consignment({ status: 9, trajectory: [{ status: 9, time: '2026-03-04 07:55' }] })), NUMBER))
       .toMatchObject({ status: 'unknown', last_status_text: 'Shipment update', events: [{ provider_code: '9' }] });
+    // A name on a row counts only once the consignment is delivered.
+    const signed = [{ status: 3, time: '2026-03-04 07:55', sign_user_name: 'A. Example' }];
+    expect(parseBeeFastReply(answer(consignment({ status: 22, trajectory: signed })), NUMBER)).not.toHaveProperty('signed_by');
   });
 
   it('reads the service’s miss as not found, and failures, empty answers and other references as inconclusive', () => {

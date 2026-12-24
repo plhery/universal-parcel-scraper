@@ -5,8 +5,8 @@
  * origin and destination areas (`from_area`, `to_area`) and its rows (`trajectory`: `status`, `time`, `problem_type`).
  * The page names each code (`statusLabels`), calls a row of code 23 with a problem type a delivery exception and puts
  * the origin area beside codes 1 and 21 and the destination area beside 23 and 3. Code 0 with "Not valid order number"
- * answers every reference the service does not hold, whatever its shape; an empty one gets code -900. Addresses,
- * postcodes, item counts, photos and signatures are not read.
+ * answers every reference the service does not hold, whatever its shape; an empty one gets code -900. The delivery's
+ * row names who signed (`sign_user_name`). Street addresses, postcodes, item counts and photos are not read.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -138,8 +138,12 @@ export function parseBeeFastReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, STATUS_MAP);
   const stated = CODES.get(status);
   const stage = status === '23' && lead?.stage === 'exception' ? 'exception' : stated?.stage ?? lead?.stage as Stage | undefined;
+  const town = clean(item.to_area, 120);
+  const signer = stage === 'delivered'
+    ? clean((rows as Record<string, unknown>[]).find((row) => cleanScalar(row.status, 10) === '3' && clean(row.sign_user_name, 120))?.sign_user_name, 120) : '';
   const summary = { status: stage ? languageStageStatus(stage) : 'unknown' as const,
-    ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}) };
+    ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+    ...(town ? { receiver_address: town } : {}), ...(signer ? { signed_by: signer } : {}) };
   if (!events.length) {
     if (!stated) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
     return { ...summary, last_status_text: stated.label, provider_code: status, last_update: null, expected_delivery: null, summary_only: true,

@@ -24,7 +24,8 @@ Adelaide and Perth. Its sister brand TE Express uses the same tracking system. I
 
 - No live sample is known: the found reply is synthetic, in the layout the page's script draws. The live check covers
   the route and its not-found answer.
-- Addresses, postcodes, item counts, signatures and delivery photos are not read. No delivery estimate or weight.
+- The destination area and the name beside the recipient's signature are read. Street addresses, which the page does
+  not show, postcodes, item counts, signature images and delivery photos are not. No delivery estimate or weight.
 
 ## Numbers
 
