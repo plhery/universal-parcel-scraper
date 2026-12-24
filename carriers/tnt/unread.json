@@ -1,0 +1,13 @@
+{
+  "tracker.output.consignment[].shipmentId": "TNT's internal number of the shipment.",
+  "tracker.output.consignment[].consignmentKey": "TNT's internal key: the consignment number, its depot and the day it was sent.",
+  "tracker.output.consignment[].customerReference": "The sender's own reference.",
+  "tracker.output.consignment[].numberOfPieces": "How many pieces the consignment has: TNT does not name them.",
+  "tracker.output.consignment[].originAddress*": "Where the consignment was sent from: no field holds an origin, and the collection scan names the place.",
+  "tracker.output.consignment[].originDate": "The day of collection, which its scan tells with its clock.",
+  "tracker.output.consignment[].status.*": "The newest scan's state again, coarser than its code.",
+  "tracker.output.consignment[].analytics.originDateSources.*": "The day of collection, which its scan tells with its clock.",
+  "tracker.output.consignment[].analytics.destinationDateSources.originalEta": "The estimate as first made; `destinationDate` holds the one that stands.",
+  "tracker.output.consignment[].analytics.destinationDateSources.delivered": "The delivery scan's clock again.",
+  "tracker.output.consignment[].events[].location.countryCode": "The code of the country read by its name."
+}

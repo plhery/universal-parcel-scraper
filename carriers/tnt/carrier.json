@@ -29,7 +29,10 @@
     "location",
     "eta",
     "destination_country",
-    "provider_code"
+    "provider_code",
+    "delivered_at",
+    "signed_by",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://www.tnt.com/express/en_gb/site/shipping-tools/tracking.html?searchType=con&cons={trackingNumber}",
@@ -44,7 +47,10 @@
       "destination_country",
       "customer_reference",
       "signature",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at",
+      "parcel_count",
+      "origin_country"
     ],
     "scraped": [
       "status",
@@ -54,10 +60,13 @@
       "destination_country",
       "provider_code",
       "signature",
-      "recipient_address"
+      "recipient_address",
+      "delivered_at"
     ],
     "discarded": [
-      "customer_reference"
+      "customer_reference",
+      "parcel_count",
+      "origin_country"
     ],
     "unavailable": []
   },

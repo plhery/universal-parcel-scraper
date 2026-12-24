@@ -48,6 +48,7 @@ postcode or account is required.
   `receiver_address`. The destination's `countryCode`, or else its name, becomes
   `destination_country` (or `destination_country_name` for a name without an ISO code).
   References are not kept.
+- The delivery scan's instant is `delivered_at`, on tnt.fr as on tnt.com.
 - tnt.com scan times carry offsets. Scan codes (`legacyCode`) set the stage, because the
   wording is prose: "partially delivered" is not a delivery, and a residential delivery
   (`RES`) reads like `OK`. The estimate is kept as a calendar day until delivery.

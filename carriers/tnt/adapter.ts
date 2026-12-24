@@ -101,10 +101,16 @@ export function parseTntFranceResponse(html: string, rawNumber: string): Carrier
     .find((spans) => spans.length === 2 && /^Destination\s*:$/.test(clean(spans.eq(0).text(), 40)))?.eq(1);
   const destination = clean(town?.text(), 80);
   return {
-    status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
+    status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}), ...deliveredAt(mapped?.stage, events),
     last_status_text: selected[0]!, last_update: events[0]!.time!, expected_delivery: null,
     ...(destination ? { receiver_address: destination } : {}), events,
   };
+}
+
+/** When the newest delivery scan of a delivered parcel was made. */
+function deliveredAt(stage: string | undefined, events: CarrierEvent[]): Pick<CarrierResult, 'delivered_at'> {
+  const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  return delivery ? { delivered_at: delivery.time } : {};
 }
 
 function tntExpressHistory(consignment: Record<string, unknown>): Array<{ event: CarrierEvent; timestamp: number; index: number }> {
@@ -209,7 +215,7 @@ export function parseTntExpressResponse(payload: unknown, rawNumber: string): Ca
   const expected = ['originalEta', 'revisedEta', 'outForDeliveryEta'].includes(clean(sources.usedDate, 32))
     && !['delivered', 'returned'].includes(mapped?.stage ?? '') && /^\d{4}-\d{2}-\d{2}T/.test(estimate) ? estimate.slice(0, 10) : null;
   return {
-    status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
+    status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}), ...deliveredAt(mapped?.stage, events),
     last_status_text: events[0]!.description!, last_update: events[0]!.time!, expected_delivery: expected, events,
     ...expressDestination(consignment),
   };

@@ -52,7 +52,7 @@ describe('TNT France public tracking', () => {
     const html = fixture().replaceAll('class="suivi-title-selected"', 'class=""')
       .replace('<p>Livré</p>', '<p class="suivi-title-selected">Livré</p>')
       .replace('<div class="roster tnt-even">', '<div class="roster tnt-even"><div class="roster__item">Livré</div><div class="roster__item">29/03/2026 14:00</div><div class="roster__item">Synthetic depot</div></div><div class="roster tnt-even">');
-    expect(parseTntFranceResponse(html, NUMBER)).toMatchObject({ status: 'delivered', events: [{ stage: 'delivered', time: '2026-03-29T14:00:00+02:00' }, { stage: 'registered' }] });
+    expect(parseTntFranceResponse(html, NUMBER)).toMatchObject({ status: 'delivered', delivered_at: '2026-03-29T14:00:00+02:00', events: [{ stage: 'delivered', time: '2026-03-29T14:00:00+02:00' }, { stage: 'registered' }] });
   });
 
   it.each([
@@ -141,6 +141,7 @@ describe('TNT international public tracking', () => {
     ]);
     expect(result.receiver_address).toBe('Synthetic Destination');
     expect(result).not.toHaveProperty('signed_by');
+    expect(result).not.toHaveProperty('delivered_at');
     // References and the other consignments' signatories and addresses stay with TNT.
     expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-REFERENCE|SYNTHETIC SIGNATORY|Earlier|Other/);
   });
@@ -213,7 +214,8 @@ describe('TNT international public tracking', () => {
     const [current] = payload['tracker.output'].consignment;
     current.events.unshift({ date: '2026-04-01T11:00:00+02:00', legacyCode: 'OK', statusDescription: 'Shipment delivered in good condition', location: null });
     current.analytics.destinationDateSources.usedDate = 'delivered';
-    expect(parseTntExpressResponse(payload, EXPRESS_NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null });
+    expect(parseTntExpressResponse(payload, EXPRESS_NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null,
+      delivered_at: '2026-04-01T11:00:00+02:00' });
     // A residential delivery has its own code and the same wording.
     current.events[0] = { ...current.events[0], legacyCode: 'RES' };
     const residential = parseTntExpressResponse(payload, EXPRESS_NUMBER);
