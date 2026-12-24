@@ -1,0 +1,9 @@
+{
+  "data[].customerNumber": "The customer's reference.",
+  "data[].location": "The newest row's place again.",
+  "data[].orderId": "The order's record key.",
+  "data[].orderStatus": "The state in words, which the newest row tells.",
+  "data[].trackDate": "The newest row's clock again.",
+  "data[].trackInfo": "The newest row's wording again.",
+  "msg": "The service's words for its answer, whose code is read."
+}

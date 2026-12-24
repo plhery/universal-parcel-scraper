@@ -114,6 +114,8 @@ export function parseShuncangReply(body: string, raw: string): CarrierResult {
   const lead = leadingScan(events, NO_CODES);
   const stage = lead?.stage as Stage | undefined;
   const destination = text(record.destination, 8).toUpperCase();
+  // The number it goes on under, unless that is the one asked.
+  const transfer = sameNumber(record.trackNumber);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'wording' } : {}),
@@ -121,6 +123,7 @@ export function parseShuncangReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     expected_delivery: null,
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
+    ...(NUMBER.test(transfer) && transfer !== number && transfer !== sameNumber(record.waybillNumber) ? { delivery_tracking_number: transfer } : {}),
     events,
   };
 }

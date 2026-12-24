@@ -22,6 +22,8 @@ links its logistics system's public tracking page, `http://120.79.98.64:8888/#/t
 - The tracker gives no status codes: rows are staged by the shared wording rules, and a row they do not read has no
   stage.
 - `destination` is kept as the destination country when it is a two-letter code.
+- The transfer number (`trackNumber`), which the shipment goes on under, is the delivery number, without a
+  carrier: the reply does not name one.
 
 ## Limitations
 

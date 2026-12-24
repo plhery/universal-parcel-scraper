@@ -43,7 +43,13 @@ describe('Shuncang Express', () => {
       ['2026-11-18T10:30:00+08:00', '快件已到达顺仓深圳仓', '深圳'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(result).toMatchObject({ status: 'in_transit', last_update: '2026-11-22T16:20:00+08:00', destination_country: 'GB' });
+    expect(result).toMatchObject({ status: 'in_transit', last_update: '2026-11-22T16:20:00+08:00', destination_country: 'GB',
+      delivery_tracking_number: 'TRANSFER0000001' });
+    expect(result).not.toHaveProperty('delivery_carrier');
+    // A transfer number that repeats the waybill, or none, is no second number.
+    for (const trackNumber of [UNKNOWN, null]) {
+      expect(parseShuncangReply(withRecord((record) => ({ ...record, trackNumber })), UNKNOWN)).not.toHaveProperty('delivery_tracking_number');
+    }
   });
 
   it('reads delivery by its wording, and a record without rows as no history', () => {
