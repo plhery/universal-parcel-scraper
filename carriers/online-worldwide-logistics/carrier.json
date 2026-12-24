@@ -51,10 +51,10 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "destination_country"
     ],
     "discarded": [
-      "destination_country",
       "parcel_count"
     ],
     "unavailable": [

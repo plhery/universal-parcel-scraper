@@ -28,7 +28,8 @@ The adapter takes 6 to 30 letters, digits and hyphens.
   that answer is no history, not a missing parcel. Another error code is inconclusive, a record for
   another number too; HTTP 429 is a rate limit and a block page a challenge.
 - Scan times have no offset and are each facility's wall clock, in China or in the destination.
-- The delivering partner and its number are not given.
+- The record names the destination country, by its short name for the United Arab Emirates. The
+  delivering partner and its number are not given.
 
 ## Links
 

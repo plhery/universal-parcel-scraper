@@ -38,7 +38,11 @@ describe('Online Worldwide replies', () => {
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-07-27T15:11:33', description: 'Shipment picked up', location: 'Guangzhou OP center', stage: 'accepted' });
     expect(result.events!.every((event) => event.stage && !event.time)).toBe(true);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '2', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2026-08-03T11:11:00', expected_delivery: null });
+      last_update: null, last_update_local: '2026-08-03T11:11:00', expected_delivery: null, destination_country: 'AE' });
+    // Synthetic: other countries, one of them unknown to the reader, which keeps its name.
+    expect(parseOnlineWorldwideReply(withRecord({ country: 'Qatar' }), FOUND)).toMatchObject({ destination_country: 'QA' });
+    expect(parseOnlineWorldwideReply(withRecord({ country: 'Atlantis' }), FOUND)).toMatchObject({ destination_country_name: 'Atlantis' });
+    expect(parseOnlineWorldwideReply(withRecord({ country: '' }), FOUND)).not.toHaveProperty('destination_country_name');
   });
 
   it('falls back on the record’s code when no scan is staged', () => {

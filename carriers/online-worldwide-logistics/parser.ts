@@ -1,15 +1,16 @@
 /**
  * Online Worldwide's tracker. The cargo tracking page at online56.com.cn asks `/k5_api.php?bill_no=<number>` on the
- * same site, which answers `code` 1 with the waybill it read (`waybill_no`, `track_no`), a status code (`status`: 1 in
- * transit, 2 delivered, 3 exception) and `traces`, newest first, each a wall-clock time, a place and a description:
- * Online Worldwide's own scans in Guangzhou, then the delivering partner's. It answers a number it has no record of
- * the same way, with status 0 and no traces, so that reply shows no parcel without saying the number is unknown.
+ * same site, which answers `code` 1 with the waybill it read (`waybill_no`, `track_no`), its destination country
+ * (`country`), a status code (`status`: 1 in transit, 2 delivered, 3 exception) and `traces`, newest first, each a
+ * wall-clock time, a place and a description: Online Worldwide's own scans in Guangzhou, then the delivering partner's.
+ * It answers a number it has no record of the same way, with status 0 and no traces, so that reply shows no parcel
+ * without saying the number is unknown.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { onlineWorldwideCodeLabel, onlineWorldwideCodeStage, onlineWorldwideScanStage, statusMap } from './status.js';
@@ -19,6 +20,8 @@ export const ONLINE_WORLDWIDE_MAX_BYTES = 512 * 1024;
 const MAX_TRACES = 300;
 // Its own waybills are eleven digits; the page sends whatever is typed, trimmed.
 const NUMBER = /^[A-Z0-9-]{6,30}$/;
+// The record gives the Emirates by their initials, and may give Saudi Arabia, its first market, the same way.
+const SHORT_NAMES: ReadonlyMap<string, string> = new Map([['UAE', 'AE'], ['KSA', 'SA']]);
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) ([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 
 /** A waybill number as the page sends it: trimmed, here also in upper case and without inner spaces. */
@@ -84,6 +87,8 @@ export function parseOnlineWorldwideReply(body: string, raw: string): CarrierRes
   // The scans say more than the record's coarse code, which only stands in when no scan is staged.
   const stage = (leadingScan(ordered, statusMap)?.stage ?? onlineWorldwideCodeStage(code)) as Stage | undefined;
   const latest = ordered[0]!;
+  const country = text(reply.country, 60);
+  const iso = SHORT_NAMES.get(country.toUpperCase()) ?? countryCode(country);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' as const } : {}),
@@ -92,6 +97,7 @@ export function parseOnlineWorldwideReply(body: string, raw: string): CarrierRes
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(iso ? { destination_country: iso } : country ? { destination_country_name: country } : {}),
     events: ordered,
   };
 }
