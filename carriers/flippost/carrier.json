@@ -62,11 +62,10 @@
       "history",
       "location",
       "provider_code",
-      "scan_times"
-    ],
-    "discarded": [
+      "scan_times",
       "signatory"
     ],
+    "discarded": [],
     "unavailable": [
       "offset_timestamps",
       "eta",

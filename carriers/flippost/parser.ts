@@ -1,5 +1,6 @@
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -63,17 +64,20 @@ function rowClock(row: Row): string {
 
 interface Scan {
   code: string;
+  /** Who took the parcel, on a delivery's row. */
+  signer: string;
   local: string;
   event: CarrierEvent;
 }
 
 /**
  * One row: its status (`astatus`), the town or leg after it (`aloc`) and its clock. The status
- * of a delivery names the receiver after a colon, and so does `trackinfo`, which repeats the
- * row: only the status before a colon is read.
+ * of a delivery names who took the parcel after a colon, and so does `trackinfo`, which repeats
+ * the row: the wording keeps the status before the colon.
  */
 function projectRow(row: Row): Scan {
-  const code = clean(text(row, 'astatus').split(':')[0]);
+  const [status = '', ...after] = text(row, 'astatus').split(':');
+  const code = clean(status);
   if (!code) invalid('Flip Post returned a row without its status');
   const place = text(row, 'aloc', 160);
   // "Прибыло в г." runs into its town, as the tracker writes it.
@@ -82,7 +86,7 @@ function projectRow(row: Row): Scan {
   const towns = place.split(' - ');
   const location = towns.length <= 2 && towns.every(Boolean) ? towns[0]! : '';
   const local = rowClock(row);
-  return { code, local, event: { local_time: local, ...(location ? { location } : {}), description, provider_code: code } };
+  return { code, signer: clean(after.join(':'), 120), local, event: { local_time: local, ...(location ? { location } : {}), description, provider_code: code } };
 }
 
 /** Whether a local clock is still to come at every offset it could have. */
@@ -113,11 +117,13 @@ export function parseFlippost(payload: unknown, now = Date.now()): CarrierResult
   let moved = false;
   const toCome: CarrierEvent[] = [];
   const kept: CarrierEvent[] = [];
+  const signers = new Map<CarrierEvent, string>();
   for (const scan of scans) {
     const isPlanned = scan.code === PLANNED_DISPATCH;
     const stage: Stage | undefined = isPlanned ? (moved ? 'in_transit' : 'registered') : flippostStage(scan.code);
     if (!isPlanned) moved = true;
     const event = stage ? { ...scan.event, stage, stage_source: 'carrier_map' } : scan.event;
+    signers.set(event, scan.signer);
     (isPlanned && stillToCome(scan.local, now) ? toCome : kept).push(event);
   }
   const events = kept.reverse();
@@ -130,6 +136,7 @@ export function parseFlippost(payload: unknown, now = Date.now()): CarrierResult
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? signers.get(staged!) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -137,6 +144,8 @@ export function parseFlippost(payload: unknown, now = Date.now()): CarrierResult
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
+    ...(stage === 'delivered' || stage === 'returned' ? {} : unreadEstimates({ expected_at: rows.map((row) => row.expected_at).filter(Boolean).at(-1) })),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

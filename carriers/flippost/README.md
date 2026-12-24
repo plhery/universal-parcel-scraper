@@ -35,8 +35,8 @@ documented client API.
   come at 00:00, and the manual's example gives the same rows as days alone, so midnight keeps
   the day only.
 - A row's status (`astatus`) stages it and is its provider code; the town or leg follows it in
-  the wording. A leg's row takes the leg's origin as its location. A delivery's wording loses
-  the receiver's name.
+  the wording. A leg's row takes the leg's origin as its location. A delivery's status
+  names who took the parcel after a colon: that is who signed, and the wording goes without it.
 - "Планируемая дата отправки" is the planned dispatch date of a leg. As the first row it
   registers the waybill. After the parcel has moved it is in transit: an archived reply has it
   where the manual's example has the same leg on the road. A date still to come is no scan and
@@ -46,7 +46,8 @@ documented client API.
 
 ## Limitations
 
-- No delivery estimate, weight or service name. The rows' `expected_at` is not read.
+- No delivery estimate, weight or service name. The rows' `expected_at` has only been seen
+  empty: when one is filled, the result names it as an unread estimate.
 - A waybill the API has no rows for yet reads as not found, like an unknown one.
 
 ## Numbers

@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { adapter, FLIPPOST_API, FlippostTracker, flippostLookupUrl } from './adapter.js';
 import { flippostWaybills } from './number.js';
 import { parseFlippost, settleFlippost } from './parser.js';
@@ -70,10 +71,11 @@ describe('Flip Post HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered history newest first, with days alone at midnight and without the receiver', () => {
+  it('reads a delivered history newest first, with days alone at midnight and who took the parcel in its own field', () => {
     const result = parseFlippost(fixture('delivered'), NOW);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Доставлено', last_update: null, last_update_local: '2026-03-05T11:12:00', expected_delivery: null });
+      last_status_text: 'Доставлено', last_update: null, last_update_local: '2026-03-05T11:12:00', expected_delivery: null,
+      signed_by: 'Образцова' });
     expect(result).not.toHaveProperty('summary_only');
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage, event.location ?? null, event.description])).toEqual([
       ['2026-03-05T11:12:00', 'Доставлено', 'delivered', null, 'Доставлено'],
@@ -85,7 +87,15 @@ describe('Flip Post HTTP adapter', () => {
       ['2026-03-03', PLANNED_DISPATCH, 'registered', 'Пробск', 'Планируемая дата отправки Пробск - Тестоград'],
     ]);
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('Образцова');
+    expect(viewerText(result)).not.toContain('Образцова');
+  });
+
+  it('names a filled expected_at as an unread estimate while the parcel is on its way', () => {
+    const filled = (name: 'in-transit' | 'delivered') => parseFlippost(changed(name, (rows) => { rows[0]!.expected_at = '05/09/26'; }), NOW);
+    expect(filled('in-transit')).toMatchObject({ unread_estimates: ['expected_at'], expected_delivery: null });
+    expect(filled('in-transit')).not.toHaveProperty('signed_by');
+    expect(filled('delivered')).not.toHaveProperty('unread_estimates');
+    expect(parseFlippost(fixture('in-transit'), NOW)).not.toHaveProperty('unread_estimates');
   });
 
   it('reads the manual’s rows, by day, with a later leg’s planned dispatch in transit', () => {
