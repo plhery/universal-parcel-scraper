@@ -31,7 +31,7 @@ describe('PostNord direct tracking', () => {
     waiting.items[0].status = { code: 'AVAILABLE_FOR_DELIVERY', header: 'The shipment item has been delivered to a service point' };
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(declared.capabilities).toEqual(['history', 'location', 'delivered_at', 'weight', 'dimensions', 'sender_name', 'pickup_point', 'pickup_deadline',
-      'service_name']);
+      'service_name', 'eta']);
     expect(parsePostnord(waiting, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: 'Example Service Point' });
     expect(parsePostnord(waiting, NUMBER)).not.toHaveProperty('delivered_at');
   });
@@ -151,13 +151,16 @@ describe('PostNord direct tracking', () => {
   it("reads a parcel of a consignment by its SSCC, and a consignment of one parcel by the consignment's id", () => {
     // Asked by the SSCC, the reply names the consignment's GSIN as its shipment and repeats the SSCC.
     const bySscc = payload(); bySscc.shipmentId = CONSIGNMENT;
-    expect(parsePostnord(bySscc, NUMBER)).toMatchObject({ status: 'delivered', events: expect.any(Array) });
+    expect(parsePostnord(bySscc, NUMBER)).toMatchObject({ status: 'delivered', events: expect.any(Array), shipment_number: CONSIGNMENT, piece_numbers: [NUMBER] });
     // Asked by the GSIN, the reply repeats it and lists the one parcel under its SSCC.
     const byConsignment = payload(); byConsignment.shipmentId = CONSIGNMENT; byConsignment.actualReturnedId = CONSIGNMENT;
-    expect(parsePostnord(byConsignment, CONSIGNMENT)).toEqual(parsePostnord(payload(), NUMBER));
+    expect(parsePostnord(byConsignment, CONSIGNMENT)).toEqual({ ...parsePostnord(payload(), NUMBER), shipment_number: CONSIGNMENT, piece_numbers: [NUMBER] });
     // An unrelated item never determines the requested item's summary or history.
     const multiple = payload(); multiple.items.unshift({ ...payload().items[0], itemId: OTHER_NUMBER, status: { code: 'RETURNED' }, events: [] });
     expect(parsePostnord(multiple, NUMBER)).toMatchObject({ status: 'delivered', events: expect.any(Array) });
+    expect(parsePostnord(multiple, NUMBER)).not.toHaveProperty('shipment_number');
+    multiple.shipmentId = CONSIGNMENT;
+    expect(parsePostnord(multiple, NUMBER)).toMatchObject({ shipment_number: CONSIGNMENT, piece_numbers: [OTHER_NUMBER, NUMBER] });
   });
 
   it('sorts scans by instant while preserving offsets and distinct tied scans', () => {
@@ -263,11 +266,57 @@ describe('PostNord direct tracking', () => {
       status: 'EN_ROUTE', location: { countryCode: 'SE', locationType: 'HUB', name } });
     value.items[0].events = [scan('2026-10-23T09:00:01.000Z', 'PostNord'), scan('2026-10-23T10:00:01.000Z', 'Ukendt'),
       scan('2026-10-23T11:00:01.000Z', 'PostNord Example Terminal')];
-    expect(parsePostnord(value, NUMBER).events?.map((event) => event.location)).toEqual(['PostNord Example Terminal', undefined, undefined]);
+    delete (value.items[0].events[0].location as { countryCode?: string }).countryCode;
+    expect(parsePostnord(value, NUMBER).events?.map((event) => event.location)).toEqual(['PostNord Example Terminal', 'Sweden', undefined]);
     const policy = sameInstantIdentityPolicy('postnord', { supportsScanMatching: true })!;
     const stored = { stage: 'in_transit', providerCode: 'EN_ROUTE', description: 'The shipment item is under transportation.', location: 'PostNord' };
     expect(policy.matches!({ ...stored, location: '' }, stored)).toBe(true);
     expect(policy.matches!({ ...stored, location: '' }, { ...stored, location: 'Example Terminal' })).toBe(false);
+    // Its country came later.
+    for (const location of ['', 'PostNord']) expect(policy.matches!({ ...stored, location: 'Sweden' }, { ...stored, location })).toBe(true);
+    expect(policy.matches!({ ...stored, location: 'Example Terminal' }, { ...stored, location: '' })).toBe(false);
+    expect(policy.matches!({ ...stored, location: 'Sweden' }, { ...stored, location: 'Example Terminal' })).toBe(false);
+  });
+
+  it('gives a scan without a place its country, which is no pickup point', () => {
+    const value = payload();
+    const scan = (day: string, status: string, eventDescription: string, countryCode: string) =>
+      ({ eventDescription, status, eventTime: `2026-01-${day}T12:00:01Z`, location: { countryCode, locationType: 'UNDEF' } });
+    value.items[0].events = [scan('02', 'EN_ROUTE', 'The shipment item is under transportation.', 'CN'),
+      scan('03', 'EN_ROUTE', 'The shipment item has been loaded.', '999'), scan('04', 'EN_ROUTE', 'The shipment item has been loaded.', 'ZZ'),
+      scan('05', 'AVAILABLE_FOR_DELIVERY', 'The shipment item has been delivered to a service point.', 'SE')];
+    value.items[0].status = { code: 'AVAILABLE_FOR_DELIVERY', header: 'The shipment item has been delivered to a service point' };
+    const result = parsePostnord(value, NUMBER);
+    expect(result.events?.map((event) => event.location)).toEqual(['Sweden', undefined, undefined, 'China']);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(result).not.toHaveProperty('pickup_point');
+  });
+
+  it('reads the estimated day and the last day to collect on the clock of the country of delivery', () => {
+    const value = payload();
+    value.items[0].events = value.items[0].events.slice(0, 2);
+    value.items[0].status = { code: 'ESTIMATED_DELIVERY_DAYS', header: 'Estimated delivery' };
+    value.items[0].deliveryInformation = { estimatedTimeOfArrival: '2026-01-05T23:00:00.000Z', daysLeft: 2 };
+    expect(parsePostnord(value, NUMBER).expected_delivery).toBe('2026-01-06');
+    expect(parsePostnord(value, NUMBER)).not.toHaveProperty('unread_estimates');
+    value.receiver.address.countryCode = 'FI';
+    value.items[0].deliveryInformation.estimatedTimeOfArrival = '2026-07-05T21:00:00.000Z';
+    expect(parsePostnord(value, NUMBER).expected_delivery).toBe('2026-07-06');
+    // The page leaves the day out under any other state, and a day of another shape is none.
+    value.items[0].status = { code: 'EN_ROUTE', header: 'The shipment item is under transportation' };
+    expect(parsePostnord(value, NUMBER)).toMatchObject({ expected_delivery: null,
+      unread_estimates: ['items[].deliveryInformation.estimatedTimeOfArrival', 'items[].deliveryInformation.daysLeft'] });
+    value.items[0].status = { code: 'ESTIMATED_DELIVERY_DAYS', header: 'Estimated delivery' };
+    value.items[0].deliveryInformation = { estimatedTimeOfArrival: 'in 2 days' };
+    expect(parsePostnord(value, NUMBER)).toMatchObject({ expected_delivery: null, unread_estimates: ['items[].deliveryInformation.estimatedTimeOfArrival'] });
+
+    const waiting = JSON.parse(readFileSync(new URL('./fixtures/ready-for-pickup.json', import.meta.url), 'utf8'));
+    waiting.receiver.address.countryCode = 'DK';
+    for (const [returnDate, day] of [['2026-01-26T23:00:00.000Z', '2026-01-27'], ['2026-09-07T22:00:00.000Z', '2026-09-08'],
+      ['2026-01-20T11:00:00.000Z', '2026-01-20'], ['soon', undefined]]) {
+      waiting.items[0].returnDate = returnDate;
+      expect(parsePostnord(waiting, NUMBER).pickup_deadline).toBe(day);
+    }
   });
 
   it("reads a letter terminal's scan to the minute on its country's wall clock", () => {

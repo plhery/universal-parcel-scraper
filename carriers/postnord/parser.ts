@@ -5,11 +5,13 @@ import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/e
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { countryTimeZone, explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type ParsedTime } from '../../core/time/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
+import { countryCode, countryTimeZone, explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
+import { countryName } from '../../places/trackingLocation.js';
 import { isPostnordPlacelessName } from './identity.js';
 import { classifyPostnordStatus, isPostnordAdministrativeEvent, isPostnordStored } from './status.js';
 
@@ -68,6 +70,16 @@ function receiverOf(receiver: unknown): Pick<CarrierResult, 'receiver_name' | 'r
   const name = clean(address.name, 160);
   const lines = [clean(address.street, 160), [clean(address.postCode, 16), clean(address.city, 80)].filter(Boolean).join(' ')].filter(Boolean);
   return { ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}) };
+}
+
+/**
+ * A day PostNord writes as an instant, midnight or noon of the recipient's country: its page shows the reader's
+ * own day for it, so a Danish 8 September comes as 7 September, 22:00 UTC.
+ */
+function statedDay(value: unknown, country: string | null): string | null {
+  const time = explicitOffsetTime(value);
+  const zone = countryTimeZone(country) ?? POSTNORD_CLOCK;
+  return time ? DateTime.fromMillis(time.timestamp, { zone }).toISODate() : null;
 }
 
 /** PostNord's own countries. */
@@ -181,7 +193,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const relayed = ({ code, description, wall }: (typeof rows)[number], timestamp: number) =>
     `${code}\u0000${description}\u0000${wall?.country}\u0000${timestamp}`;
   const walls = new Set(rows.flatMap((row) => (row.wall?.time ? [relayed(row, row.wall.time.timestamp)] : [])));
-  const scans: { event: CarrierEvent; timestamp: number; mapped?: ClassifiedStatus }[] = [];
+  const scans: { event: CarrierEvent; timestamp: number; country: string | null; mapped?: ClassifiedStatus }[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
     const { raw, description, code, labelled, wall } = row;
@@ -196,7 +208,8 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = classifyPostnordStatus(code, description);
-    scans.push({ timestamp, mapped, event: { ...(time ? { time: time.iso } : { local_time: local! }), description, provider_code: code,
+    const country = isRecord(raw.location) && /^(?!ZZ)[A-Z]{2}$/.test(String(raw.location.countryCode)) ? countryCode(raw.location.countryCode) : null;
+    scans.push({ timestamp, mapped, country, event: { ...(time ? { time: time.iso } : { local_time: local! }), description, provider_code: code,
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) } });
   }
   if (!scans.length) throw new IndeterminateError('PostNord', 'PostNord returned no shipment history');
@@ -248,15 +261,26 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const sender = isRecord(payload.sender) ? clean(payload.sender.name, 200) : '';
   const pickupScan = atPickupPoint(mapped?.stage, events);
   const pickup = pickupScan ? pickupPoint(payload.servicePoint, pickupScan.location ?? '') : '';
+  // The country the page shows beside a scan stands for its place where it names none, but is no pickup point.
+  for (const { event, country } of scans) if (!event.location && country) event.location = countryName(country, 'en');
   const service = clean(payload.serviceName, 80);
+  // The page gives an estimated day under this state alone.
+  const information = isRecord(item.deliveryInformation) ? item.deliveryInformation : {};
+  const estimate = code === 'ESTIMATED_DELIVERY_DAYS' ? statedDay(information.estimatedTimeOfArrival, destination) : null;
+  const pieces = payload.items.map((piece) => (piece as Record<string, unknown>).itemId);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: (newest ? '' : header) || events[0]!.description, last_update: events[0]!.time ?? null,
-    expected_delivery: null, ...(delivery?.time ? { delivered_at: delivery.time } : {}),
+    expected_delivery: estimate, ...unreadEstimates(estimate || ['delivered', 'returned'].includes(mapped?.stage ?? '') ? {}
+      : { 'items[].deliveryInformation.estimatedTimeOfArrival': information.estimatedTimeOfArrival,
+        'items[].deliveryInformation.daysLeft': information.daysLeft }),
+    ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}),
-    // A day under a clock that says nothing, kept after the collection.
-    ...collectByDay(mapped?.stage, item.returnDate), ...(service ? { service_name: service } : {}),
+    // "Last day to pickup", kept after the collection.
+    ...collectByDay(mapped?.stage, statedDay(item.returnDate, destination)), ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}), ...receiverOf(payload.receiver),
     ...(weight ? { weight_kg: (weight.value as number) / (weight.unit === 'g' ? 1000 : 1) } : {}),
     ...(dimensions.every(Boolean) ? { dimensions_text: `${dimensions.map((dimension) => dimension!.value).join(' × ')} cm` } : {}),
+    ...(GSIN.test(payload.shipmentId) && pieces.every((piece) => typeof piece === 'string' && piece !== payload.shipmentId)
+      ? { shipment_number: payload.shipmentId, piece_numbers: pieces as string[] } : {}),
     events: events.slice(0, 100) };
 }

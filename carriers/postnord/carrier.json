@@ -50,7 +50,8 @@
     "sender_name",
     "pickup_point",
     "pickup_deadline",
-    "service_name"
+    "service_name",
+    "eta"
   ],
   "portal": {
     "url": "https://tracking.postnord.com/en/?id={trackingNumber}",
@@ -68,7 +69,8 @@
       "pickup_point",
       "pickup_deadline",
       "destination_country",
-      "service_name"
+      "service_name",
+      "eta"
     ],
     "scraped": [
       "status",
@@ -82,6 +84,7 @@
       "pickup_deadline",
       "destination_country",
       "service_name",
+      "eta",
       "recipient_name",
       "recipient_address"
     ],

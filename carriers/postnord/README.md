@@ -47,7 +47,8 @@ post's scan placed in no country (`999`) and no named place, to the minute, had 
 taken for Sweden's the same way, the sender's country being the one the postal number ends with: a Ukrainian item's
 departure steps each came an hour after Ukrposhta's own scan, and a Polish or a German item's label is Poczta Polska's
 or DHL's instant. With any other number the label stands.
-A scan whose place is PostNord's own name, or "Ukendt" ("unknown"), comes without one.
+A scan whose place is PostNord's own name, or "Ukendt" ("unknown"), or that names none, has its country for a
+place, as the page shows it.
 Each event uses its own code and, where the code covers several milestones, exact portal wording.
 The parcel app's review asks the same map (`statusMap`); a copy without a code gets a stage only
 from wording that names a milestone or a hold of its own.
@@ -65,8 +66,14 @@ has been stored", also under STOPPED, which a depot scans while the parcel waits
 terminal before the round of the same day: the parcel keeps the stage it had. An item PostNord returns
 keeps the state "being returned" once its sender has it: the scans from the return on are the way back, and
 a delivery among them is the parcel returned. The sender the portal names, usually the shop, the
-destination country, the recipient's name and address and the shipment's `serviceName` are kept.
-Sender references, delivery instructions and proof data are excluded.
+destination country, the recipient's name and address and the shipment's `serviceName` are kept. A parcel of a
+consignment gives the consignment's number and its parcels'.
+Sender references and the planned place of delivery (`deliveryTo`) are excluded. `isPayableCustomsVat`, behind the page's customs and VAT button, gives no amount
+and is not read.
+
+Days come as an instant, midnight or noon of the country of delivery, and are read on its clock. The estimated
+day (`estimatedTimeOfArrival`) is read under the state that shows it on the page, `ESTIMATED_DELIVERY_DAYS`, and
+named as an unread estimate under any other.
 
 A parcel waiting at a service point gets that point as its pickup point: the shipment's
 `servicePoint` record, which the widget shows under a parcel ready for pickup, gives its
@@ -74,8 +81,8 @@ name, street, then postcode and town. Without it, the name the scan gives stands
 A parcel collected there keeps the point when the delivery, scanned at the same point,
 directly follows its arrival there. The reply no longer carries the record once the
 parcel is collected, and scans name the point without an id to look it up by, so a
-collected parcel keeps only the name. The return date is the pickup deadline while the
-parcel waits there; the reply still gives it after the collection.
+collected parcel keeps only the name. The return date, "Last day to pickup" on the page, is the pickup deadline
+while the parcel waits there; the reply still gives it after the collection.
 
 ## Testing
 

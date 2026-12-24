@@ -1,4 +1,5 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
+import { countryCode } from '../../core/time/index.js';
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
 
@@ -9,11 +10,11 @@ export function isPostnordPlacelessName(name: string): boolean {
 
 const place = (scan: SameInstantScan) => (isPostnordPlacelessName(scan.location) ? '' : normalized(scan.location));
 
-// One scan read twice keeps its code, wording and place, or loses a place that names none.
+// One scan read twice keeps its code, wording and place, loses a place that names none, or gains its country.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   return Boolean(incoming.providerCode) && incoming.providerCode === stored.providerCode
     && Boolean(normalized(incoming.description)) && normalized(incoming.description) === normalized(stored.description)
-    && normalized(incoming.location) === place(stored);
+    && (normalized(incoming.location) === place(stored) || (!place(stored) && countryCode(incoming.location) !== null));
 }
 
 // Relayed scans without a place, and a terminal's scans to the minute, were
