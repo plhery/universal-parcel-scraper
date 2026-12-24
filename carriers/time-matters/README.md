@@ -50,7 +50,8 @@ one: time:matters is asked when it is selected or when a tracking link names it.
 
 A rebooked order requires its printed dash.
 
-Pickup and delivery addresses and the name a shipment was handed to are never read.
+The delivery address, its country and the name a delivered shipment was handed to are read, as the
+page shows them. The pickup address, the customer and the price are not.
 
 A missing order is the service's HTTP 404 with `no such order found`. Any other 404 is read as
 a moved service, never as a missing parcel.

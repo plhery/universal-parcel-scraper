@@ -2,7 +2,7 @@ import { ChallengeError, InvalidInputError, NotFoundError, SchemaError, Transpor
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { timeMattersPoint, timeMattersStatus } from './status.js';
@@ -53,6 +53,15 @@ export function parseTimeMattersReply(status: number, body: string, rawNumber: s
 interface Scan { event: CarrierEvent; at: number; index: number }
 type Row = Record<string, unknown>;
 
+/** The delivery address and country of the stop the order ends at, as the page shows them under that stop. */
+function destinationOf(stop: Row | undefined): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
+  const address = stop && isRecord(stop.address) ? stop.address : {};
+  const country = countryCode(clean(address.countryCode, 8));
+  const written = clean(address.formattedAddress, 300)
+    || [clean(address.street, 160), [clean(address.zipCode, 16), clean(address.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  return { ...(written && stop?.entityType === 'LOCATION' ? { receiver_address: written } : {}), ...(country ? { destination_country: country } : {}) };
+}
+
 /** A list the reply may leave out, of at most `limit` objects. */
 function rows(value: unknown, limit: number, what: string): Row[] {
   if (value == null) return [];
@@ -60,7 +69,7 @@ function rows(value: unknown, limit: number, what: string): Row[] {
   return value;
 }
 
-/** An airport by its town and code, a station by its name; an address is never read. */
+/** An airport by its town and code, a station by its name; an address is no scan's place. */
 function placeOf(stop: Row): string {
   if (stop.entityType === 'TRAIN_STATION') return clean(stop.name, 80);
   if (stop.entityType !== 'AIRPORT') return '';
@@ -136,8 +145,12 @@ export function parseTimeMatters(payload: unknown, rawNumber: string, language: 
   const estimate = moment ? windowEstimate(moment, moment) : { expected_delivery: null };
   const delivered = name === 'FINISHED' ? events.find(event => event.provider_code === name)?.time : undefined;
 
+  // The page says "handed over to" and this name.
+  const signer = name === 'FINISHED' && closing ? clean(closing.handover, 120) : '';
+
   const summary = { status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
-    last_status_text: state[language], ...(events[0]?.provider_code === name ? {} : { provider_code: name }) };
+    last_status_text: state[language], ...(events[0]?.provider_code === name ? {} : { provider_code: name }),
+    ...destinationOf(last), ...(signer ? { signed_by: signer } : {}) };
   if (!events.length) return { ...summary, last_update: null, ...estimate, summary_only: true, events: [] };
   return { ...summary, last_update: events[0]!.time ?? null, ...estimate, ...(delivered ? { delivered_at: delivered } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };

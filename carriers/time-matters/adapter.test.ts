@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { viewerText } from '../../testing/viewerText.js';
 import { TimeMattersTracker } from './adapter.js';
 import { normalizeTimeMattersNumber, parseTimeMatters, parseTimeMattersReply, timeMattersUrl } from './parser.js';
 import { statusMap, timeMattersPoint, timeMattersStatus } from './status.js';
@@ -51,6 +52,7 @@ describe('time:matters guest adapter', () => {
     const result = parseTimeMatters(fixture(), NUMBER);
     expect(result).toEqual({ status: languageStageStatus('in_transit'), current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'In transport', provider_code: 'IN_TRANSPORT', last_update: '2026-03-02T11:10:00+01:00', expected_delivery: '2026-03-02T14:20:00Z',
+      // The delivery stop of this order gives no address.
       events: [
         { time: '2026-03-02T11:10:00+01:00', description: 'Departure', location: 'Synthetic Origin (XXA)', provider_code: 'Departure', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2026-03-02T09:40:00+01:00', description: 'Acceptance', location: 'Synthetic Origin (XXA)', provider_code: 'Acceptance', stage: 'accepted', stage_source: 'carrier_map' },
@@ -65,17 +67,22 @@ describe('time:matters guest adapter', () => {
     expect(parseTimeMatters(changed(d => { d.routing[6].trackingPoints = []; }), NUMBER).expected_delivery).toBeNull();
   });
 
-  it('names an airport by its town and code and a station by its name, and never reads an address', () => {
+  it('names an airport by its town and code and a station by its name, and reads the delivery address alone', () => {
     const data = changed(d => {
       Object.assign(d.routing[0], { name: 'PRIVATE SENDER', address: { street: 'PRIVATE STREET', zipCode: 'PRIVATEZIP', city: 'PRIVATE CITY', formattedAddress: 'PRIVATE ADDRESS' } });
-      Object.assign(d.routing[6], { name: 'PRIVATE CONSIGNEE', address: { street: 'PRIVATE STREET', zipCode: 'PRIVATEZIP', city: 'PRIVATE CITY' } });
+      Object.assign(d.routing[6], { name: 'PRIVATE CONSIGNEE', address: { street: '1 Example Way', zipCode: 'XX1 0XX', city: 'Example Town', countryCode: 'GB' } });
       d.routing[2].address.street = 'PRIVATE AIRPORT STREET';
       d.routing[2].trackingPoints[0].handover = 'PRIVATE NAME';
       Object.assign(d, { customerReference: 'PRIVATE REF', customerAddress: { name: 'PRIVATE CUSTOMER' }, totalPrice: [{ amountIncludingVat: 4242, currency: 'EUR' }] });
     });
     const result = parseTimeMatters(data, NUMBER);
     expect(result.events).toHaveLength(3);
+    expect(result).toMatchObject({ receiver_address: '1 Example Way\nXX1 0XX Example Town', destination_country: 'GB' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(viewerText(result)).not.toMatch(/Example Way/);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|4242|EUR/);
+    const formatted = changed(d => { d.routing[6].address = { formattedAddress: '1 Example Way, XX1 0XX Example Town', countryCode: 'GB' }; });
+    expect(parseTimeMatters(formatted, NUMBER)).toMatchObject({ receiver_address: '1 Example Way, XX1 0XX Example Town' });
     const station = changed(d => { Object.assign(d.routing[2], { entityType: 'TRAIN_STATION', name: 'Synthetic Hbf', iataCode: null }); });
     expect(parseTimeMatters(station, NUMBER).events![0]!.location).toBe('Synthetic Hbf');
     expect(parseTimeMatters(changed(d => { delete d.routing[2].address; }), NUMBER).events![0]!.location).toBe('XXA');
@@ -95,7 +102,7 @@ describe('time:matters guest adapter', () => {
       { time: '2026-03-02T12:20:00Z', description: 'Available', location: 'Synthetic Destination (XXB)', provider_code: 'Available', stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
     expect(door.events).toHaveLength(7);
-    // A hand-over is the delivery wherever the order ends; its name is not read.
+    // A hand-over is the delivery wherever the order ends, and names who took it.
     const handed = toStation(d => {
       d.status = 'FINISHED';
       d.routing[4].trackingPoints[0].actual = '2026-03-02T11:50:00+00:00';
@@ -104,7 +111,9 @@ describe('time:matters guest adapter', () => {
     const collected = parseTimeMatters(handed, NUMBER, 'de');
     expect(collected).toMatchObject({ current_stage: 'delivered', last_status_text: 'Zugestellt', delivered_at: '2026-03-02T13:05:00Z' });
     expect(collected.events!.slice(0, 2).map(event => [event.provider_code, event.description])).toEqual([['FINISHED', 'Zugestellt'], ['Release', 'Übernahme']]);
-    expect(JSON.stringify(collected)).not.toContain('PRIVATE');
+    expect(collected).toMatchObject({ signed_by: 'PRIVATE NAME', destination_country: 'GB' });
+    expect(collected).not.toHaveProperty('receiver_address');
+    expect(viewerText(collected)).not.toContain('PRIVATE');
     // An order that ends at a station without a hand-over is delivered on its status alone.
     const undated = parseTimeMatters(toStation(d => { d.status = 'FINISHED'; d.routing[4].trackingPoints[0].actual = '2026-03-02T11:50:00+00:00'; }), NUMBER);
     expect(undated).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered', provider_code: 'FINISHED', last_update: '2026-03-02T11:50:00Z' });
