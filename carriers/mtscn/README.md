@@ -22,15 +22,15 @@ JavaScript redirect and a cookie check, and the adapter never visits it. The old
 
 - Every order follows one script from the collection in Shenzhen to the delivery, whatever the
   destination, and all of its rows are written when the order is created, dated ahead. A buyer
-  reported a parcel the script showed as delivered that never came. A row written more than
-  twelve hours before its own clock is a forecast, not a scan, and is held back, as is a row
-  dated after the lookup on Beijing time. The script's first sorting-centre row, dated hours
-  after it was written in the same second as the rest, is held back with them. The tracking
-  page shows no creation times, so a delivery row it shows is held back too. An order whose
-  rows are all held back has no history yet, and the rows written ahead are named so that a
-  universal provider's copies of them are set aside. A row written ahead stays so once its clock
-  has passed: the tracker never rewrites a row's creation time or adds scans to the script, and
-  the script's delivery is signed `1`. The record's own summary status is not read.
+  reported a parcel the script showed as delivered that never came. Only the collection, the
+  record's oldest row, is shown, once its clock has passed on Beijing time. A later row is a
+  forecast, not a scan, when it was written more than half an hour before its own clock or in
+  the same second as another row, and is held back. The tracking page shows no creation times,
+  so a delivery row it shows is held back too, and a row dated after the lookup is left out. An
+  order whose rows are all held back has no history yet, and the rows held back are named so
+  that a universal provider's copies of them are set aside. A later row stays held back once its
+  clock has passed: the tracker never rewrites a row's creation time or adds scans to the script,
+  and the script's delivery is signed `1`.
 - Scan times are wall clocks without an offset, on the tracker's Beijing clock at the destination
   too, as [GZYL's](../gzyl/README.md) are, and are read on it.
 - A row's place is inside its text, before a comma (`ShenZhen`, `Hong Kong`, the destination's
@@ -40,7 +40,9 @@ JavaScript redirect and a cookie check, and the adapter never visits it. The old
 - The map reads the script's wording alone. Its customs row is spelled `Customs clearanceisin
   progress`, and the row before the delivery, `package is on the way`, stays in transit.
 - The record's product name, `MTS全球小包`, is the service name.
-- Orders without rows answer with the record alone: the order exists, with no history.
+- Orders without rows answer with the record alone: the order exists, with no history. The tracker
+  deletes an order's rows in time and leaves its summary status at `CO` (出货, shipped), so such an
+  order is not reported as one still to be scanned. The status is read for nothing else.
 
 ## Limitations
 

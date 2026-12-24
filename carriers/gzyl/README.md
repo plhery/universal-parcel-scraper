@@ -71,14 +71,17 @@ which takes HTTPS only, lists the carrier instead of probing it.
   soon its clock. So is a second whose rows are dated more than a day apart: the platform can
   write the whole script after the days it dates, up to an import customs hold, and scans are
   written as they happen. A universal provider's copies of these four carry no creation times, so every
-  one but the registration is set aside when the provider's answer is read. The page shows no
+  one but the registration is set aside when the provider's answer is read. The script dates the
+  registration ahead too, and it shows once its clock has passed; so does the collection that opens
+  [MTSCN's](../mtscn/README.md) script. The page shows no
   creation times, so a row dated after the lookup on Beijing time is held back too. An order
   whose rows are all held back has no history yet. Either way the clocks of the rows written
   ahead are named, in `written_ahead` or the error, and the rows are kept as planned steps, so
   that a universal provider's copies of them are set aside too: GZYL's order row alone is kept while the script fills a provider's
   history. The record's own summary status is not read; the stage comes from the rows kept,
   except under a tenant that names the status of a moving order: a record with it whose rows
-  show nothing past the registration, and none held back, is in transit (JRT). A
+  show nothing past the registration, and none held back, is in transit (JRT). MTSCN's status of a
+  shipped order tells one whose rows it deleted from one with no scan yet. A
   row a tenant names as a notice, such as a flight booked before it flies, is a forecast: it
   keeps the stage of the scan before it, with no source of its own, and decides no status.
   After a row a tenant's map reads as returned, a move or a delivery is the parcel going, or

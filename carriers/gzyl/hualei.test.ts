@@ -177,16 +177,16 @@ describe('Hualei track interface', () => {
     const batch = edited((record) => { for (const row of record.trackDetails) row.track_createdate = '2026-03-01 12:00:00'; });
     expect(() => parseHualeiTrack(batch, NUMBER, unscripted, after)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
       writtenAhead: expect.arrayContaining(['2026-03-01T22:36:51+08:00']) }));
-    // A tenant whose whole feed is the script keeps the order's registration from it, unless written more than twelve hours ahead.
+    // A tenant whose whole feed is the script keeps the order's registration from it.
     expect(parseHualeiTrack(batch, NUMBER, GZYL, after)?.events?.map((event) => event.description)).toEqual(['Order information received']);
     // Written alone, a row less than twelve hours before its own clock stands.
     const alone = edited((record) => { for (const row of record.trackDetails) row.track_createdate = ''; record.trackDetails.at(-1).track_createdate = '2026-03-01 12:00:00'; });
     expect(parseHualeiTrack(alone, NUMBER, GZYL, after)?.events).toHaveLength(7);
     // An order whose every row was written ahead names their clocks, so that a provider's copies of them are no scans either.
     const scripted = edited((record) => { for (const row of record.trackDetails) row.track_createdate = '2026-03-01 08:00:00'; });
-    expect(() => parseHualeiTrack(scripted, NUMBER, GZYL, after)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
+    expect(() => parseHualeiTrack(scripted, NUMBER, unscripted, after)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
       writtenAhead: expect.arrayContaining(['2026-03-01T22:36:51+08:00', '2026-03-06T15:10:42+08:00']) }));
-    expect(() => parseHualeiTrack(scripted, NUMBER, { ...GZYL, wallClocks: true }, after)).toThrow(expect.objectContaining({
+    expect(() => parseHualeiTrack(scripted, NUMBER, { ...unscripted, wallClocks: true }, after)).toThrow(expect.objectContaining({
       writtenAhead: expect.arrayContaining(['2026-03-01T22:36:51']) }));
     expect(() => parseHualeiTrack(fixture('track'), NUMBER, GZYL, Date.parse('2026-03-01T12:00:00Z'))).toThrow(expect.objectContaining({ writtenAhead: undefined }));
     // A creation time it cannot read is no evidence either way.
@@ -206,6 +206,17 @@ describe('Hualei track interface', () => {
       written_ahead: expect.arrayContaining(['2026-03-02T15:07:14+08:00']),
       planned_events: expect.arrayContaining([expect.objectContaining({ description: 'Arrive at the cross border receiving point' })]) });
     expect(descriptions(late, XINGHE_FREIGHT)).toEqual(['Order information received']);
+    // A registration written more than twelve hours ahead is held back with the script until its clock, and shown from then on.
+    const early = edited((record) => { for (const row of record.trackDetails) row.track_createdate = '2026-03-01 08:00:00'; });
+    for (const tenant of [GZYL, XINGHE_FREIGHT]) {
+      expect(() => parseHualeiTrack(early, NUMBER, tenant, Date.parse('2026-03-01T14:36:50Z'))).toThrow(expect.objectContaining({ name: 'NoHistoryError',
+        reason: 'written_ahead', writtenAhead: expect.arrayContaining(['2026-03-01T22:36:51+08:00']) }));
+      const due = parseHualeiTrack(early, NUMBER, tenant, Date.parse('2026-03-01T14:36:51Z'))!;
+      expect(due).toMatchObject({ current_stage: 'registered', last_status_text: 'Order information received', last_update: '2026-03-01T22:36:51+08:00' });
+      expect(due.events).toHaveLength(1);
+      expect(due.written_ahead).toHaveLength(6);
+      expect(due.written_ahead).not.toContain('2026-03-01T22:36:51+08:00');
+    }
     // A tenant that writes its scans as they happen keeps a row written less than six hours ahead.
     expect(descriptions(late, scanned)).toEqual(['Arrive at the cross border receiving point', 'Order information received']);
     // A script with no registration row has nothing to show, its first row three hours ahead of its writing included.

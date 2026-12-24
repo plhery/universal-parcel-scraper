@@ -166,6 +166,12 @@ export interface HualeiTenant {
    */
   readonly oneBatch?: true;
   /**
+   * The tenant writes a record's whole feed at once, as a script that opens with the parcel's collection, as
+   * MTSCN: the row on the record's oldest clock is shown once that clock has passed, however far ahead it was
+   * written, and every later row written ahead, or in the same second as another, is the script's.
+   */
+  readonly scriptOpening?: true;
+  /**
    * The tenant can write a whole record at once, its delivery included: when every row was written in one second,
    * one of them a delivery, and their clocks are more than a day apart, no row is a scan and all are held back. A
    * record written together without a delivery stands.
@@ -209,6 +215,11 @@ export interface HualeiTenant {
    */
   readonly moving?: readonly string[];
   /**
+   * The record's status code (`businessStatusCode`) of a shipped order, as MTSCN's `CO` (出货), whose rows the
+   * tenant deletes in time: a record with it and no row lost its scans, and is not one the carrier has yet to scan.
+   */
+  readonly shipped?: string;
+  /**
    * Delivery carriers that know a parcel only once it reaches them, as Aramex New Zealand from its
    * customs clearance on: the number a record holds for one, which the carrier's own high-confidence
    * rule claims, is passed on only once a row places the parcel there (`arrived`), so that the
@@ -245,7 +256,8 @@ const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 // Meiteshun's collection, which a shorter margin would hold back with the rest. A tenant whose
 // whole feed is the script (`oneBatch`) keeps only the order's registration from it: half an hour
 // ahead of its writing is enough to tell its second from a scan's, and so are rows written in one
-// second more than a day apart, a script written after the days it dates.
+// second more than a day apart, a script written after the days it dates. The half hour also tells
+// a script's later rows on a tenant that keeps only the first (`scriptOpening`).
 const WRITTEN_AHEAD_MS = 12 * 3_600_000;
 const SCRIPT_BATCH_MS = 6 * 3_600_000;
 const ONE_BATCH_LEAD_MS = 30 * 60_000;
@@ -446,13 +458,17 @@ function forecasts(rows: readonly HualeiRow[], clocks: readonly string[]): boole
     || script.has(row.written) && writtenAhead(row, clocks[index]!, SCRIPT_BATCH_MS));
 }
 
+/** Whether a row's clock is still ahead of the lookup, on the trackers' clock. */
+const toCome = (local: string, readAt: number): boolean => isoTime(local, HUALEI_ZONE)!.timestamp > readAt;
+
 /**
  * The same for a tenant whose whole feed is the script (`oneBatch`): a row written more than twelve
  * hours before its own clock, or in a second in which a row was written more than half an hour before
  * its own, unless it registers the order. A second whose rows the platform dates more than a day apart
- * is the script's too, written after the days it dates: scans are written as they happen.
+ * is the script's too, written after the days it dates: scans are written as they happen. The registration
+ * can be dated ahead as well, and is held back only until its clock.
  */
-function oneBatchForecasts(rows: readonly HualeiRow[], clocks: readonly string[], registrations: readonly boolean[]): boolean[] {
+function oneBatchForecasts(rows: readonly HualeiRow[], clocks: readonly string[], registrations: readonly boolean[], readAt: number): boolean[] {
   const script = new Set(rows.filter((row, index) => writtenAhead(row, clocks[index]!, ONE_BATCH_LEAD_MS)).map((row) => row.written));
   const dated = new Map<string, number[]>();
   rows.forEach((row, index) => {
@@ -461,7 +477,20 @@ function oneBatchForecasts(rows: readonly HualeiRow[], clocks: readonly string[]
     dated.set(row.written, [...dated.get(row.written) ?? [], at.toMillis()]);
   });
   for (const [written, times] of dated) if (Math.max(...times) - Math.min(...times) > ONE_BATCH_SPAN_MS) script.add(written);
-  return rows.map((row, index) => writtenAhead(row, clocks[index]!) || !registrations[index] && script.has(row.written));
+  return rows.map((row, index) => registrations[index] ? writtenAhead(row, clocks[index]!) && toCome(clocks[index]!, readAt)
+    : writtenAhead(row, clocks[index]!) || script.has(row.written));
+}
+
+/**
+ * The same for a tenant whose script opens with the collection (`scriptOpening`): a row written more than
+ * half an hour before its own clock, or in the same second as a row of another clock. The row on the oldest
+ * clock is held back only until that clock.
+ */
+function openingForecasts(rows: readonly HualeiRow[], clocks: readonly string[], readAt: number): boolean[] {
+  const opening = [...clocks].sort()[0]!;
+  return rows.map((row, index) => (clocks[index] !== opening || toCome(opening, readAt))
+    && (writtenAhead(row, clocks[index]!, ONE_BATCH_LEAD_MS)
+      || CLOCK.test(row.written ?? '') && rows.some((other, at) => other.written === row.written && clocks[at] !== clocks[index])));
 }
 
 /** Whether a whole record is a script that ends in its delivery (`scriptedRecord`). */
@@ -537,8 +566,8 @@ function scans(rows: readonly HualeiRow[], destination: string, tenant: HualeiTe
       staged: description && !notice ? stageOf(tenant, row.code, description) : undefined };
   });
   const forecast = tenant.scriptedRecord && scriptedRecord(rows, clocks, read.some(({ staged }) => staged?.stage === 'delivered'))
-    ? rows.map(() => true) : tenant.oneBatch ? oneBatchForecasts(rows, clocks, read.map(({ staged }) => staged?.stage === 'registered'))
-      : forecasts(rows, clocks);
+    ? rows.map(() => true) : tenant.oneBatch ? oneBatchForecasts(rows, clocks, read.map(({ staged }) => staged?.stage === 'registered'), readAt)
+      : tenant.scriptOpening ? openingForecasts(rows, clocks, readAt) : forecasts(rows, clocks);
   // The page shows no creation times, so it cannot tell a script's delivery row from a scan: there
   // every delivery row of such a tenant is held back, as the track interface holds a script's.
   const scripted = tenant.scriptedDelivery === true && (page || forecast.some(Boolean));
@@ -697,14 +726,15 @@ interface Facts {
   readonly receiver?: string;
   readonly address?: string;
   readonly signer?: string;
-  /** The record's status code, read for a tenant that names its moving one (`moving`). */
+  /** The record's status code, read for a tenant that names its moving or shipped one (`moving`, `shipped`). */
   readonly status?: string;
 }
 
 /**
  * The result. The record's own summary status can be ahead of the rows held
  * back: it is read only as the tenant's moving status, under rows that show no
- * step past registration and with none held back.
+ * step past registration and with none held back, and as its shipped one on a
+ * record without rows.
  */
 function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, readAt: number, page = false): CarrierResult {
   const { events, truncated, ahead, planned, signer } = scans(rows, facts.destination, tenant, readAt, page);
@@ -718,8 +748,11 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
   // beside the scans kept, so that a provider's copies of them are not taken for scans. A hand-over
   // goes with it: a tenant can set its own rows aside for the delivery carrier's, before that carrier scans.
   if (!events.length) {
-    throw new NoHistoryError(tenant.provider, `${tenant.provider} has no scans for the shipment yet`, {
-      ...(ahead.length ? { reason: 'written_ahead', writtenAhead: ahead } : { reason: 'listed' }),
+    // A shipped order without a row had scans, which the tenant deleted: "listed" would say it was not scanned yet.
+    const deleted = !rows.length && tenant.shipped !== undefined && facts.status === tenant.shipped;
+    throw new NoHistoryError(tenant.provider, deleted ? `${tenant.provider} no longer holds the shipment's scans`
+      : `${tenant.provider} has no scans for the shipment yet`, {
+      ...(ahead.length ? { reason: 'written_ahead', writtenAhead: ahead } : deleted ? {} : { reason: 'listed' }),
       ...(planned.length ? { plannedEvents: planned } : {}),
       ...(partner ? { deliveryCarrier: partner.carrier } : {}), ...(deliveryTrackingNumber ? { deliveryTrackingNumber } : {}),
     });
@@ -1047,7 +1080,7 @@ export function parseHualeiTrack(payload: unknown, raw: string, tenant: HualeiTe
     tracking: downstream ? '' : tracking, ...(onward ? { downstream: onward } : {}),
     service: hualeiServiceName(text(record, 'productKindName', provider, 100)) || undefined,
     receiver: party(record.consignee_name) || party(shown?.cells.get(RECIPIENT_COLUMN)), address: receiverAddress(record), signer: hualeiSigner(record.trackSignperson),
-    ...(tenant.moving ? { status: text(record, 'businessStatusCode', provider, 16) } : {}),
+    ...(tenant.moving || tenant.shipped ? { status: text(record, 'businessStatusCode', provider, 16) } : {}),
   }, tenant, readAt);
 }
 

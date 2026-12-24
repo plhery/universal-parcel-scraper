@@ -23,7 +23,7 @@ adapter is GZYL's with this carrier's id: the same requests, steps and not-found
   gives the place.
 - GZYL's rows written ahead, and the delivery row its script ends in, are held back here too, as
   is every row written with the script but the order's registration, and a universal provider's
-  copies of them.
+  copies of them. The registration shows once its clock has passed.
 - A not-found leaves the enabled universal providers to answer.
 
 ## Limitations

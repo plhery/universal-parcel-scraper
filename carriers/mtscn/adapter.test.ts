@@ -7,8 +7,9 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { parseHualeiTrack } from '../gzyl/hualei.js';
 import { adapter, MtscnTracker } from './adapter.js';
-import { MTSCN_ORIGIN, parseMtscnPage, parseMtscnTrack, splitMtscnRow } from './parser.js';
+import { MTSCN, MTSCN_ORIGIN, parseMtscnPage, parseMtscnTrack, splitMtscnRow } from './parser.js';
 import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import carrier from './carrier.json' with { type: 'json' };
@@ -18,11 +19,19 @@ const REFERENCE = 'SHOP-REF-0009';
 // Noon in Beijing on 20 March: the script's last three rows are still ahead.
 const READ_AT = Date.parse('2026-03-20T04:00:00Z');
 const AFTER = Date.parse('2026-04-01T04:00:00Z');
+type Reply = [{ data: [{ trackDetails: Record<string, string>[]; businessStatusCode: string }] }];
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 /** The record with each row written at its own clock, rather than all at the order's creation. */
 const asWritten = (reply: unknown) => {
-  const copy = structuredClone(reply) as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+  const copy = structuredClone(reply) as Reply;
   for (const row of copy[0].data[0].trackDetails) row.track_createdate = row.track_date!;
+  return copy;
+};
+/** The track fixture's record, every row written at `written` when given, changed in place by `change`. */
+const edited = (written: string | null, change: (record: Reply[0]['data'][0]) => void = () => {}) => {
+  const copy = structuredClone(fixture('track')) as Reply;
+  if (written) for (const row of copy[0].data[0].trackDetails) row.track_createdate = written;
+  change(copy[0].data[0]);
   return copy;
 };
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
@@ -46,8 +55,7 @@ describe('Meiteshun Logistics tracking adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted',
       last_status_text: 'The package has been collected and is ready to be sent to the distribution center',
       service_name: 'Synthetic Small Parcel', destination_country: 'US' });
-    // The script's rows dated more than six hours after it was written are held back, its sorting centre's seven hours on;
-    // its collection, written after its clock, stands.
+    // Of the script only the collection is a scan; its sorting centre's rows are named with the rest.
     expect(result.written_ahead).toContain('2026-03-02T12:56:49+08:00');
     expect(result.events).toEqual([
       {
@@ -57,6 +65,62 @@ describe('Meiteshun Logistics tracking adapter', () => {
     ]);
     // Every row ahead: the order exists, with nothing to show yet.
     expect(() => parseMtscnTrack(fixture('track'), NUMBER, Date.parse('2026-03-01T00:00:00Z'))).toThrow(NoHistoryError);
+  });
+
+  it('shows the script’s collection once its clock has passed, however far ahead it was written', () => {
+    const due = Date.parse('2026-03-01T10:16:00Z');
+    for (const written of ['2026-03-01 10:05:30', '2026-03-01 02:05:30']) {
+      expect(() => parseMtscnTrack(edited(written), NUMBER, due - 1000), written).toThrow(expect.objectContaining({ name: 'NoHistoryError',
+        reason: 'written_ahead', writtenAhead: expect.arrayContaining(['2026-03-01T18:16:00+08:00']) }));
+      const result = parseMtscnTrack(edited(written), NUMBER, due)!;
+      expect(result, written).toMatchObject({ current_stage: 'accepted', last_update: '2026-03-01T18:16:00+08:00' });
+      expect(result.events, written).toHaveLength(1);
+      expect(result.written_ahead, written).not.toContain('2026-03-01T18:16:00+08:00');
+    }
+  });
+
+  it('holds back every later row of the script, however soon its clock', () => {
+    const collected = 'The package has been collected and is ready to be sent to the distribution center';
+    const inbound = '2026-03-02T12:56:49+08:00';
+    // The record's first two rows alone, written `written`, so that no row is twelve hours ahead.
+    const opening = (written: string) => edited(written, (record) => { record.trackDetails = record.trackDetails.slice(-2); });
+    // Two and eight hours ahead, and after both clocks: rows written in one second are the script's.
+    for (const written of ['2026-03-02 10:56:49', '2026-03-02 04:56:49', '2026-03-02 13:30:00']) {
+      const result = parseMtscnTrack(opening(written), NUMBER, AFTER)!;
+      expect(result.events!.map((event) => event.description), written).toEqual([collected]);
+      expect(result, written).toMatchObject({ last_status_text: collected, written_ahead: [inbound],
+        planned_events: [expect.objectContaining({ time: inbound, description: 'item inbound in sorting center' })] });
+    }
+    // Written apart, it is held back when it is well ahead of its clock, and a scan when it is not.
+    const apart = (written: string) => edited('2026-03-01 18:20:00', (record) => {
+      record.trackDetails = record.trackDetails.slice(-2);
+      record.trackDetails[0]!.track_createdate = written;
+    });
+    expect(parseMtscnTrack(apart('2026-03-02 11:00:00'), NUMBER, AFTER)).toMatchObject({ current_stage: 'accepted', written_ahead: [inbound] });
+    expect(parseMtscnTrack(apart('2026-03-02 12:50:00'), NUMBER, AFTER)!.events).toHaveLength(2);
+    // Another tenant reads them as before.
+    expect(parseHualeiTrack(opening('2026-03-02 10:56:49'), NUMBER, { ...MTSCN, scriptOpening: undefined }, AFTER)!.events).toHaveLength(2);
+  });
+
+  it('does not say a shipped order whose rows are gone was not scanned yet', async () => {
+    const failure = (status: string, tenant = MTSCN) => {
+      try {
+        return parseHualeiTrack(edited(null, (record) => Object.assign(record, { trackDetails: [], businessStatusCode: status })), NUMBER, tenant, AFTER);
+      } catch (error) {
+        return error;
+      }
+    };
+    expect(failure('CO')).toMatchObject({ name: 'NoHistoryError', message: 'Meiteshun Logistics no longer holds the shipment\'s scans' });
+    expect((failure('CO') as NoHistoryError).reason).toBeUndefined();
+    // One on its way to its first scan is listed, and so is a shipped one of another tenant.
+    expect(failure('TS')).toMatchObject({ name: 'NoHistoryError', reason: 'listed' });
+    expect(failure('CO', { ...MTSCN, shipped: undefined })).toMatchObject({ name: 'NoHistoryError', reason: 'listed' });
+    // With rows, all ahead, it is written ahead whatever its status.
+    expect(() => parseMtscnTrack(edited(null, (record) => { record.businessStatusCode = 'CO'; }), NUMBER, Date.parse('2026-03-01T00:00:00Z')))
+      .toThrow(expect.objectContaining({ reason: 'written_ahead' }));
+    // The tracker still knows its number.
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(edited(null, (record) => Object.assign(record, { trackDetails: [], businessStatusCode: 'CO' }))));
+    await expect(adapter(environment(fetcher)).recognize!(NUMBER)).resolves.toMatchObject({ known: true });
   });
 
   it('reads rows written as they happen as wall clocks on Beijing time, holding back the rows still ahead', () => {

@@ -46,9 +46,13 @@ export function splitMtscnRow(content: string, location: string): { content: str
   return { content: head ? rest.slice(head[0].length) : rest, location: [head ? '' : location, postcode, head?.[1]].filter(Boolean).join(', ') };
 }
 
-// The script, its delivery included, is written when the order is created. The page shows no
-// creation times, so a delivery row it shows is held back as the script's.
-export const MTSCN: HualeiTenant = { carrier: 'mtscn', provider: PROVIDER, origin: MTSCN_ORIGIN, stage: mtscnStage, split: splitMtscnRow, scriptedDelivery: true };
+// The script, its delivery included, is written when the order is created: only its first row, the
+// collection, is shown. The page shows no creation times, so a delivery row it shows is held back as
+// the script's. The tracker deletes an old order's rows and leaves it as shipped.
+export const MTSCN: HualeiTenant = {
+  carrier: 'mtscn', provider: PROVIDER, origin: MTSCN_ORIGIN, stage: mtscnStage, split: splitMtscnRow,
+  scriptedDelivery: true, scriptOpening: true, shipped: 'CO',
+};
 
 export const normalizeMtscnNumber = (raw: string): string => normalizeHualeiNumber(raw, PROVIDER);
 /** The track interface's reply, or null when it holds no row for the number. */
